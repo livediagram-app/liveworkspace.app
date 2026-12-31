@@ -195,7 +195,7 @@ export async function handleApp(
     return handleOwnersUsage(request, env, path, await readJson(request));
   }
   // The index's one call: files moved, so their pictures follow (media.md "Pictures follow their file").
-  if (await isMovesCaller(request, env, path)) return handleMoves(env);
+  if (await isMovesCaller(request, env, path)) return handleMoves(env, defer);
   const app =
     (await callerApp(request, env)) ??
     ((await isFeedbackUpload(request, env, path)) ? FEEDBACK_APP : null);

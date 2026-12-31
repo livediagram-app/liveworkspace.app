@@ -377,6 +377,34 @@ describe('a run cut short', () => {
     expect((await shown(p, 'doc'))?.owner).toBe(TEAM);
   });
 
+  it('tries a picture that failed again, and holds no other move up for it', async () => {
+    for (const d of ['doc', 'stays', 'next']) w.file(d, null);
+    const bad = w.picture(MINE, ['doc', 'stays']);
+    const fine = w.picture(MINE, ['next']);
+    w.move('doc', 'team_1');
+    const put = vi.spyOn(w.env.MEDIA!, 'put').mockRejectedValue(new Error('r2'));
+    await kick();
+    expect(w.owner(bad)).toBe(MINE);
+    w.move('next', 'team_1');
+    await kick();
+    expect(w.owner(fine)).toBe(TEAM);
+    expect(put).toHaveBeenCalledTimes(2);
+    put.mockRestore();
+    await kick();
+    expect((await shown(bad, 'doc'))?.owner).toBe(TEAM);
+    // Two days on it is left as it is.
+    w.file('late', null);
+    w.picture(MINE, ['late', 'stays']);
+    w.move('late', 'team_1');
+    for (const m of w.moves) m.at -= 3 * 24 * 60 * 60 * 1000;
+    w.sql.prepare("UPDATE picture_moves SET after_at = 0, after_id = ''").run();
+    w.sql.prepare('UPDATE images SET created_at = 1').run();
+    const again = vi.spyOn(w.env.MEDIA!, 'put').mockRejectedValue(new Error('r2'));
+    await kick();
+    await kick();
+    expect(again).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps its place while the index or accounts gives no answer', async () => {
     w.members.add('team_1/user_b');
     w.file('doc', null);

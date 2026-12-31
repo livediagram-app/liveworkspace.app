@@ -157,15 +157,15 @@ another space, then obviously the image will only live in one"), so they show in
 against its storage and outlive the account of whoever uploaded them. "Space" here is a gallery: a person's My Work or a
 team's.
 
-| The picture the moved file holds                                                               | What happens                                                                                      |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| In the My Work it leaves, and used by nothing outside the new space                            | It moves: the same picture, the same id, in the new gallery                                       |
-| In the My Work it leaves, and used by anything outside the new space                           | The new space gets its own copy; the original stays for the files left behind                     |
-| In the team it leaves, having come there with a file, and used by nothing outside the new space | It moves on with the file, so undoing a move puts it back                                         |
-| In the team it leaves, uploaded there                                                          | The team keeps it (only its admins take pictures out of it), and the new space gets its own copy  |
-| Someone else's, a joined member of the new team                                                | The new space gets its own copy; theirs stays in their My Work                                    |
-| Anyone else's                                                                                  | Nothing: it stays where it is, and the file keeps serving it by its placement grant               |
-| The new gallery already holds the same bytes                                                   | That one is used and no copy is made; the one left with no use leaves the old gallery if it would have moved |
+| The picture the moved file holds                                                                | What happens                                                                                                 |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| In the My Work it leaves, and used by nothing outside the new space                             | It moves: the same picture, the same id, in the new gallery                                                  |
+| In the My Work it leaves, and used by anything outside the new space                            | The new space gets its own copy; the original stays for the files left behind                                |
+| In the team it leaves, having come there with a file, and used by nothing outside the new space | It moves on with the file, so undoing a move puts it back                                                    |
+| In the team it leaves, uploaded there                                                           | The team keeps it (only its admins take pictures out of it), and the new space gets its own copy             |
+| Someone else's, a joined member of the new team                                                 | The new space gets its own copy; theirs stays in their My Work                                               |
+| Anyone else's                                                                                   | Nothing: it stays where it is, and the file keeps serving it by its placement grant                          |
+| The new gallery already holds the same bytes                                                    | That one is used and no copy is made; the one left with no use leaves the old gallery if it would have moved |
 
 "Used" is any confirmed or unconfirmed reference, in any app: another file, a liveplanner plan, a Library item (which
 therefore keeps its picture, the file taking a copy), or a document the index doesn't know. Everything the file keeps
@@ -192,8 +192,8 @@ the daily run reads the same list, so a call that never came costs little.
 
 **Safe to repeat and to stop halfway.** The order is always: store the copy, point the file at it, then let the old one
 go. A run cut short leaves at most a copy nothing uses yet, which the next run finds by its bytes and uses. The place in
-the list moves on only after a page is settled. A picture that keeps failing is tried again for two days, then left as it
-is: in its old gallery, still shown by the file.
+the list moves on only after a page is settled. A picture that keeps failing holds nothing else up: it is tried again for
+two days, then left as it is: in its old gallery, still shown by the file.
 
 **Letting go.** A picture that would have moved but was not needed (the new space already had it, or a move was undone and
 the copy made for it is no use) leaves its gallery and its storage figure at once, and its bytes are kept for 30 days: a

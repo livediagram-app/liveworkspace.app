@@ -93,7 +93,11 @@ async function followMoves(
 ): Promise<MovesOutcome> {
   const out: MovesOutcome = { moved: 0, copied: 0, more: false };
   let after: Cursor = { at: state.after_at, id: state.after_id };
+  let kept = after;
   let kicks: number | null = state.kicks;
+  // A page with a picture that failed lately: what follows it is settled all the same, but the place kept stays before
+  // it, so the next run tries it again.
+  let retry = false;
   while (kicks !== null) {
     for (;;) {
       const page = await movesAfter(doors, after);
@@ -103,12 +107,14 @@ async function followMoves(
       out.copied += done.copied;
       if (done.more) return { ...out, more: true };
       if (done.stopped) return out;
-      if (done.failed > 0 && page.next.at > Date.now() - RETRY_MS) return out;
+      const newest = page.moves.at(-1)?.at ?? 0;
+      retry ||= done.failed > 0 && newest > Date.now() - RETRY_MS;
       after = page.next;
+      if (!retry) kept = after;
       await env.MEDIA_DB.prepare(
         'UPDATE picture_moves SET after_at = ?, after_id = ?, lease_until = ? WHERE id = 1',
       )
-        .bind(after.at, after.id, Date.now() + LEASE_MS)
+        .bind(kept.at, kept.id, Date.now() + LEASE_MS)
         .run();
       if (!page.more) break;
     }
@@ -146,9 +152,15 @@ export async function runMoves(
 }
 
 /** `POST /app/moves`: the index's word that files moved. */
-export async function handleMoves(env: Env): Promise<Response> {
+export async function handleMoves(
+  env: Env,
+  defer: (work: Promise<unknown>) => void,
+): Promise<Response> {
   if (!env.MEDIA) return unavailable();
-  return json({ more: (await runMoves(env)).more });
+  const work = runMoves(env);
+  // It finishes even if the index stops waiting for it.
+  defer(work);
+  return json({ more: (await work).more });
 }
 
 export type WalkOutcome =

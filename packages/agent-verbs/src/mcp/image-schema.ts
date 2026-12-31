@@ -97,9 +97,7 @@ export const deleteImageShape = <A extends string>(file: FileArg<A>) => ({
   force: z
     .boolean()
     .optional()
-    .describe(
-      'true: remove a picture even while items place it. Default false: it is kept, in_use.',
-    ),
+    .describe('true: remove a picture even while items place it. Default: it is kept.'),
 });
 
 const imageUse = z.object({

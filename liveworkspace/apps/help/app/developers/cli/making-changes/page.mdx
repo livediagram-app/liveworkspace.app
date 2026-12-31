@@ -391,6 +391,7 @@ The CLI has no permanent delete for a whole <Noun />, <NotFor app="livesites">an
 livediagram image ls                 # your pictures: id, pixels, size, name
 livediagram image add chart.png      # a PNG, JPEG, WebP or GIF up to 10 MB, or a public https URL
 livediagram image rm 3f9c2a1e        # kept, and named where it is used, unless --force
+livediagram image add chart.png --for Roadmap  # into the space Roadmap is in; image ls --for lists it
 ```
 
 </AppNote>
@@ -401,6 +402,7 @@ livediagram image rm 3f9c2a1e        # kept, and named where it is used, unless 
 livedocuments image ls                 # your pictures: id, pixels, size, name
 livedocuments image add chart.png      # a PNG, JPEG, WebP or GIF up to 10 MB, or a public https URL
 livedocuments image rm 3f9c2a1e        # kept, and named where it is used, unless --force
+livedocuments image add chart.png --for Roadmap  # into the space Roadmap is in; image ls --for lists it
 ```
 
 </AppNote>
@@ -411,6 +413,7 @@ livedocuments image rm 3f9c2a1e        # kept, and named where it is used, unles
 livedesign image ls                 # your pictures: id, pixels, size, name
 livedesign image add chart.png      # a PNG, JPEG, WebP or GIF up to 10 MB, or a public https URL
 livedesign image rm 3f9c2a1e        # kept, and named where it is used, unless --force
+livedesign image add chart.png --for Roadmap  # into the space Roadmap is in; image ls --for lists it
 ```
 
 </AppNote>
@@ -421,6 +424,7 @@ livedesign image rm 3f9c2a1e        # kept, and named where it is used, unless -
 livesites image ls                 # your pictures: id, pixels, size, name
 livesites image add chart.png      # a PNG, JPEG, WebP or GIF up to 10 MB, or a public https URL
 livesites image rm 3f9c2a1e        # kept, and named where it is used, unless --force
+livesites image add chart.png --for Roadmap  # into the space Roadmap is in; image ls --for lists it
 ```
 
 </AppNote>
@@ -435,7 +439,7 @@ livesites image rm 3f9c2a1e        # kept, and named where it is used, unless --
 
 <NotFor app="liveplanner">
 
-`image add` prints the id <Per livesites="a section's picture takes" all={<>an image element's <code>imageId</code> takes</>} />; uploading the same picture again gives back the one you already have. There is no Trash for pictures.
+`image add` prints the id <Per livesites="a section's picture takes" all={<>an image element's <code>imageId</code> takes</>} />; uploading the same picture again gives back the one you already have. A picture goes to your own gallery (My Work) unless `--for` names the file it is for, and each command prints which. `image ls --space <id>` lists one space's pictures, and `image rm --space <id>` removes them if you are its admin. There is no Trash for pictures.
 
 </NotFor>
 

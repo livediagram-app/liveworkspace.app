@@ -39,7 +39,9 @@ describe('the names a copy takes', () => {
     expect((await copiedPictureNames(media, 'doc', [])).text(A)).toBe(A);
     expect(media.held).not.toHaveBeenCalled();
     expect((await copiedPictureNames(null, 'doc', [A])).ids([A])).toEqual([A]);
-    const refused = { held: async () => ({ ok: false as const, status: 503, body: { error: 'down' } }) };
+    const refused = {
+      held: async () => ({ ok: false as const, status: 503, body: { error: 'down' } }),
+    };
     expect((await copiedPictureNames(refused, 'doc', [A])).text(A)).toBe(A);
     const thrown = {
       held: async () => {

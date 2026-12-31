@@ -248,12 +248,12 @@ liveplanner plan serves by its own grants (`card_image_grants`), which name no t
 `src/picture-moves/`: `run.ts` (the runs), `settle.ts` (what happens to each picture), `place.ts` (the writes),
 `ask.ts` (the index and accounts), `held.ts` (what a document holds). Migration `0010_picture_moves.sql`:
 
-| Store                      | Columns                                                                                                                                                                           |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `moved_refs`               | `document`, `image_id` (PK): what the document's content names; `held_id`: the picture it holds                                                                            |
-| `picture_moves` (one row)  | `after_at`, `after_id`: the last move settled; `lease_until`, `kicks`: the one run at a time; `walk_started_at`, `walk_cursor`, `walk_finished_at`: the one-time walk              |
-| `images.arrived_at`        | When it came to this gallery with a file; null for an upload                                                                                                                      |
-| `images.left_at`           | When it was let go: its `owner` is then `left:<gallery>`, so no gallery, total or dedupe sees it. Reads answer the gallery itself as its owner                                     |
+| Store                     | Columns                                                                                                                                                               |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `moved_refs`              | `document`, `image_id` (PK): what the document's content names; `held_id`: the picture it holds                                                                       |
+| `picture_moves` (one row) | `after_at`, `after_id`: the last move settled; `lease_until`, `kicks`: the one run at a time; `walk_started_at`, `walk_cursor`, `walk_finished_at`: the one-time walk |
+| `images.arrived_at`       | When it came to this gallery with a file; null for an upload                                                                                                          |
+| `images.left_at`          | When it was let go: its `owner` is then `left:<gallery>`, so no gallery, total or dedupe sees it. Reads answer the gallery itself as its owner                        |
 
 1. `POST /app/moves` (`X-Media-App: index`, `Bearer INDEX_KEY_MEDIA`) adds to `kicks` and takes the lease (60 s, renewed
    a page) or answers `{ more: false }` when a run holds it. The run frees the lease only if `kicks` is what it last
