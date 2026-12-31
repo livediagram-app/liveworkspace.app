@@ -64,6 +64,30 @@ test('an outsider learns nothing, not even a name', async ({ page, browser }) =>
   await outsider.page.context().close();
 });
 
+test('a pass with a password opens only for whoever has it', async ({ page, browser }) => {
+  const owner = await signIn(page, someone('Sam', 'Okafor'));
+  const { id } = await madePerson(owner);
+  const code = await link(owner, id, 'view');
+  const set = await owner('PUT', `index/items/${id}/share-password`, { password: 'open sesame' });
+  expect(set.status).toBe(200);
+
+  const guest = await apart(browser, someone('Ada', 'Lind'));
+  const closed = await guest.api('GET', `persons/${id}`, undefined, { 'X-Share-Code': code });
+  expect(closed.status).toBeGreaterThan(399);
+  expect(JSON.stringify(closed.body)).not.toContain('Robin');
+
+  await guest.page.goto(`/person/shared?s=${code}`);
+  const box = guest.page.locator('input[type="password"]');
+  await box.fill('open says me');
+  await box.press('Enter');
+  await expect(guest.page.getByRole('alert').first()).toBeVisible();
+  expect(await guest.page.content()).not.toContain('Robin Vale');
+  await box.fill('open sesame');
+  await box.press('Enter');
+  await expect(guest.page.getByRole('main').getByText('Ready for more').first()).toBeVisible();
+  await guest.page.context().close();
+});
+
 test('a link’s page names nobody before it is opened', async ({ page, browser }) => {
   const owner = await signIn(page, someone('Sam', 'Okafor'));
   const { id } = await madePerson(owner);
