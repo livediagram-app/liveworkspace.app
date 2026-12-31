@@ -7,7 +7,7 @@ import { OFFLINE_ART_CSS, OfflineActionArt } from './OfflineActionArt';
 
 afterEach(cleanup);
 
-const VERBS = ['delete', 'sync', 'move', 'archive'] as const;
+const VERBS = ['delete', 'sync', 'move', 'archive', 'unarchive'] as const;
 const sheet = (c: HTMLElement) => c.querySelector<SVGGElement>('[data-part="sheet"]')!;
 const badge = (c: HTMLElement) => c.querySelector('[data-badge]')?.getAttribute('data-badge');
 
@@ -46,7 +46,9 @@ describe('OfflineActionArt', () => {
     (verb) => {
       const { container } = render(<OfflineActionArt scene={verb} phase="done" />);
       expect(sheet(container).dataset.sheet).toBe('end');
-      expect(sheet(container).style.opacity).toBe(verb === 'move' ? '1' : '0');
+      expect(sheet(container).style.opacity).toBe(
+        verb === 'move' || verb === 'unarchive' ? '1' : '0',
+      );
       expect(badge(container)).toBe('tick');
       // No shadow left where the sheet rested.
       expect(container.querySelector('[data-part="shadow"]')).toBeNull();
@@ -57,6 +59,22 @@ describe('OfflineActionArt', () => {
     const { container } = render(<OfflineActionArt scene={verb} phase="stopped" />);
     expect(sheet(container).dataset.sheet).toBe('start');
     expect(badge(container)).toBe('mark');
+  });
+
+  it('starts Bring Back in the open box and ends out of it, the lid closed', () => {
+    const lid = (phase: 'rest' | 'working' | 'done' | 'stopped') => {
+      const { container } = render(<OfflineActionArt scene="unarchive" phase={phase} />);
+      const { style } = container.querySelector<SVGGElement>('[data-part="lid"]')!;
+      const seen = [style.transform, style.getPropertyValue('--ofa-lid')];
+      cleanup();
+      return seen;
+    };
+    const open = 'translate(12px, -20px) rotate(12deg)';
+    expect(lid('rest')).toEqual([open, '']);
+    expect(lid('stopped')).toEqual([open, '']);
+    expect(lid('working')).toEqual([open, 'ofa-unarchive-lid']);
+    expect(lid('done')).toEqual(['', '']);
+    expect(OFFLINE_ART_CSS).toContain('@keyframes ofa-unarchive{');
   });
 
   it('shows where a moving item was, while it moves and once it has', () => {

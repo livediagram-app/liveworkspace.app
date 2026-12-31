@@ -282,6 +282,25 @@ export function setThisBrowserArchived(
   );
 }
 
+/** Bring Back for one archived in this browser: out of Offline's Archive to the root of its Files, in one write. One not
+ *  archived (brought back already) is left as it is. False when it isn't so after, as `setThisBrowserArchived`. */
+export function bringBackThisBrowserItem(
+  app: App,
+  id: string,
+  store: Storage | null = storage(),
+): boolean {
+  const was = readThisBrowserStore(app, store);
+  const item = was.items.find((i) => i.id === id);
+  if (!item) return false;
+  if (!item.archivedAt) return true;
+  const { archivedAt: _mark, folderId: _folder, ...live } = item;
+  return writeThisBrowserStore(
+    app,
+    { ...was, items: was.items.map((i) => (i.id === id ? live : i)) },
+    store,
+  );
+}
+
 /** Whether this browser holds `id` archived: an editor asks before it opens one of its own. */
 export function isThisBrowserArchived(app: App, id: string, store: Storage | null = storage()) {
   return Boolean(readThisBrowser(app, store).find((i) => i.id === id)?.archivedAt);
