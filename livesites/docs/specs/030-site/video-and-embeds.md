@@ -291,6 +291,10 @@ warns; on a live page YouTube's and Vimeo's players say so by message. A YouTube
 files it takes the file's link and needs `make_public: true`, said in as many words, and the person it acts for must
 be allowed to share it: the index makes the site link as them. The site's AI (Describe It) never makes one.
 
+- **One link, used again.** Adding a file the site already holds with the same tab choice, by an agent or in Embed File,
+  keeps that site link if it still stands, instead of making another. Who may add it, and `make_public`, are asked as
+  for a new one.
+
 ## Share roles
 
 Only an Editor adds, changes or removes a video or an embed, or stops sharing a file. A Participant and a Viewer see them.

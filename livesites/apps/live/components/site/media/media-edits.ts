@@ -5,6 +5,8 @@ import type { SiteMediaFound } from '@livesites/api-schema';
 import {
   findNode,
   sectionRoot,
+  heldFileCodes,
+  standingSiteLink,
   type MediaMode,
   type NodeProps,
   type Site,
@@ -72,7 +74,10 @@ export function withPage(
   };
 }
 
-type Sharing = Pick<IndexClient, 'createShareLink' | 'revokeShareLink' | 'updateShareLink'>;
+type Sharing = Pick<
+  IndexClient,
+  'createShareLink' | 'listShareLinks' | 'revokeShareLink' | 'updateShareLink'
+>;
 
 export const SHARE_WORDS = {
   notAllowed: 'Ask someone who can share this file to add it.',
@@ -89,23 +94,29 @@ export function shareErrorWords(error: unknown): string {
   return SHARE_WORDS.failed;
 }
 
-/** A file chosen in the Embed File window, as an embed on `siteId`: its site link is made here. Throws when the
- *  person may not share it. */
+/** A file chosen in the Embed File window, as an embed on `siteId`: the site link `site` already holds for it with
+ *  this tab choice while it stands, else one made here. Throws when the person may not share it: listing a file's
+ *  links is refused to whoever may not make one. */
 export async function embedOfFile(
   choice: LiveEmbedChoice,
   siteId: string,
   client: Sharing,
+  site?: Site | null,
 ): Promise<FileEmbed> {
   const { app, itemId } = choice.liveItem;
-  const { link } = await client.createShareLink(itemId, {
-    siteId,
-    ...(choice.liveTab ? { tabId: choice.liveTab.id } : {}),
-  });
+  const tabId = choice.liveTab?.id ?? null;
+  const held = heldFileCodes(site, itemId, tabId);
+  const standing = held.length
+    ? standingSiteLink((await client.listShareLinks(itemId)).links, held, siteId, tabId)
+    : null;
+  const code =
+    standing ??
+    (await client.createShareLink(itemId, { siteId, ...(tabId ? { tabId } : {}) })).link.code;
   return {
     kind: 'file',
     app,
     itemId,
-    code: link.code,
+    code,
     // Never its title, which is only what a person types: a page asks for the name itself (render-media.ts).
     name: choice.liveName,
     ...(choice.livePoster ? { poster: choice.livePoster } : {}),

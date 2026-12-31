@@ -16,9 +16,17 @@ const index = () => ({
     item: { id: 'plan-1', app: 'liveplanner', title: 'Launch Plan' },
   })),
   createShareLink: vi.fn(async () => ({ link: { code: 'SITECODE' } })),
+  listShareLinks: vi.fn(async () => ({
+    links: [{ code: 'SITECODE', level: 'view', tabId: null as string | null, siteId: 'site-1' }],
+  })),
 });
-const find = (changes: SiteChange[], idx: unknown) =>
-  findAgentMedia(changes, { siteId: 'site-1', index: idx as never });
+/** A saved site already embedding the plan under `code`. */
+const holding = (code: string) =>
+  ({
+    sections: [{ root: { props: { embed: { kind: 'file', itemId: 'plan-1', code } } } }],
+  }) as never;
+const find = (changes: SiteChange[], idx: unknown, site?: never) =>
+  findAgentMedia(changes, { siteId: 'site-1', index: idx as never, site: async () => site });
 const set = (more: object = {}): SiteChange => ({
   op: 'set_media',
   section: '@new',
@@ -52,6 +60,65 @@ describe('one of our own files', () => {
       refusal: { code: 'media_not_shareable' },
       made: [],
     });
+  });
+});
+
+describe('a file the site already embeds', () => {
+  const held = holding('SITECODE');
+  const codeOf = (out: Awaited<ReturnType<typeof find>>, at: number) =>
+    'media' in out ? (out.media.get(at) as { embed: { code: string } }).embed.code : out.refusal;
+
+  it('keeps its link in a later call, making none', async () => {
+    const idx = index();
+    const out = await find([set({ make_public: true })], idx, held);
+    expect(codeOf(out, 0)).toBe('SITECODE');
+    expect(idx.createShareLink).not.toHaveBeenCalled();
+    expect(out.made).toEqual([]);
+  });
+
+  it('makes one link for the same file twice in one call', async () => {
+    const idx = index();
+    const out = await find([set({ make_public: true }), set({ make_public: true })], idx);
+    expect([codeOf(out, 0), codeOf(out, 1)]).toEqual(['SITECODE', 'SITECODE']);
+    expect(idx.createShareLink).toHaveBeenCalledTimes(1);
+    expect(out.made).toEqual(['SITECODE']);
+  });
+
+  it.each([
+    ['another tab', { tab: 'tab-1' }, null],
+    ['a stopped link', {}, []],
+    ['another site’s link', {}, [{ code: 'SITECODE', level: 'view', tabId: null, siteId: 's2' }]],
+  ])('gets a new link for %s', async (_, more, links) => {
+    const idx = index();
+    if (links) idx.listShareLinks.mockResolvedValue({ links });
+    idx.createShareLink.mockResolvedValue({ link: { code: 'NEWCODE' } });
+    const out = await find([set({ make_public: true, ...more })], idx, held);
+    expect(codeOf(out, 0)).toBe('NEWCODE');
+    expect(out.made).toEqual(['NEWCODE']);
+  });
+
+  it('is still refused for someone who may not share it, in the same words', async () => {
+    const idx = index();
+    idx.listShareLinks.mockRejectedValue(new IndexError(403, 'forbidden'));
+    expect(await find([set({ make_public: true })], idx, held)).toMatchObject({
+      refusal: { code: 'media_not_shareable', message: expect.stringContaining("can't be shared") },
+      made: [],
+    });
+    expect(idx.createShareLink).not.toHaveBeenCalled();
+  });
+
+  it('still needs make_public', async () => {
+    const idx = index();
+    expect(await find([set()], idx, held)).toMatchObject({
+      refusal: { code: 'media_needs_public' },
+    });
+    expect(idx.listShareLinks).not.toHaveBeenCalled();
+  });
+
+  // A kept link is not in `made`, which is all a refused write takes back.
+  it('leaves a kept link out of what a refused call takes back', async () => {
+    const out = await find([set({ make_public: true }), set({ url: 'nope' })], index(), held);
+    expect(out).toMatchObject({ refusal: { code: 'media_invalid', change: 1 }, made: [] });
   });
 });
 

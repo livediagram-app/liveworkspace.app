@@ -23,6 +23,7 @@ const file: FileEmbed = {
 };
 const client = () => ({
   createShareLink: vi.fn(async () => ({ link: { code: 'SITECODE' } })) as never,
+  listShareLinks: vi.fn(async () => ({ links: [] })) as never,
   revokeShareLink: vi.fn(async () => undefined) as never,
   updateShareLink: vi.fn(async () => ({})) as never,
 });
@@ -41,6 +42,29 @@ describe('a file on a site', () => {
     );
     expect(c.createShareLink).toHaveBeenCalledWith('plan-1', { siteId: 'site-1', tabId: 'tab-1' });
     expect(embed).toMatchObject({ code: 'SITECODE', tab: { id: 'tab-1' } });
+  });
+
+  it('keeps the link the site already holds for it, while it stands', async () => {
+    const c = client();
+    const site = { sections: [{ root: { props: { embed: file } } }] } as never;
+    const choice = {
+      liveItem: { app: 'liveplanner', itemId: 'plan-1' },
+      liveName: 'Launch Plan',
+      liveTab: { id: 'tab-1', name: 'Board' },
+    };
+    const listed = { code: 'SITECODE', level: 'view', tabId: 'tab-1', siteId: 'site-1' };
+    c.listShareLinks = vi.fn(async () => ({ links: [listed] })) as never;
+    expect((await embedOfFile(choice as never, 'site-1', c, site)).code).toBe('SITECODE');
+    expect(c.createShareLink).not.toHaveBeenCalled();
+
+    c.listShareLinks = vi.fn(async () => ({ links: [] })) as never;
+    await embedOfFile(choice as never, 'site-1', c, site);
+    expect(c.createShareLink).toHaveBeenCalledTimes(1);
+
+    c.listShareLinks = vi.fn(async () => {
+      throw new IndexError(403, 'forbidden');
+    }) as never;
+    await expect(embedOfFile(choice as never, 'site-1', c, site)).rejects.toThrow();
   });
 
   it('stops being shared at once, and keeps no code or picture', async () => {

@@ -3,6 +3,7 @@
 import type { SiteChange } from '@livesites/api-schema';
 import { parseSiteRequest } from '@livesites/edit-operations';
 import { submitSite } from '../changesets/site';
+import { readStoredTab } from '../changesets/stored-tab';
 import { findAgentMedia } from '../site-media/agent';
 import { indexFor } from '../index-service';
 import { handleAgentEdit } from './agent-edit-route';
@@ -15,7 +16,11 @@ export const handleTabSite = (ctx: SiteRouteContext, id: string, tabId: string) 
     submit: async (args, { changes }) => {
       // Links to videos, websites and our own files are read first, as the person the agent acts for.
       const index = indexFor(ctx.env, grantCallerOf(ctx));
-      const found = await findAgentMedia(changes, { siteId: id, index });
+      const found = await findAgentMedia(changes, {
+        siteId: id,
+        index,
+        site: async () => (await readStoredTab(ctx.env, id, tabId))?.tab.site,
+      });
       const result =
         'refusal' in found
           ? {

@@ -5,7 +5,7 @@
 import dynamic from 'next/dynamic';
 import { useId, useState } from 'react';
 import { Button } from '@livesites/ui';
-import { isEmbedApp, type NodeProps } from '@livesites/design/site';
+import { isEmbedApp, type NodeProps, type Site } from '@livesites/design/site';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import {
@@ -34,6 +34,7 @@ export const FILE_LINE = 'Publishing lets every visitor see it, for looking only
 export function AddEmbedDialog({
   ownerId,
   siteId,
+  site,
   props,
   choosing = false,
   onAdd,
@@ -41,6 +42,8 @@ export function AddEmbedDialog({
 }: {
   ownerId: string | null;
   siteId: string | null;
+  /** The site as it stands, whose link on a file is used again. */
+  site?: Site | null;
   props: NodeProps;
   /** Opened straight on the person's files (Replace on a file). */
   choosing?: boolean;
@@ -64,7 +67,10 @@ export function AddEmbedDialog({
     setBusy(true);
     setFailed(null);
     try {
-      onAdd({ media: 'embed', embed: await embedOfFile(await choose(), siteId, indexClient) });
+      onAdd({
+        media: 'embed',
+        embed: await embedOfFile(await choose(), siteId, indexClient, site),
+      });
     } catch (error) {
       setFailed(shareErrorWords(error));
       setBusy(false);

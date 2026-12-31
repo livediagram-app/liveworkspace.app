@@ -31,6 +31,7 @@ export function MediaDialogs() {
       key={key}
       ownerId={ownerId}
       siteId={ctx?.siteId ?? null}
+      site={site}
       props={node.props}
       choosing={!!at.choosing}
       onAdd={add}

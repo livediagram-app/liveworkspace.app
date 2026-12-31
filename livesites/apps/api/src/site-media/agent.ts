@@ -4,14 +4,19 @@
 // (`make_public`). An agent never hands the site a share code: the one it pastes is used to find the file, and dropped.
 import { IndexError, type IndexClient } from '@liveworkspace/index-client';
 import type { SiteChange, SiteRefusal } from '@livesites/api-schema';
-import { isEmbedApp } from '@livesites/design/site';
+import { heldFileCodes, isEmbedApp, standingSiteLink, type Site } from '@livesites/design/site';
 import type { FoundMedia } from '@livesites/edit-operations';
 import { lookUpMedia, type LookupOptions } from './lookup';
 
 type Deps = {
   siteId: string;
   /** The index as the agent's person; null when this deployment has none. */
-  index: Pick<IndexClient, 'resolveShare' | 'getItem' | 'createShareLink'> | null;
+  index: Pick<
+    IndexClient,
+    'resolveShare' | 'getItem' | 'createShareLink' | 'listShareLinks'
+  > | null;
+  /** The site as it is saved, read only for a file. */
+  site: () => Promise<Site | undefined>;
   web?: LookupOptions;
 };
 
@@ -21,6 +26,29 @@ export const AGENT_MEDIA_MAX = 10;
 const refuse = (code: SiteRefusal['code'], message: string, change: number) => ({
   refusal: { code, message, change } as SiteRefusal,
 });
+
+/** The site's link on the file: the one it already holds with this tab choice (in its saved data, or made earlier in
+ *  this call) while the index still lists it, else a new one, put in `made`. Listing the links is refused to whoever may
+ *  not make one, so keeping one asks who is asking all the same. */
+async function siteLinkFor(
+  itemId: string,
+  tabId: string | null,
+  { siteId, index, site }: Deps & { index: NonNullable<Deps['index']> },
+  made: string[],
+): Promise<string> {
+  const codes = [...heldFileCodes(await site(), itemId, tabId), ...made];
+  if (codes.length) {
+    const { links } = await index.listShareLinks(itemId);
+    const standing = standingSiteLink(links, codes, siteId, tabId);
+    if (standing) return standing;
+  }
+  const { link } = await index.createShareLink(itemId, {
+    siteId,
+    ...(tabId ? { tabId } : {}),
+  });
+  made.push(link.code);
+  return link.code;
+}
 
 async function fileOf(
   c: Extract<SiteChange, { op: 'set_media' }>,
@@ -43,18 +71,14 @@ async function fileOf(
         `"${item.title}" would become public: anyone who visits the site can see it. Ask the person, then give make_public: true.`,
         at,
       );
-    const { link } = await index.createShareLink(item.id, {
-      siteId: deps.siteId,
-      ...(c.tab ? { tabId: c.tab } : {}),
-    });
-    made.push(link.code);
+    const code = await siteLinkFor(item.id, c.tab ?? null, { ...deps, index }, made);
     return {
       media: {
         embed: {
           kind: 'file',
           app: item.app,
           itemId: item.id,
-          code: link.code,
+          code,
           ...(item.title ? { name: item.title } : {}),
           ...(c.tab ? { tab: { id: c.tab, name: '' } } : {}),
         },
