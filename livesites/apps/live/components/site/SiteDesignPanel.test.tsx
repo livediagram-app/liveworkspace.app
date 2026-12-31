@@ -45,7 +45,7 @@ function siteWith(variant: string, content: SectionContent): Site {
 }
 const rootOf = (id = 'mine') => now.sections.find((s) => s.id === id)!.root;
 const find = (is: (n: SiteNode) => boolean) => [...walkNodes(rootOf())].find(is)!;
-const select = (sectionId: string, nodeId: string | null = null) =>
+const select = (sectionId: string, nodeId?: string) =>
   act(() => setSiteEditor({ selection: { sectionId, nodeId } }));
 const group = (title: string) => document.querySelector(`[data-panel-section="${title}"]`);
 
