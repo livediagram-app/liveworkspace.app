@@ -172,6 +172,14 @@ describe('word of a change', () => {
     expect(told().map((t) => t.body)).toEqual([{ source: folder.id }]);
   });
 
+  it('goes without a chain that does not read', async () => {
+    const { site, doc } = await world();
+    await watch(site.id, [{ source: doc.id, author: 'user_ada' }]);
+    h.db.sql.prepare("UPDATE site_sources SET chain = 'nonsense', chain_at = ?").run(Date.now());
+    await signalSiteSources(h.db.env, doc.id);
+    expect(told().map((t) => t.body)).toEqual([{ source: doc.id }]);
+  });
+
   it('is not for a site put away', async () => {
     const { site, doc } = await world();
     await watch(site.id, [{ source: doc.id, author: 'user_ada' }]);
@@ -234,6 +242,15 @@ describe('an author read', () => {
       createGrantVerifier({ jwksUrl: 'https://x/jwks', audience, keys: createLocalJWKSet(jwks) });
     expect(await verify('livedocuments')(jwt)).toMatchObject({ item: doc.id, level: 'view' });
     expect(await verify('liveknowledge')(jwt)).toBeNull();
+  });
+
+  it('is through a link where that is how the author opens it, and stops with the link', async () => {
+    const { ada, ben, site, bens } = await world();
+    const code = await share(ben.auth, bens.id, ada.auth);
+    const { grant: jwt } = await body<{ grant: string }>(await read(site.id, grant(bens.id)));
+    expect(decodeJwt(jwt)).toMatchObject({ item: bens.id, level: 'view' });
+    await call(`/share/${code}`, { method: 'DELETE', auth: ben.auth });
+    expect((await read(site.id, grant(bens.id))).status).toBe(404);
   });
 
   it('is livesites’ alone, for its own site', async () => {
