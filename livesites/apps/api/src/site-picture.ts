@@ -150,7 +150,7 @@ async function picturesOf(
       ...(reads.limits.maxBytesPerImage ? { maxBytes: reads.limits.maxBytesPerImage } : {}),
     });
     if (!got) why.set(address, 'its address did not answer with a picture in time');
-    return got ? (got.slice().buffer as ArrayBuffer) : null;
+    return got ? got.slice().buffer : null;
   };
   const read = await embedImages(
     wanted,

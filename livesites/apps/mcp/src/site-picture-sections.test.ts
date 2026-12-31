@@ -173,7 +173,8 @@ describe('a picture on the page', () => {
   it('is a labelled block saying why when it can’t be drawn', () => {
     const { svg, notDrawn } = at('phone', { missing: 'it is too large to draw here' });
     expect(notDrawn).toEqual(['"A loaf": it is too large to draw here']);
-    expect(svg).toContain('stroke-dasharray="8 6"');
+    // In colours of its own, so it reads on a section whose words and ground are both light.
+    expect(svg).toMatch(/fill="#f4f4f5" stroke="#3f3f46"[^>]*stroke-dasharray="8 6"/);
     expect(svg).not.toContain('<image');
   });
 });

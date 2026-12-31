@@ -14,7 +14,7 @@ export type FontFace = {
   glyph(code: number): number;
   advance(glyph: number): number;
   kern(left: number, right: number): number;
-  joined: Substitutions['joined'];
+  joined(glyphs: readonly number[], at: number): { glyph: number; count: number } | null;
   /** The glyph's contours: points in font units, y up. */
   contours(glyph: number): Contour[];
 };
@@ -204,7 +204,7 @@ function parseFont(bytes: Uint8Array): FontFace | null {
     ascent: v.getInt16(typo ? at('OS/2') + 68 : at('hhea') + 4),
     descent: -v.getInt16(typo ? at('OS/2') + 70 : at('hhea') + 6),
     glyph: (code) => swaps.one(glyphOf(code)),
-    joined: swaps.joined,
+    joined: (glyphs, i) => swaps.joined(glyphs, i),
     advance: (g) => v.getUint16(at('hmtx') + Math.min(g, metrics - 1) * 4),
     kern,
     contours: (g) => contours(g),

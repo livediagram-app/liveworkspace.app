@@ -21,6 +21,9 @@ const PLACEHOLDER = '#757575';
 /** How many rings stand for a soft shadow's blur. */
 const SHADOW_RINGS = 5;
 const NOTE_SIZE = 14;
+// A labelled block's own colours: it has to read on whatever the section's are.
+const NOTE_GROUND = '#f4f4f5';
+const NOTE_INK = '#3f3f46';
 
 const fillOf = (c: Rgba, attr = 'fill') =>
   `${attr}="${hexOf(c)}"${c.a < 1 ? ` ${attr}-opacity="${n2(c.a)}"` : ''}`;
@@ -240,9 +243,9 @@ export function createPaint(
     if (a.w < 1 || a.h < 1 || outside(a)) return '';
     const type = { ...s.type, size: NOTE_SIZE, weight: 600, spacing: 0, italic: false };
     const note = { ...s, type } as Style;
-    const colour = fillOf(s.colour);
+    const colour = `fill="${NOTE_INK}"`;
     const out = [
-      `<rect x="${n2(a.x + 1)}" y="${n2(a.y + 1)}" width="${n2(Math.max(0, a.w - 2))}" height="${n2(Math.max(0, a.h - 2))}" ${fillOf({ ...s.colour, a: 0.06 })} ${fillOf({ ...s.colour, a: 0.45 }, 'stroke')} stroke-width="2" stroke-dasharray="8 6"/>`,
+      `<rect x="${n2(a.x + 1)}" y="${n2(a.y + 1)}" width="${n2(Math.max(0, a.w - 2))}" height="${n2(Math.max(0, a.h - 2))}" fill="${NOTE_GROUND}" stroke="${NOTE_INK}" stroke-width="2" stroke-dasharray="8 6"/>`,
     ];
     const line = NOTE_SIZE * 1.4;
     let y = a.y + a.h / 2 - ((lines.length - 1) * line) / 2 + NOTE_SIZE * 0.35;
@@ -429,13 +432,9 @@ const overlap = (a: Area, b: Area): Area => {
 /** An `object-position` for the room over: a share of it across and down. */
 function placeOf(value: string | undefined, dx: number, dy: number): { x: number; y: number } {
   const words = (value ?? '50% 50%').split(/\s+/);
-  let [x, y] = [0.5, 0.5];
-  if (words.length === 1 && words[0] === 'top') y = 0;
-  else {
-    const share = (w: string | undefined) => (w?.endsWith('%') ? parseFloat(w) / 100 : 0.5);
-    [x, y] = [share(words[0]), share(words[1])];
-  }
-  return { x: dx * x, y: dy * y };
+  if (words.length === 1 && words[0] === 'top') return { x: dx / 2, y: 0 };
+  const share = (w: string | undefined) => (w?.endsWith('%') ? parseFloat(w) / 100 : 0.5);
+  return { x: dx * share(words[0]), y: dy * share(words[1]) };
 }
 
 /** What a box holds, back to front: under its words, in the flow, and over it. */

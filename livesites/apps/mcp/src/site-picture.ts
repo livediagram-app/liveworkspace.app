@@ -48,11 +48,12 @@ export async function siteSvg(
   const res = await apiFetch(
     env,
     token,
-    `/sites/${encodeURIComponent(at.siteId)}/tabs/${encodeURIComponent(at.tabId)}/render.svg?${query}`,
+    `/sites/${encodeURIComponent(at.siteId)}/tabs/${encodeURIComponent(at.tabId)}/render.svg?${query.toString()}`,
   );
   if (res.ok) return { svg: await res.text(), facts: sitePictureFacts(res.headers) };
   const body: unknown = await res.json().catch(() => null);
-  const message = typeof body === 'object' && body ? Reflect.get(body, 'message') : undefined;
+  const message: unknown =
+    typeof body === 'object' && body ? Reflect.get(body, 'message') : undefined;
   return { why: typeof message === 'string' ? message : 'the site could not be drawn just now.' };
 }
 

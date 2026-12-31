@@ -81,12 +81,12 @@ const store = (site: Site) => {
   `);
 };
 const render = async (query = '', owner = 'owner') => {
-  const res = (await handleSites(
+  const res = await handleSites(
     makeTestRouteContext('GET', `/api/sites/d1/tabs/t1/render.svg${query}`, {
       env: sql.env,
       owner,
     }),
-  ))!;
+  );
   return { res, svg: await res.clone().text(), facts: sitePictureFacts(res.headers)! };
 };
 

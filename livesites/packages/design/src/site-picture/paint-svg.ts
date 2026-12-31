@@ -59,7 +59,7 @@ export function outlined(svg: string, family: string, setter: Typesetter): strin
         const text = decodeEntities(part);
         const size = parseFloat(at('font-size', own) ?? '');
         // Colours that change part way, or a size it does not say, are the browser's to draw.
-        if (!size || !Number.isFinite(x + y) || attrOf(own, 'fill')) return whole as string;
+        if (!size || !Number.isFinite(x + y) || attrOf(own, 'fill')) return whole;
         if (!text.trim()) continue;
         const weight = at('font-weight', own);
         const type = {
@@ -75,7 +75,7 @@ export function outlined(svg: string, family: string, setter: Typesetter): strin
         const middle = /central|middle/.test(at('dominant-baseline', own) ?? '');
         const from = x - (anchor === 'middle' ? w / 2 : anchor === 'end' ? w : 0);
         const drawn = setter.path(text, from, y + (middle ? (m.ascent - m.descent) / 2 : 0), type);
-        if (drawn === null) return whole as string;
+        if (drawn === null) return whole;
         d += drawn;
         if (!anchor || anchor === 'start') x += w;
       }

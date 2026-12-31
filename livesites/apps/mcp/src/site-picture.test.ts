@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { inflateSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { bytesToBase64 } from '@livesites/api-schema';
 import { createPngRenderer } from '@liveworkspace/render-png';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 import { SITE_TEMPLATES, buildSiteFromTemplate } from '@livesites/templates/site';
@@ -20,26 +21,33 @@ const renderer = createPngRenderer({
 });
 vi.mock('@liveworkspace/mcp-kit/render', () => ({
   svgToPngBase64: async (svg: string) =>
-    Buffer.from((await renderer.renderPng(svg, 1, 2048)).png).toString('base64'),
+    bytesToBase64((await renderer.renderPng(svg, 1, 2048)).png),
 }));
 const { readSiteItem } = await import('./read-site');
+
+/** A PNG's bytes, with its size. */
+function pngOf(base64: string) {
+  const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+  const view = new DataView(bytes.buffer);
+  return { bytes, view, width: view.getUint32(16), height: view.getUint32(20) };
+}
 
 /** The share of a PNG's pixels in neither of its two commonest colours: what is left once a board and a page on it are
  *  taken away, which is all a blank picture holds. */
 function inkOf(base64: string): number {
-  const png = Buffer.from(base64, 'base64');
-  const [width, height] = [png.readUInt32BE(16), png.readUInt32BE(20)];
-  const parts: Buffer[] = [];
-  for (let at = 8; at < png.length; at += 12 + png.readUInt32BE(at))
-    if (png.toString('latin1', at + 4, at + 8) === 'IDAT')
-      parts.push(png.subarray(at + 8, at + 8 + png.readUInt32BE(at)));
-  const raw = inflateSync(Buffer.concat(parts));
+  const { bytes, view, width, height } = pngOf(base64);
+  const parts: number[] = [];
+  for (let at = 8; at < bytes.length; at += 12 + view.getUint32(at))
+    // 'IDAT'
+    if (view.getUint32(at + 4) === 0x49444154)
+      for (const b of bytes.subarray(at + 8, at + 8 + view.getUint32(at))) parts.push(b);
+  const raw = new Uint8Array(inflateSync(Uint8Array.from(parts)));
   const row = width * 4;
-  let above = Buffer.alloc(row);
+  let above = new Uint8Array(row);
   const colours = new Map<number, number>();
   for (let y = 0; y < height; y++) {
     const filter = raw[y * (row + 1)]!;
-    const line = Buffer.from(raw.subarray(y * (row + 1) + 1, (y + 1) * (row + 1)));
+    const line = raw.slice(y * (row + 1) + 1, (y + 1) * (row + 1));
     for (let i = 0; i < row; i++) {
       const a = i >= 4 ? line[i - 4]! : 0;
       const b = above[i]!;
@@ -47,10 +55,10 @@ function inkOf(base64: string): number {
       const p = a + b - c;
       const [pa, pb, pc] = [Math.abs(p - a), Math.abs(p - b), Math.abs(p - c)];
       const paeth = pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
-      line[i] = (line[i]! + [0, a, b, (a + b) >> 1, paeth][filter]!) & 255;
+      line[i] = line[i]! + [0, a, b, (a + b) >> 1, paeth][filter]!;
     }
     for (let i = 0; i < row; i += 4) {
-      const colour = line.readUInt32BE(i);
+      const colour = (line[i]! << 16) | (line[i + 1]! << 8) | line[i + 2]!;
       colours.set(colour, (colours.get(colour) ?? 0) + 1);
     }
     above = line;
@@ -146,8 +154,8 @@ describe('read_site image: true on a site made of sections', () => {
   it('draws at the breakpoint asked for', async () => {
     const at = async (breakpoint?: Breakpoint) => {
       const { image } = await read(breakpoint ? { breakpoint } : {});
-      const png = Buffer.from(image!, 'base64');
-      return png.readUInt32BE(16) / png.readUInt32BE(20);
+      const { width, height } = pngOf(image!);
+      return width / height;
     };
     const [desktop, tablet, phone] = [await at(), await at('tablet'), await at('phone')];
     expect(desktop).toBeGreaterThan(tablet);

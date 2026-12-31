@@ -310,7 +310,8 @@ export function layoutInline(
         above = Math.max(above, rise);
         below = Math.max(below, box.h + px(m.top) + px(m.bottom) - rise);
       }
-    const free = width - line.w;
+    // Words wider than their box start at its edge and run over the far one.
+    const free = Math.max(0, width - line.w);
     let x = align === 'center' ? free / 2 : align === 'end' || align === 'right' ? free : 0;
     const base = y + above;
     const spans = new Map<BoxNode, { from: number; to: number }>();
