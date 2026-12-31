@@ -1,0 +1,50 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { ConnectedFilesScene } from '@/editions/livepeople/components/illustrations/person';
+
+export const metadata = helpMetadata({
+  title: 'Connected Files',
+  description:
+    'Connect the diagrams, plans and docs behind someone’s work to their file in livepeople, and see who can open them.',
+  path: '/help/people/person-files/',
+});
+
+<ArticleLayout path="people/person-files" title="Connected Files" description="Connect diagrams, plans, docs and more to a person. Each file keeps its own sharing, so others only see what they already can." categoryTitle="People" categorySlug="people">
+
+Connect the files that belong to someone's work: a career map, the plan they are leading, the page that says what the next level looks like.
+
+## Connect One
+
+<Step n={1}>
+  Press **Connect File** in the banner or on the Dashboard.
+</Step>
+
+<Step n={2}>
+  Choose the file. You can connect work from livediagram, liveplanner, livedocuments, livedesign,
+  livehuddle, liveknowledge and livesites.
+</Step>
+
+A person can have up to 100 connected files. One person can't be connected to another.
+
+## What Other People See
+
+Connecting a file **shares nothing**. Each file is read with the access of whoever is looking.
+
+<Figure caption="The same connected file for you, and for someone without access to it.">
+  <ConnectedFilesScene />
+</Figure>
+
+- Someone who can open the file sees it live.
+- Someone who can't sees only that they have no access. They do not see what is in it.
+
+To let someone in, share that file from its own app.
+
+## Removing One
+
+Disconnecting takes the file off the person. The file itself is not changed or deleted. If you delete the file, the person keeps its name and nothing to open.
+
+## In an Export
+
+An [exported person](/help/people/export-and-import-a-person/) names their connected files. It never holds what is in them.
+
+</ArticleLayout>

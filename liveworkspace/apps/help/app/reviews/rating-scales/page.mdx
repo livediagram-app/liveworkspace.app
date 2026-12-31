@@ -1,0 +1,42 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { ScaleScene } from '@/editions/livepeople/components/illustrations/reviews';
+
+export const metadata = helpMetadata({
+  title: 'Ratings and Your Own Scale',
+  description:
+    'Use livepeople’s own rating scale for reviews, or make one in your organisation’s words on Pro.',
+  path: '/help/reviews/rating-scales/',
+});
+
+<ArticleLayout path="reviews/rating-scales" title="Ratings and Your Own Scale" description="Rate from 1 to 5, or on Pro set your own scale for a person: 2 to 10 steps, each with your own label." categoryTitle="Reviews" categorySlug="reviews">
+
+A review has one rating. You need to choose it before you can complete the review.
+
+<Figure caption="The scale everyone starts with, and one of your own on Pro.">
+  <ScaleScene />
+</Figure>
+
+## The Scale You Start With
+
+| Rating | Label       |
+| ------ | ----------- |
+| 1      | Well Below  |
+| 2      | Below       |
+| 3      | On Track    |
+| 4      | Strong      |
+| 5      | Outstanding |
+
+livepeople never suggests a rating, and never works one out from catchups. It is yours to decide.
+
+## Use Your Own
+
+On [Pro](/help/people/people-limits/), press **Customise Scale** to match the one your organisation uses. A scale has 2 to 10 steps, each with a label of up to 60 characters. It is set for each person, so an engineer and a designer can be on different ones.
+
+## Old Reviews Do Not Change
+
+Completing a review keeps a copy of the scale it was rated on. Change the scale later and a "4, Strong" from last year still reads as "4, Strong".
+
+If you move back to Free, a scale you already use stays.
+
+</ArticleLayout>

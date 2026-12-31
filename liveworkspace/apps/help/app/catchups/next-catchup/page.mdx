@@ -1,0 +1,42 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { NextCatchupScene } from '@/editions/livepeople/components/illustrations/catchups';
+
+export const metadata = helpMetadata({
+  title: 'The Next Catchup',
+  description:
+    'Plan your next one-to-one in livepeople and see what to bring to it before you start.',
+  path: '/help/catchups/next-catchup/',
+});
+
+<ArticleLayout path="catchups/next-catchup" title="The Next Catchup" description="Plan a day, a time and a length, and the Timeline opens with it and what to bring: reminders, open actions and last time." categoryTitle="Catchups" categorySlug="catchups">
+
+The Timeline opens with your next catchup, so preparing takes a minute.
+
+<Figure caption="The next catchup, ready on the day.">
+  <NextCatchupScene />
+</Figure>
+
+## What to Bring
+
+- **Reminders**: what you told yourself to bring up.
+- **Still Open**: actions that are not done, with what is overdue.
+- **Last Time**: how it went and the headline from your last catchup.
+
+On the day, press **Start Catchup**. All three stay beside you while you write.
+
+## Plan It
+
+Give the next catchup a day, and a time and length if you know them. If you don't plan one, livepeople works out the day from your [rhythm](/help/catchups/rhythm-and-nudges/): the last catchup plus a week, a fortnight or a month.
+
+A planned catchup is a note to yourself. **It does not send an invite**, and the person is not told. Put it in your calendar as you normally would.
+
+## A Reminder the Day Before
+
+A rule can tell you a day before a catchup, which is a good time to read back. See [Automations for People](/help/tools/people-automations/).
+
+## If the Day Passes
+
+A catchup is overdue the day after it was due. Log it with the date you did meet, or plan another day.
+
+</ArticleLayout>

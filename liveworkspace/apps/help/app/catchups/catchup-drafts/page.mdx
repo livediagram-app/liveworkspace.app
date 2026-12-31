@@ -1,0 +1,39 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { DraftScene } from '@/editions/livepeople/components/illustrations/catchups';
+
+export const metadata = helpMetadata({
+  title: 'Drafts',
+  description:
+    'Save a catchup as a draft in livepeople and finish it later. A draft counts for nothing until you finish it.',
+  path: '/help/catchups/catchup-drafts/',
+});
+
+<ArticleLayout path="catchups/catchup-drafts" title="Drafts" description="Save Draft keeps an unfinished catchup without it counting. Finish Catchup is what adds it to the rhythm, the mood line and reviews." categoryTitle="Catchups" categorySlug="catchups">
+
+You will not always have time to finish writing. **Save Draft** keeps what you have so far, and you can open it again from the Timeline.
+
+<Figure caption="A draft on the Timeline, above a finished catchup.">
+  <DraftScene />
+</Figure>
+
+## What a Draft Leaves Out
+
+A draft counts towards **nothing** until you finish it:
+
+- your [rhythm](/help/catchups/rhythm-and-nudges/), so you may still be nudged
+- the mood line and the [Year](/help/people/person-year/)
+- [What Keeps Coming Up](/help/catchups/catchup-themes/)
+- the [action list](/help/catchups/the-action-list/)
+- a [review's evidence](/help/reviews/review-evidence/)
+- [automations](/help/tools/people-automations/), so a [summary email](/help/catchups/summary-email/) is never sent half written
+
+## Finish It
+
+Open the draft and press **Finish Catchup**. It counts from then on, on the date you gave it.
+
+## Who Can See a Draft
+
+If you share the file, a draft is in it like any other record. Finish or delete drafts you would not want read before you [share a person](/help/collaboration/before-you-share-a-person/).
+
+</ArticleLayout>

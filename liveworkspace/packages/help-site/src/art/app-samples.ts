@@ -120,6 +120,22 @@ const SAMPLES: Record<ArtApp, AppSamples> = {
     folders: ['Clients', 'Launches'],
     element: 'Section',
   },
+  // A person's file is named for the one it is about: invented names only.
+  livepeople: {
+    work: [
+      'Priya Nair',
+      'Owen Hughes',
+      'Ella Marsh',
+      'Tomas Silva',
+      'Hana Mori',
+      'Leo Grant',
+      'Nadia Karim',
+      'Sam Doyle',
+    ],
+    tabs: ['Timeline', 'Performance'],
+    folders: ['My Reports', 'Mentoring'],
+    element: 'Catchup',
+  },
 };
 
 /** The samples for the app the help is built for, the diagram's under All Apps. */

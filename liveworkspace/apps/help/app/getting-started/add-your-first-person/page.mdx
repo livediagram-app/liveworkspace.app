@@ -1,0 +1,68 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { NewPersonScene } from '@/editions/livepeople/components/illustrations/person';
+
+export const metadata = helpMetadata({
+  title: 'Add Your First Person',
+  description:
+    'Add someone to livepeople by typing a name or picking from your teams, then log your first catchup with them.',
+  path: '/help/getting-started/add-your-first-person/',
+});
+
+<ArticleLayout path="getting-started/add-your-first-person" title="Add Your First Person" description="Create a person by typing a name or picking someone from your teams. It is private to you, and adding someone never tells them." categoryTitle="Getting Started" categorySlug="getting-started">
+
+You need an account to use livepeople, as a person's file is never kept without an owner. [Sign in](/help/account-and-data/signing-in/) first, then create a person from the [Explorer](/help/explorer/explorer-page/).
+
+## Add Someone
+
+<Step n={1}>
+  Type the person's name. If they are in a team with you, they appear under **From Your Teams**.
+  Pick them, or keep the name as you typed it.
+</Step>
+
+<Step n={2}>
+  Add an email if you want to send [catchup summaries](/help/catchups/summary-email/) one day. You
+  can leave it empty and add it later.
+</Step>
+
+<Step n={3}>
+  Choose how often you catch up: Weekly, Fortnightly, Monthly or None. It starts on Fortnightly.
+</Step>
+
+<Step n={4}>
+  Press **Create Person**. Their Timeline opens, ready for the first catchup.
+</Step>
+
+<Figure caption="New Person: type a name, or use someone from your teams.">
+  <NewPersonScene />
+</Figure>
+
+## Start With a Rhythm and Reminders
+
+There are four starters: **Blank Person**, **Direct Report**, **New Starter** and **Mentee**. A starter only fills in how often you meet, how you know the person and a few reminders for your first catchups. It never writes a record, and what you type yourself always wins.
+
+## Picking Someone From Your Teams
+
+Picking someone **copies** their name once, and their email where the team shows it. That is all it does.
+
+- It makes no link to their account.
+- It shares nothing with them.
+- It tells no one, including them.
+
+The copy stays as it is if they change their name or leave the team. Edit it yourself in their [details](/help/people/person-details/).
+
+## Someone Outside Your Teams
+
+Type any name. The person does not need an account, and does not need to be in liveworkspace at all.
+
+## If Someone Else Keeps a File Too
+
+Two people can each keep a file about the same person, for example a manager and a mentor. livepeople does not look for the other file, tell you about it or offer to merge them.
+
+## What to Do Next
+
+- [Log your first catchup](/help/catchups/log-a-catchup/).
+- Fill in the [job title, team and since when](/help/people/person-details/).
+- [Pick a colour](/help/people/person-style/), so you can tell files apart at a glance.
+
+</ArticleLayout>

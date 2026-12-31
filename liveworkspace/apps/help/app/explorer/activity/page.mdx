@@ -10,7 +10,7 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="explorer/activity" title="Inbox" description="What is waiting on you right now: actions assigned to you or by you, and the comment threads you are part of." categoryTitle="Explorer" categorySlug="explorer">
 
-The **Inbox** sits under [Home](/help/explorer/home/) in the Explorer sidebar's Overview group. It lists what is still _open_ for you, in one place for every liveworkspace app: the actions waiting on you, the ones you handed to someone else, and the [comment](/help/collaboration/comments/) threads nobody has resolved yet.<Per liveplanner=" Beside actions, it lists open cards assigned to you and forms with new responses." all="" /><ForApps app="livediagram,livedocuments,livedesign,livesites"> See [Assigned Actions](/help/collaboration/assigned-actions/) for how actions work.</ForApps>
+The **Inbox** sits under [Home](/help/explorer/home/) in the Explorer sidebar's Overview group. It lists what is still _open_ for you, in one place for every liveworkspace app: the actions waiting on you, the ones you handed to someone else<NotFor app="livepeople">, and the [comment](/help/collaboration/comments/) threads nobody has resolved yet</NotFor>.<Per liveplanner=" Beside actions, it lists open cards assigned to you and forms with new responses." all="" /><ForApps app="livediagram,livedocuments,livedesign,livesites"> See [Assigned Actions](/help/collaboration/assigned-actions/) for how actions work.</ForApps>
 
 ## What lands here
 
@@ -81,8 +81,12 @@ The Inbox row in the sidebar shows a count of what **waits on you**: the open ac
 
 In the editor's [Explorer panel](/help/explorer/explorer-panel/), the Inbox also lists the open actions and comment threads of <Noun plural /> kept only Offline ([Offline Mode](/help/privacy-and-security/offline-mode/)), with everything else. Each of their rows carries an **Offline** pill, because the <Noun /> is kept in this browser and nowhere else. Nobody else sees those rows, and another browser or device won't list them. Open those <Noun plural /> to reply or mark them done: the reading pane can't change them. The Explorer on liveworkspace.app can't read this browser's storage, so it lists only what your account or guest identity holds.
 
+<NotFor app="livepeople">
+
 ## Guests and signing in
 
 The Inbox works without an account, like the rest of <AppName />. When you sign in, what you did as a guest moves to your account with your <Noun plural />.
+
+</NotFor>
 
 </ArticleLayout>

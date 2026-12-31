@@ -1,0 +1,62 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { SummaryEmailScene } from '@/editions/livepeople/components/illustrations/catchups';
+
+export const metadata = helpMetadata({
+  title: 'The Summary Email',
+  description:
+    'Send someone the actions you agreed and the notes you marked to share after a catchup, with a preview before anything goes.',
+  path: '/help/catchups/summary-email/',
+});
+
+<ArticleLayout path="catchups/summary-email" title="The Summary Email" description="Send someone the actions you agreed and the notes you marked to share. It is off until you set it up, and you see the exact email first." categoryTitle="Catchups" categorySlug="catchups">
+
+After a catchup, livepeople can email the person a short summary, so you both have what you agreed. **It is off until you set it up.**
+
+<Figure caption="What the email holds, and what it never can.">
+  <SummaryEmailScene />
+</Figure>
+
+## What Is in It
+
+- The date of the catchup.
+- **Actions we agreed**: every action from that catchup, with its due date.
+- **Notes**: only the [parts you marked to share](/help/catchups/catchup-notes/).
+- Who it is from.
+
+## What Is Never in It
+
+How the person seemed, performance entries, themes, reminders, and any part of your notes you have not marked. The email is written from the actions and the marked parts alone, so the rest can't slip in.
+
+## Set It Up
+
+<Step n={1}>
+  Add the person's email in their [details](/help/people/person-details/).
+</Step>
+
+<Step n={2}>
+  Add a rule that starts on **Catchup Finished**, with the step **Email Them a Summary**. See
+  [Automations for People](/help/tools/people-automations/).
+</Step>
+
+<Step n={3}>
+  Look at the preview. It is the exact email that will be sent.
+</Step>
+
+<Step n={4}>
+  Turn the rule on.
+</Step>
+
+## When It Is Sent
+
+After you press **Finish Catchup**. A [draft](/help/catchups/catchup-drafts/) never sends one. If there are no actions and no marked parts, there is nothing to send, so nothing is.
+
+## Before You Finish
+
+Once it is on, finishing a catchup is what sends it. Read the actions back first: they always go, marked or not.
+
+An assistant can't send it, or mark a part to share. Only a human can.
+
+[The summary email was not sent?](/help/troubleshooting/summary-email-not-sent/)
+
+</ArticleLayout>

@@ -1,0 +1,43 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { FileScene } from '@/editions/livepeople/components/illustrations/person';
+
+export const metadata = helpMetadata({
+  title: 'Export and Import a Person',
+  description:
+    'Save a person’s file from livepeople, bring one back in, and keep copies in Google Drive or Offline.',
+  path: '/help/people/export-and-import-a-person/',
+});
+
+<ArticleLayout path="people/export-and-import-a-person" title="Export and Import a Person" description="Save a person as a file you keep, bring one back in, and see what Google Drive and Offline hold. Nothing imported is assigned to anyone." categoryTitle="People" categorySlug="people">
+
+A person can be saved as one file, ending in `.livepeople`. It holds their name and details, every record, reminders, reviews and the names of connected files. Read it back in and you get the same person.
+
+<Figure caption="One format everywhere: a download, Google Drive and Offline.">
+  <FileScene />
+</Figure>
+
+The same format is used everywhere a person is copied: a download, [Google Drive](/help/account-and-data/google-drive/), [Offline](/help/privacy-and-security/offline-mode/) and making a copy.
+
+## Before You Export
+
+The file holds **everything**, including private notes, how someone seemed and performance entries. It is not locked with a password. Keep it somewhere you would keep a personnel record, and delete it when you are done.
+
+## Export One Review
+
+A review has its own **Export**, for when you want the review and not the whole file. See [Write a Review](/help/reviews/write-a-review/).
+
+## Import
+
+Import a `.livepeople` file from the Explorer. It becomes a new person, private to you.
+
+- **Nothing is assigned to an account.** Actions come in with no one's account on them, so an import never puts anything in someone's Inbox. Assign them again yourself.
+- **Who added each record is kept as a name**, not as an account.
+- **Connected files are only named.** You see them live if you can open them.
+- **A file with anything wrong in it is refused whole**, so you never end up with half a person. See [A Person's File Is Refused](/help/troubleshooting/person-import-refused/).
+
+## Everything at Once
+
+To take out all your people, with your work from the other apps, use [Download All My Data](/help/account-and-data/download-all-my-data/).
+
+</ArticleLayout>

@@ -1,0 +1,44 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { ReviewScene } from '@/editions/livepeople/components/illustrations/reviews';
+
+export const metadata = helpMetadata({
+  title: 'Write a Review',
+  description:
+    'Write each part of a performance review in livepeople and choose a rating, with the evidence next to you.',
+  path: '/help/reviews/write-a-review/',
+});
+
+<ArticleLayout path="reviews/write-a-review" title="Write a Review" description="Strengths, Areas to Improve, Goals for Next Period, a summary and a rating, with last time’s completed review beside it." categoryTitle="Reviews" categorySlug="reviews">
+
+A review has a few plain parts. Fill in the ones you use.
+
+<Figure caption="A half-year review being written.">
+  <ReviewScene />
+</Figure>
+
+- **[Your Rating](/help/reviews/rating-scales/)**: one step on the scale.
+- **Strengths**: what the person does well.
+- **Areas to Improve**: what would help most.
+- **Goals for Next Period**: what to aim for.
+- **A written summary**, to bring it together.
+
+It saves as you write, and stays a draft until you [complete it](/help/reviews/complete-and-reopen-a-review/).
+
+## Last Time
+
+If there is a completed review from before, it is beside this one, so you can check the goals you set.
+
+## Writing One That Helps
+
+- Take each strength from something in the [evidence](/help/reviews/review-evidence/).
+- Nothing in a review should be news. If it is, it belonged in a catchup.
+- Keep the goals few, and plain enough that you will both know if they were met.
+
+## Give It to the Person
+
+A review is not sent to anyone. Press **Export** to save it as a file you can give them. The export is the review: your private catchup notes are not in it.
+
+No AI writes or reads a review. See [Records About People](/help/privacy-and-security/records-about-people/).
+
+</ArticleLayout>

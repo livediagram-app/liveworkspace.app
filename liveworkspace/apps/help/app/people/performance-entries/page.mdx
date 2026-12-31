@@ -1,0 +1,49 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { PerformanceScene } from '@/editions/livepeople/components/illustrations/person';
+
+export const metadata = helpMetadata({
+  title: 'Performance Entries',
+  description:
+    'Record something that went well or badly on the day it happened, so it is there when you write a review in livepeople.',
+  path: '/help/people/performance-entries/',
+});
+
+<ArticleLayout path="people/performance-entries" title="Performance Entries" description="Write down a good or a bad thing on the day it happens, so a review later is built on evidence and not on what you remember." categoryTitle="People" categorySlug="people">
+
+A performance entry is one good or bad thing that happened. Writing it down on the day takes a minute, and saves you from trying to remember it six months later.
+
+<Figure caption="One good entry and one bad, each with its date and theme.">
+  <PerformanceScene />
+</Figure>
+
+## Add One
+
+<Step n={1}>
+  On the Timeline, press **Performance** in the "What happened" row. On a phone it is **Add
+  Performance**.
+</Step>
+
+<Step n={2}>
+  Say what happened in the title, set the date, and choose good or bad.
+</Step>
+
+<Step n={3}>
+  Add notes and [themes](/help/catchups/catchup-themes/) if they help, then save.
+</Step>
+
+## Save One From a Catchup
+
+If something comes up while you talk, you can save it as performance from the catchup itself. It becomes its own record, dated that day, and says which catchup it came from. Changing one afterwards does not change the other.
+
+## Writing a Useful One
+
+- Say what happened and what it led to. "Agreed dates early, so payments could plan" is more use than "good planning".
+- Write it so the person could read it. One day, in a review, they may.
+- Note the good ones too. They are the easiest to forget.
+
+## Where It Shows
+
+On the Timeline, on the [Year](/help/people/person-year/), and as evidence in any [review](/help/reviews/review-evidence/) whose period covers its date. It is **never** in the [summary email](/help/catchups/summary-email/).
+
+</ArticleLayout>

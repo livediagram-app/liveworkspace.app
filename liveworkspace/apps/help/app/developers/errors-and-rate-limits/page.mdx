@@ -51,7 +51,7 @@ Branch on the status code and the `error` token, not on `message`.
 
 The `410` code is <Per livediagram={<code>document_trashed</code>} liveplanner={<code>project_trashed</code>} livedocuments={<code>document_trashed</code>} livedesign={<code>design_trashed</code>} livesites={<code>site_trashed</code>} livehuddle={<code>document_trashed</code>} liveknowledge={<code>document_trashed</code>} all={<><code>document_trashed</code> (<code>project_trashed</code> in liveplanner, <code>design_trashed</code> in livedesign)</>} />.
 
-Where an app's answer differs, it is listed here:
+<NotFor app="livepeople">Where an app's answer differs, it is listed here:</NotFor><ForApps app="livepeople">**`409`** in livepeople also means the record changed since you read it. The answer holds the newer one, so you can make your change again on top of it.</ForApps>
 
 <AppNote app="livediagram,liveplanner,livedocuments,livehuddle">
 

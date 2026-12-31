@@ -1,0 +1,35 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { DashboardScene } from '@/editions/livepeople/components/illustrations/person';
+
+export const metadata = helpMetadata({
+  title: 'The Dashboard',
+  description:
+    'Read the charts on a person’s Dashboard in livepeople: how catchups feel over time, what keeps coming up and what gets done.',
+  path: '/help/people/person-dashboard/',
+});
+
+<ArticleLayout path="people/person-dashboard" title="The Dashboard" description="One screen about a person: their connected files live, the last six catchups, the next one, and the actions still open." categoryTitle="People" categorySlug="people">
+
+The Dashboard is the page to open when you want to see where someone is, not read what happened. Open it from the views at the foot of the file.
+
+<Figure caption="Priya at a Glance: connected files on the left, catchups and actions on the right.">
+  <DashboardScene />
+</Figure>
+
+## What Is on It
+
+- **Connected files**, shown live. A diagram, a plan or a doc appears as it is now, not as a picture of how it was.
+- **Last Six Catchups**: how each one went, with its date.
+- **Next Catchup**: the day, the time and what to bring up.
+- **Open Actions**: what is still to do, whose it is, and what is overdue.
+
+## Add a File
+
+Press **Connect File** to add something you already have, or **Create** to start something new. The [Connected Files](/help/people/person-files/) guide covers which apps you can connect, and what other people see.
+
+## Its Colour
+
+The Dashboard follows the person's [Style](/help/people/person-style/).
+
+</ArticleLayout>

@@ -1,0 +1,38 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { ThemesScene } from '@/editions/livepeople/components/illustrations/catchups';
+
+export const metadata = helpMetadata({
+  title: 'Themes and What Keeps Coming Up',
+  description:
+    'Tag a catchup with what you talked about, so livepeople can show which subjects keep coming back.',
+  path: '/help/catchups/catchup-themes/',
+});
+
+<ArticleLayout path="catchups/catchup-themes" title="Themes and What Keeps Coming Up" description="Tag records with a word or two, and livepeople counts how many catchups each theme came up in, so patterns are easy to see." categoryTitle="Catchups" categorySlug="catchups">
+
+A theme is a word or two for what you talked about: "Workload", "Migration", "Staff Path". Add them to a catchup or a performance entry.
+
+<Figure caption="What Keeps Coming Up: each theme and how many catchups it was in.">
+  <ThemesScene />
+</Figure>
+
+## What Keeps Coming Up
+
+The card on the Timeline counts how many **finished catchups** each theme was in, with the most common first. Something in three catchups running is worth asking about, even if it sounded small each time.
+
+- It counts a catchup once, however much you wrote about it.
+- Capitals make no difference: "on-call" and "On-Call" are the same theme.
+- [Drafts](/help/catchups/catchup-drafts/) and performance entries are not counted.
+
+## Good Themes
+
+Use the same few words each time. "Workload" ten times tells you something. "Busy", "too much on" and "stretched" once each do not.
+
+A record can have up to 20 themes of up to 40 characters.
+
+## Who Sees Them
+
+Themes stay in the file. They are never in the [summary email](/help/catchups/summary-email/).
+
+</ArticleLayout>

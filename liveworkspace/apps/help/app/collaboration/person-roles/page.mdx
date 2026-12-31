@@ -1,0 +1,45 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { RolesScene } from '@/editions/livepeople/components/illustrations/sharing';
+
+export const metadata = helpMetadata({
+  title: 'Sharing Roles for a Person',
+  description:
+    'What an Editor, a Participant and a Viewer can each see and do in a person’s file in livepeople.',
+  path: '/help/collaboration/person-roles/',
+});
+
+<ArticleLayout path="collaboration/person-roles" title="Sharing Roles for a Person" description="What an Owner, Editor, Participant and Viewer can each do with a person’s file. Everyone you share with can read all of it." categoryTitle="Collaboration" categorySlug="collaboration">
+
+A person in your own space is only yours. When you share one, you choose what each person you share with can do.
+
+## What Each Role Can Do
+
+<Figure caption="What each role can do.">
+  <RolesScene />
+</Figure>
+
+| Role            | Can do                                                                                       |
+| --------------- | -------------------------------------------------------------------------------------------- |
+| **Owner**       | Everything, including sharing, moving and deleting the file                                  |
+| **Editor**      | Read everything, and add or change records, reviews, details and Style                       |
+| **Participant** | Read everything, add comments, change or remove their own, and tick actions assigned to them |
+| **Viewer**      | Read everything, and change nothing                                                          |
+
+## Every Role Reads Everything
+
+There is no role that sees part of a file. A Viewer can read private notes, how someone seemed, performance entries and reviews. If you want someone to see only one thing, tell them, or [export](/help/reviews/write-a-review/) the review.
+
+## Team Spaces
+
+A person in a team's space is open to **everyone in that team**, now and in future. See [Before You Share a Person](/help/collaboration/before-you-share-a-person/).
+
+## Links Always Need Sign-In
+
+A [share link](/help/collaboration/sharing/) opens the file for someone signed in, with the role you gave the link. There are no public links, no embeds and no guests, and a person can't be posted to the Community. To anyone without access, the file does not exist.
+
+## If Two of You Edit
+
+If someone changed a record while you had it open, your save is refused and you are shown the newer one. Nobody's words are replaced without them knowing.
+
+</ArticleLayout>

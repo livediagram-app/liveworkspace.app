@@ -12,7 +12,7 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="privacy-and-security/data-privacy" title="Data Privacy" description="Where your work lives, what gets stored, and how you stay in control of your own data." categoryTitle="Privacy and Security" categorySlug="privacy-and-security">
 
-Your <Noun plural /> are the whole point, so it helps to know exactly where they live and who can reach them. <AppName /> stores <Noun plural /> on Cloudflare infrastructure behind an authenticated API, never in a third-party analytics product, and you keep control of them whether you sign in or stay a guest. This page explains how it works; the [Privacy Policy](https://www.liveworkspace.app/privacy), which covers every liveworkspace app, is the formal statement for the hosted service.
+Your <Noun plural /> are the whole point, so it helps to know exactly where they live and who can reach them. <AppName /> stores <Noun plural /> on Cloudflare infrastructure behind an authenticated API, never in a third-party analytics product, and you keep control of them<NotFor app="livepeople"> whether you sign in or stay a guest</NotFor>. This page explains how it works; the [Privacy Policy](https://www.liveworkspace.app/privacy), which covers every liveworkspace app, is the formal statement for the hosted service.
 
 ## Where Your Work Lives
 
@@ -66,7 +66,11 @@ feature that needs one:
 
 <NotFor app="livedocuments">
 
+<NotFor app="livepeople">
+
 - **Image search** sends what you type in the **Search** tab of <Per liveplanner="a form" all="the image picker" /> straight from your browser to Openverse, the open image search engine<ForApps app="liveplanner">, which sees it and your IP address under its own privacy policy</ForApps>; no <AppName /> server sees it.
+
+</NotFor>
 
 </NotFor>
 
@@ -97,6 +101,8 @@ feature that needs one:
   <WorkStorage />
 </Figure>
 
+<NotFor app="livepeople">
+
 ## AI Features
 
 AI features run only when you use them, and only on what that feature needs. You choose which AI answers in **Settings**, **AI**.
@@ -105,6 +111,9 @@ AI features run only when you use them, and only on what that feature needs. You
 - **A space's own key**, set by its admins for everyone in it, sends the calls made in that space to Anthropic or OpenAI instead, billed by that provider and governed by its own terms and privacy policy. The key is checked once when it is saved, kept encrypted, never shown to a browser again (only its last four characters, to the space's admins), never included in a download of your data, and deleted when whoever added it leaves the space or closes their account. A key that fails is never quietly swapped for built-in AI. See [AI Keys](/help/account-and-data/ai-keys/).
 - **What is sent.** Ask AI sends your question, the earlier turns of the conversation and the words of the open <Noun /> (at most 24,000 characters of them), only when you are signed in, and the conversation stays in your browser until you reload. We log how many passages were sent and which model answered, never the question, the passages or the answer.
 - **Connected tools.** An AI tool you connect through [MCP](/help/account-and-data/connect-ai-mcp/) or the [CLI](/help/developers/cli/) sees only what your account or its token can open, and what it does with that is governed by its own terms.
+
+</NotFor>
+
 - **Training.** We do not use your work to train AI models.
 
 <AppNote app="liveknowledge">
@@ -117,9 +126,19 @@ AI features run only when you use them, and only on what that feature needs. You
   Describe a Plan sends the words you write, and a card's AI steps send the card.
 </AppNote>
 
+<ForApps app="livepeople">
+
+## AI
+
+Nothing in a person's file is given to AI. Ask doesn't read it, no AI writes or suggests anything in it, and rules have no AI step. The one way an AI sees a file is an assistant **you connect** through [MCP](/help/account-and-data/connect-ai-mcp/) or the [CLI](/help/developers/cli/): it sees what your account can open, and what it does with that is governed by its own terms.
+
+See [Records About People](/help/privacy-and-security/records-about-people/) for everything that can leave a person's file.
+
+</ForApps>
+
 ## What Is Stored, and Who Can Read It
 
-A <Noun /> is owned by an identity. That identity is either a signed-in account or, for guests, a guest identity that liveworkspace gives your browser, which is the same in every liveworkspace app. Only the owner, people holding a valid [share link](/help/collaboration/sharing/), and the members of the [team](/help/collaboration/teams/) whose library the <Noun /> is in can read a <Noun />. Opening a <Noun /> you cannot access returns a plain "not found", so its contents and name are never revealed.
+A <Noun /> is owned by an identity. That identity is either a signed-in account<NotFor app="livepeople"> or, for guests, a guest identity that liveworkspace gives your browser, which is the same in every liveworkspace app</NotFor>. Only the owner, people holding a valid [share link](/help/collaboration/sharing/), and the members of the [team](/help/collaboration/teams/) whose library the <Noun /> is in can read a <Noun />. Opening a <Noun /> you cannot access returns a plain "not found", so its contents and name are never revealed.
 
 <ForApps app="livediagram">
 
@@ -181,12 +200,40 @@ The [Privacy Policy](https://www.liveworkspace.app/privacy#livehuddle-calls) say
 
 ## Staying in Control
 
+<NotFor app="livepeople">
+
 - **Guest by default.** You can build and share <Noun plural /> without ever creating an account. See [working as a guest](/help/getting-started/guest-vs-account/).
+
+</NotFor>
+
 - **Keep it in the browser.** [Offline Mode](/help/privacy-and-security/offline-mode/) keeps a <Noun /> off the server entirely.
+
+<NotFor app="livepeople">
+
 - **Share on your terms.** Add a [share password](/help/privacy-and-security/share-link-security/) to a <Noun /> or an expiry to a share link, and revoke links at any time.
+
+</NotFor>
+
 - **Delete what you own.** Deleting a <Noun /> moves it to the [Trash](/help/account-and-data/trash/) for 7 days on Free or 30 on Pro, then removes it with its <TabWord plural />, comments and share links; you can delete it permanently from the Trash sooner. Signed-in users can [delete their whole account](/help/account-and-data/deleting-your-data/#deleting-your-account), which removes their personal <Noun plural />, folders, tokens and preferences straight away.<NotFor app="liveplanner,liveknowledge"> Deleting your account also removes your images.</NotFor><NotFor app="livedocuments,liveknowledge"> <Noun plural capital /> in a team library stay with the team when you delete your account.</NotFor>
+
+<ForApps app="livepeople">
+
+- **Connected files keep their own access.** Connecting a file to a person never shares it. Each reader needs their own access to open it. See [Connected Files](/help/people/person-files/).
+
+</ForApps>
+
+<NotFor app="livepeople">
+
 - **Link items knowingly.** A connected tab makes a share link on the item it opens, which you can delete from that item's Share, and anyone who can open the first item follows it. A live embed shows each reader only what their own account can already open.
+
+</NotFor>
+
+<NotFor app="livepeople">
+
 - **Forum posts are public.** What you write in the Community Forum is shown with your account's name, is read by a safety model before it is listed, and is removed if you delete the post or your account.
+
+</NotFor>
+
 - **Opt out of analytics.** The anonymous usage events have a switch in Settings. See [What We Collect](/help/privacy-and-security/what-we-collect/).
 - **Your cookie choice.** <AppName /> asks once, in a small notice in the bottom corner of the page, before keeping the cookie that counts which link first brought you here and the day you last visited, and keeps neither if you decline. Change it any time in Settings, under Privacy (Cookie Choice), or with Cookie settings at the foot of the site's pages.
 

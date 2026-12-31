@@ -1,0 +1,39 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { StyleScene } from '@/editions/livepeople/components/illustrations/person';
+
+export const metadata = helpMetadata({
+  title: 'Style',
+  description:
+    'Change the cover, colour and picture of a person’s file in livepeople, so each one is easy to tell apart.',
+  path: '/help/people/person-style/',
+});
+
+<ArticleLayout path="people/person-style" title="Style" description="Give each person their own colour and backdrop, so you can tell whose file you are in at a glance. Eight colours, four backdrops." categoryTitle="People" categorySlug="people">
+
+When you look after several people, files start to look alike. A colour each fixes that.
+
+<Figure caption="Style: eight colours and four backdrops.">
+  <StyleScene />
+</Figure>
+
+## Change It
+
+Open **Style** and pick a colour and a backdrop. It changes at once.
+
+- **Colour**: Gold, Forest, Ocean, Ember, Graphite, Sky, Navy or Copper.
+- **Backdrop**: Dots, Grid, Lines or Plain.
+
+Every person starts with Gold and Dots.
+
+## What It Changes
+
+The banner, the Dashboard's widgets and the buttons, everywhere the person is shown. The faces, and the colours that tell records apart, stay the same in every style, so they always mean the same thing.
+
+## What It Does Not
+
+There are no fonts to choose, and it does not change whether your screen is light or dark. That is your own setting: see [Light and Dark Mode](/help/tools/dark-mode/).
+
+Style belongs to the file. If you share a person, everyone sees the colour you chose. The Owner and Editors can change it.
+
+</ArticleLayout>

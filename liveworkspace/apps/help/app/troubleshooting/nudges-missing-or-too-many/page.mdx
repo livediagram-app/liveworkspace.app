@@ -1,0 +1,31 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Nudges Are Missing or Too Many',
+  description:
+    'Get livepeople’s nudges right: check the rhythm, who the reminder goes to and your own notification settings.',
+  path: '/help/troubleshooting/nudges-missing-or-too-many/',
+});
+
+<ArticleLayout path="troubleshooting/nudges-missing-or-too-many" title="Nudges Are Missing or Too Many" description="Why a nudge did not come, or came when you had already met, and how to change when it comes for each person." categoryTitle="Troubleshooting" categorySlug="troubleshooting">
+
+## No Nudge Came
+
+- **You are not the owner.** A nudge goes to the file's owner and no one else.
+- **It is not late enough yet.** There is some slack first: 2 days for weekly, 3 for fortnightly and 7 for monthly.
+- **You have had one already.** There is one for each gap, not one a day.
+- **There is no rhythm, and too few catchups.** With no rhythm, livepeople needs three catchups to know what is usual.
+- **Nudges are off** for this person, or your [notifications](/help/account-and-data/email-notifications/) are off.
+
+## One Came, but You Had Met
+
+- The catchup is still a [draft](/help/catchups/catchup-drafts/). Finish it.
+- You logged it as a [meeting](/help/people/meetings-and-comments/). Only a catchup counts.
+- You have not logged it yet. Log it now with the date you met.
+
+## They Come Too Often
+
+Change the [rhythm](/help/catchups/rhythm-and-nudges/), set your own number of days for that person, or turn their nudges off.
+
+</ArticleLayout>

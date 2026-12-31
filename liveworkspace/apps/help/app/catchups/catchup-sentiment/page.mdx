@@ -1,0 +1,42 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { SentimentScene } from '@/editions/livepeople/components/illustrations/catchups';
+
+export const metadata = helpMetadata({
+  title: 'How Someone Is Doing',
+  description:
+    'Choose how someone seemed in a catchup, see it over time on the Dashboard, and know who can read it.',
+  path: '/help/catchups/catchup-sentiment/',
+});
+
+<ArticleLayout path="catchups/catchup-sentiment" title="How Someone Is Doing" description="Pick Rough, Tough, Okay, Good or Great for a catchup, or leave it unset. It is your view of the day, and it is never sent to anyone." categoryTitle="Catchups" categorySlug="catchups">
+
+Each catchup asks how the person is doing. Pick the closest, or leave it unset if you can't tell.
+
+## The Five Faces
+
+<Figure caption="Five faces, each told apart by its shape and its word.">
+  <SentimentScene />
+</Figure>
+
+| Word      | Use it when               |
+| --------- | ------------------------- |
+| **Rough** | Something is badly wrong  |
+| **Tough** | It is hard going          |
+| **Okay**  | Neither one nor the other |
+| **Good**  | Going well                |
+| **Great** | Going very well           |
+
+## What It Is For
+
+One answer says little. A year of them shows you when things changed: see [the Year view](/help/people/person-year/). The last six are on the [Dashboard](/help/people/person-dashboard/).
+
+## What It Is Not
+
+It is how the person seemed **to you**, on one day. It is not a rating, and it does not change the rating in a [review](/help/reviews/rating-scales/). If a catchup is in a review as evidence, you see its word there and decide what it means.
+
+## Who Sees It
+
+Only people who can open the file. It is never in the [summary email](/help/catchups/summary-email/), a notification or Search.
+
+</ArticleLayout>

@@ -10,7 +10,7 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="account-and-data/deleting-your-data" title="Deleting Your Data" description="Remove a piece of work or your whole account, and understand how your data is scoped whether you are a guest or signed in." categoryTitle="Account and Data" categorySlug="account-and-data">
 
-You own your <Noun plural />, and removing one is straightforward. It helps to know how your data is scoped first, because that determines what "your data" means whether you are working as a guest or signed in.
+You own your <Noun plural />, and removing one is straightforward.<NotFor app="livepeople"> It helps to know how your data is scoped first, because that determines what "your data" means whether you are working as a guest or signed in.</NotFor>
 
 ## Deleting One Item
 
@@ -18,7 +18,7 @@ You can delete a <Noun /> from the [Explorer](/explorer/recent) or from the edit
 
 Deleting a <Noun /> moves it to the [Trash](/help/account-and-data/trash/), where it waits for 7 days on Free or 30 days on Pro before it is removed for good, along with the content that belongs only to it, such as its <TabWord plural />. While it waits, its share links stop working and it disappears from your lists, and you can restore it with everything it had. To remove it straight away, delete it permanently from the Trash.
 
-<NotFor app="liveknowledge">A copy of a tab you added to another <Noun /> is that <Noun />'s own, so it stays there.</NotFor>
+<NotFor app="liveknowledge,livepeople">A copy of a tab you added to another <Noun /> is that <Noun />'s own, so it stays there.</NotFor>
 
 [Offline <Noun plural />](/help/privacy-and-security/offline-mode/) have no Trash: deleting one asks you first, then removes it for good.
 
@@ -38,7 +38,7 @@ Deleting your account is not only about <Per livediagram="livediagram" liveplann
 
 - every <Noun /> you own, including anything already in the Trash, with its <TabWord plural /> and share links;
 - your folders, images and preferences;
-- your stars, your history and activity, and any [community](/help/collaboration/sharing/community/) posts;
+- your stars, your history and activity<NotFor app="livepeople">, and any [community](/help/collaboration/sharing/community/) posts</NotFor>;
 - your [API tokens](/help/account-and-data/api-tokens/), which stops any script or connected AI tool at once;
 - every [Google Drive](/help/account-and-data/google-drive/) sync you connected, for My Work or a team, which stops first of all (liveworkspace's access is revoked at Google, the files already in your Drive stay yours, and the team's other admins are told);
 - any paid plan you have, and that of any team you run on your own, which ends straight away;
@@ -61,10 +61,25 @@ Your <AppName /> data goes first, then the account. If closing the account fails
 
 ## How your data is scoped
 
+<NotFor app="livepeople">
+
 Where your data lives depends on how you are identified:
 
+</NotFor>
+
+<NotFor app="livepeople">
+
 - **As a guest**, new <Noun plural /> start [offline](/help/privacy-and-security/offline-mode/), saved only in this browser, and any you share or sync are owned on the server by your [per-browser id](/help/account-and-data/guest-identity/), stored in that one browser. Your data is scoped to that browser, so clearing the browser's storage removes the app's link to your guest content, and using a different browser or device shows a fresh, empty workspace.
+
+</NotFor>
+
 - **When signed in**, your <Noun plural /> are owned by your account and synced across every device where you sign in. Deleting a <Noun /> removes it everywhere, because the account is the single source of truth.
+
+<ForApps app="livepeople">
+
+A person you took [Offline](/help/privacy-and-security/offline-mode/) is the exception: it is only in that browser, so bring it back before you clear the browser's storage.
+
+</ForApps>
 
 <AppNote app="livedocuments,liveplanner">
   As a guest, your new <Noun plural /> are kept in this browser until you sync them; the ones on the
@@ -76,14 +91,26 @@ Where your data lives depends on how you are identified:
   removes the browser's link to your guest content.
 </AppNote>
 
+<NotFor app="livepeople">
+
 A guest has no account to delete. To remove what you created as a guest, delete the <Noun plural /> you no longer want and empty the Trash. Clearing the browser's storage deletes your <Noun plural /> kept Offline, but only removes this browser's record of your guest identity: <Noun plural /> you shared or synced stay on the server, out of reach from a fresh browser, so delete them first if you want them gone.
 
+</NotFor>
+
+<NotFor app="livepeople">
+
 Guest <Noun plural /> on the server are not kept forever: 400 days after your last visit, everything your guest identity owns is deleted for good, shared <Noun plural /> included ([how long guest work is kept](/help/account-and-data/guest-identity/#how-long-guest-work-is-kept)).
+
+</NotFor>
+
+<NotFor app="livepeople">
 
 <Tip>
   If you plan to clear your browser, sign in first if you want to keep anything. Your guest{' '}
   <Noun plural /> on the server move into the account on sign-up. Ones kept Offline move only when you
   sync each one (**Sync <Noun capital />**) after signing in, so do that before you clear the browser.
 </Tip>
+
+</NotFor>
 
 </ArticleLayout>

@@ -1,0 +1,38 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { YearScene } from '@/editions/livepeople/components/illustrations/person';
+
+export const metadata = helpMetadata({
+  title: 'The Year View',
+  description:
+    'See a whole year with someone in livepeople: every catchup, performance entry and review, month by month.',
+  path: '/help/people/person-year/',
+});
+
+<ArticleLayout path="people/person-year" title="The Year View" description="See a whole year with someone on one screen: how each catchup went, performance, meetings, comments and files, month by month." categoryTitle="People" categorySlug="people">
+
+The Year puts twelve months side by side, so a pattern that is hard to see one catchup at a time becomes plain. Open it from the views at the foot of the file.
+
+<Figure caption="A year with Priya: the mood line on top, everything else in rows below.">
+  <YearScene />
+</Figure>
+
+## What Each Row Shows
+
+- **Mood**: a face for every finished catchup where you set one, joined by a line. A long gap between two catchups is marked, for example "7 weeks apart".
+- **Performance**: good and bad entries, and any completed review.
+- **Meetings**, **Comments** and **Files**: when each happened or was connected.
+
+## Under the Year
+
+Three cards sum it up: when things went best, when they were toughest, and what you talked about most. They only count what is in the file, so they are as good as your records.
+
+## Another Year
+
+Use the arrows beside the year to go back or forward.
+
+## Reading It Fairly
+
+The line shows how someone **seemed to you** on the day. It is not a measure of their work. Look at what was happening around a dip before you decide what it means. A catchup in [draft](/help/catchups/catchup-drafts/), or with no feeling set, is not on the line.
+
+</ArticleLayout>

@@ -1,0 +1,44 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { DetailsScene } from '@/editions/livepeople/components/illustrations/person';
+
+export const metadata = helpMetadata({
+  title: 'A Person’s Details',
+  description:
+    'Set a person’s job, team, start date and email in livepeople, and see what each detail is used for.',
+  path: '/help/people/person-details/',
+});
+
+<ArticleLayout path="people/person-details" title="A Person’s Details" description="Change a name, job title, team, how you know them, since when and their email. All of it is typed by you and can be left empty." categoryTitle="People" categorySlug="people">
+
+A person's details sit in the banner at the top of their file. Only the name is needed. The rest is there when it helps.
+
+## What You Can Fill In
+
+<Figure caption="Everything about a person that you can fill in. Only the name is needed.">
+  <DetailsScene />
+</Figure>
+
+| Detail                     | What it is for                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------------- |
+| **Name**                   | What the file is called, here and in the Explorer                                                 |
+| **Job title** and **team** | Shown under the name in the banner                                                                |
+| **How you know them**      | For example "Reports to you"                                                                      |
+| **Since**                  | When you started working together                                                                 |
+| **Email**                  | Only used to send [catchup summaries](/help/catchups/summary-email/), and only if you set that up |
+
+You type all of these. Nothing is looked up, and nothing changes by itself when someone changes job or team.
+
+## The Email
+
+An email is optional. Without one, everything works except the summary email, which is not sent. Adding an address sends nothing by itself and does not invite or tell the person.
+
+## The Picture
+
+Each person has a small pixel portrait. It is drawn from the file's own id, so it stays the same when you change the name. It is never a photo, and it is never worked out from a name, so do not read anything into it.
+
+## Who Can Change Them
+
+The Owner and Editors can change a person's details. See [Sharing Roles](/help/collaboration/person-roles/).
+
+</ArticleLayout>

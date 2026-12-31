@@ -1,0 +1,37 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'A Person’s File Is Refused',
+  description:
+    'Why livepeople would not import a file as a person, and what to do about its type, its size or its version.',
+  path: '/help/troubleshooting/person-import-refused/',
+});
+
+<ArticleLayout path="troubleshooting/person-import-refused" title="A Person’s File Is Refused" description="livepeople refuses a file with anything wrong in it, so you never get half a person. What to check, and how to get a good copy." categoryTitle="Troubleshooting" categorySlug="troubleshooting">
+
+An import either brings in the whole person or nothing. If the file is refused, nothing was added.
+
+## Is It the Right File?
+
+It should end in `.livepeople`. A spreadsheet, a Word file or a file from another liveworkspace app is not a person.
+
+## Has It Been Changed?
+
+If someone edited the file by hand, or a program changed it, livepeople can't trust it. Get a fresh export.
+
+## Is It Too Big?
+
+A file over a [limit](/help/people/people-limits/) is refused, such as one with more than 5,000 records.
+
+## Is livepeople Up to Date?
+
+A file saved by a newer version may hold something this one does not know. Reload the page and try again.
+
+## What an Import Does Not Bring
+
+If it worked but something looks different, that may be on purpose. Actions come in assigned to no one's account, and connected files are only named. See [Export and Import a Person](/help/people/export-and-import-a-person/).
+
+Still stuck? [Contact us](/help/contact/), but don't send us the file. It is private.
+
+</ArticleLayout>

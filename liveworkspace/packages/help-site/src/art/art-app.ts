@@ -9,7 +9,8 @@ export type ArtApp =
   | 'liveplanner'
   | 'livehuddle'
   | 'liveknowledge'
-  | 'livesites';
+  | 'livesites'
+  | 'livepeople';
 
 const APPS: readonly string[] = [
   'livediagram',
@@ -19,6 +20,7 @@ const APPS: readonly string[] = [
   'livehuddle',
   'liveknowledge',
   'livesites',
+  'livepeople',
 ];
 
 /** The app the help is built for, or undefined under All Apps (and in a test that sets none). */

@@ -14,7 +14,7 @@ When you want all of your work in one place, to keep a backup or to move on, you
 
 ## Starting a download
 
-You need to be [signed in](/help/account-and-data/signing-in/). A guest owns nothing that outlives their browser, so there is nothing to download until you have an account.
+You need to be [signed in](/help/account-and-data/signing-in/).<NotFor app="livepeople"> A guest owns nothing that outlives their browser, so there is nothing to download until you have an account.</NotFor>
 
 1. Open **Settings** in <Per livehuddle="livehuddle (or in any liveworkspace app, or on liveworkspace.app)" liveknowledge="liveknowledge (or in any liveworkspace app, or on liveworkspace.app)" all="any liveworkspace app, or on liveworkspace.app," /> and go to **Your Data**.
 2. Choose **Download All My Data**. The row shows its progress while the zip is built, and you can close Settings and carry on working.
@@ -37,11 +37,19 @@ Each <Noun /> you own gets its own folder, named after the <Noun /> and followed
 - **Any comments you wrote** on its pages, gathered with the rest in `comments.json` and `comments.csv` at the top of the zip, beside your comments from the other liveworkspace apps. Each row names the item, the thread, whether it is resolved, when it was written and what it said.
 </AppNote>
 
+<AppNote app="livepeople">
+  - **The person's file**, a `.livepeople` file with everything in it: details, records, reminders,
+  reviews and the names of connected files. It is the same file [Google
+  Drive](/help/account-and-data/google-drive/) and an
+  [export](/help/people/export-and-import-a-person/) use, so you can import it again. It holds your
+  private notes too, so keep the zip somewhere safe.
+</AppNote>
+
 The zip also holds a `README.txt` saying what each folder is, your profile, and the images you uploaded (one you added to a team's item is the team's, and is in the team's download). If you use the other liveworkspace apps, their canvases, plans, documents, designs, Spaces and knowledgebases are in the same zip, each in a folder for its app.
 
 ## What is not in it
 
-- **<Noun plural capital /> shared with you.** Only <Noun plural /> you own are included, and so are only the comments you wrote inside them. A <Noun /> someone else owns is theirs to download, and so are the comments you left in it.
+- **<Noun plural capital /> shared with you.** Only <Noun plural /> you own are included<NotFor app="livepeople">, and so are only the comments you wrote inside them</NotFor>. A <Noun /> someone else owns is theirs to download<NotFor app="livepeople">, and so are the comments you left in it</NotFor>.
 - **Anything in the Trash.** [Restore it](/help/account-and-data/trash/) first if you want it in the zip.
 
 <AppNote app="livehuddle">
@@ -55,6 +63,16 @@ The zip also holds a `README.txt` saying what each folder is, your profile, and 
   [Deleting Your Data](/help/account-and-data/deleting-your-data/).
 </Tip>
 
+<NotFor app="livepeople">
+
 For <Per livehuddle="a single tab as an image, a PDF or a portable file" liveknowledge="one page as Markdown, PDF or Word, or a whole Knowledgebase as a folder of Markdown" all="one part of your work as a file" />, see <Per livehuddle={<a href="/help/account-and-data/exporting-spaces/">Exporting Spaces</a>} liveknowledge={<a href="/help/knowledgebase/exporting-a-knowledgebase/">Exporting a Knowledgebase</a>} all={<><a href="/help/account-and-data/exporting-spaces/">Exporting Spaces</a> or <a href="/help/knowledgebase/exporting-a-knowledgebase/">Exporting a Knowledgebase</a></>} />.
+
+</NotFor>
+
+<ForApps app="livepeople">
+
+For one person as a file, see [Export and Import a Person](/help/people/export-and-import-a-person/).
+
+</ForApps>
 
 </ArticleLayout>

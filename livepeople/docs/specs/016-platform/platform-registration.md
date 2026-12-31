@@ -19,7 +19,7 @@ its Workers deploy while it is held.
 
 ## Different from the other apps
 
-- **Community:** a person is never published. Only blank templates are ours to list, so the app has a Community page and no
+- **Community:** a person is never published. Only our own starters are ours to list, so the app has a Community page and no
   Publish in Share.
 - **Live embeds:** a person can't be embedded in another app's file. Files of other apps can be shown in a person.
 - **Knowledge sources, Connected content:** a person is never a source.

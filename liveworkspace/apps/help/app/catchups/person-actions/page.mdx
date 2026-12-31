@@ -1,0 +1,45 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { ActionsScene } from '@/editions/livepeople/components/illustrations/catchups';
+
+export const metadata = helpMetadata({
+  title: 'Actions',
+  description:
+    'Record what you agreed in a catchup, who does it and by when, then follow each action until it is done.',
+  path: '/help/catchups/person-actions/',
+});
+
+<ArticleLayout path="catchups/person-actions" title="Actions" description="Write down what you agreed, who will do it and by when. An action assigned to someone with an account shows in their Inbox." categoryTitle="Catchups" categorySlug="catchups">
+
+An action is something you agreed. It belongs to the catchup you agreed it in, so you can always see where it came from.
+
+<Figure caption="Two actions from one catchup, each with a date and someone to do it.">
+  <ActionsScene />
+</Figure>
+
+## Add One
+
+In a catchup, press **Add Action**. Write what will be done, then who will do it and a due date if there is one.
+
+## Who Does It
+
+- **The person the file is about.** They do not need an account, and they are not told.
+- **Someone with an account who can open the file**, including you. The action appears in their [Inbox](/help/explorer/activity/) and opens its catchup.
+
+An assigned person is told that there is an action and what it says, and nothing else from the file. If they later lose access to the file, it goes from their Inbox too.
+
+Write the words with that in mind. "Agree January dates" is fine in an Inbox. "Talk about the complaint" may not be.
+
+## Finish One
+
+Tick it, anywhere you see it. Untick it to open it again. A Participant can tick an action assigned to them.
+
+## Overdue
+
+An action is overdue the day **after** its due date, if it is not done. Overdue actions go to the top of the list. A rule can tell you about them: see [Automations for People](/help/tools/people-automations/).
+
+## In the Summary Email
+
+If you set up the [summary email](/help/catchups/summary-email/), a catchup's actions are in it, with their dates. They are the only thing in it that you do not mark yourself.
+
+</ArticleLayout>

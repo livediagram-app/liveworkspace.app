@@ -94,4 +94,5 @@ export const HELP_TELEMETRY_OVERRIDES: Readonly<Record<AppId, Readonly<Record<st
   livesites: {
     'site/components': 'site-components',
   },
+  livepeople: {},
 };

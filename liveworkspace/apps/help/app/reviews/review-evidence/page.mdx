@@ -1,0 +1,36 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { EvidenceScene } from '@/editions/livepeople/components/illustrations/reviews';
+
+export const metadata = helpMetadata({
+  title: 'Evidence and Pinning',
+  description:
+    'See every record from the review’s period beside your writing, and pin the ones that back up what you say.',
+  path: '/help/reviews/review-evidence/',
+});
+
+<ArticleLayout path="reviews/review-evidence" title="Evidence and Pinning" description="Everything from the period sits beside your review. Pin the records that matter most to keep them as highlights." categoryTitle="Reviews" categorySlug="reviews">
+
+Beside a review is **Evidence**: every record dated within its period. It is there so you write from what happened.
+
+<Figure caption="Evidence from the period, with three pinned.">
+  <EvidenceScene />
+</Figure>
+
+## What Is Pulled In
+
+Finished catchups, performance entries, meetings, comments, and how many actions were finished. Both the first and last day count. Catchups in [draft](/help/catchups/catchup-drafts/) are left out.
+
+Records come in **as they are now**. Add something you forgot, dated in the period, and it appears. Correct a note and the review shows the correction.
+
+## Pin the Ones That Matter
+
+Press the star beside a record to pin it as a highlight, and again to unpin it. A review can hold 50 pins, but five good ones say more.
+
+## Reading It Well
+
+- Look at the whole period. The last few weeks are always the easiest to remember.
+- Check for months with nothing in them. That may be a gap in your notes, not in the person's work.
+- A bad performance entry from the first month, put right since, is a good story.
+
+</ArticleLayout>

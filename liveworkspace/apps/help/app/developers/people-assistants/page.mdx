@@ -1,0 +1,56 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { AssistantScene } from '@/editions/livepeople/components/illustrations/sharing';
+
+export const metadata = helpMetadata({
+  title: 'Assistants and the CLI',
+  description:
+    'What an AI assistant or a script can read and change in a person’s file through MCP, the command line and the API, and what it cannot.',
+  path: '/help/developers/people-assistants/',
+});
+
+<ArticleLayout path="developers/people-assistants" title="Assistants and the CLI" description="Let an AI assistant or the command line add catchups, actions and reviews with your own access. What it can do, and what it can’t." categoryTitle="Developers" categorySlug="developers">
+
+You can connect an AI assistant to livepeople, or use the command line. Both work through your account, with your access and nothing more.
+
+<Figure caption="An entry added by an assistant is marked with its name.">
+  <AssistantScene />
+</Figure>
+
+## Set It Up
+
+- **An assistant**: follow [Connect AI With MCP](/help/account-and-data/connect-ai-mcp/). One connection covers every liveworkspace app.
+- **The command line**: follow [The CLI](/help/developers/cli/). It is one command for every app.
+
+## What They Can Work With
+
+People, records, reminders, actions, reviews and connected files. For example, you could ask an assistant to:
+
+- add a performance entry for today
+- list your overdue actions
+- set a reminder for someone's next catchup
+
+## Before You Connect One
+
+Nothing in liveworkspace shows a person's file to an AI. An assistant **you connect** is different: what you ask it to read goes to the company that runs it, under your agreement with them. Check that you are allowed to share notes about your colleagues with it.
+
+- Listing your people returns **names** only. Reading someone's file is a separate step, so you can see when it happens.
+- You can remove its access at any time in your account.
+
+## What It Adds Is Marked
+
+A record an assistant adds shows its name and whose account it used, for example "Added by Claude".
+
+## What It Can't Do
+
+- Send the [summary email](/help/catchups/summary-email/).
+- Share a person.
+- Mark a part of your notes to share.
+
+Those are for a human.
+
+## If a Change Is Refused
+
+If a record changed after the assistant read it, its change is refused and it is given the newer one. A person you can't open is answered as not found.
+
+</ArticleLayout>

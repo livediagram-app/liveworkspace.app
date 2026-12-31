@@ -392,6 +392,56 @@ const APP_COPY: Record<Exclude<HelpScope, 'all'>, AppCopy> = {
       lede: 'Something not working? Start here.',
     },
   },
+  livepeople: {
+    about: {
+      title: 'About livepeople',
+      description:
+        'What livepeople is, who it is for, and why it keeps a private file for each person you support.',
+      lede: 'What livepeople is, who it is for, and why each file stays private.',
+    },
+    'account-and-data': {
+      title: 'Account and Data',
+      description:
+        'Signing in, notifications, Google Drive, downloading and deleting your data, and connecting an assistant.',
+      lede: 'What your account holds, what it sends you, and how to take your data out or remove it.',
+    },
+    developers: {
+      title: 'Developers',
+      description:
+        'Reach livepeople from an assistant, the command line or your own scripts, with your own access.',
+      lede: 'Reach the files you can open from an assistant, the command line or your own scripts.',
+    },
+    'getting-started': {
+      title: 'Getting Started',
+      description:
+        'New to livepeople? Add the first person, log a catchup, and see what the next one needs.',
+      lede: 'New here? Add someone, log a catchup, and the next one starts from it.',
+    },
+    policies: {
+      title: 'Policies',
+      description:
+        "How to report a vulnerability. The terms and privacy policy are liveworkspace's, on liveworkspace.app.",
+      lede: "How to report a security issue privately. The terms and privacy policy for livepeople.app are liveworkspace's, at liveworkspace.app/terms and liveworkspace.app/privacy.",
+    },
+    'privacy-and-security': {
+      title: 'Privacy and Security',
+      description:
+        'What leaves a person’s file and what never does, where it is stored, and what livepeople counts.',
+      lede: 'What leaves someone’s file, what never does, and how to keep one on your own computer.',
+    },
+    'supported-devices': {
+      title: 'Supported Devices',
+      description:
+        'How livepeople works on a computer, a tablet, and a phone, and what to expect on each.',
+      lede: 'livepeople runs in the browser on any device. Pick yours to see what to expect.',
+    },
+    troubleshooting: {
+      title: 'Troubleshooting',
+      description:
+        'What to do when a person will not open, a summary email was not sent, or an import was refused.',
+      lede: 'Something not working? Start here.',
+    },
+  },
 };
 
 /** A support landing's copy in `scope`, or undefined when the scope has no such landing. */

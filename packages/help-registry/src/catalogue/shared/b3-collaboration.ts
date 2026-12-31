@@ -247,8 +247,16 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livepeople',
     ],
-    byApp: { livediagram: { group: 'Working Together' } },
+    byApp: {
+      livepeople: {
+        title: 'Sharing a Person',
+        description:
+          'Share links that always ask for sign-in, at the access level you choose, and how to stop one.',
+      },
+      livediagram: { group: 'Working Together' },
+    },
   },
   {
     slug: 'community',
@@ -440,6 +448,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livepeople',
     ],
     byApp: { livediagram: { group: 'Working Together' } },
   },
@@ -461,6 +470,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livepeople',
     ],
   },
   {
@@ -481,6 +491,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livepeople',
     ],
   },
   {
@@ -501,6 +512,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livepeople',
     ],
   },
   {
@@ -520,6 +532,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livepeople',
     ],
   },
   {
@@ -530,7 +543,7 @@ export const articles: Article[] = [
     category: 'Collaboration',
     categorySlug: 'collaboration/teams',
     parentSlug: 'teams',
-    apps: ['livediagram', 'livedocuments', 'livehuddle', 'liveknowledge'],
+    apps: ['livediagram', 'livedocuments', 'livehuddle', 'liveknowledge', 'livepeople'],
     byApp: {
       liveknowledge: { title: 'Team Shared Knowledgebases' },
       livediagram: { title: 'Team Shared Canvases' },

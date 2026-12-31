@@ -1,0 +1,50 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { PeriodScene } from '@/editions/livepeople/components/illustrations/reviews';
+
+export const metadata = helpMetadata({
+  title: 'Start a Review',
+  description:
+    'Start a performance review in livepeople: choose the period from a preset or your own dates, and gather what happened in it.',
+  path: '/help/reviews/start-a-review/',
+});
+
+<ArticleLayout path="reviews/start-a-review" title="Start a Review" description="Pick a quarter, half year, year or your own dates, and livepeople pulls in every record from that period for you to write from." categoryTitle="Reviews" categorySlug="reviews">
+
+A review looks back over a period. Reviews are optional: if you never start one, you never see more of them than the button.
+
+## Start One
+
+<Step n={1}>
+  Press **Start a Review**. It is on the Performance card on the Timeline, and in the banner of the
+  Year.
+</Step>
+
+<Step n={2}>
+  Choose the period: **Quarter**, **Half Year**, **Year** or **Custom**.
+</Step>
+
+<Step n={3}>
+  Look through the [evidence](/help/reviews/review-evidence/), then
+  [write](/help/reviews/write-a-review/).
+</Step>
+
+<Figure caption="A half year, and what it pulled in.">
+  <PeriodScene />
+</Figure>
+
+## Choosing the Period
+
+Quarter, Half Year and Year count back from the end date. Set the end date first and the start follows. Both days are included.
+
+Use **Custom** for anything else, such as a probation, or the first 30, 60 and 90 days in a new job.
+
+## How Many
+
+On Free, each person can have two reviews. On [Pro](/help/people/people-limits/) there is no limit. Reviews you already have are never removed.
+
+## A Rule for the Last Day
+
+A rule can tell you when a review's period ends. See [Automations for People](/help/tools/people-automations/).
+
+</ArticleLayout>

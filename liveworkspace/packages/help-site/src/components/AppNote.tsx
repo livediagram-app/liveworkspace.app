@@ -201,6 +201,22 @@ function byAppOrder(notes: readonly FoundNote[]): FoundNote[] {
   return [...notes].sort((a, b) => rank(a) - rank(b));
 }
 
+// livepeople keeps its own rules (no guests, no public links, no AI), told in its own words with no note, so it is never
+// said to work the same as another app, nor another app as it.
+const OWN_RULES: AppId = 'livepeople';
+
+/** The apps the same-in line may name: those the article applies to, with no note, other than the one being read. */
+export function sameApps(
+  applies: readonly AppId[],
+  noted: readonly AppId[],
+  scope: AppId | 'all',
+): AppId[] {
+  if (scope === OWN_RULES) return [];
+  return APP_ORDER.filter(
+    (a) => applies.includes(a) && !noted.includes(a) && a !== scope && a !== OWN_RULES,
+  );
+}
+
 /** "Works the same in livedocuments and livedesign": the apps an article applies to that have no note. */
 export function SameIn({ apps }: { apps: readonly AppId[] }) {
   if (apps.length === 0) return null;

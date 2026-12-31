@@ -1,0 +1,78 @@
+/** Feature slug → accent colour (hex), for the home and features grids and the MDX <Feature> cards. livepeople's own
+ *  features sit around its gold; the shared ones keep the hues every edition gives them. Keyed exactly as
+ *  FEATURE_ICONS (a test holds the two maps in step). */
+export const FEATURE_ENTITY_HEX: Record<string, string> = {
+  // ---- People ----
+  'person-details': '#8f6800',
+  'person-timeline': '#b58900',
+  'performance-entries': '#2563eb',
+  'meetings-and-comments': '#0f766e',
+  'person-year': '#16a34a',
+  'person-dashboard': '#4f46e5',
+  'person-files': '#0284c7',
+  'person-style': '#ea580c',
+  'export-and-import-a-person': '#0f766e',
+  'people-limits': '#7c3aed',
+  // ---- Catchups ----
+  'log-a-catchup': '#b58900',
+  'catchup-drafts': '#64748b',
+  'catchup-sentiment': '#16a34a',
+  'catchup-notes': '#475569',
+  'catchup-themes': '#0d9488',
+  'person-actions': '#ca8a04',
+  'the-action-list': '#a16207',
+  'catchup-reminders': '#d97706',
+  'next-catchup': '#8f6800',
+  'rhythm-and-nudges': '#0891b2',
+  'summary-email': '#4f46e5',
+  // ---- Reviews ----
+  'start-a-review': '#b58900',
+  'review-evidence': '#0284c7',
+  'write-a-review': '#475569',
+  'rating-scales': '#7c3aed',
+  'complete-and-reopen-a-review': '#16a34a',
+  // ---- Collaboration, Tools and User Interface ----
+  'person-roles': '#a16207',
+  'before-you-share-a-person': '#dc2626',
+  'people-automations': '#7c3aed',
+  'person-layout': '#6366f1',
+  // ---- Shared with every app ----
+  sharing: '#0284c7',
+  teams: '#a855f7',
+  'roles-and-invites': '#a855f7',
+  'team-shared-documents': '#0ea5e9',
+  'audit-log': '#10b981',
+  organisations: '#0ea5e9',
+  'import-people': '#0d9488',
+  automations: '#7c3aed',
+  'dark-mode': '#475569',
+  'explorer-panel': '#64748b',
+  'search-teams': '#a855f7',
+  'explorer-page': '#64748b',
+  home: '#8b5cf6',
+  'personal-space': '#f59e0b',
+  recent: '#0ea5e9',
+  'shared-with-you': '#10b981',
+  'team-spaces': '#a855f7',
+  folders: '#f59e0b',
+  'default-folders': '#f59e0b',
+  filters: '#6366f1',
+  'list-and-card-views': '#0ea5e9',
+  activity: '#f43f5e',
+  profile: '#0891b2',
+  settings: '#475569',
+  'the-search-panel': '#6366f1',
+  'command-palette': '#6366f1',
+};
+
+/** Top-level feature category → hue, for a feature without its own. Each distinct. */
+export const FEATURE_CATEGORY_HEX: Record<string, string> = {
+  people: '#b58900',
+  catchups: '#16a34a',
+  reviews: '#7c3aed',
+  collaboration: '#0284c7',
+  explorer: '#64748b',
+  'user-interface': '#6366f1',
+  tools: '#475569',
+  'search-panel': '#0891b2',
+};

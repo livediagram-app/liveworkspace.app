@@ -7,6 +7,7 @@ Follow the references below only as needed; never upfront.
 - ./003-system-architecture/domain-language.md - when naming anything
 - ./003-system-architecture/source-layout.md - when adding a package or an app
 - ./004-interface-design/colour.md - when painting anything gold
+- ./004-interface-design/person-page.md - when changing how a person's page looks or lays out
 - ./005-project-roadmap/places.md - when checking where livepeople has to appear
 - ./006-person/records.md - when working on records, reminders, actions and themes
 - ./006-person/reviews.md - when working on performance reviews and rating scales
@@ -24,6 +25,7 @@ Follow the references below only as needed; never upfront.
 - ./015-api/mcp.md - when working on the MCP tools or the CLI
 - ./016-platform/platform-registration.md - when registering livepeople with the platform
 - ./017-telemetry/telemetry.md - when counting anything
+- ./018-help/help.md - when writing or changing a help article
 - ./019-marketing/README.md - when working on livepeople's own site
 - ./019-marketing/build-with-ai.md - when working on livepeople's own site
 - ./019-marketing/marketing-site.md - when working on livepeople's own site

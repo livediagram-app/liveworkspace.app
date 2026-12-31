@@ -1,0 +1,39 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { NotesScene } from '@/editions/livepeople/components/illustrations/catchups';
+
+export const metadata = helpMetadata({
+  title: 'Notes and Parts to Share',
+  description:
+    'Write catchup notes in livepeople and mark only the parts that person may see. Everything else stays private.',
+  path: '/help/catchups/catchup-notes/',
+});
+
+<ArticleLayout path="catchups/catchup-notes" title="Notes and Parts to Share" description="Write notes under headings, and mark only the parts you are happy to share. Everything else stays out of the summary email." categoryTitle="Catchups" categorySlug="catchups">
+
+A catchup's notes are in parts, each with its own heading. That keeps them easy to read, and lets you choose what may be shared one part at a time.
+
+<Figure caption="Two parts marked to share, one kept private.">
+  <NotesScene />
+</Figure>
+
+## Private Unless You Say So
+
+Every part is private to begin with. Mark a part to share and it **can** go in the [summary email](/help/catchups/summary-email/). A part you have not marked never can.
+
+Marking a part sends nothing by itself. If you have not set up the summary email, the mark does nothing at all.
+
+## Who Sees Private Parts
+
+"Private" is about what is sent to the person. Anyone you [share the file with](/help/collaboration/person-roles/) can read every part, marked or not.
+
+## Writing Parts That Can Be Shared
+
+- Put what you both agreed in its own part, and your own thoughts in another.
+- Read a part once more before you mark it. The heading goes in the email too.
+
+## How Much Fits
+
+A catchup's notes can hold 20,000 characters in up to 50 parts. That is about ten pages.
+
+</ArticleLayout>

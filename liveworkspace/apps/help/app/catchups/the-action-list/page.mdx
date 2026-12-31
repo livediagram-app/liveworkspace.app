@@ -1,0 +1,36 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { ActionListScene } from '@/editions/livepeople/components/illustrations/catchups';
+
+export const metadata = helpMetadata({
+  title: 'The Action List',
+  description:
+    'Work through every open action with everyone you look after in one list, with what is overdue at the top.',
+  path: '/help/catchups/the-action-list/',
+});
+
+<ArticleLayout path="catchups/the-action-list" title="The Action List" description="Every action for every person you can open, in one list, soonest due first. Filter it by person and by open or done." categoryTitle="Catchups" categorySlug="catchups">
+
+Each file shows its own open actions. The action list puts **everyone's** together, so you can see what you owe people without opening each one.
+
+<Figure caption="One list for everyone, with what is overdue first.">
+  <ActionListScene />
+</Figure>
+
+## What Is in It
+
+Every action from every person you can open: your own people, those in your teams' spaces, and those shared with you. Actions in a [draft](/help/catchups/catchup-drafts/) wait until you finish the catchup.
+
+## Order
+
+What is due soonest comes first, so anything overdue is at the top. Actions with no date come last.
+
+## Narrow It Down
+
+Filter by person, or by status: open or done. Press an action to open the catchup it was agreed in.
+
+## The Inbox or the List?
+
+Your [Inbox](/help/explorer/activity/) has the actions assigned **to you**, beside everything else that needs you from every app. The action list has everyone's.
+
+</ArticleLayout>

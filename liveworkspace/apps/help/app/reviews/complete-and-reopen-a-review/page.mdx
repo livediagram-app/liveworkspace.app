@@ -1,0 +1,44 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { CompleteScene } from '@/editions/livepeople/components/illustrations/reviews';
+
+export const metadata = helpMetadata({
+  title: 'Complete and Reopen a Review',
+  description:
+    'Lock a finished review in livepeople with its rating, and reopen it if something has to change.',
+  path: '/help/reviews/complete-and-reopen-a-review/',
+});
+
+<ArticleLayout path="reviews/complete-and-reopen-a-review" title="Complete and Reopen a Review" description="Complete a review to keep it as it was, with the scale it was rated on. Reopen it if you need to change something." categoryTitle="Reviews" categorySlug="reviews">
+
+When the review is ready, press **Complete Review**. It needs a [rating](/help/reviews/rating-scales/) first.
+
+<Figure caption="Draft, then Completed. Reopening moves it to In Progress.">
+  <CompleteScene />
+</Figure>
+
+## What Completing Does
+
+- The review is marked **Completed**, and shows on the person's Performance card and on the [Year](/help/people/person-year/).
+- It keeps its own copy of the rating scale, so later changes to the scale do not touch it.
+- It sits beside the next review you write.
+
+It does not send anything to anyone.
+
+## Change One You Have Completed
+
+Reopen it. It goes to **In Progress**, still on the scale it was rated on. Make the change and complete it again.
+
+## The Three States
+
+| State           | Means                                 |
+| --------------- | ------------------------------------- |
+| **Draft**       | You are writing it                    |
+| **In Progress** | It is under way, or has been reopened |
+| **Completed**   | It is finished                        |
+
+## Delete One
+
+The Owner and Editors can delete a review. The records it drew on stay on the Timeline.
+
+</ArticleLayout>

@@ -1,0 +1,43 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { TimelineScene } from '@/editions/livepeople/components/illustrations/person';
+
+export const metadata = helpMetadata({
+  title: 'The Timeline',
+  description:
+    'Read a person’s Timeline in livepeople: the next catchup, what is still open and every record, newest first, with filters.',
+  path: '/help/people/person-timeline/',
+});
+
+<ArticleLayout path="people/person-timeline" title="The Timeline" description="Every catchup, performance entry, meeting and comment about a person, newest first, with what to bring to the next catchup at the top." categoryTitle="People" categorySlug="people">
+
+The Timeline is where a person's file opens. Every record is on it, newest first, under the month it happened in.
+
+<Figure caption="The Timeline, newest first, with a mark for each kind of record.">
+  <TimelineScene />
+</Figure>
+
+## What Is on It
+
+- **The next catchup**, at the top, with [what to bring](/help/catchups/next-catchup/).
+- **What happened**, a row for adding a **Catchup**, **Performance**, **Meeting** or **Comment**.
+- **The records**, month by month, with a count beside each month.
+- **Side cards**: open actions, performance, what keeps coming up and connected files. On a phone they sit under the records.
+
+## Telling Records Apart
+
+Each kind has its own mark as well as its own colour, so you never have to rely on colour. A catchup also shows how the person seemed, in a face and a word: "Feeling good". A performance entry is always blue on the rail, so it never reads as a catchup.
+
+## Order
+
+Records are in order of the date they happened, not the day you wrote them down. Something you add late goes where it belongs. Two on the same day sit in the order they were added.
+
+## Who Added What
+
+Every record keeps who added it. If an assistant added it for someone, it says so, for example "Added by Claude". See [Assistants and the CLI](/help/developers/people-assistants/).
+
+## The Line in the Banner
+
+The line across the banner follows how the person seemed in each finished catchup over the year. [The Year view](/help/people/person-year/) shows the same line in full.
+
+</ArticleLayout>
