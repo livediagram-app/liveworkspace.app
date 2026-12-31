@@ -71,6 +71,19 @@ describe("a space's gallery", () => {
     ]);
   });
 
+  it('prints a picture no gallery is named for without one', () => {
+    const row = {
+      id: 'i1',
+      name: 'a.png',
+      width: 2,
+      height: 3,
+      size: 10,
+      uploadedAt: '2026-01-01T00:00:00.000Z',
+    };
+    expect(imageLs.text!({ images: [row], more: 0 })).toEqual(['i1  2x3  10 B  "a.png"  ']);
+    expect(imageAdd.text!({ ...row, deduped: false })).toEqual(['uploaded i1 2x3 10 B "a.png"']);
+  });
+
   it('keeps its pictures from a member who is not its admin', async () => {
     await expect(
       imageRm.run!(
