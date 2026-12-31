@@ -439,6 +439,8 @@ mock's own pages are not there.
 - **Manage Billing** opens the mock portal: cancel, resume, and test controls that simulate a failed renewal, a
   recovered payment, grace running out, the period ending, a renewal and a change of seats.
 - Both pages say **Test Mode** and exist only with the mock provider.
+- Starting a checkout closes the space's older one, as Stripe's does, and one paid for a space somebody else has just
+  added a card to says so, never that the connection failed.
 - The mock behaves as a real provider does: a subscription renews by itself when its period ends (the hourly sweep
   moves it on a month), and the controls are bounded by the same rules (a renewal only near the period's end, seats
   1 or more).
@@ -580,8 +582,27 @@ digits or an address. They ask that person to change or cancel it. Once it is se
 admin may **Add a Card** (below). A member who neither pays nor is an admin is told nothing of who pays.
 
 **When the payer leaves**, their card is not charged again. Leaving is: they leave the space, are removed, or close
-their account. An organisation's admin who paid for one of its spaces without joining it leaves when they stop being that
-admin. An organisation's own payer leaves when they stop being one of its admins, as only its admins reach its billing.
+their account, **whether or not they are an admin of its organisation** (the owner's decision: whoever leaves or is removed
+from the space they pay for is not charged again, for every space). They have left when they had joined it while they
+were paying and are not in it now:
+
+| In the space now | Their place in it ended                              | Its organisation's admin | The payer                                   |
+| ---------------- | ---------------------------------------------------- | ------------------------ | ------------------------------------------- |
+| Joined           | any time, and they came back                         | either                   | is here, and goes on paying                 |
+| Not joined       | at or after their payment began                      | either                   | **has left**                                |
+| Not joined       | never joined, or it ended before they paid           | yes                      | goes on paying, until they stop being that  |
+| Not joined       | never joined, or it ended before they paid           | no                       | **has left**                                |
+| Not joined       | there is a record, but not of when they began paying | yes                      | goes on paying, and is listed for the owner |
+
+Someone invited again who hasn't joined yet is not in it. An organisation's own payer leaves when they stop being one of
+its admins, as only its admins reach its billing.
+
+**When a payment began** is kept with the payer (`paying_since`): the moment their checkout was opened, which the checkout
+writes on the subscription at Stripe (`paying_since` in its metadata), or for one from before that, when Stripe made the
+subscription, if the payer is who started it. Both are Stripe's own and stay through a sync, a renewal, a resume and a
+replaced card. It is never the day this service first wrote the payer down. Where neither says (a payer set by hand who
+didn't start the checkout, one matched by their address), it is kept as not known, and that person is never taken to have
+left while they are an admin of the space's organisation.
 
 - **Losing admin while staying a member is not leaving.** They go on paying, still have Manage Billing, and are told on
   the space's row that cancelling there is how to stop.
@@ -609,9 +630,17 @@ admin. An organisation's own payer leaves when they stop being one of its admins
 admin, stops being an organisation's admin or closes their account (`POST /owners-gone` `{ people }`). The nudge is never
 believed: accounts is asked how each payer stands (`POST /api/account/internal/payers/standing`), and only its word
 `gone` stops a card. The hourly sweep asks about every payer, so a lost nudge costs an hour. No answer, an error or
-`unknown` stops nothing. More than 5 payers gone at once, when they are half or more of those asked about, is taken as a
-fault: none is acted on and an error is logged. Stripe failing is tried again every hour, and nobody is told they won't be
-charged until Stripe has confirmed it.
+`unknown` stops nothing. A space that moves to another organisation, or out of one, is nudged about too, as whoever paid
+for it as that organisation's admin may no longer be one of its people. Stripe failing is tried again every hour, and
+nobody is told they won't be charged until Stripe has confirmed it.
+
+**The safety stop.** More than 5 people gone at once, when they are half or more of those accounts could answer for, may
+be a broken accounts database rather than people leaving, so an error is logged and they are not all believed. But real
+leavers must not wait behind it for ever (the first sweep may find many who left long ago). So accounts says of each
+whether it holds a **record of the leaving**: their own row in the space, ended after the payment began, or for a closed
+account the row it left behind. A database that has lost its people shows no such rows. While the stop is on, those with a
+record go through 5 a run, the soonest to renew first, and the rest are held (`held_at`), asked about again each hour, and
+listed by `payers:unknown`. A nudge asks about its own people alone, so somebody leaving today is not held up.
 
 **Adding a card.** An admin's Add a Card is a checkout of their own, for the space's members now.
 
@@ -634,7 +663,9 @@ charged until Stripe has confirmed it.
 - **The admins, once more,** a week before that day. With less than a week left when the payer goes, the first email is
   the only one. None goes once a card is added.
 
-A send whose answer is lost is not repeated: the notice in the app says the same.
+A send whose answer is lost is not repeated: the notice in the app says the same. One accounts **refuses** (this Worker's
+OAuth client belongs to an app, or isn't known) was sent to nobody: it is tried again every hour, and the log says which
+setting is wrong, as an error.
 
 **Subscriptions from before this was kept.** The sweep works out each one's payer, 20 a run, from what is already held. It
 is safe to run again, and never a guess:
@@ -647,7 +678,8 @@ is safe to run again, and never a guess:
 One that can't be worked out, or whose likely payer had already left with nothing at Stripe to confirm the card, **keeps
 working as before**: any admin opens its billing page. `corepack pnpm --filter @liveworkspace/subscription-service
 payers:unknown` lists them, reading only. Setting `payer` to the account's id in that subscription's metadata at Stripe
-settles one.
+settles one. The list also has a payer whose start isn't known, settled by setting `paying_since` there too (a day,
+`2026-11-03`), and anyone the safety stop holds.
 
 ## Organisations
 
@@ -853,8 +885,12 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   "Your card pays for this space" to the payer and "Ada Byron's card pays for this space" to its other admins, who have no
   Manage Billing. Someone who pays and is no longer an admin also reads "Cancel in Manage Billing to stop paying".
 - **After the payer leaves:** a calm notice there for the admins, "Pro Ends on 14 January": "Ada Byron paid for it and has
-  left, so their card won't be charged again. Add a card to keep Pro: you pay nothing until that day." with **Add a Card**
-  and the terms by it. It goes once a card is added. Members see no notice.
+  left, so their card won't be charged again. Add a card to keep Pro: nothing is charged today, and the first payment is
+  on 14 January." with **Add a Card** and the terms by it. The upgrade dialog and Choose a Space say the same by theirs, and
+  the checkout again. It goes once a card is added. Members see no notice. On an organisation's Billing tab the person "is
+  no longer one of its admins": they may still be in its spaces. Someone who left a space and still runs its organisation
+  reads it as theirs ("You paid for it and left, so your card won't be charged again"), and pays again only if they press
+  Add a Card.
 - **Back from the checkout:** "You're on Pro" (My Work) or "<Space> Is on Pro" is said once, and only for what that
   checkout gained: the owner this browser left to subscribe, now paid. Where that cannot be known nothing is said.
   It is a card at the foot of the page, in the toast stack where every notice sits ([Toasts](../016-notifications/toasts.md)
