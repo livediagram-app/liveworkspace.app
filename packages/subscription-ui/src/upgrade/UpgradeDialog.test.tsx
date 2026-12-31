@@ -59,6 +59,11 @@ async function openDialog(service: Service = {}, target: UpgradeTarget = {}) {
 const picker = (dialog: HTMLElement) =>
   within(dialog).getByRole('combobox', { name: 'Space' }) as HTMLSelectElement;
 
+/** Waits for the Space picker, drawn once `/me` has answered. Upgrade to Pro is no sign of that: it shows, disabled,
+ *  while the answer is on its way. */
+const pickerShown = (dialog: HTMLElement) =>
+  waitFor(() => expect(dialog.querySelector('select')).not.toBeNull());
+
 // The rows the comparison draws: every row the tiers differ on (Largest Image is the same on every tier).
 const COMPARED = LIMIT_ROWS.filter((row) => row.compared !== false);
 
@@ -238,7 +243,8 @@ describe('UpgradeDialog', () => {
         ],
       }),
     });
-    await within(dialog).findByRole('button', { name: 'Upgrade to Pro' });
+    await pickerShown(dialog);
+    expect(within(dialog).getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
     // It opens on My Work, first in the list.
     expect([...picker(dialog).options].map((option) => option.textContent)).toEqual([
       'My Work',
@@ -275,7 +281,8 @@ describe('UpgradeDialog', () => {
         ],
       }),
     });
-    await within(dialog).findByRole('button', { name: 'Upgrade to Pro' });
+    await pickerShown(dialog);
+    expect(within(dialog).getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
     expect([...picker(dialog).options].map((option) => option.textContent)).toEqual([
       'My Work',
       'Side Projects (member)',

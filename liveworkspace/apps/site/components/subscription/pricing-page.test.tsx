@@ -325,7 +325,8 @@ describe('the pricing page, signed in', () => {
         at('team_choir');
         pricing({ me }, 'in');
         await chooser();
-        expect(seen).toContain('team_choir');
+        // An effect scrolls to it, which can run after the list is on the page.
+        await waitFor(() => expect(seen).toContain('team_choir'));
       } finally {
         delete (Element.prototype as Partial<Element>).scrollIntoView;
       }
