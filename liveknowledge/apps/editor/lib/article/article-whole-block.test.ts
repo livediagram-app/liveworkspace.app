@@ -4,6 +4,7 @@ import { EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import type { ArticleBlock } from '@liveknowledge/document';
 import { blocksToDoc } from './article-convert';
+import { insertBlocksAfterCaret } from './article-commands';
 import { articleInputRules, articleKeymap } from './article-keys';
 import { articleSchema as S } from './article-schema';
 
@@ -111,5 +112,52 @@ describe('a block selected whole', () => {
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 4)));
     press(view, 'x');
     expect(view.state.doc.child(0).textContent).toBe('Befxore');
+  });
+});
+
+describe('a divider just put in', () => {
+  // A divider put in with the caret in the block at `index`: the blocks then, and the text of the one the caret is in.
+  function put(view: EditorView, index: number) {
+    let pos = 1;
+    for (let i = 0; i < index; i += 1) pos += view.state.doc.child(i).nodeSize;
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, pos)));
+    let changes = 0;
+    insertBlocksAfterCaret([S.nodes.divider.create()])(view.state, (tr) => {
+      changes += 1;
+      view.dispatch(tr);
+    });
+    const { selection } = view.state;
+    expect(selection).toBeInstanceOf(TextSelection);
+    // One change, so one Undo.
+    expect(changes).toBe(1);
+    return {
+      kinds: kinds(view),
+      at: selection.$from.index(0),
+      text: selection.$from.parent.textContent,
+    };
+  }
+
+  it('leaves the caret at the start of the text after it', () => {
+    expect(put(writing(null), 0)).toEqual({
+      kinds: ['paragraph', 'divider', 'paragraph'],
+      at: 2,
+      text: 'After',
+    });
+  });
+
+  it('starts a paragraph for the caret at the end of the writing', () => {
+    expect(put(writing(null), 1)).toEqual({
+      kinds: ['paragraph', 'paragraph', 'divider', 'paragraph'],
+      at: 3,
+      text: '',
+    });
+  });
+
+  it('starts a paragraph for the caret before a block that holds no text', () => {
+    expect(put(writing({ id: 'b', type: 'toc' }), 0)).toEqual({
+      kinds: ['paragraph', 'divider', 'paragraph', 'toc', 'paragraph'],
+      at: 2,
+      text: '',
+    });
   });
 });

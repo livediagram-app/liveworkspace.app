@@ -2,7 +2,7 @@
 // what a key, the toolbar or the slash menu does to the blocks and the text. Each is a ProseMirror
 // command (state, dispatch?) so a caller can ask whether it applies before running it.
 import type { Mark, MarkType, Node as PMNode, ResolvedPos } from 'prosemirror-model';
-import { NodeSelection, TextSelection, type Command } from 'prosemirror-state';
+import { TextSelection, type Command } from 'prosemirror-state';
 import { toggleMark } from 'prosemirror-commands';
 import { isSafeArticleHref } from '@liveknowledge/document';
 import { safeMarkColor } from './article-schema';
@@ -127,7 +127,8 @@ export function markRange(
 }
 
 /** Nodes put after the block the caret is in (taking its place when it is an empty text block),
- *  the caret into the first text block after them, or the last node selected. */
+ *  the caret into the first text block among them, or the one after them: never on a block left selected
+ *  whole, where typing does nothing (./article-keys.ts). */
 export function insertBlocksAfterCaret(nodes: PMNode[]): Command {
   return (state, dispatch) => {
     if (nodes.length === 0) return false;
@@ -142,20 +143,15 @@ export function insertBlocksAfterCaret(nodes: PMNode[]): Command {
       const at = replace ? blockAt.pos : blockAt.pos + blockAt.node.nodeSize;
       if (replace) tr.replaceWith(blockAt.pos, blockAt.pos + blockAt.node.nodeSize, nodes);
       else tr.insert(at, nodes);
-      // Always somewhere to write after an atom at the end.
-      let end = at + nodes.reduce((n, node) => n + node.nodeSize, 0);
+      const end = at + nodes.reduce((n, node) => n + node.nodeSize, 0);
       const last = nodes[nodes.length - 1]!;
-      if (last.isAtom && end >= tr.doc.content.size) {
-        tr.insert(end, PARAGRAPH.create());
-      }
+      // Always somewhere to write after an atom: the text block that follows it, or a new paragraph.
+      if (last.isAtom && !tr.doc.nodeAt(end)?.isTextblock) tr.insert(end, PARAGRAPH.create());
       const firstText = nodes.findIndex((n) => n.isTextblock);
       if (firstText >= 0) {
         const pos = at + nodes.slice(0, firstText).reduce((n, node) => n + node.nodeSize, 0) + 1;
         tr.setSelection(TextSelection.create(tr.doc, pos));
-      } else if (last.isAtom) {
-        end = at + nodes.reduce((n, node) => n + node.nodeSize, 0) - last.nodeSize;
-        tr.setSelection(NodeSelection.create(tr.doc, end));
-      }
+      } else if (last.isAtom) tr.setSelection(TextSelection.create(tr.doc, end + 1));
       dispatch(tr.scrollIntoView());
     }
     return true;

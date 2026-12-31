@@ -206,7 +206,8 @@ or Code into text, keeps its line breaks.
 - **A block selected whole** (a drawing or object zone, a contents block, a divider or a page break): a printable key
   does nothing, **Space** included, so typing never replaces or removes it. Backspace or Delete removes it, Enter
   starts a paragraph beside it, and a paste still goes in its place. Selected text is typed over as in any editor, a
-  footnote's reference selected on its own included, being part of the text.
+  footnote's reference selected on its own included, being part of the text. A block just put in is never left
+  selected this way: the caret goes to the text after it, a new paragraph where none follows.
 - **Tab** / **Shift+Tab** in a list item move it a level in or out; Tab at the start of a
   paragraph makes it a bullet.
 - **Markdown as you type**, at the start of a block followed by Space: `#`, `##`, `###` headings;
