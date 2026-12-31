@@ -564,6 +564,9 @@ describe('a space made for someone is as any other', () => {
     expect((await asks('ada', 'DELETE', `/teams/${own!.id}`)).body['error']).toBe(
       'made_for_person',
     );
+    expect((await asks('ada', 'GET', `/teams/${own!.id}/members`)).body['team']).toMatchObject({
+      madeForPerson: true,
+    });
     // Asked back in, it is a space they are in, and theirs is still theirs.
     await joins('ada', SPACE, 'bea');
     expect(await reads('ada', id)).toBe(200);

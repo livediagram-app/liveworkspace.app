@@ -408,6 +408,8 @@ async function teamMembers(
       organisationId: me.organisationId,
       myRole: me.role,
       myMemberId: me.memberId,
+      // Made for a person (own-space.md "The mark"): in no organisation, and not to be deleted yet.
+      ...(me.madeForPerson ? { madeForPerson: true } : {}),
       // `organisation` when the reader is not in it and runs it as its organisation's admin.
       via: me.via,
       pendingOrganisation,
