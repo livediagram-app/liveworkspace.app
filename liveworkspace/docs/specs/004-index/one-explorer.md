@@ -1311,7 +1311,8 @@ between them, the same on every space and in every app's Explorer:
   folders, a team's an item of that team, Offline's an item kept in this browser; a drop does what it did (an item
   through its Delete with its Undo, a folder through Delete Folder, an offline item deleted for good after asking).
 - **The header**: a team's is the team's ([A team's page](#a-teams-page)). My Work's is its sky disc, **My Work**
-  with the Pro badge while the person has Pro and a "Free Plan" pill while they are on Free (owner, 2026-12-12), beside it a
+  with the Pro badge while the person has Pro and a "Free Plan" pill while they are on Free (owner, 2026-12-12), a link to
+  upgrading ([subscription.md](../019-subscription/subscription.md#what-people-see), Work Tracker 2104), beside it a
   "Sync Enabled" pill with Google Drive's logo while their Google Drive is connected, which opens Settings › Cloud Sync
   ([drive.md](../005-drive/drive.md#my-works-sync-enabled-pill), Work Tracker 1782), and one line, "Your personal space, unless you share a pass to open a file". Offline's is its teal
   disc, **Offline** and "Kept in this browser only". Inside a folder the head and tabs stay, Files lit
@@ -1632,7 +1633,7 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
   every app's Home picks chart; never an id or a name.
 - **Telemetry, the newer controls** (owner, 2026-12-12): liveworkspace.app's own `Workspace·Selected`, through the
   host's `onWorkspace`, by control only: `Apps.One`, `Apps.Several`, `Apps.All` (Which Apps); `Dashboard.Edited`,
-  `Widget.Added`, `Widget.Removed` (Home's or a space's dashboard); `Pro.Upgrade` (the Pro card); `Invitation.Joined`,
+  `Widget.Added`, `Widget.Removed` (Home's or a space's dashboard); `Pro.Upgrade` (the Pro card), `Pro.Badge` (a Free Plan badge); `Invitation.Joined`,
   `Invitation.Declined` (the Inbox's Space Invitations); `Organisation.Restricted`, `Organisation.Unrestricted`,
   `Organisation.TeamRemoved`, `Organisation.UpgradeTeam`; `Courses.Opened`, `Courses.Results`, `Courses.Unread`,
   `Courses.Retry` (a space's Courses tab's Start, Continue, Look Back or Open; Results; its read failing; Try Again). Never a team, a domain or a person. The All Apps
@@ -2563,7 +2564,7 @@ and a page already up (an organisation's or a team's) stays as last read when re
   over "N members · Run by A, B +N", the reader's role (Admin, Member, or "Not in it"), its Pro Tier with Pro on, and
   **Open** (a team you are in), **Enter** (one you are not) or for a member **Ask to Join** ("Requested"), with a ⋯
   menu for Members, Rename and Delete, and for a Free team **Upgrade to Pro**, which opens Billing (owner,
-  2026-12-12). Pro Tier is read only here (owner, 2026-12-12): the one Pro badge used everywhere, or a Free or Pays
+  2026-12-12). Pro Tier is read only here (owner, 2026-12-12): the one Pro badge used everywhere, or a Free pill, a link to upgrading (Work Tracker 2104), or a Pays
   itself pill; which teams are Pro, and "Pro for" All teams or Chosen teams, are Billing's alone; a change there reads the person's subscription again, so every Free and Pro mark updates
   without a reload. Under it, while
   subscribed, "N Pro seats across M teams. Someone in several Pro teams counts once." and a link to Billing. Before
@@ -2616,7 +2617,7 @@ then), from 2026-12-10 to 2026-12-16 on its Dashboard, and since then on Files a
 (`q`) stays on the Files tab alone. The sidebar keeps the team lit on every tab. The Explorer's own header, sidebar and bottom bar
 are as on every view.
 
-- **Header**: the team's badge (its logo, [accounts.md "The team's logo"](../003-accounts/accounts.md#teams), else its initials on the brand; for its admins the badge is a button that opens **Team Logo**, as the ⋯ menu's **Team Logo** does; inside one of its folders the badge and name open the team instead, [A folder keeps its space's head](#a-folder-keeps-its-spaces-head)), its name, its plan ("Free Plan", or the Pro tier, with
+- **Header**: the team's badge (its logo, [accounts.md "The team's logo"](../003-accounts/accounts.md#teams), else its initials on the brand; for its admins the badge is a button that opens **Team Logo**, as the ⋯ menu's **Team Logo** does; inside one of its folders the badge and name open the team instead, [A folder keeps its space's head](#a-folder-keeps-its-spaces-head)), its name, its plan ("Free Plan", a link to upgrading, or the Pro tier, with
   Pro on), and one line: the organisation · how many members · how many invited · "You're an admin". At the right,
   the joined members' discs (four, then "+N"), one button for every role ("Show people", a hover card "People")
   that opens People as its tab does, address included, **Copy Link**, **Invite People** (admins: opens People and puts the
