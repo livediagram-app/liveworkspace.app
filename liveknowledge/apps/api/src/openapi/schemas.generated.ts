@@ -6969,6 +6969,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "description": "`usesModel`'s name (\"Claude Fable 5.2\"), for \"Answer With\".",
         "type": "string"
       },
+      "usesOwn": {
+        "description": "`uses` is `team` and that space is the asker's own My Work: its key is theirs to change in Settings › AI.",
+        "type": "boolean"
+      },
       "usesProvider": {
         "$ref": "#/components/schemas/KnowledgeAiProvider",
         "description": "The provider of the key that answers (its space's may differ from `provider`, the knowledgebase's own), for the source line; with `usesModel`."
@@ -6986,6 +6990,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "type": "object"
   },
   "KnowledgeAiUses": {
+    "description": "`team`: the key of the space the knowledgebase is in, a My Work's included.",
     "enum": [
       "knowledgebase",
       "team",

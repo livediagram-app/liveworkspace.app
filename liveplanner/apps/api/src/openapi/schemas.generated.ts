@@ -4629,7 +4629,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "$ref": "#/components/schemas/CatchUpCounts"
       },
       "teamId": {
-        "description": "The plan's team, whose key applies (Ask's rule); absent for a person's own plan.",
         "type": "string"
       }
     },
