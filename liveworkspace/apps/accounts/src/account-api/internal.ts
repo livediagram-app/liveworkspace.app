@@ -8,7 +8,9 @@ import { basicClientId, type Introspected } from '../app-caller.ts';
 import { AUTH_BASE_PATH } from '../auth-options.ts';
 import { noteGuestSeen } from '../guest-sweep.ts';
 import type { Auth } from '../auth.ts';
+import { BILLING_NOTICES, sendBillingNotice } from '../billing-notice.ts';
 import type { Env } from '../env.ts';
+import { payerStandings, type PayerAsked } from './payers.ts';
 import {
   recordSighting,
   isMilestone,
@@ -147,6 +149,11 @@ export async function vouchedPerson(
   }
   return result.sub;
 }
+
+const isPayerAsked = (value: unknown): value is PayerAsked => {
+  const { owner, account } = (value ?? {}) as Partial<Record<string, unknown>>;
+  return typeof owner === 'string' && typeof account === 'string';
+};
 
 export async function handleInternal(
   request: Request,
@@ -431,6 +438,31 @@ export async function handleInternal(
     }
     if (owners.length > MAX_OWNER_STANDINGS) return error(400, 'too_many_owners');
     return json({ owners: await ownerStandings(db, owners as string[]) });
+  }
+
+  // How each person whose card pays stands to what it pays for, for the subscription service (payers.ts).
+  if (route === 'POST payers/standing') {
+    const { payers } = await readBody(request);
+    if (!Array.isArray(payers) || !payers.every(isPayerAsked)) return error(400, 'payers_required');
+    if (payers.length > MAX_OWNER_STANDINGS) return error(400, 'too_many_payers');
+    return json({ payers: await payerStandings(db, payers) });
+  }
+
+  // An email about a payer who left (billing-notice.ts). Only a platform service's client asks for one: an app's has no
+  // business writing to a space's admins.
+  if (route === 'POST billing/notice') {
+    if (client.app !== null) return error(403, 'not_allowed');
+    const { kind, owner, payer, endsAt } = await readBody(request);
+    const known = BILLING_NOTICES.find((notice) => notice === kind);
+    if (!known || typeof owner !== 'string' || typeof payer !== 'string' || !USER_ID.test(payer))
+      return error(400, 'invalid_notice');
+    if (typeof endsAt !== 'number' || !Number.isFinite(endsAt)) return error(400, 'invalid_notice');
+    try {
+      return json({ sent: await sendBillingNotice(env, { kind: known, owner, payer, endsAt }) });
+    } catch {
+      console.error('[billing] a billing email failed', { kind: known });
+      return error(502, 'email_failed');
+    }
   }
 
   // An organisation's teams, admins and seats, for the subscription service (subscription.md "Organisations").

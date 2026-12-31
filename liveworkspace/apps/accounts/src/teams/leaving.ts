@@ -13,6 +13,7 @@
 import { myWorkId } from '@liveworkspace/api-schema/my-work';
 import type { KeyProviderId } from '@liveworkspace/ai';
 import { aiKeyLeavingStep, teamAiKeyEvent } from '../ai-keys/notify.ts';
+import { billingLeavingStep } from '../billing-notice.ts';
 import { driveLeavingStep } from '../drive-leaving.ts';
 import type { Env } from '../env.ts';
 import { type Actor, fail, ok, type Result } from './shared.ts';
@@ -42,6 +43,7 @@ export interface LeavingStep {
 export const leavingSteps = (env: Env): LeavingStep[] => [
   driveLeavingStep(env),
   aiKeyLeavingStep(env),
+  billingLeavingStep(env),
 ];
 
 /** Runs `steps` before anything ends: what to run after, or the refusal of one that couldn't be confirmed. */

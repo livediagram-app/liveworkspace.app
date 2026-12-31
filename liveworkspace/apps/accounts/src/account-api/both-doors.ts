@@ -29,7 +29,7 @@ import {
 } from '../teams.ts';
 import { inviteDaySpent, takeInviteEmails } from '../teams/invite-day.ts';
 import { leavingSteps, stopBeforeLeaving } from '../teams/leaving.ts';
-import { pokeBilling } from '../billing-poke.ts';
+import { nudgeAboutPeople, pokeBilling } from '../billing-poke.ts';
 import { apiTokenSource } from '@liveworkspace/api-schema/api-tokens';
 import { tellTokenCreated } from '../token-created.ts';
 import { listApiTokens, mintApiToken, cleanTokenName, revokeApiToken } from '../tokens.ts';
@@ -260,6 +260,15 @@ export async function teamRoutes(
         if (method === 'PATCH') {
           const result = await setMemberRole(db, actor, id, subId, (await readBody(request)).role);
           if (result.ok) reportServerEvent(env, 'Team', 'Changed', 'Role', home);
+          // Someone no longer an admin may have a checkout open for the space (billing-poke.ts).
+          if (result.ok && result.value.role === 'member')
+            waitUntil(
+              db
+                .prepare('SELECT userId FROM team_member WHERE id = ?')
+                .bind(subId)
+                .first<string>('userId')
+                .then((userId) => (userId ? nudgeAboutPeople(env, [userId]) : undefined)),
+            );
           return answer(result);
         }
         if (method === 'DELETE') {
@@ -287,6 +296,9 @@ export async function teamRoutes(
     const answered = await organisationRoutes(request, env, actor, parts);
     // Deleting one, or moving its last team into another, closes it.
     if (answered?.ok && method !== 'GET') pokeBilling(env, waitUntil);
+    // An admin removed may be the one whose card pays for it.
+    if (answered?.ok && method === 'DELETE' && sub === 'admins' && subId)
+      waitUntil(nudgeAboutPeople(env, [subId]));
     return answered;
   }
 

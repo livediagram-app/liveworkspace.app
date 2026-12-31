@@ -21,7 +21,7 @@ let env: Env;
 let sql: DatabaseSync;
 let signedIn: keyof typeof PEOPLE;
 let after: Promise<unknown>[];
-let pokes: { url: string; init: RequestInit; owners: string[] }[];
+let pokes: { url: string; init: RequestInit; owners?: string[]; people?: string[] }[];
 let service: () => Promise<Response>;
 
 const auth = {
@@ -58,7 +58,9 @@ beforeEach(() => {
     EMAIL: { send: async () => ({ messageId: 'm' }) },
     SUBSCRIPTION: {
       fetch: async (url: string, init: RequestInit) => {
-        pokes.push({ url, init, owners: JSON.parse(String(init.body)).owners });
+        // What a closing account pays for is another question (billing-notice.test.ts).
+        if (url.endsWith('/internal/pays')) return Response.json({ spaces: [] });
+        pokes.push({ url, init, ...JSON.parse(String(init.body)) });
         return service();
       },
     },
@@ -100,7 +102,7 @@ async function ask(body: unknown, authorization = SERVICE) {
 /** The owners named since the last look, once everything after the answers is done. */
 async function named(): Promise<string[]> {
   await Promise.all(after);
-  return pokes.splice(0).flatMap((poke) => poke.owners);
+  return pokes.splice(0).flatMap((poke) => poke.owners ?? []);
 }
 
 const makeTeam = async (name: string, where: Record<string, unknown> = {}) =>

@@ -1,0 +1,238 @@
+// The emails about someone whose card paid for a space and who has left it (liveworkspace/docs/specs/003-accounts/
+// accounts.md "Telling people about billing"). The subscription service asks for each once Stripe has confirmed that the
+// card is safe, and keeps which it asked for. None carries a card, or anyone else's address; none can be turned off.
+import { SUBSCRIPTION_API_URL, SUBSCRIPTION_APP_HEADER } from '@liveworkspace/subscription';
+import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
+import { nudgeAboutPeople } from './billing-poke.ts';
+import { button, escapeHtml, frame, paragraph, workspaceBrand } from './email-layout.ts';
+import { sendEmail, sendToEach } from './email.ts';
+import { dayIn } from './email-when.ts';
+import type { Env } from './env.ts';
+import { readerTimeZone } from './send-window.ts';
+import type { LeavingStep } from './teams/leaving.ts';
+
+export const BILLING_NOTICES = ['stopped', 'card_needed', 'reminder'] as const;
+export type BillingNoticeKind = (typeof BILLING_NOTICES)[number];
+
+/** What was paid for: a space, or an organisation for its spaces. */
+type Paid = { id: string; name: string; organisation: boolean };
+
+type Letter = {
+  subject: string;
+  paragraphs: string[];
+  action?: { label: string; href: string };
+  footer: string;
+};
+
+function compose(baseUrl: string, { subject, paragraphs, action, footer }: Letter) {
+  const text = [
+    ...paragraphs.flatMap((line) => [line, '']),
+    ...(action ? [`${action.label}: ${action.href}`, ''] : []),
+    footer,
+  ].join('\n');
+  const html = frame(workspaceBrand({ BASE_URL: baseUrl }), {
+    preheader: escapeHtml(paragraphs[0]!),
+    heading: escapeHtml(subject),
+    body: `${paragraphs.map((line, at) => paragraph(escapeHtml(line), at === 0 ? 0 : 16)).join('\n        ')}
+        ${action ? button(action.label, escapeHtml(action.href)) : ''}`,
+    footer: escapeHtml(footer),
+  });
+  return { subject, text, html };
+}
+
+/** To the person who paid: what stops, when, and that nothing more is taken. `closed`: their account is. */
+export function cardStoppedEmail(baseUrl: string, paid: Paid, day: string, closed = false) {
+  const why = closed
+    ? 'you’ve closed your account'
+    : paid.organisation
+      ? 'you’re no longer one of its admins'
+      : 'you’re no longer in it';
+  return compose(baseUrl, {
+    subject: `Your card won’t be charged again for ${paid.name}`,
+    paragraphs: [
+      `Your card paid for Pro in ${paid.name}, and ${why}. It won’t be charged for it again.`,
+      `The month you paid for keeps ${paid.name} on Pro until ${day}. Nothing more is taken then or after, and there’s nothing you need to do.`,
+    ],
+    footer: `You’re receiving this because your card paid for ${paid.name}.`,
+  });
+}
+
+/** To its admins: who paid, the day Pro ends, and how to keep it. */
+export function cardNeededEmail(
+  baseUrl: string,
+  paid: Paid,
+  day: string,
+  payer: string | null,
+  reminder = false,
+) {
+  const base = withoutTrailingSlashes(baseUrl);
+  const who = payer ?? 'The person who paid';
+  const left = paid.organisation ? 'is no longer one of its admins' : 'is no longer in it';
+  return compose(baseUrl, {
+    subject: reminder
+      ? `Reminder: Pro ends in ${paid.name} on ${day}`
+      : `Pro ends in ${paid.name} on ${day}`,
+    paragraphs: [
+      reminder
+        ? `Nobody’s card pays for Pro in ${paid.name} yet, so it ends on ${day}.`
+        : `${who}${payer ? ` paid for Pro in ${paid.name} and` : ` for Pro in ${paid.name}`} ${left}, so their card won’t be charged again.`,
+      reminder
+        ? 'To keep Pro, add a card before then. You pay nothing until that day.'
+        : `Pro stays on until ${day}. To keep it after that, add a card. You pay nothing until that day.`,
+      `If nobody does, ${paid.name} goes back to Free. Everyone stays in it and nothing is deleted at once, but Free’s smaller limits apply.`,
+    ],
+    action: {
+      label: 'Add a Card',
+      href: paid.organisation
+        ? `${base}/explorer/organisation?id=${encodeURIComponent(paid.id)}&tab=billing`
+        : `${base}/explorer?settings=subscription`,
+    },
+    footer: `You’re receiving this because you’re an admin of ${paid.name}.`,
+  });
+}
+
+async function paidFor(db: D1Database, owner: string): Promise<Paid | null> {
+  const organisation = owner.startsWith('o:');
+  if (!organisation && !owner.startsWith('t:')) return null;
+  const row = await db
+    .prepare(
+      `SELECT id, name FROM ${organisation ? 'organisation' : 'team'} WHERE id = ? AND deletedAt IS NULL`,
+    )
+    .bind(owner.slice(2))
+    .first<{ id: string; name: string }>();
+  return row && { ...row, organisation };
+}
+
+type Reader = { email: string; timeZone: string | null };
+
+const ADMINS = {
+  team: `SELECT u.email AS email, u.timeZone AS timeZone FROM team_member m JOIN "user" u ON u.id = m.userId
+    WHERE m.teamId = ?1 AND m.status = 'joined' AND m.role = 'admin' AND u.emailVerified = 1 AND u.id != ?2 LIMIT 50`,
+  organisation: `SELECT u.email AS email, u.timeZone AS timeZone FROM organisation_admin a JOIN "user" u ON u.id = a.userId
+    WHERE a.organisationId = ?1 AND u.emailVerified = 1 AND u.id != ?2 LIMIT 50`,
+};
+
+/** Sends one, and answers how many people were sent it. Throws only when it failed for every one of them, so whoever
+ *  asked may ask again with nobody hearing twice. */
+export async function sendBillingNotice(
+  env: Env,
+  notice: { kind: BillingNoticeKind; owner: string; payer: string; endsAt: number },
+): Promise<number> {
+  const db = env.AUTH_DB;
+  const paid = await paidFor(db, notice.owner);
+  // Deleted since, and its subscription with it: nobody is left to tell.
+  if (!paid) return 0;
+  const payer = await db
+    .prepare(
+      `SELECT u.email AS email, u.emailVerified AS verified, u.timeZone AS timeZone,
+         COALESCE(NULLIF(p.name, ''), NULLIF(u.name, '')) AS name
+       FROM "user" u LEFT JOIN profile p ON p.owner_id = u.id WHERE u.id = ?`,
+    )
+    .bind(notice.payer)
+    .first<Reader & { verified: number; name: string | null }>();
+  const dayFor = (reader: Reader) => dayIn(notice.endsAt, readerTimeZone(env, reader.timeZone));
+  let to: Reader[];
+  let letter: (reader: Reader) => ReturnType<typeof compose>;
+  if (notice.kind === 'stopped') {
+    // Someone whose account is closed was told as it closed (`billingLeavingStep`).
+    to = payer?.verified ? [payer] : [];
+    letter = (reader) => cardStoppedEmail(env.BASE_URL, paid, dayFor(reader));
+  } else {
+    const { results } = await db
+      .prepare(ADMINS[paid.organisation ? 'organisation' : 'team'])
+      .bind(paid.id, notice.payer)
+      .all<Reader>();
+    to = results;
+    letter = (reader) =>
+      cardNeededEmail(
+        env.BASE_URL,
+        paid,
+        dayFor(reader),
+        payer?.name ?? null,
+        notice.kind === 'reminder',
+      );
+  }
+  let sent = 0;
+  try {
+    await sendToEach(to, async (reader) => {
+      await sendEmail(env, { to: reader.email, ...letter(reader) });
+      sent++;
+    });
+  } catch (error) {
+    if (sent === 0) throw error;
+    console.error('[billing] some billing emails failed', {
+      kind: notice.kind,
+      sent,
+      of: to.length,
+    });
+  }
+  return sent;
+}
+
+const PAYS_TIMEOUT_MS = 3_000;
+
+/** What a closing account pays for besides its My Work, as the subscription service has it; none when it can't say. */
+async function paysFor(env: Env, account: string): Promise<{ owner: string; endsAt: number }[]> {
+  if (!env.SUBSCRIPTION || !env.SUBSCRIPTION_KEY) return [];
+  try {
+    const response = await env.SUBSCRIPTION.fetch(
+      `${env.SUBSCRIPTION_URL ?? SUBSCRIPTION_API_URL}/internal/pays`,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Bearer ${env.SUBSCRIPTION_KEY}`,
+          [SUBSCRIPTION_APP_HEADER]: 'liveworkspace.app',
+        },
+        body: JSON.stringify({ account }),
+        signal: AbortSignal.timeout(PAYS_TIMEOUT_MS),
+      },
+    );
+    // 404: Pro is off there, so nobody pays.
+    if (!response.ok) return [];
+    const read = (await response.json()) as { spaces?: { owner: string; endsAt: number }[] } | null;
+    return Array.isArray(read?.spaces) ? read.spaces : [];
+  } catch (error) {
+    console.warn('[billing] what a closing account pays for could not be read', {
+      error: error instanceof Error ? error.name : 'fetch_failed',
+    });
+    return [];
+  }
+}
+
+/** Someone leaving may be who pays (teams/leaving.ts): the subscription service is nudged once they have gone. An account
+ *  that closes has no address after it, so what its card paid for is read before, and it is told here. Never keeps
+ *  anyone in: billing catches up by itself. */
+export const billingLeavingStep = (env: Env): LeavingStep => ({
+  refusal: 'billing_unavailable',
+  async stop({ userId, reason }) {
+    if (!env.SUBSCRIPTION) return null;
+    const nudge = () => nudgeAboutPeople(env, [userId]);
+    if (reason !== 'closed') return nudge;
+    const pays = await paysFor(env, userId);
+    if (pays.length === 0) return nudge;
+    const reader = await env.AUTH_DB.prepare(
+      'SELECT email, timeZone FROM "user" WHERE id = ? AND emailVerified = 1',
+    )
+      .bind(userId)
+      .first<Reader>();
+    return async () => {
+      await nudge();
+      if (!reader) return;
+      for (const { owner, endsAt } of pays) {
+        try {
+          const paid = await paidFor(env.AUTH_DB, owner);
+          // One that closed with the account ends with it.
+          if (!paid) continue;
+          const day = dayIn(endsAt, readerTimeZone(env, reader.timeZone));
+          await sendEmail(env, {
+            to: reader.email,
+            ...cardStoppedEmail(env.BASE_URL, paid, day, true),
+          });
+        } catch {
+          console.error('[billing] a closing payer’s email failed');
+        }
+      }
+    };
+  },
+});
