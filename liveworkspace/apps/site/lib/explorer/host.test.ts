@@ -90,6 +90,13 @@ describe('platformHelpHref', () => {
   it("sends each view to liveworkspace.app's own Explorer article, a folder's and a team's to theirs", () => {
     expect(platformHelpHref({ kind: 'home' })).toBe('/help/explorer/home/');
     expect(platformHelpHref({ kind: 'all' })).toBe('/help/explorer/personal-space/');
+    // The Archive tab's Help, and Archived's, open the article at its part on it (Work Tracker 2080).
+    expect(platformHelpHref({ kind: 'archived', team: 't1' })).toBe(
+      '/help/explorer/explorer-page/#archived',
+    );
+    expect(helpHrefFor('liveplanner')({ kind: 'archived', offline: true })).toBe(
+      'https://www.liveplanner.app/help/explorer/explorer-page/#archived',
+    );
     expect(platformHelpHref({ kind: 'trash' })).toBe('/help/account-and-data/trash/');
     expect(platformHelpHref({ kind: 'search', q: '' })).toBe('/help/explorer/filters/');
     expect(platformHelpHref({ kind: 'folder', id: 'f1' } as never)).toBe('/help/explorer/folders/');
@@ -193,10 +200,10 @@ describe('addresses the Explorer used to have', () => {
     expect(arrivalNotice('', 'liveplanner')).toBeNull();
   });
 
-  // one-explorer.md "Archived from elsewhere while open": an editor whose file its owner archived under it.
-  it("says its owner archived the file open here, in the app's words, and nothing for another word", () => {
+  // one-explorer.md "Archived from elsewhere while open": an editor whose file was archived under it.
+  it("says the file open here was archived, in the app's words, and nothing for another word", () => {
     expect(arrivalNotice('?ended=archived', 'livediagram')).toBe(
-      'That canvas was archived by its owner, so it is no longer open to you.',
+      'That canvas was archived, so it is closed. If you’re in its space, it’s in the space’s Archive.',
     );
     expect(arrivalNotice('?ended=archived', null)).toMatch(/^That item was archived/);
     expect(arrivalNotice('?ended=other', 'liveplanner')).toBeNull();

@@ -20,6 +20,7 @@ import {
 import { useExplorer } from '../context';
 import { LOCAL_ROW_KEY } from '../sidebar/expansion';
 import {
+  useThisBrowserArchivedCount,
   useThisBrowserFolders,
   useThisBrowserItems,
   useThisBrowserTrashed,
@@ -39,25 +40,27 @@ export const LOCAL_FOLDER_COPY = {
     `Its folders and items move up to ${parent}. Nothing in it is deleted.`,
 } as const;
 
-/** Offline's live items and folders, whether it holds a live item or a folder (Home's tile), and how many wait in
- *  its Trash: the sidebar's Space shows while it holds either, so nothing in its Trash is out of reach. */
+/** Offline's live items and folders, whether it holds a live item or a folder (Home's tile), and what is put away there:
+ *  something in its Trash or its Archive, or a list that couldn't be read, which may hold either. The sidebar's Space
+ *  shows for any of them, so nothing there is out of reach. */
 export function useThisBrowserSpace(): {
   live: ThisBrowserItem[];
   folders: readonly ThisBrowserFolder[];
   holds: boolean;
-  trashed: number;
+  putAway: boolean;
   readable: boolean;
 } {
   const { app } = useExplorer();
   const { host, live } = useThisBrowserItems();
   const folders = useThisBrowserFolders(host ? app : null);
   const trashed = useThisBrowserTrashed();
+  const archived = useThisBrowserArchivedCount();
   return {
     live,
     folders,
     readable: Boolean(host),
     holds: Boolean(host) && (live.length > 0 || folders.length > 0),
-    trashed,
+    putAway: trashed > 0 || Boolean(archived) || Boolean(host?.retry),
   };
 }
 

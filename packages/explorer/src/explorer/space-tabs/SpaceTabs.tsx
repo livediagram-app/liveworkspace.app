@@ -15,7 +15,7 @@
 // apart from the next by an empty gap (Work Tracker 1991).
 //
 // The Trash tab shows only while the space's Trash holds something (Work Tracker 1716, useTrashTabCount), and is the
-// space's Trash target hidden or not: while something of the space drags it appears and wakes (dashed, "Drop to
+// space's Trash target hidden or not (the Archive tab shows by the same rule, and takes no drop): while something of the space drags it appears and wakes (dashed, "Drop to
 // Trash"), fills while the drag is over it and takes the drop. A Trash page whose Trash turns out empty lands on the
 // space's first tab. Its own chunk (lazy-panes.ts SpaceTabs): a placeholder of its height stands in while it lands, so
 // the open tab's content never moves. My Work and a team always show their Dashboard tab, files or none.
@@ -39,7 +39,7 @@ import {
 import { TrashIcon } from '../../ui/icons';
 import { registerControlsSlot } from './controls-slot';
 import { useExplorer } from '../context';
-import { useAssetKinds, useTrashTabCount } from './hooks';
+import { useAssetKinds, useArchiveTabCount, useTrashTabCount } from './hooks';
 import {
   ASSET_LABELS,
   assetKindOfView,
@@ -88,7 +88,7 @@ export function SpaceTabs({
   space: TrashSpace;
   /** The tablist's name: the space's ("My Work", the team's name). */
   label: string;
-  /** Every tab the space offers, Trash included: it is drawn only while its Trash holds something. */
+  /** Every tab the space offers, Archive and Trash included: each is drawn only while it holds something. */
   tabs: readonly SpaceTab[];
   current: SpaceTab;
   /** The tabs that count: a number, null while it is coming (its badge's room kept), or undefined when there is none
@@ -108,7 +108,10 @@ export function SpaceTabs({
   // the row, `hidden`, so a drag that wakes it changes nothing else in the row.
   const showTrash =
     current === 'trash' || trash.state !== 'rest' || (trashCount !== null && trashCount > 0);
-  const shown = (t: SpaceTab) => t !== 'trash' || showTrash;
+  // The Archive tab by the same rule, but for the drag: nothing is dropped on it.
+  const archiveCount = useArchiveTabCount(space, current);
+  const showArchive = current === 'archive' || (archiveCount !== null && archiveCount > 0);
+  const shown = (t: SpaceTab) => (t === 'trash' ? showTrash : t !== 'archive' || showArchive);
   const hostKinds = useAssetKinds(space);
   const kinds = given ?? hostKinds;
   const kind = current === 'assets' ? assetKindOfView(view) : null;
@@ -122,15 +125,16 @@ export function SpaceTabs({
   }
   const open = unfolded ?? kind !== null;
 
-  // An emptied Trash, or a Trash page opened on one that holds nothing, lands on the space's first tab, Files: never a
-  // blank page.
-  const emptyTrash = current === 'trash' && trashCount === 0;
+  // An emptied Trash or Archive, or its page opened on one that holds nothing, lands on the space's first tab, Files:
+  // never a blank page.
+  const nothingHere =
+    (current === 'trash' && trashCount === 0) || (current === 'archive' && archiveCount === 0);
   const team = teamOfSpace(space);
   const offline = 'offline' in space;
   useEffect(() => {
-    if (!emptyTrash) return;
+    if (!nothingHere) return;
     navigate(filesViewOf(offline ? { offline: true } : { team }), { replace: true });
-  }, [emptyTrash, navigate, offline, team]);
+  }, [nothingHere, navigate, offline, team]);
 
   // The keys the arrows walk: the tabs, with the open folder's kinds after its chip.
   const keys: Key[] = tabs

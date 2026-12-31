@@ -490,7 +490,8 @@ export function Sidebar() {
         <SidebarRow
           icon={<ArchiveIcon />}
           label={SIDEBAR_LABELS.archived}
-          selected={view.kind === 'archived'}
+          // A space's Archive is its page's tab, and lights the space.
+          selected={view.kind === 'archived' && !tabOf}
           onActivate={() => navigate({ kind: 'archived' })}
           depth={0}
         />

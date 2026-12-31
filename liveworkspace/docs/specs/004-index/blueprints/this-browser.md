@@ -28,7 +28,7 @@ Spec: [one-explorer.md "Offline, a Space"](../one-explorer.md#offline-a-space) a
 - `packages/explorer/src/explorer/this-browser-space/useSyncPlaces.ts`: applies the page's sync-place notes once the item is in the
   account.
 - Offline on liveworkspace.app (one-explorer.md "Offline on liveworkspace.app", contracts "Offline pointers"):
-  - `packages/index-client/src/offline-pointers.ts`: the wire types and limits (`OFFLINE_POINTERS_MAX` 50,
+  - `packages/index-client/src/offline-pointers.ts`: the wire types and limits (`OFFLINE_POINTERS_MAX` 50 live, `OFFLINE_POINTERS_ARCHIVED_MAX` 50 archived in a list of their own,
     `OFFLINE_POINTER_TITLE_MAX` 200, `OFFLINE_POINTERS_TTL_SECONDS` 45 days, `offlinePointerKey`), and the client's
     `listOfflinePointers` and `putOfflinePointers`.
   - `liveworkspace/apps/index/src/offline-pointers.ts`: `GET /offline-pointers` and `PUT /offline-pointers/<app>` over
@@ -43,8 +43,7 @@ Spec: [one-explorer.md "Offline, a Space"](../one-explorer.md#offline-a-space) a
   - `packages/workbench/src/components/offline-action/OfflineActionPage.tsx`: the action page's run and its states
     (start, ask, pick, working, done, stopped), with the app's own Delete and Sync handed in; each app's
     `app/offline-action/page.tsx` mounts it. `OfflineActionCard.tsx` is its frame (the app's `Brand`, the Offline
-    pill, the stage, the item chip) and `OfflineActionArt.tsx` the drawings: one SVG per verb (`delete`, `sync`,
-    `move`, `archive`) plus `none` (the bare sheet) and `start` (the `BrandMark`), each in a `phase` (`rest`,
+    pill, the stage, the item chip) and `OfflineActionArt.tsx` the drawings: one SVG per verb (`delete`, `sync`, `move`, `archive`, `unarchive`) plus `none` (the bare sheet) and `start` (the `BrandMark`), each in a `phase` (`rest`,
     `working`, `done`, `stopped`) drawn in `brand-*` classes so each app's palette colours it. Its keyframes are
     a `<style>` the drawing carries (`OFFLINE_ART_CSS`, loaded only on this page), looping and so ambient under
     the motion budget, the done tick's pop within `long`, and all of it still under `prefers-reduced-motion`
@@ -54,8 +53,7 @@ Spec: [one-explorer.md "Offline, a Space"](../one-explorer.md#offline-a-space) a
     `components/explorer/useExplorerThisBrowser.ts`: the pointers as liveworkspace.app's `ThisBrowserHost`
     (`elsewhere: true`, `appOf`, `unavailable` for another browser's, and each verb as the action page's address).
 - `ThisBrowserHost.elsewhere`: the host can't write the list (liveworkspace.app): no folders, New Folder or drops, items
-  don't drag, the Space's row has no menu, and each verb goes through the host (`remove`, `syncHref`, `archive`,
-  `move`) rather than the list. `appOf` names an item's own app (its mark, kind and picture); `unavailable` says why
+  don't drag, the Space's row has no menu, and each verb goes through the host (`remove`, `syncHref`, `archive`, `move`, `bringBack`) rather than the list. `reading` says the list isn't in yet (nothing is counted, so an address to Offline's Archive waits for it), and `retry`, there only when it couldn't be read, asks again. `appOf` names an item's own app (its mark, kind and picture); `unavailable` says why
   one can't be opened (another browser's), and its row, card and menu are disabled with that reason.
 
 ## Order

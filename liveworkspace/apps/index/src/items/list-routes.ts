@@ -19,7 +19,7 @@ import {
   LIST_LIMIT_MAX,
   ITEM_VIEWS,
 } from '@liveworkspace/index-client';
-import { type Person, teamScope, ownScopes } from '../auth';
+import { type Person, teamScope, ownScopes, withArchives } from '../auth';
 import { isId, parseLimit, decodeCursor, decodeTrashCursor } from '../codec';
 import { PURGE_NOW_MAX } from '../config';
 import type { PersonContext } from '../context';
@@ -140,8 +140,10 @@ export async function parseListSpec(
   // The data export lists one scope: the person's personal items, or the one team it named.
   if (person.export) {
     spec.view = 'all';
-    // Its personal scope keeps the person's Archived: Download Your Data holds every document they own.
-    spec.scopes = person.teams[0] ? [teamScope(person.teams[0])] : ownScopes(person.id);
+    // The Archive with it: Download Your Data holds every document they own, and a team's every one of the team's.
+    spec.scopes = person.teams[0]
+      ? withArchives(person.id, [teamScope(person.teams[0])])
+      : ownScopes(person.id);
   }
   const folder = params.get('folder');
   if (folder !== null) {
@@ -232,8 +234,10 @@ export async function handleTrash(ctx: PersonContext): Promise<Response> {
   if (person.app && appParam !== person.app) return forbidden('wrong_app');
   const team = url.searchParams.get('team');
   if (team && !(await inTeamNow(env, person, team))) return forbidden('not_team_member');
-  // The person's own Trash holds their archived items' too (blueprints/archive.md).
-  const scopes = JSON.stringify(team ? [teamScope(team)] : ownScopes(person.id));
+  // A space's Trash holds its archived items' too (blueprints/archive.md).
+  const scopes = JSON.stringify(
+    team ? withArchives(person.id, [teamScope(team)]) : ownScopes(person.id),
+  );
   const { results: listed } = await env.INDEX_DB.prepare(
     `SELECT id, app FROM items WHERE scope IN (SELECT value FROM json_each(?)) AND trashed_at IS NOT NULL${appParam ? ' AND app = ?' : ''}
      ORDER BY updated_at DESC LIMIT ?`,

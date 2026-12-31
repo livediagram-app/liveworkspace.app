@@ -8,7 +8,7 @@
 import { z } from 'zod';
 import { themeIdSchema } from '@liveworkspace/agent-verbs/mcp/theme-id';
 import { addTabFolder } from './tab-folder-tools';
-import { findArchived } from './archive-tools';
+import { findArchived, findArchivedIn } from './archive-tools';
 import {
   CARD_PANEL_LAYOUT_GUIDE,
   FLOW_RANGES,
@@ -285,6 +285,7 @@ export const findProjectsShape = {
     ),
   limit: z.number().int().min(1).max(50).optional().describe('Max results (default 20).'),
   archived: findArchived,
+  archivedIn: findArchivedIn,
 };
 
 // What read_project fits every view to unless told otherwise (docs/specs/024-agents/project-views.md

@@ -23,7 +23,7 @@ export const metadata = helpMetadata({
 ```bash
 livediagram document ls                  # newest first; doc is short for document
 livediagram document ls billing          # names, or folder names, containing "billing"
-livediagram document ls --archived       # what you put away in Archived
+livediagram document ls --archived       # what is archived, in every space
 livediagram document ls --trash          # what you deleted, with how long each has left
 livediagram folder ls                    # your folders, as paths with their ids
 livediagram tab ls "Auth flow"           # a document's tabs
@@ -37,7 +37,7 @@ livediagram document view "Auth flow"    # one line per tab: its counts and revi
 ```bash
 liveplanner project ls                   # newest first
 liveplanner project ls sprint            # names containing "sprint"
-liveplanner project ls --archived        # what you put away in Archived
+liveplanner project ls --archived        # what is archived, in every space
 liveplanner project ls --trash           # what you deleted, with how long each has left
 liveplanner folder ls                    # your folders, as paths with their ids
 liveplanner tab ls "Sprint 14"           # a plan's tabs
@@ -51,7 +51,7 @@ liveplanner project view "Sprint 14"     # one line per tab: its counts and revi
 ```bash
 livedocuments document ls                # newest first; doc is short for document
 livedocuments document ls launch         # names containing "launch"
-livedocuments document ls --archived     # what you put away in Archived
+livedocuments document ls --archived     # what is archived, in every space
 livedocuments document ls --trash        # what you deleted, with how long each has left
 livedocuments folder ls                  # your folders, as paths with their ids
 livedocuments tab ls "Launch deck"       # a document's tabs
@@ -65,7 +65,7 @@ livedocuments document view "Launch deck"   # one line per tab: its counts and r
 ```bash
 livedesign design ls                     # newest first; doc is short for design
 livedesign design ls logo                # names, or folder names, containing "logo"
-livedesign design ls --archived          # what you put away in Archived
+livedesign design ls --archived          # what is archived, in every space
 livedesign design ls --trash             # what you deleted, with how long each has left
 livedesign folder ls                     # your folders, as paths with their ids
 livedesign tab ls "Brand kit"            # a design's tabs
@@ -79,7 +79,7 @@ livedesign design view "Brand kit"       # one line per tab: its counts and revi
 ```bash
 livesites site ls                       # newest first; design and doc work too
 livesites site ls studio                # names, or folder names, containing "studio"
-livesites site ls --archived            # what you put away in Archived
+livesites site ls --archived            # what is archived, in every space
 livesites site ls --trash               # what you deleted, with how long each has left
 livesites folder ls                     # your folders, as paths with their ids
 livesites tab ls "Harbour Studio"       # a site's tabs
@@ -88,7 +88,7 @@ livesites site view "Harbour Studio"    # one line per tab: its counts and revis
 
 </AppNote>
 
-The list covers your personal library and every team you have joined, newest first. `--limit <n>` shows fewer, and a query and `--limit` narrow `--trash` and `--archived` as they do the live list.
+The list covers your personal library and every team you have joined, newest first. `--limit <n>` shows fewer, and a query and `--limit` narrow `--trash` and `--archived` as they do the live list. `--team <team>` lists what is archived in one space: a team's id or name, or `personal` for My Work.
 
 ## Naming a <Noun capital />
 

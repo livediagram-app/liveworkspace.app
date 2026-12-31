@@ -1,6 +1,6 @@
 // Archived for agents (docs/specs/015-api/mcp-server.md "Archived"; liveworkspace/docs/specs/004-index/one-explorer-contracts.md
-// "Archived"): archive_design puts a design its owner made away, and unarchive_design moves it back, through the api's
-// POST /api/designs/:id/archive and /unarchive. A refusal (not the owner, in the Trash, no such design) answers in
+// "Archived"): archive_design puts a design in its space's Archive, and unarchive_design brings it back, through the api's
+// POST /api/designs/:id/archive and /unarchive. A refusal (not theirs to edit, in the Trash, no such design) answers in
 // words, as every api refusal does (registerTool, apiRefusalOf); find_designs with archived true lists them.
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { Env } from '@liveworkspace/mcp-kit/env';

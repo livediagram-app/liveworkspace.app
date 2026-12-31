@@ -15,6 +15,7 @@ import { isolated, quoted } from '../quoted';
 import { daysUntilPurge, isTrashExpired, trashDaysWords } from '@liveworkspace/api-schema/trash';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
 import { moveTrashCount, noteTrashCount, trashKeyOfItem } from './trash-count';
+import { moveArchiveCount } from './archive-count';
 import { moveFilesCount } from '../explorer/space-tabs/space';
 
 /** The move-to-Trash toast: how long it waits there with Pro on (its space's tier, Work Tracker 1582), the plain line
@@ -38,8 +39,10 @@ export type ItemActions = {
     to: { folderId: string | null; teamId: string | null },
     options?: { quiet?: (said: MoveSaid) => void },
   ) => Promise<boolean>;
-  /** Move to Archived: out of every list but Archived and Search, closed until moved out (`move`). */
+  /** Move to Archived: out of every list but its space's Archive and Search, closed until brought back. */
   archive: (item: Item) => Promise<boolean>;
+  /** Bring Back: an archived file to the top of its own space's Files, open again. */
+  bringBack: (item: Item) => Promise<boolean>;
   trash: (item: Item) => Promise<boolean>;
   restore: (item: Item) => Promise<boolean>;
   purge: (item: Item) => Promise<boolean>;
@@ -108,6 +111,8 @@ export function createItemActions({
     const unmove = trash ? moveTrashCount(client, trashKeyOfItem(item), trash, due) : null;
     // And its Files count the other way (space.ts `moveFilesCount`), so the Files tab's number never goes stale.
     const unfile = moveFilesCount(client, item, files);
+    // And its Archive's, for an archived one that goes to the Trash, comes back from it, or leaves for good.
+    const unshelve = moveArchiveCount(client, item.teamId, item.archivedAt ? files : 0);
     const undo = overlay.patch(item.id, patch);
     try {
       await call();
@@ -120,6 +125,7 @@ export function createItemActions({
       undo();
       unmove?.();
       unfile();
+      unshelve();
       toast.error(failureText(e, fallback, named(item)));
       return false;
     }
@@ -159,6 +165,7 @@ export function createItemActions({
       // the root it joins, so a team's first file moved in never reads "Files 0".
       const unfrom = moveFilesCount(client, item, -1);
       const unto = moveFilesCount(client, { ...to, archivedAt: null }, 1);
+      const unarchive = moveArchiveCount(client, item.teamId, item.archivedAt ? -1 : 0);
       const ok = await optimistic(
         item,
         item.archivedAt
@@ -170,6 +177,7 @@ export function createItemActions({
       if (!ok) {
         unfrom();
         unto();
+        unarchive();
       }
       // Into a team, within or between teams, or out of one to My Work.
       if (ok && (item.teamId || to.teamId)) {
@@ -201,14 +209,17 @@ export function createItemActions({
       }
       return ok;
     },
+    // The top of its own space, by the same move Change Folder makes there.
+    bringBack: (item) => actions.move(item, { folderId: null, teamId: item.teamId }),
     archive: async (item) => {
+      const unarchive = moveArchiveCount(client, item.teamId, 1);
       const ok = await optimistic(
         item,
         // Archiving deletes everyone's Recent and link rows (one-explorer-contracts.md "Archived").
         {
           archivedAt: Date.now(),
+          // It stays in its space (one-explorer-contracts.md "Archived").
           folderId: null,
-          teamId: null,
           hiddenFromRecent: false,
           lastOpenedAt: null,
           hasLinks: false,
@@ -219,6 +230,7 @@ export function createItemActions({
         // Out of its space's Files (an item at the root): the count kept for the Files tab follows, as a Trash does.
         -1,
       );
+      if (!ok) unarchive();
       // The item open in the editor is closed now: the host leaves for the Explorer, which says it there.
       if (ok && !hostArchived?.(item))
         toast.show(`Moved ${named(item)} to Archived.`, { tone: 'success' });

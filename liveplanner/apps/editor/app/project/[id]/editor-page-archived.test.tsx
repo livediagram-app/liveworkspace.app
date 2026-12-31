@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeThisBrowser } from '@liveworkspace/explorer/this-browser';
 
 // The editor at an archived plan's address (liveworkspace/docs/specs/004-index/one-explorer.md "Archived"): one this
 // browser holds archived, or one the index refused as archived, shows the Plan Archived card in place of the editor,
-// and its Change Folder goes to the Explorer's Archived, asking to move that plan. Anything else opens.
+// and hands it what it needs to bring that plan back (the card is the workbench's, tested there). Anything else opens.
 
 const harness = vi.hoisted(() => ({
   state: {} as Record<string, unknown>,
@@ -28,17 +28,11 @@ vi.mock('@liveworkspace/workbench/lib/icon-registry', () => ({
 vi.mock('@liveworkspace/workbench/lib/idle-prefetch', () => ({
   prefetchWhenIdle: () => undefined,
 }));
-// Every lazy status card: the archived card's Change Folder, the rest named alone.
+// Every lazy status card: what the archived card was handed, the rest named alone.
 vi.mock('next/dynamic', () => ({
   default: () =>
-    function Lazy(props: { archived?: { onChangeFolder?: () => void } }) {
-      return props.archived ? (
-        <button type="button" onClick={props.archived.onChangeFolder}>
-          Change Folder
-        </button>
-      ) : (
-        <p>a status card</p>
-      );
+    function Lazy(props: { archived?: object }) {
+      return <p>{props.archived ? JSON.stringify(props.archived) : 'a status card'}</p>;
     },
 }));
 
@@ -54,7 +48,7 @@ const plan = (id: string, archivedAt: number | null) => ({
   archivedAt,
 });
 
-const assign = vi.fn();
+const handed = () => JSON.parse(screen.getByText(/^\{/).textContent) as unknown;
 
 beforeEach(() => {
   harness.state = {
@@ -74,26 +68,20 @@ beforeEach(() => {
     pathname: '/project/p1',
     origin: 'https://liveplanner.app',
     host: 'liveplanner.app',
-    assign,
   });
 });
 afterEach(() => {
   vi.unstubAllGlobals();
   window.localStorage.clear();
-  assign.mockClear();
 });
 
 describe('the editor at an archived plan', () => {
-  it('shows the archived card for one this browser holds archived, and Change Folder moves it on the action page', () => {
+  it('shows the archived card for one this browser holds archived', () => {
     writeThisBrowser('liveplanner', [plan('p1', 5)]);
     render(<LivePage />);
     expect(document.title).toContain('Plan Archived');
     expect(screen.queryByText('the editor')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Change Folder' }));
-    expect(assign).toHaveBeenCalledWith(
-      'https://liveplanner.app/offline-action?do=move&id=p1&return=' +
-        encodeURIComponent('https://www.liveworkspace.app/explorer/offline'),
-    );
+    expect(handed()).toEqual({ app: 'liveplanner', id: 'p1', here: true, framed: false });
   });
 
   it('shows it for one the index refused as archived', () => {
@@ -101,6 +89,13 @@ describe('the editor at an archived plan', () => {
     harness.refusal = 'archived';
     render(<LivePage />);
     expect(document.title).toContain('Plan Archived');
+    expect(handed()).toEqual({ app: 'liveplanner', id: 'p1', here: false, framed: false });
+  });
+
+  it('says it is in a frame in someone else’s page', () => {
+    writeThisBrowser('liveplanner', [plan('p1', 5)]);
+    render(<LivePage surface="embed" />);
+    expect(handed()).toMatchObject({ id: 'p1', framed: true });
   });
 
   it('opens one that isn’t archived, here or at the index', () => {

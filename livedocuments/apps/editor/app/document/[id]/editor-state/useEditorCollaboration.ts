@@ -237,14 +237,14 @@ export function useEditorCollaboration({
     enabled: realtime.sessionCommunity === null && !workbench?.ended,
     onWorkbenchEnded: workbench ? () => workbench.end('revoked') : undefined,
     onRoomFull: () => toast.warning(ROOM_FULL_NOTICE),
-    // Archived from anywhere (liveworkspace one-explorer.md "Archived from elsewhere while open"): its owner leaves for
-    // the Explorer's archived toast, anyone else for the Explorer saying its owner archived it.
+    // Archived from anywhere (liveworkspace one-explorer.md "Archived from elsewhere while open"): whoever is in its
+    // space leaves for the Explorer's archived toast, anyone else for the Explorer saying it was archived.
     onItemArchived: () => {
       if (documentId)
         leaveArchivedElsewhere(
           'livedocuments',
           { id: documentId, title: lastSavedNameRef.current || null },
-          realtime.isOwner,
+          realtime.isOwner || (documentTeamId !== null && sessionShareCode === null),
         );
     },
     documentTeamId,

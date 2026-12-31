@@ -1,5 +1,5 @@
 // The app's Offline action page's address and its checks (liveworkspace/docs/specs/004-index/one-explorer.md "Offline
-// on liveworkspace.app"): one of four verbs on one item, back only to the Explorer on liveworkspace.app, and asked
+// on liveworkspace.app"): one of five verbs on one item, back only to the Explorer on liveworkspace.app, and asked
 // first unless liveworkspace.app sent the person.
 import { describe, expect, it } from 'vitest';
 import { PLATFORM_SITE } from '@liveworkspace/sites';
@@ -32,7 +32,7 @@ describe('the action page’s address', () => {
   });
 
   it('refuses any other verb, no item and an id too long to be one', () => {
-    for (const action of ['sync', 'delete', 'move', 'archive'])
+    for (const action of ['sync', 'delete', 'move', 'archive', 'unarchive'])
       expect(readOfflineAction(`?do=${action}&id=a`)).toEqual({ action, id: 'a' });
     expect(readOfflineAction('?do=rename&id=a')).toBeNull();
     expect(readOfflineAction('?id=a')).toBeNull();

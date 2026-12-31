@@ -33,6 +33,8 @@ export const OFFLINE_ART_CSS = `
 @keyframes ofa-move{0%{transform:translate(44px,64px) rotate(-4deg);opacity:0}10%,20%{transform:translate(44px,64px) rotate(-4deg);opacity:1}55%{transform:translate(98px,16px) rotate(8deg)}80%,92%{transform:translate(150px,40px) rotate(5deg);opacity:1}100%{transform:translate(150px,40px) rotate(5deg);opacity:0}}
 @keyframes ofa-archive{0%{transform:translate(46px,64px) rotate(-6deg);opacity:0}10%,22%{transform:translate(46px,64px) rotate(-6deg);opacity:1}50%{transform:translate(104px,14px) rotate(4deg)}64%{transform:translate(150px,16px) scale(.9)}84%{transform:translate(150px,52px) scale(.86);opacity:1}90%,100%{transform:translate(150px,60px) scale(.86);opacity:0}}
 @keyframes ofa-archive-lid{0%,30%{transform:none}46%,78%{transform:translate(12px,-20px) rotate(12deg)}92%,100%{transform:none}}
+@keyframes ofa-unarchive{0%{transform:translate(150px,60px) scale(.86);opacity:0}12%{transform:translate(150px,52px) scale(.86);opacity:1}36%{transform:translate(150px,16px) scale(.9)}56%{transform:translate(104px,14px) rotate(4deg)}82%,92%{transform:translate(46px,64px) rotate(-6deg);opacity:1}100%{transform:translate(46px,64px) rotate(-6deg);opacity:0}}
+@keyframes ofa-unarchive-lid{0%,44%{transform:translate(12px,-20px) rotate(12deg)}62%,94%{transform:none}100%{transform:translate(12px,-20px) rotate(12deg)}}
 @media (prefers-reduced-motion:reduce){.ofa *,.ofa-bar{animation:none!important}}
 :root.reduce-motion .ofa *,:root.reduce-motion .ofa-bar{animation:none!important}
 `;
@@ -41,7 +43,7 @@ type Scene = {
   // The sheet's still frames, as CSS transforms on its own box (40 by 50 at the origin).
   start: string;
   end: string;
-  // Whether the sheet stays in sight once done (Move's peeks out of its folder; the others have gone in).
+  // Whether the sheet stays in sight once done (Move's peeks out of its folder, Bring Back's is out of its box; the others have gone in).
   endShown: boolean;
   // Where the tick sits once done, and the amber mark when stopped (over the sheet at its start).
   tick: [number, number];
@@ -49,9 +51,13 @@ type Scene = {
   // The shadows on the ground (centre and half-width), and the sheet's own while it rests there.
   grounds: [number, number][];
   sheetShadow?: number;
+  // Its shadow once done, where it ends on the ground.
+  endShadow?: number;
   // The keyframes the sheet (and a lid, where there is one) runs while working.
   sheet: string;
   lid?: string;
+  // The lid's still frame before the act, where the box starts open.
+  lidStart?: string;
 };
 
 const SCENES: Record<OfflineAction, Scene> = {
@@ -97,6 +103,19 @@ const SCENES: Record<OfflineAction, Scene> = {
     sheetShadow: 66,
     sheet: 'ofa-archive',
     lid: 'ofa-archive-lid',
+  },
+  // Archive the other way: the sheet stands in the open box, and ends out of it with the lid closed.
+  unarchive: {
+    start: 'translate(150px,34px) scale(.9)',
+    end: 'translate(46px,64px) rotate(-6deg)',
+    endShown: true,
+    tick: [86, 66],
+    mark: [206, 62],
+    grounds: [[170, 36]],
+    endShadow: 66,
+    sheet: 'ofa-unarchive',
+    lid: 'ofa-unarchive-lid',
+    lidStart: 'translate(12px,-20px) rotate(12deg)',
   },
 };
 
@@ -367,8 +386,10 @@ export function OfflineActionArt({
   };
   const lidStyle: CSSProperties | undefined = s.lid
     ? working
-      ? { ['--ofa-lid' as string]: s.lid }
-      : undefined
+      ? { ['--ofa-lid' as string]: s.lid, transform: s.lidStart }
+      : atEnd || !s.lidStart
+        ? undefined
+        : { transform: s.lidStart }
     : undefined;
   return (
     <Frame phase={phase}>
@@ -377,6 +398,9 @@ export function OfflineActionArt({
       ))}
       {s.sheetShadow !== undefined && !atEnd ? (
         <ellipse data-part="shadow" cx={s.sheetShadow} cy="118" rx="20" ry="3" className={GROUND} />
+      ) : null}
+      {s.endShadow !== undefined && atEnd ? (
+        <ellipse cx={s.endShadow} cy="118" rx="20" ry="3" className={GROUND} />
       ) : null}
       {(working || atEnd) && scene === 'move' ? (
         // Where it was, while it moves and once it has.

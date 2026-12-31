@@ -134,11 +134,12 @@ An embed never offers Sign In to Request Access.
 A document its owner moved to Archived ([one-explorer.md "Archived"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#archived))
 never opens. The index refuses its grant as `archived` (to its owner; anyone else hears it is missing, and gets
 **Document Not Found**), or this browser holds it archived ([offline-mode.md "Archived Offline"](../006-document/offline-mode.md#archived-offline)).
-Either way the editor shows the same card in place of the document, titled **Document Archived** ("This document is archived, so it
-can't be opened or edited. Move it out of Archived with Change Folder to work on it again.") with a slate archive-box
-tile and no 404. **Change Folder** goes to `/explorer/archived?move=<id>` (for one archived in this browser alone, the app's action page, `/offline-action?do=move&id=<id>`), where the Explorer opens Change Folder on
-it; **Open Explorer** goes to `/explorer`. An embed or a workbench frame shows the card with Open Explorer only (a step
-back, in a workspace frame), since nothing inside a frame moves it out. The code is
+Either way the editor shows the same card in place of the document, titled **Document Archived** ("This document is in its
+space's Archive, so it can't be opened or edited.") with a slate archive-box tile and no 404. Someone who may bring it
+back has **Bring Back**, which opens it here again; anyone else reads who can. **Open Explorer** goes to `/explorer`.
+An embed or a workbench frame shows the card with Open Explorer only (a step back, in a workspace frame), since nothing
+inside a frame brings it back. The card, its words and its states are every app's, in [one-explorer.md "The editor's
+archived card"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#the-editors-archived-card). The code is
 `@liveworkspace/workbench/lib/archived` and the card's `archived` variant.
 
 The owner opening an archived document's address directly gets this card, never the load-error screen: the api relays the index's refusal as `409 archived`, which the arrival (`openOwnAddress`, `@liveworkspace/workbench/lib/editor-arrival`) takes as the archived answer (`isArchivedLoadError`), not a failed load. Only that exact answer: any other failure keeps its error screen.

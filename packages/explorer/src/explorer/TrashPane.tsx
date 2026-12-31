@@ -80,8 +80,9 @@ function TrashProNote({ words, trash }: { words: Words; trash: TrashTier }) {
   );
 }
 
-/** A group's header: the space's disc (yours, or the team's), its name, how many, and an action at its right. */
-function TrashGroupHeader({
+/** A group's header, a Trash's or an Archive's (ArchivePane.tsx): the space's disc (yours, or the team's), its name, how
+ *  many, and an action at its right. */
+export function TrashGroupHeader({
   id,
   title,
   icon,

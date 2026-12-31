@@ -3,7 +3,7 @@
 // `p:<owner>`), and its id is never stored. Everything that turns one into the other is here.
 
 import { myWorkId, myWorkOwner } from '@liveworkspace/api-schema/my-work';
-import { scopeOf } from './auth';
+import { privateArchiveScope, scopeOf } from './auth';
 
 export { myWorkId, myWorkOwner };
 
@@ -19,12 +19,25 @@ export function placeOf(
     : { ownerId: owner, teamId: null, scope: scopeOf(owner, null) };
 }
 
-type Placed = { owner_id: string; team_id: string | null; archived_at?: number | null };
+type Placed = {
+  owner_id: string;
+  team_id: string | null;
+  archived_at?: number | null;
+  scope?: string;
+};
 
-/** The team whose members reach a row: its own, or its owner's My Work. Null for what is in their Archived, which is
- *  nobody else's. */
+/** Whether an archived row is its owner's alone rather than its space's (auth.ts `privateArchiveScope`): archived before
+ *  each space had an Archive, or given back by a deleted one. A row read without its scope counts as theirs alone, so a
+ *  query that forgets it can only show too little. */
+export const isOwnersAlone = (row: Placed): boolean =>
+  row.archived_at != null &&
+  row.team_id === null &&
+  (row.scope === undefined || row.scope === privateArchiveScope(row.owner_id));
+
+/** The team whose members reach a row: its own, or its owner's My Work, archived or not. Null for an archived one that
+ *  is its owner's alone. */
 export const spaceIdOf = (row: Placed): string | null =>
-  row.team_id ?? (row.archived_at == null ? myWorkId(row.owner_id) : null);
+  row.team_id ?? (isOwnersAlone(row) ? null : myWorkId(row.owner_id));
 
 /** A row's space as `personId` names it: null for their own My Work, as it always was. */
 export const spaceSeenBy = (row: Placed, personId: string | null): string | null =>

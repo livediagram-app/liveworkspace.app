@@ -69,7 +69,24 @@ describe('archive', () => {
 });
 
 describe('unarchive', () => {
-  it('moves the archived file it names to the top of My Work by default', async () => {
+  it('brings one archived in a team back to that team, and takes another to My Work when told', async () => {
+    const { sent, answer } = posts();
+    const api = fakeApi({
+      ...libraries,
+      [ARCHIVED]: { sketches: [{ ...archived.sketches[0], teamId: 't1' }] },
+      [`/sketches/${DOC_A}/unarchive`]: answer,
+    });
+    const ctx = contextOf(api);
+    expect(unarchive.text!(await unarchive.run!(ctx, { doc: 'aaaa1' }))[0]).toContain('in Crew');
+    const mine = await unarchive.run!(ctx, { doc: 'aaaa1', team: 'personal' });
+    expect(unarchive.text!(mine)[0]).toContain('in My Work');
+    expect(sent.map((s) => s.body)).toEqual([
+      { folderId: null, teamId: null },
+      { folderId: null, teamId: 'personal' },
+    ]);
+  });
+
+  it('moves the archived file it names to the top of its own space by default', async () => {
     const { sent, answer } = posts();
     const api = fakeApi({ [ARCHIVED]: archived, [`/sketches/${DOC_A}/unarchive`]: answer });
     const output = await unarchive.run!(contextOf(api), { doc: 'old plan' });

@@ -650,8 +650,12 @@
           "maximum": 50
         },
         "archived": {
-          "description": "true: only the user's archived designs (archived ones are never listed otherwise). Each can be moved back with unarchive_design.",
+          "description": "true: only archived designs, from every space (never listed otherwise); library names the space.",
           "type": "boolean"
+        },
+        "archivedIn": {
+          "description": "Only those archived in this space: \"personal\", or a team's id or name.",
+          "type": "string"
         }
       },
       "$schema": "http://json-schema.org/draft-07/schema#"
@@ -1160,7 +1164,7 @@
   {
     "name": "archive_design",
     "title": "Archive a design",
-    "description": "Move a design the user owns to their Archived. It leaves every list (theirs and their teams'), its share links stop working, and its Recent and Most Used entries and Inbox threads are removed for everyone. While archived it can't be read or changed; unarchive_design moves it back. Only its owner can archive it, and a design in the Trash is restored first. Confirm with the user first.",
+    "description": "Move a design to its space's Archive, where its people still find it. It leaves every list, its links stop working, and its Recent, Most Used and Inbox entries go, for everyone. While archived it can't be read or changed; unarchive_design brings it back. Anyone in its space who can edit it can archive it and bring it back. A design in the Trash is restored first. Confirm with the user first.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1177,7 +1181,7 @@
   {
     "name": "unarchive_design",
     "title": "Move a design out of Archived",
-    "description": "Move an archived design back: to the top of the user's personal library, or into the folder or team named. It opens again, starting fresh: the share links and Recent entries it had are gone. find_designs with archived true lists the archived designs.",
+    "description": "Bring an archived design back: to the top of its own space, or into the folder or space named. Its old share links stay gone. find_designs with archived true lists the archived designs.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1186,11 +1190,11 @@
           "description": "The archived design to move out (from find_designs with archived true)."
         },
         "folderId": {
-          "description": "A folder to move it into. A folder in a team library needs that team as teamId too. Without folderId or teamId it goes to the top of the personal library.",
+          "description": "A folder to move it into. A team’s folder needs its teamId too. Without either it goes to the top of its own space.",
           "type": "string"
         },
         "teamId": {
-          "description": "A team the user belongs to, to move it into that team’s library.",
+          "description": "Another space to move it into: a team, or \"personal\".",
           "type": "string"
         }
       },

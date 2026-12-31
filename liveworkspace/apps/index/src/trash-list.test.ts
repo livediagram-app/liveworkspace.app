@@ -10,6 +10,7 @@ import { decodeCursor, decodeTrashCursor, encodeCursor } from './codec';
 import { buildListQuery } from './lists';
 import { body, call, h, person, useHarness } from './test-support';
 import { buildShortStayQuery, trashNameSql } from './trash-list';
+import { trashDaysOfScopes } from './trash-retention';
 
 const DAY = 24 * 60 * 60 * 1000;
 const fake = fakeSubscription({}, forgetEntitlementsForTests);
@@ -85,6 +86,16 @@ describe('GET /trash: what goes soonest first', () => {
       'free-new',
       'pro-new',
     ]);
+  });
+
+  it('keeps what was archived, then deleted, by its space’s own tier, a team’s or a My Work’s', async () => {
+    fake.tiers.set('t:team_tl', 'pro');
+    fake.tiers.set('p:user_tl', 'pro');
+    const scopes = ['t:team_tl', 'a:t:team_tl', 'p:user_tl', 'a:p:user_tl', 'a:user_tl'];
+    const kept = await trashDaysOfScopes(h.db.env, scopes);
+    expect(Object.fromEntries(kept)).toEqual(
+      Object.fromEntries(scopes.map((scope) => [scope, 30 * DAY])),
+    );
   });
 
   it('puts items due at the same moment in name order, ignoring case', async () => {

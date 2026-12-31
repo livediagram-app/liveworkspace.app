@@ -8,6 +8,7 @@
 // by it; each product binds them to its summary and folder types (its find-<collection>.ts).
 import { ApiError, type ApiClient } from '@liveworkspace/api-client';
 import type { AgentProduct } from './product';
+import { spaceNamed } from './spaces';
 
 // A file as the api lists it: the fields the sweep reads. Each product's summary type is this, and more.
 export type FileSummary = { id: string; name: string; savedAt: number; teamId?: string | null };
@@ -24,7 +25,7 @@ export type Libraries<C extends string, S, F> = {
 };
 
 // One search hit. `library` is 'personal' or the team's name, so the calling model can tell the user where a file
-// lives (and disambiguate same-named files across libraries). `archived` marks a file in the caller's Archived
+// lives (and disambiguate same-named files across libraries). `archived` marks a file in that space's Archive
 // (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Archived"), found only when asked for.
 export type FoundFile = {
   id: string;
@@ -34,8 +35,9 @@ export type FoundFile = {
   archived?: true;
 };
 
-// What a search asks for besides its words: `archived`, the caller's Archived alone instead of the live libraries.
-export type SearchOptions = { archived?: boolean };
+// What a search asks for besides its words: `archived`, what is archived in every space instead of the live libraries;
+// `archivedIn`, in one space alone (a team's id or name, or `personal`).
+export type SearchOptions = { archived?: boolean; archivedIn?: string };
 
 type TeamsAnswer = { teams: { id: string; name: string }[] };
 
@@ -128,7 +130,7 @@ export function createFind<S extends FileSummary, F, C extends string>(
   // holds each word of `query`, newest saved first, at most `limit`, searched and capped at the index in one request
   // (`GET /<collection>?team=all&q=&limit=`), not read whole and matched here; the index ignores case beyond ASCII
   // too. A query it refuses as too long falls back to the sweep and `matchFiles`. With
-  // `archived`, the caller's Archived alone (`&archived=1`), always at the index: the sweep reads only live libraries,
+  // `archived` or `archivedIn`, what is archived alone (`&archived=1`), always at the index: the sweep reads only live libraries,
   // so an archived search has no fallback, and every file it finds is `archived`.
   async function searchFiles(
     api: ApiClient,
@@ -137,12 +139,16 @@ export function createFind<S extends FileSummary, F, C extends string>(
     options: SearchOptions = {},
   ): Promise<FoundFile[]> {
     const q = (query ?? '').trim();
-    const archived = options.archived === true;
+    const archived = options.archived === true || options.archivedIn !== undefined;
+    const space =
+      options.archivedIn === undefined
+        ? 'all'
+        : (await spaceNamed(api, options.archivedIn, `find_${collection}`)).id;
     const sweep = async () => {
       const [personal, teams] = await Promise.all([readPersonal(api), fetchTeamLibraries(api)]);
       return matchFiles(listOf(personal), teams, query, limit);
     };
-    const params = new URLSearchParams({ team: 'all', limit: String(limit) });
+    const params = new URLSearchParams({ team: space, limit: String(limit) });
     if (q) params.set('q', q);
     if (archived) params.set('archived', '1');
     let found: S[];

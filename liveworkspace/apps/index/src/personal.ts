@@ -19,7 +19,7 @@ const isForeignKeyError = (err: unknown) => String(err).includes('FOREIGN KEY');
 // accounts), or through a live link they opened. Hiding one out of reach answers 404 exactly as a missing
 // one does, so it never tells a stranger an id is real; one primary-key read, and a shared-row read only for an item
 // they don't own or share a team with.
-// An archived item its owner reaches answers `archived`: hidden it would come back with a Recent row the archive
+// An archived item answers `archived` to whoever reaches it: hidden it would come back with a Recent row the archive
 // deleted (blueprints/archive.md). `live` also refuses an item in the Trash, as a missing one (a pin, pins.ts).
 export async function reachesItem(
   env: Env,
@@ -44,7 +44,8 @@ export async function reachesItem(
   if (link !== null && row.trashed_at === null) return true;
   // Added to its owner's My Work since their token was minted.
   const space = row.team_id === null ? spaceIdOf(row) : null;
-  return space !== null && (await inTeamNow(env, person, space));
+  if (space === null || !(await inTeamNow(env, person, space))) return false;
+  return isArchived(row) ? 'archived' : true;
 }
 
 // PUT / DELETE /recent-hidden/:itemId: Hide from Recent and Show in Recent. The person's own view of the item:

@@ -75,7 +75,14 @@ export const documentLs = defineVerb({
       .max(LIST_MAX_LIMIT)
       .default(LIST_DEFAULT_LIMIT)
       .describe('At most this many'),
-    archived: z.boolean().optional().describe('List your Archived documents instead'),
+    archived: z
+      .boolean()
+      .optional()
+      .describe('List what is archived instead, in every space you are in'),
+    team: z
+      .string()
+      .optional()
+      .describe('What is archived in this space alone: a team’s id or name, or personal'),
     trash: z
       .boolean()
       .optional()
@@ -89,7 +96,8 @@ export const documentLs = defineVerb({
     query: z.string().optional(),
   }),
   listKey: 'documents',
-  run: async (ctx, { query, limit, archived, trash }) => {
+  run: async (ctx, { query, limit, archived: everywhere, team, trash }) => {
+    const archived = everywhere || team !== undefined;
     if (trash) {
       const trashed = await readTrash(ctx.api, ctx.now());
       // Refs stay unique among everything in the Trash.
@@ -111,7 +119,10 @@ export const documentLs = defineVerb({
     // Archived files are in no live library: the index lists them, one page. A query is find_documents' search at
     // the index, each word in the name or the folder's name; with none, the sweep reads every library.
     const kept = archived
-      ? await searchDocuments(ctx.api, query, ARCHIVED_READ_MAX, { archived: true })
+      ? await searchDocuments(ctx.api, query, ARCHIVED_READ_MAX, {
+          archived: true,
+          archivedIn: team,
+        })
       : query?.trim()
         ? await searchDocuments(ctx.api, query, LIST_MAX_LIMIT)
         : await listAllDocuments(ctx.api);

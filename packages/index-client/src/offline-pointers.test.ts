@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { createIndexClient } from './client';
 import {
+  OFFLINE_POINTERS_ARCHIVED_MAX,
   OFFLINE_POINTERS_MAX,
   OFFLINE_POINTER_TITLE_MAX,
   offlinePointerKey,
   offlinePointerPrefix,
-  readOfflinePointerItems,
+  readOfflinePointers,
 } from './offline-pointers';
 
 const item = (id: string, extra: Record<string, unknown> = {}) => ({
@@ -15,20 +16,23 @@ const item = (id: string, extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-describe('readOfflinePointerItems', () => {
+const readItems = (body: unknown, app: Parameters<typeof readOfflinePointers>[1]) =>
+  readOfflinePointers(body, app)?.items ?? null;
+
+describe('readOfflinePointers', () => {
   it('adds the app and its kind to each item', () => {
-    expect(readOfflinePointerItems({ items: [item('a')] }, 'livediagram')).toEqual([
+    expect(readItems({ items: [item('a')] }, 'livediagram')).toEqual([
       { id: 'a', app: 'livediagram', kind: 'canvas', title: 'T a', updatedAt: 5 },
     ]);
   });
 
   it('reads an empty list', () => {
-    expect(readOfflinePointerItems({ items: [] }, 'liveplanner')).toEqual([]);
+    expect(readItems({ items: [] }, 'liveplanner')).toEqual([]);
   });
 
   it('cuts a long title and keeps the first of a repeated id', () => {
     const long = 'x'.repeat(OFFLINE_POINTER_TITLE_MAX + 20);
-    const read = readOfflinePointerItems(
+    const read = readItems(
       { items: [item('a', { title: long }), item('a', { title: 'second' })] },
       'livedocuments',
     );
@@ -51,12 +55,49 @@ describe('readOfflinePointerItems', () => {
       { items: [item('a', { updatedAt: 'now' })] },
       { items: [item('a', { updatedAt: Number.NaN })] },
     ];
-    for (const body of refused) expect(readOfflinePointerItems(body, 'livedesign')).toBeNull();
+    for (const body of refused) expect(readItems(body, 'livedesign')).toBeNull();
   });
 
   it('takes exactly the most', () => {
     const items = Array.from({ length: OFFLINE_POINTERS_MAX }, (_, i) => item(`i${i}`));
-    expect(readOfflinePointerItems({ items }, 'livehuddle')).toHaveLength(OFFLINE_POINTERS_MAX);
+    expect(readItems({ items }, 'livehuddle')).toHaveLength(OFFLINE_POINTERS_MAX);
+  });
+});
+
+describe('what is archived', () => {
+  it('is a list of its own, none when the app sends none', () => {
+    expect(readOfflinePointers({ items: [item('a')] }, 'liveplanner')?.archived).toEqual([]);
+    expect(readOfflinePointers({ items: [], archived: [item('b')] }, 'liveplanner')).toEqual({
+      items: [],
+      archived: [{ id: 'b', app: 'liveplanner', kind: 'plan', title: 'T b', updatedAt: 5 }],
+    });
+  });
+
+  it('has a limit of its own, and never takes a live one’s place', () => {
+    const many = (n: number, p: string) => Array.from({ length: n }, (_, i) => item(`${p}${i}`));
+    const full = readOfflinePointers(
+      {
+        items: many(OFFLINE_POINTERS_MAX, 'l'),
+        archived: many(OFFLINE_POINTERS_ARCHIVED_MAX, 'a'),
+      },
+      'livedesign',
+    );
+    expect(full?.items).toHaveLength(OFFLINE_POINTERS_MAX);
+    expect(full?.archived).toHaveLength(OFFLINE_POINTERS_ARCHIVED_MAX);
+    expect(
+      readOfflinePointers(
+        { items: [], archived: many(OFFLINE_POINTERS_ARCHIVED_MAX + 1, 'a') },
+        'livedesign',
+      ),
+    ).toBeNull();
+  });
+
+  it('keeps an id in both lists as the live one, and refuses the whole body for a bad list', () => {
+    const both = readOfflinePointers({ items: [item('a')], archived: [item('a')] }, 'livesites');
+    expect(both?.items).toHaveLength(1);
+    expect(both?.archived).toEqual([]);
+    for (const archived of [null, 'a', {}, [null], [item('')], [{ id: 'x' }]])
+      expect(readOfflinePointers({ items: [item('a')], archived }, 'livesites')).toBeNull();
   });
 });
 
@@ -83,7 +124,9 @@ describe('the client', () => {
         : Response.json({ items: [] });
     }) as typeof fetch;
     const client = createIndexClient({ getToken: () => 'tok', fetch: doFetch });
-    await client.putOfflinePointers('livediagram', [{ id: 'a', title: 'A', updatedAt: 1 }]);
+    await client.putOfflinePointers('livediagram', {
+      items: [{ id: 'a', title: 'A', updatedAt: 1 }],
+    });
     await expect(client.listOfflinePointers()).resolves.toEqual({ items: [] });
     expect(seen).toEqual([
       {

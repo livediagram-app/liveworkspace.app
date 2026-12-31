@@ -1,6 +1,6 @@
 // A published knowledgebase's embeds (liveworkspace/docs/specs/004-index/one-explorer-contracts.md, after "A shared
 // tab stays in one scope"; live-embeds.md "Snapshots"): which items, of any app, stand in a host item's own scope, out
-// of the Trash and of Archived (an archived file keeps its owner and loses its team, so it would otherwise pass as theirs). Two doors ask it:
+// of the Trash and of Archived (an archived file stays in its space, so it would otherwise pass as live there). Two doors ask it:
 //
 //   POST /app/items/:id/embed-scopes { ids }          the host's app (the knowledgebase), deciding which embeds'
 //                                                     pictures its public pages may show: { items: [{ id, updatedAt }] }

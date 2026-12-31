@@ -39,14 +39,16 @@ const daysOf = (days: Map<string, TrashDays>, row: TrashHead): TrashDays =>
   days.get(trashKeyOf(headOf(row))) ?? 'unknown';
 
 /** What each scope's owner's tier keeps, in ms, by scope (`t:<team>`; `p:<person>` and `a:<person>`, both that
- *  person's): one read a space, none for a tier that cannot be learnt. */
+ *  person's; `a:` before a space's, that space's): one read a space, none for a tier that cannot be learnt. */
 export async function trashDaysOfScopes(
   env: Env,
   scopes: readonly string[],
 ): Promise<Map<string, number>> {
   const heads = scopes.map((scope): TrashHead => {
-    const id = scope.slice(2);
-    return scope.startsWith('t:') ? { owner_id: '', team_id: id } : { owner_id: id, team_id: null };
+    // An Archive's is its space's (auth.ts `archiveScopeOf`), or, with no space in it, its owner's.
+    const space = scope.replace(/^a:(?=[pt]:)/, '');
+    const id = space.slice(2);
+    return space.startsWith('t:') ? { owner_id: '', team_id: id } : { owner_id: id, team_id: null };
   });
   const days = await trashDaysOfHeads(env, heads);
   return new Map(

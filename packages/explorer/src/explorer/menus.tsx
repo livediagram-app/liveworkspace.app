@@ -7,6 +7,7 @@
 
 import { useEffect, type ReactNode } from 'react';
 import type { Folder } from '@liveworkspace/index-client';
+import { canArchiveItem, canBringBackItem } from '@liveworkspace/api-schema/archive-rules';
 import { copyName } from '@liveworkspace/model-core/names';
 import type { ShownItem } from '../data/overlay';
 import { MenuActionRow, MenuGroupSeparator, MenuHeader, PortalMenu } from '../ui/Menu';
@@ -44,12 +45,6 @@ export function canManage(item: ShownItem): boolean {
   return item.access === 'edit' && !item.sharedVia;
 }
 
-/** Whether Move to Archived is the person's to offer (one-explorer.md "Archived"): a document they own, their own or
- *  a team one they made, not reached through a link, not archived already. */
-export function canArchive(item: ShownItem, viewerId: string | null): boolean {
-  return canManage(item) && viewerId !== null && item.ownerId === viewerId && !item.archivedAt;
-}
-
 export function ItemMenu({
   item,
   anchor,
@@ -62,7 +57,7 @@ export function ItemMenu({
   /** Rows a surface adds before the destructive ones. */
   extra?: ReactNode;
 }) {
-  const { actions, openItem, setRenamingId, openDialog, reloadLists, viewerId } = useExplorer();
+  const { actions, openItem, setRenamingId, openDialog, reloadLists } = useExplorer();
   const { slideOut } = useExtras();
   const host = useLibraryHost();
   const trashed = item.trashedAt !== null;
@@ -108,12 +103,19 @@ export function ItemMenu({
 
   const manage = canManage(item);
   const renames = item.access === 'edit';
-  // Archived: closed until moved out, so its menu only names it, moves it out, or deletes it.
+  // Archived: closed until brought back, so its menu only brings it back, names it, moves it out, or deletes it.
   if (item.archivedAt) {
     return (
       <PortalMenu anchor={anchor} onClose={onClose} label={`Actions for ${title}`}>
         {header}
         <MenuActionRow label="Open" icon={<OpenIcon />} onClick={run(() => openItem(item))} />
+        {canBringBackItem(item) ? (
+          <MenuActionRow
+            label="Bring Back"
+            icon={<RestoreIcon />}
+            onClick={run(() => slideOut(item.id, () => void actions.bringBack(item)))}
+          />
+        ) : null}
         {containing}
         <MenuActionRow
           label="Rename"
@@ -159,7 +161,7 @@ export function ItemMenu({
           onClick={run(() => openDialog({ kind: 'move-item', item }))}
         />
       ) : null}
-      {canArchive(item, viewerId) ? (
+      {canArchiveItem(item) ? (
         <MenuActionRow
           label="Move to Archived"
           icon={<ArchiveIcon />}

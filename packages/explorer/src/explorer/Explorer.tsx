@@ -48,6 +48,7 @@ import {
   OrganisationPane,
   MyWorkPeople,
   MyWorkUsage,
+  OfflineArchivePane,
   OfflineTrashPane,
   preloadExplorerPanesWhenIdle,
   SectionsDrawer,
@@ -582,6 +583,15 @@ function Pane({
         <SpacePage space={OFFLINE} tab="files">
           <ThisBrowserPane folder={view.folder ?? null} inSpacePage />
         </SpacePage>
+      );
+    case 'archived':
+      // Offline's Archive is this browser's own; every other is an index list.
+      return view.offline ? (
+        <SpacePage space={OFFLINE} tab="archive">
+          <OfflineArchivePane />
+        </SpacePage>
+      ) : (
+        <ItemsPane view={view} />
       );
     case 'trash':
       // Offline's Trash is this browser's own; My Work's and a team's are index lists.

@@ -78,6 +78,12 @@ export type ThisBrowserHost = {
   // Move to Archived and Move to Folder where the host does them itself (`elsewhere`): the app's action page.
   archive?: (item: ThisBrowserItem) => void;
   move?: (item: ThisBrowserItem) => void;
+  // Bring Back from Offline's Archive, the same way.
+  bringBack?: (item: ThisBrowserItem) => void;
+  // The list isn't in yet, where it is read from elsewhere: nothing is counted or called empty until it is.
+  reading?: boolean;
+  // The list couldn't be read: asks again. Offline then says so rather than that it holds nothing.
+  retry?: () => void;
 };
 
 export { BROWSER_STORAGE_COPY };
@@ -233,6 +239,16 @@ export function LocalRow({
       ) : null}
     </li>
   );
+}
+
+/** How many of the host's local items are in Offline's Archive: null while that isn't known (still read, or it
+ *  couldn't be). */
+export function useThisBrowserArchivedCount(): number | null {
+  const { thisBrowser } = useHostExtras();
+  return useMemo(() => {
+    if (thisBrowser?.reading || thisBrowser?.retry) return null;
+    return thisBrowser?.items.filter(localArchived).length ?? 0;
+  }, [thisBrowser]);
 }
 
 /** How many of the host's local items wait in its Trash. */

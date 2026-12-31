@@ -16,6 +16,7 @@ const SPACE_TABS = [
   'dashboard',
   'courses',
   'assets',
+  'archive',
   'trash',
   'people',
   'usage',
@@ -28,6 +29,7 @@ export const SPACE_TAB_LABELS: Record<SpaceTab, string> = {
   files: 'Files',
   courses: 'Courses',
   assets: 'Assets',
+  archive: 'Archive',
   trash: 'Trash',
   people: 'People',
   usage: 'Usage',
@@ -69,6 +71,13 @@ export function trashViewOf(space: TrashSpace): ExplorerView {
   return space.team ? { kind: 'trash', team: space.team } : { kind: 'trash' };
 }
 
+/** A space's Archive as a view. */
+export function archiveViewOf(space: TrashSpace): ExplorerView {
+  return isOffline(space)
+    ? { kind: 'archived', offline: true }
+    : { kind: 'archived', team: space.team };
+}
+
 /** A space's Files tab as a view: its root list. */
 export function filesViewOf(space: TrashSpace): ExplorerView {
   if (isOffline(space)) return { kind: 'offline' };
@@ -93,7 +102,7 @@ export function assetViewOf(kind: AssetKind, team: string | null): ExplorerView 
 }
 
 /** The space a view is the tab of, and which tab: a space's Dashboard, its root list (Files), one of its Assets kinds,
- *  its Trash or My Work's People or Usage. Null for any other view, a folder's included (a folder's page has no tabs). A team's
+ *  its Archive or Trash, or My Work's People or Usage. Null for any other view, a folder's included (a folder's page has no tabs). A team's
  *  Dashboard, Files, People, Usage and Audit Log are its team view's own tabs, and its Brand the Assets tab's. */
 export function spaceTabOfView(view: ExplorerView): { space: TrashSpace; tab: SpaceTab } | null {
   switch (view.kind) {
@@ -125,6 +134,9 @@ export function spaceTabOfView(view: ExplorerView): { space: TrashSpace; tab: Sp
         space: view.offline ? { offline: true } : { team: view.team ?? null },
         tab: 'trash',
       };
+    case 'archived':
+      if (view.offline) return { space: { offline: true }, tab: 'archive' };
+      return view.team === undefined ? null : { space: { team: view.team }, tab: 'archive' };
     default:
       return null;
   }
@@ -207,7 +219,7 @@ export function moveFilesCount(
   by: number,
 ): () => void {
   const filesCounts = filesCountsOf(client);
-  // What was archived and then deleted goes back to Archived, never Files.
+  // What was archived and then deleted goes back to its Archive, never Files.
   if (!by || item.folderId !== null || item.archivedAt) return () => {};
   const key = spaceKeyOf({ team: item.teamId });
   const kept = filesCounts.get(key);

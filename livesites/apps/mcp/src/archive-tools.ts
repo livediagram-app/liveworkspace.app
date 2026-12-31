@@ -1,6 +1,6 @@
 // Archived for agents (docs/specs/015-api/mcp-server.md "Archived"; liveworkspace/docs/specs/004-index/one-explorer-contracts.md
-// "Archived"): archive_site puts a site its owner made away, and unarchive_site moves it back, through the api's
-// POST /api/sites/:id/archive and /unarchive. A refusal (not the owner, in the Trash, no such site) answers in
+// "Archived"): archive_site puts a site in its space's Archive, and unarchive_site brings it back, through the api's
+// POST /api/sites/:id/archive and /unarchive. A refusal (not theirs to edit, in the Trash, no such site) answers in
 // words, as every api refusal does (registerTool, apiRefusalOf); find_sites with archived true lists them.
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { Env } from '@liveworkspace/mcp-kit/env';

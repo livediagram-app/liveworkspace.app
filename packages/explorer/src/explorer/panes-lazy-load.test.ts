@@ -109,8 +109,14 @@ describe('Offline, Details and the lens’s chips', () => {
     expect(importsOf('explorer/DetailsView')).toEqual([]);
     expect(importsOf('explorer/ThisBrowserPane')).toEqual([]);
     // The Trash's view and Archived's band (Work Tracker 1492) pushed /explorer over its budget as static imports.
-    expect(importsOf('explorer/TrashPane')).toEqual([]);
-    expect(importsOf('explorer/ShelfIntro')).toEqual([join(src, 'explorer/TrashPane.tsx')]);
+    // A space's Archive draws with the Trash's parts, from a chunk of its own.
+    const archive = join(src, 'explorer/ArchivePane.tsx');
+    expect(importsOf('explorer/ArchivePane')).toEqual([]);
+    expect(importsOf('explorer/TrashPane')).toEqual([archive]);
+    expect(importsOf('explorer/ShelfIntro').sort()).toEqual([
+      archive,
+      join(src, 'explorer/TrashPane.tsx'),
+    ]);
     // My Work's Usage tab and the usage card (Work Tracker 1633): only the two Usage tabs' own chunks draw the card.
     expect(importsOf('explorer/space-tabs/MyWorkUsage')).toEqual([]);
     expect(importsOf('explorer/space-tabs/UsageCard').sort()).toEqual([

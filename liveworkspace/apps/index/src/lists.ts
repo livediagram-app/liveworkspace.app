@@ -16,7 +16,7 @@ import {
   type ListCounts,
   type MineCount,
 } from '@liveworkspace/index-client';
-import { archivedScope, personalScope, scopesOf, teamScope, type Person } from './auth';
+import { archivesOf, personalScope, scopesOf, teamScope, withArchives, type Person } from './auth';
 import { encodeCursor, type Cursor, type TrashCursor } from './codec';
 import type { Env } from './env';
 import {
@@ -90,14 +90,11 @@ type BuiltQuery = { sql: string; args: unknown[] };
 
 const IN_JSON = 'IN (SELECT value FROM json_each(?))';
 
-/** `scopes` with the person's Archived beside their own scope (blueprints/archive.md): Search and the Trash read it
- *  wherever they read the person's own items; no other list ever does, nor a space's Drive sync, since what is archived is
- *  in no space. */
-function withArchived(person: Person, scopes: readonly string[]): string[] {
-  if (person.driveSpace) return [...scopes];
-  const own = personalScope(person.id);
-  return scopes.includes(own) ? [...scopes, archivedScope(person.id)] : [...scopes];
-}
+/** `scopes` with each space's Archive beside it (blueprints/archive.md "Lists"): Search and the Trash read it wherever
+ *  they read the space's items; no other list ever does, nor a space's Drive sync, which reads the space's own scope
+ *  alone. */
+const withArchived = (person: Person, scopes: readonly string[]): string[] =>
+  person.driveSpace ? [...scopes] : withArchives(person.id, scopes);
 const DAY_MS = 86_400_000;
 
 /**
@@ -218,19 +215,20 @@ export function filterClauses(
   }
   if (filters.space) {
     const { mine, shared, teams } = filters.space;
-    // Mine is everything the person owns alone, their Archived included (only Search ever meets those rows).
-    const scopes = [
-      ...(mine ? [personalScope(person.id), archivedScope(person.id)] : []),
+    // A space's Archive with it (only the Archive, Search and the Trash ever meet those rows).
+    const scopes = withArchived(person, [
+      ...(mine ? [personalScope(person.id)] : []),
       ...teams.map(teamScope),
-    ];
+    ]);
     const parts: string[] = [];
     if (scopes.length > 0) {
       parts.push(`i.scope ${IN_JSON}`);
       args.push(JSON.stringify(scopes));
     }
     if (shared) {
+      // What is archived in their spaces is theirs too, not shared with them.
       parts.push(`i.scope NOT ${IN_JSON}`);
-      args.push(allScopes);
+      args.push(JSON.stringify(withArchived(person, scopesOf(person))));
     }
     where.push(parts.length > 0 ? `(${parts.join(' OR ')})` : '0');
   }
@@ -318,15 +316,11 @@ export function buildListQuery(person: Person, spec: ListSpec, now = Date.now())
       if (spec.view === 'unsorted') where.push('i.folder_id IS NULL');
       break;
     case 'archived':
-      // The person's Archived: one scope range of items_live (blueprints/archive.md "Lists"). A team's filter finds
-      // none there, since an archived item is in no team.
+      // One space's Archive (the `team` filter), or every one the person reaches: a scope range of items_live each
+      // (blueprints/archive.md "Lists").
       from = `items i INDEXED BY ${scopeIndex('archived', spec.app)}`;
       where.push(`i.scope ${IN_JSON}`, 'i.trashed_at IS NULL');
-      args.push(
-        JSON.stringify(
-          scopeList.includes(personalScope(person.id)) ? [archivedScope(person.id)] : [],
-        ),
-      );
+      args.push(JSON.stringify(archivesOf(person.id, scopeList)));
       break;
     case 'search':
       return buildSearchQuery(person, spec, now);
@@ -400,7 +394,7 @@ function tailClauses(
  */
 function buildSearchQuery(person: Person, spec: ListSpec, now: number): BuiltQuery {
   const allScopes = JSON.stringify(scopesOf(person));
-  // Their own items include their Archived, which Search finds (one more scope range).
+  // Each space's Archive with it, which Search finds (one more scope range a space).
   const scopes = JSON.stringify(withArchived(person, spec.scopes ?? scopesOf(person)));
   const folder = spec.folder
     ? { where: [spec.deep ? `i.folder_id ${SUBTREE}` : 'i.folder_id = ?'], args: [spec.folder] }
@@ -699,7 +693,7 @@ export function buildAnyQuery(person: Person, app: App | undefined, now = Date.n
  * app asked, the most recently made first, at most `limit`. Each scope walks its own index (`items_new_app`, or
  * `items_new` with no app) newest made first and stops at `limit`; the newest `limit` of those are the answer. The
  * scopes go in as one JSON parameter, so it is one statement and three bound parameters whatever the number of
- * teams, and it costs `limit` rows a scope however many items each holds. Archived items live in `a:<owner>` and
+ * teams, and it costs `limit` rows a scope however many items each holds. Archived items live in their Archive's scope and
  * link-reached ones in other people's scopes, so neither is there.
  */
 export function buildNewestQuery(

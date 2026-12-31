@@ -72,7 +72,7 @@ export function emptyCopy(
       return {
         icon: <ArchiveIcon />,
         title: 'Nothing Archived',
-        description: `${w.many} you move to Archived rest here, out of every other list. Move one back with Change Folder to open it again.`,
+        description: `${w.many} you move to Archived rest here, out of every other list. Bring one back to open it again.`,
         cta: false,
       };
     case 'inbox':

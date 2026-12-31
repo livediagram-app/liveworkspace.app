@@ -10,6 +10,7 @@ import { useEffect, useRef } from 'react';
 import type { Item } from '@liveworkspace/index-client';
 import type { ThisBrowserItem } from '../this-browser';
 import { useExplorer } from './context';
+import { useHostExtras } from './host';
 
 const ARCHIVED_MOVE_PARAM = 'move';
 const ARCHIVED_OPEN_PARAM = 'open';
@@ -45,6 +46,8 @@ export function useArchivedAsk(
   indexed = true,
 ): void {
   const { client, openDialog } = useExplorer();
+  // Where the host can't write the list, Change Folder is the app's: the archived dialog offers Bring Back instead.
+  const elsewhere = Boolean(useHostExtras().thisBrowser?.elsewhere);
   const asked = useRef(false);
   useEffect(() => {
     if (!active || loading || asked.current) return;
@@ -56,7 +59,7 @@ export function useArchivedAsk(
     dropAsk();
     if (kept) {
       openDialog(
-        ask.what === 'move'
+        ask.what === 'move' && !elsewhere
           ? { kind: 'move-local', item: kept }
           : { kind: 'archived-local', item: kept },
       );
@@ -73,5 +76,5 @@ export function useArchivedAsk(
       },
       () => {},
     );
-  }, [active, loading, items, local, indexed, client, openDialog]);
+  }, [active, loading, items, local, indexed, elsewhere, client, openDialog]);
 }

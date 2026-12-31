@@ -49,6 +49,7 @@
     "./teams": "./src/teams.ts",
     "./timing-telemetry": "./src/timing-telemetry.ts",
     "./title-case": "./src/title-case.ts",
+    "./archive-rules": "./src/archive-rules.ts",
     "./trash": "./src/trash.ts",
     "./untitled-names": "./src/untitled-names.ts",
     "./viewport": "./src/viewport.ts",

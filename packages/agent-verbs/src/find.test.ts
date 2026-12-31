@@ -283,6 +283,23 @@ describe('searchFiles', () => {
     await expect(searchFiles(client, '', 5, { archived: true })).rejects.toThrow('api 400');
   });
 
+  it('asks for one space’s Archive by a team’s id or name, or personal, and refuses a team it is not in', async () => {
+    const found = { sketches: [summary({ id: 'a', teamId: 't1' })] };
+    const client = api({
+      '/sketches?team=t1&limit=5&archived=1': found,
+      '/sketches?team=personal&limit=5&archived=1': { sketches: [] },
+      '/teams': TEAMS,
+    });
+    for (const archivedIn of ['t1', TEAMS.teams[0]!.name.toUpperCase()])
+      expect(await searchFiles(client, '', 5, { archivedIn })).toMatchObject([
+        { id: 'a', library: TEAMS.teams[0]!.name, archived: true },
+      ]);
+    expect(await searchFiles(client, '', 5, { archivedIn: 'personal' })).toEqual([]);
+    await expect(searchFiles(client, '', 5, { archivedIn: 'Elsewhere' })).rejects.toMatchObject({
+      code: 'not_found',
+    });
+  });
+
   it('passes any other failure on', async () => {
     const client = api({ '/sketches?team=all&limit=5': 503, '/teams': TEAMS });
     await expect(searchFiles(client, '', 5)).rejects.toThrow('api 503');

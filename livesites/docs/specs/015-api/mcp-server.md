@@ -515,21 +515,22 @@ and every team Trash they have joined.
 
 ### 4.9b `archive_site` and `unarchive_site`
 
-The owner's Archived ([One Explorer contracts "Archived"](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md)), with exactly the
+Each space's Archive ([One Explorer contracts "Archived"](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md)), with exactly the
 REST doors' authority (`POST /api/sites/<id>/archive` and `POST /api/sites/<id>/unarchive`, which pass to the
 index as the caller; `@liveworkspace/index-app` `archive-doors.ts`). Both are declared once for every product
 (`@liveworkspace/agent-verbs/mcp/archive-tools`) in this product's words.
 
-- **`archive_site`**: `{ siteId }`. Destructive. Moves a site the user owns to their Archived: it leaves
+- **`archive_site`**: `{ siteId }`. Destructive. Moves a site to its space's Archive: it leaves
   every list, its share links end, and its Recent and Most Used rows and Inbox threads are deleted for
-  everyone, so moving it out starts fresh. Returns `{ archived, id, name }`. Only its owner archives it (a
-  teammate is refused 403 `not_owner`), a site in the Trash is refused 409 `trashed` (pointing at
+  everyone, so moving it out starts fresh. Returns `{ archived, id, name }`. Anyone in its space who can
+  edit it archives it, and still finds it there; a site in the Trash is refused 409 `trashed` (pointing at
   `restore_site`), and one already archived answers as it is. Each refusal is a model-correctable error.
-- **`unarchive_site`**: `{ siteId, folderId?, teamId? }`. Write. Moves it out: to the top of the personal
-  library by default, or into the folder named (a team's folder with that `teamId`), or the top of the team named.
-  Returns `{ unarchived, id, name, library, url }`, `library` as `find_sites` names it. A site that is not archived is refused 409
+- **`unarchive_site`**: `{ siteId, folderId?, teamId? }`. Write. Brings it back: to the top of the space
+  it is archived in by default, or into the folder named (a team's folder with that `teamId`), or the top of the space named (a
+  team, or `teamId: 'personal'`). Returns `{ unarchived, id, name, library, url }`, `library` as `find_sites` names it. A site that is not archived is refused 409
   `not_archived` and stays where it is.
-- **`find_sites` with `archived: true`** lists only the user's archived sites (`GET /api/sites?team=all&archived=1`,
+- **`find_sites` with `archived: true`** lists only the archived sites of every space the user is in, `library` naming each
+  one's; **`archivedIn`** (`personal`, or a team's id or name) those of one space (`&team=<id>` in place of `team=all`; `GET /api/sites?team=all&archived=1`,
   the index's `view=archived`), each marked `archived: true`. Without it, an archived site is never listed.
 - While archived, every tool that opens or changes the site (`read_site`, `change_site` and the rest) is
   refused 409 `archived`, in words that name `unarchive_site` (`@liveworkspace/agent-verbs/api-refusal`). So is `delete_site`, whether it deletes the site or one of its tab: a refusal the api names by code (`archived`, `trashed`, `not_owner`,

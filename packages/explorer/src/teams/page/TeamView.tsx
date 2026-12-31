@@ -186,6 +186,7 @@ export function TeamView({
           'dashboard',
           ...(showCourses && !noCourses ? (['courses'] as const) : []),
           ...(kinds.length > 0 ? (['assets'] as const) : []),
+          'archive',
           'trash',
           'people',
           ...(usage ? (['usage'] as const) : []),

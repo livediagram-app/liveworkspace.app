@@ -38,8 +38,8 @@ anyone they make one.
   outside the space is refused the read too. A guest, an API token or no token is `401 unauthorised`, as everywhere in
   the service. When accounts can't say, the route answers `503 team_unavailable` and changes nothing.
 - **What it copies:** every live item of the space, in every app, and its whole folder tree. The space's Trash is
-  mirrored as Drive's bin. Nothing outside the space: items shared with its people by a link, their other spaces, an
-  owner's Archived, and anything only in a browser (Offline) stay out.
+  mirrored as Drive's bin. Nothing outside the space: items shared with its people by a link, their other spaces, what is
+  [archived](../004-index/blueprints/archive.md), and anything only in a browser (Offline) stay out.
 - **It stops when the person who connected it leaves** ([When it stops](#when-it-stops)).
 - **A held app is mirrored too.** An app registered before its launch
   ([Integrating an app](../002-architecture/integrating-an-app.md#registered-before-launch)) is one of the mirrored
