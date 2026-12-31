@@ -410,7 +410,7 @@ export function Who({
   initials: string;
   r?: number;
 }) {
-  const mine = initials === 'TM';
+  const mine = initials === 'SO';
   return (
     <g className="help-art-as-drawn">
       <circle cx={cx} cy={cy} r={r} style={{ fill: mine ? '#4338ca' : '#0f766e' }} />

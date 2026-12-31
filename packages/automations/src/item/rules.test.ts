@@ -283,6 +283,16 @@ describe('the rules over a whole rule', () => {
     expect(ruleNeedsPerson({ steps: [revert] }, TEST_KINDS)).toBe(true);
     expect(ruleNeedsPerson({ steps: [branch([], [revert])] as ItemPart[] }, TEST_KINDS)).toBe(true);
     expect(ruleNeedsPerson({ steps: [{ kind: 'gone_kind' }] }, TEST_KINDS)).toBe(false);
+    // An app may ask for a person by what the step says, not only by its kind.
+    const byWords = {
+      ...TEST_KINDS,
+      action: (kind: string) => ({
+        ...TEST_KINDS.action(kind)!,
+        needsPerson: (a: object) => 'note' in a,
+      }),
+    } as typeof TEST_KINDS;
+    expect(ruleNeedsPerson({ steps: [snap] }, byWords)).toBe(false);
+    expect(ruleNeedsPerson({ steps: [{ ...snap, note: 'x' }] as ItemPart[] }, byWords)).toBe(true);
     const reverts = (ids: string[]) =>
       ids.map((id) => ({ steps: [{ kind: 'revert_snapshot', snapshot: id }] }));
     expect(ruleSnapshotIds(reverts(['a', 'b', 'a', '']))).toEqual(['a', 'b']);

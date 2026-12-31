@@ -75,10 +75,10 @@ export function DashboardScene() {
               </div>
             </Widget>
             <Widget title="Open Actions">
-              <Action who="TM" due="Due 22 Dec, overdue" late>
+              <Action who="SO" due="Due 22 Dec, overdue" late>
                 Move search clean-up to Owen
               </Action>
-              <Action who="TM" due="Due 8 Jan">
+              <Action who="SO" due="Due 8 Jan">
                 Introduce Priya to the design leads
               </Action>
               <Action who="PN" due="Due 12 Jan">

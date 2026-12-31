@@ -75,7 +75,7 @@ export function CatchupScene() {
           </div>
           <div className={`space-y-2.5 border-t pt-4 ${LINE}`}>
             <Label>Actions</Label>
-            <Action who="TM" due="Due 8 Jan">
+            <Action who="SO" due="Due 8 Jan">
               Introduce Priya to the design leads
             </Action>
           </div>

@@ -235,7 +235,7 @@ export function AssistantScene() {
         </T>
         <Lines x={270} y={68} widths={[124, 96]} />
         <Pill x={270} y={98} label="Added by Claude" tone="slate" />
-        <Who cx={396} cy={98} initials="TM" />
+        <Who cx={396} cy={98} initials="SO" />
       </Card>
     </Scene>
   );

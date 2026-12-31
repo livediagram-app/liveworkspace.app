@@ -173,7 +173,7 @@ export function ActionsArt() {
   return (
     <ArtFrame>
       <Slip className="space-y-3">
-        <Action who="TM" due="Due 8 Jan">
+        <Action who="SO" due="Due 8 Jan">
           Introduce Priya to design
         </Action>
         <Action who="PN" done>

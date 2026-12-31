@@ -113,7 +113,7 @@ export function NextCatchup({ start = false }: { start?: boolean }) {
         </div>
         <div className="space-y-2">
           <Label>Still Open</Label>
-          <Action who="TM" due="Due 22 Dec, overdue" late>
+          <Action who="SO" due="Due 22 Dec, overdue" late>
             Move search clean-up to Owen
           </Action>
         </div>
@@ -159,13 +159,13 @@ function Side() {
     <div className="space-y-3">
       <div className={`space-y-3 p-4 ${CARD}`}>
         <p className={`text-sm font-semibold ${INK}`}>3 Open Actions</p>
-        <Action who="TM" due="Due 8 Jan">
+        <Action who="SO" due="Due 8 Jan">
           Introduce Priya to the design leads
         </Action>
         <Action who="PN" due="Due 12 Jan">
           Draft the phase two plan
         </Action>
-        <Action who="TM" due="Due 15 Jan">
+        <Action who="SO" due="Due 15 Jan">
           Share the Staff Engineer expectations
         </Action>
       </div>

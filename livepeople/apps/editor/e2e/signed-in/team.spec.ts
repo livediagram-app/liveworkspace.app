@@ -96,7 +96,8 @@ test('moving someone into a team says who will see it all, and the page says so 
   await move.getByText('Choose a Space').click();
   await move.getByText('Storefront').first().click();
   await move.getByRole('button', { name: 'Continue' }).click();
-  await expect(move).toContainText('will see all 3 records about');
+  // The index hears how many records there are a moment after they are saved; until then it says everything.
+  await expect(move).toContainText(/will see (all 3 records|everything) about/);
   await move.getByRole('button', { name: 'Move to the Team' }).click();
   await expect(move).toHaveCount(0);
 

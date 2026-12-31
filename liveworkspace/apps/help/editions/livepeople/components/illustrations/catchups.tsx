@@ -287,7 +287,7 @@ export function ActionsScene() {
           w={308}
           text="Find a cross-team project for Priya to lead"
           due="Due 22 Jan"
-          who="TM"
+          who="SO"
         />
         <T x={56} y={101} size={9} bold tone="accent">
           + Add Action
@@ -299,9 +299,9 @@ export function ActionsScene() {
 
 export function ActionListScene() {
   const rows: [PersonName, string, string, string, boolean][] = [
-    ['Priya', 'Move search clean-up to Owen', 'Due 22 Dec, overdue', 'TM', true],
-    ['Owen', 'Book the design course', 'Due 6 Jan', 'TM', false],
-    ['Priya', 'Introduce Priya to the design leads', 'Due 8 Jan', 'TM', false],
+    ['Priya', 'Move search clean-up to Owen', 'Due 22 Dec, overdue', 'SO', true],
+    ['Owen', 'Book the design course', 'Due 6 Jan', 'SO', false],
+    ['Priya', 'Introduce Priya to the design leads', 'Due 8 Jan', 'SO', false],
     ['Ella', 'Pick a first on-call week', 'No date', 'EM', false],
   ];
   return (
@@ -321,7 +321,7 @@ export function ActionListScene() {
               cx={388}
               cy={55 + i * 30}
               r={7}
-              style={{ fill: owner === 'TM' ? '#4338ca' : '#0f766e' }}
+              style={{ fill: owner === 'SO' ? '#4338ca' : '#0f766e' }}
             />
             <g className="help-art-as-drawn">
               <Label

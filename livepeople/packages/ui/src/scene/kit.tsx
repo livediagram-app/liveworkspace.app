@@ -70,9 +70,9 @@ export const Private = () => (
   </Pill>
 );
 
-/** Who an action is for: you (TM) in indigo, Priya in teal. */
-export function Initials({ who }: { who: 'TM' | 'PN' | 'OP' }) {
-  const fill = { TM: 'bg-[#4338ca]', PN: 'bg-[#0f766e]', OP: 'bg-[#1d4ed8]' }[who];
+/** Who an action is for: you (SO) in indigo, Priya in teal. */
+export function Initials({ who }: { who: 'SO' | 'PN' | 'OP' }) {
+  const fill = { SO: 'bg-[#4338ca]', PN: 'bg-[#0f766e]', OP: 'bg-[#1d4ed8]' }[who];
   return (
     <span
       className={`flex size-6 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold text-white ${fill}`}
@@ -101,7 +101,7 @@ export function Action({
 }: {
   children: ReactNode;
   due?: string;
-  who: 'TM' | 'PN' | 'OP';
+  who: 'SO' | 'PN' | 'OP';
   done?: boolean;
   late?: boolean;
 }) {

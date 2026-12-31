@@ -184,7 +184,7 @@ export function LayoutScene() {
         Share
       </T>
       <T x={408} y={13.5} size={8.2} anchor="end">
-        Thomas
+        Sam
       </T>
       <Banner x={12} y={34} w={396}>
         <Btn x={252} y={64} w={70} label="Connect File" />

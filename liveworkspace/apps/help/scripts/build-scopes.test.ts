@@ -33,7 +33,7 @@ describe('build-scopes', () => {
       "@import '@liveplanner/ui/hero-band.css';",
     );
     expect(planner['editions/current.generated.ts']).toContain("from './liveplanner/edition'");
-    // livepeople has no ui package, so its hero band is its edition's.
+    // livepeople’s ui package has no hero band, so it is its edition’s.
     const people = generatedFiles('livepeople') as Record<string, string>;
     expect(people['app/scope.generated.css']).toContain("@import '@livepeople/tailwind-config';");
     expect(people['app/scope.generated.css']).toContain(

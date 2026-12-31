@@ -21,7 +21,7 @@ export function CollaborationArt() {
       />
       {(
         [
-          ['TM', 'Thomas', 'Owner'],
+          ['SO', 'Sam', 'Owner'],
           ['OH', 'Owen', 'Editor'],
           ['EM', 'Ella', 'Viewer'],
         ] as const
