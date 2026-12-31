@@ -48,8 +48,9 @@ export const listAllItems = (client: IndexClient, app: App, team: string): Promi
 // asks for `all`: mine and every joined team, the index's unset `team`), the index's search words `q` (each in the
 // title or the folder's name), and `limit`, one page of at most that many, newest saved first. Without a `limit`,
 // every page up to LIST_PAGES; without `q` or `team=all`, the personal library as it always answered. `archived=1` (or
-// `true`) lists the caller's Archived instead (liveworkspace/docs/specs/004-index/one-explorer-contracts.md
-// "Archived"), the index's `view=archived`: the archived items alone, searched and capped as any list is.
+// `true`) lists what is archived instead (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Archived"), the
+// index's `view=archived`, searched and capped as any list is: in every space the caller is in, or with `team` in that
+// one alone (a team's id, or `personal`). Without `archived`, `team` takes only `all`.
 export type ListAsked = { team: string | undefined; q?: string; limit?: number; archived?: true };
 
 const LIMIT = /^[1-9]\d*$/;
@@ -61,15 +62,17 @@ export function listAskedOf(params: URLSearchParams): ListAsked | { error: 'inva
   const q = params.get('q')?.trim();
   const limit = params.get('limit');
   const archived = params.get('archived');
-  if (team !== null && team !== 'all') return { error: 'invalid_query' };
   if (archived !== null && !ARCHIVED_FLAGS.has(archived)) return { error: 'invalid_query' };
+  const putAway = archived === '1' || archived === 'true';
+  if (team !== null && team !== 'all' && !(putAway && team !== ''))
+    return { error: 'invalid_query' };
   if (limit !== null && (!LIMIT.test(limit) || Number(limit) > LIST_LIMIT_MAX))
     return { error: 'invalid_query' };
   return {
-    team: team === 'all' ? undefined : 'personal',
+    team: team === 'all' || (putAway && team === null) ? undefined : (team ?? 'personal'),
     ...(q ? { q } : {}),
     ...(limit !== null ? { limit: Number(limit) } : {}),
-    ...(archived === '1' || archived === 'true' ? { archived: true as const } : {}),
+    ...(putAway ? { archived: true as const } : {}),
   };
 }
 

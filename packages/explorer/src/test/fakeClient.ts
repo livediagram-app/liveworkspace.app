@@ -450,6 +450,11 @@ export function createFakeIndex(
               .sort((a, b) => Number(flagged(b)) - Number(flagged(a)))
               .slice(0, SPACE_DASH_LINKS_MAX),
           },
+          archived: spaceDashCount(
+            items.filter(
+              (i) => i.archivedAt && i.trashedAt === null && !i.sharedVia && i.teamId === team,
+            ).length,
+          ),
           items: spaceDashCount(live.length),
           added: spaceDashCount(live.filter((i) => i.createdAt >= now - SPACE_DASH_WEEK_MS).length),
           changed: spaceDashCount(
@@ -632,11 +637,10 @@ export function createFakeIndex(
     archiveItem: (id: string) =>
       answer('archiveItem', [id], undefined, () => {
         const item = find(id);
-        if (item.ownerId !== 'user_me') throw new IndexError(403, 'not_owner');
+        if (item.sharedVia) throw new IndexError(403, 'forbidden');
         Object.assign(item, {
           archivedAt: Date.now(),
           folderId: null,
-          teamId: null,
           lastOpenedAt: null,
           hiddenFromRecent: false,
         });

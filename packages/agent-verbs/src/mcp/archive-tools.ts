@@ -1,10 +1,11 @@
 // The MCP's Archived tools (docs/specs/015-api/mcp-server.md "Archived"; the index's
-// liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Archived"): archive_<noun> puts a file its owner made
-// away, unarchive_<noun> moves it back, and find_<collection>'s `archived` lists what is there. Each product declares
+// liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Archived"): archive_<noun> puts a file away in its
+// space's Archive, unarchive_<noun> brings it back, and find_<collection>'s `archived` and `archivedIn` list what is there. Each product declares
 // them from here with its own words and id key, so the four servers describe Archived the same way; the handlers are
 // each MCP's, over its api's `POST /api/<collection>/:id/archive` and `/unarchive`.
 
 import { z } from 'zod';
+import { WHO_ARCHIVES } from '@liveworkspace/api-schema/archive-rules';
 import { wordOf, wordsOf, type AgentProduct } from '../product';
 import { mcpTool } from './tool';
 
@@ -31,12 +32,9 @@ export function createArchiveTools<K extends string>(product: AgentProduct, idKe
       .string()
       .optional()
       .describe(
-        'A folder to move it into. A folder in a team library needs that team as teamId too. Without folderId or teamId it goes to the top of the personal library.',
+        'A folder to move it into. A team’s folder needs its teamId too. Without either it goes to the top of its own space.',
       ),
-    teamId: z
-      .string()
-      .optional()
-      .describe('A team the user belongs to, to move it into that team’s library.'),
+    teamId: z.string().optional().describe('Another space to move it into: a team, or "personal".'),
   } as { [P in K]: z.ZodString } & {
     folderId: z.ZodOptional<z.ZodString>;
     teamId: z.ZodOptional<z.ZodString>;
@@ -46,10 +44,10 @@ export function createArchiveTools<K extends string>(product: AgentProduct, idKe
     behaviour: 'destructive',
     title: `Archive a ${word}`,
     description:
-      `Move a ${word} the user owns to their Archived. It leaves every list (theirs and their teams'), its ` +
-      'share links stop working, and its Recent and Most Used entries and Inbox threads are removed ' +
-      `for everyone. While archived it can't be read or changed; unarchive_${noun} moves it back. Only its owner ` +
-      `can archive it, and a ${word} in the Trash is restored first. Confirm with the user first.`,
+      `Move a ${word} to its space's Archive, where its people still find it. It leaves every list, its links ` +
+      'stop working, and its Recent, Most Used and Inbox entries go, for everyone. While archived it ' +
+      `can't be read or changed; unarchive_${noun} brings it back. ${WHO_ARCHIVES}. ` +
+      `A ${word} in the Trash is restored first. Confirm with the user first.`,
     inputSchema: archiveInput,
     outputSchema: {
       archived: z.literal(noun).describe(`Always "${noun}".`),
@@ -62,9 +60,8 @@ export function createArchiveTools<K extends string>(product: AgentProduct, idKe
     behaviour: 'write',
     title: `Move a ${word} out of Archived`,
     description:
-      `Move an archived ${word} back: to the top of the user's personal library, or into the folder or team ` +
-      `named. It opens again, starting fresh: the share links and Recent entries it had are gone. ` +
-      `find_${collection} with archived true lists the archived ${words}.`,
+      `Bring an archived ${word} back: to the top of its own space, or into the folder or space named. ` +
+      `Its old share links stay gone. find_${collection} with archived true lists the archived ${words}.`,
     inputSchema: unarchiveInput,
     outputSchema: {
       unarchived: z.literal(noun).describe(`Always "${noun}".`),
@@ -80,12 +77,16 @@ export function createArchiveTools<K extends string>(product: AgentProduct, idKe
     .boolean()
     .optional()
     .describe(
-      `true: only the user's archived ${words} (archived ones are never listed otherwise). Each can be moved back with unarchive_${noun}.`,
+      `true: only archived ${words}, from every space (never listed otherwise); library names the space.`,
     );
+  const findArchivedIn = z
+    .string()
+    .optional()
+    .describe(`Only those archived in this space: "personal", or a team's id or name.`);
   const foundArchived = z
     .literal(true)
     .optional()
-    .describe(`Present when the ${word} is archived: unarchive_${noun} moves it out.`);
+    .describe(`Present when the ${word} is archived: unarchive_${noun} brings it back.`);
 
-  return { archive, unarchive, findArchived, foundArchived };
+  return { archive, unarchive, findArchived, findArchivedIn, foundArchived };
 }

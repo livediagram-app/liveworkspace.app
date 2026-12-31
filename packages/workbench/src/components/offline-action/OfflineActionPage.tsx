@@ -1,7 +1,7 @@
 'use client';
 
 // The app's action page for an Offline item (liveworkspace/docs/specs/004-index/one-explorer.md "Offline on
-// liveworkspace.app"): the Explorer on liveworkspace.app sends Sync, Delete, Move to Folder and Move to Archived here,
+// liveworkspace.app"): the Explorer on liveworkspace.app sends Sync, Delete, Move to Folder, Move to Archived and Bring Back here,
 // by a top-level visit (`/offline-action?do=…&id=…&return=…`, @liveworkspace/explorer/offline-action), since only a
 // page on the app's own origin can write what it keeps in this browser. It does the one thing, sends the app's
 // pointers again, and goes straight back. It is no Explorer page: one card ("How the action page looks") drawing what
@@ -18,6 +18,7 @@ import {
   type OfflineAction,
 } from '@liveworkspace/explorer/offline-action';
 import {
+  bringBackThisBrowserItem,
   localChildren,
   moveThisBrowserItem,
   readThisBrowserStore,
@@ -48,9 +49,12 @@ export type OfflineActionPageProps = {
   resend?: (app: App) => Promise<unknown>;
 };
 
+/** The verbs a visit from anywhere but liveworkspace.app asks about first (Move always asks where to). */
+type AskedFirst = 'delete' | 'sync' | 'unarchive';
+
 export type OfflineActionStep =
   | { kind: 'start' }
-  | { kind: 'ask'; action: 'delete' | 'sync'; item: ThisBrowserItem }
+  | { kind: 'ask'; action: AskedFirst; item: ThisBrowserItem }
   | { kind: 'pick'; item: ThisBrowserItem; folders: ThisBrowserFolder[] }
   | { kind: 'working'; action: OfflineAction; item: ThisBrowserItem; to?: string }
   // Shown only for the moment the page takes to go back: nothing waits on it.
@@ -72,6 +76,11 @@ const WORDS: Record<OfflineAction, { working: string; doing: string; done: strin
     doing: 'Out of every other list, still in this browser.',
     done: 'Moved to Archived',
   },
+  unarchive: {
+    working: 'Bringing Back…',
+    doing: 'Out of the Archive, into Offline’s Files.',
+    done: 'Brought Back',
+  },
 };
 
 const capitalised = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
@@ -88,6 +97,9 @@ function folderRows(folders: readonly ThisBrowserFolder[]) {
   walk(null, 0);
   return rows;
 }
+
+/** How long the send of the pointers waits to hear who is here, then goes as it can. */
+export const IDENTITY_WAIT_MS = 5000;
 
 export function OfflineActionPage({
   app,
@@ -112,6 +124,21 @@ export function OfflineActionPage({
 
   const finish = () => read.current?.at?.replace(read.current.back);
 
+  // The pointers go as whoever is here (lib/offline-pointers.ts). Before the account has answered, a signed-in person's
+  // Bearer isn't in place yet, and the list would be sent as nobody and skipped: so the send waits for it, a little.
+  const [known] = useState(() => {
+    let settle!: () => void;
+    const promise = new Promise<void>((resolve) => (settle = resolve));
+    return { promise, settle };
+  });
+  useEffect(() => {
+    if (identity) known.settle();
+  }, [identity, known]);
+  const sendPointers = async () => {
+    await Promise.race([known.promise, new Promise((r) => setTimeout(r, IDENTITY_WAIT_MS))]);
+    await resend(app);
+  };
+
   const run = async (
     action: OfflineAction,
     item: ThisBrowserItem,
@@ -124,9 +151,11 @@ export function OfflineActionPage({
       else if (action === 'sync') await sync(item.id, identity!.ownerId);
       else if (action === 'archive') {
         if (!setThisBrowserArchived(app, item.id, Date.now())) throw new Error('refused');
+      } else if (action === 'unarchive') {
+        if (!bringBackThisBrowserItem(app, item.id)) throw new Error('refused');
       } else {
         const moved = moveThisBrowserItem(app, item.id, folderId ?? null);
-        // Moved out of Archived too, where an archived card's Change Folder sent it.
+        // Moved out of Archived too, where an archived one's Change Folder sent it.
         const out = item.archivedAt ? setThisBrowserArchived(app, item.id, null) : true;
         if (!out || (!moved && (item.folderId ?? null) !== (folderId ?? null)))
           throw new Error('refused');
@@ -140,7 +169,7 @@ export function OfflineActionPage({
       return;
     }
     // The Explorer reads the pointers as it loads: sent before going back, a failure left to the next visit.
-    await resend(app).catch(() => {});
+    await sendPointers().catch(() => {});
     // Committed before going back, so the done frame is what shows while the browser leaves: one render, no wait.
     flushSync(() => setStep({ kind: 'done', action, item }));
     finish();
@@ -163,7 +192,7 @@ export function OfflineActionPage({
     const item = readThisBrowserStore(app).items.find((i) => i.id === asked.id);
     if (!item) {
       // The Explorer still listed it: send the list as it is now, so the entry goes.
-      void resend(app).catch(() => {});
+      void sendPointers().catch(() => {});
       setStep({ kind: 'stopped', message: `Couldn’t find that ${noun} in this browser.` });
       return;
     }
@@ -201,6 +230,24 @@ export function OfflineActionPage({
       back={back}
     />
   );
+}
+
+/** The question's words, for a verb reached from anywhere but liveworkspace.app's Explorer. */
+function askCopy(action: AskedFirst, noun: string, title: string) {
+  if (action === 'delete') return thisBrowserDeleteCopy(noun, title);
+  if (action === 'unarchive')
+    return {
+      title: `Bring Back “${title}”?`,
+      message:
+        'It leaves the Archive for Offline’s Files, still in this browser alone, and opens again.',
+      confirmLabel: 'Bring Back',
+    };
+  return {
+    title: `Sync “${title}” to Your Account?`,
+    message:
+      'It moves into your account, where it is backed up and opens on your other devices, and leaves this browser.',
+    confirmLabel: `Sync ${capitalised(noun)}`,
+  };
 }
 
 type Run = (
@@ -281,15 +328,7 @@ export function OfflineActionView({
     );
   const title = named(step.item);
   if (step.kind === 'ask') {
-    const copy =
-      step.action === 'delete'
-        ? thisBrowserDeleteCopy(noun, title)
-        : {
-            title: `Sync “${title}” to Your Account?`,
-            message:
-              'It moves into your account, where it is backed up and opens on your other devices, and leaves this browser.',
-            confirmLabel: `Sync ${capitalised(noun)}`,
-          };
+    const copy = askCopy(step.action, noun, title);
     return (
       <OfflineActionCard app={app} stage={<OfflineActionArt scene={step.action} phase="rest" />}>
         <ItemChip title={title} />

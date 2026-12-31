@@ -8,7 +8,7 @@
 import { z } from 'zod';
 import { themeIdSchema } from '@liveworkspace/agent-verbs/mcp/theme-id';
 import { addTabFolder } from './tab-folder-tools';
-import { findArchived } from './archive-tools';
+import { findArchived, findArchivedIn } from './archive-tools';
 import {
   FIND_QUERY_MAX_LENGTH,
   REF_INPUT_MAX_LENGTH,
@@ -101,6 +101,7 @@ export const findDocumentsShape = {
     ),
   limit: z.number().int().min(1).max(50).optional().describe('Max results (default 20).'),
   archived: findArchived,
+  archivedIn: findArchivedIn,
 };
 
 // What read_document fits every view to unless told otherwise (docs/specs/024-agents/document-views.md

@@ -1,10 +1,12 @@
 // One item's routes, /items/:id and below (items.ts): reading, renaming and moving, the Trash, copies and grants.
 
+import { mayBringBack } from '@liveworkspace/api-schema/archive-rules';
 import { copyName } from '@liveworkspace/model-core/names';
 import { loadItem } from '../access';
 import { archiveItem, isArchived, archivedRefusal } from '../archive';
 import { callApp } from '../app-calls';
-import { archivedScope, scopeOf } from '../auth';
+import { personalScope, scopeOf, type Person } from '../auth';
+import type { Env } from '../env';
 import { touchItem } from '../drive';
 import type { RouteContext } from '../context';
 import { FOLDER_THERE, getFolderRow, readTitle } from '../folders';
@@ -91,11 +93,16 @@ async function getItem(ctx: RouteContext, id: string): Promise<Response> {
 // that scope; one archived or moved in between is read again and decided afresh, this many times at most.
 const MOVE_TRIES = 3;
 
+// Whether an earlier try at the same PATCH read the item live: a move meant for a live item, archived in between, is
+// refused rather than taken as bringing it back, which would undo the archive a moment after it was made.
+type Seen = { live: boolean };
+
 async function updateItem(ctx: RouteContext, id: string): Promise<Response> {
   let body: Promise<Record<string, unknown> | null> | undefined;
   const read = () => (body ??= readObject(ctx.request));
+  const seen: Seen = { live: false };
   for (let i = 0; i < MOVE_TRIES; i++) {
-    const res = await tryUpdate(ctx, id, read);
+    const res = await tryUpdate(ctx, id, read, seen);
     if (res) return res;
   }
   return fail(503, 'storage_unavailable');
@@ -106,20 +113,37 @@ type Placed = Pick<
   'title' | 'owner_id' | 'team_id' | 'scope' | 'folder_id' | 'updated_at' | 'archived_at'
 >;
 
+// The space the unarchive door's body names, or undefined for the item's own. `teamId: null` names none: every CLI and
+// MCP from before each space had an Archive sends it when nobody said where, or beside a folder of My Work, which then
+// says it. The person's own My Work is `personal`, as in every list's `team`.
+async function unarchiveTo(
+  env: Env,
+  person: Person,
+  { teamId, folderId }: { teamId?: string | null; folderId?: string | null },
+): Promise<string | null | undefined> {
+  const mine = myWorkId(person.id);
+  if (teamId === 'personal') return mine;
+  if (teamId !== null) return teamId;
+  const folder = folderId ? await getFolderRow(env, folderId) : null;
+  return folder?.scope === personalScope(person.id) ? mine : undefined;
+}
+
 // One try at a PATCH: its answer, or null when the item left the scope a move was decided on.
 async function tryUpdate(
   ctx: RouteContext,
   id: string,
   readBody: () => Promise<Record<string, unknown> | null>,
+  seen: Seen,
 ): Promise<Response | null> {
   const { env, caller, url } = ctx;
   const loaded = await loadItem(env, id, caller, 'edit');
   if (loaded instanceof Response) return loaded;
   const { row, access } = loaded;
-  // An app's unarchive door (`?from=archived`) moves only what is in Archived: a live item named there would
-  // otherwise be moved to the top of My Work (out of its team and folder) under the word "unarchived".
-  if (url.searchParams.get('from') === 'archived' && !isArchived(row))
-    return conflict('not_archived');
+  // An app's unarchive door (`?from=archived`) moves only what is archived: a live item named there would otherwise be
+  // moved to the top of its space (out of its folder) under the word "unarchived".
+  const archived = isArchived(row);
+  const unarchiving = url.searchParams.get('from') === 'archived';
+  if (unarchiving && !archived) return conflict('not_archived');
   const body = await readBody();
   if (!body) return badRequest();
 
@@ -136,26 +160,30 @@ async function tryUpdate(
   // Filing and team moves belong to the item's owner and team; a link editor may only rename.
   const person = caller.person;
   if (moving && (access.via === 'link' || !person)) return forbidden();
+  if (archived && moving && seen.live) return archivedRefusal();
+  seen.live = !archived;
+  if (archived && moving && !mayBringBack({ level: access.level, viaLink: false }))
+    return forbidden();
   if (!optionalId(body.teamId)) return badRequest('invalid_team');
   if (!optionalId(body.folderId)) return badRequest('invalid_folder');
+  const toTeam = unarchiving && person ? await unarchiveTo(env, person, body) : body.teamId;
 
   let teamId = row.team_id;
   // The space it is in as the caller names it, and the one asked for: someone else's My Work by its id, their own null.
   const from = access.via === 'team' && row.team_id === null ? spaceIdOf(row) : row.team_id;
   let ownerId = row.owner_id;
   let folderId = row.folder_id;
-  // An archived item is in no team and no folder: naming either moves it out (blueprints/archive.md "The move
-  // out"); a rename alone leaves it in Archived.
-  const archived = isArchived(row);
-  if (person && body.teamId !== undefined && (body.teamId ?? null) !== from) {
-    const target = body.teamId === myWorkId(person.id) ? null : (body.teamId ?? null);
+  // An archived item is in no folder: naming one (null: the top) or a space brings it back (blueprints/archive.md
+  // "Bringing one back"); a rename alone leaves it archived.
+  const target = toTeam === myWorkId(person?.id ?? '') ? null : (toTeam ?? null);
+  if (person && toTeam !== undefined && target !== from) {
     const refused = await mayMoveBetween(env, person, from, target);
     if (refused) return refused;
     ({ ownerId, teamId } = placedAfterMove(person.id, row, target));
     // Its folder was in the old scope.
     folderId = null;
   }
-  const scope = archived && !moving ? archivedScope(ownerId) : scopeOf(ownerId, teamId);
+  const scope = archived && !moving ? row.scope : scopeOf(ownerId, teamId);
   const archivedAt = archived && !moving ? row.archived_at : null;
   let folderName: string | null = null;
   if (body.folderId !== undefined) {
@@ -198,12 +226,16 @@ async function tryUpdate(
         itemId: id,
         type: 'moved',
         actorId,
-        detail: teamChanged
-          ? { folderName, teamId, fromTeamId: row.team_id }
-          : { folderName, teamId },
+        detail: {
+          folderName,
+          teamId,
+          ...(teamChanged ? { fromTeamId: row.team_id } : {}),
+          ...(archived ? { unarchived: '1' } : {}),
+        },
         at: now,
-        // Into, out of or between teams: in the audit log of each team involved; a move between folders, in none.
-        auditTeams: teamChanged ? [row.team_id, teamId] : [],
+        // Into, out of or between teams, or back from a team's Archive: in the audit log of each team involved; a move
+        // between folders, in none.
+        auditTeams: teamChanged ? [row.team_id, teamId] : archived ? [teamId] : [],
         when: landed,
       }),
     );
@@ -493,7 +525,7 @@ async function grantItem(ctx: RouteContext, id: string): Promise<Response> {
   // ("Opened by its editor address").
   if (loaded instanceof Response) return loaded;
   const { row, access } = loaded;
-  // An archived item is never granted: its owner (the only one who still reaches it) hears why.
+  // An archived item is never granted: anyone in its space hears why.
   if (isArchived(row)) return archivedRefusal();
   const sub = caller.person ? caller.person.id : `link:${access.code}`;
   const grant = await mintGrant(env, {

@@ -67,6 +67,7 @@ const VIEW_ARTICLE: Record<string, string> = {
   recent: '/help/explorer/recent/',
   shared: '/help/explorer/shared-with-you/',
   inbox: '/help/explorer/activity/',
+  archived: '/help/explorer/explorer-page/#archived',
   trash: '/help/account-and-data/trash/',
   search: '/help/explorer/filters/',
   folder: '/help/explorer/folders/',

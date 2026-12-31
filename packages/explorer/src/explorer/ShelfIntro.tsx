@@ -83,15 +83,18 @@ export function ShelfIntro({
   );
 }
 
-/** Archived's band: what it is for, the way out (Change Folder), and how many it holds ("12+" while more wait). */
+/** Archived's band: what it is for, the way out (Bring Back), and how many it holds ("12+" while more wait). `space`:
+ *  the team's name whose Archive it is; null for one's own; left out for every space's at once. */
 export function ArchivedIntro({
   words,
   count,
   more,
+  space,
 }: {
   words: Words;
   count: number;
   more: boolean;
+  space?: string | null;
 }) {
   return (
     <ShelfIntro
@@ -99,7 +102,11 @@ export function ArchivedIntro({
       icon={<ArchiveIcon />}
       tone="amber"
       title="Out of the way, kept safe"
-      description={`Archived ${words.lowerMany} rest here, closed and out of every other list. Change Folder (or a drag onto a space) moves one back, open again.`}
+      description={`Archived ${words.lowerMany} ${
+        space === undefined ? 'from every space you are in' : 'rest here'
+      }, closed and out of every other list for as long as you like. ${
+        space ? `Anyone in ${space} can find them, and bring` : 'Bring'
+      } one back to open it again.`}
       stats={[{ label: `${count.toLocaleString()}${more ? '+' : ''} archived` }]}
     />
   );

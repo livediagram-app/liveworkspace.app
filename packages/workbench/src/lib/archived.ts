@@ -1,40 +1,21 @@
-// An archived file in an editor (liveworkspace/docs/specs/004-index/one-explorer.md "Archived"): one its owner put in
-// Archived never opens. The index refuses its grant as `archived` (only its owner hears that; anyone else hears it is
-// missing), and one kept only in this browser carries the mark in Offline's list. Either way the editor shows
-// its archived card in place of the file, and the card's Change Folder goes back to the Explorer's Archived view,
-// which opens Change Folder on it (the app's Offline action page for one kept only in this browser).
+// An archived file in an editor (liveworkspace/docs/specs/004-index/one-explorer.md "Archived"): one in its
+// space's Archive never opens. The index refuses its grant as `archived` (anyone in the space hears that; anyone else
+// hears it is missing), and one kept only in this browser carries the mark in Offline's list. Either way the editor shows
+// its archived card in place of the file (components/chrome/ArchivedCard), whose Bring Back puts it back.
 import type { App } from '@liveworkspace/index-client';
 import { isThisBrowserArchived } from '@liveworkspace/explorer/this-browser';
-import { offlineActionHref } from '@liveworkspace/explorer/offline-action';
-import { workspaceOriginFor } from '@liveworkspace/sites';
 import { explorerHref } from './explorer-href';
 
 /** The index's refusal for an archived item, as the held grants remember it. */
 export const ARCHIVED_REFUSAL = 'archived';
-
-/** Where the archived card's Change Folder goes: the Explorer's Archived view, opening Change Folder on `id`. One
- *  archived in this browser alone (`offline`) goes to the app's Offline action page (`origin`, the app's own), which
- *  moves it on this browser's list and goes back to the Explorer's Offline view on liveworkspace.app: the Explorer
- *  can't read what this browser keeps for the app (one-explorer.md "Offline on liveworkspace.app"). */
-export function archivedChangeFolderHref(id: string, origin = '', offline = false): string {
-  if (offline) {
-    return offlineActionHref(
-      origin,
-      'move',
-      id,
-      `${workspaceOriginFor(window.location.host)}/explorer/offline`,
-    );
-  }
-  return `${origin}/explorer/archived?move=${encodeURIComponent(id)}`;
-}
 
 /** Whether this browser holds `id` archived: asked before the editor opens it, so it never does. */
 export function archivedInThisBrowser(app: App, id: string | null): boolean {
   return id !== null && isThisBrowserArchived(app, id);
 }
 
-/** Whether a load failed because the item is archived: the api's `409 archived`, the index's refusal relayed for the
- *  owner. Only that exact answer: any other failure is a real load error and keeps its error screen. */
+/** Whether a load failed because the item is archived: the api's `409 archived`, the index's refusal relayed for whoever
+ *  is in its space. Only that exact answer: any other failure is a real load error and keeps its error screen. */
 export function isArchivedLoadError(err: unknown): boolean {
   if (!err || typeof err !== 'object') return false;
   const { status, code } = err as { status?: unknown; code?: unknown };
@@ -119,19 +100,19 @@ export function forgetArchivedArrival(): void {
 // An archive made anywhere else (another tab, MCP, the CLI) closes the item's room with ITEM_ARCHIVED_CLOSE
 // (one-explorer.md "Archived from elsewhere while open"), and every editor on it leaves for the Explorer.
 
-/** The Explorer address's word (`?ended=`) for an item its owner archived while someone else had it open. */
+/** The Explorer address's word (`?ended=`) for an item archived while someone outside its space had it open. */
 export const ENDED_ARCHIVED = 'archived';
 
-/** Leaves the editor for the Explorer once the open file was archived elsewhere: its owner as for an archive made here
- *  (the Explorer says it moved to Archived), anyone else with `?ended=archived` (it says its owner archived it). */
+/** Leaves the editor for the Explorer once the open file was archived elsewhere: whoever is in its space as for an archive
+ *  made here (the Explorer says it moved to Archived), anyone else with `?ended=archived` (it says it was archived). */
 export function leaveArchivedElsewhere(
   app: App,
   item: ArchivedItem,
-  isOwner: boolean,
+  inItsSpace: boolean,
   leave: (href: string) => void = (href) => window.location.assign(href),
   now = Date.now(),
 ): void {
-  if (isOwner) {
+  if (inItsSpace) {
     leaveArchivedItem(app, item, leave, now);
     return;
   }

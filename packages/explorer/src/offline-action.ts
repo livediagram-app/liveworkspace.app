@@ -1,6 +1,6 @@
 // The app's action page for an Offline item (liveworkspace/docs/specs/004-index/one-explorer.md "Offline on
 // liveworkspace.app"): the Explorer on liveworkspace.app can't write an app's browser storage, so its Sync, Delete,
-// Move to Folder and Move to Archived on an Offline item are a top-level visit to the app,
+// Move to Folder, Move to Archived and Bring Back (`unarchive`) on an Offline item are a top-level visit to the app,
 // `<app origin>/offline-action?do=…&id=…&return=…`, which does that one thing there and goes straight back. Both sides
 // read the address through these, so they can't drift. It is no Explorer page: the app draws it with
 // @liveworkspace/workbench's OfflineActionPage.
@@ -13,7 +13,7 @@ import {
 } from '@liveworkspace/sites';
 
 export const OFFLINE_ACTION_PATH = '/offline-action';
-export const OFFLINE_ACTIONS = ['sync', 'delete', 'move', 'archive'] as const;
+export const OFFLINE_ACTIONS = ['sync', 'delete', 'move', 'archive', 'unarchive'] as const;
 export type OfflineAction = (typeof OFFLINE_ACTIONS)[number];
 
 const DO_PARAM = 'do';
@@ -38,7 +38,7 @@ export function offlineActionHref(
   return `${origin}${OFFLINE_ACTION_PATH}?${params}`;
 }
 
-/** What an action page's address asks: one of the four, on an item. Null for anything else. */
+/** What an action page's address asks: one of the five, on an item. Null for anything else. */
 export function readOfflineAction(search: string): { action: OfflineAction; id: string } | null {
   const params = new URLSearchParams(search);
   const action = params.get(DO_PARAM) as OfflineAction | null;
@@ -84,7 +84,7 @@ export function safeOfflineReturn(raw: string | null, host: string): string {
 }
 
 /** Whether the page was opened from liveworkspace.app (its referrer's origin, which the site sends cross-origin), where
- *  the Explorer already asked: anything else asks first, so a link alone never deletes or syncs anything. */
+ *  the Explorer already asked: anything else asks first, so a link alone never deletes, syncs or brings back anything. */
 export function fromWorkspace(referrer: string, host: string): boolean {
   const url = originOf(referrer);
   return url !== null && workspaceOriginsFor(host).has(url.origin);

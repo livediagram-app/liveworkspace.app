@@ -115,9 +115,12 @@ describe('an item in someone’s My Work', () => {
     expect(await status(bea, `/space-dash?team=${MY_WORK}`)).toBe(200);
   });
 
-  it('leaves out Ada’s Archived, her other teams’ work and what was shared with her', async () => {
+  it('leaves out what Ada archived before each space had an Archive, and her other teams’ work', async () => {
     const kept = await makeItem(ada.auth);
-    await call(`/items/${kept.id}/archive`, { method: 'POST', auth: ada.auth });
+    // As that archive left it (blueprints/archive.md "Which Archive"): hers alone.
+    h.db.sql
+      .prepare('UPDATE items SET archived_at = 1, scope = ? WHERE id = ?')
+      .run(`a:${ADA}`, kept.id);
     expect([...new Set(Object.values(await doors(bea, kept.id)))]).toEqual([404]);
     expect(await listed(bea, `/items?team=${MY_WORK}`)).toEqual([]);
     expect(await listed(bea, '/items?view=search')).toEqual([]);
@@ -133,9 +136,10 @@ describe('an item in someone’s My Work', () => {
     expect(await status(bea, `/items/${elsewhere.id}`)).toBe(404);
   });
 
-  it('can’t be archived by anyone but Ada', async () => {
+  it('is archived by anyone in it', async () => {
     const item = await makeItem(ada.auth);
-    expect(await status(bea, `/items/${item.id}/archive`, 'POST')).toBe(403);
+    expect(await status(cy, `/items/${item.id}/archive`, 'POST')).toBe(404);
+    expect(await status(bea, `/items/${item.id}/archive`, 'POST')).toBe(200);
   });
 
   it('is usable the moment someone is added, though their token doesn’t say so yet', async () => {

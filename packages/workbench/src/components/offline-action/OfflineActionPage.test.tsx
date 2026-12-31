@@ -10,7 +10,11 @@ import {
   type ThisBrowserItem,
 } from '@liveworkspace/explorer/this-browser';
 import { resetWorkbenchForTests } from '../../bindings';
-import { OfflineActionPage, type OfflineActionPageProps } from './OfflineActionPage';
+import {
+  IDENTITY_WAIT_MS,
+  OfflineActionPage,
+  type OfflineActionPageProps,
+} from './OfflineActionPage';
 
 // liveworkspace/docs/specs/004-index/one-explorer.md "Offline on liveworkspace.app": the app's action page, which the
 // Explorer on liveworkspace.app sends Sync, Delete, Move and Archive to.
@@ -71,7 +75,7 @@ afterEach(() => {
 });
 
 describe('the request', () => {
-  it('refuses an action that is not one of the four, and a missing id', async () => {
+  it('refuses an action that is not one of the five, and a missing id', async () => {
     keep([item('d1')]);
     const { replace } = mount({ do: 'rename', id: 'd1', return: RETURN });
     await settle();
@@ -229,6 +233,43 @@ describe('Delete', () => {
   });
 });
 
+describe('the pointers', () => {
+  it('wait for the person before they go, so an account’s list is sent as the account’s', async () => {
+    keep([item('d1')]);
+    const { props, rerender, replace } = mount(
+      { do: 'archive', id: 'd1', return: RETURN },
+      { identity: null },
+    );
+    await settle();
+    expect(readThisBrowserStore(APP).items[0]!.archivedAt).toBeTruthy();
+    expect(props.resend).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
+    rerender(<OfflineActionPage {...props} identity={{ ownerId: 'u9', signedIn: true }} />);
+    await settle();
+    expect(props.resend).toHaveBeenCalledWith(APP);
+    expect(replace).toHaveBeenCalledWith(RETURN);
+  });
+
+  it('go without the person when nobody answers in time, and the page still goes back', async () => {
+    vi.useFakeTimers();
+    try {
+      keep([item('d1')]);
+      const { props, replace } = mount(
+        { do: 'archive', id: 'd1', return: RETURN },
+        { identity: null },
+      );
+      await act(() => vi.advanceTimersByTimeAsync(IDENTITY_WAIT_MS - 1));
+      expect(props.resend).not.toHaveBeenCalled();
+      expect(replace).not.toHaveBeenCalled();
+      await act(() => vi.advanceTimersByTimeAsync(1));
+      expect(props.resend).toHaveBeenCalledWith(APP);
+      expect(replace).toHaveBeenCalledWith(RETURN);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe('Sync', () => {
   it('waits for the person, then syncs into their account', async () => {
     keep([item('d1')]);
@@ -290,6 +331,61 @@ describe('Archive', () => {
       'Couldn’t finish that. The canvas is as it was.',
     );
     expect(replace).not.toHaveBeenCalled();
+  });
+});
+
+// Work Tracker 2080: the way out of Offline's Archive from liveworkspace.app.
+describe('Bring Back', () => {
+  const kept = () =>
+    keep([item('d1', { archivedAt: 5, folderId: 'f1' }), item('d2')], [folder('f1', 'Alpha')]);
+
+  it('brings it back to Offline’s root straight away from liveworkspace.app', async () => {
+    kept();
+    const { replace, props } = mount({ do: 'unarchive', id: 'd1', return: RETURN });
+    await settle();
+    const d1 = readThisBrowserStore(APP).items.find((i) => i.id === 'd1')!;
+    expect(d1.archivedAt ?? null).toBeNull();
+    expect(d1.folderId ?? null).toBeNull();
+    // Its last change is its own, and the folder it was in stays.
+    expect(d1.updatedAt).toBe(2);
+    expect(readThisBrowserStore(APP).folders).toHaveLength(1);
+    expect(props.resend).toHaveBeenCalledWith(APP);
+    expect(replace).toHaveBeenCalledWith(RETURN);
+    expect(screen.getByRole('status').textContent).toBe('Brought Back');
+  });
+
+  it('asks first when the visit came from anywhere else', async () => {
+    kept();
+    const { replace } = mount(
+      { do: 'unarchive', id: 'd1', return: 'https://evil.example/explorer' },
+      { referrer: 'https://evil.example/' },
+    );
+    await settle();
+    expect(screen.getByRole('heading').textContent).toBe('Bring Back “Title d1”?');
+    expect(readThisBrowserStore(APP).items.find((i) => i.id === 'd1')!.archivedAt).toBe(5);
+    fireEvent.click(screen.getByRole('button', { name: 'Bring Back' }));
+    await settle();
+    expect(readThisBrowserStore(APP).items.find((i) => i.id === 'd1')!.archivedAt).toBeUndefined();
+    expect(replace).toHaveBeenCalledWith(FALLBACK);
+  });
+
+  it('leaves one already brought back where it is, and stops when the browser won’t keep it', async () => {
+    keep([item('d1', { folderId: 'f1' })], [folder('f1', 'Alpha')]);
+    const { replace } = mount({ do: 'unarchive', id: 'd1', return: RETURN });
+    await settle();
+    expect(readThisBrowserStore(APP).items[0]!.folderId).toBe('f1');
+    expect(replace).toHaveBeenCalledWith(RETURN);
+    cleanup();
+    kept();
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('full');
+    });
+    const refused = mount({ do: 'unarchive', id: 'd1', return: RETURN });
+    await settle();
+    expect(screen.getByRole('alert').textContent).toBe(
+      'Couldn’t finish that. The canvas is as it was.',
+    );
+    expect(refused.replace).not.toHaveBeenCalled();
   });
 });
 

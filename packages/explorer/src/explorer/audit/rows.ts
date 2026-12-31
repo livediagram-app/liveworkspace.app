@@ -98,7 +98,14 @@ export function auditSentence(event: TeamAuditEvent, teamId: string): AuditSente
         who,
         action: 'moved',
         target: title,
-        after: detail.fromTeamId === teamId ? 'out of the team' : 'into the team',
+        // Archived, or brought back into it, it never left the team (blueprints/archive.md).
+        after: detail.archived
+          ? 'to the Archive'
+          : detail.unarchived && !detail.fromTeamId
+            ? 'out of the Archive'
+            : detail.fromTeamId === teamId
+              ? 'out of the team'
+              : 'into the team',
       };
     case 'trashed':
       return { who, action: 'moved', target: title, after: 'to the Trash' };

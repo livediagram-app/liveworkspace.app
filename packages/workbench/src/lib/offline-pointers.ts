@@ -1,15 +1,17 @@
 // Offline pointers, the app's side (liveworkspace/docs/specs/004-index/one-explorer.md "Offline on liveworkspace.app"):
 // the Explorer lives on liveworkspace.app, which can't read this app's browser storage, so the app sends the index a
-// short list of what it keeps Offline in this browser (each item's id, title and last change, never content) and the
+// short list of what it keeps Offline in this browser (each item's id, title and last change, never content; the archived
+// ones in a list of their own) and the
 // Explorer lists that. The whole list goes each time, from the app's actual Offline list, two seconds after it settles,
 // and at most once a day on a visit, so an entry that expired heals. An untouched new item is left out, and an
 // unchanged list within the day sends nothing. Who and which browser are the token's: the index never takes them from
 // the body, and the page only uses them to know when what it last sent no longer stands.
 import {
+  OFFLINE_POINTERS_ARCHIVED_MAX,
   OFFLINE_POINTERS_MAX,
   OFFLINE_POINTER_TITLE_MAX,
   type App,
-  type OfflinePointerItem,
+  type OfflinePointerLists,
 } from '@liveworkspace/index-client';
 import {
   readThisBrowser,
@@ -31,32 +33,47 @@ export const offlinePointersSentKey = (app: App) => `liveworkspace:offline-point
 
 type Sent = { who: string; sig: string; at: number };
 
-/** What goes to the index: the live items (out of the Trash and Archived) changed since they were made, newest change
- *  first, at most OFFLINE_POINTERS_MAX, their titles cut. */
-export function offlinePointerList(items: readonly ThisBrowserItem[]): OfflinePointerItem[] {
-  return items
-    .filter((i) => i.trashedAt === null && !i.archivedAt && i.updatedAt > i.createdAt)
+/** What goes to the index, nothing in the Trash: the live items changed since they were made, and apart from them the
+ *  archived ones (touched or not: archiving one is a choice). Each list is newest change first, cut to a limit of its
+ *  own, so an archived item never takes a live one's place; `archived` is left out when there are none. */
+export function offlinePointerLists(items: readonly ThisBrowserItem[]): OfflinePointerLists {
+  const kept = items.filter((i) => i.trashedAt === null);
+  const archived = pointersOf(
+    kept.filter((i) => i.archivedAt),
+    OFFLINE_POINTERS_ARCHIVED_MAX,
+  );
+  return {
+    items: pointersOf(
+      kept.filter((i) => !i.archivedAt && i.updatedAt > i.createdAt),
+      OFFLINE_POINTERS_MAX,
+    ),
+    ...(archived.length > 0 ? { archived } : {}),
+  };
+}
+
+const pointersOf = (items: readonly ThisBrowserItem[], max: number) =>
+  [...items]
     .sort((a, b) => b.updatedAt - a.updatedAt)
-    .slice(0, OFFLINE_POINTERS_MAX)
+    .slice(0, max)
     .map((i) => ({
       id: i.id,
       title: cutText(i.title, OFFLINE_POINTER_TITLE_MAX),
       updatedAt: i.updatedAt,
     }));
-}
 
-/** A short digest of a list (FNV-1a over its JSON): what was sent, without keeping it twice. */
-export function offlinePointerSig(items: readonly OfflinePointerItem[]): string {
-  const text = JSON.stringify(items);
+/** A short digest of what is sent (FNV-1a over its JSON): what was sent, without keeping it twice. With nothing archived
+ *  it is the live list's alone, as it was before archived ones were sent, so nobody's unchanged list goes again for it. */
+export function offlinePointerSig({ items, archived }: OfflinePointerLists): string {
+  const text = JSON.stringify(archived?.length ? { items, archived } : items);
   let hash = 0x811c9dc5;
   for (let n = 0; n < text.length; n += 1) {
     hash ^= text.charCodeAt(n);
     hash = Math.imul(hash, 0x01000193) >>> 0;
   }
-  return `${items.length}.${hash.toString(36)}`;
+  return `${items.length + (archived?.length ?? 0)}.${hash.toString(36)}`;
 }
 
-const EMPTY_SIG = offlinePointerSig([]);
+const EMPTY_SIG = offlinePointerSig({ items: [] });
 
 /** Who a token names and from which browser (`<owner>:<browser>`): a guest is its own browser, an account its
  *  session (`sid`). Null for a token that can't be read or names no session: nothing is sent for it. Read without
@@ -114,14 +131,18 @@ function writeSent(app: App, sent: Sent, store: Storage | null) {
   }
 }
 
+const KEEPALIVE_MAX_BYTES = 60 * 1024;
+
 /** The index's write, as this page reaches it (its own origin, the router forwarding). `keepalive`, so one sent as the
  *  page goes (a door to the Explorer followed) still lands. */
-async function putPointers(app: App, items: readonly OfflinePointerItem[], token: string) {
+async function putPointers(app: App, lists: OfflinePointerLists, token: string) {
+  const body = JSON.stringify(lists);
   const res = await fetch(`${INDEX_BASE}/offline-pointers/${app}`, {
     method: 'PUT',
-    keepalive: true,
+    // A browser refuses a `keepalive` body past 64 KiB, which two full lists of long titles can reach.
+    keepalive: new TextEncoder().encode(body).length < KEEPALIVE_MAX_BYTES,
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ items }),
+    body,
   });
   if (!res.ok) throw new Error(`offline pointers ${res.status}`);
 }
@@ -148,11 +169,11 @@ export async function sendOfflinePointers(
   const token = await (deps.token ?? (() => workbench.api.currentBearer()))();
   const who = offlinePointerWho(token);
   if (!token || !who) return 'skipped';
-  const items = offlinePointerList((deps.read ?? readThisBrowser)(app));
-  const sig = offlinePointerSig(items);
+  const lists = offlinePointerLists((deps.read ?? readThisBrowser)(app));
+  const sig = offlinePointerSig(lists);
   const now = (deps.now ?? Date.now)();
   if (!deps.force && !offlinePointersDue(readSent(app, store), who, sig, now)) return 'skipped';
-  await (deps.put ?? putPointers)(app, items, token);
+  await (deps.put ?? putPointers)(app, lists, token);
   writeSent(app, { who, sig, at: now }, store);
   return 'sent';
 }

@@ -37,7 +37,7 @@ import { MentionContext } from '@/components/canvas/collab/comment/MentionContex
 import { CommentReactionsProvider } from '@liveworkspace/workbench/components/comments/CommentReactionsContext';
 import { documentIdFromPath, isEditorPath } from '@liveworkspace/workbench/lib/editor-path';
 import { documentGrantRefusal } from '@/lib/api/document-grants';
-import { archivedByIndex, archivedChangeFolderHref } from '@liveworkspace/workbench/lib/archived';
+import { archivedByIndex } from '@liveworkspace/workbench/lib/archived';
 import { useArchivedAddress } from '@liveworkspace/workbench/lib/useArchivedAddress';
 
 const NotFound = dynamic(() => import('@/components/chrome/NotFound').then((m) => m.NotFound), {
@@ -129,22 +129,13 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
   // Whose data the owner-scoped providers read: nobody's while the reader is the 'self' placeholder,
   // which a document kept Offline opens under (docs/specs/006-document/offline-mode.md "Instant open").
   const ownerId = state.selfParticipant?.id === 'self' ? null : (state.selfParticipant?.id ?? null);
-  // Archived by its owner (liveworkspace/docs/specs/004-index/one-explorer.md "Archived"): the index refused the
-  // grant as `archived`, or this browser holds it archived. It doesn't open; Change Folder moves it out, from the
-  // Explorer's Archived. A frame can't take the person there, so it offers only the way back.
+  // In its space's Archive (liveworkspace/docs/specs/004-index/one-explorer.md "Archived"): the index refused the
+  // grant as `archived`, or this browser holds it archived. It doesn't open; the card brings it back for
+  // someone who may, but never inside a frame, which offers only the way back.
   if (archivedHere || (documentNotFound && archivedByIndex(archivedId, documentGrantRefusal))) {
     const card = (
       <NotFound
-        archived={
-          appChrome && archivedId
-            ? {
-                onChangeFolder: () =>
-                  window.location.assign(
-                    archivedChangeFolderHref(archivedId, window.location.origin, archivedHere),
-                  ),
-              }
-            : {}
-        }
+        archived={{ app: 'liveknowledge', id: archivedId, here: archivedHere, framed: !appChrome }}
         onCreateNew={() => window.location.assign(`${window.location.origin}/new`)}
         onOpenExplorer={
           appChrome ? () => window.location.assign('/explorer') : workspaceFrame?.back

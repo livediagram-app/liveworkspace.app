@@ -339,6 +339,7 @@ type OpenRow = {
   target_updated_at: number | null;
   owner_id: string | null;
   team_id: string | null;
+  scope: string | null;
   trashed_at: number | null;
   archived_at: number | null;
   share_code: string | null;
@@ -360,7 +361,7 @@ async function reachable(
   if (!grant || !isConnectionId(id) || !levelAtLeast(grant.level, need)) return null;
   const row = await env.INDEX_DB.prepare(
     `SELECT c.host_item_id, c.host_tab_id, h.app AS host_app, c.confirmed_at, c.target_item_id,
-       t.app AS target_app, t.title AS target_title, t.updated_at AS target_updated_at, t.owner_id, t.team_id, t.trashed_at, t.archived_at, c.share_code,
+       t.app AS target_app, t.title AS target_title, t.updated_at AS target_updated_at, t.owner_id, t.team_id, t.scope, t.trashed_at, t.archived_at, c.share_code,
        sl.level AS pass_level, sl.expires_at AS pass_expires_at, gl.public AS grant_link_public,
        c.linked
      FROM connections c
@@ -446,7 +447,12 @@ async function openAnswer(env: Env, person: Person | null, row: OpenRow): Promis
   // Its owner, or a joined member of its team, goes to it directly.
   const direct = await ownAccess(
     env,
-    { owner_id: row.owner_id!, team_id: row.team_id, archived_at: row.archived_at },
+    {
+      owner_id: row.owner_id!,
+      team_id: row.team_id,
+      scope: row.scope!,
+      archived_at: row.archived_at,
+    },
     person,
   );
   if (direct) {

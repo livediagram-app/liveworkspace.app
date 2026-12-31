@@ -31,8 +31,8 @@ describe('containingPlace', () => {
     expect(at({})).toEqual({ kind: 'all' });
   });
 
-  it('opens Archived for an archived item', () => {
-    expect(at({ archivedAt: 5 })).toEqual({ kind: 'archived' });
+  it('opens its space’s Archive for an archived item', () => {
+    expect(at({ archivedAt: 5 })).toEqual({ kind: 'archived', team: null });
   });
 
   it('names no place the person cannot see: another’s My Work, a team they are not in, the Trash', () => {
@@ -138,14 +138,17 @@ describe('Open Containing Folder on the page', () => {
     expect(within(menu).queryByRole('menuitem', { name: ROW })).toBeNull();
   });
 
-  it('is offered for an archived item from Search, and not in Archived itself', async () => {
+  it('is offered for an archived item from Search, and not in its Archive itself', async () => {
     const archived = makeItem(1, { archivedAt: 5, title: 'Old plan' });
     const onNavigate = page([archived], { kind: 'search', q: 'Old' });
     let menu = await openMenu('Old plan');
     fireEvent.click(within(menu).getByRole('menuitem', { name: ROW }));
-    expect(onNavigate).toHaveBeenCalledWith({ kind: 'archived' }, '/explorer/archived');
+    expect(onNavigate).toHaveBeenCalledWith(
+      { kind: 'archived', team: null },
+      '/explorer/archived?space=mine',
+    );
     cleanup();
-    page([archived], { kind: 'archived' });
+    page([archived], { kind: 'archived', team: null });
     menu = await openMenu('Old plan');
     expect(within(menu).queryByRole('menuitem', { name: ROW })).toBeNull();
   });

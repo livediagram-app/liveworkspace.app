@@ -1,13 +1,17 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeThisBrowser, type ThisBrowserItem } from '@liveworkspace/explorer/this-browser';
-import { OFFLINE_POINTERS_MAX, OFFLINE_POINTER_TITLE_MAX } from '@liveworkspace/index-client';
+import {
+  OFFLINE_POINTERS_ARCHIVED_MAX,
+  OFFLINE_POINTERS_MAX,
+  OFFLINE_POINTER_TITLE_MAX,
+} from '@liveworkspace/index-client';
 import { configureWorkbench, resetWorkbenchForTests, WORKBENCH_DEFAULTS } from '../bindings';
 import { testBindings } from './testing/bindings';
 import {
   OFFLINE_POINTERS_DEBOUNCE_MS,
   OFFLINE_POINTERS_REFRESH_MS,
-  offlinePointerList,
+  offlinePointerLists,
   offlinePointerSig,
   offlinePointerWho,
   offlinePointersDue,
@@ -42,10 +46,10 @@ afterEach(() => {
   resetWorkbenchForTests();
 });
 
-describe('offlinePointerList', () => {
+describe('offlinePointerLists', () => {
   it('keeps the live, touched items, newest change first, their titles cut', () => {
     const long = 'x'.repeat(OFFLINE_POINTER_TITLE_MAX + 5);
-    const list = offlinePointerList([
+    const { items: list, archived } = offlinePointerLists([
       item('old', { updatedAt: 5 }),
       item('new', { updatedAt: 9, title: long }),
       item('untouched', { createdAt: 3, updatedAt: 3 }),
@@ -56,22 +60,54 @@ describe('offlinePointerList', () => {
     expect(list.map((i) => i.id)).toEqual(['new', 'unarchived', 'old']);
     expect(list[0]!.title.length).toBeLessThanOrEqual(OFFLINE_POINTER_TITLE_MAX);
     expect(list[2]).toEqual({ id: 'old', title: 'old', updatedAt: 5 });
+    // Apart from the live ones, never marked among them; nothing in the Trash is sent.
+    expect(archived).toEqual([{ id: 'archived', title: 'archived', updatedAt: 2 }]);
   });
 
   it('sends at most the cap', () => {
     const many = Array.from({ length: OFFLINE_POINTERS_MAX + 3 }, (_, n) =>
       item(`i${n}`, { updatedAt: n + 2 }),
     );
-    expect(offlinePointerList(many)).toHaveLength(OFFLINE_POINTERS_MAX);
+    expect(offlinePointerLists(many).items).toHaveLength(OFFLINE_POINTERS_MAX);
+  });
+
+  it('cuts the archived ones to a limit of their own, so they never push a live one out', () => {
+    const many = Array.from({ length: OFFLINE_POINTERS_ARCHIVED_MAX + 3 }, (_, n) =>
+      item(`a${n}`, { updatedAt: n + 100, archivedAt: 1 }),
+    );
+    const { items, archived } = offlinePointerLists([item('live'), ...many]);
+    expect(items.map((i) => i.id)).toEqual(['live']);
+    expect(archived).toHaveLength(OFFLINE_POINTERS_ARCHIVED_MAX);
+    expect(archived![0]!.id).toBe(`a${OFFLINE_POINTERS_ARCHIVED_MAX + 2}`);
+  });
+
+  it('sends one archived untouched, not one archived and then trashed, and no list for none', () => {
+    expect(
+      offlinePointerLists([
+        item('untouched', { createdAt: 2, archivedAt: 4 }),
+        item('binned', { archivedAt: 4, trashedAt: 5 }),
+      ]),
+    ).toEqual({ items: [], archived: [{ id: 'untouched', title: 'untouched', updatedAt: 2 }] });
+    expect(offlinePointerLists([item('a')])).not.toHaveProperty('archived');
   });
 });
 
 describe('offlinePointerSig', () => {
   it('counts the items and changes with what they say', () => {
-    const a = offlinePointerSig([{ id: 'a', title: 'A', updatedAt: 1 }]);
+    const a = offlinePointerSig({ items: [{ id: 'a', title: 'A', updatedAt: 1 }] });
     expect(a.startsWith('1.')).toBe(true);
-    expect(offlinePointerSig([{ id: 'a', title: 'B', updatedAt: 1 }])).not.toBe(a);
-    expect(offlinePointerSig([{ id: 'a', title: 'A', updatedAt: 1 }])).toBe(a);
+    expect(offlinePointerSig({ items: [{ id: 'a', title: 'B', updatedAt: 1 }] })).not.toBe(a);
+    expect(offlinePointerSig({ items: [{ id: 'a', title: 'A', updatedAt: 1 }] })).toBe(a);
+  });
+
+  it('is the live list’s own while nothing is archived, and changes when one is', () => {
+    const pointer = { id: 'a', title: 'A', updatedAt: 1 };
+    // What an app from before archived ones were sent kept for this list: not sent again for the new shape.
+    expect(offlinePointerSig({ items: [pointer] })).toBe('1.15samob');
+    expect(offlinePointerSig({ items: [pointer], archived: [] })).toBe('1.15samob');
+    const archived = offlinePointerSig({ items: [], archived: [pointer] });
+    expect(archived).not.toBe(offlinePointerSig({ items: [pointer] }));
+    expect(archived).not.toBe(offlinePointerSig({ items: [] }));
   });
 });
 
@@ -93,8 +129,8 @@ describe('offlinePointerWho', () => {
 });
 
 describe('offlinePointersDue', () => {
-  const sig = offlinePointerSig([{ id: 'a', title: 'A', updatedAt: 1 }]);
-  const empty = offlinePointerSig([]);
+  const sig = offlinePointerSig({ items: [{ id: 'a', title: 'A', updatedAt: 1 }] });
+  const empty = offlinePointerSig({ items: [] });
 
   it('sends a first list, and a first empty one never', () => {
     expect(offlinePointersDue(null, 'w', sig, 0)).toBe(true);
@@ -132,7 +168,11 @@ describe('sendOfflinePointers', () => {
       now: () => 50,
     });
     expect(result).toBe('sent');
-    expect(put).toHaveBeenCalledWith('livediagram', [{ id: 'a', title: 'a', updatedAt: 2 }], GUEST);
+    expect(put).toHaveBeenCalledWith(
+      'livediagram',
+      { items: [{ id: 'a', title: 'a', updatedAt: 2 }] },
+      GUEST,
+    );
     const sent = JSON.parse(localStorage.getItem(offlinePointersSentKey('livediagram'))!);
     expect(sent).toEqual({ who: 'guest_1:guest_1', sig: expect.any(String), at: 50 });
     // Sent already: the same list within the day sends nothing.
@@ -242,6 +282,30 @@ describe('sendOfflinePointers', () => {
     expect(JSON.parse(init.body as string)).toEqual({
       items: [{ id: 'p1', title: 'p1', updatedAt: 2 }],
     });
+  });
+
+  it('sends an archived one, and drops keepalive for a body a browser would refuse it on', async () => {
+    configureWorkbench(
+      testBindings({ api: { ...WORKBENCH_DEFAULTS.api, currentBearer: async () => ACCOUNT } }),
+    );
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal('fetch', fetchMock);
+    writeThisBrowser('liveplanner', [item('p1', { archivedAt: 5 })]);
+    await sendOfflinePointers('liveplanner');
+    const sent = () => fetchMock.mock.lastCall![1] as RequestInit;
+    expect(JSON.parse(sent().body as string)).toEqual({
+      items: [],
+      archived: [{ id: 'p1', title: 'p1', updatedAt: 2 }],
+    });
+    expect(sent().keepalive).toBe(true);
+    writeThisBrowser(
+      'liveplanner',
+      Array.from({ length: 100 }, (_, n) =>
+        item(`p${n}`, { title: '計'.repeat(300), archivedAt: n % 2 ? 5 : null }),
+      ),
+    );
+    await sendOfflinePointers('liveplanner');
+    expect(sent().keepalive).toBe(false);
   });
 
   it('throws on an index that refuses the write', async () => {

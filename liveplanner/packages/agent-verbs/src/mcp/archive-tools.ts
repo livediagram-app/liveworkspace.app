@@ -7,6 +7,7 @@ export const {
   archive: mcpArchiveProject,
   unarchive: mcpUnarchiveProject,
   findArchived,
+  findArchivedIn,
   foundArchived,
 } = createArchiveTools(AGENT_PRODUCT, 'projectId');
 

@@ -84,7 +84,7 @@ export function describeArchiveRoutes<Ctx>(f: {
   });
 
   describe(`POST /api/${item}s/:id/unarchive`, () => {
-    it('moves it out to the top of My Work unless told where', async () => {
+    it('brings it back to the top of its own space unless told where', async () => {
       expect((await post(`/api/${item}s/d1/unarchive`))!.status).toBe(200);
       expect(
         (await post(`/api/${item}s/d1/unarchive`, { folderId: 'f1', teamId: 't1' }))!.status,

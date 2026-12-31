@@ -72,7 +72,14 @@ export const siteLs = defineVerb({
       .max(LIST_MAX_LIMIT)
       .default(LIST_DEFAULT_LIMIT)
       .describe('At most this many'),
-    archived: z.boolean().optional().describe('List your Archived sites instead'),
+    archived: z
+      .boolean()
+      .optional()
+      .describe('List what is archived instead, in every space you are in'),
+    team: z
+      .string()
+      .optional()
+      .describe('What is archived in this space alone: a team’s id or name, or personal'),
     trash: z
       .boolean()
       .optional()
@@ -86,7 +93,8 @@ export const siteLs = defineVerb({
     query: z.string().optional(),
   }),
   listKey: 'sites',
-  run: async (ctx, { query, limit, archived, trash }) => {
+  run: async (ctx, { query, limit, archived: everywhere, team, trash }) => {
+    const archived = everywhere || team !== undefined;
     if (trash) {
       const trashed = await readTrash(ctx.api, ctx.now());
       // Refs stay unique among everything in the Trash.
@@ -112,7 +120,7 @@ export const siteLs = defineVerb({
       archived ? [] : listAllSites(ctx.api),
       archived || q
         ? searchSites(ctx.api, q, archived ? ARCHIVED_READ_MAX : LIST_MAX_LIMIT, {
-            ...(archived ? { archived: true } : {}),
+            ...(archived ? { archived: true, archivedIn: team } : {}),
           })
         : null,
     ]);

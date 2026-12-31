@@ -30,14 +30,17 @@ describe('NotFound', () => {
     expect(screen.getByRole('button', { name: 'New Knowledgebase' })).toBeTruthy();
   });
 
-  it('says the document is archived, with Change Folder and Open Explorer', () => {
-    const onChangeFolder = vi.fn();
+  it('says the document is archived, with Bring Back and Open Explorer', () => {
     render(
-      <NotFound archived={{ onChangeFolder }} onCreateNew={() => {}} onOpenExplorer={() => {}} />,
+      <NotFound
+        archived={{ app: 'liveknowledge', id: 'x1', here: true, framed: false }}
+        onCreateNew={() => {}}
+        onOpenExplorer={() => {}}
+      />,
     );
     expect(screen.getByRole('heading', { name: 'Knowledgebase Archived' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'New Knowledgebase' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Change Folder' }));
-    expect(onChangeFolder).toHaveBeenCalledOnce();
+    expect(screen.getByRole('button', { name: 'Bring Back' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Open Explorer' })).toBeTruthy();
   });
 });

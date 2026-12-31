@@ -1,6 +1,6 @@
 // Archived for agents (docs/specs/015-api/mcp-server.md "Archived"; liveworkspace/docs/specs/004-index/one-explorer-contracts.md
-// "Archived"): archive_project puts a plan its owner made away, and unarchive_project moves it back, through the api's
-// POST /api/projects/:id/archive and /unarchive. A refusal (not the owner, in the Trash, no such plan) answers in
+// "Archived"): archive_project puts a plan in its space's Archive, and unarchive_project brings it back, through the api's
+// POST /api/projects/:id/archive and /unarchive. A refusal (not theirs to edit, in the Trash, no such plan) answers in
 // words, as every api refusal does (registerTool, apiRefusalOf); find_projects with archived true lists them.
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { Env } from '@liveworkspace/mcp-kit/env';

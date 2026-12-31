@@ -98,8 +98,13 @@ describe('listAskedOf (GET /api/<collection>)', () => {
     expect(asked(`limit=${LIST_LIMIT_MAX}`)).toEqual({ team: 'personal', limit: LIST_LIMIT_MAX });
   });
 
-  it('takes the Archived alone with archived=1 or true, and the live list with 0 or false', () => {
-    expect(asked('archived=1')).toEqual({ team: 'personal', archived: true });
+  it('takes what is archived alone with archived=1 or true, in every space or the one named, and the live list with 0 or false', () => {
+    expect(asked('archived=1')).toEqual({ team: undefined, archived: true });
+    expect(asked('archived=1&team=t1')).toEqual({ team: 't1', archived: true });
+    expect(asked('archived=1&team=personal')).toEqual({ team: 'personal', archived: true });
+    // A team names the live list nowhere: its library is its own route.
+    expect(asked('team=t1')).toEqual({ error: 'invalid_query' });
+    expect(asked('team=t1&archived=0')).toEqual({ error: 'invalid_query' });
     expect(asked('team=all&archived=true&q=plan&limit=5')).toEqual({
       team: undefined,
       q: 'plan',

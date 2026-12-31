@@ -1,17 +1,19 @@
 // The Archived verbs (docs/specs/015-api/cli.md "Commands": `<noun> archive`, `<noun> unarchive`; the index's
 // liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Archived"): the CLI's twins of the MCP's
-// archive_<noun> and unarchive_<noun>. Archiving puts a file its owner made away, out of every list and every way
-// anyone else had in; unarchiving moves it back, to the top of My Work or to the folder or team named. An archived
+// archive_<noun> and unarchive_<noun>. Archiving puts a file away in its space's Archive, out of every list, its links
+// ended; unarchiving moves it back, to the top of its own space or to the folder or space named. An archived
 // file reads as missing to the live sweep, so `unarchive` names it from the Archived list, as `restore` names one
 // from the Trash.
 
 import { z } from 'zod';
 import type { ApiClient } from '@liveworkspace/api-client';
+import { WHO_ARCHIVES } from '@liveworkspace/api-schema/archive-rules';
 import { defineVerb, VerbRefusal } from '../define';
 import type { FoundFile, SearchOptions } from '../find';
 import { createFolderRefs, folderChoices, type FolderLibraries } from '../folders';
 import { resourceOf, wordOf, wordsOf, type AgentProduct } from '../product';
 import { REF_MIN_PREFIX, shortestUniquePrefixes } from '../refs';
+import { isPersonal, PERSONAL, spaceNamed } from '../spaces';
 
 // The most the Archived list is read for a name: one page at the index (LIST_LIMIT_MAX).
 export const ARCHIVED_READ_MAX = 200;
@@ -86,17 +88,22 @@ export function createArchiveVerbs({
     });
   }
 
-  // Where an unarchive goes: a folder (its team's, when it is a team's), a team's top, or the top of My Work.
+  // Where an unarchive goes: a folder (its team's, when it is a team's), the top of the space named, or of the file's own.
   async function destinationOf(
     api: ApiClient,
     input: { folder?: string; team?: string },
+    file: FoundFile,
   ): Promise<{ folderId: string | null; teamId: string | null; where: string }> {
     if (input.folder === undefined && input.team === undefined)
-      return { folderId: null, teamId: null, where: 'My Work' };
+      return {
+        folderId: null,
+        teamId: null,
+        where: file.library === PERSONAL ? 'My Work' : file.library,
+      };
     if (input.folder !== undefined) {
       const libraries = await readLibraries(api);
       const folder = resolveFolderRef(folderChoices(libraries), input.folder, '--folder');
-      if (input.team !== undefined && folder.teamId === null)
+      if (input.team !== undefined && !isPersonal(input.team) && folder.teamId === null)
         throw new VerbRefusal({
           status: 400,
           code: 'usage',
@@ -105,37 +112,14 @@ export function createArchiveVerbs({
         });
       return { folderId: folder.id, teamId: folder.teamId, where: folder.path };
     }
-    const lower = input.team!.toLowerCase();
-    // Read here, not from the libraries: those leave the teams out when their list cannot be read, and a failed read
-    // must never say the caller is in no such team.
-    const { teams: joined } = await api.json<{ teams: { id: string; name: string }[] }>('/teams');
-    const byId = joined.filter((t) => t.id === input.team);
-    const teams = byId.length ? byId : joined.filter((t) => t.name.toLowerCase() === lower);
-    // Two teams of one name: never a guess at whose library a file goes to.
-    if (teams.length > 1)
-      throw new VerbRefusal({
-        status: 404,
-        code: 'ambiguous',
-        message: `you are in ${teams.length} teams called "${input.team}": name one by its id`,
-        lines: teams.map((t) => `${t.id}  ${JSON.stringify(t.name)}`),
-        hint: `${cli} folder ls`,
-      });
-    const team = teams[0];
-    if (!team)
-      throw new VerbRefusal({
-        status: 404,
-        code: 'not_found',
-        message: `you are in no team "${input.team}"`,
-        lines: joined.map((t) => `${t.id}  ${JSON.stringify(t.name)}`),
-        hint: `${cli} folder ls`,
-      });
+    const team = await spaceNamed(api, input.team!, `${cli} folder ls`);
     return { folderId: null, teamId: team.id, where: team.name };
   }
 
   const archive = defineVerb({
     id: `${noun}.archive`,
     summary: `Put a ${word} away in Archived`,
-    description: `Moves a ${word} you own to your Archived: out of every list, its share links ended and its Recent and Inbox entries gone for everyone. It can't be opened or changed there until ${noun} unarchive moves it out.`,
+    description: `Moves a ${word} to its space's Archive: out of every list, its share links ended and its Recent and Inbox entries gone for everyone. Everyone in the space still finds it there, and nobody opens or changes it until ${noun} unarchive brings it back. ${WHO_ARCHIVES}.`,
     behaviour: 'destructive',
     input: z.object({ [arg]: z.string().describe(`A name, id prefix or link of a ${word}`) }),
     output: lineOutput,
@@ -159,7 +143,7 @@ export function createArchiveVerbs({
   const unarchive = defineVerb({
     id: `${noun}.unarchive`,
     summary: `Move a ${word} out of Archived`,
-    description: `Moves a ${word} out of your Archived, to the top of My Work, or into the folder --folder names (a team's folder files it in that team) or the top of the team --team names. It opens again, with no share links or Recent entries from before.`,
+    description: `Brings an archived ${word} back to the top of its own space, or into the folder --folder names (a team's folder files it in that team) or the top of the space --team names. It opens again, with no share links or Recent entries from before.`,
     behaviour: 'write',
     input: z.object({
       [arg]: z.string().describe(`A name or id prefix of a ${word} in Archived`),
@@ -167,12 +151,15 @@ export function createArchiveVerbs({
         .string()
         .optional()
         .describe('A folder to move it into: its id, id prefix, name or path'),
-      team: z.string().optional().describe('A team to move it into: its id or name'),
+      team: z
+        .string()
+        .optional()
+        .describe('Another space to move it into: a team’s id or name, or personal'),
     }),
     output: lineOutput,
     run: async (ctx, input) => {
       const file = await archivedFileOf(ctx.api, refOfInput(input));
-      const to = await destinationOf(ctx.api, input);
+      const to = await destinationOf(ctx.api, input, file);
       await ctx.api.json(door(file.id, 'unarchive'), {
         method: 'POST',
         body: JSON.stringify({ folderId: to.folderId, teamId: to.teamId }),

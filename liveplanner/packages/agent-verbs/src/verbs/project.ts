@@ -72,7 +72,14 @@ export const projectLs = defineVerb({
       .max(LIST_MAX_LIMIT)
       .default(LIST_DEFAULT_LIMIT)
       .describe('At most this many'),
-    archived: z.boolean().optional().describe('List your Archived plans instead'),
+    archived: z
+      .boolean()
+      .optional()
+      .describe('List what is archived instead, in every space you are in'),
+    team: z
+      .string()
+      .optional()
+      .describe('What is archived in this space alone: a team’s id or name, or personal'),
     trash: z
       .boolean()
       .optional()
@@ -86,7 +93,8 @@ export const projectLs = defineVerb({
     query: z.string().optional(),
   }),
   listKey: 'projects',
-  run: async (ctx, { query, limit, archived, trash }) => {
+  run: async (ctx, { query, limit, archived: everywhere, team, trash }) => {
+    const archived = everywhere || team !== undefined;
     if (trash) {
       const trashed = await readTrash(ctx.api, ctx.now());
       const trashRefs = shortestUniquePrefixes(trashed.map((d) => d.id));
@@ -107,7 +115,10 @@ export const projectLs = defineVerb({
     }
     // Archived files are in no live library: the index lists them, one page.
     const all = archived
-      ? await searchProjects(ctx.api, undefined, ARCHIVED_READ_MAX, { archived: true })
+      ? await searchProjects(ctx.api, undefined, ARCHIVED_READ_MAX, {
+          archived: true,
+          archivedIn: team,
+        })
       : await listAllProjects(ctx.api);
     const refs = shortestUniquePrefixes(all.map((d) => d.id));
     const q = query?.toLowerCase();

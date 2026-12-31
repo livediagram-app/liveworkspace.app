@@ -439,8 +439,9 @@ export const linkLevelOffered = (app: App, level: Level): boolean =>
 export const ITEM_SOURCES = ['person', 'ai', 'import', 'template'] as const;
 export type ItemSource = (typeof ITEM_SOURCES)[number];
 
-// `search`: every live item the person can open, their own, their teams' and those shared with them, and their own
-// Archived. `archived`: the person's Archived alone (one-explorer-contracts.md "Archived").
+// `search`: every live item the person can open, their own, their teams' and those shared with them, and what
+// is archived in those spaces. `archived`: what is archived in every space they are in, or in the `team` filter's alone
+// (one-explorer-contracts.md "Archived").
 export const ITEM_VIEWS = [
   'all',
   'recent',
@@ -574,8 +575,9 @@ export const INDEX_ERRORS = [
   'wrong_app',
   // Project kits (kits.md): a guest starting one.
   'sign_in_required',
-  // Archived (one-explorer-contracts.md "Archived"): what the owner hears from a grant, an open, a copy or a share
-  // while it is archived; a teammate who isn't its owner archiving it; an item in the Trash archived.
+  // Archived (one-explorer-contracts.md "Archived"): what anyone in its space hears from a grant, an open, a copy or a
+  // share while it is archived; `not_owner`, from an index before each space had an Archive, a teammate archiving
+  // another's file; an item in the Trash archived.
   'archived',
   'not_owner',
   'trashed',

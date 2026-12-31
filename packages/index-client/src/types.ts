@@ -69,9 +69,12 @@ export type Item = {
   // Trash keeps an item"); null out of it. Always sent by the index; absent (an older index) reads as trashedAt + 30
   // days (`trashPurgeDueAt` in @liveworkspace/api-schema/trash).
   purgeAt?: number | null;
-  // In its owner's Archived since (one-explorer-contracts.md "Archived"): it opens nowhere until moved out. Always
+  // In its space's Archive since (one-explorer-contracts.md "Archived"): it opens nowhere until brought back. Always
   // sent by the index; absent reads as not archived.
   archivedAt?: number | null;
+  // An archived item only its owner reaches, though others may be in its space (blueprints/archive.md "Which
+  // Archive"); absent on every other.
+  archivedAlone?: true;
   summary: ItemSummary;
   // For the person asking:
   access: Level;

@@ -286,7 +286,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'designs',
     tag: 'Designs',
     summary:
-      "List the caller's designs (metadata only, no tab contents); archived=1 lists their Archived instead.",
+      "List the caller's designs (metadata only, no tab contents); archived=1 lists what is archived instead, in every space they are in, or with team=<id> or team=personal in that one alone.",
     auth: 'guest-or-account',
     tokenUsable: true,
     responseSchema: {
@@ -478,7 +478,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'designs',
     tag: 'Designs',
     summary:
-      'Move a design the caller owns to their Archived: out of every list, its share links ended, its Recent and Inbox entries removed for everyone.',
+      "Move a design to its space's Archive: out of every list, its share links ended, its Recent and Inbox entries removed for everyone. Anyone in the space who can edit it can.",
     auth: 'guest-or-account',
     tokenUsable: true,
     responseSchema: wrap('design', 'DesignSummary'),
@@ -490,7 +490,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'designs',
     tag: 'Designs',
     summary:
-      'Move an archived design out of Archived: to the top of My Work, or the folder (folderId) or team (teamId) named.',
+      'Bring an archived design back: to the top of the space it is archived in, or the folder (folderId) or space (teamId: a team, or personal for My Work) named.',
     auth: 'guest-or-account',
     tokenUsable: true,
     requestSchema: {

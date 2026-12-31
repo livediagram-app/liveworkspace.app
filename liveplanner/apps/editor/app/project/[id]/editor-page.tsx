@@ -41,7 +41,7 @@ import { MentionContext } from '@/components/canvas/collab/comment/MentionContex
 import { CommentReactionsProvider } from '@liveworkspace/workbench/components/comments/CommentReactionsContext';
 import { projectIdFromPath, isEditorPath } from '@/lib/editor-path';
 import { planGrantRefusal } from '@/lib/api/plan-grants';
-import { archivedByIndex, archivedChangeFolderHref } from '@liveworkspace/workbench/lib/archived';
+import { archivedByIndex } from '@liveworkspace/workbench/lib/archived';
 import { useArchivedAddress } from '@liveworkspace/workbench/lib/useArchivedAddress';
 import {
   editorTabTitle,
@@ -155,22 +155,13 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
     );
   }
 
-  // Archived by its owner (liveworkspace/docs/specs/004-index/one-explorer.md "Archived"): the index refused the
-  // grant as `archived`, or this browser holds it archived. It doesn't open; Change Folder moves it out, from the
-  // Explorer's Archived. A frame can't take the person there, so it offers only the way back.
+  // In its space's Archive (liveworkspace/docs/specs/004-index/one-explorer.md "Archived"): the index refused the
+  // grant as `archived`, or this browser holds it archived. It doesn't open; the card brings it back for
+  // someone who may, but never inside a frame, which offers only the way back.
   if (archivedHere || (projectNotFound && archivedByIndex(archivedId, planGrantRefusal))) {
     const card = (
       <NotFound
-        archived={
-          appChrome && archivedId
-            ? {
-                onChangeFolder: () =>
-                  window.location.assign(
-                    archivedChangeFolderHref(archivedId, window.location.origin, archivedHere),
-                  ),
-              }
-            : {}
-        }
+        archived={{ app: 'liveplanner', id: archivedId, here: archivedHere, framed: !appChrome }}
         onCreateNew={() => window.location.assign(`${window.location.origin}/new`)}
         onOpenExplorer={
           appChrome ? () => window.location.assign('/explorer') : workspaceFrame?.back

@@ -25,6 +25,7 @@ import { usePersonName } from '../data/usePeople';
 import { DefaultFolderMarker } from '../defaults/DefaultFolderMarker';
 import { folderCountLabel } from '../words';
 import { SIDEBAR_LABELS } from '../views';
+import { SPACE_TAB_LABELS } from './space-tabs/space';
 
 // Every list row is this tall, so a long list can be windowed by arithmetic.
 export const ROW_HEIGHT = 48;
@@ -42,9 +43,16 @@ export type RowOptions = {
   showFolder: boolean;
   // The Owner column, and the owner line on a card (Recent, Search): You, the team, or Shared with you.
   showOwner?: boolean;
+  // "Only you can see it" on a card, where the list is one space's Archive (ArchivePane).
+  showAlone?: boolean;
+  // Bring Back on the card of one the person may bring back: a space's Archive, and Archived.
+  bringBack?: boolean;
 };
 
-type ItemPlace = { label: string; open: () => void };
+// `tail`: the end of the label a narrow chip never cuts ("· Archive": the space's name gives way to it).
+type ItemPlace = { label: string; tail?: string; open: () => void };
+
+const ARCHIVE_TAIL = ` · ${SPACE_TAB_LABELS.archive}`;
 
 /** Who a row's Owner cell names: the team for a team item, "Shared with you" for one reached through a link or
  * owned by someone else, otherwise "You". The index keeps no names, so a sharer is not named. */
@@ -77,12 +85,12 @@ export function useItemBits(item: ShownItem) {
   // Where the item lives, for the location chip (livediagram's rowLocation): its folder, its team's library for a
   // team item in no folder, My Work for one of yours in none; nothing for an item reached through a link, which
   // lives in someone else's library.
-  // An archived one lives in Archived (one-explorer.md "Archived").
+  // An archived one lives in its space's Archive (one-explorer.md "Archived"), named by the space.
   const archived = Boolean(item.archivedAt);
   const placeLabel = item.sharedVia
     ? null
     : archived
-      ? SIDEBAR_LABELS.archived
+      ? `${item.teamId ? (teamName(item.teamId) ?? 'Team') : SIDEBAR_LABELS.myWork}${ARCHIVE_TAIL}`
       : folder
         ? folder.name
         : item.folderId
@@ -93,7 +101,7 @@ export function useItemBits(item: ShownItem) {
   const placeTeam = item.teamId;
   const placeFolderId = folder?.id ?? null;
   const open = useCallback(() => {
-    if (archived) navigate({ kind: 'archived' });
+    if (archived) navigate({ kind: 'archived', team: placeTeam });
     else if (placeFolderId)
       navigate(
         placeTeam
@@ -103,8 +111,9 @@ export function useItemBits(item: ShownItem) {
     else navigate(placeTeam ? { kind: 'team', id: placeTeam, tab: 'files' } : { kind: 'all' });
   }, [navigate, placeFolderId, placeTeam, archived]);
   const place: ItemPlace | null = useMemo(
-    () => (placeLabel ? { label: placeLabel, open } : null),
-    [placeLabel, open],
+    () =>
+      placeLabel ? { label: placeLabel, ...(archived ? { tail: ARCHIVE_TAIL } : {}), open } : null,
+    [placeLabel, archived, open],
   );
   const commitRename = useCallback(
     (title: string) => {
@@ -174,7 +183,7 @@ export const ItemRow = memo(function ItemRow({
         ) : null}
         {options.showFolder && bits.place ? (
           <span className="hidden shrink-0 sm:inline-flex">
-            <FolderChip label={bits.place.label} onOpen={bits.place.open} />
+            <FolderChip {...bits.place} />
           </span>
         ) : null}
       </span>

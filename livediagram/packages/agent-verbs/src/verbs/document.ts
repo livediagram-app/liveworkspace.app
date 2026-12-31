@@ -75,7 +75,14 @@ export const documentLs = defineVerb({
       .max(LIST_MAX_LIMIT)
       .default(LIST_DEFAULT_LIMIT)
       .describe('At most this many'),
-    archived: z.boolean().optional().describe('List your Archived documents instead'),
+    archived: z
+      .boolean()
+      .optional()
+      .describe('List what is archived instead, in every space you are in'),
+    team: z
+      .string()
+      .optional()
+      .describe('What is archived in this space alone: a team’s id or name, or personal'),
     trash: z
       .boolean()
       .optional()
@@ -89,7 +96,8 @@ export const documentLs = defineVerb({
     query: z.string().optional(),
   }),
   listKey: 'documents',
-  run: async (ctx, { query, limit, archived, trash }) => {
+  run: async (ctx, { query, limit, archived: everywhere, team, trash }) => {
+    const archived = everywhere || team !== undefined;
     if (trash) {
       const trashed = await readTrash(ctx.api, ctx.now());
       // Refs stay unique among everything in the Trash.
@@ -114,7 +122,10 @@ export const documentLs = defineVerb({
     const [all, found] = await Promise.all([
       archived ? [] : listAllDocuments(ctx.api),
       archived || q
-        ? searchDocuments(ctx.api, q, archived ? ARCHIVED_READ_MAX : LIST_MAX_LIMIT, { archived })
+        ? searchDocuments(ctx.api, q, archived ? ARCHIVED_READ_MAX : LIST_MAX_LIMIT, {
+            archived,
+            archivedIn: team,
+          })
         : null,
     ]);
     const kept = found ?? all;

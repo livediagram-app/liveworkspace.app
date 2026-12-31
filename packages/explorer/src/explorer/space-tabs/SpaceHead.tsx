@@ -76,6 +76,7 @@ export function SpaceHead({
     // My Work's Dashboard after it (a team's, while accounts can't be asked); Offline has none.
     ...(dashboardViewOf(space) ? (['dashboard'] as const) : []),
     ...(kinds.length > 0 ? (['assets'] as const) : []),
+    'archive',
     'trash',
     ...(ownPeople ? (['people'] as const) : []),
     ...(ownUsage ? (['usage'] as const) : []),

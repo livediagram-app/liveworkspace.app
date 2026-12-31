@@ -63,10 +63,11 @@ export const DATA_SECTIONS: LegalSection[] = [
             and nobody is added until you agree. From then on, everyone in it can see and edit
             everything in My Work, including what you made while it was only yours, and can see your
             name, your email address and who else is in it. They never see your Inbox, your
-            settings, your AI key, your image gallery, or anything you have in Archived or in
-            another space. What they make there belongs to your My Work. You can remove someone at
-            any time, and they lose access within 15 minutes. We keep the same details about them as
-            about a team&rsquo;s members.
+            settings, your AI key, your image gallery, anything in another space, or anything you
+            archived before My Work had an Archive of its own, unless you bring it back. What they
+            make there belongs to your My Work. You can remove someone at any time, and they lose
+            access within 15 minutes. We keep the same details about them as about a team&rsquo;s
+            members.
           </li>
           <li>
             <strong>API tokens, if you create them.</strong> We store a one-way hash of each token
@@ -105,14 +106,14 @@ export const DATA_SECTIONS: LegalSection[] = [
           removed with it. A document you make in <strong>Offline Mode</strong>, which every app
           has, stays in your browser and its content never reaches our servers, unless you use an AI
           feature on it or add a web link to it (our server fetches the link&rsquo;s preview). Only
-          its name and when it last changed are sent, so your Explorer can list it (see Offline
-          files, under Cookies and local storage). A guest&rsquo;s new documents start Offline;
-          someone signed in starts on our servers. Either can move a document between the two. A
-          document on our servers also keeps a few earlier versions of itself, for its Snapshots and
-          Version History: on Free the latest 5 snapshots, each for 7 days, and on Pro the latest 50
-          with no age limit, plus up to 5 kept by automation rules; livedocuments&rsquo; automatic
-          versions are kept 7 days on Free and with no age limit on Pro. They are deleted with the
-          document.
+          its name, when it last changed and whether it is archived are sent, so your Explorer can
+          list it (see Offline files, under Cookies and local storage). A guest&rsquo;s new
+          documents start Offline; someone signed in starts on our servers. Either can move a
+          document between the two. A document on our servers also keeps a few earlier versions of
+          itself, for its Snapshots and Version History: on Free the latest 5 snapshots, each for 7
+          days, and on Pro the latest 50 with no age limit, plus up to 5 kept by automation rules;
+          livedocuments&rsquo; automatic versions are kept 7 days on Free and with no age limit on
+          Pro. They are deleted with the document.
         </li>
         <li>
           <strong>Your Explorer.</strong> liveworkspace.app keeps one list of what you make in every

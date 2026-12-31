@@ -1,7 +1,7 @@
 // Archived (liveworkspace/docs/specs/004-index/one-explorer.md "Archived" and "The sidebar"): More's rows, a space's
 // Library and what opens it, Move to Archived, the view, the closed card and its dialog, Change Folder's Archived space, Search's
 // badge, and the same for an item kept only in this browser.
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
 import { IndexError, type Folder } from '@liveworkspace/index-client';
@@ -13,6 +13,7 @@ import {
   setThisBrowserArchived,
   thisBrowserKey,
   writeThisBrowser,
+  writeThisBrowserStore,
   type ThisBrowserItem,
 } from '../this-browser';
 import type { ExplorerView } from '../views';
@@ -188,7 +189,7 @@ describe('Move to Archived', () => {
     expect(document.querySelector('[data-item-card="item-2"]')).toBeTruthy();
   });
 
-  it('is not offered for another’s item, or one reached through a link', async () => {
+  it('is offered for a teammate’s item, and never for one reached through a link', async () => {
     const index = createFakeIndex({
       items: [
         makeItem(1, { ownerId: 'user_other', teamId: 'T1' }),
@@ -198,7 +199,7 @@ describe('Move to Archived', () => {
     page(index, { kind: 'search', q: 'Item' });
     fireEvent.click((await screen.findAllByRole('button', { name: 'Menu for Item 1' }))[0]!);
     expect(await screen.findByRole('menuitem', { name: 'Rename' })).toBeTruthy();
-    expect(screen.queryByRole('menuitem', { name: 'Move to Archived' })).toBeNull();
+    expect(screen.getByRole('menuitem', { name: 'Move to Archived' })).toBeTruthy();
     fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
     fireEvent.click((await screen.findAllByRole('button', { name: 'Menu for Item 2' }))[0]!);
     expect(await screen.findByRole('menuitem', { name: 'Open' })).toBeTruthy();
@@ -233,7 +234,9 @@ describe('the Archived view', () => {
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('“⁨Item 2⁩” is archived')).toBeTruthy();
     expect(assign).not.toHaveBeenCalled();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Change Folder' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Menu for Item 2' }))[0]!);
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Change Folder' }));
     // Change Folder opens on the spaces, Archived chosen.
     const move = await screen.findByRole('dialog', { name: 'Move to folder' });
     const archived = within(move).getByRole('button', { name: /Archived/ });
@@ -250,7 +253,7 @@ describe('the Archived view', () => {
     await waitFor(() => expect(document.querySelector('[data-item-card="item-2"]')).toBeNull());
   });
 
-  it('offers Open, Rename, Change Folder and Delete alone on an archived one', async () => {
+  it('offers Open, Bring Back, its place, Rename, Change Folder and Delete alone on an archived one', async () => {
     const index = createFakeIndex({ items: [makeItem(2, { archivedAt: 5_000 })] });
     page(index, { kind: 'archived' });
     fireEvent.click((await screen.findAllByRole('button', { name: 'Menu for Item 2' }))[0]!);
@@ -259,7 +262,14 @@ describe('the Archived view', () => {
       within(menu)
         .getAllByRole('menuitem')
         .map((m) => m.textContent),
-    ).toEqual(['Open', 'Rename', 'Change Folder', 'Delete Plan']);
+    ).toEqual([
+      'Open',
+      'Bring Back',
+      'Open Containing Folder',
+      'Rename',
+      'Change Folder',
+      'Delete Plan',
+    ]);
     fireEvent.click(within(menu).getByRole('menuitem', { name: 'Open' }));
     expect(await screen.findByText('“⁨Item 2⁩” is archived')).toBeTruthy();
   });
@@ -270,7 +280,7 @@ describe('the Archived view', () => {
       kind: 'archived',
     });
     const band = await screen.findByRole('region', { name: 'Out of the way, kept safe' });
-    expect(band.textContent).toContain('Change Folder');
+    expect(band.textContent).toContain('from every space you are in');
     expect(band.textContent).toContain('1 archived');
   });
 
@@ -314,7 +324,7 @@ describe('Search', () => {
     ).toBeNull();
   });
 
-  it('places an archived one in Archived, and its place chip goes there', async () => {
+  it('places an archived one in its space’s Archive, and its place chip goes there', async () => {
     const index = createFakeIndex({
       items: [makeItem(2, { archivedAt: 5_000, folderId: 'f1' })],
       folders: [folder('f1', 'Plans')],
@@ -323,8 +333,11 @@ describe('Search', () => {
     await waitFor(() => expect(document.querySelector('[data-item-card="item-2"]')).toBeTruthy());
     const card = document.querySelector('[data-item-card="item-2"]') as HTMLElement;
     expect(within(card).queryByRole('button', { name: 'Plans' })).toBeNull();
-    fireEvent.click(within(card).getByRole('button', { name: 'Archived' }));
-    expect(onNavigate).toHaveBeenCalledWith({ kind: 'archived' }, '/explorer/archived');
+    fireEvent.click(within(card).getByRole('button', { name: 'My Work · Archive' }));
+    expect(onNavigate).toHaveBeenCalledWith(
+      { kind: 'archived', team: null },
+      '/explorer/archived?space=mine',
+    );
   });
 
   it('marks an archived link and reads it back', () => {
@@ -380,7 +393,8 @@ describe('Offline', () => {
     fireEvent.click(within(group).getByRole('button', { name: /^Local 1/ }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('“⁨Local 1⁩” is archived')).toBeTruthy();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Change Folder' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(within(group).getByRole('button', { name: 'Change Folder: Local 1' }));
     const move = await screen.findByRole('dialog', { name: 'Move to folder' });
     // Not signed in to sync here: Offline and Archived alone.
     expect(within(move).queryByRole('button', { name: /My Work/ })).toBeNull();
@@ -388,6 +402,38 @@ describe('Offline', () => {
     fireEvent.click(within(move).getByRole('button', { name: 'Move Here' }));
     expect(isThisBrowserArchived('liveplanner', 'local-1')).toBe(false);
     expect(await screen.findByText('Moved “⁨Local 1⁩” to Offline.')).toBeTruthy();
+  });
+
+  it('brings one back from its row, and from the dialog, to the root of Offline’s Files', async () => {
+    for (const from of ['row', 'dialog'] as const) {
+      const kept = local({ archivedAt: 9_000, folderId: 'f1' });
+      writeThisBrowserStore('liveplanner', {
+        items: [kept],
+        folders: [{ id: 'f1', name: 'Trips', parentId: null, createdAt: 1, updatedAt: 1 }],
+      });
+      page(createFakeIndex(), { kind: 'archived' }, { items: [kept] });
+      const group = await screen.findByRole('region', { name: 'Offline' });
+      if (from === 'row')
+        fireEvent.click(within(group).getByRole('button', { name: 'Bring Back Local 1' }));
+      else {
+        fireEvent.click(within(group).getByRole('button', { name: /^Local 1/ }));
+        const dialog = await screen.findByRole('dialog');
+        expect(within(dialog).getByText(/Bring it back to Offline to work on it/)).toBeTruthy();
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Bring Back' }));
+      }
+      expect(await screen.findByText('Moved “⁨Local 1⁩” to Offline.')).toBeTruthy();
+      const [now] = readThisBrowser('liveplanner');
+      expect([now!.archivedAt ?? null, now!.folderId ?? null]).toEqual([null, null]);
+      cleanup();
+    }
+    // One that isn't here any more, or that this browser won't write: said, nothing changed.
+    page(
+      createFakeIndex(),
+      { kind: 'archived' },
+      { items: [local({ id: 'gone', archivedAt: 9 })] },
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Bring Back Local 1' }));
+    expect(await screen.findByText(/storage is full or blocked/)).toBeTruthy();
   });
 
   it('renames one archived here in the app’s store and the list, without opening it', async () => {

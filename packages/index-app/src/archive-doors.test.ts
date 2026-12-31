@@ -20,7 +20,7 @@ describe('archiveDoorOf', () => {
 });
 
 describe('unarchiveToOf', () => {
-  it('is the top of My Work when the body names nowhere', () => {
+  it('is the top of the item’s own space when the body names nowhere', () => {
     expect(unarchiveToOf({})).toEqual({ folderId: null, teamId: null });
     expect(unarchiveToOf({ folderId: null, other: 1 })).toEqual({ folderId: null, teamId: null });
   });
@@ -47,7 +47,7 @@ describe('throughArchiveDoor', () => {
     expect(archiveItem).toHaveBeenCalledWith('d1');
   });
 
-  it('moves out with the PATCH that names where it goes, My Work by default, only from Archived', async () => {
+  it('moves out with the PATCH that names where it goes, its own space by default, only from an Archive', async () => {
     const updateItem = vi.fn(async () => ({ item }));
     const client = { updateItem } as unknown as IndexClient;
     expect(await throughArchiveDoor(client, 'unarchive', 'd1', {})).toBe(item);

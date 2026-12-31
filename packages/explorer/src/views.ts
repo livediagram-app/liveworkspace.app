@@ -27,8 +27,9 @@ export type ExplorerView =
   | { kind: 'usage' }
   // My Work's People tab (accounts.md "Sharing My Work"): who its owner has added. A team's is its team view's `tab`.
   | { kind: 'people' }
-  // The person's Archived: documents put away, out of every other list and closed until moved out.
-  | { kind: 'archived' }
+  // What is archived, out of every other list and closed until brought back: in every space the person is in (More's
+  // Archived), or in one space, its Archive tab: My Work's (`team` null), a team's, Offline's.
+  | { kind: 'archived'; team?: string | null; offline?: true }
   // Open actions and unresolved threads, across every app.
   | { kind: 'inbox' }
   // Search results: every item the person can open, narrowed by the lens (words and filters).
@@ -195,6 +196,11 @@ export function explorerPath(view: ExplorerView, base = DEFAULT_BASE_PATH): stri
     case 'trash':
       if (view.offline) return `${b}/trash?space=offline`;
       return `${b}/trash${view.team ? `?team=${enc(view.team)}` : ''}`;
+    // A space's Archive keeps the one Archived address, which every old link and an editor's card open.
+    case 'archived':
+      if (view.offline) return `${b}/archived?space=offline`;
+      if (view.team === undefined) return `${b}/archived`;
+      return `${b}/archived?${view.team === null ? 'space=mine' : `team=${enc(view.team)}`}`;
     case 'offline':
       return view.folder
         ? `${b}/offline?folder=${enc(view.folder)}${lens('&')}`
@@ -242,7 +248,13 @@ export function viewFromLocation(
       const team = params.get('team');
       return team ? { kind: 'trash', team } : { kind: 'trash' };
     }
-    case 'archived':
+    case 'archived': {
+      const space = params.get('space');
+      if (space === 'offline') return { kind: 'archived', offline: true };
+      if (space === 'mine') return { kind: 'archived', team: null };
+      const team = params.get('team');
+      return team ? { kind: 'archived', team } : { kind: 'archived' };
+    }
     case 'inbox':
     case 'home':
     case 'invites':

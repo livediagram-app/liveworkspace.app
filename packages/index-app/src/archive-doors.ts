@@ -1,10 +1,11 @@
 // Archived for an API client (the MCP server's archive and unarchive tools, the CLI's, any script with an `lwt_` token):
 // `POST /api/<collection>/:id/archive` and `POST /api/<collection>/:id/unarchive`, passed to the index as the caller
-// (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Archived"). The index decides: only the owner archives
-// (403 `not_owner` for a teammate), a trashed item is refused (409 `trashed`), and archiving one already archived
-// answers it as it is. Moving out is the index's PATCH naming where it goes: `{folderId, teamId}`, each optional, both
-// null (the top of My Work) when the body names neither. It is asked `fromArchived`, so an item that is not archived
-// is refused (409 `not_archived`) rather than moved out of its team and folder under the word "unarchived".
+// (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Archived"). The index decides: anyone in the item's
+// space who may edit it archives it and brings it back (@liveworkspace/api-schema archive-rules.ts), a trashed item is
+// refused (409 `trashed`), and archiving one already archived answers it as it is. Bringing one back is the index's PATCH
+// naming where it goes: `{folderId, teamId}`, each optional, both null (the top of the item's own space) when the body
+// names neither; `teamId: 'personal'` is the caller's own My Work. It is asked `fromArchived`, so an item that is not
+// archived is refused (409 `not_archived`) rather than moved out of its folder under the word "unarchived".
 
 import type { IndexClient, Item } from '@liveworkspace/index-client';
 
@@ -17,7 +18,7 @@ export function archiveDoorOf(segments: readonly string[], method: string): Arch
   return door === 'archive' || door === 'unarchive' ? door : null;
 }
 
-// Where an unarchive goes.
+// Where an unarchive goes: `teamId` null is the item's own space, `personal` the caller's My Work.
 export type UnarchiveTo = { folderId: string | null; teamId: string | null };
 
 const place = (v: unknown): v is string | null | undefined =>

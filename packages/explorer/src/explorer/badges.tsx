@@ -162,6 +162,21 @@ export function MadeByAiChip({ iconOnly = false }: { iconOnly?: boolean }) {
   );
 }
 
+/** On a file only its maker sees in its space's Archive, though others are in the space (blueprints/archive.md "Which
+ *  Archive"): on its row, and on its card. */
+export function OnlyYou({ className = '' }: { className?: string }) {
+  return (
+    <Tooltip label="Archived before this space had an Archive, or given back by a deleted one. Bringing it back shows it to everyone in the space.">
+      <span
+        data-archived-alone=""
+        className={`font-medium text-slate-600 dark:text-slate-300 ${className}`}
+      >
+        Only you can see it
+      </span>
+    </Tooltip>
+  );
+}
+
 /** An archived document, where Search lists it among live ones (one-explorer.md "Archived"): slate, no status
  *  colour, the archive box and its word, so it never reads by colour alone. */
 export function ArchivedBadge({ item }: { item: Pick<Item, 'archivedAt'> }) {
@@ -169,7 +184,7 @@ export function ArchivedBadge({ item }: { item: Pick<Item, 'archivedAt'> }) {
   return (
     <Chip
       data-archived=""
-      title="Archived: it can't be opened until it is moved out with Change Folder."
+      title="Archived: it can't be opened until it is brought back."
       icon={<ArchiveIcon size={10} />}
       className="bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700 ring-1 ring-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-600"
     >
@@ -178,23 +193,40 @@ export function ArchivedBadge({ item }: { item: Pick<Item, 'archivedAt'> }) {
   );
 }
 
-export function FolderChip({ label, onOpen }: { label: string; onOpen: () => void }) {
+/** Where an item lives, and the way there. Too long, it is cut, but never `tail`, the end of it that says which part of a
+ *  space it is ("· Archive"). */
+export function FolderChip({
+  label,
+  tail = '',
+  open,
+}: {
+  label: string;
+  tail?: string;
+  open: () => void;
+}) {
   return (
     <Tooltip label={label}>
       <button
         type="button"
+        // In two parts, its name is still the one label.
+        aria-label={tail ? label : undefined}
         onClick={(e: MouseEvent) => {
           // The row is a link to the item; this goes to the folder instead.
           e.preventDefault();
           e.stopPropagation();
-          onOpen();
+          open();
         }}
-        className="inline-flex max-w-[10rem] items-center gap-1 rounded px-1 py-0.5 text-[11px] text-slate-500 transition hover:bg-slate-100 hover:text-slate-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-300"
+        className="inline-flex min-w-0 max-w-[10rem] items-center gap-1 rounded px-1 py-0.5 text-[11px] text-slate-500 transition hover:bg-slate-100 hover:text-slate-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-300"
       >
         <span className="shrink-0 [&_svg]:h-3 [&_svg]:w-3">
           <FolderOutlineIcon />
         </span>
-        <span className="truncate">{label}</span>
+        <span className="min-w-0 truncate">{tail ? label.slice(0, -tail.length) : label}</span>
+        {tail ? (
+          <span data-place-tail="" className="-ml-1 shrink-0 whitespace-pre">
+            {tail}
+          </span>
+        ) : null}
       </button>
     </Tooltip>
   );

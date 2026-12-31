@@ -52,15 +52,15 @@ async function teamItem() {
 }
 
 describe('a rename while the item is moved', () => {
-  it('leaves an item just archived in Archived, out of its team', async () => {
+  it('leaves an item just archived in its team’s Archive', async () => {
     const { ada, bo, item } = await teamItem();
     const env = racing(() => call(`/items/${item.id}/archive`, { method: 'POST', auth: ada.auth }));
     const res = await patch(bo.auth, item.id, { title: 'New name' }, env);
     expect(res.status).toBe(200);
     expect(row(item.id)).toMatchObject({
       title: 'New name',
-      team_id: null,
-      scope: 'a:user_a',
+      team_id: 'team1',
+      scope: 'a:t:team1',
       archived_at: expect.any(Number),
     });
   });
@@ -82,13 +82,14 @@ describe('a move while the item is changed', () => {
     expect(row(item.id)).toMatchObject({ title: 'New name', scope: 'p:user_a' });
   });
 
-  it('refuses a teammate’s move of an item its owner archived meanwhile', async () => {
+  it('refuses a move of an item somebody archived meanwhile, never taking it for bringing it back', async () => {
     const { ada, bo, item } = await teamItem();
     const env = racing(() => call(`/items/${item.id}/archive`, { method: 'POST', auth: ada.auth }));
     const before = moves(item.id);
     const res = await patch(bo.auth, item.id, { teamId: null }, env);
-    expect(res.status).toBe(404);
-    expect(row(item.id)).toMatchObject({ owner_id: 'user_a', scope: 'a:user_a' });
+    expect(res.status).toBe(409);
+    expect(await body(res)).toEqual({ error: 'archived' });
+    expect(row(item.id)).toMatchObject({ owner_id: 'user_a', scope: 'a:t:team1' });
     // The archive's move, and none for the one refused.
     expect(moves(item.id)).toBe(before + 1);
   });

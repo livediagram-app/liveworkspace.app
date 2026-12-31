@@ -56,9 +56,10 @@ const item = (id: string, updatedAt = 1, title = `T ${id}`) => ({ id, title, upd
 const put = (auth: string, env: Env, app: string, items: unknown) =>
   call(`/offline-pointers/${app}`, { method: 'PUT', auth, env, body: { items } });
 
-const list = async (auth: string, env: Env) =>
-  (await body<{ items: ListedOfflinePointer[] }>(await call('/offline-pointers', { auth, env })))
-    .items;
+type Lists = { items: ListedOfflinePointer[]; archived: ListedOfflinePointer[] };
+const lists = async (auth: string, env: Env) =>
+  body<Lists>(await call('/offline-pointers', { auth, env }));
+const list = async (auth: string, env: Env) => (await lists(auth, env)).items;
 
 describe('offline pointers', () => {
   it('keeps a guest’s list under the guest, as this browser, for 45 days from each write', async () => {
@@ -124,7 +125,7 @@ describe('offline pointers', () => {
   });
 
   it('takes only the newest of the other browsers’ entries, and lists none for a guest', async () => {
-    const { kv, held, lists } = fakeKv();
+    const { kv, held, lists: listed } = fakeKv();
     const env = withKv(kv);
     for (let n = 0; n < OFFLINE_POINTERS_OTHERS_MAX + 2; n += 1) {
       held.set(`user_o3:sess_${n}:livediagram`, {
@@ -144,9 +145,62 @@ describe('offline pointers', () => {
     expect(ids).not.toContain('i0');
     expect(ids).not.toContain('i1');
     const guest = await person('guest_g3', { guest: true });
-    const before = lists();
+    const before = listed();
     await list(guest.auth, env);
-    expect(lists()).toBe(before);
+    expect(listed()).toBe(before);
+  });
+
+  // Work Tracker 2080: what Offline's Archive holds is a list of its own.
+  it('keeps the archived ones apart, and an entry that holds only those', async () => {
+    const { kv, held, puts } = fakeKv();
+    const env = withKv(kv);
+    const guest = await person('guest_a1', { guest: true });
+    const send = (body: unknown) =>
+      call('/offline-pointers/liveplanner', { method: 'PUT', auth: guest.auth, env, body });
+    expect((await send({ items: [item('p1')], archived: [item('p2', 9)] })).status).toBe(204);
+    const read = await lists(guest.auth, env);
+    expect(read.items.map((i) => i.id)).toEqual(['p1']);
+    expect(read.archived).toEqual([
+      { id: 'p2', app: 'liveplanner', kind: 'plan', title: 'T p2', updatedAt: 9, here: true },
+    ]);
+    // An index from before reads `items` alone: no mark on them, and none of the archived among them.
+    expect(JSON.parse(puts[0]!.value).items.map((i: { id: string }) => i.id)).toEqual(['p1']);
+    expect((await send({ items: [], archived: [item('p2')] })).status).toBe(204);
+    expect(held.size).toBe(1);
+    expect((await lists(guest.auth, env)).items).toEqual([]);
+    // One entry's bad archived list refuses the whole of it, and what was kept stays.
+    expect((await send({ items: [], archived: [{ id: 1 }] })).status).toBe(400);
+    expect((await lists(guest.auth, env)).archived).toHaveLength(1);
+    expect((await send({ items: [], archived: [] })).status).toBe(204);
+    expect(held.size).toBe(0);
+  });
+
+  it('reads an entry from before, and hides an id this browser archived in another’s live list', async () => {
+    const { kv, held } = fakeKv();
+    const env = withKv(kv);
+    const here = await person('user_a2', { sid: 'sess_here' });
+    const kept = (ids: string[]) =>
+      JSON.stringify({
+        v: 1,
+        items: ids.map((id) => ({ ...item(id), app: 'liveplanner', kind: 'plan' })),
+      });
+    held.set('user_a2:sess_old:liveplanner', { value: kept(['p1', 'p3']), metadata: { at: 1 } });
+    const there = await person('user_a2', { sid: 'sess_there' });
+    const send = (auth: string, archived: unknown[]) =>
+      call('/offline-pointers/liveplanner', {
+        method: 'PUT',
+        auth,
+        env,
+        body: { items: [], archived },
+      });
+    await send(here.auth, [item('p1')]);
+    await send(there.auth, [item('p4')]);
+    const read = await lists(here.auth, env);
+    expect(read.items.map((i) => [i.id, i.here])).toEqual([['p3', false]]);
+    expect(read.archived.map((i) => [i.id, i.here]).sort()).toEqual([
+      ['p1', true],
+      ['p4', false],
+    ]);
   });
 
   it('refuses no browser, an unknown app, a bad list and a wrong method', async () => {
@@ -201,6 +255,6 @@ describe('offline pointers', () => {
     const env = { ...h.db.env, OFFLINE_POINTERS: undefined };
     const guest = await person('guest_g6', { guest: true });
     expect((await put(guest.auth, env, 'livediagram', [item('a')])).status).toBe(204);
-    expect(await list(guest.auth, env)).toEqual([]);
+    expect(await lists(guest.auth, env)).toEqual({ items: [], archived: [] });
   });
 });
