@@ -93,6 +93,7 @@ describe('item add --sent-from', () => {
       text: 'The words',
     });
     expect(sentFromOf({ sentFrom: 'livedocuments:d1' })).toMatchObject({ text: '' });
+    expect(sentFromOf({ sentFrom: 'livesites:s1' })).toMatchObject({ app: 'livesites' });
     expect(sentFromOf({})).toBeUndefined();
   });
 

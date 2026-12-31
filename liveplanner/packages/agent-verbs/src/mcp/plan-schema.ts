@@ -153,6 +153,7 @@ export const sentFromSchema = z.strictObject({
     'livedesign',
     'livehuddle',
     'liveknowledge',
+    'livesites',
     'liveplanner',
   ]),
   itemId: z.string().min(1).max(200).describe('The source item’s id (its URL’s last part)'),
