@@ -118,8 +118,8 @@ export function PricingFreeFeatures() {
                 Every App, Unlimited Items
               </h3>
               <p className="mt-1.5 text-sm text-pretty text-slate-600 dark:text-slate-300">
-                Make as many diagrams, plans, documents, designs, huddle rooms and knowledgebases as
-                you like. No plan counts them.
+                Make as many diagrams, plans, documents, designs, huddle rooms, knowledgebases and
+                sites as you like. No plan counts them.
               </p>
               <ul className="mt-4 flex flex-col gap-2 text-sm text-slate-700 dark:text-slate-200">
                 {PROMISES.map((promise) => (
