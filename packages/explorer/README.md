@@ -230,7 +230,7 @@ follows), `renameCurrentRequest?` with `onRenameCurrentHandled?()` (a number abo
 field once, for the editors' Rename command; the host clears it when told it was taken, one-explorer.md "Rename from
 the search"), and the same optional props as `<Explorer>`.
 
-Its size: `EXPLORER_POPOVER_WIDTH` (`w-[56rem]`) and `EXPLORER_POPOVER_HEIGHT` (`45rem`) are the editors' popover,
+Its size: `EXPLORER_POPOVER_WIDTH` (64rem, less on a small window) and `EXPLORER_POPOVER_HEIGHT` (`45rem`) are the editors' popover,
 passed to each editor's movable panel so the size lives once: the dashboard draws Home's two columns from 50rem
 (liveworkspace/docs/specs/004-index/one-explorer.md "The editors' panel: Home's dashboard"). This <Kind>'s picture
 is the host's `renderThumbnail`, which should load only once it scrolls into view, as every editor's does.
