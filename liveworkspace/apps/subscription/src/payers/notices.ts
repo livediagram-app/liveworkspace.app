@@ -41,7 +41,7 @@ async function send(
   payer: PayerRow,
   kind: BillingNotice['kind'],
   columns: readonly Column[],
-  endsAt: number,
+  { endsAt, paidUntilThen }: Pick<BillingNotice, 'endsAt' | 'paidUntilThen'>,
   now: number,
   fetcher: typeof fetch,
 ): Promise<boolean> {
@@ -51,7 +51,13 @@ async function send(
   try {
     const sent = await sendBillingNotice(
       credentials,
-      { kind, owner: payer.owner, payer: payer.account!, endsAt },
+      {
+        kind,
+        owner: payer.owner,
+        payer: payer.account!,
+        endsAt,
+        paidUntilThen,
+      },
       (input, init) => fetcher(input, { ...init, signal: AbortSignal.timeout(NOTICE_TIMEOUT_MS) }),
     );
     if (sent) return true;
@@ -81,11 +87,12 @@ async function tell(
 ): Promise<number> {
   const db = env.SUBSCRIPTION_DB;
   const until = row ? liveUntil(row) : 0;
+  // Pro over by the time it could be said: it ended the day they left, as far as they are concerned.
+  const day = { endsAt: until || payer.left_at!, paidUntilThen: row?.grace_end === null };
   let told = 0;
-  // Pro over by the time it could be said: it was paid until the day they left, as far as they are concerned.
   if (
     payer.told_payer_at === null &&
-    (await send(env, payer, 'stopped', ['told_payer_at'], until || payer.left_at!, now, fetcher))
+    (await send(env, payer, 'stopped', ['told_payer_at'], day, now, fetcher))
   )
     told++;
   // An organisation takes the space on: they are asked for a card only if it no longer does.
@@ -100,9 +107,9 @@ async function tell(
   if (payer.told_admins_at === null) {
     // Within the week already, the first is the reminder too.
     const columns: Column[] = soon ? ['told_admins_at', 'reminded_at'] : ['told_admins_at'];
-    if (await send(env, payer, 'card_needed', columns, until, now, fetcher)) told++;
+    if (await send(env, payer, 'card_needed', columns, day, now, fetcher)) told++;
   } else if (payer.reminded_at === null && soon) {
-    if (await send(env, payer, 'reminder', ['reminded_at'], until, now, fetcher)) told++;
+    if (await send(env, payer, 'reminder', ['reminded_at'], day, now, fetcher)) told++;
   }
   return told;
 }

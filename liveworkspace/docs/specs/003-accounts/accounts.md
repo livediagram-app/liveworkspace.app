@@ -2114,14 +2114,14 @@ their account, whoever pays: accounts doesn't know. The service then asks `POST
 ### Telling people about billing
 
 The subscription service sends no mail, so it asks accounts to: `POST /api/account/internal/billing/notice` `{ kind,
-owner, payer, endsAt }`, with an OAuth client's credentials as the reads above (`src/billing-notice.ts`). Each is short
+owner, payer, endsAt, paidUntilThen }`, with an OAuth client's credentials as the reads above (`src/billing-notice.ts`). Each is short
 and plain, carries no card and nobody else's address, and can't be turned off, as it is about money.
 
-| `kind`        | To                                                           | Says                                                                              |
-| ------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| `stopped`     | the person who paid                                          | their card won't be charged again for the space, and the day its Pro ends         |
-| `card_needed` | the space's joined admins (an organisation's admins) but them | who paid, that they have left, the day Pro ends, and one button, Add a Card       |
-| `reminder`    | the same                                                     | the same day again, that nobody has added a card, and the button                  |
+| `kind`        | To                                                            | Says                                                                        |
+| ------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `stopped`     | the person who paid                                           | their card won't be charged again for the space, and the day its Pro ends   |
+| `card_needed` | the space's joined admins (an organisation's admins) but them | who paid, that they have left, the day Pro ends, and one button, Add a Card |
+| `reminder`    | the same                                                      | the same day again, that nobody has added a card, and the button            |
 
 It answers `{ sent }`, and an error only when nobody at all was sent one, so the service can ask again without anyone
 hearing twice. The service keeps what has been sent. Someone closing their account has no address by the time the service

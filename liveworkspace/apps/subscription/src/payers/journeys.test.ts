@@ -135,8 +135,8 @@ describe('someone pays, leaves, and nobody takes over', () => {
     expect(stripe.state.subscriptions.get('sub_a')).toMatchObject({ cancel_at_period_end: true });
     expect(await payer('sub_a')).toMatchObject({ left_at: Date.now(), stopped_at: Date.now() });
     expect(accounts.state.notices).toEqual([
-      { kind: 'stopped', owner: TEAM, payer: 'user_ada', endsAt: MONTH },
-      { kind: 'card_needed', owner: TEAM, payer: 'user_ada', endsAt: MONTH },
+      { kind: 'stopped', owner: TEAM, payer: 'user_ada', endsAt: MONTH, paidUntilThen: true },
+      { kind: 'card_needed', owner: TEAM, payer: 'user_ada', endsAt: MONTH, paidUntilThen: true },
     ]);
 
     // Nudged again, swept again, told of it again: the same, and nobody is written to twice.
@@ -419,6 +419,8 @@ describe('another admin adds a card', () => {
       left: true,
       manage: false,
       addCard: true,
+      chargedFrom: MONTH,
+      takenOn: false,
     });
     await pays('user_bea', 'sub_b');
     expect(await row()).toMatchObject({
@@ -620,6 +622,8 @@ describe('who may open the billing page', () => {
       left: false,
       manage: false,
       addCard: false,
+      chargedFrom: null,
+      takenOn: false,
     });
     expect((await post('user_cy', '/portal', 'member')).status).toBe(403);
     const cy = await sees('user_cy', 'member');

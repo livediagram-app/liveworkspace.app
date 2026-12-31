@@ -8,7 +8,7 @@ import {
   type MockCheckout,
   type MockCheckoutAction,
 } from '@liveworkspace/subscription';
-import { ProBadge } from '@liveworkspace/subscription-ui';
+import { formatDay, ProBadge } from '@liveworkspace/subscription-ui';
 import { TermsConsent } from '@liveworkspace/subscription-ui/terms-consent';
 import { Button, buttonClassName, ButtonContent, lucideGlyph, Spinner } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
@@ -120,6 +120,8 @@ function CheckoutCard({
   const tier = TIER_NAMES[checkout.tier];
   const money = (amount: number) => formatPrice(amount, checkout.currency);
   const total = money(checkout.amount);
+  // Taking over from someone's paid month (subscription.md "Whose card pays").
+  const starts = checkout.startsAt ? formatDay(checkout.startsAt) : null;
   return (
     <BillingCard className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="flex flex-col gap-6 bg-slate-50 p-6 sm:p-8 dark:bg-slate-900/60">
@@ -166,6 +168,15 @@ function CheckoutCard({
             <dd className="tabular-nums">{total}</dd>
           </div>
         </dl>
+        {starts ? (
+          <p
+            data-checkout-starts=""
+            className="text-sm leading-relaxed font-medium text-slate-900 dark:text-white"
+          >
+            Nothing to pay today. The first payment is on {starts}, when the month already paid for
+            ends.
+          </p>
+        ) : null}
         <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
           Renews each month until cancelled. Cancel any time in Manage Billing, and {tier} stays on
           to the end of the month paid for.
@@ -202,7 +213,9 @@ function CheckoutCard({
         </div>
         <p className="flex items-center justify-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
           <LockIcon aria-hidden />
-          Your subscription starts the moment you pay.
+          {starts
+            ? `Pro carries on, and your card is first charged on ${starts}.`
+            : 'Your subscription starts the moment you pay.'}
         </p>
       </div>
     </BillingCard>

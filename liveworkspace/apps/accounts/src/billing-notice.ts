@@ -51,7 +51,7 @@ export function cardStoppedEmail(baseUrl: string, paid: Paid, day: string, close
     subject: `Your card won’t be charged again for ${paid.name}`,
     paragraphs: [
       `Your card paid for Pro in ${paid.name}, and ${why}. It won’t be charged for it again.`,
-      `The month you paid for keeps ${paid.name} on Pro until ${day}. Nothing more is taken then or after, and there’s nothing you need to do.`,
+      `${paid.name} stays on Pro until ${day}. Nothing more is taken from your card, then or later, and there’s nothing you need to do.`,
     ],
     footer: `You’re receiving this because your card paid for ${paid.name}.`,
   });
@@ -62,9 +62,20 @@ export function cardNeededEmail(
   baseUrl: string,
   paid: Paid,
   day: string,
-  payer: string | null,
-  reminder = false,
+  {
+    payer,
+    free = true,
+    reminder = false,
+  }: {
+    payer: string | null;
+    /** Whether a card added now is charged only from that day. */
+    free?: boolean;
+    reminder?: boolean;
+  },
 ) {
+  const cost = free
+    ? 'You pay nothing until that day.'
+    : 'It’s charged as you add it, for a month.';
   const base = withoutTrailingSlashes(baseUrl);
   const who = payer ?? 'The person who paid';
   const left = paid.organisation ? 'is no longer one of its admins' : 'is no longer in it';
@@ -77,8 +88,8 @@ export function cardNeededEmail(
         ? `Nobody’s card pays for Pro in ${paid.name} yet, so it ends on ${day}.`
         : `${who}${payer ? ` paid for Pro in ${paid.name} and` : ` for Pro in ${paid.name}`} ${left}, so their card won’t be charged again.`,
       reminder
-        ? 'To keep Pro, add a card before then. You pay nothing until that day.'
-        : `Pro stays on until ${day}. To keep it after that, add a card. You pay nothing until that day.`,
+        ? `To keep Pro, add a card before then. ${cost}`
+        : `Pro stays on until ${day}. To keep it after that, add a card. ${cost}`,
       `If nobody does, ${paid.name} goes back to Free. Everyone stays in it and nothing is deleted at once, but Free’s smaller limits apply.`,
     ],
     action: {
@@ -116,7 +127,7 @@ const ADMINS = {
  *  asked may ask again with nobody hearing twice. */
 export async function sendBillingNotice(
   env: Env,
-  notice: { kind: BillingNoticeKind; owner: string; payer: string; endsAt: number },
+  notice: { kind: BillingNoticeKind; owner: string; payer: string; endsAt: number; free: boolean },
 ): Promise<number> {
   const db = env.AUTH_DB;
   const paid = await paidFor(db, notice.owner);
@@ -144,13 +155,11 @@ export async function sendBillingNotice(
       .all<Reader>();
     to = results;
     letter = (reader) =>
-      cardNeededEmail(
-        env.BASE_URL,
-        paid,
-        dayFor(reader),
-        payer?.name ?? null,
-        notice.kind === 'reminder',
-      );
+      cardNeededEmail(env.BASE_URL, paid, dayFor(reader), {
+        payer: payer?.name ?? null,
+        free: notice.free,
+        reminder: notice.kind === 'reminder',
+      });
   }
   let sent = 0;
   try {

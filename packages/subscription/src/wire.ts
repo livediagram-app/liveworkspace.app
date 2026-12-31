@@ -163,8 +163,13 @@ export type SpacePayer = {
   left: boolean;
   /** Whether the reader may open the billing page. */
   manage: boolean;
-  /** Whether the reader may add a card of their own, first charged when the paid period ends. */
+  /** Whether the reader may add a card of their own. */
   addCard: boolean;
+  /** When a card added now is first charged, in ms: the day the paid period ends. Null for at once, when no paid period
+   *  is left, and where none may be added. */
+  chargedFrom: number | null;
+  /** An organisation takes the space on when this ends, so nobody needs to add one. */
+  takenOn: boolean;
 };
 
 /** One owner's subscription as its owner, or a member of its team, sees it. */

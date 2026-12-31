@@ -594,6 +594,8 @@ export type BillingNotice = {
   payer: string;
   /** The day Pro ends, in ms. */
   endsAt: number;
+  /** Whether a card added now is charged only from that day: not in grace, when no paid month is left. */
+  paidUntilThen: boolean;
 };
 
 // Asks accounts to email people about a payer who left. True once it has, false when it says nobody was sent one, so it

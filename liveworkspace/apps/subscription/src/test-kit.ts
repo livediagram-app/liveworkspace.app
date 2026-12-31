@@ -78,7 +78,13 @@ export function accountsStub(keys: Signer, teams: Record<string, TeamPersonStub[
     /** Each organisation's admins (`o:` payers). */
     organisationAdmins: {} as Record<string, string[]>,
     /** Every billing email asked for, and what each is answered: sent, unless told otherwise. */
-    notices: [] as { kind: string; owner: string; payer: string; endsAt: number }[],
+    notices: [] as {
+      kind: string;
+      owner: string;
+      payer: string;
+      endsAt: number;
+      paidUntilThen: boolean;
+    }[],
     notice: () => Response.json({ sent: 1 }) as Response | Promise<Response>,
     /** In place of `payers/standing`'s own answer. */
     standing: null as (() => Response | Promise<Response>) | null,

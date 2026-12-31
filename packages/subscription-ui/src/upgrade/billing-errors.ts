@@ -7,6 +7,8 @@ const REFUSALS: Record<string, string> = {
   not_team_admin: 'Only an admin of this space can subscribe it or manage its billing.',
   already_subscribed: 'This is already subscribed. Use Manage Billing to change it.',
   not_subscribed: 'There is no subscription here to manage yet.',
+  not_payer:
+    'Only the person whose card pays can open this space’s billing. Reload the page to see who that is.',
   billing_unavailable: 'Subscriptions can’t be bought or changed here yet. Nothing was charged.',
   accounts_unavailable:
     'Couldn’t confirm you’re an admin of this space just now. Try again in a moment.',

@@ -178,5 +178,7 @@ it('lets any admin open the billing page of one it couldn’t work out, as befor
     left: false,
     manage: true,
     addCard: false,
+    chargedFrom: null,
+    takenOn: false,
   });
 });

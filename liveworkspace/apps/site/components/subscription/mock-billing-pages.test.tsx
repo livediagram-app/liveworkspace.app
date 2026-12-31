@@ -68,6 +68,7 @@ const TEAM_CHECKOUT: MockCheckout = {
   currency: 'GBP',
   unitAmount: 6,
   amount: 36,
+  startsAt: null,
   returnTo: 'https://www.liveplanner.app/plan/abc?subscribed=1',
 };
 
@@ -86,6 +87,14 @@ describe('the mock checkout', () => {
     // No card fields, and Test Mode said twice: the band and the payment panel.
     expect(document.querySelector('input')).toBeNull();
     expect(screen.getAllByText(TEST_MODE)).toHaveLength(2);
+  });
+
+  it('taking over a month someone else paid for: nothing today, and the day of the first payment', async () => {
+    serve(() => ({ body: { ...TEAM_CHECKOUT, startsAt: RENEWS } }));
+    window.history.replaceState(null, '', '/subscription/checkout?session=chk_1');
+    render(<MockCheckoutPage />);
+    const line = await screen.findByText(/Nothing to pay today/);
+    expect(line.textContent).toContain(`The first payment is on ${formatDay(RENEWS)}`);
   });
 
   it('My Work is charged for one member, with no minimum, in the subscription’s own currency', async () => {

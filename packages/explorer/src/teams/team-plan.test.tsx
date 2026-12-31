@@ -3,6 +3,7 @@
 // card, and the one action whoever is looking may take.
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import type { TeamSubscription } from '@liveworkspace/subscription';
 import {
   GARDEN,
   meResponse,
@@ -75,6 +76,41 @@ describe('TeamPlan', () => {
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Manage Billing' })).toBeTruthy();
   });
+
+  // subscription.md "Whose card pays".
+  it.each(['row', 'card'] as const)(
+    'says whose card pays, and offers Add a Card once they have left (%s)',
+    async (look) => {
+      const ends = Date.UTC(2027, 1, 10);
+      const payer = {
+        who: 'other',
+        name: 'Ada Byron',
+        left: false,
+        manage: false,
+        addCard: false,
+        chargedFrom: null,
+        takenOn: false,
+      } as const;
+      const drawn = (over: Partial<TeamSubscription>) => {
+        const { fetcher, calls } = serviceFetch({
+          me: meResponse({ teams: [team(GARDEN, 'Garden', 'admin', 'pro', over)] }),
+        });
+        render(withPro(<TeamPlan teamId={TEAM_ID} look={look} />, fetcher));
+        return calls;
+      };
+      drawn({ payer });
+      expect(await screen.findByText('Ada Byron’s card pays for this space.')).toBeTruthy();
+      expect(screen.queryByRole('button')).toBeNull();
+      cleanup();
+      const calls = drawn({
+        state: 'cancelling',
+        periodEnd: ends,
+        payer: { ...payer, left: true, addCard: true, chargedFrom: ends },
+      });
+      fireEvent.click(await screen.findByRole('button', { name: 'Add a Card: Garden' }));
+      await waitFor(() => expect(calls.some((c) => c.path === '/checkout')).toBe(true));
+    },
+  );
 
   it('gives a subscribed team’s member the plan and no button', async () => {
     show({ me: meResponse({ teams: [team(GARDEN, 'Garden', 'member', 'pro')] }) });

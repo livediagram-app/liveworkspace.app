@@ -52,11 +52,14 @@ export function payerShown(
   const { account, admin } = reader;
   const mine = payer.account === account && payer.left_at === null;
   if (!admin && !mine) return undefined;
+  const addCard = admin && mayAddCard(row, payer, account, now);
   return {
     who: payer.account === null ? 'unknown' : mine ? 'you' : 'other',
     name: mine || !payer.account ? null : (names.get(payer.account) ?? null),
     left: payer.left_at !== null,
     manage: mayManage(payer, account, admin),
-    addCard: admin && mayAddCard(row, payer, account, now),
+    addCard,
+    chargedFrom: addCard ? firstChargeAt(row, now) : null,
+    takenOn: payer.handed_to !== null,
   };
 }

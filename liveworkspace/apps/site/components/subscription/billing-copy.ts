@@ -49,6 +49,7 @@ const REFUSED: Record<string, string> = {
     'That can’t be done to this subscription as it is now. A renewal, for one, is only taken within a few days of the period’s end.',
   not_subscribed: 'There is no subscription here to change.',
   not_team_admin: 'Only an admin of this space can change its billing, and you are no longer one.',
+  not_payer: 'Only the person whose card pays can change this, and it is no longer you.',
   accounts_unavailable:
     'Couldn’t confirm you’re an admin of this space just now. Try again in a moment.',
   bad_request: 'That change wasn’t understood. Seats are a whole number, from 1 up.',

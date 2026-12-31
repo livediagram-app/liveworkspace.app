@@ -452,13 +452,21 @@ export async function handleInternal(
   // business writing to a space's admins.
   if (route === 'POST billing/notice') {
     if (client.app !== null) return error(403, 'not_allowed');
-    const { kind, owner, payer, endsAt } = await readBody(request);
+    const { kind, owner, payer, endsAt, paidUntilThen } = await readBody(request);
     const known = BILLING_NOTICES.find((notice) => notice === kind);
     if (!known || typeof owner !== 'string' || typeof payer !== 'string' || !USER_ID.test(payer))
       return error(400, 'invalid_notice');
     if (typeof endsAt !== 'number' || !Number.isFinite(endsAt)) return error(400, 'invalid_notice');
     try {
-      return json({ sent: await sendBillingNotice(env, { kind: known, owner, payer, endsAt }) });
+      return json({
+        sent: await sendBillingNotice(env, {
+          kind: known,
+          owner,
+          payer,
+          endsAt,
+          free: paidUntilThen === true,
+        }),
+      });
     } catch {
       console.error('[billing] a billing email failed', { kind: known });
       return error(502, 'email_failed');

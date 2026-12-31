@@ -219,7 +219,7 @@ describe('nudging billing about a person', () => {
 
 describe('the emails', () => {
   const ask = (kind: string, owner: string, payer = 'user_bea') =>
-    service('billing/notice', { kind, owner, payer, endsAt: ENDS });
+    service('billing/notice', { kind, owner, payer, endsAt: ENDS, paidUntilThen: true });
 
   it('tells the one who left, alone, that nothing more is taken', async () => {
     const { id } = await garden();
@@ -228,7 +228,9 @@ describe('the emails', () => {
     expect(mails.map((mail) => mail.to)).toEqual(['bea@example.com']);
     expect(mails[0]!.subject).toBe('Your card won’t be charged again for Garden');
     expect(mails[0]!.text).toContain('you’re no longer in it');
-    expect(mails[0]!.text).toContain('until February 10, 2027. Nothing more is taken');
+    expect(mails[0]!.text).toContain(
+      'until February 10, 2027. Nothing more is taken from your card',
+    );
     expect(mails[0]!.text).not.toMatch(/ada/i);
   });
 
@@ -262,9 +264,18 @@ describe('the emails', () => {
     expect(cardStoppedEmail(BASE, { ...paid, organisation: true }, 'x').text).toContain(
       'one of its admins',
     );
-    expect(cardNeededEmail(BASE, paid, 'x', null).text).toContain(
+    expect(cardNeededEmail(BASE, paid, 'x', { payer: null }).text).toContain(
       'The person who paid for Pro in <b>R&D</b> is no longer in it',
     );
+  });
+
+  it('says a card is charged at once in grace, when no paid month is left', () => {
+    const paid = { id: 't', name: 'Garden', organisation: false };
+    for (const reminder of [false, true]) {
+      const { text } = cardNeededEmail(BASE, paid, 'x', { payer: 'Bea', free: false, reminder });
+      expect(text).toContain('charged as you add it');
+      expect(text).not.toContain('pay nothing');
+    }
   });
 
   it('is an error only when nobody was sent one', async () => {

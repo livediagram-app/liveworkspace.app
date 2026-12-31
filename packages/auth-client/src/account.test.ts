@@ -329,7 +329,7 @@ describe('readPayerStandings', () => {
     { owner: 'o:b', account: 'user_2' },
   ];
   it('answers in the order asked, and reads anything else as unknown', async () => {
-    const { fetcher } = fakeFetch(Response.json({ payers: ['gone', 'left'] }));
+    const { fetcher } = fakeFetch(() => Response.json({ payers: ['gone', 'left'] }));
     expect(await readPayerStandings(CREDENTIALS, asked, fetcher)).toEqual(['gone', 'unknown']);
   });
   it('throws on an answer that is not one', async () => {
@@ -339,17 +339,23 @@ describe('readPayerStandings', () => {
       Response.json({ payers: ['gone'] }),
     ])
       await expect(
-        readPayerStandings(CREDENTIALS, asked, fakeFetch(answer).fetcher),
+        readPayerStandings(CREDENTIALS, asked, fakeFetch(() => answer).fetcher),
       ).rejects.toThrow('payer standings failed');
   });
 });
 
 describe('sendBillingNotice', () => {
-  const notice = { kind: 'stopped', owner: 't:a', payer: 'user_1', endsAt: 1 } as const;
+  const notice = {
+    kind: 'stopped',
+    owner: 't:a',
+    payer: 'user_1',
+    endsAt: 1,
+    paidUntilThen: true,
+  } as const;
   it('says whether accounts sent it', async () => {
-    const yes = fakeFetch(Response.json({ sent: 1 }));
+    const yes = fakeFetch(() => Response.json({ sent: 1 }));
     expect(await sendBillingNotice(CREDENTIALS, notice, yes.fetcher)).toBe(true);
-    const no = fakeFetch(new Response(null, { status: 502 }));
+    const no = fakeFetch(() => new Response(null, { status: 502 }));
     expect(await sendBillingNotice(CREDENTIALS, notice, no.fetcher)).toBe(false);
   });
 });

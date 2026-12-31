@@ -2,7 +2,7 @@
 // (subscription.md "The terms before payment", Work Tracker 1953).
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { OrganisationBilling } from '@liveworkspace/subscription';
+import type { OrganisationBilling, SpacePayer } from '@liveworkspace/subscription';
 import { BillingTab } from './BillingTab';
 
 const billing = vi.hoisted(() => ({
@@ -32,11 +32,11 @@ const base = {
   amount: 1800,
 } as const;
 
-function renderTab(tier: 'free' | 'pro') {
+function renderTab(tier: 'free' | 'pro', over: Partial<OrganisationBilling> = {}) {
   render(
     <BillingTab
       organisationId="org_north"
-      billing={{ ...base, tier } as unknown as OrganisationBilling}
+      billing={{ ...base, tier, ...over } as unknown as OrganisationBilling}
       onCoverage={vi.fn(async () => {})}
     />,
   );
@@ -72,5 +72,36 @@ describe('the Billing tab’s terms line', () => {
     const tab = renderTab('pro');
     expect(screen.getByRole('button', { name: 'Manage Billing' })).toBeTruthy();
     expect(tab.querySelector('[data-terms-consent]')).toBeNull();
+  });
+});
+
+// subscription.md "Whose card pays".
+describe('an organisation whose card is another admin’s', () => {
+  const payer: SpacePayer = {
+    who: 'other',
+    name: 'Ada Byron',
+    left: false,
+    manage: false,
+    addCard: false,
+    chargedFrom: null,
+    takenOn: false,
+  };
+
+  it('names them, with no billing page to open', () => {
+    const tab = renderTab('pro', { state: 'active', payer });
+    expect(tab.textContent).toContain('Ada Byron’s card pays for this organisation.');
+    expect(screen.queryByRole('button', { name: 'Manage Billing' })).toBeNull();
+  });
+
+  it('offers Add a Card, with the terms, once they have left', () => {
+    const ends = Date.UTC(2027, 1, 10);
+    const tab = renderTab('pro', {
+      state: 'cancelling',
+      periodEnd: ends,
+      payer: { ...payer, left: true, addCard: true, chargedFrom: ends },
+    });
+    expect(tab.querySelector('[data-terms-consent]')).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Add a Card: Northwind' }));
+    expect(billing.checkout).toHaveBeenCalledWith('o:org_north');
   });
 });

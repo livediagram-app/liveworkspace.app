@@ -42,6 +42,7 @@ export function SubscriptionSpacesCell() {
                 ? window.location.assign(host.organisationHref(space.paidBy))
                 : portal.open(space.owner)
             }
+            onAddCard={() => portal.addCard(space.owner)}
             onDismissEnded={() => billing?.dismissEnded(space.owner)}
           />
         ))}
