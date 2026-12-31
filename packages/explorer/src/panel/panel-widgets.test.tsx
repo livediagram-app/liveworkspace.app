@@ -171,7 +171,7 @@ describe('Comments Here', () => {
     panel(index);
     const about = await screen.findByText(`WI-12 ${long}`);
     expect(about.className).toContain('truncate');
-    expect(about.className).toContain('shrink-[999]');
+    expect(about.className).toContain('shrink-[999999]');
     const line = about.closest('[data-row-line]')!;
     expect(within(line as HTMLElement).getByText('Priya').className).toContain('truncate');
     expect(line.lastElementChild!.textContent).toBe('just now');

@@ -90,11 +90,13 @@ thread gives `#t=<tab>&el=<board>&item=<card>&thread=<thread>`. A row about a ca
 (`cardOn`: its number and title), drawn before the line and truncated first. A card's action is titled by the card.
 
 EP6b. Who and what (Work Tracker 2144). `explorer/inbox/comment-rules.ts` holds both rules over an Inbox row:
-`threadSigner` (who wrote last), `threadMentioner` (who mentioned the reader), `cardOn` and `rowOn` (the card, else the
+`threadSigner` (who wrote last), `threadMentioner` (who mentioned the reader) and `mentioningAgent` (the assistant that did,
+for the Inbox row's AI chip), `cardOn` and `rowOn` (the card, else the
 item). The name itself is `commentSigner` (`@liveworkspace/model-core/comment-ai`): the assistant, You, the person, the
 fallback; each app's own comment lists call it with `commentAgentOf(comment)`. The Inbox's rows and pane, Comments Here,
 Waiting on Me, the arrival notices and the extension's popup all read these. `PlaceRow` takes `about`, `line` and
-`when` apart: `about` shrinks first, to 7ch, `line` next, `when` never. Its
+`when` apart: `about` shrinks first, to 7ch, `line` next, `when` never (`about`'s shrink factor is huge, so `line` is
+never cut by a fraction of a pixel while `about` has room). Its
 `aria-label` says all of it, and a `Tooltip` on the line shows it when it is cut.
 
 EP7. Cost: `ItemCards` and `HomeDashboard` are `import()` chunks fetched as the panel mounts; `HomeDashboard` fetches its

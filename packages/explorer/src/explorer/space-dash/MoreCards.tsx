@@ -89,7 +89,10 @@ export const metaLine = (...parts: readonly (string | null | undefined)[]): stri
 
 // What a row is on gives way before the rest, down to room for a card's number ("WI-100…"), so a phone still tells
 // two cards apart; a name no longer than that is never cut.
-const aboutWidth = (about: string) => (about.length > 9 ? 'min-w-[7ch] shrink-[999]' : 'shrink-0');
+// The factor is huge so who keeps every pixel until then: a share as small as 1/1000 of the overflow still
+// draws an ellipsis over its last letters.
+const aboutWidth = (about: string) =>
+  about.length > 9 ? 'min-w-[7ch] shrink-[999999]' : 'shrink-0';
 
 const DOT = <span className="shrink-0 whitespace-pre"> · </span>;
 
