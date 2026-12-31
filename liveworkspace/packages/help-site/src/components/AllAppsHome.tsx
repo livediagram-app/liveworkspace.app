@@ -1,4 +1,4 @@
-import { LISTED_APP_ORDER, helpUrl, type AppId } from '@liveworkspace/help-registry';
+import { listedAppOrder, helpUrl, type AppId } from '@liveworkspace/help-registry';
 import { APP_SITES } from '@liveworkspace/sites';
 import { appBandStyle, BAND_CLASS, BAND_INK_CLASS } from '../lib/app-palette';
 import type { HelpHomeLayout } from '../lib/home';
@@ -14,6 +14,8 @@ import { SiteLink } from './SiteLink';
 // each with its mark on a band in its palette, its line and its guide count, linking to its help; then the edition's
 // layout (New to liveworkspace?, Written once for every app, the shared categories) and Still Stuck, drawn by the
 // same HelpHome every app's help uses.
+
+const PICKED = listedAppOrder('elsewhere');
 
 function pitchOf(app: AppId): string {
   return APP_SITES.find((s) => s.name === app)?.pitch ?? '';
@@ -47,8 +49,8 @@ export function PickAnApp({ counts }: { counts: Partial<Record<AppId, number>> }
       {/* Three across (two from sm); an app left alone on the last row is centred under the others, as the Explorer's
           All Apps tiles are, rather than left at the row's start. */}
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {LISTED_APP_ORDER.map((app, i) => (
-          <li key={app} className={lastAlone(i, LISTED_APP_ORDER.length)}>
+        {PICKED.map((app, i) => (
+          <li key={app} className={lastAlone(i, PICKED.length)}>
             <SiteLink
               href={`${helpUrl(app)}/`}
               data-pick-app={app}

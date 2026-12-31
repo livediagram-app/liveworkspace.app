@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { APP_SITES, PLATFORM_SITE, SITES } from '@liveworkspace/sites';
 import { isThisPage, SiteSwitcher } from './SiteSwitcher';
@@ -172,5 +172,30 @@ describe('SiteSwitcher current row', () => {
       'https://www.liveworkspace.app',
     );
     for (const row of rows) expect(fireEvent.click(row)).toBe(true);
+  });
+});
+
+// liveworkspace/docs/specs/002-architecture/integrating-an-app.md "Hidden in some places".
+describe('the apps the switcher lists', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it.each([
+    ['production', false],
+    ['staging', false],
+    [undefined, true],
+  ])('built for %s, lists livesites: %s', async (environment, listed) => {
+    vi.stubEnv('NEXT_PUBLIC_DEPLOY_ENV', environment);
+    vi.resetModules();
+    const { SiteSwitcher: Built } = await import('./SiteSwitcher');
+    const markup = renderToStaticMarkup(
+      <Built app="livediagram" current="livediagram.app">
+        <a href="/">logo</a>
+      </Built>,
+    );
+    expect(markup.includes('livesites.app')).toBe(listed);
+    expect(markup).toContain('liveknowledge.app');
   });
 });

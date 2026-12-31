@@ -2,7 +2,7 @@
 // names the apps it applies to; a scope is one app's help, or All Apps. Data-free: the names and words here are the
 // help centre's own, so a page that only labels or links an app never loads a catalogue.
 
-import { isListedApp, type SiteId } from '@liveworkspace/sites';
+import { isListedApp, type ListPlace, type SiteId } from '@liveworkspace/sites';
 
 /** An app the help centre serves, by its id (the brand's and the index's app name). */
 export type AppId =
@@ -25,12 +25,12 @@ export const APP_ORDER: readonly AppId[] = [
   'livesites',
 ];
 
-/** The apps a help page's pickers show (All Apps' Pick an App, its footer, the app switch): APP_ORDER less an app
- *  held in this build's environment (UNLISTED_APPS in @liveworkspace/sites). The catalogue and the scopes keep
- *  every app, so a held app's own help still builds and serves. */
-export const LISTED_APP_ORDER: readonly AppId[] = APP_ORDER.filter((app) =>
-  isListedApp(`${app}.app` as SiteId),
-);
+/** The apps a help page's list at `place` shows (@liveworkspace/sites `isListedApp`): All Apps' footer is `footer`,
+ *  Pick an App and the search's app switch are `elsewhere`. The catalogue and the scopes keep every app, so a hidden
+ *  app's own help still builds and serves. */
+export function listedAppOrder(place: ListPlace, environment?: string): readonly AppId[] {
+  return APP_ORDER.filter((app) => isListedApp(`${app}.app` as SiteId, place, environment));
+}
 
 /** What a help page is built for: one app's help, or All Apps on liveworkspace.app. */
 export type HelpScope = AppId | 'all';

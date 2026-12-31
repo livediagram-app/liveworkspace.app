@@ -182,10 +182,17 @@ export const APP_SITES: readonly Site[] = [
   },
 ];
 
-// Apps unlisted until launch (liveworkspace/docs/specs/002-architecture/integrating-an-app.md "Unlisted until launch"):
-// deployed to staging and production and working in full on their own addresses, listed by neither, only by a local
-// stack. Launch removes the id here. livesites until its launch.
-export const UNLISTED_APPS: ReadonlySet<SiteId> = new Set<SiteId>(['livesites.app']);
+/** The places that list the apps (liveworkspace/docs/specs/002-architecture/integrating-an-app.md "Hidden in some
+ *  places"): a site's header, the site switcher on its logo and its footer, each with its phone form, and every other
+ *  list there is. A filter or picker inside a header is `elsewhere`: it chooses what the page shows. */
+export const LIST_PLACES = ['header', 'switcher', 'footer', 'elsewhere'] as const;
+export type ListPlace = (typeof LIST_PLACES)[number];
+
+/** The apps kept out of some places on staging and in production, and which: the one switch for it. Such an app works in
+ *  full and every other place lists it. Showing livesites in these three is this row's removal. */
+export const HIDDEN_PLACES: Partial<Record<SiteId, readonly ListPlace[]>> = {
+  'livesites.app': ['header', 'switcher', 'footer'],
+};
 
 /** The environment a build or Worker is for: `NEXT_PUBLIC_DEPLOY_ENV` (a site's build) or `DEPLOY_ENV` (a Worker's
  *  bundle, where the bundler defines it), both set by deploy-group.mjs; unset in a local stack and a fork's deploy. */
@@ -194,22 +201,28 @@ const DEPLOY_ENV =
     ? (process.env.NEXT_PUBLIC_DEPLOY_ENV ?? process.env.DEPLOY_ENV)
     : undefined;
 
-/** Whether `site` is held out of the lists in `environment` (staging and production: those in UNLISTED_APPS). */
-export function heldIn(site: Pick<Site, 'id'>, environment: string | undefined): boolean {
-  return (environment === 'production' || environment === 'staging') && UNLISTED_APPS.has(site.id);
+/** Whether `site` is kept out of `place`'s list in `environment` (staging and production alone: a local stack and a
+ *  fork hide nothing). */
+export function heldIn(
+  site: Pick<Site, 'id'>,
+  place: ListPlace,
+  environment: string | undefined,
+): boolean {
+  return (
+    (environment === 'production' || environment === 'staging') &&
+    (HIDDEN_PLACES[site.id]?.includes(place) ?? false)
+  );
 }
 
-/** The apps a list people see shows: APP_SITES less those held in this build's environment. Every list a person sees
- *  reads this; everything else (token audiences, routing, an app's own brand) keeps APP_SITES, so a held app still
- *  works in full on its own address. */
-/** The apps a list people see shows in `environment` (a Worker's, which has no build var: accounts' `ENVIRONMENT`). */
-export function listedAppSitesIn(environment: string | undefined): readonly Site[] {
-  return APP_SITES.filter((site) => !heldIn(site, environment));
+/** The apps the list at `place` shows, in APP_SITES' order. `environment` is this build's; a Worker, which has no build
+ *  var, hands in its own (accounts' `ENVIRONMENT`). Every list a person sees reads this, `listedAppNames` or
+ *  `isListedApp`; everything else (token audiences, routing, an app's own brand) keeps APP_SITES. */
+export function listedAppSites(
+  place: ListPlace,
+  environment: string | undefined = DEPLOY_ENV,
+): readonly Site[] {
+  return APP_SITES.filter((site) => !heldIn(site, place, environment));
 }
-
-export const LISTED_APP_SITES: readonly Site[] = APP_SITES.filter(
-  (site) => !heldIn(site, DEPLOY_ENV),
-);
 
 // Apps registered with every platform service but not launched (liveworkspace/docs/specs/002-architecture/
 // integrating-an-app.md "Registered before launch"): accounts, the index, media and telemetry accept them, and no list a
@@ -508,20 +521,23 @@ export const APP_NAMES = (Object.keys(APP_ITEMS) as AppName[]).filter((app) =>
   APP_SITES.some((site) => site.id === APP_ITEMS[app].site),
 );
 
-/** The apps a list people see names: APP_NAMES less those held in this build's environment (UNLISTED_APPS).
- *  Every list a person sees reads this; routing and isAppName keep APP_NAMES, so a held app still works. */
-export const LISTED_APP_NAMES: readonly AppName[] = APP_NAMES.filter(
-  (app) => !heldIn({ id: APP_ITEMS[app].site }, DEPLOY_ENV),
-);
+/** The apps the list at `place` shows, by name (listedAppSites). */
+export function listedAppNames(
+  place: ListPlace,
+  environment: string | undefined = DEPLOY_ENV,
+): readonly AppName[] {
+  return APP_NAMES.filter((app) => !heldIn({ id: APP_ITEMS[app].site }, place, environment));
+}
 
-/** Whether an app (by its site id or its name) shows in the lists people see in this build's environment. A list
- *  that keeps its own rows (the welcome's apps, the Community's menus) filters through this. */
+/** Whether an app (by its site id or its name) shows in the list at `place`. A list that keeps its own rows (the
+ *  welcome's apps, the Community's menus) filters through this. */
 export function isListedApp(
   app: SiteId | AppName,
+  place: ListPlace,
   environment: string | undefined = DEPLOY_ENV,
 ): boolean {
   const id = (Object.hasOwn(APP_ITEMS, app) ? APP_ITEMS[app as AppName].site : app) as SiteId;
-  return !heldIn({ id }, environment);
+  return !heldIn({ id }, place, environment);
 }
 
 /** Whether `value` names a listed app (one of APP_NAMES). A held app is not one until launch, so an address that

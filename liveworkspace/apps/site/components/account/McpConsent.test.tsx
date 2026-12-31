@@ -80,7 +80,7 @@ describe('McpConsent', () => {
     expect(tracked).toHaveBeenCalledWith('MCP');
   });
 
-  // An app held out of the lists until its launch (UNLISTED_APPS) is still served, so it is offered here: left off, it
+  // An app hidden in some places (HIDDEN_PLACES) is still served, so it is offered here: left off, it
   // is refused to every connection with no way to allow it (Work Tracker 2100).
   it.each(['production', 'staging'])('offers every app the MCP serves in %s too', async (env) => {
     vi.stubEnv('NEXT_PUBLIC_DEPLOY_ENV', env);

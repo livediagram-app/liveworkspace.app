@@ -51,7 +51,7 @@ export function Apps() {
         </p>
 
         <div className="mt-14 flex flex-col gap-8 sm:gap-10">
-          {listedApps().map((app, i) => {
+          {listedApps('elsewhere').map((app, i) => {
             const site = app.name;
             const mirrored = i % 2 === 1;
             return (

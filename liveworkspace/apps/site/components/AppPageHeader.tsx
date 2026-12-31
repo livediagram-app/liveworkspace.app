@@ -65,7 +65,7 @@ export function AppPageHeader({
 }) {
   // Null while prerendered and on liveworkspace.app.
   const host = useSyncExternalStore(noChange, pageApp, () => null);
-  const listed = app ? listedApps().find((a) => a.id === siteOfApp(app).id) : undefined;
+  const listed = app ? listedApps('header').find((a) => a.id === siteOfApp(app).id) : undefined;
   return (
     <header
       {...{ [`data-${marker}-header`]: '' }}

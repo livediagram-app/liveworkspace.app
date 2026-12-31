@@ -27,7 +27,7 @@ const SECTION_TITLE = 'text-sm font-semibold text-slate-900 dark:text-slate-100'
 const SECTION_TEXT = 'mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400';
 
 export default function GoodbyePage() {
-  const apps = listedApps();
+  const apps = listedApps('elsewhere');
   return (
     <AccountPage alone>
       <AccountCard narrow>

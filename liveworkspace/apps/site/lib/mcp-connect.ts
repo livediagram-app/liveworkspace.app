@@ -19,7 +19,7 @@ const MAKES: Record<McpApp, string> = {
   livesites: 'Websites',
 };
 
-/** The apps the consent page offers: every app the MCP serves, one unlisted until launch included. An app left out here
+/** The apps the consent page offers: every app the MCP serves, one hidden from other lists included. An app left out here
  *  would be refused to every connection with no way to allow it. */
 export const MCP_APPS = SERVED_APPS.map((app) => ({ app, makes: MAKES[app] }));
 
