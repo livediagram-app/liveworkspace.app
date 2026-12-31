@@ -2,7 +2,8 @@
 // (docs/specs/030-knowledgebase/editing.md "Cancel"). A picture or a drawing's shapes are the tab's own elements, not
 // part of the drafted writing, so dropping the writing alone left the ones added while editing loose on the saved page,
 // and left the rest where the draft's writing had pushed them. The elements added are the ones the draft's record names
-// (`TabDraft.made`): nothing that was on the page before is ever removed. Pure.
+// (`TabDraft.made`), and the ones taken off are kept whole in it (`TabDraft.taken`) and put back: a drawing cut and
+// pasted elsewhere is a copy added and its originals taken, so dropping the copy alone would lose it. Pure.
 import type { ArticleFlow, ArticleZoneBlock } from '@liveworkspace/article/article-flow';
 import { endpointPosition } from '@liveworkspace/element-model/geometry';
 import { withElementsMoved, zoneCanvasRect, zoneMemberIds } from './article-zones';
@@ -27,6 +28,25 @@ export function withMadeRemoved(elements: Element[], made: readonly string[]): E
     const [from, to] = [end(el.from), end(el.to)];
     return [from === el.from && to === el.to ? el : { ...el, from, to }];
   });
+}
+
+/** An element the page had before the draft and lost while it was edited, as the saved page had it; `after` names the
+ *  element it stood on top of (null: under everything), so it goes back at its own depth. */
+export type TakenElement = { element: Element; after: string | null };
+
+/** The elements with those in `taken` back, each just over the one it stood on, or on top once that one is gone. One
+ *  still there (an Undo brought it back) is left alone. The latest taken come first: what they stood on may be next. */
+export function withTakenBack(elements: Element[], taken: readonly TakenElement[]): Element[] {
+  const here = new Set(elements.map((el) => el.id));
+  const missing = taken.filter((t) => !here.has(t.element.id));
+  if (missing.length === 0) return elements;
+  const out = elements.slice();
+  for (const { element, after } of missing) {
+    const at = after === null ? -1 : out.findIndex((el) => el.id === after);
+    if (at < 0 && after !== null) out.push(element);
+    else out.splice(at + 1, 0, element);
+  }
+  return out;
 }
 
 // Under this (canvas px) a zone stands where, and is as big as, it was: rounding, not a change.

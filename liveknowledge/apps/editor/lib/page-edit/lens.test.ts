@@ -207,15 +207,41 @@ describe('elements added while editing', () => {
     expect(withDraftDiscarded(both)).toEqual(real);
   });
 
-  it('are not the ones moved, changed or taken away', () => {
+  it('are not the ones moved or changed', () => {
     const real = { ...page(), elements: [el('one'), el('two')] };
     const lifted = pageEditLens(real);
     for (const elements of [
       [{ ...el('one'), x: 9 }, el('two')],
-      [el('two')],
       [el('two'), el('one')],
     ] as Tab['elements'][])
       expect(holdsDraft(lowerPage(real, lifted, { ...lifted, elements }, writer()))).toBe(false);
+  });
+
+  it('stand beside the ones taken off, which Cancel puts back where they were', () => {
+    const real = { ...page(), elements: [el('one'), el('note', 'article-note'), el('two')] };
+    const having = (from: Tab, ...elements: Tab['elements']) =>
+      lowerPage(from, pageEditLens(from), { ...pageEditLens(from), elements }, writer());
+    const note = el('note', 'article-note');
+    // Deleted, with no word changed.
+    const deleted = having(real, el('one'), note);
+    expect(draftOf(deleted)!.record.taken).toEqual([{ element: el('two'), after: 'one' }]);
+    expect(withDraftDiscarded(deleted).elements.map((e) => e.id)).toEqual(['one', 'two', 'note']);
+    // Cut, pasted under a new id, then the other deleted from over the copy.
+    const pasted = having(having(real, note, el('two')), note, el('copy'), el('two'));
+    const both = having(pasted, note, el('copy'));
+    expect(draftOf(both)!.record).toMatchObject({
+      made: ['copy'],
+      taken: [
+        { element: { id: 'two' }, after: null },
+        { element: { id: 'one' }, after: null },
+      ],
+    });
+    expect(withDraftDiscarded(both).elements.map((e) => e.id)).toEqual(['one', 'two', 'note']);
+    // The copy taken off again leaves nothing to put back, and an Undo of the delete nothing at all.
+    expect(draftOf(having(pasted, note, el('two')))!.record.taken).toHaveLength(1);
+    const undone = having(deleted, el('one'), note, el('two'));
+    expect(draftOf(undone)!.record).not.toHaveProperty('taken');
+    expect(withDraftDiscarded(undone)).toEqual(real);
   });
 
   it('are kept as made on a page whose writing is gone', () => {

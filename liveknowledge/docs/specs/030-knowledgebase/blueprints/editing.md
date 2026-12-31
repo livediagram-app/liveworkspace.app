@@ -122,8 +122,15 @@ Room frames (`packages/api-schema/src/room-messages.ts`, presence: never ordered
   `DRAFT_MADE_MAX` (2,000). Adding one with no word changed makes the draft. They count as a change (`draftDiffers`) while
   one still stands on the page. `withDraftDiscarded` takes them off (`page-draft-elements.ts`), and moves the elements of each zone
   the draft and the saved writing both hold back to the saved place; Save only drops the names. Two people adding at the
-  same moment can lose one name: that element then stays on Cancel, and nothing else is ever removed. The daily upkeep
+  same moment can lose one name: that element then stays on Cancel. The daily upkeep
   drops a stale draft in SQL and leaves its elements.
+- `TabDraft.taken` keeps the page's own elements the edit took off (deleted, or cut), whole, where the saved writing had
+  them (`elementsAsPlaced`), with the element each stood on, the latest first. Taking one off with no word changed makes the
+  draft, and it counts as a change while it is gone. `withDraftDiscarded` puts them back last (`withTakenBack`). A cut drawing
+  pasted elsewhere is a copy under new ids: Cancel drops the copy and restores the originals. An Undo that brings one back
+  drops it from `taken` and never names it in `made`. Past `DRAFT_TAKEN_MAX` (1,000) or `DRAFT_TAKEN_CHARS` (250,000), the
+  record drops both lists and says `loose`: Cancel then leaves every element as it stands, so nothing pasted is lost. Their
+  pictures stay in `image_refs` while the draft does (`apps/api/src/db/tabs.ts`), so the sweep keeps them.
 - **The saved writing is what is stored outside `articles.draft`.** Every reader of a page's writing reads
   `savedArticlesOf` (Security and trust lists them).
 - **Created and Updated** (`page_authors`): a whole-tab save notes the writer only when the saved writing or the name
@@ -261,7 +268,7 @@ Room frames (`packages/api-schema/src/room-messages.ts`, presence: never ordered
 | entering edit and Save on a 5,000 word page under budget                                                             | `packages/document/src/page-draft.perf.test.ts`, `apps/editor/lib/page-edit/lens.perf.test.ts`                                                                                                                                                          |
 | lift and lower: the draft written, the saved flow untouched, no-op identity, a peer's save                           | `apps/editor/lib/page-edit/lens.test.ts`                                                                                                                                                                                                                |
 | Cancel's dirty check in the narrow view: a wide zone drawn narrow is no change, a real edit stores no narrow measure | `apps/editor/lib/page-edit/page-edit-dirty.test.ts`                                                                                                                                                                                                     |
-| Cancel takes off what was added while editing, and puts zones' elements back                                         | `packages/document/src/page-draft.test.ts`, `apps/editor/lib/page-edit/lens.test.ts`                                                                                                                                                                    |
+| Cancel takes off what was added while editing, and puts back what was taken off                                      | `packages/document/src/page-draft.test.ts`, `apps/editor/lib/page-edit/lens.test.ts`                                                                                                                                                                    |
 | the mode switch, the bar's states, Cancel's three cases, the keys                                                    | `apps/editor/components/page-edit/PageEditBar.test.tsx`, `lib/page-edit/page-edit-keys.test.ts`, the e2e                                                                                                                                                |
 | double-click to edit off the writing only, no pointer label; read-only writing selectable                            | `apps/editor/components/page-edit/useDoubleClickToEdit.test.tsx`, `apps/editor/components/canvas/article/read-mode-selection.test.ts`, `apps/editor/lib/page-surface/read-selection.test.ts`, `apps/editor/lib/article/article-clipboard-lists.test.ts` |
 | role gate: Editor edits, Participant and Viewer and a link read                                                      | `apps/editor/lib/page-edit/page-edit-roles.test.ts`, `apps/api/src/document-room.test.ts` "DocumentRoom page editing", `apps/api/src/routes/page-draft-route.test.ts`                                                                                   |
@@ -293,7 +300,7 @@ Rows D8 to D12 in [DEFAULTS.md](DEFAULTS.md).
 
 - **Objects placed in the writing** (pictures, charts, drawings, embeds) are the tab's elements, shared by the saved
   page and the draft: placing, moving or removing one in edit mode changes it for readers at once. Cancel takes off the ones
-  added and puts the rest back in their zones; one deleted, or changed inside its drawing, stays so. Drafting them
+  added, puts back the ones deleted or cut, and returns the rest to their zones; one changed inside its drawing stays so. Drafting them
   means copying a zone's elements into the draft and swapping them on Save (zone membership is by position,
   `zoneCanvasRect`). The writing around them is drafted.
 - **Version history records draft autosaves too**: the idle version trigger (versions/version-schema.ts) compares
