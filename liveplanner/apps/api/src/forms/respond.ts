@@ -42,6 +42,7 @@ import { relay } from '../routes/item-route-kit';
 import type { PlanRouteContext } from '../routes/context';
 import { reportServerEvent } from '../server-telemetry';
 import { destinationBoards, readFormTab } from './form-tab';
+import { inCurrentRound } from './form-rounds';
 import { isTaken } from '../plan-room/taken-writes';
 import { sentResponse, sheetThere, writeResponseRow } from './sheet-response';
 
@@ -254,6 +255,7 @@ export async function respond(
       projectId: doc.id,
       sheet: form.sheet,
       form,
+      formNow: () => inCurrentRound(env, link, form),
       answers: checked.answers,
       number,
       preview,
@@ -295,9 +297,9 @@ export async function respond(
 
   // The card the item store would make, checked before a number is taken: a form whose answers make no valid card
   // (it should never happen: the answers were checked) refuses the response rather than burning a number.
-  const cardFor = (n: number) => {
+  const cardFor = (n: number, as: FormDefinition = form) => {
     const card = responseCard(
-      form,
+      as,
       tab.id,
       checked.answers,
       type,
@@ -321,8 +323,9 @@ export async function respond(
 
   const number = await claimNumber(ctx, code, form, now, preview, monthly);
   if (number instanceof Response) return number;
-  const create = cardFor(number);
-  // Only the title's number differs from the first, so the check holds.
+  // Its round is the form's current one now, at the write, whatever it was when the form was read.
+  const create = cardFor(number, await inCurrentRound(env, link, form));
+  // Only the title's number and the round differ from the first, so the check holds.
   const made = await createMany(
     ctx,
     { projectId: doc.id, owner: formPerson(code, form).id },

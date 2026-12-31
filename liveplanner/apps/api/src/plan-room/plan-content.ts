@@ -16,6 +16,7 @@ export {
   insertItemRowsStatements,
   readContentTabRows,
   remapTabDataLinks,
+  withoutRoundsData,
   resendPlanTab,
   sheetRefsOfData,
 } from './plan-copy';
