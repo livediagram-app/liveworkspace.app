@@ -17,13 +17,14 @@ Derived from [Hosting](../hosting.md) and [Abuse](../abuse.md) "Reporting a site
 | `src/headers.ts`       | `securityHeaders(site, free)`: CSP, HSTS on custom domains only, and the rest                                                                                             |
 | `src/pages.ts`         | No Site Here, Not Published, Not Available, Report This Site, Thanks, and their `/_host/host.css`                                                                         |
 | `src/report.ts`        | Reads the report form's `POST` and forwards it to the api                                                                                                                 |
-| `src/api.ts`           | `postToApi`: a post to the livesites api with the visitor's address, by the binding or `API_ORIGIN`                                                                       |
+| `src/api.ts`           | `getFromApi`; `postToApi`: a post to the livesites api with the visitor's address, by the binding or `API_ORIGIN`                                                                       |
 | `src/host-files.ts`    | `readHostFile`: a build's `_host/<name>.json`, never served                                                                                                               |
 | `src/form-post.ts`     | What both forms' posts share: the capped body, the answer, the return path, the honeypot and time trap, and `toCheck`                                                     |
 | `src/forms.ts`         | `POST /_form/<code>`: the build's forms, honeypot, time trap, then a kept check; `deliverForm` checks the token and passes the answers to liveplanner                     |
 | `src/contact.ts`       | `POST /_contact/<section id>`: the same for a Contact form; `deliverContact` passes the answers and token to the api                                                      |
 | `src/challenge.ts`     | The check page and its expired page, their policy and script, `siteKeyOf`, `checkFormToken`                                                                               |
 | `src/check.ts`         | `keepCheck` (KV `check:<id>`, 10 minutes, per-network limit), `answerCheck` (the page, its files, its post: take once, the way back, deliver)                             |
+| `src/site-file.ts`     | `/_file/<code>[/still]`: asks the api what a file's site link opens, and answers its name or picture |
 | `src/content-types.ts` | Extension to content type                                                                                                                                                 |
 
 ## Bindings
@@ -55,7 +56,7 @@ has one. Free addresses arrive from the router's `HOST` binding. `workers_dev = 
   The request is handled with `/live/<name>` off its path and off a same-host `Referer` (a `Referer` on another path
   is dropped), and its answer goes through `underPrefix`. Every other request is a custom domain at its root.
 - `underPrefix` prefixes a value that starts with `/` and not `//`: in `text/html` through `HTMLRewriter` (`href`,
-  `src`, `action`, `formaction`, `poster`, `data`, `xlink:href`, `data-docs-search`, `data-docs-root`; `srcset` and
+  `src`, `action`, `formaction`, `poster`, `data`, `xlink:href`, `data-docs-search`, `data-docs-root`, `data-ask`; `srcset` and
   `imagesrcset` per candidate; `url()` in `style` attributes and `<style>` text), in `text/css` every `url()`, and a
   root-path `Location`. A body it changes drops `Content-Length`; a `304`, a `HEAD` and any other type pass as they
   are.
@@ -71,6 +72,10 @@ has one. Free addresses arrive from the router's `HOST` binding. `workers_dev = 
 - A picture is served only at the widths a build names (480, 768, 1080, 1440, 1920) or its own; any other is a 404,
   so nobody can make the host resize to arbitrary sizes. AVIF, else WebP, by `Accept` (`Vary: Accept`); SVG and GIF
   as they are; a picture Images can't read is served as uploaded.
+- `/_file/<code>[/still][?tab=]` (code `[A-Za-z0-9_-]{1,128}`, tab `[A-Za-z0-9_.:-]{1,128}`): on a live site,
+  `GET /api/site-file/<siteId>/<code>[/still][?tab=]`. The name is passed on as `{ name }` or `{ gone: true }`, `no-store`;
+  the still only when its type is an image's, `public, max-age=30`, under a policy of its own. Anything else is `404`, or
+  `503` when the api gave no answer. `site-file.test.ts`.
 - The report path answers on every address whatever the site's state, so a taken-down site can still be reported.
 - The report form posts `reason`, `note`, `email` and a hidden `host`; the host adds nothing else and forwards it as
   JSON to `POST /api/site-reports` with the visitor's `CF-Connecting-IP`, then answers the Thanks page (`303` to

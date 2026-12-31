@@ -958,7 +958,9 @@ level, tabId, expiry, expiresAt, createdAt, public}`. Managing them needs the ow
   everyone the same, whoever they are; no Shared entry, no notice and no visit in the History; closed while the item has
   a share password or a sign-in rule. Its grant carries `site: true`, which the item's app reads as it reads a Community
   post's: comments, their authors and the people on actions leave on the server, the realtime room refuses it, and it
-  copies nothing. `GET /share/:code` answers its `siteId`, so a publish can tell the site's own link from any other. The
+  copies nothing. `GET /share/:code` answers its `siteId`, so a publish can tell the site's own link from any other, and is a 404 once the
+  item is archived. `GET /items/:id` through one answers `site: true` and no `publicCode`, so its preview is drawn for a
+  website's visitor ([previews.md](../006-media/previews.md) "A site's link"). The
   Share dialog lists it as **On a Website**, with Revoke, which takes the file off the site at once.
 - `GET /items/:id/community`: where the item and the caller stand for the Community, for the item's app to decide by
   ([community.md](../007-community/community.md#who-may-publish-edit-and-remove)): `{joined, admin, space, spaceName,

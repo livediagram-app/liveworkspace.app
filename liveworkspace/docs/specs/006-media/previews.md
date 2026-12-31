@@ -114,6 +114,13 @@ is answered `429 { error: 'rate_limited' }` with `Retry-After`, `no-store`, what
 visitor to the index beside its own key (`INDEX_KEY_MEDIA`): the connection's address, or, on a call over a service
 binding that carries none, the one the calling Worker names.
 
+**A site's link** ([one-explorer-contracts.md](../004-index/one-explorer-contracts.md) "A site's link") draws the file as a
+website's visitor may see it, at every door that takes the code: the redacted drawing a Community post's link gets, with no
+comment, comment count or marker, vote or person. The index has already said the link opens, so its app is asked only
+when the drawing is stale. It is kept apart (`site-<tab>.svg`) and is `public, max-age=30`, no stale window, so it goes
+soon after its owner presses Stop Sharing. `image.svg` tells the two reasons for no picture apart for such a link:
+`204` when there is nothing to draw, `404` when the tab is gone.
+
 ### `GET /api/previews/share/:code/image.png`
 
 The share card: the same drawing, behind the same gate, fitted onto 1200 x 630 with a 48 px margin, grown at most
@@ -213,7 +220,7 @@ ids never contain a slash, so the two never meet. The only listing is an item's 
 the item's previews (`deleteItemPreviews`).
 
 ```
-previews/<app>/<itemId>/<view>-<tab>[-<appearance>].svg   view: full | public; tab: first | <tabId>;
+previews/<app>/<itemId>/<view>-<tab>[-<appearance>].svg   view: full | public | site; tab: first | <tabId>;
                                                        appearance: light | dark, when the reader asked for one
 previews/<app>/<itemId>/<view>-<tab>.png   the share card drawn from the SVG beside it
 ```
@@ -245,7 +252,7 @@ list and its pictures always agree.
 Each app answers one door in the shared kit (`@liveworkspace/index-app`, `handleInternalItems`):
 
 ```
-GET <app>/api/internal/items/:id/export?format=svg[&tab=<tabId>][&code=<public link code>][&appearance=light|dark]
+GET <app>/api/internal/items/:id/export?format=svg[&tab=<tabId>][&code=<public link code>][&site=1][&appearance=light|dark]
 GET <app>/api/internal/items/:id/export?format=file
 Authorization: Bearer <INDEX_KEY, MEDIA_KEY or DRIVE_KEY>
 If-None-Match: "<version>"            optional
@@ -263,7 +270,9 @@ If-None-Match: "<version>"            optional
 | `304`  | `If-None-Match` is the current version: unchanged, not drawn                              |
 | `404`  | no such item or tab, or a link the app shows nothing through                              |
 
-The app supplies `handlers.export(itemId, { format, tabId, code, appearance, ifVersion })`. `appearance` is the
+The app supplies `handlers.export(itemId, { format, tabId, code, site, appearance, ifVersion })`. `site` (`&site=1`) asks
+for the redacted drawing a website's visitor may see; the door says it drew that with `X-Preview-View: site`, and the
+service takes no drawing without it, so an app that predates it is never shown unredacted. `appearance` is the
 reader's (`null` when none was asked, and for `file`); any other value is a `400`. It is answered in the item's Durable
 Object, where the content is: no cache, no bucket, no card. It takes the app's `INDEX_KEY` (the index), `MEDIA_KEY`
 (this service) or `DRIVE_KEY` (the Drive mirror, which also opens the import door and nothing else,

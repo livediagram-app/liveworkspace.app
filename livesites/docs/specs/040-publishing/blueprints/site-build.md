@@ -53,6 +53,10 @@ path), `manifest` (`BuildManifest`), `problems` (`BuildProblem[]`; non-empty mea
 `fontBytes`, `imageCount`, `imageBytesPhone`, `lcp` (`{ kind: 'image' | 'text', ref }`), `vitals`), `fingerprints`,
 `images` (the `sha`s used), `fonts` (the `sha`s used), `frameOrigins` (every page's frames together), `totalBytes`.
 A page's own frames are on its file (`BuildFile.frames`).
+Nothing of one of our own files is in any built file: its words are the typed title or `fileWords(app)`, its still an `<img
+data-still>` of `/_file/<code>/still` (`fileStillPath`), kept as written by `rewritePictures` and never in `images`, and
+its `data-ask` (`fileAskPath`) is what the script reads. `media/own-files.test.ts` builds every layout, Loads and Opens and
+looks for the name, tab name and picture in every file.
 
 `hash` is the first 10 hex characters of the body's SHA-256 (`crypto.subtle`, so `buildSite` is `async`). The
 stylesheets' names carry it (`site.<hash>.css`, `page.<hash>.css`; two pages with the same own rules share one).

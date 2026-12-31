@@ -180,6 +180,12 @@ and still never verified, so a domain that went Live or was replaced during the 
 
 - `POST /api/site-reports` (public, `REPORT_RATE_LIMITER` per network: 5 an hour, kept in the registry): form or JSON
   `{ host, reason, note?, email? }`. Always `204` (or a thank-you page for a form post) so it reveals nothing.
+- `GET /api/site-file/:siteId/:code[/still][?tab=]` (public, `src/publish/site-file.ts`, `WRITE_RATE_LIMITER` keyed
+  `site-file:<network>`): what a file's site link opens now, asked of the index as nobody (the index counts no wrong code
+  against a page's visitor; this door's own limit bounds them). `{ name }`, or `{ gone: true }` for the index's 401, 403,
+  404 or 410, a link of another site or level, or a tab out of reach; `503` for any other failure, `429` over the limit.
+  A link held to one tab also asks the previews service whether the tab is still there. `/still` answers
+  the previews service's `image.svg` for the link, over `STILL_SVG_MAX` (500 KB) its `image.png`; `404` when gone or with nothing to draw.
 - `POST /api/site-reports` and `/api/moderation/*` are answered before identity in `src/index.ts`, beside the
   other doors that carry no person.
 - `POST /api/moderation/sites/<siteId>` with `Authorization: Bearer <MODERATION_TOKEN>` and `{ action: 'hold' |

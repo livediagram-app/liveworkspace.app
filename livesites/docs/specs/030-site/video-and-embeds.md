@@ -21,8 +21,9 @@ Maps are on hold (they cost money): there is no map, and nothing here offers one
   video file.
 - `embed`, one of:
   - a **website**, `{ kind: 'web', url, title?, poster?, load?, button?, bar?, own?, large? }`;
-  - a **file**, `{ kind: 'file', app, itemId, code, title?, tab?, poster?, load?, bar?, own?, large? }`. `code` is its site
-    link's (below), never an editing link's;
+  - a **file**, `{ kind: 'file', app, itemId, code, title?, name?, tab?, poster?, load?, bar?, own?, large? }`. `code` is its
+    site link's (below), never an editing link's. `title` is only ever what a person typed for it. `name` and `poster` are
+    the file's own, kept for the editor's drawing alone: a build never reads them ("What the page carries of a file");
   - a **link card**, `{ kind: 'card', url, title?, line?, poster?, own? }`, for a website that refuses to be embedded and
     for a livehuddle Space.
 - `mediaHeight`: an embed's height in px, 160 to 1600. It may differ at Tablet and Phone, as any look may; absent, the
@@ -94,7 +95,8 @@ is open, because the realtime room carries comments and presence, which a site's
   is told when they add it, and again at a publish.
 - **Gone.** A file that is deleted, archived, or no longer shared opens nothing. At a publish the page is built with
   the message in its place; on a live page the app's frame says so to the page, which shows it: "This isn't available
-  any more", "What was here has been moved or is no longer shared." No name and no picture of the file stays with it.
+  any more", "What was here has been moved or is no longer shared." No name and no picture of the file stays with it. A
+  live page finds out the next time it is loaded, with no press and no publish ("What the page carries of a file").
 - **At a publish** every file's link is asked for again. One that is not a site link for that same file at the view
   level stops the publish ("The link to Launch Plan isn't one for this site. Choose the file again."), so an editing
   link can never reach a page, whoever wrote the site's data.
@@ -103,10 +105,45 @@ is open, because the realtime room carries comments and presence, which a site's
 - **Taking an embed off a page** leaves its link in the file's Share, as On a Website, since another page may use it.
   Stop Sharing ends it.
 
+### What the page carries of a file
+
+A published page is a set of files that stays as it was built, so it carries **nothing of the file itself**: only the
+app's name ("A plan from liveplanner"), the title a person typed for it, if they did, and the site link's code. The
+file's name and its still picture are asked for as the visitor gets near, at the site's own address:
+
+| Address                 | Answers                                                                                                           |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `/_file/<code>`         | `{ "name": "Launch Plan" }`, or `{ "gone": true }`. `no-store`                                                      |
+| `/_file/<code>/still`   | The file's picture now, or `404`. `public, max-age=30`; anything but a picture is `no-store`                        |
+
+Both take `?tab=<id>` when one tab was chosen. The host passes them to the livesites api (`GET /api/site-file`), which
+asks the index what the link opens **each time**. It is **gone** unless the link is this very site's, at the view level,
+to a file that is there: never made, stopped, another site's, an editing link, a deleted or archived file, a password or
+a sign-in rule added since, and a tab the link no longer reaches (moved to another tab, or the tab deleted) all give the
+one same answer, so nothing can be told from it or listed with it. A link opened up to every tab still reaches the tab chosen.
+
+- **The picture** is the platform's preview of the file as a site's visitor may see it
+  ([Previews](../../../../liveworkspace/docs/specs/006-media/previews.md) "A site's link"): no comment, comment count or
+  marker, vote or person. It is never copied into the site's pictures. One over 500 KB is sent as the file's share card
+  instead, so a page of photographs costs a visitor no more than a picture.
+- **The script** asks `/_file/<code>` once for each embed as it comes within 400 px, in every layout and with every Loads and
+  Opens, on free addresses too. On `gone` it shows the message in the embed's place, and takes the link off any button
+  beside it. A name goes where "A plan from liveplanner" stood, unless a title was typed.
+- **Not reached is not gone.** When the app, the index or the network is slow, failing or over a limit, the page keeps its
+  quiet cover and its link to open the file, and says nothing about it.
+- **Without script** the picture shows while the file is shared, and nothing in its place after. The words stay the
+  app's, and the link opens the app's own page, which says the file is no longer shared.
+- An owner's own picture and typed title are theirs, so they are in the page. They leave with the message all the same.
+- **What a cache can still hold.** The page's HTML never held the name or the picture, so no copy of it can. A browser may keep
+  the picture for 30 seconds after it was fetched, and nothing of ours keeps it at Cloudflare's edge. The name is never
+  kept. A tab that is open already keeps what it shows until it is loaded again. A tab deleted from inside a file is known
+  within about a minute, when the app tells the index of the change.
+- 300 of these a minute for one network; past that the page keeps its cover, as when the app can't be reached.
+
 ## What loads, and when
 
-Nothing is asked of YouTube, Vimeo or a website before a visitor presses. Every still is copied to the site at the
-publish and served from its own address, as pictures are.
+Nothing is asked of YouTube, Vimeo or a website before a visitor presses. Their stills are copied to the site at the
+publish and served from its own address, as pictures are. A file of ours is never copied ("What the page carries of a file").
 
 |                   | Before                                                              | Loads                                              |
 | ----------------- | ------------------------------------------------------------------- | -------------------------------------------------- |
@@ -119,7 +156,7 @@ In the Cover layout our own file waits for a press unless its owner chooses As I
 Shelf, or set to) is never loading: it keeps its cover, with no grey blocks.
 
 An owner may change Loads for an embed, never for a video: a video never plays by itself. One small script does it all
-(`site-build/src/media/script.ts`, about 7 KB, 3 KB gzipped), on a page that has one and no other. Without script every video and
+(`site-build/src/media/script.ts`, about 8 KB, under 3.5 KB gzipped), on a page that has one and no other. Without script every video and
 embed is a link that opens in a new tab.
 
 ### Free addresses
@@ -221,7 +258,8 @@ warns; on a live page YouTube's and Vimeo's players say so by message. A YouTube
 
 - A play control is a link that becomes a button where it plays in place: Enter and Space both press it. Its name is
   "Play <title>", with "opens in a new tab" where it does.
-- Every frame has a `title`: the film's or the embed's. A missing one warns at a publish.
+- Every frame has a `title`: the film's or the embed's. A missing one warns at a publish, except a file's, whose name
+  is asked for.
 - Focus goes to the player as it opens in place. Opens Large is a modal `<dialog>` whose focus stays on Close, since a
   player that held it would keep Escape to itself: Escape and Close shut it and put focus back.
 - Tabs are a `tablist` with arrow keys. The gone message is a `status`.
@@ -233,6 +271,8 @@ warns; on a live page YouTube's and Vimeo's players say so by message. A YouTube
   Cancel and Add Video.
 - **Add an Embed**: a web address with a row of what was found ("tablebell.example works inside your page."), "or", then
   **Choose One of My Files**, the platform's Embed File window. A pasted link to one of our own files is read as that file.
+- **A file's drawing** in the editor shows the name and picture it had when it was chosen, which only the site's own people
+  see. The Title field is empty until one is typed, with the file's name as its hint.
 - **Settings**, video: the still with its source, title and length, Replace and Remove; Title; Still Picture; When Played,
   In Place or Opens Large; a fold, Start, Captions and Length. Embed: what it is, Replace and Remove; Title; Loads; a
   website's button words; a file's Tabs; Name and Open Link; Height. A website also carries "This website may set its
