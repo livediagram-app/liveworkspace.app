@@ -8,6 +8,7 @@
 
 // The new-file sparkle, shared with the template picker's footer so
 // the two create-new surfaces can't drift.
+import { useEffect } from 'react';
 import { markRequestIntent } from '../request-access/request-intent';
 import { SparkleIcon } from '../palette/template-picker-icons';
 import {
@@ -28,6 +29,10 @@ const FolderIcon = lucideGlyph(lucideFolder, 16);
 const UnlinkIcon = lucideGlyph(lucideUnlink, 28);
 // The Sign In button's glyph, beside the Open Explorer folder.
 const SignInIcon = lucideGlyph(lucideLogIn, 16);
+
+/** What an embed tells the page it is in when its file can't be shown any more, so a published site can say so in its
+ *  own words (livesites/docs/specs/030-site/video-and-embeds.md "The states"). It names nothing about the file. */
+export const EMBED_GONE_MESSAGE = 'liveworkspace:embed-gone';
 
 const capitalised = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
@@ -101,6 +106,11 @@ export function NotFound({
   archived = null,
   requestAccess = null,
 }: NotFoundProps) {
+  const framed = embed || !!archived?.framed;
+  useEffect(() => {
+    if (framed && window.parent !== window)
+      window.parent.postMessage({ type: EMBED_GONE_MESSAGE }, '*');
+  }, [framed]);
   const asking = !embed && reason === 'missing' && requestAccess ? requestAccess : null;
   const shareHint = shareHintOf(reason, noun, asking !== null, !!signInHref);
   if (archived) return <ArchivedCard noun={noun} file={archived} onOpenExplorer={onOpenExplorer} />;

@@ -132,7 +132,8 @@ export async function exportImage(
   const env = room.requireEnv();
   const { meta, savedAt } = await readDocumentHead(env, documentId);
   if (!meta) return { status: 'not_found' };
-  let community = false;
+  // A website's visitor sees the same redacted drawing (previews.md "A site's link").
+  let community = query.site === true;
   if (query.code !== null) {
     const post = await readCommunityPost(env);
     if (post?.shareCode === query.code) {

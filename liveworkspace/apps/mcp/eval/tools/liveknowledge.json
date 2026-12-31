@@ -1320,7 +1320,7 @@
   {
     "name": "upload_image",
     "title": "Upload an image",
-    "description": "Add a picture to the image gallery of the space the knowledgebase is in (documentId), or else of the user’s own space, so an image element can show it. Use it to give what you build its subject’s own pictures (a product shot, a logo, a screenshot) that the person gave you or that you found and they may use: base64 in data, or a public https URL in url to fetch. PNG, JPEG, WebP or GIF, up to 10 MB; SVG is refused (render it to PNG first). Answers its id (for an image element’s imageId), size and gallery (where it went); the same bytes again answer the picture already there (deduped). It shows as Made by AI. A full gallery is refused; delete_image makes room.",
+    "description": "Add a picture to the image gallery of the space the knowledgebase is in (documentId), or else of the user’s own space, so an image element can show it. Use it to give what you build its subject’s own pictures (a product shot, a logo, a screenshot) that the person gave you or that you found and they may use: base64 in data, or a public https URL in url to fetch. PNG, JPEG, WebP or GIF, up to 10 MB, or an SVG, which is stored as a sharp PNG with its see-through background (size picks its pixels). Answers its id (for an image element’s imageId), size and gallery (where it went); the same bytes again answer the picture already there (deduped). It shows as Made by AI. A full gallery is refused; delete_image makes room.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1329,7 +1329,7 @@
           "type": "string"
         },
         "data": {
-          "description": "The picture’s bytes as base64, or as a data: URL (data:image/png;base64,...). Give data or url, not both.",
+          "description": "The picture’s bytes as base64, or as a data: URL (data:image/png;base64,...); an SVG may be its own text (<svg ...). Give data or url, not both.",
           "type": "string"
         },
         "url": {
@@ -1339,6 +1339,12 @@
         "name": {
           "description": "The name the gallery lists it by, such as \"Q3 revenue chart.png\". Default: the URL’s file name.",
           "type": "string"
+        },
+        "size": {
+          "description": "For an SVG: its PNG’s longest side in pixels. Default 1024.",
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 2048
         }
       },
       "$schema": "http://json-schema.org/draft-07/schema#"

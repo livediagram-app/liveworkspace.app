@@ -46,11 +46,16 @@ async function leftOf(avatar: Locator): Promise<number> {
   );
 }
 
-// Steer with an arrow held down for a moment, as a person walks.
-async function walkRight(page: Page): Promise<void> {
+// Steer with an arrow held down, as a person walks, until the other person sees the character move: how far it goes
+// in a set time depends on how busy the machine is.
+async function walkRightUntilSeen(page: Page, seen: Locator): Promise<void> {
+  const from = await leftOf(seen);
   await page.keyboard.down('ArrowRight');
-  await page.waitForTimeout(700);
-  await page.keyboard.up('ArrowRight');
+  try {
+    await expect.poll(() => leftOf(seen), { timeout: 10_000 }).toBeGreaterThan(from + 20);
+  } finally {
+    await page.keyboard.up('ArrowRight');
+  }
 }
 
 test('two people walk a Space and each sees the other move', async ({ page, browser, baseURL }) => {
@@ -94,18 +99,10 @@ test('two people walk a Space and each sees the other move', async ({ page, brow
   await expect(peer(guestPage)).toHaveCount(1, { timeout: 15_000 });
 
   // The owner walks right: the guest sees the owner's character move.
-  const ownerSeenAt = await leftOf(peer(guestPage));
-  await walkRight(ownerPage);
-  await expect
-    .poll(() => leftOf(peer(guestPage)), { timeout: 10_000 })
-    .toBeGreaterThan(ownerSeenAt + 20);
+  await walkRightUntilSeen(ownerPage, peer(guestPage));
 
   // And the other way round.
-  const guestSeenAt = await leftOf(peer(ownerPage));
-  await walkRight(guestPage);
-  await expect
-    .poll(() => leftOf(peer(ownerPage)), { timeout: 10_000 })
-    .toBeGreaterThan(guestSeenAt + 20);
+  await walkRightUntilSeen(guestPage, peer(ownerPage));
 
   // Each side as its person sees it, for the report.
   await ownerPage.screenshot({ path: test.info().outputPath('owner.png') });

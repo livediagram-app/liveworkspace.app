@@ -33,7 +33,6 @@ livedesign/packages/ui/src/appearance/useAppearance.ts	livediagram/packages/ui/s
 livedesign/packages/ui/src/browser-repair/index.ts	livediagram/packages/ui/src/browser-repair/index.ts	livedocuments/packages/ui/src/browser-repair/index.ts	livehuddle/packages/ui/src/browser-repair/index.ts	liveknowledge/packages/ui/src/browser-repair/index.ts	livesites/packages/ui/src/browser-repair/index.ts
 livedesign/packages/ui/src/icons/index.ts	livediagram/packages/ui/src/icons/index.ts	livedocuments/packages/ui/src/icons/index.ts	livehuddle/packages/ui/src/icons/index.ts	liveknowledge/packages/ui/src/icons/index.ts	liveplanner/packages/ui/src/icons/index.ts	livesites/packages/ui/src/icons/index.ts
 livediagram/apps/api/src/routes/document-shared-tabs-route.ts	livehuddle/apps/api/src/routes/document-shared-tabs-route.ts
-livediagram/apps/api/src/routes/share.ts	livehuddle/apps/api/src/routes/share.ts
 livediagram/apps/api/src/routes/tab-render-route.ts	liveknowledge/apps/api/src/routes/tab-render-route.ts
 livediagram/apps/editor/app/document/[id]/page.tsx	livedocuments/apps/editor/app/document/[id]/page.tsx	livehuddle/apps/editor/app/document/[id]/page.tsx	liveknowledge/apps/editor/app/document/[id]/page.tsx
 livediagram/apps/editor/app/document/[id]/room-refusal.ts	livehuddle/apps/editor/app/document/[id]/room-refusal.ts
@@ -51,7 +50,7 @@ livediagram/apps/editor/hooks/ui/useDocumentColours.ts	livedocuments/apps/editor
 livediagram/apps/editor/lib/add-to-document-targets.ts	livedocuments/apps/editor/lib/add-to-document-targets.ts	liveknowledge/apps/editor/lib/add-to-document-targets.ts
 livediagram/apps/editor/test/no-document-grants.ts	livedocuments/apps/editor/test/no-document-grants.ts	livehuddle/apps/editor/test/no-document-grants.ts	liveknowledge/apps/editor/test/no-document-grants.ts
 livediagram/apps/mcp/eval/bench/score.mjs	livedocuments/apps/mcp/eval/bench/score.mjs	liveknowledge/apps/mcp/eval/bench/score.mjs
-livediagram/apps/mcp/src/mcp-test-client.ts	livedocuments/apps/mcp/src/mcp-test-client.ts	liveknowledge/apps/mcp/src/mcp-test-client.ts
+livediagram/apps/mcp/src/mcp-test-client.ts	livedocuments/apps/mcp/src/mcp-test-client.ts
 livediagram/packages/agent-verbs/src/verbs/shared.ts	livedocuments/packages/agent-verbs/src/verbs/shared.ts	liveknowledge/packages/agent-verbs/src/verbs/shared.ts
 livediagram/packages/api-schema/src/responses.ts	livedocuments/packages/api-schema/src/responses.ts
 livediagram/packages/document-views/src/__fixtures__/golden-path.ts	livehuddle/packages/document-views/src/__fixtures__/golden-path.ts

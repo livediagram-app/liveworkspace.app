@@ -18,8 +18,7 @@ and sibling" below), and **Add Child** and **Add Sibling** buttons on the node's
 (after Edit text). The ghosts are the canvas's growth control on a mind node, so its quick-connect
 "+" ring no longer offers the two: the "+" on the side a ghost grows toward is gone, and the "+" on
 the other sides holds Duplicate alone. A free arrow, a freehand sketch or a loose text label is not
-how a map grows, so Arrow, Pencil and Text stay off a mind node's ring (they stay on every other
-element's ring). Each ghost and toolbar button names its shortcut in its hover card, and Add
+how a map grows, so Arrow, Pencil and Text stay off a mind node's ring. Each ghost and toolbar button names its shortcut in its hover card, and Add
 Sibling's also says that Shift+Enter starts a new line while typing, since that is the key someone
 reaching for Enter to break a line needs to find. Neither is offered on a locked node (growing
 re-lays the map) or to a Viewer. A Participant grows a map too, from Tab and Enter, the ghosts or
@@ -56,38 +55,16 @@ tapping alone, on a phone as on a desktop.
   outside the edge when that is clear, else across it off the middle so its resize grip stays free,
   else just inside it, tucked into a corner of that edge), never over another node, never over the
   selected node's own label, and with no connector. A ghost never covers the other ghost either.
-- **Fainter than real.** A ghost is a dashed outline over a faint wash with a "+" and its name
-  (Add Child, Add Sibling) in muted ink, its connector dashed and lighter than the map's own, so it
-  never reads as a node. Hovering or focusing it brings it up to the accent colour; pressing it
-  dips it. Light and dark have their own colours. Its name is left off when the ghost is too small
-  on screen to hold it.
-- **Easy to tap.** On a touch screen a ghost takes taps over at least 44 by 44 screen pixels
-  whatever the zoom: a full ghost over its own box, padded where the zoom shrinks it, and a chip
-  over a padded target.
-- **After a tap.** The new node is selected, with its ghosts. On a desktop, typing labels it
-  (type-to-edit), as after Tab. A touch screen has no keys to type ahead with, so a tap there opens
-  the new node's label editor and its on-screen keyboard; its ghosts stay, so the next tap commits
-  the label and adds the next node. A ghost pressed while the selected node's label is being typed
-  commits that label first, in the same way Tab does.
+- **The rest is every ghost's.** How a ghost looks, how it fades in, how it takes a tap, what a tap leaves ready to
+  type, and who sees one are the same on every diagram: [Next-item ghosts](../008-canvas/next-item-ghosts.md). A map's
+  are named Add Child and Add Sibling, and its ghost chip is always drawn, since on the canvas it is that growth's one
+  control.
 - **Keyboard.** The ghosts are buttons with names ("Add Child", "Add Sibling") but are not stops of
   their own in the canvas's keyboard walk: on a selected node Tab and Enter already do what they
   do, and the toolbar holds the same two buttons.
 
-**Only on this screen.** A ghost is drawn by the editor from the person's own selection and is never
-an element: it is never saved, never sent to collaborators (who see neither it nor the selection it
-comes from), and never in an export, a print, a thumbnail or a presented slide.
-
-**Who sees them.** Anyone who may grow the map, the toolbar's rule: an **Editor** and a
-**Participant**, on one selected mind node. Not a **Viewer**, nor anyone in the share view's
-read-only role, an embed or while presenting. Never:
-
-- on a locked node, a node on a locked or hidden layer, or on a locked tab;
-- with several elements selected, while the element menu is open, while a drag, resize or gesture
-  is under way, in paint mode, or while a tool that leaves every element inert is in hand
-  (Spotlight, Laser, the Magnifier, Isometric);
-- on a flowchart step or any other element: they are the mind node's alone, and every other
-  element's "+" ring is unchanged. An [org chart](org-chart.md)'s person nodes are mind nodes, so
-  they show ghosts too (a report and a peer), in the downward flow.
+An [org chart](org-chart.md)'s person nodes are mind nodes, so they show ghosts too (a report and a peer), in the
+downward flow.
 
 ## Why this is the gap
 

@@ -5,8 +5,8 @@
 // in the folder named (with this app's key, as the owner), and the new design's object writes it.
 import {
   accountsTeamReader,
+  createTeamAccess,
   importItemAs,
-  teamIdsOf,
   type ImportInput,
   type ImportResult,
 } from '@liveworkspace/index-app';
@@ -48,9 +48,12 @@ export function importDesignFileFor(
   );
 }
 
+const teamAccess = createTeamAccess();
+
 // The photo and model files the file's pages name, from the design it came from (docs/specs/031-photo/photo-store.md
 // "Copies, duplicates and links"): only those a tab of it still holds, and only while the new design's owner may read
-// that tab. None is no failure: the design lands, and the editor says which pages miss their files.
+// that tab, in a team's space as in their own (their teams asked of accounts now). None is no failure: the design
+// lands, and the editor says which pages miss their files.
 async function sourcePhotoFiles(
   env: Env,
   owner: string,
@@ -59,11 +62,16 @@ async function sourcePhotoFiles(
   const named = source.tabs.reduce((n, t) => n + t.ids.length, 0);
   const blobs: DesignCopy['blobs'] = [];
   try {
-    // The source may be in any space its new owner is in: which those are is accounts' word now, since no token of
-    // theirs is in hand here.
-    const read = accountsTeamReader(accountCredentials(env));
-    const teams = read ? teamIdsOf(await read(owner).catch(() => [])) : [];
-    const caller = { kind: 'delegate' as const, personId: owner, teams };
+    const teams = await teamAccess.teamsOf(
+      accountsTeamReader(accountCredentials(env)),
+      owner,
+      null,
+    );
+    const caller = {
+      kind: 'delegate' as const,
+      personId: owner,
+      teams: teams.map((t) => t.id),
+    };
     const outcome = await indexService.requestGrant(env, caller, source.designId, null);
     const grant = outcome.ok && levelAtLeast(outcome.grant.level, 'view') ? outcome.grant : null;
     for (const { from, to, ids } of grant ? source.tabs : []) {

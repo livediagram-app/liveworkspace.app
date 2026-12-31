@@ -66,6 +66,10 @@ export async function handleSiteReports(
     const label = REPORT_REASONS.find((r) => r.id === body.reason)?.label ?? String(body.reason);
     // The address as a person opens it (a free address's URL), never its internal key.
     const where = addressUrlOf(env, host);
+    // The websites its live pages show in a frame (abuse.md "Embedded websites"): what is reported may be one of them.
+    const frames = outcome.siteId
+      ? ((await registry.site(outcome.siteId))?.frameOrigins ?? [])
+      : [];
     waitUntil(
       sendThroughBinding(env.EMAIL, {
         from: env.EMAIL_FROM ?? 'livesites <hello@livesites.app>',
@@ -73,6 +77,8 @@ export async function handleSiteReports(
         subject: `Site report: ${label} on ${where}${outcome.held ? ' (put on hold)' : ''}`,
         html: `<p><strong>${xmlEscape(label)}</strong> on <strong>${xmlEscape(where)}</strong> (site ${xmlEscape(outcome.siteId ?? '')}).</p>${
           note ? `<p>${xmlEscape(note)}</p>` : ''
+        }${
+          frames.length ? `<p>It embeds: ${xmlEscape(frames.join(', '))}</p>` : ''
         }${email ? `<p>Reply to: ${xmlEscape(email)}</p>` : ''}${
           outcome.held
             ? '<p>The site was put on hold automatically. Restore or take it down through the moderation door.</p>'

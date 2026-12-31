@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   createComponent,
   createImage,
+  createShape,
   HERO_DEFAULT_CAPTION,
   PROCESS_MAX_STEPS,
   type Element,
@@ -58,6 +59,26 @@ describe('useWebComponentSetters (docs/specs/009-elements/web-components-and-no-
     const h = harness([p]);
     for (let i = 0; i < PROCESS_MAX_STEPS + 3; i++) h.setters.appendWebRowTo(p.id);
     expect((h.get(p.id) as ShapeElement).processSteps).toHaveLength(PROCESS_MAX_STEPS);
+  });
+
+  // docs/specs/008-canvas/next-item-ghosts.md "A concept graphic's ghosts": from its ghost a graphic grows by the row;
+  // from the toolbar the row fits inside its box.
+  it('appendWebRowTo grows a concept graphic by its row when asked, in one commit', () => {
+    const stack = createShape('layer-stack', 0, 0);
+    const rows = stack.conceptRows!.length;
+    const inside = harness([stack]);
+    inside.setters.appendWebRowTo(stack.id);
+    expect(inside.get(stack.id)).toMatchObject({ width: stack.width, height: stack.height });
+    const grown = harness([stack]);
+    grown.setters.appendWebRowTo(stack.id, { grow: true });
+    const after = grown.get(stack.id) as ShapeElement;
+    expect(after.conceptRows).toHaveLength(rows + 1);
+    expect(after.height).toBeCloseTo((stack.height * (rows + 1) + 6) / rows, 0);
+    expect({ x: after.x, y: after.y, width: after.width }).toEqual({
+      x: stack.x,
+      y: stack.y,
+      width: stack.width,
+    });
   });
 
   it('appendWebRowTo reports a row it adds even when the commit runs later, and nothing at the cap', () => {

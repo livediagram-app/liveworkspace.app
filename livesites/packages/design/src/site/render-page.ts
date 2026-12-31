@@ -19,6 +19,7 @@ import { designCss, designFillsIn, type SiteDesignFill } from './site-designs';
 import { animationCss, treeAnimates } from './animation';
 import { LINKED_ITEM_MARK } from './item-link';
 import { treeHasLogos } from './render-logo';
+import { treeHasMedia } from './render-media';
 import { atMost, baseCss, BASE_LAYER, ROOT_CLASS, sectionCss, textStylesCss } from './render-css';
 import { escapeHtml, renderSectionHtml, type RenderOptions } from './render-html';
 import { HOME_ROUTE } from './routes';
@@ -127,6 +128,7 @@ export function siteSharedCss(
     animation?: boolean;
     logos?: boolean;
     itemLinks?: boolean;
+    media?: boolean;
   },
 ): string {
   const dark = [
@@ -262,6 +264,7 @@ export function renderSitePage(
     animation: sections.some((s) => treeAnimates(sectionRoot(site, s))),
     logos: sections.some((s) => treeHasLogos(sectionRoot(site, s))),
     itemLinks: body.includes(LINKED_ITEM_MARK),
+    media: sections.some((s) => treeHasMedia(sectionRoot(site, s))),
   });
   const own: string[] = [];
   const kinds = new Set<ConnectedSectionKind>(post ? ['articles'] : []);

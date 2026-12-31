@@ -77,7 +77,8 @@ export async function handleProjectRoomRoutes(ctx: RouteContext): Promise<Respon
     if (away) return away;
     // In the Trash (trash.md): its owner's and team's grant says so, and no ticket is minted on it.
     if (grant.trashed) return projectTrashed();
-    if (await isCommunityCode(env, id, grant.shareCode)) return forbidden('community_link');
+    if (grant.site || (await isCommunityCode(env, id, grant.shareCode)))
+      return forbidden('community_link');
     const workbench = ctx.workbench ?? null;
     // The caller's own level, and the level the ticket admits at: view for a view-only ticket.
     const own = workbench ? capWorkbenchRole(grant.level, workbench.level) : grant.level;
@@ -153,7 +154,8 @@ export async function handleProjectRoomRoutes(ctx: RouteContext): Promise<Respon
     const linkCode = linkCodeOf(claims.sub);
     const shareCode = claims.link?.slice(0, 64) || linkCode;
     // The grant's own `link` claim names the code for a signed-in person who opened the link too.
-    if (await isCommunityCode(env, id, claims.link ?? linkCode)) return forbidden('community_link');
+    if (claims.site || (await isCommunityCode(env, id, claims.link ?? linkCode)))
+      return forbidden('community_link');
     const forwarded = new Request(request);
     // Every trust header is stamped UNCONDITIONALLY: `new Request` copies the client's own headers, and the room
     // believes whatever arrives under these names (room-session.ts).

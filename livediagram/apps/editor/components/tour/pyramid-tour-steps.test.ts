@@ -44,7 +44,9 @@ describe('pyramidTourSteps', () => {
     const sel = (id: string) => steps.find((s) => s.id === id)!.selector!(api());
     expect(sel('edit')).toBe('[data-element-id="py"] [data-concept-row="0"]');
     expect(sel('colours')).toBe('[data-element-id="py"] [data-concept-row="2"]');
-    expect(sel('add')).toBe('[data-quick-ring] button[aria-label="Add Tier"]');
+    expect(sel('add')).toBe(
+      '[data-next-ghost][aria-label="Add Tier"], [data-quick-ring] button[aria-label="Add Tier"]',
+    );
   });
 
   it('builds a pyramid up from its base, and an inverted one down from its top', () => {

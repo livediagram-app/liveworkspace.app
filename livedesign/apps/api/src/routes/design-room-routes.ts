@@ -76,7 +76,8 @@ export async function handleDesignRoomRoutes(ctx: RouteContext): Promise<Respons
     if (away) return away;
     // A design in the Trash opens no room (docs/specs/013-workspace/trash.md): its owner and team are told why.
     if (grant.trashed) return designTrashed();
-    if (await isCommunityCode(env, id, grant.shareCode)) return forbidden('community_link');
+    if (grant.site || (await isCommunityCode(env, id, grant.shareCode)))
+      return forbidden('community_link');
     const workbench = ctx.workbench ?? null;
     // The caller's own level, and the level the ticket admits at: view for a view-only ticket.
     const own = workbench ? capWorkbenchRole(grant.level, workbench.level) : grant.level;
@@ -152,7 +153,8 @@ export async function handleDesignRoomRoutes(ctx: RouteContext): Promise<Respons
     const linkCode = linkCodeOf(claims.sub);
     const shareCode = claims.link?.slice(0, 64) || linkCode;
     // The grant's own `link` claim names the post's code for a signed-in person who opened it too.
-    if (await isCommunityCode(env, id, shareCode)) return forbidden('community_link');
+    if (claims.site || (await isCommunityCode(env, id, shareCode)))
+      return forbidden('community_link');
     const forwarded = new Request(request);
     // Every trust header is stamped UNCONDITIONALLY: `new Request` copies the client's own headers, and the room
     // believes whatever arrives under these names (room-session.ts).

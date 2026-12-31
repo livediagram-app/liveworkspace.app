@@ -27,6 +27,8 @@ export type PreviewItem = {
   tabId: string | null;
   // The public link (a Community post's) the caller reaches it through, when that is their only way in.
   publicCode: string | null;
+  // Reached through a website's link (previews.md "A site's link"): drawn with no comments and nobody named.
+  site: boolean;
 };
 
 // The visitor's network has tried too many wrong share codes or passwords: how long the index asks them to wait.
@@ -77,6 +79,7 @@ function previewItem(
   item: ItemRead['item'],
   tabId: string | null,
   publicCode: string | null,
+  site: boolean,
 ): PreviewItem | 'denied' {
   if (!isApp(item.app)) return 'denied';
   return {
@@ -87,6 +90,7 @@ function previewItem(
     empty: item.summary?.empty === true,
     tabId,
     publicCode,
+    site,
   };
 }
 
@@ -104,7 +108,7 @@ export async function reachItem(env: Env, request: Request, id: string): Promise
   const answer = await ask<ItemRead>(env, `/items/${encodeURIComponent(id)}`, headers);
   if ('refused' in answer) return answer.refused;
   const { read } = answer;
-  return previewItem(read.item, read.tabId ?? null, read.publicCode ?? null);
+  return previewItem(read.item, read.tabId ?? null, read.publicCode ?? null, read.site === true);
 }
 
 // What a share link shows someone with nothing but its code: an anonymous resolve, so nothing is recorded for
@@ -118,5 +122,10 @@ export async function reachLink(env: Env, request: Request, code: string): Promi
   );
   if ('refused' in answer) return answer.refused;
   const resolved = answer.read;
-  return previewItem(resolved.item, resolved.tabId, resolved.public ? code : null);
+  return previewItem(
+    resolved.item,
+    resolved.tabId,
+    resolved.public ? code : null,
+    resolved.siteId !== undefined,
+  );
 }

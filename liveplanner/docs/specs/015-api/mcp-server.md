@@ -297,10 +297,10 @@ liveplanner keeps the pictures of its cards (Image fields, Several Images fields
 liveworkspace's media service, in their uploader's gallery, and an agent adds them as the card panel does (the owner's
 ask, 2026-11-11): first the picture, then the card.
 
-- **`upload_image`** (write, `openWorldHint: true` for its `url`): `{ projectId, data?, url?, name? }`, exactly one of
+- **`upload_image`** (write, `openWorldHint: true` for its `url`): `{ projectId, data?, url?, name?, size? }`, exactly one of
   `data` and `url`, takes the bytes as livediagram's `upload_image` does (livediagram mcp-server.md §4.5c, the shared
   `packages/agent-verbs/src/images/upload.ts` (`@liveworkspace/agent-verbs`)): base64 or a `data:` URL, or a public https URL fetched through the
-  SSRF-safe fetch; PNG, JPEG, WebP or GIF read from the bytes (`sniffImageType`), never SVG, at most `MAX_IMAGE_BYTES`
+  SSRF-safe fetch; PNG, JPEG, WebP or GIF read from the bytes (`sniffImageType`), or an SVG, stored as the PNG it draws (`size` pixels on its longest side; [An SVG logo](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#an-svg-logo)), at most `MAX_IMAGE_BYTES`
   (10 MB on every tier: the Worker holds the whole body), with a size in its header. With Pro on the api may refuse
   under that for the caller's tier (5 MB on Free), and the tool's refusal says the limit the api named. It uploads through the api's own route, `POST /api/images?p={projectId}`, as the
   caller with their own bearer token, naming the tool (`X-Image-Source: mcp`, so the gallery shows it **Made by AI**).
@@ -325,7 +325,7 @@ next }`, where `putUrl` is `<editor origin>/api/images/upload/<ticket>?p=<projec
   **short-lived** (`IMAGE_UPLOAD_TICKET_TTL_MS`, ten minutes) and **size-capped** (the minter's limit when it was made,
   read through a counter that stops there). The PUT needs no token: the ticket is its credential, so the URL is as
   secret as a token while it lives and is never logged. The bytes go to the same media service, through the same
-  checks (type read from the bytes, never SVG, the service's dedupe and caps), and are made by AI (`X-Image-Source`
+  checks (type read from the bytes, never SVG: these bytes never reach the MCP, which alone draws one; the service's dedupe and caps), and are made by AI (`X-Image-Source`
   from the minting call). At most `IMAGE_UPLOAD_TICKETS_MAX` (50) tickets wait on one plan; past that the mint is
   refused until one is used or lapses. Nothing new is stored but the ticket rows: the picture lands in the existing
   service and bucket.

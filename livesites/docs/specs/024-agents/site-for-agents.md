@@ -29,7 +29,9 @@ Words: every text an agent reads calls the item a **site**, a route's page a **p
   (`{template}`, `{blank: true}` or `{describe}`) to make an item of one tab named Site and start it with
   `change_site`'s `start`, answering its pages. The one MCP lists them as `read_site` (its view `site`),
   `change_site`, `publish_site` and `create_site`.
-- **CLI**: `site outline`, `site change`, `site start` and `site publish` ([CLI](../015-api/cli.md)).
+- `list_site_layouts` says what each layout of a section kind holds before one is added
+  ([below](#list_site_layouts)).
+- **CLI**: `site outline`, `site layouts`, `site change`, `site start` and `site publish` ([CLI](../015-api/cli.md)).
 - Both read the stored tab (`GET /api/sites/:id/tabs/:tabId`), change it through one api route,
   `POST /api/sites/:id/tabs/:tabId/site`, and publish through the Publish panel's own routes
   (`/api/sites/:id/publish`). The route runs one pure engine (`@livesites/edit-operations` `applySiteChanges`)
@@ -61,19 +63,28 @@ beside it.
 - **Pages**, in order: place, id, route, title, `home`, `nav off`, `noindex` and any route problem (`checkRoutes`,
   in the editor's words), then each section on one line: its
   place, id, `kind.variant` (or `custom`), its key text (the heading, else the first words, cut to 60 characters),
-  how many items it holds, `component` for a component's use, `connected <app> "<name>"` for a connected section,
+  how many items it holds, `SAMPLE` and the parts still holding [sample text](#sample-text), `component` for a component's use, `connected <app> "<name>"` for a connected section,
   `overrides` when any node holds a Tablet or Phone override, and for a Concept Graphic its rows in order
   (`rows "Discover" (A first chat), "Design", ...`, each cut to 40 characters) and its centre (`centre "You"`) where
   its graphic draws one.
 - **Variants**: last, the variants an agent may add, by kind, once (`hero split|centred|statement|panel; ...`), so a
   first `add_section` needs no other read; the Concept Graphic's graphics among them (`concept
-layer-stack|pyramid|...`).
+layer-stack|pyramid|...`). `list_site_layouts` says what each holds.
+- **Sample text**: a line counting the sections that still hold some, when any do.
 - **Detail**: `ref` names a page (a page ref) or a section (a section ref): that part alone, each section's node tree
-  one node a line, indented: id, type, slot name, its words or picture address, its text style, and each override as
-  `tablet {...}` / `phone {...}`. The ids are what `set_node` takes.
-- **Budget**: past it, the sections' key text goes first, then whole lines from the end, and the last line says how
-  many were left out and how to read the rest (`… 16 more lines: read one page or section with ref`). A detail is
-  cut by its nodes in order, with the same kind of line.
+  one node a line, indented: id, type, slot name, its words, `SAMPLE` when they (or its picture) are a sample's, its
+  text style, its picture's address and description, a field's hint, a background picture's address, and each override
+  as `tablet {...}` / `phone {...}`. The ids are what `set_node` takes.
+- **Every word**: a detail prints every word of every text, line breaks written `\n`, and every picture address whole,
+  so a site can be proofread and a picture's address copied. A picture kept in the site itself (`data:`) prints as its
+  kind and size, never its data.
+- **Budget**: the answer never passes it, and always says what it shortened or left out and how to read the rest.
+  - One section, or a page, is printed in full when it fits. Past the budget its longest texts are shortened first, all
+    to one length, never below 60 characters; a section's picture addresses are never shortened. Past that, nodes are
+    left out from the end. The last lines count each: `… 5 texts shortened: for every word read ref s3x… with budget
+2140.`, `… 16 more nodes: read ref s3x… with budget 2140.` The budget named shows it all.
+  - The whole site prints key texts short on purpose and says when it shortened any. Past the budget the key texts go
+    first, then whole lines from the end (`… 16 more lines: read one page or section with ref`), and it says so.
 - A `ref` that names nothing answers an error naming the pages and the header and footer.
 
 ## `change_site`
@@ -84,30 +95,31 @@ tab is written once at the revision read and the room is sent one `tab-meta` op 
 meanwhile stays theirs ([The site model](../030-site/site-model.md) "Where it lives"). A refused change stops the
 batch and nothing is written; the answer names the change (1 first) and why.
 
-| Change              | Fields                                                                                                                                                                                          | Does, as the editor does it                                                                                                                                                                                                                                                                             |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `start`             | `template?`, `blank?`, `describe?`, `name?`, `replace?`                                                                                                                                         | Start a Site: a template's site (`template` a site template's id as `list_templates` lists them, `blank` among them; one of the fork's kinds is taken as the site it maps to), a blank one, or one described in words (through Describe It); on a tab with a site only with `replace: true`             |
-| `add_page`          | `title`, `route?`, `at?`, `nav?`, `sections?`                                                                                                                                                   | A page after the last (or at place `at`), its route from its title unless given; `sections` its first sections, as `add_section` takes them                                                                                                                                                             |
-| `set_page`          | `page`, `title?`, `route?`, `home?`, `nav?`, `description?`, `socialImage?`, `noIndex?`                                                                                                         | The Pages panel's and Page Settings' edits; `home: true` makes it the home page (`/`), the old home page taking a route from its title                                                                                                                                                                  |
-| `move_page`         | `page`, `to`                                                                                                                                                                                    | The page to place `to` (1 first): the Pages panel's and the navigation's order                                                                                                                                                                                                                          |
-| `duplicate_page`    | `page`                                                                                                                                                                                          | A copy after it, every section copied                                                                                                                                                                                                                                                                   |
-| `remove_page`       | `page`                                                                                                                                                                                          | The page and its sections; never the last page; a removed home page hands `/` to the first                                                                                                                                                                                                              |
-| `add_section`       | `page?`, `variant`, `content?`, `at?`                                                                                                                                                           | A Section Library section on the page (at place `at`, else the end); `page` may be left out on a site of one page; a header or footer variant replaces the site's own, its words kept                                                                                                                   |
-| `move_section`      | `section`, `to`, `page?`                                                                                                                                                                        | The section to place `to` among its page's (or `page`'s) sections; the header and footer do not move                                                                                                                                                                                                    |
-| `duplicate_section` | `section`                                                                                                                                                                                       | A copy after it; never of the header or footer (a site has one of each)                                                                                                                                                                                                                                 |
-| `remove_section`    | `section`                                                                                                                                                                                       | The section gone; never the header or footer, which stay on every page (`add_section` of their variant replaces one)                                                                                                                                                                                    |
-| `swap_section`      | `section`, `variant?`                                                                                                                                                                           | Swap Layout: its kind's next variant, or the one named, keeping every word and picture (what the layout has no place for kept hidden)                                                                                                                                                                   |
-| `fill_section`      | `section`, `content`                                                                                                                                                                            | Its words and pictures by role (heading, body, items, ...), laid over what it holds and built again in its own variant                                                                                                                                                                                  |
-| `add_item`          | `section`, `item?`, `content?`, `group?`                                                                                                                                                        | A new item (a plan, a question, a picture: [Items](../030-site/section-library.md#items)) after `item`, else at the end, built like its sibling with placeholder words, `content` (an item’s `title`, `text`, `meta`, `image`, `icon`, `points`, `button`) laid over them; never past the layout’s most |
-| `duplicate_item`    | `section`, `item`, `group?`                                                                                                                                                                     | A copy of the item after it; never past the layout’s most                                                                                                                                                                                                                                               |
-| `remove_item`       | `section`, `item`, `group?`                                                                                                                                                                     | The item gone; never below the layout’s fewest                                                                                                                                                                                                                                                          |
-| `move_item`         | `section`, `item`, `to`, `group?`                                                                                                                                                               | The item to place `to` (1 first) among the group’s                                                                                                                                                                                                                                                      |
-| `set_node`          | `section`, `node`, `props`, `at?`                                                                                                                                                               | The Design panel: `props` written at Desktop (the base), or as an override at `tablet` or `phone`; a `null` clears one                                                                                                                                                                                  |
-| `reset_node`        | `section`, `node`, `at`, `keys`                                                                                                                                                                 | Reset to Desktop: each key's override at `tablet` or `phone` removed                                                                                                                                                                                                                                    |
-| `theme`             | `preset?`, `heading?`, `body?`, `headingWeight?`, `capitals?`, `scale?`, `baseSize?`, `palette?`, `locks?`, `shape?`, `motion?`, `darkMode?`, `transition?`, `transitionSpeed?`, `fixContrast?` | Theme Studio: a preset first (locked roles kept, Dark Mode kept), then each field as its control sets it; `fixContrast` is Fix All: it may move a palette colour or give failing words a colour of their own                                                                                            |
-| `settings`          | `name?`, `description?`, `language?`, `favicon?`, `socialImage?`                                                                                                                                | The site's settings                                                                                                                                                                                                                                                                                     |
-| `connect`           | `section`, `source`, `postsUnder?`                                                                                                                                                              | Connect Content: the link written onto a connected section of the same kind; an Articles link with `postsUnder` gets its post page                                                                                                                                                                      |
-| `disconnect`        | `section`                                                                                                                                                                                       | Disconnect: the link taken off; the section becomes an ordinary one of the site's own kinds holding its own words                                                                                                                                                                                       |
+| Change              | Fields                                                                                                                                                                                          | Does, as the editor does it                                                                                                                                                                                                                                                                                                   |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `start`             | `template?`, `blank?`, `describe?`, `name?`, `replace?`                                                                                                                                         | Start a Site: a template's site (`template` a site template's id as `list_templates` lists them, `blank` among them; one of the fork's kinds is taken as the site it maps to), a blank one, or one described in words (through Describe It); on a tab with a site only with `replace: true`                                   |
+| `add_page`          | `title`, `route?`, `at?`, `nav?`, `sections?`                                                                                                                                                   | A page after the last (or at place `at`), its route from its title unless given; `sections` its first sections, as `add_section` takes them                                                                                                                                                                                   |
+| `set_page`          | `page`, `title?`, `route?`, `home?`, `nav?`, `description?`, `socialImage?`, `noIndex?`                                                                                                         | The Pages panel's and Page Settings' edits; `home: true` makes it the home page (`/`), the old home page taking a route from its title                                                                                                                                                                                        |
+| `move_page`         | `page`, `to`                                                                                                                                                                                    | The page to place `to` (1 first): the Pages panel's and the navigation's order                                                                                                                                                                                                                                                |
+| `duplicate_page`    | `page`                                                                                                                                                                                          | A copy after it, every section copied                                                                                                                                                                                                                                                                                         |
+| `remove_page`       | `page`                                                                                                                                                                                          | The page and its sections; never the last page; a removed home page hands `/` to the first                                                                                                                                                                                                                                    |
+| `add_section`       | `page?`, `variant`, `content?`, `at?`                                                                                                                                                           | A Section Library section on the page (at place `at`, else the end); `page` may be left out on a site of one page. A part `content` leaves out gets sample words, named in the checks; one given as `null` is left out. A header or footer variant replaces the site's own, its words kept, and what it lacked stays left out |
+| `move_section`      | `section`, `to`, `page?`                                                                                                                                                                        | The section to place `to` among its page's (or `page`'s) sections; the header and footer do not move                                                                                                                                                                                                                          |
+| `duplicate_section` | `section`                                                                                                                                                                                       | A copy after it; never of the header or footer (a site has one of each)                                                                                                                                                                                                                                                       |
+| `remove_section`    | `section`                                                                                                                                                                                       | The section gone; never the header or footer, which stay on every page (`add_section` of their variant replaces one)                                                                                                                                                                                                          |
+| `swap_section`      | `section`, `variant?`                                                                                                                                                                           | Swap Layout: its kind's next variant, or the one named, keeping every word and picture (what the layout has no place for kept hidden). A part the section did not have is left out, never filled from the sample                                                                                                              |
+| `fill_section`      | `section`, `content`                                                                                                                                                                            | Its words and pictures by role (heading, body, items, ...), laid over what it holds ([below](#fill_section))                                                                                                                                                                                                                  |
+| `add_item`          | `section`, `item?`, `content?`, `group?`                                                                                                                                                        | A new item (a plan, a question, a picture: [Items](../030-site/section-library.md#items)) after `item`, else at the end, built like its sibling with placeholder words, `content` (an item’s `title`, `text`, `meta`, `image`, `icon`, `points`, `button`) laid over them; never past the layout’s most                       |
+| `duplicate_item`    | `section`, `item`, `group?`                                                                                                                                                                     | A copy of the item after it; never past the layout’s most                                                                                                                                                                                                                                                                     |
+| `remove_item`       | `section`, `item`, `group?`                                                                                                                                                                     | The item gone; never below the layout’s fewest                                                                                                                                                                                                                                                                                |
+| `move_item`         | `section`, `item`, `to`, `group?`                                                                                                                                                               | The item to place `to` (1 first) among the group’s                                                                                                                                                                                                                                                                            |
+| `set_node`          | `section`, `node`, `props`, `at?`                                                                                                                                                               | The Design panel: `props` written at Desktop (the base), or as an override at `tablet` or `phone`; a `null` clears one                                                                                                                                                                                                        |
+| `reset_node`        | `section`, `node`, `at`, `keys`                                                                                                                                                                 | Reset to Desktop: each key's override at `tablet` or `phone` removed                                                                                                                                                                                                                                                          |
+| `set_media`         | `section`, `node?` or `item?`, `url`, `title?`, `start?`, `length?`, `captions?`, `button?`, `load?`, `large?`, `bar?`, `height?`, `at?`, `make_public?`, `remove?`                             | A video or an embed in a picture's place ([Video and embeds](../030-site/video-and-embeds.md) "AI tools"). Without `url` it changes what is there. One of our own files needs `make_public: true` and someone allowed to share it (`media_needs_public`, `media_not_shareable`); a link that is none is `media_invalid`       |
+| `theme`             | `preset?`, `heading?`, `body?`, `headingWeight?`, `capitals?`, `scale?`, `baseSize?`, `palette?`, `locks?`, `shape?`, `motion?`, `darkMode?`, `transition?`, `transitionSpeed?`, `fixContrast?` | Theme Studio: a preset first (locked roles kept, Dark Mode kept), then each field as its control sets it; `fixContrast` is Fix All: it may move a palette colour or give failing words a colour of their own                                                                                                                  |
+| `settings`          | `name?`, `description?`, `language?`, `favicon?`, `socialImage?`                                                                                                                                | The site's settings                                                                                                                                                                                                                                                                                                           |
+| `connect`           | `section`, `source`, `postsUnder?`                                                                                                                                                              | Connect Content: the link written onto a connected section of the same kind; an Articles link with `postsUnder` gets its post page                                                                                                                                                                                            |
+| `disconnect`        | `section`                                                                                                                                                                                       | Disconnect: the link taken off; the section becomes an ordinary one of the site's own kinds holding its own words                                                                                                                                                                                                             |
 
 - **Site pictures**: `favicon` and `socialImage` take a picture address as a picture's `src` does (https, or a gallery
   picture's `/api/images/<id>?d=<site>`), and `null` puts back the automatic favicon or no picture; a page's
@@ -143,6 +155,10 @@ text, meta, image, icon, points, button, link}]`, `fields [{title, meta}]`. A po
   ([Section library](../030-site/section-library.md#a-projects-link)); a
   Logos item's picture may instead name a built-in logo mark, `mark` (`LOGO_MARKS`). Words over the model's limits are
   refused (`too_long`), never cut silently.
+- **A part left out** (`null`, or empty words): on `add_section` and `add_page`'s sections it gets no sample; on
+  `fill_section` it is taken away, as a `null` prop is by `set_node`. An empty list (`"items": []`) leaves its list out too. A
+  picture-led layout still draws a built-in picture where an item has none (`list_site_layouts` says which do), and the
+  checks name it.
 - **What a layout can't draw is said.** `add_section`, `add_page`'s sections, `fill_section` and `add_item` end their line with what they were
   given that the layout has no place for (`; work.grid does not draw: items' button (give a project link instead)`),
   and `set_node` says when a `link` is set on a node that draws none. The change still applies.
@@ -185,7 +201,7 @@ ref>}`, `{"url"}`, `{"email"}` or `{"section": <id>}`. A section showing a compo
 The answer: `{ siteId, tabId, rev, lines, pages, checks, url }` (the CLI's `site change` prints the lines, a line a
 page and each check): a line a change (`+ page p3k… /menu "Menu"`, `+ section s9…
 hero.split on /`, `~ theme Night`, `- section s2…`), every page with its id, route, title and section count, and the
-checks (route problems, contrast).
+checks (route problems, contrast, and [sample text](#sample-text) in the sections the call added or changed).
 
 **Undo**: an agent's change reaches the people with the site open as a collaborator's does, so it is on nobody's Undo
 (as with every agent write, [Agent changesets](agent-changesets.md)); a person changes it back in the editor, or the
@@ -194,12 +210,71 @@ agent with another change.
 **The default read**: `read_site` with no `view` reads the tab once to see whether it holds a site, and answers
 the site view, or says the tab holds no site yet and how to start one.
 
+### `fill_section`
+
+What is given wins and what is left out stays, in the section and in each of its items.
+
+- **Items by place.** The first item given is the section's first, and so on. One that gives an `id` (an item's node id,
+  as the view's `ref` prints it) is that item wherever it stands, and takes its place in the new order; one at the place
+  of an item another names is new. So is one past the end. Items the list no longer holds are gone. Two that name one
+  item are refused (`invalid_change`), and an id that is no item's is `node_unknown`.
+- **An item's parts left out stay**: its picture, link, icon, meta, points and button. A picture of its own wins and
+  takes no description from the old one. A button given without a link keeps the one at its place; a footer column's
+  line keeps its link while its words are the same. A picture given only an `alt` keeps its address.
+- **Ids stay.** A part still there keeps its node id, so a later change in the same call may name it, and what a person
+  set on it (its colours, its Tablet and Phone settings, its animation, a comment on the section) stays on it and on
+  nothing else. A removed part's id is never given to another. The line ends with the ids of what is new and what is
+  gone: `~ section s3x… features.cards: items; new: item 4 n7f…`, `…; gone: item 3 n2k…`.
+- **A width's own words or picture go** when the part's are replaced: a Phone heading of the old words would hide the
+  new ones. So does the original of a replaced cut-out.
+- **How.** Where every part given has a node to go in, those nodes alone change. Otherwise the layout is built again
+  from the merged content and matched to the section by each part's role and place; what a person set is told from what
+  the layout gave by building it from the old words too. Nothing is filled from the sample.
+
+### Sample text
+
+The Section Library fills a new section with one believable studio's words and built-in pictures, so a person sees what
+to write over. An agent does not see them, so they are never left silently.
+
+- **What is sample.** A part is compared with the sample its own kind gives (`SECTION_SAMPLES`), the words a new item,
+  paragraph or button starts with, and the built-in picture its layout draws where it is given none. There is no second
+  list. A plain label ("Email", "Studio", "0:00") counts only beside other sample words of its item, a form's fields
+  only when two or more are the sample's, and a button or a line only while it links nowhere. A Concept Graphic counts
+  while its rows are all a graphic's own. What a layout keeps hidden never counts.
+- **It warns, never blocks**: real words can be the same as a sample's.
+- **Where it is said**: in `change_site`'s checks for each section the call added or changed (`sample text: section s4…
+stats.band on /: heading "Twelve years in numbers"`, six in full, then a count); on the site view's lines; and in
+  `publish_site`'s warnings for the whole site.
+- **Swaps bring none.** A layout an agent swaps to, a header or footer it puts in the old one's place, and an item
+  change in a spotlight layout leave out what the section lacked. The editor's Swap Layout is unchanged: it fills
+  pictures and items from the sample, for a person to see and replace.
+
+## `list_site_layouts`
+
+`{ layout }`, a section kind (`features`) or one layout (`features.list`): what each holds, so one is chosen before it is
+added. Read-only, and answered from the bundled library with no call to the api.
+
+- For each layout: `goodFor`, `look` (the library's blurb), `draws` (its own parts), `items` (its fewest and most, and
+  what it draws of each), `itemsLeaveOut`, `largest` (the part set largest, and the heading when that is set small),
+  `picture` (its shape, on a phone too, and whether a built-in one is drawn where none is given), `background` (when it
+  is not the page's; one on the theme's text colour is dark on a light theme and light on a dark one) and `comesWith`
+  (the sample parts it adds where one is left out).
+- **Read from the layout.** Each layout is built once with every part it could be given and once with none, and
+  inspected, then kept, so the facts cannot fall behind it. Only `goodFor` is written by hand, on the variant itself
+  (`SectionVariant.goodFor`), which every variant must have.
+- One kind a call: about 1,000 tokens, never past 1,300. A name that is neither is refused, naming the kinds, or the
+  kind's layouts.
+- A connected kind's items come from its file, and a Concept Graphic's are its rows, within the graphic's fewest and
+  most.
+
 ## `publish_site`
 
 `{ siteId, name?, unpublish? }`. Publishes the site as the Publish panel's **Publish** does
 (`POST /api/sites/:id/publish`, `name` the address's name on a first publish, else the suggested one), or with
 `unpublish: true` takes it down (`POST …/publish/unpublish`). The answer is the publish state: `state`, the
-`address` (`https://www.livesites.app/live/<name>/`), the changes behind, and any warnings; a publish the checks stop answers
+`address` (`https://www.livesites.app/live/<name>/`), the changes behind, and any warnings. Two are the agent's own:
+[sample text](#sample-text) still on the site, and buttons with no link (never a form's own, nor one that opens a film),
+each naming three and counting the rest. They never stop a publish, and the Publish panel does not show them; a publish the checks stop answers
 its problems (each route and why). The publish reads a connected section's source as the person publishing, so a
 site with connected sections publishes only from the editor while an API token cannot read another app's items
 (the index's delegated reads stop at the app's own items); the problem says so.
@@ -261,6 +336,9 @@ make components of elements. Each refusal says what to use instead, the same wor
 | Viewer                | Read the site view; no publish state, no change (`403`)                    |
 | Read-only token       | Read only: every change and publish is refused (`read_only_token`)         |
 
+`list_site_layouts` reads no site, so anyone signed in may call it, a read-only token too
+(`apps/mcp/src/site-layouts.test.ts`).
+
 The route gates as a restyle does (`gateEdit` on the tab, the index's grant); the publish routes keep their
 own gates. Role tests: `apps/api/src/routes/tab-site-route.test.ts`.
 
@@ -269,5 +347,7 @@ own gates. Role tests: `apps/api/src/routes/tab-site-route.test.ts`.
 - One change call is one read of the tab, one write at its revision (a lost race repeats once from the read, then
   answers `tab_busy`), and one room op.
 - The site view and every answer stay within their budgets: the answer lists pages, never section trees.
+- A layout is built at most once for its facts and once for each pattern of missing pictures its sections have, then kept:
+  reading a site and checking a change build no layout again.
 - Parsing is defensive and bounded: the body is capped as every api body, the changes at 50, every string at the
   model's limits; no regular expression with a nested repeat reads typed text.

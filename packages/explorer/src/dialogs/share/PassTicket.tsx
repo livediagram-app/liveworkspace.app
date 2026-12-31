@@ -19,6 +19,7 @@ export function PassTicket({
   leaving = false,
   legacy = false,
   community = false,
+  website = false,
   children,
 }: {
   level: Level;
@@ -28,6 +29,8 @@ export function PassTicket({
   // A public link (a Community post's): it is always `view`, but it is the post's address, not a Viewer pass anyone
   // was given, so the band names the post in the Public pink and its globe.
   community?: boolean;
+  // A site's link: how a website made in livesites shows the file. It is always `view`.
+  website?: boolean;
   expired?: boolean;
   fresh?: boolean;
   highlight?: boolean;
@@ -54,14 +57,20 @@ export function PassTicket({
             className={`flex items-center gap-1.5 px-3 py-1.5 ${
               expired
                 ? 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400'
-                : community
+                : community || website
                   ? VISIBILITY_TONE.public.solid
                   : pass.solid
             }`}
           >
-            {community ? <GlobeGlyph /> : <pass.Icon />}
+            {community || website ? <GlobeGlyph /> : <pass.Icon />}
             <span className="text-[10px] font-bold uppercase tracking-[0.12em]">
-              {community ? COMMUNITY_PASS : legacy ? `${pass.title} (Legacy)` : pass.title}
+              {website
+                ? WEBSITE_PASS
+                : community
+                  ? COMMUNITY_PASS
+                  : legacy
+                    ? `${pass.title} (Legacy)`
+                    : pass.title}
             </span>
           </div>
           <div className="flex min-w-0 flex-col gap-2 px-3 py-2.5">{children}</div>
@@ -73,6 +82,8 @@ export function PassTicket({
 
 /** A public link's band: the Community post it is the address of. */
 export const COMMUNITY_PASS = 'Community Post';
+/** A site's link's band. */
+export const WEBSITE_PASS = 'On a Website';
 
 // How long a pass takes to close its space (explorer.css lw-pass-close).
 const PASS_EXIT_MS = 200;

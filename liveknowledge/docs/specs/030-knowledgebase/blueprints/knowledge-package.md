@@ -1047,9 +1047,9 @@ change's file while this was written; they move there when it is committed.
   count as two; the spec now reads "Asked 4 times by people and Coding Agent".
 - **A page's size in tokens is its passages' characters** (`knowledge_pages.chars`, `tokensOfChars`), not its
   Markdown's: the index already holds the count, and no page is parsed to list the context pages.
-- **An owner must be able to open the knowledgebase.** `PUT pages/<tab>/knowledge` takes the caller, anyone in the
-  knowledgebase's space (whoever made it only while they are), or someone the index lets in through a link; anyone else is
-  refused (`owner_no_access`).
+- **An owner must be able to open the knowledgebase.** `PUT pages/<tab>/knowledge` takes the caller, anyone accounts has
+  in the knowledgebase's space now (`personCanOpen`; whoever made it only while they are), or someone the index lets in
+  through a link; anyone else is refused (`owner_no_access`).
 - **Found but Not Used is the model's judgement.** The spec has a passage "set aside because it is stale and
   disagrees with a newer verified one"; the package asks the model to name such passages (`<not_used>`) and validates
   the numbers, and does not decide staleness itself.

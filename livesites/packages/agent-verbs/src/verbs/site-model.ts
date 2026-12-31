@@ -1,11 +1,11 @@
 // The site verbs (docs/specs/024-agents/site-for-agents.md "The front doors"): `site outline` (the site view),
-// `site change` (change_site), `site start` (change_site's start) and `site publish` (publish_site), over the calls
+// `site layouts` (list_site_layouts), `site change` (change_site), `site start` (change_site's start) and `site publish` (publish_site), over the calls
 // the MCP's tools share.
 import { z } from 'zod';
 import { SITE_DESCRIBE_MAX } from '@livesites/templates/site/describe';
 import { SITE_CHANGES_MAX } from '@livesites/api-schema';
 import { THEME_PRESETS } from '@livesites/design/site';
-import { SITE_TEMPLATES } from '@livesites/templates/site';
+import { LAYOUT_KINDS, SITE_TEMPLATES, layoutsNamed } from '@livesites/templates/site';
 import { defineVerb, VerbRefusal, type Verb } from '../define';
 import { siteItemOf } from './shared';
 import { changeRefusalText, changesFrom, siteAndTabOf } from './tab-changes';
@@ -17,7 +17,7 @@ import {
   type SiteDone,
 } from '../site/site-calls';
 import type { SiteRefused } from '../site/refused-by';
-import { changeSiteShape } from '../mcp/site-schema';
+import { changeSiteShape, listSiteLayoutsOutput } from '../mcp/site-schema';
 import { READ_SITE_DEFAULT_BUDGET } from '../mcp/schema';
 
 const siteArg = z.string().describe('A name, id prefix or livesites URL');
@@ -46,6 +46,12 @@ const refusal = (r: SiteRefused, hint = OUTLINE_HINT) =>
     message: changeRefusalText(r),
     hint,
   });
+
+// The facts' names in `site layouts`, where they are not a word already.
+const LAYOUT_WORDS: Readonly<Record<string, string>> = {
+  itemsLeaveOut: 'items leave out',
+  comesWith: 'comes with sample',
+};
 
 const doneOutput = z.object({
   tabId: z.string(),
@@ -110,6 +116,46 @@ export const siteOutline = defineVerb({
       'livesites site outline 3f9c --ref /menu',
     ],
     prints: 'the site view',
+  },
+});
+
+export const siteLayouts = defineVerb({
+  id: 'site.layouts',
+  summary: 'What a section layout holds',
+  description: `Prints, for a section kind or one layout, what each layout is good for, the parts it draws and leaves out, how many items, its largest text, picture shape and background, and the sample parts it comes with, before site change adds one. Kinds: ${LAYOUT_KINDS.join(', ')}.`,
+  behaviour: 'read',
+  input: z.object({
+    layout: z.string().min(1).max(60).describe('A section kind (features), or one layout'),
+  }),
+  output: z.object(listSiteLayoutsOutput),
+  listKey: 'layouts',
+  run: async (_ctx, { layout }) => {
+    const found = layoutsNamed(layout);
+    if ('unknown' in found)
+      throw new VerbRefusal({
+        status: 404,
+        code: 'layout_unknown',
+        message: found.unknown,
+        hint: 'livesites site layouts hero',
+      });
+    return found;
+  },
+  text: ({ about, layouts }) => [
+    about,
+    ...layouts.flatMap(({ layout, goodFor, look, ...facts }) => [
+      '',
+      `${layout}  ${goodFor}`,
+      `  ${look}`,
+      ...Object.entries(facts).flatMap(([key, value]) =>
+        value ? [`  ${LAYOUT_WORDS[key] ?? key}: ${value}`] : [],
+      ),
+    ]),
+  ],
+  quiet: ({ layouts }) => layouts.map((l) => l.layout),
+  cli: {
+    positionals: ['layout'],
+    examples: ['livesites site layouts features', 'livesites site layouts hero.statement'],
+    prints: 'each layout: what it is good for, then its facts, a line each',
   },
 });
 
@@ -261,6 +307,7 @@ const usage = (message: string) =>
 
 export const siteModelVerbs: readonly Verb[] = [
   siteOutline,
+  siteLayouts,
   siteChange,
   siteStart,
   sitePublish,

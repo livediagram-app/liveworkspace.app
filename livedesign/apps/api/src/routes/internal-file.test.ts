@@ -5,14 +5,9 @@ import { MAX_TAB_BYTES } from '@livedesign/api-schema';
 import { createShape, parseDesignEnvelope, type ShapeElement, type Tab } from '@livedesign/design';
 
 // The index as the owner reaches it with this app's key: the items it is asked to make.
-const { made, requestGrant, credentials } = vi.hoisted(() => ({
+const { made, requestGrant } = vi.hoisted(() => ({
   made: [] as Record<string, unknown>[],
   requestGrant: vi.fn(),
-  credentials: vi.fn((): unknown => null),
-}));
-vi.mock('../auth/accounts', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../auth/accounts')>()),
-  accountCredentials: credentials,
 }));
 vi.mock('../index-service', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../index-service')>()),
@@ -30,6 +25,7 @@ import { upsertTab } from '../db/tabs';
 import { recordBlobs } from '../db/photo-blobs';
 import { putComponent } from '../db/components';
 import { readDesignFile } from '../design-room/design-file';
+import { ACCOUNTS_ENV } from '../test-accounts';
 import { sqliteD1 } from '../test-sqlite-d1';
 import { handleInternalItems } from './internal-items';
 
@@ -48,8 +44,8 @@ const box = (id: string, link?: ShapeElement['link']): ShapeElement => ({
   ...(link ? { link } : {}),
 });
 
-async function arrange() {
-  const db = sqliteD1({ INDEX_KEY: 'index-key', DRIVE_KEY });
+async function arrange(env: object = {}) {
+  const db = sqliteD1({ INDEX_KEY: 'index-key', DRIVE_KEY, ...env });
   const send = (method: string, path: string, init: { body?: unknown; etag?: string } = {}) =>
     handleInternalItems(
       new Request(`https://api.test/api/internal/items/${path}`, {
@@ -184,8 +180,8 @@ describe('POST /api/internal/items/import', () => {
   describe('a design with a photo page', () => {
     const BLOB = 'A'.repeat(22);
     const GONE = 'B'.repeat(22);
-    async function photoFile() {
-      const { db, send } = await arrange();
+    async function photoFile(env: object = {}) {
+      const { db, send } = await arrange(env);
       const photo = { width: 10, height: 10, layers: [], preview: BLOB };
       const other = { width: 10, height: 10, layers: [], preview: GONE };
       const pages = ['p1', 'p2'].map((id) => ({ id, orientation: 'portrait', kind: 'photo' }));
@@ -216,19 +212,19 @@ describe('POST /api/internal/items/import', () => {
       expect(requestGrant).toHaveBeenLastCalledWith(expect.anything(), caller, 'A', null);
     });
 
-    it('asks as somebody in every space accounts says they are in, their own included', async () => {
-      const { refsOf } = await photoFile();
-      requestGrant.mockResolvedValue({ ok: true, grant: { level: 'edit', tabId: null } });
-      credentials.mockReturnValueOnce({
-        accountsUrl: 'https://accounts.test',
-        clientId: 'livedesign',
-        clientSecret: 's',
-      });
+    it('asks as somebody in every space accounts has them in now, their own included, so their files come too', async () => {
+      const { refsOf } = await photoFile(ACCOUNTS_ENV);
       const teams = [
         { id: 'my_user_ada', name: 'Ada’s Space', role: 'admin', own: true },
         { id: 'team_1', name: 'Crew', role: 'member' },
       ];
       vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({ teams }));
+      // As the index answers a space's design: only to someone named as in the space.
+      requestGrant.mockImplementation(async (_env, caller: { teams: string[] }) =>
+        caller.teams.includes('team_1')
+          ? { ok: true, grant: { level: 'edit', tabId: null } }
+          : { ok: false, status: 404, error: 'not_found' },
+      );
       expect(await refsOf()).toHaveLength(1);
       expect(requestGrant.mock.lastCall![1]).toMatchObject({ teams: ['my_user_ada', 'team_1'] });
     });

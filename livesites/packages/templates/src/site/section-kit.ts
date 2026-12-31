@@ -111,7 +111,18 @@ export type ImageContent = {
   art?: NodeProps['art'];
   /** A logo's built-in mark (a Logos section's: section-library.md "A logo may be a picture"). */
   mark?: NodeProps['mark'];
-};
+} & MediaContent;
+
+/** A picture's video or embed, which goes wherever its picture does (video-and-embeds.md "Layouts"). */
+export type MediaContent = Pick<NodeProps, 'media' | 'video' | 'embed' | 'mediaHeight'>;
+
+/** The video or embed a picture holds, its other mode's settings kept with it. */
+export const mediaOf = (p: MediaContent): MediaContent => ({
+  ...(p.media ? { media: p.media } : {}),
+  ...(p.video ? { video: p.video } : {}),
+  ...(p.embed ? { embed: p.embed } : {}),
+  ...(p.mediaHeight ? { mediaHeight: p.mediaHeight } : {}),
+});
 
 export function button(
   b: ButtonContent | undefined,
@@ -150,6 +161,7 @@ export function image(
     {
       ...(img.src ? { src: img.src } : {}),
       ...(img.alt ? { alt: img.alt } : {}),
+      ...mediaOf(img),
       art: img.art ?? 'blob',
       aspect: '4/3',
       radius: 'theme',

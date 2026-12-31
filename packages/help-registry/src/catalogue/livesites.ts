@@ -272,6 +272,18 @@ export const articles: Article[] = [
     group: 'Look and Content',
     apps: ['livesites'],
   },
+  {
+    slug: 'videos-and-embeds',
+    title: 'Videos and Embeds',
+    description:
+      'Put a video visitors can play on a page, another website such as a booking page, or a live file from your apps.',
+    keywords:
+      'video videos film youtube vimeo mp4 webm play player captions subtitles still poster chapters playlist embed embeds iframe website booking form widget live file diagram plan document design knowledgebase media section cookies refused to connect new tab free address stop sharing',
+    category: 'Your Site',
+    categorySlug: 'site',
+    group: 'Look and Content',
+    apps: ['livesites'],
+  },
   // ---- Publishing ----
   {
     slug: 'publish-your-site',

@@ -79,6 +79,9 @@ export type ExportQuery = {
   // The public link (a Community post's) the reader came in by: the app draws what that link may show, or refuses
   // (`not_found`) when it shows nothing now. Null for everyone else.
   code: string | null;
+  // A website's visitor (one-explorer-contracts.md "A site's link"): draw what a public link's visitor sees, with no
+  // comments and nobody named. The caller has checked the link itself.
+  site?: boolean;
   // The reader's appearance (`svg` only): null draws as the app does with no reader.
   appearance: ExportAppearance | null;
   // The version the caller already holds (`If-None-Match`): `unchanged` when it is still the content's, undrawn.
@@ -86,6 +89,10 @@ export type ExportQuery = {
 };
 
 // `version`: the content's last save (epoch ms), sent back as the ETag.
+/** Said beside a drawing made for a website's visitor, so no caller shows one from an app that doesn't know them. */
+export const EXPORT_VIEW_HEADER = 'X-Preview-View';
+export const EXPORT_SITE_VIEW = 'site';
+
 export type ExportResult =
   | { status: 'ok'; body: string | Uint8Array; contentType: string; version: number }
   | { status: 'empty'; version: number }

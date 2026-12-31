@@ -174,7 +174,8 @@ export async function exportImage(
   if (!meta) return { status: 'not_found' };
   // Through the document's Community post's link it is the redacted drawing, and nothing while the post does not
   // open the document (docs/specs/025-community/community.md "Viewing a post's document").
-  let community = false;
+  // A website's visitor sees the same redacted drawing (previews.md "A site's link").
+  let community = query.site === true;
   if (query.code !== null) {
     const post = await readCommunityPost(env);
     if (post?.shareCode === query.code) {

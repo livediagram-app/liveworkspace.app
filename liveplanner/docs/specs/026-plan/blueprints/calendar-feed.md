@@ -25,7 +25,8 @@ liveworkspace's index.
 - `apps/api/src/calendar/feed-events.ts`: `feedEventsOf(env, planId, feed, now)`: the plan's name and its capped
   events, read from the plan's own tables. `FEED_EVENTS_MAX`.
 - `apps/api/src/calendar/ics.ts`: pure `writeCalendar(calendar)`, `escapeText`, `foldLine`.
-- `apps/api/src/calendar/feed-access.ts`: `calendarFeedAccess(env, planId, personId)`.
+- `apps/api/src/calendar/feed-access.ts`: `calendarFeedAccess(env, planId, personId)`, over `person/grant-now.ts`
+  `grantNow` (their teams and grant, asked now).
 - `apps/api/src/routes/calendar-feed-route.ts`: `handleCalendarFeed(request, env)`, dispatched in `index.ts` before
   identity (`segments[1] === 'calendar'`).
 - `apps/api/src/calendar/feed-room.ts`: `answerFeedCall(env, planId, call)`, the room's one RPC for a fetch,

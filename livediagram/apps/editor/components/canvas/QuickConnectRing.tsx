@@ -89,6 +89,9 @@ type QuickConnectRingProps = {
   onGrowMind?: (relation: 'child' | 'sibling') => void;
   // What `onGrowMind` grows, which names its two options. Absent: a mind map.
   growing?: 'mind' | 'flowchart';
+  // Its ghosts show (docs/specs/008-canvas/next-item-ghosts.md): they are the next step's control, so the ring's
+  // growth is Add Branch alone.
+  ghosted?: boolean;
   // A mind node's ring (docs/specs/009-elements/mind-node.md "Ghost child and sibling"): its ghosts are where
   // it grows, so the ring holds Duplicate alone.
   duplicateOnly?: boolean;
@@ -183,6 +186,7 @@ export function QuickConnectRing({
   onAddTableRow,
   onGrowMind,
   growing = 'mind',
+  ghosted = false,
   duplicateOnly = false,
   onAddTableColumn,
   entity,
@@ -218,7 +222,7 @@ export function QuickConnectRing({
                 // (docs/specs/009-elements/flowchart.md).
                 [
                   ...(growing === 'flowchart'
-                    ? [FLOWCHART_NEXT_OPTION, FLOWCHART_PARALLEL_OPTION]
+                    ? [...(ghosted ? [] : [FLOWCHART_NEXT_OPTION]), FLOWCHART_PARALLEL_OPTION]
                     : [MIND_CHILD_OPTION, MIND_SIBLING_OPTION]),
                   ...OPTIONS.filter((o) => o.kind === 'duplicate'),
                 ]

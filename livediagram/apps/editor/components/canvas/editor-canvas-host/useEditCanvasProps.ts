@@ -1,3 +1,4 @@
+import { ghostActions } from '@/lib/ghost-actions';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import type { usePointerNoteSetters } from '@/hooks/canvas/usePointerNoteSetters';
@@ -79,6 +80,8 @@ export function useEditCanvasProps({
     setHeroCaptionLine,
     growMindNode,
     canGrowMindNode,
+    growFlowchartStep,
+    scrollIntoView,
     flowchartActions,
     entityActions,
     nextStep,
@@ -170,7 +173,15 @@ export function useEditCanvasProps({
     onAppendWebRow: isReadOnly ? undefined : appendWebRowTo,
     onSetHeroCaptionLine: isReadOnly ? undefined : setHeroCaptionLine,
     onGrowMindNode: growMindNode,
-    canGrowMindNode,
+    ghosts: ghostActions({
+      elements: () => activeTab.elements,
+      readOnly: isReadOnly,
+      canGrow: canGrowMindNode,
+      growMindNode,
+      growFlowchartStep,
+      appendRow: appendWebRowTo,
+      scrollIntoView,
+    }),
     flowchartActions: isReadOnly ? undefined : flowchartActions,
     entityActions: isReadOnly ? undefined : entityActions,
     nextStep: isReadOnly ? undefined : nextStep,

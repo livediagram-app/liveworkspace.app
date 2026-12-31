@@ -5,50 +5,50 @@ fields, social bios, and the like. Pick the longest one that fits the field's
 limit. Counts in brackets are exact character counts including spaces.
 
 Every line is built from [`facts.md`](facts.md) and the site pitch (`SITE_PITCH`,
-"a real-time editor for logos and wireframes"). Don't add a claim that isn't
-there. No em dashes.
+"a real-time website builder that publishes from what your team already makes").
+Don't add a claim that isn't there. No em dashes.
 
 ## Ultra-short, <= 30 characters
 
 For tight bios, badges, app subtitles.
 
-- Logos, wireframes, photos. [26]
-- Design together, no sign-in. [28]
-- Open a link, start building. [29]
-- Multiplayer page design. [24]
+- Build websites together. [24]
+- A real-time website builder. [28]
+- Open a link, start building. [28]
+- Your team's website, live. [26]
 
 ## Short, <= 40 characters
 
 Classic "tagline" slot on most directories.
 
-- Logos and wireframes, made together. [36]
-- Design together, no sign-in wall. [33]
-- Logos, wireframes and photos, live. [35]
-- Open a link, design, show it. [29]
+- Build and publish websites together. [36]
+- Build a website, no sign-in wall. [33]
+- Websites from work you already have. [36]
+- Open a link, build a site, publish. [35]
 
 ## Medium, <= 60 characters
 
 Listing headlines, Open Graph titles, search-result titles.
 
-- A real-time editor for logos, wireframes and photos. [52]
-- Design logos and wireframes together, live. [43]
-- Multiplayer design in the browser. Free, open source. [53]
-- Logos, wireframes and photos. No sign-in wall. [46]
+- A real-time website builder for teams. Free, open source. [57]
+- Build a website together, live, and publish it free. [52]
+- Websites made from your team's articles, docs and forms. [56]
+- Build a website with your team. No sign-in wall. [48]
 
 ## Long, <= 80 characters
 
 Hero subheads, Twitter/X header copy, longer headline fields.
 
-- A real-time editor for logos, wireframes and photos. No sign-in wall. [69]
-- Design logos and wireframes with your team, live. MIT-licensed and free. [72]
-- Logos, wireframes and photos, together in the browser. No trial. [64]
+- A real-time website builder. Start without signing in, publish for free. [72]
+- Build a website with your team, live. MIT-licensed, with a free address. [72]
+- A website builder that publishes from what your team already makes. [67]
 
 ## Long, <= 100 characters
 
 Meta-description-adjacent fields, longer banner copy.
 
-- A real-time editor for logos, wireframes and photos, with live cursors and comments. No sign-in. [96]
-- Open a link and design with your team: logos, wireframes, photos. Free and MIT-licensed. [81]
+- A real-time website builder, with live cursors and comments. Start building without signing in. [95]
+- Build a site with your team and fill it from your articles, docs and forms. Free, MIT-licensed. [95]
 
 ## Pick-list by use
 

@@ -27,7 +27,12 @@ import {
 import { SLOTS } from './section-kit';
 import { extractContent, type ItemContent, type SectionContent } from './section-content';
 import { KEPT_GROUP, keepLeftovers } from './section-keep';
-import { fillFromSample, sampleContent, sectionVariant } from './section-library';
+import {
+  fillFromSample,
+  sampleContent,
+  sectionVariant,
+  type SampleOption,
+} from './section-library';
 import { MOST_BUTTONS, editSiblings, mostParagraphs, ownSlotNodes } from './section-more';
 import { newLogoImage } from './logo-items';
 import { POINT_LIMITS, newPointWords, pointNoun, pointRows, setPointWords } from './section-points';
@@ -65,6 +70,8 @@ const NOUNS: Partial<Record<SectionKind, [string, string]>> = {
   stats: ['figure', 'figures'],
   footer: ['column', 'columns'],
   header: ['link', 'links'],
+  video: ['video', 'videos'],
+  embed: ['embed', 'embeds'],
 };
 
 export function itemNoun(kind: SectionKind, group: ItemGroup = 'items'): [string, string] {
@@ -87,6 +94,8 @@ const KIND_LIMITS: Partial<Record<SectionKind, ItemLimits>> = {
   logos: { min: 1, max: 18 },
   stats: { min: 1, max: 8 },
   footer: { min: 1, max: 4 },
+  video: { min: 1, max: 12 },
+  embed: { min: 1, max: 6 },
 };
 
 // Where a layout's room differs from its kind's.
@@ -348,7 +357,20 @@ function shapeOf(section: SiteSection, root: SiteNode, items: SiteNode[]): Shape
 
 // --- The sibling a new item copies -----------------------------------------------------------------------------------
 
-const CONTENT_KEYS = new Set(['text', 'src', 'alt', 'link', 'icon', 'art', 'mark', 'placeholder']);
+const CONTENT_KEYS = new Set([
+  'text',
+  'src',
+  'alt',
+  'link',
+  'icon',
+  'art',
+  'mark',
+  'placeholder',
+  'media',
+  'video',
+  'embed',
+  'mediaHeight',
+]);
 function signature(n: SiteNode): string {
   const props = Object.entries(n.props).filter(([k]) => !CONTENT_KEYS.has(k));
   return `${n.type}:${n.name ?? ''}:${JSON.stringify(props)}:${JSON.stringify(n.overrides ?? {})}(${(n.children ?? []).map(signature).join(',')})`;
@@ -434,7 +456,7 @@ const LOOK = [
   'width',
 ] as const;
 
-/** A spotlight layout built again from its content with its shown items as `items` (what Swap Layout keeps stays
+/** A spotlight layout built again (with `sample: false`, nothing it lacks filled from the sample) from its content with its shown items as `items` (what Swap Layout keeps stays
  *  kept), its look kept. The item at `mark` takes the id `id`, so a caller can select it. */
 function rebuildSection(
   site: Site,
@@ -442,6 +464,7 @@ function rebuildSection(
   items: ItemContent[],
   mark: number | null,
   id: string | null,
+  { sample = true }: SampleOption,
 ): Site {
   const v = plan.section.variant ? sectionVariant(plan.section.variant) : undefined;
   if (!v) return site;
@@ -450,7 +473,7 @@ function rebuildSection(
     const shown = plan.items.length;
     const kept = (own.items ?? []).slice(shown);
     const content: SectionContent = { ...own, items: [...items, ...kept] };
-    const built = v.build(fillFromSample(v.kind, content));
+    const built = v.build(sample ? fillFromSample(v.kind, content) : content);
     const next = keepLeftovers(built, content, extractContent(built));
     const look = Object.fromEntries(
       LOOK.filter((k) => root.props[k] !== undefined).map((k) => [k, root.props[k]]),
@@ -493,7 +516,7 @@ export function addSectionItem(
     id?: string;
     /** For `points`, the item whose points they are. */
     scope?: string;
-  } = {},
+  } & SampleOption = {},
 ): ItemEdit {
   const group = opts.group ?? 'items';
   const plan = planOf(site, sectionId, group, opts.scope);
@@ -534,7 +557,7 @@ export function addSectionItem(
   if (plan.shape.spread) {
     const list = itemContents(plan);
     list.splice(at, 0, words);
-    const next = rebuildSection(site, plan, list, at, id);
+    const next = rebuildSection(site, plan, list, at, id, opts);
     return next === site ? { site, id: null } : { site: next, id };
   }
   const template = templateFor(plan.items, at);
@@ -550,7 +573,7 @@ export function duplicateSectionItem(
   site: Site,
   sectionId: string,
   itemId: string,
-  opts: { group?: ItemGroup; id?: string } = {},
+  opts: { group?: ItemGroup; id?: string } & SampleOption = {},
 ): ItemEdit {
   const group = opts.group ?? groupOfItem(site, sectionId, itemId);
   const plan = group ? planOf(site, sectionId, group, itemId) : null;
@@ -561,7 +584,7 @@ export function duplicateSectionItem(
   if (plan.shape.spread) {
     const list = itemContents(plan);
     list.splice(k + 1, 0, structuredClone(list[k]!));
-    const next = rebuildSection(site, plan, list, k + 1, id);
+    const next = rebuildSection(site, plan, list, k + 1, id, opts);
     return next === site ? { site, id: null } : { site: next, id };
   }
   const source = plan.items[k]!;
@@ -572,7 +595,12 @@ export function duplicateSectionItem(
 }
 
 /** An item taken away; never below the layout's fewest. */
-export function removeSectionItem(site: Site, sectionId: string, itemId: string): Site {
+export function removeSectionItem(
+  site: Site,
+  sectionId: string,
+  itemId: string,
+  opts: SampleOption = {},
+): Site {
   const group = groupOfItem(site, sectionId, itemId);
   const plan = group ? planOf(site, sectionId, group, itemId) : null;
   if (!plan || plan.items.length <= plan.limits.min) return site;
@@ -581,7 +609,7 @@ export function removeSectionItem(site: Site, sectionId: string, itemId: string)
   if (plan.shape.spread) {
     const list = itemContents(plan);
     list.splice(k, 1);
-    return rebuildSection(site, plan, list, null, null);
+    return rebuildSection(site, plan, list, null, null, opts);
   }
   const n = plan.items.length;
   const removed = updateSectionTree(site, sectionId, (root) =>
@@ -597,7 +625,13 @@ export function removeSectionItem(site: Site, sectionId: string, itemId: string)
 }
 
 /** An item moved to place `to` (0 first) among its group's. */
-export function moveSectionItem(site: Site, sectionId: string, itemId: string, to: number): Site {
+export function moveSectionItem(
+  site: Site,
+  sectionId: string,
+  itemId: string,
+  to: number,
+  opts: SampleOption = {},
+): Site {
   const group = groupOfItem(site, sectionId, itemId);
   const plan = group ? planOf(site, sectionId, group, itemId) : null;
   if (!plan) return site;
@@ -608,7 +642,7 @@ export function moveSectionItem(site: Site, sectionId: string, itemId: string, t
     const list = itemContents(plan);
     const [moved] = list.splice(from, 1);
     list.splice(target, 0, moved!);
-    return rebuildSection(site, plan, list, target, itemId);
+    return rebuildSection(site, plan, list, target, itemId, opts);
   }
   const order = [...plan.items];
   const [moved] = order.splice(from, 1);

@@ -270,6 +270,13 @@ const SECTIONS: LegalSection[] = [
           passwords or card details, or use an address made to look like another company&rsquo;s.
         </p>
         <p>
+          That includes what you show from elsewhere. Embed only a video or website you may show,
+          follow its provider&rsquo;s terms, and tell your visitors about its cookies where the law
+          asks you to. A file you embed from another of our apps can be seen by everyone who visits
+          the site, so embed only what you are allowed to make public. The video or website itself
+          is its provider&rsquo;s, not ours, and may change or stop working.
+        </p>
+        <p>
           Anyone can report a published site from the Report page every site has. A site on a free
           address reported for phishing, fraud or malware from several networks within a day may be
           put on hold until we look at it. We may take down a site that breaks these terms: it stops

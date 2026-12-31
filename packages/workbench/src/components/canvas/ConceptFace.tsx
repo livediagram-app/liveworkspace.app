@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import {
   ANIMATION_SPEED_FACTOR,
   DEFAULT_ANIMATION_SPEED,
@@ -34,6 +34,7 @@ import { useCanvasZoom } from './CanvasZoomContext';
 import { ChevronStageControls } from './ConceptRowBar';
 import { ConceptRowLayer } from './concept-row-layer';
 import { ConceptTimelineBody } from './ConceptTimelineBody';
+import { takeConceptRowEdit } from '../../lib/concept-row-edit';
 import { useConceptTourPreview } from '../../lib/concept-tour-preview';
 
 type Props = {
@@ -68,6 +69,18 @@ export function ConceptFace({
   const zoom = useCanvasZoom();
   const rows = element.conceptRows ?? [];
   const n = rows.length;
+  // A row just added from the canvas opens for typing, its words selected so the first key replaces them.
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = editable ? takeConceptRowEdit(element.id, n) : null;
+    if (row === null) return;
+    const line = rootRef.current?.querySelector<HTMLElement>(
+      `[data-concept-row="${row}"] [role="textbox"]`,
+    );
+    if (!line) return;
+    line.focus({ preventScroll: true });
+    line.ownerDocument.getSelection()?.selectAllChildren(line);
+  }, [editable, element.id, n]);
   const ramp = conceptRamp(n, accent, fill);
   // A cycle's later stages and a hub's satellites sit on discs in the fill, not on the canvas.
   const discInk = conceptDiscInk(ink, fill);
@@ -396,6 +409,7 @@ export function ConceptFace({
   return (
     // A preview's run keys the layer, so pressing a step again replays it from the start.
     <div
+      ref={rootRef}
       key={preview?.anim ? preview.run : 'own'}
       className={`absolute inset-0 ${animClass}`}
       style={vars}

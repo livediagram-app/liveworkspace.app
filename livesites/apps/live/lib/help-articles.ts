@@ -47,6 +47,7 @@ export const HELP_ARTICLES = {
   // Canvas / themes
   changingTheBackground: 'site/style',
   changingTheme: 'site/style',
+  videosAndEmbeds: 'site/videos-and-embeds',
   choosingAFinish: 'site/style',
   choosingFonts: 'site/style',
   // Comments and presence
@@ -195,6 +196,10 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   changingTheBackground: {
     title: 'Learn about the canvas',
     description: 'Tips for the background, patterns and the canvas behind what you draw.',
+  },
+  videosAndEmbeds: {
+    title: 'Learn about videos and embeds',
+    description: 'Which links work, and what visitors see.',
   },
   changingTheme: {
     title: 'Learn about Style',

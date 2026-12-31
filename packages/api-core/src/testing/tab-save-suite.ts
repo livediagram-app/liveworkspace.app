@@ -23,8 +23,6 @@ export function describeTabSave<Db extends SqliteD1, El extends { id: string }>(
     visitor: { owner: string; accountUserId?: string; verifiedUserId?: string };
     /** Whether a workbench opens the item. */
     workbenches: boolean;
-    /** Whether a connected tab keeps the file's name beside its own. */
-    targetNames: boolean;
     /** Whether a tab's elements place uploaded images. */
     images: boolean;
     /** Whether the item keeps a component library. */
@@ -44,7 +42,7 @@ export function describeTabSave<Db extends SqliteD1, El extends { id: string }>(
   const kit = product as unknown as TabSaveKit;
   const { item, box, call, grantAt, itemWith, storedTab, stored, revOf, recordAdd, save } = kit;
   const { handleItems, makeTestRouteContext, sqliteD1 } = kit;
-  const { mergeWindowMs, storeOf, malformed, tokenRefusal, workbenches, targetNames } = f;
+  const { mergeWindowMs, storeOf, malformed, tokenRefusal, workbenches } = f;
   const { images, components, elementComments, pages } = f;
 
   /** A tab-scoped link's save of tab t1; an image it uploaded is `user_v`'s. */
@@ -249,29 +247,52 @@ export function describeTabSave<Db extends SqliteD1, El extends { id: string }>(
       expect(stored(db).map((e) => e.id)).toEqual(['a']);
     });
 
-    if (targetNames) {
-      // A connected tab's own name (liveworkspace/docs/specs/004-index/connected-tabs.md "A tab's own name"): the file's name
-      // kept beside it is structure too, so a tab-scoped save neither writes nor drops it.
-      it("keeps the stored file name beside a connected tab's own, writing none it lacks", async () => {
-        const saved = async (storedTargetName: string | null) => {
-          const db = await itemWith([]);
-          if (storedTargetName !== null)
-            db.sql
-              .prepare("UPDATE tabs SET data = ?, rev = rev + 1 WHERE id = 't1'")
-              .run(JSON.stringify({ ...storedTab(db), targetName: storedTargetName }));
-          const res = await scopedSave(db, {
-            id: 't1',
-            name: 'Board',
-            elements: [],
-            targetName: 'Forged',
-          });
-          expect(res.status).toBe(200);
-          return storedTab(db);
-        };
-        expect(await saved(null)).not.toHaveProperty('targetName');
-        expect((await saved('Launch plan')).targetName).toBe('Launch plan');
-      });
-    }
+    // A connected tab's own name (liveworkspace/docs/specs/004-index/connected-tabs.md "A tab's own name"): the file's name
+    // kept beside it is structure too, so a tab-scoped save neither writes nor drops it.
+    it("keeps the stored file name beside a connected tab's own, writing none it lacks", async () => {
+      const saved = async (storedTargetName: string | null) => {
+        const db = await itemWith([]);
+        if (storedTargetName !== null)
+          db.sql
+            .prepare("UPDATE tabs SET data = ?, rev = rev + 1 WHERE id = 't1'")
+            .run(JSON.stringify({ ...storedTab(db), targetName: storedTargetName }));
+        const res = await scopedSave(db, {
+          id: 't1',
+          name: 'Board',
+          elements: [],
+          targetName: 'Forged',
+        });
+        expect(res.status).toBe(200);
+        return storedTab(db);
+      };
+      expect(await saved(null)).not.toHaveProperty('targetName');
+      expect((await saved('Launch plan')).targetName).toBe('Launch plan');
+    });
+
+    // Only the one-tab link is held to it: an Editor's own rename of a connected tab is a whole-tab save too.
+    it("stores and drops the file name on an owner's save and a full editor's", async () => {
+      const editor = {
+        ...f.visitor,
+        grant: { ...grantAt('edit'), sub: f.visitor.accountUserId ?? 'link:abc' },
+      };
+      for (const as of ['owner', 'editor']) {
+        const db = await itemWith([]);
+        const put = (extra: object) =>
+          as === 'owner'
+            ? save(db, [], {}, extra)
+            : handleItems(
+                makeTestRouteContext('PUT', `/api/${item}s/D/tabs/t1`, {
+                  env: db.env,
+                  ...editor,
+                  body: { id: 't1', name: 'Board', elements: [], ...extra },
+                }),
+              );
+        expect((await put({ targetName: 'Launch plan' })).status, as).toBe(200);
+        expect(storedTab(db).targetName, as).toBe('Launch plan');
+        expect((await put({})).status, as).toBe(200);
+        expect(storedTab(db), as).not.toHaveProperty('targetName');
+      }
+    });
 
     // A tab-scoped editor's save never makes a tab: its tab deleted while its editor was open reads as
     // missing (docs/specs/013-workspace/tab-scoped-share-links.md) rather than coming back.

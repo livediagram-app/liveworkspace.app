@@ -6,6 +6,7 @@ export type Resolved =
   | { kind: 'file'; path: string }
   | { kind: 'media'; sha: string; width: number | PictureShape | null }
   | { kind: 'font'; sha: string }
+  | { kind: 'site-file'; code: string; still: boolean }
   | { kind: 'report' }
   | { kind: 'host-css' }
   | { kind: 'form'; code: string }
@@ -48,6 +49,8 @@ export function resolvePath(pathname: string): Resolved {
   if (form) return { kind: 'form', code: form[1]! };
   const contact = /^\/_contact\/([A-Za-z0-9_-]{1,100})$/.exec(path);
   if (contact) return { kind: 'contact', sectionId: contact[1]! };
+  const ours = /^\/_file\/([A-Za-z0-9_-]{1,128})(\/still)?$/.exec(path);
+  if (ours) return { kind: 'site-file', code: ours[1]!, still: !!ours[2] };
   const media = /^\/_media\/([0-9a-f]{64})(?:\/(\d{1,4}|icon|card))?$/.exec(path);
   if (media) {
     const [, sha, of] = media;

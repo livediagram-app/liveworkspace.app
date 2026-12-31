@@ -342,4 +342,15 @@ export type CommunityLikeResponse = { likeCount: number; liked: boolean };
 export type CommunityReportInput = { reason: CommunityReportReason; note?: string | null };
 
 // What the share resolve adds for a community link (spec "Viewing a post's document").
-export type CommunityShareInfo = { postId: string; author: CommunityAuthor };
+export type CommunityShareInfo = {
+  postId: string;
+  author: CommunityAuthor;
+  // Not a post at all but a website showing the file (one-explorer-contracts.md "A site's link"): the same content-only
+  // visit, with no post to name.
+  site?: true;
+};
+export const SITE_VISIT: CommunityShareInfo = {
+  postId: '',
+  author: { name: '', color: '', picture: null },
+  site: true,
+};

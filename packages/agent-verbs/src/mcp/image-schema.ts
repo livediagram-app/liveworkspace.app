@@ -3,6 +3,11 @@
 // added to it; delete_image, pictures removed from it.
 import { z } from 'zod';
 import { CONTACT_SHEET_MAX, IMAGE_LIST_MAX_LIMIT } from '../images/gallery';
+import {
+  SVG_DEFAULT_SIZE,
+  SVG_MAX_SIZE,
+  SVG_MIN_SIZE,
+} from '@liveworkspace/agent-pictures/svg-limits';
 import { IMAGE_REMOVE_MAX } from '../images/remove';
 
 /** How a product's image tools name the file a picture is for: their argument, as its other tools', and the word. */
@@ -55,7 +60,7 @@ export const uploadImageFields = {
     .string()
     .optional()
     .describe(
-      'The picture’s bytes as base64, or as a data: URL (data:image/png;base64,...). Give data or url, not both.',
+      'The picture’s bytes as base64, or as a data: URL (data:image/png;base64,...); an SVG may be its own text (<svg ...). Give data or url, not both.',
     ),
   url: z
     .string()
@@ -67,6 +72,13 @@ export const uploadImageFields = {
     .describe(
       'The name the gallery lists it by, such as "Q3 revenue chart.png". Default: the URL’s file name.',
     ),
+  size: z
+    .number()
+    .int()
+    .min(SVG_MIN_SIZE)
+    .max(SVG_MAX_SIZE)
+    .optional()
+    .describe(`For an SVG: its PNG’s longest side in pixels. Default ${SVG_DEFAULT_SIZE}.`),
 };
 
 export const uploadImageShape = <A extends string>(file: FileArg<A>) => ({
@@ -83,6 +95,12 @@ export const uploadImageOutput = {
     .boolean()
     .describe(
       'true when the gallery already held these bytes: the answer is that image, unchanged.',
+    ),
+  note: z
+    .string()
+    .optional()
+    .describe(
+      'For an SVG: how it was drawn, any font swapped and any part left out. Tell the person.',
     ),
 };
 

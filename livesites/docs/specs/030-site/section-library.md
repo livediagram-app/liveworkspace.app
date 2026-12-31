@@ -1,6 +1,6 @@
 # The Section Library
 
-Where a page's sections come from: the **kinds** of section, gathered into five galleries on the editor's category
+Where a page's sections come from: the **kinds** of section, gathered into six galleries on the editor's category
 bar, and each kind's **variants**, cards in its gallery, each always showing a live preview in the site's own theme
 ([Site editor](../004-interface-design/site-editor.md) "The category bar"). The preview stands alone on a stand-in
 site of four sample pages (Home, Work, About, Contact), so a header's or footer's card lists real-looking links. One press inserts one; a drag drops it
@@ -8,8 +8,8 @@ where the pointer lets go. Code: `packages/templates/src/site/`.
 
 ## Kinds
 
-Hero, Features, Work, Text, Gallery, Testimonials, Team, Pricing, FAQ, Contact, Call to Action, Logos and Stats, then
-Header and Footer (`LIBRARY_KINDS`). Each has a one-word **short name** for the bar (`short`: Testimonials is
+Hero, Features, Work, Text, Gallery, Video, Embed, Testimonials, Team, Pricing, FAQ, Contact, Call to Action, Logos and
+Stats, then Header and Footer (`LIBRARY_KINDS`). Each has a one-word **short name** for the bar (`short`: Testimonials is
 **Quotes**, Call to Action is **Action**, the rest their own name) and a one-line **blurb** saying what it is for
 ("What it does, point by point, each with an icon or a picture."), its flyout's line. A site has one header and one footer, shown on every page
 ([The site model](site-model.md) "Sections"): choosing a Header or Footer variant replaces the site's own, its words
@@ -177,8 +177,8 @@ A Contact section with fields is a working form on the published site (Thomas, 2
 form that posts to the site's own address (`/_contact/<section id>`, [Hosting](../040-publishing/hosting.md) "Contact
 answers"), and its button with no link of its own sends it. The form is the innermost block holding every field and
 that button, so a details panel beside it (the address, the phone, the hours) is never part of it. The visitor sees the
-section's thanks in place of the form's fields and button only, at their width, the details staying, or why it couldn't be sent, in a notice under the whole form at its full width (never a column beside its fields, however
-the section lays them out). In the editor the form stays a drawing and sends nothing. Its section's Design panel has
+section's thanks in place of the form's fields and button only, in a box with the form's own padding, width and ground and no taller than its words, the details staying, or why it couldn't be sent, in a notice inside the form's own box, under its button and as wide as the form (never a
+column beside it, however the section lays it out). In the editor the form stays a drawing and sends nothing. Its section's Design panel has
 **Send Answers To** under Look, one or the other, never both (`sendTo`, absent is Email):
 
 - **Email** (the default): each message is emailed to the site owner's own account email, the verified address they
@@ -205,11 +205,20 @@ writer's. What the client sends there is never read, and a copy of the site carr
 owner is asked for. A form saved before the stamp existed has none, and is read as its owner's.
 
 - When a message arrives, its card is written for the chooser only while they can still edit that plan whole (the
-  plan's grant for them, which liveplanner checks on every card). An Editor who made a plan for the answers (below)
+  plan's grant for them, which liveplanner checks on every card): a plan of their own, one in a team's space while they
+  are in that team, or one in a My Work shared with them. An Editor who made a plan for the answers (below)
   is that plan's chooser, so their own plan is never refused for not being the site owner's.
 - When the chooser can't (they left the plan, it was trashed, they left the team), no card is made: the message is
   emailed to the site owner's verified account email instead, as an Email form's is, saying the plan couldn't be
   reached, and the visitor is told it was sent.
+- When liveplanner can't tell whether they can (accounts or the index out of reach) and so makes no card (its 503
+  `not_checked`), the message is emailed the same way, saying only that the card couldn't be added just now, and the
+  visitor is told it was sent. Nothing else is taken as that answer: a request to liveplanner that fails or times out,
+  or any other refusal of its, may have come after the card was written, so the visitor is told it couldn't be sent and
+  nothing is emailed. The owner's address is read from accounts, so while accounts is out of reach there is nothing to
+  email: the visitor is told it couldn't be sent.
+- A Contact form's message is only ever said to be sent once its card is made or its email is accepted: an email that
+  fails is a message that couldn't be sent.
 - The editor says so before a message is lost to it: the form's **Send Answers To** shows "The plan this form sends to
   can't be reached." under its dropdowns, in the notice style, and What Gets Published lists it
   ([Publishing](../040-publishing/publishing.md) "The Publish panel" 5), both from the api's reach check
@@ -241,7 +250,9 @@ A layout's numbers (a step's, a story picture's, a question's) and its marks are
 swap carries the words, never them. Each layout has its own glyph on its card (`kind-icons.tsx`) and a one-line
 **blurb** saying how it
 lays its content out ("Three to six points in a grid, each with an icon."), shown on its card; a blurb is one
-sentence of at most 60 characters. A variant is a builder: content in, a section
+sentence of at most 60 characters. Beside it a **good for** line (`goodFor`, at most 70 characters) says when to choose
+the layout; only `list_site_layouts` shows it, to an agent
+([Sites for agents](../024-agents/site-for-agents.md#list_site_layouts)). A variant is a builder: content in, a section
 tree out (`SectionVariant.build`), an auto-layout tree whose colours are theme tokens and whose sizes are text styles
 and space tokens, so it takes any theme and reflows at Tablet and Phone with no work
 ([The site model](site-model.md) "Responsive with no work"). Its id, `<kind>.<name>` (`hero.split`), is stored on
@@ -551,7 +562,7 @@ The library has no panel of its own: the category bar is the library ([Site edit
 "The category bar"). The Section Library panel the toolbar's Add Section used to open is retired; everything it did
 is in the bar, so nothing keeps it reachable.
 
-- **The galleries**: Intro (Header, Hero), Content (Features, Text, Gallery, Work, Team, FAQ), Proof (Testimonials,
+- **The galleries**: Intro (Header, Hero), Content (Features, Text, Gallery, Work, Team, FAQ), Media (Video, Embed: [Video and embeds](video-and-embeds.md) "Layouts"), Proof (Testimonials,
   Logos, Stats), Convert (Pricing, Call to Action, Contact; Thomas, 2026-12-29: "Conversion -> Convert") and Footers (Footer) on the bar, and Connected
   (Articles, Docs, Forms, Sites) in More (`SITE_GALLERIES`, `apps/live/components/site/bar/site-galleries.ts`).
   Every kind is in exactly one gallery.

@@ -1,0 +1,45 @@
+{
+  "name": "@liveworkspace/agent-pictures",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./contact-sheet": "./src/contact-sheet.ts",
+    "./shrink": "./src/shrink/index.ts",
+    "./svg": "./src/svg/index.ts",
+    "./svg-limits": "./src/svg/limits.ts",
+    "./testing/node-worker": {
+      "types": "./src/testing/node-worker-types.d.ts",
+      "default": "./src/testing/node-worker.ts"
+    },
+    "./testing/pictures": {
+      "types": "./src/testing/pictures-types.d.ts",
+      "default": "./src/testing/pictures.ts"
+    },
+    "./worker": "./src/worker.ts"
+  },
+  "scripts": {
+    "lint": "oxlint",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf node_modules .turbo coverage"
+  },
+  "dependencies": {
+    "@jsquash/webp": "1.5.0",
+    "@liveworkspace/api-kit": "workspace:*",
+    "@liveworkspace/media": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
+    "@liveworkspace/render-png": "workspace:*"
+  },
+  "devDependencies": {
+    "@liveworkspace/oxlint-config": "workspace:*",
+    "@liveworkspace/vitest-config": "workspace:*",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxlint": "^1.98.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

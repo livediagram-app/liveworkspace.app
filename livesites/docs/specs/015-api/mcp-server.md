@@ -29,7 +29,7 @@ MCP's job is to (a) hand that model the site's pages, sections and the changes i
 asks for, and (c) **persist** it through the same REST API the web app uses. The MCP carries no
 model of its own and makes no LLM calls.
 
-**Keep the surface small.** Twenty-four tools (see [§4](#4-tools)). Each tool is a thin wrapper over an existing `/api` route plus
+**Keep the surface small.** Twenty-five tools (see [§4](#4-tools)). Each tool is a thin wrapper over an existing `/api` route plus
 shared helpers from `packages/design`; the MCP adds no business logic that
 isn't reusable.
 
@@ -221,8 +221,8 @@ browser. The api reports the one MCP as its `oauthIssuer` (`OAUTH_ISSUER` in `ap
 
 ## 4. Tools
 
-Twenty-four tools, the interactive view's two among them: the ones for sites and their gallery, and the two site tools
-that change a site's model and publish it ([§4.9h](#49h-the-site-tools)). None draws elements
+Twenty-five tools, the interactive view's two among them: the ones for sites and their gallery, and the three site tools
+that change a site's model, say what its section layouts hold and publish it ([§4.9h](#49h-the-site-tools)). None draws elements
 ([§4.3a](#43a-tools-a-site-no-longer-has)). The search/view capability is two tools (find, then read); create
 and change are separate because their inputs and intent differ;
 list_templates exposes the template catalogue ([§4.5](#45-list_templates)), search_icons the icon catalogue
@@ -277,7 +277,7 @@ Fetch one site's content **and, asked, render it**: this is the "visualise" capa
 `tabId` (defaults to the first tab of its own: a [connected tab](../../../../liveworkspace/docs/specs/004-index/connected-tabs.md)
 stands for another file, so it is read only when named; every tool that defaults to the first tab reads it so).
 Returns the [site view](../024-agents/site-for-agents.md) (its pages, sections and slots, with the ids `change_site`
-takes), plus the deep-link `url`. A tab that holds no site yet says so and how to start one. With `image: true` it also
+takes; one section in full, every word of it), plus the deep-link `url`. A tab that holds no site yet says so and how to start one. With `image: true` it also
 attaches an inline **PNG** as MCP image content ([§5](#5-visualise-inline-image-render)); without it a read costs no
 image tokens. The picture is of a page ([A site's picture](../030-site/site-picture.md)): the home page, the page `page`
 or `ref` names, or the section `ref` names alone, at `breakpoint` (`desktop`, `tablet` or `phone`), with a line saying
@@ -388,10 +388,8 @@ user uploaded, such as a screenshot: `{ query?, limit?, image? }` answers `{ ima
 size, uploadedAt }], more }`, newest first, `query` matching the name, `limit` 20 by default and at most 50, `size`
 in bytes. An id is what an image slot of a section takes. Names are often a camera's or a screenshot tool's
 ("Screenshot 2026-10-12 at 14.03.png"), so `image: true` adds a **contact sheet**: one PNG of the listed images (the
-first 12), each drawn to fit a cell above its place in the list and its name, through the same image embedding as
-the preview ([§5](#5-visualise-inline-image-render)). The sheet spends the preview's picture budget itself, from the
-sizes and dimensions the gallery lists: it draws pictures in order only while they stay within it, and each one past
-that keeps a placeholder captioned "too large to draw here", and its bytes are not fetched. The gallery is the caller's own (`GET /api/images`, owner
+first 12), each whole in a cell of its own above its place in the list and its name, whatever its size or type
+([Contact sheets](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#contact-sheets)). The gallery is the caller's own (`GET /api/images`, owner
 only): a teammate's uploads are not in it. Read-only, so a read-only token may call it. A deployment without image
 storage answers that images are not available here.
 
@@ -405,20 +403,21 @@ take it or `teamId` too, and every answer names the gallery ([Whose gallery a pi
 in](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#whose-gallery-a-picture-is-in)).
 
 Adds a picture to the user's image gallery, so an `image` element can show something the assistant made itself (a
-render, a chart, a logo from a repository): `{ data?, url?, name? }`, exactly one of `data` and `url`, answers
-`{ id, name, width, height, size, uploadedAt, deduped }`, the same image fields `list_images` gives, its `id` what an
+render, a chart, a logo from a repository): `{ data?, url?, name?, size? }`, exactly one of `data` and `url`, answers
+`{ id, name, width, height, size, uploadedAt, deduped, note? }`, the same image fields `list_images` gives, its `id` what an
 element's `imageId` takes. The shared code is `@liveworkspace/agent-verbs`'s `packages/agent-verbs/src/images/upload.ts`; the tool is
 `packages/agent-verbs/src/mcp/image-tools.ts`'s, wired by `apps/mcp/src/image-tools.ts`.
 
-- **The bytes.** `data` is base64, or a `data:` URL whose payload is base64 (`data:image/png;base64,...`); line
+- **The bytes.** `data` is base64, or a `data:` URL whose payload is base64 (`data:image/png;base64,...`), or an SVG's own text; line
   breaks are allowed. The request carrying it is at most 15 MiB (`@liveworkspace/mcp-kit`'s `MCP_MAX_REQUEST_BYTES`, room for a 10 MB picture's base64, where the SDK's own default of 4 MiB would stop at about 3 MB), so the text is decoded and the decoded bytes are held to the cap. `url` is a public https URL of the picture itself, which the server fetches
   (below). `name` is the name the gallery lists it by; without one, a URL's last path segment, else none.
 - **What it takes.** What the media service stores
   ([liveworkspace media "Uploads"](../../../../liveworkspace/docs/specs/006-media/media.md#uploads)): PNG, JPEG, WebP
   and GIF, at most `MAX_IMAGE_BYTES` (10 MB). The type is read from the bytes (`sniffImageType`), never a header or a
-  file name, and the width and height from the format's own header (`imageDimensions`). SVG is refused with words of
-  its own ("SVG or other markup, which the gallery never stores"): it can carry a script, so the service never stores
-  it on any path and an assistant renders it to a PNG first. A file whose header gives no size is refused as damaged.
+  file name, and the width and height from the format's own header (`imageDimensions`). An SVG is never stored: it can
+  carry a script. It is made safe and stored as the PNG it draws, `size` pixels on its longest side (1024 by default)
+  with its see-through background kept, and `note` says what was changed or left out ([An SVG logo](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#an-svg-logo)).
+  A file whose header gives no size is refused as damaged.
 - **The upload.** `POST /api/images` as the caller, with their own bearer token, the route the editor's upload uses:
   the service checks the type against the bytes again, dedupes the same bytes to the image the gallery already holds
   (`deduped: true`), strips a JPEG's metadata and holds the per-person caps. The upload names its tool
@@ -627,18 +626,23 @@ Publish, as [Sites for agents](../024-agents/site-for-agents.md) defines it, ove
 - **`change_site`** (destructive, as it removes pages and sections): `{ siteId, tabId?, changes }`, up to 50 site
   changes in order as one edit (`start`, `add_page`, `set_page`, `move_page`, `duplicate_page`, `remove_page`,
   `add_section`, `move_section`, `duplicate_section`, `remove_section`, `swap_section`, `fill_section`, `add_item`,
-  `duplicate_item`, `remove_item`, `move_item`, `set_node`, `reset_node`, `theme`, `settings`, `connect`, `disconnect`), through `POST /api/sites/:id/tabs/:tabId/site`.
+  `duplicate_item`, `remove_item`, `move_item`, `set_node`, `reset_node`, `set_media`, `theme`, `settings`, `connect`, `disconnect`), through `POST /api/sites/:id/tabs/:tabId/site`.
   `add_section`'s
   `page` is needed only on a site of several pages, and the `op`'s description says so.
-  Answers `{ siteId, tabId, rev, lines, pages, checks, url }`. A refusal names the change and writes nothing.
+  Answers `{ siteId, tabId, rev, lines, pages, checks, url }`, the checks naming sample text left in what it changed. A
+  refusal names the change and writes nothing.
+- **`list_site_layouts`** (read-only): `{ layout }`, a section kind or one layout; answers `{ kind, about, layouts }`, what
+  each layout is good for and holds ([Sites for agents](../024-agents/site-for-agents.md#list_site_layouts)). The library is
+  bundled, so it makes no api call.
 - **`publish_site`** (destructive: it makes the site public, or takes it down): `{ siteId, name?, unpublish? }`
-  through the Publish panel's routes; answers the publish state and address.
+  through the Publish panel's routes; answers the publish state and address, and warns of sample text and
+  buttons with no link.
 - **`create_site`** takes `site` (`{ template }`, `{ blank: true }` or `{ describe }`, up to 600 characters): an item
   of one tab named Site, started as `change_site`'s `start` starts one; the answer adds the site's pages.
 - **The schema**: one change object, its `op` and the fields most changes take (`page`, `section`, `variant`,
   `content`, `props`, `source`) declared, the rest open, and each op's fields said once in the `op`'s description, so
   the tool list stays small; the api reads every change strictly and refuses one naming its field.
-- Under the one MCP these are `read_site`, `change_site`, `publish_site` and `create_site`: the names already say
+- Under the one MCP these are `read_site`, `change_site`, `list_site_layouts`, `publish_site` and `create_site`: the names already say
   site, so the fold leaves them as they are.
 
 ### 4.10 Prompts (discoverability)
@@ -716,11 +720,11 @@ which is how the gap was found.
 Three behaviours cover the tools, and each is a preset in
 `apps/mcp/src/tool-annotations.ts`:
 
-| Behaviour       | `readOnlyHint` | `destructiveHint` | Tools                                                                                                                                           |
-| --------------- | -------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| **read**        | `true`         | (not applicable)  | `find_sites`, `read_site`, `list_templates`, `search_icons`, `list_trash`, `list_images`, `list_threads`, `list_rules`, `view_tab`, `view_live` |
-| **write**       | `false`        | `false`           | `create_site`, `style_site`, `rename_site`, `restore_site`, `unarchive_site`, `upload_image`                                                    |
-| **destructive** | `false`        | `true`            | `change_site`, `publish_site`, `delete_site`, `archive_site`, `delete_image`, `share_site`, `change_threads`, `change_rules`                    |
+| Behaviour       | `readOnlyHint` | `destructiveHint` | Tools                                                                                                                                                                |
+| --------------- | -------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **read**        | `true`         | (not applicable)  | `find_sites`, `read_site`, `list_templates`, `list_site_layouts`, `search_icons`, `list_trash`, `list_images`, `list_threads`, `list_rules`, `view_tab`, `view_live` |
+| **write**       | `false`        | `false`           | `create_site`, `style_site`, `rename_site`, `restore_site`, `unarchive_site`, `upload_image`                                                                         |
+| **destructive** | `false`        | `true`            | `change_site`, `publish_site`, `delete_site`, `archive_site`, `delete_image`, `share_site`, `change_threads`, `change_rules`                                         |
 
 Two tools state one hint more than their behaviour's preset, through the verb (`idempotent`, `openWorld` on
 `mcpTool`) and `@liveworkspace/mcp-kit`'s `toolAnnotations`: `delete_image` is `idempotentHint: true` (removing

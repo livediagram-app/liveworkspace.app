@@ -1,8 +1,8 @@
 // /api/walkthroughs: liveplanner's door onto its plans' walkthroughs (liveworkspace/docs/specs/006-media/
 // walkthroughs.md "Each app's door"; docs/specs/012-collaboration/walkthroughs.md). @liveworkspace/media's
 // handleWalkthroughDoor does the work; this binds what is liveplanner's: the caller's media owner, whether they are a
-// person in their own editor, and the index's grant on the plan, closed to a tab-scoped link, a Community visit and
-// a plan in the Trash.
+// person in their own editor, and the index's grant on the plan, closed to a tab-scoped link, a Community visit, a
+// site's link and a plan in the Trash.
 
 import { handleWalkthroughDoor } from '@liveworkspace/media';
 import { itemPayerScope, proEnabled } from '@liveworkspace/subscription';
@@ -45,6 +45,8 @@ export async function handleWalkthroughs(ctx: RouteContext): Promise<Response> {
         closed:
           grant.trashed === true ||
           grant.tab !== null ||
+          // A website's link (one-explorer-contracts.md "A site's link"): no recordings, no people.
+          grant.site === true ||
           (post !== null && post.code === grant.shareCode),
         // Whose plan it is (its team's for a team's plan), for the service to read its tier beside the recorder's
         // (liveworkspace/docs/specs/006-media/walkthroughs.md "With Pro on").

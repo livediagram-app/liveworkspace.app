@@ -97,7 +97,8 @@ favicon }` on each selected link card whose link is still that URL (D50), and tr
    `<title>` text; the first `og:title`, `og:site_name`, `og:image` or `og:image:url`,
    `og:description`, `description` (`property` or `name`); the first `<link rel>` containing
    `icon` (D51, D52).
-8. 200 `buildUnfurlResult(collected, finalUrl)`: trimmed, empties dropped, image and favicon
+8. 200 `buildUnfurlResult(collected, finalUrl)`: character references read (once, here: a
+   client never reads them again), trimmed, empties dropped, image and favicon
    resolved against the final URL, favicon falling back to `/favicon.ico`.
 
 ### `isBlockedHost(hostname)`

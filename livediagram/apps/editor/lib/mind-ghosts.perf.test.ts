@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { applyMindMoves, createShape, planMindGrowth, type Element } from '@livediagram/document';
-import { mindGhostSlots, placeMindGhosts } from './mind-ghosts';
+import { mindGhostSlots } from './mind-ghosts';
+import { placeGhosts } from './next-ghosts';
 
 // docs/specs/009-elements/mind-node.md "Ghost child and sibling", blueprint "Performance and limits": a
 // selection plans its ghosts once (two planner runs, the cost a Tab already pays) and a zoom only places
@@ -49,6 +50,6 @@ describe('mind ghost cost', () => {
 
   it('places them for a zoom step in a few milliseconds', () => {
     const slots = mindGhostSlots(els, leaf)!;
-    expect(best(() => placeMindGhosts(slots, 0.5, 44))).toBeLessThan(cpuBudgetMs(8));
+    expect(best(() => placeGhosts(slots, 0.5, 44))).toBeLessThan(cpuBudgetMs(8));
   });
 });

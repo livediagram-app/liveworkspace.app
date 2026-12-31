@@ -100,6 +100,7 @@ export function ActivePass({
       level={link.level}
       legacy={legacy}
       community={community}
+      website={!!link.siteId}
       code={link.code}
       fresh={fresh}
       highlight={highlight}

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { MCP_TOOL_VERBS } from '@liveknowledge/agent-verbs/mcp';
 import type {
@@ -7,9 +7,6 @@ import type {
   KnowledgePageRow,
   KnowledgeSearchResult,
 } from '@liveknowledge/api-schema';
-
-// The wasm rasteriser does not load under Node; no knowledgebase tool draws.
-vi.mock('./image-result', () => ({ imageResult: () => ({ content: [] }) }));
 
 import { connectTestClient } from './mcp-test-client';
 

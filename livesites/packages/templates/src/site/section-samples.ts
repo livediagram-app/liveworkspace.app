@@ -93,6 +93,67 @@ export const SECTION_SAMPLES: Partial<Record<SectionKind, SectionContent>> = {
       { image: { art: 'stack', alt: 'Reclaimed bricks stacked' }, title: 'Reclaimed brick' },
     ],
   },
+  video: {
+    eyebrow: 'Watch',
+    heading: 'Two years on one street, in four minutes.',
+    body: 'We filmed the Mill Lane houses from the first dig to the day the keys were handed over.',
+    buttons: [{ text: 'See the Project' }, { text: 'All Films' }],
+    image: { art: 'arches', alt: 'Brick arches on Mill Lane', media: 'video' },
+    items: [
+      { meta: '0:00', title: 'The empty yard', text: 'What was there before.' },
+      { meta: '1:05', title: 'Walls going up', text: 'Lime, brick and a wet spring.' },
+      { meta: '2:20', title: 'The first roof', text: 'A crane, a street party, a roof.' },
+      { meta: '3:32', title: 'Moving in', text: 'Six families, one long table.' },
+      {
+        meta: '4 min',
+        title: 'Two years on one street',
+        text: 'The whole build, start to keys.',
+        image: { art: 'arches', media: 'video' },
+      },
+      {
+        meta: '9 min',
+        title: 'Laying lime',
+        text: 'Why the walls can breathe.',
+        image: { art: 'stack', media: 'video' },
+      },
+      {
+        meta: '6 min',
+        title: 'Up on the roof',
+        text: 'Slate from the old mill, twice used.',
+        image: { art: 'peaks', media: 'video' },
+      },
+      {
+        meta: '12 min',
+        title: 'The first winter',
+        text: 'Four families on living there.',
+        image: { art: 'sun', media: 'video' },
+      },
+    ],
+  },
+  embed: {
+    eyebrow: 'Live',
+    heading: 'See where the build is today.',
+    body: 'The same plan our site team works from, always as it is now.',
+    buttons: [{ text: 'Ask a Question' }],
+    image: { art: 'grid', alt: 'The build plan', media: 'embed' },
+    items: [
+      {
+        title: 'The plan',
+        text: 'What is on this week, and what is next.',
+        image: { art: 'grid', media: 'embed' },
+      },
+      {
+        title: 'The drawings',
+        text: 'Every sheet the builders have.',
+        image: { art: 'waves', media: 'embed' },
+      },
+      {
+        title: 'Book a visit',
+        text: 'Saturdays, hard hats lent.',
+        image: { art: 'leaf', media: 'embed' },
+      },
+    ],
+  },
   testimonials: {
     eyebrow: 'Kind words',
     heading: 'What clients say',

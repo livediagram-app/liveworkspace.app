@@ -15,7 +15,7 @@ describe('the gallery writers', () => {
     expect(mcpUploadImage.description).toContain('the space the design is in (designId)');
     expect(Object.keys(mcpUploadImage.mcpShapes.input)).toContain('designId');
     expect(mcpUploadImage.idempotent).toBeUndefined();
-    expect(mcpUploadImage.description).toContain('SVG is refused');
+    expect(mcpUploadImage.description).toContain('an SVG, which is stored as a sharp PNG');
     expect(mcpUploadImage.description).toContain('Made by AI');
     expect(mcpUploadImage.input.parse({ url: 'https://a.example.com/a.png' })).toEqual({
       url: 'https://a.example.com/a.png',

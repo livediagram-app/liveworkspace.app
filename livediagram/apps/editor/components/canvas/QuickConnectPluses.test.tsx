@@ -7,14 +7,14 @@ import { QuickConnectPluses } from './QuickConnectPluses';
 import type { QuickConnectDirection } from '@/lib/canvas';
 
 // docs/specs/009-elements/mind-node.md "Ghost child and sibling": on a mind node the ghosts are the growth
-// control, so there is no "+" on the sides they grow toward and the ring holds Duplicate alone. A flowchart
-// step's ring is unchanged.
+// control, so there is no "+" on the sides they grow toward and the ring holds Duplicate alone.
+// docs/specs/008-canvas/next-item-ghosts.md: no other diagram's "+" offers what its ghost does either.
 
 afterEach(cleanup);
 
 function pluses(
   el: Element,
-  mindGhostSides?: ReadonlySet<QuickConnectDirection>,
+  ghostSides?: ReadonlySet<QuickConnectDirection>,
   open: QuickConnectDirection | null = null,
 ) {
   const grow = vi.fn();
@@ -32,7 +32,8 @@ function pluses(
         onStartPencil={vi.fn()}
         onAddTableRow={vi.fn()}
         onAddTableColumn={vi.fn()}
-        mindGhostSides={mindGhostSides}
+        onAppendWebRow={vi.fn()}
+        ghostSides={ghostSides}
       />
     </MindGrowProvider>,
   );
@@ -62,12 +63,45 @@ describe('QuickConnectPluses on a mind node', () => {
     pluses(mind);
     expect(sides()).toHaveLength(4);
   });
+});
 
-  it("leaves a flowchart step's ring as it was", async () => {
-    const step = { ...createShape('square', 0, 0), id: 's', flowchartId: 'f' } as Element;
-    const { grow } = pluses(step, new Set<QuickConnectDirection>(['right']), 'right');
+describe('QuickConnectPluses on a flowchart step', () => {
+  const step = { ...createShape('square', 0, 0), id: 's', flowchartId: 'f' } as Element;
+
+  it('leaves the next step to its ghosts, and keeps Add Branch and Duplicate', async () => {
+    const { grow } = pluses(step, new Set<QuickConnectDirection>(['below']), 'right');
+    expect(sides().sort()).toEqual(['above', 'left', 'right']);
+    fireEvent.click(await screen.findByRole('button', { name: 'Add Branch' }));
+    expect(grow).toHaveBeenCalledWith('s', 'sibling');
+    expect(screen.queryByRole('button', { name: 'Add Step' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Duplicate' })).toBeTruthy();
+  });
+
+  it('has its whole ring when it shows no ghost (an end)', async () => {
+    const { grow } = pluses(step, undefined, 'right');
     expect(sides()).toHaveLength(4);
     fireEvent.click(await screen.findByRole('button', { name: 'Add Step' }));
     expect(grow).toHaveBeenCalledWith('s', 'child');
+  });
+});
+
+describe('QuickConnectPluses on a concept graphic', () => {
+  const kinds = [
+    'layer-stack',
+    'pyramid',
+    'onion',
+    'chevrons',
+    'timeline-rail',
+    'cycle',
+    'hub',
+  ] as const;
+
+  it.each(kinds)('%s: its one "+" only while no ghost offers the same add', (kind) => {
+    const el = { ...createShape(kind, 0, 0), id: 'c' } as Element;
+    pluses(el);
+    expect(sides()).toEqual(['below']);
+    cleanup();
+    pluses(el, new Set<QuickConnectDirection>(['right']));
+    expect(sides()).toEqual([]);
   });
 });

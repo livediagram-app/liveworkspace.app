@@ -273,6 +273,17 @@ describe('PUT pages/:tab/knowledge', () => {
     expect(await may('user_bea', null)).toBe(false);
   });
 
+  it("takes a teammate as the owner of a page in a team's knowledgebase, and nobody outside the team", async () => {
+    const kit = await knowledgeKit();
+    kit.db.sql.exec("UPDATE document SET team_id = 'team_1' WHERE id = 'kb'");
+    people.members = [OWNER, 'user_mate'];
+    const put = (owner: string) =>
+      kit.call('editor', 'PUT', '/api/documents/kb/pages/deploys/knowledge', { owner });
+    expect((await put('user_mate')).status).toBe(200);
+    expect(stored(kit).knowledge).toEqual({ owner: 'user_mate' });
+    expect((await put('user_outside')).status).toBe(400);
+  });
+
   it('takes only an owner who can open the knowledgebase, and only the listed values', async () => {
     const kit = await knowledgeKit();
     const put = (body: unknown) =>

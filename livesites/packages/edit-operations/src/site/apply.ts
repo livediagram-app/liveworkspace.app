@@ -3,7 +3,6 @@
 // theme-edit.ts; @livesites/templates/site for the Section Library, Start a Site, Connect Content and Disconnect).
 // Pure. A refused change stops the batch: nothing is written and the refusal names the change.
 import {
-  CONNECTED_KINDS,
   HOME_ROUTE,
   ROUTE_PROBLEM_TEXT,
   SITE_FOOTER,
@@ -18,10 +17,8 @@ import {
   insertSection,
   isChromeSlot,
   isConnected,
-  isConnectedKind,
   makeHome,
   movePage,
-  parseSource,
   placeSection,
   resetNodeProp,
   sectionRoot,
@@ -33,7 +30,6 @@ import {
   updatePage,
   updateSectionTree,
   type NodeProps,
-  type SectionSource,
   type Site,
   type SitePage,
   type SiteSection,
@@ -47,13 +43,12 @@ import {
   disconnectSection,
   addSectionItem,
   duplicateSectionItem,
-  extractContent,
   fillFromSample,
+  fillSection,
   groupItems,
   itemLimits,
   itemNoun,
   layoutsOf,
-  keepLeftovers,
   moveSectionItem,
   removeSectionItem,
   makeStartSite,
@@ -64,11 +59,13 @@ import {
   unknownSiteTemplateText,
   variantsOf,
   type DisconnectLinks,
+  type GivenContent,
   type SectionContent,
 } from '@livesites/templates/site';
 import { parseDescribedSite, siteFromDescription } from '@livesites/templates/site/describe';
 import type { SiteChange, SiteRefusal } from '@livesites/api-schema';
-import { contentOf, fieldContent, itemOf, propsOf } from './content';
+import { contentOf, fieldContent, givenOf, itemOf, propsOf } from './content';
+import { changedIds } from './changed-ids';
 import { linkNotDrawn, notDrawn } from './not-drawn';
 import { conceptPatchOf, newConcept, withConcept } from './concept';
 import {
@@ -84,16 +81,26 @@ import {
 } from './refs';
 import { SiteRefused } from './refused';
 import { pictureAddress, settingsAfter } from './settings';
+import { sourceOf } from './source';
 import { fixedContrast, themeAfter } from './theme';
+import { setMedia, type FoundMedia } from './media';
 
 export type SiteChangesOutcome = { tab: Tab; lines: string[] } | { refusal: SiteRefusal };
 
 export type SiteChangeOptions = {
   /** Where a disconnected form's own page is (liveplanner's form link). */
   links: DisconnectLinks;
+  /** What each set_media's link was found to be, by the change's place (./media.ts). */
+  media?: ReadonlyMap<number, FoundMedia>;
 };
 
-type State = { site: Site | undefined; added: Added; lines: string[]; links: DisconnectLinks };
+type State = {
+  site: Site | undefined;
+  added: Added;
+  lines: string[];
+  links: DisconnectLinks;
+  found?: FoundMedia | undefined;
+};
 
 function siteOf(state: State): Site {
   if (!state.site)
@@ -134,9 +141,12 @@ function variantOf(id: unknown) {
     'variant_unknown',
     same.length
       ? `No variant "${text}". ${kind} has ${same.map((x) => x.id).join(', ')}.`
-      : `No variant "${text}". Kinds: header, hero, features, work, text, gallery, testimonials, team, pricing, faq, contact, cta, logos, stats, footer, articles, docs, form, design, concept; each kind's variants are <kind>.<name> (the site view lists them).`,
+      : `No variant "${text}". Kinds: header, hero, features, work, text, gallery, video, embed, testimonials, team, pricing, faq, contact, cta, logos, stats, footer, articles, docs, form, design, concept; each kind's variants are <kind>.<name> (the site view lists them).`,
   );
 }
+
+/** An agent's change never fills what a section lacks with its kind's sample ("Sample text"). */
+const NO_SAMPLE = { sample: false } as const;
 
 const layoutIds = (section: SiteSection) =>
   layoutsOf(section)
@@ -156,14 +166,24 @@ function newSection(
   added: Added,
 ): Omit<SiteSection, 'pageId'> {
   const v = variantOf(input.variant);
-  const content =
+  const given =
     input.content !== undefined && input.content !== null
-      ? contentOf(site, input.content, added)
-      : chromeContent(site, v.kind);
+      ? givenOf(site, input.content, added)
+      : null;
+  const chrome = chromeContent(site, v.kind);
+  if (!given && !chrome) return buildSection(v.id);
   // A Concept Graphic's rows over its graphic's sample (./concept.ts).
   const concept = newConcept(v.kind, v.id, conceptPatchOf(input.content));
-  return buildSection(v.id, concept ? { ...content, concept } : content);
+  const said: SectionContent = { ...chrome, ...given?.content };
+  // A header or footer in the place of the site's own is that one laid out again: what it lacked is left out, as a
+  // swap leaves it, never filled from the sample.
+  const content = chrome && hasChrome(site, v.kind) ? said : fillFromSample(v.kind, said);
+  for (const part of given?.without ?? []) delete content[part];
+  return buildSection(v.id, concept ? { ...content, concept } : content, { sample: false });
 }
+
+const hasChrome = (site: Site, kind: SiteSection['kind']) =>
+  site.sections.some((s) => s.pageId === (kind === 'header' ? SITE_HEADER : SITE_FOOTER));
 
 /** What a new section's line ends with: what it was given that its layout can't draw (./not-drawn.ts). */
 const undrawn = (site: Site, input: { variant: unknown; content?: unknown }, added: Added) =>
@@ -176,67 +196,37 @@ function needsRoom(site: Site, sections: number) {
     throw new SiteRefused('limit', `A site holds at most ${SITE_LIMITS.sections} sections.`);
 }
 
-// The section's own look carried over when its words are built again (its background, colours, border and reveal).
-const LOOK = ['background', 'color', 'border', 'reveal', 'spacing', 'tall', 'width'] as const;
-
-/** The section built again in its own variant from its content with `content` laid over it, keeping what the
- *  layout has no place for hidden (as Swap Layout does) and its look. */
-function filled(site: Site, section: SiteSection, content: SectionContent): Site {
+/** The section's words and pictures with what is given laid over them, and the end of its line: the ids of what is new
+ *  and what is gone. */
+function filled(
+  site: Site,
+  section: SiteSection,
+  given: GivenContent,
+): { site: Site; ids: string } {
   const v = section.variant ? sectionVariant(section.variant) : undefined;
   if (!v)
     throw new SiteRefused(
       'not_allowed',
       `Section ${section.id} was not made from the Section Library, so it has no layout to fill: change its nodes with set_node.`,
     );
-  return updateSectionTree(site, section.id, (root) => {
-    const own = extractContent(root);
-    const merged: SectionContent = { ...own, ...content };
-    const built = v.build(fillFromSample(v.kind, merged));
-    const kept = keepLeftovers(built, merged, extractContent(built));
-    const look = Object.fromEntries(
-      LOOK.filter((k) => root.props[k] !== undefined).map((k) => [k, root.props[k]]),
-    );
-    return { ...kept, props: { ...kept.props, ...look } };
-  });
+  const next = updateSectionTree(site, section.id, (root) => fillSection(root, v, given));
+  const now = next.sections.find((s) => s.id === section.id)!;
+  return { site: next, ids: changedIds(sectionRoot(site, section), sectionRoot(next, now)) };
 }
 
-function sourceOf(section: SiteSection, input: unknown): SectionSource {
-  const kind = section.kind;
-  if (!isConnectedKind(kind))
-    throw new SiteRefused(
-      'not_allowed',
-      `Section ${section.id} is a ${kind} section; connect a connected one (articles, docs, form, design, diagram, cards, deck or infographic: add_section "articles.<variant>" first).`,
-    );
-  if (!isRecord(input))
-    throw new SiteRefused('source_invalid', 'source is the item’s link: { itemId, name, ... }.');
-  const parsed = parseSource(kind, {
-    show: 'latest',
-    count: kind === 'cards' ? 12 : 3,
-    pages: [],
-    ...input,
-    kind,
-    app: CONNECTED_KINDS[kind],
-  });
-  if (!parsed)
-    throw new SiteRefused(
-      'source_invalid',
-      {
-        articles:
-          'An articles source is { itemId, name, folder?, show: latest|grid|list|featured, count }.',
-        docs: 'A docs source is { itemId, name, startTab? }.',
-        form: 'A form source is { itemId, name, tabId, code (the form’s 22-character link code), submit? }.',
-        design:
-          'A design source is { itemId, name, tabId, pages: [up to 12 page ids], show: gallery|showcase }.',
-        diagram:
-          'A diagram source is { itemId, name, tabs: [1 to 12 tab ids], show: full|framed|split|gallery|zoom|tabs }.',
-        cards:
-          'A cards source is { itemId, name, board?, column?, type?, hideDone?, sort: board|title|date|newest|changed, count (0 to 100), slots?: { title|subtitle|price|badge|picture|date|body|link: a field id, or "" for none }, show: grid|list|menu|table|board|checklist|agenda }. For a sheet’s rows give sheet, with groupBy?, where? and is?, sortBy? and reverse? (column ids) in place of board, column, type, hideDone and sort.',
-        deck: 'A deck source is { itemId, name, slide?, show: slideshow|filmstrip|grid|featured|stack|split }.',
-        infographic:
-          'An infographic source is { itemId, name, show: full|framed|split|scroll|gallery|lightbox }.',
-      }[kind],
-    );
-  return parsed;
+/** What is given to a section already there, each item's `id` made the item it names. */
+function givenTo(site: Site, section: SiteSection, v: unknown, added: Added): GivenContent {
+  const given = givenOf(site, v, added);
+  const items = given.items.map((item) =>
+    item.id === undefined
+      ? item
+      : { ...item, id: itemRefOf(site, section, item.id, 'items', added).id },
+  );
+  const named = items.flatMap((i) => (i.id === undefined ? [] : [i.id]));
+  const twice = named.find((id, i) => named.indexOf(id) !== i);
+  if (twice)
+    throw new SiteRefused('invalid_change', `Two of content.items name the item ${twice}.`);
+  return { ...given, items };
 }
 
 function pageWords(p: SitePage, sections: number) {
@@ -519,7 +509,8 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
             `${v.id} can't show a sheet, whose rows have nothing to tick: ${layoutIds(section)}.`,
           );
       }
-      const next = swapSectionLayout(site, section.id, c.variant);
+      // What the old layout lacked is left out, never another business's words or address.
+      const next = swapSectionLayout(site, section.id, c.variant, NO_SAMPLE);
       if (next === site)
         throw new SiteRefused(
           'not_allowed',
@@ -533,14 +524,21 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
     case 'fill_section': {
       const site = siteOf(state);
       const section = sectionOf(site, c.section, added);
-      const content = contentOf(site, c.content, added);
+      const given = givenTo(site, section, c.content, added);
+      const { content, without } = given;
       // A Concept Graphic's rows are set apart from its words, which stay as they are when none are given.
       const concept = conceptPatchOf(c.content);
       const words = Object.keys(content);
       const next = concept ? withConcept(site, section, concept) : site;
-      state.site = words.length || !concept ? filled(next, section, content) : next;
+      const done =
+        words.length || without.length || !concept
+          ? filled(next, section, given)
+          : { site: next, ids: '' };
+      state.site = done.site;
+      const said = [...words, ...(concept ? ['concept'] : [])].join(', ');
+      const left = without.length ? `${said ? '; ' : ''}left out ${without.join(', ')}` : '';
       lines.push(
-        `~ section ${section.id} ${section.variant}: ${[...words, ...(concept ? ['concept'] : [])].join(', ') || 'nothing new'}${notDrawn(sectionVariant(section.variant), content)}`,
+        `~ section ${section.id} ${section.variant}: ${said + left || 'nothing new'}${done.ids}${notDrawn(sectionVariant(section.variant), content)}`,
       );
       return;
     }
@@ -574,6 +572,7 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
         group,
         at: after ? after.index + 1 : count,
         ...(content ? { content } : {}),
+        ...NO_SAMPLE,
       });
       if (!out.id)
         throw new SiteRefused('limit', `Section ${section.id} has no room for another ${one}.`);
@@ -599,7 +598,10 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
           'limit',
           `${section.variant ?? section.kind} shows ${counted(limits.max, noun)} at most; it has ${item.count}.`,
         );
-      const out = duplicateSectionItem(site, section.id, item.id, { group: item.group });
+      const out = duplicateSectionItem(site, section.id, item.id, {
+        group: item.group,
+        ...NO_SAMPLE,
+      });
       if (!out.id)
         throw new SiteRefused('limit', `Section ${section.id} has no room for another ${one}.`);
       state.site = out.site;
@@ -621,7 +623,7 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
           `${section.variant ?? section.kind} keeps ${counted(limits.min, noun)} at least.`,
         );
       const node = groupItems(sectionRoot(site, section), item.group)[item.index]!;
-      state.site = removeSectionItem(site, section.id, item.id);
+      state.site = removeSectionItem(site, section.id, item.id, NO_SAMPLE);
       lines.push(`- item ${item.id} in ${section.id} (${itemWords(section, node, item.group)})`);
       return;
     }
@@ -630,7 +632,7 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       const section = sectionOf(site, c.section, added);
       const item = itemRefOf(site, section, c.item, groupOf(c.group), added);
       const to = placeOf(c.to, 'to', item.count);
-      state.site = moveSectionItem(site, section.id, item.id, to - 1);
+      state.site = moveSectionItem(site, section.id, item.id, to - 1, NO_SAMPLE);
       lines.push(`~ item ${item.id} in ${section.id} to place ${to} of ${item.count}`);
       return;
     }
@@ -650,6 +652,13 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       lines.push(
         `~ node ${node.id} in ${section.id}${at === 'desktop' ? '' : ` at ${at}`}: ${keys.join(', ')}${patch.link ? linkNotDrawn(section.kind, sectionRoot(site, section), node) : ''}`,
       );
+      return;
+    }
+    case 'set_media': {
+      const site = siteOf(state);
+      const out = setMedia(site, sectionOf(site, c.section, added), c, state.found, added);
+      state.site = out.site;
+      lines.push(out.line);
       return;
     }
     case 'reset_node': {
@@ -740,6 +749,7 @@ export function applySiteChanges(
   };
   for (let i = 0; i < changes.length; i++) {
     try {
+      state.found = options.media?.get(i);
       applyOne(state, changes[i]!, tab);
     } catch (err) {
       if (err instanceof SiteRefused)
@@ -748,16 +758,4 @@ export function applySiteChanges(
     }
   }
   return { tab: state.site ? { ...tab, site: state.site } : tab, lines: state.lines };
-}
-
-/** Each page as an answer lists it. */
-export function sitePageLines(site: Site) {
-  return site.pages.map((p, i) => ({
-    place: i + 1,
-    id: p.id,
-    route: p.route,
-    title: p.title,
-    sections: sectionsOf(site, p.id).length,
-    ...(p.route === HOME_ROUTE ? { home: true as const } : {}),
-  }));
 }

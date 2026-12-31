@@ -12,7 +12,7 @@
 // switcher, so it never runs off the frame's top; its rows keep their height and it scrolls past that, opening on
 // the current tab (Work Tracker 1600).
 
-import { useCallback, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Glyph, MenuIcon, useClickOutside, useMenu, useMenuButton } from '@liveworkspace/ui';
 import { useLiveEmbedTabsFixed } from '../live-embed/useLiveEmbedTabsFixed';
 import { centredScrollTop, embedMenuFit } from './embed-tab-menu-fit';
@@ -34,6 +34,11 @@ function ChevronIcon() {
     </Glyph>
   );
 }
+
+/** What a share link's embed tells the page it is in once its file has opened, so a published site shows the frame then and
+ *  keeps its own cover until then: an app that is down or failing never says it (livesites/docs/specs/030-site/
+ *  video-and-embeds.md "What loads, and when"). It names nothing about the file. */
+export const EMBED_READY_MESSAGE = 'liveworkspace:embed-ready';
 
 export type EmbedChromeTab = { id: string; name: string };
 
@@ -76,6 +81,13 @@ export function EmbedChrome({
   } = useMenuButton();
   const menuRef = useRef<HTMLDivElement>(null);
   useClickOutside(menuRef, closeMenu, menuOpen);
+
+  // The share code is the session's only once its link has opened (editor-arrival.ts).
+  const opened = openUrl !== null && tabs.length > 0;
+  useEffect(() => {
+    if (opened && window.parent !== window)
+      window.parent.postMessage({ type: EMBED_READY_MESSAGE }, '*');
+  }, [opened]);
 
   const activeName = tabs.find((t) => t.id === activeId)?.name ?? 'Tab';
 

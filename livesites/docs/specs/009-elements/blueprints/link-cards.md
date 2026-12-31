@@ -61,7 +61,8 @@ States of one card: **empty** (no `link`) → **linked, unfurling** (url link, n
    `UNFURL_MAX_REDIRECTS` (5) of them; past that, or with no or a broken `Location` → 200 `{ url }`.
    Any other status ends the chain, and its URL is the final URL.
 6. `content-type` without `html` → 200 `buildUnfurlResult({}, finalUrl)` (url + favicon).
-7. 200 `buildUnfurlResult(collected, finalUrl)`: trimmed, empties dropped, image and favicon
+7. 200 `buildUnfurlResult(collected, finalUrl)`: character references read (once, here: a
+   client never reads them again), trimmed, empties dropped, image and favicon
    resolved against the final URL, favicon falling back to `/favicon.ico`.
 
 ### `isBlockedHost(hostname)`

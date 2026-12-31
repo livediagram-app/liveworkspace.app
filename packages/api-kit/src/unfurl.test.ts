@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildUnfurlResult, isBlockedHost, parsePublicHttpUrl } from './unfurl';
+import { buildUnfurlResult, isBlockedHost, letsFrame, parsePublicHttpUrl } from './unfurl';
 
 describe('isBlockedHost (SSRF guard)', () => {
   it('blocks loopback / localhost / .local / metadata + private ranges', () => {
@@ -145,5 +145,70 @@ describe('buildUnfurlResult', () => {
     expect(out.title).toBeUndefined();
     expect(out.image).toBeUndefined();
     expect(out.favicon).toBe('https://example.com/favicon.ico');
+  });
+});
+
+describe('character references', () => {
+  const read = (title: string) => buildUnfurlResult({ title }, 'https://example.com/').title;
+
+  it('are read in every word and address a page gives', () => {
+    expect(
+      buildUnfurlResult(
+        {
+          ogTitle: 'Fish &amp; Chips &#8211; Joe&#39;s',
+          ogSiteName: 'Joe&rsquo;s',
+          ogDescription: '&quot;Best&quot; &#x2014; ever',
+          ogImage: '/pic.jpg?w=1&amp;h=2',
+          iconHref: '/icon.png?a=1&amp;b=2',
+        },
+        'https://example.com/',
+      ),
+    ).toMatchObject({
+      title: "Fish & Chips \u2013 Joe's",
+      siteName: 'Joe\u2019s',
+      description: '"Best" \u2014 ever',
+      image: 'https://example.com/pic.jpg?w=1&h=2',
+      favicon: 'https://example.com/icon.png?a=1&b=2',
+    });
+  });
+
+  it('are read once, never twice', () => {
+    expect(read('How to write &amp;lt;br&amp;gt;')).toBe('How to write &lt;br&gt;');
+    expect(read('&amp;amp;')).toBe('&amp;');
+    expect(read('&amp;#39;')).toBe('&#39;');
+  });
+
+  it('are kept as written when they are none', () => {
+    for (const as of ['Q&A; more', 'AT&T', '&nosuch;', '&#0;', '&#xD800;', '&#1114112;'])
+      expect(read(as)).toBe(as);
+  });
+});
+
+describe('letsFrame', () => {
+  const lets = (headers: Record<string, string>) => letsFrame(new Headers(headers));
+
+  it('allows a page that says nothing, or names everyone', () => {
+    expect(lets({})).toBe(true);
+    expect(lets({ 'content-security-policy': "default-src 'self'" })).toBe(true);
+    expect(lets({ 'content-security-policy': 'frame-ancestors *' })).toBe(true);
+    expect(lets({ 'content-security-policy': 'frame-ancestors https:' })).toBe(true);
+  });
+
+  it('takes any X-Frame-Options as a refusal', () => {
+    expect(lets({ 'x-frame-options': 'DENY' })).toBe(false);
+    expect(lets({ 'x-frame-options': 'SAMEORIGIN' })).toBe(false);
+  });
+
+  it('reads frame-ancestors before X-Frame-Options, and every policy must allow', () => {
+    expect(lets({ 'content-security-policy': "frame-ancestors 'none'" })).toBe(false);
+    expect(lets({ 'content-security-policy': "frame-ancestors 'self' https://a.example" })).toBe(
+      false,
+    );
+    expect(
+      lets({ 'content-security-policy': 'frame-ancestors *', 'x-frame-options': 'DENY' }),
+    ).toBe(true);
+    expect(lets({ 'content-security-policy': "frame-ancestors *, frame-ancestors 'self'" })).toBe(
+      false,
+    );
   });
 });

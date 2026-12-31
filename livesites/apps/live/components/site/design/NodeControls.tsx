@@ -17,6 +17,7 @@ import { ColourField, Field, PictureChoice, SwitchField } from './fields';
 import { AlignCentreGlyph, AlignEndGlyph, AlignStartGlyph } from './glyphs';
 import { IconChoice } from './IconChoice';
 import { ImageControls } from './ImageControls';
+import { MediaControls, MediaSwitch } from '../media/MediaControls';
 import { LayoutControls } from './LayoutControls';
 import { LinkField } from './LinkField';
 import { LogoControls } from './LogoControls';
@@ -163,7 +164,13 @@ export function NodeControls({
         </PanelSection>
       ) : null}
       {/* A logo's picture is its Logo group's (LogoItemControls.tsx): no Frame or Alt Text of its own. */}
-      {node.type === 'image' && !node.props.logo ? <ImageControls editor={editor} /> : null}
+      {node.type === 'image' && !node.props.logo ? (
+        <>
+          <MediaSwitch base={base ?? editor} />
+          <MediaControls editor={editor} base={base ?? editor} />
+          <ImageControls editor={editor} media={node.props.media} />
+        </>
+      ) : null}
       {box ? <LayoutControls editor={editor} main={main} /> : null}
       {node.type === 'text' || node.type === 'icon' || box ? (
         <PanelSection title="Colour">

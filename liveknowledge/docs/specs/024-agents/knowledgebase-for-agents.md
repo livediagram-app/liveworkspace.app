@@ -191,7 +191,7 @@ each email on its page in a knowledgebase of the emails a product sends.
 - **An `https` URL is fetched into the caller's gallery** before the write, by the MCP tool or the CLI command,
   through the same fetch as `upload_image` (https on port 443 only, no user name or password, no private, loopback,
   link-local or internal address once resolved, at most 3 redirects each checked again, 10 seconds, 10 MB, PNG,
-  JPEG, WebP or GIF judged by the bytes, never SVG), and its gallery id is written in its place. The same URL twice in
+  JPEG, WebP or GIF judged by the bytes; an SVG is stored as the PNG it draws by the MCP tool, and refused by the CLI), and its gallery id is written in its place. The same URL twice in
   one call is fetched once; one call fetches at most 20 URLs (`PICTURE_URLS_MAX`). A URL that fails refuses the
   whole call, naming the URL and why, and nothing is written; a picture an earlier URL of that call put in the
   gallery stays there, as any upload does.

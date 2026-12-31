@@ -57,7 +57,7 @@ import { emailEnabled } from '../email/client';
 import { notifyMentions, notifyNewComment } from '../email/notifications';
 import { pushItemOf, pushNewComments } from '../person/push';
 import { MAX_TAB_BYTES, bodyExceedsCap, storeTab } from '../limits';
-import { capStoredName } from '@liveworkspace/api-kit/stored-name';
+import { capStoredName, keepStoredTargetName } from '@liveworkspace/api-kit/stored-name';
 import { badRequest, conflict, json, notFound, payloadTooLarge } from '../responses';
 import { applyRoomLedger, fetchRoomLedger, relayPages } from '../room-client';
 import { readStoredPages, tabParentRefusal } from '../document-room/page-tree-store';
@@ -221,6 +221,8 @@ export async function writeTabSave(
     // tab gone (deleted while its editor was open) reads as missing rather than coming back.
     if (scoped && existingTab) {
       body.name = existingTab.name;
+      // Nor a connected tab's file name kept beside its own (connected-tabs.md "A tab's own name").
+      keepStoredTargetName(body, existingTab);
       if (existingTab.parent === undefined) delete body.parent;
       else body.parent = existingTab.parent;
     }

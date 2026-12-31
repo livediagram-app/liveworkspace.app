@@ -73,6 +73,7 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
     kind: 'work',
     label: 'Grid',
     blurb: 'Projects as pictures in a grid.',
+    goodFor: 'Projects shown by their pictures.',
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
         header(c),
@@ -95,6 +96,7 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
     kind: 'work',
     label: 'Index Rows',
     blurb: 'Projects as rows, one under another.',
+    goodFor: 'A long list of projects, read by name.',
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
         header(c),
@@ -110,6 +112,7 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
     kind: 'work',
     label: 'Feature',
     blurb: 'One project large, the next two smaller.',
+    goodFor: 'Three projects, the first the best.',
     build: (c) => {
       const items = c.items ?? [];
       const [lead, ...others] = items;
@@ -172,6 +175,7 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
     kind: 'work',
     label: 'Swipe Row',
     blurb: 'Projects in a row you swipe sideways.',
+    goodFor: 'More projects than a page should stack.',
     build: (c) =>
       section({ gap: '2xl', width: 'wide' }, [
         header(c),
@@ -199,6 +203,7 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
     kind: 'work',
     label: 'Case Studies',
     blurb: 'Each project a picture joined to its story on a panel.',
+    goodFor: 'Two to four projects, each with its story told.',
     // Each project one tinted panel: the picture flush to one edge, its meta, title and story padded beside it, the
     // sides turning panel by panel. On a phone the picture heads the panel.
     build: (c) =>
@@ -249,6 +254,7 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
     kind: 'work',
     label: 'Showcase',
     blurb: 'Projects one under another, each picture the full width.',
+    goodFor: 'A few projects with wide, striking pictures.',
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
         header(c),
