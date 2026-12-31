@@ -1070,8 +1070,8 @@ what differs), and the frost's budget.
   right-click), it wears the brand ring, a brand tick before the name and the brand wash on the pocket, as a folder
   does. Dragged onto a folder, its place in the grid holds as an empty dashed slot saying "<title> was here" while
   the folder answers ("Move into <name>"). Under reduced motion nothing moves.
-- **In the Trash.** The sheet and its preview are greyed, the line says "Deletes in 12 days" ("Deletes today" on its
-  last day, "Removed at the next clean-up" once its date has come), and Restore sits at the end of the coin row; its menu holds Delete Forever. A space's Trash keeps its own
+- **In the Trash.** The sheet and its preview are greyed, the line says "Deletes in 12 days" ("Deletes today" in its
+  last 24 hours, "Removed at the next clean-up" once its date has come; [how days are counted](#days-left-in-the-trash)), and Restore sits at the end of the coin row; its menu holds Delete Forever. A space's Trash keeps its own
   page (the band, the space's header, Empty Trash) and offers Card and List (Details reads as List there): in Card
   view its items are these cards; in List view each row has the greyed dog-ear thumbnail, the same "Deletes in 12
   days" with its meter (amber near the end), when it was deleted, Restore and Delete Forever.
@@ -1090,6 +1090,22 @@ what differs), and the frost's budget.
   folder's budget; the faces and the capsule are near-opaque fills.
 - **Not yet.** Selecting several cards at once, and a bar of what they can all do, is a separate feature: the
   Explorer has no selection model.
+
+#### Days left in the Trash
+
+The words count **whole days, rounded down**, to the item's own purge date, so they never say more time than is left
+(Work Tracker 2166). They change nothing else: the order, the meter's length and the purge keep to the date itself.
+
+| Time left                                   | A card, and a row in List view | The Dashboard's card, Offline's Trash, a deleted file's own page |
+| ------------------------------------------- | ------------------------------ | ---------------------------------------------------------------- |
+| The whole stay, to the first 12 hours of it | Deletes in under 7 days        | Under 7 days left                                                |
+| 48 hours or more                            | Deletes in 2 days (or more)    | 2 days left (or more)                                            |
+| 24 hours to under 48                        | Deletes in 1 day               | 1 day left                                                       |
+| Under 24 hours                              | Deletes today                  | Less than a day left                                             |
+| Its date has come                           | Removed at the next clean-up   | Removed at the next clean-up                                     |
+
+A stay is 7 days on Free and 30 on Pro. In its first 12 hours an item names the whole stay ("under 7 days"), since "6 days"
+a moment after a delete reads as a day lost; from then on it is 6, 5, 4 and so on, with no number skipped.
 
 #### Cards on a phone
 
