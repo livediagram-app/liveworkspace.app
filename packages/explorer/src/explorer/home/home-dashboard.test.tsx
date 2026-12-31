@@ -72,15 +72,19 @@ function home(
 const section = (id: string) => document.querySelector<HTMLElement>(`[data-home-section="${id}"]`);
 const pinnedTiles = () =>
   [...document.querySelectorAll('[data-pin-tile]')].map((t) => t.getAttribute('data-pin-tile'));
-const columns = (): Record<string, (string | undefined)[]> =>
-  Object.fromEntries(
-    [...document.querySelectorAll<HTMLElement>('[data-home-column]')].map(
-      (c): [string, (string | undefined)[]] => [
-        c.dataset.homeColumn ?? '',
-        [...c.querySelectorAll<HTMLElement>(':scope > [data-widget]')].map((w) => w.dataset.widget),
-      ],
-    ),
-  );
+/** Every widget by column, Continue and Pinned's row over the columns read as each one's first. */
+const columns = (): Record<string, (string | undefined)[]> => {
+  const out: Record<string, (string | undefined)[]> = {};
+  for (const c of document.querySelectorAll<HTMLElement>('[data-home-column]')) {
+    const list = (out[c.dataset.homeColumn ?? ''] ??= []);
+    for (const w of c.querySelectorAll<HTMLElement>(':scope > [data-widget]'))
+      list.push(w.dataset.widget);
+  }
+  return out;
+};
+/** A layout with Continue and Pinned where everyone starts with them. */
+const topped = (l: { main: string[]; side: string[] }) =>
+  ({ main: ['continue', ...l.main], side: ['pinned', ...l.side] }) as HomeLayout;
 
 describe('Continue and each item once', () => {
   it('continues the latest and keeps it out of every widget below', async () => {
@@ -251,7 +255,7 @@ describe('one column', () => {
       expect(screen.queryByRole('button', { name: /Edit Layout|Done/ })).toBeNull(),
     );
     expect(screen.queryByRole('button', { name: 'Drag Inbox' })).toBeNull();
-    expect(columns()).toEqual({ main: ['recent'], side: ['inbox', 'live', 'used'] });
+    expect(columns()).toEqual(topped({ main: ['recent'], side: ['inbox', 'live', 'used'] }));
     // Pins still reorder, by their buttons.
     fireEvent.click(screen.getByRole('button', { name: 'Reorder' }));
     expect(await screen.findByRole('button', { name: 'Move Plan 8 Later' })).toBeTruthy();
@@ -268,23 +272,25 @@ describe('Edit Layout', () => {
   it('moves widgets with the grip’s arrow keys and saves to the account on Done', async () => {
     const { index } = home();
     await waitFor(() =>
-      expect(columns()).toEqual({ main: ['recent'], side: ['inbox', 'live', 'used'] }),
+      expect(columns()).toEqual(topped({ main: ['recent'], side: ['inbox', 'live', 'used'] })),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Edit Layout' }));
     await screen.findByRole('button', { name: 'Drag Inbox' });
     // No arrow buttons, only the grip (and Remove on an added widget).
     expect(screen.queryByRole('button', { name: /^Move Inbox/ })).toBeNull();
     // Up at the top of its column goes nowhere.
-    press('Inbox', 'ArrowUp');
-    expect(columns()).toEqual({ main: ['recent'], side: ['inbox', 'live', 'used'] });
+    press('Pinned', 'ArrowUp');
+    expect(columns()).toEqual(topped({ main: ['recent'], side: ['inbox', 'live', 'used'] }));
     press('Most Used', 'ArrowUp');
     press('Inbox', 'ArrowLeft');
     await waitFor(() =>
-      expect(columns()).toEqual({ main: ['recent', 'inbox'], side: ['used', 'live'] }),
+      expect(columns()).toEqual(topped({ main: ['recent', 'inbox'], side: ['used', 'live'] })),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     await waitFor(() =>
-      expect(index.home.layout).toEqual({ main: ['recent', 'inbox'], side: ['used', 'live'] }),
+      expect(index.home.layout).toEqual(
+        topped({ main: ['recent', 'inbox'], side: ['used', 'live'] }),
+      ),
     );
     expect(localStorage.getItem(HOME_LAYOUT_KEY)).toBeNull();
   });
@@ -310,13 +316,13 @@ describe('Edit Layout', () => {
     const edit = await screen.findByRole('button', { name: 'Edit Layout' });
     expect(edit).toHaveProperty('disabled', true);
     await act(async () => index.release());
-    await waitFor(() => expect(columns().main).toEqual(['used']));
+    await waitFor(() => expect(columns().main).toEqual(['continue', 'used']));
     expect(screen.getByRole('button', { name: 'Edit Layout' })).toHaveProperty('disabled', false);
     index.hold.add('listItems');
     fireEvent.click(screen.getByRole('button', { name: /^Which apps:/ }));
     fireEvent.click(await screen.findByRole('checkbox', { name: /liveplanner/ }));
     await waitFor(() => expect(index.count('listItems')).toBeGreaterThan(1));
-    expect(columns().main).toEqual(['used']);
+    expect(columns().main).toEqual(['continue', 'used']);
     await act(async () => index.release());
   });
 
@@ -327,24 +333,24 @@ describe('Edit Layout', () => {
         layout: { main: ['used'], side: ['recent', 'inbox', 'live'] },
       }),
     );
-    await waitFor(() => expect(columns().main).toEqual(['used']));
+    await waitFor(() => expect(columns().main).toEqual(['continue', 'used']));
     fireEvent.click(screen.getByRole('button', { name: 'Edit Layout' }));
     await screen.findByRole('button', { name: 'Drag Most Used' });
     press('Most Used', 'ArrowRight');
-    await waitFor(() => expect(columns().main).toEqual([]));
+    await waitFor(() => expect(columns().main).toEqual(['continue']));
     // An empty column still takes a drop.
-    expect(document.querySelector('[data-home-column="main"]')!.textContent).toMatch(
+    expect(document.querySelector('[data-empty-column]')!.textContent).toMatch(
       /Drag a widget here/,
     );
     fireEvent.keyDown(document, { key: 'Escape' });
-    await waitFor(() => expect(columns().main).toEqual(['used']));
+    await waitFor(() => expect(columns().main).toEqual(['continue', 'used']));
     expect(index.count('saveHomeLayout')).toBe(0);
 
     fireEvent.click(screen.getByRole('button', { name: 'Edit Layout' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Reset' }));
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     await waitFor(() => expect(index.count('resetHomeLayout')).toBe(1));
-    expect(columns()).toEqual({ main: ['recent'], side: ['inbox', 'live', 'used'] });
+    expect(columns()).toEqual(topped({ main: ['recent'], side: ['inbox', 'live', 'used'] }));
   });
 
   it('leaves the edit alone on an Escape a dialog already took, as Add Widget’s own close does', async () => {
@@ -353,7 +359,7 @@ describe('Edit Layout', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Add Widget' }));
     const dialog = await screen.findByRole('dialog', { name: 'Add Widget' }, FIRST_OPEN);
     fireEvent.click(dialog.querySelector<HTMLButtonElement>('[data-picker-tile="changed"]')!);
-    await waitFor(() => expect(columns().side?.[0]).toBe('changed'));
+    await waitFor(() => expect(columns().side?.[1]).toBe('changed'));
     // In a browser the dialog's Escape closes it, and the edit's own listener, bound again as it closes, then sees
     // the same press: claimed (preventDefault), so it is not a second Escape.
     const taken = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
@@ -362,7 +368,7 @@ describe('Edit Layout', () => {
       window.dispatchEvent(taken);
     });
     expect(screen.getByRole('button', { name: 'Done' })).toBeTruthy();
-    expect(columns().side?.[0]).toBe('changed');
+    expect(columns().side?.[1]).toBe('changed');
     // An Escape of its own still leaves without saving.
     fireEvent.keyDown(document, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Done' })).toBeNull());
@@ -378,7 +384,7 @@ describe('Edit Layout', () => {
 
   it('saves a guest’s layout to the index, as anyone’s, so every app shows the one layout', async () => {
     const { index } = home(undefined, { signedIn: false });
-    await waitFor(() => expect(columns().main).toEqual(['recent']));
+    await waitFor(() => expect(columns().main).toEqual(['continue', 'recent']));
     await recentToSide();
     await waitFor(() => expect(index.home.layout?.side).toContain('recent'));
     // Nothing is left here once the index has it.
@@ -398,15 +404,15 @@ describe('Edit Layout', () => {
   it('sends a layout a guest kept in this browser once, and lets the index’s own win', async () => {
     localStorage.setItem(HOME_LAYOUT_KEY, JSON.stringify(MOVED));
     const { index } = home(undefined, { signedIn: false });
-    await waitFor(() => expect(index.home.layout).toEqual(MOVED));
+    await waitFor(() => expect(index.home.layout).toEqual(topped(MOVED)));
     await waitFor(() => expect(localStorage.getItem(HOME_LAYOUT_KEY)).toBeNull());
-    expect(columns()).toEqual(MOVED);
+    expect(columns()).toEqual(topped(MOVED));
     expect(index.count('saveHomeLayout')).toBe(1);
     cleanup();
     localStorage.setItem(HOME_LAYOUT_KEY, JSON.stringify(MOVED));
     const theirs = { main: ['recent'], side: ['used', 'inbox', 'live'] } as HomeLayout;
     const other = home(createFakeIndex({ items: opened(), layout: theirs }), { signedIn: false });
-    await waitFor(() => expect(columns()).toEqual(theirs));
+    await waitFor(() => expect(columns()).toEqual(topped(theirs)));
     await waitFor(() => expect(localStorage.getItem(HOME_LAYOUT_KEY)).toBeNull());
     expect(other.index.count('saveHomeLayout')).toBe(0);
   });
@@ -417,7 +423,7 @@ describe('Edit Layout', () => {
     await waitFor(() => expect(index.home.layout?.side).toContain('recent'));
     index.home.layout = MOVED;
     act(() => comeBackToPage());
-    await waitFor(() => expect(columns()).toEqual(MOVED));
+    await waitFor(() => expect(columns()).toEqual(topped(MOVED)));
     leaveReturnClock();
   });
 });
@@ -750,7 +756,7 @@ describe('widgets you add', () => {
     // Ask Knowledge is offered only where the page reaches liveknowledge.
     expect(dialog.querySelector('[data-picker-tile="knowledge"]')).toBeNull();
     fireEvent.click(dialog.querySelector<HTMLButtonElement>('[data-picker-tile="cards"]')!);
-    await waitFor(() => expect(columns().side?.[0]).toBe('cards'));
+    await waitFor(() => expect(columns().side?.[1]).toBe('cards'));
     const widget = await waitFor(() => {
       const el = section('my-cards');
       expect(el?.querySelectorAll('[data-my-card]').length).toBe(3);
@@ -762,7 +768,7 @@ describe('widgets you add', () => {
     ).toEqual(['card-2', 'card-3', 'card-1']);
     expect(widget.textContent).toContain('3 · 1 overdue');
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    await waitFor(() => expect(index.home.layout?.side[0]).toBe('cards'));
+    await waitFor(() => expect(index.home.layout?.side[1]).toBe('cards'));
 
     // Added once, Add Widget marks it Added.
     fireEvent.click(screen.getByRole('button', { name: 'Edit Layout' }));
@@ -797,7 +803,7 @@ describe('widgets you add', () => {
     const picker = await screen.findByRole('dialog', { name: 'Add a Folder' });
     fireEvent.click(await within(picker).findByText('Launch'));
     fireEvent.click(within(picker).getByRole('button', { name: 'Use This Folder' }));
-    await waitFor(() => expect(columns().side?.[0]).toBe('folder:f1'));
+    await waitFor(() => expect(columns().side?.[1]).toBe('folder:f1'));
     const widget = await waitFor(() => {
       const el = section('folder-f1');
       expect(el?.querySelectorAll('[data-item-card]').length).toBe(2);
@@ -828,7 +834,7 @@ describe('widgets you add', () => {
     fireEvent.click(within(widget).getByRole('button', { name: 'Remove' }));
     // Back to the default, so the saved layout is cleared.
     await waitFor(() => expect(index.count('resetHomeLayout')).toBe(1));
-    expect(columns().side).toEqual(['inbox', 'live', 'used']);
+    expect(columns().side).toEqual(['pinned', 'inbox', 'live', 'used']);
   });
 
   it('keeps My Cards out for a guest, wherever the layout put it', async () => {
@@ -838,7 +844,7 @@ describe('widgets you add', () => {
       JSON.stringify({ main: ['recent'], side: ['cards', 'inbox', 'live', 'used'] }),
     );
     home(index, { signedIn: false, viewerId: null });
-    await waitFor(() => expect(columns().side).toEqual(['inbox', 'live', 'used']));
+    await waitFor(() => expect(columns().side).toEqual(['pinned', 'inbox', 'live', 'used']));
   });
 
   it('searches a knowledgebase as the person types, and asks it on Enter', async () => {

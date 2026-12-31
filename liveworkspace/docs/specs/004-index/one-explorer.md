@@ -357,7 +357,8 @@ timeline and rail of 2026-11-24):
   columns simply run from the top. Put them back and the row is back.
 - **Equal heights, no gaps.** In the top row Continue fills to Pinned's height (its preview takes what is left). The
   columns run on their own, so a short widget never leaves a gap beside a tall one, and they end level, the last panel
-  of the shorter one reaching the bottom.
+  of the shorter one reaching the bottom (Recent instead, where Continue or Pinned is last: it fills the room with files,
+  and they would only stand in it).
   Recent is the elastic one: it shows the whole rows of cards (or rows, narrow) that fit the height the other column
   gives it, never a cut card, and at least two rows (four in its narrow look). A column the person emptied (owner's
   choice A) is left out and the other column takes the full width; under the top row, what counts is what is left below

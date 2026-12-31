@@ -13,6 +13,7 @@ beforeAll(() => {
   Element.prototype.scrollTo ??= () => {};
 });
 
+// Continue and Pinned taken off, so everything can be added.
 const EMPTY: HomeLayout = { main: ['recent'], side: ['inbox', 'live', 'used'] };
 const HOME_CAN = { cards: true, knowledge: true, spaces: true };
 
@@ -25,7 +26,7 @@ describe('the gallery on Home', () => {
     expect(sections.map((s) => s.name)).toEqual(WIDGET_GROUPS.map((g) => g.name));
     expect(tilesOf(sections)).toEqual({
       'Your Work': ['cards', 'waiting', 'due', 'forms', 'automations'],
-      'Files and Knowledge': ['folder', 'knowledge', 'changed'],
+      'Files and Knowledge': ['folder', 'knowledge', 'changed', 'continue', 'pinned'],
       'People and Activity': ['activity', 'calls'],
       'Sharing and Storage': ['links', 'trash'],
     });
@@ -151,7 +152,7 @@ describe('the Add Widget dialog', () => {
     for (const g of WIDGET_GROUPS)
       expect(within(dialog).getByRole('heading', { name: g.name })).toBeTruthy();
     expect(within(dialog).getByRole('navigation', { name: 'Widget groups' })).toBeTruthy();
-    expect(dialog.querySelectorAll('[data-picker-tile]').length).toBe(12);
+    expect(dialog.querySelectorAll('[data-picker-tile]').length).toBe(14);
     expect(dialog.querySelector('[data-picker-tile="due"] [data-widget-scene="due"]')).toBeTruthy();
   });
 

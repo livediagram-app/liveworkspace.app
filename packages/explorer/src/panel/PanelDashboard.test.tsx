@@ -88,15 +88,19 @@ async function home(index: Index) {
 }
 
 const header = () => screen.getByTestId('header');
-const columns = (): Record<string, (string | undefined)[]> =>
-  Object.fromEntries(
-    [...document.querySelectorAll<HTMLElement>('[data-home-column]')].map(
-      (c): [string, (string | undefined)[]] => [
-        c.dataset.homeColumn ?? '',
-        [...c.querySelectorAll<HTMLElement>(':scope > [data-widget]')].map((w) => w.dataset.widget),
-      ],
-    ),
-  );
+/** Every widget by column, Continue and Pinned's row over the columns read as each one's first. */
+const columns = (): Record<string, (string | undefined)[]> => {
+  const out: Record<string, (string | undefined)[]> = {};
+  for (const c of document.querySelectorAll<HTMLElement>('[data-home-column]')) {
+    const list = (out[c.dataset.homeColumn ?? ''] ??= []);
+    for (const w of c.querySelectorAll<HTMLElement>(':scope > [data-widget]'))
+      list.push(w.dataset.widget);
+  }
+  return out;
+};
+/** A layout with Continue and Pinned where everyone starts with them. */
+const topped = (l: { main: string[]; side: string[] }) =>
+  ({ main: ['continue', ...l.main], side: ['pinned', ...l.side] }) as HomeLayout;
 const widgetEl = (id: string) => document.querySelector<HTMLElement>(`[data-widget="${id}"]`)!;
 const said = () =>
   document.querySelector(
@@ -121,10 +125,10 @@ describe('one dashboard, Home’s and the panel’s', () => {
     const layout = { main: ['cards', 'recent'], side: ['used', 'folder:fold_1', 'live', 'inbox'] };
     const index = newIndex(layout);
     await home(index);
-    await waitFor(() => expect(columns()).toEqual(layout));
+    await waitFor(() => expect(columns()).toEqual(topped(layout)));
     cleanup();
     await panel(index);
-    await waitFor(() => expect(columns()).toEqual(layout));
+    await waitFor(() => expect(columns()).toEqual(topped(layout)));
     // Continue and Pinned are chunks of their own, which can land after the widgets do.
     await waitFor(() => {
       expect(document.querySelector('[data-home-section="continue"]')).toBeTruthy();
@@ -135,14 +139,14 @@ describe('one dashboard, Home’s and the panel’s', () => {
   it('shows an edit made on Home the next time the panel opens, and on coming back to one left open', async () => {
     const index = newIndex();
     await panel(index);
-    expect(columns()).toEqual(DEFAULT);
+    expect(columns()).toEqual(topped(DEFAULT));
     index.home.layout = { main: ['recent', 'live'], side: ['inbox', 'used'] };
     act(() => comeBackToPage());
-    await waitFor(() => expect(columns().main).toEqual(['recent', 'live']));
+    await waitFor(() => expect(columns().main).toEqual(['continue', 'recent', 'live']));
     cleanup();
     index.home.layout = { main: ['recent'], side: ['trash', 'inbox', 'live', 'used'] };
     await panel(index);
-    await waitFor(() => expect(columns().side?.[0]).toBe('trash'));
+    await waitFor(() => expect(columns().side?.[1]).toBe('trash'));
   });
 
   it('changes Home with an edit made in the panel', async () => {
@@ -150,19 +154,21 @@ describe('one dashboard, Home’s and the panel’s', () => {
     await panel(index);
     press(await menuOn('live'), 'Move to Main Column');
     await waitFor(() =>
-      expect(index.home.layout).toEqual({ main: ['recent', 'live'], side: ['inbox', 'used'] }),
+      expect(index.home.layout).toEqual(
+        topped({ main: ['recent', 'live'], side: ['inbox', 'used'] }),
+      ),
     );
     cleanup();
     await home(index);
     await waitFor(() =>
-      expect(columns()).toEqual({ main: ['recent', 'live'], side: ['inbox', 'used'] }),
+      expect(columns()).toEqual(topped({ main: ['recent', 'live'], side: ['inbox', 'used'] })),
     );
   });
 
   it('retires the layout the panel once kept: Home’s wins, and the old one is cleared', async () => {
     localStorage.setItem(OLD_KEY, JSON.stringify({ main: ['due'], side: ['comments-here'] }));
     const index = await panel();
-    expect(columns()).toEqual(DEFAULT);
+    expect(columns()).toEqual(topped(DEFAULT));
     expect(localStorage.getItem(OLD_KEY)).toBeNull();
     expect(index.count('saveHomeLayout')).toBe(0);
   });
@@ -179,7 +185,8 @@ describe('one dashboard, Home’s and the panel’s', () => {
 describe('with nothing but the open plan', () => {
   it('keeps the dashboard and Edit Widgets, as Home does', async () => {
     await panel(createFakeIndex({ items: [makeItem(1, { lastOpenedAt: NOW })] }));
-    expect(columns()).toEqual(DEFAULT);
+    // Nothing else to continue: Pinned has the row, until arranging gives Continue its place back.
+    expect(columns()).toEqual({ ...topped(DEFAULT), main: ['recent'] });
     expect(await within(header()).findByRole('button', { name: 'Edit Widgets' })).toBeTruthy();
   });
 });
@@ -220,10 +227,12 @@ describe('Edit Widgets', () => {
     fireEvent.keyDown(await screen.findByRole('button', { name: 'Drag Inbox' }), {
       key: 'ArrowDown',
     });
-    expect(columns().side).toEqual(['live', 'inbox', 'used']);
+    expect(columns().side).toEqual(['pinned', 'live', 'inbox', 'used']);
     expect(index.home.layout).toBeNull();
     fireEvent.click(within(header()).getByRole('button', { name: 'Done' }));
-    await waitFor(() => expect(index.home.layout?.side).toEqual(['live', 'inbox', 'used']));
+    await waitFor(() =>
+      expect(index.home.layout?.side).toEqual(['pinned', 'live', 'inbox', 'used']),
+    );
   });
 
   it('leaves without saving on Escape, before the panel’s own Escape can close it', async () => {
@@ -236,7 +245,7 @@ describe('Edit Widgets', () => {
     });
     closes.mockClear();
     fireEvent.keyDown(document.body, { key: 'Escape' });
-    expect(columns()).toEqual(DEFAULT);
+    expect(columns()).toEqual(topped(DEFAULT));
     expect(closes).not.toHaveBeenCalled();
     expect(index.home.layout).toBeNull();
     // Done arranging: the next Escape is the panel's.
@@ -250,7 +259,7 @@ describe('Edit Widgets', () => {
     await edit();
     await screen.findByRole('button', { name: 'Drag Inbox' });
     press(await menuOn('inbox'), 'Move to Main Column');
-    expect(columns().main).toEqual(['recent', 'inbox']);
+    expect(columns().main).toEqual(['continue', 'recent', 'inbox']);
     expect(index.home.layout).toBeNull();
     const menu = await menuOn('live');
     fireEvent.keyDown(document.body, { key: 'Escape' });
@@ -264,55 +273,83 @@ describe('Edit Widgets', () => {
 describe('the widget menu', () => {
   it('opens on a right-click: the moves, Add Widget… and Reset Widgets, and no Remove on Home’s own four', async () => {
     await panel();
-    const menu = await menuOn('inbox');
-    expect(within(menu).getByRole('heading').textContent).toBe('Inbox');
+    const menu = await menuOn('recent');
+    expect(within(menu).getByRole('heading').textContent).toBe('Recent');
     expect(rowsOf(menu)).toEqual([
       'Move Up',
       'Move Down',
-      'Move to Main Column',
+      'Move to Side Column',
       'Add Widget…',
       'Reset Widgets',
     ]);
-    // First in its column, and the layout is the default: nothing to move up, nothing to reset.
-    for (const name of ['Move Up', 'Reset Widgets'])
+    // Last in its column, and the layout is the default: nothing to move down, nothing to reset.
+    for (const name of ['Move Down', 'Reset Widgets'])
       expect(within(menu).getByRole<HTMLButtonElement>('button', { name }).disabled).toBe(true);
     press(menu, 'Close');
-    expect(rowsOf(await menuOn('recent'))).toContain('Move to Side Column');
+    expect(rowsOf(await menuOn('inbox'))).toContain('Move to Main Column');
+  });
+
+  it('is the same on Continue and Pinned, Remove last, and what it changes is on Home', async () => {
+    const index = await panel();
+    const rows = rowsOf(await menuOn('continue'));
+    expect(rows).toEqual([
+      'Move Up',
+      'Move Down',
+      'Move to Side Column',
+      'Add Widget…',
+      'Reset Widgets',
+      'Remove',
+    ]);
+    press(await menuOn('continue'), 'Move to Side Column');
+    expect(columns()).toEqual({
+      main: ['recent'],
+      side: ['pinned', 'inbox', 'live', 'used', 'continue'],
+    });
+    press(await menuOn('pinned'), 'Remove');
+    expect(await screen.findByText('Removed Pinned.')).toBeTruthy();
+    await waitFor(() => expect(index.home.layout?.off).toEqual(['pinned']));
+    cleanup();
+    await home(index);
+    await waitFor(() =>
+      expect(columns()).toEqual({ main: ['recent'], side: ['inbox', 'live', 'used', 'continue'] }),
+    );
   });
 
   it('saves a move at once and says where it went', async () => {
     const index = await panel();
     press(await menuOn('inbox'), 'Move Down');
-    expect(columns().side).toEqual(['live', 'inbox', 'used']);
-    expect(said()).toBe('Inbox moved to place 2 of 3 in the side column.');
-    await waitFor(() => expect(index.home.layout?.side).toEqual(['live', 'inbox', 'used']));
+    expect(columns().side).toEqual(['pinned', 'live', 'inbox', 'used']);
+    expect(said()).toBe('Inbox moved to place 3 of 4 in the side column.');
+    await waitFor(() =>
+      expect(index.home.layout?.side).toEqual(['pinned', 'live', 'inbox', 'used']),
+    );
   });
 
   it('removes an added widget with an Undo that puts it back where it was, the last save the one kept', async () => {
     const layout = { main: ['recent'], side: ['inbox', 'trash', 'live', 'used'] };
     const index = newIndex(layout);
     await panel(index);
-    await waitFor(() => expect(columns()).toEqual(layout));
+    await waitFor(() => expect(columns()).toEqual(topped(layout)));
     press(await menuOn('trash'), 'Remove');
-    expect(columns()).toEqual(DEFAULT);
+    expect(columns()).toEqual(topped(DEFAULT));
     expect(await screen.findByText('Removed Trash.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    await waitFor(() => expect(columns()).toEqual(layout));
+    await waitFor(() => expect(columns()).toEqual(topped(layout)));
     await waitFor(() => expect(index.count('saveHomeLayout')).toBe(1));
-    expect(index.home.layout).toEqual(layout);
+    expect(index.home.layout).toEqual(topped(layout));
   });
 
   it('resets to the default with an Undo', async () => {
     const layout = { main: ['live', 'recent'], side: ['inbox', 'used'] };
     const index = newIndex(layout);
     await panel(index);
-    await waitFor(() => expect(columns()).toEqual(layout));
+    await waitFor(() => expect(columns()).toEqual(topped(layout)));
     press(await menuOn('live'), 'Reset Widgets');
-    expect(columns()).toEqual(DEFAULT);
+    expect(columns()).toEqual(topped(DEFAULT));
     await waitFor(() => expect(index.home.layout).toBeNull());
     expect(await screen.findByText('Layout reset to the default.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    await waitFor(() => expect(index.home.layout).toEqual(layout));
+    await waitFor(() => expect(index.home.layout).toEqual(topped(layout)));
   });
 
   it('adds from Home’s gallery, at the top of the side column', async () => {
@@ -320,8 +357,8 @@ describe('the widget menu', () => {
     press(await menuOn('live'), 'Add Widget…');
     const dialog = await screen.findByRole('dialog', { name: 'Add Widget' }, FIRST_OPEN);
     fireEvent.click(dialog.querySelector<HTMLButtonElement>('[data-picker-tile="changed"]')!);
-    await waitFor(() => expect(columns().side?.[0]).toBe('changed'));
-    await waitFor(() => expect(index.home.layout?.side[0]).toBe('changed'));
+    await waitFor(() => expect(columns().side?.[1]).toBe('changed'));
+    await waitFor(() => expect(index.home.layout?.side[1]).toBe('changed'));
   });
 
   it('offers Customise… on a Folder widget, which opens its picker', async () => {
@@ -362,6 +399,33 @@ describe('the widget menu', () => {
   });
 });
 
+// Work Tracker 2094: Continue and Pinned came out "really tall, but really not very wide".
+describe('Continue and Pinned at the panel’s width', () => {
+  it('share the row in halves, Continue’s preview over its words', async () => {
+    await panel();
+    const halves = await waitFor(() => {
+      const row = document.querySelector('[data-home-top]')!;
+      expect(row.querySelector('[data-continue]')).toBeTruthy();
+      return [...row.children].map((c) => c.className);
+    }, FIRST_OPEN);
+    expect(halves).toHaveLength(2);
+    for (const c of halves) expect(c).toContain('col-span-6');
+    expect(document.querySelector('[data-continue]')!.className).toContain('flex-col');
+  });
+
+  it('keep Explorer Home’s shares and look on Home', async () => {
+    width = 1366;
+    await home(newIndex());
+    const spans = await waitFor(() => {
+      const row = document.querySelector('[data-home-top]')!;
+      expect(row.querySelector('[data-continue]')).toBeTruthy();
+      return [...row.children].map((c) => /col-span-\d+/.exec(c.className)![0]);
+    }, FIRST_OPEN);
+    expect(spans).toEqual(['col-span-7', 'col-span-5']);
+    expect(document.querySelector('[data-continue]')!.className).toContain('grid-cols-[');
+  });
+});
+
 describe('where the panel is narrow', () => {
   it('stacks to one column in Home’s order, and can still be arranged', async () => {
     width = 420;
@@ -369,14 +433,16 @@ describe('where the panel is narrow', () => {
     expect(document.querySelector('[data-home-width="single"]')).toBeTruthy();
     const order = () =>
       [...document.querySelectorAll<HTMLElement>('[data-widget]')].map((w) => w.dataset.widget);
-    expect(order()).toEqual(['recent', 'inbox', 'live', 'used']);
+    expect(order()).toEqual(['continue', 'pinned', 'recent', 'inbox', 'live', 'used']);
     await edit();
     fireEvent.keyDown(await screen.findByRole('button', { name: 'Drag Inbox' }), {
       key: 'ArrowDown',
     });
     fireEvent.click(within(header()).getByRole('button', { name: 'Done' }));
-    await waitFor(() => expect(index.home.layout?.side).toEqual(['live', 'inbox', 'used']));
-    expect(order()).toEqual(['recent', 'live', 'inbox', 'used']);
+    await waitFor(() =>
+      expect(index.home.layout?.side).toEqual(['pinned', 'live', 'inbox', 'used']),
+    );
+    expect(order()).toEqual(['continue', 'pinned', 'recent', 'live', 'inbox', 'used']);
   });
 
   it('has no Edit Widgets on a phone’s sheet, its header controls icons of 44 px', async () => {

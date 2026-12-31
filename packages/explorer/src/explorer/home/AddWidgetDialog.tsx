@@ -22,6 +22,7 @@ import {
   folderWidgetId,
   HOME_ADDED_MAX,
   HOME_SPACE_WIDGETS,
+  HOME_TOP_WIDGETS,
   knowledgeWidgetId,
   type HomeAddedKind,
   type HomeLayout,
@@ -59,6 +60,8 @@ export type AddStep = 'choose' | 'folder' | 'knowledge';
 export type AddOffer = { kind: HomeAddedKind; count: number };
 
 const ABOUT: Record<HomeAddedKind, { name: string; line: string }> = {
+  continue: { name: 'Continue', line: 'The last thing you opened or made, ready to pick up.' },
+  pinned: { name: 'Pinned', line: 'Up to six files you keep close, in your order.' },
   cards: { name: 'My Cards', line: 'Open cards assigned to you in every plan, soonest due first.' },
   folder: { name: 'Folder', line: 'One folder’s latest items, with a way into it.' },
   knowledge: {
@@ -105,6 +108,8 @@ export function addOffers(
 ): AddOffer[] {
   const counts = addedCounts(layout);
   const kinds: HomeAddedKind[] = [
+    // Continue and Pinned, once taken off Home; a space's Dashboard has a Pinned of its own.
+    ...(can.spaces ? HOME_TOP_WIDGETS : []),
     ...(can.cards ? (['cards'] as const) : []),
     'folder',
     ...(can.knowledge ? (['knowledge'] as const) : []),
@@ -167,7 +172,7 @@ export function AddWidgetDialog({
       onAdded(
         to,
         where === 'Home'
-          ? `${name(to)} added to the top of the ${toMain ? 'main' : 'side'} column.`
+          ? `${name(to)} added to the top of the ${placeOf(addWidget(layout, to, toMain), to)?.column ?? 'side'} column.`
           : `${name(to)} added.`,
       );
     }
@@ -209,7 +214,7 @@ export function AddWidgetDialog({
       title="Add Widget"
       line={
         where === 'Home'
-          ? 'Add more to Home. It lands at the top of the side column.'
+          ? 'Add more to Home. It lands near the top, and you can drag it anywhere.'
           : `Add more to ${where}. It lands at the top of the last column.`
       }
       art={addWidgetHeroArt}
