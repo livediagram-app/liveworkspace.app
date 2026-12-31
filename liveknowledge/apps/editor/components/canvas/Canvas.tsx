@@ -306,6 +306,7 @@ function CanvasView(props: CanvasProps) {
     setPan: dragView,
     setMarquee: pressGround,
     beginPendingDrawGesture: beginPendingDrawOrPolygon,
+    offPage,
     onCanvasContextMenu,
     onDeselect,
     // A finger's double-tap zooms nothing (the browser's zoom is the page's); a mouse's double-click is the

@@ -30,7 +30,9 @@ vi.mock('@liveworkspace/workbench/components/start/StartAgainTray', () => ({
 }));
 vi.mock('@/components/start/ExampleContentTray', () => ({ ExampleContentTray: () => null }));
 vi.mock('@/components/canvas/EmptyCanvasBanner', () => ({
-  EmptyCanvasBanner: () => <section aria-label="Empty canvas" />,
+  EmptyCanvasBanner: ({ participant }: { participant?: boolean }) => (
+    <section aria-label="Empty canvas">{participant ? 'May add' : 'Looks only'}</section>
+  ),
 }));
 
 afterEach(() => {
@@ -132,5 +134,27 @@ describe('EditorStartPanels while a tab loads', () => {
     ctx = editorOn({ loaded: true, elements: 3 });
     render(<EditorStartPanels />);
     expect(preloadStart).not.toHaveBeenCalled();
+  });
+});
+
+// liveworkspace/docs/specs/011-workbench/first-edit.md "The empty-canvas card": a Participant reads what they may add
+// only while the tab takes it.
+describe('the empty-canvas card for a Participant', () => {
+  const participant = () => ({
+    ...editorOn({ loaded: true, elements: 0, readOnly: true }),
+    can: { addContent: true },
+    createBlocked: false,
+  });
+
+  it('points at what they may add', () => {
+    ctx = participant();
+    render(<EditorStartPanels />);
+    expect(screen.getByRole('region', { name: 'Empty canvas' }).textContent).toBe('May add');
+  });
+
+  it("is the Viewer's on a locked tab or layer", () => {
+    ctx = { ...participant(), createBlocked: true };
+    render(<EditorStartPanels />);
+    expect(screen.getByRole('region', { name: 'Empty canvas' }).textContent).toBe('Looks only');
   });
 });

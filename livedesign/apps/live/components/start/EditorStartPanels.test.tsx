@@ -11,7 +11,12 @@ import { EditorStartPanels } from './EditorStartPanels';
 
 const chooseTemplate = vi.fn(async (_kind: TemplateKind) => {});
 // The active tab's load and the person's role, as each test sets them; and the lazy panels whose code was fetched.
-const tab = vi.hoisted(() => ({ loadState: 'ready', readOnly: false }));
+const tab = vi.hoisted(() => ({
+  loadState: 'ready',
+  readOnly: false,
+  addContent: false,
+  createBlocked: false,
+}));
 const preloaded = vi.hoisted((): string[] => []);
 
 vi.mock('@/app/design/[id]/EditorContext', () => ({
@@ -25,7 +30,8 @@ vi.mock('@/app/design/[id]/EditorContext', () => ({
     activeTabLoadState: tab.loadState,
     editorMode: { mode: 'pages' },
     designId: 'd1',
-    can: { level: tab.readOnly ? 'view' : 'edit' },
+    can: { level: tab.readOnly ? 'view' : 'edit', addContent: tab.addContent },
+    createBlocked: tab.createBlocked,
     activeTab: { id: 't1', name: 'Tab 1', elements: [] },
     chooseTemplate,
   }),
@@ -41,7 +47,12 @@ vi.mock('@/components/start/StartAgainTray', () => ({ StartAgainTray: () => null
 vi.mock('@liveworkspace/ui/lazy-panel', () => ({
   lazyPanel: (name: string) =>
     Object.assign(
-      function Start(props: { onTemplate: (kind: TemplateKind) => void }): ReactNode {
+      function Start(props: {
+        onTemplate: (kind: TemplateKind) => void;
+        participant?: boolean;
+      }): ReactNode {
+        if (name === 'EmptyCanvasBanner')
+          return <p>{props.participant ? 'May add' : 'Looks only'}</p>;
         return (
           <>
             <button onClick={() => props.onTemplate('blank-logo')}>Blank Logo</button>
@@ -65,6 +76,8 @@ afterEach(() => {
   preloaded.length = 0;
   tab.loadState = 'ready';
   tab.readOnly = false;
+  tab.addContent = false;
+  tab.createBlocked = false;
 });
 
 describe('EditorStartPanels picking a template', () => {
@@ -102,5 +115,19 @@ describe('EditorStartPanels while a tab loads', () => {
   it('fetches nothing once the tab has loaded', () => {
     render(<EditorStartPanels />);
     expect(preloaded).toEqual([]);
+  });
+});
+
+// liveworkspace/docs/specs/011-workbench/first-edit.md "The empty-canvas card": a Participant reads what they may add
+// only while their palette is up and the tab takes it.
+describe('EditorStartPanels, the empty-canvas card', () => {
+  it.each([
+    ['a Participant', { addContent: true, createBlocked: false }, 'May add'],
+    ['a Participant on a locked tab', { addContent: true, createBlocked: true }, 'Looks only'],
+    ['a Viewer', { addContent: false, createBlocked: false }, 'Looks only'],
+  ])('says what %s can do', (_who, over, line) => {
+    Object.assign(tab, { readOnly: true, ...over });
+    render(<EditorStartPanels />);
+    expect(screen.getByText(line)).toBeTruthy();
   });
 });

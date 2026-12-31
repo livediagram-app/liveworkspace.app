@@ -70,8 +70,8 @@ describe('resolveEditorCapabilities', () => {
   });
 });
 
-// A Participant's content-adding gestures (docs/specs/013-workspace/share-roles.md "The Participant palette"): a
-// sticky dragged from its palette landed nowhere while the placement helpers took the structural guard.
+// A Participant's content-adding gestures (docs/specs/013-workspace/share-roles.md "What a Participant adds
+// with"): what it adds landed nowhere while the placement helpers took the structural guard.
 describe('contentAddBlocked', () => {
   const base = {
     participating: false,

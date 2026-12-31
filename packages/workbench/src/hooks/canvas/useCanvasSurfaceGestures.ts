@@ -59,6 +59,8 @@ export type CanvasSurfaceGestureArgs = {
   onDeselect: () => void;
   // `byFinger`: the double press was a finger's (docs/specs/008-canvas/canvas-and-palette.md "Double-tap to zoom").
   onCanvasDoubleClick: (x: number, y: number, byFinger: boolean) => void;
+  // An editor with pages: true when the press lands off all of them, where a mouse's double-click makes nothing.
+  offPage?: (press: { clientX: number; clientY: number }) => boolean;
 };
 
 export type CanvasSurfaceGestureOptions = {
@@ -72,6 +74,13 @@ export type CanvasSurfaceGestureOptions = {
 };
 
 const NO_OPTIONS: CanvasSurfaceGestureOptions = {};
+
+/**
+ * True when a mouse's double-click on the bare surface around the content layer may drop text: Select or Hand in
+ * hand, nothing armed to place or draw. The other tools (Laser, Eraser, Format) own their presses.
+ */
+export const surfaceTakesText = (canvasTool: string, pendingDraw: unknown): boolean =>
+  (canvasTool === 'select' || canvasTool === 'pan') && !pendingDraw;
 
 // The bottom-right cluster (Undo / Redo, Layers, Theme & Canvas, Zoom) is chrome, never canvas.
 // Its buttons stop the press only in the bubble phase, after the capture intercept: without this,
@@ -104,6 +113,7 @@ export function useCanvasSurfaceGestures(
     onCanvasContextMenu,
     onDeselect,
     onCanvasDoubleClick,
+    offPage,
   }: CanvasSurfaceGestureArgs,
   {
     ignorePortalPresses = false,
@@ -432,14 +442,16 @@ export function useCanvasSurfaceGestures(
   };
 
   // The bare surface around the content layer: the layer is scaled with the zoom, so zoomed out (a phone's usual
-  // view) most of the empty canvas is <main> itself. Only a finger's double-tap means anything there: it zooms
-  // (docs/specs/008-canvas/canvas-and-palette.md "Double-tap to zoom"). The tools that make the layer inert
-  // (Spotlight) give every press on <main> a meaning of their own.
+  // view, and a page's as it opens) most of the empty canvas is <main> itself. A finger's double-tap zooms there and
+  // a mouse's double-click drops text, as on the layer (docs/specs/008-canvas/canvas-and-palette.md "Quick text
+  // drop", "Double-tap to zoom"). The tools that make the layer inert (Spotlight) give every press on <main> a
+  // meaning of their own.
   const onSurfaceDoubleClick = (e: ReactMouseEvent) => {
-    if (e.target !== e.currentTarget || !pressedByFinger()) return;
-    if (canvasTool === 'spotlight') return;
+    if (e.target !== e.currentTarget || canvasTool === 'spotlight') return;
+    const byFinger = pressedByFinger();
+    if (!byFinger && (!surfaceTakesText(canvasTool, pendingDraw) || offPage?.(e))) return;
     const at = doublePressAt(e);
-    if (at) onCanvasDoubleClick(at.x, at.y, true);
+    if (at) onCanvasDoubleClick(at.x, at.y, byFinger);
   };
 
   return {
