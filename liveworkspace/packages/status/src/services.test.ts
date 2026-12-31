@@ -45,6 +45,12 @@ describe('the status page’s services', () => {
     );
   });
 
+  it('promises no live cursors for livepeople, which has none', () => {
+    const rooms = groups.flatMap((g) => g.services).filter((x) => x.name === 'Realtime rooms');
+    const about = (app: string) => rooms.find((x) => x.id === `${app}:realtime`)!.description;
+    expect(about('livepeople')).not.toMatch(/cursor/i);
+    expect(about('liveplanner')).toMatch(/cursor/i);
+  });
   it('gives every app its API, realtime rooms, editor, marketing site and router, and no MCP row of its own', () => {
     for (const group of groups.slice(1)) {
       const names = group.services.map((s) => s.name);
