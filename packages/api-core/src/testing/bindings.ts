@@ -57,3 +57,18 @@ export type RouteBindings = {
 };
 
 export type StoreBinding = { sqliteD1: Bound<[base?: object], SqliteD1> };
+
+/** The api's Worker, its front door included. */
+export type TestWorker = { fetch: Bound<[request: Request, env: TestEnv], Promise<Response>> };
+
+/** A route's context, as a test reads back what a front door handed the route it stubbed. */
+export type ReachedContext = {
+  owner?: unknown;
+  accountUserId: unknown;
+  verifiedUserId: unknown;
+  token: unknown;
+  workbench: unknown;
+  resolveOwner: () => string | null;
+  request: Request;
+  env: object;
+};
