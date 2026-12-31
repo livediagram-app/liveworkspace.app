@@ -48,7 +48,9 @@ null` and `personal` from an older API client, the CLI and an assistant all mean
 
 - It starts as the space made for them.
 - Someone an admin removes from it gets a **new, empty one**, in the same write that removes them, so nobody is ever
-  without a space and a request naming none never lands in one they have left.
+  without a space and a request naming none never lands in one they have left. What was theirs is converted first, so
+  nothing they make next can land in the space they left; when that can't be confirmed nobody is removed
+  (`503 own_space_unavailable`).
 - It is not one of the 50 spaces an account may be in.
 
 On the wire a person's own space stays `teamId: null` to them, as it always was, and its id to everyone else in it. So
@@ -70,6 +72,11 @@ guest reaches it by being that guest, and the server gives nobody else a way in.
 
 A space nobody else is in goes with the account, and every file in it. One with others in it stays theirs, by the
 ordinary rule: if the person closing was its only admin, the longest-standing member becomes one.
+
+That holds whether or not what is in it has been converted. Before the account closes, and before an app that asks has
+deleted anything of its own, a space with others in it is converted in every service. When one can't confirm it, the
+account stays open, nothing is deleted and the code still works (`503 own_space_unavailable`). The index checks once more
+before it deletes: it never deletes a file of a space accounts says is open.
 
 ## Converting the ones from before
 

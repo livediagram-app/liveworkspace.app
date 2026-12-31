@@ -20,9 +20,11 @@ space made for them.
 
 - `team.madeForPerson INTEGER NOT NULL DEFAULT 0`: the mark.
 - `own_space (person_id PRIMARY KEY, space_id, named, renamed_at, name_seen_at, made_at, told_at)`. `named` 0: still
-  "My Space", taking a name when the person gives their first. `told_at` null: the other services haven't all taken it.
+  "My Space", taking a name when the person gives their first. `told_at` null: the other services haven't all taken it,
+  or a put back has begun.
 - `own_space_switch (name PRIMARY KEY, is_on, changed_at)`: `signups`, `job`, `guests`. No row is off.
 - `own_space_job (person_id PRIMARY KEY, ...)`: one row an account, its step, both counts, its times and its error.
+  `cleared`: its space was made and it was then taken back. The row stays, as it holds the old name.
 
 **The token.** The `teams` claim names the own space among the rest, first, with `own: true`; it is over and above the 50. `POST /api/account/index/teams`, `internal/teams/of` and the API token check answer the same. A space in the claim
 without `own` is any other.
@@ -49,6 +51,17 @@ it on to media, which accounts has no link to.
 
 Each is one D1 batch, so an account is never half converted in a service, and each may be repeated freely. Each service
 keeps `own_spaces (person_id PRIMARY KEY, space_id, converted_at)`.
+
+**Closing and removing.** `ownSpaceLeavingStep` runs before the other leaving steps. While `told_at` is null it converts
+the person in every service, in the job's own order, then sets it. A close goes on without that only when nobody else is in
+the space made for them; a removal from their own space never does. The batch that closes the account checks both again, and
+fails whole if someone joined meanwhile. `POST /api/auth/delete-account/check`, which an app asks before it deletes its own
+part, does the same, and answers `ownSpace: true` for anyone who has one, so the app leaves the files to the index.
+
+**The purge.** `purge-person` carries `ownSpaceOpen: true` while the space made for the person is open. The index then
+converts what is left in the old form, in media too, before it records or deletes anything, and answers `503` when media
+can't. `teamIds` names the space made for them whenever it has closed; the index keeps their `own_spaces` row until then,
+since that row is what files anyone's new work there under the space.
 
 ## index (migration 0048)
 

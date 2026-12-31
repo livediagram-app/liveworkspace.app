@@ -664,8 +664,10 @@ steps, dueAt?, audience, people?, mine?, counts?, teams?}], admin, name}`. An ac
 ## Closing an account
 
 When a liveworkspace account closes, accounts tells the index (`POST /internal/purge-person`
-`{personId, teamIds, names?}`, accounts' own key, the one the merge uses), and the index removes everything it
-holds for that person:
+`{personId, teamIds, names?, ownSpaceOpen?}`, accounts' own key, the one the merge uses), and the index removes everything it
+holds for that person. With `ownSpaceOpen`, others are still in the space made for them: whatever of it is in the old form
+is made the space's first, here and in media, and `503` answers when media can't
+([blueprint](../003-accounts/blueprints/own-space.md#the-one-call)).
 
 - **Purged**, as a permanent delete is, with the content dropped by each app: every item of theirs in a space that
   closed with them, in every app, the Trash included, every item only they could see (their own old form and `a:<owner>`), and with each one its opens, share links, password,

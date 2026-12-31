@@ -27,6 +27,34 @@ The job also turns **itself** off, puts the account back and logs an error (`[ow
 lower after than before. `status` then lists it under `problems` with what differed. Don't turn the job on again until
 that is understood.
 
+## To take back what was asked for
+
+```sh
+node scripts/own-spaces.ts clear $ENV
+```
+
+It takes back every account that hasn't started moving. One still waiting has had its space made already, so it is kept
+as `cleared`, with the name its My Work had, and works as before. `status` counts those under `left`, as
+`space_made_and_nothing_asked`, and the next `convert --next` takes them with the rest. An account put back on purpose is
+not among them: only its id asks for it again.
+
+Every command says how many accounts it really asked for. `convert`, `dry-run` and `put-back` name those they left alone,
+which are part way through.
+
+## Deploy order
+
+Nothing is deployed by hand or in a special order. The index, media, subscription and every product's API deploy
+together, and accounts after them. Meanwhile a new Worker may ask the old subscription Worker about `t:my_<id>`: it answers
+with the same person's plan and usage, so nobody is refused or read as Free. Until accounts is deployed the new
+subscription Worker can't ask how a payer stands, so Manage Billing on a space may say to try again and nobody's leaving is
+noticed; its next sweep makes up for that.
+
+- **Turn no switch on until every one of these deploys has succeeded.** The old subscription Worker answers `404` to a
+  conversion, which accounts takes to mean that Pro is off.
+- **Once an account is converted, or a sign-up has made a space, never roll the index, media or subscription back to before
+  this change.** The old code looks only in the old form, so a converted person would read as Free with no files. Put the
+  accounts back first, or fix forward.
+
 ## 1. Before anything
 
 1. The accounts, index, media and subscription Workers, and every product's, are deployed from this change. A Worker from
@@ -61,7 +89,8 @@ Wait after each step, a day where it says so. `status` between them: `problems` 
    oldest accounts that nothing has been asked for.
 5. **Those who gave up.** `problems` names any that stopped after five tries (a service was away). `retry`.
 6. **Guests, last.** `on guests`, then `convert --next 5000 --guests` until none is left.
-7. **A day later, count again.** `status`: `left` is 0 and `services_to_tell` is 0. Then `off job`.
+7. **A day later, count again.** `status`: every number under `left` is 0, `space_made_and_nothing_asked` and
+   `services_to_tell` included. Then `off job`.
 
 Keep the output of `alone`: files archived before spaces had an Archive, which only their owner sees. The job leaves them
 as they are and Thomas decides what becomes of them.
@@ -72,10 +101,12 @@ as they are and Thomas decides what becomes of them.
 node scripts/own-spaces.ts put-back user_... $ENV
 ```
 
-- It needs the job on. `clear` first if others are waiting to convert that shouldn't: it forgets what was asked for and
-  hasn't started moving.
+- It needs the job on. `clear` first if others are waiting to convert that shouldn't
+  ([above](#to-take-back-what-was-asked-for)).
+- One part way through can be put back once it has given up (`tries` is 5). Before that it is left to finish.
 - What was converted and hasn't changed since goes back as it was. What is new, or somebody else's, stays, with the
   folders it is in, and everyone who could open it still can.
+- The old name comes back each time, unless an admin has changed the space since it last converted.
 - An account whose first person has since been removed from the space, or is no longer one of its admins, is refused
   (`not_theirs_to_put_back`): the old form would give the space back to them alone.
 - Their plan, usage and Stripe customer go back with it. Nobody is charged for either way.
