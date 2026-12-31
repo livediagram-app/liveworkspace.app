@@ -17,14 +17,14 @@ Derived from [Hosting](../hosting.md) and [Abuse](../abuse.md) "Reporting a site
 | `src/headers.ts`       | `securityHeaders(site, free)`: CSP, HSTS on custom domains only, and the rest                                                                                             |
 | `src/pages.ts`         | No Site Here, Not Published, Not Available, Report This Site, Thanks, and their `/_host/host.css`                                                                         |
 | `src/report.ts`        | Reads the report form's `POST` and forwards it to the api                                                                                                                 |
-| `src/api.ts`           | `getFromApi`; `postToApi`: a post to the livesites api with the visitor's address, by the binding or `API_ORIGIN`                                                                       |
+| `src/api.ts`           | `getFromApi`; `postToApi`: a post to the livesites api with the visitor's address, by the binding or `API_ORIGIN`                                                         |
 | `src/host-files.ts`    | `readHostFile`: a build's `_host/<name>.json`, never served                                                                                                               |
 | `src/form-post.ts`     | What both forms' posts share: the capped body, the answer, the return path, the honeypot and time trap, and `toCheck`                                                     |
 | `src/forms.ts`         | `POST /_form/<code>`: the build's forms, honeypot, time trap, then a kept check; `deliverForm` checks the token and passes the answers to liveplanner                     |
 | `src/contact.ts`       | `POST /_contact/<section id>`: the same for a Contact form; `deliverContact` passes the answers and token to the api                                                      |
 | `src/challenge.ts`     | The check page and its expired page, their policy and script, `siteKeyOf`, `checkFormToken`                                                                               |
 | `src/check.ts`         | `keepCheck` (KV `check:<id>`, 10 minutes, per-network limit), `answerCheck` (the page, its files, its post: take once, the way back, deliver)                             |
-| `src/site-file.ts`     | `/_file/<code>[/still]`: asks the api what a file's site link opens, and answers its name or picture |
+| `src/site-file.ts`     | `/_file/<code>[/still]`: asks the api what a file's site link opens, and answers its name or picture                                                                      |
 | `src/content-types.ts` | Extension to content type                                                                                                                                                 |
 
 ## Bindings
