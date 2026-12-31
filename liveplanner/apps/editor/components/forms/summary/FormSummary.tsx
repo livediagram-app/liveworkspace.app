@@ -2,7 +2,7 @@
 
 // A form's Summary (docs/specs/030-forms/forms.md "The Summary"): its responses summed up question by question, in
 // place of the form, read from the cards or the sheet rows they became. Loaded only when Summary is opened.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   cardRoundResponses,
   nextRoundName,
@@ -106,6 +106,15 @@ function SummaryView({
   const pick: RoundPick =
     picked === null || (picked !== 'all' && picked > current) ? current : picked;
   const [starting, setStarting] = useState(false);
+  // The first round moves Start New Round beside the picker, so the button the dialog would hand focus back to is
+  // gone: the picker, which then shows the new round, takes it.
+  const head = useRef<HTMLDivElement>(null);
+  const startedFirst = useRef(false);
+  useEffect(() => {
+    if (starting || !rounds || !startedFirst.current) return;
+    startedFirst.current = false;
+    head.current?.querySelector('select')?.focus();
+  }, [starting, rounds]);
   const summary = useMemo(
     () => (responses ? summariseRound(form, responses, pick) : null),
     [form, responses, pick],
@@ -169,7 +178,7 @@ function SummaryView({
   ) : null;
   return (
     <div className="flex flex-col gap-3">
-      <div className={`${SUMMARY_CARD} flex flex-col gap-4`}>
+      <div ref={head} className={`${SUMMARY_CARD} flex flex-col gap-4`}>
         {rounds ? (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
             <RoundPicker
@@ -262,7 +271,10 @@ function SummaryView({
           initial={nextRoundName(form)}
           onSave={async (given) => {
             const failed = await actions.start(current, given);
-            if (failed === null) setPicked(null);
+            if (failed === null) {
+              setPicked(null);
+              if (!rounds) startedFirst.current = true;
+            }
             return failed;
           }}
           onClose={() => setStarting(false)}

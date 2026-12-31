@@ -117,6 +117,32 @@ describe('a form never run in rounds', () => {
     expect(rounds.start).toHaveBeenCalledWith(1, 'February');
   });
 
+  it('leaves focus on the picker once the first round has moved the button', async () => {
+    respond(undefined, 9);
+    const before = form();
+    const rounds = actions();
+    const view = (f: FormDefinition) => (
+      <FormSummary
+        form={f}
+        tabId="form"
+        destinationName="Answers"
+        onOpenResponses={vi.fn()}
+        rounds={rounds}
+      />
+    );
+    const { rerender } = render(view(before));
+    rounds.start = vi.fn(() => {
+      rerender(view(start(before, 'Round 2')));
+      return Promise.resolve(null);
+    });
+    const button = screen.getByRole('button', { name: 'Start New Round' });
+    button.focus();
+    fireEvent.click(button);
+    fireEvent.click(await screen.findByRole('button', { name: 'Start Round' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(document.activeElement).toBe(picker());
+  });
+
   it('starts nothing on Cancel, with a bad name, or when it is refused, saying why', async () => {
     respond(undefined, 9);
     const rounds = actions();
