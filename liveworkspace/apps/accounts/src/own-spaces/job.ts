@@ -4,6 +4,7 @@
 // stops anywhere is carried on by the next. Any count that doesn't match puts that account back and turns the job off.
 import { myWorkId } from '@liveworkspace/api-schema/my-work';
 import { BUMP, REV } from '../teams/shared.ts';
+import { MAX_TRIES } from './job-row.ts';
 import {
   guestSpaceStatements,
   ownSpaceStatements,
@@ -12,15 +13,13 @@ import {
   switchedOn,
   TOKENS_RUN_OUT_MS,
 } from '../teams/own-space.ts';
-import type { OwnSpaceAnswer, OwnSpaceCall } from './services.ts';
+import { convertEverywhere, type OwnSpaceAnswer, type OwnSpaceCall } from './services.ts';
 
 /** How long one run goes on, and how long its lease outlasts it: a run that died frees the job for the next. */
 export const RUN_MS = 4 * 60_000;
 const LEASE_MS = 10 * 60_000;
 // Spaces made in one run: they only wait after it, so more at once saves waiting.
 const MAKE_PER_RUN = 500;
-// Tries at one account before it is left for somebody to look at.
-export const MAX_TRIES = 5;
 
 type JobRow = {
   person_id: string;
@@ -195,14 +194,7 @@ async function one(
       .run();
     const own = (await readOwnSpace(db, id))!;
     const who = { personId: id, ownSpaceId: own.space_id };
-    const guest = id.startsWith('guest_');
-    // Media first and again last: a picture added while the files moved goes with the rest.
-    if (!guest) await take(call('media', 'convert', who));
-    await take(call('index', 'convert', who));
-    if (!guest) {
-      await take(call('media', 'convert', who));
-      await take(call('subscription', 'convert', who));
-    }
+    if (!(await convertEverywhere(call, who))) throw new Error('service_unavailable');
     const after = await countAll(db, call, id);
     const wrong = differences(before, after);
     if (wrong.length > 0) {
@@ -319,6 +311,8 @@ async function putBack(
   const who = { personId: id, ownSpaceId: own?.space_id ?? myWorkId(id) };
   const guest = id.startsWith('guest_');
   let left = 0;
+  // From here on no service is known to have it converted, whatever this reaches (settle.ts reads it so).
+  await db.prepare('UPDATE own_space SET told_at = NULL WHERE person_id = ?').bind(id).run();
   // The other way round from converting, so nothing is ever ahead of the plan and the pictures it needs.
   if (!guest) await take(call('subscription', 'put_back', who));
   left += (await take(call('index', 'put_back', who))).left ?? 0;
@@ -326,11 +320,13 @@ async function putBack(
   const after = extra.after ?? (await countAll(db, call, id));
   await db.batch([
     db.prepare(BUMP),
-    // A name only they saw goes back to what it was; one an admin has changed since stays.
+    // The name it was given goes back to what it was; a space an admin has changed since it was given it (`renamed_at`:
+    // each time it converts) keeps its own.
     db
       .prepare(
         `UPDATE team SET name = COALESCE((SELECT old_name FROM own_space_job WHERE person_id = ?1), name), updatedAt = ?2,
-           rev = ${REV} WHERE id = ?3 AND updatedAt <= (SELECT made_at FROM own_space_job WHERE person_id = ?1)`,
+           rev = ${REV} WHERE id = ?3 AND updatedAt <= (SELECT COALESCE(o.renamed_at, o.made_at) FROM own_space o
+             WHERE o.person_id = ?1)`,
       )
       .bind(id, now, myWorkId(id)),
     // The space, its member and its pointer stay: tokens that name it are out there, and both forms are read by it.

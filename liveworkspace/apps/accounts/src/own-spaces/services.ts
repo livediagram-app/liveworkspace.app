@@ -25,6 +25,19 @@ const TIMEOUT_MS = 45_000;
 export const servicesFor = (personId: string): OwnSpaceService[] =>
   personId.startsWith('guest_') ? ['index'] : ['media', 'index', 'subscription'];
 
+/** Everything of one person's into the new form, in every service that has any. Media first and again last: a picture added
+ *  while the files moved goes with the rest. False once one can't confirm it; what is done stays, and may be repeated. */
+export async function convertEverywhere(
+  call: OwnSpaceCall,
+  who: { personId: string; ownSpaceId: string },
+): Promise<boolean> {
+  const steps: OwnSpaceService[] = who.personId.startsWith('guest_')
+    ? ['index']
+    : ['media', 'index', 'media', 'subscription'];
+  for (const service of steps) if (!(await call(service, 'convert', who))) return false;
+  return true;
+}
+
 /** Calls one service. Null, and logged, for anything but its answer: the caller tries again later. */
 export const callOwnSpace =
   (env: Env): OwnSpaceCall =>

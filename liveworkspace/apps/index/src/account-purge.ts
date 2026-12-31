@@ -40,6 +40,7 @@ import { isId } from './codec';
 import { PURGE_NOW_MAX } from './config';
 import { hostedPassStatements } from './connection-rows';
 import type { Env } from './env';
+import { keepOwnSpace } from './own-spaces';
 import { myWorkId } from './my-work';
 import { badRequest, json, notFound, readObject, unauthorized } from './http';
 import { drainPersonNotices, recordPersonNotices } from './person-notices';
@@ -344,7 +345,23 @@ function personalStatements(
         .bind(teams, myWorkId(person)),
     // Which space was their own, and what putting it back would need (own-spaces.ts).
     byPerson('own_space_undo'),
-    byPerson('own_spaces'),
+    // The space made for them outlives them unless the request names it (accounts names it whenever it has closed). While
+    // it does, whose it was is what says its files are the space's (own-spaces.ts `placeOf`): without it, what anyone made
+    // there next would be filed as the closed account's own, and go in the next run. It then points at that space alone.
+    () =>
+      db
+        .prepare(
+          `UPDATE own_spaces SET space_id = 'my_' || person_id WHERE person_id = ?1 AND space_id <> 'my_' || person_id
+             AND 'my_' || person_id NOT IN (SELECT value FROM json_each(?2))`,
+        )
+        .bind(person, teams),
+    () =>
+      db
+        .prepare(
+          `DELETE FROM own_spaces WHERE (person_id = ?1 AND 'my_' || ?1 IN (SELECT value FROM json_each(?2)))
+             OR space_id IN (SELECT value FROM json_each(?2))`,
+        )
+        .bind(person, teams),
     byPerson('drive_people'),
     anonymiseAction('assignee'),
     anonymiseAction('assigner'),
@@ -513,7 +530,7 @@ async function settleRequest(db: Db, row: PurgeRow, done: boolean, now: number):
 const isPerson = (value: unknown): value is string =>
   isId(value) && (value.startsWith('user_') || value.startsWith('guest_'));
 
-// POST /internal/purge-person {personId, teamIds?, names?}, with accounts' key. Answers 200 {done, items} once
+// POST /internal/purge-person {personId, teamIds?, names?, ownSpaceOpen?}, with accounts' key. Answers 200 {done, items} once
 // the request is recorded, whether or not this call finished it: what is left, the cron finishes.
 export async function handlePersonPurge(
   request: Request,
@@ -537,6 +554,10 @@ export async function handlePersonPurge(
   }
   const now = Date.now();
   const db = env.INDEX_DB;
+  // Accounts says the space made for them is still open: whatever of it is in the old form, theirs by its owner alone, is
+  // made the space's before anything is deleted, here and in media. Not taken, accounts sends the request again.
+  if (body?.ownSpaceOpen === true && !(await keepOwnSpace(env, person, now)))
+    return json({ error: 'own_space_unavailable' }, { status: 503 });
   await recordRequest(db, person, teamIds as string[], now);
   const row = await db
     .prepare('SELECT person_id, team_ids, requested_at FROM person_purges WHERE person_id = ?')

@@ -16,6 +16,7 @@ import { aiKeyLeavingStep, teamAiKeyEvent } from '../ai-keys/notify.ts';
 import { billingLeavingStep } from '../billing-notice.ts';
 import { driveLeavingStep } from '../drive-leaving.ts';
 import type { Env } from '../env.ts';
+import { ownSpaceLeavingStep } from '../own-spaces/settle.ts';
 import { readOwnSpace } from './own-space.ts';
 import { type Actor, fail, ok, type Result } from './shared.ts';
 
@@ -38,10 +39,13 @@ export interface LeavingStep {
   refusal: string;
   /** Stops it, and answers once it has: what to do after they have gone, null for nothing, or `failed`. */
   stop(leaving: Leaving): Promise<AfterLeaving | null | 'failed'>;
+  /** Done before the others start, which then find what it leaves. */
+  first?: boolean;
 }
 
 /** Every step, for a request: what `removeMember`, an organisation's admin's removal and an account's close run. */
 export const leavingSteps = (env: Env): LeavingStep[] => [
+  ownSpaceLeavingStep(env),
   driveLeavingStep(env),
   aiKeyLeavingStep(env),
   billingLeavingStep(env),
@@ -54,10 +58,13 @@ export const stopBeforeLeaving =
   (steps: readonly LeavingStep[]): StopBefore =>
   async (leaving) => {
     if (leaving.spaces.length === 0) return ok(async () => {});
-    const outcomes = await Promise.all(steps.map((step) => step.stop(leaving)));
-    const failed = outcomes.indexOf('failed');
-    if (failed >= 0) return fail(503, steps[failed]!.refusal);
-    const after = outcomes.filter((outcome) => typeof outcome === 'function');
+    const after: AfterLeaving[] = [];
+    for (const turn of [steps.filter((s) => s.first), steps.filter((s) => !s.first)]) {
+      const outcomes = await Promise.all(turn.map((step) => step.stop(leaving)));
+      const failed = outcomes.indexOf('failed');
+      if (failed >= 0) return fail(503, turn[failed]!.refusal);
+      after.push(...outcomes.filter((outcome) => typeof outcome === 'function'));
+    }
     return ok(async () => {
       for (const then of after) await then();
     });

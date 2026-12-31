@@ -15,7 +15,8 @@ import { noteGuestSeen, sweepIdleGuests, GUEST_IDLE_MS } from '../../src/guest-s
 import { mergeGuestInto } from '../../src/guests.ts';
 import { retryPendingPurges } from '../../src/index-purge.ts';
 import { startNewAccount } from '../../src/new-account.ts';
-import { MAX_TRIES, runOwnSpaceJob } from '../../src/own-spaces/job.ts';
+import { MAX_TRIES } from '../../src/own-spaces/job-row.ts';
+import { runOwnSpaceJob } from '../../src/own-spaces/job.ts';
 import {
   callOwnSpace,
   type OwnSpaceCall,

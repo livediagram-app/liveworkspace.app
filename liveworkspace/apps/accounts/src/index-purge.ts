@@ -88,6 +88,7 @@ async function sendPurge(
   userId: string,
   teamIds: string[],
   names: readonly string[] = [],
+  ownSpaceOpen = false,
 ): Promise<PurgeResult> {
   if (!config.indexUrl || !config.indexKey) return { ok: false, error: 'index_not_configured' };
   const send = config.indexService ? config.indexService.fetch.bind(config.indexService) : fetch;
@@ -95,7 +96,12 @@ async function sendPurge(
     const response = await send(`${config.indexUrl}/internal/purge-person`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${config.indexKey}` },
-      body: JSON.stringify({ personId: userId, teamIds, ...(names.length > 0 && { names }) }),
+      body: JSON.stringify({
+        personId: userId,
+        teamIds,
+        ...(names.length > 0 && { names }),
+        ...(ownSpaceOpen && { ownSpaceOpen }),
+      }),
       signal: AbortSignal.timeout(PURGE_TIMEOUT_MS),
     });
     await response.body?.cancel();
@@ -126,7 +132,15 @@ async function attempt(
   now: number,
   names: readonly string[] = [],
 ): Promise<boolean> {
-  const result = await sendPurge(config, row.userId, teamIdsOf(row.teamIds), names);
+  // Read as each is sent: the space made for them lives on while others are in it, and the index deletes none of its files,
+  // whatever form it has them in (account-purge.ts).
+  const open = await db
+    .prepare(
+      `SELECT 1 AS y FROM team WHERE id = 'my_' || ? AND madeForPerson = 1 AND deletedAt IS NULL`,
+    )
+    .bind(row.userId)
+    .first();
+  const result = await sendPurge(config, row.userId, teamIdsOf(row.teamIds), names, open !== null);
   if (result.ok) {
     await db.prepare('DELETE FROM pending_purges WHERE userId = ?').bind(row.userId).run();
     return true;

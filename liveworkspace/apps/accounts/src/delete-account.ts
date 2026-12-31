@@ -12,6 +12,9 @@
 // by the cron if the index doesn't take it now (and only once the user is gone). Its workbench goes last: pairings, sessions and the rooms they had
 // open (liveworkspace/docs/specs/011-workbench/workbench.md "Ending access"). The account is closed either way.
 //
+// Before that, what is in their own space is made that space's in every service, when others are in it: they keep it, and
+// one that can't confirm it keeps the account open (own-spaces/settle.ts).
+//
 // First of all, whatever of theirs runs in a space stops (teams/leaving.ts): a Google Drive sync they connected, before
 // the work it copies is taken from it (liveworkspace/docs/specs/005-drive/drive.md "When it stops").
 import { introspectCaller, type CallerConfig } from './app-caller.ts';
@@ -26,7 +29,8 @@ import { legacyGuestCloseStatements } from './legacy-guests.ts';
 import { deleteProfile } from './profiles.ts';
 import { deleteSettings } from './settings.ts';
 import { deleteAccountAiKey } from './ai-keys/store.ts';
-import { leaveAllTeams } from './teams.ts';
+import { OWN_SPACE_UNAVAILABLE } from './own-spaces/settle.ts';
+import { isOwnSpaceUnsettled, leaveAllTeams } from './teams.ts';
 import { NOTHING_TO_STOP, spacesOf, type StopBefore } from './teams/leaving.ts';
 
 export const DELETE_ACCOUNT_PATH = '/delete-account';
@@ -78,12 +82,14 @@ export async function closeAccount(
   const right = await check(false);
   if (right !== 'ok') return Response.json({ error: right }, { status: 403 });
   // The code is right, and kept until what must stop first has.
-  const stopped = await (config.stopBefore ?? NOTHING_TO_STOP)({
-    userId,
-    spaces: await spacesOf(db, userId),
-    reason: 'closed',
-    actorId: userId,
-  });
+  const stop = async () =>
+    (config.stopBefore ?? NOTHING_TO_STOP)({
+      userId,
+      spaces: await spacesOf(db, userId),
+      reason: 'closed',
+      actorId: userId,
+    });
+  let stopped = await stop();
   if (!stopped.ok) return Response.json({ error: stopped.error }, { status: stopped.status });
   const spent = await check(true);
   if (spent !== 'ok') return Response.json({ error: spent }, { status: 403 });
@@ -95,10 +101,26 @@ export async function closeAccount(
   // recorded in the same batch, naming the teams that closed: should a later step fail, the retry finds them gone and
   // the request still names them (the cron sends it only once the user is deleted). The old livediagram guests it
   // claimed lose its id in the same batch (legacy_guest has no foreign key to the user).
-  const closedTeams = await leaveAllTeams(db, userId, Date.now(), (closed) => [
-    pendingPurgeStatement(db, userId, closed),
-    ...legacyGuestCloseStatements(db, userId),
-  ]);
+  const leave = () =>
+    leaveAllTeams(db, userId, Date.now(), (closed) => [
+      pendingPurgeStatement(db, userId, closed),
+      ...legacyGuestCloseStatements(db, userId),
+    ]);
+  let closedTeams: string[];
+  try {
+    closedTeams = await leave();
+  } catch (error) {
+    if (!isOwnSpaceUnsettled(error)) throw error;
+    // Someone came into its own space meanwhile: what is in it is theirs too now, so it is made the space's first.
+    stopped = await stop();
+    if (!stopped.ok) return Response.json({ error: stopped.error }, { status: stopped.status });
+    try {
+      closedTeams = await leave();
+    } catch (again) {
+      if (!isOwnSpaceUnsettled(again)) throw again;
+      return Response.json({ error: OWN_SPACE_UNAVAILABLE }, { status: 503 });
+    }
+  }
   // Settings and the profile have no foreign key to the account (a guest's rows have no account), so
   // they go here.
   await deleteSettings(db, userId);

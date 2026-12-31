@@ -317,6 +317,20 @@ async function tellMedia(env: Env, body: unknown): Promise<Response> {
   return away();
 }
 
+/** Before a closed account's own things are deleted, while the space made for them lives on: what is left of it in the old
+ *  form is made the space's, here and in media. False when media couldn't say it has. */
+export async function keepOwnSpace(env: Env, personId: string, now = Date.now()): Promise<boolean> {
+  const held = await ownSpaceRow(env, personId);
+  const ownSpaceId = held?.space_id ?? myWorkId(personId);
+  // A copy with no media service has no pictures to keep.
+  if (env.MEDIA && env.INDEX_KEY_MEDIA?.trim()) {
+    const told = await tellMedia(env, { personId, ownSpaceId, op: 'convert' });
+    if (!told.ok) return false;
+  }
+  await convertOwnSpace(env, personId, ownSpaceId, now);
+  return true;
+}
+
 /** `POST /internal/own-space {personId, ownSpaceId, op, service?}`, with accounts' key (blueprints/own-space.md "The one
  *  call"). `service: 'media'` passes it on. */
 export async function handleOwnSpace(request: Request, env: Env): Promise<Response> {

@@ -67,6 +67,8 @@ function refusalOf(result: Exclude<AccountDeletion, 'deleted'>, appName?: string
       return 'Too many attempts. Wait a minute and try again.';
     case 'account_not_closed':
       return `Your ${appName ? `${appName} ` : ''}data was deleted, but closing your liveworkspace account failed. Try again.`;
+    case 'own_space_unavailable':
+      return 'Other people are in your space, and it couldn’t be left to them just now. Nothing was deleted. Try again in a moment.';
     case 'failed':
       return 'Could not delete server-side data. Try again.';
   }
