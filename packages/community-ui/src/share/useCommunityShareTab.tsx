@@ -50,10 +50,10 @@ export type CommunityShareTab =
   // The publish dialog, in the Share dialog's place, so two modals never stack.
   | { kind: 'publish'; dialog: ReactNode };
 
-// A shared space as the publish dialog names it: a team by its name, a My Work by whose it is.
+// A shared space as the publish dialog names it: by the name accounts has for it, which for a My Work already says
+// whose it is (“Ann’s My Work”).
 function spaceWords({ kind, name }: { kind: string; name: string | null }): string {
-  if (kind === 'my_work') return name ? `${name}’s My Work` : 'somebody else’s My Work';
-  return name ?? 'your team';
+  return name ?? (kind === 'my_work' ? 'somebody else’s My Work' : 'your team');
 }
 
 // The Community tab beside Passes. Owns the document's post (read as the dialog opens) and swaps the Share dialog for the

@@ -196,7 +196,7 @@ describe('useCommunityShareTab', () => {
   it('names the shared space the document belongs to in the publish dialog, and nothing for their own', () => {
     for (const [space, from] of [
       [{ kind: 'team', name: 'Design', organisation: null }, 'Design'],
-      [{ kind: 'my_work', name: 'Bea', organisation: null }, 'Bea’s My Work'],
+      [{ kind: 'my_work', name: 'Bea’s My Work', organisation: null }, 'Bea’s My Work'],
       [{ kind: 'mine', name: null, organisation: null }, ''],
       [null, ''],
     ] as const) {
