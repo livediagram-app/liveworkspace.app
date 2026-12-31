@@ -2077,7 +2077,8 @@ with it (`src/teams/leaving.ts`):
 - **In the batch that ends their access**, what this database holds goes: an AI key they added to
   the space ([ai-keys.md](ai-keys.md#deletion-and-export)), `leavingStatements`.
 - **After they have gone**, whoever needs to know is told: a sync that stopped, or an AI key that went with them,
-  emails the space's other admins, once.
+  emails the space's other admins, once. The subscription service is nudged too, as their card may pay for the space
+  ("Telling billing", below).
 
 Something else that must stop with a person is another entry in one of those lists; nothing that calls them changes. An
 organisation's admin runs its teams without being in them, so being removed as one stops what they connected in the
@@ -2097,6 +2098,35 @@ Best effort: a failure is logged and never fails or slows the deletion, and the 
 is `gone` when its row has a `deletedAt` (one merged into another included), `here` when it has none, and `unknown`
 with no row. An account's row goes with it, so an account is `gone` when its id has an account id's shape and no row has
 it; any other shape is `unknown`, and so is every account when the database has none at all.
+
+**Someone whose card pays** for a space may leave it while the space goes on
+([subscription.md](../019-subscription/subscription.md#whose-card-pays)). So the same nudge names the person
+(`{ people }`) whenever someone leaves or is removed, is made a member, stops being an organisation's admin or closes
+their account, whoever pays: accounts doesn't know. The service then asks `POST
+/api/account/internal/payers/standing` `{ payers: [{ owner, account }] }` (up to 100), answered in the same order with
+`admin`, `member`, `gone` or `unknown` (`src/account-api/payers.ts`):
+
+- For a space: `admin` for its joined admin or its organisation's admin, `member` for another joined member, `gone` for
+  anyone else, a closed account among them.
+- For an organisation: `admin` for one of its admins, else `gone`. It has no members of its own.
+- A space or an organisation that is deleted or unknown, and an id that isn't an account's, is `unknown`.
+
+### Telling people about billing
+
+The subscription service sends no mail, so it asks accounts to: `POST /api/account/internal/billing/notice` `{ kind,
+owner, payer, endsAt }`, with an OAuth client's credentials as the reads above (`src/billing-notice.ts`). Each is short
+and plain, carries no card and nobody else's address, and can't be turned off, as it is about money.
+
+| `kind`        | To                                                           | Says                                                                              |
+| ------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| `stopped`     | the person who paid                                          | their card won't be charged again for the space, and the day its Pro ends         |
+| `card_needed` | the space's joined admins (an organisation's admins) but them | who paid, that they have left, the day Pro ends, and one button, Add a Card       |
+| `reminder`    | the same                                                     | the same day again, that nobody has added a card, and the button                  |
+
+It answers `{ sent }`, and an error only when nobody at all was sent one, so the service can ask again without anyone
+hearing twice. The service keeps what has been sent. Someone closing their account has no address by the time the service
+asks, so accounts asks it first which spaces they pay for (`POST /internal/pays`, with accounts' own key), and sends them
+the same words once the account has closed (`billingLeavingStep`).
 
 After step 4 no accounts row holds the account's id but three that are there to finish the close or are about to
 go: its `pending_purges` row (cleared once the index takes it, step 5), team events in `index_events_outbox`
