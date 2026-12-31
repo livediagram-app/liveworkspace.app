@@ -5,6 +5,7 @@
 // in a chip past one. The open thread's pin is lifted, and a thread opened on a section with no pin yet (a new one,
 // a resolved one) gets one while it is open, for its popover to sit beside. Measured from the frame's own drawing
 // after each render, and again when the frame changes size (a font arriving, an edit reflowing it).
+import { commentAgentOf } from '@liveworkspace/model-core/comment-ai';
 import { useLayoutEffect, useState } from 'react';
 import { initialsOf } from '@liveworkspace/model-core/names';
 import { lucideGlyph } from '@livesites/ui';
@@ -93,11 +94,14 @@ export function SectionThreadPins(props: Props) {
           (a, c) => (c.createdAt >= a.createdAt ? c : a),
           thread.comments[0]!,
         );
+        const latestBy = latestComment
+          ? (commentAgentOf(latestComment) ?? latestComment.authorName)
+          : '';
         const lifted = spot.sectionId === openHere;
         const what = section ? kindLabel(section.kind) : 'this section';
         const label =
           count > 0 && latestComment
-            ? `${count} ${count === 1 ? 'comment' : 'comments'} on ${what}, latest from ${latestComment.authorName}`
+            ? `${count} ${count === 1 ? 'comment' : 'comments'} on ${what}, latest from ${latestBy}`
             : `Comments on ${what}`;
         return (
           <button
@@ -133,7 +137,7 @@ export function SectionThreadPins(props: Props) {
               }}
             >
               {latestComment ? (
-                <span aria-hidden>{initialsOf(latestComment.authorName, '?')}</span>
+                <span aria-hidden>{initialsOf(latestBy, '?')}</span>
               ) : (
                 <Bubble aria-hidden />
               )}

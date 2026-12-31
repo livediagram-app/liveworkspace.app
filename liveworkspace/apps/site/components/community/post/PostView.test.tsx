@@ -105,7 +105,9 @@ describe('the post page', () => {
     expect(screen.getByText('copy')).toBeTruthy();
     // More Like This loads by its own request, after the post.
     expect(await screen.findByText('Related One')).toBeTruthy();
-    expect(document.title).toBe('Payments Platform | livediagram Community');
+    // The title, the canonical and the open's count each come in an effect, after the post is drawn.
+    await waitFor(() => expect(document.title).toBe('Payments Platform | livediagram Community'));
+    await waitFor(() => expect(h.telemetry.openedPost).toHaveBeenCalled());
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
       'http://localhost:3000/community/post?id=post1',
     );

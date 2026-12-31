@@ -5,6 +5,7 @@
 // people, pull requests, files and conversation, and its Details; under the tiles the type's tabs, where everything is edited. A card with no cover gets a hero
 // drawn from its type's colour and glyph. Four tiles a row on a wide screen, two at ~450 px, one on a phone; Details
 // takes the last row whole, so a short row before it leaves no hole.
+import { commentAgentOf } from '@liveworkspace/model-core/comment-ai';
 import {
   attachmentCover,
   itemAttachments,
@@ -429,13 +430,13 @@ function ConversationTile({ parts }: { parts: CardParts }) {
         <div className="flex min-w-0 gap-2">
           <PersonDisc
             person={{
-              id: newest.authorId ?? newest.authorName,
-              name: newest.authorName,
+              id: commentAgentOf(newest) ?? newest.authorId ?? newest.authorName,
+              name: commentAgentOf(newest) ?? newest.authorName,
               color: newest.authorColor,
             }}
           />
           <p className="line-clamp-3 min-w-0 text-[13px] text-slate-700 [overflow-wrap:anywhere] dark:text-slate-200">
-            <span className="font-semibold">{newest.authorName}</span>{' '}
+            <span className="font-semibold">{commentAgentOf(newest) ?? newest.authorName}</span>{' '}
             <LinkedText text={newest.text} />
           </p>
         </div>

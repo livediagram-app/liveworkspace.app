@@ -26,6 +26,7 @@ import {
   type CollaborateKind,
   type CollaborateSide,
 } from './collaborate/collaborate-model';
+import { commentAgentOf } from '@liveworkspace/model-core/comment-ai';
 import { presenceColourOf } from '@liveworkspace/settings/presence';
 
 // The floating COLLABORATE panel (docs/specs/012-collaboration/assigned-actions.md §5): the Comments and Actions
@@ -50,6 +51,8 @@ export type CommentRow = {
   // so the panel renders without joining the participant list).
   latestAuthorName: string;
   latestAuthorColor: string;
+  // The assistant, when an AI wrote it: it signs the row, never the person whose token it used.
+  latestAgent: string | null;
   // Newest comment's text + ts for the row preview + timestamp.
   latestText: string;
   latestAt: number;
@@ -208,7 +211,15 @@ export function createCollaboratePanel(MovablePanel: ComponentType<MovablePanelP
 }
 
 // What the rows read of a boxed element: its comments, whatever the editor's own element types add.
-type PanelComment = { text: string; createdAt: number; authorName: string; authorColor: string };
+type PanelComment = {
+  text: string;
+  createdAt: number;
+  authorName: string;
+  authorColor: string;
+  // An AI's comment: marked, and its assistant named.
+  ai?: boolean;
+  agent?: string;
+};
 export type PanelElement = BoxedElement & {
   commentThread?: { comments: readonly PanelComment[]; resolved: boolean };
   action?: ElementAction;
@@ -230,6 +241,7 @@ export function commentRowsFromElements(elements: readonly PanelElement[]): Comm
       count: thread.comments.length,
       latestAuthorName: latest.authorName,
       latestAuthorColor: latest.authorColor,
+      latestAgent: commentAgentOf(latest),
       latestText: latest.text,
       latestAt: latest.createdAt,
       resolved: thread.resolved,

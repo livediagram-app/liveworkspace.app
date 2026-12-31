@@ -123,7 +123,7 @@ export function PageNoteCard({
               {initialsOf(note.latest.agent ?? note.latest.authorName)}
             </GlyphDisc>
             <span className="shrink-0 font-medium text-slate-900 dark:text-slate-50">
-              {note.latest.authorName}
+              {note.latest.agent ?? note.latest.authorName}
             </span>
             <span className="shrink-0 text-xs text-slate-500 dark:text-slate-400">
               {relativeSince(note.latest.createdAt, now)}

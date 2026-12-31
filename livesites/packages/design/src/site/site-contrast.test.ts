@@ -154,6 +154,20 @@ describe('siteContrast reads each section as it is drawn', () => {
     expect(found(siteWith({}, [box('h', over, [card({ hex: '#cccccc' })])]))).toEqual(['light a']);
   });
 
+  it('judges a button on an Accent overlay, which turns over, and a card on it in its own colours', () => {
+    const over = { bgMedia: 'picture', bgOverlay: ACCENT } as const;
+    const go: SiteNode = { id: 'go', type: 'button', props: { text: 'Go' } };
+    const inCard: SiteNode = { ...go, id: 'in' };
+    const card = box('c', { background: { token: 'surface' } }, [text('a'), inCard]);
+    const both = (theme?: SiteTheme) => [
+      siteWith(over, [go, card], theme),
+      siteWith({}, [box('h', over, [go, card])], theme),
+    ];
+    for (const site of both()) expect(found(site)).toEqual([]);
+    const faint = { ...light, palette: { ...light.palette, 'accent-ink': '#b36a5e' } };
+    for (const site of both(faint)) expect(found(site).sort()).toEqual(['light go', 'light in']);
+  });
+
   it('judges a Bar header in the surface it takes where the palette is dark', () => {
     const bar = siteWith(
       { background: TEXT, color: { token: 'background' } },

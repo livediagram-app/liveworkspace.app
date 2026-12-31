@@ -89,15 +89,23 @@ const ROOT_VARS = [
   'band-accent',
   'band-accent-ink',
   'band-at',
+  'tint-light-text',
+  'tint-light-muted',
+  'tint-light-accent',
+  'tint-light-accent-ink',
+  'tint-light-border',
+  'tint-light-surface',
 ];
 const COLOUR_VAR =
-  /^--ls-(?:o-)?(?:background|surface|text|muted|accent|accent-ink|border|at|atl|band-accent|band-accent-ink|band-at)$/;
+  /^--ls-(?:o-)?(?:background|surface|text|muted|accent|accent-ink|border|at|atl|band-accent|band-accent-ink|band-at|btn-ink|own-ink)$/;
 const solid = (paint: Paint): Tint => ({ paint, alpha: 1 });
 
 function rootEnv(): Env {
   const vars: Env['vars'] = Object.create(null) as Env['vars'];
   for (const r of ROOT_VARS) vars[`--ls-${r}`] = solid(rootPaint(r));
   vars['--ls-at'] = vars['--ls-accent']!;
+  vars['--ls-tint-accent'] = vars['--ls-accent']!;
+  vars['--ls-tint-ink'] = vars['--ls-accent-ink']!;
   // Picked for each design's own colours (site-designs.ts designAccent), and handed on to a card inside one.
   vars['--ls-design-accent'] = { paint: null, alpha: 1 };
   return { vars, color: vars['--ls-text']!, ground: rootPaint('background'), veils: [] };
@@ -122,22 +130,18 @@ function readColour(value: string, get: (name: string) => Tint | null): Tint | n
   return /^#[0-9a-f]{6}$/i.test(value) ? solid(hexPaint(value.toLowerCase())) : null;
 }
 
-/** The element's custom properties: its own declarations read against each other, as a browser reads them (a circle
- *  of them is unset), over its parent's. */
+/** The element's custom properties: its own declarations read against each other, as a browser reads them, over
+ *  its parent's. None the page draws refer to each other in a circle (palette-circles.test.ts). */
 function varsOf(decls: Decls, parent: Env['vars']): Env['vars'] {
   const names = Object.keys(decls).filter((k) => COLOUR_VAR.test(k));
   if (!names.length) return parent;
   const vars = Object.create(parent) as Env['vars'];
   const own = new Set(names);
-  const reading = new Set<string>();
   const get = (name: string): Tint | null => {
     if (!own.has(name)) return vars[name] ?? null;
-    if (reading.has(name)) return null;
-    reading.add(name);
+    own.delete(name);
     const value = decls[name]!;
     vars[name] = value === 'inherit' ? (parent[name] ?? null) : readColour(value, get);
-    reading.delete(name);
-    own.delete(name);
     return vars[name]!;
   };
   for (const name of names) get(name);
@@ -157,12 +161,18 @@ function classDecls(node: SiteNode): Decls {
     case 'button':
       // Its variant's class is its Desktop one's (render-html.ts).
       return (node.props.variant ?? 'primary') === 'primary'
-        ? { background: 'var(--ls-accent)', color: 'var(--ls-accent-ink)' }
+        ? {
+            background: 'var(--ls-accent)',
+            color: 'var(--ls-accent-ink)',
+            '--ls-btn-ink': 'var(--ls-accent-ink)',
+          }
         : {};
     case 'link':
-      return node.props.variant === 'ghost' ? {} : { color: 'var(--ls-at)' };
+      return node.props.variant === 'ghost'
+        ? {}
+        : { color: 'var(--ls-at)', '--ls-own-ink': 'var(--ls-at)' };
     case 'icon':
-      return { color: 'var(--ls-accent)' };
+      return { color: 'var(--ls-accent)', '--ls-own-ink': 'var(--ls-accent)' };
     default:
       return {};
   }

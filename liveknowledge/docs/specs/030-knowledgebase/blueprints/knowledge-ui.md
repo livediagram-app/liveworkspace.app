@@ -388,17 +388,17 @@ room message says the link table moved).
 
 Derived from [Search and Ask](../search-and-ask.md) "Search".
 
-| Piece                                                         | File                                                  |
-| ------------------------------------------------------------- | ----------------------------------------------------- |
-| marks, one request at a time, the Offline search              | `lib/knowledge/knowledge-search.ts`                   |
-| a door's ask, the chord                                       | `lib/knowledge/search-open.ts`                        |
-| a page opened at a block                                      | `lib/knowledge/go-to-block.ts`                        |
-| the pages opened most recently, per browser                   | `lib/knowledge/recent-pages.ts`                       |
-| This Knowledgebase: the group's items for what is typed       | `components/knowledge/useThisKnowledgebaseSearch.tsx` |
-| one result's row                                              | `components/knowledge/KnowledgeResultRow.tsx`         |
-| the doors: the chord, the field's ask, noting the page opened | `components/knowledge/KnowledgeSearchHost.tsx`        |
-| the Search field                                              | `components/knowledge/SearchField.tsx`                |
-| the group a host puts first in the panel                      | `components/panels/search-lead-group.ts`              |
+| Piece                                                         | File                                                            |
+| ------------------------------------------------------------- | --------------------------------------------------------------- |
+| marks, one request at a time, the Offline search              | `lib/knowledge/knowledge-search.ts`                             |
+| a door's ask, the chord                                       | `lib/knowledge/search-open.ts`                                  |
+| a page opened at a block                                      | `lib/knowledge/go-to-block.ts`                                  |
+| the pages opened most recently, per browser                   | `lib/knowledge/recent-pages.ts`                                 |
+| This Knowledgebase: the group's items for what is typed       | `components/knowledge/useThisKnowledgebaseSearch.tsx`           |
+| one result's row                                              | `components/knowledge/KnowledgeResultRow.tsx`                   |
+| the doors: the chord, the field's ask, noting the page opened | `components/knowledge/KnowledgeSearchHost.tsx`                  |
+| the Search field                                              | `components/knowledge/SearchField.tsx`                          |
+| the group a host puts first in the panel                      | `packages/workbench/src/components/panels/search-lead-group.ts` |
 
 - **No dialog of its own** (owner, 2026-11-20). `SearchDialog.tsx` is deleted; its tests' intent is held against
   the panel's first group (`knowledge-search.test.tsx`, `KnowledgeSearchHost.test.tsx`).

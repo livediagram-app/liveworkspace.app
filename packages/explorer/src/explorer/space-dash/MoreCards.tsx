@@ -5,8 +5,8 @@
 // Dashboard's card shell; Home draws the Inbox-based ones across every space. Nothing here reads on its own: the
 // Inbox's rows are the Explorer's one Inbox read, the rest the Dashboard's one read, each narrowed to its space.
 
-import { memo, useMemo, type ReactNode } from 'react';
-import { CompactEmptyState } from '@liveworkspace/ui';
+import { memo, useMemo, useState, type ReactNode } from 'react';
+import { CompactEmptyState, Tooltip } from '@liveworkspace/ui';
 import {
   APP_KINDS,
   type App,
@@ -18,6 +18,7 @@ import { useNow } from '../../time';
 import { FOCUS_ROW } from '../../ui/classes';
 import {
   ActionIcon,
+  AskIcon,
   AtSignIcon,
   CardIcon,
   FormIcon,
@@ -31,6 +32,7 @@ import { AppMark } from '../badges';
 import { PinIcon } from '../home/home-icons';
 import { useExplorer } from '../context';
 import { HomeItemMenu, HomeItemName, useHomeItem } from '../home/HomeItem';
+import { rowOn, threadMentioner, threadSigner } from '../inbox/comment-rules';
 import { entryPlace, threadKind } from '../inbox/inbox-entry-place';
 import { openInPlace } from '../inbox/open-in-place';
 import { CardRow } from '../home/MyCardsWidget';
@@ -81,6 +83,20 @@ export function Body({
   );
 }
 
+/** A line's parts joined by a dot: an empty one (a push without the tab's name, which is optional in the collab
+ *  contract, or the time before the clock is read) is left out rather than leaving "Priya · · now". */
+export const metaLine = (...parts: readonly (string | null | undefined)[]): string =>
+  parts.filter(Boolean).join(' · ');
+
+// What a row is on gives way before the rest, down to room for a card's number and about ten letters of its name
+// ("WI-12 Investiga…"), then who does; a name no longer than that is never cut.
+// The factor is huge so who keeps every pixel until then: a share as small as 1/1000 of the overflow still
+// draws an ellipsis over its last letters.
+const aboutWidth = (about: string) =>
+  about.length > 17 ? 'min-w-[13ch] shrink-[999999]' : 'shrink-0';
+
+const DOT = <span className="shrink-0 whitespace-pre"> · </span>;
+
 /** A row that opens a place in an item: an Inbox row's (a comment, an action, a form, a notice). */
 export const PlaceRow = memo(function PlaceRow({
   app,
@@ -90,26 +106,38 @@ export const PlaceRow = memo(function PlaceRow({
   title,
   about,
   line,
+  said,
+  when,
 }: {
   app: App;
   itemId: string;
   place?: ItemPlace;
   icon: ReactNode;
   title: string;
-  /** What it is on, before the line ("WI-12 Fix login"): cut first, so who and when always show. */
-  about?: string;
-  line: string;
+  /** What it is on, before the line ("WI-12 Fix login"): cut first. */
+  about?: string | null;
+  /** Who and what: cut next. */
+  line?: string;
+  /** The line's phrase where `line` shortens it because the row's icon says the rest ("Priya mentioned you" for
+   *  "Priya"): what the row's name and its tooltip say. */
+  said?: string;
+  /** When: always whole. */
+  when?: string;
 }) {
   const { itemHref, Link } = useExplorer();
   const href = itemHref({ id: itemId, app, kind: APP_KINDS[app], sharedVia: null }, place);
+  const spoken = said ?? line;
+  const full = metaLine(about, spoken, when);
+  // The tooltip wraps the line, while the link around it is what takes keyboard focus.
+  const [focused, setFocused] = useState(false);
   return (
-    <li className="min-w-0">
+    <li className="min-w-0" onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
       <Link
         href={href}
         // A place in the item open in the editor is a full load of it, as the Inbox's Open is: a link would only move
         // the address (inbox/open-in-place.ts).
         onClick={place ? (e) => void openInPlace(e, href) : undefined}
-        aria-label={[title, about, line].filter(Boolean).join(', ')}
+        aria-label={[title, about, metaLine(spoken, when)].filter(Boolean).join(', ')}
         className={`flex h-12 min-w-0 items-center gap-3 rounded-[10px] px-1.5 transition duration-micro hover:bg-slate-50 dark:hover:bg-slate-700/50 ${FOCUS_ROW}`}
       >
         <span
@@ -125,17 +153,21 @@ export const PlaceRow = memo(function PlaceRow({
           <span className="truncate text-[13.5px] font-medium leading-5 text-slate-900 dark:text-slate-100">
             {title}
           </span>
-          {about ? (
-            <span className="flex min-w-0 text-xs leading-[18px] text-slate-500 dark:text-slate-400">
-              <span className="min-w-0 truncate">{about}</span>
-              <span className="shrink-0 whitespace-pre"> · </span>
-              <span className="max-w-[50%] shrink-0 truncate">{line}</span>
+          {/* The whole line on hover or keyboard focus, once it is cut or shortened; the row's own name says it to a
+              screen reader. */}
+          <Tooltip label={full} focused={focused}>
+            <span
+              data-row-line=""
+              aria-label={said ? full : undefined}
+              className="flex min-w-0 text-xs leading-[18px] text-slate-500 dark:text-slate-400"
+            >
+              {about ? <span className={`truncate ${aboutWidth(about)}`}>{about}</span> : null}
+              {about && line ? DOT : null}
+              {line ? <span className="min-w-0 truncate">{line}</span> : null}
+              {when && (about || line) ? DOT : null}
+              {when ? <span className="shrink-0 whitespace-nowrap">{when}</span> : null}
             </span>
-          ) : (
-            <span className="truncate text-xs leading-[18px] text-slate-500 dark:text-slate-400">
-              {line}
-            </span>
-          )}
+          </Tooltip>
         </span>
       </Link>
     </li>
@@ -229,18 +261,29 @@ const keyOf = (r: WaitingRow) =>
         : r.row.id;
 
 function WaitingItem({ r, now }: { r: WaitingRow; now: number }) {
+  const { viewerId } = useExplorer();
   const when = now ? agoWords(r.at, now) : '';
-  if (r.kind === 'thread')
+  if (r.kind === 'thread') {
+    // The icon says why the row is here, so the line says only who.
+    const who = !r.row.asks
+      ? threadMentioner(r.row, viewerId)
+      : r.row.latestAgent
+        ? threadSigner(r.row, viewerId)
+        : 'An assistant';
     return (
       <PlaceRow
         app={r.row.app}
         itemId={r.row.itemId}
         place={entryPlace({ kind: threadKind(r.row), row: r.row })}
-        icon={<AtSignIcon />}
+        icon={r.row.asks ? <AskIcon /> : <AtSignIcon />}
         title={r.row.latestText || 'A comment'}
-        line={`${r.row.asks ? `${r.row.latestAgent ?? 'An assistant'} asks` : `${r.row.latestAuthorName || 'Someone'} mentioned you`} · ${r.row.itemTitle} · ${when}`}
+        about={rowOn(r.row)}
+        line={who}
+        said={`${who} ${r.row.asks ? 'asks' : 'mentioned you'}`}
+        when={when}
       />
     );
+  }
   if (r.kind === 'action')
     return (
       <PlaceRow
@@ -249,7 +292,9 @@ function WaitingItem({ r, now }: { r: WaitingRow; now: number }) {
         place={entryPlace({ kind: 'Action', row: r.row })}
         icon={<ActionIcon />}
         title={r.row.name || 'An action'}
-        line={`Action for you · ${r.row.itemTitle} · ${when}`}
+        about={rowOn(r.row)}
+        said="Action for you"
+        when={when}
       />
     );
   if (r.kind === 'suggestion')
@@ -260,7 +305,9 @@ function WaitingItem({ r, now }: { r: WaitingRow; now: number }) {
         place={entryPlace({ kind: 'Suggestion', row: r.row })}
         icon={<CardIcon />}
         title={r.row.reason || 'A suggested edit'}
-        line={`${r.row.agent} suggests an edit · ${r.row.itemTitle} · ${when}`}
+        about={r.row.itemTitle || 'Untitled'}
+        line={`${r.row.agent} suggests an edit`}
+        when={when}
       />
     );
   return (
@@ -269,7 +316,8 @@ function WaitingItem({ r, now }: { r: WaitingRow; now: number }) {
       itemId={r.row.itemId}
       icon={<InboxIcon />}
       title={`${r.row.requesterName ?? 'Someone'} asks for access`}
-      line={`${r.row.itemTitle} · ${when}`}
+      about={r.row.itemTitle || 'Untitled'}
+      when={when}
     />
   );
 }
@@ -342,7 +390,11 @@ export function FormsCard({ space }: { space: DashSpace }) {
                   place={entryPlace({ kind: 'FormResponses', row: f })}
                   icon={<FormIcon />}
                   title={f.heading || 'A form'}
-                  line={`${f.unseen === 1 ? '1 new response' : `${f.unseen} new responses`} · ${f.itemTitle} · ${now ? agoWords(f.latestAt, now) : ''}`}
+                  line={metaLine(
+                    f.unseen === 1 ? '1 new response' : `${f.unseen} new responses`,
+                    f.itemTitle,
+                  )}
+                  when={now ? agoWords(f.latestAt, now) : ''}
                 />
               ))}
       </Body>
@@ -388,7 +440,8 @@ export function AutomationsCard({ space }: { space: DashSpace }) {
                   itemId={n.itemId}
                   icon={<ZapIcon />}
                   title={n.text}
-                  line={`${n.rule} · ${n.itemTitle} · ${now ? agoWords(n.at, now) : ''}`}
+                  line={metaLine(n.rule, n.itemTitle)}
+                  when={now ? agoWords(n.at, now) : ''}
                 />
               ))}
       </Body>
@@ -460,7 +513,8 @@ function InviteRow({ invite: c, now }: { invite: InboxCallInvite; now: number })
       itemId={c.itemId}
       icon={<VideoIcon />}
       title={c.itemTitle}
-      line={`${c.live ? 'Live now' : 'Ended'} · ${c.byName} invited you · ${now ? agoWords(c.at, now) : ''}`}
+      line={metaLine(c.live ? 'Live now' : 'Ended', `${c.byName || 'Someone'} invited you`)}
+      when={now ? agoWords(c.at, now) : ''}
     />
   );
 }
