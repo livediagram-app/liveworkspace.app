@@ -8,9 +8,11 @@ import { blogPostingJsonLd } from '@/lib/blog/seo';
 import { ArticleBody, BUTTON, tocRows } from './ArticleBody';
 import { BlogClosingActions } from './BlogClosing';
 import { BlogBreadcrumb } from './BlogBreadcrumb';
-import { AppNames, GuideCard } from './BlogParts';
+import { GuideCard } from './BlogParts';
+import { AppNames } from './GuideCardParts';
 import { GuideArt } from './GuideArt';
 import { OnThisPage } from './OnThisPage';
+import { GuideSearch } from './search/GuideSearch';
 
 // A guide (liveworkspace/docs/specs/010-site/site.md "The Blog", The guide page): the breadcrumb bar, then its apps, heading,
 // line and byline beside its picture; then On This Page, the words and a card for its board side by side (stacked
@@ -20,16 +22,20 @@ export function ArticlePage({ article }: { article: BlogArticle }) {
   return (
     <>
       <Header />
-      <BlogBreadcrumb items={articleCrumbs(article)} />
+      <BlogBreadcrumb
+        items={articleCrumbs(article)}
+        end={<GuideSearch size="row" className="hidden w-64 shrink-0 lg:block" />}
+      />
       <JsonLd data={blogPostingJsonLd(article)} />
       <main>
         <article>
-          <header className="relative overflow-hidden">
+          <header className="relative">
             <div
               aria-hidden
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_15%_0%,rgb(14_165_233/0.12),transparent_70%),radial-gradient(60%_60%_at_95%_30%,rgb(139_92_246/0.12),transparent_70%)] dark:bg-[radial-gradient(70%_60%_at_15%_0%,rgb(14_165_233/0.18),transparent_70%),radial-gradient(60%_60%_at_95%_30%,rgb(139_92_246/0.18),transparent_70%)]"
             />
-            <div className="relative mx-auto max-w-7xl px-4 pt-10 pb-12 sm:px-6">
+            <div className="relative mx-auto max-w-7xl px-4 pt-5 pb-12 sm:px-6 lg:pt-10">
+              <GuideSearch size="lg" className="mb-7 lg:hidden" />
               <div className="grid items-center gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
                 <div className="flex flex-col gap-5">
                   <AppNames apps={article.apps} />

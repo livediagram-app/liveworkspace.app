@@ -547,6 +547,14 @@ KiB gzipped in 12 scripts and `blog/sprint-retrospective.html` 208.8 KiB in 13, 
 now in `FIRST_LOAD_BUDGETS`, at 212 and 213 KiB. Only the lead guide's picture loads eagerly; every other picture is
 730x384 WebP, sized and lazy.
 
+**The blog's search raises its pages to 218 and 219 KiB (2026-12-31, Work Tracker 2124).** Measured before and after with
+each build's own export, `/blog` went from 210.3 to 216.2 KiB and a guide from 211.0 to 217.3 KiB, nearly all of it the
+shared field (`SearchInput`) and the hover card on its clear button, which the box is drawn with from the first paint.
+The rest waits for the first search: the ranking, the results' cards and the index are `components/blog/search/engine.ts`,
+a chunk of its own. The index is 91.3 KB for 41 guides, 27.0 KB compressed, and capped by
+`lib/blog/search-index.test.ts`; a visitor who never searches downloads neither, and an app fetches the index only once
+two characters are typed in its Search panel.
+
 ## Presentation and UX
 
 The pages, their layout and their states are in [site.md](../site.md); the shared components come from

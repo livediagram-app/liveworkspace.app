@@ -69,6 +69,13 @@ describe('BreadcrumbBar', () => {
     ]);
   });
 
+  it('draws what it is given at its far end, outside the trail', () => {
+    const html = renderToStaticMarkup(
+      <BreadcrumbBar items={items} rootLabel="Help" end={<input aria-label="Search" />} />,
+    );
+    expect(html.indexOf('<input')).toBeGreaterThan(html.indexOf('</nav>'));
+  });
+
   it('emits no BreadcrumbList for the root alone', () => {
     const html = renderToStaticMarkup(
       <BreadcrumbBar items={[]} rootLabel="Help" jsonLdOrigin="https://h.example" />,

@@ -1,6 +1,5 @@
 // Choose a Kit's search and categories (liveworkspace/docs/specs/010-site/site.md "Start a Project", "Choose a
-// Kit"): every word typed, in any order, against a kit's title, line, category, parts' names and apps; and the
-// stretches of a line those words match, for the cards to mark.
+// Kit"): every word typed, in any order, against a kit's title, line, category, parts' names and apps.
 import { KIT_CATEGORIES, type Kit, type KitCategory } from '@liveworkspace/index-client';
 import { appName } from './kit-words';
 
@@ -50,24 +49,3 @@ export const categoryCounts = (
   Object.fromEntries(
     KIT_CATEGORY_CHOICES.map((c) => [c, filterKits(kits, query, c).length]),
   ) as Record<KitCategoryChoice, number>;
-
-/** A line cut where the words match: each stretch with whether it matched, in order, together the whole line. */
-export function markedStretches(
-  text: string,
-  words: readonly string[],
-): { text: string; hit: boolean }[] {
-  if (words.length === 0) return [{ text, hit: false }];
-  const lower = text.toLowerCase();
-  const hit = new Array<boolean>(text.length).fill(false);
-  for (const word of words) {
-    for (let at = lower.indexOf(word); at >= 0; at = lower.indexOf(word, at + 1))
-      hit.fill(true, at, at + word.length);
-  }
-  const out: { text: string; hit: boolean }[] = [];
-  for (let i = 0; i < text.length; i++) {
-    const last = out[out.length - 1];
-    if (last && last.hit === hit[i]) last.text += text[i];
-    else out.push({ text: text[i]!, hit: hit[i]! });
-  }
-  return out;
-}
