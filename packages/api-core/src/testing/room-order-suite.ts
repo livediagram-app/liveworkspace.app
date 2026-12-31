@@ -230,7 +230,7 @@ export function describeRoomOrder<R extends TestRoom>(
     });
 
     // docs/specs/012-collaboration/resync-without-reload.md: the room used to mint a fresh epoch on every hibernation
-    // wake, so any client reconnecting afterwards mismatched and resynced —
+    // wake, so any client reconnecting afterwards mismatched and resynced,
     // which cost it a full page reload. Both values now survive the wake.
     it('keeps its epoch and seq across a simulated hibernation wake', async () => {
       const store = new Map<string, unknown>();

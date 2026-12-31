@@ -90,7 +90,7 @@ export function describeRoomFanout<R extends TestRoom>(
       seedSession(state, dead, presence('p-dead'));
       // Simulate an in-flight rate window for the dead peer: the entry must
       // not leak once its socket dies. (Under hibernation the connected set
-      // itself is runtime-managed: getWebSockets() prunes closed sockets —
+      // itself is runtime-managed: getWebSockets() prunes closed sockets,
       // so the rate map is the only room-owned state left to reap.)
       room.opRates.set(asWs(dead), { count: 3, windowStart: Date.now() });
 

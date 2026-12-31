@@ -838,7 +838,8 @@ Each step is its own PR, and both products build and pass their tests after ever
      whether comments carry an agent's marks (not livehuddle's), and where threads sit (a Sheet's cells too in
      liveplanner). The comments module is held at full coverage in api-core's own test, and each product tests its
      bindings. Left, largest first: `index-adapters`, the email templates, `item-views-route`, `comment-routes`, the
-     changeset request, submit, revert and after modules, `room-op`, then the item room's and the item routes' tests.
+     changeset request, submit, write, revert and after modules, `room-op`, then the tests of the room's routes, its
+     grants, its Participants and the team notices.
 
    - Eleventh slice, the item room's own tests. `room-kit` holds the fakes a room is driven through and a product's
      ways into it (`roomKit`: how it makes a room, its argument order for a session, whether a hello names one), and
