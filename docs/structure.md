@@ -853,9 +853,7 @@ Each step is its own PR, and both products build and pass their tests after ever
      differs is bound: whether an empty profile name is kept (livediagram, liveplanner and livehuddle) or reads as none,
      whether comments carry an agent's marks (not livehuddle's), and where threads sit (a Sheet's cells too in
      liveplanner). The comments module is held at full coverage in api-core's own test, and each product tests its
-     bindings. Left, largest first: `index-adapters`, the email templates, `item-views-route`, `comment-routes`, the
-     changeset request, submit, write, revert and after modules, `room-op`, then the tests of the room's routes, its
-     grants, its Participants and the team notices.
+     bindings.
 
    - Eleventh slice, the item room's own tests. `room-kit` holds the fakes a room is driven through and a product's
      ways into it (`roomKit`: how it makes a room, its argument order for a session, whether a hello names one), and
@@ -878,6 +876,27 @@ Each step is its own PR, and both products build and pass their tests after ever
      under `automation-runs-suite` and `automation-events-suite`; each product's `test-automation-world.ts` binds its
      room to it. Bound: what else a session needs to join, the templates and version steps a rule has, how an agent
      writes, and the moments only one product has. liveplanner's own world and engine tests stay its own.
+
+   - Twelfth slice, live code every api repeated, each difference a required binding with no default:
+     - `email` (`item-emails`, `createItemEmails`): the emails about an item. Each `email/templates.ts` binds its noun,
+       its words and where a button leads, and keeps the emails only it sends.
+     - `index-adapters` (`createIndexAdapters`): the item, trash, folder, share and team calls an API client makes,
+       answered from the index.
+     - `changesets/`: the request a route receives, the submit, the write, its room op and the revert. Bound: the
+       engine, the sources a `replace` takes, which tab may be made or edited, what a confined grant may not leave
+       behind, the rules a tab write meets, the lint, and what else a write carries. A product's `changesets/<name>.ts`
+       binds each. livesites, whose agents do not submit, binds the write and the revert.
+     - `routes/item-views`: `?view=` on a tab and on an item. Bound: the views, whether there is a lint, what an
+       overview may read of a tab, and livedesign's `components` view. livesites answers its own two views itself.
+     - `routes/comment-routes` and `routes/comment-list`: the comment endpoints and the listing. Bound: where a thread
+       sits (a Sheet's cell in liveplanner, a section livesites makes an element for), who a comment is credited to and
+       who it is told to, and whether its author may edit it or a Participant react to it. livehuddle, which takes no
+       comment, binds the listing alone.
+
+     The changeset, view and comment modules are held at full coverage in api-core's own tests, and each product's
+     tests run the checks through its own bindings. Left: the changeset `after` modules (which emails and events follow
+     a write is the product's), the tests of the room's routes, its grants, its Participants and the team notices, and
+     `test-sqlite-d1.ts`, whose shared half is `@liveworkspace/index-app/testing` already.
 
 6. **Avatar mode out of livediagram's editor**, so a second product (livehuddle) can walk the same characters.
    `@liveworkspace/avatar` (`packages/avatar` then) held the parts of Avatar mode that read no element union: the sprite

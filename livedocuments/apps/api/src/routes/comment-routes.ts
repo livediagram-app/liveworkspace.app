@@ -155,7 +155,7 @@ const COMMENT_ROUTE_NAMES: Record<number, string> = { 4: 'list', 6: 'add', 7: 'o
 function appended(tab: TabDTO, elementId: string, comment: Comment): Mutation {
   const target = tab.elements.find((el) => el.id === elementId);
   if (!target || target.type === 'arrow') return notFound();
-  const { authorId: _a, tokenId: _t, ...publicComment } = comment;
+  const publicComment = comment;
   const next = applyElementDelta(target, { kind: 'comment-add', comment });
   // A thread at the cap takes no more (COMMENTS_MAX): said, never answered 201 for a comment nobody stored, nor
   // written, relayed or emailed about.

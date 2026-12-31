@@ -190,7 +190,7 @@ function appended(tab: TabDTO, elementId: string, comment: Comment): Mutation {
   const host = stored ? null : newSectionHost(tab, elementId);
   const target = stored ?? host;
   if (!target || target.type === 'arrow') return notFound();
-  const { authorId: _a, tokenId: _t, ...publicComment } = comment;
+  const publicComment = comment;
   const next = applyElementDelta(target, { kind: 'comment-add', comment });
   // A thread at the cap takes no more (COMMENTS_MAX): said, never answered 201 for a comment nobody stored, nor
   // written, relayed or emailed about.

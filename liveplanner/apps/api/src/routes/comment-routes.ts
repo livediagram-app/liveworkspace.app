@@ -173,7 +173,7 @@ function appended(tab: TabDTO, elementId: string, comment: Comment, cell?: strin
   const target = tab.elements.find((el) => el.id === elementId);
   if (!target || target.type === 'arrow') return notFound();
   if (cell !== undefined && !takesCellThreads(target)) return badRequest('cell_not_on_sheet');
-  const { authorId: _a, tokenId: _t, ...publicComment } = comment;
+  const publicComment = comment;
   const at = cell !== undefined ? { cell } : {};
   const next = applyElementDelta(target, { kind: 'comment-add', comment, ...at });
   // The Sheet already holds as many cell threads as it may.
