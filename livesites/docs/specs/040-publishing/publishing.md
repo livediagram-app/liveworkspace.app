@@ -46,14 +46,19 @@ needs an owner who can be reached about it.
 | Add or remove a custom domain (Pro)            | yes                                         | no                    | no          | no     |
 
 - "Owner" is what the index's grant says: an Editor grant that came through the owner's own library or the team's,
-  never a share link ([Share roles](../013-workspace/share-roles.md)). A person signed in as a guest may not publish:
-  the panel says **Sign In to Publish**.
+  never a share link ([Share roles](../013-workspace/share-roles.md)). A guest holding an Editor's place may not
+  publish until they sign in: the panel says **Sign In to Publish**. A guest on a Participant link is never asked to,
+  since signing in would not let them publish: they read the panel as any Participant does.
 - An Editor's site kept Offline (only in this browser) still shows **Publish** in its place, so a first-time person
   finds it where it always is. Its press opens the shared gate every gated tool uses ("Publish needs this site synced
   first", **Sync Site**; for a guest, **Sign In to Continue**), and once the site is synced the real pill takes over
   (`GatedPublishPill`, through the workbench's tool gate).
-- A Participant sees where the site is live and its history, read-only, and no buttons. A Viewer gets no Publish
-  button at all.
+- A Participant sees where the site is live and its history, read-only ([What a Participant
+  reads](#what-a-participant-reads)). A Viewer gets no button and no panel, and the api answers one as if the site
+  were not there.
+- **Opening the panel and being able to publish are two answers**, given by one rule the button, the command menu and
+  anything else that opens the panel share. A link to one tab only opens neither: the api refuses it, since a publish
+  is the whole site's.
 - An API token may publish with its Editor grant, the same as the editor; a read-only token may only read the status.
 - The api decides every one of these on the server from the grant; the panel only hides what it would refuse.
 
@@ -400,8 +405,8 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
 
 7. **Speed, last publish:** Largest Paint, Layout Shift and Response for the home page, each in its rating's colour,
    with **All Pages** listing every page's weight and estimates. Published sites only.
-8. **History:** the last three publishes, each with when, who and its weight, **Roll Back** on each kept build, and
-   **Show All** for the rest.
+8. **History:** the last three publishes, and the live one when a roll back made it an older one, each with when,
+   who and its weight, **Roll Back** on each kept build, and **Show All** for the rest.
 9. **Built with livesites:** the same setting as the footer's Design panel group, drawn the same way
    ([Section library](../030-site/section-library.md) "Built with livesites"). Shown before the first publish too.
 10. **The foot**, pinned under the scrolling body with a hairline over it: the primary button on the right,
@@ -415,7 +420,39 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
     holds a site's record for up to 30 seconds per isolate and in KV's edge cache, DEFAULTS P9), with
     **Unpublish Site** and **Keep It Live**. A held or taken-down site has no Publish.
 
-A guest sees **Sign In to Publish**; a Participant reads the overview, the addresses and the history, with no buttons.
+A guest who holds an Editor's place sees **Sign In to Publish**.
+
+### What a Participant reads
+
+The same button, in the same place, and the same panel, with nothing in either that publishes or says it will.
+
+- **The button** says where the site stands, in a word or two: **Live**, **Not Published**, **Unpublished**, **On Hold**
+  or **Taken Down** (**Status** until that is read). It keeps Share's plain tone in every state, never the green or
+  amber fill, with a small dot on its globe in the state's colour. Its hover card is titled **Site Status** and says
+  the state in a sentence; its name is "Site Status, Live". The command menu calls it **Site Status…**.
+- **The panel** is titled **Site Status** and has no foot. Each part shows its facts or is left out whole, never a
+  disabled button or an empty heading:
+
+  | Part                        | A Participant                                                                                           |
+  | --------------------------- | ------------------------------------------------------------------------------------------------------- |
+  | Overview                    | As everyone. Never published: "Not on the web yet. The site’s owner and Editors can publish it."        |
+  | Progress of a publish       | Left out                                                                                                |
+  | On hold, taken down         | The overview's chip and line say it. The notice is left out (what to do about it is an Editor's)        |
+  | Pages left out              | Left out: only an Editor can fill them                                                                  |
+  | Free Address                | The address, its state, **Copy Link** and **Open Site**. Left out before the first publish              |
+  | Custom Domain               | Once it is Live: its name, **Active** and **Open**. Before that it is set-up, the owner's, and left out |
+  | Site Pictures               | Both rows, with no buttons                                                                              |
+  | What Gets Published         | Left out                                                                                                |
+  | Updated Since You Published | Left out. The overview's count of changes includes them                                                 |
+  | Speed                       | The numbers and **All Pages**, without what to fix                                                      |
+  | History                     | Every row and **Show All**, without **Roll Back**                                                       |
+  | Built with livesites        | Left out                                                                                                |
+
+- **The api sends no more than that.** Domain set-up (the records, the error's detail, the release date) and what the
+  owner's plan includes go to the owner alone; a domain not yet Live is not named to a Participant at all.
+- **A role that changes while the panel is open** changes the panel with it, with no reload: the controls go at once
+  when a person may no longer publish, arrive once the api confirms they may, and the panel closes when they may no
+  longer see it. A refusal for want of the role reads the status again, so a stale control goes after one press.
 
 The panel follows the editor's appearance (light, dark, Steel, Midnight), every control is reachable by keyboard in
 order, the progress bar is a `progressbar` with its value, each step's result is announced politely, and the sheet

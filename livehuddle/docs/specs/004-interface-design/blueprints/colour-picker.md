@@ -6,7 +6,7 @@ Derived from [Colour picker](../colour-picker.md). Engineering detail only; desi
 
 | Spec term            | Identifier                                                                                                                                                                                                        |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| colour picker        | `ColourPicker` (`apps/editor/components/colour/ColourPicker.tsx`)                                                                                                                                                 |
+| colour picker        | `ColourPicker` (`packages/workbench/src/components/colour/ColourPicker.tsx`, bound in `apps/editor/components/colour/ColourPicker.tsx`)                                                                           |
 | swatch               | `ColourSwatch`, `SwatchChip` (`../packages/workbench/src/components/colour/ColourSwatch.tsx`)                                                                                                                     |
 | standard colours     | `STANDARD_COLOUR_NAMES`, `standardColours(tone, appearance)` (`../packages/element-model/src/standard-colours.ts`)                                                                                                |
 | tone                 | `StandardTone = 'strong' \| 'soft'`                                                                                                                                                                               |
@@ -168,19 +168,19 @@ Picks are reported by each surface's own write path (`track('Element', 'Changed'
 
 ## Testing
 
-| Rule                                                      | Test                                                                                                             |
-| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| ten standard colours, both tones, readable                | `../packages/element-model/src/standard-colours.test.ts`                                                         |
-| Grey is a stock colour, not hued                          | `../packages/element-model/src/pen-colours.test.ts`                                                              |
-| one Tab stop, arrows wrap, Home/End                       | `apps/editor/components/colour/ColourPicker.test.tsx`                                                            |
-| pick, custom Use, value matching, yours cap               | `ColourPicker.test.tsx`                                                                                          |
-| preview and revert                                        | `ColourPicker.test.tsx`                                                                                          |
-| skins open, pick closes, Escape refocuses                 | `ColourSkins.test.tsx`                                                                                           |
-| custom colours kept and listed                            | `../packages/element-model/src/custom-colours.test.ts`, `../packages/workbench/src/lib/document-colours.test.ts` |
-| no new pickers: no colour well, editor only in the picker | `apps/editor/components/colour/one-picker.test.ts`                                                               |
-| rich-text colour                                          | `components/palette/colour-wells.test.tsx`                                                                       |
-| Draw marker picker                                        | `livediagram/apps/editor/components/canvas/whiteboard/ColourPicker.test.tsx`, `WhiteboardDock.test.tsx`          |
-| rows fit, e2e                                             | e2e/quick-style-swatch-rows.spec.ts, quick-style-panel.spec.ts, `quick-style-mixed.spec.ts`                      |
+| Rule                                                      | Test                                                                                                                                   |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| ten standard colours, both tones, readable                | `../packages/element-model/src/standard-colours.test.ts`                                                                               |
+| Grey is a stock colour, not hued                          | `../packages/element-model/src/pen-colours.test.ts`                                                                                    |
+| one Tab stop, arrows wrap, Home/End                       | `packages/workbench/src/components/colour/ColourPicker.test.tsx`; the binding in `apps/editor/components/colour/ColourPicker.test.tsx` |
+| pick, custom Use, value matching, yours cap               | `ColourPicker.test.tsx`                                                                                                                |
+| preview and revert                                        | `ColourPicker.test.tsx`                                                                                                                |
+| skins open, pick closes, Escape refocuses                 | `ColourSkins.test.tsx`                                                                                                                 |
+| custom colours kept and listed                            | `../packages/element-model/src/custom-colours.test.ts`, `../packages/workbench/src/lib/document-colours.test.ts`                       |
+| no new pickers: no colour well, editor only in the picker | `apps/editor/components/colour/one-picker.test.ts`                                                                                     |
+| rich-text colour                                          | `components/palette/colour-wells.test.tsx`                                                                                             |
+| Draw marker picker                                        | `livediagram/apps/editor/components/canvas/whiteboard/ColourPicker.test.tsx`, `WhiteboardDock.test.tsx`                                |
+| rows fit, e2e                                             | e2e/quick-style-swatch-rows.spec.ts, quick-style-panel.spec.ts, `quick-style-mixed.spec.ts`                                            |
 
 ## Constants and configuration
 

@@ -6,6 +6,7 @@
 // the composer's live states are left out, as for every face in a still image
 // (docs/specs/020-import-export/export-fidelity.md). The accent is the element's stroke (collabAccent).
 
+import { commentAgentOf, sameCommentWriter } from '@liveworkspace/model-core/comment-ai';
 import { COLLAB_DONE_COLOR as DONE } from './colors';
 import type { Comment } from './comments';
 import { elementActions, isClosedAction } from '@liveworkspace/element-model/element-action';
@@ -43,12 +44,7 @@ function groups(comments: readonly Comment[]): Comment[][] {
   for (const c of comments) {
     const last = out[out.length - 1];
     const prev = last?.[last.length - 1];
-    const same =
-      prev !== undefined &&
-      (prev.authorId && c.authorId
-        ? prev.authorId === c.authorId
-        : prev.authorName === c.authorName);
-    if (same) last!.push(c);
+    if (prev && sameCommentWriter(prev, c)) last.push(c);
     else out.push([c]);
   }
   return out;
@@ -142,15 +138,16 @@ export function svgCommentPanel(el: Face, title: string, color: string, a: Colla
       .slice(start)
       .map(({ g, bubbles, gh }) => {
         const first = g[0]!;
+        const name = commentAgentOf(first) ?? first.authorName;
         let gy = y + 16;
         const part =
           personDisc(PAD_X + 10, y + 12, 10, color, {
-            initials: firstCharacter(first.authorName).toUpperCase() || '?',
+            initials: firstCharacter(name).toUpperCase() || '?',
             fill: first.authorColor,
           }) +
-          text(PAD_X + 30, y + 10, first.authorName, { size: 10, weight: 600, color }) +
+          text(PAD_X + 30, y + 10, name, { size: 10, weight: 600, color }) +
           text(
-            PAD_X + 36 + first.authorName.length * 6.2,
+            PAD_X + 36 + name.length * 6.2,
             y + 10,
             relativeSince(g[g.length - 1]!.createdAt, now),
             {

@@ -7,13 +7,13 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { IndexClient, Item } from '@liveworkspace/index-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { AskRequestBody } from '@liveworkspace/ask';
+import type { AskRequestBody } from '../index';
 
 const route = vi.hoisted(() => ({
   bodies: [] as AskRequestBody[],
   reply: null as null | ((body: AskRequestBody) => unknown),
 }));
-vi.mock('@liveworkspace/ask/ask-client', () => ({
+vi.mock('../ui/ask-client', () => ({
   askSender: () => async (body: AskRequestBody, opts: { onDelta: (t: string) => void }) => {
     route.bodies.push(body);
     opts.onDelta('Looking at ');
@@ -21,7 +21,35 @@ vi.mock('@liveworkspace/ask/ask-client', () => ({
   },
 }));
 
-import { SearchPanel } from './SearchPanel';
+import {
+  createSearchPanel,
+  type PanelSearchInput,
+} from '@liveworkspace/workbench/components/panels/SearchPanel';
+import { buildEditorSearchResults } from '@liveworkspace/workbench/lib/editor-search/build-search-results';
+import { editorPanelAsk } from './editor-panel-ask';
+
+type Tab = { id: string; name: string; elements: { id: string; type: string }[] };
+const SearchPanel = createSearchPanel({
+  buildResults: ({ items, teamItems, ...rest }: PanelSearchInput<Tab, string, never>) =>
+    buildEditorSearchResults<'document', 'documents', Tab, string, never>(
+      { ...rest, library: items, teamLibrary: teamItems },
+      {
+        library: { kind: 'document', key: 'documents', label: 'Files', untitled: 'Untitled file' },
+        tableCells: true,
+      },
+    ),
+  itemKind: 'document',
+  ItemIcon: () => null,
+  words: {
+    askNoun: 'Canvas',
+    placeholder: { inItem: '', outside: '' },
+    searched: { inItem: '', outside: '' },
+  },
+  events: { opened: vi.fn(), searched: vi.fn(), helpOpened: vi.fn(), selected: vi.fn() },
+  ask: editorPanelAsk,
+  overPage: false,
+  heldInList: false,
+});
 
 afterEach(() => {
   cleanup();
@@ -34,7 +62,7 @@ const docs = [
   { id: 'd2', name: 'Payments' },
 ];
 
-describe('Ask from Search in the canvas editor’s panel', () => {
+describe('Ask from Search in an editor’s panel', () => {
   it('Tab asks the words; the AI looks only at what search shows; Enter opens the find it cites', async () => {
     const onSelectDocument = vi.fn();
     const onClose = vi.fn();
@@ -59,9 +87,9 @@ describe('Ask from Search in the canvas editor’s panel', () => {
     });
     render(
       <SearchPanel
-        documents={docs}
+        items={docs}
         folders={[]}
-        onSelectDocument={onSelectDocument}
+        onSelectItem={onSelectDocument}
         workspace={{ client: { listItems } as unknown as IndexClient }}
         askAi={{ accountId: 'user_1' }}
         onClose={onClose}
@@ -106,9 +134,9 @@ describe('Ask from Search in the canvas editor’s panel', () => {
     });
     render(
       <SearchPanel
-        documents={docs}
+        items={docs}
         folders={[]}
-        onSelectDocument={vi.fn()}
+        onSelectItem={vi.fn()}
         askAi={{ accountId: 'user_1' }}
         onClose={vi.fn()}
       />,
@@ -126,9 +154,9 @@ describe('Ask from Search in the canvas editor’s panel', () => {
   it('for a guest the row says to sign in, and Tab moves the focus as it always did', () => {
     render(
       <SearchPanel
-        documents={docs}
+        items={docs}
         folders={[]}
-        onSelectDocument={vi.fn()}
+        onSelectItem={vi.fn()}
         askAi={{ accountId: null }}
         onClose={vi.fn()}
       />,
@@ -144,13 +172,68 @@ describe('Ask from Search in the canvas editor’s panel', () => {
   });
 
   it('has no Ask AI without a door', () => {
-    render(
-      <SearchPanel documents={docs} folders={[]} onSelectDocument={vi.fn()} onClose={vi.fn()} />,
-    );
+    render(<SearchPanel items={docs} folders={[]} onSelectItem={vi.fn()} onClose={vi.fn()} />);
     fireEvent.change(screen.getByRole('combobox', { name: 'Search' }), {
       target: { value: 'pay' },
     });
     expect(screen.queryByRole('option', { name: /Ask AI/ })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Ask AI' })).toBeNull();
+  });
+
+  it('asks at a door of the host’s own', async () => {
+    const ask = vi.fn(async () => ({ type: 'done' as const, text: 'Here.', found: [], by: null }));
+    render(
+      <SearchPanel
+        items={docs}
+        folders={[]}
+        onSelectItem={vi.fn()}
+        askAi={{ door: { unavailable: null, ask } }}
+        onClose={vi.fn()}
+      />,
+    );
+    const field = screen.getByRole('combobox', { name: 'Search' });
+    fireEvent.change(field, { target: { value: 'payments' } });
+    await act(async () => void fireEvent.keyDown(field, { key: 'Tab' }));
+    expect(ask).toHaveBeenCalledWith('payments', expect.anything());
+    expect(route.bodies).toHaveLength(0);
+  });
+
+  it('names an untitled find, and opens it as a pick of the workspace', async () => {
+    const onSelectWorkspaceItem = vi.fn();
+    route.reply = (body) => ({
+      type: 'done',
+      text: 'That one [1].',
+      sources: [{ ...body.passages.find((p) => p.id === 'item:p1')!, number: 1 }],
+      provider: 'built-in',
+      model: 'm',
+    });
+    const item = { id: 'p1', title: '', app: 'liveplanner', trashedAt: null, sharedVia: 'code' };
+    render(
+      <SearchPanel
+        items={docs}
+        folders={[]}
+        onSelectItem={vi.fn()}
+        workspace={{
+          client: {
+            listItems: async () => ({ items: [item as Item], nextCursor: null }),
+          } as unknown as IndexClient,
+        }}
+        onSelectWorkspaceItem={onSelectWorkspaceItem}
+        askAi={{ accountId: 'user_1' }}
+        onClose={vi.fn()}
+      />,
+    );
+    const field = screen.getByRole('combobox', { name: 'Search' });
+    fireEvent.change(field, { target: { value: 'payments' } });
+    await act(async () => void fireEvent.keyDown(field, { key: 'Tab' }));
+    await screen.findByRole('listbox', { name: 'Found' });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(onSelectWorkspaceItem).toHaveBeenCalledWith({
+      kind: 'workspace',
+      id: 'p1',
+      name: 'Untitled',
+      app: 'liveplanner',
+      sharedVia: 'code',
+    });
   });
 });

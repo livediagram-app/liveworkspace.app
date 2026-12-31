@@ -23,7 +23,7 @@ export function SitePictures({ status }: { status: PublishStatus }) {
   if (!site) return null;
   const ownerId = ctx?.selfParticipant?.id ?? null;
   const siteId = ctx?.siteId ?? null;
-  const change = canEdit && !!ownerId && !!siteId;
+  const change = canEdit && status.can.publish && !!ownerId && !!siteId;
   const toggle = (which: 'favicon' | 'social') => setOpen((v) => (v === which ? null : which));
   const window = change
     ? {

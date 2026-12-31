@@ -393,6 +393,8 @@ function collabEvents(
           count: String(t.commentCount - before),
           reply: t.commentCount > 1 ? '1' : null,
           on: t.card?.title ?? t.elementLabel,
+          // An AI's comment is its assistant's in History and Activity, never its person's alone.
+          agent: t.latestAgent ?? null,
         },
         at: at(t.latestAt),
       });

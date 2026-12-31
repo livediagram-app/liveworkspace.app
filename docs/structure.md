@@ -737,7 +737,7 @@ Each step is its own PR, and both products build and pass their tests after ever
      (`createTextAnimation`, bound to the brand and the animation classes) and its words, the theme card's swatch
      (`createThemeSwatch`), the Accent Edge row, the name row, the animation set's tiles and double-tap to zoom. What
      each still differs in is a prop: the canvas's own paste (livediagram takes Excalidraw's too), the colour row, the
-     name list, the miniatures. Still per editor: the arrow drag handlers, `useCanvasPanAndMarquee`, the changeset feed,
+     name list, the miniatures. Still per editor: the arrow drag handlers, the changeset feed,
      `TableView` and `TableCellView`, and `canvas-motion.css`.
    - Sixteenth slice, what livesites kept from its fork of livedesign. Livesites binds the workbench's copies of what it
      still carried whole (the embed page's plumbing, uploads, export fonts, offline ids, the editor's dialogs, the
@@ -749,6 +749,18 @@ Each step is its own PR, and both products build and pass their tests after ever
      raises on a photo page), the zoom menu, the landscape bars, the sign-in and name prompts, a token's paired
      workbenches, `lib/identity`, `lib/export-ink-bounds`, `lib/thumbnail-cache` and `lib/own-element-writes`. The
      other editors still keep near-copies of most of these: binding them is a later slice.
+   - Seventeenth slice, more of the tests every editor repeated, and three pieces of what they test. New suites in
+     `@liveworkspace/editor-suites`: the open and its recovery, the search results, the Offline store and its
+     conversions, the changeset feed, the workbench's messages, the flush as a page unloads, the save over a newer copy,
+     and the api client whole (`api-core-suite`, `api-client-suite` with its tab and image parts, `api-tabs-suite`).
+     To `@liveworkspace/workbench`, with their tests once and a short suite over each binding: the colour picker
+     (`createColourPicker`, handed the theme's colours and livedocuments' brand group), the search panel
+     (`createSearchPanel`, handed the product's results, icons, words and telemetry; liveplanner's cards and boards
+     and liveknowledge's leading group are its slots) and pan, marquee and held Space (`createCanvasPanAndMarquee`,
+     handed what a sweep takes of the product's elements). `@liveworkspace/ask` gains the editor panel's question
+     (`search/editor-panel-ask`), which the panel takes as a prop since `ask` reads the workbench. Still per editor: the
+     Settings catalogue and dialog, `SplitViewFrame`, `ImagePicker`, `useEditorViewport`, `useRoomResync`, the
+     changeset feed's and the Offline store's own code, and the near-copies the sixteenth slice names.
 5. **`api-core`** out of the two `apps/api` Workers.
    - First slices, the plumbing every product's api, MCP and CLI had in its own copy, each one copy
      now with the product's own names handed in:

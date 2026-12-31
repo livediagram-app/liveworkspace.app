@@ -19,3 +19,6 @@ export type TestTab = {
 
 /** The product's word for its item, as its code names props after it (`documentId`, `designId`). */
 export type ItemNoun = { noun: 'design' | 'document' | 'project' };
+
+/** `document` as `Document`, for the names a product makes with it (`apiLoadDocument`). */
+export const nounCapitalised = (noun: string): string => noun[0]!.toUpperCase() + noun.slice(1);

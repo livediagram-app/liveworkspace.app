@@ -6,6 +6,8 @@ type C = {
   authorId?: string;
   authorName: string;
   authorColor?: string;
+  ai?: boolean;
+  agent?: string;
   mentions?: { userId?: string | null; memberId?: string }[];
 };
 
@@ -51,6 +53,16 @@ describe('mentionedByOf (Work Tracker 1036)', () => {
   it('names no one for a self-mention, and nothing when nobody else is mentioned', () => {
     expect(mentionedByOf([ada(1, [{ userId: 'user_ada' }]), ada(2)], mentionIdsOf)).toBeUndefined();
     expect(mentionedByOf<C>([{ createdAt: 1, authorName: 'X' }], mentionIdsOf)).toBeUndefined();
+  });
+
+  it('says the assistant when an AI’s comment mentioned them, beside its person', () => {
+    const comments: C[] = [
+      { ...ada(1, [{ userId: 'user_bea' }]), ai: true, agent: 'Claude Code' },
+      ada(2),
+    ];
+    expect(mentionedByOf(comments, mentionIdsOf)).toEqual({
+      user_bea: { id: 'user_ada', name: 'Ada', color: '#123456', agent: 'Claude Code' },
+    });
   });
 
   it('spreads into a row only when there is one', () => {

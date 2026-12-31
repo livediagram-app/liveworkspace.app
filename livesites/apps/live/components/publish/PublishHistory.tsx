@@ -11,7 +11,7 @@ import { ActionError, PanelHeading, useNow } from './publish-ui';
 import { historyWords, whenWords } from './publish-words';
 import { usePublishAction } from './usePublishAction';
 
-/** Rows shown before Show All (publishing.md "The Publish panel" 7: the last three). */
+/** Rows shown before Show All (publishing.md "The Publish panel" 8: the last three, and the live one). */
 const FIRST_ROWS = 3;
 
 export function PublishHistory({
@@ -30,7 +30,10 @@ export function PublishHistory({
   const action = usePublishAction();
   const now = useNow(60_000);
   if (history.length === 0) return null;
-  const rows = all ? history : history.slice(0, FIRST_ROWS);
+  // After a roll back the live build can be older than the last three: it shows too, so its Live tag always does.
+  const liveAt = history.findIndex((b) => b.id === liveBuildId);
+  const first = history.filter((_, i) => i < FIRST_ROWS || i === liveAt);
+  const rows = all ? history : first;
   return (
     <section aria-labelledby="publish-history" className="flex flex-col gap-2">
       <PanelHeading id="publish-history">History</PanelHeading>
@@ -71,7 +74,7 @@ export function PublishHistory({
         })}
       </ol>
       {action.error ? <ActionError message={action.error.message} /> : null}
-      {history.length > FIRST_ROWS ? (
+      {history.length > first.length ? (
         <button
           type="button"
           onClick={() => setAll((v) => !v)}

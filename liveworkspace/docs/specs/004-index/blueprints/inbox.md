@@ -64,8 +64,8 @@ must be well formed. A thread needs `elementId`, `elementLabel`, `resolved` (boo
 `participantIds` and `mentionedIds` (≤ 100 ids), `latestText`, `latestAuthorName`, `firstAt`, `latestAt`, and may
 carry `latestAuthorColor`, `latestAuthorId`, `resolvedById`, `agentIds` (≤ 100 ids; they join `collab_thread_people`
 with the participants and the mentioned, so they reach the thread, but are not stored in `participant_ids`, so
-`youCommented` stays false for them), `mentionedBy` (an object keyed by ids in `mentionedIds`, each `{ id, name, color? }`:
-`id` an id or null, `name` cut to 200, `color` to 32; an entry whose key is not in `mentionedIds`, or that is
+`youCommented` stays false for them), `mentionedBy` (an object keyed by ids in `mentionedIds`, each `{ id, name, color?, agent? }`:
+`id` an id or null, `name` cut to 200, `color` to 32, `agent` to 80 (a malformed one dropped alone); an entry whose key is not in `mentionedIds`, or that is
 malformed, is dropped, never the push refused), `card` (whose optional `id`, 1 to 128 characters, names the card when the row's
 `elementId` is a card thread's own id, and whose optional `column` is `{ name ≤ 200, color? #rrggbb, done boolean }`
 or null; a malformed `column` is dropped from the card, never the push refused). An action needs `elementId`, `actionId`,

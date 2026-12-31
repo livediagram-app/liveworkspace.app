@@ -1,13 +1,22 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { contrastRatio, type TextContrastProbe, type TextGround } from '@livedesign/design';
-import { ColourPicker } from './ColourPicker';
-import { noColour } from '@liveworkspace/workbench/components/colour/colour-options';
+import { contrastRatio } from '@liveworkspace/element-model/colour-math';
+import type { TextGround } from '@liveworkspace/element-model/text-contrast';
+import type { TextContrastProbe } from '@liveworkspace/element-model/text-contrast-probe';
+import { createColourPicker } from './ColourPicker';
+import { noColour } from './colour-options';
 
-// docs/specs/004-interface-design/colour-picker.md "Reading on its ground": the picker's readability row judges the
+// Each product's docs/specs/004-interface-design/colour-picker.md "Reading on its ground": the picker's readability row judges the
 // swatch the pointer or focus rested on. The row itself is the shared ContrastHint
-// (@liveworkspace/workbench/components/colour/ContrastHint.test.tsx).
+// (ContrastHint.test.tsx).
+const ColourPicker = createColourPicker({
+  useThemeColours: () => [],
+  useAddCustomColour: () => undefined,
+  previewsFirstFocus: false,
+  startsOnSwatch: false,
+});
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();

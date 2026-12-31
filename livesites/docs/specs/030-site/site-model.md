@@ -154,10 +154,18 @@ note? }[], label? }` (at most 8 rows, a label at most 60 characters and a note 4
     the accent the band accent (`bandAccent`), as a band in the text colour does. Accent words (an eyebrow, a link)
     are small and the picture's light shows through a tint under full strength, so they take the words' own ink,
     reading wherever the words do (a green eyebrow on a 65% Text overlay over a light photo melted into the mauve, and
-    any share of the accent falls under 4.5:1 in some preset); on an Accent overlay the words take
-    the accent's ink and the buttons turn over; on a Background or Surface overlay the words stay as they are; on a
-    custom colour, white words on a dark one and the text colour on a light one. Being palette roles, they swap with
-    Dark Mode for Visitors and keep reading. A box with its own background colour inside reads the theme's palette
+    any share of the accent falls under 4.5:1 in some preset); on an Accent overlay the words, and the
+    accent words with them, take the accent's ink and the main buttons turn over: filled with the accent's ink, their
+    label in the accent, so a button never loses its fill or melts into the tint. On every overlay a main button's label
+    keeps the ink made for its fill, in a section and straight inside a group alike; on a Background, Surface or Accent Ink
+    overlay the words stay as they are; on a dark custom colour, white words. A **light custom colour** is light in every scheme, so its words do not swap with
+    Dark Mode for Visitors: a light palette gives its own colours, and a dark palette (the dark pair, or a theme that is
+    dark itself) the darker of its text and background (near black where neither is dark enough), with accent words and
+    main buttons in that ink too and the button's label in the lighter one. A **mid tone** takes black words and buttons
+    once a palette's dark text would fall under 4.5:1 on it, whichever scheme. Quieter words stay the palette's muted
+    (white at 82% on a dark colour) only where that reads 4.5:1 on the colour; else they are the words' own ink, as they
+    are on an Accent overlay. Being palette roles or the colour's own, the words of every overlay read 4.5:1 on it in
+    every preset, light and dark. A box with its own background colour inside reads the theme's palette
     again (a card of the page's colour over a dark tint keeps its own words), however many overlaid boxes it sits in:
     a picture put behind a group inside an overlaid section never turns that card's words the colour of the card.
   - The picture and the video are the same at every breakpoint (Desktop's base); Fit, Position and the overlay may
@@ -354,7 +362,13 @@ editor shows is what publishes (`site/render-page.ts`):
   host's `--ls-bgo`, read by the picture and the video (not the overlay), written only when it is under 100. The words-follow-the-
   overlay colours are custom properties on the box's other children, so every token inside reads on the overlay;
   they set the accent words' colour (`--ls-at`) with the accent, since a custom property is computed where it is set
-  and the root's copy of the theme accent would otherwise reach an eyebrow unchanged.
+  and the root's copy of the theme accent would otherwise reach an eyebrow unchanged. **No two of these properties on
+  one element ever refer to each other**: a browser drops every property in such a circle, so an Accent overlay's
+  buttons lost their fill and its words fell back to the page's text colour. The accent and its ink swap there, so the
+  tint and both sides of the swap are read from the root's own copies (`--ls-tint-accent`, `--ls-tint-ink`), which
+  nothing below the root sets, however overlaid boxes are nested (`palette-circles.test.ts` walks every element). A light custom tint's words are read from the root too (`--ls-tint-light-*`, written in the light
+  palette's rule and the dark one's), since only the root knows which palette is drawn; a mid tone's black needs none.
+  A link or an icon straight inside such a group keeps its accent (`--ls-own-ink`).
 - **Opacity** is the node rule's `opacity` (a class rule, never a `style` attribute), written only under 100, so it
   multiplies with every box around it. It composes with motion: an entrance fades from nothing to the node's own
   opacity, never to full ([Animation](animation.md) "Rendering"). A logo's is `--ls-op`, which its Colours' soft

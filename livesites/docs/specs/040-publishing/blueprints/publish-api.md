@@ -82,7 +82,7 @@ All under `/api/sites/<id>/publish`, answered inside the site's Durable Object a
 | `GET  .../publish/address?name=` | edit          |                | `{ name, ok, reason? }`                                                          |
 | `PUT  .../publish/address`       | manage        | `{ name }`     | `PublishStatus`                                                                  |
 | `POST .../publish/domain`        | manage, Pro   | `{ hostname }` | `PublishStatus`                                                                  |
-| `POST .../publish/domain/check`  | participate   |                | `PublishStatus` (asks Cloudflare, 10 s floor)                                    |
+| `POST .../publish/domain/check`  | edit          |                | `PublishStatus` (asks Cloudflare, 10 s floor)                                    |
 | `DELETE .../publish/domain`      | manage        |                | `PublishStatus`                                                                  |
 | `PUT  .../publish/badge`         | manage, Pro   | `{ show }`     | `PublishStatus` (takes effect at the next publish)                               |
 | `GET  .../publish/contact-reach` | edit          |                | `{ unreachable: [section id] }`: Contact forms whose plan its chooser can't edit |
@@ -96,6 +96,10 @@ All under `/api/sites/<id>/publish`, answered inside the site's Durable Object a
   the address field shows before the name.
   `changes` is null before a first publish. `customDomains` is `{ available, included }`: `available` false when
   `CUSTOM_DOMAINS` is off; `included` from the owner's entitlement (`customDomains`), null with Pro off (included).
+- **What each role is sent** (`status-for.ts` `statusFor`, on every door that answers a status): **manage**, all of it.
+  **edit** without manage, no domain set-up (`records` empty, `detail` and `releasesAt` null) and nothing of the
+  owner's plan (`customDomains.included` null, `badge.canHide` false). **participate**, the same, and `domain` only while
+  it is Live. A Viewer and a link to one tab get `404 not_found` from every door.
 - `PublishEvent`: `{ type: 'step', step: 'snapshot'|'pictures'|'build'|'check'|'upload'|'live', detail }`, then
   one `{ type: 'done', status, warnings }` or `{ type: 'failed', error, message, problems?, retryAfter? }`.
 - The modules: `publish-routes.ts` (the doors and who may use them), `publish-service.ts` (the publish, Roll Back

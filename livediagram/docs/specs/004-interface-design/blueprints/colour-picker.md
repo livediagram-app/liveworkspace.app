@@ -6,7 +6,7 @@ Derived from [Colour picker](../colour-picker.md). Engineering detail only; desi
 
 | Spec term            | Identifier                                                                                                                                                                                                        |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| colour picker        | `ColourPicker` (`apps/editor/components/colour/ColourPicker.tsx`)                                                                                                                                                 |
+| colour picker        | `ColourPicker` (`packages/workbench/src/components/colour/ColourPicker.tsx`, bound in `apps/editor/components/colour/ColourPicker.tsx`)                                                                           |
 | swatch               | `ColourSwatch`, `SwatchChip` (`../packages/workbench/src/components/colour/ColourSwatch.tsx`)                                                                                                                     |
 | standard colours     | `STANDARD_COLOUR_NAMES`, `standardColours(tone, appearance)` (`../packages/element-model/src/standard-colours.ts`)                                                                                                |
 | tone                 | `StandardTone = 'strong' \| 'soft'`                                                                                                                                                                               |
@@ -174,21 +174,21 @@ Picks are reported by each surface's own write path (`track('Element', 'Changed'
 
 ## Testing
 
-| Rule                                                      | Test                                                                                                                        |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| ten standard colours, both tones, readable                | `../packages/element-model/src/standard-colours.test.ts`                                                                    |
-| Grey is a stock colour, not hued                          | `../packages/element-model/src/pen-colours.test.ts`                                                                         |
-| one Tab stop, arrows wrap, Home/End                       | `apps/editor/components/colour/ColourPicker.test.tsx`                                                                       |
-| pick, custom Use, value matching, yours cap               | `ColourPicker.test.tsx`                                                                                                     |
-| preview and revert                                        | `ColourPicker.test.tsx`                                                                                                     |
-| skins open, pick closes, Escape refocuses                 | `ColourSkins.test.tsx`                                                                                                      |
-| custom colours kept and listed                            | `../packages/element-model/src/custom-colours.test.ts`, `../packages/workbench/src/lib/document-colours.test.ts`            |
-| no new pickers: no colour well, editor only in the picker | `apps/editor/components/colour/one-picker.test.ts`                                                                          |
-| element menu rows                                         | `components/palette/context-menu-input-rows.test.tsx`                                                                       |
-| Quick Style rows, More colours, keys                      | `components/canvas/QuickStylePanel.test.tsx`, `hooks/canvas/useQuickStyle.test.tsx`                                         |
-| Draw marker picker                                        | `components/canvas/whiteboard/ColourPicker.test.tsx`, `WhiteboardDock.test.tsx`                                             |
-| laser and colour wells                                    | `LaserColourRow.test.tsx`, `../packages/workbench/src/lib/laser-config.test.ts`, `components/palette/colour-wells.test.tsx` |
-| rows fit, e2e                                             | `e2e/quick-style-swatch-rows.spec.ts`, `quick-style-panel.spec.ts`, `quick-style-mixed.spec.ts`                             |
+| Rule                                                      | Test                                                                                                                                   |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| ten standard colours, both tones, readable                | `../packages/element-model/src/standard-colours.test.ts`                                                                               |
+| Grey is a stock colour, not hued                          | `../packages/element-model/src/pen-colours.test.ts`                                                                                    |
+| one Tab stop, arrows wrap, Home/End                       | `packages/workbench/src/components/colour/ColourPicker.test.tsx`; the binding in `apps/editor/components/colour/ColourPicker.test.tsx` |
+| pick, custom Use, value matching, yours cap               | `ColourPicker.test.tsx`                                                                                                                |
+| preview and revert                                        | `ColourPicker.test.tsx`                                                                                                                |
+| skins open, pick closes, Escape refocuses                 | `ColourSkins.test.tsx`                                                                                                                 |
+| custom colours kept and listed                            | `../packages/element-model/src/custom-colours.test.ts`, `../packages/workbench/src/lib/document-colours.test.ts`                       |
+| no new pickers: no colour well, editor only in the picker | `apps/editor/components/colour/one-picker.test.ts`                                                                                     |
+| element menu rows                                         | `components/palette/context-menu-input-rows.test.tsx`                                                                                  |
+| Quick Style rows, More colours, keys                      | `components/canvas/QuickStylePanel.test.tsx`, `hooks/canvas/useQuickStyle.test.tsx`                                                    |
+| Draw marker picker                                        | `components/canvas/whiteboard/ColourPicker.test.tsx`, `WhiteboardDock.test.tsx`                                                        |
+| laser and colour wells                                    | `LaserColourRow.test.tsx`, `../packages/workbench/src/lib/laser-config.test.ts`, `components/palette/colour-wells.test.tsx`            |
+| rows fit, e2e                                             | `e2e/quick-style-swatch-rows.spec.ts`, `quick-style-panel.spec.ts`, `quick-style-mixed.spec.ts`                                        |
 
 ## Reading on its ground
 
@@ -285,7 +285,7 @@ open)`; several: `MultiStyleSections.tsx` with `textSel`), Quick Style More colo
 | ratios, large text, shade keeps hue and passes, cells, the judge          | `../packages/element-model/src/text-contrast.test.ts`, `text-contrast-judge.test.ts`, `text-contrast-probe.test.ts`               |
 | this model's grounds                                                      | `packages/document/src/text-contrast.test.ts`, `apps/editor/lib/text-contrast-probe.test.ts`, `hooks/ui/useTextContrast.test.tsx` |
 | row height kept, reads line, wording, several grounds, the row arrived at | `../packages/workbench/src/components/colour/ContrastHint.test.tsx`                                                               |
-| hover judges, crossed swatches give way, focus once keyed, Use applies    | `useJudgedSwatch.test.ts`, `apps/editor/components/colour/ColourPicker.contrast.test.tsx`                                         |
+| hover judges, crossed swatches give way, focus once keyed, Use applies    | `useJudgedSwatch.test.ts`, `packages/workbench/src/components/colour/ColourPicker.contrast.test.tsx`                              |
 | Quick Style, rich-text, table cell and several-element Text colours judge | `components/colour/text-colour-surfaces.test.tsx`, `components/palette/MultiSelectionContextMenu.contrast.test.tsx`               |
 | ground reused across a hover, CPU budget                                  | `lib/text-ground-memo.test.ts`                                                                                                    |
 

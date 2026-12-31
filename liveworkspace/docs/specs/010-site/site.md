@@ -1243,7 +1243,8 @@ Every blog page has a search box over every guide, whichever filter the page is 
 - **Emptying it.** Escape or the clear button empties the box and brings the page back; focus stays in the box.
 - **The other states.** While the index loads: "Searching…". No match: "No guides match “<words>”.", with **Clear Search**
   and **See All Guides** (`/blog`). When the index can't be read: "Search didn’t load.", or "You’re offline." when that is why,
-  with **Try Again**, over the page's own guides, which stay; coming back online tries again by itself. A polite live
+  with **Try Again**, over the page's own guides, which stay; coming back online tries again by itself, also
+  when the connection returns while the index is still loading and that load then fails. A polite live
   region says each of them, and how many guides were found.
 - **What it finds.** A guide's title, summary, search term, topic, apps and every word in it. The ranking is the help
   centre's own (`rankArticles`, `@liveworkspace/help-registry/search`; [help-centre.md](../017-help/help-centre.md#search)):

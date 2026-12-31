@@ -204,8 +204,9 @@ export type CollabCard = {
 
 export type CardColumn = { name: string; color?: string; done: boolean };
 
-/** Who mentioned someone in a thread: their id (null when the comment had none), name and avatar colour. */
-export type CollabMentioner = { id: string | null; name: string; color?: string };
+/** Who mentioned someone in a thread: their id (null when the comment had none), name and avatar colour, and the
+ *  assistant when an AI wrote the comment with their token. */
+export type CollabMentioner = { id: string | null; name: string; color?: string; agent?: string };
 
 export type ActionStatus = 'open' | 'done' | 'wont-do';
 
@@ -714,7 +715,7 @@ export type ItemEvent = {
   title: string;
   // renamed: { from }; moved: { folderName, teamId } (null folderName: the top of the space);
   // shared: { level }; created: { source, copiedFrom, agent, via }; edited: { agent, via } for an agent's write
-  // (none for a person's); commented: { text, count, reply };
+  // (none for a person's); commented: { text, count, reply, agent };
   // comment_resolved: { text }; action_assigned: { action, assigneeId, assigneeName }; action_done: { action };
   // opened_by_visitor, copied_by_visitor: none (the actor is the visitor, null for one with no identity).
   detail: Record<string, string | null> | null;

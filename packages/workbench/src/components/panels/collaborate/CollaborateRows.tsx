@@ -16,6 +16,7 @@ import {
 } from '@liveworkspace/ui';
 import { IDENTITY_FILL, identityVars } from '../../../lib/identity-fill';
 import { formatRelativeTimeCompact } from '@liveworkspace/ui/relative-time';
+import { commentSigner } from '@liveworkspace/model-core/comment-ai';
 import { initialsOf } from '@liveworkspace/model-core/names';
 import type { ElementActionStatus } from '@liveworkspace/element-model/element-action';
 import { useRelativeNow } from '../../../lib/relative-now';
@@ -41,6 +42,8 @@ export type CollaborateCommentRow = {
   count: number;
   latestAuthorName: string;
   latestAuthorColor: string;
+  // The assistant, when an AI wrote the latest comment (comment-ai's commentAgentOf).
+  latestAgent?: string | null;
   latestText: string;
   latestAt: number;
   resolved: boolean;
@@ -211,7 +214,7 @@ export function CommentRowItem({
       lead={
         <HoverCard
           title={row.count === 1 ? '1 comment' : `${row.count} comments`}
-          description={`Latest from ${row.latestAuthorName}`}
+          description={`Latest from ${commentSigner({ agent: row.latestAgent, name: row.latestAuthorName })}`}
         >
           <span
             className={`relative flex h-6 w-6 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--author)_16%,transparent)] ${AUTHOR_INK} ${
@@ -247,7 +250,7 @@ export function CommentRowItem({
         </span>
         <span className="mt-[3px] line-clamp-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
           <span className={`font-semibold ${AUTHOR_INK}`} style={authorVars(color)}>
-            {firstName(row.latestAuthorName)}:
+            {commentSigner({ agent: row.latestAgent, name: firstName(row.latestAuthorName) })}:
           </span>{' '}
           {row.latestText}
         </span>

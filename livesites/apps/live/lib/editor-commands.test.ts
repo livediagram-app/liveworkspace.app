@@ -150,7 +150,7 @@ describe('buildEditorCommands: a site tab', () => {
     phone: false,
     pagesCollapsed: false,
     breakpoint: 'desktop' as const,
-    canPublish: true,
+    publish: { open: true, publish: true },
   };
   const siteCtx: CommandContext = { ...base, site };
 
@@ -230,7 +230,32 @@ describe('buildEditorCommands: a site tab', () => {
     expect(h.site).toHaveBeenCalledWith({ page: 'menu' });
   });
 
-  it('withholds Publish where the pill does not show', () => {
-    expect(ids({ ...siteCtx, site: { ...site, canPublish: false } })).not.toContain('site:publish');
+  it('offers Publish, the Site Status to read, or neither, as the corner card does', () => {
+    const as = (publish: { open: boolean; publish: boolean }, isReadOnly: boolean) =>
+      ids({ ...siteCtx, isReadOnly, site: { ...site, publish } });
+    const editor = as({ open: true, publish: true }, false);
+    expect(editor).toContain('site:publish');
+    expect(editor).not.toContain('site:status');
+    const participant = as({ open: true, publish: false }, true);
+    expect(participant).toContain('site:status');
+    expect(participant).not.toContain('site:publish');
+    for (const none of [
+      as({ open: false, publish: false }, true),
+      as({ open: false, publish: false }, false),
+    ]) {
+      expect(none).not.toContain('site:publish');
+      expect(none).not.toContain('site:status');
+    }
+  });
+
+  it("opens the panel from a Participant's Site Status, whose name never says Publish", () => {
+    const h = handlers();
+    const status = buildEditorCommands(
+      { ...siteCtx, isReadOnly: true, site: { ...site, publish: { open: true, publish: false } } },
+      h,
+    ).find((c) => c.id === 'site:status')!;
+    expect(status.name).toBe('Site Status…');
+    status.run();
+    expect(h.site).toHaveBeenCalledWith('publish');
   });
 });

@@ -4,6 +4,7 @@
 // buildEditorCommands leaves them out there and adds these.
 import type { Breakpoint } from '@livesites/design/site';
 import type { EditorCommand } from './editor-commands';
+import type { PublishAccess } from './publish-access';
 
 export type SiteCommandContext = {
   pages: readonly { id: string; title: string; route: string }[];
@@ -19,8 +20,8 @@ export type SiteCommandContext = {
   /** The Pages sidebar is a slim rail (a desktop's). */
   pagesCollapsed: boolean;
   breakpoint: Breakpoint;
-  /** An Editor, on a site saved to the cloud: the Publish pill shows. */
-  canPublish: boolean;
+  /** Who may open the Publish panel, and who may publish from it: the corner card's button's own rule. */
+  publish: Pick<PublishAccess, 'open' | 'publish'>;
 };
 
 export type SiteCommandAction =
@@ -91,6 +92,15 @@ export function siteViewCommands(
       name: ctx.scheme === 'dark' ? 'Preview Light' : 'Preview Dark',
       keywords: 'dark mode preview light scheme night visitors appearance',
       run: () => run('preview-dark'),
+    });
+  }
+  // The same panel to someone who only reads it (publishing.md "What a Participant reads"), named as its button is.
+  if (ctx.publish.open && !ctx.publish.publish) {
+    out.push({
+      id: 'site:status',
+      name: 'Site Status…',
+      keywords: 'status live published address domain history speed web online',
+      run: () => run('publish'),
     });
   }
   return out;
@@ -167,7 +177,7 @@ export function siteEditCommands(
       run: () => run('shuffle'),
     });
   }
-  if (ctx.canPublish) {
+  if (ctx.publish.open && ctx.publish.publish) {
     out.push({
       id: 'site:publish',
       name: 'Publish…',
