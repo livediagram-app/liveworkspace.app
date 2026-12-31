@@ -26,6 +26,11 @@ export function setArticleCapsToast(next: ((message: string) => void) | null): v
   toast = next;
 }
 
+/** Says something about the writing in the editor's toast (a drawing that can't be pasted). */
+export function sayInArticle(message: string): void {
+  toast?.(message);
+}
+
 /** Says which cap an edit met, at most once in NOTICE_GAP_MS. */
 export function announceArticleCap(cap: ArticleCap, now = Date.now()): void {
   if (now - lastNotice < NOTICE_GAP_MS) return;
