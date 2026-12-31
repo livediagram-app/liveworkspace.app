@@ -7,7 +7,14 @@
 
 import { useState } from 'react';
 import { formatPrice, TIER_NAMES, type OrganisationBilling } from '@liveworkspace/subscription';
-import { billingErrorMessage, TermsConsent, useBilling } from '@liveworkspace/subscription-ui';
+import {
+  billingErrorMessage,
+  mayManageBilling,
+  payerLine,
+  PayerNotice,
+  TermsConsent,
+  useBilling,
+} from '@liveworkspace/subscription-ui';
 import { Button, Switch, usePageRestore } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { MUTED, SKELETON } from '../ui/classes';
@@ -72,6 +79,7 @@ export function BillingTab({
     : subscribed
       ? billing.teams.filter((t) => t.covered)
       : billing.teams.filter((t) => t.chosen);
+  const pays = payerLine(billing, { admin: true, what: 'this organisation' });
   return (
     <div className="flex flex-col gap-4" data-organisation-billing={billing.tier}>
       <section
@@ -103,6 +111,14 @@ export function BillingTab({
                 ? `${billing.seats} ${billing.seats === 1 ? 'seat' : 'seats'} at ${money(billing.unitAmount)} a month: ${money(billing.amount)} a month in all.`
                 : `One subscription for the teams you choose: ${money(billing.unitAmount)} for each person a month, ${billing.seats} ${billing.seats === 1 ? 'seat' : 'seats'} now.`}
             </p>
+            {pays ? (
+              <p
+                data-organisation-payer={billing.payer?.who}
+                className="m-0 text-[13px] text-white/80"
+              >
+                <bdi>{pays}.</bdi>
+              </p>
+            ) : null}
             {/* What Subscribe agrees to, before the checkout (subscription.md "The terms before payment"). */}
             {host && !subscribed ? <TermsConsent className={`text-xs ${MUTED}`} /> : null}
             {error ? (
@@ -116,14 +132,16 @@ export function BillingTab({
           </div>
           {host ? (
             subscribed ? (
-              <button
-                type="button"
-                disabled={opening}
-                onClick={() => leave('portal')}
-                className="inline-flex h-9 shrink-0 cursor-pointer items-center rounded-lg bg-white px-4 text-[13px] font-semibold text-brand-800 shadow-sm transition duration-micro hover:bg-brand-50 disabled:opacity-60"
-              >
-                {opening ? 'Opening…' : 'Manage Billing'}
-              </button>
+              mayManageBilling(billing, true) ? (
+                <button
+                  type="button"
+                  disabled={opening}
+                  onClick={() => leave('portal')}
+                  className="inline-flex h-9 shrink-0 cursor-pointer items-center rounded-lg bg-white px-4 text-[13px] font-semibold text-brand-800 shadow-sm transition duration-micro hover:bg-brand-50 disabled:opacity-60"
+                >
+                  {opening ? 'Opening…' : 'Manage Billing'}
+                </button>
+              ) : null
             ) : (
               <Button size="sm" busy={opening} onClick={() => leave('checkout')}>
                 Subscribe
@@ -132,6 +150,14 @@ export function BillingTab({
           ) : null}
         </div>
       </section>
+      {/* Somebody else's card paid, and is not charged again (subscription.md "Whose card pays"). */}
+      <PayerNotice
+        paid={billing}
+        organisation
+        name={billing.name}
+        busy={opening}
+        onAddCard={host ? () => leave('checkout') : null}
+      />
       <ProFor
         allTeams={billing.allTeams}
         onChange={(all) => void onCoverage({ all })}

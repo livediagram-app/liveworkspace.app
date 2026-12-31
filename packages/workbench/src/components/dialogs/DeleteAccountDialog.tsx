@@ -256,8 +256,12 @@ export function DeleteAccountDialog({
                 </li>
                 <li>your folders, settings and API tokens</li>
                 <li>any team you run on your own</li>
-                <li>any paid plan you or those teams have, which ends straight away</li>
+                <li>any paid plan for My Work or those teams, which ends straight away</li>
               </ul>
+              <p>
+                If your card pays for a team or an organisation other people are in, it isn’t
+                charged again. They keep what you paid for until it runs out.
+              </p>
               <p>
                 You will be signed out of every app.{' '}
                 <strong className={strong}>This can’t be undone.</strong>

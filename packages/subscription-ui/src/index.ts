@@ -49,6 +49,8 @@ export {
   type ImageStorage,
 } from './images/image-limits';
 export { RowAppLogo, rowAppName } from './RowAppLogo';
+export { ADD_CARD_LABEL, PayerNotice } from './payer/PayerNotice';
+export { askPayer, mayManageBilling, payerLine, payerNotice, type Paid } from './payer/payer-copy';
 export { PRIVACY_LABEL, TermsConsent } from './TermsConsent';
 export {
   ComparisonGrid,

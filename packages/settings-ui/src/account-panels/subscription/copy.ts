@@ -55,7 +55,9 @@ export function spaceStanding(space: Space, prices: PriceList): string {
   }
   const seats = `${summary.seats} ${summary.seats === 1 ? 'seat' : 'seats'}`;
   if (space.paidBy) return line(role, seats, TIER_NAMES.pro, 'Paid for by its organisation');
-  const paid = admin ? [monthlyCost(summary), standing(summary)] : [TIER_NAMES[summary.tier]];
+  // What it costs, for its admins and for whoever's card pays.
+  const billed = admin || summary.payer?.who === 'you';
+  const paid = billed ? [monthlyCost(summary), standing(summary)] : [TIER_NAMES[summary.tier]];
   return line(role, seats, ...paid, seatsCatchingUp(summary));
 }
 

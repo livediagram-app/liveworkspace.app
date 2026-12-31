@@ -25,7 +25,7 @@ import {
 import { myWorkId, myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import type { TeamClaim } from '@liveworkspace/auth-client';
 import { callerOf, type Caller } from './account';
-import { billingProvider, providerName } from './billing/provider';
+import { billingProvider, providerName, type CheckoutStart } from './billing/provider';
 import { ME_TEAMS_MAX, PRICES_MAX_AGE_SECONDS } from './config';
 import { currencyOf } from './currency';
 import type { Env } from './env';
@@ -36,6 +36,7 @@ import { safeReturnTo } from './origins';
 import { withinBudget } from './rate';
 import {
   accountName,
+  accountNames,
   canCountMembers,
   enteredTeamNow,
   spaceMembers,
@@ -44,7 +45,9 @@ import {
   teamsMembers,
 } from './seats';
 import { ownerNamed, ownerOfSpace, payerNamed, spaceOfOwner } from './spaces';
-import { teamBillingRefusal } from './team-billing';
+import { firstChargeAt, mayAddCard, payerShown } from './payers/rules';
+import { payerOf, payersOfStatement, type PayerRow } from './payers/store';
+import { portalRefusal, teamBillingRefusal } from './team-billing';
 import { recordTeamRequest, teamRequestsFrom, teamRequestStatements } from './team-requests';
 import { entitlementAt, summaryAt, tierAt } from './subscriptions/entitlement';
 import { isLive, type SubscriptionRow } from './subscriptions/state';
@@ -89,28 +92,42 @@ async function me(request: Request, env: Env, url: URL, caller: Caller): Promise
   const teams = caller.teams.slice(0, ME_TEAMS_MAX);
   const owners = [personal, ...teams.map((team) => ownerOfSpace(team.id))];
   // Who runs a space's billing: a My Work's owner alone, whatever role someone else has in it.
-  const payerOf = (team: TeamClaim) => team.role === 'admin' && myWorkOwner(team.id) === null;
+  const runsBilling = (team: TeamClaim) => team.role === 'admin' && myWorkOwner(team.id) === null;
   const mySpace = spaceOfOwner(personal);
   const [read, held, members] = await Promise.all([
-    // Who asked for Pro rides in the same batch as the owners' rows.
-    readOwners(
-      env.SUBSCRIPTION_DB,
-      owners,
-      now,
-      teamRequestStatements(
+    // Who asked for Pro, and whose card pays, ride in the same batch as the owners' rows.
+    readOwners(env.SUBSCRIPTION_DB, owners, now, [
+      payersOfStatement(env.SUBSCRIPTION_DB, owners),
+      ...teamRequestStatements(
         env.SUBSCRIPTION_DB,
         caller.userId,
         {
-          admin: [personal, ...teams.filter(payerOf).map((team) => ownerOfSpace(team.id))],
-          member: teams.filter((team) => !payerOf(team)).map((team) => ownerOfSpace(team.id)),
+          admin: [personal, ...teams.filter(runsBilling).map((team) => ownerOfSpace(team.id))],
+          member: teams.filter((team) => !runsBilling(team)).map((team) => ownerOfSpace(team.id)),
         },
         now,
       ),
-    ),
+    ]),
     mediaUsage(env, owners),
     membersOf(env, [mySpace, ...teams.map((team) => team.id)], now),
   ]);
-  const requests = teamRequestsFrom(read.beside);
+  const [payerRows, ...asks] = read.beside;
+  const requests = teamRequestsFrom(asks);
+  const payers = new Map(
+    ((payerRows?.results ?? []) as PayerRow[]).map((payer) => [payer.subscription, payer]),
+  );
+  /** Whose card pays for a space's live subscription, when that is known or known not to be. */
+  const payerFor = (owner: OwnerScope) => {
+    const row = read.subscriptions.get(owner);
+    const payer = row?.provider_ref && isLive(row, now) ? payers.get(row.provider_ref) : undefined;
+    return row && payer ? { row, payer } : null;
+  };
+  // Named to a space's admins alone, so nobody else's are asked for.
+  const others = teams.filter(runsBilling).flatMap((team) => {
+    const account = payerFor(ownerOfSpace(team.id))?.payer.account;
+    return account && account !== caller.userId ? [account] : [];
+  });
+  const names = await accountNames(env, [...new Set(others)]);
   const summary = (owner: OwnerScope, count?: number) =>
     summaryAt(
       owner,
@@ -145,11 +162,23 @@ async function me(request: Request, env: Env, url: URL, caller: Caller): Promise
         row && row.provider === ORGANISATION_PROVIDER && isLive(row, now)
           ? organisationIdOf(row.provider_ref)
           : null;
+      const paying = payerFor(owner);
+      const payer = paying
+        ? payerShown(
+            paying.row,
+            paying.payer,
+            { account: caller.userId, admin: runsBilling(team) },
+            names,
+            now,
+          )
+        : undefined;
       return {
-        ...(payerOf(team) ? shown : forMember(shown)),
+        // Whoever's card pays sees what it pays, an admin or not.
+        ...(runsBilling(team) || payer ? shown : forMember(shown)),
+        ...(payer ? { payer } : {}),
         teamId: team.id,
         name: team.name,
-        role: payerOf(team) ? 'admin' : 'member',
+        role: runsBilling(team) ? 'admin' : 'member',
         members: count,
         ...(asked ? { requests: asked } : {}),
         ...(mine === undefined ? {} : { askedAt: mine }),
@@ -241,15 +270,22 @@ async function ownerNameOf(env: Env, caller: Caller, owner: PayerScope): Promise
   return (await accountName(env, caller.userId)) ?? caller.email ?? 'Your account';
 }
 
-type Billing = { owner: PayerScope; returnTo: string; row: SubscriptionRow | null; now: number };
+type Billing = {
+  owner: PayerScope;
+  returnTo: string;
+  row: SubscriptionRow | null;
+  payer: PayerRow | null;
+  now: number;
+};
 
 /** What checkout and the portal both check first, or the refusal: a well-formed owner the caller runs the billing
- *  of (by their token, and for a team by accounts' word this moment), somewhere safe to come back to, and a budget
+ *  of, or for the portal pays for (by their token, and for a team by accounts' word this moment), somewhere safe to come back to, and a budget
  *  not yet spent. */
 async function billingRequest(
   request: Request,
   env: Env,
   caller: Caller,
+  what: 'checkout' | 'portal',
 ): Promise<Billing | Response> {
   const body = await readObject(request);
   const owner = payerNamed(body?.owner);
@@ -259,7 +295,9 @@ async function billingRequest(
   if (isOwnerScope(owner)) {
     const standing = standingOf(caller, owner);
     const unnamedTeam = standing === 'other' && parseOwnerScope(owner)?.kind === 'team';
-    if (standing !== 'billing' && !unnamedTeam) return refusal('not_team_admin');
+    // The billing page is the payer's, a member too: who that is, is read below.
+    const mayPay = what === 'portal' && standing === 'member' && !owner.startsWith('p:');
+    if (standing !== 'billing' && !unnamedTeam && !mayPay) return refusal('not_team_admin');
   }
   const returnTo = safeReturnTo(env, body?.returnTo);
   if (!returnTo) return badRequest();
@@ -270,16 +308,22 @@ async function billingRequest(
   // accounts is asked, as nothing would be done whatever it answered.
   if (row && row.provider === ORGANISATION_PROVIDER && isLive(row, now))
     return refusal('paid_by_organisation');
-  const unconfirmed = await teamBillingRefusal(env, owner, caller.userId, now);
+  const payer = await payerOf(env.SUBSCRIPTION_DB, row);
+  const unconfirmed =
+    what === 'portal' && row && isLive(row, now)
+      ? await portalRefusal(env, owner, caller.userId, payer, now)
+      : await teamBillingRefusal(env, owner, caller.userId, now);
   if (unconfirmed) return unconfirmed;
-  return { owner, returnTo, row, now };
+  return { owner, returnTo, row, payer, now };
 }
 
 async function checkout(request: Request, env: Env, url: URL, caller: Caller): Promise<Response> {
-  const asked = await billingRequest(request, env, caller);
+  const asked = await billingRequest(request, env, caller, 'checkout');
   if (asked instanceof Response) return asked;
-  const { owner, returnTo, row, now } = asked;
-  if (tierAt(row, now) !== 'free') return refusal('already_subscribed');
+  const { owner, returnTo, row, payer, now } = asked;
+  // On Pro already: only for another card, where the one that paid is not to be charged again.
+  const held = row && isLive(row, now) ? row : null;
+  if (held && !mayAddCard(held, payer, caller.userId, now)) return refusal('already_subscribed');
   const provider = billingProvider(env);
   if (!provider) return refusal('billing_unavailable');
   const currency = currencyOf(request, env, url);
@@ -290,7 +334,7 @@ async function checkout(request: Request, env: Env, url: URL, caller: Caller): P
   if (seats === null) return refusal('accounts_unavailable', { 'Retry-After': '5' });
   const ownerName = await ownerNameOf(env, caller, owner);
   const unitAmount = PRICES[currency];
-  const start = {
+  const start: CheckoutStart = {
     owner,
     ownerName,
     spaceName: parseOwnerScope(owner)?.kind === 'person' ? 'My Work' : ownerName,
@@ -300,6 +344,9 @@ async function checkout(request: Request, env: Env, url: URL, caller: Caller): P
     returnTo,
     by: caller.userId,
     email: caller.email,
+    takesOver: held
+      ? { subscription: held.provider_ref!, firstChargeAt: firstChargeAt(held, now) }
+      : null,
   };
   const started = await provided(() => provider.startCheckout(start, now));
   return typeof started === 'string' ? refusal(started) : json(started);
@@ -332,15 +379,18 @@ async function provided<T>(call: () => Promise<T>): Promise<T | 'billing_unavail
 }
 
 async function portal(request: Request, env: Env, _url: URL, caller: Caller): Promise<Response> {
-  const asked = await billingRequest(request, env, caller);
+  const asked = await billingRequest(request, env, caller, 'portal');
   if (asked instanceof Response) return asked;
-  const { owner, returnTo, row, now } = asked;
+  const { owner, returnTo, row, payer, now } = asked;
   if (tierAt(row, now) === 'free') return refusal('not_subscribed');
   const provider = billingProvider(env);
   if (!provider) return refusal('billing_unavailable');
   const ownerName = await ownerNameOf(env, caller, owner);
   const opened = await provided(() =>
-    provider.openPortal({ owner, ownerName, returnTo, by: caller.userId }, now),
+    provider.openPortal(
+      { owner, ownerName, returnTo, by: caller.userId, customer: payer?.customer ?? null },
+      now,
+    ),
   );
   return typeof opened === 'string' ? refusal(opened) : json(opened);
 }

@@ -11,7 +11,12 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { LOCAL_CLIENTS, localClientsSql, parseExtraOrigins } from './local-clients.ts';
+import {
+  LOCAL_CLIENTS,
+  LOCAL_SERVICE_CLIENT,
+  localClientsSql,
+  parseExtraOrigins,
+} from './local-clients.ts';
 
 const { values } = parseArgs({ options: { 'persist-to': { type: 'string' } } });
 const { origins, refused } = parseExtraOrigins(process.env.LOCAL_CLIENT_ORIGINS);
@@ -44,7 +49,7 @@ try {
     },
   );
   console.log(
-    `[local-clients] ${LOCAL_CLIENTS.map((client) => client.clientId).join(', ')} ready in the local accounts database`,
+    `[local-clients] ${[...LOCAL_CLIENTS, LOCAL_SERVICE_CLIENT].map((client) => client.clientId).join(', ')} ready in the local accounts database`,
   );
 } finally {
   rmSync(dir, { recursive: true, force: true });
