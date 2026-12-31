@@ -841,6 +841,9 @@ Each step is its own PR, and both products build and pass their tests after ever
      database per item (`itemStoreKit`, `roomNamespace`), under `item-store-suite`, `item-speed-suite`,
      `item-internal-suite` and `tab-sharing-suite`. Bound: who may link a tab between two items (the owner of both, or
      whoever edits both), what the item keeps beside its tabs, and how many calls a push takes.
+     An item's Community post is tested through `community-kit` (the index stood in for the service's half) and
+     `community-suite`. Bound: the category and body a product posts, whether publishing reads the first tab, whether a
+     link's answer is the item whole, and the product's own drawing and component routes.
 
 6. **Avatar mode out of livediagram's editor**, so a second product (livehuddle) can walk the same characters.
    `@liveworkspace/avatar` (`packages/avatar` then) held the parts of Avatar mode that read no element union: the sprite
