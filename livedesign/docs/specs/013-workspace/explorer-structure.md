@@ -13,7 +13,7 @@ and run over liveworkspace's account API through the router (`/api/workspace/acc
 livedesign's settings in place, and any `?settings=` address opens them here too. A workbench's
 workspace frame keeps its own copy of the Explorer (`apps/live/app/embed/workbench/ExplorerHost.tsx`).
 
-**From an open design.** The editor's doors to the Explorer from an open design, the header's logo (`apps/live/components/chrome/EditorHeader.tsx`) and **Open Explorer** in the Explorer panel's ⋯ menu (`apps/live/components/panels/ExplorerHeaderMenu.tsx`), pass only the design's id (`/explorer?item=<id>`, `explorerItemHref`). The Explorer opens the place that holds it, with the design marked: its My Work folder or My Work, its team's library at its folder, Offline at its local folder, or Shared With Me ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#opening-from-an-open-item) "Opening from an open item"). Back returns to the design. Every other door (a page with no design, a trashed design's card) opens the Explorer as before.
+**From an open design.** The editor's doors to the Explorer from an open design, the header's logo (`apps/live/components/chrome/EditorHeader.tsx`) and **Open Explorer** in the Explorer panel's ⋯ menu (`apps/live/components/panels/ExplorerHeaderMenu.tsx`), pass only the design's id (`/explorer?item=<id>`, `explorerItemHref`). The Explorer opens the place that holds it, with the design marked: its folder in the person's own space or that space's top, its team's library at its folder, Offline at its local folder, or Shared With Me ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#opening-from-an-open-item) "Opening from an open item"). Back returns to the design. Every other door (a page with no design, a trashed design's card) opens the Explorer as before.
 
 **Offline, by name.** The Explorer names the place **Offline**, as the editor's badge on an open item kept only in
 this browser does ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "Offline, a
@@ -26,14 +26,14 @@ on 2026-11-10, for clarity, then "Browser Storage" to "Offline" on 2026-11-19.
 The Explorer's sidebar is one navigation tree in three **groups**. It answers two questions at once: where a
 design **lives**, and which **views** compute lists of designs from wherever they live.
 
-- **Places.** A design lives in exactly one place: **My Work**, a **team**, or **this browser**
+- **Places.** A design lives in exactly one place: the person's **[own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md)**, a **team**, or **this browser**
   ([Offline Mode](../006-design/offline-mode.md)). Moving a design changes its place.
 - **Views.** Everything else (Home, Inbox, Shared With Me, Recent, Search results, the Library pages,
   Trash) is a computed view. A view never owns a design; it lists designs that live somewhere else.
 - **A space's root holds designs.** A design filed in no folder sits at the root of its space, listed beside the
   root folders: there is no Unsorted bucket and no Generated bucket. What an AI made is found with the **Made by AI**
   filter ([Explorer filters](explorer-filters.md)), wherever it is filed.
-- **Spaces are root folders.** My Work and each team are root-level folder rows in one tree, with their folders
+- **Spaces are root folders.** The person's own space and each team are root-level folder rows in one tree, with their folders
   beneath them.
 
 The sidebar holds navigation only. It carries no greeting, no search field, no New button and no pins:
@@ -54,7 +54,7 @@ The sidebar shares Home's front-page language ([Explorer Home](explorer-home.md#
 - **Rows** are about 36 px high (44 px on a touch screen), their labels 14 px, rounded 12 px. A row hovers to a soft
   slate wash.
 - **Tiles.** Every top-level row of Overview and Spaces carries its icon on a small rounded **tile** (24 px, radius
-  8 px) tinted in the row's **tone**: Home and My Work sky, Inbox violet, Shared With Me emerald,
+  8 px) tinted in the row's **tone**: Home and the person's own space sky, Inbox violet, Shared With Me emerald,
   a team indigo, Offline teal, Invites rose. New Team and the rows of More (Tags, Library, Trash) keep a bare slate
   icon, so the places and views people go to most read first. Nested rows (folders, a team's folders, the Library
   pages, tags) keep a bare icon too.
@@ -71,7 +71,7 @@ The editor's Explorer panel ([below](#the-editors-explorer)) keeps its own look.
 ## Groups and rows
 
 Top to bottom. "Opens" names the view a row selects; every view keeps its own route
-([Folders: Explorer routes](folders.md#explorer-routes)). Row labels are Title Case (My Work, Shared With Me, New Team), and every place a row's name appears (page titles, breadcrumbs, folder chips, help articles) uses the same casing. The command-line tool keeps "My Work" in the folder paths it writes to disk, so existing synced folders keep their names.
+([Folders: Explorer routes](folders.md#explorer-routes)). Row labels are Title Case (Shared With Me, New Team), a space's row is labelled with the space's name ("Ada’s Space" for the person's own, My Work for a guest's), and every place a row's name appears (page titles, breadcrumbs, folder chips, help articles) uses the same casing. The command-line tool's `folder ls` prints a folder's path from inside its space, and `personal` as the library of one in the person's own.
 
 ### Overview
 
@@ -83,19 +83,19 @@ Top to bottom. "Opens" names the view a row selects; every view keeps its own ro
 
 Home is the Explorer's landing view. The **Inbox** is what is outstanding for the reader now; what happened to one
 design is its **History**, on its menu ([History](history.md)). Recent has no sidebar row; its route
-(`/explorer/recent`) keeps working (an old `/explorer/favourites` opens My Work). Recent is reached from Home's Recent (**See More**).
+(`/explorer/recent`) keeps working (an old `/explorer/favourites` opens the person's own space). Recent is reached from Home's Recent (**See More**).
 The retired `/explorer/activity` opens the Inbox, and the retired `/explorer/timeline` opens Home
 ([Folders: Explorer routes](folders.md#explorer-routes)).
 
 ### Spaces
 
-| Row       | Opens                             | Children                | Badge                      |
-| --------- | --------------------------------- | ----------------------- | -------------------------- |
-| My Work   | `/explorer/all`, the My Work root | The root folders        | None                       |
-| Each team | `/explorer/team?id=<id>`          | The team's root folders | Member count, when above 1 |
-| Offline   | `/explorer/offline`               | None                    | Designs kept Offline       |
-| Invites   | `/explorer/invites`               | None                    | Pending invites            |
-| New Team  | The team dialog, then the team    | None                    | None                       |
+| Row                    | Opens                          | Children                | Badge                      |
+| ---------------------- | ------------------------------ | ----------------------- | -------------------------- |
+| The person's own space | `/explorer/all`, its root      | The root folders        | None                       |
+| Each team              | `/explorer/team?id=<id>`       | The team's root folders | Member count, when above 1 |
+| Offline                | `/explorer/offline`            | None                    | Designs kept Offline       |
+| Invites                | `/explorer/invites`            | None                    | Pending invites            |
+| New Team               | The team dialog, then the team | None                    | None                       |
 
 - **Offline** is a Space of its own ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-on-liveworkspaceapp) "Offline on
   liveworkspace.app"). liveworkspace.app can't read this browser's storage for livedesign, so the editor sends the
@@ -106,15 +106,15 @@ The retired `/explorer/activity` opens the Inbox, and the retired `/explorer/tim
   (signed in), **Delete** (asked first), **Move to Folder** and **Archive** run on livedesign's action page
   (`/offline-action?do=…&id=…&return=…`), which does the one thing in this browser's storage and goes straight back.
   Its designs are the reader's own ([designs kept Offline](#offline-designs)).
-- **The My Work root** lists its root folders, then its root designs, newest first. A team's root does the
+- **The own space's root** lists its root folders, then its root designs, newest first. A team's root does the
   same for the team. The old Unsorted, Generated and Dynamic addresses still answer: `/explorer/unsorted` and
-  `/explorer/dynamic` open the My Work root, `/explorer/generated` opens Search results filtered by
+  `/explorer/dynamic` open the own space's root, `/explorer/generated` opens Search results filtered by
   `made-by:ai`.
 - A folder row opens its folder, expands to its subfolders, and carries the folder menu (Rename, New subfolder,
   Change folder, Use as Default for, Delete). A team folder row opens the team page at that folder and carries no menu.
-- **My Work** carries a menu of its own (its `⋯` button, a right-click, Shift+F10) holding only **Use as
-  Default for** ([Default folders](default-folders.md#use-as-default-for)).
-- **The `⋯` shows on hover.** A folder row's and My Work' `⋯` stays hidden until the row is hovered or has
+- **The own space** carries a menu of its own (its `⋯` button, a right-click, Shift+F10) holding **Open**, **New
+  Folder** and **Use as Default for** ([Default folders](default-folders.md#use-as-default-for)).
+- **The `⋯` shows on hover.** A folder row's and the own space's `⋯` stays hidden until the row is hovered or has
   keyboard focus, and stays while its menu is open. On a touch screen (a coarse pointer), where nothing hovers, it
   always shows. The editor's Explorer rows behave the same.
 - A folder that is one of the reader's default folders shows the **default marker** after its name
@@ -173,13 +173,13 @@ The sidebar's **Trash** row takes a design or a folder dragged onto it.
 A view is named by its row, everywhere it is named: the page heading, the design title (`<label> | livedesign`),
 the breadcrumb and the help centre's copy. Routes stay as they are.
 
-| Row            | Route               | Page title     |
-| -------------- | ------------------- | -------------- |
-| Home           | `/explorer/home`    | Home           |
-| Shared With Me | `/explorer/shared`  | Shared With Me |
-| My Work        | `/explorer/all`     | My Work        |
-| Offline        | `/explorer/offline` | Offline        |
-| Image gallery  | `/explorer/images`  | Image gallery  |
+| Row                    | Route               | Page title                                               |
+| ---------------------- | ------------------- | -------------------------------------------------------- |
+| Home                   | `/explorer/home`    | Home                                                     |
+| Shared With Me         | `/explorer/shared`  | Shared With Me                                           |
+| The person's own space | `/explorer/all`     | The space's name ("Ada’s Space", or My Work for a guest) |
+| Offline                | `/explorer/offline` | Offline                                                  |
+| Image gallery          | `/explorer/images`  | Image gallery                                            |
 
 Every other row's view already carries its row's label (Inbox, a folder or team by its name, Invites,
 Trash). Views without a row keep their own names (Recent, Search results). Recent is reached from
@@ -187,24 +187,24 @@ Home, and its breadcrumb leads back to it (**Home › Recent**).
 
 ## Visibility at a glance
 
-| Row           | Guest                  | Signed in              |
-| ------------- | ---------------------- | ---------------------- |
-| Overview      | All four               | All four               |
-| My Work       | Yes                    | Yes                    |
-| Teams         | None                   | One row per team       |
-| Offline       | While it holds designs | While it holds designs |
-| Invites       | No                     | While one is pending   |
-| New Team      | No                     | Yes                    |
-| Sign-in nudge | Yes                    | No                     |
-| Library       | Yes                    | Yes                    |
-| Trash         | Yes                    | Yes                    |
+| Row                    | Guest                  | Signed in              |
+| ---------------------- | ---------------------- | ---------------------- |
+| Overview               | All four               | All four               |
+| The person's own space | Yes                    | Yes                    |
+| Teams                  | None                   | One row per team       |
+| Offline                | While it holds designs | While it holds designs |
+| Invites                | No                     | While one is pending   |
+| New Team               | No                     | Yes                    |
+| Sign-in nudge          | Yes                    | No                     |
+| Library                | Yes                    | Yes                    |
+| Trash                  | Yes                    | Yes                    |
 
 ## Expansion
 
-- **My Work** starts expanded, so its root folders stay one click away.
+- **The person's own space** starts expanded, so its root folders stay one click away.
 - **Library** starts collapsed, and expands by itself when one of its pages is the current view (on arrival and on
   navigating to one), so the highlighted row is always visible.
-- **Teams and folders** start collapsed. My Work, a team or a folder with no subfolders shows no chevron.
+- **Teams and folders** start collapsed. The person's own space, a team or a folder with no subfolders shows no chevron.
 - Expansion is session-local (a reload starts afresh) and shared between the desktop sidebar and the mobile drawer.
 
 ## Group titles
@@ -216,7 +216,7 @@ Minimal chrome are gone.)
 ## Alignment
 
 Every row reserves a fixed **chevron gutter** before its icon, whether or not it can expand. So every top-level row's
-icon sits on one column, and an expandable row (My Work, a team, Library) lines up with a plain one (Home, Trash,
+icon sits on one column, and an expandable row (the person's own space, a team, Library) lines up with a plain one (Home, Trash,
 New Team). Each level of nesting indents the whole row (gutter, icon and label) by one step.
 
 On a touch screen the chevron moves to the row's far end instead, after any trailing action, as a disclosure the full
@@ -239,7 +239,7 @@ The sidebar follows the WAI-ARIA tree pattern, one tree per group:
 - **Home / End** move to the first / last visible row.
 - **Enter** and **Space** activate the row: open its view, toggle Library, or open New Team's dialog.
 - **Typing a character** moves to the next row whose label starts with it.
-- **Shift+F10** or the **Menu** key opens a folder row's (or My Work') menu, the same menu as its `⋯` button and a
+- **Shift+F10** or the **Menu** key opens a folder row's (or the own space's) menu, the same menu as its `⋯` button and a
   right-click.
 - Keys typed into a folder's inline rename field are the field's, never the tree's.
 - Every inline rename field (a folder's, a design's, New Folder's) is named "Rename <name>" for a screen reader
@@ -306,7 +306,7 @@ aside: the panel reaches under the strip and they would cover its header.
 
 The rail opens with **New Design** (one click to a new design; a "New" chip first in the row on a phone), then the
 sidebar's three groups, Overview, Spaces and More, as one column of entries: Home, Inbox,
-Shared With Me; My Work, each team, Offline (while this browser holds designs or a local folder, with their
+Shared With Me; the person's own space, each team, Offline (while this browser holds designs or a local folder, with their
 count) and New Team (signed in); Library and Trash. Shared With Me carries its count (the panel reads no other feed until
 its section is shown). No
 Invites or sign-in nudge: those are the Explorer page's. A team's pane has a **Members** button that opens the
@@ -329,16 +329,16 @@ sky, shared: violet, moved: amber, removed: rose, changed: brand);
 **section headings** (small capitals with an action at the end), the Explorer's **illustrated empty state** at a
 compact size, skeleton rows while loading, and one line with **Try Again** when a read fails.
 
-| Section        | The pane shows                                                                                                                                                                                                                                                                                                       | Action     |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| Home           | **Most Used** and **Recent**: up to eight designs (most used, then most recent), never the one open, as cards (four per row) with **See all** (Recent); when the open one is the only one, the empty state says "Nothing else yet" rather than "No designs yet".                                                     | None       |
-| Inbox          | The Inbox ([Inbox](inbox.md)): assigned to you, you assigned, open comment threads                                                                                                                                                                                                                                   | None       |
-| Shared With Me | The designs shared with the reader, as rows                                                                                                                                                                                                                                                                          | None       |
-| My Work        | The root folders as preview cards (their counts on the picture), then the root designs as rows; a folder opens **in the pane** under the import and export screens' back bar (back to the folder above, the folder as its chip). New Folder makes the folder in the one open here; a folder's New Subfolder opens it | New Folder |
-| Offline        | Its local folders as cards, then the designs kept only in this browser, each a row with a compact mark, opening in the editor; signed in, **Sync Design** runs in place                                                                                                                                              | None       |
-| A team         | The team's folders, then its designs, the same way                                                                                                                                                                                                                                                                   | New Folder |
-| Library        | The Image Gallery, read over livedesign's own API (`/api/images`, the sites registry's `imagesPath`) with the person's Bearer (`apps/live/lib/explorer-library.ts`)                                                                                                                                                  | None       |
-| Trash          | A line on the 30 days, then each deleted design as a row with **Restore** and **Delete** as icon buttons named by their tooltips (Delete asked first)                                                                                                                                                                | None       |
+| Section                | The pane shows                                                                                                                                                                                                                                                                                                       | Action     |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Home                   | **Most Used** and **Recent**: up to eight designs (most used, then most recent), never the one open, as cards (four per row) with **See all** (Recent); when the open one is the only one, the empty state says "Nothing else yet" rather than "No designs yet".                                                     | None       |
+| Inbox                  | The Inbox ([Inbox](inbox.md)): assigned to you, you assigned, open comment threads                                                                                                                                                                                                                                   | None       |
+| Shared With Me         | The designs shared with the reader, as rows                                                                                                                                                                                                                                                                          | None       |
+| The person's own space | The root folders as preview cards (their counts on the picture), then the root designs as rows; a folder opens **in the pane** under the import and export screens' back bar (back to the folder above, the folder as its chip). New Folder makes the folder in the one open here; a folder's New Subfolder opens it | New Folder |
+| Offline                | Its local folders as cards, then the designs kept only in this browser, each a row with a compact mark, opening in the editor; signed in, **Sync Design** runs in place                                                                                                                                              | None       |
+| A team                 | The team's folders, then its designs, the same way                                                                                                                                                                                                                                                                   | New Folder |
+| Library                | The Image Gallery, read over livedesign's own API (`/api/images`, the sites registry's `imagesPath`) with the person's Bearer (`apps/live/lib/explorer-library.ts`)                                                                                                                                                  | None       |
+| Trash                  | A line on the 30 days, then each deleted design as a row with **Restore** and **Delete** as icon buttons named by their tooltips (Delete asked first)                                                                                                                                                                | None       |
 
 - **Every design the pane shows** (a place's rows and Home's cards)
   carries the Explorer page's design menu (`⋯`, right-click, Shift+F10), the same verbs as on the Explorer page. The
@@ -348,9 +348,9 @@ compact size, skeleton rows while loading, and one line with **Try Again** when 
   design, the Offline pill; the open design's row is the current one. A folder row shows its counts ("2
   folders · 5 designs") and opens the folder in the pane; Up and Down move between rows.
 - **Filing.** One of the reader's own design rows drags onto a personal folder row (resting on it opens it), or onto
-  the My Work rail entry to file it at the root ([Folders: drag-and-drop](folders.md#the-editors-explorer-editor--new)).
+  the own space's rail entry to file it at the root ([Folders: drag-and-drop](folders.md#the-editors-explorer-editor--new)).
   A personal folder row carries the folder menu plus Show in Explorer; a team folder row carries the team folder verbs
-  the session may use; My Work carries its Use as Default for menu.
+  the session may use; the own space carries its Use as Default for menu.
 - **An empty place** says so in the Explorer's empty state: "Nothing shared with you yet", "Nothing in this browser",
   "No designs yet", "This folder is empty", "You’re all caught up", "No activity yet", "Nothing in the Trash right
   now".
@@ -386,7 +386,7 @@ from the card follows the editor's rename (an Editor only); a Participant or Vie
 ## offline designs
 
 A design saved only in this browser ([Offline Mode](../006-design/offline-mode.md)) is the reader's own: it counts
-wherever the reader's own designs count (Space `mine`, owner "You"), the same as a design in My Work. Every
+wherever the reader's own designs count (Space `mine`, owner "You"), the same as a design in their own space. Every
 row and card of one, wherever it is listed (folders, Offline, Recent, Search results, the
 editor's Explorer, the Trash), carries the **Offline** pill
 ([Offline Mode: Offline pill](../006-design/offline-mode.md#offline-pill)).
@@ -409,5 +409,5 @@ Trash), never a name or id
 ## Help
 
 The help centre's [Explorer page](../../../../liveworkspace/apps/help/app/explorer/explorer-page/page.mdx) article describes the groups;
-[My Work and Folders](../../../../liveworkspace/apps/help/app/explorer/personal-space/page.mdx) and
-[Team Spaces](../../../../liveworkspace/apps/help/app/explorer/team-spaces/page.mdx) describe the two kinds of space.
+[Your Own Space and Folders](../../../../liveworkspace/apps/help/app/explorer/personal-space/page.mdx) and
+[Team Spaces](../../../../liveworkspace/apps/help/app/explorer/team-spaces/page.mdx) describe the reader's own space and the teams they are in.

@@ -18,7 +18,9 @@ a chevron button or a chain of crumbs. With nowhere to go back to, it stands as 
 - The card panel's trail ([Plan board](../026-plan/plan-board.md) "Breadcrumb"): the card opened before this one
   (**#1 Website**) then this card's number (**#2**).
 - Folder placement (Save to, Move): **Choose a Space** as the heading of the spaces; inside one, **Choose a Space**
-  then **My Work**; inside a folder, the level above then the folder.
+  then the space's name (**Ada’s Space**, or **My Work** for a guest:
+  [own-space.md](../../../../liveworkspace/docs/specs/003-accounts/own-space.md)); inside a folder, the level above then
+  the folder.
 - The Explorer: the side panel's folders and the Inbox's pane where it stands in for the list (**Inbox**).
 - Settings on a phone: the pushed pane opens under **Settings** then the category; a sub-category's goes back to its
   parent.

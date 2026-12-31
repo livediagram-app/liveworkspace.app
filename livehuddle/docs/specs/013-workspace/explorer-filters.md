@@ -21,41 +21,42 @@ One string means the lens fits a URL as it is, and a saved view later is that st
 
 Two different things narrow a list, and they never mix:
 
-- The **scope** is where you are: a folder, a team, My Work. It is the **breadcrumb**, never a chip and never a
-  token. A scoped view lists what lives in its scope.
+- The **scope** is where you are: a folder, a team, the person's
+  [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md). It is the **breadcrumb**, never a chip
+  and never a token. A scoped view lists what lives in its scope.
 - The **lens** narrows whatever the current view lists.
 
 An **aggregate view** lists items from every place at once: **Recent**, **Shared With Me**
 and **Search results**. Only aggregate views have no scope to narrow by, so only they show the **Space**
-chip and apply the `space:` token. My Work, a folder and a team are **scoped views**.
+chip and apply the `space:` token. The person's own space, a folder and a team are **scoped views**.
 
 Which apps' items a list holds is the header's **Which apps** switch (one-explorer.md "Which apps", Work Tracker
 1671): every app's when the Explorer opens, or the app's own once narrowed; it is not a dimension of the lens.
 
 ## Views
 
-| View                                         | Route                                                      | Lens                            |
-| -------------------------------------------- | ---------------------------------------------------------- | ------------------------------- |
-| My Work, and each of its folders             | `/explorer/all`, `/explorer/folder?id=<id>`                | Scoped                          |
-| A team, at its root or in one of its folders | `/explorer/team?id=<id>`                                   | Scoped                          |
-| Recent, Shared With Me, Search results       | `/explorer/recent`, `/explorer/shared`, `/explorer/search` | Aggregate                       |
-| Offline                                      | `/explorer/offline`                                        | Scoped, matched in this browser |
-| Home, Inbox, Timeline, Trash                 | Their own                                                  | None                            |
+| View                                            | Route                                                      | Lens                            |
+| ----------------------------------------------- | ---------------------------------------------------------- | ------------------------------- |
+| The person's own space, and each of its folders | `/explorer/all`, `/explorer/folder?id=<id>`                | Scoped                          |
+| A team, at its root or in one of its folders    | `/explorer/team?id=<id>`                                   | Scoped                          |
+| Recent, Shared With Me, Search results          | `/explorer/recent`, `/explorer/shared`, `/explorer/search` | Aggregate                       |
+| Offline                                         | `/explorer/offline`                                        | Scoped, matched in this browser |
+| Home, Inbox, Timeline, Trash                    | Their own                                                  | None                            |
 
 - **Search results** (`/explorer/search`) lists every item the reader can open: their own, every team's they have
   joined, and Shared With Me, newest first (the index's `view=search`). It has no sidebar row.
 - A view that lists no items has no lens of its own; the Search panel's **All Results** opens Search results with
   the words typed there.
 - **A scoped lens reaches the whole scope.** While a lens is set on a scoped view, the list holds every matching item
-  in the scope, its subfolders at any depth included (`deep=1` on a folder; `view=all` on My Work and a team's root),
-  as one flat list, newest first. Folder rows step aside while the lens is set and return when it is cleared. A row
-  from a subfolder names its folder.
+  in the scope, its subfolders at any depth included (`deep=1` on a folder; `view=all` on the person's own space and a
+  team's root), as one flat list, newest first. Folder rows step aside while the lens is set and return when it is
+  cleared. A row from a subfolder names its folder.
 - The old Generated view's address, `/explorer/generated`, opens Search results filtered by `made-by:ai`.
 - **Offline** (`/explorer/offline`) takes the lens too: the chip row (and Filter This List) narrow what is kept Offline
   (on liveworkspace.app, the pointers the apps send; in the editor's panel, this browser's list and its local folders by
   name). The index's lists never hold them, so the Explorer matches them itself (`thisBrowserSubject`, `compileLens`):
   the words against the name, Edited against the last change, Opens in against this app, People as the reader's
-  own and Space as My Work (a Space token is inert here, as on any scoped view). Template, Made by AI and Mode are
+  own and Space as their own space (a Space token is inert here, as on any scoped view). Template, Made by AI and Mode are
   not kept in this browser's list, so the chip row offers no chip for them there; a typed token for one still reads,
   matches nothing, and says so with Clear Filters.
 
@@ -87,16 +88,16 @@ the chips' code is in, their part of the row keeps its height, so nothing moves 
 
 ## Dimensions
 
-| Dimension | Key        | Chip label  | Values and their labels                                                                             | Index filter |
-| --------- | ---------- | ----------- | --------------------------------------------------------------------------------------------------- | ------------ |
-| Text      | (none)     | (the field) | Free words                                                                                          | `q`          |
-| Opens in  | `opens-in` | Opens in    | `canvas` livehuddle, `document` liveplanner, `document` livedocuments, `design` livedesign: its app | `apps`       |
-| Mode      | `mode`     | Mode        | `workshop` Workshop: the mode the canvas opens in (its summary's `mode`)                            | `modes`      |
-| Template  | `template` | Template    | None today: the last word of the canvas's creation intent names its template family                 | `intent`     |
-| Made by   | `made-by`  | Made by AI  | `ai` Made by AI: the item's `source` is `ai`, an AI tool made it                                    | `source=ai`  |
-| Edited    | `edited`   | Edited      | `today` Today, `7d` Last 7 days, `30d` Last 30 days, `12m` Last 12 months, `this-year` This year    | `since`      |
-| People    | `people`   | People      | `me` Me, `others` Others: the item's owner                                                          | `owner`      |
-| Space     | `space`    | Space       | `mine` My Work, `shared` Shared With Me, `team:<id>` the team's name. Aggregate views only          | `space`      |
+| Dimension | Key        | Chip label  | Values and their labels                                                                                                                                       | Index filter |
+| --------- | ---------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Text      | (none)     | (the field) | Free words                                                                                                                                                    | `q`          |
+| Opens in  | `opens-in` | Opens in    | `canvas` livehuddle, `document` liveplanner, `document` livedocuments, `design` livedesign: its app                                                           | `apps`       |
+| Mode      | `mode`     | Mode        | `workshop` Workshop: the mode the canvas opens in (its summary's `mode`)                                                                                      | `modes`      |
+| Template  | `template` | Template    | None today: the last word of the canvas's creation intent names its template family                                                                           | `intent`     |
+| Made by   | `made-by`  | Made by AI  | `ai` Made by AI: the item's `source` is `ai`, an AI tool made it                                                                                              | `source=ai`  |
+| Edited    | `edited`   | Edited      | `today` Today, `7d` Last 7 days, `30d` Last 30 days, `12m` Last 12 months, `this-year` This year                                                              | `since`      |
+| People    | `people`   | People      | `me` Me, `others` Others: the item's owner                                                                                                                    | `owner`      |
+| Space     | `space`    | Space       | `mine` the person's own space by its name ("Ada’s Space", or My Work for a guest), `shared` Shared With Me, `team:<id>` the team's name. Aggregate views only | `space`      |
 
 - **Mode** is the editor mode a canvas opens in, the one its room last reported to the index (`summary.mode`).
   livehuddle's one value is `workshop` (`EDITOR_MODES`, [Editor modes](../007-editor/editor-modes.md)), so the
@@ -116,8 +117,8 @@ the chips' code is in, their part of the row keeps its height, so nothing moves 
   read again every millisecond.
 - **People** is the owner: `me` when the reader owns the item, `others` otherwise. Both values together admit
   everyone and send nothing.
-- **Space** is `mine` for an item in My Work, `team:<id>` for one in a team, `shared` for one reached through a link.
-  A token names a team by id; every label shows the team's **name**.
+- **Space** is `mine` for an item in the reader's own space, `team:<id>` for one in a team, `shared` for one reached
+  through a link. A token names a team by id; every label shows the team's **name**.
 - **Opens in** is the app an item opens in, named by its kind (`opens-in:document`) and labelled with the app's name from
   `@liveworkspace/sites`. Its chip and suggestions show while a list holds every app's items (All, and
   liveworkspace.app's Explorer); on a list held to the host's own app there is no chip, and a typed `opens-in:` token
@@ -165,7 +166,7 @@ The string is words separated by whitespace.
   is **pending**: neither applied nor text, and not reported until the caret leaves it.
 
 The **canonical** string writes **one token per dimension, its values as a comma list**: the tokens in dimension order
-(Opens in, Mode, Template, Made by, Edited, People, Space), each list in its dimension's value order (teams after My Work and Shared
+(Opens in, Mode, Template, Made by, Edited, People, Space), each list in its dimension's value order (teams after the own space and Shared
 With Me, by id), then the text words, single spaces between. Parsing accepts both spellings;
 writing produces only this one. Clearing a chip removes every token of its dimension. The index takes at most 16 words
 and 8 values per filter.
@@ -176,8 +177,8 @@ The lens has no field of its own (Work Tracker 1574). The header's search box an
 one Search panel ([site.md "Search"](../../../../liveworkspace/docs/specs/010-site/site.md#the-explorer-explorer)):
 they search nothing inline. Words and tokens typed in the panel reach a list through its **More** group:
 
-- **Filter This List by "<words>"**, on a list that takes a lens (My Work, a folder, a team, Recent, Shared With Me,
-  Offline, Search results): the list on screen with `?q=<words>`, read by the same grammar, so
+- **Filter This List by "<words>"**, on a list that takes a lens (the person's own space, a folder, a team, Recent,
+  Shared With Me, Offline, Search results): the list on screen with `?q=<words>`, read by the same grammar, so
   `made-by:ai edited:7d` lights those chips. A token the view cannot apply (Space on a scoped view) is muted on its
   chip and says why.
 - **All Results for "<words>"**, everywhere: Search results with `?q=<words>`.

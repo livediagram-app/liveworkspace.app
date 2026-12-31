@@ -276,7 +276,8 @@ Mode's second effect off):
   looks signed in waits for identity, so a signed-in person is never handed a project kept Offline.
 - **Filed** (liveplanner) in the `/new?folder=` / `?team=` context when there is one, an explicit placement that makes
   the create a cloud one whoever is creating; otherwise the create carries no placement and the server files it in
-  the person's [default folder](../013-workspace/default-folders.md) for its intent, else the root of My Work.
+  the person's [default folder](../013-workspace/default-folders.md) for its intent, else the root of their
+  [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md).
   People change where projects go in **Settings > Projects > Default Folders**.
 - **`/new?offline=<folderId>`** (`root` for Offline's root; the Explorer's New in Offline,
   liveworkspace/docs/specs/004-index/one-explorer.md "New in Offline") keeps the new plan **Offline** whoever is

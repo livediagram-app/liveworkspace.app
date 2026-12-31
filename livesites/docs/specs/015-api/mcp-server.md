@@ -305,7 +305,7 @@ are refused before anything is written: `change_site` fills the site in once mad
 must be one of the theme ids the description lists; an unknown one is refused by the input check
 rather than taken silently as the Default scheme. The MCP:
 
-1. **Tags it as made by AI.** The create sends `source: 'mcp'`, which the Explorer's **Made by AI** filter (`made-by:ai`, [Explorer filters](../013-workspace/explorer-filters.md)) reads, so a user's own work and AI-made sites can be told apart wherever either is filed. Unfiled, it sits at the root of My Work like any other site, with its **Made by AI** badge. The create also sends the creation `intent` and the template it used, so with no folder named the server files it in the user's [default folder](../013-workspace/default-folders.md) for that intent, when they have one.
+1. **Tags it as made by AI.** The create sends `source: 'mcp'`, which the Explorer's **Made by AI** filter (`made-by:ai`, [Explorer filters](../013-workspace/explorer-filters.md)) reads, so a user's own work and AI-made sites can be told apart wherever either is filed. Unfiled, it sits at the root of the user's [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md) like any other site, with its **Made by AI** badge. The create also sends the creation `intent` and the template it used, so with no folder named the server files it in the user's [default folder](../013-workspace/default-folders.md) for that intent, when they have one.
 2. **Persists** the tab via `POST /api/sites`, which makes the site from its template ([API app](api.md)), so the MCP
    and the [CLI](cli.md) build sites alike.
    Making a site is a use of it, so it joins the user's
@@ -314,7 +314,7 @@ rather than taken silently as the Default scheme. The MCP:
    ([API](api.md#marking-a-design-used)) for a model making many sites in one go,
    so a batch never pushes the user's own work out of reach. Absent, nothing is sent and the
    create counts.
-3. **Returns** the new `id`, tab count + ids, the folder ("My Work" for the root,
+3. **Returns** the new `id`, tab count + ids, the folder (the own space's name for the root, such as "Ada’s Space",
    or the name of the default folder it was filed in), the deep-link `url`,
    **and the rendered PNG of the first tab** so the user sees the result inline.
 
@@ -490,7 +490,7 @@ assistant to "rename that" or "delete the old one":
   ([§4.3a](#43a-tools-a-site-no-longer-has)).
 - **`delete_site`**: `{ siteId }`. Moves the site to the
   [Trash](../013-workspace/trash.md) (`DELETE /api/sites/<id>`), restorable
-  for 7 days on Free or 30 on Pro (the space owner's plan), and says how long in its result (`trashed: true`,
+  for 7 days on Free or 30 on Pro (the space's plan), and says how long in its result (`trashed: true`,
   `restorableForDays`, from the delete's `X-Trash-Purge-At`).
   There is no permanent option: an AI tool can only ever bin a site, never
   destroy it. A permanent delete stays with the person (the Explorer's Trash) or
@@ -1235,7 +1235,7 @@ failed: production counted no successful `view_tab` in the five days after the v
 
 - **Streaming progress** from tools (the SDK supports it; v1 returns once).
 - **Folder / team management** via MCP: there are no tools to list, rename, or
-  move folders (create_site files new sites at the root of the user's My Work, or their default folder);
+  move folders (create_site files new sites at the root of the user's own space, or their default folder);
   more `/api` surface can be wrapped later if demand appears. (Share-link
   creation IS in scope now: `share_site`, [§4.8](#48-share_site); managing
   folders/teams themselves stays out.)

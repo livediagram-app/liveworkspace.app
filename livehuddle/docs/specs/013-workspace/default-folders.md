@@ -37,8 +37,9 @@ intent naming the retired `retrospective` family reads as no family, never a ref
 A create carries its creation intent, `<mode>:<tabKind>[:<family>]` (`indexIntentOf`). The index tries the
 kind's key first, then the family's, then the mode's, then the app's (`placementDefaultKeysFor` in
 `@liveworkspace/index-client`). An explicit
-`folderId: null` is My Work's top chosen on purpose and wins over any default. A default whose folder is gone, or
-is in a team the person has left, is skipped; with none left the canvas lands at the top of My Work. Deleting a
+`folderId: null` is the top of the person's [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md),
+chosen on purpose, and wins over any default. A default whose folder is gone, or
+is in a team the person has left, is skipped; with none left the canvas lands at the top of their own space. Deleting a
 folder drops the defaults that point at it.
 
 - `/new` sends no place unless a `?folder=` / `?team=` context names one, so its creates are filed by default. The
@@ -72,7 +73,7 @@ folder drops the defaults that point at it.
 
 - **Use as Default for…** in a folder's menu opens the entries as checkboxes; it stays open so several can be set
   in one visit. A key points at one folder, so checking an entry moves it from the folder that held it.
-- **My Work's own menu** (the sidebar's My Work row) carries the same Use as Default for…, for the top of My Work:
+- **The own space's menu** (its row in the sidebar) carries the same Use as Default for…, for the top of that space:
   an entry is checked while it has no working default (none, or one whose folder is gone) and is then
   unavailable; checking another clears its default, so those canvases land at the top again. A team's top offers
   none: it cannot be a default.
@@ -80,7 +81,7 @@ folder drops the defaults that point at it.
   ("Default folder for new canvases") are its tooltip and a hidden line for screen readers.
 - **Default Folders** (Settings › Explorer, `apps/editor/components/dialogs/settings/SettingsDefaultFoldersRow.tsx`,
   and from Use as Default for…): each entry, where its new canvases go, Clear and Change. Change opens the default
-  folder picker, where My Work's top clears the default and a team's top cannot be chosen.
+  folder picker, where the own space's top clears the default and a team's top cannot be chosen.
 - **Deleting a default folder**: the confirmation names where the contents go and says which new canvases were
   saved there.
 

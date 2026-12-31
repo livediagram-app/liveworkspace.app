@@ -13,15 +13,15 @@ team: two teammates may send the same new sites to different places.
 
 ## Domain language
 
-| Term                 | Means                                                                                              |
-| -------------------- | -------------------------------------------------------------------------------------------------- |
-| **default folder**   | The folder a person's new sites of one key land in when no place is chosen.                        |
-| **default key**      | What a default is for: `<dimension>:<value>`, e.g. `mode:pages` (`PlacementDefaultKey`).           |
-| **creation intent**  | What a new site is made as, captured once when it is created: opens in and tab kind.               |
-| **opens in**         | The editor mode the site's first tab opens in (`EditorMode`).                                      |
-| **tab kind**         | What the first tab is (`TabKind`).                                                                 |
-| **explicit root**    | The root of My Work, chosen on purpose (the placement picker's root tile): a place like any other. |
-| **dangling default** | A default whose folder is gone, no longer the person's to see, or in a team the person has left.   |
+| Term                 | Means                                                                                                                                                                               |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **default folder**   | The folder a person's new sites of one key land in when no place is chosen.                                                                                                         |
+| **default key**      | What a default is for: `<dimension>:<value>`, e.g. `mode:pages` (`PlacementDefaultKey`).                                                                                            |
+| **creation intent**  | What a new site is made as, captured once when it is created: opens in and tab kind.                                                                                                |
+| **opens in**         | The editor mode the site's first tab opens in (`EditorMode`).                                                                                                                       |
+| **tab kind**         | What the first tab is (`TabKind`).                                                                                                                                                  |
+| **explicit root**    | The root of the person's [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md), chosen on purpose (the placement picker's root tile): a place like any other. |
+| **dangling default** | A default whose folder is gone, no longer the person's to see, or in a team the person has left.                                                                                    |
 
 - "Default" on its own is ambiguous here (default theme, default text size, the Default template); in
   specs and code say **default folder** or **placement default**.
@@ -87,28 +87,28 @@ never re-derived or rewritten afterwards:
 ## Duplicate
 
 - A Duplicate lands **beside its source**: the source's own team and folder, sent as an explicit
-  placement, the root of My Work included (as an explicit root). When the server refuses that
+  placement, the root of the person's own space included (as an explicit root). When the server refuses that
   place (a team the person is not in, someone else's personal folder), the Duplicate is filed at the
-  explicit root of My Work instead, saying so in its log.
+  explicit root of the person's own space instead, saying so in its log.
 - It records the **source's recorded intent** (`opensIn`, `tabKind`), unchanged;
   an unknown one stays unknown.
 - It is **never routed by a default**: its placement is always explicit.
 - The server copy (`POST /api/sites/:id/copy`) agrees: it carries the same two values, and
-  files the copy at the root of the copier's My Work, a place it chooses, never a default.
+  files the copy at the root of the copier's own space, a place it chooses, never a default.
 
 ## Precedence
 
 A create's place is decided in this order; the first that answers wins:
 
-1. **Explicit placement**: a folder, a team (its root included), or the explicit root of My
-   sites.
+1. **Explicit placement**: a folder, a team (its root included), or the explicit root of the
+   person's own space.
 2. **Mode default**: the default for `mode:<mode>`.
-3. **The root of My Work**.
+3. **The root of the person's own space**.
 
 - **An absent placement is no choice.** A create whose body names no `folderId` (the key absent) and
   no team, and that carries an intent, consults the defaults.
 - **An explicit root is a choice.** `folderId: null`, present in the body, is the root of the chosen
-  space, chosen on purpose; with no team it is the explicit root of My Work, and it always wins
+  space, chosen on purpose; with no team it is the explicit root of the person's own space, and it always wins
   over a default. ([Placement on create](folders.md#placement-on-create) names the wire shape.)
 - **`/new`** sends a `/new?folder=` / `?team=` context as an explicit placement. Every other create from
   `/new` sends no placement, so these defaults decide ([New sites](#new-designs)).
@@ -119,7 +119,7 @@ A create's place is decided in this order; the first that answers wins:
 - **A personal folder of the person**, or **a team folder of a team the person has joined**. Team
   membership is checked against the verified account id (a signed-in session or an API token) only,
   never a guest token, as for [Placement on create](folders.md#placement-on-create).
-- Not a space's root: the root of My Work is where a site lands with no default, and a
+- Not a space's root: the root of the person's own space is where a site lands with no default, and a
   team's root is reached by creating inside the team.
 - Setting a default checks the folder then: a folder that is missing, someone else's, or in a team
   the person has not joined is `folder_not_found` (the answer never reveals that someone else's
@@ -189,7 +189,7 @@ Each key has a label, the plural a sentence uses, and an icon, in list order:
     click elsewhere closes it.
 - **Team folders** offer it only to a signed-in, joined member: the folder menus of a team's
   library, and of the editor panel's team tree, are theirs alone. A guest never sees a team folder.
-- **My Work** carries the same submenu on its own menu (the sidebar's My Work row, and
+- **The own space** carries the same submenu on its own menu (its row in the sidebar, and
   the editor panel's): the root is where a site lands without a default, so there an entry is
   checked when its key has **no working default** (none, or a dangling one). Choosing an unchecked
   entry clears that key's default, sending those sites back to the root; a checked entry is
@@ -209,7 +209,7 @@ Each key has a label, the plural a sentence uses, and an icon, in list order:
   icons differ in shape, and the words are always there.
 - It takes space the row already holds after the name, so its appearance once the defaults load
   moves nothing on the row.
-- A dangling default marks nothing; the My Work row shows no marker.
+- A dangling default marks nothing; the own space's row shows no marker.
 
 ### New sites
 
@@ -217,12 +217,12 @@ Each key has a label, the plural a sentence uses, and an icon, in list order:
 
 - **No context, no placement.** A site made from `/new` without a `/new?folder=` or `?team=` context carries no
   placement, only its intent, so the server's [precedence](#precedence) files it: the default for its key, else the
-  root of My Work. A default the browser has not loaded yet is still honoured, as the server
+  root of the person's own space. A default the browser has not loaded yet is still honoured, as the server
   resolves it.
 - **A context is explicit.** A `/new?folder=` or `?team=` link files the site there, in livesites, ahead of
   any default.
 - **Where to change it.** Settings > Explorer > Default Folders ([Settings](#settings)), the folder menus' **Use as
-  Default for** and My Work's own menu. `/new` itself sets nothing.
+  Default for** and the own space's menu. `/new` itself sets nothing.
 - None of this applies to **Offline**: an offline site lands at its root, and only the person moves it into one of its local folders ([Non-goals](#non-goals)).
 
 ### Settings
@@ -232,7 +232,7 @@ Each key has a label, the plural a sentence uses, and an icon, in list order:
   ("Where each kind of new site is saved when you create it without choosing a place.") and the
   article's **Learn More**, said once rather than under every row.
 - A row names the entry, in the title case of every Settings label ("Pages Sites"), and beneath it where those sites go: the folder's name (a team folder adds its
-  team: "Logos · Design team", with a small folder mark), or **My Work** when there is
+  team: "Logos · Design team", with a small folder mark), or the own space's name (**Ada’s Space**, or **My Work** for a guest) when there is
   no default. Until the
   defaults and the folders have loaded it reads "Loading…"; if either cannot be read, "Couldn't
   load your default folders", with no buttons, never a guess.
@@ -241,7 +241,7 @@ Each key has a label, the plural a sentence uses, and an icon, in list order:
 - **A dangling default** reads "<folder> (deleted), using <place>", or "<folder> (no longer
   available), using <place>" for a team folder whose team is not among the reader's, where <place>
   is where those sites go instead: the next working default of the
-  [precedence](#precedence) for that entry, else My Work. A Clear is offered.
+  [precedence](#precedence) for that entry, else the own space, by its name. A Clear is offered.
   - The folder's name comes from this browser's memory of the names of the reader's default
     folders, kept while they were visible. When the browser never saw it, the row reads "A deleted
     folder, using <place>".
@@ -251,10 +251,10 @@ Each key has a label, the plural a sentence uses, and an icon, in list order:
 A dialog around the shared placement browser ([Folders](folders.md)), titled "Default folder for
 new <these>", opened by Settings' Change.
 
-- It opens with the key's current default selected, else the My Work root.
-- Choosing the **My Work root** clears the default. A team's root cannot be chosen: with it
+- It opens with the key's current default selected, else the own space's root.
+- Choosing the **own space's root** clears the default. A team's root cannot be chosen: with it
   selected, the dialog says "Choose a folder inside the team" and its button is unavailable.
-- Its button reads **Use this folder** (or **Use My Work** at the root), and is unavailable
+- Its button reads **Use this folder** (or **Use Ada’s Space**, the own space's name, at its root), and is unavailable
   until the selection differs from the current default.
 - It offers the inline New Folder tile, as the move picker does.
 
