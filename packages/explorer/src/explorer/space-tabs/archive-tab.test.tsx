@@ -93,6 +93,17 @@ describe('the Archive tab', () => {
     await waitFor(() => expect(tabEl()?.hidden).toBe(true));
   });
 
+  it('has the Trash’s Help button, on the article’s own part, and so has Archived', async () => {
+    const helpHref = (view: ExplorerView) =>
+      view.kind === 'archived' ? '/help/explorer/explorer-page/#archived' : undefined;
+    for (const view of [{ kind: 'archived', team: null }, { kind: 'archived' }] as const) {
+      page(view, createFakeIndex({ items: [put(1)] }), { helpHref });
+      const help = await screen.findByRole('link', { name: /Help/ });
+      expect(help.getAttribute('href')).toBe('/help/explorer/explorer-page/#archived');
+      cleanup();
+    }
+  });
+
   it('lands a link to an empty Archive on Files', async () => {
     const { onNavigate } = page(
       { kind: 'archived', team: 't1' },
@@ -194,6 +205,40 @@ describe('a space’s Archive', () => {
     expect(document.querySelector('[data-archive-cards]')).toBeTruthy();
   });
 
+  // Work Tracker 2080: where a Trash card has Restore.
+  it('has Bring Back on the card, for someone who may, in the space’s Archive and in Archived', async () => {
+    localStorage.setItem('liveworkspace:explorer-view-mode', 'card');
+    for (const view of [{ kind: 'archived', team: 't1' }, { kind: 'archived' }] as const) {
+      const index = createFakeIndex({
+        items: [put(1, { teamId: 't1' }), put(2, { teamId: 't1', access: 'view' })],
+      });
+      page(view, index);
+      const button = await screen.findByRole('button', { name: 'Bring Back Item 1' });
+      expect(button.closest('[data-item-card="item-1"]')).toBeTruthy();
+      expect(document.querySelector('[data-item-card="item-2"]')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Bring Back Item 2' })).toBeNull();
+      // Everything here is archived: the card doesn't say it again.
+      expect(document.querySelector('[data-file-mark="archived"]')).toBeNull();
+      fireEvent.click(button);
+      await waitFor(() =>
+        expect(index.calls.find((c) => c.method === 'updateItem')?.args).toEqual([
+          'item-1',
+          { folderId: null },
+        ]),
+      );
+      cleanup();
+    }
+  });
+
+  it('leaves Bring Back off a row, too, for someone who may not', async () => {
+    const index = createFakeIndex({
+      items: [put(1, { teamId: 't1' }), put(2, { teamId: 't1', access: 'view' })],
+    });
+    page({ kind: 'archived', team: 't1' }, index);
+    expect(await screen.findByRole('button', { name: 'Bring Back Item 1' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Bring Back Item 2' })).toBeNull();
+  });
+
   it('draws cards in Card, with Bring Back in their menu', async () => {
     localStorage.setItem('liveworkspace:explorer-view-mode', 'card');
     page({ kind: 'archived', team: 't1' }, createFakeIndex({ items: items() }));
@@ -224,5 +269,10 @@ it('keeps every old address, and names each file’s space where every space’s
     { kind: 'archived', team: 't1' },
     '/explorer/archived?team=t1',
   );
-  expect(screen.getByRole('button', { name: 'My Work · Archive' })).toBeTruthy();
+  const own = screen.getByRole('button', { name: 'My Work · Archive' });
+  // The space's name is the part a narrow card cuts; "Archive" never is.
+  const [, name, tail] = [...own.children];
+  expect([name!.textContent, tail!.textContent]).toEqual(['My Work', ' · Archive']);
+  expect(name!.classList.contains('truncate')).toBe(true);
+  expect(tail!.classList.contains('shrink-0')).toBe(true);
 });

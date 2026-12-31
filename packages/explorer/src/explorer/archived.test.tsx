@@ -1,7 +1,7 @@
 // Archived (liveworkspace/docs/specs/004-index/one-explorer.md "Archived" and "The sidebar"): More's rows, a space's
 // Library and what opens it, Move to Archived, the view, the closed card and its dialog, Change Folder's Archived space, Search's
 // badge, and the same for an item kept only in this browser.
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
 import { IndexError, type Folder } from '@liveworkspace/index-client';
@@ -13,6 +13,7 @@ import {
   setThisBrowserArchived,
   thisBrowserKey,
   writeThisBrowser,
+  writeThisBrowserStore,
   type ThisBrowserItem,
 } from '../this-browser';
 import type { ExplorerView } from '../views';
@@ -392,7 +393,8 @@ describe('Offline', () => {
     fireEvent.click(within(group).getByRole('button', { name: /^Local 1/ }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('“⁨Local 1⁩” is archived')).toBeTruthy();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Change Folder' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(within(group).getByRole('button', { name: 'Change Folder: Local 1' }));
     const move = await screen.findByRole('dialog', { name: 'Move to folder' });
     // Not signed in to sync here: Offline and Archived alone.
     expect(within(move).queryByRole('button', { name: /My Work/ })).toBeNull();
@@ -400,6 +402,38 @@ describe('Offline', () => {
     fireEvent.click(within(move).getByRole('button', { name: 'Move Here' }));
     expect(isThisBrowserArchived('liveplanner', 'local-1')).toBe(false);
     expect(await screen.findByText('Moved “⁨Local 1⁩” to Offline.')).toBeTruthy();
+  });
+
+  it('brings one back from its row, and from the dialog, to the root of Offline’s Files', async () => {
+    for (const from of ['row', 'dialog'] as const) {
+      const kept = local({ archivedAt: 9_000, folderId: 'f1' });
+      writeThisBrowserStore('liveplanner', {
+        items: [kept],
+        folders: [{ id: 'f1', name: 'Trips', parentId: null, createdAt: 1, updatedAt: 1 }],
+      });
+      page(createFakeIndex(), { kind: 'archived' }, { items: [kept] });
+      const group = await screen.findByRole('region', { name: 'Offline' });
+      if (from === 'row')
+        fireEvent.click(within(group).getByRole('button', { name: 'Bring Back Local 1' }));
+      else {
+        fireEvent.click(within(group).getByRole('button', { name: /^Local 1/ }));
+        const dialog = await screen.findByRole('dialog');
+        expect(within(dialog).getByText(/Bring it back to Offline to work on it/)).toBeTruthy();
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Bring Back' }));
+      }
+      expect(await screen.findByText('Moved “⁨Local 1⁩” to Offline.')).toBeTruthy();
+      const [now] = readThisBrowser('liveplanner');
+      expect([now!.archivedAt ?? null, now!.folderId ?? null]).toEqual([null, null]);
+      cleanup();
+    }
+    // One that isn't here any more, or that this browser won't write: said, nothing changed.
+    page(
+      createFakeIndex(),
+      { kind: 'archived' },
+      { items: [local({ id: 'gone', archivedAt: 9 })] },
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Bring Back Local 1' }));
+    expect(await screen.findByText(/storage is full or blocked/)).toBeTruthy();
   });
 
   it('renames one archived here in the app’s store and the list, without opening it', async () => {

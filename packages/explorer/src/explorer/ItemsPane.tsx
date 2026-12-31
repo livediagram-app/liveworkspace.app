@@ -36,7 +36,12 @@ import { LensIssues } from './LensIssues';
 import { LensAnnouncer } from './LensAnnouncer';
 import { ArchivedIntro, ArchivePane, DetailsView, TrashPane } from './lazy-panes';
 import { useLensContext } from './SearchField';
-import { ThisBrowserArchivedGroup, useThisBrowserArchived } from './ArchivedThisBrowser';
+import {
+  OfflineUnread,
+  ThisBrowserArchivedGroup,
+  useThisBrowserArchived,
+} from './ArchivedThisBrowser';
+import { useHostExtras } from './host';
 import { useArchivedAsk } from './useArchivedAsk';
 import { ListView } from './ListView';
 import { SharedList } from './SharedList';
@@ -132,7 +137,12 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   // A lensed scope lists its subfolders' items too, so each names its folder.
   const showFolder = lensOn || ['recent', 'search', 'shared', 'archived'].includes(view.kind);
   const showOwner = view.kind === 'recent' || view.kind === 'search';
-  const options = useMemo<RowOptions>(() => ({ showFolder, showOwner }), [showFolder, showOwner]);
+  // More's Archived is every space's Archive at once: its cards have Bring Back as theirs do (ArchivePane).
+  const bringBack = view.kind === 'archived';
+  const options = useMemo<RowOptions>(
+    () => ({ showFolder, showOwner, bringBack }),
+    [showFolder, showOwner, bringBack],
+  );
 
   // A team the person is not in (gone, left, never joined): its not-found card stands alone, with no filters, layout
   // toggle or Create, since nothing can be made or found there.
@@ -153,7 +163,10 @@ export function ItemsPane({ view }: { view: ItemsView }) {
       : undefined;
   const createItem = place && !teamGone ? createAt(onCreate, place) : undefined;
 
-  // More's Archived also lists what this browser archived (its own group below); only both empty is empty.
+  // More's Archived also lists what is archived Offline (its own group below); only both empty is empty, and only once
+  // Offline's has been read.
+  const { thisBrowser } = useHostExtras();
+  const localUnknown = Boolean(thisBrowser?.reading || thisBrowser?.retry);
   const localArchived = useThisBrowserArchived();
   const archivedView = view.kind === 'archived' && shelfTeam === undefined;
   useArchivedAsk(archivedView, state.items, localArchived, state.loading);
@@ -161,7 +174,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     !state.loading &&
     state.items.length === 0 &&
     folderRows.length === 0 &&
-    !(archivedView && localArchived.length > 0);
+    !(archivedView && (localArchived.length > 0 || localUnknown));
 
   // The folder on screen, told to the host once its list is in (FolderShown).
   const { onFolderShown } = ctx;
@@ -475,7 +488,10 @@ export function ItemsPane({ view }: { view: ItemsView }) {
           words={words}
         />
       ) : null}
-      {archivedView && !state.loading && !state.error && !empty ? (
+      {archivedView &&
+      !state.loading &&
+      !state.error &&
+      state.items.length + localArchived.length > 0 ? (
         <ArchivedIntro
           words={words}
           count={state.items.length + localArchived.length}
@@ -485,7 +501,10 @@ export function ItemsPane({ view }: { view: ItemsView }) {
       {body}
       {/* Kept in this browser, so it shows even when the account's list can't load (offline). */}
       {archivedView && !state.loading ? (
-        <ThisBrowserArchivedGroup first={!state.error && state.items.length === 0} />
+        <>
+          <ThisBrowserArchivedGroup first={!state.error && state.items.length === 0} />
+          <OfflineUnread className="mt-6" />
+        </>
       ) : null}
       {state.moreFailed && !state.error ? (
         <MoreFailed onRetry={state.retryMore} loading={state.loadingMore} />

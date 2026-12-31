@@ -357,7 +357,7 @@ export function ExplorerShell() {
   // Offline: this origin can't read what an app keeps in its own storage, so the pointers the apps send
   // (one-explorer.md "Offline on liveworkspace.app").
   const pointers = useOfflinePointers(client, viewerId);
-  const thisBrowser = useExplorerThisBrowser(signedIn, pointers.items);
+  const thisBrowser = useExplorerThisBrowser(signedIn, pointers);
 
   // An editor's door from an open item: the place that holds it, then the item marked there (useItemArrival).
   const viewer = useMemo(

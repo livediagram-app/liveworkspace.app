@@ -1,7 +1,7 @@
 'use client';
 
 // Offline's row in the sidebar's Spaces group (one-explorer.md "Offline, a Space"): after My Work and the
-// teams, shown while this browser holds a live item, a local folder or something in its Trash (or while its view is
+// teams, shown while this browser holds a live item, a local folder or something in its Trash or Archive (or its list couldn't be read, or while its view is
 // open, so the highlight never vanishes), with the count of live items, then its folders below it, nested as My
 // Work's are, and its Library with its Trash. Each row takes a Offline item dropped on it (the root, or that folder),
 // carries its menu and renames in place.
@@ -30,7 +30,7 @@ export function ThisBrowserSpaceRow({
   rename: Rename;
 }) {
   const { view, navigate, expansion } = useExplorer();
-  const { live, folders, holds, trashed, readable } = useThisBrowserSpace();
+  const { live, folders, holds, putAway, readable } = useThisBrowserSpace();
   // The pointers on liveworkspace.app (one-explorer.md "Offline on liveworkspace.app"): the row leads to Offline,
   // with no menu, folders or drops of its own (the folders are the app's).
   const elsewhere = Boolean(useHostExtras().thisBrowser?.elsewhere);
@@ -48,7 +48,7 @@ export function ThisBrowserSpaceRow({
     if (onView && path) expansion.expand(...path.split('\n'));
   }, [onView, path, expansion]);
   const spaceOpen = expanded.has(LOCAL_ROW_KEY);
-  if (!readable || (!holds && trashed === 0 && !onView && !onTrash)) return null;
+  if (!readable || (!holds && !putAway && !onView && !onTrash)) return null;
   const roots = elsewhere ? [] : localChildren(folders, null);
   return (
     <SidebarRow

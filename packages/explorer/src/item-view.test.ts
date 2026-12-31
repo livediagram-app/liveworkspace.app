@@ -81,6 +81,11 @@ describe('viewOfLocalItem', () => {
   it('opens Offline at the local folder, or its root', () => {
     expect(viewOfLocalItem({ folderId: 'lf' })).toEqual({ kind: 'offline', folder: 'lf' });
     expect(viewOfLocalItem({})).toEqual({ kind: 'offline' });
+    // Archived, its Archive, whatever folder it was in.
+    expect(viewOfLocalItem({ folderId: 'lf', archivedAt: 5 })).toEqual({
+      kind: 'archived',
+      offline: true,
+    });
   });
 });
 

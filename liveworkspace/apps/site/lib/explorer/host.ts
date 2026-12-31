@@ -143,13 +143,15 @@ const VIEW_HELP: Partial<Record<ExplorerView['kind'], string>> = {
   recent: 'explorer/recent',
   shared: 'explorer/shared-with-you',
   inbox: 'explorer/activity',
+  archived: 'explorer/explorer-page#archived',
   trash: 'account-and-data/trash',
   search: 'explorer/filters',
 };
 export function helpHrefFor(app: App): HelpHref {
   return (view) => {
-    const slug = VIEW_HELP[view.kind];
-    return slug ? `${appUrl(app)}/help/${slug}/` : undefined;
+    // A view that is a part of an article opens at it (`#`).
+    const [slug, part] = VIEW_HELP[view.kind]?.split('#') ?? [];
+    return slug ? `${appUrl(app)}/help/${slug}/${part ? `#${part}` : ''}` : undefined;
   };
 }
 

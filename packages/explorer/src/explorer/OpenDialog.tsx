@@ -28,6 +28,7 @@ import {
   setThisBrowserArchived,
   THIS_BROWSER_REFUSED,
   thisBrowserDeleteCopy,
+  type ThisBrowserItem,
 } from '../this-browser';
 import { MoveFolderDialog } from './MoveFolderDialog';
 import { LocalSpaceDialog } from './this-browser-space/LocalDialogs';
@@ -39,6 +40,7 @@ import type { ShareTelemetry } from '../dialogs/share/types';
 import type { ExplorerView } from '../views';
 import { useExplorer, type DialogTarget } from './context';
 import { BrowserIcon, useHostExtras } from './host';
+import { useBringBackLocal } from './ThisBrowserItemMenu';
 import { SIDEBAR_LABELS } from '../views';
 import { useTeams } from '../teams/context';
 import { quoted } from '../quoted';
@@ -113,7 +115,13 @@ export function OpenDialog() {
     itemHref,
   } = ctx;
   const { thisBrowser } = useHostExtras();
+  const bringBackLocal = useBringBackLocal();
   const close = () => openDialog(null);
+  // An Offline item's own app's kind: liveworkspace.app lists every app's.
+  const localKind = (item: ThisBrowserItem) => {
+    const own = thisBrowser?.appOf?.(item);
+    return own ? kindWords(own) : ctx.kind;
+  };
 
   const personal = useMemo(
     () => folders.folders.filter((f) => f.teamId === null).map(pick),
@@ -180,14 +188,14 @@ export function OpenDialog() {
           // The item's own kind: the lists hold every app's, and an archived canvas isn't a plan.
           {...archivedCopy(
             item.title,
-            dialog.kind === 'archived' ? kindWords(dialog.item.app).lowerOne : ctx.kind.lowerOne,
+            (dialog.kind === 'archived' ? kindWords(dialog.item.app) : localKind(dialog.item))
+              .lowerOne,
             dialog.kind === 'archived-local',
           )}
           onCancel={close}
           onConfirm={() => {
-            if (dialog.kind === 'archived-local')
-              return openDialog({ kind: 'move-local', item: dialog.item });
             close();
+            if (dialog.kind === 'archived-local') return bringBackLocal(dialog.item);
             void actions.bringBack(ctx.overlay.apply(dialog.item));
           }}
         />
@@ -343,7 +351,7 @@ export function OpenDialog() {
       return (
         <ConfirmDialog
           open
-          {...thisBrowserDeleteCopy(ctx.kind.lowerOne, item.title)}
+          {...thisBrowserDeleteCopy(localKind(item).lowerOne, item.title)}
           onCancel={close}
           onConfirm={() => {
             close();

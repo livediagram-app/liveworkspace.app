@@ -19,6 +19,7 @@ import {
 import type { App } from '@liveworkspace/index-client';
 import { BrandGlyph } from '@liveworkspace/brand';
 import type { ShownItem } from '../data/overlay';
+import { canBringBackItem } from '@liveworkspace/api-schema/archive-rules';
 import { useItemDrag } from '../drag/drag';
 import { InlineRenameInput } from '../ui/InlineRenameInput';
 import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
@@ -229,24 +230,26 @@ function MarkCapsule({ marks }: { marks: readonly FileMark[] }) {
 // How many marks a row shows before "+N": four on a desktop card, two on a phone or a compact one.
 const SHOWN = { card: 4, phone: 2, compact: 2 } as const;
 
-/** The coin row: the app, then the marks ("+N" past the room), then Restore for a deleted item. */
+/** The coin row: the app, then the marks ("+N" past the room), then the way back: Restore for a deleted item, Bring Back
+ *  for one in the Archive. */
 function CoinRow({
   item,
   marks,
   compact,
-  onRestore,
+  capsule,
+  back,
   extra,
 }: {
   item: ShownItem;
   marks: readonly FileMark[];
   compact: boolean;
-  onRestore: (() => void) | null;
+  // On a phone the marks are on the preview's capsule, not here.
+  capsule: boolean;
+  back: { verb: 'Restore' | 'Bring Back'; run: () => void } | null;
   // The host's mark beside the time (renderItemMark's 'time').
   extra?: ReactNode;
 }) {
   const shown = compact ? SHOWN.compact : SHOWN.card;
-  // On a phone, more than two marks leave the row for the capsule.
-  const capsule = !compact && marks.length > SHOWN.phone;
   const more = marks.length - Math.min(marks.length, shown);
   return (
     <div
@@ -267,15 +270,15 @@ function CoinRow({
       ) : null}
       {extra}
       <span className="flex-1" />
-      {onRestore ? (
+      {back ? (
         <button
           type="button"
-          onClick={onRestore}
-          aria-label={`Restore ${item.title || 'Untitled'}`}
-          className="mr-1.5 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 text-xs font-semibold text-[#17153a] transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+          onClick={back.run}
+          aria-label={`${back.verb} ${item.title || 'Untitled'}`}
+          className="mr-1.5 inline-flex shrink-0 whitespace-nowrap max-sm:mr-0 h-7 cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 text-xs font-semibold text-[#17153a] transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
         >
           <RestoreIcon size={13} />
-          <span className="text-optical-line">Restore</span>
+          <span className="text-optical-line">{back.verb}</span>
         </button>
       ) : null}
     </div>
@@ -298,8 +301,20 @@ export const FileCard = memo(function FileCard({
   const menu = useRowMenu({ disabled: renaming });
   const drag = useItemDrag(item, renaming);
   const title = item.title || 'Untitled';
-  const { marks, line } = useFileFacts(item);
+  const { marks: facts, line } = useFileFacts(item);
   const trashed = item.trashedAt !== null;
+  const back = trashed
+    ? { verb: 'Restore' as const, run: () => void actions.restore(item) }
+    : options.bringBack && canBringBackItem(item)
+      ? { verb: 'Bring Back' as const, run: () => void actions.bringBack(item) }
+      : null;
+  // Where everything listed is archived, the Archived mark says nothing.
+  const marks = useMemo(
+    () => (options.bringBack ? facts.filter((m) => m.key !== 'archived') : facts),
+    [facts, options.bringBack],
+  );
+  // On a phone, more than two marks leave the coin row for the capsule; beside Bring Back, any do.
+  const capsule = marks.length > (back?.verb === 'Bring Back' ? 0 : SHOWN.phone);
   const ownerWords = useOwnerLabel(item, options.showOwner === true);
   const owner = options.showOwner ? ownerWords : null;
   return (
@@ -332,7 +347,7 @@ export const FileCard = memo(function FileCard({
       over={
         <>
           {line ? <PreviewFaces line={line} /> : null}
-          {marks.length > SHOWN.phone ? <MarkCapsule marks={marks} /> : null}
+          {capsule ? <MarkCapsule marks={marks} /> : null}
         </>
       }
       pocket={
@@ -399,9 +414,7 @@ export const FileCard = memo(function FileCard({
           ) : null}
           {(options.showFolder && bits.place) || owner ? (
             <span className="pointer-events-auto flex min-w-0 items-center gap-1 text-[11.5px] leading-4 text-slate-600 dark:text-slate-300">
-              {options.showFolder && bits.place ? (
-                <FolderChip label={bits.place.label} onOpen={bits.place.open} />
-              ) : null}
+              {options.showFolder && bits.place ? <FolderChip {...bits.place} /> : null}
               {owner ? (
                 <span data-file-owner="" className="min-w-0 truncate">
                   {options.showFolder && bits.place ? `· ${owner}` : owner}
@@ -413,7 +426,8 @@ export const FileCard = memo(function FileCard({
             item={item}
             marks={marks}
             compact={false}
-            onRestore={trashed ? () => void actions.restore(item) : null}
+            capsule={capsule}
+            back={back}
             extra={renderItemMark?.(item, 'time')}
           />
         </>

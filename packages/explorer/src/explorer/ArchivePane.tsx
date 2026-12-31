@@ -3,11 +3,12 @@
 // One space's Archive (one-explorer.md "Archived"), drawn as its Trash is (TrashPane.tsx): the band saying what the
 // Archive is for and how many it holds, then the archived files as one card under the space's header. In List each row is
 // the file's picture, its name and when it was archived, Bring Back, and its menu (Rename, Change Folder, Delete); in
-// Card, the file card, whose menu holds Bring Back. Nothing here opens: a name says the file is archived and offers to
+// Card, the file card, with Bring Back on it where a Trash card has Restore. Nothing here opens: a name says the file is archived and offers to
 // bring it back. The list is the view's own paged list, so nothing more is fetched. Offline's Archive lists what this
 // browser archived.
 
 import { memo, useCallback, useMemo, useRef } from 'react';
+import { canBringBackItem } from '@liveworkspace/api-schema/archive-rules';
 import { Button } from '@liveworkspace/ui';
 import { DAY_MONTH } from '@liveworkspace/ui/date-format';
 import type { ShownItem } from '../data/overlay';
@@ -25,10 +26,15 @@ import { InlineRenameInput } from '../ui/InlineRenameInput';
 import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
 import { rowKeys, useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
 import { firstControl, useFocusHandOver } from '../ui/useFocusHandOver';
-import { ThisBrowserArchivedGroup, useThisBrowserArchived } from './ArchivedThisBrowser';
+import {
+  OfflineUnread,
+  ThisBrowserArchivedGroup,
+  useThisBrowserArchived,
+} from './ArchivedThisBrowser';
 import { AppMark, OnlyYou } from './badges';
 import { useExplorer } from './context';
-import { EmptyPane } from './EmptyPane';
+import { EmptyPane, SkeletonRows } from './EmptyPane';
+import { useHostExtras } from './host';
 import { FileCard } from './FileCard';
 import { ItemMenu } from './menus';
 import { PaneHeader } from './PaneHeader';
@@ -83,15 +89,17 @@ const ArchiveRow = memo(function ArchiveRow({
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-1 max-sm:ml-12">
-        <Button
-          variant="secondary"
-          size="xs"
-          aria-label={`Bring Back ${name}`}
-          onClick={() => onBringBack(item)}
-        >
-          <RestoreIcon />
-          Bring Back
-        </Button>
+        {canBringBackItem(item) ? (
+          <Button
+            variant="secondary"
+            size="xs"
+            aria-label={`Bring Back ${name}`}
+            onClick={() => onBringBack(item)}
+          >
+            <RestoreIcon />
+            Bring Back
+          </Button>
+        ) : null}
         <EllipsisTriggerButton {...menu.triggerProps} label={`Menu for ${name}`} />
       </div>
       {menu.open ? (
@@ -102,7 +110,7 @@ const ArchiveRow = memo(function ArchiveRow({
 });
 
 // A card here names no place or owner: it is in its space's Archive.
-const CARD_OPTIONS = { showFolder: false, showOwner: false, showAlone: true };
+const CARD_OPTIONS = { showFolder: false, showOwner: false, showAlone: true, bringBack: true };
 
 export function ArchivePane({
   team,
@@ -206,11 +214,16 @@ export function ArchivePane({
 /** Offline's Archive (`/explorer/archived?space=offline`): what was archived in this browser alone. */
 export function OfflineArchivePane() {
   const { words } = useExplorer();
+  const { thisBrowser } = useHostExtras();
   const archived = useThisBrowserArchived();
   return (
     <div data-explorer-view="archived" data-space="offline">
       <PaneHeader />
-      {archived.length === 0 ? (
+      {thisBrowser?.retry ? (
+        <OfflineUnread />
+      ) : thisBrowser?.reading ? (
+        <SkeletonRows />
+      ) : archived.length === 0 ? (
         <EmptyPane view={{ kind: 'archived', offline: true }} words={words} />
       ) : (
         <>

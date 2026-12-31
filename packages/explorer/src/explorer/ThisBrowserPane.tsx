@@ -14,7 +14,7 @@ import {
 } from '../this-browser';
 import { CARD_GRID, LIST_CARD, MUTED } from '../ui/classes';
 import { rowKeys, useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
-import { EMPTY_QUIET_LINK, EmptyPane } from './EmptyPane';
+import { EMPTY_QUIET_LINK, EmptyPane, SkeletonRows } from './EmptyPane';
 import { useExplorer } from './context';
 import { PaneHeader, type Crumb } from './PaneHeader';
 import { parseLens } from '../lens';
@@ -29,7 +29,7 @@ import { itemsByFolder, narrowLocalFolders, narrowThisBrowser } from './this-bro
 import { ChangedAgo } from './ThisBrowserItemMenu';
 import { NO_ITEMS, useThisBrowserFolders } from './this-browser-store';
 import { SPACE_TAB_LABELS } from './space-tabs/space';
-import { useThisBrowserArchived } from './ArchivedThisBrowser';
+import { OfflineUnread, useThisBrowserArchived } from './ArchivedThisBrowser';
 import { useArchivedAsk } from './useArchivedAsk';
 import { LocalRow, useThisBrowserItems, type ThisBrowserHost } from './ThisBrowser';
 
@@ -133,6 +133,10 @@ export function ThisBrowserPane({
           words={words}
           onClear={() => navigate(withLens(view, ''), { replace: true })}
         />
+      ) : host?.retry ? (
+        <OfflineUnread />
+      ) : host?.reading ? (
+        <SkeletonRows />
       ) : spaceEmpty && !open ? (
         <SpaceEmpty onCreate={createItem} onCreateFolder={createFolder} />
       ) : !holdsHere && open ? (

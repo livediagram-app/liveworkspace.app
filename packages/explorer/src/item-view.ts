@@ -39,8 +39,11 @@ export function viewOfItem(item: Placed, viewer: ItemViewer): ExplorerView {
   return item.folderId ? { kind: 'folder', id: item.folderId } : { kind: 'all' };
 }
 
-/** The view that holds an item kept only in this browser: Offline, at its local folder. */
-export function viewOfLocalItem(item: Pick<ThisBrowserItem, 'folderId'>): ExplorerView {
+/** The view that holds an item kept only in this browser: Offline's Archive, or Offline at its local folder. */
+export function viewOfLocalItem(
+  item: Pick<ThisBrowserItem, 'folderId' | 'archivedAt'>,
+): ExplorerView {
+  if (item.archivedAt) return { kind: 'archived', offline: true };
   return item.folderId ? { kind: 'offline', folder: item.folderId } : { kind: 'offline' };
 }
 

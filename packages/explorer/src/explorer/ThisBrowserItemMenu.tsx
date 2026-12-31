@@ -6,6 +6,7 @@
 
 import { useCallback, useState } from 'react';
 import {
+  bringBackThisBrowserItem,
   setThisBrowserArchived,
   THIS_BROWSER_REFUSED,
   BROWSER_STORAGE_COPY,
@@ -63,6 +64,26 @@ export function useArchiveLocal(): (item: ThisBrowserItem) => void {
       toast.show(`Moved ${quoted(item.title || 'Untitled')} to Archived.`, { tone: 'success' });
     },
     [app, toast, hostArchived, hosted],
+  );
+}
+
+/** Bring Back for one in Offline's Archive: to the root of Offline's Files in this browser, or the host's own `bringBack`
+ *  (the app's action page). */
+export function useBringBackLocal(): (item: ThisBrowserItem) => void {
+  const { app, toast } = useExplorer();
+  const hosted = useHostExtras().thisBrowser?.bringBack;
+  return useCallback(
+    (item: ThisBrowserItem) => {
+      if (hosted) return hosted(item);
+      if (!bringBackThisBrowserItem(app, item.id)) {
+        toast.error(THIS_BROWSER_REFUSED);
+        return;
+      }
+      toast.show(`Moved ${quoted(item.title || 'Untitled')} to ${BROWSER_STORAGE_COPY.label}.`, {
+        tone: 'success',
+      });
+    },
+    [app, toast, hosted],
   );
 }
 

@@ -45,9 +45,14 @@ export type RowOptions = {
   showOwner?: boolean;
   // "Only you can see it" on a card, where the list is one space's Archive (ArchivePane).
   showAlone?: boolean;
+  // Bring Back on the card of one the person may bring back: a space's Archive, and Archived.
+  bringBack?: boolean;
 };
 
-type ItemPlace = { label: string; open: () => void };
+// `tail`: the end of the label a narrow chip never cuts ("· Archive": the space's name gives way to it).
+type ItemPlace = { label: string; tail?: string; open: () => void };
+
+const ARCHIVE_TAIL = ` · ${SPACE_TAB_LABELS.archive}`;
 
 /** Who a row's Owner cell names: the team for a team item, "Shared with you" for one reached through a link or
  * owned by someone else, otherwise "You". The index keeps no names, so a sharer is not named. */
@@ -85,7 +90,7 @@ export function useItemBits(item: ShownItem) {
   const placeLabel = item.sharedVia
     ? null
     : archived
-      ? `${item.teamId ? (teamName(item.teamId) ?? 'Team') : SIDEBAR_LABELS.myWork} · ${SPACE_TAB_LABELS.archive}`
+      ? `${item.teamId ? (teamName(item.teamId) ?? 'Team') : SIDEBAR_LABELS.myWork}${ARCHIVE_TAIL}`
       : folder
         ? folder.name
         : item.folderId
@@ -106,8 +111,9 @@ export function useItemBits(item: ShownItem) {
     else navigate(placeTeam ? { kind: 'team', id: placeTeam, tab: 'files' } : { kind: 'all' });
   }, [navigate, placeFolderId, placeTeam, archived]);
   const place: ItemPlace | null = useMemo(
-    () => (placeLabel ? { label: placeLabel, open } : null),
-    [placeLabel, open],
+    () =>
+      placeLabel ? { label: placeLabel, ...(archived ? { tail: ARCHIVE_TAIL } : {}), open } : null,
+    [placeLabel, archived, open],
   );
   const commitRename = useCallback(
     (title: string) => {
@@ -177,7 +183,7 @@ export const ItemRow = memo(function ItemRow({
         ) : null}
         {options.showFolder && bits.place ? (
           <span className="hidden shrink-0 sm:inline-flex">
-            <FolderChip label={bits.place.label} onOpen={bits.place.open} />
+            <FolderChip {...bits.place} />
           </span>
         ) : null}
       </span>

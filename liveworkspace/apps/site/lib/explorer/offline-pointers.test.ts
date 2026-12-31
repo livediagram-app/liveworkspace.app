@@ -3,7 +3,7 @@
 // @vitest-environment jsdom
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { ListedOfflinePointer } from '@liveworkspace/index-client';
+import { IndexError, type ListedOfflinePointer } from '@liveworkspace/index-client';
 import { useOfflinePointers } from './offline-pointers';
 
 const p = (id: string): ListedOfflinePointer => ({
@@ -24,7 +24,7 @@ describe('useOfflinePointers', () => {
   it('reads nothing until the person is known', () => {
     const client = { listOfflinePointers: vi.fn() };
     const { result } = renderHook(() => useOfflinePointers(client, null));
-    expect(result.current).toEqual({ items: [], loaded: false });
+    expect(result.current).toEqual({ items: [], archived: [], loaded: false });
     expect(client.listOfflinePointers).not.toHaveBeenCalled();
   });
 
@@ -48,7 +48,7 @@ describe('useOfflinePointers', () => {
     rerender({ who: 'user_1' });
     await waitFor(() => expect(result.current.items).toEqual([p('c')]));
     rerender({ who: null });
-    expect(result.current).toEqual({ items: [], loaded: false });
+    expect(result.current).toEqual({ items: [], archived: [], loaded: false });
   });
 
   it('asks once at a time', async () => {
@@ -65,7 +65,7 @@ describe('useOfflinePointers', () => {
     expect(result.current.loaded).toBe(true);
   });
 
-  it('shows nothing when the read fails, and keeps what it had on a later failure', async () => {
+  it('says a failed read can be asked again, and keeps what it had on a later failure', async () => {
     const client = {
       listOfflinePointers: vi
         .fn()
@@ -75,11 +75,36 @@ describe('useOfflinePointers', () => {
     };
     const { result } = renderHook(() => useOfflinePointers(client, 'guest_1'));
     await waitFor(() => expect(result.current).toMatchObject({ items: [], loaded: true }));
-    act(() => showing('visible'));
+    act(() => result.current.retry!());
     await waitFor(() => expect(result.current.items).toEqual([p('a')]));
+    expect(result.current.retry).toBeUndefined();
     act(() => showing('visible'));
     await waitFor(() => expect(client.listOfflinePointers).toHaveBeenCalledTimes(3));
     expect(result.current.items).toEqual([p('a')]);
+  });
+
+  it('reads the archived ones, none from an index that doesn’t say', async () => {
+    const client = {
+      listOfflinePointers: vi
+        .fn()
+        .mockResolvedValueOnce({ items: [p('a')] })
+        .mockResolvedValue({ items: [], archived: [p('a')] }),
+    };
+    const { result } = renderHook(() => useOfflinePointers(client, 'guest_1'));
+    await waitFor(() => expect(result.current.items).toEqual([p('a')]));
+    expect(result.current.archived).toEqual([]);
+    act(() => showing('visible'));
+    await waitFor(() => expect(result.current.archived).toEqual([p('a')]));
+    expect(result.current.items).toEqual([]);
+  });
+
+  it('takes a refusal as an answer: nothing listed, nothing to ask again', async () => {
+    const client = {
+      listOfflinePointers: vi.fn().mockRejectedValue(new IndexError(403, 'forbidden')),
+    };
+    const { result } = renderHook(() => useOfflinePointers(client, 'user_1'));
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    expect(result.current.retry).toBeUndefined();
   });
 
   it('drops an answer that comes after the page let go', async () => {
