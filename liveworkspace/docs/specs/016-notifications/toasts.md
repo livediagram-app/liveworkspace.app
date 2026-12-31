@@ -295,8 +295,13 @@ chrome/bar-gaps`) checks every editor's cluster, the Explorer's bottom bar and t
   room for, its margin past the screen's edge) aligns the stack 16px in from the screen's left, and never inside a
   notch, so a toast's start is never cut off (browser sweep, 2026-12-11: liveknowledge's "Saved" toast lost its first
   word at 844 x 390). On a phone it changes nothing.
-- **Stacking order.** Toasts sit at the top of the stacking ladder (`--z-toast`), over dialogs, so a failure shows even
-  while a dialog is open; a standing info or success toast waits, undrawn, until the dialog closes.
+- **Stacking order.** Toasts sit over dialogs and everything on the page (`--z-toast`), so a failure shows even
+  while a dialog is open; a standing info or success toast waits, undrawn, until the dialog closes. **Only menus stand
+  over toasts** (`--z-menu`; owner, Work Tracker 2088: "It should appear on top of toasts"): a right-click or ⋯ menu, its
+  submenus, the Create menu and an editor's menus, so every item can be pressed, and a toast that arrives while one is
+  open stays behind it. What a menu opens in place stands over the menu: a submenu or a picker, then a confirmation, then
+  a hint. A dialog opened from a menu closes the menu first. A menu drawn in place in its bar (a site header's
+  account menu, the zoom levels), not over the page, keeps the bar's place.
 - **One stack per page.** A page has one toast stack and one list: the Explorer panel inside an editor raises its
   toasts into the editor's stack, never a second one.
 

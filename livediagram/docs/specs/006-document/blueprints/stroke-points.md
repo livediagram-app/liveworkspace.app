@@ -222,7 +222,7 @@ fields from the type and compiling every workspace, plus the untyped entry point
 | MCP server          | `packages/document/src/element-normalise.ts`, `tools.ts`                             | `normaliseElement` migrates; `mergeElementUpdate` lets new points replace the block |
 | Drive import door   | `apps/api/src/document-room/document-file.ts`                                        | unchanged: imports create through the api                                           |
 | Templates           | `packages/templates/src/template-builders-sailboat.ts`, `template-sailboat-scene.ts` | unchanged: `createFreehand`                                                         |
-| Shape recognition   | `apps/editor/lib/recognition-preview.ts`, `recogniseBoardStroke`                     | unchanged: reads the live stroke, not an element                                    |
+| Shape recognition   | `../packages/workbench/src/lib/recognition-preview.ts`, `recogniseBoardStroke`       | unchanged: reads the live stroke, not an element                                    |
 | Polygon tool        | `useCanvasPolygonGesture.ts`                                                         | unchanged: `createFreehand`                                                         |
 | Highlighter, pencil | `commit-freehand.ts`                                                                 | unchanged: `createFreehand`                                                         |
 | Path tool           | `PathElement.nodes`                                                                  | not a freehand: out of scope                                                        |

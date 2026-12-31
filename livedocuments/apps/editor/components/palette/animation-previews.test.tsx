@@ -10,7 +10,7 @@ import {
   RATING_ANIMS,
   type AnimationSetId,
 } from '@livedocuments/document';
-import { ANIMATION_CLASS_PREFIX } from '@/lib/animation-classes';
+import { ANIMATION_CLASS_PREFIX } from '@liveworkspace/document-editor/lib/animation-classes';
 import { AnimationSetPreview, previewFrame } from './animation-set-previews';
 import {
   ArrowFlowPreview,

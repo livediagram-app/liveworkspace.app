@@ -21,7 +21,7 @@ function store(first: Item[] | null) {
     orderPins: () => hold('order'),
     listPins: () => hold('list'),
   } as unknown as IndexClient;
-  const toast = { show: vi.fn(), error: vi.fn() } as never;
+  const toast = { show: vi.fn(), error: vi.fn() };
   const wrapper = ({ children }: { children: ReactNode }) => (
     <PinsProvider client={client} toast={toast}>
       {children}
@@ -29,7 +29,7 @@ function store(first: Item[] | null) {
   );
   const { result } = renderHook(() => usePins(), { wrapper });
   if (first) act(() => result.current.seed(first));
-  return { calls, pins: () => result.current };
+  return { calls, toast, pins: () => result.current };
 }
 
 describe('usePins', () => {
@@ -72,5 +72,37 @@ describe('usePins', () => {
     await act(async () => calls['list']!.ok({ pins: [a, b] }));
     await act(async () => calls[`pin ${c.id}`]!.ok());
     expect(pins().ids).toEqual([a.id, b.id, c.id]);
+  });
+
+  // Work Tracker 2086: with Pinned taken off Home nothing on screen would show a new pin.
+  it('says where to see a pin made while Pinned is off Home, and nothing while it is on', async () => {
+    const { calls, pins, toast } = store([]);
+    act(() => pins().pin(a));
+    await act(async () => calls[`pin ${a.id}`]!.ok());
+    expect(toast.show).not.toHaveBeenCalled();
+    const add = vi.fn();
+    act(() => pins().tellHome({ shown: false, add }));
+    act(() => pins().pin(b));
+    // Only once the index has it.
+    expect(toast.show).not.toHaveBeenCalled();
+    await act(async () => calls[`pin ${b.id}`]!.ok());
+    expect(toast.show).toHaveBeenLastCalledWith(`Pinned ${b.title}. Pinned isn’t on your Home.`, {
+      action: { label: 'Add Pinned', run: add },
+    });
+    act(() => pins().replace(c, b.id));
+    await act(async () => calls[`pin ${c.id}`]!.ok());
+    expect(toast.show).toHaveBeenCalledTimes(2);
+  });
+
+  it('learns it from the index away from Home, where there is no Home to put it on', async () => {
+    const { calls, pins, toast } = store(null);
+    act(() => pins().ensure());
+    await act(async () => {});
+    await act(async () => calls['list']!.ok({ pins: [], onHome: false }));
+    act(() => pins().pin(a));
+    await act(async () => calls[`pin ${a.id}`]!.ok());
+    expect(toast.show).toHaveBeenLastCalledWith(
+      `Pinned ${a.title}. Add the Pinned widget to Home to see it.`,
+    );
   });
 });

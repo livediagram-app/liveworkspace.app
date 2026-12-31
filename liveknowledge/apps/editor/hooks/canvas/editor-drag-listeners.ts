@@ -8,7 +8,7 @@ import { layerSnapTargets } from '@liveknowledge/document';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { isBoxed, rebindArrowAnchorsAfterMove, type Element } from '@liveknowledge/document';
 import { track } from '@/lib/telemetry';
-import type { DragState } from '@/lib/canvas';
+import type { DragState } from '@liveworkspace/document-editor/lib/canvas';
 import type { EditorDragDeps } from './useEditorDrag.types';
 import { applyArrowDragMove } from './arrow-drag-apply';
 import { applyShiftDuplicateSwap, type ShiftDupSwap } from './shift-duplicate-swap';

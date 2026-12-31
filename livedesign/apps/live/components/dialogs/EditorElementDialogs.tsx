@@ -25,7 +25,7 @@ import { useConnectHost } from '@/components/connect/useConnectHost';
 import { canEditSankey } from '@/lib/sankey-edit';
 import { getTheme, themeChartPalette } from '@/lib/themes';
 import { useEditorContext } from '@/app/design/[id]/EditorContext';
-import { useCloseVanishedDialogs } from '@/components/dialogs/useCloseVanishedDialogs';
+import { useCloseVanishedDialogs } from '@liveworkspace/workbench/components/dialogs/useCloseVanishedDialogs';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 
 const NO_PAGES: readonly never[] = [];

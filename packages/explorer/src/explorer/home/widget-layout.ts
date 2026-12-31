@@ -1,10 +1,13 @@
 // What Home's and every dashboard's widgets are called, and where a dragged one lands (one-explorer.md "Edit layout"):
 // apart from HomeDashboard.tsx so the editors' panel (panel/PanelDashboard.tsx) takes them without Home's code.
 
-import { addedWidgetOf, type HomeWidgetId } from '@liveworkspace/index-client';
+import { addedWidgetOf, type HomeLayout, type HomeWidgetId } from '@liveworkspace/index-client';
+import { moveWidget, placeOf } from './dashboard';
 import { layoutRect, type DragPoint } from './motion';
 
 export const WIDGET_NAMES = {
+  continue: 'Continue',
+  pinned: 'Pinned',
   recent: 'Recent',
   inbox: 'Inbox',
   live: 'Live Now',
@@ -32,8 +35,37 @@ export function widgetName(id: HomeWidgetId, folderName?: (id: string) => string
   return WIDGET_NAMES[added.kind];
 }
 
+/** What this page can show. */
+export type WidgetCan = { inbox: boolean; cards: boolean; knowledge: boolean };
+
+/** Whether this page can show a widget: the Inbox and My Cards where the Explorer reads the Inbox (My Cards signed in
+ *  only), Ask Knowledge where it reaches liveknowledge's api. */
+export function widgetShown(id: HomeWidgetId, can: WidgetCan): boolean {
+  if (id === 'inbox') return can.inbox;
+  const kind = addedWidgetOf(id)?.kind;
+  // The rest, a folder's and a space Dashboard's across every space among them, wherever Home is.
+  return kind === 'cards' || kind === 'knowledge' ? can[kind] : true;
+}
+
+/** A layout edited without the widgets this page can't show (the Inbox in an app without one, My Cards for a guest)
+ *  keeps each where the saved layout had it. */
+export function withHidden(next: HomeLayout, saved: HomeLayout, can: WidgetCan): HomeLayout {
+  let out = next;
+  for (const column of ['main', 'side'] as const)
+    saved[column].forEach((w, index) => {
+      if (!widgetShown(w, can) && !placeOf(out, w)) out = moveWidget(out, w, column, index);
+    });
+  return out;
+}
+
+const widgetsIn = (column: HTMLElement) =>
+  [...column.querySelectorAll<HTMLElement>(':scope > [data-widget]')].filter(
+    (w) => w.dataset.dragging === undefined,
+  );
+
 /** Where a widget dragged to `point` lands: the column under it (or nearest), before the first widget whose middle is
- *  below the pointer. */
+ *  below the pointer. Continue's and Pinned's row over the columns is each column's first stretch, so a column may
+ *  come in two pieces: the places in the piece before count too. */
 export function dropPlace(
   grid: HTMLElement | null,
   point: DragPoint,
@@ -53,9 +85,7 @@ export function dropPlace(
     }
   }
   if (!best) return null;
-  const widgets = [...best.querySelectorAll<HTMLElement>(':scope > [data-widget]')].filter(
-    (w) => w.dataset.dragging === undefined,
-  );
+  const widgets = widgetsIn(best);
   let index = widgets.length;
   for (let i = 0; i < widgets.length; i += 1) {
     const r = layoutRect(widgets[i]!);
@@ -64,5 +94,10 @@ export function dropPlace(
       break;
     }
   }
-  return { column: best.dataset.homeColumn as 'main' | 'side', index };
+  const name = best.dataset.homeColumn as 'main' | 'side';
+  for (const c of columns) {
+    if (c === best) break;
+    if (c.dataset.homeColumn === name) index += widgetsIn(c).length;
+  }
+  return { column: name, index };
 }

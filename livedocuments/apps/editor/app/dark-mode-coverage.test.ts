@@ -28,11 +28,15 @@ function tsxFiles(dir: string, out: string[] = []): string[] {
 
 // The editor code every editor shares (@liveworkspace/workbench) renders here too.
 const WORKBENCH = `${ROOT}../../../packages/workbench/src`;
+// The code only the document editors share (@liveworkspace/document-editor), beside it.
+const DOCUMENT_EDITOR = `${ROOT}../../../packages/document-editor/src`;
 
-const FILES = [...tsxFiles(ROOT), ...tsxFiles(WORKBENCH)].map((path) => ({
-  path: relative(ROOT, path),
-  source: readFileSync(path, 'utf8'),
-}));
+const FILES = [...tsxFiles(ROOT), ...tsxFiles(WORKBENCH), ...tsxFiles(DOCUMENT_EDITOR)].map(
+  (path) => ({
+    path: relative(ROOT, path),
+    source: readFileSync(path, 'utf8'),
+  }),
+);
 
 /** Every `className="..."` / `className={`...`}` literal in the app. */
 function classNames(source: string): string[] {

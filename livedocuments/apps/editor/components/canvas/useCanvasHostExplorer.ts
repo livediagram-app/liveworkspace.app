@@ -2,7 +2,7 @@
 
 import { openSearchWithPrefetch } from '@liveworkspace/workbench/lib/open-search';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
-import type { ExplorerMenuActions } from '@/components/panels/Explorer.types';
+import type { ExplorerMenuActions } from '@liveworkspace/document-editor/components/panels/Explorer.types';
 import { track } from '@/lib/telemetry';
 
 // The Explorer menu's document actions for EditorCanvasHost.

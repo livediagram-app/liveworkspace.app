@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { layOutPages, pagesOf, type ImageElement, type TextElement } from '@livedocuments/document';
 import { buildDeckTab, slideSizeFor, slideTextSize } from './build-deck';
 import type { PptxRead } from './pptx';
-import type { PictureOutcome } from './store-images';
+import type { PictureOutcome } from '@liveworkspace/document-editor/lib/office-import/store-images';
 
 const text = (x: number, y: number, label: string, sizePt = 44) => ({
   kind: 'text' as const,

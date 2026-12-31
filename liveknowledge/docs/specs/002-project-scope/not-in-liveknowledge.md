@@ -52,6 +52,6 @@ stays, and why:
   frame the page with the same calls.
 - **`lib/tab-looks.ts`**: Knowledgebase Style picks its looks from `TAB_LOOKS`, and the looks' contrast tests apply
   each with `withLookApplied`.
-- **`components/canvas/PageMotionLayer.tsx` and `lib/canvas-backgrounds.ts`**: a page cover's motion draws with the
+- **`../packages/workbench/src/components/canvas/PageMotionLayer.tsx` and `lib/canvas-backgrounds.ts`**: a page cover's motion draws with the
   first, and the image and PDF exports, theme swatches and split view paint with the second.
 - **`lib/search.ts`**: the universal search panel's Pages and Elements groups over the open pages.

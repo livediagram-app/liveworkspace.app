@@ -1,5 +1,5 @@
 import type { Element, ShapeElement } from '@livediagram/document';
-import { RECOGNITION_PREVIEW_DWELL_MS } from '@/lib/recognition-preview';
+import { RECOGNITION_PREVIEW_DWELL_MS } from '@liveworkspace/workbench/lib/recognition-preview';
 import { frameOf, type Chapter, type Point, type Topic } from '../topic';
 import {
   dockItem,

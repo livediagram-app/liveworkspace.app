@@ -57,11 +57,8 @@ menu, and it painted behind it, so tapping **Collaborate** on a phone did
 nothing at all, with the panel mounted, positioned, and `visibility: visible`
 the whole time.
 
-It is now `z-popover` (55), the token that already existed for exactly this
-relationship ("a context / dropdown menu opened from inside a dialog renders
-on top of it rather than behind"). The element context menu is itself
-`z-overlay`, so there the flyout tied with its host and won on DOM order,
-which is why only the tab menu's flyout broke.
+Menus now have a rung of their own (`--z-menu`), over the toasts, and a flyout
+stands one above it, so it never ties with the menu it opens from.
 
 Guarded by the suite's one mobile e2e test ([End-to-end smoke tests](../003-system-architecture/e2e-smoke.md)). It deliberately does
 **not** assert the panel is in the DOM: it was, before the fix. It asks

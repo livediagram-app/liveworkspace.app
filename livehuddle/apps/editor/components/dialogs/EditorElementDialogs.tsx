@@ -6,7 +6,7 @@ import { isBoxed, isPoster, posterPicture } from '@livehuddle/document';
 
 import { track } from '@/lib/telemetry';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
-import { useCloseVanishedDialogs } from '@/components/dialogs/useCloseVanishedDialogs';
+import { useCloseVanishedDialogs } from '@liveworkspace/workbench/components/dialogs/useCloseVanishedDialogs';
 import { ScreenSourcePanel } from '@/components/dialogs/screen-source-panel';
 import { useScreenPicker } from '@/lib/office/screen-picker-store';
 

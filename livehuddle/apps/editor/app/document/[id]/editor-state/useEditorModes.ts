@@ -1,7 +1,7 @@
 'use client';
 
 import { useStartingTool } from '@/hooks/editor/useStartingTool';
-import { useAddCustomColour } from '@/hooks/editor/useAddCustomColour';
+import { useAddCustomColour } from '@liveworkspace/workbench/hooks/editor/useAddCustomColour';
 import { tabOpensAsOf } from '@livehuddle/document';
 import { leftWalking, useOpenWalking } from '../useOpenWalking';
 import { useWalkIntoMeeting } from '@/lib/meeting/useWalkIntoMeeting';

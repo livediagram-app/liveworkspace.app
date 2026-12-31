@@ -4,7 +4,7 @@
 // into its return, so callers are unchanged.
 
 import { withThemeApplied } from '@/lib/tab-theme-apply';
-import { themeTelemetryLabel } from '@/lib/theme-telemetry-label';
+import { themeTelemetryLabel } from '@liveworkspace/document-editor/lib/theme-telemetry-label';
 import type { Tab } from '@livedocuments/document';
 import { track } from '@/lib/telemetry';
 

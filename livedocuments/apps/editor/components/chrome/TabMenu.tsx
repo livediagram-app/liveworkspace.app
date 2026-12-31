@@ -4,7 +4,7 @@ import {
   type TabMenuCopyToProps,
 } from '@liveworkspace/workbench/components/chrome/TabMenu';
 import { AddTabToDocumentDialog } from '@/components/dialogs/TabOrganiseDialogs';
-import { useSplitViewContext } from '@/components/split/SplitViewContext';
+import { useSplitViewContext } from '@liveworkspace/document-editor/components/split/SplitViewContext';
 
 // The tab menu (liveworkspace/docs/specs/022-interface-design/action-parity.md "The tab menu"): the workbench's one
 // menu with this app's words and its Add to Document picker.

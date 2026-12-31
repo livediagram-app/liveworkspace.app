@@ -23,11 +23,13 @@ import { checkSourceIsText } from '@liveworkspace/style-guards/source-is-text';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 // The editor code every editor shares (@liveworkspace/workbench) is scanned beside this app's own.
 const WORKBENCH = join(ROOT, '../../../packages/workbench/src');
+// The code only the document editors share (@liveworkspace/document-editor), beside it.
+const DOCUMENT_EDITOR = join(ROOT, '../../../packages/document-editor/src');
 
 describe('apps/editor source files are text', () => {
   it('contains no C0 control bytes outside tab / newline / carriage return', () => {
     expect(
-      checkSourceIsText({ root: ROOT, dirs: [ROOT, WORKBENCH] }),
+      checkSourceIsText({ root: ROOT, dirs: [ROOT, WORKBENCH, DOCUMENT_EDITOR] }),
       'write control characters as \\uXXXX escapes: a raw byte makes the file unsearchable',
     ).toEqual([]);
   });

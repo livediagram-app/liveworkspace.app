@@ -4,15 +4,15 @@ Derived from [Print](../print.md). Everything lives in `apps/editor`.
 
 ## Domain and naming
 
-| Term (spec)                   | Identifier                                                                   |
-| ----------------------------- | ---------------------------------------------------------------------------- |
-| the Print format              | `'print'` in `Format` (`apps/editor/components/dialogs/ExportTabDialog.tsx`) |
-| Current Page / Whole Document | `PrintScope` = `'page' \| 'document'` (`lib/print-pages.ts`)                 |
-| a sheet                       | `PrintSheet` = `{ tab: Tab; page: LaidOutPage }`                             |
-| the sheets for a scope        | `printSheets(scope, current, documentTabs)`                                  |
-| the print document            | `printDocumentHtml(sheets, svgOf)`                                           |
-| the print frame               | `printInFrame(html)` (`lib/print-frame.ts`), `PRINT_FRAME_ATTR`              |
-| the panel                     | `PrintPanel` (`components/dialogs/PrintPanel.tsx`)                           |
+| Term (spec)                   | Identifier                                                                                      |
+| ----------------------------- | ----------------------------------------------------------------------------------------------- |
+| the Print format              | `'print'` in `Format` (`apps/editor/components/dialogs/ExportTabDialog.tsx`)                    |
+| Current Page / Whole Document | `PrintScope` = `'page' \| 'document'` (`lib/print-pages.ts`)                                    |
+| a sheet                       | `PrintSheet` = `{ tab: Tab; page: LaidOutPage }`                                                |
+| the sheets for a scope        | `printSheets(scope, current, documentTabs)`                                                     |
+| the print document            | `printDocumentHtml(sheets, svgOf)`                                                              |
+| the print frame               | `printInFrame(html)` (`../packages/document-editor/src/lib/print-frame.ts`), `PRINT_FRAME_ATTR` |
+| the panel                     | `PrintPanel` (`components/dialogs/PrintPanel.tsx`)                                              |
 
 ## Constants
 
@@ -35,7 +35,7 @@ Derived from [Print](../print.md). Everything lives in `apps/editor`.
   `html, body { margin: 0; background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact }`.
   The svg is set to `width: 100%; height: 100%; display: block`.
 
-## The frame (`lib/print-frame.ts`)
+## The frame (`../packages/document-editor/src/lib/print-frame.ts`)
 
 `printInFrame(html, doc = document)`: removes any earlier frame, appends an `<iframe>` with the attribute,
 `sandbox="allow-same-origin allow-modals"`, `aria-hidden`, `tabindex=-1`, styled `position: fixed; right: 0;

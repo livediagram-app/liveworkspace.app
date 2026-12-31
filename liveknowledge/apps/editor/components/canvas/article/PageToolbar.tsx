@@ -54,7 +54,7 @@ import {
   toggleUnderline,
 } from '@/lib/article/article-commands';
 import { articleCountsOf } from '@/lib/article/article-word-count';
-import { selectNextLongSentence } from '@/lib/article/article-long-sentences';
+import { selectNextLongSentence } from '@liveworkspace/document-editor/lib/article/article-long-sentences';
 import { track } from '@/lib/telemetry';
 import { useArticleSendPress } from '@liveworkspace/workbench/components/send-to-plan/article-send-press';
 import { canSendHere } from '@liveworkspace/workbench/components/send-to-plan/send-to-plan-entry';

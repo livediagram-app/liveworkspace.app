@@ -3,7 +3,7 @@
 // A page with no questions yet (docs/specs/030-knowledgebase/courses.md "Writing questions"): two ways in, side by
 // side, each a small picture over its words: write one yourself (the gallery), or let the AI read the page and draft
 // three to review. Under them, one full-width row: Confirm Reading, when the page needs no questions. While the AI drafts, three quiet cards stand where its questions will land.
-import { Spinner } from '@/components/palette/template-picker-icons';
+import { Spinner } from '@liveworkspace/document-editor/components/palette/template-picker-icons';
 import { DraftScene, WriteScene } from './NoQuestionsArt';
 import { lucideGlyph } from '@liveknowledge/ui';
 import { lucideEye } from '@liveworkspace/icons/lucide';

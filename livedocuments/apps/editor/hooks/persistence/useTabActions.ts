@@ -32,7 +32,7 @@ import {
   hasOwnName,
   renamedConnectedTab,
 } from '@liveworkspace/workbench/components/connect/tab-connection';
-import { newTabSeed } from '@/lib/new-tab-seed';
+import { newTabSeed } from '@liveworkspace/document-editor/lib/new-tab-seed';
 import { track } from '@/lib/telemetry';
 import { useUndoableAction } from '@liveworkspace/ui/undo';
 import { resetTabUndoable } from '@liveworkspace/workbench/lib/tab-reset-undo';

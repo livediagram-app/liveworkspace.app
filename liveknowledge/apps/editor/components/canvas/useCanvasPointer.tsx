@@ -1,6 +1,6 @@
 'use client';
 
-import { pointerToCanvas } from '@/lib/canvas';
+import { pointerToCanvas } from '@liveworkspace/document-editor/lib/canvas';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 
 type CanvasPointerInput = Pick<CanvasProps, 'onCanvasPointerMove'> & {

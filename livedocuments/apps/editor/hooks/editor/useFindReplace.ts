@@ -41,7 +41,7 @@ import {
   type FindBlockMark,
   type FindMark,
 } from '@liveworkspace/workbench/lib/find/find-highlight-store';
-import { hugsText, hugTextSize } from '@/lib/text-hug';
+import { hugsText, hugTextSize } from '@liveworkspace/document-editor/lib/text-hug';
 import { measureDrawnText } from '@/components/canvas/text-hug-measure';
 import { track } from '@/lib/telemetry';
 import {

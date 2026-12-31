@@ -17,7 +17,7 @@ import { BorderGrid } from '@liveworkspace/workbench/components/palette/BorderGr
 import { MenuToggleRow } from '@/components/palette/context-menu-rows';
 import { SizeButton } from '@liveworkspace/workbench/components/palette/palette-buttons';
 import { onMouseHover } from '@liveworkspace/workbench/components/primitives/hover-preview';
-import type { ElementStyleOps } from '@/lib/element-style-ops';
+import type { ElementStyleOps } from '@liveworkspace/document-editor/lib/element-style-ops';
 
 const VARIANT_LABEL: Record<PyramidVariant, string> = {
   pyramid: 'Pyramid',

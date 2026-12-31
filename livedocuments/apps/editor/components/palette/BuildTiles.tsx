@@ -17,7 +17,7 @@ import {
 import { AnimationPreviewTile } from '@/components/palette/AnimationPreviewTile';
 import { BorderGrid } from '@liveworkspace/workbench/components/palette/BorderGrid';
 import { SizeButton } from '@liveworkspace/workbench/components/palette/palette-buttons';
-import type { ElementStyleOps } from '@/lib/element-style-ops';
+import type { ElementStyleOps } from '@liveworkspace/document-editor/lib/element-style-ops';
 
 const EFFECT_LABEL: Record<BuildEffect, string> = { appear: 'Appear', fade: 'Fade', rise: 'Rise' };
 

@@ -3,7 +3,7 @@
 // one has light and dark halves that meet the contrast floor), a finish, a tab font the looks use (or none), and a
 // pattern with the strength a look gave it. Curated ingredients keep a mashup respectable; the mix makes it new.
 import { FINISHES, FONTS, type Finish } from '@livedesign/design';
-import { PATTERNS } from '@/components/palette/palette-patterns';
+import { PATTERNS } from '@liveworkspace/workbench/components/palette/palette-patterns';
 import { THEMES } from '@/lib/themes';
 import { TAB_LOOKS, lookMatches, type TabLook } from '@/lib/tab-looks';
 

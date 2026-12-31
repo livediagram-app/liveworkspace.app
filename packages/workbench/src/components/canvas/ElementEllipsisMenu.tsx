@@ -240,7 +240,7 @@ function SurfaceFrame({
         // browser's menu still opens. contextmenu is what arms it, so
         // pointerup can keep bubbling to the window-level drag listeners.
         onContextMenu={(e) => e.stopPropagation()}
-        className="fixed z-[var(--z-popover,60)] min-w-[10rem] max-h-[60vh] overflow-y-auto overflow-x-hidden rounded-lg border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900"
+        className="fixed z-[var(--z-menu)] min-w-[10rem] max-h-[60vh] overflow-y-auto overflow-x-hidden rounded-lg border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900"
         style={{
           top: at.y,
           // Anchored by the edge it opened from, so a menu near the right

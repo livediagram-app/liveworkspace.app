@@ -1,5 +1,5 @@
 import { createIconsCategoryTab } from '@liveworkspace/workbench/components/palette/IconsCategoryTab';
-import { PaletteCategoryBrowser } from '@/components/palette/PaletteCategoryBrowser';
+import { PaletteCategoryBrowser } from '@liveworkspace/document-editor/components/palette/PaletteCategoryBrowser';
 import { IconGrid, iconBrowseGroups } from '@/components/palette/IconPickerTab';
 import { TechGrid, techBrowseGroups } from '@/components/palette/TechPickerTab';
 import { BrandGrid, brandBrowseGroups } from '@/components/palette/BrandPickerTab';

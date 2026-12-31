@@ -3,7 +3,8 @@
 // Continue (one-explorer.md "Continue"): the one thing the person was last on, opened or made, whichever is later.
 // Its real preview fills the panel's height beside its words: kind and app, its name, where it lives, when, and who is
 // in it now (its call) or who edited it last (Live Now's read). Continue opens it. Under it, on a roomy pane, Before
-// That: the next three by the same rule. On a phone it is compact: the preview over the words, no runner-ups.
+// That: the next three by the same rule. Its look follows its place (ContinueLook): beside its words, over them in the
+// side column and the editors' panel, compact on a phone. With nothing to continue it draws its empty panel.
 
 import type { ReactNode } from 'react';
 import { Tooltip } from '@liveworkspace/ui';
@@ -20,6 +21,7 @@ import { LocalItemPreview } from '../LocalItemPreview';
 import { DogEarThumb } from '../rows';
 import { useLocalApp, useLocalLink, useLocalUnavailable } from '../local-item';
 import { activityKind, type Activity } from './dashboard';
+import { DashEmpty } from './DashEmpty';
 import { DashPanel } from './DashPanel';
 import {
   AiMark,
@@ -46,27 +48,71 @@ function whenWords(a: Activity<Candidate>, now: number): string {
 
 const CONTINUE_BUTTON = `inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-brand-700 px-4 text-sm font-bold text-white shadow-[0_8px_20px_-10px_color-mix(in_oklab,var(--color-brand-600)_80%,transparent)] transition duration-micro hover:bg-brand-800 dark:bg-brand-600 dark:hover:bg-brand-700 ${FOCUS_RING}`;
 
+/** `beside`: the preview beside the words. `over`: the preview over them, for a narrow place. `compact`: a phone's. */
+export type ContinueLook = 'beside' | 'over' | 'compact';
+type CardShape = {
+  look: ContinueLook;
+  /** The preview takes the height the panel has (the top row, level with Pinned); else it keeps a picture's 16:9. */
+  fill: boolean;
+};
+
+function shape({ look, fill }: CardShape) {
+  if (look === 'compact') return { card: 'grid grid-cols-1', preview: 'h-32', name: NAME };
+  if (look === 'over')
+    return {
+      card: 'flex flex-col',
+      preview: fill ? 'min-h-44 flex-1' : 'aspect-video shrink-0',
+      name: NAME_NARROW,
+    };
+  return {
+    card: `grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] ${fill ? '' : 'content-start'}`,
+    preview: fill ? 'min-h-44' : 'aspect-video',
+    name: NAME,
+  };
+}
+const NAME =
+  'text-[22px] font-extrabold leading-7 tracking-[-0.02em] text-[#17153a] dark:text-slate-100';
+const NAME_NARROW =
+  'text-lg font-extrabold leading-6 tracking-[-0.02em] text-[#17153a] dark:text-slate-100';
+
 export function ContinuePanel({
   continueWith,
   before,
   liveOf,
-  compact,
+  look,
+  fill,
+  pinsKept,
+  editBar,
   onPick,
   className = '',
-}: {
-  continueWith: Activity<Candidate>;
+}: CardShape & {
+  /** Null with nothing to continue. */
+  continueWith: Activity<Candidate> | null;
   before: readonly Activity<Candidate>[];
   liveOf: (id: string) => LiveInfo | null;
-  compact: boolean;
+  /** Pinned is on Home too, so what is pinned is never here. */
+  pinsKept: boolean;
+  /** Edit Layout's bar, while arranging. */
+  editBar?: ReactNode;
   onPick?: (seeLink: boolean) => void;
   className?: string;
 }) {
   const now = useNow();
+  if (!continueWith)
+    return (
+      <DashPanel id="continue" title="Continue" editBar={editBar} className={className}>
+        <DashEmpty kind="continue" title="Nothing to continue yet">
+          The last thing you opened or made waits here, ready to pick up.
+          {pinsKept ? ' What you pin stays in Pinned.' : ''}
+        </DashEmpty>
+      </DashPanel>
+    );
   const item = continueWith.item;
   return (
     <DashPanel
       id="continue"
       title="Continue"
+      editBar={editBar}
       aside={
         now ? (
           <span className={`text-[12.5px] font-medium ${MUTED}`}>
@@ -82,13 +128,19 @@ export function ContinuePanel({
           item={item}
           activity={activityKind(continueWith)}
           live={liveOf(item.id)}
-          compact={compact}
+          look={look}
+          fill={fill}
           now={now}
         />
       ) : (
-        <LocalContinueCard item={item} activity={activityKind(continueWith)} compact={compact} />
+        <LocalContinueCard
+          item={item}
+          activity={activityKind(continueWith)}
+          look={look}
+          fill={fill}
+        />
       )}
-      {before.length > 0 && !compact ? (
+      {before.length > 0 && look === 'beside' ? (
         <div className="mt-2 flex min-w-0 items-center gap-2 border-t border-slate-100 px-2 pt-2 dark:border-slate-700/70">
           <ul aria-label="Before That" className="grid min-w-0 flex-1 grid-cols-3 gap-2">
             {before.map((a) => (
@@ -107,16 +159,17 @@ function ContinueCard({
   item,
   activity,
   live,
-  compact,
+  look,
+  fill,
   now,
-}: {
+}: CardShape & {
   item: ShownItem;
   activity: 'made' | 'opened';
   live: LiveInfo | null;
-  compact: boolean;
   now: number | null;
 }) {
   const handle = useHomeItem(item);
+  const at = shape({ look, fill });
   const { Link, bits, title } = handle;
   const site = siteOf(item.app);
   const presence =
@@ -131,14 +184,14 @@ function ContinueCard({
       data-item-card={item.id}
       data-continue=""
       data-activity={activity}
-      className={`group relative grid min-h-0 flex-1 gap-4 p-2 ${compact ? 'grid-cols-1' : 'grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]'}`}
+      className={`group relative min-h-0 flex-1 gap-4 p-2 ${at.card}`}
       onContextMenu={handle.menu.onContextMenu}
       {...handle.drag}
     >
       <Link
         href={bits.href}
         aria-label={title}
-        className={`relative block ${compact ? 'h-32' : 'min-h-44'} overflow-hidden rounded-2xl border border-slate-200 transition duration-micro hover:border-brand-300 dark:border-slate-700 ${FOCUS_RING}`}
+        className={`relative block ${at.preview} overflow-hidden rounded-2xl border border-slate-200 transition duration-micro hover:border-brand-300 dark:border-slate-700 ${FOCUS_RING}`}
       >
         <HomePreview item={item} className="absolute inset-0 [&>*]:h-full [&>*]:w-full" />
         {presence ? <span className="absolute bottom-3 left-3">{presence}</span> : null}
@@ -154,11 +207,7 @@ function ContinueCard({
           <span className="truncate">{`${kindWords(item.app).one} · ${site.name}`}</span>
         </span>
         <span className="flex min-w-0 items-center gap-1.5">
-          <HomeItemName
-            handle={handle}
-            item={item}
-            className="text-[22px] font-extrabold leading-7 tracking-[-0.02em] text-[#17153a] dark:text-slate-100"
-          />
+          <HomeItemName handle={handle} item={item} className={at.name} />
           <AiMark item={item} />
         </span>
         <ContinueFacts item={item} live={live} place={bits.place?.label ?? null} now={now} />
@@ -205,16 +254,17 @@ function ContinueFacts({
 function LocalContinueCard({
   item,
   activity,
-  compact,
-}: {
+  look,
+  fill,
+}: CardShape & {
   item: ThisBrowserItem;
   activity: 'made' | 'opened';
-  compact: boolean;
 }) {
   const app = useLocalApp(item);
   const link = useLocalLink(item);
   const away = useLocalUnavailable(item);
   const title = item.title || 'Untitled';
+  const at = shape({ look, fill });
   const drag = useThisBrowserDrag(item);
   return (
     <div
@@ -223,12 +273,12 @@ function LocalContinueCard({
       data-continue=""
       data-activity={activity}
       data-this-browser-card=""
-      className={`relative grid min-h-0 flex-1 gap-4 p-2 ${compact ? 'grid-cols-1' : 'grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]'}`}
+      className={`relative min-h-0 flex-1 gap-4 p-2 ${at.card}`}
     >
       <a
         {...link}
         aria-label={title}
-        className={`relative block ${compact ? 'h-32' : 'min-h-44'} overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 ${FOCUS_RING}`}
+        className={`relative block ${at.preview} overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 ${FOCUS_RING}`}
       >
         <LocalItemPreview item={item} iconSize={36} className="absolute inset-0" />
       </a>
@@ -237,9 +287,9 @@ function LocalContinueCard({
           <AppMark app={app} size={14} />
           {`${kindWords(app).one} · ${SIDEBAR_LABELS.thisBrowser}`}
         </span>
-        <span className="truncate text-[22px] font-extrabold leading-7 tracking-[-0.02em] text-[#17153a] dark:text-slate-100">
-          {title}
-        </span>
+        <Tooltip label={title}>
+          <span className={`truncate ${at.name}`}>{title}</span>
+        </Tooltip>
         <div className="mt-2">
           {away ? (
             <span data-this-browser-away="" className={`text-[13px] ${MUTED}`}>

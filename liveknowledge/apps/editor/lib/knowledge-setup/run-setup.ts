@@ -13,7 +13,7 @@ import {
   type ImportSaveLayer,
   type ImportWriteResult,
 } from '@/lib/knowledge-import/write-plan';
-import { newTabSeed } from '@/lib/new-tab-seed';
+import { newTabSeed } from '@liveworkspace/document-editor/lib/new-tab-seed';
 import { setupPlan, withRoomUnderHeadings } from './setup-plan';
 import { tickedPages, type ReviewPage } from './setup-tree';
 

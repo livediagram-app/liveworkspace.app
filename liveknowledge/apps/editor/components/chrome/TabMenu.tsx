@@ -4,7 +4,7 @@ import {
   type TabMenuCopyToProps,
 } from '@liveworkspace/workbench/components/chrome/TabMenu';
 import { AddTabToDocumentDialog } from '@/components/dialogs/TabOrganiseDialogs';
-import { useSplitViewContext } from '@/components/split/SplitViewContext';
+import { useSplitViewContext } from '@liveworkspace/document-editor/components/split/SplitViewContext';
 
 // The canvas menu for the current page (liveworkspace/docs/specs/022-interface-design/action-parity.md "The tab
 // menu"): the workbench's one menu with this app's words ("page", "knowledgebase") and its Add to Knowledgebase

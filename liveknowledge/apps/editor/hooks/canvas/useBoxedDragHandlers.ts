@@ -12,7 +12,11 @@ import {
 } from '@liveknowledge/document';
 import { getTheme } from '@/lib/themes';
 import { track } from '@/lib/telemetry';
-import { type DragMode, type DragState, type ShapeBounds } from '@/lib/canvas';
+import {
+  type DragMode,
+  type DragState,
+  type ShapeBounds,
+} from '@liveworkspace/document-editor/lib/canvas';
 import type { EditorDragDeps } from './useEditorDrag.types';
 import { elementSelector } from '@liveworkspace/workbench/lib/canvas-selectors';
 

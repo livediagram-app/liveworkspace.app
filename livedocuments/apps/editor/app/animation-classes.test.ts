@@ -6,7 +6,7 @@ import {
   SHAPE_ANIMATIONS,
   type AnimationSetId,
 } from '@livedocuments/document';
-import { ANIMATION_CLASS_PREFIX } from '@/lib/animation-classes';
+import { ANIMATION_CLASS_PREFIX } from '@liveworkspace/document-editor/lib/animation-classes';
 
 // An animation is applied by building a class name from its stored value. Nothing checks that the
 // class exists, so a value added to a set without a matching rule picks cleanly in the UI, saves

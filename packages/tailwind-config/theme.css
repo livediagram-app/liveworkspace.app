@@ -630,7 +630,7 @@
 /* Stacking ladder for floating UI. Until this, overlays piled onto a bare
  * `z-50` with no agreed order and reached for `z-[60]` escape hatches when
  * something had to sit higher. These name the rungs (canvas < panel <
- * toolbar < chrome < overlay < canvas-modal < modal < popover < toast) so a
+ * toolbar < chrome < overlay < canvas-modal < modal < popover < toast < menu < hint) so a
  * surface can pick the one that matches its role via `z-[var(--z-toast)]` etc.
  * Values match what the app already uses, so adopting them is a zero-behaviour rename; new code
  * should reference the variable instead of a magic number. `popover` sits above
@@ -638,7 +638,12 @@
  * Share dialog's Live image menu) renders on top of it rather than behind.
  * `canvas-modal` is a modal WITHOUT a backdrop, bound to the canvas (the
  * new-diagram wizard): it covers every canvas surface yet sits beneath the
- * editor header (z-modal), whose menus stay live and must open in front. */
+ * editor header (z-modal), whose menus stay live and must open in front.
+ * `menu` is every portalled menu (right-click, dots, Create, an editor's), over the
+ * toasts so each item can be pressed (Work Tracker 2088), and so over the dialog or
+ * panel it opened from. What opens from a menu climbs from it: +1 a submenu or a
+ * picker, +2 a tour's shield, +3 its card, +4 a confirmation. `hint` is a tooltip or
+ * a hover card, over whatever it explains. */
 :root {
   --z-canvas: 0;
   --z-panel: 10;
@@ -649,6 +654,8 @@
   --z-modal: 50;
   --z-popover: 55;
   --z-toast: 60;
+  --z-menu: 65;
+  --z-hint: 70;
 }
 
 /* One consistent keyboard-focus ring (WCAG 2.4.7) for EVERY app. Lives in

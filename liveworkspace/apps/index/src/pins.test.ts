@@ -182,7 +182,7 @@ describe("Home's layout", () => {
   it('saves a whole layout, refuses anything else, and resets', async () => {
     const ada = await person('user_pl');
     expect((await dashOf(ada.auth)).layout).toBeNull();
-    const layout = { main: ['live', 'recent'], side: ['used', 'inbox'] };
+    const layout = { main: ['live', 'recent', 'continue'], side: ['used', 'inbox', 'pinned'] };
     const put = (b: unknown) => call('/home-layout', { method: 'PUT', auth: ada.auth, body: b });
     expect((await put(layout)).status).toBe(204);
     expect((await dashOf(ada.auth)).layout).toEqual(layout);
@@ -191,6 +191,7 @@ describe("Home's layout", () => {
       { main: ['recent', 'recent'], side: ['inbox', 'live', 'used'] },
       { main: ['recent', 'nope'], side: ['inbox', 'live', 'used'] },
       { main: 'recent', side: [] },
+      { ...layout, off: ['pinned'] },
       [],
     ]) {
       const res = await put(bad);
@@ -203,10 +204,12 @@ describe("Home's layout", () => {
       .prepare(`UPDATE home_layouts SET layout = '{"main":["used"],"side":["recent"]}'`)
       .run();
     expect((await dashOf(ada.auth)).layout).toEqual({
-      main: ['used'],
-      side: ['recent', 'inbox', 'live'],
+      main: ['continue', 'used'],
+      side: ['pinned', 'recent', 'inbox', 'live'],
     });
-    expect((await call('/home-layout', { method: 'DELETE', auth: ada.auth })).status).toBe(204);
+    expect((await call('/home-layout?top=1', { method: 'DELETE', auth: ada.auth })).status).toBe(
+      204,
+    );
     expect((await dashOf(ada.auth)).layout).toBeNull();
     expect(HOME_LAYOUT_DEFAULT.side).toContain('live');
   });
@@ -216,8 +219,8 @@ describe("Home's layout", () => {
     const put = (b: unknown) => call('/home-layout', { method: 'PUT', auth: ada.auth, body: b });
     const core = ['inbox', 'live', 'used'];
     const layout = {
-      main: ['recent', 'folder:f1'],
-      side: ['cards', 'knowledge:kb_1', ...core],
+      main: ['continue', 'recent', 'folder:f1'],
+      side: ['pinned', 'cards', 'knowledge:kb_1', ...core],
     };
     expect((await put(layout)).status).toBe(204);
     expect((await dashOf(ada.auth)).layout).toEqual(layout);
@@ -234,6 +237,74 @@ describe("Home's layout", () => {
       expect(res.status, JSON.stringify(bad)).toBe(400);
     }
     expect((await put({ main: ['recent', ...folders(4)], side: core })).status).toBe(204);
+  });
+
+  // Work Tracker 2086. An older tab's save and Reset are sent exactly as that client sends them: no `off`, no `top=1`.
+  it("keeps Continue and Pinned through an older tab's save and Reset, moved or removed", async () => {
+    const ada = await person('user_pl');
+    const send = (method: string, path: string, b?: unknown) =>
+      call(path, { method, auth: ada.auth, body: b });
+    const stored = () =>
+      JSON.parse(
+        (h.db.sql.prepare('SELECT layout FROM home_layouts').get() as { layout: string }).layout,
+      ) as unknown;
+    const moved = {
+      main: ['recent', 'continue'],
+      side: ['inbox', 'live', 'used', 'pinned'],
+      off: [],
+    };
+    await send('PUT', '/home-layout', moved);
+    // The older tab moved Most Used to main.
+    const older = { main: ['recent', 'used'], side: ['inbox', 'live'] };
+    expect((await send('PUT', '/home-layout', older)).status).toBe(204);
+    expect(stored()).toEqual({
+      main: ['recent', 'continue', 'used'],
+      side: ['inbox', 'live', 'pinned'],
+      off: [],
+    });
+    // Its Reset puts the others back and leaves these two.
+    expect((await send('DELETE', '/home-layout')).status).toBe(204);
+    expect(stored()).toEqual({
+      main: ['recent', 'continue'],
+      side: ['inbox', 'live', 'pinned', 'used'],
+      off: [],
+    });
+    // Removed stays removed through both.
+    await send('PUT', '/home-layout', {
+      main: ['continue', 'recent'],
+      side: ['inbox', 'live', 'used'],
+      off: ['pinned'],
+    });
+    await send('PUT', '/home-layout', older);
+    expect(stored()).toEqual({
+      main: ['continue', 'recent', 'used'],
+      side: ['inbox', 'live'],
+      off: ['pinned'],
+    });
+    await send('DELETE', '/home-layout');
+    expect((await dashOf(ada.auth)).layout).toEqual({
+      main: ['continue', 'recent'],
+      side: ['inbox', 'live', 'used'],
+      off: ['pinned'],
+    });
+    // With nothing stored, or both where they started, an older Reset is the default: no row.
+    await send('DELETE', '/home-layout?top=1');
+    await send('PUT', '/home-layout', older);
+    await send('DELETE', '/home-layout');
+    expect((await dashOf(ada.auth)).layout).toBeNull();
+  });
+
+  it('says whether Pinned is on Home beside the pins', async () => {
+    const ada = await person('user_pl');
+    const onHome = async () =>
+      (await body<{ onHome: boolean }>(await call('/pins', { auth: ada.auth }))).onHome;
+    expect(await onHome()).toBe(true);
+    await call('/home-layout', {
+      method: 'PUT',
+      auth: ada.auth,
+      body: { main: ['recent'], side: ['inbox', 'live', 'used'], off: ['continue', 'pinned'] },
+    });
+    expect(await onHome()).toBe(false);
   });
 });
 
@@ -270,15 +341,15 @@ describe('a guest signing up', () => {
     expect(stored('guest_pm')).toEqual([]);
     expect(await titles(user.auth)).toEqual(['U0', 'U1', 'U2', 'U3', 'G2', 'G0']);
     expect((await dashOf(user.auth)).layout).toEqual({
-      main: ['used'],
-      side: ['recent', 'inbox', 'live'],
+      main: ['continue', 'used'],
+      side: ['pinned', 'recent', 'inbox', 'live'],
     });
   });
 
   it("keeps the account's own layout", async () => {
     const user = await person('user_pn');
     const guest = await person('guest_pn', { guest: true });
-    const mine = { main: ['recent', 'inbox', 'live', 'used'], side: [] };
+    const mine = { main: ['continue', 'recent', 'inbox', 'live', 'used'], side: ['pinned'] };
     await call('/home-layout', { method: 'PUT', auth: user.auth, body: mine });
     await call('/home-layout', {
       method: 'PUT',

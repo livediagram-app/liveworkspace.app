@@ -24,9 +24,9 @@ import {
   type Element,
   type Tab,
 } from '@liveknowledge/document';
-import { offShutLayers } from '@/lib/shut-layers';
+import { offShutLayers } from '@liveworkspace/document-editor/lib/shut-layers';
 import { translateBoxedSelection } from './boxed-drag-resolve';
-import type { DragState } from '@/lib/canvas';
+import type { DragState } from '@liveworkspace/document-editor/lib/canvas';
 
 export type BoxedDragState = Extract<DragState, { kind: 'boxed' }>;
 

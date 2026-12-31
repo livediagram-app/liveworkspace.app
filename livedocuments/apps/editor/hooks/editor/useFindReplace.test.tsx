@@ -11,7 +11,10 @@ import { FIND_DEBOUNCE_MS, useFindReplace } from './useFindReplace';
 // writing and six in the elements, one in a checklist a Participant may not edit).
 const track = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/telemetry', () => ({ track }));
-vi.mock('@/lib/text-hug', () => ({ hugsText: () => false, hugTextSize: () => ({}) }));
+vi.mock('@liveworkspace/document-editor/lib/text-hug', () => ({
+  hugsText: () => false,
+  hugTextSize: () => ({}),
+}));
 vi.mock('@/components/canvas/text-hug-measure', () => ({ measureDrawnText: () => () => ({}) }));
 
 type Level = 'edit' | 'participate' | 'view';

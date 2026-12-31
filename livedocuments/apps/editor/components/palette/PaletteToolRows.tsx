@@ -1,7 +1,7 @@
 'use client';
 
 import { createPaletteToolRows } from '@liveworkspace/workbench/components/palette/PaletteToolRows';
-import { setPaletteDragPreview } from '@/lib/palette-drag-preview';
+import { setPaletteDragPreview } from '@liveworkspace/document-editor/lib/palette-drag-preview';
 import type { PendingDraw } from '@/lib/draw-mode';
 import type { PaletteTileDef } from './palette-tile-defs';
 import { tileDragStart } from './palette-tile-drag';

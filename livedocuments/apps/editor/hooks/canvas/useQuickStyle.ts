@@ -36,7 +36,11 @@ import {
   type QuickFillValue,
   type QuickWidth,
 } from '@/lib/quick-style';
-import { applyFillColorToEl, applyStrokeColorToEl, applyTextColorToEl } from '@/lib/style-presets';
+import {
+  applyFillColorToEl,
+  applyStrokeColorToEl,
+  applyTextColorToEl,
+} from '@liveworkspace/document-editor/lib/style-presets';
 import type { StyleMemoryApi } from './useStyleMemory';
 import type { SwatchOverridesApi } from './useSwatchOverrides';
 

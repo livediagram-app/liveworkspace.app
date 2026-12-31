@@ -25,7 +25,10 @@ import {
   tableCut,
   type RowReader,
 } from './article-footnote-rows';
-import type { FootnoteNotes, NotePage } from './article-footnote-notes';
+import type {
+  FootnoteNotes,
+  NotePage,
+} from '@liveworkspace/document-editor/lib/article/article-footnote-notes';
 import { articleSchema } from './article-schema';
 
 const S = articleSchema;

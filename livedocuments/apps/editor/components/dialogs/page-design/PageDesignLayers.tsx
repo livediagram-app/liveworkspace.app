@@ -18,7 +18,7 @@ import { Switch } from '@liveworkspace/ui';
 import { newPageBackgroundLabel } from '@/lib/new-page-background';
 import { fillCss, themeBackgroundPresets, type ThemeBackgroundPreset } from '@/lib/page-paint';
 import { getTheme } from '@/lib/themes';
-import { PAGE_MOTION_CATALOGUE } from '@/lib/page-motion';
+import { PAGE_MOTION_CATALOGUE } from '@liveworkspace/workbench/lib/page-motion';
 import { DesignTileImage } from './DesignTile';
 import type { TileLook } from './DesignGrid';
 import type { DesignTileInput } from './design-tile-svg';

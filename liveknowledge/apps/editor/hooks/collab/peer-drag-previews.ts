@@ -4,7 +4,11 @@
 
 import { parseDragPreviewPatches } from '@liveknowledge/api-schema';
 import { createPeerDragPreviews } from '@liveworkspace/workbench/hooks/collab/peer-drag-previews';
-import { clearPeerPreview, peerPreviewIds, setPeerPreview } from '@/lib/drag-preview';
+import {
+  clearPeerPreview,
+  peerPreviewIds,
+  setPeerPreview,
+} from '@liveworkspace/document-editor/lib/drag-preview';
 
 export { PEER_PREVIEW_EXPIRY_MS } from '@liveworkspace/workbench/hooks/collab/peer-drag-previews';
 

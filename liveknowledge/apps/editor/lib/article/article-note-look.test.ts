@@ -7,8 +7,12 @@ import {
   type CommentThread,
   type ElementAction,
 } from '@liveknowledge/document';
-import { elementAriaLabel } from '@/lib/element-names';
-import { NOTE_INK, noteAriaLabel, noteLook } from './article-note-look';
+import { elementAriaLabel } from '@liveworkspace/document-editor/lib/element-names';
+import {
+  NOTE_INK,
+  noteAriaLabel,
+  noteLook,
+} from '@liveworkspace/document-editor/lib/article/article-note-look';
 
 const thread = (n: number, resolved = false): CommentThread => ({
   resolved,

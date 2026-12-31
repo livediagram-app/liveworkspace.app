@@ -19,7 +19,7 @@ import {
   applyShadowToEl,
   applyStrokeColorToEl,
   applyTextColorToEl,
-} from '@/lib/style-presets';
+} from '@liveworkspace/document-editor/lib/style-presets';
 
 export function useColorStyleSetters(deps: {
   currentSelectionIds: () => Set<string>;

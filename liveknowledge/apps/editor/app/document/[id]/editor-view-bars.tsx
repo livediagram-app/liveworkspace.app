@@ -16,10 +16,13 @@ import { WorkbenchOpenLink } from '@/components/chrome/WorkbenchChrome';
 import { appHrefOfPlace } from '@/lib/workbench/workspace-place';
 import { BottomBar } from '@/components/chrome/BottomBar';
 import { LandscapeBarFold } from '@/components/chrome/LandscapeBars';
-import { offersHistory, openHistoryFromFooter } from '@/components/versions/history-tools-item';
+import {
+  offersHistory,
+  openHistoryFromFooter,
+} from '@liveworkspace/document-editor/components/versions/history-tools-item';
 import { AreaErrorBoundary } from '@/components/primitives/AreaErrorBoundary';
 import { useEditorChrome, useEditorChromeStore } from './EditorContext';
-import { sameTabExcept } from './editor-chrome-equal';
+import { sameTabExcept } from '@liveworkspace/document-editor/lib/editor-chrome-equal';
 
 // The document in a full tab, by its link when the frame opened it by one.
 const workbenchDocumentHref = (documentId: string, shareCode: string | null) =>

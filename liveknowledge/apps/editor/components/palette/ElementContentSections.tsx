@@ -30,8 +30,11 @@ import {
   TextSizeControl,
 } from '@liveworkspace/workbench/components/palette/TextSizeControl';
 import { ImageCreditRow } from '@liveworkspace/workbench/components/palette/ImageCreditRow';
-import { ImageAltTextField } from '@/components/palette/ImageAltTextField';
-import { CropGlyph, ImagePictureControls } from '@/components/palette/ImagePictureControls';
+import { ImageAltTextField } from '@liveworkspace/document-editor/components/palette/ImageAltTextField';
+import {
+  CropGlyph,
+  ImagePictureControls,
+} from '@liveworkspace/document-editor/components/palette/ImagePictureControls';
 import { startImageCrop } from '@liveworkspace/workbench/lib/image-crop-store';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 import type { useContextMenuScaffold } from '@liveworkspace/workbench/components/palette/useContextMenuScaffold';

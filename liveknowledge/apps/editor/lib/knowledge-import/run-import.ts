@@ -15,8 +15,8 @@ import { whenTabSaved } from '@liveworkspace/workbench/lib/tab-saved';
 import { apiCreateDocument, apiSaveDocumentMeta, apiSaveTab } from '@/lib/api-client';
 import { markArticleSettle } from '@liveworkspace/workbench/lib/article/article-grow-store';
 import type { ImportImageOutcome, ImportImageSession } from '@/lib/import-images';
-import { newTabSeed } from '@/lib/new-tab-seed';
-import { pictureMimeType } from '@/lib/office-import/store-images';
+import { newTabSeed } from '@liveworkspace/document-editor/lib/new-tab-seed';
+import { pictureMimeType } from '@liveworkspace/document-editor/lib/office-import/store-images';
 import { track } from '@/lib/telemetry';
 import {
   newKnowledgebaseLayer,

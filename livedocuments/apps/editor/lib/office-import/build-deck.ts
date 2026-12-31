@@ -20,7 +20,7 @@ import { pictureElement } from './build-article';
 import { EMU_PER_PT } from '@liveworkspace/office-files/limits';
 import { fitTextBox } from '@/lib/office-import/text-fit';
 import type { PptxRead, SlideItem } from './pptx';
-import type { PictureOutcome } from './store-images';
+import type { PictureOutcome } from '@liveworkspace/document-editor/lib/office-import/store-images';
 import { zipKey } from '@liveworkspace/office-files/zip';
 
 /** What the Slide Deck takes for one imported slide page. */

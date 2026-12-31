@@ -256,7 +256,7 @@ surface.
 | Hover card | `w-56 rounded-lg border bg-white px-3 py-2 shadow-lg` / `dark:border-slate-700 dark:bg-slate-800`                                              | 10px | 10px  |
 
 - Tooltip: `max-w-xs`, text wraps, never truncates (D28).
-- Both: `fixed`, `z-[var(--z-toast)]`, `pointer-events-auto` (hoverable), `animate-fade-in motion-reduce:animate-none`;
+- Both: `fixed`, `z-[var(--z-hint)]`, `pointer-events-auto` (hoverable), `animate-fade-in motion-reduce:animate-none`;
   `fade-in` runs at the `micro` motion token (150ms).
   Measured off-screen and `visibility: hidden` for the first frame so the fade starts in place.
 - The arrow is a rotated square carrying the surface's own colour classes.

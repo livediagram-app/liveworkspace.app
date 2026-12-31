@@ -6,7 +6,7 @@
 // reader to be known, as that gate does.
 import { useState } from 'react';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
-import { Spinner } from '@/components/palette/template-picker-icons';
+import { Spinner } from '@liveworkspace/document-editor/components/palette/template-picker-icons';
 import { useToast } from '@/hooks/ui/useToast';
 import { syncFailureMessage } from '@/lib/offline/offline-convert';
 

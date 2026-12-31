@@ -6,7 +6,7 @@ import {
   type DistributionGuide,
   type Element,
 } from '@liveknowledge/document';
-import { ALIGN_SNAP_THRESHOLD } from '@/lib/canvas';
+import { ALIGN_SNAP_THRESHOLD } from '@liveworkspace/document-editor/lib/canvas';
 import { snapScope } from '@/lib/page-snap-scope';
 import type { LaidOutPage } from '@liveknowledge/document';
 

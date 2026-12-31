@@ -45,8 +45,10 @@ export function layoutRect(el: Element): DOMRect {
  * Each `[data-flip]` piece under `root` slides from where it is on screen to its new place whenever `deps` change.
  * Places are kept as layout places (a slide in flight or a drag left out), and a slide cut short starts the next one
  * from where it had got to, so quick changes in a row (a drag passing several places) never compound into a jump.
+ * The places are those of the last change; call the function it returns just before the next one to take them again,
+ * where the pieces may have grown or moved since (a list that loaded, a bar that opened).
  */
-export function useFlip(root: RefObject<HTMLElement | null>, deps: readonly unknown[]) {
+export function useFlip(root: RefObject<HTMLElement | null>, deps: readonly unknown[]): () => void {
   const last = useRef(new Map<string, { x: number; y: number }>());
   useLayoutEffect(() => {
     const el = root.current;
@@ -77,6 +79,15 @@ export function useFlip(root: RefObject<HTMLElement | null>, deps: readonly unkn
     last.current = next;
     // oxlint-disable-next-line react/exhaustive-deps -- the pieces are read from the DOM; the caller's `deps` say when to look again
   }, deps);
+  return useCallback(() => {
+    const el = root.current;
+    if (!el) return;
+    const base = layoutRect(el);
+    for (const piece of el.querySelectorAll<HTMLElement>('[data-flip]')) {
+      const r = layoutRect(piece);
+      last.current.set(piece.dataset.flip!, { x: r.left - base.left, y: r.top - base.top });
+    }
+  }, [root]);
 }
 
 export type DragPoint = { x: number; y: number };
@@ -85,7 +96,9 @@ export type DragPoint = { x: number; y: number };
  * A pointer drag of one piece. `begin` from the grip's pointerdown: the piece (`el`) follows the pointer by a
  * transform, `over` is asked on each move for the drop place and `onOver` called only when it changes, `onDrop` on
  * release with the last place (or null after Escape). Only the transform changes per move. `arranging`: whether pieces
- * may move at all; a drag still held when that ends (the pane narrowed to one column) ends with it.
+ * may move at all; a drag still held when that ends (the pane narrowed to one column) ends with it. `find`: the piece
+ * as it stands now, for one drawn anew when it changes column: the drag goes on with the new one, still under the
+ * pointer. Call this before `useFlip`, so the new one is held before the others slide.
  */
 export function usePointerDrag<T>({
   arranging,
@@ -98,7 +111,7 @@ export function usePointerDrag<T>({
   onOver?: (place: T | null) => void;
   onDrop: (place: T | null) => void;
 }) {
-  const live = useRef<{ stop: (drop: boolean) => void } | null>(null);
+  const live = useRef<{ stop: (drop: boolean) => void; adopt: () => void } | null>(null);
   const latest = useRef({ over, onOver, onDrop });
   useInsertionEffect(() => {
     latest.current = { over, onOver, onDrop };
@@ -109,59 +122,80 @@ export function usePointerDrag<T>({
     if (!arranging) live.current?.stop(false);
   }, [arranging]);
 
-  const begin = useCallback((e: React.PointerEvent, el: HTMLElement) => {
-    if (e.button !== 0 || live.current) return;
-    e.preventDefault();
-    const start = { x: e.clientX, y: e.clientY };
-    const home = { left: el.offsetLeft, top: el.offsetTop };
-    let place: T | null = null;
-    let frame = 0;
-    let point = start;
-    el.dataset.dragging = '';
-    el.style.zIndex = '30';
-    el.style.willChange = 'transform';
-    const paint = () => {
-      frame = 0;
-      // Where its layout put it now (the order may have changed under it), so it stays under the pointer.
-      const dx = point.x - start.x + home.left - el.offsetLeft;
-      const dy = point.y - start.y + home.top - el.offsetTop;
-      el.style.transform = `translate(${dx}px, ${dy}px) scale(1.02)`;
-      const next = latest.current.over(point);
-      if (!sameJson(next, place)) {
-        place = next;
-        latest.current.onOver?.(place);
-      }
-    };
-    const move = (ev: PointerEvent) => {
-      point = { x: ev.clientX, y: ev.clientY };
-      if (!frame) frame = requestAnimationFrame(paint);
-    };
-    const stop = (drop: boolean) => {
-      if (frame) cancelAnimationFrame(frame);
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      window.removeEventListener('pointercancel', cancel);
-      window.removeEventListener('keydown', key, true);
-      delete el.dataset.dragging;
-      el.style.transform = '';
-      el.style.zIndex = '';
-      el.style.willChange = '';
-      live.current = null;
-      latest.current.onDrop(drop ? place : null);
-    };
-    const up = () => stop(true);
-    const cancel = () => stop(false);
-    const key = (ev: KeyboardEvent) => {
-      if (ev.key !== 'Escape') return;
-      ev.stopPropagation();
-      stop(false);
-    };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-    window.addEventListener('pointercancel', cancel);
-    window.addEventListener('keydown', key, true);
-    live.current = { stop };
-  }, []);
+  // Every commit, as any may draw the piece anew; with no drag on it is one check.
+  useLayoutEffect(() => live.current?.adopt());
+
+  const begin = useCallback(
+    (e: React.PointerEvent, piece: HTMLElement, find?: () => HTMLElement | null) => {
+      let el = piece;
+      if (e.button !== 0 || live.current) return;
+      e.preventDefault();
+      const start = { x: e.clientX, y: e.clientY };
+      const home = { left: el.offsetLeft, top: el.offsetTop };
+      let place: T | null = null;
+      let frame = 0;
+      let point = start;
+      const hold = () => {
+        el.dataset.dragging = '';
+        el.style.zIndex = '30';
+        el.style.willChange = 'transform';
+      };
+      hold();
+      const follow = () => {
+        // Where its layout put it now (the order may have changed under it), so it stays under the pointer.
+        const dx = point.x - start.x + home.left - el.offsetLeft;
+        const dy = point.y - start.y + home.top - el.offsetTop;
+        el.style.transform = `translate(${dx}px, ${dy}px) scale(1.02)`;
+      };
+      const adopt = () => {
+        if (el.isConnected) return;
+        const now = find?.();
+        if (!now) return;
+        el = now;
+        hold();
+        follow();
+      };
+      const paint = () => {
+        frame = 0;
+        follow();
+        const next = latest.current.over(point);
+        if (!sameJson(next, place)) {
+          place = next;
+          latest.current.onOver?.(place);
+        }
+      };
+      const move = (ev: PointerEvent) => {
+        point = { x: ev.clientX, y: ev.clientY };
+        if (!frame) frame = requestAnimationFrame(paint);
+      };
+      const stop = (drop: boolean) => {
+        if (frame) cancelAnimationFrame(frame);
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', cancel);
+        window.removeEventListener('keydown', key, true);
+        delete el.dataset.dragging;
+        el.style.transform = '';
+        el.style.zIndex = '';
+        el.style.willChange = '';
+        live.current = null;
+        latest.current.onDrop(drop ? place : null);
+      };
+      const up = () => stop(true);
+      const cancel = () => stop(false);
+      const key = (ev: KeyboardEvent) => {
+        if (ev.key !== 'Escape') return;
+        ev.stopPropagation();
+        stop(false);
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', cancel);
+      window.addEventListener('keydown', key, true);
+      live.current = { stop, adopt };
+    },
+    [],
+  );
 
   return begin;
 }

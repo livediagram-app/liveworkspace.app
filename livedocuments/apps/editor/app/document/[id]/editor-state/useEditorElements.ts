@@ -2,7 +2,7 @@ import { useUnusedImageOffer } from '@/hooks/canvas/useUnusedImageOffer';
 import { useEffect, useMemo } from 'react';
 import { restingTool } from '@liveworkspace/workbench/hooks/editor/useModeDefaultTool';
 import { checklistDeltaFor, pageSnapBoxes } from '@livedocuments/document';
-import { useCellLinkPicker } from '@/hooks/canvas/useCellLinkPicker';
+import { useCellLinkPicker } from '@liveworkspace/document-editor/hooks/canvas/useCellLinkPicker';
 import { useEditorImages } from '@/hooks/canvas/useEditorImages';
 import { useRemoveBackground } from '@liveworkspace/workbench/hooks/canvas/useRemoveBackground';
 import { apiFetchImageBlob } from '@/lib/api-client';
@@ -12,7 +12,7 @@ import { useElementSelectionActions } from '@/hooks/canvas/useElementSelectionAc
 import { useShapeDrawing } from '@/hooks/canvas/useShapeDrawing';
 import { useElementHelpers } from '../useElementHelpers';
 import { useElementCreation } from '../useElementCreation';
-import { useInlineIconMutators } from '../useInlineIconMutators';
+import { useInlineIconMutators } from '@liveworkspace/document-editor/hooks/editor/useInlineIconMutators';
 import { useAssignRef } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import type { EditorDocument } from './useEditorDocument';
 import type { EditorSelection } from './useEditorSelection';

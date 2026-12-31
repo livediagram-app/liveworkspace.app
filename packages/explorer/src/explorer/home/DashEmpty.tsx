@@ -8,7 +8,16 @@ import type { ReactNode } from 'react';
 import { Button } from '@liveworkspace/ui';
 
 export type DashEmptyKind =
-  'pinned' | 'inbox' | 'live' | 'used' | 'recent' | 'cards' | 'folder' | 'knowledge' | 'gone';
+  | 'continue'
+  | 'pinned'
+  | 'inbox'
+  | 'live'
+  | 'used'
+  | 'recent'
+  | 'cards'
+  | 'folder'
+  | 'knowledge'
+  | 'gone';
 
 export function DashEmpty({
   kind,
@@ -89,6 +98,23 @@ function Svg({ children }: { children: ReactNode }) {
 }
 
 const ART: Record<DashEmptyKind, ReactNode> = {
+  // Continue: a page half written, an arrow leading on from where it stopped.
+  continue: (
+    <Svg>
+      <rect x="30" y="10" width="40" height="44" rx="6" className={CARD} strokeWidth="1.2" />
+      <rect x="37" y="18" width="26" height="12" rx="3" className={SOFT} />
+      <rect x="37" y="35" width="22" height="3" rx="1.5" className={LINE} />
+      <rect x="37" y="42" width="14" height="3" rx="1.5" className={LINE} />
+      <circle cx="74" cy="41" r="11" className={BRAND} />
+      <path
+        d="M69 41 H79 M75 37 L79 41 L75 45"
+        className="stroke-white"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  ),
   // Pinned: three cards fanned out, a pin pressed into the front one.
   pinned: (
     <Svg>

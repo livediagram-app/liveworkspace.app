@@ -669,13 +669,14 @@ export function PaletteDropdown({
             role={footer ? 'dialog' : 'listbox'}
             // The trigger's name: an unnamed listbox reads as "list box" alone.
             aria-label={ariaLabel}
+            // One over the menus' rung: a picker in a menu opens over it.
             data-palette-dropdown-menu
             data-tour-id={dataTourId ? `${dataTourId}-menu` : undefined}
             // The open animation unfolds the menu toward the trigger
             // (dropdown-down below it, dropdown-up when flipped), so opening
             // reads as motion rather than a pop — including when the editor
             // tour opens these programmatically (the editor tour).
-            className={`fixed z-[var(--z-overlay)] w-max border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900 ${footer ? 'flex flex-col' : ''} ${
+            className={`fixed z-[calc(var(--z-menu)+1)] w-max border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900 ${footer ? 'flex flex-col' : ''} ${
               // The grid needs its own columns + a floor width; the list keeps
               // hugging its content as before.
               grid ? 'grid min-w-[13rem] grid-cols-3 gap-1 px-1.5 pb-1.5 pt-1.5' : ''

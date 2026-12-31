@@ -26,7 +26,7 @@ import {
   type TextAlignY,
   type TextSize,
 } from '@livediagram/document';
-import { AnnotationGlyph } from '@/components/canvas/AnnotationMarker';
+import { AnnotationGlyph } from '@liveworkspace/workbench/components/canvas/AnnotationMarker';
 import { ElementSettingsButton } from '@liveworkspace/workbench/components/canvas/ElementEllipsisMenu';
 import { FreehandSvg } from '@/components/canvas/boxed-element-overlays';
 import { PathSvg } from '@/components/canvas/path/PathSvg';
@@ -47,7 +47,7 @@ import { DiagramKeyFace } from '@/components/canvas/DiagramKeyFace';
 import { SequenceFace } from '@/components/canvas/SequenceFace';
 import { BoundaryFace } from '@/components/canvas/BoundaryFace';
 import { ConceptFace } from '@/components/canvas/ConceptFace';
-import { WebComponentFace } from '@/components/canvas/web/WebComponentFace';
+import { WebComponentFace } from '@liveworkspace/workbench/components/canvas/web/WebComponentFace';
 import type { BoxedElementViewProps } from './BoxedElementView.types';
 import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { behaviourFace } from './behaviour-faces';

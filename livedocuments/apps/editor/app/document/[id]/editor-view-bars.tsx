@@ -18,10 +18,13 @@ import { appHrefOfPlace } from '@/lib/workbench/workspace-place';
 // The tab bar with Connect a File beside its + (connected-tabs.md "From the tab bar").
 import { TabBarWithConnect } from '@/components/chrome/TabBar';
 import { LandscapeBarFold } from '@/components/chrome/LandscapeBars';
-import { offersHistory, openHistoryFromFooter } from '@/components/versions/history-tools-item';
+import {
+  offersHistory,
+  openHistoryFromFooter,
+} from '@liveworkspace/document-editor/components/versions/history-tools-item';
 import { AreaErrorBoundary } from '@/components/primitives/AreaErrorBoundary';
 import { useEditorChrome, useEditorChromeStore } from './EditorContext';
-import { sameTabExcept } from './editor-chrome-equal';
+import { sameTabExcept } from '@liveworkspace/document-editor/lib/editor-chrome-equal';
 import { ItemCallButton } from '@liveworkspace/workbench/components/item-call/ItemCallButton';
 
 // The document in a full tab, by its link when the frame opened it by one.

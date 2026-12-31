@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { RECOGNITION_PREVIEW_DWELL_MS } from '@/lib/recognition-preview';
+import { RECOGNITION_PREVIEW_DWELL_MS } from '@liveworkspace/workbench/lib/recognition-preview';
 import type { LiveStroke } from '@/lib/live-stroke';
 import { liveStrokeOf } from '@/lib/live-stroke-test-utils';
 import { flipRecognition } from '@/lib/recognition-flip';

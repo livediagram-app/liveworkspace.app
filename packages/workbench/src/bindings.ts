@@ -13,7 +13,7 @@ import type { BlurWorkerLike } from './lib/page-image-blur';
  * product's own wider `track` binds as it is, and typecheck fails if a vocabulary drops one.
  */
 export type WorkbenchTelemetryCategory =
-  'Canvas' | 'Error' | 'Session' | 'Snapshot' | 'Tab' | 'UI' | 'Walkthrough';
+  'Canvas' | 'Element' | 'Error' | 'Session' | 'Snapshot' | 'Tab' | 'UI' | 'Walkthrough';
 export type WorkbenchTelemetryAction =
   | 'Abandoned'
   | 'Added'

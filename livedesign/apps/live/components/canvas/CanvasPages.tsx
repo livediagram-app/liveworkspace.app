@@ -14,7 +14,7 @@ import { LABEL_MIN } from './page-title-bar-room';
 import { pageChromeLayout } from './page-chrome-layout';
 import { pageTitleBarGroups } from './page-title-bar-groups';
 import { PageLabelCard } from '@liveworkspace/workbench/components/canvas/PageLabelCard';
-import { PageMotionLayer } from './PageMotionLayer';
+import { PageMotionLayer } from '@liveworkspace/workbench/components/canvas/PageMotionLayer';
 import { WireframeDeviceSheet } from './WireframeDeviceSheet';
 import { track } from '@/lib/telemetry';
 import {

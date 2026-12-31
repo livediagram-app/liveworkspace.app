@@ -8,7 +8,7 @@ import {
   pagesOf,
   type ShapeKind,
 } from '@liveknowledge/document';
-import { inheritedSizeFor } from '@/lib/canvas';
+import { inheritedSizeFor } from '@liveworkspace/document-editor/lib/canvas';
 import {
   drawnArrowEnds,
   pageJoins,

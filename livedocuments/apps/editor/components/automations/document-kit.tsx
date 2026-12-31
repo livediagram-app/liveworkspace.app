@@ -24,13 +24,13 @@ import { useAuthHrefs } from '@liveworkspace/workbench/components/chrome/auth-ro
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { API_BASE, apiFetch, apiHeaders } from '@/lib/api/core';
-import { useDocumentItem } from './document-item';
+import { useDocumentItem } from '@liveworkspace/document-editor/components/automations/document-item';
 import { DOCUMENT_AUTOMATIONS_PLUMBING } from './document-plumbing';
 import {
   DOCUMENT_ACTION_GLYPHS,
   DOCUMENT_ACTION_SCENES,
   DOCUMENT_TRIGGER_SCENES,
-} from './document-scenes';
+} from '@liveworkspace/document-editor/components/automations/document-scenes';
 import { NameVersionPanel, RestoreVersionPanel } from './version-panels';
 
 // A step's own panel, typed for its step, as the kit holds every panel: over any part (the kit hands each panel only

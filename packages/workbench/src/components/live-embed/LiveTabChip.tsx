@@ -195,7 +195,7 @@ function TabMenu({
           data-live-tab-menu=""
           style={place}
           {...keepFromCanvas}
-          className={`fixed z-(--z-popover) flex flex-col outline-none ${MENU_PANEL}`}
+          className={`fixed z-(--z-menu) flex flex-col outline-none ${MENU_PANEL}`}
         >
           <p className="px-2 pb-1 pt-0.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             {label}

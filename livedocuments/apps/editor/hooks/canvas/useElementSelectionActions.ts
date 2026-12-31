@@ -22,14 +22,17 @@ import {
   type Element,
   type Tab,
 } from '@livedocuments/document';
-import { type QuickConnectDirection, type QuickConnectKind } from '@/lib/canvas';
+import {
+  type QuickConnectDirection,
+  type QuickConnectKind,
+} from '@liveworkspace/document-editor/lib/canvas';
 import { quickAddPlacement } from '@liveworkspace/workbench/lib/quick-add-placement';
 import { useElementDuplication } from './useElementDuplication';
 import { track, titleCaseType } from '@/lib/telemetry';
 import { trackDuplicated } from '@/lib/element-telemetry';
 import { announce } from '@liveworkspace/workbench/lib/announcer';
-import { describeMany, describeOne } from '@/lib/element-names';
-import { offShutLayers } from '@/lib/shut-layers';
+import { describeMany, describeOne } from '@liveworkspace/document-editor/lib/element-names';
+import { offShutLayers } from '@liveworkspace/document-editor/lib/shut-layers';
 
 type EditorSelectionActionsDeps = {
   // The active selection resolved to ids (the single selection, or the

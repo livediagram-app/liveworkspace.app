@@ -1,7 +1,7 @@
 'use client';
 
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
-import type { ExplorerMenuActions } from '@/components/panels/Explorer.types';
+import type { ExplorerMenuActions } from '@liveworkspace/document-editor/components/panels/Explorer.types';
 import { track } from '@/lib/telemetry';
 
 // The Explorer menu's document actions for EditorCanvasHost. Webhooks retired for Automations

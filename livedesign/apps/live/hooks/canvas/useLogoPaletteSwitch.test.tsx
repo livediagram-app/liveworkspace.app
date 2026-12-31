@@ -4,7 +4,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { layOutPages, newLogoPage, type LaidOutPage } from '@livedesign/design';
-import { onPaletteCategoryRequest } from '@/lib/palette-category-request';
+import { onPaletteCategoryRequest } from '@liveworkspace/workbench/lib/palette-category-request';
 import { createViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
 import type { ReactNode } from 'react';
 import { ViewportStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';

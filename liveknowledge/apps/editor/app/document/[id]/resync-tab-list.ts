@@ -5,7 +5,7 @@
 import type { Tab } from '@liveknowledge/document';
 import type { RoomOp, TabSummary } from '@liveknowledge/api-schema';
 import { applyRoomOpToTabs } from './room-op-apply';
-import { keepUnsavedTabChanges } from './meta-keep-local';
+import { keepUnsavedTabChanges } from '@liveworkspace/document-editor/lib/meta-keep-local';
 
 export type ResyncTabList = Extract<RoomOp, { kind: 'document-meta' }>;
 

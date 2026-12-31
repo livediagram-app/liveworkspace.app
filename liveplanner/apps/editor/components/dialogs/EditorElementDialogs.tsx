@@ -12,7 +12,7 @@ import {
 
 import { track } from '@/lib/telemetry';
 import { useEditorContext } from '@/app/project/[id]/EditorContext';
-import { useCloseVanishedDialogs } from '@/components/dialogs/useCloseVanishedDialogs';
+import { useCloseVanishedDialogs } from '@liveworkspace/workbench/components/dialogs/useCloseVanishedDialogs';
 
 const LinkPickerDialog = dynamic(
   () => import('@/components/dialogs/LinkPickerDialog').then((m) => m.LinkPickerDialog),

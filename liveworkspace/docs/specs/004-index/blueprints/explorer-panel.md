@@ -37,6 +37,16 @@ it; one found there with no layout in the index is sent once; with the index nev
 
 EP2a. `viewerId` is the account's id or, for a guest, the app's guest hook's (`useSignedGuestId` or `useGuestId`), in every editor's `Explorer.tsx`.
 
+EP2b. Continue and Pinned (Work Tracker 2086). `HOME_TOP_WIDGETS` are added kinds of one each, in `HOME_LAYOUT_DEFAULT`.
+In hand a layout is `{main, side}` and one in neither column is removed; `homeLayoutToSave` adds `off` on the wire, in
+the store and in a guest's localStorage, and `normaliseHomeLayout` puts one neither placed nor `off` at the top of its
+default column. `hasTopRow` (Continue first in main, Pinned first in side) draws the two in a row (`data-home-top`) and
+the columns below hold the rest, so each column may be two `data-home-column` pieces: `dropPlace` counts the places in
+the piece before. A widget drawn anew by a move keeps its drag (`usePointerDrag`'s `find`) and its grip's focus.
+
+EP2c. In the panel (`host`) the top row is 6 and 6 of 12 parts, not 7 and 5, and Continue's look is `over` (Work Tracker
+2094): at 64rem its preview is about 450 by 260 px and a pin's tile 142 by 196, where 56rem gave 238 by 412 and 97 by 196.
+
 EP3. Reading again: the panel mounts as it opens, so each opening reads. `useHomeDash`, Recent and New read again on the
 panel's `returns` (`useReturnCount`), Home's own on coming back to the tab at most every 5 seconds.
 
@@ -87,10 +97,14 @@ own widgets' chunks as on Home. The dashboard adds no request beside Home's one 
 | `packages/explorer/src/panel/PanelNew.test.tsx`               | New <Kind> before Open Explorer, not drawn without `canCreate`, creates, busy, sheet                                                                                                                     |
 | `packages/explorer/src/panel/panel-widgets.test.tsx`          | Comments Here and Here Now                                                                                                                                                                               |
 | `packages/explorer/src/explorer/home/home-dashboard.test.tsx` | the dashboard itself, a guest's layout sent to the index, a newer read winning over a landed save                                                                                                        |
+| `packages/explorer/src/explorer/home/top-widgets.test.tsx`    | Continue and Pinned moved, removed and added back, their row, looks, empty panels and telemetry, a pin with Pinned off Home                                                                              |
 | `packages/explorer/src/inbox-apps.test.tsx`                   | livehuddle's panel reads no Inbox; the others' Inbox link and count                                                                                                                                      |
 
 ## Defaults ledger
 
-- `PANEL_SINGLE_BELOW` = 800 px (50rem): the 56rem popover's dashboard is about 860 px, which holds Home's two columns.
+- `PANEL_SINGLE_BELOW` = 800 px (50rem): the narrowest popover on a 1024 px window (54rem) has a dashboard of about 830 px.
+- `EXPLORER_POPOVER_WIDTH` = `clamp(44rem, 100vw - 10rem, 64rem)`: the dashboard is the width less 34 px (its padding and
+  the border), and a scrollbar takes up to 15, so 64rem is the first whole step at which it passes Home's own 60rem for
+  two columns; 44rem keeps one column above 40rem, Home's wide look, on a 768 px tablet.
 - `PANEL_NEW_BUSY_MS` = 4000: how long New reads busy when the page has not left for `/new`.
 - `RETURN_GAP_MS` = 5000: how far apart two returns to Home must be to read again.

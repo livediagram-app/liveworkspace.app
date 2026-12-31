@@ -15,11 +15,11 @@ import type {
   LayerDrawn,
   LayerPreviewStore,
   PreviewEntry,
-} from '@/hooks/canvas/useLayerDragPreview';
+} from '@liveworkspace/document-editor/hooks/canvas/useLayerDragPreview';
 import type { RemoteSelector } from '@/lib/presence-rows';
-import type { arrowViewGeometry } from './arrow-view-frame';
+import type { arrowViewGeometry } from '@liveworkspace/document-editor/components/canvas/arrow-view-frame';
 import type { CanvasElementsLayerProps } from './CanvasElementsLayer';
-import { PreviewedElement } from './PreviewedElement';
+import { PreviewedElement } from '@liveworkspace/document-editor/components/canvas/PreviewedElement';
 import { FreeArrowFrame, SelectableArrowView, SelectableBoxedView } from './selection-aware-views';
 import type { BoxedShared } from './boxed-shared';
 

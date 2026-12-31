@@ -15,11 +15,11 @@
 
 import { SheetLinkSection } from '@liveworkspace/workbench/components/sheet-links/SheetLinkSection';
 import dynamic from 'next/dynamic';
-import { CardMenuSection } from '@/components/palette/CardMenuSection';
-import { ChipMenuSection } from '@/components/palette/ChipMenuSection';
+import { CardMenuSection } from '@liveworkspace/workbench/components/palette/CardMenuSection';
+import { ChipMenuSection } from '@liveworkspace/workbench/components/palette/ChipMenuSection';
 import { PointerNoteMenuSection } from '@/components/palette/PointerNoteMenuSection';
 import { TagColoursBlock } from '@/components/palette/TagColoursBlock';
-import { StackMenuSection } from '@/components/palette/StackMenuSection';
+import { StackMenuSection } from '@liveworkspace/workbench/components/palette/StackMenuSection';
 import { ComponentMenuSection } from '@/components/palette/ComponentMenuSection';
 import {
   elementKindLabel,
@@ -52,7 +52,7 @@ import { ChartTypeTiles } from '@liveworkspace/workbench/components/palette/Char
 import {
   hasWebRowsSection,
   WebRowsMenuSection,
-} from '@/components/palette/context-menu-web-editors';
+} from '@liveworkspace/workbench/components/palette/context-menu-web-editors';
 import { DataMenuGlyph } from '@liveworkspace/workbench/components/palette/context-menu-data-parts';
 import {
   ChartMenuGlyph,

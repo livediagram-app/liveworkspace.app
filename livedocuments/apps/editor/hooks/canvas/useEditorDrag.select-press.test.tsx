@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { DragMode } from '@/lib/canvas';
+import type { DragMode } from '@liveworkspace/document-editor/lib/canvas';
 import {
   canvasGestureNow,
   resetCanvasGesturesForTests,

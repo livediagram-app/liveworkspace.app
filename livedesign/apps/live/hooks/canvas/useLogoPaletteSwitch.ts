@@ -10,7 +10,7 @@
 // category chosen meanwhile is kept.
 import { useEffect, useRef } from 'react';
 import { pageKindOf, type LaidOutPage, type PageKind } from '@livedesign/design';
-import { requestPaletteCategory } from '@/lib/palette-category-request';
+import { requestPaletteCategory } from '@liveworkspace/workbench/lib/palette-category-request';
 import { setCurrentPageKind } from '@/lib/current-page-kind';
 import { PALETTE_KIND_LANDING, paletteKindForPage } from '@/lib/palette-kind';
 import { CANVAS_ROOT_SELECTOR } from '@liveworkspace/workbench/lib/canvas-selectors';

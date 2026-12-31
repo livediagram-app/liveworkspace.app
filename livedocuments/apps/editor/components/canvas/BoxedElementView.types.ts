@@ -7,7 +7,7 @@ import type {
   TextRun,
   WebRows,
 } from '@livedocuments/document';
-import type { DragMode } from '@/lib/canvas';
+import type { DragMode } from '@liveworkspace/document-editor/lib/canvas';
 
 export type BoxedElementViewProps = {
   element: BoxedElement;

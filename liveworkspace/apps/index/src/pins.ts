@@ -1,23 +1,32 @@
 // Home's pins and layout (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Home's dashboard"): the items
 // a person pins to Home, at most PINS_MAX, in their order, and where they put Home's movable widgets.
 //
-//   GET    /pins              the pins they can still open, in their order            → {pins}
+//   GET    /pins              the pins they can still open, in their order            → {pins, onHome}
 //   PUT    /pins/:itemId      pin it last, or in `replace`'s place                     → 204 | 404 | 409
 //   DELETE /pins/:itemId      unpin it, pinned or not                                  → 204
 //   PUT    /pins              `{order}`: the pins in that order                        → 204
-//   PUT    /home-layout       `{main, side}`: every widget once                        → 204
-//   DELETE /home-layout       back to the default                                      → 204
+//   PUT    /home-layout       `{main, side, off}`: every widget once                   → 204
+//   DELETE /home-layout       `?top=1`: back to the default                            → 204
 //
 // The limit holds in the insert itself (a conditional INSERT ... SELECT, one statement, so two pins at once never make
 // a seventh), with the `pins_max` trigger as the backstop for any other writer.
 
-import { isHomeLayout, PINS_MAX, type App } from '@liveworkspace/index-client';
+import {
+  HOME_LAYOUT_DEFAULT,
+  homeLayoutToSave,
+  isHomeLayout,
+  keepTopWidgets,
+  PINS_MAX,
+  pinnedOnHome,
+  type App,
+  type HomeLayout,
+} from '@liveworkspace/index-client';
 import { archivedRefusal } from './archive';
 import type { Person } from './auth';
 import { isId } from './codec';
 import type { PersonContext } from './context';
 import type { Env } from './env';
-import { buildPinsQuery } from './home-dash';
+import { buildLayoutQuery, buildPinsQuery, layoutOf } from './home-dash';
 import { badRequest, json, noContent, notFound, readObject } from './http';
 import { reachesItem } from './personal';
 import { decorate, type ItemRow } from './rows';
@@ -152,7 +161,11 @@ export async function handlePins(ctx: PersonContext): Promise<Response> {
   const method = request.method;
   if (segments.length === 1) {
     if (method === 'GET') {
-      return json({ pins: await decorate(env, person, await visiblePinRows(env, person)) });
+      const [rows, layout] = await Promise.all([
+        visiblePinRows(env, person),
+        storedLayout(env, person),
+      ]);
+      return json({ pins: await decorate(env, person, rows), onHome: pinnedOnHome(layout) });
     }
     if (method === 'PUT') return order(ctx);
     return notFound();
@@ -169,24 +182,49 @@ export async function handlePins(ctx: PersonContext): Promise<Response> {
   return notFound();
 }
 
-/** PUT and DELETE /home-layout: the person's layout of Home's movable widgets, or back to the default. */
+async function storedLayout(env: Env, person: Person): Promise<HomeLayout | null> {
+  const q = buildLayoutQuery(person);
+  const row = await env.INDEX_DB.prepare(q.sql)
+    .bind(...q.args)
+    .first<{ layout: string }>();
+  return layoutOf(row?.layout);
+}
+
+const isDefault = (layout: HomeLayout) =>
+  (['main', 'side'] as const).every((c) => layout[c].join() === HOME_LAYOUT_DEFAULT[c].join());
+
+/** PUT and DELETE /home-layout: the person's layout of Home's widgets, or back to the default. A client from before
+ *  Continue and Pinned were widgets (no `off`, no `top=1`) knows nothing of them, so what it saves or resets keeps each
+ *  where the stored layout has it. */
 export async function handleHomeLayout(ctx: PersonContext): Promise<Response> {
   const { request, env, segments, person } = ctx;
   if (segments.length !== 1) return notFound();
   const db = env.INDEX_DB;
-  if (request.method === 'PUT') {
-    const body = await readObject(request);
-    if (!body || !isHomeLayout(body)) return badRequest('invalid_layout');
-    await db
+  const save = (layout: HomeLayout) =>
+    db
       .prepare(
         `INSERT INTO home_layouts (person_id, layout, updated_at) VALUES (?, ?, ?)
          ON CONFLICT (person_id) DO UPDATE SET layout = excluded.layout, updated_at = excluded.updated_at`,
       )
-      .bind(person.id, JSON.stringify({ main: body.main, side: body.side }), Date.now())
+      .bind(person.id, JSON.stringify(homeLayoutToSave(layout)), Date.now())
       .run();
+  if (request.method === 'PUT') {
+    const body = await readObject(request);
+    if (!body || !isHomeLayout(body)) return badRequest('invalid_layout');
+    await save(body.off ? body : keepTopWidgets(body, await storedLayout(env, person)));
     return noContent();
   }
   if (request.method === 'DELETE') {
+    if (new URL(request.url).searchParams.get('top') !== '1') {
+      const stored = await storedLayout(env, person);
+      const others = (c: 'main' | 'side') =>
+        HOME_LAYOUT_DEFAULT[c].filter((w) => w !== 'continue' && w !== 'pinned');
+      const kept = keepTopWidgets({ main: others('main'), side: others('side') }, stored);
+      if (!isDefault(kept)) {
+        await save(kept);
+        return noContent();
+      }
+    }
     await db.prepare('DELETE FROM home_layouts WHERE person_id = ?').bind(person.id).run();
     return noContent();
   }

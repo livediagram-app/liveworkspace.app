@@ -1,6 +1,6 @@
 'use client';
 
-// Where Home's movable widgets sit, and Edit Layout (one-explorer.md "Edit layout"). One layout for Home and the
+// Where Home's widgets sit, and Edit Layout (one-explorer.md "Edit layout"). One layout for Home and the
 // editors' panel (Work Tracker 2057), kept by the index (`PUT /home-layout`, read back in Home's one read), so it follows
 // the person to every device and app; a guest's too, as a guest is the same person in every app. This browser keeps a
 // guest's only while the index can't be reached. While editing, moves change a draft only: Done saves it, Escape
@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   HOME_LAYOUT_DEFAULT,
+  homeLayoutToSave,
   normaliseHomeLayout,
   type HomeLayout,
 } from '@liveworkspace/index-client';
@@ -30,7 +31,8 @@ export type HomeLayoutState = {
   /** Changes the layout by `fn`: the draft while editing; otherwise the saved layout, saved at once (a widget's
    *  Change Folder, a widget menu's row, an Undo). */
   update: (fn: (layout: HomeLayout) => HomeLayout) => void;
-  done: () => void;
+  /** Saves the draft; whether it changed anything. */
+  done: () => boolean;
   cancel: () => void;
   reset: () => void;
   /** Whether the layout drawn is the default already (Reset has nothing to do). */
@@ -116,7 +118,7 @@ export function useHomeLayout(read: LayoutRead | null, failed: boolean): HomeLay
       if (sameLayout(next, settledRef.current)) return;
       settledRef.current = next;
       setMine({ layout: next, landedAt: null });
-      if (!signedIn) writeStored(HOME_LAYOUT_KEY, JSON.stringify(next));
+      if (!signedIn) writeStored(HOME_LAYOUT_KEY, JSON.stringify(homeLayoutToSave(next)));
       // A guest whose index has never answered keeps it here: sending could write over one not read yet.
       if (signedIn || reached.current) send(next);
     },
@@ -151,7 +153,9 @@ export function useHomeLayout(read: LayoutRead | null, failed: boolean): HomeLay
   const done = useCallback(() => {
     const next = draftRef.current;
     lay(null);
-    if (next) persist(next);
+    if (!next || sameLayout(next, settledRef.current)) return false;
+    persist(next);
+    return true;
   }, [lay, persist]);
 
   const layout = draft ?? settled;

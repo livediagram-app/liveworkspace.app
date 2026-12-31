@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createShape, createText, type Element, type TextElement } from '@liveknowledge/document';
-import type { DragMode, ShapeBounds } from '@/lib/canvas';
+import type { DragMode, ShapeBounds } from '@liveworkspace/document-editor/lib/canvas';
 import { resizedElement, resolveBoxedResize } from './boxed-drag-resolve';
 
 // The resize frame resolver under Shift (docs/specs/008-canvas/canvas-and-palette.md "Resize"): the

@@ -7,7 +7,15 @@
 // opened it after. Tools and Learn (PopoverOrSheet) and every editor's cluster popovers (MovablePanel) open
 // through it, so all of them behave as one. The children lay out as a column: a header fixed, a body scrolling.
 import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
-import { Portal, SheetHandle, safeInset, useFocusTrap, useSheetDrag } from '@liveworkspace/ui';
+import {
+  FROM_MENU_ATTR,
+  Portal,
+  SheetHandle,
+  safeInset,
+  useFocusTrap,
+  useMenuKind,
+  useSheetDrag,
+} from '@liveworkspace/ui';
 import { isComposingKey } from '@liveworkspace/ui/composing-key';
 import { announceToastFloorChange, TOAST_FLOOR_POPOVER } from '@liveworkspace/ui/toast';
 import { voiceInputListening } from '@liveworkspace/ui/voice-input';
@@ -82,7 +90,13 @@ export function PhoneDrawer({
     return announceToastFloorChange;
   }, [hidden]);
   const drag = useSheetDrag(onClose);
-  const z = layer === 'modal' ? 'z-[var(--z-modal)]' : 'z-[var(--z-popover)]';
+  // Drawn by a menu (a picker that is a sheet on a phone), over it.
+  const inMenu = useMenuKind() !== null;
+  const z = inMenu
+    ? 'z-[calc(var(--z-menu)+1)]'
+    : layer === 'modal'
+      ? 'z-[var(--z-modal)]'
+      : 'z-[var(--z-popover)]';
   const off = hidden ? 'invisible' : '';
   return (
     <Portal>
@@ -105,6 +119,7 @@ export function PhoneDrawer({
         aria-labelledby={labelledBy}
         tabIndex={-1}
         data-phone-drawer=""
+        {...(inMenu ? { [FROM_MENU_ATTR]: '' } : null)}
         data-toast-floor={hidden ? undefined : TOAST_FLOOR_POPOVER}
         {...attrs}
         // A press in it is the drawer's, never a canvas gesture's or a menu's outside press under it.

@@ -1,13 +1,18 @@
 // What each part of Home's dashboard shows (liveworkspace/docs/specs/004-index/one-explorer.md "Home's dashboard",
 // "Each item shows once"): one pure pass over Home's one read, run once per change of what it reads, never per render.
 //
-// Continue first, then Pinned, then Live Now wherever it sits (the one widget about right now), then the other
-// movable widgets in the person's order (main column top to bottom, then the side column's). Pinned always keeps what
-// is pinned, so Continue skips pinned items; each widget leaves out what one claiming before it shows and fills to its
+// Pinned's pins and Continue first, then Live Now, wherever the three sit, then the other widgets in the person's order
+// (main column top to bottom, then the side column's). While it is on Home, Pinned keeps what is pinned, so Continue
+// skips pinned items; one of the two taken off Home claims nothing. Each widget leaves out what one claiming before it shows and fills to its
 // size from the next items in its own order. The Inbox lists messages, not
 // items, and takes no part. Every step is one walk over its list with a Set, so the pass is linear in its input.
 
-import type { HomeLayout, HomeWidgetId, LiveNowItem } from '@liveworkspace/index-client';
+import {
+  isTopWidget,
+  type HomeLayout,
+  type HomeWidgetId,
+  type LiveNowItem,
+} from '@liveworkspace/index-client';
 
 /** What the pass needs of an item: its id, and when it was last opened and made. */
 type Dated = { id: string; lastOpenedAt: number | null; createdAt: number };
@@ -62,6 +67,17 @@ export function claimOrder(layout: HomeLayout): HomeWidgetId[] {
   return order.includes('live') ? ['live', ...order.filter((w) => w !== 'live')] : order;
 }
 
+/** Whether Continue and Pinned are drawn as one row over the columns: while each heads the column it started in. */
+export const hasTopRow = (layout: WidgetColumns): boolean =>
+  layout.main[0] === 'continue' && layout.side[0] === 'pinned';
+
+/** The widget of a column that takes the height the other column leaves it: its last, but Recent where Continue or
+ *  Pinned is last, as Recent fills the room with files and those two would only stand in it. */
+export function stretchedIn(column: readonly HomeWidgetId[]): HomeWidgetId | undefined {
+  const last = column[column.length - 1];
+  return isTopWidget(last) && column.includes('recent') ? 'recent' : last;
+}
+
 export type HomeDashboardInput<T extends { id: string }, U extends { id: string }> = {
   activity: readonly Activity<T>[];
   pins: readonly U[];
@@ -84,19 +100,22 @@ export type HomeDashboardParts<T, U> = {
   used: U[];
 };
 
-/** Each part of the dashboard, each item once: Continue, Pinned, Live Now, then the rest in reading order. */
+/** Each part of the dashboard, each item once (one-explorer.md "Each item shows once" has the table by which of
+ *  Continue and Pinned are on Home): one that isn't on Home shows nothing and leaves its items to the rest. */
 export function homeDashboard<T extends { id: string }, U extends { id: string }>(
   input: HomeDashboardInput<T, U>,
 ): HomeDashboardParts<T, U> {
-  const pinned = new Set(input.pins.map((p) => p.id));
-  const taken = new Set(pinned);
+  const on = new Set<HomeWidgetId>(widgetOrder(input.layout));
+  const pins = on.has('pinned') ? [...input.pins] : [];
+  const continues = on.has('continue');
+  const taken = new Set(pins.map((p) => p.id));
   let continueWith: Activity<T> | null = null;
   const before: Activity<T>[] = [];
   const rest: Activity<T>[] = [];
   for (const a of input.activity) {
     if (taken.has(a.item.id)) continue;
-    if (!continueWith) continueWith = a;
-    else if (before.length < input.beforeMax) before.push(a);
+    if (continues && !continueWith) continueWith = a;
+    else if (continues && before.length < input.beforeMax) before.push(a);
     else {
       rest.push(a);
       continue;
@@ -106,7 +125,7 @@ export function homeDashboard<T extends { id: string }, U extends { id: string }
   const parts: HomeDashboardParts<T, U> = {
     continueWith,
     before,
-    pins: [...input.pins],
+    pins,
     recent: [],
     live: [],
     used: [],
@@ -193,17 +212,17 @@ export function crossWidget<L extends WidgetColumns>(layout: L, widget: WidgetOf
   return moveWidget(layout, widget, column, layout[column].length);
 }
 
-/** The layout with an added widget at the top of a column (the side column unless `toMain`); one already in it stays
- *  where it is. */
+/** The layout with an added widget at the top of a column (the side column unless `toMain`), under the top row while
+ *  there is one, which an added widget never breaks up; one already in it stays where it is. Continue and Pinned come
+ *  back to where they started, the top of main and of side. */
 export function addWidget<L extends WidgetColumns>(
   layout: L,
   widget: WidgetOf<L>,
   toMain: boolean,
 ): L {
   if (placeOf(layout, widget)) return layout;
-  return toMain
-    ? { ...layout, main: [widget, ...layout.main], side: [...layout.side] }
-    : { ...layout, main: [...layout.main], side: [widget, ...layout.side] };
+  const column = widget === 'continue' || (toMain && widget !== 'pinned') ? 'main' : 'side';
+  return moveWidget(layout, widget, column, hasTopRow(layout) ? 1 : 0);
 }
 
 /** The layout without `widget`. */

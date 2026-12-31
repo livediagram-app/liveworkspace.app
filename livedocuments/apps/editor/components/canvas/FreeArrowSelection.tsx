@@ -1,6 +1,6 @@
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import type { FrameHandle } from '@livedocuments/document';
-import type { DragMode } from '@/lib/canvas';
+import type { DragMode } from '@liveworkspace/document-editor/lib/canvas';
 import { handlePressStarts } from '@liveworkspace/workbench/lib/double-press';
 import { EdgeResizeHandle, ResizeHandles } from './element-parts';
 

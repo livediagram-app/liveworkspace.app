@@ -16,7 +16,7 @@ import {
   SendToBottomIcon,
   SoloIcon,
   UnlockIcon,
-} from '@/components/panels/layers-panel-icons';
+} from '@liveworkspace/workbench/components/panels/layers-panel-icons';
 import {
   MenuActionRow,
   MenuGroupSeparator,
@@ -150,7 +150,7 @@ export function LayerRowMenu({
           {...surfaceProps}
           data-testid="layer-row-menu"
           onContextMenu={(e) => e.preventDefault()}
-          className="lvd-menu-stagger animate-fade-in fixed z-[var(--z-modal)] flex w-64 flex-col rounded-xl border border-slate-200 bg-white py-1.5 text-sm shadow-xl outline-none dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/50"
+          className="lvd-menu-stagger animate-fade-in fixed z-[var(--z-menu)] flex w-64 flex-col rounded-xl border border-slate-200 bg-white py-1.5 text-sm shadow-xl outline-none dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/50"
           style={{ left: anchor.panelLeft - MENU_GAP - MENU_WIDTH, top: MENU_GAP }}
         >
           <div className="flex items-center gap-2.5 px-3 pb-2 pt-1">

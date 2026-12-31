@@ -10,7 +10,7 @@ import {
   type RecognisedShape,
   type ShapeElement,
 } from '@livediagram/document';
-import { recogniseBoardStroke } from '@/lib/recognition-preview';
+import { recogniseBoardStroke } from '@liveworkspace/workbench/lib/recognition-preview';
 import { WHITEBOARD_PEN_WIDTHS, type WhiteboardPenId } from '@/lib/whiteboard-prefs';
 import type { CursorTarget, Point, ReplayDock } from '../topic';
 
