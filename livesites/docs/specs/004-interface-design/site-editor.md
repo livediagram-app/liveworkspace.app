@@ -863,6 +863,9 @@ hover card says the state in words ("Not published yet.", "Live, up to date.", "
 colour is never the only sign. Nothing else repeats it: the Pages sidebar's foot has no Publish line (Thomas,
 2026-12-29: "I don't like the Not Published bit at the bottom of the left sidebar, remove").
 
+A Participant's button says the state itself in the plain tone (**Live**, **Not Published**), never "Publish", and opens
+the same panel to read ([Publishing](../040-publishing/publishing.md) "What a Participant reads"). A Viewer has none.
+
 The Publish button opens the Publish panel ([Publishing](../040-publishing/publishing.md) "The Publish panel"), one
 story from top to bottom with its button pinned at the foot:
 
