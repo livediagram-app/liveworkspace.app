@@ -116,6 +116,16 @@ describe('how many go at the next clean-up', () => {
     expect(screen.getAllByText('Removed at the next clean-up')).toHaveLength(20);
   });
 
+  it('gives a due row on the card its words the whole line, with no meter', async () => {
+    const index = createFakeIndex({ items: thomas() });
+    render(explorer(index, { kind: 'dashboard' }));
+    await trashStat('20 go');
+    const row = screen.getByRole('region', { name: 'Trash' }).querySelector('[data-trash-row]')!;
+    const line = row.querySelector('[data-days-left]')!;
+    expect(line.textContent).toBe('Removed at the next clean-up');
+    expect(line.querySelector('[aria-hidden]')).toBeNull();
+  });
+
   it('drops at once when the card restores one, before the index answers, and comes back if it refuses', async () => {
     const index = createFakeIndex({ items: thomas() });
     render(explorer(index, { kind: 'dashboard' }));

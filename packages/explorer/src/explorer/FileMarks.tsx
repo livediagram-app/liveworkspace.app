@@ -105,7 +105,16 @@ export function AppCoin({ item }: { item: ShownItem }) {
 }
 
 /** The line under the name: the live dot before who is here, the words strong when they say who. */
-export function FileLineText({ line, className = '' }: { line: FileLine; className?: string }) {
+export function FileLineText({
+  line,
+  className = '',
+  wrap = false,
+}: {
+  line: FileLine;
+  className?: string;
+  // Two lines rather than a cut one: a narrow card's words for when a deleted item goes.
+  wrap?: boolean;
+}) {
   return (
     <span data-file-line="" className={`flex min-w-0 items-center gap-1.5 ${className}`}>
       {line.live ? (
@@ -115,7 +124,7 @@ export function FileLineText({ line, className = '' }: { line: FileLine; classNa
         />
       ) : null}
       <span
-        className={`min-w-0 truncate ${
+        className={`min-w-0 ${wrap ? 'line-clamp-2' : 'truncate'} ${
           line.strong
             ? 'font-semibold text-[#17153a] dark:text-slate-100'
             : 'font-medium text-slate-600 dark:text-slate-300'

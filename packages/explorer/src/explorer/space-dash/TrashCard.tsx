@@ -16,7 +16,14 @@ import { rowKeys, useFocusAfterRemoval } from '../../ui/useFocusAfterRemoval';
 import type { ExplorerView } from '../../views';
 import { AppMark } from '../badges';
 import { useExplorer } from '../context';
-import { daysLeft, daysLeftLabel, keptForLabel, leavingSoon, staySpan } from '../trash-days';
+import {
+  daysLeft,
+  daysLeftLabel,
+  keptForLabel,
+  leavingSoon,
+  NEXT_CLEAN_UP,
+  staySpan,
+} from '../trash-days';
 import { CardLink, DashLink } from './DashLink';
 import { DashCard, DashUnread } from './DashCard';
 import { RowsSkeleton } from './DashSkeleton';
@@ -133,6 +140,8 @@ const TrashRow = memo(function TrashRow({
   // Filled against the stay this item was given (7 days on Free, 30 on Pro), as the Trash's meters are.
   const fill = Math.max(6, Math.round((left / staySpan(item, now)) * 100));
   const label = daysLeftLabel(trashedAt, now, item.purgeAt);
+  // Its date has come: no days to draw, and the words need the meter's room.
+  const due = label === NEXT_CLEAN_UP;
   return (
     <div
       data-space-dash-row=""
@@ -151,7 +160,7 @@ const TrashRow = memo(function TrashRow({
         >
           <AppMark app={item.app} size={18} />
         </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-[5px]">
+        <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
           <span className="truncate text-[13.5px] font-medium leading-[18px] text-slate-900 dark:text-slate-100">
             {name}
           </span>
@@ -162,16 +171,18 @@ const TrashRow = memo(function TrashRow({
               soon ? 'text-amber-800 dark:text-amber-200' : 'text-slate-500 dark:text-slate-400'
             }`}
           >
-            <span
-              aria-hidden
-              className="relative h-[5px] w-14 shrink-0 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
-            >
+            {due ? null : (
               <span
-                className={`absolute inset-y-0 left-0 rounded-full ${soon ? 'bg-amber-500' : 'bg-slate-400 dark:bg-slate-500'}`}
-                style={{ width: `${fill}%` }}
-              />
-            </span>
-            <span className="truncate">{label}</span>
+                aria-hidden
+                className="relative h-[5px] w-14 shrink-0 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
+              >
+                <span
+                  className={`absolute inset-y-0 left-0 rounded-full ${soon ? 'bg-amber-500' : 'bg-slate-400 dark:bg-slate-500'}`}
+                  style={{ width: `${fill}%` }}
+                />
+              </span>
+            )}
+            <span className="line-clamp-2 min-w-0 leading-[14px]">{label}</span>
           </span>
         </span>
       </DashLink>

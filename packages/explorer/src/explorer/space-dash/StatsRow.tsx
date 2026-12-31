@@ -84,7 +84,7 @@ export function StatsRow({ stats }: { stats: readonly Stat[] }) {
               {stat.value}
             </span>
             <span
-              className={`min-h-4 truncate text-xs leading-4 ${
+              className={`line-clamp-2 min-h-4 text-xs leading-4 ${
                 stat.good
                   ? 'text-emerald-700 dark:text-emerald-300'
                   : stat.soon
@@ -101,7 +101,7 @@ export function StatsRow({ stats }: { stats: readonly Stat[] }) {
   );
 }
 
-const STAT_BOX = `${DASH_CARD} ${STAT_CELL} relative isolate overflow-hidden !gap-0.5 !py-4 pr-24`;
+const STAT_BOX = `${DASH_CARD} ${STAT_CELL} relative isolate overflow-hidden !gap-0.5 !py-4`;
 
 /** A ring of a share, its figure in the middle, or a team's faces. */
 function Viz({ viz, id }: { viz: StatViz; id: Stat['id'] }) {
@@ -174,14 +174,11 @@ function initials(name: string): string {
 /** A stat's card: a link to its tab, or, with nowhere to go, the same card plain. */
 function StatCell({ stat, children }: { stat: Stat; children: ReactNode }) {
   const label = `${stat.label}: ${stat.value}${stat.line ? `, ${stat.line}` : ''}`;
+  // Room for the picture only where there is one: a narrow cell keeps its line whole.
+  const box = stat.viz ? `${STAT_BOX} pr-24` : STAT_BOX;
   if (!stat.to)
     return (
-      <div
-        role="group"
-        aria-label={label}
-        data-space-dash-plain-stat={stat.id}
-        className={STAT_BOX}
-      >
+      <div role="group" aria-label={label} data-space-dash-plain-stat={stat.id} className={box}>
         {children}
       </div>
     );
@@ -190,7 +187,7 @@ function StatCell({ stat, children }: { stat: Stat; children: ReactNode }) {
       view={stat.to}
       pick="Dashboard.Stat"
       label={label}
-      className={`${STAT_BOX} transition duration-micro hover:border-slate-300 hover:shadow-sm active:bg-slate-50 dark:hover:border-slate-600 dark:active:bg-slate-700/60`}
+      className={`${box} transition duration-micro hover:border-slate-300 hover:shadow-sm active:bg-slate-50 dark:hover:border-slate-600 dark:active:bg-slate-700/60`}
     >
       {children}
     </DashLink>
