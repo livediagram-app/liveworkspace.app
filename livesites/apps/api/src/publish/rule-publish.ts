@@ -8,8 +8,10 @@ import type { ItemMailer, StepOutcome } from '@liveworkspace/automations/room';
 import { CROSS_APP_NO_AUTHOR } from '@liveworkspace/automations/cross-app';
 import type { ConnectedReader } from '@liveworkspace/connected-content';
 import type { StoppedPublish } from '@livesites/api-schema/publish';
-import { authorReaderFor, readOnce } from '../connected/reader-env';
+import { authorReaderFor, personOpens, readOnce } from '../connected/reader-env';
 import { publishedConnected } from '../connected/publish-connected';
+import { checkedReader, isAccount, mayName } from '../connected/source-check';
+import { readSourcePeople } from '../connected/source-people';
 import { publishablePlacedImageIds } from '../db';
 import { indexAppClient, indexFor } from '../index-service';
 import { readSiteMeta } from '../site-room/site-content';
@@ -88,15 +90,42 @@ export class RuleSite {
     return this.context;
   }
 
+  // The author's reader, of only what a rule may publish (connected/source-check.ts): made with the run's other parts.
   private async authorReader(pc: PublishContext): Promise<ConnectedReader | null> {
     if (this.reader !== undefined) return this.reader;
     const site = await savedSite(pc.db, this.siteId);
     const sources = site ? publishedConnected(site).map((s) => s.source.itemId) : [];
+    const { env, siteId, author } = this;
     const reader =
-      this.author && sources.length
-        ? authorReaderFor(this.env, this.siteId, this.author, sources)
-        : null;
-    return (this.reader = reader ? readOnce(reader) : null);
+      isAccount(author) && sources.length ? authorReaderFor(env, siteId, author, sources) : null;
+    if (!reader || !isAccount(author)) return (this.reader = null);
+    this.live ??= liveManifest(pc);
+    const readers = new Map<string, ConnectedReader | null>();
+    const checked = checkedReader({
+      author,
+      reader,
+      live: (await this.live)?.manifest.shown ?? {},
+      people: await readSourcePeople(env.SITE_DB),
+      readerOf: (person) => {
+        if (!readers.has(person))
+          readers.set(person, authorReaderFor(env, siteId, person, sources));
+        return readers.get(person) ?? null;
+      },
+      opens: (person, item) => personOpens(env, siteId, person, item),
+    });
+    return (this.reader = readOnce(checked));
+  }
+
+  /** Whether a rule may say the name of an item the site shows (source-check.ts), whoever's rule it is. */
+  async mayName(item: string): Promise<boolean> {
+    const pc = await this.pc();
+    const site = pc ? await savedSite(pc.db, this.siteId) : null;
+    if (!pc || !site) return false;
+    return mayName(site, item, {
+      live: (await this.liveNow())?.manifest.shown ?? {},
+      people: await readSourcePeople(this.env.SITE_DB),
+      opens: (person, id) => personOpens(this.env, this.siteId, person, id),
+    });
   }
 
   private async liveNow(): Promise<Live | null> {
@@ -135,8 +164,10 @@ export class RuleSite {
 
   /** Whether the author may edit the whole site at this moment; `unknown` when nobody could say. */
   async mayPublish(): Promise<'yes' | 'no' | 'unknown'> {
+    // A guest's rule, or a closed account's, is nobody's to run as.
+    if (!isAccount(this.author)) return 'no';
     const client = indexAppClient(this.env);
-    if (!client || !this.author) return 'unknown';
+    if (!client) return 'unknown';
     try {
       const res = await client.authorRead(this.siteId, this.author, { ask: 'site' });
       await res.body?.cancel();

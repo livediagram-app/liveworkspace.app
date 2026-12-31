@@ -47,6 +47,7 @@ import {
 import type { IndexClient } from '@liveworkspace/index-client';
 import type { ConnectedReader } from '@liveworkspace/connected-content';
 import { readConnected } from '../connected/publish-connected';
+import { shownSources, type ShownSources } from '../connected/source-check';
 import {
   DOMAIN_UNVERIFIED_RELEASE_MS,
   HISTORY_SHOWN,
@@ -162,7 +163,7 @@ export function newBuildId(prefix = 'b_'): string {
   return prefix + [...bytes].map((b) => BASE32[b % 32]).join('');
 }
 
-type StoredManifest = BuildManifest & { badge?: boolean };
+type StoredManifest = BuildManifest & { badge?: boolean; shown?: ShownSources };
 
 function pageSpeedOf(manifest: BuildManifest): PageSpeed[] {
   const pages = [...manifest.pages].sort((a, b) =>
@@ -375,7 +376,7 @@ export async function publishSite(
           });
   }
 
-  const { result, warnings, badge, site } = await buildChecked(pc, reg, input.name, emit);
+  const { result, warnings, badge, site, shown } = await buildChecked(pc, reg, input.name, emit);
   const buildId = newBuildId();
   emit({ type: 'step', step: 'upload', detail: `Uploading ${result.files.length} files` });
   for (let i = 0; i < result.files.length; i += UPLOAD_BATCH) {
@@ -428,7 +429,7 @@ export async function publishSite(
     (n, f) => n + new TextEncoder().encode(f.body).byteLength,
     0,
   );
-  const stored: StoredManifest = { ...result.manifest, badge };
+  const stored: StoredManifest = { ...result.manifest, badge, shown };
   await pc.db
     .prepare(
       `INSERT INTO publish_builds (id, at, by, by_name, kind, of_build, pages, bytes, manifest, kept, rule)
@@ -615,7 +616,7 @@ async function buildChecked(
       ? `Every link checked, ${plural(warnings.length, 'thing')} worth a look`
       : 'Every link checked, none broken',
   });
-  return { result, warnings, badge, site };
+  return { result, warnings, badge, site, shown: shownSources(site, sources.content) };
 }
 
 /** What would stop a publish of the site as it is saved now: nothing is uploaded and nothing goes live. */

@@ -21,6 +21,7 @@ import {
   SLOT_LABEL,
 } from '@liveworkspace/connected-content';
 import { CONNECTED_KIND_WORDS } from '@livesites/site-build';
+import { SourceRefused } from './source-check';
 import type { PublishProblem } from '@livesites/api-schema/publish';
 
 /** The connected sections a publish reads: those on a page it writes (never a collection page's own). */
@@ -65,14 +66,21 @@ function lostWords(read: ConnectedCards): string | null {
   return said.length ? said.join(', and ') : null;
 }
 
-type Stop = { section: ConnectedSection; nodeId: string; route: string | null; reason: string };
+type Stop = {
+  section: ConnectedSection;
+  nodeId: string;
+  route: string | null;
+  reason: string;
+  // A source a rule may not read (source-check.ts): said without its name.
+  refused?: SourceRefused['why'];
+};
 
 const placeOf = (route: string | null) => (route === '/' ? 'the home page' : (route ?? 'a page'));
 
 /** One problem for the sections that share a source and a reason, naming every page they are on
  *  (connected-content.md "Publishing"). Show Me opens the first of them on each page. */
 function problemOf(stops: readonly Stop[]): PublishProblem {
-  const { section, nodeId, route, reason } = stops[0]!;
+  const { section, nodeId, route, reason, refused } = stops[0]!;
   const kind = CONNECTED_KIND_WORDS[section.kind];
   const name = section.source.name || 'its source';
   const perPage = new Map<string, number>();
@@ -86,13 +94,26 @@ function problemOf(stops: readonly Stop[]): PublishProblem {
     pages.length === 1
       ? ` on ${pages[0]![0]}`
       : `, ${new Intl.ListFormat('en-GB').format(pages.map(([page, n]) => `${n} on ${page}`))},`;
-  return {
-    code: 'connected_unreadable',
+  const at = {
     route: pages.length === 1 ? route : null,
     nodeId,
     ...(pages.length > 1 ? { places } : {}),
-    message: `${many ? `${stops.length} ${kind} sections` : `The ${kind} section`}${where} couldn't read ${name}. ${reason}${reason === SIGN_IN || reason === TRY_AGAIN ? '' : ` Open it, or disconnect the ${many ? 'sections' : 'section'}.`}`,
     blocking: true,
+  };
+  const who = `${many ? `${stops.length} ${kind} sections` : `The ${kind} section`}${where}`;
+  if (refused)
+    return {
+      ...at,
+      code: 'connected_not_by_hand',
+      message:
+        refused === 'new'
+          ? `${who} ${many ? 'show' : 'shows'} something new that hasn't been published by hand yet. Publish once by hand, and the rule can take it from there.`
+          : `${who} couldn't be checked, so nothing was published. Try again.`,
+    };
+  return {
+    ...at,
+    code: 'connected_unreadable',
+    message: `${who} couldn't read ${name}. ${reason}${reason === SIGN_IN || reason === TRY_AGAIN ? '' : ` Open it, or disconnect the ${many ? 'sections' : 'section'}.`}`,
   };
 }
 const SIGN_IN = 'Sign in to publish connected content.';
@@ -114,8 +135,14 @@ export async function readConnected(
   await mapLimit(sections, CONNECTED_LIMITS.concurrency, async (section) => {
     const route = routeOf.get(section.pageId) ?? null;
     const where = placeOf(route);
-    const stop = (reason: string) =>
-      stops.set(section.id, { section, nodeId: sectionRoot(site, section).id, route, reason });
+    const stop = (reason: string, refused?: SourceRefused['why']) =>
+      stops.set(section.id, {
+        section,
+        nodeId: sectionRoot(site, section).id,
+        route,
+        reason,
+        ...(refused ? { refused } : {}),
+      });
     if (!reader) {
       stop(SIGN_IN);
       return;
@@ -124,9 +151,7 @@ export async function readConnected(
       const s = section.source;
       // A deck's notes are read only for Featured (connected-content.md "Slides").
       const read = await reader.read(
-        s.kind === 'deck'
-          ? { kind: 'deck', itemId: s.itemId, featured: s.show === 'featured', name: s.name }
-          : { ...s, name: s.name },
+        s.kind === 'deck' ? { ...s, featured: s.show === 'featured' } : s,
       );
       content[section.id] = read;
       const add = (src: string) => {
@@ -164,7 +189,10 @@ export async function readConnected(
           });
       }
     } catch (err) {
-      stop(err instanceof ReadFailure ? err.message : TRY_AGAIN);
+      stop(
+        err instanceof ReadFailure ? err.message : TRY_AGAIN,
+        err instanceof SourceRefused ? err.why : undefined,
+      );
     }
   });
   // In the site's order, whichever read answered first.
@@ -172,12 +200,12 @@ export async function readConnected(
   for (const section of sections) {
     const stop = stops.get(section.id);
     if (!stop) continue;
-    const key = JSON.stringify([
-      section.kind,
-      section.source.itemId,
-      section.source.name,
-      stop.reason,
-    ]);
+    // One refused is grouped by kind alone: that two show the same item is not said either.
+    const key = JSON.stringify(
+      stop.refused
+        ? [section.kind, stop.refused]
+        : [section.kind, section.source.itemId, section.source.name, stop.reason],
+    );
     groups.set(key, [...(groups.get(key) ?? []), stop]);
   }
   return {

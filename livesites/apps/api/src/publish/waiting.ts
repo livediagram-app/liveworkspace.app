@@ -5,10 +5,12 @@
 import { changedParts, fingerprints, type BuildManifest } from '@livesites/site-build';
 import type { ConnectedReader } from '@liveworkspace/connected-content';
 import { publishedConnected, readConnected } from '../connected/publish-connected';
+import type { ShownSources } from '../connected/source-check';
 import { ensurePublishSchema } from './publish-schema';
 import { badgeShown, savedSite, type PublishContext } from './publish-service';
 
-type Stored = BuildManifest & { badge?: boolean };
+// `shown`: absent from a build made before a rule's sources were checked (connected/source-check.ts).
+type Stored = BuildManifest & { badge?: boolean; shown?: ShownSources };
 export type Live = { manifest: Stored; badge: boolean };
 
 /** The live build's manifest, or null for a site that isn't live. */

@@ -9,6 +9,7 @@ import type { Site, SiteNode } from '@livesites/design/site';
 import type { ItemRuleBody } from '@liveworkspace/automations/item';
 import type { PublishStatus } from '@livesites/api-schema/publish';
 import { cpuBudgetMs, cpuMsOfAsync } from '@liveworkspace/vitest-config/cpu-time';
+import { sourceKeysOf } from '../connected/source-key';
 import type { Env } from '../types';
 import {
   ANA,
@@ -151,7 +152,7 @@ async function started(extra: Partial<Env> = {}) {
         site: Site;
       }
     ).site;
-  // An edit, written as a save writes it.
+  // An edit of Ana's, written as a save writes it: what it connects is hers (connected/source-people.ts).
   const edit = (fn: (site: Site) => void) => {
     const site = siteNow();
     fn(site);
@@ -159,6 +160,8 @@ async function started(extra: Partial<Env> = {}) {
       .prepare("UPDATE tabs SET data = ?, rev = rev + 1 WHERE id = 't1'")
       .run(JSON.stringify({ id: 't1', name: 'Site', elements: [], site }));
     w.db.prepare('UPDATE site SET saved_at = ?').run(Date.now());
+    for (const key of sourceKeysOf(site))
+      w.db.prepare('INSERT OR IGNORE INTO source_people VALUES (?, ?, 1, 0)').run(key, ANA);
   };
   const retitle = (title: string) => edit((s) => void (s.pages[0]!.title = title));
   // The room's alarm at `ms` from the start, and whatever its runs queued.

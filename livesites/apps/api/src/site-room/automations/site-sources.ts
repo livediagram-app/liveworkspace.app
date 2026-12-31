@@ -8,6 +8,7 @@ import { hearsEvent, queueEvent } from '@liveworkspace/automations/room';
 import { SITE_SOURCES_MAX, type ShownChange, type SiteSource } from '@liveworkspace/index-client';
 import { indexAppClient } from '../../index-service';
 import { ensurePublishSchema, metaGet, metaSet } from '../../publish/publish-schema';
+import { RuleSite } from '../../publish/rule-publish';
 import { EDITS, SOURCES_EDITED, WAITING_SINCE } from '../../publish/run-publish';
 import { savedSiteRefs } from '../../publish/site-refs';
 import type { SiteEnv } from '../../types';
@@ -115,7 +116,7 @@ export async function shownChanged(
   ensureSchema(room);
   const env = room.requireEnv();
   const { sources } = await savedSiteRefs(env.SITE_DB, siteId);
-  const name = sources.get(change.source);
+  let name = sources.get(change.source);
   // No longer shown: the next look takes the watch back.
   if (name === undefined) return room.sources.owe();
   await ensurePublishSchema(env.SITE_DB);
@@ -126,6 +127,8 @@ export async function shownChanged(
   if ((await metaGet(env.SITE_DB, WAITING_SINCE)) === null)
     await metaSet(env.SITE_DB, WAITING_SINCE, String(Date.now()));
   if (!hearsEvent(env, SOURCE_EDITED)) return;
+  // Said only when a rule could publish it: whoever put it there may be showing something they can't open.
+  if (name && !(await new RuleSite(env, siteId, null).mayName(change.source))) name = '';
   queueEvent(env, {
     id: `shown:${crypto.randomUUID()}`,
     kind: SOURCE_EDITED,

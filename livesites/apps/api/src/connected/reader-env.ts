@@ -102,6 +102,26 @@ export function authorReaderFor(
   });
 }
 
+/** Whether a person can open an item now, asked of the index as a rule's author is; `unknown` when it can't say. */
+export async function personOpens(
+  env: Env,
+  siteId: string,
+  person: string,
+  item: string,
+): Promise<'yes' | 'no' | 'unknown'> {
+  if (connectedFixturesOn(env)) return 'yes';
+  const client = indexAppClient(env);
+  if (!client) return 'unknown';
+  try {
+    const res = await client.authorRead(siteId, person, { ask: 'grant', item });
+    if (res.status >= 500) return 'unknown';
+    const body = res.ok ? await res.json<{ grant?: unknown }>() : null;
+    return typeof body?.grant === 'string' ? 'yes' : 'no';
+  } catch {
+    return 'unknown';
+  }
+}
+
 /** A reader that reads each source once, so what a run compares is what it publishes. */
 export function readOnce(reader: ConnectedReader): ConnectedReader {
   const reads = new Map<string, ReturnType<ConnectedReader['read']>>();
