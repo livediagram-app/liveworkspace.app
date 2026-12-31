@@ -32,6 +32,7 @@ type GhostSlot = {
   hit?: Rect; // the part that takes the tap, when not all of it (an onion's ring)
   outline: string; // an SVG path, canvas coordinates
   connector: string; // '' for none
+  hides?: { d: string; width: number }; // a line of its own graphic it covers in the canvas colour (a cycle's)
   chipOnly?: true; // no clear place at any zoom
   minPx?: number; // drawn whole only at this many screen px or more
   chips?: (chip: number, gap: number, hit: number) => Rect[]; // its own chip spots, tried first
@@ -61,7 +62,8 @@ type GhostSlots = { nodeId; node; slots; obstacles; marks; label; mustPlace };
 5. **Concept slots**: `conceptGrowth(el)` is the box the graphic grows to and the layout of `n + 1` rows in it, by the
    layouts the face draws with; the ghost is that layout's last row, so it lands where it was drawn by construction.
    A cycle's and a hub's sits mid-gap on the ring, as big as clears both neighbours by 6 px, whole from 28 screen px
-   (44 on a touch screen), else a chip just outside the ring.
+   (44 on a touch screen), else a chip just outside the ring. A cycle's carries `hides`: the arc from the last disc to
+   the first, 2 px long at each end and 16 px wide, drawn in `--lvd-canvas-paper` under an opaque disc.
 6. **Press**: `pointerdown` stops there and blurs a label being typed (it commits); `click` calls `ghosts.add`:
    - mind: `growMindNode(id, kind, { edit })`;
    - flowchart: `growFlowchartStep(id, 'next', type, { exit, edit })`;

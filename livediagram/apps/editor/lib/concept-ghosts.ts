@@ -40,7 +40,7 @@ import { WEB_ROW_ACTION } from '@/lib/web-row-actions';
 type Pt = { x: number; y: number };
 
 type ConceptGrowth = Pick<GhostSlot, 'side' | 'rect' | 'outline' | 'connector'> &
-  Partial<Pick<GhostSlot, 'hit' | 'room' | 'minPx' | 'chips'>> & {
+  Partial<Pick<GhostSlot, 'hit' | 'room' | 'minPx' | 'chips' | 'hides'>> & {
     /** The box the graphic grows to; its own when its rows share a ring. */
     box: Rect;
   };
@@ -49,6 +49,23 @@ type ConceptGrowth = Pick<GhostSlot, 'side' | 'rect' | 'outline' | 'connector'> 
 const RING_CLEARANCE = 6;
 /** The smallest ring ghost drawn whole, screen px: under it, a chip. */
 const RING_MIN_PX = 28;
+/** Canvas px of canvas colour that hides a cycle's arrow, its widest head included. */
+const ARROW_COVER_WIDTH = 16;
+/** Canvas px the cover runs past each end of the arrow, so no cap or tip shows; short of the steps' own gap. */
+const ARROW_COVER_PAST = 2;
+
+// The arrow from a cycle's last step back to its first, which the new step splits: its arc, run a little long.
+function lastArrow(l: ReturnType<typeof cycleLayout>, c: Pt, n: number): GhostSlot['hides'] {
+  const arc = l.arcs[n - 1];
+  if (!arc) return undefined;
+  // `arc.angle` is the way of travel at its end, a quarter turn on from where the end sits on the ring.
+  const middle = (3 * Math.PI) / 2 - Math.PI / n;
+  const half = arc.angle - Math.PI / 2 - middle + ARROW_COVER_PAST / l.ringR;
+  const at = (a: number) =>
+    `${(c.x + l.ringR * Math.cos(a)).toFixed(2)} ${(c.y + l.ringR * Math.sin(a)).toFixed(2)}`;
+  const d = `M ${at(middle - half)} A ${l.ringR} ${l.ringR} 0 0 1 ${at(middle + half)}`;
+  return { d, width: ARROW_COVER_WIDTH };
+}
 
 const boundsOf = (points: readonly Pt[]): Rect => {
   const xs = points.map((p) => p.x);
@@ -205,7 +222,7 @@ export function conceptGrowth(el: ShapeElement): ConceptGrowth | null {
     case 'cycle': {
       const l = cycleLayout(w, h, n);
       const gap = ringGap(shiftPt(l.centre), shiftPt(l.discs[0]!), l.discR, n);
-      return ringGrowth(el, gap, '');
+      return { ...ringGrowth(el, gap, ''), hides: lastArrow(l, shiftPt(l.centre), n) };
     }
     case 'hub': {
       const l = hubLayout(w, h, n);

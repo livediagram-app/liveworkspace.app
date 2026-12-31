@@ -35,6 +35,9 @@ const OUTLINE =
 
 const DASH = '6 5';
 
+// The canvas's own colour (canvas-main-style.ts), for a ghost that hides a line of its graphic.
+const PAPER = 'var(--lvd-canvas-paper)';
+
 // On a coarse pointer a ghost smaller than a finger on screen takes taps over a pad round it.
 const TOUCH_PAD =
   "pointer-coarse:before:absolute pointer-coarse:before:content-[''] pointer-coarse:before:[inset:calc(var(--ghost-pad-y)*-1)_calc(var(--ghost-pad-x)*-1)]";
@@ -217,6 +220,13 @@ export function NextGhosts({
                 className="pointer-events-none absolute h-px w-px overflow-visible"
                 style={{ left: -box.x, top: -box.y }}
               >
+                {/* Under the wash and the dashes, and inside the button, so it takes the same fade. */}
+                {g.hides ? (
+                  <g data-next-ghost-cover="">
+                    <path d={g.hides.d} fill="none" stroke={PAPER} strokeWidth={g.hides.width} />
+                    <path d={g.outline} fill={PAPER} />
+                  </g>
+                ) : null}
                 <path
                   d={g.outline}
                   fillRule="evenodd"

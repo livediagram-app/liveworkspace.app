@@ -114,6 +114,8 @@ End, Stop, Finish or Done; otherwise it is a Start.
 - At most **three** ghosts.
 - A ghost never covers a neighbour, and a flowchart's or a concept graphic's never a connector or its label. Ghosts
   never cover each other.
+- One exception: a cycle's ghost stands on the arrow from the last step to the first, which the new step splits. Drawn
+  whole it is opaque, in the canvas's colour, and hides all of that arrow until the ghost is gone.
 - On a touch screen each takes taps over at least **44 by 44** screen pixels, and no two targets overlap.
 - A ghost and a "+" never offer the same thing ([Quick add + connect](canvas-and-palette.md#quick-add--connect)).
 - The selection toolbar keeps clear of them.

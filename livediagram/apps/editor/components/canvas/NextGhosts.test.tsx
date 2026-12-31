@@ -61,6 +61,19 @@ describe('NextGhosts', () => {
     expect(sibling.textContent).toBe('');
   });
 
+  it('covers the line a ghost stands on with the canvas colour, and only then', () => {
+    const { container, unmount } = draw([child]);
+    expect(container.querySelector('[data-next-ghost-cover]')).toBeNull();
+    unmount();
+    const covered = draw([{ ...child, hides: { d: 'M 0 0 A 9 9 0 0 1 9 9', width: 16 } }]);
+    const [line, disc] = covered.container.querySelectorAll('[data-next-ghost-cover] path');
+    expect(line!.getAttribute('d')).toBe('M 0 0 A 9 9 0 0 1 9 9');
+    expect(line!.getAttribute('stroke')).toBe('var(--lvd-canvas-paper)');
+    expect(line!.getAttribute('stroke-width')).toBe('16');
+    expect(disc!.getAttribute('d')).toBe(child.outline);
+    expect(disc!.getAttribute('fill')).toBe('var(--lvd-canvas-paper)');
+  });
+
   it('leaves the name off a ghost too small on screen to hold it', () => {
     draw([child], 0.3);
     expect(screen.getByRole('button', { name: 'Add Child' }).textContent).toBe('');

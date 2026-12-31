@@ -45,6 +45,9 @@ export type GhostSlot = {
   room?: number;
   /** The dashed line that joins it on, as an SVG path; empty for none. */
   connector: string;
+  /** A line of its own graphic that it stands on (a cycle's last arrow, which the new step splits), in canvas
+   *  coordinates and as wide as hides it. Drawn whole, the ghost covers the line and is opaque. */
+  hides?: { d: string; width: number };
   /** No clear place for it whole, at any zoom. */
   chipOnly?: true;
   /** Drawn whole only when at least this many screen px each way. */

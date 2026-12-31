@@ -157,6 +157,23 @@ describe('conceptGhostSlots', () => {
     expect(name('hub')).toEqual(['Add Satellite']);
   });
 
+  it('covers the last arrow of a cycle, past both its ends, and nothing of a hub', () => {
+    const el = make('cycle');
+    const n = el.conceptRows!.length;
+    const l = cycleLayout(el.width, el.height, n);
+    const { hides } = conceptGhostSlots([el], 'g')!.slots[0]!;
+    const [x0, y0, , , , , , x1, y1] = hides!.d.match(/-?[\d.]+/g)!.map(Number);
+    const end = l.arcs[n - 1]!.end;
+    const past = Math.hypot(x1! - el.x - end.x, y1! - el.y - end.y);
+    expect(past).toBeCloseTo(2, 1);
+    // Both ends of the cover are the same way past: it sits about the gap's middle.
+    const c = { x: el.x + l.centre.x, y: el.y + l.centre.y };
+    expect(x0! + x1!).toBeLessThan(2 * c.x);
+    expect(y0! + y1!).toBeLessThan(2 * c.y);
+    expect(Math.hypot(x0! - c.x, y0! - c.y)).toBeCloseTo(l.ringR, 1);
+    expect(conceptGhostSlots([make('hub')], 'g')!.slots[0]!.hides).toBeUndefined();
+  });
+
   it('offers none on an inverted pyramid, a full graphic or a rotated one', () => {
     const none = (el: ShapeElement) => expect(conceptGhostSlots([el], 'g')).toBeNull();
     none(withPyramidVariant(make('pyramid'), 'inverted'));
