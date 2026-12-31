@@ -862,14 +862,11 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/sites/{id}/community',
     segment: 'sites',
     tag: 'Community',
-    summary: "The site's Community post, in any state, or null (owner only).",
+    summary:
+      "The site's Community post, in any state, or null, with what the caller may do with it (members of its space).",
     auth: 'guest-or-account',
-    responseSchema: {
-      type: 'object',
-      properties: { post: { anyOf: [ref('CommunityOwnPost'), { type: 'null' }] } },
-      required: ['post'],
-    },
-    statuses: [200, 400, 401, 403, 404, 410, 502],
+    responseSchema: ref('CommunityOwnPostResponse'),
+    statuses: [200, 400, 401, 403, 404, 410, 502, 503],
   },
   {
     method: 'PUT',
@@ -877,20 +874,20 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'sites',
     tag: 'Community',
     summary:
-      'Publish the site to Community, or save its listing (signed-in owner; not a team site, not password protected).',
+      'Publish the site to Community, or save its listing (any signed-in member of its space, unless its organisation has publishing off; only the publisher edits; not password protected).',
     auth: 'account',
     requestSchema: ref('CommunityPostInput'),
     responseSchema: wrap('post', 'CommunityOwnPost'),
-    statuses: [200, 201, 400, 401, 403, 404, 409, 410, 502],
+    statuses: [200, 201, 400, 401, 403, 404, 409, 410, 502, 503],
   },
   {
     method: 'DELETE',
     path: '/sites/{id}/community',
     segment: 'sites',
     tag: 'Community',
-    summary: 'Remove the site from Community (owner only).',
+    summary: 'Remove the site from Community (its publisher, or an admin of its space).',
     auth: 'guest-or-account',
-    statuses: [204, 400, 401, 403, 404, 409, 410, 502],
+    statuses: [204, 400, 401, 403, 404, 409, 410, 502, 503],
   },
   {
     method: 'POST',
@@ -1219,6 +1216,16 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     query: [...COMMUNITY_QUERY],
     responseSchema: ref('CommunityMineResponse'),
     statuses: [200, 400, 401, 404, 502],
+  },
+  {
+    method: 'DELETE',
+    path: '/community/mine/{postId}',
+    segment: 'community',
+    tag: 'Community',
+    summary:
+      "Remove one of the signed-in author's own posts, wherever its site is now (not one hidden after reports).",
+    auth: 'account',
+    statuses: [204, 401, 404, 409, 502],
   },
 
   // ---- Shared with you ----

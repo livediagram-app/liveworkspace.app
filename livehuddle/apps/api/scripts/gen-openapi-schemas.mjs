@@ -57,6 +57,7 @@ export const ROOT_TYPES = [
   'ShareRole',
   'SharePurpose',
   'CommunityOwnPost',
+  'CommunityOwnPostResponse',
   'CommunityPostInput',
   'CommunityMineResponse',
   'CommunityShareInfo',

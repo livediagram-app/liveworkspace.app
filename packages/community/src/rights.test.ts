@@ -1,7 +1,7 @@
 // Who may publish, edit and remove, by role (liveworkspace/docs/specs/007-community/community.md "Who may publish, edit
 // and remove").
 import { describe, expect, it } from 'vitest';
-import { communityRefusal, communityRights, offersCommunity } from './rights';
+import { communityOfferedOn, communityRefusal, communityRights } from './rights';
 
 const member = { joined: true, admin: false, publishing: true, putAway: false };
 const admin = { ...member, admin: true };
@@ -55,15 +55,17 @@ describe('the listing and the post', () => {
   });
 });
 
-describe('offersCommunity', () => {
-  it('is for the file’s owner and its space’s members, a guest only on their own', () => {
-    const at = (ownFile: boolean, memberOfSpace: boolean, signedIn: boolean) =>
-      offersCommunity({ ownFile, memberOfSpace, signedIn });
-    expect([at(true, false, true), at(false, true, true), at(true, false, false)]).toEqual([
-      true,
-      true,
-      true,
-    ]);
-    expect([at(false, false, true), at(false, true, false)]).toEqual([false, false]);
+describe('communityOfferedOn', () => {
+  it('is for the person’s own items and their spaces’, never one reached by a link', () => {
+    const on = (item: Parameters<typeof communityOfferedOn>[0], signedIn = true) =>
+      communityOfferedOn(item, 'user_a', signedIn);
+    expect(on({ ownerId: 'user_a' })).toBe(true);
+    expect(on({ ownerId: 'user_b', teamId: 'team_1' })).toBe(true);
+    expect(on({ ownerId: 'user_b', teamId: 'my_user_b' })).toBe(true);
+    expect(on({ ownerId: 'user_b' })).toBe(false);
+    expect(on({ ownerId: 'user_b', teamId: 'team_1', sharedVia: 'CODE' })).toBe(false);
+    // A guest: on their own alone.
+    expect(on({ ownerId: 'user_a' }, false)).toBe(true);
+    expect(on({ ownerId: 'user_a', teamId: 'team_1' }, false)).toBe(false);
   });
 });

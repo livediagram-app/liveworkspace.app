@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Item, ShareLink } from '@liveworkspace/index-client';
 
+const { trackPublished } = vi.hoisted(() => ({ trackPublished: vi.fn() }));
 vi.mock('./token', () => ({ workspaceToken: async () => 'tok' }));
+vi.mock('./telemetry', () => ({ trackPublished, trackShare: vi.fn() }));
 
 import {
   COMMUNITY_SHARE_APPS,
@@ -86,7 +88,23 @@ describe('the Community tab on liveworkspace.app', () => {
     id: 'd 1',
     title: 'Payments',
     ownerId: 'user_a',
+    teamId: null as string | null,
   };
+
+  it('offers any member a team’s canvas, whoever made it, but not one only shared with them', () => {
+    const teams = { ...canvas, ownerId: 'user_b', teamId: 't1' };
+    expect(communityShareOf(teams, account, true, '')).toBeDefined();
+    expect(communityShareOf({ ...teams, sharedVia: 'link' }, account, true, '')).toBeUndefined();
+    const guest = { id: 'guest_g', name: null, guest: true };
+    expect(communityShareOf(teams, guest, true, '')).toBeUndefined();
+  });
+
+  it('counts a first publish by where the item was, and none of the tab’s other events', () => {
+    const { track } = communityShareOf(canvas, account, true, '')!.host;
+    track?.('Published', 'SharedSpace');
+    track?.('Shared', 'Software');
+    expect(trackPublished.mock.calls).toEqual([['livediagram', 'SharedSpace']]);
+  });
 
   it('offers the account’s own canvases, through livediagram’s owner route with the workspace token', async () => {
     const fetch = vi.fn(async () => Response.json({ post: null }));
@@ -102,7 +120,7 @@ describe('the Community tab on liveworkspace.app', () => {
     expect(tab.host.app).toBe('livediagram.app');
     expect(tab.host.words.noun).toBe('canvas');
     expect(tab.host.postHref('p1')).toBe('https://www.livediagram.app/community/post?id=p1');
-    expect(await tab.host.client.get()).toBeNull();
+    expect(await tab.host.client.get()).toEqual({ post: null });
     const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe('https://www.livediagram.app/api/documents/d%201/community');
     expect(new Headers(init.headers).get('Authorization')).toBe('Bearer tok');

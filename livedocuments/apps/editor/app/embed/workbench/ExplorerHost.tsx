@@ -100,7 +100,7 @@ export function ExplorerHost({
   const guestId = useSignedGuestId(authLoaded, accountUserId);
   const teams = useTokenTeams(isSignedIn);
   const viewerId = accountUserId ?? guestId;
-  // The Community tab for the person's own documents, a guest's included (lib/explorer-community-host.ts).
+  // The Community tab for the documents in the person's own spaces, a guest's included (lib/explorer-community-host.ts).
   const communityOn = useCommunityEnabled(API_BASE);
   const shareHost = useMemo(
     () => ({

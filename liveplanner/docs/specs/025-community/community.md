@@ -203,7 +203,7 @@ Community"](../026-plan/plan-mode.md#from-the-community)). They are read from
 ## Telemetry
 
 Category `Community`, as livediagram's: `Community·Shared|Changed·<Category>` and `Community·Removed·Post` from the
-Share dialog; `Community·Copied·StartWith` from a Community tile chosen in Start Planning; `Community·Opened|Liked|Unliked|Copied·Post`, `Community·Reported·<Reason>`,
+Share dialog, with `Community·Published·MyWork|SharedSpace` beside a first `Shared` (where the file was); `Community·Copied·StartWith` from a Community tile chosen in Start Planning; `Community·Opened|Liked|Unliked|Copied·Post`, `Community·Reported·<Reason>`,
 `Community·Searched·Query` and `Community·Selected·<Category|Tag|Sort|Mine>` from the gallery. `<Category>` is the
 category's type (its id in PascalCase).
 

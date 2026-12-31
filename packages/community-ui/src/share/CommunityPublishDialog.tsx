@@ -35,11 +35,15 @@ import { usePublishForm } from './usePublishForm';
 
 // The plain-words consequences of publishing (docs/specs/025-community/community.md "Publishing";
 // final copy in the blueprint §9).
-const consequences = (noun: string) => [
+const consequences = (noun: string, shared: boolean) => [
   `Anyone can view this ${noun} and make their own copy.`,
-  'Your later edits show in the Community too.',
+  shared
+    ? 'Everyone’s later edits show in the Community too.'
+    : 'Your later edits show in the Community too.',
   'Comments stay private.',
-  'You can remove it at any time.',
+  shared
+    ? 'You or the space’s admins can remove it at any time.'
+    : 'You can remove it at any time.',
 ];
 
 const LABEL = 'text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400';
@@ -54,6 +58,7 @@ export function CommunityPublishDialog({
   post,
   documentName,
   author,
+  sharedFrom = null,
   onPublish,
   onClose,
 }: {
@@ -61,6 +66,8 @@ export function CommunityPublishDialog({
   post: CommunityOwnPost | null;
   documentName: string;
   author: CommunityAuthor;
+  // The shared space the document belongs to, by name (a team, somebody's My Work); null for the person's own.
+  sharedFrom?: string | null;
   onPublish: (input: CommunityPostInput) => Promise<CommunityOwnPost>;
   onClose: () => void;
 }) {
@@ -107,6 +114,7 @@ export function CommunityPublishDialog({
         onClose();
       } else {
         host.track?.('Shared', type);
+        host.track?.('Published', sharedFrom === null ? 'MyWork' : 'SharedSpace');
         setPublished(saved);
       }
     } catch (err) {
@@ -171,6 +179,14 @@ export function CommunityPublishDialog({
           />
 
           <div className="flex flex-col gap-4 overflow-y-auto px-6 py-5">
+            {/* Whose it is, before anything is filled in: any member can make the space's work public. */}
+            {sharedFrom !== null && !editing ? (
+              <Callout tone="warning" size="md">
+                This {words.noun} belongs to <strong className="font-semibold">{sharedFrom}</strong>
+                , not only to you. Once you share it, anyone, with or without an account, will be
+                able to see it and copy it.
+              </Callout>
+            ) : null}
             {/* Each field: a label naming it alone, then its message and hint, which the control points to with
                 aria-describedby rather than carrying in its name. */}
             <div ref={form.register('title')} className="flex flex-col gap-1">
@@ -285,7 +301,7 @@ export function CommunityPublishDialog({
               <div className="flex flex-col gap-1.5">
                 <span className={LABEL}>Good to Know</span>
                 <ul className="flex flex-col gap-1.5 text-sm text-slate-600 dark:text-slate-300">
-                  {consequences(words.noun).map((line) => (
+                  {consequences(words.noun, sharedFrom !== null).map((line) => (
                     <li key={line} className="flex gap-2">
                       <span
                         aria-hidden

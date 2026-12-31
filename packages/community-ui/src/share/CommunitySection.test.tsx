@@ -8,6 +8,8 @@ import { CommunityPublicBadge, CommunitySection } from './CommunitySection';
 
 afterEach(cleanup);
 
+const MINE = { publish: false, edit: true, remove: true };
+const NONE = { publish: false, edit: false, remove: false };
 const post = (state: CommunityOwnPost['state']): CommunityOwnPost => ({
   ...communityPostFixture({ id: 'p1', title: 'Payments platform', likeCount: 3, copyCount: 1 }),
   state,
@@ -19,9 +21,9 @@ function renderSection(state: CommunityOwnPost['state']) {
       <CommunitySection
         signedIn
         signInHref="/sign-in/"
-        teamDocument={false}
         sharePasswordSet={false}
         post={post(state)}
+        can={state === 'hidden' ? NONE : MINE}
         loading={false}
         error={null}
         onPublish={vi.fn()}
@@ -59,9 +61,9 @@ describe('CommunitySection, every face', () => {
   const base = (over: Over = {}) => ({
     signedIn: true,
     signInHref: '/sign-in/?redirect_url=%2Fdocument%2Fd1',
-    teamDocument: false,
     sharePasswordSet: false,
     post: null,
+    can: MINE,
     loading: false,
     error: null,
     onPublish: vi.fn(),
@@ -70,18 +72,13 @@ describe('CommunitySection, every face', () => {
     ...over,
   });
 
-  it('asks a guest to sign in, and tells a team document it cannot be shared', () => {
+  it('asks a guest to sign in', () => {
     render(withHost(<CommunitySection {...base({ signedIn: false })} />));
     // Named by its heading word alone, not the help link beside it.
     expect(screen.getByRole('region', { name: 'Community' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Sign In to Share' }).getAttribute('href')).toBe(
       '/sign-in/?redirect_url=%2Fdocument%2Fd1',
     );
-    cleanup();
-    render(withHost(<CommunitySection {...base({ teamDocument: true })} />));
-    expect(
-      screen.getByText(/Team library canvases can.t be shared to the Community\./),
-    ).toBeTruthy();
   });
 
   it('shows loading, then a failed read in words', () => {
@@ -151,5 +148,66 @@ describe('CommunitySection, every face', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Remove From Community' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
     await waitFor(() => expect(onRemove).toHaveBeenCalledTimes(1));
+  });
+
+  it('says by name that the organisation has turned it off, in place of Share to Community', () => {
+    render(
+      withHost(
+        <CommunitySection
+          {...base({ can: NONE, refusal: 'organisation_off', organisation: 'Northwind' })}
+        />,
+      ),
+    );
+    expect(
+      screen.getByText(
+        'Northwind has turned off sharing to the Community. Its admins can turn it back on.',
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Share to Community' })).toBeNull();
+    cleanup();
+    // Its name not known, and the other reasons nothing can be published from here.
+    for (const [refusal, words] of [
+      ['organisation_off', /This organisation has turned off sharing/],
+      ['not_in_space', /Only people in the space this canvas is in can share it/],
+      ['put_away', /in the Trash or Archived/],
+    ] as const) {
+      render(withHost(<CommunitySection {...base({ can: NONE, refusal })} />));
+      expect(screen.getByText(words)).toBeTruthy();
+      cleanup();
+    }
+  });
+
+  it('keeps a post in sight while it is turned off, to remove but not to view or edit', () => {
+    render(
+      withHost(
+        <CommunitySection
+          {...base({
+            post: post('listed'),
+            can: { ...NONE, remove: true },
+            refusal: 'organisation_off',
+            organisation: 'Northwind',
+          })}
+        />,
+      ),
+    );
+    expect(screen.getByText(/isn.t shown there until it is turned back on/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Remove From Community' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'View Post' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Edit Listing' })).toBeNull();
+  });
+
+  it('shows another member’s post: an admin may remove it, others are told who can', () => {
+    render(
+      withHost(
+        <CommunitySection {...base({ post: post('listed'), can: { ...NONE, remove: true } })} />,
+      ),
+    );
+    expect(screen.getByRole('link', { name: 'View Post' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Remove From Community' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Edit Listing' })).toBeNull();
+    cleanup();
+    render(withHost(<CommunitySection {...base({ post: post('listed'), can: NONE })} />));
+    expect(screen.getByText(/Only the person who shared it, and the admins/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Remove From Community' })).toBeNull();
   });
 });

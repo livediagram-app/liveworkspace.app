@@ -193,7 +193,7 @@ fewer than six to show (a young Community, or the service unreachable), the sect
 ## Telemetry
 
 Category `Community`, as livediagram's: `Community·Shared|Changed·<Category>` and `Community·Removed·Post` from the
-Share dialog; `Community·Copied·StartWith` from a Community tile chosen on Start Making Pages;
+Share dialog, with `Community·Published·MyWork|SharedSpace` beside a first `Shared` (where the file was); `Community·Copied·StartWith` from a Community tile chosen on Start Making Pages;
 `Community·Opened|Liked|Unliked|Copied·Post`, `Community·Reported·<Reason>`,
 `Community·Searched·Query` and `Community·Selected·<Category|Tag|Sort|Mine>` from the gallery, sent in liveknowledge's
 name by liveworkspace.app's page while it is on liveknowledge's address (`liveworkspace/apps/site/lib/community/telemetry.ts`;

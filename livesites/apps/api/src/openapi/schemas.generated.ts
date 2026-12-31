@@ -2545,6 +2545,72 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "CommunityOwnPostResponse": {
+    "additionalProperties": false,
+    "properties": {
+      "can": {
+        "$ref": "#/components/schemas/CommunityRights"
+      },
+      "mine": {
+        "type": "boolean"
+      },
+      "post": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/CommunityOwnPost"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "refusal": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/CommunityRefusal"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "space": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "mine",
+              "my_work",
+              "team"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "organisation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "organisation"
+        ],
+        "type": "object"
+      }
+    },
+    "required": [
+      "post"
+    ],
+    "type": "object"
+  },
   "CommunityPostInput": {
     "additionalProperties": false,
     "properties": {
@@ -2582,6 +2648,36 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "hidden"
     ],
     "type": "string"
+  },
+  "CommunityRefusal": {
+    "description": "Why nothing may be published from where the file is, by this person: a refusal's code.",
+    "enum": [
+      "not_in_space",
+      "put_away",
+      "organisation_off"
+    ],
+    "type": "string"
+  },
+  "CommunityRights": {
+    "additionalProperties": false,
+    "description": "What the person asking may do with the file's post now.",
+    "properties": {
+      "edit": {
+        "type": "boolean"
+      },
+      "publish": {
+        "type": "boolean"
+      },
+      "remove": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "publish",
+      "edit",
+      "remove"
+    ],
+    "type": "object"
   },
   "CommunityShareInfo": {
     "additionalProperties": false,

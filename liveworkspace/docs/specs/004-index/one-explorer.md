@@ -1634,6 +1634,7 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
   host's `onWorkspace`, by control only: `Apps.One`, `Apps.Several`, `Apps.All` (Which Apps); `Dashboard.Edited`,
   `Widget.Added`, `Widget.Removed` (Home's or a space's dashboard); `Pro.Upgrade` (the Pro card); `Invitation.Joined`,
   `Invitation.Declined` (the Inbox's Space Invitations); `Organisation.Restricted`, `Organisation.Unrestricted`,
+  `Organisation.AiOff`, `Organisation.AiOn`, `Organisation.CommunityOff`, `Organisation.CommunityOn` (its two switches),
   `Organisation.TeamRemoved`, `Organisation.UpgradeTeam`; `Courses.Opened`, `Courses.Results`, `Courses.Unread`,
   `Courses.Retry` (a space's Courses tab's Start, Continue, Look Back or Open; Results; its read failing; Try Again). Never a team, a domain or a person. The All Apps
   dashboard's **Explorer Controls** tab counts each, against the span before.

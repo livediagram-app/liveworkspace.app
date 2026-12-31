@@ -34,11 +34,15 @@ export function communityRights(
   return { publish: false, edit: may && post.own, remove: post.own || standing.admin };
 }
 
-/** Whether the Community tab is offered on a file at all, before its app has said more: to somebody signed in who reaches
- *  it as its owner or its space's member (never through a share link), and to a guest on their own files, to say that
- *  sharing needs an account. */
-export const offersCommunity = (where: {
-  ownFile: boolean;
-  memberOfSpace: boolean;
-  signedIn: boolean;
-}): boolean => where.ownFile || (where.signedIn && where.memberOfSpace);
+/** Whether an Explorer offers the Community tab on an item, before its app has said more: to somebody signed in on their
+ *  own and on one in a space they are in, and to a guest on their own, to say that sharing needs an account. An item in a
+ *  team, or in somebody else's My Work, names its space in `teamId`; one only reached through a share link carries its
+ *  code in `sharedVia`. */
+export function communityOfferedOn(
+  item: { ownerId: string; teamId?: string | null; sharedVia?: unknown },
+  personId: string,
+  signedIn: boolean,
+): boolean {
+  if (item.sharedVia) return false;
+  return item.teamId ? signedIn : item.ownerId === personId;
+}

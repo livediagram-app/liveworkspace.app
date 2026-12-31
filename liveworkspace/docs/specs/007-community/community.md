@@ -801,7 +801,8 @@ app knows who owns the document and whether it may be published).
   `CommunityShareHost`: the app, its words ("canvas", "plan"), the owner client, where a post's page is, and
   optionally its toasts, telemetry, help link and the card preview's picture. The Explorer's Share dialog with the
   tab is `@liveworkspace/explorer` `ShareDialogWithCommunity`. liveworkspace.app's Explorer has no picture for the
-  card preview (the snapshot is the app's) and sends no Community telemetry (its Explorer events are a closed set).
+  card preview (the snapshot is the app's), and of the tab's telemetry sends only `Community·Published·MyWork` or
+  `·SharedSpace`, a first publish by where the file was (its Explorer events are a closed set).
 - On an app's own address the Explorer's token is that app's alone, so it offers the tab for that app's documents
   only.
 

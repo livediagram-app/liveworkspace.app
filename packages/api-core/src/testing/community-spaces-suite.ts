@@ -143,10 +143,9 @@ export function communitySpacesSuite(app: CommunitySpacesApp): void {
   const publish = async (who: Who) => {
     const res = await app.ask('PUT', who, app.input);
     expect(res.status).toBe(201);
-    return ((await res.json()) as { post: { id: string; shareCode: string } }).post;
+    return (await res.json<{ post: { id: string; shareCode: string } }>()).post;
   };
-  const read = async (who: Who) =>
-    (await (await app.ask('GET', who)).json()) as CommunityOwnPostResponse;
+  const read = async (who: Who) => (await app.ask('GET', who)).json<CommunityOwnPostResponse>();
   const publishers = () =>
     (app.service().prepare('SELECT owner FROM posts').all() as { owner: string }[]).map(
       (r) => r.owner,

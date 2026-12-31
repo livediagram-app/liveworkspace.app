@@ -330,6 +330,13 @@ export const trackShare: ShareHostTelemetry = (action, type, item) => {
   }
 };
 
+/** A first publish to the Community from an item's Share dialog, by where the item was, in its own app's name. The
+ *  tab's other events are the editors' alone (explorer-events.ts is a closed list). */
+export function trackPublished(app: AppName, type: string) {
+  if (type === 'MyWork') track('Community', 'Published', 'MyWork', senderOfApp(app));
+  else track('Community', 'Published', 'SharedSpace', senderOfApp(app));
+}
+
 /** For tests: back to the page's first state. */
 export function __resetExplorerTelemetry() {
   consent = 'unknown';

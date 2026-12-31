@@ -14,6 +14,7 @@ import {
   GallerySignedOut,
 } from './GalleryStates';
 import { MineSummary } from './MineSummary';
+import { useRemoveShare } from './useRemoveShare';
 import { LoadMore } from './LoadMore';
 import { LoadError } from '../shared/LoadError';
 import { ScopeToggle } from './ScopeToggle';
@@ -57,6 +58,7 @@ export function GalleryView() {
     return () => window.clearTimeout(timer);
   }, [waitingForSession]);
   const ready = filters !== null;
+  const removing = useRemoveShare(gallery.remove);
   // Stable, so a re-render (facets arriving) never restarts the search box's debounce.
   const onSearch = useCallback((q: string) => setFilters({ q }), [setFilters]);
   const onTagChosen = useCallback(() => telemetry.selected('Tag'), [telemetry]);
@@ -90,6 +92,7 @@ export function GalleryView() {
         {mine && gallery.totals && gallery.totals.posts > 0 ? (
           <MineSummary totals={gallery.totals} />
         ) : null}
+        {mine ? removing.elements : null}
         {waitingForSession && sessionTimedOut ? (
           <LoadError
             title="We couldn't load the Community."
@@ -111,6 +114,7 @@ export function GalleryView() {
           <>
             <PostGrid
               posts={posts}
+              onRemove={mine ? removing.ask : undefined}
               priorityCount={GALLERY_PRIORITY_CARDS}
               skeletons={
                 status === 'loading' ? SKELETON_CARDS : gallery.loadingMore ? SKELETON_MORE : 0

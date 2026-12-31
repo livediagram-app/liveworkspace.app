@@ -78,8 +78,8 @@ A post shows every tab of the document. A document that is empty (its first tab 
   nothing on it, the Community section holds **Share to Community** and says why beside it, in the refusal's own words
   ("Add something to your first tab before sharing: it is the picture on your Community card."), as it does for a
   share password. Another first tab is not loaded, so for it the server's refusal stays the only word.
-- **Where**: the editor's Share is the shared Share dialog ([`@liveworkspace/explorer`](../../../../packages/explorer/README.md)) with livediagram's **Community** tab beside Passes (its `appTab`; `apps/editor/components/dialogs/community/ShareDialogWithCommunity.tsx` over `@liveworkspace/community-ui/share`). It is offered for the owner's personal canvas while the Community is on, a guest's included (with the note and **Sign In to Share** above, nothing read for them); a team library's canvas gets the Share dialog without it. The same tab, a guest's too, opens from the Explorer's Share, in livediagram's Explorer and in the Explorer on
-  liveworkspace.app ([liveworkspace's Community](../../../../liveworkspace/docs/specs/007-community/community.md#the-share-dialogs-community-tab)). Unpublished, it invites the owner
+- **Where**: the editor's Share is the shared Share dialog ([`@liveworkspace/explorer`](../../../../packages/explorer/README.md)) with livediagram's **Community** tab beside Passes (its `appTab`; `apps/editor/components/dialogs/community/ShareDialogWithCommunity.tsx` over `@liveworkspace/community-ui/share`). It is offered to every member of the space the item is in, a team's or a shared My Work's included, while the Community is on, and to a guest on their own (with the note and **Sign In to Share** above, nothing read for them); somebody who only has a share link gets the Share dialog without it. The same tab, a guest's too, opens from the Explorer's Share, in livediagram's Explorer and in the Explorer on
+  liveworkspace.app ([liveworkspace's Community](../../../../liveworkspace/docs/specs/007-community/community.md#the-share-dialogs-community-tab)). Unpublished, it invites them
   to share the document with the Community; published, it shows the post (title, category, likes, copies), a link to it,
   **Edit Listing** and **Remove From Community**.
 - **The Publish dialog** asks for:
@@ -420,9 +420,10 @@ cacheable for a short time.
 ## Telemetry
 
 Under [Telemetry](../017-telemetry/telemetry.md), category `Community`, reusing the closed action vocabulary and adding
-only `Liked`, `Unliked` and `Reported`. Types are preset values, never post content:
+only `Liked`, `Unliked`, `Reported` and `Published`. Types are preset values, never post content:
 
-- Editor: `Community·Shared·<Category>` on publish, `Community·Changed·<Category>` on Edit Listing,
+- Editor: `Community·Shared·<Category>` on publish, with `Community·Published·MyWork` or `·SharedSpace` for where the
+  file was (the person's own My Work, or a space they share), `Community·Changed·<Category>` on Edit Listing,
   `Community·Removed·Post` on Remove From Community, `Community·Copied·StartWith` on choosing a Community tile in a
   template start.
 - The Community page: `Community·Opened·Post`, `Community·Liked·Post`, `Community·Unliked·Post`, `Community·Copied·Post`,

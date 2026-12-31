@@ -14,15 +14,13 @@ export const COMMUNITY_PUBLIC_NOTE =
   'in the Community, where anyone can find it, view it and make a copy.';
 
 /** Where the tab is, and for whom (liveworkspace/docs/specs/007-community/community.md "The Share dialog's Community
- *  tab"): the person sharing (the post's owner), the document, and how the listing shows its author. */
+ *  tab"): the person sharing, in the document's space, the document, and how the listing shows them. */
 export type CommunityShareTabInput = {
   host: CommunityShareHost;
   ownerId: string;
   documentId: string;
   documentName: string;
   signedIn: boolean;
-  // A team library's document is not one person's to give away.
-  teamDocument: boolean;
   // The Community is switched on for the document's app.
   communityOn: boolean;
   // Sign in, coming back to the document afterwards.
@@ -45,23 +43,29 @@ export type CommunityShareDialogProps = {
 };
 
 export type CommunityShareTab =
-  // Not offered: the Community switched off, or a team library's document.
+  // Not offered: the Community switched off.
   | { kind: 'none' }
   // The Share dialog, with these props spread over it.
   | { kind: 'share'; props: CommunityShareDialogProps }
   // The publish dialog, in the Share dialog's place, so two modals never stack.
   | { kind: 'publish'; dialog: ReactNode };
 
-// The Community tab beside Passes. Owns the owner's post (read as the dialog opens) and swaps the Share dialog for the
+// A shared space as the publish dialog names it: a team by its name, a My Work by whose it is.
+function spaceWords({ kind, name }: { kind: string; name: string | null }): string {
+  if (kind === 'my_work') return name ? `${name}’s My Work` : 'somebody else’s My Work';
+  return name ?? 'your team';
+}
+
+// The Community tab beside Passes. Owns the document's post (read as the dialog opens) and swaps the Share dialog for the
 // publish dialog while a listing is being written, coming back to it, on the Community tab, afterwards. Also carries
 // the rule that a post and a share password exclude each other, in both directions: a listed post locks Password
 // Protection, and a document behind a password cannot be published. The same holds for Sign In (a post's link is
 // public, so it never sits behind Require Sign In or domains).
 export function useCommunityShareTab(input: CommunityShareTabInput): CommunityShareTab {
-  const { host, ownerId, documentId, signedIn, teamDocument, communityOn } = input;
-  // The tab is offered on any owner's personal document, a guest's included: a guest sees why they can't share yet
-  // and Sign In to Share. Only a signed-in owner's document can have a post, so only then is it read.
-  const offered = communityOn && !teamDocument;
+  const { host, ownerId, documentId, signedIn, communityOn } = input;
+  // The host offers the tab to somebody in the document's space, and to a guest on their own document, who sees why they
+  // can't share yet and Sign In to Share. Only an account can have a post, so only then is it read.
+  const offered = communityOn;
   const eligible = offered && signedIn;
   const community = useCommunityPost({
     client: host.client,
@@ -80,6 +84,10 @@ export function useCommunityShareTab(input: CommunityShareTabInput): CommunitySh
 
   if (!offered) return { kind: 'none' };
 
+  // The space it belongs to, by name, when that isn't the person's own My Work.
+  const { space } = community;
+  const sharedFrom = !space || space.kind === 'mine' ? null : spaceWords(space);
+
   if (publishing) {
     return {
       kind: 'publish',
@@ -89,6 +97,7 @@ export function useCommunityShareTab(input: CommunityShareTabInput): CommunitySh
             post={community.post}
             documentName={input.documentName}
             author={{ ...input.author, picture: null }}
+            sharedFrom={sharedFrom}
             onPublish={community.publish}
             onClose={() => {
               setPublishing(false);
@@ -101,6 +110,8 @@ export function useCommunityShareTab(input: CommunityShareTabInput): CommunitySh
   }
 
   const listed = community.post?.state === 'listed';
+  // Listed, and in the Community now: not while its organisation has publishing off.
+  const shown = listed && community.refusal !== 'organisation_off';
   return {
     kind: 'share',
     props: {
@@ -109,22 +120,24 @@ export function useCommunityShareTab(input: CommunityShareTabInput): CommunitySh
       // A post's link is public: no sign-in rule while it is listed, and no post behind one.
       onSignInChange: setSignInSet,
       signInLockedReason: listed ? 'Remove it from the Community to choose who can open it.' : null,
-      publicNote: listed ? COMMUNITY_PUBLIC_NOTE : null,
+      publicNote: shown ? COMMUNITY_PUBLIC_NOTE : null,
       initialView: backFromPublish ? 'app' : 'passes',
       appTab: {
         label: 'Community',
-        badge: listed ? <CommunityPublicBadge /> : null,
+        badge: shown ? <CommunityPublicBadge /> : null,
         panel: (
           <CommunityShareHostProvider host={host}>
             <CommunityGuide />
             <CommunitySection
               signedIn={signedIn}
               signInHref={input.signInHref}
-              teamDocument={teamDocument}
               sharePasswordSet={passwordSet}
               shareSignInSet={signInSet}
               firstTabEmpty={input.firstTabEmpty ?? false}
               post={community.post}
+              can={community.can}
+              refusal={community.refusal}
+              organisation={space?.organisation ?? null}
               loading={community.loading}
               error={community.error}
               onPublish={() => setPublishing(true)}

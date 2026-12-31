@@ -24,7 +24,8 @@ import {
 import { track } from '@/lib/telemetry';
 
 // Each a literal pair, so the telemetry manifest's coverage test sees it (docs/specs/017-telemetry/telemetry.md):
-// Shared and Changed carry the post's category (communityCategoryType), Removed the word Post.
+// Shared and Changed carry the post's category (communityCategoryType), Removed the word Post, Published
+// whose space it came from.
 const trackCommunity: CommunityTrack = (action, type) => {
   switch (action) {
     case 'Shared':
@@ -33,6 +34,11 @@ const trackCommunity: CommunityTrack = (action, type) => {
       return track('Community', 'Changed', type);
     case 'Removed':
       return track('Community', 'Removed', 'Post');
+    // Where a first publish came from: 'MyWork' or 'SharedSpace'.
+    case 'Published':
+      return type === 'MyWork'
+        ? track('Community', 'Published', 'MyWork')
+        : track('Community', 'Published', 'SharedSpace');
   }
 };
 

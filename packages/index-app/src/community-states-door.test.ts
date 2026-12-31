@@ -41,7 +41,12 @@ describe('the community-states door', () => {
 
   it("passes the spaces' rule on, and the index's word that it answered by it", async () => {
     const posts = [{ ...POSTS[0]!, spaces: true }];
-    const answer = { id: 'doc-1', state: 'public' as const, spaces: true as const, organisation: 'o' };
+    const answer = {
+      id: 'doc-1',
+      state: 'public' as const,
+      spaces: true as const,
+      organisation: 'o',
+    };
     const communityStates = vi.fn(async () => [answer]);
     const res = await send({ posts }, { communityStates });
     expect(communityStates).toHaveBeenCalledWith(posts);

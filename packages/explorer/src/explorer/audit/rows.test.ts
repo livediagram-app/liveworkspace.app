@@ -55,6 +55,12 @@ describe('auditSentence', () => {
     );
     expect(org('admin_added')).toBe('Ann Lee made Bo Chen an organisation admin');
     expect(org('admin_removed')).toBe('Ann Lee removed Bo Chen as an organisation admin');
+    expect(org('community_off_changed', { off: 'true' })).toBe(
+      'Ann Lee turned Community publishing off',
+    );
+    expect(org('community_off_changed', { off: 'false' })).toBe(
+      'Ann Lee turned Community publishing back on',
+    );
     expect(org('request_accepted', { kind: 'join_team' })).toBe(
       'Ann Lee let Bo Chen join Engineering',
     );
@@ -141,9 +147,12 @@ describe('auditSentence', () => {
     expect(says('team_ai_key_changed')).toBe('Ann Lee changed the team’s AI key');
     expect(says('shared')).toBe('Ann Lee made a share link on Roadmap');
     expect(says('shared', { detail: { public: 'true' } })).toBe(
-      'Ann Lee made a public link on Roadmap',
+      'Ann Lee published Roadmap to the Community',
     );
     expect(says('unshared')).toBe('Ann Lee removed a share link from Roadmap');
+    expect(says('unshared', { detail: { public: 'true' } })).toBe(
+      'Ann Lee removed Roadmap from the Community',
+    );
     expect(says('moved', { detail: { fromTeamId: 't1', teamId: null } })).toBe(
       'Ann Lee moved Roadmap out of the team',
     );

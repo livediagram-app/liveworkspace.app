@@ -23,7 +23,7 @@ export function ShareDialogWithCommunity({
   author,
   ...share
 }: ShareDialogProps & {
-  // The person sharing: the post's owner.
+  // The person sharing.
   ownerId: string;
   documentName: string;
   signedIn: boolean;

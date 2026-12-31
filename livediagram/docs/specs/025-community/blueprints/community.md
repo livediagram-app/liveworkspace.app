@@ -208,9 +208,10 @@ Guards (`apps/api/src/routes/community-owner-routes.ts` unless named):
   `openCommunityCode` (`apps/api/src/document-room/community-post.ts`).
 - G5 like/report: the service's (a valid community key, a post passing G4).
 - G6 hidden is final: owner `PUT` / `DELETE` on a hidden post answer 409 `post_hidden`.
-- G7 previous owner: a post the service does not report as the caller's `own` (it came with the canvas from a team
-  library) reads as none; `PUT` publishes afresh and the canvas's row is replaced, the previous link revoked;
-  `DELETE` answers 404.
+- G7 another member's post: shown to every member of the space with whose it is; `PUT` answers 409 `already_published`,
+  and `DELETE` 403 `not_yours` unless the caller is one of the space's admins. A post closed since before the spaces'
+  rule reads as none ([liveworkspace's Community](../../../../../liveworkspace/docs/specs/007-community/community.md),
+  "Who may publish, edit and remove"); `PUT` publishes afresh, the previous link revoked first.
 - Auto-hide after reports is the service's
   ([liveworkspace/docs/specs/007-community/community.md](../../../../../liveworkspace/docs/specs/007-community/community.md)); the canvas hears it on its next
   check and records `hidden_at`.

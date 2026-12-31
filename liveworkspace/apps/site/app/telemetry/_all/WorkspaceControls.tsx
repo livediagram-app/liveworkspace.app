@@ -28,6 +28,8 @@ const NAMES: Record<string, string> = {
   'Organisation.Restricted': 'Restrict Members On',
   'Organisation.AiOff': 'AI in Teams Off',
   'Organisation.AiOn': 'AI in Teams On',
+  'Organisation.CommunityOff': 'Community Publishing Off',
+  'Organisation.CommunityOn': 'Community Publishing On',
   'Organisation.Unrestricted': 'Restrict Members Off',
   'Organisation.TeamRemoved': 'Removed From Organisation',
   'Organisation.UpgradeTeam': 'Upgrade Space to Pro',

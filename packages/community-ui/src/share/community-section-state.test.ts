@@ -5,21 +5,29 @@ import { communitySectionState } from './community-section-state';
 
 const base = {
   signedIn: true,
-  teamDocument: false,
   loading: false,
   error: null,
   post: null,
+  refusal: null,
 };
 
 describe('communitySectionState', () => {
   it('asks a guest to sign in before anything else', () => {
     expect(
-      communitySectionState({ ...base, signedIn: false, teamDocument: true, loading: true }),
+      communitySectionState({
+        ...base,
+        signedIn: false,
+        refusal: 'organisation_off',
+        loading: true,
+      }),
     ).toBe('guest');
   });
 
-  it('explains a team document before loading anything', () => {
-    expect(communitySectionState({ ...base, teamDocument: true, loading: true })).toBe('team');
+  it('says why nothing can be published only when there is no post to show', () => {
+    const off = { ...base, refusal: 'organisation_off' } as const;
+    expect(communitySectionState(off)).toBe('refused');
+    expect(communitySectionState({ ...off, post: { state: 'listed' } })).toBe('published');
+    expect(communitySectionState({ ...off, loading: true })).toBe('loading');
   });
 
   it('is loading while the post is read', () => {
@@ -35,7 +43,7 @@ describe('communitySectionState', () => {
     expect(communitySectionState({ ...base, post: { state: 'hidden' } })).toBe('hidden');
   });
 
-  it('invites the owner when there is no post', () => {
+  it('invites them when there is no post', () => {
     expect(communitySectionState(base)).toBe('unpublished');
   });
 });

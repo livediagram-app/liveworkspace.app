@@ -87,6 +87,9 @@ export const EXPLORER_TELEMETRY_EVENTS = {
   // item's own noun, as the revoked pass.
   'Project·Shared': SHARE_TYPES,
   'Document·Shared': SHARE_TYPES,
+  // A first publish to the Community from the Share dialog's Community tab, by where the file was: the person's own My
+  // Work, or a space they share (liveworkspace/docs/specs/007-community/community.md "Who may publish, edit and remove").
+  'Community·Published': ['MyWork', 'SharedSpace'],
   // Folders made (in a team's library: Team), renamed, re-parented and deleted; a default folder set or cleared, for
   // the app's own kind or a template family.
   'Folder·Created': [null, 'Team'],
