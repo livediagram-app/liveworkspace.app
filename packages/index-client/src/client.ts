@@ -98,7 +98,7 @@ import {
 } from './item-calls';
 import type { WriteUpAnswer, WriteUpAsk, WriteUpTarget } from './write-up';
 import type { HomeDash, HomeLayout } from './home-dash';
-import type { ListedOfflinePointer, OfflinePointerItem } from './offline-pointers';
+import type { ListedOfflinePointer, OfflinePointerLists } from './offline-pointers';
 import type { SpaceDash } from './space-dash';
 import type { PlanDataAsk, PlanDataListing, PlanDataRead } from './live-data';
 import type { PlanRecordsAsk, PlanRecordsRead } from './plan-records';
@@ -330,10 +330,11 @@ export function createIndexClient({
 
     // Offline pointers (offline-pointers.ts): this browser's Offline list for one app, sent whole (an empty list deletes
     // it), and every entry the person has, this browser's marked `here`. The person and the browser are the token's.
-    putOfflinePointers: (app: App, items: readonly OfflinePointerItem[]) =>
-      call<void>(`/offline-pointers/${enc(app)}`, { method: 'PUT', body: { items } }),
+    putOfflinePointers: (app: App, lists: OfflinePointerLists) =>
+      call<void>(`/offline-pointers/${enc(app)}`, { method: 'PUT', body: lists }),
     listOfflinePointers: (options: RequestOptions = {}) =>
-      call<{ items: ListedOfflinePointer[] }>('/offline-pointers', options),
+      // `archived` is absent from an index from before it was sent.
+      call<OfflinePointerLists<ListedOfflinePointer>>('/offline-pointers', options),
 
     // A space's Dashboard (space-dash.ts): My Work's without `team`, a team's with it. One bounded read; a team the
     // person is not in answers 404.
