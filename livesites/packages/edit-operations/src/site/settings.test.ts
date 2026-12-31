@@ -2,7 +2,6 @@
 // refused when the address is not a picture the web can be shown.
 import { describe, expect, it } from 'vitest';
 import type { Site } from '@livesites/design/site';
-import type { Tab } from '@livesites/design';
 import type { SiteChange } from '@livesites/api-schema';
 import { applySiteChanges } from './apply';
 
@@ -10,7 +9,7 @@ const links = { formHref: (code: string) => `https://www.liveplanner.app/form/${
 const GALLERY = '/api/images/img_1?d=site1';
 
 const start = applySiteChanges(
-  { id: 'tab-1', name: 'Site', elements: [] } as Tab,
+  { id: 'tab-1', name: 'Site', elements: [] },
   [{ op: 'start', template: 'bakery' }],
   { links },
 );
@@ -32,7 +31,7 @@ describe('site pictures from an agent', () => {
       socialImage: 'https://example.com/card.jpg',
     });
     expect(set.lines).toEqual(['~ settings: favicon, socialImage']);
-    const cleared = run([{ op: 'settings', favicon: null, socialImage: null }], set.tab!);
+    const cleared = run([{ op: 'settings', favicon: null, socialImage: null }], set.tab);
     expect(cleared.site!.settings.favicon).toBeUndefined();
     expect(cleared.site!.settings.socialImage).toBeUndefined();
   });
@@ -42,7 +41,7 @@ describe('site pictures from an agent', () => {
     const home = (s: Site) => s.pages.find((p) => p.route === '/')!;
     expect(home(own.site!).seo).toEqual({ description: 'Bread.', image: GALLERY });
     expect(own.lines![0]).toMatch(/search settings, a social picture of its own$/);
-    const back = run([{ op: 'set_page', page: '/', socialImage: null }], own.tab!);
+    const back = run([{ op: 'set_page', page: '/', socialImage: null }], own.tab);
     expect(home(back.site!).seo).toEqual({ description: 'Bread.' });
     expect(back.lines![0]).toMatch(/the site's social picture$/);
   });
