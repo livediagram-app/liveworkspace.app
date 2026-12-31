@@ -44,6 +44,7 @@ export const EMBED_VARIANTS: readonly SectionVariant[] = [
     kind: 'embed',
     label: 'Full Width',
     blurb: 'Words above, the embed across the page.',
+    goodFor: 'A wide thing to use or read: a map, a board or a dashboard.',
     build: (c) =>
       section({ gap: '2xl', width: 'wide' }, [
         intro(c, { measure: 22 }),
@@ -56,6 +57,7 @@ export const EMBED_VARIANTS: readonly SectionVariant[] = [
     kind: 'embed',
     label: 'Beside Words',
     blurb: 'Words and buttons on the left, the embed on the right.',
+    goodFor: 'An embed that needs explaining beside it.',
     build: (c) =>
       section({ width: 'wide' }, [
         row(
@@ -77,6 +79,7 @@ export const EMBED_VARIANTS: readonly SectionVariant[] = [
     kind: 'embed',
     label: 'Browser Window',
     blurb: 'In a drawn browser window, on a tinted band.',
+    goodFor: 'Showing another website or an app as a product shot.',
     build: (c) =>
       section({ gap: '2xl', width: 'wide', background: { token: 'surface' }, align: 'center' }, [
         intro(c, { align: 'center', measure: 22 }),
@@ -89,6 +92,7 @@ export const EMBED_VARIANTS: readonly SectionVariant[] = [
     kind: 'embed',
     label: 'Accent Panel',
     blurb: 'An accent panel: words, three steps and the embed.',
+    goodFor: 'An embed with a few steps on how to use it.',
     build: (c) =>
       section({ width: 'wide' }, [
         row(
@@ -145,6 +149,7 @@ export const EMBED_VARIANTS: readonly SectionVariant[] = [
     kind: 'embed',
     label: 'Tabs',
     blurb: 'Several embeds, one shown at a time.',
+    goodFor: 'A few related files or sites, seen one at a time.',
     build: (c) =>
       section({ gap: 'xl', width: 'wide', align: 'center' }, [
         intro(c, { align: 'center', measure: 22 }),
@@ -170,6 +175,7 @@ export const EMBED_VARIANTS: readonly SectionVariant[] = [
     kind: 'embed',
     label: 'Cover',
     blurb: 'A softened cover with one button; it opens in place.',
+    goodFor: 'A heavy embed that should load only when asked for.',
     build: (c) =>
       section({ gap: '2xl', width: 'normal', align: 'center' }, [
         intro(c, { align: 'center', measure: 22 }),
@@ -182,6 +188,7 @@ export const EMBED_VARIANTS: readonly SectionVariant[] = [
     kind: 'embed',
     label: 'File Shelf',
     blurb: 'Live files as cards; each opens large.',
+    goodFor: 'Several live files to browse.',
     build: (c) =>
       section({ gap: '2xl', width: 'wide' }, [
         intro(c, { measure: 22 }),
@@ -209,6 +216,7 @@ export const EMBED_VARIANTS: readonly SectionVariant[] = [
     kind: 'embed',
     label: 'Reading Column',
     blurb: 'One narrow column, for a form or a booking page.',
+    goodFor: 'A form or a booking page.',
     build: (c) =>
       section({ gap: 'xl', width: 'narrow', align: 'center' }, [
         intro(c, { align: 'center', measure: 22 }),

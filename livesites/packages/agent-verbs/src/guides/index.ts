@@ -30,6 +30,7 @@ Then make it theirs, many changes as one edit (livesites guide edit):
 
 Look things up as you need them:
 
+  livesites site layouts features       what each layout of a kind holds, before adding one
   livesites icon search coffee          an id for an item's icon
   livesites image add menu.jpg          a picture for the gallery
 
@@ -60,10 +61,14 @@ move_section, duplicate_section, remove_section, swap_section, fill_section, add
 duplicate_item, remove_item, move_item, set_node, reset_node, set_media, theme, settings,
 connect, disconnect. A section is its id, header, footer, or @new (the one added last); a page its id,
 route, place or title, which add_section may leave out on a site of one page. The end of the outline
-lists every section variant.
+lists every section variant; livesites site layouts <kind> says what each one holds.
+
+add_section fills a part you leave out with sample words: give it as null to leave it out.
+fill_section keeps what you leave out, and every part still there keeps its id; items match by
+place, or by an "id" of their own.
 
 A refusal names the change it stopped at, and nothing is written. The answer says what each
-change did, then the pages and any route or contrast problems.`,
+change did, then the pages and any route or contrast problems, and sample text left in what it changed.`,
   },
   read: {
     summary: 'read a site as text, cheaply',
@@ -71,11 +76,12 @@ change did, then the pages and any route or contrast problems.`,
 
   livesites site outline <site>                     the whole site: pages, sections, theme
   livesites site outline <site> --ref /menu         one page, with its node ids
+  livesites site outline <site> --ref <section>     one section, every word and whole addresses
   livesites tab view <site> --view comments --all   its comment threads, resolved ones too
   livesites tab render <site> --png shop.png        a picture
   livesites tab view <site> --raw                   the tab as stored, as JSON
 
---budget fits a view to about that many tokens; its last line says what it left out.`,
+--budget fits a view to about that many tokens; its last lines say what it shortened or left out.`,
   },
   comments: {
     summary: 'read and answer comment threads',

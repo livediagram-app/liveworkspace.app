@@ -19,6 +19,7 @@ export const TEXT_VARIANTS: readonly SectionVariant[] = [
     kind: 'text',
     label: 'Prose',
     blurb: 'A heading and paragraphs, one column.',
+    goodFor: 'A few paragraphs to read: a story, a policy or a job.',
     build: (c) =>
       section({ width: 'narrow', gap: '2xl' }, [
         stack({ gap: 'md' }, [
@@ -35,6 +36,7 @@ export const TEXT_VARIANTS: readonly SectionVariant[] = [
     kind: 'text',
     label: 'Split',
     blurb: 'The heading on the left, the words beside it.',
+    goodFor: 'A heading with a paragraph or two beside it.',
     build: (c) =>
       section({ width: 'wide', gap: '3xl' }, [
         row(
@@ -60,6 +62,7 @@ export const TEXT_VARIANTS: readonly SectionVariant[] = [
     kind: 'text',
     label: 'With Image',
     blurb: 'Words beside a picture.',
+    goodFor: 'An introduction with a tall photo, such as an about.',
     build: (c) =>
       section({ width: 'wide' }, [
         row(
@@ -83,6 +86,7 @@ export const TEXT_VARIANTS: readonly SectionVariant[] = [
     kind: 'text',
     label: 'Pull Quote',
     blurb: 'One line pulled out large, with its source.',
+    goodFor: 'One line from a longer story, pulled out.',
     build: (c) =>
       section({ spacing: 'roomy', width: 'wide', background: { token: 'surface' } }, [
         stack({ gap: 'xl', align: 'start' }, [
@@ -101,6 +105,7 @@ export const TEXT_VARIANTS: readonly SectionVariant[] = [
     kind: 'text',
     label: 'Statement',
     blurb: 'A small heading beside the words set large.',
+    goodFor: 'A belief or a promise in two or three sentences.',
     build: (c) =>
       section({ spacing: 'roomy', width: 'wide' }, [
         row(
@@ -133,6 +138,7 @@ export const TEXT_VARIANTS: readonly SectionVariant[] = [
     kind: 'text',
     label: 'Letter',
     blurb: 'The words on a sheet laid on a tinted band.',
+    goodFor: 'A note from a person, signed with a photo.',
     build: (c) =>
       section({ spacing: 'roomy', width: 'normal', background: { token: 'surface' } }, [
         stack(

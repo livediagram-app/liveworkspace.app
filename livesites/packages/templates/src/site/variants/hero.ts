@@ -8,6 +8,7 @@ export const HERO_VARIANTS: readonly SectionVariant[] = [
     kind: 'hero',
     label: 'Split',
     blurb: 'The headline beside a tall picture.',
+    goodFor: 'Most home pages: a headline, a line, buttons and a picture.',
     build: (c) =>
       section({ spacing: 'roomy', width: 'wide' }, [
         row({ gap: '3xl', align: 'center' }, [
@@ -28,6 +29,7 @@ export const HERO_VARIANTS: readonly SectionVariant[] = [
     kind: 'hero',
     label: 'Centred',
     blurb: 'A centred headline, words and buttons.',
+    goodFor: 'A product or an event with a wide picture or none.',
     build: (c) =>
       section({ spacing: 'roomy', align: 'center' }, [
         stack({ gap: 'lg', align: 'center' }, [
@@ -53,6 +55,7 @@ export const HERO_VARIANTS: readonly SectionVariant[] = [
     kind: 'hero',
     label: 'Statement',
     blurb: 'One big statement, nothing else.',
+    goodFor: 'One bold sentence that says it all, on a contrasting band.',
     build: (c) =>
       section(
         {
@@ -77,6 +80,7 @@ export const HERO_VARIANTS: readonly SectionVariant[] = [
     kind: 'hero',
     label: 'Panel',
     blurb: 'Words on a tinted panel beside a square picture.',
+    goodFor: 'A calm start to an inner page.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide' }, [
         row(
@@ -106,6 +110,7 @@ export const HERO_VARIANTS: readonly SectionVariant[] = [
     kind: 'hero',
     label: 'Editorial',
     blurb: 'A headline across the page, a rule, words and a picture.',
+    goodFor: 'A magazine, a studio or a story with a long headline.',
     build: (c) =>
       section({ spacing: 'roomy', width: 'wide', gap: '3xl' }, [
         stack({ gap: 'lg' }, [
@@ -134,6 +139,7 @@ export const HERO_VARIANTS: readonly SectionVariant[] = [
     kind: 'hero',
     label: 'Cover',
     blurb: 'A wide picture first, the headline under it.',
+    goodFor: 'A wide photo worth seeing before the words.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide', gap: '2xl' }, [
         image(c.image, { aspect: '21/9' }, SLOTS.image, {

@@ -3,7 +3,7 @@ import type { SiteChangesAnswer } from '@livesites/api-schema';
 import { SITE_TEMPLATES, buildSiteFromTemplate } from '@livesites/templates/site';
 import { VerbRefusal } from '../define';
 import { contextOf, DOC_A, fakeApi, library, tabsOfA } from '../testing/fake-api';
-import { siteChange, siteOutline, sitePublish, siteStart } from './site-model';
+import { siteChange, siteLayouts, siteOutline, sitePublish, siteStart } from './site-model';
 
 // The site verbs and calls (docs/specs/024-agents/site-for-agents.md "The front doors").
 const ONE = 'tab-one-0000';
@@ -65,6 +65,26 @@ describe('site outline', () => {
     );
     expect(e).toBeInstanceOf(VerbRefusal);
     expect((e as VerbRefusal).message).toContain('No page or section "/nowhere"');
+  });
+});
+
+describe('site layouts', () => {
+  it('prints a kind’s layouts a few lines each, asking the api nothing', async () => {
+    const { ctx, sent } = setUp();
+    const out = await siteLayouts.run!(ctx, siteLayouts.input.parse({ layout: 'features' }));
+    const lines = siteLayouts.text!(out);
+    expect(lines).toContain('features.list  Points that need a sentence or two each.');
+    expect(lines).toContain('  items leave out: meta, picture, points, button, link');
+    expect(siteLayouts.quiet!(out)).toContain('features.bento');
+    expect(sent).toEqual([]);
+  });
+
+  it('refuses a kind there is none of, naming those there are', async () => {
+    const e = await refusal(
+      siteLayouts.run!(setUp().ctx, siteLayouts.input.parse({ layout: 'banner' })),
+    );
+    expect(e).toBeInstanceOf(VerbRefusal);
+    expect((e as VerbRefusal).message).toContain('Kinds: hero, features');
   });
 });
 

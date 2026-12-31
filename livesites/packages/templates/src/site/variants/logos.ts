@@ -50,6 +50,7 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
     kind: 'logos',
     label: 'Row',
     blurb: 'Logos in one quiet, even row under a line.',
+    goodFor: 'A few customers named quietly under a hero.',
     build: (c) =>
       section({ spacing: 'compact', width: 'wide', align: 'center', gap: 'xl', ...look(c) }, [
         text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', {
@@ -72,6 +73,7 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
     kind: 'logos',
     label: 'Grid',
     blurb: 'Logos in a grid of tiles.',
+    goodFor: 'Many customers or partners of equal weight.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide', gap: '2xl', ...look(c) }, [
         stack({ gap: 'md' }, [
@@ -112,6 +114,7 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
     kind: 'logos',
     label: 'Band',
     blurb: 'A heading beside the logos, on a tinted band.',
+    goodFor: 'Customers with a line on what they have in common.',
     build: (c) =>
       section({ spacing: 'compact', width: 'wide', background: { token: 'surface' }, ...look(c) }, [
         row(
@@ -138,6 +141,7 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
     kind: 'logos',
     label: 'Badges',
     blurb: 'Logos in outlined pills, centred.',
+    goodFor: 'Names without a picture, such as tools or awards.',
     build: (c) =>
       // Smaller logos, so a pill stays a pill.
       section({ spacing: 'normal', width: 'wide', align: 'center', gap: 'xl', ...look(c, 24) }, [
@@ -172,6 +176,7 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
     kind: 'logos',
     label: 'Ruled List',
     blurb: 'A heading beside the logos in two ruled columns.',
+    goodFor: 'Partners with longer names.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide', ...look(c) }, [
         row(
@@ -209,6 +214,7 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
     kind: 'logos',
     label: 'Big Names',
     blurb: 'The logos set large in a centred run.',
+    goodFor: 'A few well known logos to show off.',
     build: (c) => {
       const list = items(c);
       // Large logos, as large as the names beside them.
@@ -252,6 +258,7 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
     kind: 'logos',
     label: 'Ruled Wall',
     blurb: 'Logos in a wall of tiles, ruled between.',
+    goodFor: 'Many logos in a tidy block.',
     build: (c) => {
       const list = items(c);
       const columns = wallColumns(list.length);
@@ -292,6 +299,7 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
     kind: 'logos',
     label: 'Marquee',
     blurb: 'Logos gliding past in one endless row.',
+    goodFor: 'More logos than fit in one row.',
     build: (c) =>
       section({ spacing: 'compact', width: 'wider', align: 'center', gap: 'xl', ...look(c) }, [
         text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', {

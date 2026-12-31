@@ -1,5 +1,5 @@
 // The site tools' input and output shapes (docs/specs/024-agents/site-for-agents.md, docs/specs/015-api/mcp-server.md
-// §4.9h): change_site and publish_site. One flat change object keeps the tool list small; the api reads each change
+// §4.9h): change_site, list_site_layouts and publish_site. One flat change object keeps the tool list small; the api reads each change
 // strictly and refuses one naming the change and what it takes, so the schema here only names the fields.
 import { z } from 'zod';
 import { SITE_CHANGE_OPS, SITE_CHANGES_MAX } from '@livesites/api-schema';
@@ -42,7 +42,7 @@ const content = z
   .describe(
     `Words and pictures by role: eyebrow, heading, body, note, brand, image {src, alt, art: a built-in picture (${BUILT_IN_IMAGES.map((b) => b.id).join(', ')}) shown while there is no src}, buttons [{text, page|url|email}], ` +
       "items [{title, text, meta, image, icon, points, button, link}] (link {page|url|email}: a Work project's; a Logos item's image may name a built-in logo mark: image {mark}; a point is words, or {text, page | url | email} for a footer column's line that links), fields [{title, meta}], " +
-      "concept {rows: [{label, note?}], label?} (a concept.* graphic's rows in order, within its fewest and most, a note where it draws one; label is a cycle's or hub's centre, alone it changes only that). Left out keeps what is there.",
+      "concept {rows: [{label, note?}], label?} (a concept.* graphic's rows in order, within its fewest and most, a note where it draws one; label is a cycle's or hub's centre, alone it changes only that). fill_section keeps what is left out (items matched by place, or by an id); add_section fills it with sample words; null leaves a part out on both.",
   );
 
 // Each op's fields, in one line an agent reads beside the op: cheaper in the tool list than a field each.
@@ -72,7 +72,9 @@ const siteChange = z
     variant: z
       .string()
       .optional()
-      .describe('A Section Library layout, "<kind>.<name>" (the site view lists them).'),
+      .describe(
+        'A Section Library layout, "<kind>.<name>": list_site_layouts says what each holds.',
+      ),
     content: content.optional(),
     props: z
       .record(z.string(), z.unknown())
@@ -108,8 +110,42 @@ export const changeSiteOutput = {
   pages: z
     .array(z.object({}).passthrough())
     .describe('Every page: place, id, route, title, sections.'),
-  checks: z.array(z.string()).describe('Route and contrast problems; empty when none.'),
+  checks: z
+    .array(z.string())
+    .describe('Route and contrast problems, and sample text left in what it changed.'),
   url: z.string().describe('Opens it in the editor.'),
+};
+
+export const listSiteLayoutsShape = {
+  layout: z
+    .string()
+    .min(1)
+    .max(60)
+    .describe('A section kind (features), or one layout (features.list).'),
+};
+
+const fact = z.string().optional();
+export const listSiteLayoutsOutput = {
+  kind: z.string().describe('The section kind.'),
+  about: z.string().describe('What it is for.'),
+  layouts: z
+    .array(
+      z.object({
+        layout: z.string().describe('Its id: add_section’s variant.'),
+        goodFor: z.string().describe('When to choose it.'),
+        look: z.string().describe('Its look.'),
+        draws: z.string().describe('The parts of its own it draws.'),
+        items: fact.describe('How many items it holds and what it draws of each.'),
+        itemsLeaveOut: fact.describe('Item parts it does not draw.'),
+        largest: z.string().describe('Its largest text.'),
+        picture: fact.describe('Its pictures’ shape.'),
+        background: fact.describe('Its background, when not the page’s.'),
+        comesWith: fact.describe(
+          'Sample parts it adds where you leave one out: null leaves it out.',
+        ),
+      }),
+    )
+    .describe('Its layouts.'),
 };
 
 export const publishSiteShape = {
@@ -126,5 +162,5 @@ export const publishSiteOutput = {
   state: z.string().describe('never, live, unpublished, suspended or taken-down.'),
   url: z.string().nullable().describe('Its address.'),
   changes: z.number().nullable().describe('Changes not yet live.'),
-  warnings: z.array(z.string()).describe('What to look at.'),
+  warnings: z.array(z.string()).describe('What to look at: sample text, buttons with no link.'),
 };

@@ -17,6 +17,7 @@ export const TEAM_VARIANTS: readonly SectionVariant[] = [
     kind: 'team',
     label: 'Portraits',
     blurb: 'Portraits in a grid with names and roles.',
+    goodFor: 'A whole team, each with a photo.',
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
         intro(c, { measure: 20 }),
@@ -47,6 +48,7 @@ export const TEAM_VARIANTS: readonly SectionVariant[] = [
     kind: 'team',
     label: 'List',
     blurb: 'Names and roles in ruled rows, small round portraits.',
+    goodFor: 'A long team where names matter more than photos.',
     build: (c) =>
       section({ gap: '2xl' }, [
         intro(c, { measure: 20 }),
@@ -89,6 +91,7 @@ export const TEAM_VARIANTS: readonly SectionVariant[] = [
     kind: 'team',
     label: 'Cards',
     blurb: 'Each person in a card, portrait beside their words.',
+    goodFor: 'A few people with a short biography each.',
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
         intro(c, { align: 'center', measure: 20 }),
@@ -127,6 +130,7 @@ export const TEAM_VARIANTS: readonly SectionVariant[] = [
     kind: 'team',
     label: 'Circles',
     blurb: 'Round portraits, names centred underneath.',
+    goodFor: 'A friendly small team.',
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
         intro(c, { align: 'center', measure: 20 }),
@@ -174,6 +178,7 @@ export const TEAM_VARIANTS: readonly SectionVariant[] = [
     kind: 'team',
     label: 'Side Intro',
     blurb: 'An intro on the left, portraits two across beside it.',
+    goodFor: 'A small team with a paragraph about them.',
     build: (c) =>
       section({ width: 'wide' }, [
         row(
@@ -206,6 +211,7 @@ export const TEAM_VARIANTS: readonly SectionVariant[] = [
     kind: 'team',
     label: 'Lead and List',
     blurb: 'One person large, the rest listed beside them.',
+    goodFor: 'A founder or a lead, with the team beside them.',
     build: (c) => {
       const [lead, ...rest] = c.items ?? [];
       return section({ gap: '3xl', width: 'wide' }, [
