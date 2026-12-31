@@ -579,6 +579,7 @@ export const INDEX_ERRORS = [
   'share_link_limit',
   // Connected tabs (connected-tabs.md): an item connected to itself, a host's 51st, and why one opens nothing.
   'connection_self',
+  'not_connectable',
   'connection_limit',
   'connection_target_gone',
   'connection_link_removed',
