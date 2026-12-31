@@ -3,12 +3,7 @@
 import { decodeJwt } from 'jose';
 import { bearerPerson, bearerSessionId } from '../bearer.ts';
 import { workspaceTokenFor } from '../workspace-token.ts';
-import {
-  listOwnSessions,
-  endOtherSessions,
-  endOwnSession,
-  isLiveSession,
-} from '../own-sessions.ts';
+import { isLiveSession } from '../own-sessions.ts';
 import { isLinkProvider, signInMethods, startLink } from '../link-social.ts';
 import type { Auth } from '../auth.ts';
 import { brandKitRoutes } from '../brand-kit.ts';
@@ -19,6 +14,7 @@ import { handleDataExport } from '../data-export/routes.ts';
 import { aiKeyRoutes, isAiKeyPath } from '../ai-keys/routes.ts';
 import { myWorkRefusal } from '../teams.ts';
 import { answer, error, json, type WaitUntil } from './http.ts';
+import { sessionRoutes } from './session-routes.ts';
 import {
   accountName,
   overLinkLimit,
@@ -146,19 +142,10 @@ export async function handleBearer(
   if (section === 'data-export' && !id) {
     return handleDataExport(request, env, { ...actor, name: await accountName(db, actor.id) });
   }
-  // Where You're Signed In (own-sessions.ts). `sid` is the session this access token was minted under.
+  // Where You're Signed In (session-routes.ts). `sid` is the session this access token was minted under.
   if (section === 'sessions') {
-    const current = bearerSessionId(token);
-    if (!id && method === 'GET') {
-      return json({ sessions: await listOwnSessions(db, actor.id, current) });
-    }
-    if (id === 'revoke-others' && !sub && method === 'POST') {
-      if (!current) return error(409, 'no_current_session');
-      return json({ ended: await endOtherSessions(db, actor.id, current) });
-    }
-    if (id && !sub && method === 'DELETE') {
-      return (await endOwnSession(db, actor.id, id)) ? json({ id }) : error(404, 'not_found');
-    }
+    const own = { userId: actor.id, current: bearerSessionId(token) };
+    return sessionRoutes(method, db, 'bearer', own, parts);
   }
   // Sign-in Methods, Google and GitHub (link-social.ts).
   if (section === 'sign-in-methods') {
