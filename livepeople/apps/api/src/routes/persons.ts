@@ -310,9 +310,10 @@ export async function handleActions(ctx: RouteContext): Promise<Response> {
   const asked = listAskedOf(new URLSearchParams());
   if ('error' in asked) return json(asked, { status: 400 });
   return withIndex(ctx, async (client) => {
-    const everyone = (await listItemsAsked(client, INDEX_APP, asked)).filter(
-      (item) => (only === null || item.id === only) && summaryOf(item).records > 0,
-    );
+    // The index hears of a file's first record a moment after it is saved, so one it says is empty is read too, last.
+    const everyone = (await listItemsAsked(client, INDEX_APP, asked))
+      .filter((item) => only === null || item.id === only)
+      .toSorted((a, b) => Number(summaryOf(b).records > 0) - Number(summaryOf(a).records > 0));
     const read = everyone.slice(0, PEOPLE_MOST);
     const actions: ActionDTO[] = [];
     let unread = everyone.length - read.length;

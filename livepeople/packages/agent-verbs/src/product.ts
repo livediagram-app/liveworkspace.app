@@ -75,8 +75,8 @@ function bodyOf(error: ApiError): { field?: unknown; current?: unknown; max?: un
   }
 }
 
-/** The API's no in words, saying what to do about it. Null for a failure that isn't a refusal. */
-export function apiRefusalOf(error: unknown): ApiRefusal | null {
+/** A no only livepeople gives, in words saying what to do about it; null for any other failure. */
+export function ownRefusalOf(error: unknown): ApiRefusal | null {
   if (error instanceof ApiError && error.code && error.status < 500) {
     const { code } = error;
     const { field, current, max } = bodyOf(error);
@@ -93,5 +93,9 @@ export function apiRefusalOf(error: unknown): ApiRefusal | null {
       };
     if (SAID[code]) return { code, message: `The api refused it: ${SAID[code]}` };
   }
-  return shared(error);
+  return null;
 }
+
+/** The API's no in words. Null for a failure that isn't a refusal. */
+export const apiRefusalOf = (error: unknown): ApiRefusal | null =>
+  ownRefusalOf(error) ?? shared(error);

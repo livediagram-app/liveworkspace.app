@@ -3,6 +3,7 @@
 import {
   GUIDE_TOPIC_NAMES,
   GUIDE_TOPICS,
+  ownRefusalOf,
   renderSkill,
   RESOURCES,
   SKILL_DIRECTORIES,
@@ -75,6 +76,7 @@ export const run = createRun<CliIo, never>({
   guides: { names: GUIDE_TOPIC_NAMES, topics: GUIDE_TOPICS },
   skill: { name: SKILL_NAME, directories: SKILL_DIRECTORIES, render: renderSkill },
   words: inCliWords,
+  refusal: (error) => ownRefusalOf(error)?.message ?? null,
   pullFile: async () => null,
   readCopies: () => null,
   prepare: async () => null,

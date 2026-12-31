@@ -2,6 +2,13 @@
 export * from './catalogue';
 export * from './guides';
 export type { Answer, Op, OpContext } from './op';
-export { AGENT_PRODUCT, apiRefusalOf, listPeople, readPerson, resolvePerson } from './product';
+export {
+  AGENT_PRODUCT,
+  apiRefusalOf,
+  listPeople,
+  ownRefusalOf,
+  readPerson,
+  resolvePerson,
+} from './product';
 export * from './skill';
 export { SERVER_INSTRUCTIONS, TOOLS, type Tool } from './tools';

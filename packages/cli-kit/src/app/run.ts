@@ -75,6 +75,8 @@ export type CliBinding<Io extends CliIo, Tab, Prepared> = {
   pairing?: Omit<PairBinding, 'product'>;
   /** An engine refusal's tool names, read as the commands that do the same (`output/tool-names`). */
   words: (text: string) => string;
+  /** The api's no in the product's own words, where its answer carries only a code. Null: the kit's words. */
+  refusal?: (error: unknown) => string | null;
   /** A pull file named as the item: read offline, or null when the input names none (CLI70). */
   pullFile: (
     io: Io,
@@ -315,7 +317,9 @@ export function createRun<Io extends CliIo, Tab, Prepared = null>(
       const reporting = reported.current;
       if (reporting && verbId)
         await reportApiFailure(err, verbId, reporting.sink, reporting.config);
-      const failure = failureOf(err, host, product);
+      const said = binding.refusal?.(err);
+      const kit = failureOf(err, host, product);
+      const failure = said ? { ...kit, message: said, hint: undefined } : kit;
       log(`exit ${failure.exit} ${failure.code}`);
       io.stderr(formatError(failure, json, binding.words));
       return failure.exit;

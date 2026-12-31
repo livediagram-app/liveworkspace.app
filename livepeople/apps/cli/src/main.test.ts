@@ -50,6 +50,27 @@ describe('the livepeople command', () => {
     );
   });
 
+  it('says a refusal in words, not as a code', async () => {
+    const { answer } = fakePeople();
+    const io = fakeIo(PRODUCT, {
+      env: { LIVEPEOPLE_TOKEN: TOKEN },
+      routes: [
+        hostCapabilities({
+          apiBase: 'https://livepeople.app/api',
+          authEnabled: true,
+          personFormat: PERSON_FORMAT,
+        }),
+        (request) =>
+          request.method === 'PATCH'
+            ? Response.json({ error: 'needs_a_person' }, { status: 403 })
+            : answer(request),
+      ],
+    });
+    await run(['person', 'details', 'Priya Nair', '--email', 'new@example.com'], io);
+    expect(io.err()).toContain('only a human may do that');
+    expect(io.err()).not.toContain('needs_a_person');
+  });
+
   it('writes a catchup down from flags, and reads it back', async () => {
     const { cli, file } = start();
     const { code, err } = await cli(
