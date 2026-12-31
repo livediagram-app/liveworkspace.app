@@ -68,7 +68,7 @@ export class MemoryPerson implements PersonRows {
   ) {
     const rows = this.kept[table] as { id: string }[];
     const at = rows.findIndex((row) => row.id === id);
-    if (at >= 0) rows[at] = next(rows[at] as KeptPerson[K][number]) as { id: string };
+    if (at >= 0) rows.splice(at, 1, next(rows[at] as KeptPerson[K][number]) as { id: string });
     return at >= 0;
   }
 

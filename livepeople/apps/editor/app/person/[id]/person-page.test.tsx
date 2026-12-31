@@ -91,7 +91,7 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = () => {};
   Element.prototype.scrollTo = () => {};
   wide(1300);
-  sessionStorage.clear();
+  localStorage.clear();
   account = SAM;
   net.ask.mockReset().mockResolvedValue(person());
   net.openLink.mockReset();
@@ -160,6 +160,15 @@ describe('when they can’t be shown', () => {
         expect.objectContaining({ shareCode: 'abc', password: 'guess' }),
       ),
     );
+  });
+
+  it('sends the password it was given last time, and forgets one that no longer works', async () => {
+    localStorage.setItem('livepeople:share-password:abc', 'old');
+    net.openLink.mockResolvedValue(refused(401, 'password_invalid'));
+    show('/person/shared?s=abc');
+    await screen.findByLabelText(/password/i, { selector: 'input' });
+    expect(net.openLink).toHaveBeenCalledWith(expect.objectContaining({ password: 'old' }));
+    expect(localStorage.getItem('livepeople:share-password:abc')).toBeFalsy();
   });
 
   it('says a dead link is one', async () => {

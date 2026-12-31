@@ -36,6 +36,7 @@ import { useAccountBootstrap } from '@/hooks/persistence/useAccountBootstrap';
 import { useToast } from '@/hooks/ui/useToast';
 import { apiTeamMembers, type TeamMember } from '@/lib/api/team-people';
 import { isKeptHere } from '@/lib/offline/kept';
+import { readCachedSharePassword, writeCachedSharePassword } from '@/lib/api/core';
 import { openLink, type AskAs } from '@/lib/person/client';
 import { refusalWords, usePerson } from '@/lib/person/usePerson';
 import { track } from '@/lib/telemetry';
@@ -122,21 +123,22 @@ function Link({ who, code }: { who: AskAs['who']; code: string }) {
     async (password: string | null) => {
       const answer = await openLink({ who: { id, name }, shareCode: code, password });
       if (answer.ok) {
-        if (password) sessionStorage.setItem(`livepeople:pass:${answer.body.id}`, password);
+        if (password) writeCachedSharePassword(code, password);
         window.location.replace(
           `/person/${encodeURIComponent(answer.body.id)}?s=${encodeURIComponent(code)}`,
         );
         return;
       }
       const asks = String(answer.body.error).startsWith('password');
+      if (asks && password) writeCachedSharePassword(code, null);
       setRefused(asks ? (password ? 'wrong' : 'password') : 'dead');
     },
     [id, name, code],
   );
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect -- what is shown waits on the server's answer
-    void ask(null).catch(() => setRefused('dead'));
-  }, [ask]);
+    void ask(readCachedSharePassword(code)).catch(() => setRefused('dead'));
+  }, [ask, code]);
   if (refused === null) return <Waiting />;
   if (refused === 'dead') return <Gone reason="dead-link" />;
   return (
@@ -243,7 +245,7 @@ function Open({
   kept: boolean;
 }) {
   const toast = useToast();
-  const [password] = useState(() => sessionStorage.getItem(`livepeople:pass:${id}`));
+  const [password] = useState(() => (code ? readCachedSharePassword(code) : null));
   const as = useMemo<AskAs>(
     () => ({ who: { id: who.id, name: who.name }, shareCode: code, password }),
     [who.id, who.name, code, password],
@@ -301,7 +303,7 @@ function Open({
           invalid={!!password}
           ownerName={null}
           onSubmit={(typed) => {
-            sessionStorage.setItem(`livepeople:pass:${id}`, typed);
+            if (code) writeCachedSharePassword(code, typed);
             window.location.reload();
           }}
         />
