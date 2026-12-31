@@ -318,7 +318,7 @@ describe('Start', () => {
         importHref={(s) => (s.id === 'confluence' ? null : `/import/${s.id}`)}
       />,
     );
-    await waitFor(() => expect(screen.getAllByRole('radio')).toHaveLength(14));
+    await waitFor(() => expect(screen.getAllByRole('radio')).toHaveLength(16));
     const radios = screen.getAllByRole('radio');
     expect(radios.some((r) => r.getAttribute('aria-checked') === 'true')).toBe(false);
     fireEvent.click(radios[1]!);

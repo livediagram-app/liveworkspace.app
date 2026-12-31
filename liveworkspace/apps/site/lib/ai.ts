@@ -72,6 +72,8 @@ const MAKES: Record<McpApp, string> = {
     'Pages it searches and reads before it answers, and keeps up to date, so answers come from what your team wrote.',
   livesites:
     'Websites of pages, one per route, laid out for desktop, tablet and phone and ready to publish.',
+  livepeople:
+    'Catchups, actions and reminders written up from your notes, marked as added by your assistant and never shared by it.',
 };
 
 type AiApp = { app: ListedApp; makes: string };

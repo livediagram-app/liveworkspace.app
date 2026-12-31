@@ -220,6 +220,35 @@
   --color-brand-950: #10272c;
 }
 
+[data-explorer-app='livepeople'],
+[data-community-app='livepeople'] {
+  --color-brand-50: #fefbe8;
+  --color-brand-100: #fdf5c4;
+  --color-brand-200: #fbea8c;
+  --color-brand-300: #f9dc55;
+  --color-brand-400: #f7d033;
+  --color-brand-500: #f5c518;
+  --color-brand-600: #8f6800;
+  --color-brand-700: #7d5a00;
+  --color-brand-800: #634700;
+  --color-brand-900: #4a3500;
+  --color-brand-950: #2b1e00;
+}
+.dark [data-explorer-app='livepeople'],
+.dark [data-community-app='livepeople'] {
+  --color-brand-50: #f8f4e2;
+  --color-brand-100: #f0e8c4;
+  --color-brand-200: #e3d694;
+  --color-brand-300: #d3c06a;
+  --color-brand-400: #cdb552;
+  --color-brand-500: #a08a35;
+  --color-brand-600: #6f5f22;
+  --color-brand-700: #5d4f1c;
+  --color-brand-800: #4b4017;
+  --color-brand-900: #3b3212;
+  --color-brand-950: #29230d;
+}
+
 /* The dialog hero header's title in the face of the app a page is shown for (liveworkspace/docs/specs/004-index/
  * dialog-hero-header.md "The title's face"): livedocuments' Typesetter serif; every other app keeps the page's own. */
 [data-explorer-app='livedocuments'],

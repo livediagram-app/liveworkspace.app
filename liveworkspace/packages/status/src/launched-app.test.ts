@@ -55,6 +55,7 @@ describe('a launched app', () => {
         'livehuddle',
         'liveknowledge',
         'livesites',
+        'livepeople',
       ]);
     }
   });

@@ -182,6 +182,7 @@ describe('McpConsent', () => {
         'livedesign',
         'liveknowledge',
         'livesites',
+        'livepeople',
       ],
     });
     expect(tracked).toHaveBeenCalledWith('Cli');

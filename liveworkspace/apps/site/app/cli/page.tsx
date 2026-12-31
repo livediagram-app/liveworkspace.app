@@ -66,7 +66,7 @@ const FEATURES: readonly Feature[] = [
   },
   {
     title: 'One sign-in, every app',
-    text: 'liveworkspace, livediagram, liveplanner, livedocuments, livedesign, liveknowledge and livesites commands all use the same sign-in, by browser, device code or API token.',
+    text: 'liveworkspace, livediagram, liveplanner, livedocuments, livedesign, liveknowledge, livesites and livepeople commands all use the same sign-in, by browser, device code or API token.',
   },
   {
     title: 'Your work as files',

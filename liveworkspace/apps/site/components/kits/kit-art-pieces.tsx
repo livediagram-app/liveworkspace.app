@@ -18,6 +18,7 @@ import {
   MiniLandingPage,
   MiniLogo,
   MiniMindMap,
+  MiniPerson,
   MiniPortfolio,
   MiniPoster,
   MiniSheet,
@@ -379,6 +380,7 @@ const SUITE = look('suite', 1.4, (b) => <MiniVirtualOffice {...b} />, true);
 const LANDING = look('landing', 1.6, (b) => <MiniLandingPage {...b} />);
 const PORTFOLIO = look('portfolio', 4 / 3, (b) => <MiniPortfolio {...b} />);
 const BLOG = look('blog', 1.25, (b) => <MiniBlog {...b} />);
+const PERSON = look('person', 1.25, (b) => <MiniPerson {...b} />);
 
 /** What each template a kit names opens to. A test holds every kit's every part here. */
 export const TEMPLATE_LOOKS: Readonly<Record<string, PieceLook>> = {
@@ -440,6 +442,7 @@ const APP_LOOKS: Record<App, PieceLook> = {
   livehuddle: TEAM_POD,
   liveknowledge: KNOWLEDGE,
   livesites: LANDING,
+  livepeople: PERSON,
 };
 
 /** The look of a kit's part: its template's, else its app's usual one. */

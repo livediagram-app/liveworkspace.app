@@ -14,12 +14,12 @@ import { proOn } from '@liveworkspace/subscription-ui/flag';
 export const metadata: Metadata = {
   title: 'Terms of Use · liveworkspace',
   description:
-    'The terms for liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites): what you agree to, and what the free service promises.',
+    'The terms for liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites and livepeople): what you agree to, and what the free service promises.',
   alternates: { canonical: '/terms' },
   openGraph: {
     title: 'Terms of Use · liveworkspace',
     description:
-      'The terms for liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites): what you agree to, and what the free service promises.',
+      'The terms for liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites and livepeople): what you agree to, and what the free service promises.',
     url: '/terms',
     siteName: 'liveworkspace',
     type: 'website',
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     card: 'summary',
     title: 'Terms of Use · liveworkspace',
     description:
-      'The terms for liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites): what you agree to, and what the free service promises.',
+      'The terms for liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites and livepeople): what you agree to, and what the free service promises.',
   },
 };
 
@@ -278,6 +278,26 @@ const SECTIONS: LegalSection[] = [
     ),
   },
   {
+    id: 'records-about-people',
+    title: 'Records about people',
+    body: (
+      <>
+        <p>
+          livepeople is for notes about people you manage or support. You decide what to write, who
+          can open it and how long to keep it, so you are responsible for having a good reason to
+          keep each record, for its being fair and accurate, and for following the employment and
+          data protection law that applies where you are. That can include telling the person that
+          you keep notes, showing them what you hold when they ask, and deleting it when it is no
+          longer needed.
+        </p>
+        <p>
+          Do not use livepeople to watch people in secret, to discriminate against or harass anyone,
+          or to keep records about someone you have no working or supporting relationship with.
+        </p>
+      </>
+    ),
+  },
+  {
     id: 'acceptable-use',
     title: 'Acceptable use',
     body: (
@@ -397,8 +417,8 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         The apps&rsquo; source code (livediagram, liveplanner, livedocuments, livedesign,
-        livehuddle, liveknowledge and livesites) is public and MIT-licensed, and that licence
-        governs the code itself. These terms cover your use of the hosted apps on their .app
+        livehuddle, liveknowledge, livesites and livepeople) is public and MIT-licensed, and that
+        licence governs the code itself. These terms cover your use of the hosted apps on their .app
         addresses and liveworkspace.app.
       </p>
     ),
@@ -419,12 +439,12 @@ export default function Terms() {
           liveworkspace account, and the hosted apps <strong>livediagram.app</strong>,{' '}
           <strong>liveplanner.app</strong>, <strong>livedocuments.app</strong>,{' '}
           <strong>livedesign.app</strong>, <strong>livehuddle.app</strong>,{' '}
-          <strong>liveknowledge.app</strong> and <strong>livesites.app</strong> (together, the
-          &ldquo;Service&rdquo;), operated by the liveworkspace team (&ldquo;we&rdquo;,
-          &ldquo;us&rdquo;). By using the Service you agree to them. If you do not agree, please do
-          not use it. They are the same for every app, and work alongside our{' '}
-          <a href="/privacy">Privacy Policy</a>, which explains what the Service does with your
-          data.
+          <strong>liveknowledge.app</strong>, <strong>livesites.app</strong> and{' '}
+          <strong>livepeople.app</strong> (together, the &ldquo;Service&rdquo;), operated by the
+          liveworkspace team (&ldquo;we&rdquo;, &ldquo;us&rdquo;). By using the Service you agree to
+          them. If you do not agree, please do not use it. They are the same for every app, and work
+          alongside our <a href="/privacy">Privacy Policy</a>, which explains what the Service does
+          with your data.
         </p>
       }
     />

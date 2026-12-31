@@ -191,6 +191,7 @@ const EXPLORER_ITEMS: Partial<Record<SiteId, { name: string; kind: string }>> = 
   'livehuddle.app': { name: 'Launch party', kind: 'Space' },
   'liveknowledge.app': { name: 'Launch handbook', kind: 'Knowledgebase' },
   'livesites.app': { name: 'Launch site', kind: 'Site' },
+  'livepeople.app': { name: 'Priya Nair', kind: 'Person' },
 };
 
 function ExplorerArt() {

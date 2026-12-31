@@ -56,6 +56,7 @@
 /* The pricing page's illustrated hero. */
 @source '../../../../packages/marketing-site/src/components/PageHero.tsx';
 /* The tour card and its player (liveworkspace/docs/specs/006-media/tours.md). */
+@source '../../../../livepeople/packages/ui/src/scene';
 @source '../../../../packages/marketing-site/src/components/tour';
 @source '../../../../packages/marketing-site/src/components/together';
 @source '../../../../packages/marketing-site/src/components/faq/FaqItem.tsx';

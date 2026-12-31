@@ -17,6 +17,7 @@ const MAKES: Record<McpApp, string> = {
   livedesign: 'Designs',
   liveknowledge: 'Knowledgebases',
   livesites: 'Websites',
+  livepeople: 'Private notes about people',
 };
 
 /** The apps the consent page offers: every app the MCP serves, one hidden from other lists included. An app left out here

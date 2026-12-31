@@ -159,6 +159,46 @@ export const APP_SECTIONS: LegalSection[] = [
     ),
   },
   {
+    app: 'livepeople.app',
+    id: 'livepeople-records-about-people',
+    title: 'Records about people',
+    body: (
+      <>
+        <p>
+          livepeople keeps what you write about the people you manage or support: catchups and how
+          they felt, performance entries, meetings, comments, actions and reviews. They are stored
+          as described under <a href="#what-the-apps-store">What the apps store</a>.
+        </p>
+        <ul>
+          <li>
+            <strong>Private until you share.</strong> Only you can open a person you add, until you
+            share them or move them to a team. Before either, livepeople says who will be able to
+            read every record.
+          </li>
+          <li>
+            <strong>The person is not told.</strong> Picking somebody from a team copies their name
+            and email address once. It does not link to their account or let them know. The person
+            who keeps the file decides what is kept, and answers for it.
+          </li>
+          <li>
+            <strong>The summary email.</strong> Nothing is emailed to the person unless you switch
+            the summary on. It then holds only the actions you agreed and the parts you marked to
+            share, never how a catchup felt, a performance entry or a private note.
+          </li>
+          <li>
+            <strong>No AI of ours reads it.</strong> livepeople sends no record to an AI model, and
+            people are left out of Ask. An assistant you connect yourself can read the people you
+            can open, and what it adds carries its name.
+          </li>
+          <li>
+            <strong>Never counted.</strong> Our anonymous usage counts say that a catchup or review
+            was made, never whose it was, how it felt, what it said or how anyone was rated.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
     app: 'livehuddle.app',
     id: 'livehuddle-calls',
     title: 'Talking, cameras and screen sharing',

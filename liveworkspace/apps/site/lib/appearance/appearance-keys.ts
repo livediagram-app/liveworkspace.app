@@ -17,6 +17,7 @@ export const APP_APPEARANCE_KEYS: Record<AppName, string> = {
   livehuddle: 'livehuddle:v2:ui-mode',
   liveknowledge: 'liveknowledge:v2:ui-mode',
   livesites: 'livesites:v2:ui-mode',
+  livepeople: 'livepeople:v2:ui-mode',
 };
 
 // liveworkspace.app's own: the key the site has always read, so no one's pick resets.

@@ -120,18 +120,18 @@ describe('the status page’s services', () => {
     );
   });
 
-  it('keeps one round small: 31 probes, under a Worker’s 50 subrequests with room to spare', () => {
-    expect(probedServices(groups)).toHaveLength(31);
+  it('keeps one round small: 34 probes, under a Worker’s 50 subrequests with room to spare', () => {
+    expect(probedServices(groups)).toHaveLength(34);
     expect(probedServices(groups).length).toBeLessThan(40);
-    expect(allServices(groups).filter((s) => s.check.mode !== 'skipped')).toHaveLength(45);
+    expect(allServices(groups).filter((s) => s.check.mode !== 'skipped')).toHaveLength(50);
   });
 });
 
 describe('the page’s groups', () => {
-  it('show livesites on staging and in production, last, as every other app is', () => {
+  it('show livepeople on staging and in production, last, as every other app is', () => {
     for (const env of ['production', 'staging', 'development'] as const) {
       expect(shownStatusGroups(env)).toEqual(statusGroups(env));
-      expect(shownStatusGroups(env).at(-1)!.id).toBe('livesites');
+      expect(shownStatusGroups(env).at(-1)!.id).toBe('livepeople');
     }
   });
 });
