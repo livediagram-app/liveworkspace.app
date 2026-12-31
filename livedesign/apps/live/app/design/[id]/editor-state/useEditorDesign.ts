@@ -1,6 +1,7 @@
 import type { LoadError } from '@liveworkspace/workbench/lib/share-restriction';
 import { useWorkbenchDesignSession } from '@/components/providers/workbench-session-context';
 import { surfaceFlags, type EditorSurface } from '@liveworkspace/workbench/lib/editor-surface';
+import { stampNewAdder } from '@liveworkspace/model-core/adder';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   endBrokenSessions,
@@ -71,6 +72,9 @@ export function useEditorDesign(opts: { surface?: EditorSurface } = {}) {
   // The active layer's stamp for commitTabs (docs/specs/006-design/layers.md), refreshed once the layers slice has
   // computed (useEditorLayers): declared here, before the commit choke point that reads it.
   const activeLayerStampRef = useRef<{ tabId: string; layerId: string } | null>(null);
+  // The Participant whose adds commitTabs stamps (@liveworkspace/model-core/adder), null for an Editor: filled in
+  // useEditorLayers, beside the active layer's.
+  const adderStampRef = useRef<string | null>(null);
   // The component edit sessions this screen opened, the only ones it derives live (useComponentSession).
   const ownedComponentSessions = useRef(new Set<string>());
   // This screen's participant id, filled by useEditorComponents: what it adds joins only its own edit session.
@@ -123,9 +127,20 @@ export function useEditorDesign(opts: { surface?: EditorSurface } = {}) {
         );
         return els === t.elements ? t : { ...t, elements: els };
       });
+      // A Participant's adds carry its key from here (docs/specs/013-workspace/share-roles.md "Undo"), whichever path
+      // made them: one sent without it comes back from the room as someone else's, and Undo then keeps it.
+      const adderKey = adderStampRef.current;
+      const added = adderKey
+        ? next.map((t) => {
+            const prev = ts.find((p) => p.id === t.id);
+            if (!prev || prev === t) return t;
+            const els = stampNewAdder(prev.elements, t.elements, adderKey);
+            return els === t.elements ? t : { ...t, elements: els };
+          })
+        : next;
       const stamp = activeLayerStampRef.current;
-      if (!stamp) return next;
-      return next.map((t) => {
+      if (!stamp) return added;
+      return added.map((t) => {
         if (t.id !== stamp.tabId) return t;
         const prev = ts.find((p) => p.id === t.id);
         const els = stampNewElementLayers(
@@ -218,6 +233,7 @@ export function useEditorDesign(opts: { surface?: EditorSurface } = {}) {
     redoHistory,
     pageLockGuardRef,
     activeLayerStampRef,
+    adderStampRef,
     ownedComponentSessions,
     componentSelfIdRef,
     tickTabs,

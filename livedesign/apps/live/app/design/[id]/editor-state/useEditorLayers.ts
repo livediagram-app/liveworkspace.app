@@ -34,9 +34,9 @@ export function useEditorLayers({
   collaborationSlice: EditorCollaboration;
   pagesSlice: EditorPages;
 }) {
-  const { activeLayerStampRef, tickTabs } = designSlice;
+  const { activeLayerStampRef, adderStampRef, tickTabs } = designSlice;
   const { activeId, selectionStore } = selectionSlice;
-  const { toast, designId, isReadOnly } = sessionSlice;
+  const { toast, designId, isReadOnly, participant } = sessionSlice;
   const { tabsRef } = persistenceSlice;
   const { activeTab } = collaborationSlice;
   const { canvasInertIds, editsBlocked, structureBlocked, commit } = pagesSlice;
@@ -92,6 +92,7 @@ export function useEditorLayers({
     tabId: activeId,
     layerId: activeLayerId,
   });
+  useAssignRef(adderStampRef, participant.participating ? participant.adderKey : null);
 
   // Element creation lands on the active layer, so it's additionally
   // blocked while that layer is hidden or locked (docs/specs/006-design/layers.md).
