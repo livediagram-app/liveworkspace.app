@@ -21,6 +21,7 @@ import { isSafeArticleHref } from '@livedocuments/document';
 import { articleSchema } from '@/lib/article/article-schema';
 import { columnAt, flowFrame, pagePlaceOf } from '@/lib/article/article-flow-geometry';
 import { blockTagger } from '@liveworkspace/workbench/lib/article/article-pdf-tags';
+import { zonePlaces } from '@liveworkspace/article/article-zone-clipboard';
 import { findTextAt } from '@liveworkspace/article/article-find-pos';
 import { snapshotBars, snapshotWriting, type ArticleDrawOp } from '@/lib/article/article-snapshot';
 import { emptyArticleCaret, typeIntoWriting } from '@/lib/article/article-type-in';
@@ -214,6 +215,13 @@ export function createArticleHandle({
       },
     };
   };
+  // Every zone where it lies now, measured as the layout pass measures them (article-measure.ts).
+  const zonesPlaced = () => {
+    const { frame, root, z } = scale();
+    return zonePlaces(view.dom, (left, top) =>
+      pagePlaceOf(frame, { x: (left - root.left) / z, y: (top - root.top) / z }),
+    );
+  };
   // Where a zone now in the writing landed, the writing taken as written: the host writes these
   // blocks, the zone placed, in one edit.
   const landedOf = (id: string) => {
@@ -311,6 +319,11 @@ export function createArticleHandle({
       } catch {
         return null;
       }
+    },
+    placedZones: () => {
+      const places = zonesPlaced();
+      lastLocal.current = Date.now();
+      return { blocks: takeBlocks(), places };
     },
     blocksByPage: () => {
       const { frame, root, z } = scale();

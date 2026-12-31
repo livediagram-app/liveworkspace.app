@@ -242,6 +242,9 @@ export function withFullWidthHeightEstimated(lens: Tab): Tab {
 /** Whether a tab is a narrow lens: what it lays out is this window's own. */
 export const isPageViewLens = (tab: Tab): boolean => metas.has(tab);
 
+/** The tab as stored behind a narrow lens; any other tab itself. */
+export const storedPageTab = (tab: Tab): Tab => metas.get(tab)?.real ?? tab;
+
 /** Whether the room holds a page's column, so a page drawn there is the stored page itself. */
 export function pageViewNarrows(tab: Tab, room: number | null): boolean {
   return room !== null && pageViewLens(tab, room) !== tab;
