@@ -57,7 +57,7 @@ function ChatCard({ ok, compact }: { ok: boolean; compact: boolean }) {
           <>
             <p>
               Add liveworkspace as a connector and I can make and change your diagrams, plans,
-              documents, designs, knowledgebases and sites.
+              documents, designs, knowledgebases, sites and people.
             </p>
             {compact ? null : (
               <p className="rounded-xl border-[1.5px] border-dashed border-slate-300 px-3 py-2.5 font-mono text-xs text-slate-600 dark:border-white/20 dark:text-slate-400">

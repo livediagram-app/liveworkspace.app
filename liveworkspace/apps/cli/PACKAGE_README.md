@@ -1,7 +1,7 @@
 # liveworkspace
 
 The command line for [liveworkspace](https://www.liveworkspace.app): read, build, edit and discuss your diagrams,
-plans, docs, designs, knowledgebases and sites from a terminal, built first for coding agents and second for scripts.
+plans, docs, designs, knowledgebases, sites and people from a terminal, built first for coding agents and second for scripts.
 
 ```bash
 npx liveworkspace --help
