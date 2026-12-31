@@ -12,6 +12,7 @@ const THEME_CSS: Partial<Record<BrandApp, string>> = {
   livehuddle: '../../../livehuddle/packages/tailwind-config/theme.css',
   liveknowledge: '../../../liveknowledge/packages/tailwind-config/theme.css',
   livesites: '../../../livesites/packages/tailwind-config/theme.css',
+  livepeople: '../../../livepeople/packages/tailwind-config/theme.css',
 };
 
 /** The `--color-brand-*` declarations of the stylesheet's `@theme` block, keyed by step. */

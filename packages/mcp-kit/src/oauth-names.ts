@@ -17,6 +17,7 @@ const OWN_NAMES = [
   'livehuddle',
   'liveknowledge',
   'livesites',
+  'livepeople',
 ] as const;
 
 // Well-known AI tools, each with the domains its real redirect URIs sit on.

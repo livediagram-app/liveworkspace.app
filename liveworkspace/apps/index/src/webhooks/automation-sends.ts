@@ -40,6 +40,7 @@ const ITEM_WORD: Record<App, string> = {
   livehuddle: 'Space',
   liveknowledge: 'knowledgebase',
   livesites: 'site',
+  livepeople: 'person',
 };
 const FULL = 'Too many messages waiting for this connection';
 const PAUSED: Record<WebhookPauseReason, (item: string) => string> = {

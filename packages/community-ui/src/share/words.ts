@@ -59,4 +59,12 @@ export const COMMUNITY_APP_WORDS: Record<CommunityApp, CommunityWords> = {
     showcases: 'sites',
     cover: 'home page',
   },
+  // Only a blank template can be here, never a person's file (livepeople/docs/specs/013-workspace/privacy.md).
+  'livepeople.app': {
+    product: 'livepeople',
+    noun: 'template',
+    nouns: 'templates',
+    showcase: 'template',
+    showcases: 'templates',
+  },
 };

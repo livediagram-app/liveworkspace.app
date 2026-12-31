@@ -26,6 +26,7 @@ export interface Env {
   COMMUNITY_KEY_LIVEHUDDLE?: string;
   COMMUNITY_KEY_LIVEKNOWLEDGE?: string;
   COMMUNITY_KEY_LIVESITES?: string;
+  COMMUNITY_KEY_LIVEPEOPLE?: string;
   // Where each app answers the sweep's door (`<origin>/api/internal/items/community-states`), called with that app's
   // key above. Unset, that app is not swept (community.md "The sweep").
   APP_ORIGIN_LIVEDIAGRAM?: string;
@@ -35,6 +36,7 @@ export interface Env {
   APP_ORIGIN_LIVEHUDDLE?: string;
   APP_ORIGIN_LIVEKNOWLEDGE?: string;
   APP_ORIGIN_LIVESITES?: string;
+  APP_ORIGIN_LIVEPEOPLE?: string;
   // The Forum's account check (community.md "Forum routes"): access tokens are checked offline against
   // `${ACCOUNTS_URL}/api/auth`'s keys, addressed to any app API in INDEX_AUDIENCES (comma separated), as the index and
   // the Drive service check them. Without the audiences every Forum write answers 401.
@@ -74,6 +76,7 @@ const APP_KEY = {
   'livehuddle.app': 'COMMUNITY_KEY_LIVEHUDDLE',
   'liveknowledge.app': 'COMMUNITY_KEY_LIVEKNOWLEDGE',
   'livesites.app': 'COMMUNITY_KEY_LIVESITES',
+  'livepeople.app': 'COMMUNITY_KEY_LIVEPEOPLE',
 } as const satisfies Record<CommunityApp, keyof Env>;
 
 export function appKey(env: Env, app: CommunityApp): string | undefined {
@@ -93,6 +96,7 @@ const APP_ORIGIN = {
   'livehuddle.app': 'APP_ORIGIN_LIVEHUDDLE',
   'liveknowledge.app': 'APP_ORIGIN_LIVEKNOWLEDGE',
   'livesites.app': 'APP_ORIGIN_LIVESITES',
+  'livepeople.app': 'APP_ORIGIN_LIVEPEOPLE',
 } as const satisfies Record<CommunityApp, keyof Env>;
 
 // Where the app answers the sweep's door, without a trailing slash, or undefined when it is not set.

@@ -87,6 +87,17 @@ const GROUPS = [
     editorDir: 'livesites/apps/live',
     cli: null,
   },
+  // Held until the owner's domain, accounts client and mail domain exist
+  // (livepeople/docs/specs/016-platform/platform-registration.md): its suites run on its own changes, and none of its
+  // Workers deploy.
+  {
+    group: 'livepeople',
+    dirs: ['livepeople/'],
+    editor: '@livepeople/editor',
+    editorDir: 'livepeople/apps/editor',
+    cli: null,
+    held: true,
+  },
   {
     group: 'platform',
     dirs: ['packages/', 'liveworkspace/'],

@@ -287,7 +287,7 @@ describe('Home’s hero', () => {
     const kinds = () =>
       [...set.querySelectorAll('[data-work-kind]')].map((t) => t.getAttribute('data-work-kind'));
     // All Apps: one per app, as before.
-    expect(kinds()).toHaveLength(7);
+    expect(kinds()).toHaveLength(8);
     fireEvent.click(screen.getByRole('button', { name: /^Which apps:/ }));
     fireEvent.click(await screen.findByRole('checkbox', { name: 'livediagram' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'livedocuments' }));
@@ -312,6 +312,7 @@ describe('Home’s hero', () => {
     ['livehuddle', 'huddle'],
     ['liveknowledge', 'tree'],
     ['livesites', 'columns'],
+    ['livepeople', 'timeline'],
   ] as const)(
     'draws %s’s own backdrop behind the band, with that app chosen',
     async (app, backdrop) => {

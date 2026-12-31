@@ -34,6 +34,7 @@ export const APP_EXTENSION: Record<App, string> = {
   livehuddle: 'livehuddle',
   liveknowledge: 'liveknowledge',
   livesites: 'livesites',
+  livepeople: 'livepeople',
 };
 
 /** The tabs a whole-item envelope holds, in order: `{ kind, …, <noun>: { tabs: [{ id, name }] } }`. */
@@ -192,13 +193,13 @@ export function readme(facts: ReadmeFacts): string {
     'Your liveworkspace data',
     '=======================',
     '',
-    `Everything ${whose} owned in livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites on`,
+    `Everything ${whose} owned in livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites and livepeople on`,
     `${iso(facts.madeAt).slice(0, 10)}: ${facts.items} item${facts.items === 1 ? '' : 's'}, ${facts.comments} comment${facts.comments === 1 ? '' : 's'} and ${facts.images} image${facts.images === 1 ? '' : 's'}.`,
     '',
     'What is where',
     '-------------',
     '',
-    'livediagram/, liveplanner/, livedocuments/, livedesign/, livehuddle/, liveknowledge/, livesites/',
+    'livediagram/, liveplanner/, livedocuments/, livedesign/, livehuddle/, liveknowledge/, livesites/, livepeople/',
     '    One folder per item, named after the item and its id. In each:',
     '    - <Name>.<app>   the whole item as JSON: every tab, element and setting, exactly as',
     '                     liveworkspace keeps it. This is the file to keep, and to bring back.',
@@ -216,7 +217,7 @@ export function readme(facts: ReadmeFacts): string {
     'Bringing an item back',
     '---------------------',
     '',
-    "Each item's .livediagram, .liveplanner, .livedocuments, .livedesign, .livehuddle, .liveknowledge or .livesites file",
+    "Each item's .livediagram, .liveplanner, .livedocuments, .livedesign, .livehuddle, .liveknowledge, .livesites or .livepeople file",
     'is the same file liveworkspace writes to Google Drive. To make a new item from one: put the file in your',
     'Google Drive, right-click it, choose Open with > liveworkspace, then Import as a copy.',
     'The file is plain JSON, so any program can read it too.',

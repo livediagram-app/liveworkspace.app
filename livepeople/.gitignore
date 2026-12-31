@@ -10,9 +10,9 @@ dist/
 # at .../palette/build/page.mdx: the
 # site still built locally because the file was on disk, and the
 # registry-to-disk test passed for the same reason, so only a fresh clone would
-# have shown the article missing. Nothing needs the unanchored form — every
+# have shown the article missing. Nothing needs the unanchored form: every
 # real build output here sits inside .next/, .next-dev/ or out/, each ignored
-# in its own right — and anchoring it means no future route or fixture named
+# in its own right: and anchoring it means no future route or fixture named
 # `build` has to be rescued with an exception.
 /build/
 .next/
@@ -83,7 +83,7 @@ coverage/
 .nyc_output/
 
 # Claude Code harness state (scheduled-task locks, worktrees,
-# session metadata). Per-user, per-checkout — never source.
+# session metadata). Per-user, per-checkout: never source.
 .claude/
 
 # Research agents' raw reports (working notes).

@@ -27,6 +27,7 @@ globs = ["**/*.ttf", "**/*.otf"]
 #   DATA_EXPORT_KEY_LIVEHUDDLE
 #   DATA_EXPORT_KEY_LIVEKNOWLEDGE
 #   DATA_EXPORT_KEY_LIVESITES
+#   DATA_EXPORT_KEY_LIVEPEOPLE
 #                          each shared with that app's api Worker as DATA_EXPORT_KEY: its export door (file, svg, csv,
 #                          comments). An app whose key is unset is not reached: its items are named in the README's
 #                          Not included, and the export carries on.
@@ -40,6 +41,7 @@ APP_ORIGIN_LIVEDESIGN = "https://www.livedesign.app"
 APP_ORIGIN_LIVEHUDDLE = "https://www.livehuddle.app"
 APP_ORIGIN_LIVEKNOWLEDGE = "https://www.liveknowledge.app"
 APP_ORIGIN_LIVESITES = "https://www.livesites.app"
+APP_ORIGIN_LIVEPEOPLE = "https://www.livepeople.app"
 
 # The index (listing the items), the media service (the images) and accounts (an export finished): a Worker's fetch to
 # another Worker's route on its own zone isn't routed to it.
@@ -83,6 +85,7 @@ APP_ORIGIN_LIVEDESIGN = "https://staging.livedesign.app"
 APP_ORIGIN_LIVEHUDDLE = "https://staging.livehuddle.app"
 APP_ORIGIN_LIVEKNOWLEDGE = "https://staging.liveknowledge.app"
 APP_ORIGIN_LIVESITES = "https://staging.livesites.app"
+APP_ORIGIN_LIVEPEOPLE = "https://staging.livepeople.app"
 
 [[env.staging.services]]
 binding = "INDEX"

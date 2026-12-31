@@ -15,112 +15,145 @@ const ROOT = resolve(__dirname, '../../..');
 type Mark = { hides: readonly AppName[]; why: string };
 const mark = (why: string, ...hides: AppName[]): Mark => ({ hides, why });
 
-const NO_FRAME = 'Apps that serve a workbench frame; livehuddle and livesites serve none';
+const NO_FRAME =
+  'Apps that serve a workbench frame; livehuddle, livesites and livepeople serve none';
 const NO_MCP = 'livehuddle has no MCP server and no CLI';
 const NOT_ASK_SOURCE =
-  'Apps Ask reads from outside the knowledgebase; a site has no text door for it';
+  'Apps Ask reads from outside the knowledgebase; a site has no text door for it, and a person is private';
 const MIGRATION = 'The move of old livediagram data, over before the later apps';
-const TOUR = 'livesites has no tour yet; the front door shows its scene';
-const CONTENT = 'The apps a site takes content from; livehuddle has none to give';
+const TOUR = 'livesites and livepeople have no tour yet; the front door shows a scene';
+const CONTENT =
+  'The apps a site takes content from; livehuddle has none to give, and a person is private';
 
 const MARKED: Readonly<Record<string, Mark>> = {
+  'liveworkspace/apps/accounts/src/ai-keys/internal.ts': mark(
+    "Apps whose API may read a person's AI key; livepeople never sends a record to a model",
+    'livepeople',
+  ),
   'livediagram/apps/editor/components/dialogs/RetiredPartsDialog.tsx': mark(
     MIGRATION,
     'livehuddle',
     'liveknowledge',
     'livesites',
+    'livepeople',
   ),
   'livehuddle/packages/document/src/team-utility-kinds.ts': mark(
     NO_FRAME,
     'livehuddle',
     'livesites',
+    'livepeople',
   ),
   'liveknowledge/apps/editor/components/ask/ItemSourceCard.tsx': mark(
     NOT_ASK_SOURCE,
     'liveknowledge',
     'livesites',
+    'livepeople',
   ),
   'liveknowledge/apps/marketing/components/feature-art/workspace.tsx': mark(
     'A drawing of what a page can embed; a site cannot be',
     'liveknowledge',
     'livesites',
+    'livepeople',
   ),
   'liveknowledge/packages/agent-verbs/src/mcp/knowledge-schema.ts': mark(
-    'Apps with Send to Knowledge Base; livesites has none',
+    'Apps with Send to Knowledge Base; livesites and livepeople have none',
     'liveknowledge',
     'livesites',
+    'livepeople',
   ),
   'liveknowledge/packages/api-schema/src/knowledge-sources.ts': mark(
     NOT_ASK_SOURCE,
     'liveknowledge',
     'livesites',
+    'livepeople',
   ),
   'liveknowledge/packages/knowledge/src/publish/publish-embed.ts': mark(
     NO_FRAME,
     'livehuddle',
     'livesites',
+    'livepeople',
   ),
   'liveplanner/apps/marketing/components/feature-art/plan-crossapp.tsx': mark(
     'The colours of the apps its scenes draw',
     'livedesign',
     'livesites',
+    'livepeople',
   ),
-  'livesites/apps/api/src/connected/reader-env.ts': mark(CONTENT, 'livehuddle', 'livesites'),
+  'livesites/apps/api/src/connected/reader-env.ts': mark(
+    CONTENT,
+    'livehuddle',
+    'livesites',
+    'livepeople',
+  ),
   'livesites/apps/marketing/components/feature-art/site-kit.tsx': mark(
     'The colours of the apps its scenes draw',
     'livediagram',
     'livehuddle',
     'livesites',
+    'livepeople',
   ),
   'livesites/apps/marketing/components/feature-art/sections.tsx': mark(
     CONTENT,
     'livediagram',
     'livehuddle',
     'livesites',
+    'livepeople',
   ),
-  'livesites/apps/marketing/lib/connected-kinds.ts': mark(CONTENT, 'livehuddle', 'livesites'),
+  'livesites/apps/marketing/lib/connected-kinds.ts': mark(
+    CONTENT,
+    'livehuddle',
+    'livesites',
+    'livepeople',
+  ),
   'livesites/packages/templates/src/site/section-library.ts': mark(
     CONTENT,
     'livehuddle',
     'livesites',
+    'livepeople',
   ),
   'liveworkspace/apps/cli/scripts/build.mjs': mark(NO_MCP, 'livehuddle'),
   'liveworkspace/apps/extension/src/background/destinations.ts': mark(
-    'Where a capture lands; a Space and a site take none',
+    'Where a capture lands; a Space, a site and a person take none',
     'liveplanner',
     'livehuddle',
     'livesites',
+    'livepeople',
   ),
   'liveworkspace/apps/extension/src/sidepanel/AskDock.tsx': mark(
     'The apps Ask cites',
     'livehuddle',
     'livesites',
+    'livepeople',
   ),
   'liveworkspace/apps/extension/src/sidepanel/drop.ts': mark(
-    'Where a drop lands; a Space and a site take none',
+    'Where a drop lands; a Space, a site and a person take none',
     'livehuddle',
     'livesites',
+    'livepeople',
   ),
   'liveworkspace/apps/help/editions/livesites/components/illustrations/site.tsx': mark(
     'The colours of the apps its scenes draw',
     'livediagram',
     'livehuddle',
     'livesites',
+    'livepeople',
   ),
   'liveworkspace/apps/mcp/eval/requests.ts': mark(NO_MCP, 'livehuddle'),
   'liveworkspace/apps/mcp/eval/snapshot.mjs': mark(NO_MCP, 'livehuddle'),
   'liveworkspace/apps/mcp/src/app-workers.ts': mark(NO_MCP, 'livehuddle'),
   'liveworkspace/apps/mcp/src/apps.ts': mark(NO_MCP, 'livehuddle'),
   'liveworkspace/apps/mcp/src/grants.ts': mark(
-    'The apps every approval page has offered since the first; livesites joined later',
+    'The apps every approval page has offered since the first; livesites and livepeople joined later',
     'livehuddle',
     'livesites',
+    'livepeople',
   ),
   'liveworkspace/apps/migrate/src/plan/context.ts': mark(
     MIGRATION,
     'livehuddle',
     'liveknowledge',
     'livesites',
+    'livepeople',
   ),
   'liveworkspace/apps/site/components/landing/Apps.tsx': mark(TOUR, 'livesites'),
   'liveworkspace/apps/site/components/landing/PromiseArt.tsx': mark(
@@ -128,6 +161,7 @@ const MARKED: Readonly<Record<string, Mark>> = {
     'livehuddle',
     'liveknowledge',
     'livesites',
+    'livepeople',
   ),
   'liveworkspace/apps/site/components/welcome/art/tools.tsx': mark(NO_MCP, 'livehuddle'),
   'liveworkspace/apps/site/lib/ai.ts': mark(NO_MCP, 'livehuddle'),
@@ -137,32 +171,49 @@ const MARKED: Readonly<Record<string, Mark>> = {
     'livehuddle',
   ),
   'packages/api-kit/src/mcp-apps.ts': mark(NO_MCP, 'livehuddle'),
-  'packages/connected-content/src/types.ts': mark(CONTENT, 'livehuddle', 'livesites'),
-  'packages/element-model/src/live-item.ts': mark(NO_FRAME, 'livehuddle', 'livesites'),
+  'packages/connected-content/src/types.ts': mark(CONTENT, 'livehuddle', 'livesites', 'livepeople'),
+  'packages/element-model/src/live-item.ts': mark(
+    NO_FRAME,
+    'livehuddle',
+    'livesites',
+    'livepeople',
+  ),
   'packages/explorer/src/kits.tsx': mark(
     "The first kit's apps, for its border's colours",
     'livedesign',
     'liveknowledge',
     'livesites',
+    'livepeople',
   ),
-  'packages/index-client/src/item-calls.ts': mark(NO_FRAME, 'livehuddle', 'livesites'),
+  'packages/index-client/src/item-calls.ts': mark(
+    NO_FRAME,
+    'livehuddle',
+    'livesites',
+    'livepeople',
+  ),
   'packages/index-client/src/knowledge-sources.ts': mark(
     NOT_ASK_SOURCE,
     'liveknowledge',
     'livesites',
+    'livepeople',
   ),
   'packages/index-client/src/sheet-sources.ts': mark(
     'Apps with charts a sheet can feed',
     'liveplanner',
     'livehuddle',
     'livesites',
+    'livepeople',
   ),
   'packages/marketing-site/src/components/together/TogetherArt.tsx': mark(
     'A drawing of the handoffs',
     'livediagram',
     'liveplanner',
   ),
-  'packages/marketing-site/src/components/tour/TourDialog.tsx': mark(TOUR, 'livesites'),
+  'packages/marketing-site/src/components/tour/TourDialog.tsx': mark(
+    TOUR,
+    'livesites',
+    'livepeople',
+  ),
   'packages/marketing-site/src/lib/together.ts': mark(
     'Each card names the apps its handoff joins',
     'liveplanner',
@@ -170,25 +221,34 @@ const MARKED: Readonly<Record<string, Mark>> = {
     'liveknowledge',
     'livesites',
   ),
-  'packages/marketing-site/src/lib/tours.ts': mark(TOUR, 'livesites'),
-  'packages/migration/src/contract.ts': mark(MIGRATION, 'livehuddle', 'liveknowledge', 'livesites'),
+  'packages/marketing-site/src/lib/tours.ts': mark(TOUR, 'livesites', 'livepeople'),
+  'packages/migration/src/contract.ts': mark(
+    MIGRATION,
+    'livehuddle',
+    'liveknowledge',
+    'livesites',
+    'livepeople',
+  ),
   'packages/migration/src/split-model.ts': mark(
     MIGRATION,
     'livehuddle',
     'liveknowledge',
     'livesites',
+    'livepeople',
   ),
   'packages/settings-ui/src/account-panels/extension/ExtensionPanel.tsx': mark(
     "The apps the side panel's picture shows",
     'livediagram',
     'livehuddle',
     'livesites',
+    'livepeople',
   ),
   'packages/sites/src/www.ts': mark(
     'Domains that were live before the move to www.',
     'livehuddle',
     'liveknowledge',
     'livesites',
+    'livepeople',
   ),
   'packages/workbench/src/components/primitives/WorkbenchHelp.tsx': mark(
     'The apps whose help holds each article',
@@ -196,6 +256,7 @@ const MARKED: Readonly<Record<string, Mark>> = {
     'livehuddle',
     'liveknowledge',
     'livesites',
+    'livepeople',
   ),
 };
 

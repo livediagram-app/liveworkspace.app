@@ -20,8 +20,8 @@ export const ACCOUNTS_ISSUER = `${WORKSPACE_WWW_ORIGIN}/api/auth`;
  * www., with a month's margin. Refresh tokens (30 days), access tokens (15 minutes) and API tokens (opaque, no host)
  * are inside that. The bare domains' page redirects stay after it.
  *
- * Only the domains that were live before the move, on purpose: livehuddle.app, liveknowledge.app and livesites.app
- * opened on www., so nothing was ever minted or saved under a bare name of theirs that its check doesn't already hold
+ * Only the domains that were live before the move, on purpose: livehuddle.app, liveknowledge.app, livesites.app and
+ * livepeople.app opened on www., so nothing was ever minted or saved under a bare name of theirs that its check doesn't already hold
  * as it is (their APIs' audiences are registered bare, as every app's is, and are compared with themselves).
  */
 export const BARE_WWW_TRANSITION = {

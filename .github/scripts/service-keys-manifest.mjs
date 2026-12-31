@@ -17,6 +17,7 @@ export const APPS = [
   'livehuddle',
   'liveknowledge',
   'livesites',
+  'livepeople',
 ];
 
 /** The apps the one MCP runs a package for (liveworkspace/apps/mcp/src/apps.ts): every app but livehuddle. */
@@ -168,7 +169,7 @@ const perApp = APPS.flatMap((app) => {
     ),
     pasted(api, 'ACCOUNTS_CLIENT_ID', `the accounts OAuth client ${app} was registered as`),
     pasted(api, 'ACCOUNTS_CLIENT_SECRET', `that client's secret`),
-    ...(app === 'liveknowledge' || app === 'livesites'
+    ...(app === 'liveknowledge' || app === 'livesites' || app === 'livepeople'
       ? []
       : [manual(api, 'MIGRATION_KEY', 'the old livediagram.app move, set only while it runs')]),
   ];

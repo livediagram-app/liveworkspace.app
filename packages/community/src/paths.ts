@@ -30,9 +30,11 @@ export function communityViewerPath(app: CommunityApp, shareCode: string, copy =
       ? 'design'
       : app === 'livesites.app'
         ? 'site'
-        : app === 'liveplanner.app'
-          ? 'project'
-          : 'document';
+        : app === 'livepeople.app'
+          ? 'person'
+          : app === 'liveplanner.app'
+            ? 'project'
+            : 'document';
   return `/${kind}/shared?s=${encodeURIComponent(shareCode)}${copy ? '&copy=1' : ''}`;
 }
 

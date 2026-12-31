@@ -9,7 +9,8 @@ export type SiteId =
   | 'livedesign.app'
   | 'livehuddle.app'
   | 'liveknowledge.app'
-  | 'livesites.app';
+  | 'livesites.app'
+  | 'livepeople.app';
 
 export type Site = {
   id: SiteId;
@@ -39,6 +40,7 @@ export const LOCAL_PORTS: Record<SiteId, number> = {
   'livehuddle.app': 3500,
   'liveknowledge.app': 3600,
   'livesites.app': 3700,
+  'livepeople.app': 3800,
 };
 
 // Declared here rather than through @types/node: the apps that compile this source don't all load
@@ -180,6 +182,15 @@ export const APP_SITES: readonly Site[] = [
     deep: '#155e75',
     light: '#22d3ee',
   },
+  {
+    id: 'livepeople.app',
+    name: 'livepeople',
+    url: siteUrl('livepeople.app', 'https://www.livepeople.app'),
+    pitch: 'A private file for each person you work with',
+    accent: '#f5c518',
+    deep: '#7d5a00',
+    light: '#f7d033',
+  },
 ];
 
 /** The places that list the apps (liveworkspace/docs/specs/002-architecture/integrating-an-app.md "Hidden in some
@@ -247,7 +258,8 @@ export type AppName =
   | 'livedesign'
   | 'livehuddle'
   | 'liveknowledge'
-  | 'livesites';
+  | 'livesites'
+  | 'livepeople';
 
 export type AppItems = {
   // The site, for its name, address and colours.
@@ -257,7 +269,7 @@ export type AppItems = {
   nouns: string;
   // The app's API's word for one item: its path segment (`/api/<apiNoun>s/…`), and a workbench's item scope with its
   // `<apiNoun>Id` (liveworkspace/docs/specs/011-workbench/workbench.md).
-  apiNoun: 'document' | 'project' | 'design' | 'site';
+  apiNoun: 'document' | 'project' | 'design' | 'site' | 'person';
   // Where the app opens one item: `${url}${itemPath}<id>`.
   itemPath: string;
   // Where the app makes one: `${url}${newPath}` (`?folder=`, `?team=` and `?template=` ride on it).
@@ -513,6 +525,35 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
     imports: [],
     importPath: null,
     share: shareOf(itemTabsPath('sites'), 'livesites tab', itemCommunityPath('sites')),
+  },
+  // A person's file is private records about someone real, so it has no embed, live image, tab passes or Community post
+  // (livepeople/docs/specs/013-workspace/privacy.md).
+  livepeople: {
+    site: 'livepeople.app',
+    noun: 'Person',
+    nouns: 'People',
+    apiNoun: 'person',
+    itemPath: '/person/',
+    newPath: '/new',
+    offlinePath: '/explorer/offline',
+    offlineConversions: true,
+    offlineNew: true,
+    offlineStore: { db: 'livepeople-offline', store: 'persons' },
+    sharePath: '/person/shared?s=',
+    imagesPath: '/api/images',
+    shapeLibrariesPath: null,
+    walkthroughsPath: null,
+    libraryPath: null,
+    imports: [],
+    importPath: null,
+    share: {
+      embedPath: null,
+      liveImagePath: null,
+      liveImageAlt: '',
+      tabsPath: null,
+      help: SHARE_HELP,
+      communityPath: null,
+    },
   },
 };
 

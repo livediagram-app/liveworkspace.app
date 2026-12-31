@@ -26,3 +26,6 @@ packages:
   - 'livesites'
   - 'livesites/apps/*'
   - 'livesites/packages/*'
+  - 'livepeople'
+  - 'livepeople/apps/*'
+  - 'livepeople/packages/*'

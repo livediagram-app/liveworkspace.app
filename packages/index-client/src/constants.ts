@@ -11,6 +11,7 @@ export const APPS = [
   'livehuddle',
   'liveknowledge',
   'livesites',
+  'livepeople',
 ] as const;
 export type App = (typeof APPS)[number];
 
@@ -22,6 +23,7 @@ export const KINDS = [
   'space',
   'knowledgebase',
   'site',
+  'person',
 ] as const;
 export type Kind = (typeof KINDS)[number];
 
@@ -33,6 +35,7 @@ export const APP_KINDS: Record<App, Kind> = {
   livehuddle: 'space',
   liveknowledge: 'knowledgebase',
   livesites: 'site',
+  livepeople: 'person',
 };
 
 export const isApp = (value: unknown): value is App =>
@@ -428,6 +431,7 @@ export const APP_LINK_LEVELS: Record<App, readonly Level[]> = {
   livehuddle: ['edit', 'participate'],
   liveknowledge: EVERY_LINK_LEVEL,
   livesites: EVERY_LINK_LEVEL,
+  livepeople: EVERY_LINK_LEVEL,
 };
 export const APP_DEFAULT_LINK_LEVEL: Record<App, Level> = {
   livediagram: DEFAULT_LINK_LEVEL,
@@ -437,6 +441,8 @@ export const APP_DEFAULT_LINK_LEVEL: Record<App, Level> = {
   livehuddle: 'participate',
   liveknowledge: DEFAULT_LINK_LEVEL,
   livesites: DEFAULT_LINK_LEVEL,
+  // Private records about a person, so a link starts at the least it can do.
+  livepeople: 'view',
 };
 // Whether a new link to one of `app`'s items may grant `level`.
 export const linkLevelOffered = (app: App, level: Level): boolean =>

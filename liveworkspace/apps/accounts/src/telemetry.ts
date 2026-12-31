@@ -38,6 +38,7 @@ export type TelemetryEnv = Pick<
   | 'TELEMETRY_KEY_LIVEHUDDLE'
   | 'TELEMETRY_KEY_LIVEKNOWLEDGE'
   | 'TELEMETRY_KEY_LIVESITES'
+  | 'TELEMETRY_KEY_LIVEPEOPLE'
 >;
 
 // Each app's key, named per app as the telemetry Worker names them.
@@ -49,6 +50,7 @@ const KEYS: Record<SettingsApp, keyof TelemetryEnv> = {
   'livehuddle.app': 'TELEMETRY_KEY_LIVEHUDDLE',
   'liveknowledge.app': 'TELEMETRY_KEY_LIVEKNOWLEDGE',
   'livesites.app': 'TELEMETRY_KEY_LIVESITES',
+  'livepeople.app': 'TELEMETRY_KEY_LIVEPEOPLE',
 };
 
 // What a batch may be sent for: an app, or liveworkspace.app itself.

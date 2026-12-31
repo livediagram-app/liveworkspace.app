@@ -132,7 +132,7 @@ describe('livesites in accounts', () => {
     const email = codeEmail('123456', brand);
     expect(email.subject).toBe('123456 is your livesites sign-in code');
     const line =
-      'One free liveworkspace account signs you in to livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites.';
+      'One free liveworkspace account signs you in to livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites and livepeople.';
     expect(email.text).toContain(line);
     expect(codeEmail('123456', emailBrand(env, null)).html).toContain(line);
   });
@@ -140,6 +140,6 @@ describe('livesites in accounts', () => {
   it('has its API among the token resources in production and staging', () => {
     expect(RESOURCES.production).toContain('https://livesites.app/api');
     expect(RESOURCES.staging).toContain('https://staging.livesites.app/api');
-    expect(RESOURCES.production).toHaveLength(7);
+    expect(RESOURCES.production).toHaveLength(8);
   });
 });

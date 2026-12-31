@@ -36,6 +36,7 @@ export function HeroBackdrop({ kind }: { kind: HeroBackdropKind }) {
   if (kind === 'huddle') return <Huddle />;
   if (kind === 'tree') return <Tree />;
   if (kind === 'columns') return <Columns />;
+  if (kind === 'timeline') return <Timeline />;
   return <Dots />;
 }
 
@@ -369,6 +370,54 @@ const FRAMES: readonly [number, number, number, number][] = [
   [830, 168, 62, 80],
   [842, 272, 34, 62],
 ];
+
+// livepeople: one person's timeline, a rail with a record at each point. The blue one is a performance entry.
+const RECORDS = [
+  [92, 128, 'fill-brand-500'],
+  [160, 96, 'fill-blue-500'],
+  [228, 112, 'fill-brand-500'],
+  [296, 72, 'fill-slate-400'],
+] as const;
+
+function Timeline() {
+  return (
+    <div
+      aria-hidden
+      data-hero-backdrop="timeline"
+      className={`${LAYER} bg-[color:color-mix(in_oklab,var(--color-brand-50)_60%,white)] bg-[radial-gradient(var(--color-brand-200)_1px,transparent_1px)] bg-[length:22px_22px] dark:bg-slate-900 dark:bg-[radial-gradient(var(--color-slate-800)_1px,transparent_1px)]`}
+    >
+      <div className="relative h-full">
+        <svg className={XL_ART} fill="none">
+          <path
+            d="M812 56V340"
+            strokeWidth="2"
+            className="stroke-brand-300 dark:stroke-brand-700/70"
+          />
+          {RECORDS.map(([y, w, dot]) => (
+            <g key={y}>
+              <circle cx={812} cy={y} r={6} className={dot} />
+              <rect
+                x={830}
+                y={y - 18}
+                width={76}
+                height={36}
+                rx={7}
+                strokeWidth="1.5"
+                className="fill-white stroke-brand-200 dark:fill-slate-800 dark:stroke-slate-700"
+              />
+              <path
+                d={`M840 ${y - 5}h${Math.round(w * 0.4)}M840 ${y + 6}h${Math.round(w * 0.28)}`}
+                strokeWidth="3"
+                strokeLinecap="round"
+                className="stroke-slate-200 dark:stroke-slate-600"
+              />
+            </g>
+          ))}
+        </svg>
+      </div>
+    </div>
+  );
+}
 
 function Columns() {
   return (

@@ -12,6 +12,7 @@ const APPS = new Set([
   'livehuddle',
   'liveknowledge',
   'livesites',
+  'livepeople',
 ]);
 const KINDS = new Set(['element', 'text', 'thread', 'action']);
 const TEXT_MAX = 2000;

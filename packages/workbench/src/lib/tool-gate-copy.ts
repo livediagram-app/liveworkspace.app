@@ -51,6 +51,11 @@ const AI_BENEFIT: Record<AppName, { title: string; body: (item: string) => strin
     title: 'AI That Builds with You',
     body: (item) => `Describe a section or a page, and Ask AI on every ${item}.`,
   },
+  // livepeople has no AI of its own: a person's assistant reads it only over MCP, when they connect one.
+  livepeople: {
+    title: 'Your Own Assistant',
+    body: (item) => `Connect one over MCP to read and write a ${item}, only when you ask it to.`,
+  },
 };
 
 const SYNC_BENEFITS: readonly GateBenefit[] = [

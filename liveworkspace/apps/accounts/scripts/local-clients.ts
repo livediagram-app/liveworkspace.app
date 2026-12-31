@@ -15,7 +15,8 @@ interface LocalClient {
     | 'livedesign.app'
     | 'livehuddle.app'
     | 'liveknowledge.app'
-    | 'livesites.app';
+    | 'livesites.app'
+    | 'livepeople.app';
   clientId: string;
   clientSecret: string;
   // The app's router, its first port (AGENTS.md's port blocks): where the browser comes back to.
@@ -37,6 +38,7 @@ export const LOCAL_CLIENTS: readonly LocalClient[] = [
   local('livehuddle', 3500),
   local('liveknowledge', 3600),
   local('livesites', 3700),
+  local('livepeople', 3800),
 ];
 
 // A loopback http origin and nothing else: these become redirect URIs, so a typo must not widen them.

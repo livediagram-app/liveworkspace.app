@@ -8,7 +8,7 @@ in [Places](../005-project-roadmap/places.md).
 | Thing           | Value                                                                                               |
 | --------------- | --------------------------------------------------------------------------------------------------- |
 | Site            | `livepeople.app`; `www.livepeople.app`, `staging.livepeople.app`                                    |
-| App name        | `livepeople`; index kind `person`; API noun `person` (`/api/people/…`)                              |
+| App name        | `livepeople`; index kind `person`; API noun `person` (`/api/persons/…`)                             |
 | Item            | **Person**, plural **People**, at `/person/<id>`                                                    |
 | Ports           | 3800 router, 3801 marketing, 3802 editor (3820 is livesites's host); 9487 API; inspectors from 9931 |
 | Drive file      | `.livepeople`, `application/vnd.livepeople+json`, envelope `livepeople.person`                      |

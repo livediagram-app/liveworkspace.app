@@ -9,6 +9,7 @@ export const MCP_APPS = [
   'livedesign',
   'liveknowledge',
   'livesites',
+  'livepeople',
 ] as const;
 
 export type McpApp = (typeof MCP_APPS)[number];

@@ -45,6 +45,7 @@ workers_dev = false
 #   TELEMETRY_KEY_LIVEDIAGRAM, TELEMETRY_KEY_LIVEPLANNER, TELEMETRY_KEY_LIVEDOCUMENTS,
 #   TELEMETRY_KEY_LIVEDESIGN, TELEMETRY_KEY_LIVEHUDDLE (livehuddle), TELEMETRY_KEY_LIVEKNOWLEDGE (liveknowledge),
 #   TELEMETRY_KEY_LIVESITES (livesites)
+#   TELEMETRY_KEY_LIVEPEOPLE (livepeople)
 #                         each app's key on the telemetry service (the telemetry Worker's values), to
 #                         count Email·Sent for the onboarding emails under the app each speaks for;
 #                         optional, an app without one isn't counted
