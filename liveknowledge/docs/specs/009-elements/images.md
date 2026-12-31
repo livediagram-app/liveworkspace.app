@@ -376,7 +376,7 @@ your image gallery: list_images lists the pictures you can place`). That keeps t
   `image add <file|url>` (CLI) upload one picture the assistant made or found (a render, a chart, a logo from a
   repository) to the caller's gallery and answer its id, so it can go straight into an element. Base64 bytes (MCP), a
   file (CLI) or a public https URL the server fetches with SSRF checks; PNG, JPEG, WebP or GIF up to 10 MB, judged by
-  their bytes, never SVG. An MCP upload is marked Made by AI in the Image Gallery; a CLI one is not, as with a file's
+  their bytes; an SVG is stored as the PNG it draws by the MCP, and refused by the CLI. An MCP upload is marked Made by AI in the Image Gallery; a CLI one is not, as with a file's
   source.
 - **Removing pictures.** `delete_image` (MCP, [§4.5d](../015-api/mcp-server.md#45d-delete_image)) and `image rm
 <ids…>` (CLI) remove the caller's own pictures. A picture still placed, one a Library item holds, and one whose uses could not

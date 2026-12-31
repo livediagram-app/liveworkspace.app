@@ -388,10 +388,8 @@ user uploaded, such as a screenshot: `{ query?, limit?, image? }` answers `{ ima
 size, uploadedAt }], more }`, newest first, `query` matching the name, `limit` 20 by default and at most 50, `size`
 in bytes. An id is what an image slot of a section takes. Names are often a camera's or a screenshot tool's
 ("Screenshot 2026-10-12 at 14.03.png"), so `image: true` adds a **contact sheet**: one PNG of the listed images (the
-first 12), each drawn to fit a cell above its place in the list and its name, through the same image embedding as
-the preview ([§5](#5-visualise-inline-image-render)). The sheet spends the preview's picture budget itself, from the
-sizes and dimensions the gallery lists: it draws pictures in order only while they stay within it, and each one past
-that keeps a placeholder captioned "too large to draw here", and its bytes are not fetched. The gallery is the caller's own (`GET /api/images`, owner
+first 12), each whole in a cell of its own above its place in the list and its name, whatever its size or type
+([Contact sheets](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#contact-sheets)). The gallery is the caller's own (`GET /api/images`, owner
 only): a teammate's uploads are not in it. Read-only, so a read-only token may call it. A deployment without image
 storage answers that images are not available here.
 
@@ -405,20 +403,21 @@ take it or `teamId` too, and every answer names the gallery ([Whose gallery a pi
 in](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#whose-gallery-a-picture-is-in)).
 
 Adds a picture to the user's image gallery, so an `image` element can show something the assistant made itself (a
-render, a chart, a logo from a repository): `{ data?, url?, name? }`, exactly one of `data` and `url`, answers
-`{ id, name, width, height, size, uploadedAt, deduped }`, the same image fields `list_images` gives, its `id` what an
+render, a chart, a logo from a repository): `{ data?, url?, name?, size? }`, exactly one of `data` and `url`, answers
+`{ id, name, width, height, size, uploadedAt, deduped, note? }`, the same image fields `list_images` gives, its `id` what an
 element's `imageId` takes. The shared code is `@liveworkspace/agent-verbs`'s `packages/agent-verbs/src/images/upload.ts`; the tool is
 `packages/agent-verbs/src/mcp/image-tools.ts`'s, wired by `apps/mcp/src/image-tools.ts`.
 
-- **The bytes.** `data` is base64, or a `data:` URL whose payload is base64 (`data:image/png;base64,...`); line
+- **The bytes.** `data` is base64, or a `data:` URL whose payload is base64 (`data:image/png;base64,...`), or an SVG's own text; line
   breaks are allowed. The request carrying it is at most 15 MiB (`@liveworkspace/mcp-kit`'s `MCP_MAX_REQUEST_BYTES`, room for a 10 MB picture's base64, where the SDK's own default of 4 MiB would stop at about 3 MB), so the text is decoded and the decoded bytes are held to the cap. `url` is a public https URL of the picture itself, which the server fetches
   (below). `name` is the name the gallery lists it by; without one, a URL's last path segment, else none.
 - **What it takes.** What the media service stores
   ([liveworkspace media "Uploads"](../../../../liveworkspace/docs/specs/006-media/media.md#uploads)): PNG, JPEG, WebP
   and GIF, at most `MAX_IMAGE_BYTES` (10 MB). The type is read from the bytes (`sniffImageType`), never a header or a
-  file name, and the width and height from the format's own header (`imageDimensions`). SVG is refused with words of
-  its own ("SVG or other markup, which the gallery never stores"): it can carry a script, so the service never stores
-  it on any path and an assistant renders it to a PNG first. A file whose header gives no size is refused as damaged.
+  file name, and the width and height from the format's own header (`imageDimensions`). An SVG is never stored: it can
+  carry a script. It is made safe and stored as the PNG it draws, `size` pixels on its longest side (1024 by default)
+  with its see-through background kept, and `note` says what was changed or left out ([An SVG logo](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#an-svg-logo)).
+  A file whose header gives no size is refused as damaged.
 - **The upload.** `POST /api/images` as the caller, with their own bearer token, the route the editor's upload uses:
   the service checks the type against the bytes again, dedupes the same bytes to the image the gallery already holds
   (`deduped: true`), strips a JPEG's metadata and holds the per-person caps. The upload names its tool
