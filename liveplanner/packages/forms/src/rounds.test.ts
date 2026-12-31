@@ -3,6 +3,7 @@ import { copiedCardFields, type Item } from '@liveplanner/items';
 import {
   ROUND_FIELD,
   ROUND_NAME_TEXT,
+  answeredInRound,
   askedForm,
   askedOtherwise,
   asksOtherwise,
@@ -54,9 +55,11 @@ describe('starting and naming a round', () => {
     const f = startRound(form([q('a')]), { now: JAN, received: 3, since: 5 });
     expect(f.rounds).toEqual([
       { name: 'Round 1', startedAt: 5, asked: { a: q('a') } },
-      { name: 'Round 2', startedAt: JAN },
+      { name: 'Round 2', startedAt: JAN, from: 3 },
     ]);
     expect(currentRound(f)).toBe(2);
+    expect([3, 4].map((n) => answeredInRound(f, n))).toEqual([null, 4]);
+    expect([0, 1].map((n) => answeredInRound(form([]), n))).toEqual([null, 1]);
     expect(currentRound(form([]))).toBeNull();
     expect(start(form([])).rounds![0]).toEqual({ name: 'Round 1', asked: {} });
   });
@@ -403,7 +406,7 @@ describe('reading stored rounds', () => {
           g: { ...q('g'), col: 'aaaa' },
         },
       },
-      { name: 'Three', startedAt: 5 },
+      { name: 'Three', startedAt: 5, from: 7 },
     ]);
     expect(f.rounds).toHaveLength(3);
     expect(f.rounds![0]).toEqual({ name: 'Round 1' });
@@ -414,7 +417,7 @@ describe('reading stored rounds', () => {
       f: { ...q('f'), mixed: true },
       g: { ...q('g'), col: 'aaaa' },
     });
-    expect(f.rounds![2]).toEqual({ name: 'Three', startedAt: 5 });
+    expect(f.rounds![2]).toEqual({ name: 'Three', startedAt: 5, from: 7 });
   });
 
   it('reads fewer than two as none', () => {

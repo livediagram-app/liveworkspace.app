@@ -1356,6 +1356,8 @@ changes: it stores nothing about rounds, its sheet has no Round column and its S
   Start New Round is refused with "This form has as many rounds as it can hold."
 - **Its dates**: when it started and when the next one did ("1 Dec 2026 to 4 Jan 2027"; "Since 4 Jan 2027" for the
   current round). The first round started when the form's link was made; with no telling, "Until 1 Dec 2026".
+- An Editor on a [link to one tab](../013-workspace/tab-scoped-share-links.md) can neither start nor rename one: the link
+  does not reach the responses, so it has no Summary either.
 - Two Editors who press Start Round at once start one round: a start names the round it follows, and the second is told
   "Someone else has just started a round." and shown it.
 - The form link, its code, whether it is open, the response number, the Response Limit (counted over every round) and the

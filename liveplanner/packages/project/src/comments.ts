@@ -5,6 +5,7 @@
 // (The ./index import below is type-only — erased at compile — so it can't
 // re-introduce the runtime module cycle this split avoided.)
 
+import { keepRounds } from '@liveplanner/forms';
 import type { Element, ShapeElement, Tab } from './index';
 import type { ElementAction } from '@liveworkspace/element-model/element-action';
 import type { CommentMention } from '@liveworkspace/model-core/comment-mentions';
@@ -293,6 +294,9 @@ export function graftLiveTabState(
       if (src.vote !== undefined) next.vote = src.vote;
       else delete next.vote;
     }
+    // A form's rounds are the server's and no undo step (docs/specs/030-forms/forms.md "Survey rounds").
+    if (src.form?.rounds && next.form && src.form !== next.form)
+      next = { ...next, form: keepRounds(src.form, next.form) };
     return next;
   });
 }

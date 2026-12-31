@@ -50,6 +50,10 @@ export function nextRoundName(form: Rounds): string {
   return defaultRoundName(n);
 }
 
+/** The form's response number `received` when its current round has answers, else null (noteReworded's `answered`). */
+export const answeredInRound = (form: Rounds, received: number): number | null =>
+  received > (form.rounds?.at(-1)?.from ?? 0) ? received : null;
+
 export const roundsFull = (form: Rounds): boolean => roundsOf(form).length >= ROUNDS_MAX;
 
 /** The form in a new round, from `now`. The first start makes Round 1 of everything so far, begun at `since` (when the
@@ -66,7 +70,10 @@ export function startRound(
   const name = cleanRoundName(start.name) || nextRoundName(form);
   return {
     ...rest,
-    rounds: [...withAskedKept(form, so, start.received), { name, startedAt: start.now }],
+    rounds: [
+      ...withAskedKept(form, so, start.received),
+      { name, startedAt: start.now, ...(start.received ? { from: start.received } : {}) },
+    ],
   };
 }
 
@@ -95,7 +102,7 @@ export function keepRounds(stored: FormDefinition, next: FormDefinition): FormDe
   const out = withoutRounds(next);
   if (stored.rounds) out.rounds = stored.rounds;
   if (stored.reworded) out.reworded = stored.reworded;
-  if (stored.rounds && out.sheet && out.sheet.sheetId === stored.sheet?.sheetId) {
+  if (stored.rounds && stored.sheet && out.sheet?.sheetId === stored.sheet.sheetId) {
     // The builder may have found the column (a response made it) before the store knew it.
     const col = next.sheet?.columns?.['round'] ?? round;
     if (col) out.sheet = { ...out.sheet, columns: { ...out.sheet.columns, round: col } };

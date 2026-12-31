@@ -41,6 +41,7 @@ export function readRounds(v: unknown, readQuestion: ReadQuestion): FormRound[] 
     const round: FormRound = { name: cleanRoundName(r['name']) || defaultRoundName(i + 1) };
     const at = r['startedAt'];
     if (typeof at === 'number' && Number.isFinite(at) && at > 0) round.startedAt = at;
+    if (Number.isInteger(r['from']) && (r['from'] as number) > 0) round.from = r['from'] as number;
     if (isObj(r['asked'])) {
       const asked: Record<string, AskedQuestion | null> = {};
       // The questions a round asked, and the ones a later round asked that it did not.

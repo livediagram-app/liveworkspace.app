@@ -234,10 +234,11 @@ export type AskedQuestion = Omit<FormQuestion, 'help' | 'placeholder' | 'fallbac
 
 // One round of a form (forms.md "Survey rounds"): its number is its place in `form.rounds`, from 1, and the last is the
 // current one. `asked`: what a past round asked (round-asked.ts), whole on the last past round, and on an earlier one
-// only what differs from the round after it (null: not asked).
+// only what differs from the round after it (null: not asked). `from`: the form's response number as it started.
 export interface FormRound {
   name: string;
   startedAt?: number;
+  from?: number;
   asked?: Record<string, AskedQuestion | null>;
 }
 
