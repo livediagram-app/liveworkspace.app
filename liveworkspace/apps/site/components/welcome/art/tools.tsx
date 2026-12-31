@@ -14,7 +14,10 @@ const MCP_APPS: readonly BrandApp[] = [
   'livedocuments',
   'livedesign',
   'liveknowledge',
+  'livesites',
 ];
+// Where each stands under the prism: a row centred on it, however many there are.
+const appX = (k: number) => CX + (k - (MCP_APPS.length - 1) / 2) * 60;
 
 function ChatCard({ ok, compact }: { ok: boolean; compact: boolean }) {
   return (
@@ -163,7 +166,7 @@ export function ToolsArt({ me }: { me: ArtState }) {
       ? MCP_APPS.map((app, k): BeamSpec => ({
           x0: CX,
           y0: CY + 70,
-          x1: CX - 120 + k * 60,
+          x1: appX(k),
           y1: CY + 150,
           color: appGlow(app),
           w0: 2,
@@ -203,7 +206,7 @@ export function ToolsArt({ me }: { me: ArtState }) {
       </At>
       <Prism app={null} size={128} x={CX} y={CY + 14} />
       {MCP_APPS.map((app, k) => {
-        const x = CX - 120 + k * 60;
+        const x = appX(k);
         return (
           <div key={app} style={{ opacity: any ? 1 : 0.45 }} className="wl-ease">
             {any ? <Halo x={x} y={CY + 164} r={30} color={appGlow(app)} alpha={0.4} /> : null}

@@ -67,33 +67,34 @@ header menus and the help centre's headers name no app but their own, besides th
 
 ### Shown
 
-| Place                                                      | File                                                                                                     | What changed                           |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| Front door: The Apps, the hub, the promises                | `liveworkspace/apps/site/components/landing/`                                                            | Listed now                             |
-| Compare, Goodbye, Licences, Build with AI, tool pages      | `apps/site/app/compare`, `app/goodbye`, `app/licences`, `lib/ai.ts`, `components/tool-page/PopupArt.tsx` | Listed now                             |
-| Build with CLI: One sign-in                                | `apps/site/app/cli/page.tsx`                                                                             | Named now                              |
-| Pricing, sign-in pitch                                     | `components/subscription/PricingFreeFeatures.tsx`, `components/account/Pitch.tsx`                        | Listed now                             |
-| Privacy and terms                                          | `components/LegalPage.tsx`                                                                               | Listed now                             |
-| Blog: chips, filter page, share card, sitemap              | `lib/blog/index.ts`                                                                                      | Listed now                             |
-| Status: its group, speed, incidents                        | `liveworkspace/packages/status/src/services.ts`, `components/status/`                                    | Listed now, with Published sites       |
-| Telemetry: app picker, All Apps                            | `packages/telemetry/src/apps.ts`, `app/telemetry/`                                                       | Already; its logo in the picker is new |
-| Help centre: Pick an App, the search's app switch          | `liveworkspace/packages/help-site/src/components/`                                                       | Listed now, with its guide count       |
-| Help centre: the Link and team Library figures             | `packages/help-site/src/art/illustrations/`                                                              | Drawn now                              |
-| Explorer: Which apps, hero, New, search, Opens In, Library | `packages/explorer/src/`, `apps/site/lib/explorer/`                                                      | Listed now                             |
-| Explorer: Recent, Shared, Trash, Archive                   | `packages/explorer/src/lens/`                                                                            | Listed now, by the one app filter      |
-| Connect File, Create Beside, the Link screen               | `packages/workbench/src/components/connect/`, `palette/element-resources.tsx`                            | Listed now (the Link screen already)   |
-| Start a Project kits                                       | `components/kits/`, `liveworkspace/apps/index/src/kits.ts`                                               | Its parts are offered now              |
-| Welcome: the step bar, Start, the assistant picture        | `components/welcome/`                                                                                    | Listed now; drawn in the picture now   |
-| Community: menus, forum, gallery                           | `packages/community/src/apps.ts`                                                                         | Listed now                             |
-| Products' Better Together cards                            | `packages/marketing-site/src/lib/together.ts`                                                            | Listed now                             |
-| Emails: welcome and win-back                               | `liveworkspace/apps/accounts/src/lifecycle-email.ts`                                                     | Listed now ("seven apps")              |
-| Emails: sign-in, data export                               | `apps/accounts/src/email.ts`, `data-export/email.ts`                                                     | Already                                |
-| Settings: apps, the Profile banner                         | `packages/settings-ui/src/`                                                                              | Already; its own banner is new         |
-| Notifications (push), Inbox                                | `packages/settings/src/push.ts`, `packages/explorer/src/inbox-apps.ts`                                   | Already                                |
-| Data export, Drive sync, media, subscription               | `apps/export/src/files.ts`, `packages/drive/src/formats.ts`, `packages/media`, `packages/subscription`   | Already                                |
-| API tokens, MCP and its approval page, CLI                 | `apps/accounts/src/resources.ts`, `apps/mcp/src/apps.ts`, `apps/cli/src/apps.ts`                         | Already                                |
-| Send to Plan: where a card came from                       | `liveplanner/packages/items/src/sent-from.ts`, `agent-verbs/src/mcp/plan-schema.ts`                      | Accepted now: a site's was dropped     |
-| Web extension: apps, links, backdrops, reach               | `liveworkspace/apps/extension/src/`                                                                      | Its backdrop, thread and host are new  |
+| Place                                                 | File                                                                                                     | What changed                                 |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Front door: The Apps, the hub, the promises           | `liveworkspace/apps/site/components/landing/`                                                            | Listed now                                   |
+| Compare, Goodbye, Licences, Build with AI, tool pages | `apps/site/app/compare`, `app/goodbye`, `app/licences`, `lib/ai.ts`, `components/tool-page/PopupArt.tsx` | Listed now                                   |
+| Build with CLI: One sign-in                           | `apps/site/app/cli/page.tsx`                                                                             | Named now                                    |
+| Pricing, sign-in pitch                                | `components/subscription/PricingFreeFeatures.tsx`, `components/account/Pitch.tsx`                        | Listed now                                   |
+| Privacy and terms                                     | `components/LegalPage.tsx`                                                                               | Listed now                                   |
+| Blog: chips, filter page, share card, sitemap         | `lib/blog/index.ts`                                                                                      | Listed now                                   |
+| Status: its group, speed, incidents                   | `liveworkspace/packages/status/src/services.ts`, `components/status/`                                    | Listed now, with Published sites             |
+| Telemetry: app picker, All Apps                       | `packages/telemetry/src/apps.ts`, `app/telemetry/`                                                       | Already; its logo in the picker is new       |
+| Help centre: Pick an App, the search's app switch     | `liveworkspace/packages/help-site/src/components/`                                                       | Listed now, with its guide count             |
+| Help centre: the Link and team Library figures        | `packages/help-site/src/art/illustrations/`                                                              | Drawn now                                    |
+| Explorer: Which apps, the header's app filter         | `packages/explorer/src/explorer/HeaderScopePanel.tsx`                                                    | Already, for every view and search           |
+| Explorer: hero, New, search, Opens In, Library        | `packages/explorer/src/`, `apps/site/lib/explorer/`                                                      | Listed now                                   |
+| Explorer: Recent, Shared, Trash, Archive              | `packages/explorer/src/data/viewLists.ts`                                                                | Already: Which apps and Opens In narrow each |
+| Connect File, Create Beside, the Link screen          | `packages/workbench/src/components/connect/`, `palette/element-resources.tsx`                            | Listed now (the Link screen already)         |
+| Start a Project kits                                  | `components/kits/`, `liveworkspace/apps/index/src/kits.ts`                                               | Its parts are offered now                    |
+| Welcome: the step bar, Start, the assistant picture   | `components/welcome/`                                                                                    | Listed now; drawn in the picture now         |
+| Community: menus, forum, gallery                      | `packages/community/src/apps.ts`                                                                         | Listed now                                   |
+| Products' Better Together cards                       | `packages/marketing-site/src/lib/together.ts`                                                            | Listed now                                   |
+| Emails: welcome and win-back                          | `liveworkspace/apps/accounts/src/lifecycle-email.ts`                                                     | Listed now ("seven apps")                    |
+| Emails: sign-in, data export                          | `apps/accounts/src/email.ts`, `data-export/email.ts`                                                     | Already                                      |
+| Settings: apps, the Profile banner                    | `packages/settings-ui/src/`                                                                              | Already; its own banner is new               |
+| Notifications (push), Inbox                           | `packages/settings/src/push.ts`, `packages/explorer/src/inbox-apps.ts`                                   | Already                                      |
+| Data export, Drive sync, media, subscription          | `apps/export/src/files.ts`, `packages/drive/src/formats.ts`, `packages/media`, `packages/subscription`   | Already                                      |
+| API tokens, MCP and its approval page, CLI            | `apps/accounts/src/resources.ts`, `apps/mcp/src/apps.ts`, `apps/cli/src/apps.ts`                         | Already                                      |
+| Send to Plan: where a card came from                  | `liveplanner/packages/items/src/sent-from.ts`, `agent-verbs/src/mcp/plan-schema.ts`                      | Accepted now: a site's was dropped           |
+| Web extension: apps, links, backdrops, reach          | `liveworkspace/apps/extension/src/`                                                                      | Its backdrop, thread and host are new        |
 
 ### Where it can't appear
 
