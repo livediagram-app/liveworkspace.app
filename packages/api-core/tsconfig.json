@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Every product's api Worker runs it, on workerd's V8, as the apis' own tsconfigs say.
+    "lib": ["ES2024"],
+    "target": "ES2024",
+    "types": ["@cloudflare/workers-types", "node"],
+    "noEmit": true
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules"]
+}

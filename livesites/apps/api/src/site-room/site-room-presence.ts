@@ -5,7 +5,7 @@ import { SITE_TRASHED_CLOSE, levelAtLeast, parseStoredLevel } from '@livesites/a
 import * as presence from '@liveworkspace/index-app/room/sessions/presence';
 import type { FrameRules, TrashedClose } from '@liveworkspace/index-app/room/sessions/sockets';
 import { opForScope } from '../room-scope';
-import { type LiveSession } from '../room-selections';
+import { type LiveSession } from '@liveworkspace/api-core/room-selections';
 import { reportServerEvent } from '../server-telemetry';
 import type { SiteRoom } from './site-room';
 

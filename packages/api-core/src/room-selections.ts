@@ -1,5 +1,4 @@
-import { MAX_SELECTION_IDS } from '@livedesign/api-schema';
-import type { RoomSelection } from './room-client';
+import type { RoomSelection } from '@liveworkspace/api-kit/room-client';
 
 // The room's record of what each open editor has selected (docs/specs/024-agents/agent-changesets.md
 // "What the room does", CS38): the api's held check asks for a tab's selections before it applies an
@@ -14,8 +13,9 @@ const MAX_ELEMENT_ID_LEN = 128;
 type StoredSelection = { tabId: string | null; elementIds: string[] };
 
 // What the room knows about one live session, off its attachment. `holds`: the session may change the
-// document's content (a Participant or an Editor), so what it selects is held against agents; a Viewer's
-// selection never is (docs/specs/024-agents/agent-changesets.md "Held elements").
+// item's content (a Participant or an Editor), so what it selects is held against agents; a Viewer's
+// selection never is (docs/specs/024-agents/agent-changesets.md "Held elements"). A room that does not tell the two
+// apart says `true` for every session.
 export type LiveSession = {
   name: string;
   color: string;
@@ -33,7 +33,7 @@ type SelectionStorage = {
 // A `select` op as the store keeps it: every selected id (`elementIds`, the whole selection, or the
 // single `elementId` when a sender omits it), clamped; null for a cleared selection. A sender without a tab
 // (an editor older than tab-scoped selections) holds on every tab.
-export function selectionFromOp(op: unknown): StoredSelection | null {
+export function selectionFromOp(op: unknown, maxIds: number): StoredSelection | null {
   const o = (op ?? {}) as { elementId?: unknown; tabId?: unknown; elementIds?: unknown };
   const listed =
     Array.isArray(o.elementIds) && o.elementIds.length > 0
@@ -43,7 +43,7 @@ export function selectionFromOp(op: unknown): StoredSelection | null {
         : [];
   const elementIds = listed
     .filter((id): id is string => typeof id === 'string' && id.length <= MAX_ELEMENT_ID_LEN)
-    .slice(0, MAX_SELECTION_IDS);
+    .slice(0, maxIds);
   if (elementIds.length === 0) return null;
   const tabId = typeof o.tabId === 'string' ? o.tabId.slice(0, MAX_ELEMENT_ID_LEN) : null;
   return { tabId, elementIds };
