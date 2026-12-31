@@ -159,7 +159,7 @@ export async function planFolderMove(
   const db = env.INDEX_DB;
   // A Community post follows its file (007-community/community.md "Where the file is now"): it stops showing only in a
   // team whose organisation has publishing off.
-  const into = (await placeOf(env, person.id, to)).teamId;
+  const into = (await placeOf(env, person, to)).teamId;
   const shut = !!into && (await communitySpacesNow(env, [into]))?.get(into)?.off === true;
   const [before, after, version, counts] = await Promise.all([
     peopleIn(members, person, from),
@@ -319,7 +319,7 @@ export async function moveFolder(
   const to = targetOf(person, input.teamId);
   const refused = await mayMoveBetween(env, person, fromOf(first, person).space, to);
   if (refused) return refused;
-  let place = await placeOf(env, person.id, to);
+  let place = await placeOf(env, person, to);
   const moveId = crypto.randomUUID();
 
   let root = first;
@@ -331,7 +331,7 @@ export async function moveFolder(
       if (again.scope !== first.scope) return conflict('folder_changed');
       root = again;
       // Its new space may have been converted meanwhile.
-      place = await placeOf(env, person.id, to);
+      place = await placeOf(env, person, to);
     }
     if (input.parentId) {
       const parent = await getFolderRow(env, input.parentId);

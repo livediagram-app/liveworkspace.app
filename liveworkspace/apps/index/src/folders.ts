@@ -173,7 +173,7 @@ async function createFolder(ctx: PersonContext): Promise<Response> {
   if (body.teamId != null && !isId(body.teamId)) return badRequest('invalid_team');
   const teamId = (body.teamId as string | null | undefined) ?? null;
   if (teamId && !(await inTeamNow(env, person, teamId))) return forbidden('not_team_member');
-  const place = await placeOf(env, person.id, teamId);
+  const place = await placeOf(env, person, teamId);
   let parentId: string | null = null;
   if (body.parentId != null) {
     if (!isId(body.parentId)) return badRequest('invalid_folder');

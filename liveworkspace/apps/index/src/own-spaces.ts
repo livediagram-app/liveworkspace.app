@@ -8,7 +8,7 @@
 // `settleOwnSpace` sees to at the end of every batch that may leave one in the old, so no race makes another.
 
 import { myWorkId, myWorkOwner } from '@liveworkspace/api-schema/my-work';
-import { isMergeCaller } from './auth';
+import { isMergeCaller, type Person } from './auth';
 import { isId } from './codec';
 import type { Env } from './env';
 import { badRequest, json, notFound, readObject, unauthorized } from './http';
@@ -34,14 +34,23 @@ export async function isOwnSpace(env: Env, spaceId: string): Promise<boolean> {
 
 export type Place = { ownerId: string; teamId: string | null; scope: string };
 
-/** What a row made by `personId` in `teamId` (null: their own space) stores. */
-export async function placeOf(env: Env, personId: string, teamId: string | null): Promise<Place> {
+/** What a row made by `person` in `teamId` (null: their own space) stores. Their own is the one kept here, or the one their
+ *  token names when the two differ and the one here is what was made for them: someone taken out of that never goes back
+ *  to it as their own, so the token is the newer, and what they make next is never left in the space they were taken out
+ *  of. */
+export async function placeOf(
+  env: Env,
+  person: Pick<Person, 'id' | 'own'>,
+  teamId: string | null,
+): Promise<Place> {
+  const personId = person.id;
   // Whose own space it is made in, where the space has an old form.
   const whose = teamId === null ? personId : myWorkOwner(teamId);
   if (whose === null) return { ownerId: personId, teamId, scope: `t:${teamId}` };
   const held = await ownSpaceRow(env, whose);
   if (!held) return { ownerId: whose, teamId: null, scope: `p:${whose}` };
-  const space = teamId ?? held.space_id;
+  const theirs = held.space_id === myWorkId(whose) ? (person.own ?? held.space_id) : held.space_id;
+  const space = teamId ?? theirs;
   return { ownerId: personId, teamId: space, scope: `t:${space}` };
 }
 

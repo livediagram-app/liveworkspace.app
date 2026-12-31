@@ -62,7 +62,7 @@ export async function createItem(ctx: PersonContext): Promise<Response> {
   if (agent === undefined) return badRequest('invalid_agent');
   const teamId = body.teamId ?? null;
   if (teamId && !(await inTeamNow(env, person, teamId))) return forbidden('not_team_member');
-  let place = await placeOf(env, person.id, teamId);
+  let place = await placeOf(env, person, teamId);
   let folderId = body.folderId ?? null;
   if (folderId) {
     const folder = await getFolderRow(env, folderId);

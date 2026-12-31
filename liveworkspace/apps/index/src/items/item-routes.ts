@@ -181,7 +181,7 @@ async function tryUpdate(
   if (person && toTeam !== undefined && target !== from) {
     const refused = await mayMoveBetween(env, person, from, target);
     if (refused) return refused;
-    const place = await placeOf(env, person.id, target);
+    const place = await placeOf(env, person, target);
     ({ ownerId, teamId } = placedAfterMove(person.id, row, place, target === null));
     // Its folder was in the old scope.
     folderId = null;
@@ -475,7 +475,7 @@ async function copyItem(ctx: RouteContext, id: string): Promise<Response> {
   const own = access.via !== 'link';
   const now = Date.now();
   // In the space it is copied in, by whoever copies it; one still in the old form is its owner's, as all there is.
-  const { ownerId, teamId, scope } = await placeOf(env, person.id, own ? spaceIdOf(from) : null);
+  const { ownerId, teamId, scope } = await placeOf(env, person, own ? spaceIdOf(from) : null);
   const row: ItemRow = {
     ...from,
     id: crypto.randomUUID(),

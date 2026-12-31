@@ -84,7 +84,7 @@ export async function handleMigrationHandoff(
 
   // Made as POST /items makes one: the person's, at the top of their own space, in no team.
   const now = Date.now();
-  const place = await placeOf(env, person, null);
+  const place = await placeOf(env, { id: person }, null);
   const row: ItemRow = {
     id,
     app: target,

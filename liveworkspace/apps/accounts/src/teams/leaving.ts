@@ -16,6 +16,7 @@ import { aiKeyLeavingStep, teamAiKeyEvent } from '../ai-keys/notify.ts';
 import { billingLeavingStep } from '../billing-notice.ts';
 import { driveLeavingStep } from '../drive-leaving.ts';
 import type { Env } from '../env.ts';
+import { readOwnSpace } from './own-space.ts';
 import { type Actor, fail, ok, type Result } from './shared.ts';
 
 /** Who is going, from which spaces, and why: they left or were removed (`left`), or their account is closing. `actorId`
@@ -77,7 +78,9 @@ export async function spacesOf(db: D1Database, userId: string): Promise<string[]
     )
     .bind(userId)
     .all<{ id: string }>();
-  return [...new Set([myWorkId(userId), ...results.map((row) => row.id)])];
+  // A My Work nobody was added to has no row, until it is an ordinary space.
+  const mine = (await readOwnSpace(db, userId)) ? [] : [myWorkId(userId)];
+  return [...new Set([...mine, ...results.map((row) => row.id)])];
 }
 
 /** The statements for one team, in the batch that removes them, each only if they went (`gone`): an AI key they

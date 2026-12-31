@@ -32,6 +32,7 @@ import {
   UNEXPIRED,
 } from './reads.ts';
 import { isMyWorkOwner } from './my-work.ts';
+import { ownSpaceStatements, readOwnSpace } from './own-space.ts';
 import { memberLimitRefusal, type SpaceLimit, withoutPro } from './space-limit.ts';
 import { newDeclineToken } from './tokens.ts';
 import { deleteTeamRows } from './manage.ts';
@@ -301,7 +302,8 @@ export async function setMemberRole(
   const target = await openMember(db, teamId, memberId);
   if (!target) return fail(404, 'not_found');
   if (target.role === rawRole) return ok({ id: memberId, role: rawRole });
-  if (isMyWorkOwner(teamId, target.userId)) return fail(409, 'owner_of_my_work');
+  if (isMyWorkOwner({ id: teamId, madeForPerson: me.madeForPerson }, target.userId))
+    return fail(409, 'owner_of_my_work');
   // A team always keeps someone who can run it.
   if (
     target.status === 'joined' &&
@@ -355,7 +357,15 @@ export async function removeMember(
   memberId: string,
   now = Date.now(),
   stopBefore: StopBefore = NOTHING_TO_STOP,
-): Promise<Result<{ id: string; teamDeleted: boolean; removed: 'self' | 'invite' | 'member' }>> {
+): Promise<
+  Result<{
+    id: string;
+    teamDeleted: boolean;
+    removed: 'self' | 'invite' | 'member';
+    // Whoever was taken out of their own space, and so has a new one.
+    ownSpaceOf?: string;
+  }>
+> {
   const me = await getTeamAuthority(db, teamId, actor.id);
   if (!me) return fail(404, 'not_found');
   const self = me.memberId === memberId;
@@ -363,8 +373,14 @@ export async function removeMember(
   const target =
     (await openMember(db, teamId, memberId)) ?? (await declinedMember(db, teamId, memberId));
   if (!target) return fail(404, 'not_found');
-  // A My Work's owner is always in it: nobody removes them, and they can't leave.
-  if (isMyWorkOwner(teamId, target.userId)) return fail(409, 'owner_of_my_work');
+  // Until it is converted, a My Work's owner is always in it: nobody removes them, and they can't leave.
+  if (isMyWorkOwner({ id: teamId, madeForPerson: me.madeForPerson }, target.userId))
+    return fail(409, 'owner_of_my_work');
+  // Their own space can't be left yet (own-space.md "The mark"); an admin may still take them out of it.
+  const own =
+    target.status === 'joined' && target.userId ? await readOwnSpace(db, target.userId) : null;
+  const theirOwn = own?.space_id === teamId;
+  if (self && theirOwn) return fail(409, 'own_space');
   // Who went: the person themselves leaving, an invitation withdrawn, or a member removed.
   const removed = self ? 'self' : target.status === 'joined' ? 'member' : 'invite';
   // Asked once every check has passed, and once only.
@@ -385,6 +401,8 @@ export async function removeMember(
     // Only the last member leaving deletes the team. An organisation's admin outside it removing its one admin falls
     // to the last-admin refusal below: a removal never deletes a team (accounts.md "Teams").
     if (self && (joined?.n ?? 0) <= 1) {
+      // The last one in it leaving would delete it, and one made for a person can't be yet.
+      if (me.madeForPerson) return fail(409, 'made_for_person');
       const stopped = await stop();
       if (!stopped.ok) return stopped;
       const [, deleted] = await db.batch(deleteTeamRows(db, teamId, now, memberId, actor.id));
@@ -414,6 +432,14 @@ export async function removeMember(
       )
       .bind(teamId, now, memberId, target.status),
     ...theirs,
+    // Nobody is ever without a space of their own: taken out of theirs, they get a new, empty one with it.
+    ...(theirOwn
+      ? ownSpaceStatements(db, target.userId!, crypto.randomUUID(), {
+          now,
+          readyAt: now,
+          guard: gone,
+        })
+      : []),
     // A member removed, or leaving; an invitation withdrawn or a refusal cleared is no news.
     ...(target.status === 'joined'
       ? [
@@ -447,7 +473,12 @@ export async function removeMember(
     return fail(409, 'last_admin');
   }
   await stopped.value();
-  return ok({ id: memberId, teamDeleted: false, removed });
+  return ok({
+    id: memberId,
+    teamDeleted: false,
+    removed,
+    ...(theirOwn ? { ownSpaceOf: target.userId! } : {}),
+  });
 }
 
 // The invited person's yes or no. Only an account whose verified address is the one invited may
@@ -597,12 +628,20 @@ export async function leaveAllTeams(
   const { results } = await db
     .prepare(
       `SELECT m.id, m.teamId, m.role,
+              (SELECT t.madeForPerson FROM team t WHERE t.id = m.teamId) AS made,
               (SELECT COUNT(*) FROM team_member c WHERE c.teamId = m.teamId AND c.status = 'joined') AS joined,
               (SELECT COUNT(*) FROM team_member c WHERE c.teamId = m.teamId AND c.status = 'joined' AND c.role = 'admin') AS admins
        FROM team_member m WHERE m.userId = ? AND m.status = 'joined'`,
     )
     .bind(userId)
-    .all<{ id: string; teamId: string; role: TeamRole; joined: number; admins: number }>();
+    .all<{
+      id: string;
+      teamId: string;
+      role: TeamRole;
+      made: number;
+      joined: number;
+      admins: number;
+    }>();
   // Every team AI key the account set, and its choice in every team's work, go with it (leaving.ts).
   const statements: D1PreparedStatement[] = [
     ...leavingEveryTeamStatements(db, userId),
@@ -612,8 +651,8 @@ export async function leaveAllTeams(
   // Each team it ran alone, with its delete's place in the batch.
   const alone: { teamId: string; at: number }[] = [];
   for (const row of results) {
-    // Its own My Work ends with it, whoever is in it, and never passes to them: the work was always its owner's.
-    if (isMyWorkOwner(row.teamId, userId)) {
+    // Not converted, its My Work ends with it, whoever is in it, and never passes to them: the work was always its owner's.
+    if (isMyWorkOwner({ id: row.teamId, madeForPerson: row.made === 1 }, userId)) {
       statements.push(...deleteTeamRows(db, row.teamId, now));
       continue;
     }
@@ -663,6 +702,9 @@ export async function leaveAllTeams(
     db
       .prepare('UPDATE team_member SET invitedBy = ? WHERE invitedBy = ?')
       .bind(ANONYMISED_PERSON, userId),
+    // Which space was their own is nothing once they have gone.
+    db.prepare('DELETE FROM own_space WHERE person_id = ?').bind(userId),
+    db.prepare('DELETE FROM own_space_job WHERE person_id = ?').bind(userId),
   );
   const written = await db.batch([...statements, ...alongside(alone.map((team) => team.teamId))]);
   return alone.filter(({ at }) => written[at]?.meta.changes).map((team) => team.teamId);

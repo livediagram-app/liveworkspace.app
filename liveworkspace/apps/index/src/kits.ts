@@ -55,7 +55,7 @@ async function ownFolder(env: Env, person: Person, id: string): Promise<FolderRo
 // A new folder at the top of the person's My Work, as POST /folders makes one.
 async function newFolder(env: Env, person: Person, name: string): Promise<FolderRow> {
   const now = Date.now();
-  const place = await placeOf(env, person.id, null);
+  const place = await placeOf(env, person, null);
   const row: FolderRow = {
     id: crypto.randomUUID(),
     name,

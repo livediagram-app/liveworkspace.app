@@ -2,6 +2,7 @@
 
 import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { profilePictureOf } from '@liveworkspace/sites/picture';
+import { IS_OWN } from './own-space.ts';
 import { INVITATION_TTL_MS, MAX_TEAMS_PER_ACCOUNT, type TeamRole } from './shared.ts';
 
 // One of the first few members a team's card shows, admins first, then longest-standing.
@@ -33,7 +34,7 @@ export interface MyTeam {
   memberCount: number;
   // Invitations still waiting.
   invitedCount: number;
-  // Someone else's My Work (accounts.md "Sharing My Work"): whose. Absent for any other space.
+  // Someone else's My Work not converted yet (accounts.md "Sharing My Work"): whose. Absent for any other space.
   myWorkOf?: { id: string; name: string | null };
   members: MemberPreview[];
 }
@@ -46,6 +47,7 @@ interface MyTeamRow {
   role: TeamRole;
   memberCount: number;
   invitedCount: number;
+  madeForPerson: number;
   ownerName: string | null;
   memberId: string | null;
   memberName: string | null;
@@ -54,17 +56,24 @@ interface MyTeamRow {
   memberPicture: string | null;
 }
 
-// The teams an account has joined (its own shared My Work aside: `myWorkOf`), by name, each with its counts and first few members: one
+// The teams an account has joined (its own space aside, unless `own` asks for that one alone), by name, each with its counts and first few members: one
 // statement however many teams (up to 50), so the list page needs no request per team. The members
 // are ranked per team by a window function and cut to LIST_PREVIEW_MEMBERS; a team's rows come back
 // together, in rank order.
-export async function listMyTeams(db: D1Database, userId: string): Promise<MyTeam[]> {
+export async function listMyTeams(
+  db: D1Database,
+  userId: string,
+  { own = false }: { own?: boolean } = {},
+): Promise<MyTeam[]> {
+  const which = own
+    ? 't.id = (SELECT space_id FROM own_space WHERE person_id = m.userId)'
+    : `NOT ${IS_OWN('t', 'm.userId')}`;
   const { results } = await db
     .prepare(
       `WITH mine AS (
-         SELECT t.id, t.name, t.organisationId, COALESCE(o.name, t.organisation) AS organisation, m.role
+         SELECT t.id, t.name, t.organisationId, t.madeForPerson, COALESCE(o.name, t.organisation) AS organisation, m.role
          FROM team t JOIN team_member m ON m.teamId = t.id LEFT JOIN organisation o ON o.id = t.organisationId
-         WHERE m.userId = ? AND m.status = 'joined' AND t.deletedAt IS NULL AND t.id <> 'my_' || m.userId
+         WHERE m.userId = ? AND m.status = 'joined' AND t.deletedAt IS NULL AND ${which}
        ),
        counts AS (
          SELECT c.teamId,
@@ -83,10 +92,10 @@ export async function listMyTeams(db: D1Database, userId: string): Promise<MyTea
          LEFT JOIN profile p ON p.owner_id = c.userId
          WHERE c.status = 'joined'
        )
-       SELECT mine.id, mine.name, mine.organisation, mine.organisationId, mine.role,
+       SELECT mine.id, mine.name, mine.organisation, mine.organisationId, mine.madeForPerson, mine.role,
               COALESCE(counts.memberCount, 0) AS memberCount,
               COALESCE(counts.invitedCount, 0) AS invitedCount,
-              CASE WHEN substr(mine.id, 1, 3) = 'my_' THEN (
+              CASE WHEN substr(mine.id, 1, 3) = 'my_' AND mine.madeForPerson = 0 THEN (
                 SELECT COALESCE(NULLIF(op.name, ''), NULLIF(ou.name, '')) FROM "user" ou
                 LEFT JOIN profile op ON op.owner_id = ou.id WHERE ou.id = substr(mine.id, 4)) END AS ownerName,
               r.id AS memberId, r.name AS memberName, r.email AS memberEmail, r.role AS memberRole,
@@ -110,7 +119,7 @@ export async function listMyTeams(db: D1Database, userId: string): Promise<MyTea
         role: row.role,
         memberCount: row.memberCount,
         invitedCount: row.invitedCount,
-        ...(myWorkOwner(row.id)
+        ...(myWorkOwner(row.id) && !row.madeForPerson
           ? { myWorkOf: { id: myWorkOwner(row.id)!, name: row.ownerName } }
           : {}),
         members: [],
@@ -136,12 +145,14 @@ interface TeamClaim {
   role: TeamRole;
   // A team the account reaches only as its organisation's admin (organisations.md "Entering a team you are not in").
   via?: 'organisation';
+  // The account's own space (own-space.ts), over and above the most it may be in.
+  own?: true;
 }
 
 // Teams entered as an organisation's admin, at most this many in one answer: an organisation's own cap.
 export const MAX_ENTERED_TEAMS = 200;
 
-// What the apps' access tokens carry: every team the account is in (someone else's My Work among them, never its own), so an app can tell from the token
+// What the apps' access tokens carry: every team the account is in, its own space first (its My Work not at all until it is one), so an app can tell from the token
 // alone when its copy of the account's teams is out of date (liveworkspace/docs/specs/003-accounts/accounts.md).
 // With `entered` (the "now" answers the index and the apps ask on a miss, never a minted token, which stays small),
 // also every team of the organisations the account runs that it is not in, as an admin, `via: 'organisation'`.
@@ -151,18 +162,23 @@ export async function teamsClaim(
   options: { entered?: boolean } = {},
 ): Promise<TeamClaim[]> {
   // A team they are in as a member, in an organisation they run, is theirs to run as an admin.
-  const { results: joined } = await db
+  const { results: rows } = await db
     .prepare(
       `SELECT t.id, t.name,
               CASE WHEN m.role = 'admin' OR EXISTS (SELECT 1 FROM organisation_admin a
                 WHERE a.organisationId = t.organisationId AND a.userId = m.userId) THEN 'admin' ELSE 'member' END
-              AS role
+              AS role, o.person_id IS NOT NULL AS own
        FROM team t JOIN team_member m ON m.teamId = t.id
-       WHERE m.userId = ? AND m.status = 'joined' AND t.deletedAt IS NULL AND t.id <> 'my_' || m.userId
-       ORDER BY t.id LIMIT ?`,
+       LEFT JOIN own_space o ON o.person_id = m.userId AND o.space_id = t.id
+       WHERE m.userId = ? AND m.status = 'joined' AND t.deletedAt IS NULL
+         AND (o.person_id IS NOT NULL OR NOT ${IS_OWN('t', 'm.userId')})
+       ORDER BY own DESC, t.id LIMIT ?`,
     )
-    .bind(userId, MAX_TEAMS_PER_ACCOUNT)
-    .all<TeamClaim>();
+    .bind(userId, MAX_TEAMS_PER_ACCOUNT + 1)
+    .all<Omit<TeamClaim, 'own'> & { own: number }>();
+  const joined = rows
+    .slice(0, rows[0]?.own ? MAX_TEAMS_PER_ACCOUNT + 1 : MAX_TEAMS_PER_ACCOUNT)
+    .map(({ own, ...team }): TeamClaim => (own ? { ...team, own: true } : team));
   if (!options.entered) return joined;
   const { results: entered } = await db
     .prepare(
@@ -232,6 +248,8 @@ export interface TeamAuthority {
   teamName: string;
   organisation: string | null;
   organisationId: string | null;
+  // Made for a person (own-space.ts): in no organisation, and not to be deleted yet.
+  madeForPerson: boolean;
   via: 'team' | 'organisation';
 }
 
@@ -243,7 +261,7 @@ export async function getTeamAuthority(
   const row = await db
     .prepare(
       `SELECT t.name AS teamName, COALESCE(o.name, t.organisation) AS organisation, t.organisationId,
-              m.id AS memberId, m.role,
+              t.madeForPerson, m.id AS memberId, m.role,
               EXISTS (SELECT 1 FROM organisation_admin a WHERE a.organisationId = t.organisationId
                       AND a.userId = ?2) AS orgAdmin
        FROM team t LEFT JOIN organisation o ON o.id = t.organisationId
@@ -255,6 +273,7 @@ export async function getTeamAuthority(
       teamName: string;
       organisation: string | null;
       organisationId: string | null;
+      madeForPerson: number;
       memberId: string | null;
       role: TeamRole | null;
       orgAdmin: number;
@@ -264,6 +283,7 @@ export async function getTeamAuthority(
     teamName: row.teamName,
     organisation: row.organisation,
     organisationId: row.organisationId,
+    madeForPerson: row.madeForPerson === 1,
   };
   if (row.memberId && row.role) {
     return {
@@ -293,10 +313,10 @@ export async function getMembership(
 
 // The teams an account (the one `?`) is in, as SQL: the caps are read before a write for its answer, and again inside
 // the write, so requests racing past the first read can't together go over (MAX_TEAMS_PER_ACCOUNT, and the space's
-// member limit, space-limit.ts). Their own shared My Work is not one of them.
+// member limit, space-limit.ts). Their own space is not one of them.
 export const JOINED_TEAMS = `(SELECT COUNT(*) FROM team_member jm JOIN team jt ON jt.id = jm.teamId
   WHERE jm.userId = ? AND jm.status = 'joined' AND jt.deletedAt IS NULL
-    AND jt.id <> 'my_' || jm.userId)`;
+    AND NOT ${IS_OWN('jt', 'jm.userId')})`;
 // A team's (the one `?`) joined rows, and its open ones: invited or joined.
 export const JOINED_MEMBERS = `(SELECT COUNT(*) FROM team_member om WHERE om.teamId = ? AND om.status = 'joined')`;
 export const OPEN_MEMBERS = `(SELECT COUNT(*) FROM team_member om WHERE om.teamId = ? AND om.status IN ('invited', 'joined'))`;

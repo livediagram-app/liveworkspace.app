@@ -3,9 +3,7 @@
 // asks only when Free's own limit would refuse someone, so an ordinary invite asks nothing. Out of reach, a space at
 // Free's limit takes nobody until it can be asked: never a guess either way.
 
-import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import {
-  personScope,
   SUBSCRIPTION_API_URL,
   SUBSCRIPTION_APP_HEADER,
   subscriptionClientOf,
@@ -68,8 +66,7 @@ export function spaceLimitOf(
     if (!client.enabled) return MEMBERS_WITHOUT_PRO;
     const free = TIER_LIMITS.free.spaceMembers ?? NO_MEMBER_LIMIT;
     if (people < free) return free;
-    const account = myWorkOwner(teamId);
-    const owner = account ? personScope(account) : teamScope(teamId);
+    const owner = teamScope(teamId);
     const read = async () => {
       const entitlement = await client.confirmedEntitlement(owner);
       if (entitlement === 'unknown') return 'unknown' as const;
@@ -80,7 +77,7 @@ export function spaceLimitOf(
     // About to be refused: asked again past what is remembered, so a space that went Pro a moment ago is Pro here too.
     client.forget(owner);
     const now = await read();
-    if (now === 'unknown' || people < now || account) return now;
+    if (now === 'unknown' || people < now) return now;
     const row = await env.AUTH_DB.prepare('SELECT organisationId FROM team WHERE id = ?')
       .bind(teamId)
       .first<{ organisationId: string | null }>();

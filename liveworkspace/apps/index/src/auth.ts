@@ -215,8 +215,8 @@ async function delegatedPersonOf(
 }
 
 // An account a service acts for, with its own space as the index has it: the service may know nothing of it, and what
-// the person has there is theirs all the same. Accounts moves it here before anyone is taken out of one (own-spaces.ts
-// pointOwnSpace), so it never names a space they have left.
+// the person has there is theirs all the same. Someone taken out of theirs is moved to their new one as accounts tells us,
+// at once, and from its cron within 15 minutes if that call is lost: as long as a token minted before may go on.
 async function withOwn(env: Env, personId: string): Promise<Pick<Person, 'id' | 'kind' | 'own'>> {
   const held = await ownSpaceRow(env, personId);
   return { id: personId, kind: 'account', ...(held ? { own: held.space_id } : {}) };

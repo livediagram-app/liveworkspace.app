@@ -350,6 +350,13 @@ describe('someone taken out of the space made for them', () => {
     expect(rowOf(made.live)).toMatchObject({ team_id: SPACE });
   });
 
+  it('never leaves what she makes next in it, though the index has not heard yet', async () => {
+    await convert();
+    const item = await makeItem((await adaWith(NEXT, [])).auth, {});
+    expect(rowOf(item.id)).toMatchObject({ team_id: NEXT });
+    expect((await ask(bea, `/items/${item.id}`)).status).toBe(404);
+  });
+
   it('is out of it at once even when it had not been converted yet', async () => {
     const made = await fill();
     await own('point', NEXT);

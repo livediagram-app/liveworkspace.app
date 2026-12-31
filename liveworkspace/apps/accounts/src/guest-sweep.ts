@@ -7,6 +7,7 @@
 // queued in pending_purges, which the 15-minute cron sends to the index (index-purge.ts) to delete every
 // item the guest owns, as a closed account's are.
 import { GUEST_ID } from './ids.ts';
+import { endGuestSpaces, guestSpaceStatements, SWITCH_ON } from './teams/own-space.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 // Longer than any guest token's life (a year at most) and the longest a browser keeps the cookie without a visit.
@@ -19,7 +20,7 @@ export const GUEST_SWEEP_LIMIT = 500;
 // write a day at most.
 export async function noteGuestSeen(db: D1Database, guestId: string, now = Date.now()) {
   if (!GUEST_ID.test(guestId)) return;
-  await db
+  const { meta } = await db
     .prepare(
       `INSERT INTO guest_seen (guest_id, seen_at) VALUES (?1, ?2)
        ON CONFLICT (guest_id) DO UPDATE SET seen_at = excluded.seen_at
@@ -27,6 +28,9 @@ export async function noteGuestSeen(db: D1Database, guestId: string, now = Date.
     )
     .bind(guestId, now, DAY_MS)
     .run();
+  // Seen for the first time today: their space with it, while guests get one.
+  if (meta.changes > 0)
+    await db.batch(guestSpaceStatements(db, guestId, now, { sql: SWITCH_ON('guests'), args: [] }));
 }
 
 // Deletes what is kept against guest ids unseen for GUEST_IDLE_MS, up to GUEST_SWEEP_LIMIT of them.
@@ -41,14 +45,16 @@ export async function sweepIdleGuests(db: D1Database, now = Date.now()): Promise
   // Checked again in each delete, so a guest seen between the read and the batch keeps everything.
   const idle = `IN (SELECT guest_id FROM guest_seen WHERE guest_id IN (SELECT value FROM json_each(?)) AND seen_at < ?)`;
   await db.batch([
-    // First, while guest_seen still names them. A guest has no teams; a request already queued is kept.
+    // First, while guest_seen still names them, with the space their work is in (teams/own-space.ts); a request already
+    // queued is kept.
     db
       .prepare(
         `INSERT INTO pending_purges (userId, teamIds, createdAt)
-         SELECT guest_id, '[]', ? FROM guest_seen WHERE guest_id ${idle}
+         SELECT guest_id, json_array('my_' || guest_id), ? FROM guest_seen WHERE guest_id ${idle}
          ON CONFLICT (userId) DO NOTHING`,
       )
       .bind(now, ids, cutoff),
+    ...endGuestSpaces(db, idle, [ids, cutoff]),
     db.prepare(`DELETE FROM settings WHERE owner_id ${idle}`).bind(ids, cutoff),
     db.prepare(`DELETE FROM profile WHERE owner_id ${idle}`).bind(ids, cutoff),
     db.prepare(`DELETE FROM guest_seen WHERE guest_id ${idle}`).bind(ids, cutoff),
