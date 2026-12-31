@@ -11164,6 +11164,9 @@ importers:
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../model-core
+      '@liveworkspace/vitest-config':
+        specifier: workspace:^
+        version: link:../vitest-config
       '@liveworkspace/workbench':
         specifier: workspace:*
         version: link:../workbench
