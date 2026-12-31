@@ -179,6 +179,13 @@ describe('the summary email', () => {
     for (const secret of ['Thinking of leaving', 'tough', 'A long month', 'Workload'])
       expect(JSON.stringify(sent).toLowerCase()).not.toContain(secret.toLowerCase());
   });
+  it('is not sent for a catchup an assistant finished', async () => {
+    const w = world();
+    await setUp(w);
+    await w.send('POST', 'records', { record: CATCHUP }, { ...caller('owner'), agent: 'Claude' });
+    await w.wake();
+    expect(w.toPriya()).toEqual([]);
+  });
   it('is never sent without a rule, for a draft, twice, or without an address', async () => {
     const none = world();
     await none.send('POST', 'records', { record: CATCHUP });

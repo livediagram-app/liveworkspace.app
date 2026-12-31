@@ -6,8 +6,8 @@ import { steadyCopy } from '@liveworkspace/workbench/lib/offline/steady-copy';
 import { writeFile } from '@livepeople/people';
 import { API_BASE, ApiError, apiDelete, apiFetch, apiHeaders } from '../api/core';
 import { createPerson, type Who } from '../person/client';
-import { fileOf, keepFile, readKept, removeKept } from './kept';
-import { MemoryPerson } from '@livepeople/person-file';
+import { keepFile, readKept, removeKept } from './kept';
+import { fileOf, MemoryPerson } from '@livepeople/person-file';
 
 class StillChangingError extends Error {
   constructor() {

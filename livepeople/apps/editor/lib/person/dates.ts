@@ -1,3 +1,7 @@
+import { dayWithYear, shortDay } from '@livepeople/people';
+
+export { dayWithYear, MONTHS, shortDay, shortMonth } from '@livepeople/people';
+
 // Days as people read them. A day is 'YYYY-MM-DD' and belongs to no time zone, so each is formatted in UTC.
 const at = (day: string) => new Date(`${day}T00:00:00Z`);
 const format = (options: Intl.DateTimeFormatOptions) => {
@@ -5,17 +9,11 @@ const format = (options: Intl.DateTimeFormatOptions) => {
   return (day: string) => made.format(at(day)).replace(',', '');
 };
 
-/** 8 Jan */ export const shortDay = (day: string) => `${Number(day.slice(8))} ${shortMonth(day)}`;
 /** 8 January */ export const longDay = format({ day: 'numeric', month: 'long' });
 /** Thursday 17 December */
 export const fullDay = format({ weekday: 'long', day: 'numeric', month: 'long' });
-/** 17 Dec 2026 */
-export const dayWithYear = (day: string) => `${shortDay(day)} ${day.slice(0, 4)}`;
 /** March 2025 */ export const monthAndYear = format({ month: 'long', year: 'numeric' });
 /** December */ export const monthName = format({ month: 'long' });
-// Three letters each: a browser's own short names differ ("Sept").
-export const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
-/** Dec */ export const shortMonth = (day: string) => MONTHS[Number(day.slice(5, 7)) - 1] ?? '';
 
 /** Today where the reader is. */
 export function today(now = new Date()): string {

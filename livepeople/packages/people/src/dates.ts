@@ -25,3 +25,14 @@ export function addMonths(day: string, months: number): string {
   date.setUTCDate(Math.min(wanted, last));
   return dayOf(date.getTime());
 }
+
+// ---------- As people read them ----------
+
+/** 8 Jan */
+export const shortDay = (day: string): string => `${Number(day.slice(8))} ${shortMonth(day)}`;
+/** 17 Dec 2026 */
+export const dayWithYear = (day: string): string => `${shortDay(day)} ${day.slice(0, 4)}`;
+// Three letters each: a runtime's own short names differ ("Sept").
+export const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+/** Dec */
+export const shortMonth = (day: string): string => MONTHS[Number(day.slice(5, 7)) - 1] ?? '';

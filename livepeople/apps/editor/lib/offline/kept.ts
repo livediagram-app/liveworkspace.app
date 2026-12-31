@@ -1,6 +1,5 @@
 // The people kept in this browser alone (livepeople/docs/specs/007-editor/offline.md). Each record holds one person's file, and
 // the rules asked of it are the server's own (@livepeople/person-file).
-import type { PersonDTO } from '@livepeople/api-schema';
 import { actionsOf, type PersonFile } from '@livepeople/people';
 import {
   keptPerson,
@@ -131,21 +130,6 @@ export async function askKept(
   if (after) list.note(id, listed(after));
   return answer;
 }
-
-/** Someone's file, from what the server sent. */
-export const fileOf = (person: PersonDTO): PersonFile => ({
-  name: person.name,
-  details: person.details,
-  records: person.records.map(({ id, addedAt, addedBy, record }) => ({
-    id,
-    addedAt,
-    addedBy,
-    record,
-  })),
-  reviews: person.reviews.map(({ version: _, ...review }) => review),
-  reminders: person.reminders,
-  files: person.files,
-});
 
 /** The Inbox's rows for actions assigned to whoever is signed in, on people kept here. */
 export async function inboxRows(account: string): Promise<InboxLocalRows> {

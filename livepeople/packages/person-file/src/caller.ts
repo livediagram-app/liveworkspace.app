@@ -23,6 +23,8 @@ export const refuse = (status: number, error: string, more: object = {}): Answer
 /** The same answer for no such person and for one they can't open, so a guess learns nothing. */
 export const NOT_FOUND = refuse(404, 'not_found');
 export const FORBIDDEN = refuse(403, 'forbidden');
+/** What an assistant asks for that only a human may do. */
+export const NEEDS_A_PERSON = refuse(403, 'needs_a_person');
 
 /** Null to go on, or the refusal. */
 export function gate(caller: Caller, doing: Doing, about = { mine: false }): Answer | null {

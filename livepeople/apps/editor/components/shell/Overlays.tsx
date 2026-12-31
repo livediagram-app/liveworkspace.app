@@ -12,7 +12,7 @@ import { useCallback, useEffect, useId, type ReactNode } from 'react';
 import { useOfflineMoves } from '@/hooks/persistence/useOfflineMoves';
 import { API_BASE, apiFetch, apiHeaders } from '@/lib/api/core';
 import { moveFailure } from '@/lib/offline/move';
-import { PERSON_FILE, personFile, timelineText } from '@/lib/person/export';
+import { PERSON_FILE, personFile, timelineText } from '@livepeople/person-file';
 import { track } from '@/lib/telemetry';
 import { ActionsDialog } from '../person/ActionsDialog';
 import { Press, Quiet } from '../person/bits';

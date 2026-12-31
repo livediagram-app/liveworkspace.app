@@ -88,6 +88,7 @@ const emailSummary = defineAction({
   },
   defaults: () => ({ kind: SUMMARY_STEP }),
   words: () => [{ chip: 'Email Them a Summary' }],
+  needsPerson: true,
   would: () => 'Would email this person a summary of the catchup',
 });
 

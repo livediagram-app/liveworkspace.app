@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { IndexError } from '@liveworkspace/index-client';
 import { holdRoomState } from '@liveworkspace/automations/testing/room-world';
-import { newDetails, writeFile } from '@livepeople/people';
+import { newDetails, writeFile, type PersonFile } from '@livepeople/people';
 import { CATCHUP, OWNER, PAT, roomState } from './person/testing';
 import type { Env } from './types';
 
@@ -406,6 +406,27 @@ describe('a token', () => {
       name: 'Olive Owner',
       agent: expect.stringContaining('Claude'),
     });
+  });
+  it('can’t share a person, bring in parts marked to share, or set up the summary email', async () => {
+    const token = `${TOKEN}FULL`;
+    expect(await send(token, 'POST', 'persons/p1/share', { role: 'view' })).toMatchObject({
+      status: 403,
+      body: { error: 'needs_a_person' },
+    });
+    const mine = await send('owner', 'GET', 'persons/p1');
+    const file = writeFile({ ...(mine.body as unknown as PersonFile) });
+    const made = await send(token, 'POST', 'persons', { id: 'p2', file });
+    expect(made.status).toBe(201);
+    expect(JSON.stringify(made.body)).not.toContain('"shared":true');
+    const rule = await send(token, 'POST', 'persons/p1/automations', {
+      name: 'R',
+      on: true,
+      timeZone: 'UTC',
+      conditions: [],
+      trigger: { kind: 'catchup_finished' },
+      steps: [{ kind: 'email_summary' }],
+    });
+    expect(rule).toMatchObject({ status: 403, body: { error: 'automation_needs_a_person' } });
   });
   it('that only reads can’t write', async () => {
     expect((await send(`${TOKEN}READ`, 'GET', 'persons/p1')).status).toBe(200);

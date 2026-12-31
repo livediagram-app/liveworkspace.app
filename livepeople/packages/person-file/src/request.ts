@@ -22,7 +22,16 @@ import {
   type ReviewStatus,
 } from '@livepeople/people';
 import { limitReached } from '@liveworkspace/subscription';
-import { answer, FORBIDDEN, gate, NOT_FOUND, refuse, type Answer, type Caller } from './caller';
+import {
+  answer,
+  FORBIDDEN,
+  gate,
+  NEEDS_A_PERSON,
+  NOT_FOUND,
+  refuse,
+  type Answer,
+  type Caller,
+} from './caller';
 import { FILE_BYTES_MAX, recordFor, type HeldRecord, type PersonRows, type Table } from './rows';
 
 /** `path` is what follows `/api/persons/<id>`. */
@@ -88,7 +97,10 @@ const changePerson: Route = ({ store, caller, body, context }) => {
   if (!name) return invalid('name');
   const read = readDetails(body.details ?? {});
   if (!read.ok) return invalid(read.why);
-  const { scale } = read.details;
+  const { scale, email } = read.details;
+  // Changing it would send the next summary somewhere its writer never saw.
+  const readdressed = email !== undefined && head.details.email && email !== head.details.email;
+  if (caller.agent !== null && readdressed) return NEEDS_A_PERSON;
   if (scale && !scaleAllowed(scale, head.details.scale, context.limits.ownScale))
     return refuse(402, 'scale_limit');
   store.saveHead(name, { ...head.details, ...read.details }, context.now);
@@ -110,7 +122,7 @@ function withHumanSharing(record: PersonRecord, held: PersonRecord | null, calle
 }
 
 /** The catchup that was planned has happened once one is finished on its day or after, so the rhythm decides again. */
-function usePlanned(store: PersonRows, record: PersonRecord, now: number) {
+function clearPlanned(store: PersonRows, record: PersonRecord, now: number) {
   const { name, details } = store.head()!;
   if (record.kind !== 'catchup' || record.draft || !details.planned) return;
   if (record.date >= details.planned.date) store.saveHead(name, { ...details, planned: null }, now);
@@ -138,7 +150,7 @@ const addRecord: Route = (asked) => {
     },
     context.now,
   );
-  usePlanned(store, read.record, context.now);
+  clearPlanned(store, read.record, context.now);
   return answer(201, recordFor(store.record(id)!, caller.id));
 };
 
@@ -162,7 +174,7 @@ const saveRecord: Route = (asked) => {
   if (!read.ok) return invalid(read.why);
   if (read.record.kind !== held.record.kind) return refuse(400, 'kind_fixed');
   store.saveRecord(id, withHumanSharing(read.record, held.record, caller), context.now);
-  usePlanned(store, read.record, context.now);
+  clearPlanned(store, read.record, context.now);
   return answer(200, recordFor(store.record(id)!, caller.id));
 };
 

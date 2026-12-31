@@ -403,6 +403,16 @@ export function requestSuite(testPerson: () => PersonRows) {
         addedBy: { name: 'Olive Owner', agent: 'Claude' },
       });
     });
+    it('may give someone an address who has none, and never changes the one the summary goes to', () => {
+      const store = testPerson();
+      const address = (email: string | null) =>
+        ask(store, 'edit', 'PATCH', '', { details: { email } }, { agent: 'Claude' });
+      expect(address('priya@example.com').status).toBe(200);
+      expect(address('priya@example.com').status).toBe(200);
+      for (const other of ['else@example.com', null])
+        expect(address(other)).toMatchObject({ status: 403, body: { error: 'needs_a_person' } });
+      expect(store.head()!.details.email).toBe('priya@example.com');
+    });
     it('never marks a part to share, new or old, and never unmarks one', () => {
       const f = filled();
       const marked = { ...CATCHUP, parts: CATCHUP.parts.map((p) => ({ ...p, shared: !p.shared })) };

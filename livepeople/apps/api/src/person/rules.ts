@@ -51,6 +51,8 @@ const emailTheSummary =
   ): ItemActionRunner =>
   async (_step, { event, outline, now }) => {
     if (!mailer) return failed('Email isn’t set up here');
+    if (event.role === 'agent')
+      return failed('An assistant finished this catchup, and only a person sends a summary');
     const record = store.record(String(event.data?.record ?? ''))?.record;
     if (record?.kind !== 'catchup' || record.draft) return failed('The catchup is gone');
     const { email: to } = store.head()!.details;

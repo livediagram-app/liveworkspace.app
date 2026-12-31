@@ -1,7 +1,5 @@
-import { readFile } from '@livepeople/people';
 import { describe, expect, it } from 'vitest';
 import { matching } from '@/components/new/usePeople';
-import { personFile, timelineText } from './export';
 import { findRecords } from './find';
 import { action, catchup, entry, person } from './test-person';
 
@@ -23,26 +21,6 @@ describe('finding a record', () => {
     expect(findRecords(p, 'speaking launch')).toEqual([]);
     expect(findRecords(p, '  ')).toEqual([]);
     expect(findRecords(p, 'april')[0]?.kind).toBe('comment');
-  });
-});
-
-describe('a person as a file', () => {
-  it('opens again as it was', () => {
-    const back = readFile(personFile(p));
-    expect(back?.name).toBe(p.name);
-    expect(back?.records.map((r) => r.record)).toEqual(p.records.map((r) => r.record));
-  });
-  it('reads as a timeline that leaves nothing out', () => {
-    const text = timelineText(p);
-    for (const words of [
-      'Public speaking',
-      'Themes: Growth',
-      '- [ ] Book it (due 1 Jul 2026)',
-      'Good Performance',
-      'Themes: Leadership',
-      'Sharp question',
-    ])
-      expect(text).toContain(words);
   });
 });
 

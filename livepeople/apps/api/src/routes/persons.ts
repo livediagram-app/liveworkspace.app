@@ -1,6 +1,14 @@
 // `/api/persons` and `/api/actions` (livepeople/docs/specs/015-api/api.md). The index says who may open whom and is asked on
 // every request; the person's own object decides what that lets them do.
-import { actionsOf, isDay, readDetails, readFile, readName, type Level } from '@livepeople/people';
+import {
+  actionsOf,
+  isDay,
+  readDetails,
+  readFile,
+  readName,
+  type Level,
+  type StoredRecord,
+} from '@livepeople/people';
 import {
   AGENT_HEADER,
   CLIENT_HEADER,
@@ -30,6 +38,7 @@ import { profileOf } from '../accounts';
 import { INDEX_APP, indexService, type ItemGrant } from '../index-service';
 import {
   badRequest,
+  forbidden,
   json,
   noContent,
   notFound,
@@ -105,11 +114,24 @@ async function nameFor(ctx: RouteContext, id: string): Promise<string> {
   }
 }
 
+/** Only a human marks a part to share, so a file a token brings in comes with none marked. */
+const unshared = (stored: StoredRecord): StoredRecord =>
+  stored.record.kind === 'catchup'
+    ? {
+        ...stored,
+        record: {
+          ...stored.record,
+          parts: stored.record.parts.map((part) => ({ ...part, shared: false })),
+        },
+      }
+    : stored;
+
 async function createPerson(ctx: RouteContext, personId: string): Promise<Response> {
   const { env, request } = ctx;
   const body = await fieldsOf(request);
   const file = typeof body.file === 'string' ? readFile(body.file) : null;
   if (body.file !== undefined && !file) return badRequest('file');
+  if (file && ctx.token) file.records = file.records.map(unshared);
   const name = readName(body.name) ?? (body.name === undefined ? (file?.name ?? null) : null);
   if (!name) return badRequest('name');
   const details = readDetails(body.details ?? {});
@@ -177,6 +199,7 @@ function indexRoute(ctx: RouteContext, id: string): Promise<Response> | null {
       const { item } = await client.copyItem(id, title ? { title } : {}, shareAccessOf(request));
       return json(summaryOf(item), { status: 201 });
     });
+  if (segments[3] === 'share' && ctx.token) return Promise.resolve(forbidden('needs_a_person'));
   if (segments[3] === 'share')
     return withIndex(ctx, async (client) => {
       const body = await fieldsOf(request);
