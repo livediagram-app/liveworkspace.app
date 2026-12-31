@@ -10,7 +10,7 @@ import {
   type ItemKinds,
   type ItemPart,
 } from '../../item';
-import { queueEvent, queueApprovalGiven } from '../app/host';
+import { queueEvent, queueApprovalGiven, SOMEONE } from '../app/host';
 import { listRuns } from '../automation-log';
 import { ItemEngine } from './engine';
 import type { ItemRoomKit, StepOutcome } from './kit';
@@ -232,6 +232,21 @@ describe('a quiet stretch in a chain', () => {
     expect(w.cleared.count).toBe(2);
   });
 
+  it('stops at its own rule in a room that reaches no other app too', async () => {
+    const w = own({});
+    delete w.kit.crossApp;
+    const rule = w.rule({ trigger: { kind: 'went_live' }, steps: [clear] });
+    const cross = (by: string) => ({ id: 'c', hops: 1, rules: [by] });
+    const live = (id: string, by: string) =>
+      event({ id, kind: 'went_live', by: undefined, role: undefined, cross: cross(by) });
+    queueEvent({ AUTOMATIONS: w.engine }, live('mine', `livediagram:item-1:${rule.id}`));
+    await wake(w);
+    expect(w.cleared.count).toBe(0);
+    queueEvent({ AUTOMATIONS: w.engine }, live('other', 'livediagram:item-1:another'));
+    await wake(w);
+    expect(w.cleared.count).toBe(1);
+  });
+
   it('starts again when the app puts the run off, never ending one under way sooner', () => {
     const w = own({});
     const rule = w.rule({ trigger: { kind: 'shown' }, steps: [clear] });
@@ -242,6 +257,9 @@ describe('a quiet stretch in a chain', () => {
     deferSettle(w.engine, shown({ ruleId: rule.id }), NOW + 500);
     expect(due()).toEqual([NOW + 1000]);
     expect(w.engine.schedule.settleAt).toBe(NOW + 1000);
+    // A run that isn't a rule's own quiet stretch has none to put off.
+    deferSettle(w.engine, shown({}), NOW + 9000);
+    expect(due()).toEqual([NOW + 1000]);
   });
 });
 
@@ -298,5 +316,16 @@ describe('moments', () => {
       id: 'approval:ap1',
       by: { id: 'user_1', name: 'Ana' },
     });
+    // Someone whose name isn't known, or is blank, is still somebody in the run's words.
+    for (const [approvalId, approverName] of [
+      ['ap2', null],
+      ['ap3', '  '],
+    ] as const)
+      queueApprovalGiven({ AUTOMATIONS: w.engine }, { ...given, approvalId, approverName });
+    expect(
+      queued(w.sql)
+        .slice(1)
+        .map((e) => e.by?.name),
+    ).toEqual([SOMEONE.name, SOMEONE.name]);
   });
 });

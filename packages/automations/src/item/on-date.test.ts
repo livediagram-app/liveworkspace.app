@@ -49,7 +49,18 @@ describe('On a Date', () => {
     expect(def.words({ ...DAY, until }, names)).toEqual([
       { chip: 'On 14 Jan 2027 at 9:00 until 14 Feb 2027 at 9:00', trigger: true },
     ]);
+    // The Audit Trail says which of its two moments a run was.
+    const said = (t: AutomationOnDate, data?: object) =>
+      def.said(t, { id: 'e', kind: 'on_date', at: 0, ...(data ? { data } : {}) } as never, names);
+    const both = { ...DAY, until };
+    const end = def.momentData!(both, at('2027-02-14T09:00:00Z'), 'UTC');
+    expect(said(DAY)).toBe('Automation · On 14 Jan 2027 at 9:00');
+    expect(said(both)).toMatch(/^Automation · The start of 14 Jan 2027 at 9:00 until /);
+    expect(said(both, end)).toMatch(/^Automation · The end of 14 Jan 2027 at 9:00 until /);
     expect(def.personless).toBe(true);
+    // Only its moments start it, never something that happened.
+    expect(def.hears).toEqual([]);
+    expect(def.matches(DAY, { id: 'e', kind: 'edited', at: 0, by: null } as never)).toBe(false);
     expect(read(def.defaults())).toHaveProperty('body');
   });
 
@@ -91,6 +102,17 @@ describe('On a Date', () => {
 });
 
 describe('Approval Given', () => {
+  it('is left out where the app offers no approvals, and only it', () => {
+    const none = defineItemKinds({
+      itemWord: 'Space',
+      collab: false,
+      tabTemplates: false,
+      approvals: false,
+    });
+    expect(none.trigger('approval_given')).toBeUndefined();
+    expect(none.trigger('on_date')).toBeDefined();
+  });
+
   it('is every app’s, about the item and by whoever approved last', () => {
     for (const kinds of [plain, ends]) {
       const def = kinds.trigger('approval_given')!;

@@ -453,6 +453,17 @@ describe('the outline', () => {
     expect(after.names.connections!.get('w1')).toBe('Launch Channel');
     expect([...after.have.snapshot!]).toEqual(['s1', 's2']);
     expect(after.have.template).toBeUndefined();
+    expect(after).not.toHaveProperty('owned');
+    const owned = { section: [{ id: 's1', name: 'Hero' }] };
+    const own = buildOutline({
+      kinds: KINDS,
+      item: ITEM,
+      templates: [],
+      snapshots: { ...idle, ...asks },
+      connections: idle,
+      owned,
+    });
+    expect(own.owned).toBe(owned);
     expect(snapshotLabel({ name: '  ', createdAt: 0 })).toMatch(/^Snapshot of /);
   });
 

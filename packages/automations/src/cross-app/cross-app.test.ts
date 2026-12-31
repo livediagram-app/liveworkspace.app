@@ -211,6 +211,31 @@ describe('the kinds', () => {
   });
 });
 
+describe('Publish a Site', () => {
+  const def = crossAppActions().find((a) => a.kind === 'site_publish')!;
+  const site = { app: 'livesites', item: 'w1', title: 'Harbour & Hearth' };
+
+  it('reads a livesites site and no other app’s item', () => {
+    const step = { kind: 'site_publish', target: site };
+    expect(read([step])).toMatchObject({ body: { steps: [step] } });
+    expect(read([{ ...step, target: plan }])).not.toHaveProperty('body');
+    // Its starting step names no site yet, so it can't be saved as it is.
+    expect(def.defaults()).toEqual({
+      kind: 'site_publish',
+      target: { app: 'livesites', item: '', title: '' },
+    });
+    expect(read([def.defaults()])).not.toHaveProperty('body');
+  });
+
+  it('says what it would do, and a short name for the Audit Trail', () => {
+    const ctx = { names, fill: (t: string) => t } as never;
+    expect(def.would({ kind: 'site_publish', target: site }, ctx)).toBe(
+      'Would publish “Harbour & Hearth” with every change waiting on it',
+    );
+    expect(def.summary!({ kind: 'site_publish', target: site }, ctx)).toBe('Publish a Site');
+  });
+});
+
 describe('the chain', () => {
   it('reads what arrives with it, or nothing', () => {
     const chain = { id: 'c', hops: 1, rules: ['a'] };
@@ -280,6 +305,9 @@ describe('a step’s chip for an app whose sentence is its own', () => {
     expect(
       crossAppChip({ kind: 'doc_tab', target: t('livedocuments'), name: 'Notes' } as never),
     ).toBe('Add a Tab “Notes” to “Launch”');
+    expect(crossAppChip({ kind: 'site_publish', target: t('livesites') } as never)).toBe(
+      'Publish “Launch”',
+    );
     expect(
       crossAppChip({ kind: 'inbox_notice', to: [{ value: 'a' }, { value: 'b' }] } as never),
     ).toBe('Notify 2 People');
