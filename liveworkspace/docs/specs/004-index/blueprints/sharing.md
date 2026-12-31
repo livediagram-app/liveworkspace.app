@@ -17,6 +17,7 @@ Scope, by file:
 | `liveworkspace/apps/index/src/share-guesses.ts`    | `guessVisitorOf`, `guessRefusal`                                                                                              |
 | `liveworkspace/apps/index/src/notices.ts`          | `tellApp`, `firstVisitStatement`, `GET /app/people/:id/count`                                                                 |
 | `liveworkspace/apps/index/src/community-spaces.ts` | `accountsCommunitySpaces` (accounts' answer for teams, null when it can't say), `publicLinkOpens`, `GET /items/:id/community` |
+| `liveworkspace/apps/index/src/community-links.ts`  | `restoredLinkStatements` (a post's link, in the restore's batch), `POST /app/community/removed`: `handleCommunityRemoved`     |
 | `liveworkspace/apps/index/src/community-states.ts` | `POST /app/community/states`: `communityStatesOf`, where each Community post's item stands                                    |
 | `liveworkspace/apps/index/src/codec.ts`            | `generateShareCode`, `isShareCode`                                                                                            |
 

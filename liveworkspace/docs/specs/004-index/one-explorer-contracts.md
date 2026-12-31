@@ -930,7 +930,9 @@ level, tabId, expiry, expiresAt, createdAt, public}`. Managing them needs the ow
   item's share password, and while one is set it opens nothing (404), as if closed. On a team's item it opens nothing
   either while the team's organisation has Community publishing off, or accounts can't say. In a shared space a person's
   own `DELETE /share/:code` of one is 403 `community_link`, and `DELETE /items/:id/share` leaves it: the item's app
-  removes it with the post.
+  removes it with the post. Restoring an item from the Trash deletes it in the restore's own batch, and tells the app
+  (`/revoke`): the item's other links come back with it, a post never does
+  ([community.md](../007-community/community.md#what-lives-where)).
 - `GET /items/:id/community`: where the item and the caller stand for the Community, for the item's app to decide by
   ([community.md](../007-community/community.md#who-may-publish-edit-and-remove)): `{joined, admin, space, spaceName,
 organisation, organisationName, publishing, putAway}`, as accounts says now. Only for its owner or a member: a link's
@@ -1612,6 +1614,10 @@ logged and dropped; an email is best-effort. Types and helpers are in `@livework
   whatever team it is in, with `spaces: true`, `organisation` and `off` beside its state, and left out while accounts
   can't say. Two reads (`items` and `share_links` by primary key, each one `json_each` parameter),
   whatever the number asked; nothing is written. The app's `communityStates` makes the call.
+- `POST /app/community/removed`, with the app's key, `{code, by}`: `by`, the signed-in account the app's server verified,
+  took down the post that public link `code` opens, from My Shares. The link goes, with an `unshared` event in their name
+  (they may have left the space since) → `{removed}`: false, with nothing written, when the link has already gone, is not
+  a post's, or is another app's item's. The app's `communityPostRemoved` makes the call, best effort.
 - `POST <app>/api/internal/items/community-states`, with the app's `COMMUNITY_KEY` (and no other key): the same
   question, from the Community service, which holds that key but no index key. The app's door
   (`@liveworkspace/index-app` `handleInternalItems`, `communityKey` and the `communityStates` handler) checks the body

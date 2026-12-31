@@ -81,7 +81,8 @@ app's server asks and every menu and dialog reads from its answer:
 - **Edit the listing**: the person who published it, while they are in the space and publishing is on there. Nobody else,
   the space's admins included: it carries that person's name.
 - **Remove**: the person who published it, and the space's admins (a team's admins and its organisation's; a My Work's
-  owner). A post hidden after reports is final for everyone.
+  owner). In person, signed in, as for publishing: never through an API token (`401 sign_in_required`). A post hidden
+  after reports is final for everyone.
 
 **The post is in the name of the person who published it**, the **publisher**, with Share Anonymously on by default as
 ever. The publisher and the file's owner are two people: a team's file keeps the owner it had, and nothing about a post
@@ -501,6 +502,11 @@ published.
 
 **Restoring never republishes.** A document restored from the Trash, moved out of Archived, or handed back to its
 author comes back without a post: its author shares it to the Community again from the Share dialog, as a new post.
+From the moment it is back its old community link opens nothing: the index deletes the link in the batch that restores
+the document (archiving one deletes it at once, with every other link), so no app, room or lost call can leave it open.
+Undoing a delete straight away is a restore, and follows the same rule. A post the service has not yet heard was put
+away leaves on its next check, since its link is no longer the document's; until then the Community tab already offers
+the document as unpublished, and publishing it tells the service first, so it makes a new post on a new link.
 Only **closed** is undone by itself (clearing the share password lists the post again), since nothing was put away.
 
 While a post is gone, nothing it showed is reachable: the card image, the read-only viewer and Make a Copy all open
@@ -580,7 +586,8 @@ time; a key only speaks for its own app. These routes send no CORS headers.
 | `PUT /app/documents/<doc>`           | Publish (`create: true`), or save an Edit Listing                        |
 | `DELETE /app/documents/<doc>?owner=` | Remove From Community (its publisher; anyone with `&admin=1`, which the  |
 |                                      | app says of a space's admin; never a hidden post)                        |
-| `DELETE /app/posts/<post>?owner=`    | My Shares' Remove: its publisher's, whatever space the file is in        |
+| `DELETE /app/posts/<post>?owner=`    | My Shares' Remove: its publisher's, whatever space the file is in;       |
+|                                      | answers `{ shareCode }`, the post's link                                 |
 | `POST /app/sync`                     | `{ documents: [{ document, state }], gone: [...] }`, at most 500         |
 | `GET /app/hidden?since=<ms>`         | The posts hidden after reports since then, for the app to close links    |
 | `GET /app/mine?owner=&…`             | My Shares: the owner's posts and totals; passes on `X-Community-Key`     |
@@ -624,7 +631,8 @@ When the read back finds the service no longer holds the post (the document went
 it), the room **withdraws** it: its row's `sent_state` becomes `withdrawn`, which opens nothing (the link's doors
 answer 404, and the document's summary no longer counts it listed), and it removes the community link at the index.
 Once the index has let the link go (or says it is already gone) the row goes too; until then each check tries again.
-So a document restored from the Trash never reopens through its old community link. Every way a post leaves a document
+A document restored from the Trash never waits for this: its link went as it was restored ("Restoring never
+republishes"), and the room's withdraw finds it gone. Every way a post leaves a document
 that is still there ends the same way: Remove From Community, a new post in a previous one's place (which waits for the
 old link to go, and answers `503 index_unavailable` when it won't), and a document a team keeps after its publisher's
 account closed.
@@ -632,6 +640,14 @@ account closed.
 **The post's link** is an index share link of the file, so everyone who may share the file sees it in the Share dialog,
 as Community Post, with no Revoke there. In a shared space the index refuses to delete it for a person's own request
 (`403 community_link`), and Revoke All leaves it: it goes with the post, by the rule above.
+
+**Who the audit log names.** The space's audit log says a post was removed once, as its link goes, in the batch that
+deletes the link. Removed from the Share dialog or from My Shares, it names the person who did it, also when they have
+left the space: for My Shares the service removes the post first, then the app's server tells the index who
+(`POST /app/community/removed`, the app's key), which is always the account that server verified and never anything the
+request says. Should that call be lost, the post has gone all the same, and the room's next check removes the link,
+naming nobody. A post nobody asked to remove (its document put in the Trash or restored from it, the sweep, a closed
+account) names nobody. Archiving a document is said as its move to Archived alone.
 
 An answer about a post that was removed or published again while the index was asked changes nothing.
 

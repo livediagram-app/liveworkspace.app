@@ -152,6 +152,7 @@ is `{}`).
 | `/app/items/:id/{summary,events,collab/:tab,forms/:tab,forms/:tab/seen}`, `/app/forms/:code`, `/app/items/:id/forms/:tab/seen/:person` | PUT, GET                      | [inbox.md](inbox.md), [events.md](events.md) |
 | `/app/people/:id/count`                                                                                                                | GET                           | [sharing.md](sharing.md) (notices)           |
 | `/app/community/states`                                                                                                                | POST                          | [sharing.md](sharing.md)                     |
+| `/app/community/removed`                                                                                                               | POST                          | [sharing.md](sharing.md)                     |
 | `/app/item-scopes`                                                                                                                     | POST                          | this file (`item-scopes.ts`)                 |
 | `/app/items/:id/embed-scopes`                                                                                                          | POST                          | this file (`embed-scopes.ts`)                |
 | `/app/people/:id/drive`                                                                                                                | GET, PUT, DELETE              | this file                                    |
