@@ -27,8 +27,10 @@ use the `livedesign` skill for that.
 ## Filling it
 
 - Read it with `read_site` before changing it, then send the changes together in one `change_site` call.
+- Ask `list_site_layouts` what a kind's layouts hold before adding a section, rather than guessing from a name.
 - **Replace every word of sample text** with the person's real name, offer, prices, hours and address. Never invent a
-  fact, a review or a customer: leave the section out, or ask.
+  fact, a review or a customer: leave the section out, or ask. The answer's checks and
+  `read_site` name what is still sample; give a part as null to leave it out.
 - Say the most important thing first, in the visitor's words. Short sections, one idea each, and vary their layouts.
 - Real pictures make it theirs: use what the person gave you or `list_site_images` holds, add more with
   `upload_site_image`, and describe each for people who can't see it.
