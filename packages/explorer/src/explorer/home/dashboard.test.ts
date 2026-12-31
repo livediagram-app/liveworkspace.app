@@ -10,8 +10,10 @@ import {
 import { makeItem } from '../../test/fakeClient';
 import {
   activityOf,
+  addWidget,
   claimOrder,
   crossWidget,
+  hasTopRow,
   homeDashboard,
   moveId,
   moveWidget,
@@ -19,6 +21,7 @@ import {
   sameLayout,
   stepId,
   stepWidget,
+  stretchedIn,
   widgetOrder,
 } from './dashboard';
 
@@ -117,7 +120,7 @@ describe('homeDashboard', () => {
       pins: [],
       live,
       used,
-      layout: { main: ['used', 'recent'], side: ['live', 'inbox'] },
+      layout: { main: ['continue', 'used', 'recent'], side: ['pinned', 'live', 'inbox'] },
       beforeMax: 0,
       recentMax: 6,
     });
@@ -172,6 +175,80 @@ describe('homeDashboard', () => {
     ]);
   });
 
+  // Work Tracker 2086: one-explorer.md "Each item shows once" has these four cases as a table.
+  describe('each item once, whichever of Continue and Pinned are on Home and wherever they sit', () => {
+    const input = {
+      activity,
+      pins: [makeItem(1), makeItem(3)],
+      live: [liveOf(1), liveOf(4)],
+      used: [makeItem(3), makeItem(2), makeItem(1), makeItem(4)],
+      beforeMax: 0,
+      recentMax: 3,
+    };
+    const shownBy = (layout: HomeLayout) => {
+      const parts = homeDashboard({ ...input, layout });
+      const all = [
+        ...(parts.continueWith ? [parts.continueWith.item.id] : []),
+        ...ids(parts.pins),
+        ...parts.live.map((l) => l.item.id),
+        ...actIds(parts.recent),
+        ...ids(parts.used),
+      ];
+      expect(new Set(all).size).toBe(all.length);
+      return {
+        continue: parts.continueWith?.item.id ?? null,
+        pins: ids(parts.pins),
+        live: parts.live.map((l) => l.item.id),
+        recent: actIds(parts.recent),
+        used: ids(parts.used),
+      };
+    };
+
+    it('with both, the same in the top row, in the other columns and at the bottom', () => {
+      const both = shownBy(HOME_LAYOUT_DEFAULT);
+      expect(both).toEqual({
+        continue: 'item-2',
+        pins: ['item-1', 'item-3'],
+        live: ['item-4'],
+        recent: ['item-5', 'item-6', 'item-7'],
+        used: [],
+      });
+      expect(
+        shownBy({ main: ['pinned', 'recent'], side: ['inbox', 'live', 'used', 'continue'] }),
+      ).toEqual(both);
+    });
+
+    it('with Continue alone, a pinned item can be continued and the pins are free for the rest', () => {
+      expect(shownBy({ main: ['continue', 'recent'], side: ['inbox', 'live', 'used'] })).toEqual({
+        continue: 'item-1',
+        pins: [],
+        live: ['item-4'],
+        recent: ['item-2', 'item-3', 'item-5'],
+        used: [],
+      });
+    });
+
+    it('with Pinned alone, the latest is free for Recent', () => {
+      expect(shownBy({ main: ['recent'], side: ['pinned', 'inbox', 'live', 'used'] })).toEqual({
+        continue: null,
+        pins: ['item-1', 'item-3'],
+        live: ['item-4'],
+        recent: ['item-2', 'item-5', 'item-6'],
+        used: [],
+      });
+    });
+
+    it('with neither, everything falls to Live Now, Recent and Most Used', () => {
+      expect(shownBy({ main: ['used', 'recent'], side: ['inbox', 'live'] })).toEqual({
+        continue: null,
+        pins: [],
+        live: ['item-1', 'item-4'],
+        recent: ['item-5', 'item-6', 'item-7'],
+        used: ['item-3', 'item-2'],
+      });
+    });
+  });
+
   it('caps each widget at its size', () => {
     const parts = homeDashboard({
       activity,
@@ -221,6 +298,31 @@ describe('the layout’s moves', () => {
     expect(claimOrder(layout)).toEqual(['live', 'recent', 'inbox', 'used']);
     expect(claimOrder({ main: ['recent'], side: ['used'] })).toEqual(['recent', 'used']);
     expect(placeOf(layout, 'live')).toEqual({ column: 'side', index: 1, size: 3 });
+  });
+
+  it('knows the top row, which an added widget goes under and Continue or Pinned comes back to', () => {
+    expect(hasTopRow(HOME_LAYOUT_DEFAULT)).toBe(true);
+    expect(hasTopRow(layout)).toBe(false);
+    expect(hasTopRow(stepWidget(HOME_LAYOUT_DEFAULT, 'recent', -1))).toBe(false);
+    expect(addWidget(HOME_LAYOUT_DEFAULT, 'cards', false).side.slice(0, 2)).toEqual([
+      'pinned',
+      'cards',
+    ]);
+    expect(addWidget(HOME_LAYOUT_DEFAULT, 'cards', true).main).toEqual([
+      'continue',
+      'cards',
+      'recent',
+    ]);
+    expect(addWidget(addWidget(layout, 'pinned', true), 'continue', false)).toEqual(
+      HOME_LAYOUT_DEFAULT,
+    );
+  });
+
+  it('stretches a column’s last widget, or Recent where Continue or Pinned is last', () => {
+    expect(stretchedIn(['recent', 'live'])).toBe('live');
+    expect(stretchedIn(['recent', 'continue'])).toBe('recent');
+    expect(stretchedIn(['inbox', 'pinned'])).toBe('pinned');
+    expect(stretchedIn([])).toBeUndefined();
   });
 
   it('steps within a column, never past its ends', () => {

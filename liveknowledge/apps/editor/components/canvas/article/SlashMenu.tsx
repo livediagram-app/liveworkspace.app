@@ -293,7 +293,7 @@ export function SlashMenu({
         data-slash-menu={sheet ? 'sheet' : 'popover'}
         onMouseDown={(e) => e.preventDefault()}
         onPointerDown={(e) => e.stopPropagation()}
-        className={`fixed z-[var(--z-overlay)] flex overflow-hidden border border-slate-200/90 bg-white text-sm shadow-2xl shadow-slate-900/15 motion-reduce:animate-none dark:border-slate-700/80 dark:bg-slate-900 dark:shadow-slate-950/60 ${motion} ${
+        className={`fixed z-[var(--z-menu)] flex overflow-hidden border border-slate-200/90 bg-white text-sm shadow-2xl shadow-slate-900/15 motion-reduce:animate-none dark:border-slate-700/80 dark:bg-slate-900 dark:shadow-slate-950/60 ${motion} ${
           sheet ? 'flex-col rounded-2xl' : 'rounded-xl'
         }`}
         style={style}

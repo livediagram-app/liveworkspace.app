@@ -156,7 +156,7 @@ export function HintSurface({
       role="tooltip"
       data-hint={kind}
       {...(passThrough ? {} : surfaceProps)}
-      className={`${passThrough ? 'pointer-events-none' : 'pointer-events-auto'} fixed z-[var(--z-toast)] animate-fade-in motion-reduce:animate-none ${look.surface}`}
+      className={`${passThrough ? 'pointer-events-none' : 'pointer-events-auto'} fixed z-[var(--z-hint)] animate-fade-in motion-reduce:animate-none ${look.surface}`}
       style={
         layout
           ? { left: layout.left, top: layout.top }

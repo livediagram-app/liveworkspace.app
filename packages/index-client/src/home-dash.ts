@@ -31,14 +31,22 @@ export type LiveNowItem = {
   call: ItemPresence | null;
 };
 
-/** Home's four movable widgets (the dashboard under Continue and Pinned): always in the layout, somewhere. */
+/** The four widgets that are always in the layout, somewhere: they move, and are never removed. */
 export const HOME_WIDGETS = ['recent', 'inbox', 'live', 'used'] as const;
 export type HomeCoreWidgetId = (typeof HOME_WIDGETS)[number];
+
+/** Continue and Pinned (one-explorer.md "Edit layout", Work Tracker 2086): in the layout from the start, each once, and
+ *  the person may move or remove either. A layout says which are removed (`off`), so one saved before they were
+ *  widgets, which names neither, opens with both where they always were. */
+export const HOME_TOP_WIDGETS = ['continue', 'pinned'] as const;
+export type HomeTopWidgetId = (typeof HOME_TOP_WIDGETS)[number];
+export const isTopWidget = (value: unknown): value is HomeTopWidgetId =>
+  typeof value === 'string' && (HOME_TOP_WIDGETS as readonly string[]).includes(value);
 
 /** A widget the person added from Add Widget (one-explorer.md "Widgets you add"): My Cards, a folder's, or a
  *  knowledgebase's search, named by its folder or knowledgebase. Never in the layout until added. */
 export type HomeAddedWidgetId =
-  'cards' | HomeSpaceWidgetId | `folder:${string}` | `knowledge:${string}`;
+  HomeTopWidgetId | 'cards' | HomeSpaceWidgetId | `folder:${string}` | `knowledge:${string}`;
 
 /** A space Dashboard's widgets Home can show too, across every space the person is in (one-explorer.md "One set of
  *  widgets", owner 2026-12-12): one of each. */
@@ -59,8 +67,10 @@ export const isHomeSpaceWidget = (value: unknown): value is HomeSpaceWidgetId =>
   typeof value === 'string' && (HOME_SPACE_WIDGETS as readonly string[]).includes(value);
 export type HomeWidgetId = HomeCoreWidgetId | HomeAddedWidgetId;
 
-/** The most of each kind a person adds: one My Cards, four folders, four knowledgebases. */
+/** The most of each kind a person adds: Continue and Pinned once each (they are there until removed), one My Cards, four folders, four knowledgebases. */
 export const HOME_ADDED_MAX = {
+  continue: 1,
+  pinned: 1,
   cards: 1,
   folder: 4,
   knowledge: 4,
@@ -80,10 +90,11 @@ export type HomeAddedKind = keyof typeof HOME_ADDED_MAX;
 export const HOME_WIDGET_ID_MAX = 64;
 const TARGET_RE = /^[A-Za-z0-9_-]+$/;
 
-/** An added widget's kind and what it shows (its folder or knowledgebase id; null for My Cards), or null for a core
+/** An added widget's kind and what it shows (its folder or knowledgebase id; null for one of a kind), or null for a core
  *  widget or anything that is no widget. */
 export function addedWidgetOf(id: string): { kind: HomeAddedKind; target: string | null } | null {
   if (id === 'cards') return { kind: 'cards', target: null };
+  if (isTopWidget(id)) return { kind: id, target: null };
   if (isHomeSpaceWidget(id)) return { kind: id, target: null };
   if (id.length > HOME_WIDGET_ID_MAX) return null;
   const colon = id.indexOf(':');
@@ -105,14 +116,49 @@ const isWidget = (value: unknown): value is HomeWidgetId =>
   isCoreWidget(value) || (typeof value === 'string' && addedWidgetOf(value) !== null);
 
 /** Where each widget sits: the wide main column and the narrow side column, top to bottom. Every core widget is in
- *  exactly one of them, each added one at most once; either column may be empty. */
-export type HomeLayout = { main: HomeWidgetId[]; side: HomeWidgetId[] };
-
-/** Home's first layout, and what Reset restores: no added widgets. */
-export const HOME_LAYOUT_DEFAULT: HomeLayout = {
-  main: ['recent'],
-  side: ['inbox', 'live', 'used'],
+ *  exactly one of them, each other one at most once; either column may be empty. `off` is for the wire and the store
+ *  alone: which of Continue and Pinned were removed. In hand, one in neither column is removed (`homeLayoutToSave`). */
+export type HomeLayout = {
+  main: HomeWidgetId[];
+  side: HomeWidgetId[];
+  off?: HomeTopWidgetId[];
 };
+
+/** Home's first layout, and what Reset restores: Continue and Pinned heading the columns, no other added widgets. */
+export const HOME_LAYOUT_DEFAULT: HomeLayout = {
+  main: ['continue', 'recent'],
+  side: ['pinned', 'inbox', 'live', 'used'],
+};
+
+const has = (layout: HomeLayout, id: HomeWidgetId) =>
+  layout.main.includes(id) || layout.side.includes(id);
+
+/** Which of Continue and Pinned a layout in hand holds nowhere. */
+const absent = (layout: HomeLayout): HomeTopWidgetId[] =>
+  HOME_TOP_WIDGETS.filter((w) => !has(layout, w));
+
+/** A layout in hand as it is sent and kept: `off` always there, empty or not, which tells it from an older client's. */
+export const homeLayoutToSave = (layout: HomeLayout): Required<HomeLayout> => ({
+  main: [...layout.main],
+  side: [...layout.side],
+  off: absent(layout),
+});
+
+/** Whether Pinned is on Home: in the saved layout, or in the default with none. */
+export const pinnedOnHome = (layout: HomeLayout | null): boolean =>
+  has(layout ?? HOME_LAYOUT_DEFAULT, 'pinned');
+
+/** What an older client sent, which knows nothing of Continue and Pinned, with each kept at the column and index the
+ *  stored layout has it (the default's with none stored), and a removed one still removed. */
+export function keepTopWidgets(sent: HomeLayout, stored: HomeLayout | null): HomeLayout {
+  const from = stored ?? HOME_LAYOUT_DEFAULT;
+  const out: HomeLayout = { main: [...sent.main], side: [...sent.side] };
+  for (const column of ['main', 'side'] as const)
+    from[column].forEach((w, index) => {
+      if (isTopWidget(w) && !has(out, w)) out[column].splice(index, 0, w);
+    });
+  return out;
+}
 
 /** How many of each added kind a layout holds. */
 export function addedCounts(layout: HomeLayout): Record<HomeAddedKind, number> {
@@ -127,13 +173,15 @@ export function addedCounts(layout: HomeLayout): Record<HomeAddedKind, number> {
 /**
  * A stored or sent layout made whole: unknown widgets, repeats and added widgets over their kind's limit dropped (the
  * first place wins), and a core widget it leaves out (one added after it was saved) put at the end of the column the
- * default gives it. An added widget is only ever where the layout put it. Anything that is not a layout at all reads
+ * default gives it. Continue or Pinned left out and not said to be removed (`off`), as in every layout saved before they
+ * were widgets, goes to the top of its default column, where it always was. An added widget is only ever where the layout put it. Anything that is not a layout at all reads
  * as the default.
  */
 export function normaliseHomeLayout(value: unknown): HomeLayout {
   if (!value || typeof value !== 'object') return cloneLayout(HOME_LAYOUT_DEFAULT);
-  const raw = value as { main?: unknown; side?: unknown };
+  const raw = value as { main?: unknown; side?: unknown; off?: unknown };
   if (!Array.isArray(raw.main) || !Array.isArray(raw.side)) return cloneLayout(HOME_LAYOUT_DEFAULT);
+  const off: unknown[] = Array.isArray(raw.off) ? raw.off : [];
   const seen = new Set<HomeWidgetId>();
   const counts = noneAdded();
   const take = (list: unknown[]) =>
@@ -149,18 +197,27 @@ export function normaliseHomeLayout(value: unknown): HomeLayout {
     });
   const out: HomeLayout = { main: take(raw.main), side: take(raw.side) };
   for (const column of ['main', 'side'] as const)
-    for (const w of HOME_LAYOUT_DEFAULT[column]) if (!seen.has(w)) out[column].push(w);
-  return out;
+    for (const w of HOME_LAYOUT_DEFAULT[column]) {
+      if (seen.has(w)) continue;
+      if (!isTopWidget(w)) out[column].push(w);
+      else if (!off.includes(w)) out[column].unshift(w);
+    }
+  const removed = absent(out);
+  return removed.length > 0 ? { ...out, off: removed } : out;
 }
 
-/** Whether `value` is a layout as sent: every core widget once, added widgets each at most once and within their
- *  kind's limit, nothing else. The index refuses anything else (400). */
+/** Whether `value` is a layout as sent: every core widget once, the others each at most once and within their
+ *  kind's limit, `off` (where sent) naming only those of Continue and Pinned it holds nowhere, nothing else. The index refuses anything else (400). */
 export function isHomeLayout(value: unknown): value is HomeLayout {
   if (!value || typeof value !== 'object') return false;
-  const raw = value as { main?: unknown; side?: unknown };
+  const raw = value as { main?: unknown; side?: unknown; off?: unknown };
   if (!Array.isArray(raw.main) || !Array.isArray(raw.side)) return false;
   const all: unknown[] = [...raw.main, ...raw.side];
   if (!all.every(isWidget) || new Set(all).size !== all.length) return false;
+  if (raw.off !== undefined) {
+    if (!Array.isArray(raw.off) || new Set(raw.off).size !== raw.off.length) return false;
+    if (!raw.off.every((w) => isTopWidget(w) && !all.includes(w))) return false;
+  }
   const core = all.filter(isCoreWidget);
   if (core.length !== HOME_WIDGETS.length) return false;
   const counts = addedCounts(raw as HomeLayout);

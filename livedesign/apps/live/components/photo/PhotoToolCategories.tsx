@@ -105,7 +105,7 @@ function Row({
 }
 
 const CARD =
-  'fixed z-[var(--z-popover)] flex origin-top animate-dropdown-down flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl shadow-slate-900/15 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/50';
+  'fixed z-[var(--z-menu)] flex origin-top animate-dropdown-down flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl shadow-slate-900/15 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/50';
 
 function CategoryFlyoutCard({
   category,

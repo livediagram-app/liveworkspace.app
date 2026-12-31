@@ -52,6 +52,45 @@ describe('dropPlace', () => {
   });
 });
 
+describe('dropPlace with Continue’s and Pinned’s row over the columns', () => {
+  // The row (a column's first stretch each) 100 px tall over two columns of 100 px widgets.
+  const withRow = (dragging = '') => {
+    const root = document.createElement('div');
+    const piece = (name: 'main' | 'side', ids: string[], left: number, top: number) => {
+      const el = document.createElement('div');
+      el.dataset.homeColumn = name;
+      el.getBoundingClientRect = () => new DOMRect(left, top, 100, ids.length * 100);
+      ids.forEach((id, i) => {
+        const w = document.createElement('div');
+        w.dataset.widget = id;
+        if (id === dragging) w.dataset.dragging = '';
+        w.getBoundingClientRect = () => new DOMRect(left, top + i * 100, 100, 100);
+        el.append(w);
+      });
+      root.append(el);
+    };
+    piece('main', ['continue'], 0, 0);
+    piece('side', ['pinned'], 200, 0);
+    piece('main', ['recent'], 0, 100);
+    piece('side', ['inbox', 'live'], 200, 100);
+    return root;
+  };
+
+  it('counts the places over it, so a drop below lands below and one on the row over or under its widget', () => {
+    const root = withRow();
+    expect(dropPlace(root, { x: 50, y: 20 })).toEqual({ column: 'main', index: 0 });
+    expect(dropPlace(root, { x: 50, y: 80 })).toEqual({ column: 'main', index: 1 });
+    expect(dropPlace(root, { x: 50, y: 190 })).toEqual({ column: 'main', index: 2 });
+    expect(dropPlace(root, { x: 250, y: 170 })).toEqual({ column: 'side', index: 2 });
+  });
+
+  it('leaves the one being dragged out of the places over it', () => {
+    const root = withRow('pinned');
+    expect(dropPlace(root, { x: 250, y: 50 })).toEqual({ column: 'side', index: 0 });
+    expect(dropPlace(root, { x: 250, y: 170 })).toEqual({ column: 'side', index: 1 });
+  });
+});
+
 describe('widgetName', () => {
   it("names Home's widgets, and a folder's by its folder", () => {
     expect(widgetName('recent')).toBe('Recent');

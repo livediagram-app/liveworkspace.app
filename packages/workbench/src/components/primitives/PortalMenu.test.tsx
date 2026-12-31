@@ -13,6 +13,8 @@ import {
   MenuHeader,
   PortalMenu,
 } from './PortalMenu';
+import { AnchoredPopover } from './AnchoredPopover';
+import { ContextMenu } from '../palette/ContextMenu';
 import { MenuTile, MenuToolButton } from './MenuTiles';
 import { BESIDE_GAP } from './beside-placement';
 
@@ -259,5 +261,48 @@ describe('a disabled plain row', () => {
     expect(row.className).toContain('dark:text-slate-400');
     expect(row.className).not.toMatch(/dark:text-slate-(5|6|7)00/);
     expect(screen.getByText('Last already.').className).toContain('dark:text-slate-400');
+  });
+});
+
+// Work Tracker 2088: menus stand over toasts, so what a menu opens stands one over it.
+describe('what opens from a menu', () => {
+  it('stands over it: another menu and a picker, where alone they keep their own rung', () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const at = document.createElement('button');
+    const inner = (
+      <>
+        <PortalMenu anchor={at} onClose={() => {}} label="Key">
+          <MenuActionRow label="Primary" icon={null} onClick={() => {}} />
+        </PortalMenu>
+        <AnchoredPopover anchor={at} name="Colour" width={200} onClose={() => {}}>
+          <button type="button">Red</button>
+        </AnchoredPopover>
+      </>
+    );
+    const layers = () => [
+      screen.getByRole('menu', { name: 'Key' }).className,
+      screen.getByRole('dialog', { name: 'Colour' }).className,
+    ];
+    const { unmount } = render(inner);
+    const alone = layers();
+    expect(alone[0]).toContain('z-[var(--z-menu)]');
+    expect(alone[1]).toContain('z-[calc(var(--z-popover)+1)]');
+    unmount();
+    render(
+      <ContextMenu position={{ x: 0, y: 0 }} label="Element menu" onClose={() => {}}>
+        {inner}
+      </ContextMenu>,
+    );
+    expect(screen.getByRole('dialog', { name: 'Element menu' }).className).toContain(
+      'z-[var(--z-menu)]',
+    );
+    for (const c of layers()) expect(c).toContain('z-[calc(var(--z-menu)+1)]');
+    vi.unstubAllGlobals();
   });
 });

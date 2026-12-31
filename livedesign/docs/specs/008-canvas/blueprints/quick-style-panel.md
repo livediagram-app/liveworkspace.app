@@ -151,7 +151,7 @@ ownerId })` → `{ overrides, setOverride(role, slot, hex), clearOverride(role, 
   **Clear override** while the slot is overridden, else the theme note. **Use** (or Enter in the
   editor's hex field with a valid colour) calls `onSave(hex)` lower-cased and closes; an invalid hex
   does nothing. Portalled to `body`,
-  `fixed`, `z-[calc(var(--z-popover)+2)]`; placed right of the row's popover (`[data-anchored-popover]`, 8 px from it), else left of it when the viewport has no room there, top at the
+  `fixed`, `z-[calc(var(--z-menu)+2)]`; placed right of the row's popover (`[data-anchored-popover]`, 8 px from it), else left of it when the viewport has no room there, top at the
   swatch's top, clamped into the viewport. Opens with focus on the editor's square; Escape, Use or a
   pointer-down outside closes it and returns focus to the swatch.
 - Opening: `contextmenu` on a slot 1-6 swatch (mouse, the context-menu key and Shift+F10 all
@@ -373,7 +373,7 @@ styleable things keeps the sidebar mounted (its rows change in place); it unmoun
   glyphs, icon-before / above / after glyphs); selected = `bg-brand-50 text-brand-700 ring-brand-300`,
   dark `bg-brand-500/15 text-brand-200`. Marker width: its six in one row.
 - `SwatchOverridePopover` sits beside `[data-anchored-popover], [data-swatch-host]` (a phone's sheet, the sidebar), above popovers
-  (`z-[calc(var(--z-popover)+2)]`), and joins the popover stack (`usePopoverLayer`), so Escape closes
+  (`z-[calc(var(--z-menu)+2)]`), and joins the popover stack (`usePopoverLayer`), so Escape closes
   it alone and a press in it is not outside the row's popover.
 - Entrance: an 8 px slide from the left and a fade (`motion-safe:starting:-translate-x-2 starting:opacity-0`,
   `duration-micro`); it leaves at once; none under reduce motion.

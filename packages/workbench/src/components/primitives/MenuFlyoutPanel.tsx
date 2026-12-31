@@ -119,15 +119,14 @@ function FlyoutFrame({
         data-menu-flyout=""
         onPointerDown={(e) => e.stopPropagation()}
         onContextMenu={(e) => e.preventDefault()}
-        // z-popover, not z-overlay: this panel opens FROM a menu that is itself
-        // z-modal, so at z-overlay it lost the stacking contest with its own
-        // host. On a wide screen that never showed, because the panel fits
+        // One over the menus' rung: this panel opens FROM a menu, and a tie with
+        // it was settled by DOM order alone (once, below it, it lost to its own
+        // host). On a wide screen that never showed, because the panel fits
         // beside the menu and never overlaps it. On a narrow one there is no
         // room to the side, the clamp puts it directly over the menu, and it
         // rendered behind — tapping Collaborate on a phone appeared to do
-        // nothing at all. Same reason the token exists for menus opened inside
-        // a dialog.
-        className={`fixed z-[var(--z-popover)] flex animate-fade-in flex-col rounded-md outline-none ${
+        // nothing at all.
+        className={`fixed z-[calc(var(--z-menu)+1)] flex animate-fade-in flex-col rounded-md outline-none ${
           isPanel
             ? 'max-h-[calc(100dvh-1rem)] w-72 overflow-y-auto overscroll-contain'
             : 'w-56 overflow-hidden'

@@ -18,6 +18,9 @@ import {
   type TeamAuditQuery,
   type HistoryQuery,
   type ItemEvent,
+  homeLayoutToSave,
+  normaliseHomeLayout,
+  pinnedOnHome,
   type HomeLayout,
   type ItemCall,
   type ItemPresence,
@@ -350,7 +353,10 @@ export function createFakeIndex(
         meetings: [],
       })),
     listPins: (options: { signal?: AbortSignal } = {}) =>
-      answer('listPins', [], options.signal, () => ({ pins: pinnedItems() })),
+      answer('listPins', [], options.signal, () => ({
+        pins: pinnedItems(),
+        onHome: pinnedOnHome(home.layout),
+      })),
     // A space's Courses tab (space-courses.ts): no courses unless a test seeds them, so the tab stays hidden.
     spaceCourses: (
       space: { team: string } | { organisation: string },
@@ -495,7 +501,8 @@ export function createFakeIndex(
       }),
     saveHomeLayout: (layout: HomeLayout) =>
       answer('saveHomeLayout', [layout], undefined, () => {
-        home.layout = { main: [...layout.main], side: [...layout.side] };
+        // As the index reads it back: whole, and which of Continue and Pinned are off.
+        home.layout = normaliseHomeLayout(homeLayoutToSave(layout));
       }),
     resetHomeLayout: () =>
       answer('resetHomeLayout', [], undefined, () => {

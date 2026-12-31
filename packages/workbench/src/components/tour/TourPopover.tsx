@@ -173,7 +173,7 @@ export function TourPopover({
       }
       data-tour-card={outro ? 'outro' : 'step'}
       onPointerDown={(e) => e.stopPropagation()}
-      className="pointer-events-auto fixed z-[var(--z-toast)] flex w-[22rem] max-w-[calc(100vw-1.5rem)] animate-tour-card-in flex-col rounded-2xl border border-[var(--tour-border)] bg-[var(--tour-card)] p-5 text-[var(--tour-text)] shadow-2xl shadow-slate-900/20 outline-none dark:shadow-black/40"
+      className="pointer-events-auto fixed z-[calc(var(--z-menu)+3)] flex w-[22rem] max-w-[calc(100vw-1.5rem)] animate-tour-card-in flex-col rounded-2xl border border-[var(--tour-border)] bg-[var(--tour-card)] p-5 text-[var(--tour-text)] shadow-2xl shadow-slate-900/20 outline-none dark:shadow-black/40"
       style={{
         ...colours,
         transition: glideTransition(gliding, ['left', 'top']),
