@@ -15,6 +15,7 @@ import { isApp, ITEM_SCOPES_MAX, type App } from '@liveworkspace/index-client';
 import { isMediaCaller } from './auth';
 import { isId } from './codec';
 import type { Env } from './env';
+import { myWorkId } from './my-work';
 import { badRequest, fail, json, notFound, readObject, unauthorized } from './http';
 
 // The body's ids, or null when it is not 1 to ITEM_SCOPES_MAX well-formed ones.
@@ -39,14 +40,14 @@ async function inHostScope(
     .first<{ app: App; owner_id: string; team_id: string | null }>();
   if (!host) return 'missing';
   if (host.app !== app) return 'wrong_app';
-  // A team's item: the same team. A personal item: a personal item of the same owner (a team's item that person made
-  // is the team's, not theirs alone).
+  // In the same space, a row that names none being in its owner's own (own-spaces.ts): a team's item that person made is
+  // the team's, not theirs alone.
   const { results } = await env.INDEX_DB.prepare(
     `SELECT id, app, title, updated_at, summary FROM items
       WHERE id IN (SELECT value FROM json_each(?1)) AND id <> ?2 AND trashed_at IS NULL AND archived_at IS NULL
-        AND (CASE WHEN ?3 IS NULL THEN team_id IS NULL AND owner_id = ?4 ELSE team_id = ?3 END)`,
+        AND COALESCE(team_id, 'my_' || owner_id) = ?3`,
   )
-    .bind(JSON.stringify(ids), hostId, host.team_id, host.owner_id)
+    .bind(JSON.stringify(ids), hostId, host.team_id ?? myWorkId(host.owner_id))
     .all<InScope>();
   return results;
 }

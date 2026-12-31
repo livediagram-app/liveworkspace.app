@@ -273,7 +273,10 @@ async function removeKit(ctx: PersonContext): Promise<Response> {
     await Promise.all(Object.values(input.made).map((id) => getItemRow(env, id)))
   ).filter(
     (row): row is ItemRow =>
-      !!row && row.owner_id === person.id && row.team_id === null && row.folder_id === folder.id,
+      !!row &&
+      row.owner_id === person.id &&
+      isInOwnSpace(row, person) &&
+      row.folder_id === folder.id,
   );
   if (rows.length > 0) {
     await purgeRows(
