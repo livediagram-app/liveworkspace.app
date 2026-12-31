@@ -27,6 +27,7 @@ import { keepEnvOf } from './github/keep-env';
 import { drawDocument } from '../thumbnail';
 import {
   exportDocumentCopy,
+  importDocumentCopy,
   readDocumentHead,
   readDocumentMeta,
   type DocumentCopy,
@@ -40,7 +41,12 @@ import {
 import { writeGraphTab, type GraphTabOutcome, type GraphTabWrite } from './graph-tab';
 import { hasDocumentSchema } from './document-schema';
 import { writePlanTab, type PlanTabOutcome, type PlanTabWrite } from './plan-diagram-tab';
-import { documentShares, type ShareAnswer, type ShareMessage } from './tab-shares';
+import {
+  documentShares,
+  type ShareAnswer,
+  type ShareMessage,
+  type SharedTabCopy,
+} from './tab-shares';
 import { answerDocumentRequest, isDocumentCreate, type RouteIdentity } from './document-route';
 import { communityOf } from './room-community';
 import { closeAllIfTrashed } from '@liveworkspace/index-app/room/sessions/sockets';
@@ -535,4 +541,36 @@ export function takeTitle(
 ): Promise<string | null> {
   room.bindDocument(documentId);
   return takeDocumentTitle(room.requireEnv(), documentId, title);
+}
+
+// A document joining this tab's holders: nothing while the canvas is kept in GitHub (github/keep-room.ts).
+export async function sharedTabCopy(
+  room: DocumentRoom,
+  documentId: string,
+  tabId: string,
+): Promise<SharedTabCopy | null> {
+  room.bindDocument(documentId);
+  if (room.keep.get()) return null;
+  return documentShares.copyOf(room.requireEnv(), documentId, tabId);
+}
+
+export async function shareJoined(
+  room: DocumentRoom,
+  documentId: string,
+  tabId: string,
+  member: string,
+  seenUpdatedAt: number,
+): Promise<boolean> {
+  room.bindDocument(documentId);
+  if (room.keep.get()) return false;
+  return documentShares.recordJoin(room.requireEnv(), documentId, tabId, member, seenUpdatedAt);
+}
+
+export async function importCopy(
+  room: DocumentRoom,
+  documentId: string,
+  copy: DocumentCopy,
+): Promise<void> {
+  room.bindDocument(documentId);
+  await importDocumentCopy(room.requireEnv(), documentId, copy);
 }

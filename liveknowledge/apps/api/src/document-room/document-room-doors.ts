@@ -15,9 +15,21 @@ import { documentHasTab } from '../db/tabs';
 import { documentMayServeImage } from '../db/image-grants';
 import { documentPlacesImage } from '../db/image-refs';
 import { drawDocument } from '../thumbnail';
-import { documentShares, type ShareAnswer, type ShareMessage } from './tab-shares';
+import {
+  documentShares,
+  type ShareAnswer,
+  type ShareMessage,
+  type SharedTabCopy,
+} from './tab-shares';
 import { hasDocumentSchema } from './document-schema';
-import { exportDocumentCopyFor, readDocumentHead, readDocumentMeta } from './document-content';
+import {
+  exportDocumentCopyFor,
+  importDocumentCopy,
+  takeDocumentTitle,
+  readDocumentHead,
+  readDocumentMeta,
+  type DocumentCopy,
+} from './document-content';
 import {
   communityCheckDueAt,
   communityPostAuthor,
@@ -30,7 +42,7 @@ import type { Copier } from '@liveworkspace/index-app';
 import { notifyDocumentJoin } from '../email/notifications';
 import { anonymiseDocument } from './document-anonymise';
 import { DOCUMENT_OUTBOX } from './document-outbox';
-import { exportDocumentFile } from './document-file';
+import { exportDocumentFile, importDocumentFile, type DocumentFileImport } from './document-file';
 import {
   addConnectedDocumentTab,
   connectedTabArrival,
@@ -41,6 +53,11 @@ import type { ConnectedTabWrite, SourceChange } from '@liveworkspace/index-clien
 import { exportDocumentComments } from './document-comments';
 import { answerDocumentRequest, isDocumentCreate, type RouteIdentity } from './document-route';
 import type { DocumentRoom } from './document-room';
+import {
+  readPublished,
+  type PublishedAnswer,
+  type PublishedRead,
+} from '../publishing/published-reads';
 import { ensureSchema, noteWrite } from './document-room-content';
 import type { AccessLevel } from '@liveknowledge/api-schema';
 import { getParticipant } from '../person/profiles';
@@ -453,4 +470,64 @@ export function sourceChangedHere(
     documentId,
     change,
   );
+}
+
+// A document joining this tab's holders.
+export async function sharedTabCopy(
+  room: DocumentRoom,
+  documentId: string,
+  tabId: string,
+): Promise<SharedTabCopy | null> {
+  room.bindDocument(documentId);
+  return documentShares.copyOf(room.requireEnv(), documentId, tabId);
+}
+
+export async function shareJoined(
+  room: DocumentRoom,
+  documentId: string,
+  tabId: string,
+  member: string,
+  seenUpdatedAt: number,
+): Promise<boolean> {
+  room.bindDocument(documentId);
+  return documentShares.recordJoin(room.requireEnv(), documentId, tabId, member, seenUpdatedAt);
+}
+
+export async function importCopy(
+  room: DocumentRoom,
+  documentId: string,
+  copy: DocumentCopy,
+): Promise<void> {
+  room.bindDocument(documentId);
+  await importDocumentCopy(room.requireEnv(), documentId, copy);
+}
+
+export async function importFile(
+  room: DocumentRoom,
+  documentId: string,
+  file: DocumentFileImport,
+): Promise<void> {
+  room.bindDocument(documentId);
+  await importDocumentFile(room.requireEnv(), documentId, file);
+}
+
+// A public site's read (publishing/published-reads.ts): from the published snapshot alone, and none while the
+// knowledgebase is in the Trash or archived (docs/specs/030-knowledgebase/publishing.md "Put away").
+export async function publishedRead(
+  room: DocumentRoom,
+  documentId: string,
+  read: PublishedRead,
+): Promise<PublishedAnswer> {
+  room.bindDocument(documentId);
+  if (room.standing.putAway) return { status: 'none' };
+  return readPublished(room.requireEnv(), documentId, read);
+}
+
+export async function takeTitle(
+  room: DocumentRoom,
+  documentId: string,
+  title: string,
+): Promise<string | null> {
+  room.bindDocument(documentId);
+  return takeDocumentTitle(room.requireEnv(), documentId, title);
 }
