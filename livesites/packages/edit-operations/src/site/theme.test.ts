@@ -10,7 +10,8 @@ import {
 } from '@livesites/design/site';
 import { SITE_TEMPLATES, buildSiteFromTemplate } from '@livesites/templates/site';
 import { SiteRefused } from './refused';
-import { themeAfter } from './theme';
+import { fixedContrast, themeAfter } from './theme';
+import { blankSite } from '@livesites/templates/site';
 
 const theme = buildSiteFromTemplate(SITE_TEMPLATES.find((t) => t.id === 'bakery')!).theme;
 const after = (change: Record<string, unknown>, from: SiteTheme = theme) =>
@@ -128,16 +129,29 @@ describe('colour and the rest', () => {
     );
   });
 
-  it('fixes contrast only when a pair fails, dropping the dark palette it changed', () => {
+  it('fixes contrast only where something is hard to read, saying what it fixed', () => {
+    const site = blankSite('Shop');
+    expect(fixedContrast(site)).toEqual({ site, said: 'contrast already passes' });
     const failing: SiteTheme = {
       ...theme,
       palette: { ...theme.palette, muted: theme.palette.surface },
     };
-    const fixed = after({ fixContrast: true }, failing);
-    expect(fixed.theme.palette.muted).not.toBe(failing.palette.muted);
-    expect(fixed.said).toEqual(['contrast fixed']);
-    const passing = after({ fixContrast: true });
-    expect(passing.theme.palette).toEqual(theme.palette);
+    const fixed = fixedContrast({ ...site, theme: failing });
+    expect(fixed.site.theme.palette.muted).not.toBe(failing.palette.muted);
+    expect(fixed.said).toBe('contrast fixed for 2 colour pairs');
+    // Alone it is a change, though the theme's own controls set nothing.
+    expect(after({ fixContrast: true })).toEqual({ theme, said: [] });
+  });
+
+  it('says plainly what it can’t fix', () => {
+    const p = theme.palette;
+    const locked: SiteTheme = {
+      ...theme,
+      palette: { ...p, muted: p.surface },
+      locks: ['muted', 'background', 'surface'],
+    };
+    const { said } = fixedContrast({ ...blankSite('Shop'), theme: locked });
+    expect(said).toMatch(/^contrast it can't fix: .*Muted Text on Surfaces.*unlock a colour/);
   });
 
   it('refuses a change that changes nothing', () => {

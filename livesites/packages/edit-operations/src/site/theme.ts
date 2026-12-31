@@ -15,11 +15,12 @@ import {
   THEME_SHAPES,
   TRANSITION_SPEEDS,
   applyPreset,
+  contrastLines,
   editColour,
   editTheme,
   BODY_FONTS,
   editType,
-  fixPalette,
+  fixSiteContrast,
   normaliseHex,
   setCapitals,
   setDarkMode,
@@ -27,12 +28,14 @@ import {
   type DarkMode,
   type PageTransition,
   type PaletteRole,
+  type Site,
   type SiteTheme,
   type ThemeMotion,
   type ThemeShape,
   type TransitionSpeed,
 } from '@livesites/design/site';
 import type { SiteChange } from '@livesites/api-schema';
+import { kindLabel } from '@livesites/templates/site';
 import { SiteRefused } from './refused';
 
 type ThemeChange = Extract<SiteChange, { op: 'theme' }>;
@@ -152,16 +155,23 @@ export function themeAfter(theme: SiteTheme, c: ThemeChange): { theme: SiteTheme
     });
     said.push(`page transition speed ${c.transitionSpeed}`);
   }
-  if (c.fixContrast) {
-    const palette = fixPalette(t.palette, t.locks ?? []);
-    if (JSON.stringify(palette) !== JSON.stringify(t.palette)) {
-      t = editTheme(t, { palette });
-      const { dark: _dark, ...rest } = t;
-      t = rest;
-    }
-    said.push('contrast fixed');
-  }
-  if (!said.length)
+  // `fixContrast` alone changes the theme's colours or the words' own, so it reads the whole site (fixedContrast).
+  if (!said.length && !c.fixContrast)
     throw new SiteRefused('invalid_change', 'theme changes nothing: give a field to change.');
   return { theme: t, said };
+}
+
+const pairs = (n: number) => `${n} colour ${n === 1 ? 'pair' : 'pairs'}`;
+
+/** `fixContrast`: the site with what is hard to read fixed, and in words what was fixed and what it can't fix. */
+export function fixedContrast(site: Site): { site: Site; said: string } {
+  const fix = fixSiteContrast(site);
+  if (!fix.fixed && !fix.left.length) return { site, said: 'contrast already passes' };
+  const said = [
+    fix.fixed ? `contrast fixed for ${pairs(fix.fixed)}` : null,
+    fix.left.length
+      ? `contrast it can't fix: ${contrastLines(fix.site, fix.left, kindLabel).join('; ')} (unlock a colour, or change its background)`
+      : null,
+  ].filter(Boolean);
+  return { site: fix.site, said: said.join('; ') };
 }

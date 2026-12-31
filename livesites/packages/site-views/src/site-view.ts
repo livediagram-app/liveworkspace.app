@@ -10,13 +10,14 @@ import {
   SITE_FOOTER,
   SITE_HEADER,
   THEME_PRESETS,
-  checkPalette,
   checkRoutes,
   conceptGraphicCentre,
   conceptGraphicNotes,
   conceptGraphicOf,
   conceptOf,
+  contrastLines,
   sectionRoot,
+  siteContrast,
   sectionsOf,
   walkNodes,
   type NodeProps,
@@ -31,6 +32,7 @@ import {
   CONCEPT_LIBRARY_KIND,
   CONNECTED_LIBRARY_KINDS,
   extractContent,
+  kindLabel,
   variantsOf,
 } from '@livesites/templates/site';
 import { plural } from '@liveworkspace/document-views/text';
@@ -62,18 +64,17 @@ const cut = (s: string, max: number) => {
 const q = (s: string, max: number) => JSON.stringify(cut(s, max));
 
 const fontLabel = (id: string) => SITE_FONTS.find((f) => f.id === id)?.label ?? id;
-const ratio = (r: number) => `${(Math.floor(r * 10) / 10).toFixed(1)}:1`;
 
 function themeLines(site: Site): string[] {
   const t = site.theme;
   const preset = t.preset ? THEME_PRESETS.find((p) => p.id === t.preset) : undefined;
   const palette = PALETTE_ROLES.map((r) => `${r} ${t.palette[r]}`).join(' ');
-  const fails = checkPalette(t.palette).filter((r) => !r.pass);
+  const fails = siteContrast(site);
   return [
     `theme: ${preset ? `${preset.label} (preset ${preset.id})` : 'custom'}; headings ${fontLabel(t.type.heading)} ${t.type.headingWeight}${t.type.headingUpper ? ' capitals' : ''}, body ${fontLabel(bodyFontId(t.type.body))} ${t.type.baseSize}px, scale ${t.type.scale}; ${t.shape} corners; motion ${t.motion}; dark mode for visitors ${t.darkMode ?? 'off'}; page transition ${t.transition ?? 'none'}${t.transitionSpeed ? ` ${t.transitionSpeed}` : ''}${t.locks?.length ? `; locked ${t.locks.join(', ')}` : ''}`,
     `palette: ${palette}`,
     fails.length
-      ? `contrast: ${fails.map((f) => `${f.label} ${ratio(f.ratio)} (needs ${f.min}:1)`).join('; ')}`
+      ? `contrast: ${contrastLines(site, fails, kindLabel).join('; ')}; change_site's theme fixContrast fixes what it can`
       : 'contrast: every pair passes',
   ];
 }
