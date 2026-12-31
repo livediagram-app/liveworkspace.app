@@ -361,7 +361,7 @@ searching "Opacity" found nothing because the article is titled "Layer Order and
 `@liveworkspace/help-registry/search`, which the blog's search uses too
 ([site.md](../010-site/site.md#searching-the-blog)). An entry may also carry `words`, every word of its article: they rank
 below everything above and match from the start of a word. The help centre's indexes carry none. A query is read to its
-first 200 characters, and the punctuation at the end of a word is dropped, so "retro?" finds what "retro" does.
+first 200 characters, and the punctuation round a word is dropped, so "retro?" finds what "retro" does.
 
 **In the editors.** Each editor's global search panel has a **Help** group, so "how do I..." is answerable without
 leaving the canvas: every article of that app (title, description and keywords, from the app's slice of the

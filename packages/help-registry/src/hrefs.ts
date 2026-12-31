@@ -9,7 +9,10 @@
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { APP_SITES, PLATFORM_SITE, type Site, type SiteId } from '@liveworkspace/sites';
 import { inAppOrder, type AppId, type HelpScope } from './apps';
+import { QUERY_MAX } from './query';
 import type { Article } from './types';
+
+export { QUERY_MAX } from './query';
 
 /**
  * Canonical in-app path to an article page. Trailing slash to match the help
@@ -104,9 +107,6 @@ export function switchHref(
   const applies = apps === undefined || appliesTo({ apps }, target);
   return scopeHref(target, applies ? path : '/');
 }
-
-/** The longest search a switch link carries (help-centre.md "A search survives the move"). */
-export const QUERY_MAX = 200;
 
 /** `href` with the search box's text as `?q=`, trimmed and capped; unchanged when the box is empty. */
 export function withQuery(href: string, query: string): string {

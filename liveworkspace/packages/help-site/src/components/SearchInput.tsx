@@ -6,17 +6,16 @@ import { usePathname } from 'next/navigation';
 import { useClickOutside, isComposingKey } from '@liveworkspace/ui';
 import type { HelpScope, SearchEntry } from '@liveworkspace/help-registry';
 import { articleHref, scopeHref, withQuery } from '@liveworkspace/help-registry/hrefs';
+import { locationWithQuery, MIN_QUERY } from '@liveworkspace/help-registry/query';
+import { loadOnce } from '@liveworkspace/help-registry/search';
 import { useHelpClient, type HelpSearch } from '../client';
 import { groupResults } from '../lib/search-groups';
-import { arrivalQuery, locationWithQuery, setSearchQuery } from '../lib/search-query';
+import { arrivalQuery, setSearchQuery } from '../lib/search-query';
 import { reportHelpSearch, SEARCH_SETTLE_MS } from '../lib/search-telemetry';
 import { AppMarkRow } from './AppMarks';
 import { AppSwitch } from './AppSwitch';
 import { useSiteHref } from './SiteLink';
 import { SearchIcon } from './chrome-icons';
-
-// Below this many characters a query is treated as too short to search.
-const MIN_QUERY = 2;
 
 type Search = HelpSearch;
 
@@ -25,18 +24,7 @@ type Search = HelpSearch;
 // query is long enough to search: the scope's own index first (liveworkspace/docs/specs/017-help/help-centre.md
 // "Search"), and in an app's help the every-app index only once the scope's results show, for "From Other Apps".
 // Each first load is kept, or dropped on failure so the next try loads again.
-const searches = new Map<() => Promise<Search>, Promise<Search>>();
-function loadSearch(load: () => Promise<Search>): Promise<Search> {
-  let loading = searches.get(load);
-  if (!loading) {
-    loading = load().catch((err: unknown) => {
-      searches.delete(load);
-      throw err;
-    });
-    searches.set(load, loading);
-  }
-  return loading;
-}
+const loadSearch = loadOnce((load: () => Promise<HelpSearch>) => load());
 
 /** A result's link: on its own page's address when it applies to the scope (or under All Apps), else on the
  *  article's canonical address, so a "From other apps" row opens where that article lives. */
