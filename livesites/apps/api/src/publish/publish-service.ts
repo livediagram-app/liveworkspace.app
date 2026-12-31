@@ -19,6 +19,8 @@ import {
   fingerprints,
   nameFrom,
   pictureAddresses,
+  stillAddresses,
+  videoFiles,
   videoAddresses,
   siteOfTabs,
   type BuildManifest,
@@ -42,6 +44,7 @@ import {
   freeAddressOrigin,
   freeAddressUrl,
 } from '@livesites/api-schema/publish';
+import type { IndexClient } from '@liveworkspace/index-client';
 import type { ConnectedReader } from '@liveworkspace/connected-content';
 import { readConnected } from '../connected/publish-connected';
 import {
@@ -55,6 +58,9 @@ import {
 import { ensureFonts } from './fonts';
 import { ensurePictures, fetchWebPicture, mediaIdOf, type PictureSource } from './pictures';
 import { ensureVideos, fetchWebVideo } from './videos';
+import { ensureCaptions, readMedia } from './media';
+import { fetchWebFile } from './site-files';
+import { fileHrefFrom } from '../site-media/lookup';
 import { ensurePublishSchema, type BuildRow } from './publish-schema';
 import type { RegistryCore, RegistrySite } from './registry-core';
 
@@ -104,6 +110,8 @@ export type PublishContext = {
   render?: SiteRenderer;
   /** The person publishing's reader of connected sources (connected/reader-env.ts); null reads none. */
   connected?: ConnectedReader | null;
+  /** The index as a visitor reaches it, for what a file's site link opens (publish/media.ts); null can't check. */
+  visitorIndex?: Pick<IndexClient, 'resolveShare'> | null;
   /** The person check's Turnstile site key (TURNSTILE_SITE_KEY, hosting.md "The person check"), for the check page. */
   challengeSiteKey?: string;
 };
@@ -378,8 +386,32 @@ export async function publishSite(
       detail: `Saved site and ${plural(readCount, 'connected source')} read`,
     });
 
+  // Its videos and embeds: what has gone, what refuses, and that each of our own files' links is this site's.
+  const web = { fetch: (r: Request) => pc.fetch(r) };
+  const media = await readMedia(site, {
+    siteId: pc.siteId,
+    fileHref: fileHrefFrom(pc.appOrigin),
+    index: pc.visitorIndex ?? null,
+    web,
+  });
+  if (media.problems.length)
+    throw new PublishFailure(
+      'checks_failed',
+      media.problems.length === 1
+        ? media.problems[0]!.message
+        : `${media.problems.length} embedded files need choosing again.`,
+      422,
+      { problems: media.problems },
+    );
+
   emit({ type: 'step', step: 'pictures', detail: 'Preparing pictures and fonts' });
-  const addresses = [...pictureAddresses(site), ...sources.pictures, ...sources.webPictures];
+  const stills = stillAddresses(site, media.state.posters);
+  const addresses = [
+    ...pictureAddresses(site),
+    ...sources.pictures,
+    ...sources.webPictures,
+    ...stills,
+  ];
   // A cover the person could read is the site's to publish, as the site's own placed pictures are.
   const coverIds = sources.pictures
     .map((a) => mediaIdOf(a, pc.ownOrigins))
@@ -387,7 +419,7 @@ export async function publishSite(
   const placed = coverIds.length
     ? new Set([...pc.pictures.placed, ...coverIds])
     : pc.pictures.placed;
-  const [pictures, fonts, videos] = await Promise.all([
+  const [pictures, fonts, videos, captions] = await Promise.all([
     ensurePictures(
       pc.db,
       pc.bucket,
@@ -397,9 +429,12 @@ export async function publishSite(
       pc.ownOrigins,
     ),
     ensureFonts(pc.db, pc.bucket, googleFontsHref(themeFonts(site.theme)), pc.fetch),
-    // Background videos, fetched from their links and kept as the site's own (videos.ts).
+    // Videos behind a section or played on a press, fetched from their links and kept as the site's own (videos.ts).
     ensureVideos(pc.db, pc.bucket, pc.siteId, videoAddresses(site), (url) =>
       fetchWebVideo(url, { fetch: (r) => pc.fetch(r) }),
+    ),
+    ensureCaptions(pc.bucket, pc.siteId, videoFiles(site).captions, (url) =>
+      fetchWebFile(url, 'text/vtt', web),
     ),
   ]);
   emit({
@@ -432,7 +467,8 @@ export async function publishSite(
     origin,
     free,
     badge,
-    assets: { images: pictures.images, fonts: fonts.fonts, videos: videos.videos },
+    assets: { images: pictures.images, fonts: fonts.fonts, videos: videos.videos, captions },
+    media: media.state,
     render: pc.render ?? ((s, pageId, extras) => renderSitePage(s, pageId, extras)),
     connected: sources.content,
     ...(pc.challengeSiteKey ? { challenge: { siteKey: pc.challengeSiteKey } } : {}),
@@ -489,7 +525,8 @@ export async function publishSite(
                 ? 'public, max-age=31536000, immutable'
                 : 'public, max-age=0, must-revalidate',
           },
-          customMetadata: { hash: f.hash },
+          // A page's frame origins ride with its file, for its policy (hosting.md "Headers").
+          customMetadata: { hash: f.hash, ...(f.frames ? { frames: f.frames.join(' ') } : {}) },
         }),
       ),
     );
@@ -506,6 +543,7 @@ export async function publishSite(
     owner: pc.owner,
     buildId,
     ...(input.name ? { name: input.name.trim().toLowerCase() } : {}),
+    ...(result.manifest.frames ? { frameOrigins: result.manifest.frames } : {}),
   });
   if (!live.ok) {
     await deletePrefix(pc.bucket, `sites/${pc.siteId}/${buildId}/`);
@@ -610,7 +648,13 @@ export async function rollBack(
         retryAfter: 600,
       },
     );
-  const live = await pc.registry.goLive({ siteId: pc.siteId, owner: pc.owner, buildId: row.id });
+  const { frames } = JSON.parse(row.manifest || '{}') as Partial<StoredManifest>;
+  const live = await pc.registry.goLive({
+    siteId: pc.siteId,
+    owner: pc.owner,
+    buildId: row.id,
+    ...(frames ? { frameOrigins: frames } : {}),
+  });
   if (!live.ok) throw new PublishFailure('taken_down', "This site can't be published.", 403);
   await pc.db
     .prepare(

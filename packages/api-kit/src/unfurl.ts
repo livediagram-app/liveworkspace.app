@@ -39,6 +39,20 @@ export function parsePublicHttpUrl(raw: string): URL | null {
   return u;
 }
 
+/** Whether a page lets any website show it in a frame, by its answer's headers: `frame-ancestors` when its policy has
+ *  one (browsers then ignore X-Frame-Options), else X-Frame-Options. A list of names is a refusal: ours isn't on it. */
+export function letsFrame(headers: Headers): boolean {
+  const policy = headers.get('content-security-policy') ?? '';
+  // Several policies arrive joined by a comma; every one of them must allow.
+  const lists = policy
+    .split(/[;,]/)
+    .map((d) => d.trim().toLowerCase().split(' ').filter(Boolean))
+    .filter((d) => d[0] === 'frame-ancestors')
+    .map((d) => d.slice(1));
+  if (lists.length) return lists.every((l) => l.includes('*') || l.includes('https:'));
+  return !(headers.get('x-frame-options') ?? '').trim();
+}
+
 // The raw <head> fields the fetch collects (unfurl-fetch.ts); everything optional.
 export type CollectedMeta = {
   title?: string;

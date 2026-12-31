@@ -2,7 +2,13 @@
 // "Pictures"): every `<img>` the renderer drew from an uploaded picture becomes a sized, responsive picture served
 // from the site's own address, the hero eager and first, the rest lazy. Pure.
 
-import { hasBackdrop, type Site, type SiteNode, type SiteSection } from '@livesites/design/site';
+import {
+  hasBackdrop,
+  isMedia,
+  type Site,
+  type SiteNode,
+  type SiteSection,
+} from '@livesites/design/site';
 import { esc, writeTag, type Tag } from './html';
 import type { Range } from './tree';
 import type { BuildAssets, ImageAsset } from './types';
@@ -34,7 +40,13 @@ export function pictureAddresses(site: Site): string[] {
   };
   const walk = (node: SiteNode) => {
     // A link's `src` is its logo (a header's, left of the site name).
-    if (node.type === 'image' || node.type === 'link') {
+    // A video's or an embed's still is its source's, unless it is the person's own (media/media.ts stillAddresses).
+    const still = isMedia(node.props)
+      ? node.props.media === 'video'
+        ? node.props.video
+        : node.props.embed
+      : null;
+    if ((node.type === 'image' && (!still || still.own)) || node.type === 'link') {
       add(node.props.src);
       add(node.overrides?.tablet?.src);
       add(node.overrides?.phone?.src);
@@ -183,9 +195,16 @@ export function rewritePictures(
     const nodeId = tag.attrs.get('data-node') ?? null;
     const alt = tag.attrs.get('alt');
     // A decorative picture (a header's logo, beside the name that says where its link goes) needs no words.
-    const decorative = tag.attrs.get('aria-hidden') === 'true';
+    const still = tag.attrs.has('data-still');
+    const decorative = still || tag.attrs.get('aria-hidden') === 'true';
     if (!decorative && (alt === undefined || alt.trim() === '')) unlabelled.push(nodeId);
     const asset = assets.images[src];
+    if (!asset && still && !src.startsWith('data:')) {
+      // A video's or an embed's still that couldn't be copied: left out, never asked of its own site.
+      out += html.slice(at, tag.start);
+      at = tag.end;
+      continue;
+    }
     if (!asset) {
       // The build's own files (a design page's picture) are served as they are.
       if (src && !src.startsWith('data:') && !src.startsWith('/_assets/'))
@@ -201,7 +220,8 @@ export function rewritePictures(
     const srcWidth = widths.includes(SRC_WIDTH) ? SRC_WIDTH : widths[widths.length - 1]!;
     const srcset = widths.map((w) => `${mediaPath(asset.sha, w)} ${w}w`).join(', ');
     // A node's place in its section's layout, else the renderer's own `sizes` (a picture in an article's writing).
-    const size = (nodeId && sizes.get(nodeId)) || tag.attrs.get('sizes') || '100vw';
+    const placed = nodeId ?? tag.attrs.get('data-of');
+    const size = (placed && sizes.get(placed)) || tag.attrs.get('sizes') || '100vw';
     const href = mediaPath(asset.sha, srcWidth);
     if (hero) preload = { srcset, sizes: size, href };
     // Keep the renderer's own attributes (class, data-node, alt) and replace the ones a picture's loading sets.
@@ -215,6 +235,7 @@ export function rewritePictures(
       'decoding',
       'fetchpriority',
       'style',
+      'data-still',
     ]);
     const kept: [string, string][] = [...tag.attrs].filter(([k]) => !replaced.has(k));
     if (!tag.attrs.has('alt')) kept.push(['alt', '']);

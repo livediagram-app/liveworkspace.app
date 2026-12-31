@@ -40,6 +40,7 @@ import {
 import { DOMAIN_CHECK_FLOOR_MS, PICTURE_MAX_BYTES } from './constants';
 import { appBaseUrl } from '../email/client';
 import { readerFor } from '../connected/reader-env';
+import { indexFor } from '../index-service';
 import {
   cnameTargetOf,
   customDomainsOn,
@@ -245,6 +246,12 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
       pc.pictures = { ...pc.pictures, placed: await publishablePlacedImageIds(env, siteId) };
       // Connected sources are read as the person publishing (connected-content.md "Publishing").
       pc.connected = readerFor(env, ctx.bearer);
+      // A file's link is read as a visitor's would be: by nobody, so it says what they will be given.
+      pc.visitorIndex = indexFor(env, {
+        kind: 'bearer',
+        token: null,
+        visitor: request.headers.get('CF-Connecting-IP'),
+      });
       const by = ctx.verifiedUserId!;
       const byName = await nameOf(env, by);
       const streamed = (request.headers.get('accept') ?? '').includes(PUBLISH_EVENTS_TYPE);

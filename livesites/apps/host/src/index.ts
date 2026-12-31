@@ -9,7 +9,7 @@ import {
   type SiteRecord,
 } from '@livesites/api-schema/publish';
 import { localHostsOn, type Env } from './env';
-import { readAcrossSandbox, securityHeaders } from './headers';
+import { readAcrossSandbox, securityHeaders, withFrames } from './headers';
 import { addressOf, atSiteRoot, hostnameOf, type Address } from './hostname';
 import { lookupHost, lookupSite } from './lookup';
 import { serveFont, serveMedia } from './media';
@@ -66,7 +66,7 @@ export async function handle(request: Request, env: Env, ctx: Ctx): Promise<Resp
   // the site's own.
   const onApp = localHostsOn(env) || hostnameOf(request) === (env.APP_HOST ?? '').toLowerCase();
   if (onApp && url.pathname.startsWith(CHECK_PREFIX))
-    return answerCheck(request, env, securityHeaders(null, true, url.protocol === 'https:'));
+    return answerCheck(request, env, securityHeaders(true, url.protocol === 'https:'));
   const address = addressOf(request, env);
   if (address?.kind !== 'free') return answerSite(request, env, ctx, address);
   // `/live/<name>` alone has no root for the site's relative paths to resolve against.
@@ -95,7 +95,7 @@ async function answerSite(
   const secure = url.protocol === 'https:';
   const host = address ? (address.kind === 'free' ? address.key : address.host) : null;
   const free = address?.kind === 'free';
-  const plain = securityHeaders(null, free, secure);
+  const plain = securityHeaders(free, secure);
   const path = resolvePath(url.pathname);
   const isReportPost = request.method === 'POST' && path.kind === 'report';
   const isFormPost = request.method === 'POST' && (path.kind === 'form' || path.kind === 'contact');
@@ -130,7 +130,10 @@ async function answerSite(
     log(404, 'no_site_record', siteId);
     return hostPage(noSitePage(), 404, plain);
   }
-  const security = securityHeaders(site, free, secure, appOrigin(env));
+  const security = securityHeaders(free, secure, appOrigin(env));
+  // A page's own frames, on top of what every answer carries.
+  const framed = (frames: string | undefined) =>
+    withFrames(security, site, frames, { free, local: localHostsOn(env) });
   // Where the site is as the visitor sees it, for the person check's way back (check.ts).
   const place =
     address?.kind === 'free'
@@ -221,7 +224,7 @@ async function answerSite(
         siteId,
         site.buildId,
         path.path,
-        security,
+        framed,
         (p) => ctx.waitUntil(p),
       );
       if (res) return res;
@@ -235,7 +238,7 @@ async function answerSite(
     siteId,
     site.buildId,
     '404.html',
-    security,
+    framed,
     (p) => ctx.waitUntil(p),
     404,
   );

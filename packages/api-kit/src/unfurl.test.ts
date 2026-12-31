@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildUnfurlResult, isBlockedHost, parsePublicHttpUrl } from './unfurl';
+import { buildUnfurlResult, isBlockedHost, letsFrame, parsePublicHttpUrl } from './unfurl';
 
 describe('isBlockedHost (SSRF guard)', () => {
   it('blocks loopback / localhost / .local / metadata + private ranges', () => {
@@ -145,5 +145,34 @@ describe('buildUnfurlResult', () => {
     expect(out.title).toBeUndefined();
     expect(out.image).toBeUndefined();
     expect(out.favicon).toBe('https://example.com/favicon.ico');
+  });
+});
+
+describe('letsFrame', () => {
+  const lets = (headers: Record<string, string>) => letsFrame(new Headers(headers));
+
+  it('allows a page that says nothing, or names everyone', () => {
+    expect(lets({})).toBe(true);
+    expect(lets({ 'content-security-policy': "default-src 'self'" })).toBe(true);
+    expect(lets({ 'content-security-policy': 'frame-ancestors *' })).toBe(true);
+    expect(lets({ 'content-security-policy': 'frame-ancestors https:' })).toBe(true);
+  });
+
+  it('takes any X-Frame-Options as a refusal', () => {
+    expect(lets({ 'x-frame-options': 'DENY' })).toBe(false);
+    expect(lets({ 'x-frame-options': 'SAMEORIGIN' })).toBe(false);
+  });
+
+  it('reads frame-ancestors before X-Frame-Options, and every policy must allow', () => {
+    expect(lets({ 'content-security-policy': "frame-ancestors 'none'" })).toBe(false);
+    expect(lets({ 'content-security-policy': "frame-ancestors 'self' https://a.example" })).toBe(
+      false,
+    );
+    expect(
+      lets({ 'content-security-policy': 'frame-ancestors *', 'x-frame-options': 'DENY' }),
+    ).toBe(true);
+    expect(lets({ 'content-security-policy': "frame-ancestors *, frame-ancestors 'self'" })).toBe(
+      false,
+    );
   });
 });

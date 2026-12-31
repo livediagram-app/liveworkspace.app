@@ -34,6 +34,16 @@ export function mediaIdOf(address: string, ownOrigins: readonly string[]): strin
   return parsePictureAddress(a)?.imageId ?? null;
 }
 
+/** The bytes of a `data:` picture, or null. */
+function fromDataUrl(address: string): Uint8Array | null {
+  const at = address.indexOf(';base64,');
+  try {
+    return at < 0 ? null : Uint8Array.from(atob(address.slice(at + 8)), (c) => c.charCodeAt(0));
+  } catch {
+    return null;
+  }
+}
+
 type Cached = {
   address: string;
   sha: string;
@@ -79,7 +89,10 @@ export async function ensurePictures(
     }
     let bytes: Uint8Array | null = null;
     const id = mediaIdOf(address, ownOrigins);
-    if (id) {
+    if (address.startsWith('data:image/')) {
+      // A small picture of one of our own files (an embed's), kept as any other is.
+      bytes = fromDataUrl(address);
+    } else if (id) {
       const got = await source.media(id);
       // Only the site owner's pictures, or ones the site places: an address can't publish someone else's.
       if (got && (source.owners.has(got.owner) || source.placed.has(id))) bytes = got.bytes;

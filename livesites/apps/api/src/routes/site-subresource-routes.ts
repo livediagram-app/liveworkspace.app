@@ -2,6 +2,7 @@
 // presence and changesets.
 
 import { redactTabForCommunity } from '@liveworkspace/community/app';
+import { withoutFileLinks } from '@livesites/design/site';
 import { peopleForReader } from '@liveworkspace/api-kit/hidden-people';
 import { redactCommentAuthorIds } from '../comments';
 import { deleteTabRow, getSite, getSiteForSave, getTab } from '../db';
@@ -165,8 +166,8 @@ export async function handleSiteSubresources(ctx: SiteRouteContext): Promise<Res
         caller === existing.ownerId
           ? tab
           : grant.community
-            ? // Nor which other item a connected tab stands for (connected-tabs.md).
-              { ...redactTabForCommunity(tab), connection: undefined }
+            ? // Nor which other item a connected tab stands for (connected-tabs.md), nor an embedded file's link.
+              { ...withoutFileLinks(redactTabForCommunity(tab)), connection: undefined }
             : // A Viewer reads names, not other people's ids (share-roles.md "Ids a Viewer sees").
               peopleForReader(
                 { ...tab, elements: redactCommentAuthorIds(tab.elements, caller) },

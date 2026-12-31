@@ -410,6 +410,45 @@ describe('reports and moderation', () => {
     });
   });
 
+  it('mails the websites a reported site embeds, and shows a moderator them', async () => {
+    vi.stubGlobal('fetch', fonts.fetch);
+    const { call, registry, db } = await setUp({ MODERATION_TOKEN: 'secret-token' });
+    await call('owner', 'POST', '', { name: 'framed' });
+    await registry.core.goLive({
+      siteId: 'D',
+      owner: 'user_o',
+      buildId: 'b_2',
+      frameOrigins: ['https://sign-in.example', 'https://player.vimeo.com'],
+    });
+    const mail: { html?: string }[] = [];
+    const sent: Promise<unknown>[] = [];
+    await handleSiteReports(
+      new Request('https://api.test/api/site-reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.9' },
+        body: JSON.stringify({ host: 'framed.livesites.app', reason: 'phishing' }),
+      }),
+      {
+        ...db.env,
+        ABUSE_EMAIL: 'abuse@example.com',
+        EMAIL: { send: async (m: { html?: string }) => void mail.push(m) },
+      } as never,
+      (p) => sent.push(p),
+    );
+    await Promise.all(sent);
+    expect(mail).toHaveLength(1);
+    expect(mail[0]!.html).toContain('It embeds: https://sign-in.example, https://player.vimeo.com');
+    const seen = await handleModeration(
+      new Request('https://api.test/api/moderation/sites?host=framed.livesites.app', {
+        headers: { Authorization: 'Bearer secret-token' },
+      }),
+      db.env,
+    );
+    expect(await seen.json()).toMatchObject({
+      site: { frameOrigins: ['https://sign-in.example', 'https://player.vimeo.com'] },
+    });
+  });
+
   it('takes a site down through the moderation door, and is a 404 without its token', async () => {
     vi.stubGlobal('fetch', fonts.fetch);
     const { call, registry, db } = await setUp({ MODERATION_TOKEN: 'secret-token' });
