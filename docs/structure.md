@@ -830,6 +830,14 @@ Each step is its own PR, and both products build and pass their tests after ever
      bindings. Left, largest first: `index-adapters`, the email templates, `item-views-route`, `comment-routes`, the
      changeset request, submit, revert and after modules, `room-op`, then the item room's and the item routes' tests.
 
+   - Eleventh slice, the item room's own tests. `room-kit` holds the fakes a room is driven through and a product's
+     ways into it (`roomKit`: how it makes a room, its argument order for a session, whether a hello names one), and
+     the suites run over it: `room-fanout-suite`, `room-roles-suite`, `room-order-suite`, `room-scope-suite`,
+     `room-agents-suite` and, where a room has a facilitator, `room-facilitator-suite`. `room-client-suite` covers the
+     Worker's calls into the room. Bound, not unified: which presence kinds a Viewer's session may send, what the
+     ledger keeps (answers, comments or notes), who may free a selection, whether a Viewer's selection holds, and
+     whether a workbench opens the item.
+
 6. **Avatar mode out of livediagram's editor**, so a second product (livehuddle) can walk the same characters.
    `@liveworkspace/avatar` (`packages/avatar` then) held the parts of Avatar mode that read no element union: the sprite
    and head, the Avatar panel's body, the walker, walking and the camera, speech bubbles and the composer, the action
