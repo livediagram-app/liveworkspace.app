@@ -291,7 +291,7 @@ export const COLLABORATION_SECTION: LandingSection = {
       group: 'Beyond the plan',
       title: 'A copy in your Google Drive',
       description:
-        'With Pro, connect Google Drive for My Work or a team and every plan in it is kept as a file in your own Drive, in folders that match. Renames, moves and deletions follow.',
+        'With Pro, connect Google Drive for your own space or a team and every plan in it is kept as a file in your own Drive, in folders that match. Renames, moves and deletions follow.',
     },
     {
       art: <SendToPlanArt />,

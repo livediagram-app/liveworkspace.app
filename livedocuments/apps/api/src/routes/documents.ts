@@ -3,6 +3,7 @@
 // Trash are the index's (liveworkspace/docs/specs/004-index/one-explorer.md); the doors an API client still calls for those are
 // answered from it (document-index-routes.ts).
 
+import { withSpaceTold } from '@liveworkspace/api-kit/redact-item';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import type { Tab } from '@livedocuments/document';
 import { isValidTab, migrateIncomingTab, wrongAlignIn } from '@livedocuments/document';
@@ -419,7 +420,10 @@ export async function handleDocumentRequest(ctx: DocumentRouteContext): Promise<
       // Making a document is activity for liveworkspace's onboarding series (it has made something), even before
       // any content reaches its summary push. A guest's is not sent.
       if (!clash) ctx.waitUntil?.(reportOwnerActivity(env, owner, Date.now()));
-      return json({ document: liveDoc }, { status: 201 });
+      return json(
+        { document: liveDoc && withSpaceTold(liveDoc, owner, ctx.teams) },
+        { status: 201 },
+      );
     }
   }
 
@@ -443,7 +447,7 @@ export async function handleDocumentRequest(ctx: DocumentRouteContext): Promise<
       // (docs/specs/025-community/community.md); a tab-scoped visitor
       // (docs/specs/013-workspace/tab-scoped-share-links.md) sees the other tabs locked.
       const caller = ctx.resolveOwner();
-      const reader = redactDocumentForReader(d, caller);
+      const reader = redactDocumentForReader(d, caller, ctx.teams);
       // Its space's own read carries the post's state, for the header's Public badge after a reload.
       const seen =
         caller !== null && grant.shareCode === null
@@ -517,7 +521,9 @@ export async function handleDocumentRequest(ctx: DocumentRouteContext): Promise<
       // An agent's tab order and folders (the MCP's change_tabs, tab-folders.md "Agents") reach them the same way.
       if (ctx.token && liveDoc && (name !== existing.name || order))
         ctx.waitUntil?.(relayDocumentRename(env, id, liveDoc.name, liveDoc.tabs));
-      return json({ document: liveDoc ? redactDocumentForReader(liveDoc, owner) : liveDoc });
+      return json({
+        document: liveDoc ? redactDocumentForReader(liveDoc, owner, ctx.teams) : liveDoc,
+      });
     }
   }
 

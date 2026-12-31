@@ -14,6 +14,7 @@ import {
   limitOf,
   monthKey,
   refusedByService,
+  sameSpace,
   SPEND_AMOUNT_MAX,
   type OwnerScope,
   type SpendResult,
@@ -164,7 +165,9 @@ export class CallMeter {
   admit(owner: CallsPayer): Promise<CallAdmission> {
     if (!this.on) return Promise.resolve({ ok: true, low: false });
     return this.run(async (s) => {
-      if (s.owner !== owner) Object.assign(s, fresh(s.month), { owner });
+      // One space by either name goes on with the month counted so far.
+      if (!sameSpace(s.owner, owner)) Object.assign(s, fresh(s.month));
+      s.owner = owner;
       let resumed = this.roll(s);
       if (s.spent) {
         // The month is used: calls start again once the owner's tier allows more (the client asks the service at
@@ -213,7 +216,9 @@ export class CallMeter {
     const limit = await this.limit(owner);
     const held = this.state;
     const s =
-      held && held.owner === owner && held.month === monthKey(this.host.now()) ? held : null;
+      held && sameSpace(held.owner, owner) && held.month === monthKey(this.host.now())
+        ? held
+        : null;
     const spent = s?.spent ?? null;
     if (spent && limit <= spent.limit) return { ...spent, low: false, paused: true };
     const used = s ? s.used : null;

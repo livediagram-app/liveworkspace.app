@@ -338,9 +338,15 @@ in 51 scopes and 30,000 events: about 20 ms CPU locally, `home-dash.test.ts`). A
 - `IDX4`: a copy reached through a link lands at the root of the copier's own space, in no team.
 - `IDX5`: a move leaves `updated_at` alone; only a rename or a content push moves it.
 
-## A shared My Work
+## A person's own space
 
-`my-work.ts`: `placeOf(personId, teamId)` turns a wire id into what a row stores (`my_<owner>` into `owner_id` the owner,
-`team_id` null, scope `p:<owner>`). `teamScope('my_<owner>')` is `p:<owner>`. `directAccess` lets a person whose teams hold
-`my_<row.owner_id>` edit a row whose `team_id` is null and that is not its owner's alone (`isOwnersAlone`, [archive.md](archive.md)), `via: 'team'`, and `toItem` then answers
-`teamId: my_<owner>`.
+The index's half is in [the accounts blueprint](../../003-accounts/blueprints/own-space.md#index-migration-0048), and its
+code in `own-spaces.ts` and `my-work.ts`. A row can be in either form until its account is converted:
+
+- `placeOf(env, person, teamId)` answers what a new row stores: `teamId` null is the person's own space, by the
+  `own_spaces` pointer. For somebody not converted yet, `my_<owner>` is `owner_id` the owner, `team_id` null, scope `p:<owner>`.
+- `spaceScopes` answers both scopes of a `my_<id>`. `spaceIdOf(row)` is a row's space in either form, null for one that is
+  its owner's alone (`isOwnersAlone`, [archive.md](archive.md)).
+- `directAccess` lets a person whose teams hold a row's space edit it, `via: 'team'`. `spaceSeenBy(row, person)` is what
+  `toItem` answers as `teamId`: null for the reader's own space, its id to everyone else.
+- Every write that can leave a row in the old form ends its batch with `settleOwnSpace`.

@@ -173,6 +173,7 @@ describe('intake-members', () => {
 
   it("says unavailable when accounts can't answer", async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    auth.team.mockResolvedValue(null);
     auth.emails.mockRejectedValue(new Error('down'));
     expect(await planMemberAddresses({} as never, 'user_1', null)).toBe('unavailable');
     auth.credentials = null;

@@ -133,6 +133,7 @@ export function createFolderInputOf(body: unknown): CreateFolderInput | null {
     name,
     ...(id !== undefined ? { id } : {}),
     ...(parentId !== undefined ? { parentId } : {}),
-    ...(teamId !== undefined ? { teamId } : {}),
+    // `personal` is the caller's own space, as in every list.
+    ...(teamId !== undefined ? { teamId: teamId === 'personal' ? null : teamId } : {}),
   };
 }

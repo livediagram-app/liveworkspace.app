@@ -101,7 +101,7 @@ export const listTemplatesOutput = {
       z.object({
         id: z.string().describe('saved:<id>, a design for change_pages.'),
         title: z.string().describe('Its name.'),
-        whose: z.string().describe('My Work, or the team’s name.'),
+        whose: z.string().describe('My Work for the user’s own space, or the team’s name.'),
       }),
     )
     .optional()
@@ -121,7 +121,7 @@ export const createDocumentOutput = {
   folder: z
     .string()
     .describe(
-      'The Explorer folder it appears in: "My Work" for the root, or the name of the user\'s ' +
+      'The Explorer folder it appears in: "My Work" for the top of the user\'s own space, or the name of the user\'s ' +
         'default folder it was filed in.',
     ),
   rev: z

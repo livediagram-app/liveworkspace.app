@@ -5,6 +5,7 @@
 // plan holds no grant for serves nothing and passes.
 
 import type { Item } from '@liveplanner/items';
+import { sameGallery } from '@liveworkspace/media';
 import { mediaClient, mediaImageOwner, mediaOwner } from '../media';
 import { IMAGE_ID_MAX } from '../plan-room/image-grants';
 import { planRoom } from '../plan-client';
@@ -85,7 +86,7 @@ export async function foreignImageIds(
     mediaOwner(owner),
     Promise.all(rest.map((id) => mediaImageOwner(media, id))),
   ]);
-  return rest.filter((_, i) => owners[i] === '' || owners[i] !== own);
+  return rest.filter((_, i) => !sameGallery(owners[i], own));
 }
 
 /**

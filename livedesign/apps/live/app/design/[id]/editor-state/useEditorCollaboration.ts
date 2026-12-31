@@ -41,6 +41,7 @@ import {
   apiTakeDraftReplay,
   onTabDraft,
 } from '@/lib/api-client';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 // This editor's tab calls' draft doors, for the shared drafts hook (read when called).
 const TAB_DRAFT_DOORS: TabDraftDoors<Tab> = {
@@ -431,10 +432,11 @@ export function useEditorCollaboration({
       activeId,
       canvasTool,
     });
+  const sharedSpace = useSharedSpace(designTeamId);
   // Our drags, live for collaborators (docs/specs/008-canvas/drag-preview.md), whenever the room is open.
   useDragPreviewBroadcast({
     roomRef,
-    live: hydrated && !!designId && (designShareable || !!designTeamId),
+    live: hydrated && !!designId && (designShareable || !!sharedSpace),
     activeId,
   });
   // Viewport state (pan offset, zoom, the canvas wrapper ref the

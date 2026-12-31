@@ -3,6 +3,7 @@
 // Trash are the index's (liveworkspace/docs/specs/004-index/one-explorer.md); the doors an API client still calls for those are
 // answered from it (design-index-routes.ts).
 
+import { withSpaceTold } from '@liveworkspace/api-kit/redact-item';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import type { Tab } from '@livedesign/design';
 import { isValidTab, migrateIncomingTab } from '@livedesign/design';
@@ -411,7 +412,7 @@ export async function handleDesignRequest(ctx: DesignRouteContext): Promise<Resp
       if (!clash) console.info('[designs] created', { designId: body.id, marked: making.markUsed });
       // A genuine create may be the owner's tenth design (docs/specs/014-identity/transactional-email.md #6).
       if (!clash) ctx.waitUntil?.(notifyMilestone(env, owner));
-      return json({ design: liveDoc }, { status: 201 });
+      return json({ design: liveDoc && withSpaceTold(liveDoc, owner, ctx.teams) }, { status: 201 });
     }
   }
 
@@ -435,7 +436,7 @@ export async function handleDesignRequest(ctx: DesignRouteContext): Promise<Resp
       // (docs/specs/025-community/community.md); a tab-scoped visitor
       // (docs/specs/013-workspace/tab-scoped-share-links.md) sees the other tabs locked.
       const caller = ctx.resolveOwner();
-      const reader = redactDesignForReader(d, caller);
+      const reader = redactDesignForReader(d, caller, ctx.teams);
       // Its space's own read carries the post's state, for the header's Public badge after a reload.
       const seen =
         caller !== null && grant.shareCode === null
@@ -488,7 +489,7 @@ export async function handleDesignRequest(ctx: DesignRouteContext): Promise<Resp
       // An agent's tab order and folders (the MCP's change_tabs, tab-folders.md "Agents") reach them the same way.
       if (ctx.token && liveDoc && (name !== existing.name || order))
         ctx.waitUntil?.(relayDesignRename(env, id, liveDoc.name, liveDoc.tabs));
-      return json({ design: liveDoc ? redactDesignForReader(liveDoc, owner) : liveDoc });
+      return json({ design: liveDoc ? redactDesignForReader(liveDoc, owner, ctx.teams) : liveDoc });
     }
   }
 

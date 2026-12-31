@@ -22,8 +22,8 @@ export const createGalleryTools = <A extends string>(file: FileArg<A>) => ({
     openWorld: true,
     title: 'Upload an image',
     description:
-      `Add a picture to the image gallery of the space the ${file.noun} is in (${file.arg}), or else the user’s own ` +
-      '(My Work), so an image element can show it. Use it to give what you build its subject’s own pictures (a product ' +
+      `Add a picture to the image gallery of the space the ${file.noun} is in (${file.arg}), or else of the user’s own ` +
+      'space, so an image element can show it. Use it to give what you build its subject’s own pictures (a product ' +
       'shot, a logo, a screenshot) that the person gave you or that you found and they may use: base64 in data, or a ' +
       `public https URL in url to fetch. PNG, JPEG, WebP or GIF, up to ${MAX_IMAGE_MB} MB; SVG is refused (render it ` +
       'to PNG first). Answers its id (for an image element’s imageId), size and gallery (where it went); the same ' +

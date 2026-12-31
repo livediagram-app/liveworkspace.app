@@ -447,7 +447,7 @@ describe('custom domains', () => {
       fetch: async () =>
         new Response(
           JSON.stringify({
-            owner: 'p:user_o',
+            owner: 't:my_user_o',
             tier: 'free',
             seats: 1,
             limits: { customDomains: false },

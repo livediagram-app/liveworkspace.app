@@ -142,7 +142,7 @@ describe('openAiDraft on AI credits (019 "Credits first, ceilings behind")', () 
     const ai = await open({ credits: paid });
     if ('refused' in ai) throw new Error('refused');
     expect(await ai.charge(1)).toBeNull();
-    expect(paid.client.spend).toHaveBeenCalledWith('p:user_owner', 'aiCredits', 1);
+    expect(paid.client.spend).toHaveBeenCalledWith('t:my_user_owner', 'aiCredits', 1);
     const used = await open({ credits: credits({ ok: false, used: 1000, limit: 1000 }) });
     if ('refused' in used) throw new Error('refused');
     const refused = await used.charge(1);

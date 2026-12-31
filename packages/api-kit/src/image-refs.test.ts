@@ -182,6 +182,22 @@ describe("a tab-scoped writer's placements", () => {
     ]).toEqual([B]);
   });
 
+  it('takes a picture in the writer’s own space for theirs, by either name of its gallery', async () => {
+    const dropped = async (owner: string) =>
+      (
+        await foreignImageIds({
+          body: { elements: [img('e2', B)] },
+          stored: null,
+          ownersOf: owners({ [B]: owner }),
+          writer: async () => 'user_ada',
+        })
+      ).size;
+    expect(await dropped('user_ada')).toBe(0);
+    expect(await dropped('team:my_user_ada')).toBe(0);
+    expect(await dropped('team:my_user_bea')).toBe(1);
+    expect(await dropped('team:t1')).toBe(1);
+  });
+
   it('takes the dropped ids out of elements, shapes, originals, pages and the cover', () => {
     const drop = new Set([B]);
     const body = {

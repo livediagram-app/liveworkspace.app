@@ -3,7 +3,7 @@
 // grant's: a Participant reads the panel, an Editor publishes and rolls back, and only the owner (a grant without a
 // share code: the owner, or a team member through the team) changes the address, unpublishes or adds a domain.
 
-import { personScope, subscriptionClientOf, teamScope } from '@liveworkspace/subscription';
+import { itemPayerScope, subscriptionClientOf } from '@liveworkspace/subscription';
 import {
   DOMAIN_REFUSAL_TEXT,
   NAME_REFUSAL_TEXT,
@@ -113,7 +113,9 @@ async function proOf(
 ): Promise<boolean | null> {
   const client = subscriptionClientOf(env, 'livesites.app');
   if (!client.enabled) return null;
-  const scope = owner.teamId ? teamScope(owner.teamId) : personScope(owner.ownerId);
+  // The one rule of who pays for a file; nobody does for a guest's, which has Free's limits.
+  const scope = itemPayerScope({ owner: owner.ownerId, team: owner.teamId });
+  if (scope === null) return false;
   const entitlement = await client.entitlement(scope);
   return entitlement === null ? null : entitlement.limits.customDomains;
 }

@@ -5,9 +5,14 @@ import { MAX_TAB_BYTES } from '@livedesign/api-schema';
 import { createShape, parseDesignEnvelope, type ShapeElement, type Tab } from '@livedesign/design';
 
 // The index as the owner reaches it with this app's key: the items it is asked to make.
-const { made, requestGrant } = vi.hoisted(() => ({
+const { made, requestGrant, credentials } = vi.hoisted(() => ({
   made: [] as Record<string, unknown>[],
   requestGrant: vi.fn(),
+  credentials: vi.fn((): unknown => null),
+}));
+vi.mock('../auth/accounts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../auth/accounts')>()),
+  accountCredentials: credentials,
 }));
 vi.mock('../index-service', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../index-service')>()),
@@ -209,6 +214,23 @@ describe('POST /api/internal/items/import', () => {
       expect(await refsOf()).toEqual([{ blob_id: BLOB, content_type: 'image/webp', byte_size: 9 }]);
       const caller = { kind: 'delegate', personId: OWNER, teams: [] };
       expect(requestGrant).toHaveBeenLastCalledWith(expect.anything(), caller, 'A', null);
+    });
+
+    it('asks as somebody in every space accounts says they are in, their own included', async () => {
+      const { refsOf } = await photoFile();
+      requestGrant.mockResolvedValue({ ok: true, grant: { level: 'edit', tabId: null } });
+      credentials.mockReturnValueOnce({
+        accountsUrl: 'https://accounts.test',
+        clientId: 'livedesign',
+        clientSecret: 's',
+      });
+      const teams = [
+        { id: 'my_user_ada', name: 'Ada’s Space', role: 'admin', own: true },
+        { id: 'team_1', name: 'Crew', role: 'member' },
+      ];
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({ teams }));
+      expect(await refsOf()).toHaveLength(1);
+      expect(requestGrant.mock.lastCall![1]).toMatchObject({ teams: ['my_user_ada', 'team_1'] });
     });
 
     it('lands without them when its owner may not, or the index cannot say', async () => {

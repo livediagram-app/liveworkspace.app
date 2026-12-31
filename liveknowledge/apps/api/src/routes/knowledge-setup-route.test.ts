@@ -558,7 +558,7 @@ describe('POST setup/suggest on built-in AI', () => {
     expect(res.status).toBe(200);
     expect((await res.json<{ credits?: unknown }>()).credits).toEqual({ used: 2, limit: 50 });
     expect(fake.to('spend')).toEqual([
-      expect.objectContaining({ owner: 'p:user_o', meter: 'aiCredits', amount: 2 }),
+      expect.objectContaining({ owner: 't:my_user_o', meter: 'aiCredits', amount: 2 }),
     ]);
   });
 

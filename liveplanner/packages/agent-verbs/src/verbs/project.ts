@@ -59,9 +59,9 @@ export function projectListText({
 
 export const projectLs = defineVerb({
   id: 'project.ls',
-  summary: 'Plans in the personal library and joined teams, newest first',
+  summary: 'Plans in your own space and joined teams, newest first',
   description:
-    'Lists the plans the token can reach: the personal library and every joined team, newest saved first. A query keeps the plans whose name contains it.',
+    'Lists the plans the token can reach: your own space and every joined team, newest saved first. A query keeps the plans whose name contains it.',
   behaviour: 'read',
   input: z.object({
     query: z.string().optional().describe('Keep plans whose name contains this'),

@@ -81,22 +81,22 @@ describe('plan snapshots with Pro', () => {
     const owner = account();
     const editor = account();
     // The Editor asking is on Pro; the plan is not theirs.
-    const { list, asked } = await arrange(true, { [`p:${editor}`]: 'pro' });
+    const { list, asked } = await arrange(true, { [`t:my_${editor}`]: 'pro' });
     expect(await list({ owner }, editor)).toEqual({
       snapshots: [],
       kept: 5,
-      retention: { days: 7, owner: `p:${owner}` },
+      retention: { days: 7, owner: `t:my_${owner}` },
     });
-    expect(asked).toEqual([`p:${owner}`]);
+    expect(asked).toEqual([`t:my_${owner}`]);
   });
 
   it('keeps fifty with no age limit on a Pro owner’s plan', async () => {
     const owner = account();
-    const { list } = await arrange(true, { [`p:${owner}`]: 'pro' });
+    const { list } = await arrange(true, { [`t:my_${owner}`]: 'pro' });
     expect(await list({ owner })).toEqual({
       snapshots: [],
       kept: 50,
-      retention: { days: null, owner: `p:${owner}` },
+      retention: { days: null, owner: `t:my_${owner}` },
     });
   });
 
@@ -117,7 +117,7 @@ describe('plan snapshots with Pro', () => {
     const { send, asked } = await arrange(true);
     const ctx = await send('GET', '?tier=pro', { owner });
     expect(await ctx.json()).toMatchObject({ kept: 5, retention: { days: 7 } });
-    expect(asked).toEqual([`p:${owner}`]);
+    expect(asked).toEqual([`t:my_${owner}`]);
   });
 
   it('names no tier, and drops nothing, for a grant that names no owner or a service out of reach', async () => {
@@ -135,7 +135,7 @@ describe('plan snapshots with Pro', () => {
       ['pro', 6],
     ] as const) {
       const owner = account();
-      const { send, list } = await arrange(true, { [`p:${owner}`]: tier });
+      const { send, list } = await arrange(true, { [`t:my_${owner}`]: tier });
       for (let n = 0; n < 6; n += 1) {
         const taken = await send('POST', '', { owner }, 'user_ada', { name: `n${n}` });
         expect(taken.status).toBeLessThan(300);

@@ -28,6 +28,7 @@ import {
   buildRemoteSelectionsByElement,
   type RemoteSelection,
 } from '@/lib/presence-rows';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 type PresenceRowsDeps = {
   designShareable: boolean;
@@ -106,10 +107,11 @@ export function usePresenceRows(deps: PresenceRowsDeps) {
     () => (ownPicture ? { ...selfParticipant, picture: ownPicture } : selfParticipant),
     [ownPicture, selfParticipant],
   );
+  const sharedSpace = useSharedSpace(designTeamId);
   const participantsByTab = foldAgentPresence({
     participantsByTab: buildParticipantsByTab({
       designShareable,
-      designTeamId,
+      designTeamId: sharedSpace,
       agentsPresent: liveAgents.length > 0,
       activeId,
       selfParticipant: shownSelf,

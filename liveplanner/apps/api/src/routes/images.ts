@@ -9,6 +9,7 @@
 // (@liveworkspace/api-kit image-gallery, liveworkspace/docs/specs/006-media/media.md "Team galleries", Work Tracker
 // 1612), never another app's api, which would refuse liveplanner's token.
 
+import { ownSpaceIdOf } from '@liveworkspace/api-schema/own-space';
 import {
   IMAGE_GRANT_CHECK_MAX,
   levelAtLeast,
@@ -22,6 +23,7 @@ import {
   imageTooLargeBody,
   ORIGINAL_NAME_MAX,
   readsTeamPicture,
+  ownsPicture,
   requestGalleryOf,
   type GalleryTeamsReader,
   type MediaClient,
@@ -200,6 +202,8 @@ async function upload(ctx: RouteContext, media: MediaClient): Promise<Response> 
   if (!bytes) return json(imageTooLargeBody(allowance, null), { status: 413 });
   const uploaded = await media.upload({
     owner: named,
+    // Who is asking, so a picture of their own from before their space was an ordinary one is found again.
+    viewer: own,
     // The plan's owner, for the service to read its tier beside the uploader's. Only with Pro on.
     ...(allowance.itemOwner ? { itemOwner: allowance.itemOwner } : {}),
     bytes,
@@ -224,7 +228,10 @@ async function upload(ctx: RouteContext, media: MediaClient): Promise<Response> 
   return json({
     image: imageSummary(image),
     deduped,
-    ...(held ? { team: { id: held.id, name: held.name } } : {}),
+    // Their own space's gallery is the one that names no team, as it always was.
+    ...(held && held.id !== ownSpaceIdOf(owner, ctx.teams)
+      ? { team: { id: held.id, name: held.name } }
+      : {}),
   });
 }
 
@@ -445,7 +452,9 @@ async function claim(ctx: RouteContext, media: MediaClient, imageId: string): Pr
   const planId = ctx.url.searchParams.get('p');
   if (!planId || planId.length > PLAN_ID_MAX) return badRequest('p must name the plan');
   const imageOwner = await mediaImageOwner(media, imageId);
-  if (imageOwner === '' || imageOwner !== (await mediaOwner(owner))) return notFound();
+  const own = await mediaOwner(owner);
+  if (imageOwner === '' || !(await ownsPicture(imageOwner, own, teamsOf(ctx, owner))))
+    return notFound();
   const refused = await refusedUpload(ctx, planId);
   if (refused) return refused;
   await planRoom(ctx.env, planId).grantImage(imageId);

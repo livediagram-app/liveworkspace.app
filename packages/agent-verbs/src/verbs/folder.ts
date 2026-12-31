@@ -28,7 +28,7 @@ export function createFolderVerbs({ product, readLibraries }: FolderVerbsBinding
     id: 'folder.ls',
     summary: 'The folders, as paths with their ids',
     description:
-      'Lists your folders as paths: My Work first, then each team you joined, depth first. Each line is the folder’s id, its path and its library; workbench open --workspace --folder and folder create --in take the id.',
+      'Lists your folders as paths: your own space first, then each team you joined, depth first. Each line is the folder’s id, its path and its library; workbench open --workspace --folder and folder create --in take the id.',
     behaviour: 'read',
     input: z.object({}),
     output: z.object({ folders: z.array(folderRow) }),
@@ -53,7 +53,7 @@ export function createFolderVerbs({ product, readLibraries }: FolderVerbsBinding
     id: 'folder.create',
     summary: 'A new folder',
     description:
-      'Makes a folder named <name> at the top of My Work, or inside the folder --in names (its id, id prefix, name or path); inside a team’s folder it is the team’s. Prints its id and path.',
+      'Makes a folder named <name> at the top of your own space, or inside the folder --in names (its id, id prefix, name or path); inside a team’s folder it is the team’s. Prints its id and path.',
     behaviour: 'write',
     input: z.object({
       name: z.string().trim().min(1).max(FOLDER_NAME_MAX_LENGTH).describe('The new folder’s name'),

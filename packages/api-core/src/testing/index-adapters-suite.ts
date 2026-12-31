@@ -104,7 +104,11 @@ export function describeIndexAdapters(
         resolveOwner: () => 'user_a',
         token: { id: 'tok1' },
         workbench: null,
-        teams: [{ id: 'team1', name: Item, role: 'member' }],
+        // Their own space among them, as a converted account's token has it: no list of teams shows it.
+        teams: [
+          { id: 'my_user_a', name: 'My Space', role: 'admin', own: true },
+          { id: 'team1', name: Item, role: 'member' },
+        ],
         bearer: null,
       } as unknown as ReachedContext;
     }
@@ -337,9 +341,12 @@ export function describeIndexAdapters(
           parentId: 'f1',
         });
         const teams = await handleTeams(ctx('GET', '/api/teams'));
-        expect((await teams.json<{ teams: unknown[] }>()).teams).toMatchObject([
-          { id: 'team1', name: Item, myRole: 'member' },
+        expect((await teams.json<{ teams: unknown[] }>()).teams).toEqual([
+          expect.objectContaining({ id: 'team1', name: Item, myRole: 'member' }),
         ]);
+        // Named by its id, it is theirs to list like any other.
+        routes['GET /items'] = () => Response.json({ items: [entry('A')], nextCursor: null });
+        expect((await handleTeams(ctx('GET', '/api/teams/my_user_a/library'))).status).toBe(200);
         expect((await handleTeams(ctx('GET', '/api/teams/other/library'))).status).toBe(404);
       });
 

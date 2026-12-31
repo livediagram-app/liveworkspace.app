@@ -113,6 +113,23 @@ describe("a team's gallery, by role", () => {
     expect((await call('GET', `/api/images/${id}`, 'user_ada', ADMIN)).status).toBe(404);
   });
 
+  // media.md "A person's own space": one gallery under two names, whose pictures from before are theirs alone.
+  it('finds a person’s own picture from before their space was an ordinary one, and names no team for it', async () => {
+    const before = (await (await upload('/api/images', 'user_ada', [])).json<Uploaded>()).image.id;
+    media.sql.exec(`INSERT INTO own_spaces VALUES ('user_ada', 'my_user_ada', 1);
+      UPDATE images SET owner = 'team:my_user_ada', private_to = 'user_ada'`);
+    const own: TeamClaim = { id: 'my_user_ada', name: 'Ada’s Space', role: 'admin', own: true };
+    const item = { item: 'd1', level: 'edit', owner: 'user_ada', team: 'my_user_ada', tab: null };
+    resolveGrant.mockResolvedValue(item);
+    const again = await (await upload('/api/images?d=d1', 'user_ada', [own])).json<Uploaded>();
+    expect(again.image.id).toBe(before);
+    expect(again.team).toBeUndefined();
+    // Somebody else in it is told the space their upload went to.
+    const { own: _own, ...theirs } = own;
+    const bob = await (await upload('/api/images?d=d1', 'user_bob', [theirs])).json<Uploaded>();
+    expect(bob.team?.id).toBe('my_user_ada');
+  });
+
   it("an upload for a team's design goes to the team; a Viewer's or a personal one stays the uploader's", async () => {
     resolveGrant.mockResolvedValue({ item: 'd1', level: 'edit', team: 't1', tab: null });
     const team = await (await upload('/api/images?d=d1', 'user_bob', MEMBER)).json<Uploaded>();

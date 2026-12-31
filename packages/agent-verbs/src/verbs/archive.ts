@@ -107,7 +107,7 @@ export function createArchiveVerbs({
         throw new VerbRefusal({
           status: 400,
           code: 'usage',
-          message: `the folder "${folder.path}" is in My Work, not a team`,
+          message: `the folder "${folder.path}" is in your own space, not a team`,
           hint: `${cli} ${noun} unarchive <${arg}> --folder ${refOf(folder.id)}`,
         });
       return { folderId: folder.id, teamId: folder.teamId, where: folder.path };

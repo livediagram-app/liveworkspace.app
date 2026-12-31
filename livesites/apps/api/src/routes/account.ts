@@ -17,7 +17,7 @@ import type { RouteContext } from './context';
 async function purgeOwnSites(ctx: RouteContext): Promise<{ sites: number; more: boolean }> {
   const client = indexFor(ctx.env, { kind: 'bearer', token: ctx.bearer ?? null });
   if (!client) return { sites: 0, more: false };
-  const { count, more } = await purgeOwnItems(client, INDEX_APP, ctx.accountUserId);
+  const { count, more } = await purgeOwnItems(client, INDEX_APP, ctx.accountUserId, ctx.teams);
   return { sites: count, more };
 }
 

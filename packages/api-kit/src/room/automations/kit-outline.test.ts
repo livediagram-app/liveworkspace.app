@@ -46,6 +46,27 @@ describe('outlinePeople', () => {
     expect(await outlinePeople(reads(null, 'Ada'), '', null)).toEqual([]);
   });
 
+  it('names the one person of a space accounts has no record of as it names the owner of an item of none', async () => {
+    const alone = [{ status: 'joined', userId: 'u1', name: null }];
+    expect(await outlinePeople(reads(alone, 'Ada'), 'u1', 'my_u1')).toEqual([
+      { id: 'u1', name: 'Ada' },
+    ]);
+    // Out of the space made for them, they are none of its people.
+    const others = [{ status: 'joined', userId: 'u2', name: 'Bo' }];
+    expect(await outlinePeople(reads(others, 'Ada'), 'u1', 'my_u1')).toEqual([
+      { id: 'u2', name: 'Bo' },
+    ]);
+  });
+
+  it('names nobody for an item that names no space yet, once its owner is out of the one made for them', async () => {
+    const bea = { status: 'joined', userId: 'user_bea', name: 'Bea' };
+    const ada = { status: 'joined', userId: 'user_ada', name: 'Ada' };
+    expect(await outlinePeople(reads([bea], 'Ada'), 'user_ada', null)).toEqual([]);
+    const ours = [{ id: 'user_ada', name: 'Ada' }];
+    expect(await outlinePeople(reads([bea, ada], 'Ada'), 'user_ada', null)).toEqual(ours);
+    expect(await outlinePeople(reads(null, 'Ada'), 'user_ada', null)).toEqual(ours);
+  });
+
   it("keeps a team's joined accounts, Someone for no name, and the owner after them once", async () => {
     const r = reads(
       [

@@ -21,6 +21,7 @@
 // image references and the item row's `saved_at` each key the summary, collab and media pushes, so the index and the
 // media service hear about an imported item as they do about any other.
 
+import { myWorkId } from '@liveworkspace/api-schema/my-work';
 import type {
   MigrationDoorAnswer,
   MigrationRoomPayload,
@@ -115,21 +116,25 @@ const placeholders = (n: number) => Array.from({ length: n }, () => '?').join(',
 function writeMeta(sql: ItemSql, shape: MigrationRoomShape, p: MigrationRoomPayload, now: number) {
   const { itemTable: item, linkTable: link, itemColumn: col } = shape;
   const row = sql
-    .exec(`SELECT saved_at, created_at FROM ${item} WHERE id = ?`, p.id)
-    .toArray()[0] as { saved_at: number; created_at: number } | undefined;
+    .exec(`SELECT saved_at, created_at, owner_id, team_id FROM ${item} WHERE id = ?`, p.id)
+    .toArray()[0] as
+    | { saved_at: number; created_at: number; owner_id: string | null; team_id: string | null }
+    | undefined;
   const recorded = migrationRowRev(sql, 'meta', p.id);
   const holdsTabs =
     sql.exec(`SELECT 1 AS held FROM ${link} WHERE ${col} = ? LIMIT 1`, p.id).toArray().length > 0;
   const empty = !row || row.created_at === 0 || (!holdsTabs && recorded === null);
   const unchanged = row !== undefined && recorded !== null && row.saved_at === recorded;
   if (!empty && !unchanged) return false;
+  // The old side names no space for its owner's own work: one that has taken its name since keeps it (item-head.ts).
+  const named = row?.team_id === myWorkId(p.ownerId) && row.owner_id === p.ownerId;
   const cols: [string, MigrationValue][] = [
     ['id', p.id],
     ['saved_at', p.savedAt],
     ['created_at', p.createdAt],
     ['name', p.name],
     ['owner_id', p.ownerId],
-    ['team_id', p.teamId],
+    ['team_id', p.teamId ?? (named ? row.team_id : null)],
     ['source', p.source],
   ];
   if (shape.presentation) cols.push(['presentation', p.presentation]);

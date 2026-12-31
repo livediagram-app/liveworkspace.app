@@ -28,7 +28,7 @@ vi.mock(
   async () => (await import('../plan-room/test-accounts-mock')).accountsMock,
 );
 
-const ME = `p:${OWNER}`;
+const ME = `t:my_${OWNER}`;
 const ALL = { typeIds: null, mine: false, includeDone: false };
 const today = new Date(Math.floor(Date.now() / DAY_MS) * DAY_MS).toISOString().slice(0, 10);
 const tokenOf = (path: string) => /\/(lpf_[A-Za-z0-9_-]{43})\.ics$/.exec(path)![1]!;
@@ -123,7 +123,7 @@ describe('with Pro on', () => {
   });
 
   it('follows a team’s plan’s team, never the person’s own Pro', async () => {
-    await world({ [ME]: 'pro', [`p:${USER}`]: 'pro' });
+    await world({ [ME]: 'pro', [`t:my_${USER}`]: 'pro' });
     setPlanOwner(plan().db, 'A', OWNER, 'team_1');
     const said = await (await w.as('team', 'GET', '/calendar-feed')).json<CalendarFeedResponse>();
     expect(said).toMatchObject({ included: false, owner: 't:team_1' });

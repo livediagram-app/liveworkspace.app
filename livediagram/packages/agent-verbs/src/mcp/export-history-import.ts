@@ -192,7 +192,9 @@ export const importDocumentOutput = {
   elementCount: z.number().int().describe('How many elements its tabs hold together.'),
   folder: z
     .string()
-    .describe('The Explorer folder it appears in: "My Work", or the user’s default folder.'),
+    .describe(
+      'The Explorer folder it appears in: "My Work" (the top of the user’s own space), or the user’s default folder.',
+    ),
   url,
   notes,
 };

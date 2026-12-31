@@ -10,7 +10,7 @@ import {
   queueFieldsChanged,
   type KnowledgeWho,
 } from '../document-room/automations/knowledge-events';
-import { requestGrant } from '../index-service';
+import { itemReaders } from '../person/push';
 import { relayPages } from '../room-client';
 import type { DocumentEnv } from '../types';
 import { readPageKnowledge, writePageKnowledge, type StoredPageKnowledge } from './page-knowledge';
@@ -75,19 +75,11 @@ export async function savePageFields<Refusal>(
   return { kind: 'busy' };
 }
 
-/** Whether a person may own a page: they can open the knowledgebase. Its own owner can; anyone else is asked of
- *  the index, as that person with no team named. */
-export async function personCanOpen(
+/** Whether a person may own a page: they can open the knowledgebase now, by the check every email about it makes
+ *  (person/push.ts `itemReaders`). Whoever made it is one of its space's people like anyone else, so once they are out of
+ *  that space they own none of its pages. */
+export const personCanOpen = (
   env: DocumentEnv,
-  document: { id: string; ownerId: string },
+  document: { id: string; ownerId: string; teamId: string | null },
   person: string,
-): Promise<boolean> {
-  if (person === document.ownerId) return true;
-  const outcome = await requestGrant(
-    env,
-    { kind: 'delegate', personId: person, teams: [] },
-    document.id,
-    null,
-  );
-  return outcome.ok;
-}
+): Promise<boolean> => itemReaders.mayRead(env, document, person);

@@ -1,7 +1,7 @@
 // A room's `head`: the item's owner and team as its own row holds them, read and written as a grant names them
 // (@liveworkspace/index-app item-head.ts). The row is the product's (`document`, `design`); what follows a change
 // (the summary push, a Community post's check) is the product's too.
-import { createItemHeadSync, type ItemHead, type ItemHeadSync } from '../../index';
+import { createItemHeadSync, sameItemPlace, type ItemHead, type ItemHeadSync } from '../../index';
 
 export type ItemHeadRow<B = undefined> = {
   sql(): SqlStorage;
@@ -16,7 +16,8 @@ export type ItemHeadRow<B = undefined> = {
   /** Before the row changes, when the item is leaving a team: what it must keep from it (room/storage/outbox.ts
    *  `keepLeftTeamImages`). One that fails leaves the row as it was, so the next grant tries again. */
   leaving(left: string, next: ItemHead): Promise<void>;
-  /** After the row took a fresh owner or team. */
+  /** After the row took a fresh owner or team. Not when its space only took a name (item-head.ts `sameItemPlace`): the
+   *  item is where it was, so nothing follows. */
   taken(head: ItemHead, before: B): void;
 };
 
@@ -36,9 +37,10 @@ export function sqlItemHeadSync<B = undefined>(row: ItemHeadRow<B>): ItemHeadSyn
       return found ? { ownerId: found.owner_id ?? '', teamId: found.team_id ?? null } : null;
     },
     write: async (head, stored) => {
-      if (stored.teamId !== null && stored.teamId !== head.teamId)
+      const moved = !sameItemPlace(stored, head);
+      if (moved && stored.teamId !== null && stored.teamId !== head.teamId)
         await row.leaving(stored.teamId, head);
-      const before = row.before?.() as B;
+      const before = (moved ? row.before?.() : undefined) as B;
       row
         .sql()
         .exec(
@@ -48,7 +50,7 @@ export function sqlItemHeadSync<B = undefined>(row: ItemHeadRow<B>): ItemHeadSyn
           row.itemId(),
         );
       console.info('[room] owner or team taken from the grant', { team: head.teamId !== null });
-      row.taken(head, before);
+      if (moved) row.taken(head, before);
     },
   });
 }

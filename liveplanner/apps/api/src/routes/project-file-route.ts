@@ -4,6 +4,7 @@
 // (plan-room/project-file.ts): written by exportProjectFile, read by readProjectFile (the untrusted body capped, the
 // envelope rebuilt from its known fields, the kind and schema version checked, every store's limits) and written by
 // importProjectFile. Both doors are an Editor's of the whole plan: the file holds every tab and the rules.
+import { withSpaceTold } from '@liveworkspace/api-kit/redact-item';
 import { PROJECT_FILE_MAX_BYTES } from '@liveplanner/project';
 import { getProject } from '../db';
 import { byteLength } from '../limits';
@@ -103,7 +104,8 @@ async function importFile(ctx: PlanRouteContext, id: string): Promise<Response> 
     tabs: read.content.copy.tabs.length,
     cards: read.content.copy.items.length,
   });
-  return json({ project: await getProject(ctx.env, id) }, { status: 201 });
+  const project = await getProject(ctx.env, id);
+  return json({ project: project && withSpaceTold(project, owner, ctx.teams) }, { status: 201 });
 }
 
 // /api/projects/<id>/file, or null for any other path.

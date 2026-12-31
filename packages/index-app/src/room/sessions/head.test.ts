@@ -82,6 +82,30 @@ describe('the item head', () => {
     expect(seen).toHaveLength(2);
   });
 
+  it('takes the name of the space it is in already without anything following, and follows a real move', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const stored = { owner_id: 'user_a', team_id: null as string | null };
+    const calls = { before: vi.fn(), leaving: vi.fn(async () => {}), taken: vi.fn() };
+    const head = sqlItemHeadSync({
+      sql: () => rowStore(stored).sql,
+      table: 'document',
+      itemId: () => 'D',
+      ensureSchema: () => {},
+      ...calls,
+    });
+    await head.sync({ owner: 'user_a', team: 'my_user_a' });
+    expect(stored.team_id).toBe('my_user_a');
+    await head.sync({ owner: 'user_a', team: null });
+    expect(stored.team_id).toBe('my_user_a');
+    for (const call of Object.values(calls)) expect(call).not.toHaveBeenCalled();
+    await head.sync({ owner: 'user_a', team: 'team_1' });
+    expect(calls.leaving).toHaveBeenCalledWith('my_user_a', {
+      ownerId: 'user_a',
+      teamId: 'team_1',
+    });
+    expect(calls.taken).toHaveBeenCalledTimes(1);
+  });
+
   it('reads no head for an item with no id, no schema, or no row, and an owner never stamped as empty', async () => {
     const taken = vi.fn();
     const base = { table: 'document', ensureSchema: () => {}, leaving: async () => {}, taken };

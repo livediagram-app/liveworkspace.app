@@ -30,7 +30,7 @@ import { ANA, world, type World } from './test-kit';
 import { runItemAutomations } from './wake';
 
 const OWNER = 'user_ana';
-const ME = `p:${OWNER}`;
+const ME = `t:my_${OWNER}`;
 const EDITOR: ItemCaller = { editor: true, signedIn: true, person: ANA, reader: true };
 
 let fake: FakeSubscription;

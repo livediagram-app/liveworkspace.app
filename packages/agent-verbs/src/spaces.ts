@@ -14,6 +14,9 @@ export const PERSONAL = 'personal';
 export const isPersonal = (ref: string): boolean =>
   [PERSONAL, 'my work'].includes(ref.trim().toLowerCase());
 
+// The id of a space made for a person (liveworkspace/docs/specs/003-accounts/own-space.md).
+const MADE_FOR_SOMEONE = /^my_user_[A-Za-z0-9]+$/;
+
 /** The space `ref` names: `{id: 'personal', name: 'My Work'}` or a joined team. A team called "Personal" is reached by
  *  its id. Two teams of one name are listed with their ids, never picked between. `hint` is the command to try next. */
 export async function spaceNamed(api: ApiClient, ref: string, hint: string): Promise<NamedSpace> {
@@ -34,6 +37,9 @@ export async function spaceNamed(api: ApiClient, ref: string, hint: string): Pro
       lines: teams.map((t) => `${t.id}  ${JSON.stringify(t.name)}`),
       hint,
     });
+  // The teams list leaves the person's own space out, so an id in its shape that isn't there is theirs, by the name
+  // others know it by. The api refuses anyone else's.
+  if (teams.length === 0 && MADE_FOR_SOMEONE.test(ref)) return { id: ref, name: 'My Work' };
   const team = teams[0];
   if (!team)
     throw new VerbRefusal({

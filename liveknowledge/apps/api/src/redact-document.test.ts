@@ -24,11 +24,11 @@ describe('redactDocumentForReader', () => {
   it('hands the owner their own id back untouched', () => {
     // Same object, not a copy: the owner path is the hot one (every editor
     // load) and there is nothing to rewrite.
-    expect(redactDocumentForReader(liveDoc, GUEST_OWNER)).toBe(liveDoc);
+    expect(redactDocumentForReader(liveDoc, GUEST_OWNER, null)).toBe(liveDoc);
   });
 
   it('blanks it for a share-link visitor', () => {
-    const out = redactDocumentForReader(liveDoc, 'some-other-guest');
+    const out = redactDocumentForReader(liveDoc, 'some-other-guest', null);
     expect(out.ownerId).toBe('');
     // Everything else survives — the visitor still needs the document.
     expect(out.id).toBe('d1');
@@ -38,20 +38,20 @@ describe('redactDocumentForReader', () => {
   // The primary share code is the document's OLDEST link, of any role. Handing
   // it to a view-link visitor handed them an edit link.
   it('withholds the primary share code from a share-link visitor', () => {
-    expect(redactDocumentForReader(liveDoc, 'some-other-guest').shareCode).toBeNull();
-    expect(redactDocumentForReader(liveDoc, null).shareCode).toBeNull();
+    expect(redactDocumentForReader(liveDoc, 'some-other-guest', null).shareCode).toBeNull();
+    expect(redactDocumentForReader(liveDoc, null, null).shareCode).toBeNull();
   });
 
   it('hands the owner their primary share code', () => {
-    expect(redactDocumentForReader(liveDoc, GUEST_OWNER).shareCode).toBe('EDITCODE');
+    expect(redactDocumentForReader(liveDoc, GUEST_OWNER, null).shareCode).toBe('EDITCODE');
   });
 
   it('blanks it for an unidentified caller', () => {
-    expect(redactDocumentForReader(liveDoc, null).ownerId).toBe('');
+    expect(redactDocumentForReader(liveDoc, null, null).ownerId).toBe('');
   });
 
   it('never mutates the row it was handed', () => {
-    redactDocumentForReader(liveDoc, null);
+    redactDocumentForReader(liveDoc, null, null);
     expect(liveDoc.ownerId).toBe(GUEST_OWNER);
   });
 
@@ -60,13 +60,13 @@ describe('redactDocumentForReader', () => {
     // read as "this caller is the owner" for a caller with no identity, which
     // a bare `caller === ownerId` would.
     const blanked: DocumentDTO = { ...liveDoc, ownerId: '' };
-    expect(redactDocumentForReader(blanked, '').ownerId).toBe('');
-    expect(redactDocumentForReader(blanked, null).ownerId).toBe('');
+    expect(redactDocumentForReader(blanked, '', null).ownerId).toBe('');
+    expect(redactDocumentForReader(blanked, null, null).ownerId).toBe('');
   });
 
   it('blanks a string that is merely similar', () => {
-    expect(redactDocumentForReader(liveDoc, `${GUEST_OWNER} `).ownerId).toBe('');
-    expect(redactDocumentForReader(liveDoc, GUEST_OWNER.toUpperCase()).ownerId).toBe('');
+    expect(redactDocumentForReader(liveDoc, `${GUEST_OWNER} `, null).ownerId).toBe('');
+    expect(redactDocumentForReader(liveDoc, GUEST_OWNER.toUpperCase(), null).ownerId).toBe('');
   });
 });
 

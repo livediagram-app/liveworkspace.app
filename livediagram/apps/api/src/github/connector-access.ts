@@ -78,8 +78,9 @@ export function connectorAccess(env: Env, personId: string, tierOf: KeepIncluded
         const { grant } = await client.grant(documentId, null);
         const claims = await indexService.verifyGrant(env, grant, documentId);
         if (!claims) return 'unknown';
+        // In its space, whoever made it: a diagram that names none is in its owner's own.
         const theirs =
-          claims.owner === personId || (claims.team !== null && as.teams.includes(claims.team));
+          claims.team === null ? claims.owner === personId : as.teams.includes(claims.team);
         if (!theirs || claims.level !== 'edit' || claims.tab !== null || claims.link) return 'no';
         heads.set(documentId, { owner: claims.owner, team: claims.team });
         return claims.trashed ? 'trashed' : 'yes';

@@ -5,10 +5,10 @@
 // keeps none of it. None of these throws: without the accounts Worker or the index, or when one can't be
 // reached, each answers as though there were nobody (and logs).
 
+import { readSpacePeople } from '@liveworkspace/index-app';
 import {
   claimMilestone,
   notificationRecipients,
-  readTeamPeople,
   type Milestone,
   type TeamPerson,
 } from '@liveworkspace/auth-client';
@@ -51,7 +51,7 @@ export async function teamPeople(env: Env, teamId: string): Promise<TeamPerson[]
   const credentials = accountCredentials(env);
   if (!credentials) return null;
   try {
-    return (await readTeamPeople(credentials, teamId))?.members ?? null;
+    return await readSpacePeople(credentials, teamId);
   } catch (error) {
     console.warn('[notify] team_people_failed', { error: String(error) });
     return null;

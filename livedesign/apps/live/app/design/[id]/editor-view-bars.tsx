@@ -36,6 +36,8 @@ export function editorViewHeader(
   ctx: EditorContextValue,
   view: {
     isOffline: boolean;
+    // Someone else is in its space.
+    shared: boolean;
     headerCommunity: boolean;
     onTakeOffline: (() => void) | undefined;
     visibilityActions: VisibilityActions | undefined;
@@ -46,7 +48,6 @@ export function editorViewHeader(
     copying,
     designId,
     designShareable,
-    designTeamId,
     hydrated,
     canShareDesign,
     makeCopy,
@@ -72,7 +73,7 @@ export function editorViewHeader(
         shareable={designShareable}
         // The Share button's colour reads the design's visibility, as the header's badge did.
         visibility={{
-          team: !!designTeamId,
+          team: view.shared,
           offline: view.isOffline,
           community: view.headerCommunity,
         }}

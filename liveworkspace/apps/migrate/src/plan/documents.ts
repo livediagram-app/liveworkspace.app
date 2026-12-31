@@ -24,7 +24,7 @@ import {
 import type { PictureDrawer } from '../pictures.ts';
 import { DocumentReader, type OldDocument } from '../read-documents.ts';
 import type { PlanContext } from './context.ts';
-import { DAY_MS, KIND_OF, scopeOf } from './context.ts';
+import { DAY_MS, KIND_OF, scopeOf, placeColumns } from './context.ts';
 import type { JsonArrayFile, R2Entry, RoomFiles } from './files.ts';
 import type { FolderInfo } from './folders.ts';
 import { upgradeTab } from '../hooks.ts';
@@ -128,6 +128,8 @@ export async function documentPass(ctx: PlanContext, deps: DocumentPassDeps): Pr
       d.opensIn && !RETIRED_MODES.has(d.opensIn)
         ? `${d.opensIn}:${d.tabKind ?? ''}:${d.templateFamily ?? ''}`
         : null;
+    // Every part is its document's owner's, in the space the document was in.
+    const place = placeColumns(owner, d.teamId);
     for (const part of parts) {
       deps.rooms.write(part);
       ctx.sql.index.row({
@@ -155,8 +157,8 @@ export async function documentPass(ctx: PlanContext, deps: DocumentPassDeps): Pr
           part.app,
           KIND_OF[part.app],
           part.ownerId,
-          part.teamId,
-          scope,
+          place.teamId,
+          place.scope,
           folder,
           part.name,
           sourceOf(d.source),

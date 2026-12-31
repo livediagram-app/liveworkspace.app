@@ -274,8 +274,7 @@ same decoration set across a transaction that changed no document (`page-slots-p
 - **The meta row scales with the page's zoom**, as the title does, and takes the editor's theme colours, not the
   page's own paper colour: on a page given a dark background in a light theme its grey text is low contrast.
 - **PDF export** draws the page as laid out, so the meta row's room shows as a gap under the title.
-- The team's people are refused as owners when they reach the knowledgebase only through the team
-  (`owner_no_access`, the api's known gap); the toast says the owner must be able to open the knowledgebase.
+- Someone who can't open the knowledgebase is refused as an owner (`owner_no_access`); the toast says so.
 
 ## Page links (built)
 

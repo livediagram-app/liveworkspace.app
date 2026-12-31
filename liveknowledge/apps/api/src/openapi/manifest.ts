@@ -317,7 +317,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
         teamId: {
           type: ['string', 'null'],
           description:
-            "The team library to file into; absent or null = the caller's My Work. " +
+            "The team library to file into; absent or null = the caller's own space. " +
             'Requires a signed-in caller (or API token) who has joined the team.',
         },
         folderId: {
@@ -332,7 +332,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
           description:
             'What the new document is made as. ' +
             "With no choice of place, the document lands in the caller's default folder, " +
-            'else the root of My Work. Malformed: intent_invalid (400).',
+            'else the top of their own space. Malformed: intent_invalid (400).',
           properties: {
             mode: { type: 'string', enum: ['pages'] },
           },
@@ -473,7 +473,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Documents',
     summary:
-      'Bring an archived document back: to the top of the space it is archived in, or the folder (folderId) or space (teamId: a team, or personal for My Work) named.',
+      'Bring an archived document back: to the top of the space it is archived in, or the folder (folderId) or space (teamId: a team, or personal for the caller’s own space) named.',
     auth: 'guest-or-clerk',
     tokenUsable: true,
     requestSchema: {
@@ -2011,7 +2011,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/folders',
     segment: 'folders',
     tag: 'Folders',
-    summary: "List the caller's personal folder tree.",
+    summary: "List the folder tree of the caller's own space.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
     responseSchema: listOf('folders', 'Folder'),
@@ -2023,7 +2023,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'folders',
     tag: 'Folders',
     summary:
-      'Make a folder at the top of My Work, or inside another (`parentId`); inside a team’s folder it is the ' +
+      'Make a folder at the top of the caller’s own space, or inside another (`parentId`); inside a team’s folder it is the ' +
       'team’s (`teamId`). Made at the liveworkspace index as the caller.',
     auth: 'guest-or-clerk',
     tokenUsable: true,
@@ -2445,7 +2445,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'trash',
     tag: 'Trash',
     summary:
-      'The documents the caller may restore: their personal Trash and every joined team Trash, the soonest to be removed for good first.',
+      'The documents the caller may restore: their own space’s Trash and every joined team Trash, the soonest to be removed for good first.',
     auth: 'guest-or-clerk',
     tokenUsable: true,
     responseSchema: listOf('trash', 'TrashedDocument'),

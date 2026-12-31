@@ -9,7 +9,7 @@
 // holds the two to one corpus, because a reference either one misses is an
 // image the retention sweep would reap.
 
-import { isGalleryImageId } from '@liveworkspace/media';
+import { isGalleryImageId, sameGallery } from '@liveworkspace/media';
 
 // What a gallery id is lives with the media contract (@liveworkspace/media gallery-id.ts), so an editor's placement
 // claims read ids by the same rule; still importable from here for the apps' reference index.
@@ -111,7 +111,7 @@ export async function foreignImageIds(args: {
   );
   if (fresh.length === 0) return new Set();
   const [owners, writer] = await Promise.all([args.ownersOf(fresh), args.writer()]);
-  return new Set(fresh.filter((id) => (owners.get(id) ?? '') !== writer || writer === ''));
+  return new Set(fresh.filter((id) => !sameGallery(owners.get(id), writer)));
 }
 
 /** The answer to a tab-scoped changeset or revert naming a picture beyond its tab: it lands whole or not at all. */

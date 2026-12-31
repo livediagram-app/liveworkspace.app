@@ -26,7 +26,7 @@ vi.mock('./intake-members', () => ({
 }));
 
 const DOMAIN = 'in.liveplanner.test';
-const ME = `p:${OWNER}`;
+const ME = `t:my_${OWNER}`;
 
 let w: AutomationWorld;
 let fake: FakeSubscription;

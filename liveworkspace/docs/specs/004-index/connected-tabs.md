@@ -138,9 +138,9 @@ first step and left by Back. Its empty state ("No recent files yet") offers Crea
 Explorer, which goes to the gallery.
 
 **Where the new file lands.** In the host's team and folder when the person may make files there (they own the
-host, or are a joined member of its team); else (they reach the host through a link) at the top of their own My Work.
+host, or are a joined member of its team); else (they reach the host through a link) at the top of their own space.
 The name step says which before Create is pressed: "Made in the same place as <host title>", or, with a note above
-the name, "You reach <host title> through a link, so this <noun> is made in your My Work. <host title> still gets its
+the name, "You reach <host title> through a link, so this <noun> is made in `<your own space>`. <host title> still gets its
 tab." The index decides, from the host's row and the person's own access, never from what the editor says.
 
 **When it fails.** The name step shows the failure in words under the form ("The deck could not be made just now.
@@ -181,7 +181,7 @@ Tracker 1281). An offer is only ever a choice: nothing is made in another app un
   the person's own through the target app's template door ([kits.md](kits.md) "The apps' door"), named
   "<host title> Plan" (capped as any title), from the offered template, where the wizard's files land ([Where the new
   file lands](#the-connect-file-wizard)): the host's team and folder when the person may make files there, else the
-  top of their My Work. It then connects that item to the host as
+  top of their own space. It then connects that item to the host as
   Connecting does, at the role chosen above and both ways when the switch is on. The host's tab goes in and becomes
   the open tab, as for any connection. The row shows "Making" while it runs, and the rest of the list waits.
 - **Who may.** As for connecting (Editor on the whole host, never a tab-scoped link, both ways only for who manages it), signed in: a guest cannot

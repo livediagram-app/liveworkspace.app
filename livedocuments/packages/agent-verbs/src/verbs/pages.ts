@@ -160,7 +160,7 @@ export const pageDesigns = defineVerb({
   id: 'page.designs',
   summary: 'The Page Designs saved to your Library',
   description:
-    'Lists the designs saved to My Work and your teams’ Library: id, whose, name. Pass an id to page set --design or --tab-design.',
+    'Lists the designs saved to your own space and your teams’ Library: id, whose, name. Pass an id to page set --design or --tab-design.',
   behaviour: 'read',
   input: z.object({}),
   output: z.object({

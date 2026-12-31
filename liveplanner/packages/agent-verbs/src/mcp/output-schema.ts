@@ -85,7 +85,7 @@ export const createProjectOutput = {
   folder: z
     .string()
     .describe(
-      'The Explorer folder it appears in: "My Work" for the root, or the name of the user\'s ' +
+      'The Explorer folder it appears in: "My Work" for the top of the user\'s own space, or the name of the user\'s ' +
         'default folder it was filed in.',
     ),
   url,

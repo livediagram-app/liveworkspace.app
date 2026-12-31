@@ -73,6 +73,14 @@ describe('foreignImageIds', () => {
     ]);
   });
 
+  it('takes a picture in the writer’s own space for theirs, by either name of its gallery', async () => {
+    granted = ['before', 'since', 'another'];
+    owners.set('before', 'user_ada');
+    owners.set('since', 'team:my_user_ada');
+    owners.set('another', 'team:my_user_bea');
+    expect(await foreignImageIds(envOf(), PLAN, 't1', 'user_ada', granted)).toEqual(['another']);
+  });
+
   it('asks nothing more when nothing asked is granted, or all of it is shown', async () => {
     expect(await foreignImageIds(envOf(), PLAN, 't1', 'alice', ['x'])).toEqual([]);
     expect(room.imagesShownOnTab).not.toHaveBeenCalled();

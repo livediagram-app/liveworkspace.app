@@ -28,6 +28,7 @@ import {
   type ItemActionRunner,
   type StepOutcome,
 } from '@liveworkspace/automations/room';
+import { readDocumentMeta } from '../document-content';
 import { contextPages } from '../../knowledge/knowledge-reads';
 import { personCanOpen, savePageFields } from '../../knowledge/page-fields-save';
 import { readPageKnowledge } from '../../knowledge/page-knowledge';
@@ -102,11 +103,12 @@ async function setOwner(
     ctx.outline.people.find((p) => p.id === person)?.name ??
     (await getParticipant(env, person))?.name ??
     'Someone';
+  const teamId = (await readDocumentMeta(env, documentId))?.teamId ?? null;
   const may = await personCanOpen(
     env,
-    { id: documentId, ownerId: ctx.outline.ownerId },
+    { id: documentId, ownerId: ctx.outline.ownerId, teamId },
     person,
-  ).catch(() => false);
+  );
   if (!may)
     return 'person' in step.to
       ? {
