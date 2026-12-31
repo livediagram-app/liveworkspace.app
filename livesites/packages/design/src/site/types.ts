@@ -309,6 +309,10 @@ export type SiteFill =
 /** A box's background: one colour, or a fill. A picture or video lies over it (`bgMedia`). */
 export type SiteBackground = ColourRef | SiteFill;
 
+/** Where a Features item's detail sits: over its title, at the end of the title's line, or in a column of its own. */
+export const FEATURE_DETAILS = ['above', 'beside', 'column'] as const;
+export type FeatureDetails = (typeof FEATURE_DETAILS)[number];
+
 /** What a section or group draws behind its content (site-model.md "Sections and nodes"). Absent is none. */
 export const BG_MEDIA = ['picture', 'video'] as const;
 export type BgMedia = (typeof BG_MEDIA)[number];
@@ -335,7 +339,8 @@ export type NodeProps = {
   columns?: number;
   gap?: SpaceToken;
   padding?: SpaceToken;
-  align?: 'start' | 'center' | 'end' | 'stretch';
+  /** `baseline`: a row's children on their first lines' baseline (a date beside a title). */
+  align?: 'start' | 'center' | 'end' | 'stretch' | 'baseline';
   justify?: 'start' | 'center' | 'end' | 'between';
   /** A row's children wrap onto new lines instead of shrinking. */
   wrap?: boolean;
@@ -363,6 +368,9 @@ export type NodeProps = {
   width?: ContentWidth;
   /** The section fills the window's height (a hero). */
   tall?: boolean;
+  /** Where a Features section's items show their detail (a date, a price): on the section's root, for the layouts
+   *  that build from it. Absent is `above`. */
+  details?: FeatureDetails;
   /** A header that stays in view as visitors scroll (sticky-header.ts), at every size. Absent scrolls away. */
   sticky?: boolean;
   // Background picture or video (section, stack): behind the content, over the background colour

@@ -5,9 +5,10 @@ import type { NodeProps, SectionKind, SiteNode } from '@livesites/design/site';
 /** Each kind's own, by the root's props. */
 const LOOK_KEYS: Partial<Record<SectionKind, readonly (keyof NodeProps)[]>> = {
   header: ['sticky'],
+  features: ['details'],
 };
 
-export type SectionLook = Pick<NodeProps, 'sticky'>;
+export type SectionLook = Pick<NodeProps, 'sticky' | 'details'>;
 
 const EVERY = [...new Set(Object.values(LOOK_KEYS).flat())];
 

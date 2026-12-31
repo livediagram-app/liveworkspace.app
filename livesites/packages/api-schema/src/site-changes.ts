@@ -51,7 +51,10 @@ export type SiteButtonInput = { text: string } & Partial<{
 export type SiteLinkInput = Partial<{ page: SitePageRef; url: string; email: string }>;
 export type SiteItemInput = {
   title?: string;
+  /** A Features item's line under its title. */
+  subtitle?: string;
   text?: string;
+  /** A small line: a role, a price, a Features item's dates. */
   meta?: string;
   image?: SitePictureInput;
   icon?: string;
@@ -70,6 +73,8 @@ export type SiteContentInput = {
   buttons?: SiteButtonInput[];
   items?: SiteItemInput[];
   fields?: { title?: string; meta?: string }[];
+  /** Where a Features section's items show their meta. */
+  details?: 'above' | 'beside' | 'column';
 };
 
 export type SiteSectionInput = { variant: string; content?: SiteContentInput };

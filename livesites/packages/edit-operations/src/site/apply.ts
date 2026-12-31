@@ -66,6 +66,7 @@ import { parseDescribedSite, siteFromDescription } from '@livesites/templates/si
 import type { SiteChange, SiteRefusal } from '@livesites/api-schema';
 import { contentOf, fieldContent, givenOf, itemOf, propsOf } from './content';
 import { changedIds } from './changed-ids';
+import { withGivenParts } from './item-parts';
 import { linkNotDrawn, notDrawn } from './not-drawn';
 import { conceptPatchOf, newConcept, withConcept } from './concept';
 import {
@@ -583,7 +584,10 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       });
       if (!out.id)
         throw new SiteRefused('limit', `Section ${section.id} has no room for another ${one}.`);
-      state.site = out.site;
+      state.site =
+        content && group === 'items'
+          ? withGivenParts(out.site, section, out.id, content)
+          : out.site;
       added.item = out.id;
       const place = (after ? after.index + 1 : count) + 1;
       const left =

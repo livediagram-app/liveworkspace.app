@@ -125,6 +125,7 @@ const ALIGN: Readonly<Record<string, string>> = {
   center: 'center',
   end: 'flex-end',
   stretch: 'stretch',
+  baseline: 'baseline',
 };
 const JUSTIFY: Readonly<Record<string, string>> = {
   start: 'flex-start',

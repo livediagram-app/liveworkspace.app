@@ -15,6 +15,7 @@ export const SLOTS = {
   items: 'Items',
   item: 'Item',
   itemTitle: 'Item Title',
+  itemSubtitle: 'Item Subtitle',
   itemText: 'Item Text',
   itemMeta: 'Item Meta',
   itemImage: 'Item Image',

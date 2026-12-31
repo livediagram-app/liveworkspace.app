@@ -3,6 +3,7 @@
 // others read.
 import {
   cloneTree,
+  hiddenEverywhere,
   type NodeProps,
   type SectionKind,
   type SiteLink,
@@ -17,6 +18,7 @@ import type { ItemGroup } from './section-items';
 // --- Placeholders --------------------------------------------------------------------------------------------------
 
 const PLACEHOLDER: Partial<Record<SectionKind, ItemContent>> = {
+  // Its subtitle and detail only where the item it is built like shows one (fillItem writes into what is there).
   features: { title: 'New Feature', text: 'A line on what it does, and why it matters.' },
   work: { title: 'New Project', meta: 'Year · Kind', text: 'A line on the project.' },
   gallery: { title: 'New Picture', text: 'A line about the picture.' },
@@ -87,6 +89,9 @@ export function fillItem(item: SiteNode, content: ItemContent, fresh: boolean): 
       case SLOTS.itemText:
         if (content.text !== undefined) props.text = content.text;
         break;
+      case SLOTS.itemSubtitle:
+        if (content.subtitle !== undefined) props.text = content.subtitle;
+        break;
       case SLOTS.itemMeta:
         if (content.meta !== undefined) props.text = content.meta;
         break;
@@ -113,7 +118,9 @@ export function fillItem(item: SiteNode, content: ItemContent, fresh: boolean): 
         break;
     }
     if (fresh && n.type === 'link' && n.name === SLOTS.item && !content.link) delete props.link;
-    const children = n.children?.map(set);
+    // A detail its sibling keeps hidden is the sibling's own: a new item starts without one.
+    const kids = fresh ? n.children?.filter((k) => !isHiddenMeta(k)) : n.children;
+    const children = kids?.map(set);
     return { ...n, props, ...(children ? { children } : {}) };
   };
   let out = set(item);
@@ -124,6 +131,8 @@ export function fillItem(item: SiteNode, content: ItemContent, fresh: boolean): 
   if (content.link) out = { ...out, props: { ...out.props, link: content.link } };
   return points ? withPoints(out, points, pointLinks) : out;
 }
+
+const isHiddenMeta = (n: SiteNode) => n.name === SLOTS.itemMeta && hiddenEverywhere(n);
 
 export const hasSlot = (n: SiteNode, slot: string): boolean =>
   n.name === slot || (n.children ?? []).some((c) => hasSlot(c, slot));

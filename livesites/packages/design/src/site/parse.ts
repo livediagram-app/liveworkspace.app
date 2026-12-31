@@ -19,6 +19,7 @@ import {
   BG_MEDIA,
   CONTENT_WIDTHS,
   DARK_MODES,
+  FEATURE_DETAILS,
   PAGE_TRANSITIONS,
   TRANSITION_SPEEDS,
   NODE_TYPES,
@@ -95,7 +96,7 @@ export function parseProps(v: unknown): NodeProps {
   set('columns', num(v.columns, 1, 6) && Math.round(num(v.columns, 1, 6)!));
   set('gap', oneOf(SPACE_TOKENS, v.gap));
   set('padding', oneOf(SPACE_TOKENS, v.padding));
-  set('align', oneOf(['start', 'center', 'end', 'stretch'] as const, v.align));
+  set('align', oneOf(['start', 'center', 'end', 'stretch', 'baseline'] as const, v.align));
   set('justify', oneOf(['start', 'center', 'end', 'between'] as const, v.justify));
   if (typeof v.wrap === 'boolean') out.wrap = v.wrap;
   set('phoneLayout', oneOf(PHONE_LAYOUTS, v.phoneLayout));
@@ -109,6 +110,7 @@ export function parseProps(v: unknown): NodeProps {
   set('spacing', oneOf(SECTION_SPACINGS, v.spacing));
   set('width', oneOf(CONTENT_WIDTHS, v.width));
   if (typeof v.tall === 'boolean') out.tall = v.tall;
+  set('details', oneOf(FEATURE_DETAILS, v.details));
   if (typeof v.sticky === 'boolean') out.sticky = v.sticky;
   set('background', parseBackground(v.background));
   set('color', parseColour(v.color));
@@ -184,6 +186,7 @@ function parseOverrides(v: unknown): NodeOverrides | undefined {
     delete p.mediaLook;
     // A header stays in view at every size or at none.
     delete p.sticky;
+    delete p.details;
     if (Object.keys(p).length) out[bp] = p;
   }
   return Object.keys(out).length ? out : undefined;

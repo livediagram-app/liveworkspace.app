@@ -1,15 +1,21 @@
 // A section's words and pictures apart from its layout (docs/specs/030-site/section-library.md "Content"): what every
 // variant of a kind is built from, and what is read back out of a section by its slots, so Swap Layout and Shuffle keep
 // what a person wrote.
+import { hiddenEverywhere } from '@livesites/design/site';
 import type { NodeProps, SiteConcept, SiteLink, SiteNode } from '@livesites/design/site';
 import { lookOf, type SectionLook } from './section-look';
 import { SLOTS, mediaOf, type ButtonContent, type ImageContent } from './section-kit';
 
 export type ItemContent = {
   title?: string;
+  /** A line under the title in full ink: a company, a teacher (a Features item's). */
+  subtitle?: string;
   text?: string;
   /** A small line: a role, a date, a price, a label. */
   meta?: string;
+  /** The meta is kept hidden in the item. A Features section, which drew none before 2026-12-31, never shows one by
+   *  itself (features-words.ts). */
+  metaHidden?: true;
   image?: ImageContent;
   icon?: string;
   link?: SiteLink;
@@ -76,7 +82,13 @@ function itemOf(item: SiteNode): ItemContent {
         out.text ??= textOf(n);
         break;
       case SLOTS.itemMeta:
-        out.meta ??= textOf(n);
+        if (out.meta === undefined) {
+          out.meta = textOf(n);
+          if (hiddenEverywhere(n)) out.metaHidden = true;
+        }
+        break;
+      case SLOTS.itemSubtitle:
+        out.subtitle ??= textOf(n);
         break;
       case SLOTS.itemImage:
         out.image ??= imageOf(n);

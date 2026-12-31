@@ -77,6 +77,7 @@ const PART_OF_SLOT: Readonly<Record<string, string>> = {
   [SLOTS.note]: 'note',
   [SLOTS.brand]: 'brand',
   [SLOTS.itemTitle]: "items' title",
+  [SLOTS.itemSubtitle]: "items' subtitle",
   [SLOTS.itemText]: "items' text",
   [SLOTS.itemMeta]: "items' meta",
   [SLOTS.itemPoint]: "items' points",
@@ -97,6 +98,7 @@ function everyPart(v: SectionVariant): SectionContent {
   const image = { src: '/given', alt: 'Given', ...media };
   const item = (k: number): ItemContent => ({
     title: `Title ${k}`,
+    subtitle: `Subtitle ${k}`,
     text: `Text ${k}`,
     meta: `Meta ${k}`,
     icon: 'star',
@@ -207,7 +209,17 @@ function comesWith(v: SectionVariant): string | undefined {
   return said.length ? said.join(', ') : undefined;
 }
 
-const ITEM_PARTS = ['title', 'text', 'meta', 'image', 'icon', 'points', 'button', 'link'] as const;
+const ITEM_PARTS = [
+  'title',
+  'subtitle',
+  'text',
+  'meta',
+  'image',
+  'icon',
+  'points',
+  'button',
+  'link',
+] as const;
 
 function itemsOf(v: SectionVariant, root: SiteNode, content: SectionContent) {
   if (v.kind === 'concept') {

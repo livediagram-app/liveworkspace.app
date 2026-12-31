@@ -38,6 +38,7 @@ import { MotionControls } from './design/MotionControls';
 import { SectionLooks } from './design/SectionLooks';
 import { ContactSendTo } from './design/ContactSendTo';
 import { ConceptControls } from './design/ConceptControls';
+import { DetailsSit, FeatureParts } from './design/FeatureParts';
 import { FooterBuiltWith } from './design/FooterBuiltWith';
 import { AddEyebrow } from './design/AddEyebrow';
 import { headerBrand } from './design/LogoControls';
@@ -195,6 +196,19 @@ export function SiteDesignPanel() {
       {/* A footer offers Show "Built with livesites", the Publish panel's own setting (section-library.md "Footer"). */}
       {node === root && (section.pageId === SITE_FOOTER || section.kind === 'footer') ? (
         <FooterBuiltWith />
+      ) : null}
+      {item?.group === 'items' ? (
+        <FeatureParts
+          site={site}
+          section={section}
+          itemId={item.id}
+          whole={item.whole}
+          editorFor={editorFor}
+          commit={commit}
+        />
+      ) : null}
+      {node === root || item?.group === 'items' ? (
+        <DetailsSit site={site} section={section} commit={commit} />
       ) : null}
       {node === root || item || node.type === 'nav' ? (
         <SectionItemsGroups

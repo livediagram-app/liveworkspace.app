@@ -43,7 +43,7 @@ const content = z
   .record(z.string(), z.unknown())
   .describe(
     `Words and pictures by role: eyebrow, heading, body, note, brand, image {src, alt, art: a built-in picture (${BUILT_IN_IMAGES.map((b) => b.id).join(', ')}) shown while there is no src}, buttons [{text, page|url|email}], ` +
-      "items [{title, text, meta, image, icon, points, button, link}] (link {page|url|email}: a Work project's; a Logos item's image may name a built-in logo mark: image {mark}; a point is words, or {text, page | url | email} for a footer column's line that links), fields [{title, meta}], " +
+      "items [{title, subtitle, text, meta, image, icon, points, button, link}] (subtitle: a features item's line under its title, such as a company; meta there: its dates or price; link {page|url|email}: a Work project's; a Logos item's image may name a built-in logo mark: image {mark}; a point is words, or {text, page | url | email} for a footer column's line that links), fields [{title, meta}], details (features: where each meta sits: above|beside|column, a column of its own in features.list), " +
       "concept {rows: [{label, note?}], label?} (a concept.* graphic's rows in order, within its fewest and most, a note where it draws one; label is a cycle's or hub's centre, alone it changes only that). fill_section keeps what is left out (items matched by place, or by an id); add_section fills it with sample words; null leaves a part out on both. Keep a hero heading under 60 letters, the rest in its body; Display, the biggest size, goes once on a page, in its hero.",
   );
 
