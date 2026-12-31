@@ -4,9 +4,9 @@
 // and Text animation units; the per-range RichLabel is this editor's own. renderLabel (the dispatcher the element
 // views call) stays in element-labels.tsx and picks between them.
 
-import { renderUnits } from '@liveworkspace/document-editor/components/canvas/animated-words';
-import type { TextAnimView } from './useTextAnimation';
-import type { TextAnimPlan } from '@liveworkspace/document-editor/components/canvas/animated-words';
+import { renderUnits } from '@liveworkspace/workbench/components/canvas/animated-words';
+import type { TextAnimView } from '@liveworkspace/workbench/components/canvas/useTextAnimation';
+import type { TextAnimPlan } from '@liveworkspace/workbench/components/canvas/animated-words';
 import {
   type BoxedElement,
   type TextAlignX,

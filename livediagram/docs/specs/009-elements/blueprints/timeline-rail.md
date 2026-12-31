@@ -21,7 +21,7 @@ Scope, by file:
 | `packages/document/src/validate.ts`, `validate-shape.ts`              | The kind in the vocabulary; `railLabels` bounded by `dataArray`; `conceptRows` bounded   |
 | `packages/document/src/data-shapes.ts`                                | `isRailShape(kind)`                                                                      |
 | `packages/document/src/colors.ts`                                     | `SELF_PAINTING_SHAPES` entry: no Border controls                                         |
-| `apps/editor/components/canvas/ConceptFace.tsx`                       | Routes a Timeline to `ConceptTimelineBody`                                               |
+| `../packages/workbench/src/components/canvas/ConceptFace.tsx`         | Routes a Timeline to `ConceptTimelineBody`                                               |
 | `../packages/workbench/src/components/canvas/ConceptTimelineBody.tsx` | The canvas face: spine, arrowhead, a `ConceptRowLayer` per milestone                     |
 | `apps/editor/components/canvas/element-variant.ts`                    | Borderless wrapper via `SELF_PAINTING_SHAPES`                                            |
 | `apps/editor/components/canvas/QuickConnectPluses.tsx`                | The ring's Add Milestone                                                                 |

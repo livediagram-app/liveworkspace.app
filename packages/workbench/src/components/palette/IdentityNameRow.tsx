@@ -1,5 +1,5 @@
 import { MAX_PARTICIPANT_NAME_LEN } from '@liveworkspace/api-schema/participants';
-import { initialsOf, randomName, type Participant } from '../../lib/identity';
+import { initialsOf } from '@liveworkspace/model-core/names';
 import { RefreshIcon, HoverCard, GlyphDisc } from '@liveworkspace/ui';
 import { IDENTITY_FILL, identityVars } from '../../lib/identity-fill';
 
@@ -14,12 +14,15 @@ export function IdentityNameRow({
   effectiveName,
   nameLocked,
   onChangeName,
+  randomName,
 }: {
-  participant: Participant;
+  participant: { name: string; color: string };
   name: string;
   effectiveName: string;
   nameLocked: boolean;
   onChangeName: (next: string) => void;
+  // Another name from the product's own list.
+  randomName: () => string;
 }) {
   return (
     <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50/50 p-3 dark:border-slate-700 dark:bg-slate-800/50">

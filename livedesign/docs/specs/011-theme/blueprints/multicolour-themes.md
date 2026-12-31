@@ -5,13 +5,13 @@ Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS
 
 Scope, by file:
 
-| File                                              | Role                                                              |
-| ------------------------------------------------- | ----------------------------------------------------------------- |
-| `../packages/element-model/src/hierarchy.ts`      | The branch walk: `assignBranches`, `branchOfArrow`, `ROOT_BRANCH` |
-| `../packages/element-model/src/theme-graph.ts`    | The four wrappers and the per-element branch resolution           |
-| `../packages/design-model/src/themes-data.ts`     | The five built-in multi-colour themes                             |
-| `../packages/design-model/src/colors.ts`          | `contrastRatio`, the WCAG contrast helper (D3)                    |
-| `apps/live/components/primitives/ThemeSwatch.tsx` | The card preview                                                  |
+| File                                                              | Role                                                              |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `../packages/element-model/src/hierarchy.ts`                      | The branch walk: `assignBranches`, `branchOfArrow`, `ROOT_BRANCH` |
+| `../packages/element-model/src/theme-graph.ts`                    | The four wrappers and the per-element branch resolution           |
+| `../packages/design-model/src/themes-data.ts`                     | The five built-in multi-colour themes                             |
+| `../packages/design-model/src/colors.ts`                          | `contrastRatio`, the WCAG contrast helper (D3)                    |
+| `../packages/workbench/src/components/primitives/ThemeSwatch.tsx` | The card preview                                                  |
 
 ## Domain and naming
 

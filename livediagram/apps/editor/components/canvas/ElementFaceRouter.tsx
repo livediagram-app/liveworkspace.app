@@ -1,6 +1,7 @@
 'use client';
 
-import type { TextAnimView } from './useTextAnimation';
+import { bodySetClass } from '@/lib/animation-classes';
+import type { TextAnimView } from '@liveworkspace/workbench/components/canvas/useTextAnimation';
 import { LiveTableFace } from '@liveworkspace/workbench/components/sheet-links/SheetLinkedCharts';
 import dynamic from 'next/dynamic';
 import type { ReactNode } from 'react';
@@ -39,14 +40,14 @@ import {
   type ContentInset,
 } from '@liveworkspace/workbench/components/canvas/InsetContent';
 import { loadTableView } from '@/lib/editor-deferred-code';
-import { VideoView } from '@/components/canvas/VideoView';
+import { VideoView } from '@liveworkspace/workbench/components/canvas/VideoView';
 import { HeroCaptionCard } from '@liveworkspace/workbench/components/canvas/web/HeroCaptionCard';
 import { ChipFace } from '@liveworkspace/workbench/components/canvas/ChipFace';
 import { PersonNodeFace } from '@/components/canvas/PersonNodeFace';
 import { DiagramKeyFace } from '@/components/canvas/DiagramKeyFace';
 import { SequenceFace } from '@/components/canvas/SequenceFace';
 import { BoundaryFace } from '@/components/canvas/BoundaryFace';
-import { ConceptFace } from '@/components/canvas/ConceptFace';
+import { ConceptFace } from '@liveworkspace/workbench/components/canvas/ConceptFace';
 import { WebComponentFace } from '@liveworkspace/workbench/components/canvas/web/WebComponentFace';
 import type { BoxedElementViewProps } from './BoxedElementView.types';
 import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
@@ -205,7 +206,12 @@ export function ElementFaceRouter(props: ElementFaceRouterProps) {
             }
           />
         ) : element.type === 'video' ? (
-          <VideoView element={element} canChoose={!readOnly && !isLocked} />
+          <VideoView
+            element={element}
+            hostName="livediagram"
+            mediaClass={bodySetClass(element, 'media') ?? ''}
+            canChoose={!readOnly && !isLocked}
+          />
         ) : element.type === 'link-card' ? (
           <LinkCardView
             element={element}

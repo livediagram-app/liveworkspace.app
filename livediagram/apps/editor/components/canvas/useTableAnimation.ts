@@ -1,8 +1,9 @@
 import { useMemo, type CSSProperties } from 'react';
 import type { TableElement } from '@livediagram/document';
 import { bodySetClass } from '@/lib/animation-classes';
-import { unitCount } from './animated-words';
-import { useTextAnimation, type TextAnimView } from './useTextAnimation';
+import { unitCount } from '@liveworkspace/workbench/components/canvas/animated-words';
+import { useTextAnimation } from '@/components/canvas/useTextAnimation';
+import type { TextAnimView } from '@liveworkspace/workbench/components/canvas/useTextAnimation';
 
 // Where each count starts: the sum of the counts before it.
 function startsOf(counts: number[]): number[] {

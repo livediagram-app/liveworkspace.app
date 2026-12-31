@@ -420,6 +420,9 @@ importers:
       '@liveworkspace/e2e-kit':
         specifier: workspace:*
         version: link:../../../packages/e2e-kit
+      '@liveworkspace/editor-suites':
+        specifier: workspace:*
+        version: link:../../../packages/editor-suites
       '@liveworkspace/next-config':
         specifier: workspace:*
         version: link:../../../packages/next-config
@@ -1649,6 +1652,9 @@ importers:
       '@liveworkspace/e2e-kit':
         specifier: workspace:*
         version: link:../../../packages/e2e-kit
+      '@liveworkspace/editor-suites':
+        specifier: workspace:*
+        version: link:../../../packages/editor-suites
       '@liveworkspace/element-model':
         specifier: workspace:^
         version: link:../../../packages/element-model
@@ -2983,6 +2989,9 @@ importers:
       '@liveworkspace/e2e-kit':
         specifier: workspace:*
         version: link:../../../packages/e2e-kit
+      '@liveworkspace/editor-suites':
+        specifier: workspace:*
+        version: link:../../../packages/editor-suites
       '@liveworkspace/next-config':
         specifier: workspace:*
         version: link:../../../packages/next-config
@@ -4038,6 +4047,9 @@ importers:
       '@liveworkspace/e2e-kit':
         specifier: workspace:*
         version: link:../../../packages/e2e-kit
+      '@liveworkspace/editor-suites':
+        specifier: workspace:*
+        version: link:../../../packages/editor-suites
       '@liveworkspace/next-config':
         specifier: workspace:*
         version: link:../../../packages/next-config
@@ -5092,6 +5104,9 @@ importers:
       '@liveworkspace/e2e-kit':
         specifier: workspace:*
         version: link:../../../packages/e2e-kit
+      '@liveworkspace/editor-suites':
+        specifier: workspace:*
+        version: link:../../../packages/editor-suites
       '@liveworkspace/next-config':
         specifier: workspace:*
         version: link:../../../packages/next-config
@@ -6309,6 +6324,9 @@ importers:
       '@liveworkspace/e2e-kit':
         specifier: workspace:*
         version: link:../../../packages/e2e-kit
+      '@liveworkspace/editor-suites':
+        specifier: workspace:*
+        version: link:../../../packages/editor-suites
       '@liveworkspace/element-model':
         specifier: workspace:^
         version: link:../../../packages/element-model
@@ -11131,6 +11149,49 @@ importers:
       vitest:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+
+  packages/editor-suites:
+    dependencies:
+      '@liveworkspace/element-model':
+        specifier: workspace:*
+        version: link:../element-model
+      '@liveworkspace/model-core':
+        specifier: workspace:*
+        version: link:../model-core
+      '@liveworkspace/workbench':
+        specifier: workspace:*
+        version: link:../workbench
+      '@testing-library/react':
+        specifier: ^16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+    devDependencies:
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../oxlint-config
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
+      '@types/react':
+        specifier: ^19.3.4
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.4)
+      oxlint:
+        specifier: ^1.98.0
+        version: 1.98.0(oxlint-tsgolint@7.1.2000)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
 
   packages/element-model:
     dependencies:

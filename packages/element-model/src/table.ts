@@ -35,7 +35,9 @@ export type TableGrid = {
 };
 
 /** A product's cell style: what its table's `cellStyles` hold. */
-type CellStyleOf<T extends TableGrid> = NonNullable<NonNullable<T['cellStyles']>[number][number]>;
+export type CellStyleOf<T extends TableGrid> = NonNullable<
+  NonNullable<T['cellStyles']>[number][number]
+>;
 
 // The clipboard's grid (quoted cells read whole), shared by every product's table paste.
 export {
