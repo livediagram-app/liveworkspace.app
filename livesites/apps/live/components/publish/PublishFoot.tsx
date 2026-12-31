@@ -40,8 +40,7 @@ export function PublishFoot({
 }) {
   const action = usePublishAction();
   const [confirming, setConfirming] = useState(false);
-  if (!status.can.publish || status.state === 'taken-down' || status.state === 'suspended')
-    return null;
+  if (status.state === 'taken-down' || status.state === 'suspended') return null;
   const live = status.state === 'live';
   const canUnpublish = live && status.can.manage;
   const upToDate = live && (status.changes ?? 0) === 0;
