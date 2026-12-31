@@ -254,6 +254,7 @@ describeChangesetChecks({
   submit,
   elementComments: true,
   pagesTemplate: 'meeting-notes',
+  maxOperations: CHANGESET_MAX_OPERATIONS,
 });
 describeRevertChecks({
   ...checksKit,

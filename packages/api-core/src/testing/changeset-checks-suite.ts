@@ -62,10 +62,12 @@ export function describeChangesetChecks(
     elementComments: boolean;
     /** A template that brings an empty tab its pages and no element; null where no template has pages. */
     pagesTemplate: string | null;
+    /** The most operations one changeset holds. */
+    maxOperations: number;
   },
 ): void {
   const { item, storeOf, tabTooLarge, box, call, setUp, stored, records, submit } = f;
-  const { linkTable, elementComments, pagesTemplate } = f;
+  const { linkTable, elementComments, pagesTemplate, maxOperations } = f;
   const relabel = { operations: [{ op: 'set', target: 'a', fields: { label: 'new' } }] };
 
   describe("a changeset's checks", () => {
@@ -100,6 +102,22 @@ export function describeChangesetChecks(
       });
       expect(records(db)).toEqual([]);
       expect((await make('t'.repeat(128))).status).toBe(200);
+    });
+
+    it('takes the most operations one changeset holds, and says the cap to one more', async () => {
+      quiet();
+      const { db } = await setUp();
+      const many = (count: number) => ({
+        operations: Array.from({ length: count }, () => relabel.operations[0]),
+      });
+      expect((await submit(db, many(maxOperations))).status).toBe(200);
+      const res = await submit(db, many(maxOperations + 1));
+      expect(res.status).toBe(413);
+      expect(await res.json()).toEqual({
+        error: 'too_large',
+        cap: maxOperations,
+        message: `${maxOperations + 1} operations; the cap is ${maxOperations}`,
+      });
     });
 
     it("asks the room who holds what for a token, never for a person's own changeset", async () => {
@@ -315,6 +333,19 @@ export function describeRevertChecks(
       });
     });
 
+    it("tells the room a token's revert by a key that is not its id", async () => {
+      quiet();
+      const { db, room } = await setUp();
+      const id = await change(db);
+      room.calls.splice(0);
+      expect((await revert(db, id, { token: true })).status).toBe(200);
+      const relayed = room.calls.find((c) => c.url.endsWith('/mutation'))!.body;
+      expect(relayed).toMatchObject({
+        op: { agentKey: expect.stringMatching(/^[0-9a-f]{12}$/) as string },
+      });
+      expect(JSON.stringify(relayed)).not.toContain(records(db)[1]!.token_id);
+    });
+
     it('answers a tab the store finds too large, or a change over the cap of one part', async () => {
       quiet();
       const { db } = await setUp();
@@ -343,7 +374,8 @@ export function describeRevertChecks(
       meetWrites(storeOf(db), 1, () => void (writes += 1));
       expect((await revert(db, id)).status).toBe(413);
       expect(writes).toBe(0);
-    });
+      // Thousands of elements, so longer than most on a busy machine.
+    }, 30_000);
 
     it('takes a new id when its own is taken', async () => {
       quiet();

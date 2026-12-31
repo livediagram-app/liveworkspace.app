@@ -283,6 +283,7 @@ describeChangesetChecks({
   submit,
   elementComments: false,
   pagesTemplate: null,
+  maxOperations: CHANGESET_MAX_OPERATIONS,
 });
 describeRevertChecks({
   ...checksKit,

@@ -11,6 +11,12 @@ export default defineProject({
         'src/person-identity.ts': WHOLE,
         // A gap here lets a save relabel or reword somebody else's comment, or shows a reader other people's ids.
         'src/comments.ts': WHOLE,
+        // A gap here lets a changeset past the checks its product binds: whose tab, what is held, which revision.
+        'src/changesets/request.ts': WHOLE,
+        'src/changesets/submit.ts': WHOLE,
+        'src/changesets/write.ts': WHOLE,
+        'src/changesets/revert.ts': WHOLE,
+        'src/changesets/room-op.ts': WHOLE,
         // A gap here lets a caller graft in a tab they cannot edit, or put one into an item they cannot.
         'src/routes/tab-link.ts': WHOLE,
         // A gap here shows a stranger's agent to the room, or shows one at a level it does not hold.
