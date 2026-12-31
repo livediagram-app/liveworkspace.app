@@ -52,8 +52,6 @@ async function render(fetchImpl: typeof fetch) {
 const row = (id: string) => host!.querySelector(`[data-service="${id}"]`);
 
 describe('StatusBoard', () => {
-  // Production's page (the board here) leaves out livesites, unlisted there (integrating-an-app.md
-  // "Unlisted until launch"): seven groups.
   it('lists every service group, each under its own name', async () => {
     await render(fetchWhere(/$^/));
     const ids = [...host!.querySelectorAll('section[id]')].map((s) => s.id);
@@ -65,6 +63,7 @@ describe('StatusBoard', () => {
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesites',
     ]);
     for (const id of ids) expect(host!.querySelector(`#${id}-title`)?.textContent).toContain(id);
   });
@@ -114,6 +113,7 @@ describe('StatusBoard', () => {
       'livedesign2 down',
       'livehuddleAll up',
       'liveknowledgeAll up',
+      'livesitesAll up',
     ]);
   });
 
@@ -503,14 +503,14 @@ describe('the page holding still', () => {
     }
     // Each card's Uptime chip keeps its room too: arriving later, it wrapped a phone's card header onto a new line.
     const chips = [...host!.querySelectorAll('[data-uptime-pending]')];
-    expect(chips).toHaveLength(7);
+    expect(chips).toHaveLength(8);
     for (const chip of chips) {
       expect(chip.getAttribute('aria-hidden')).toBe('true');
       expect(chip.className).toContain('invisible');
     }
     // And its performance badge's.
     const speeds = [...host!.querySelectorAll('[data-speed-pending]')];
-    expect(speeds).toHaveLength(7);
+    expect(speeds).toHaveLength(8);
     for (const chip of speeds) expect(chip.className).toContain('invisible');
     const telemetry = row('liveworkspace:telemetry')!.querySelector('[data-hourly="pending"]')!;
     expect(telemetry.querySelector('[data-hold]')!.getAttribute('data-hold')).toBe(
@@ -545,7 +545,7 @@ describe('the page holding still', () => {
       'The first answers are on their way.',
     );
     const holds = [...host!.querySelectorAll('nav[aria-label="Groups"] a [data-hold]')];
-    expect(holds).toHaveLength(7);
+    expect(holds).toHaveLength(8);
     for (const hold of holds) expect(hold.getAttribute('data-hold')).toBe('Checking');
     // A browser line whose answer is shorter than the label it showed while checking keeps the label's room.
     const accounts = row('liveworkspace:accounts')!;

@@ -432,7 +432,7 @@ export function StatusBoard({
 
 // A group's prism on its jump link: the app's own, or liveworkspace's in its slate.
 function GroupMark({ id }: { id: string }) {
-  const app = listedApps().find((a) => a.id === id);
+  const app = listedApps('elsewhere').find((a) => a.id === id);
   return app ? (
     <AppMark app={app} className="size-4" />
   ) : (
