@@ -349,6 +349,58 @@ status_missing | null`, `place` `{ types, boards }` (every board of the plan: a 
   reusing `SectionRule.tsx`'s `AnswerChips`; `ResponsePreview.tsx` takes a type switcher. Agents: `form-read.ts`
   lists `typeRules` in words.
 
+## 6e. Survey rounds (`rounds.ts`, `round-asked.ts`, `round-compare.ts`, `round-summary.ts`)
+
+Model (`model.ts`), all of it the **server's**: `FormDefinition.rounds?: FormRound[]` (a round's number is its place, from 1;
+the last is current; absent on a form never run in rounds, else at least two) and `FormDefinition.reworded?`.
+
+| Field                      | Shape                                                                           | Meaning                                                                                                                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FormRound.name`           | string, 1..`ROUND_NAME_MAX`                                                     | Its name                                                                                                                                                                               |
+| `FormRound.startedAt?`     | ms                                                                              | When it started; it ended at the next one's                                                                                                                                            |
+| `FormRound.asked?`         | `Record<questionId, AskedQuestion \| null>`                                     | A past round's questions. The last past round holds every one; an earlier one only what differs from the round after it (`null`: not asked), so rounds that ask the same store nothing |
+| `AskedQuestion`            | a `FormQuestion` less help, placeholder, default and dropdown; `col?`, `mixed?` | As the round asked it; `col` its sheet column; `mixed` asked two ways within the round                                                                                                 |
+| `FormDefinition.reworded?` | `Record<questionId, { q: AskedQuestion; at: number }>`                          | Questions changed since the current round's first answers, as those answers saw them; `at` the response number then                                                                    |
+| `form.sheet.columns.round` | column id                                                                       | The Round column                                                                                                                                                                       |
+| card field `formRound`     | number, 2 up                                                                    | `ROUND_FIELD`; absent is round 1. Left behind by a copy (`LEFT_BEHIND`)                                                                                                                |
+
+Functions:
+
+- `startRound(form, { name?, now, since?, received })` → the form in its new round: `asked` of the round ending from the
+  live questions and `reworded` (an answer after the change, `received > at`, marks it `mixed`), the round before it cut
+  to what differs, `reworded` cleared. `renameRound(form, number, name)`. `roundNameProblem(form, name, except?)`:
+  `'empty' | 'long' | 'taken'`. `nextRoundName(form)`.
+- `keepRounds(stored, next)`: `next` with `stored`'s `rounds`, `reworded` and Round column (while it names the same sheet),
+  whatever `next` holds of them. `takeRounds(local, incoming)`, an editor's: the same, only when `incoming` has fewer rounds.
+  `noteReworded(before, next, answered)`: with the current round answered (`answered` its response number, else null),
+  each question of `before` that `next` changed or lost is noted once; one changed back before another answer is let go.
+  `withoutRounds(form)`: every copy's.
+- `askedForm(form, number)`: the form as a round asked it, for reading its responses. `compareAsked(form, number, questionId)`
+  → `'same' | 'new' | 'changed' | 'mixed'` against the round before.
+- `roundOfCard(value, count)` / `roundOfCell(input, rounds)` → a number, or null for no round.
+- `summariseRound(form, responses, pick)` (`round-summary.ts`): `responses` a list of `{ round, answers(form) }`, read
+  lazily; one pass sorts them, then the picked round's and the one before's are read. `roundChange(now, before)` and `changeWords`.
+
+Doors (`apps/api/src/routes/form-round-routes.ts` over `forms/form-rounds.ts`), an Editor's of the tab, a read-only token refused:
+
+| Request                                                         | Answers                                                                                                                                                                                                                     |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /projects/:id/tabs/:tabId/form-rounds` `{ after, name? }` | 201 `{ form, round, rev }`. `after` is the round the caller sees as current. 409 `form_not_published`, `round_changed` (with `round`), `rounds_full`, `round_name_taken`, `tab_locked`; 400 `invalid_round`, `invalid_name` |
+| `PUT .../form-rounds` `{ round, name }`                         | 200 the same. 404 `round_not_found`                                                                                                                                                                                         |
+
+Both write the tab at the revision read, again on a lost race (`SUBMIT_ATTEMPTS`), and relay `tab-meta` `{ form }`
+with `formRounds: true`. An editor applies a marked one as `keepRounds(patch.form, its own form)`, to the page and to every
+undo and redo snapshot, so only the rounds move and an earlier edit can still be undone. A start on a
+sheet form writes the Round header first (`roundColumnWrite`, a column of its own) and remembers it; a sheet that cannot take it now
+is given it by the first response.
+
+Every other save of a Form tab (`writeTabSave`, `writeAgentForm`) passes `keepFormRounds(env, projectId, stored, next)`:
+`keepRounds`, then `noteReworded` with the tab's highest response number, read only when a question changed. Compared after
+it, so an older CLI's settings change to a live form is not refused as `form_locked` for the rounds it does not know.
+
+`respond.ts` reads the form's current round again once the response has its number, at the write (each attempt, for a sheet), so
+nothing awaited before it decides the round. Logs: `[forms] round.started`, `round.renamed`, `round.refused`, `round.column-unwritten`.
+
 ## 7. Starters (`starters.ts`)
 
 `FORM_STARTERS` as the spec's table (`id`, `name`, `line`, `telemetry`, `respondsTo?` (`'board' | 'sheet'`, absent for
@@ -794,6 +846,17 @@ editor modules: `forms-public.ts`, the shared controls and `@liveplanner/ui`.
 | The Forms tour: on the button, rerun, the destination step                                                                        | `components/tour/FormTourHost.test.tsx`, `form-tour-steps.test.ts`                                                                                                                                      |
 | Delete's warning                                                                                                                  | `apps/editor/hooks/forms/forms-feeding.test.ts`                                                                                                                                                         |
 | Form templates: catalogue, editor-only, the pending start, the picker                                                             | `packages/templates/src/form-templates.test.ts`, `apps/editor/lib/pending-form-start.test.ts`, `components/forms/PendingFormStart.test.tsx`, `app/project/[id]/useTemplateFlow.form.test.ts`            |
+
+| Spec rule (survey rounds)                                                                                                                                                                                     | Test                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| A start makes Round 1 of what came before; names; 120 at most; what each round asked, and what counts as changed                                                                                              | `packages/forms/src/rounds.test.ts`                                                                         |
+| Changes in words with how many answered; only two rounds read; a card's and a row's round                                                                                                                     | `packages/forms/src/round-summary.test.ts`, `card-responses.test.ts`                                        |
+| The link stays and takes responses; roles; two starts at once make one; a response sent as a round starts lands in one, on a card and in a row; older tabs and CLIs, undo, copies and files; the Round column | `apps/api/src/routes/form-rounds.test.ts`                                                                   |
+| A snapshot brings back a form's rounds with its responses                                                                                                                                                     | `apps/api/src/plan-room/plan-snapshots.test.ts`                                                             |
+| The picker, the change lines, Can't Be Compared, an empty round, All Rounds, start and rename dialogs, no controls but an Editor's                                                                            | `components/forms/summary/FormSummary.rounds.test.tsx`                                                      |
+| Start and rename from the page, and every failure                                                                                                                                                             | `hooks/forms/useFormRounds.test.tsx`                                                                        |
+| This page's rounds through undo, an older peer, a resync and an import; the round on a card                                                                                                                   | `components/forms/form-rounds-kept.test.tsx`                                                                |
+| read_form_results and change_form_rounds; `form results` and `form round`                                                                                                                                     | `packages/agent-verbs/src/forms/form-results.test.ts`, `packages/agent-verbs/src/verbs/form-rounds.test.ts` |
 
 ## 15. Agents
 

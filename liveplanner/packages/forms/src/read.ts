@@ -34,6 +34,7 @@ import { isBuiltInFixedId } from './fixed';
 import { isBuiltInTargetId } from './built-in-targets';
 import { checkAnswer } from './answers';
 import { AGREE_OPTIONS } from './nps';
+import { readReworded, readRounds } from './round-read';
 import {
   CALLOUT_TONES,
   CONTENT_BLOCKS,
@@ -64,7 +65,7 @@ export const LINK_URL_MAX = 2048;
 export const LINK_LABEL_MAX = 60;
 export const CHECK_LABEL_MAX = 120;
 
-// A sheet form's remembered columns (forms.md "Linked by column, not by heading"): `#`, `at` or a question id, each to
+// A sheet form's remembered columns (forms.md "Linked by column, not by heading"): `#`, `at`, `round` or a question id, each to
 // a column id; anything else dropped, at most SHEET_COLUMNS_MAX kept, absent when none is left.
 function readSheetColumns(raw: unknown): Record<string, string> | undefined {
   if (!isObj(raw)) return undefined;
@@ -442,5 +443,9 @@ export function readForm(raw: unknown): FormDefinition | null {
   if ((STARTER_IDS as readonly unknown[]).includes(raw['starter']))
     form.starter = raw['starter'] as StarterId;
   if (raw['width'] === 'wide') form.width = 'wide';
+  const rounds = readRounds(raw['rounds'], readQuestion);
+  if (rounds) form.rounds = rounds;
+  const reworded = readReworded(raw['reworded'], readQuestion);
+  if (reworded) form.reworded = reworded;
   return form;
 }

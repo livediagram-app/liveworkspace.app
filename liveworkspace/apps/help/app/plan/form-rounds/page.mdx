@@ -1,0 +1,70 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Repeat a Survey in Rounds',
+  description:
+    'Run the same form again and again at the same link, keep each round of answers apart, and see what changed since the round before.',
+  path: '/help/plan/form-rounds/',
+});
+
+<ArticleLayout
+  path="plan/form-rounds"
+  title="Repeat a Survey in Rounds"
+  description="Ask the same questions again at the same link, and see what changed since last time."
+  categoryTitle="Plan"
+  categorySlug="plan"
+>
+
+Some surveys are worth asking again: a monthly team pulse, an NPS every quarter, the feedback form after each event. Run the [form](/help/plan/forms/) in **rounds** and each round's answers are kept apart, so its **Summary** can tell you whether things are getting better or worse.
+
+## Start a new round
+
+1. Publish the form from **Share Form**, if it isn't already.
+2. Press **Summary**, beside the count of responses.
+3. Press **Start New Round**, give the round a name (such as "March"), and press **Start Round**.
+
+From then on, every new response joins the new round. The form's link and its questions stay the same, so there is nothing to send out again. Everything that came in before is **Round 1**.
+
+A round can't be taken back once it starts. Someone filling in the form at that moment still gets their response saved, in the round that is running when it arrives.
+
+To change a round's name, pick it in the Summary and press the pencil beside it.
+
+## Compare rounds
+
+The Summary opens on the current round. The **Round** picker above it lists every round with its dates and how many responses it has, and **All Rounds**, which sums them all up together.
+
+Under each question you see what changed since the round before:
+
+- **NPS**: the score, such as "Up 15, from 20 to 35".
+- **Rating** and **Number**: the average.
+- **Agree or Disagree** and **Checkbox**: the share who agree, or who ticked the box.
+- **Single Choice** and **Multiple Choice**: the option that moved most, with each option's own change beside it.
+- **Everything else**: how many people answered.
+
+Each change says how many people answered each time. With only a few answers, one person can move a figure a lot, and the Summary says so.
+
+## When a question changes
+
+If you change a question's wording, its type or its answers, the new answers are to a different question. The Summary says **Can't Be Compared** rather than show a change that isn't real, and says the same for a question you have just added. The round after that compares as usual.
+
+Changing a question's description, making it required, or moving it does not stop it being compared. If you want to reword something, do it between rounds: a question changed part way through a round can't be compared with the round before or the one after.
+
+Pick an earlier round and you see it as it was asked, with its own wording, and questions you have since deleted.
+
+## Where the round is kept
+
+- **On a card**: the foot of its Details names the round, beside the response number.
+- **In a sheet**: a **Round** column holds the round's number. Rows from before your first new round are left empty, which reads as Round 1.
+
+Moving or editing a card never changes its round. Deleting a response takes it out of its round's figures.
+
+A copy of the form, or of the whole plan, starts with no rounds.
+
+## Who can do what
+
+Editors start and rename rounds. Participants and Viewers can open the Summary, pick any round and compare them.
+
+An AI assistant connected to your plan can start a round and read its results, and so can the [command line](/help/developers/cli/liveplanner-commands/#forms).
+
+</ArticleLayout>

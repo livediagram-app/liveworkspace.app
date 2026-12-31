@@ -517,6 +517,98 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "AskedQuestion": {
+    "additionalProperties": false,
+    "properties": {
+      "block": {
+        "$ref": "#/components/schemas/ContentBlock"
+      },
+      "checkLabel": {
+        "type": "string"
+      },
+      "col": {
+        "type": "string"
+      },
+      "goesTo": {
+        "$ref": "#/components/schemas/AnswerTarget"
+      },
+      "highLabel": {
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "imageId": {
+        "type": "string"
+      },
+      "linkLabel": {
+        "type": "string"
+      },
+      "lowLabel": {
+        "type": "string"
+      },
+      "max": {
+        "type": "number"
+      },
+      "min": {
+        "type": "number"
+      },
+      "mixed": {
+        "const": true,
+        "type": "boolean"
+      },
+      "options": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "other": {
+        "const": true,
+        "type": "boolean"
+      },
+      "prompt": {
+        "type": "string"
+      },
+      "required": {
+        "const": true,
+        "type": "boolean"
+      },
+      "scale": {
+        "type": "number"
+      },
+      "style": {
+        "enum": [
+          "stars",
+          "numbers"
+        ],
+        "type": "string"
+      },
+      "tone": {
+        "$ref": "#/components/schemas/CalloutTone"
+      },
+      "type": {
+        "$ref": "#/components/schemas/QuestionType"
+      },
+      "url": {
+        "type": "string"
+      },
+      "whole": {
+        "const": true,
+        "type": "boolean"
+      },
+      "withTime": {
+        "const": true,
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "prompt",
+      "type"
+    ],
+    "type": "object"
+  },
   "AutomationAction": {
     "anyOf": [
       {
@@ -7365,6 +7457,18 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "limit": {
         "type": "number"
       },
+      "reworded": {
+        "additionalProperties": {
+          "$ref": "#/components/schemas/RewordedQuestion"
+        },
+        "type": "object"
+      },
+      "rounds": {
+        "items": {
+          "$ref": "#/components/schemas/FormRound"
+        },
+        "type": "array"
+      },
       "sections": {
         "items": {
           "$ref": "#/components/schemas/FormSection"
@@ -7803,6 +7907,88 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     },
     "required": [
       "answers"
+    ],
+    "type": "object"
+  },
+  "FormRound": {
+    "additionalProperties": false,
+    "properties": {
+      "asked": {
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/AskedQuestion"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": "object"
+      },
+      "from": {
+        "type": "number"
+      },
+      "name": {
+        "type": "string"
+      },
+      "startedAt": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "type": "object"
+  },
+  "FormRoundRename": {
+    "additionalProperties": false,
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "round": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "round",
+      "name"
+    ],
+    "type": "object"
+  },
+  "FormRoundResponse": {
+    "additionalProperties": false,
+    "properties": {
+      "form": {
+        "$ref": "#/components/schemas/FormDefinition"
+      },
+      "rev": {
+        "type": "number"
+      },
+      "round": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "form",
+      "round",
+      "rev"
+    ],
+    "type": "object"
+  },
+  "FormRoundStart": {
+    "additionalProperties": false,
+    "properties": {
+      "after": {
+        "type": "number"
+      },
+      "name": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "after"
     ],
     "type": "object"
   },
@@ -13501,6 +13687,26 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "changeset",
       "reverted",
       "kept"
+    ],
+    "type": "object"
+  },
+  "RewordedQuestion": {
+    "additionalProperties": false,
+    "properties": {
+      "at": {
+        "type": "number"
+      },
+      "q": {
+        "$ref": "#/components/schemas/AskedQuestion"
+      },
+      "words": {
+        "const": true,
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "q",
+      "at"
     ],
     "type": "object"
   },

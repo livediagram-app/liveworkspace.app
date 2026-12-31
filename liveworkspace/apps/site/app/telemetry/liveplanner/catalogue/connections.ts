@@ -135,6 +135,16 @@ export const MCP_TOOL_METRICS: readonly Metric[] = [
     'Try Form',
     'Filling in a form as a preview response, to check it end to end.',
   ),
+  mcpTool(
+    'ReadFormResults',
+    'Read Form Results',
+    'Reading a form’s responses summed up, by survey round.',
+  ),
+  mcpTool(
+    'ChangeFormRounds',
+    'Change Form Rounds',
+    'Starting a new survey round of a form, or renaming one.',
+  ),
   mcpTool('ViewTab', 'View Tab', 'The interactive view in a chat host drawing a board.'),
   mcpTool(
     'ViewLive',

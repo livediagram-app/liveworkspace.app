@@ -99,6 +99,7 @@ export const ORDER: readonly string[] = [
   'plan/email-to-board',
   'plan/plan-tour',
   'plan/forms',
+  'plan/form-rounds',
   'plan/dashboards',
   'plan/sheets',
   'plan/sheet-functions',

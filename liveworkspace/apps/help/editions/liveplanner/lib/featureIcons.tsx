@@ -250,6 +250,14 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M7.5 10.5l1.2 1.2 2.3-2.4M13 10.5h4M7.5 16l1.2 1.2 2.3-2.4M13 16h4" />
     </Glyph>
   ),
+  // Two arcs chasing round a rising line: a survey asked again, and how its answers moved.
+  'form-rounds': (
+    <Glyph>
+      <path d="M4 9.5a8.5 8.5 0 0 1 15.4-2.4M20 14.5a8.5 8.5 0 0 1-15.4 2.4" />
+      <path d="M19.8 3.5v3.8H16M4.2 20.5v-3.8H8" />
+      <path d="M8.3 14l2.5-2.6 1.9 1.6 3-3.4" />
+    </Glyph>
+  ),
   // A page of rows and slots, a wide one over two, the first holding a small ring: a dashboard.
   dashboards: (
     <Glyph>

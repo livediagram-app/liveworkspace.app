@@ -1769,6 +1769,22 @@ export const FORMS_SUMMARY_OPENED = chart(
   { types: ['Summary'] },
 );
 
+export const FORM_ROUNDS_STARTED = chart(
+  'Form',
+  'Started',
+  'Survey Rounds Started',
+  'A form run again as a new survey round, from its Summary, at the same link.',
+  { types: ['Round'] },
+);
+
+export const FORM_ROUNDS_RENAMED = chart(
+  'Form',
+  'Renamed',
+  'Survey Rounds Renamed',
+  "One of a form's survey rounds given another name.",
+  { types: ['Round'] },
+);
+
 export const FORMS_SYNCED_TO_SHARE = chart(
   'Form',
   'Moved',
@@ -1812,6 +1828,8 @@ export const FORMS: MetricStack = {
     FORMS_OPENED_CLOSED,
     FORMS_NOT_TAKING_OPENED,
     FORMS_SUMMARY_OPENED,
+    FORM_ROUNDS_STARTED,
+    FORM_ROUNDS_RENAMED,
     FORMS_SYNCED_TO_SHARE,
     ANIMATED_BACKGROUNDS,
     FORM_RESPONSES,

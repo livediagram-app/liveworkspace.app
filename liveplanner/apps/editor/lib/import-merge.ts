@@ -1,3 +1,4 @@
+import { withoutRounds } from '@liveplanner/forms';
 import { migrateStoredTab, type Tab } from '@liveplanner/project';
 
 // How an imported tab lands on top of the tab receiving it.
@@ -26,8 +27,8 @@ function mergeFields(receiving: Tab, imported: Tab): Tab {
       : {}),
     // A Form tab's form travels too (docs/specs/030-forms/forms.md "restored from a file"): without it the tab came in as
     // a Form tab with no form. Its link stays the original's; the copy is unpublished, its destination chosen again
-    // when the project does not hold it.
-    ...(imported.kind === 'form' && imported.form ? { form: imported.form } : {}),
+    // when the project does not hold it. It starts in no rounds, as any copy does.
+    ...(imported.kind === 'form' && imported.form ? { form: withoutRounds(imported.form) } : {}),
     layers: imported.layers ?? receiving.layers,
     theme: imported.theme ?? receiving.theme,
     backgroundColor: imported.backgroundColor ?? receiving.backgroundColor,

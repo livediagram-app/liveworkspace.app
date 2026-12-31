@@ -113,21 +113,31 @@ export async function createFormLink(
   now: number,
 ): Promise<FormLinkRow | null> {
   const code = generateFormCode();
-  const prior = await env.PLAN_DB.prepare(
-    'SELECT MAX(responses) AS n FROM form_links WHERE project_id = ? AND tab_id = ?',
-  )
-    .bind(projectId, tabId)
-    .first<{ n: number | null }>();
+  const prior = await formResponseNumber(env, projectId, tabId);
   try {
     await env.PLAN_DB.prepare(
       'INSERT INTO form_links (code, project_id, tab_id, open, created_at, responses) VALUES (?, ?, ?, 1, ?, ?)',
     )
-      .bind(code, projectId, tabId, now, prior?.n ?? 0)
+      .bind(code, projectId, tabId, now, prior)
       .run();
   } catch {
     return null;
   }
   return getFormLink(env, code);
+}
+
+// The tab's response number: the most any of its links has given, a deleted or suspended one's included.
+export async function formResponseNumber(
+  env: PlanEnv,
+  projectId: string,
+  tabId: string,
+): Promise<number> {
+  const row = await env.PLAN_DB.prepare(
+    'SELECT MAX(responses) AS n FROM form_links WHERE project_id = ? AND tab_id = ?',
+  )
+    .bind(projectId, tabId)
+    .first<{ n: number | null }>();
+  return Number(row?.n ?? 0);
 }
 
 export async function setFormLinkOpen(env: PlanEnv, code: string, open: boolean): Promise<void> {

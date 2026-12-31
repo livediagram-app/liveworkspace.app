@@ -12,10 +12,11 @@ vi.mock('./image-result', () => ({
 import { compactToolList } from '@liveworkspace/mcp-kit/tool-list-compact';
 import { connectTestClient } from './mcp-test-client';
 
-// 218,000 (Work Tracker 2014): a board's Rows layout (`layout` on add_board and change_board, change_board's
+// 223,000 (Work Tracker 2065): two new tools, read_form_results and change_form_rounds, took it to 222,052, their
+// descriptions already cut and change_form_rounds answering the rounds alone. 218,000 before (Work Tracker 2014): a board's Rows layout (`layout` on add_board and change_board, change_board's
 // `sections`, `rowFields`, `tickCircles` and `tickColumn`, and the Rows settings list_items answers) took it to
 // 217,437. 216,000 before (Work Tracker 1995): a Dashboard's `fields` and the field metric took it to 215,574.
-export const TOOL_LIST_BUDGET_BYTES = 218_000;
+export const TOOL_LIST_BUDGET_BYTES = 223_000;
 
 type Listed = {
   name: string;

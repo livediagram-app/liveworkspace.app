@@ -156,6 +156,35 @@ describe('plan snapshots', () => {
     expect(cellInput(db)).toBe('{"n":7}');
   });
 
+  it('gives a form its rounds of then, with the responses of then', async () => {
+    const { env, send } = await arrange();
+    const form = (names: string[]) => ({
+      v: 1 as const,
+      heading: 'Pulse',
+      sections: [{ id: 's-1', title: '', questions: [] }],
+      rounds: names.map((name) => ({ name })),
+    });
+    const tab = { id: 't1', name: 'Pulse', kind: 'form' as const, elements: [] };
+    const response = (id: string, key: number, round: number) => {
+      const made = card(id, key, id);
+      return { ...made, fields: { ...made.fields, fromForm: `t1:${key}`, formRound: round } };
+    };
+    await upsertTab(env, 'A', { ...tab, form: form(['January', 'February']) }, 0);
+    await insertItems(env, 'A', [response('r3', 3, 2)]);
+    const taken = await send('POST', '/snapshots', { body: { name: 'Before' } });
+    const { snapshot } = await taken.json<{ snapshot: { id: string } }>();
+    await upsertTab(env, 'A', { ...tab, form: form(['January', 'February', 'March']) }, 0);
+    await insertItems(env, 'A', [response('r4', 4, 3)]);
+
+    expect((await send('POST', `/snapshots/${snapshot.id}/revert`)).status).toBe(200);
+    expect((await getTab(env, 'A', 't1'))!.form!.rounds!.map((r) => r.name)).toEqual([
+      'January',
+      'February',
+    ]);
+    expect((await readItem(env, 'A', 'r3'))?.fields['formRound']).toBe(2);
+    expect(await readItem(env, 'A', 'r4')).toBeNull();
+  });
+
   it('keeps the latest five: a sixth drops the oldest', async () => {
     const { send } = await arrange();
     for (let i = 0; i < 6; i += 1) await send('POST', '/snapshots', { body: { name: `n${i}` } });

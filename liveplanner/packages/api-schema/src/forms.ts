@@ -1,7 +1,7 @@
 // The form link's wire shapes (docs/specs/030-forms/blueprints/forms.md §11): what the Form tab reads and changes
 // about its link, and what a form link's page reads and sends.
 import type { FormLook } from '@liveplanner/project';
-import type { AnswerError, PublicForm } from '@liveplanner/forms';
+import type { AnswerError, FormDefinition, PublicForm } from '@liveplanner/forms';
 import type { TierOwner } from './tiers';
 
 // A Form tab's live link, as an Editor sees it.
@@ -32,6 +32,14 @@ export type FormLinkResponse = {
   month?: { limit: number; full: boolean };
   owner?: TierOwner;
 };
+
+// POST .../tabs/:tabId/form-rounds: a new round (docs/specs/030-forms/forms.md "Survey rounds"). `after`: the round the
+// caller sees as the current one (1 on a form never run in rounds), so two people pressing at once start one.
+export type FormRoundStart = { after: number; name?: string };
+// PUT the same: a round's new name.
+export type FormRoundRename = { round: number; name: string };
+// Both answer the form as it now is, the round started or renamed, and the tab's revision.
+export type FormRoundResponse = { form: FormDefinition; round: number; rev: number };
 
 // The form's look (its tab's theme, finish and font, and its colour), each colour for both halves: the form page
 // draws the one matching the respondent's system.

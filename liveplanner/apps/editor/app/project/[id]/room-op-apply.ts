@@ -19,6 +19,7 @@ import {
   type ElementOp,
   type Tab,
 } from '@liveplanner/project';
+import { keepRounds, takeRounds } from '@liveplanner/forms';
 import type { RoomOp } from '@liveplanner/api-schema';
 import { META_SKIP, mergeRemoteTab, mergeRemoteVote } from './tab-broadcast-ops';
 
@@ -133,6 +134,13 @@ export function applyRoomOpToTabs(tabs: Tab[], op: RoomOp): Tab[] {
           if (vote === undefined) delete merged.vote;
           else merged.vote = vote;
         }
+        // A peer on an older build knows nothing of a form's rounds: its copy never takes ours away.
+        // A round started or renamed changes the rounds alone, in the form each undo snapshot holds as well.
+        if (patch.form)
+          merged.form =
+            op.formRounds && tab.form
+              ? keepRounds(patch.form, tab.form)
+              : takeRounds(tab.form, patch.form);
         // Fields the sender removed (docs/specs/012-collaboration/collab-race-hardening.md); never one a patch can't touch.
         for (const key of Array.isArray(op.clear) ? op.clear : []) {
           if (!META_SKIP.has(key)) delete (merged as Record<string, unknown>)[key];
