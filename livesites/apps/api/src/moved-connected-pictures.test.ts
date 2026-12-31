@@ -78,7 +78,7 @@ beforeEach(async () => {
       ],
     }),
     pictureIds: async (item: string) => (item === ARTICLE ? [original] : []),
-  } as unknown as ConnectedReader;
+  };
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -108,7 +108,7 @@ const siteWithJournal = (): Site => {
         },
       },
     ],
-  } as Site;
+  };
 };
 
 const ADA = { name: 'harbour-and-hearth', by: 'user_o', byName: 'Ada' };
