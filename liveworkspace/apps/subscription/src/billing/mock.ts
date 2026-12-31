@@ -5,7 +5,7 @@
 import type { Currency, PayerScope, PaidTier } from '@liveworkspace/subscription';
 import { MOCK_CHECKOUT_TTL_MS, MOCK_PORTAL_TTL_MS } from '../config';
 import { siteOrigin, type Env } from '../env';
-import { heldSql } from '../spaces';
+import { canLeaveSql, heldSql } from '../spaces';
 import type { BillingProvider } from './provider';
 import type { PayerAsked } from '@liveworkspace/auth-client';
 
@@ -68,7 +68,8 @@ export const openMockCheckoutsBy = (
   db
     .prepare(
       `SELECT id AS session, owner, created_by AS account, created_at AS since FROM mock_checkout_sessions
-       WHERE created_by IN (SELECT value FROM json_each(?)) AND expires_at > ? AND owner NOT LIKE 'p:%' LIMIT ?`,
+       WHERE created_by IN (SELECT value FROM json_each(?)) AND expires_at > ?
+         AND ${canLeaveSql('owner', 'created_by')} LIMIT ?`,
     )
     .bind(JSON.stringify(people), now, limit)
     .all<PayerAsked & { session: string }>();

@@ -206,6 +206,23 @@ export function handedToStatements(
   ];
 }
 
+/** Whether a customer of `owner`'s is somebody's other than `account`: a card and its invoices are its person's alone. */
+export async function isAnothers(
+  db: D1Database,
+  owner: PayerScope,
+  customer: string,
+  account: string,
+): Promise<boolean> {
+  const theirs = await db
+    .prepare(
+      `SELECT 1 AS found FROM subscription_payers
+       WHERE owner = ${heldSql('?1')} AND customer = ?2 AND account != ?3 LIMIT 1`,
+    )
+    .bind(owner, customer, account)
+    .first();
+  return theirs !== null;
+}
+
 /** The Stripe customer `account` paid for `owner` as before, so their invoices stay together; null for their first. */
 export async function customerOfPayer(
   db: D1Database,

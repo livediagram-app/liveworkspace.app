@@ -9,10 +9,12 @@
 // statement that uses it, so an account converted at that very moment is never read half way.
 
 import { myWorkId } from '@liveworkspace/api-schema/my-work';
-import { isGuestSpace } from '@liveworkspace/api-schema/own-space';
+import { isGuestSpace, ownSpaceIdOf, type OwnClaim } from '@liveworkspace/api-schema/own-space';
 import {
   isPayerScope,
   parseOwnerScope,
+  personScope,
+  teamScope,
   type OwnerScope,
   type PayerScope,
 } from '@liveworkspace/subscription';
@@ -45,6 +47,22 @@ export const heldSql = (scope: string) => `(CASE WHEN ${IS_PERSON(scope)}
 export function spaceOfOwner(owner: OwnerScope): string {
   const { kind, id } = parseOwnerScope(owner)!;
   return kind === 'person' ? myWorkId(id) : id;
+}
+
+/** An owner as accounts knows it: a My Work put back, or not converted yet, by the space made for its person. */
+export const atAccounts = (owner: PayerScope): PayerScope =>
+  owner.startsWith('p:') ? teamScope(spaceOfOwner(owner as OwnerScope)) : owner;
+
+/** Whether what `account` pays for is a payer's who can leave it, as SQL: not their own My Work, whose going is another
+ *  matter (gone-owners.ts). One put back with another admin's card on it is. */
+export const canLeaveSql = (owner: string, account: string) =>
+  `(${owner} NOT LIKE 'p:%' OR substr(${owner}, 3) != ${account})`;
+
+/** The scope a caller's own space is asked for by: `p:<x>`, looked up here, unless their token says it is another than the
+ *  one made for them. Taken out of that one, their token may say so before this service has heard. */
+export function ownScopeOf(caller: { userId: string; teams: readonly OwnClaim[] }): OwnerScope {
+  const own = ownSpaceIdOf(caller.userId, caller.teams);
+  return own === myWorkId(caller.userId) ? personScope(caller.userId) : teamScope(own);
 }
 
 /** Whether a scope is a guest's, or their space's: no plan, no meter and no checkout. */

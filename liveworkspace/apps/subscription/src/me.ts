@@ -4,7 +4,6 @@
 import {
   isOwnerScope,
   organisationIdOf,
-  personScope,
   priceList,
   teamScope,
   type MeResponse,
@@ -26,7 +25,7 @@ import { readOwners } from './meters/usage';
 import { payerShown } from './payers/rules';
 import { payersOfStatement, type PayerRow } from './payers/store';
 import { accountNames, enteredTeamNow, teamsMembers } from './seats';
-import { ownerNamed, spaceOfOwner } from './spaces';
+import { ownerNamed, ownScopeOf, spaceOfOwner } from './spaces';
 import { summaryAt } from './subscriptions/entitlement';
 import { isLive } from './subscriptions/state';
 import { ORGANISATION_PROVIDER } from './subscriptions/store';
@@ -63,7 +62,7 @@ async function readSpaces(
 ): Promise<Spaces> {
   const now = Date.now();
   const db = env.SUBSCRIPTION_DB;
-  const personal = personScope(caller.userId);
+  const personal = ownScopeOf(caller);
   const scopes = claims.map((claim) => teamScope(claim.id));
   const asked = [personal, ...scopes];
   const [read, held, members] = await Promise.all([
@@ -98,6 +97,11 @@ async function readSpaces(
     const payer = row?.provider_ref && isLive(row, now) ? payers.get(row.provider_ref) : undefined;
     return row && payer ? { row, payer } : null;
   };
+  /** Somebody else's card on the person's My Work: it was put back with it (own-spaces/put-back.ts). */
+  const myWorkPayer = () => {
+    const paying = mine.startsWith('p:') ? payerFor(personal) : null;
+    return paying?.payer.account && paying.payer.account !== caller.userId ? paying : null;
+  };
 
   /** A space's members. Unknown (no credentials, accounts out of reach): a subscribed space's seats, so it never says its
    *  seats are catching up when nobody knows; else the fewest a space has. */
@@ -126,7 +130,8 @@ async function readSpaces(
   // Named to a space's admins alone, so nobody else's are asked for.
   const others = [ownClaim, ...claims].flatMap((claim) => {
     const scope = claim === ownClaim ? personal : teamScope(claim.id);
-    const account = runsBilling(claim) ? payerFor(scope)?.payer.account : null;
+    const paying = runsBilling(claim) ? payerFor(scope) : claim === ownClaim ? myWorkPayer() : null;
+    const account = paying?.payer.account;
     return account && account !== caller.userId ? [account] : [];
   });
   const names = await accountNames(env, [...new Set(others)]);
@@ -171,8 +176,12 @@ async function readSpaces(
     const count = countOf(own, personal);
     const shown = summary(personal, count);
     const asked = shown.tier === 'free' ? requests.byTeam.get(mine) : undefined;
+    const paying = myWorkPayer();
+    const reader = { account: caller.userId, admin: true };
+    const payer = paying ? payerShown(paying.row, paying.payer, reader, names, now) : undefined;
     return {
       ...shown,
+      ...(payer ? { payer } : {}),
       owner: teamScope(own),
       members: count,
       ...(asked ? { requests: asked } : {}),

@@ -29,7 +29,7 @@ import { me, teamView } from './me';
 import { safeReturnTo } from './origins';
 import { withinBudget } from './rate';
 import { accountName, canCountMembers, spaceMembers, teamAdminNow, teamMemberNow } from './seats';
-import { ownerNamed, ownerOfNamed, payerNamed, spaceOfOwner } from './spaces';
+import { ownerNamed, ownerOfNamed, ownScopeOf, payerNamed, spaceOfOwner } from './spaces';
 import { firstChargeAt, mayAddCard } from './payers/rules';
 import { payerOf, type PayerRow } from './payers/store';
 import { portalRefusal, teamBillingRefusal } from './team-billing';
@@ -49,6 +49,10 @@ function prices(request: Request, env: Env, url: URL): Response {
 /** What a caller is to an owner: the person themself or a team's admin runs its billing, a team's other members
  *  ask an admin, and anyone else only collaborates on something of the owner's. */
 type Standing = 'billing' | 'member' | 'other';
+
+/** The scope a request names, where that is the caller's own space the one their token says is theirs (`ownScopeOf`). */
+const askedBy = <S extends PayerScope>(caller: Caller, scope: S): S | OwnerScope =>
+  scope === personScope(caller.userId) ? ownScopeOf(caller) : scope;
 
 /** `named` is the scope asked for, and `owner` the one its rows are under (src/spaces.ts), which says whose rules it
  *  follows: a My Work not converted yet is its owner's alone to pay for, and any other space is its admins'. */
@@ -76,11 +80,12 @@ async function ownerView(env: Env, url: URL, caller: Caller): Promise<Response> 
   // Answered by the name it was asked for: the page matches on it.
   const owner = ownerNamed(url.searchParams.get('scope'));
   if (!owner) return badRequest();
+  const named = askedBy(caller, owner);
   const [under, mine] = await Promise.all([
-    ownerOfNamed(db, owner),
-    ownerOfNamed(db, personScope(caller.userId)),
+    ownerOfNamed(db, named),
+    ownerOfNamed(db, ownScopeOf(caller)),
   ]);
-  const standing = standingOf(caller, owner, under);
+  const standing = standingOf(caller, named, under);
   const headers = { 'Cache-Control': 'no-store' };
   // Someone outside the owner learns nothing of its subscription, and no row of it is read for them.
   if (standing === 'other') {
@@ -88,7 +93,7 @@ async function ownerView(env: Env, url: URL, caller: Caller): Promise<Response> 
     return json(outside, { headers });
   }
   const now = Date.now();
-  const entitlement = entitlementAt(owner, (await readNamed(db, owner)).row, now);
+  const entitlement = entitlementAt(owner, (await readNamed(db, named)).row, now);
   const body: OwnerView = {
     owner,
     tier: entitlement.tier,
@@ -132,8 +137,9 @@ async function billingRequest(
   what: 'checkout' | 'portal',
 ): Promise<Billing | Response> {
   const body = await readObject(request);
-  const named = payerNamed(body?.owner);
-  if (!named) return badRequest();
+  const asked = payerNamed(body?.owner);
+  if (!asked) return badRequest();
+  const named = askedBy(caller, asked);
   const { owner, row } = await readNamed(env.SUBSCRIPTION_DB, named);
   // An organisation's admins are accounts' to say, below; a person's and a team's start from the token. A team the
   // token doesn't name may be one its organisation's admin entered: accounts says so below, or refuses it.
@@ -253,17 +259,17 @@ async function teamRequest(
   caller: Caller,
 ): Promise<Response> {
   const body = await readObject(request);
-  const named = ownerNamed(body?.owner);
+  const asked = ownerNamed(body?.owner);
   const limit = body?.limit ?? null;
   const note = body?.note ?? null;
-  if (!named) return badRequest();
+  if (!asked) return badRequest();
   if (limit !== null && !isLimitKey(limit)) return badRequest();
   if (note !== null && (typeof note !== 'string' || note.length > TEAM_REQUEST_NOTE_MAX))
     return badRequest();
   if (!(await withinBudget(env, `account:${caller.userId}`))) return refusal('rate_limited');
   const now = Date.now();
   const db = env.SUBSCRIPTION_DB;
-  const { owner, row } = await readNamed(db, named);
+  const { owner, row } = await readNamed(db, askedBy(caller, asked));
   const standing = await teamMemberNow(env, spaceOfOwner(owner), caller.userId, now);
   if (standing === 'unknown') return refusal('accounts_unavailable', { 'Retry-After': '5' });
   if (standing === 'not_member') return refusal('not_team_member');
@@ -284,8 +290,9 @@ async function endedDismiss(
   _url: URL,
   caller: Caller,
 ): Promise<Response> {
-  const named = ownerNamed((await readObject(request))?.owner);
-  if (!named) return badRequest();
+  const asked = ownerNamed((await readObject(request))?.owner);
+  if (!asked) return badRequest();
+  const named = askedBy(caller, asked);
   const owner = await ownerOfNamed(env.SUBSCRIPTION_DB, named);
   if (!(await withinBudget(env, `account:${caller.userId}`))) return refusal('rate_limited');
   const now = Date.now();

@@ -683,6 +683,83 @@ describe('an account that closes', () => {
   });
 });
 
+describe('someone taken out of the space made for them, before this service hears of it', () => {
+  it('is shown the space their token says is theirs, and nothing of the one they are out of', async () => {
+    await subscribes();
+    await tell('convert');
+    const bearer = await keys.token('user_ada', {
+      email: 'user_ada@example.com',
+      teams: [{ id: 'team_z', name: 'Ada’s New Space', role: 'admin', own: true }],
+    });
+    const read = async <T>(path: string) =>
+      (await (await call(db.env, path, fromPage(bearer))).json()) as T;
+    const { personal, teams } = await read<MeResponse>('/me');
+    expect(personal).toMatchObject({ owner: 't:team_z', name: 'Ada’s New Space', tier: 'free' });
+    expect(personal).not.toHaveProperty('payer');
+    expect(teams).toEqual([]);
+    // Her own is that one by either name, and the other is a space she isn't in.
+    for (const scope of [OLD, 't:team_z'])
+      expect(await read<OwnerView>(`/owner?scope=${scope}`)).toMatchObject({
+        owner: scope,
+        tier: 'free',
+        action: 'upgrade',
+        own: true,
+      });
+    const other = await read<OwnerView>(`/owner?scope=${NEW}`);
+    expect(other).toMatchObject({ tier: null, action: 'none' });
+    // What she buys is for hers.
+    accounts.state.teams.team_z = [{ userId: 'user_ada', role: 'admin' }];
+    const bought = fromPage(bearer, { owner: OLD, returnTo: BACK });
+    expect((await call(db.env, '/checkout', bought)).status).toBe(200);
+    const { form } = stripe.callsTo('POST', '/checkout/sessions').at(-1)!;
+    expect(form.get('metadata[owner]')).toBe('t:team_z');
+  });
+});
+
+describe('a space put back with another admin’s card on it', () => {
+  const nudge = (user: string) =>
+    call(db.env, '/owners-gone', { method: 'POST', body: JSON.stringify({ people: [user] }) });
+  const leaves = (user: string) => {
+    const people = accounts.state.teams.my_user_ada!;
+    accounts.state.teams.my_user_ada = people.filter(({ userId }) => userId !== user);
+    accounts.state.left.my_user_ada = [{ userId: user, at: Date.now() }];
+    return nudge(user);
+  };
+
+  it('stops that card when they leave, and its person pays as nobody else’s customer', async () => {
+    accounts.state.names = { user_bea: 'Bea Lee' };
+    await tell('convert');
+    stripe.complete(await opens('user_bea', NEW), { id: 'sub_b' });
+    await hears('sub_b', 'checkout.session.completed');
+    await tell('put_back');
+    expect(row(OLD)?.provider_ref).toBe('sub_b');
+    const payer = async () => (await as<MeResponse>('user_ada', '/me')).body.personal.payer;
+    expect(await payer()).toMatchObject({ who: 'other', name: 'Bea Lee', manage: false });
+    vi.setSystemTime(START + DAY);
+    await leaves('user_bea');
+    expect(row(OLD)).toMatchObject({ state: 'cancelling', period_end: MONTH });
+    expect(accounts.state.notices.map(({ kind, owner }) => [kind, owner])).toEqual([
+      ['stopped', NEW],
+      ['card_needed', NEW],
+    ]);
+    expect(await payer()).toMatchObject({ left: true, addCard: true });
+    await opens('user_ada', OLD);
+    const { form } = stripe.callsTo('POST', '/checkout/sessions').at(-1)!;
+    expect(form.get('customer')).toBeNull();
+    expect(form.get('customer_email')).toBe('user_ada@example.com');
+    await on(MONTH + 40 * DAY);
+    expect(stripe.state.charges.filter(({ customer }) => customer === 'cus_sub_b')).toHaveLength(1);
+  });
+
+  it('closes the checkout they had open when they leave', async () => {
+    await tell('convert');
+    const session = await opens('user_bea', NEW);
+    await tell('put_back');
+    await leaves('user_bea');
+    expect(stripe.state.sessions.get(session)!.status).toBe('expired');
+  });
+});
+
 describe('the call itself', () => {
   const asked = (body: unknown, app = 'liveworkspace.app', key = 'lw-key') =>
     asApp(db.env, '/own-space', body, app, key);

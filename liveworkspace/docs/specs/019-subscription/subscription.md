@@ -567,7 +567,9 @@ subscription, its customers and payers, the month's use, what is published and t
 - **Both names holding something** should not happen, and loses nothing: counts are added, and of two subscriptions the
   one that is live is kept, else the one a card pays for, else the one that lasts longest. If both are paid for, the
   other is set to take no new month, and the log says so for a refund.
-- **It can be put back**, use since included. Counts that were added are taken apart again.
+- **It can be put back**, use since included. Counts that were added are taken apart again. One paid for by another admin
+  is still theirs to leave: their card stops as in any space ([Whose card pays](#whose-card-pays)), and its person pays as a
+  customer of their own.
 - **What was paid for stays with the space it was paid for.** Someone an admin takes out of the space made for them has a
   new space, on Free; the old one keeps its Pro to the end of the month they paid for.
 
