@@ -4,6 +4,7 @@
 
 import type { MediaApp } from '@liveworkspace/media';
 import type { Env } from './env';
+import { heldSql } from './picture-moves/held';
 
 // Replace each listed document's references with the images it places now, all in one batch so a
 // document is never half replaced. An empty list clears the document. `pending` records unconfirmed references
@@ -30,19 +31,21 @@ export async function syncRefs(
         .bind(app, document, JSON.stringify([...new Set(images)]), now),
     );
   }
+  // What a document names, as it holds it: a moved file's own copy (media.md "Pictures follow their file").
+  const held = `SELECT ${heldSql('?1', '?2', 'value')} FROM json_each(?3)`;
   for (const { document, images } of documents) {
     const ids = JSON.stringify([...new Set(images)]);
     statements.push(
       db
         .prepare(
           `DELETE FROM refs WHERE app = ?1 AND document = ?2
-             AND image_id NOT IN (SELECT value FROM json_each(?3))`,
+             AND image_id NOT IN (${held})`,
         )
         .bind(app, document, ids),
       db
         .prepare(
           `INSERT OR IGNORE INTO refs (app, document, image_id)
-           SELECT ?1, ?2, value FROM json_each(?3)`,
+           SELECT ?1, ?2, ${heldSql('?1', '?2', 'value')} FROM json_each(?3)`,
         )
         .bind(app, document, ids),
       db.prepare('DELETE FROM pending_refs WHERE app = ?1 AND document = ?2').bind(app, document),

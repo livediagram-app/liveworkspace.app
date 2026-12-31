@@ -184,8 +184,8 @@ is new content, so it is written with the ids its source holds now (`POST /held`
 the service at once that there is something to read (`POST /app/moves`, no detail). The service reads the moves it has
 not settled from the index (`POST /api/index/internal/item-moves`), asks where each file is **now**
 (`/internal/item-teams`) and settles it. A file moved twice, or moved back, is settled for where it is. Only one run works
-at a time; a move that lands during one is picked up by it. The daily run reads the same list, so a call that never came
-costs a day at most.
+at a time; a move that lands during one is picked up by it. The index calls again every 15 minutes and
+the daily run reads the same list, so a call that never came costs little.
 
 **Safe to repeat and to stop halfway.** The order is always: store the copy, point the file at it, then let the old one
 go. A run cut short leaves at most a copy nothing uses yet, which the next run finds by its bytes and uses. The place in

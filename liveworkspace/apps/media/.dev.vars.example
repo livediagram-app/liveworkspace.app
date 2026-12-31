@@ -23,8 +23,8 @@ APP_ORIGIN_LIVESITES=http://localhost:3700
 # Deleted teams (liveworkspace/docs/specs/006-media/libraries.md "Account and guest lifecycle"): the same as accounts'
 # ACCOUNTS_KEY_MEDIA. Without it the daily run keeps every team's Library.
 ACCOUNTS_KEY_MEDIA=dev-accounts-media-key
-# The index's INDEX_KEY_MEDIA (liveworkspace/docs/specs/006-media/media.md "Team galleries"): the one-off team gallery
-# move asks it which team each item placing a picture is. Without it the move waits.
+# The index's INDEX_KEY_MEDIA (liveworkspace/docs/specs/006-media/media.md "Pictures follow their file"): the
+# index tells it with this key that files moved, and it asks the index which and where to. Without it pictures stay put.
 INDEX_KEY_MEDIA=dev-index-media-key
 # Pro, through the local subscription Worker (liveworkspace/apps/subscription): the platform Workers' key there, its
 # SUBSCRIPTION_KEY_LIVEWORKSPACE. PRO_ENABLED=false (or no line) turns Pro off.
