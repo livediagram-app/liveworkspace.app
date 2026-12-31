@@ -575,6 +575,7 @@ describe('core verbs', () => {
       'livediagram.find_documents',
       'livedocuments.find_documents',
       'liveknowledge.find_documents',
+      'livepeople.find_persons',
       'liveplanner.find_projects',
       'livesites.find_sites',
     ]);
@@ -719,6 +720,31 @@ describe('core verbs', () => {
       { name: 'Signup', tabs: [{ elements: [] }] },
     ]);
   });
+
+  it('create_item starts a person with a starter, and never with a theme', async () => {
+    await tool('create_item', { kind: 'person', name: 'Ada', template: 'new-starter' });
+    expect(calls.find((c) => c.method === 'tools/call')).toMatchObject({
+      app: 'livepeople',
+      name: 'create_person',
+      args: { name: 'Ada', starter: 'new-starter' },
+    });
+    const themed = await tool('create_item', { kind: 'person', name: 'Ada', theme: 'forest' });
+    expect(themed.content[0]!.text).toContain('style_person');
+  });
+
+  it.each([
+    ['share_item', { ref: 'person:H1', role: 'view' }, /Only a human shares a person/],
+    ['style_item', { ref: 'person:H1', theme: 'forest' }, /style_person/],
+    ['read_item', { ref: 'person:H1', tabId: 'T1' }, /no tabs/],
+  ])(
+    '%s refuses a person what one has no place for, before livepeople is asked',
+    async (name, args, words) => {
+      const refused = await tool(name, args);
+      expect(refused.isError).toBe(true);
+      expect(refused.content[0]!.text).toMatch(words);
+      expect(calls.filter((c) => c.method === 'tools/call')).toEqual([]);
+    },
+  );
 
   it('create_item makes a knowledgebase from a template without tabs', async () => {
     await tool('create_item', {
@@ -935,6 +961,7 @@ describe('everything an app’s MCP offers', () => {
         'show_my_knowledgebase',
         'show_my_plan',
         'show_my_site',
+        'show_my_person',
       ].toSorted(),
     );
     expect(prompts.find((p) => p.name === 'show_my_diagram')!.description).toBe(

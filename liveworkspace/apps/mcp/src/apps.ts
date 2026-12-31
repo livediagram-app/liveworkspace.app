@@ -7,10 +7,16 @@ import type { McpApp } from '@liveworkspace/api-kit/mcp-apps';
 export type AppId = McpApp;
 
 /** What `<kind>:<id>` refs name, one per app. */
-export type Kind = 'diagram' | 'doc' | 'plan' | 'design' | 'knowledgebase' | 'site';
+export type Kind = 'diagram' | 'doc' | 'plan' | 'design' | 'knowledgebase' | 'site' | 'person';
 
 export type Binding =
-  'LIVEDIAGRAM' | 'LIVEDOCUMENTS' | 'LIVEPLANNER' | 'LIVEDESIGN' | 'LIVEKNOWLEDGE' | 'LIVESITES';
+  | 'LIVEDIAGRAM'
+  | 'LIVEDOCUMENTS'
+  | 'LIVEPLANNER'
+  | 'LIVEDESIGN'
+  | 'LIVEKNOWLEDGE'
+  | 'LIVESITES'
+  | 'LIVEPEOPLE';
 
 export type AppSpec = {
   app: AppId;
@@ -19,19 +25,20 @@ export type AppSpec = {
   // How a description opens: "For a diagram (livediagram)."
   nounPhrase: string;
   // The app's own word for its item in tool names (`create_document`, `create_project`).
-  itemWord: 'document' | 'project' | 'design' | 'site';
+  itemWord: 'document' | 'project' | 'design' | 'site' | 'person';
   // What that word becomes (`create_diagram`, `create_plan`, `find_knowledgebases`).
   itemNoun: string;
   // Put after the verb of a name with no subject of its own (`add_tab` is `add_diagram_tab`).
   insertNoun: string;
   // The id argument every one of its item tools takes.
-  idParam: 'documentId' | 'projectId' | 'designId' | 'siteId';
+  idParam: 'documentId' | 'projectId' | 'designId' | 'siteId' | 'personId';
   // The app's own tools the core verbs call.
   core: {
     find: string;
     read: string;
     create: string;
-    share: string;
+    // Null for an item only a human shares.
+    share: string | null;
     rename: string;
     trash: string;
     restore: string;
@@ -165,6 +172,29 @@ export const APPS: readonly AppSpec[] = [
     },
     overrides: {},
   },
+  {
+    // livepeople names its item a person in its own tools too, and only a human shares one.
+    app: 'livepeople',
+    kind: 'person',
+    binding: 'LIVEPEOPLE',
+    nounPhrase: 'a person: private notes on someone you work with',
+    itemWord: 'person',
+    itemNoun: 'person',
+    insertNoun: 'person',
+    idParam: 'personId',
+    core: {
+      find: 'find_persons',
+      read: 'read_person',
+      create: 'create_person',
+      share: null,
+      rename: 'rename_person',
+      trash: 'delete_person',
+      restore: 'restore_person',
+      listTrash: 'list_trash',
+      style: 'style_person',
+    },
+    overrides: {},
+  },
 ];
 
 export const KINDS: readonly Kind[] = APPS.map((a) => a.kind);
@@ -187,6 +217,7 @@ export const CREATE_KINDS: Readonly<Record<string, { kind: Kind; template?: stri
   design: { kind: 'design' },
   knowledgebase: { kind: 'knowledgebase' },
   site: { kind: 'site' },
+  person: { kind: 'person' },
 };
 
 /** `<kind>:<id>` into its app and id, or null when it is not one. */

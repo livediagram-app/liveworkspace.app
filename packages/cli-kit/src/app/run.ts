@@ -71,7 +71,8 @@ export type CliBinding<Io extends CliIo, Tab, Prepared> = {
   };
   guides: Guides;
   skill: Skill;
-  pairing: Omit<PairBinding, 'product'>;
+  /** Left out by a product whose items open in no workbench. */
+  pairing?: Omit<PairBinding, 'product'>;
   /** An engine refusal's tool names, read as the commands that do the same (`output/tool-names`). */
   words: (text: string) => string;
   /** A pull file named as the item: read offline, or null when the input names none (CLI70). */
@@ -214,7 +215,7 @@ export function createRun<Io extends CliIo, Tab, Prepared = null>(
         api,
         input as { method: string; path: string; body?: string },
       );
-    if (verb.id === 'workbench.pair')
+    if (verb.id === 'workbench.pair' && binding.pairing)
       return pairWorkbench({ product, ...binding.pairing }, io, api, input as PairInput, json, log);
     const ctx: RunContext<Tab> = {
       api,

@@ -34,6 +34,13 @@ export const OPERATIONS: readonly Operation[] = [
   ],
   ['delete', '/persons/{id}', 'Move a person to the Trash'],
   ['post', '/persons/{id}/copy', 'Copy a person', object({ name: text })],
+  ['post', '/persons/{id}/archive', 'Put a person in the Archive'],
+  [
+    'post',
+    '/persons/{id}/unarchive',
+    'Bring a person back from the Archive',
+    object({ folderId: text, teamId: text }),
+  ],
   [
     'post',
     '/persons/{id}/share',

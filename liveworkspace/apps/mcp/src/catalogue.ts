@@ -39,6 +39,8 @@ const SUBJECT_WORDS: ReadonlySet<string> = new Set([
   'knowledgebases',
   'site',
   'sites',
+  'person',
+  'persons',
   'card',
   'cards',
   'sheet',

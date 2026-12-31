@@ -22,6 +22,7 @@ liveworkspace --help
 | livedesign    | `livedesign …`    | `liveworkspace design …`    |
 | liveknowledge | `liveknowledge …` | `liveworkspace knowledge …` |
 | livesites     | `livesites …`     | `liveworkspace site …`      |
+| livepeople    | `livepeople …`    | `liveworkspace person …`    |
 
 Coming from `@livediagram/cli`? Run `npm uninstall -g @livediagram/cli` first: both install a `livediagram` command.
 
@@ -41,8 +42,9 @@ help: [livediagram](https://www.livediagram.app/help/developers/cli/),
 [livedocuments](https://www.livedocuments.app/help/developers/cli/),
 [livedesign](https://www.livedesign.app/help/developers/cli/),
 [liveknowledge](https://www.liveknowledge.app/help/developers/liveknowledge-cli/),
-[livesites](https://www.livesites.app/help/developers/cli/). In a terminal, `<app> --help` and
-`<app> guide <topic>` say the same.
+[livesites](https://www.livesites.app/help/developers/cli/),
+[livepeople](https://www.livepeople.app/help/developers/cli/). In a terminal, `<app> --help` and `<app> guide <topic>`
+say the same.
 
 ## Privacy
 

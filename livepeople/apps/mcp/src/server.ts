@@ -1,0 +1,71 @@
+// livepeople's MCP server (livepeople/docs/specs/015-api/mcp.md). Every tool is defined once in @livepeople/agent-verbs, so this only registers them.
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { ToolCallback } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { ZodRawShape } from 'zod';
+import { apiRefusalOf, SERVER_INSTRUCTIONS, TOOLS, type Tool } from '@livepeople/agent-verbs';
+import { AGENT_HEADER, CLIENT_HEADER, errorTypeToken, pascalToken } from '@livepeople/api-schema';
+import type { Env } from '@liveworkspace/mcp-kit/env';
+import { serverIdentity } from '@liveworkspace/mcp-kit/listing';
+import { createProductApi } from '@liveworkspace/mcp-kit/product-api';
+import { registerShowMyPrompt } from '@liveworkspace/mcp-kit/prompts';
+import {
+  answerFixable,
+  isErrorResult,
+  requireToken,
+  textResult,
+  toolAnnotations,
+} from '@liveworkspace/mcp-kit/tool-result';
+import { runInTool } from '@liveworkspace/mcp-kit/tool-scope';
+import { refuseUnknownKeys } from '@liveworkspace/mcp-kit/unknown-keys';
+import { LISTING } from './listing';
+
+const { clientFor, postTelemetry } = createProductApi({
+  product: 'livepeople',
+  agentHeaders: { client: CLIENT_HEADER, agent: AGENT_HEADER },
+  errorTypeToken,
+});
+
+function register(server: McpServer, env: Env, { tool, run }: Tool): void {
+  const name = tool.mcp.tool;
+  const label = pascalToken(name);
+  const answer: ToolCallback<ZodRawShape> = (args, extra) =>
+    runInTool(label, async () => {
+      const result = await answerFixable(async () => {
+        const ctx = {
+          api: clientFor(env, requireToken(extra)),
+          now: Date.now,
+          newId: () => crypto.randomUUID(),
+          host: env.CONSENT_BASE_URL ?? 'https://www.livepeople.app',
+        };
+        return textResult(await run(ctx, args));
+      }, apiRefusalOf);
+      // Only the tool's name is counted, and only once it has worked.
+      if (!isErrorResult(result)) postTelemetry(env, 'Mcp', 'Used', label);
+      return result as ReturnType<typeof textResult>;
+    });
+  server.registerTool(
+    name,
+    {
+      title: tool.mcp.title,
+      description: tool.description,
+      inputSchema: tool.mcpShapes.input,
+      outputSchema: tool.mcpShapes.output,
+      annotations: toolAnnotations(tool),
+    },
+    answer,
+  );
+}
+
+export function buildServer(env: Env): McpServer {
+  const server = new McpServer(serverIdentity(LISTING), { instructions: SERVER_INSTRUCTIONS });
+  for (const tool of TOOLS) register(server, env, tool);
+  refuseUnknownKeys(server);
+  registerShowMyPrompt(server, {
+    product: 'livepeople',
+    record: 'person',
+    shown: { one: 'person', many: 'people' },
+    called: 'person',
+    purpose: 'and tell me when we last caught up, what is still to do, and the link',
+  });
+  return server;
+}

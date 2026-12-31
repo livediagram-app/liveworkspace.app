@@ -20,6 +20,7 @@ import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import { purgeAtHeaders } from '@liveworkspace/api-schema/trash';
 import {
   applyShareSignIn,
+  archiveDoorOf,
   createItemGrant,
   dropRefusedCreate,
   forgetPutAwayGrant,
@@ -32,6 +33,7 @@ import {
   shareLinkAskedOf,
   shareSignInAskedOf,
   standingOfGrant,
+  throughArchiveDoor,
 } from '@liveworkspace/index-app';
 import { linkLevelOffered, type Item } from '@liveworkspace/index-client';
 import { profileOf } from '../accounts';
@@ -132,6 +134,8 @@ async function createPerson(ctx: RouteContext, personId: string): Promise<Respon
   const file = typeof body.file === 'string' ? readFile(body.file) : null;
   if (body.file !== undefined && !file) return badRequest('file');
   if (file && ctx.token) file.records = file.records.map(unshared);
+  // A team's library is read by the whole team, so putting someone in one is sharing them.
+  if (ctx.token && body.teamId !== undefined) return forbidden('needs_a_person');
   const name = readName(body.name) ?? (body.name === undefined ? (file?.name ?? null) : null);
   if (!name) return badRequest('name');
   const details = readDetails(body.details ?? {});
@@ -193,6 +197,15 @@ function indexRoute(ctx: RouteContext, id: string): Promise<Response> | null {
       );
     });
   if (segments.length !== 4 || method !== 'POST') return null;
+  const door = archiveDoorOf(segments, method);
+  if (door)
+    return withIndex(ctx, async (client) => {
+      const body = await fieldsOf(request);
+      if (ctx.token && (body.teamId ?? body.folderId ?? null) !== null)
+        return forbidden('needs_a_person');
+      const item = await throughArchiveDoor(client, door, id, body);
+      return 'error' in item ? json(item, { status: 400 }) : json({ person: summaryOf(item) });
+    });
   if (segments[3] === 'copy')
     return withIndex(ctx, async (client) => {
       const title = readName((await fieldsOf(request)).name);

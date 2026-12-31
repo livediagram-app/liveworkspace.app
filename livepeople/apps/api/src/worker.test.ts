@@ -107,9 +107,11 @@ vi.mock('./index-service', async (original) => {
         return { item: itemOf(row), grant: { grant: `${who} ${id}` } };
       },
       getItem: async (id: string) => ({ item: itemOf(need(id)) }),
-      updateItem: async (id: string, change: { title: string }) =>
-        void Object.assign(need(id), change),
+      updateItem: async (id: string, change: { title?: string; teamId?: string | null }) => ({
+        item: itemOf(Object.assign(need(id), change)),
+      }),
       deleteItem: async (id: string) => void world.items.delete(need(id).id),
+      archiveItem: async (id: string) => ({ item: itemOf(need(id)) }),
       listItems: async () => ({
         items: [...world.items.values()].filter((row) => levelOf(who, row.id)).map(itemOf),
         nextCursor: null,
@@ -427,6 +429,20 @@ describe('a token', () => {
       steps: [{ kind: 'email_summary' }],
     });
     expect(rule).toMatchObject({ status: 403, body: { error: 'automation_needs_a_person' } });
+  });
+  it('puts a person in the Archive and brings them back, but never into a team', async () => {
+    const door = (who: string, to: string, body = {}) =>
+      send(who, 'POST', `persons/p1/${to}`, body);
+    const token = `${TOKEN}FULL`;
+    expect((await door(token, 'archive')).body).toMatchObject({ person: { id: 'p1' } });
+    expect((await door(token, 'unarchive')).status).toBe(200);
+    for (const place of [{ teamId: 'team_1' }, { folderId: 'f1' }])
+      expect((await door(token, 'unarchive', place)).status).toBe(403);
+    expect((await door('owner', 'unarchive', { teamId: 'team_1' })).status).toBe(200);
+    expect((await door('pat', 'archive')).status).toBeGreaterThanOrEqual(403);
+    expect(
+      await send(token, 'POST', 'persons', { id: 'p3', name: 'Nia', teamId: 'team_1' }),
+    ).toMatchObject({ status: 403, body: { error: 'needs_a_person' } });
   });
   it('that only reads can’t write', async () => {
     expect((await send(`${TOKEN}READ`, 'GET', 'persons/p1')).status).toBe(200);

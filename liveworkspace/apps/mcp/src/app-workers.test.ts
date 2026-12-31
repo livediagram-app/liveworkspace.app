@@ -23,6 +23,7 @@ vi.mock('@liveplanner/mcp', () => stub('liveplanner'));
 vi.mock('@livedesign/mcp', () => stub('livedesign'));
 vi.mock('@liveknowledge/mcp', () => stub('liveknowledge'));
 vi.mock('@livesites/mcp', () => stub('livesites'));
+vi.mock('@livepeople/mcp', () => stub('livepeople'));
 
 import { appEnv, appFetcher, packageRequest, routerEnv } from './app-workers';
 import { APPS } from './apps';
@@ -43,6 +44,7 @@ const env = {
   LIVEDESIGN_API: api('design'),
   LIVEKNOWLEDGE_API: api('knowledge'),
   LIVESITES_API: api('site'),
+  LIVEPEOPLE_API: api('person'),
   OAUTH_KV: KV,
   LIVEDIAGRAM_BASE_URL: 'https://staging.livediagram.app',
   LIVEDIAGRAM_TELEMETRY_KEY: 'key-diagram',

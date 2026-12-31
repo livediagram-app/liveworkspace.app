@@ -1,4 +1,4 @@
-// The six apps the one CLI holds (docs/specs/023-cli/cli.md "Commands"): the word that picks each after
+// The seven apps the one CLI holds (docs/specs/023-cli/cli.md "Commands"): the word that picks each after
 // `liveworkspace`, the words accepted for it, its own command, and its CLI, loaded only when it runs.
 
 import type { CliIo } from '@liveworkspace/cli-kit/io';
@@ -59,6 +59,13 @@ export const APPS: readonly AppSpec[] = [
     command: 'livesites',
     summary: 'sites: websites of pages, one per route',
     load: () => import('@livesites/cli/entry'),
+  },
+  {
+    id: 'person',
+    aliases: ['people', 'persons'],
+    command: 'livepeople',
+    summary: 'people: private notes, catchups, actions, reviews',
+    load: () => import('@livepeople/cli/entry'),
   },
 ];
 

@@ -18,17 +18,22 @@ export type FolderVerbsBinding = {
   product: Pick<AgentProduct, 'cli'>;
   // The product's library sweep (./find `readLibraries`).
   readLibraries: (api: ApiClient) => Promise<FolderLibraries>;
+  /** false for a product whose items open in no workbench, so help never names that command. */
+  workbench?: boolean;
 };
 
-export function createFolderVerbs({ product, readLibraries }: FolderVerbsBinding) {
+export function createFolderVerbs({
+  product,
+  readLibraries,
+  workbench = true,
+}: FolderVerbsBinding) {
   const { cli } = product;
   const resolveFolderRef = createFolderRefs(product);
 
   const folderLs = defineVerb({
     id: 'folder.ls',
     summary: 'The folders, as paths with their ids',
-    description:
-      'Lists your folders as paths: My Work first, then each team you joined, depth first. Each line is the folder’s id, its path and its library; workbench open --workspace --folder and folder create --in take the id.',
+    description: `Lists your folders as paths: My Work first, then each team you joined, depth first. Each line is the folder’s id, its path and its library; ${workbench ? 'workbench open --workspace --folder and folder create --in take' : 'folder create --in takes'} the id.`,
     behaviour: 'read',
     input: z.object({}),
     output: z.object({ folders: z.array(folderRow) }),
