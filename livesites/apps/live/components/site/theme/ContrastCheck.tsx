@@ -126,7 +126,7 @@ function FailRow({
         variant="ghost"
         size="xs"
         disabled={stuck}
-        className="min-h-11 shrink-0 cursor-pointer md:min-h-7"
+        className="min-h-11 shrink-0 cursor-pointer md:-mt-1.5 md:min-h-7"
         aria-label={`Fix ${name}`}
         onClick={onFix}
       >

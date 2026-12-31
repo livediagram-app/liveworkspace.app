@@ -121,7 +121,7 @@ export function DarkModeSection({
                 <Button
                   variant="ghost"
                   size="xs"
-                  className="min-h-11 shrink-0 cursor-pointer md:min-h-7"
+                  className="min-h-11 shrink-0 cursor-pointer md:-mt-1.5 md:min-h-7"
                   onClick={() => setSiteEditor({ styleView: 'colours' })}
                 >
                   Fix in Colours
