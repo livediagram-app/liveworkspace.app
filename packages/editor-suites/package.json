@@ -5,6 +5,7 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./colour-picker-suite": "./src/colour-picker-suite.tsx",
     "./image-element-view-suite": "./src/image-element-view-suite.tsx",
     "./*": "./src/*.ts"
   },

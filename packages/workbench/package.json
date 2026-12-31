@@ -198,6 +198,7 @@
     "./components/chrome/auth-cards": "./src/components/chrome/auth-cards.tsx",
     "./components/colour/colour-metrics": "./src/components/colour/colour-metrics.ts",
     "./components/colour/useColourKeys": "./src/components/colour/useColourKeys.ts",
+    "./components/colour/ColourPicker": "./src/components/colour/ColourPicker.tsx",
     "./components/colour/ColourPopover": "./src/components/colour/ColourPopover.tsx",
     "./components/colour/PipetteIcon": "./src/components/colour/PipetteIcon.tsx",
     "./components/colour/CustomColourEditor": "./src/components/colour/CustomColourEditor.tsx",
