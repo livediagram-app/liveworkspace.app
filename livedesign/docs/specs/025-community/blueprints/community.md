@@ -75,7 +75,7 @@ What the live app asks of the api:
   link.
 - `GET /api/capabilities`: `communityEnabled` (absent reads as on).
 - `LiveDoc.communityState`: `'listed' | 'hidden' | null` for the owner's own post; null for every other reader.
-- Refusals carry a `code` the tab words (`communityCodeMessage`): `sign_in_required`, `team_document`,
+- Refusals carry a `code` the tab words (`communityCodeMessage`): `sign_in_required`, `organisation_off`, `not_in_space`,
   `share_password_set`, `empty_document`, `post_limit`, `already_published`, `post_hidden`, `invalid_title`,
   `invalid_description`, `invalid_category`, `invalid_tags`, and `community_published` on a password set while listed.
   The codes are the shared contract's, the same in every app.
@@ -224,7 +224,7 @@ empty or off-page first page, a first page that is only a photo, an empty pictur
 Edit Listing, remove, My Shares, the owner's `communityState`, the check (Trash, team, link gone, change of hands), the
 off switch, the resolve, the redacted read, the refused room, the photo blob read and the refused upload, the drawing,
 and the counted copy named after the post. `apps/api/src/redact-design.test.ts` pins the redaction and that
-`communityState` reaches the owner alone.
+`communityState` reaches the members of the file's space, never a link's visitor.
 
 ## 17. The Community pages
 

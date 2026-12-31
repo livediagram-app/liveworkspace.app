@@ -7,29 +7,30 @@ to the repository root.
 
 Scope, by file:
 
-| File                                               | Role                                                                                        |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `liveworkspace/apps/index/src/sharing.ts`          | `/items/:id/share`, `/items/:id/share-password`, `/share/:code…`, `/shared…`; `tellRevoked` |
-| `liveworkspace/apps/index/src/share-sign-in.ts`    | `/items/:id/share-sign-in`; `signInRefusal`, `suggestedDomainOf`                            |
-| `liveworkspace/apps/index/src/access.ts`           | `linkFor`, `linkAccess`                                                                     |
-| `packages/index-client/src/share-domains.ts`       | `parseShareDomains`, `emailDomainOf`, `PUBLIC_MAIL_DOMAINS`, `isPublicMailDomain`           |
-| `liveworkspace/apps/index/src/password-hash.ts`    | `hashSharePassword`, `verifySharePassword`, `isRememberedSharePassword`                     |
-| `liveworkspace/apps/index/src/share-guesses.ts`    | `guessVisitorOf`, `guessRefusal`                                                            |
-| `liveworkspace/apps/index/src/notices.ts`          | `tellApp`, `firstVisitStatement`, `GET /app/people/:id/count`                               |
-| `liveworkspace/apps/index/src/community-states.ts` | `POST /app/community/states`: `communityStatesOf`, where each Community post's item stands  |
-| `liveworkspace/apps/index/src/codec.ts`            | `generateShareCode`, `isShareCode`                                                          |
+| File                                               | Role                                                                                                                          |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `liveworkspace/apps/index/src/sharing.ts`          | `/items/:id/share`, `/items/:id/share-password`, `/share/:code…`, `/shared…`; `tellRevoked`                                   |
+| `liveworkspace/apps/index/src/share-sign-in.ts`    | `/items/:id/share-sign-in`; `signInRefusal`, `suggestedDomainOf`                                                              |
+| `liveworkspace/apps/index/src/access.ts`           | `linkFor`, `linkAccess`                                                                                                       |
+| `packages/index-client/src/share-domains.ts`       | `parseShareDomains`, `emailDomainOf`, `PUBLIC_MAIL_DOMAINS`, `isPublicMailDomain`                                             |
+| `liveworkspace/apps/index/src/password-hash.ts`    | `hashSharePassword`, `verifySharePassword`, `isRememberedSharePassword`                                                       |
+| `liveworkspace/apps/index/src/share-guesses.ts`    | `guessVisitorOf`, `guessRefusal`                                                                                              |
+| `liveworkspace/apps/index/src/notices.ts`          | `tellApp`, `firstVisitStatement`, `GET /app/people/:id/count`                                                                 |
+| `liveworkspace/apps/index/src/community-spaces.ts` | `accountsCommunitySpaces` (accounts' answer for teams, null when it can't say), `publicLinkOpens`, `GET /items/:id/community` |
+| `liveworkspace/apps/index/src/community-states.ts` | `POST /app/community/states`: `communityStatesOf`, where each Community post's item stands                                    |
+| `liveworkspace/apps/index/src/codec.ts`            | `generateShareCode`, `isShareCode`                                                                                            |
 
 ## Domain and naming
 
-| Term           | Identifier                                                                       | Meaning                                                                 |
-| -------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Link           | `ShareLink { code, itemId, level, tabId, expiry, expiresAt, createdAt, public }` | One way in                                                              |
-| Expiry         | `never`, `week` (7 d), `month` (30 d), `sixMonths` (183 d)                       | Chosen when made; extended from now                                     |
-| Live           | `expires_at IS NULL OR expires_at > now`                                         | A lapsed link opens nothing but stays listed for its owner              |
-| Public         | `public = 1`                                                                     | A Community post's link: never asks a password, closed while one is set |
-| Password       | `pbkdf2-sha256$<iterations>$<salt>$<hash>`                                       | One per item, over every link                                           |
-| Sign-in rule   | `ShareSignInRule { requireAccount, domains }`                                    | One per item, over every link: accounts only, or only these domains     |
-| Shared with me | `shared_with (person, item, share_code, last_seen)`                              | Items a person opened through a link                                    |
+| Term           | Identifier                                                                       | Meaning                                                                                                                                |
+| -------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Link           | `ShareLink { code, itemId, level, tabId, expiry, expiresAt, createdAt, public }` | One way in                                                                                                                             |
+| Expiry         | `never`, `week` (7 d), `month` (30 d), `sixMonths` (183 d)                       | Chosen when made; extended from now                                                                                                    |
+| Live           | `expires_at IS NULL OR expires_at > now`                                         | A lapsed link opens nothing but stays listed for its owner                                                                             |
+| Public         | `public = 1`                                                                     | A Community post's link: never asks a password, closed while one is set, or while its team's organisation has Community publishing off |
+| Password       | `pbkdf2-sha256$<iterations>$<salt>$<hash>`                                       | One per item, over every link                                                                                                          |
+| Sign-in rule   | `ShareSignInRule { requireAccount, domains }`                                    | One per item, over every link: accounts only, or only these domains                                                                    |
+| Shared with me | `shared_with (person, item, share_code, last_seen)`                              | Items a person opened through a link                                                                                                   |
 
 ## Behaviour and state
 

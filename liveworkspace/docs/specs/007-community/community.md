@@ -34,10 +34,11 @@ Each app offers the same Community, in its own words and look, built from the sa
 [025-community](../../../../livedesign/docs/specs/025-community/community.md) and livehuddle's
 [025-community](../../../../livehuddle/docs/specs/025-community/community.md).
 
-- **Publishing**: a signed-in owner shares a document of theirs to the Community from the **Community** tab of
+- **Publishing**: a signed-in member of a space shares its document to the Community from the **Community** tab of
   the Share dialog, beside Passes. The tab is the same wherever the Share dialog opens: in the app's editor, in the
-  app's Explorer, and in the Explorer on liveworkspace.app, for every app's documents. It is offered for the owner's
-  personal documents; a team library's document says it can't be shared to the Community. The publish dialog it
+  app's Explorer, and in the Explorer on liveworkspace.app, for every app's documents. It is offered in a person's own My
+  Work, in a My Work somebody shared with them and in every team they are in, unless the team's organisation turned it
+  off ("Who may publish, edit and remove" below). The publish dialog it
   opens (`CommunityPublishDialog`, **Share to Community** or **Edit Listing**) wears the [dialog hero
   header](../004-index/dialog-hero-header.md), its one line "Show what you made for others to find and copy.", then
   the app's Help and the close. Its art is the work going up on the gallery's shelf: rings from the top right, a
@@ -65,6 +66,77 @@ Each app offers the same Community, in its own words and look, built from the sa
   product's language and the publish dialog offers only that app's.
 - **Start With**: the app's new-document template picker shows each category's most liked Community posts of the
   month after its templates, marked **Community** (below, "Start With").
+
+## Who may publish, edit and remove
+
+A file belongs to its space, and so does its post (Thomas, 2026-12-30: "I want people who are in the team to be able to
+publish to the community, even if it's in a team." "Any member, but allow an organization admin to override that setting
+at an organization level."). One rule each, in one place (`communityRights`, `@liveworkspace/community`), which every
+app's server asks and every menu and dialog reads from its answer:
+
+- **Publish**: any **joined** member of the space the file is in: its owner in their own My Work, anyone they share it
+  with, any member of a team. Never a guest, an API token, a visitor through a share link, somebody invited who has not
+  joined, or an organisation's admin who has only looked in. Not a file in the Trash or Archived, nor one behind a share
+  password or Require Sign In, and not in a team whose organisation has turned publishing off.
+- **Edit the listing**: the person who published it, while they are in the space and publishing is on there. Nobody else,
+  the space's admins included: it carries that person's name.
+- **Remove**: the person who published it, and the space's admins (a team's admins and its organisation's; a My Work's
+  owner). A post hidden after reports is final for everyone.
+
+**The post is in the name of the person who published it**, the **publisher**, with Share Anonymously on by default as
+ever. The publisher and the file's owner are two people: a team's file keeps the owner it had, and nothing about a post
+is decided by who owns the file.
+
+**Before publishing from a shared space** (a team, or somebody else's My Work) the dialog says, before the form, that the
+file belongs to that space, by name, and that anyone will be able to see and copy it.
+
+**A publisher who leaves the space.** The post stays, since the file is the space's, and the space's admins can still
+remove it. The publisher can no longer open the file or edit the listing, and can still take the post down from My Shares
+(**Remove**, `DELETE <app>/api/community/mine/<post>`). **One who closes their account** takes every post they made with
+them, whoever's the file is ("Closing an account" in the index's contracts), as the Privacy Policy promises.
+
+**Every check fails closed.** Whether someone is in the space now, whether they run it and whether its organisation allows
+publishing are asked of accounts as the request is made, never read from a token. When accounts or the index can't
+answer, nothing is published (`503 index_unavailable`), and nothing already listed changes.
+
+### An organisation turns publishing off
+
+An organisation's admins can turn Community publishing off for all its teams
+([organisations.md "Community publishing"](../003-accounts/organisations.md#community-publishing)). While off:
+
+- the server refuses to publish or edit a listing from any of those teams (`409 organisation_off`), and the Community tab
+  says the organisation has turned it off, by name;
+- its existing posts leave the Community **at once**. Every public read leaves out a post whose organisation is off, from
+  one small table the service keeps (`organisations`), so nothing is updated post by post and an organisation of any size
+  takes the same moment. Turned back on, the same posts are listed again at once, with their likes and copies;
+- a post's public link opens nothing: the index asks accounts whenever a team's public link is opened, and refuses it.
+  A page already open keeps its grant until it runs out, ten minutes at most;
+- a post can still be removed, by the same people.
+
+It covers files in the organisation's spaces only, and says so: someone can still copy or move a file to a space of their
+own and publish it from there.
+
+Accounts tells the service as the switch is saved (`POST /organisations/<id>/publishing`, which carries nothing but the
+id: the service asks accounts what is true, so the call needs no key and can change nothing by itself). A call that is
+lost is caught by the sweep, which asks accounts about the organisations of the posts it checks.
+
+### Where the file is now
+
+A post follows its file. Moving a published file from a My Work into a team, between teams, or out of a team keeps its
+post, its publisher and its public link, whoever moves it, and the rule is the new space's: into a team whose
+organisation has publishing off it stops showing, and it shows again once it leaves or the switch is turned on. A team
+joining or leaving an organisation is the same. The listing follows within the sweep's ten or so minutes; publishing, and
+opening the link, are decided as they happen.
+
+### Posts closed before this rule
+
+Until this rule a team's file could not be public: moving one into a team closed its post. Such a post is **not listed
+again by itself**. The service knows each post by `space_rule`: 0 for every post made before, 1 once it has been published
+under this rule, or been checked under it while it was listed. A closed post at 0 is asked about by the old rule alone,
+under which a team's file is closed, so it stays closed, its link opens nothing, and the Community tab offers the file as
+unpublished. It comes back when a member publishes the file again (its own publisher keeps its likes and copies), or when
+the file returns to its publisher's own My Work, as before. A listed post is checked under the new rule on the first sweep
+after the deploy, so a move made after that keeps it.
 
 ## One page for every app
 
@@ -410,26 +482,26 @@ The service holds the **listing**; the app holds the **document**.
 A post is listed only while its document is public in its app. The app tells the service where each
 document stands, one of three states:
 
-- **public**: it passes the app's public rule (not trashed, not in a team library, still the author's,
-  no share password, no Require Sign In on its links). Listed, unless hidden after reports.
-- **closed**: in a team library, or behind a share password or Require Sign In. Not listed, but still the author's, so
-  still in their My Shares.
-- **away**: in the Trash, archived, now someone else's, or without the post's link (Archived drops every link the
+- **public**: not trashed or archived, no share password, no Require Sign In on its links. Listed, unless hidden after
+  reports or its organisation has publishing off.
+- **closed**: behind a share password or Require Sign In, or in a team since before the space's rule ("Posts closed
+  before this rule"). Not listed, but still its publisher's, so still in their My Shares.
+- **away**: in the Trash, archived, or without the post's link (Archived drops every link the
   document had, the community link with them, and so does its author removing it). The post is **removed**, with its likes, copies and reports, the
   moment the service hears it (owner, 2026-11-10: the Community never shows what its author put away). A post hidden
   after reports is the one exception: it stays, not listed and not in My Shares, so hiding stays final for whoever
   owns the document next.
 
 A document deleted for good (one item, an emptied Trash, the Trash's 30 days) is **gone**: its post is deleted with
-everything on it. So is a document whose owner's account closed and that a team keeps (the index
-names its owner `deleted`, [one-explorer-contracts.md](../004-index/one-explorer-contracts.md#closing-an-account)):
-no one could list that post again, and it would keep the closed account's id. Closing an account also removes every
-post its author made in the app at once (`POST /app/copiers/forget` with the `owner`).
+everything on it. Closing an account removes every post that person published, in every app and every space, at once
+(`POST /app/copiers/forget` with the `owner`; the index tells every app of every closed account and asks again until
+each confirms). A file whose owner's account closed and that a team keeps
+([one-explorer-contracts.md](../004-index/one-explorer-contracts.md#closing-an-account)) keeps a post another member
+published.
 
 **Restoring never republishes.** A document restored from the Trash, moved out of Archived, or handed back to its
 author comes back without a post: its author shares it to the Community again from the Share dialog, as a new post.
-Only **closed** is undone by itself (leaving the team library or clearing the share password lists the post again),
-since the document stayed its author's own and nothing was put away.
+Only **closed** is undone by itself (clearing the share password lists the post again), since nothing was put away.
 
 While a post is gone, nothing it showed is reachable: the card image, the read-only viewer and Make a Copy all open
 through the community link, which the index refuses for a document in the Trash, archived or deleted
@@ -504,9 +576,11 @@ time; a key only speaks for its own app. These routes send no CORS headers.
 
 | Route                                | What it does                                                             |
 | ------------------------------------ | ------------------------------------------------------------------------ |
-| `GET /app/documents/<doc>?owner=`    | The document's post as its owner sees it (state, `own`), or `null`       |
+| `GET /app/documents/<doc>?owner=`    | The document's post as `owner` sees it (state, `own`, `spaces`), or null |
 | `PUT /app/documents/<doc>`           | Publish (`create: true`), or save an Edit Listing                        |
-| `DELETE /app/documents/<doc>?owner=` | Remove From Community (its author only; never a hidden post)             |
+| `DELETE /app/documents/<doc>?owner=` | Remove From Community (its publisher; anyone with `&admin=1`, which the  |
+|                                      | app says of a space's admin; never a hidden post)                        |
+| `DELETE /app/posts/<post>?owner=`    | My Shares' Remove: its publisher's, whatever space the file is in        |
 | `POST /app/sync`                     | `{ documents: [{ document, state }], gone: [...] }`, at most 500         |
 | `GET /app/hidden?since=<ms>`         | The posts hidden after reports since then, for the app to close links    |
 | `GET /app/mine?owner=&…`             | My Shares: the owner's posts and totals; passes on `X-Community-Key`     |
@@ -514,13 +588,14 @@ time; a key only speaks for its own app. These routes send no CORS headers.
 | `POST /app/copiers/forget`           | An account deleted: `{ copier, owner? }`, its copies, posts, Forum go    |
 | `POST /app/copiers/merge`            | A guest's copies moving to their account                                 |
 
-A publish carries the owner, the community link's code, the document's state, how the author is
-shown, and the post itself. The app has already checked what only it can: the caller owns the
-document, signed in, and the document may be published (not empty, not a team library's, no share
-password). The service checks the rest: the input, at most 50 posts per owner per app
+A publish carries the publisher (`owner`), the community link's code, the document's state, how the publisher is
+shown, the post itself and, from an app that knows the spaces' rule, `spaces: true` and the file's `organisation` (or
+null). The app has already checked what only it can: the caller may publish the document ("Who may publish, edit and
+remove"), and it is not empty nor behind a share password. The service refuses an organisation it knows to be off
+(`organisation_off`). The service checks the rest: the input, at most 50 posts per owner per app
 (`post_limit`, held inside the insert so publishes at once can't pass it together), one post per document (`already_published`), a hidden post is final (`post_hidden`).
-A post made by a document's previous owner is not the new owner's, and publishing replaces it, unless it was hidden
-after reports: that stays final for whoever owns the document (`post_hidden`). The old post goes in the new one's
+Another member's live post is `already_published`. One closed since before the spaces' rule is replaced, unless it was
+hidden after reports: that stays final for everyone (`post_hidden`). The old post goes in the new one's
 own write, so a publish that fails or is refused leaves it as it was.
 
 `copier` is a one-way hash the app makes of the person (a guest's owner id is its credential, so it
@@ -537,7 +612,8 @@ their own per-network rate limits on). livediagram's `@livediagram/api-schema` r
 
 Each published document keeps its post in its own room (the Durable Object that holds the document), as one
 `community_post` row with the state it last sent. Where the document stands is the index's (its Trash, its team,
-its share password, its owner), so the room asks it as the post's author, and sends the service whatever differs:
+its share password), so the room asks it with the app's key, the sweep's own question (`POST /app/community/states`),
+which needs nobody in particular to still be in the space, and sends the service whatever differs:
 
 - **Right after a change** the room hears of (a share password set through the app, its links revoked), off the
   response path.
@@ -550,13 +626,14 @@ answer 404, and the document's summary no longer counts it listed), and it remov
 Once the index has let the link go (or says it is already gone) the row goes too; until then each check tries again.
 So a document restored from the Trash never reopens through its old community link. Every way a post leaves a document
 that is still there ends the same way: Remove From Community, a new post in a previous one's place (which waits for the
-old link to go, and answers `503 index_unavailable` when it won't), and a document a team keeps after its author's
-account closed. And when an item moves out of a team into someone else's work, the index drops its public link with the
-move, since the post was its author's.
+old link to go, and answers `503 index_unavailable` when it won't), and a document a team keeps after its publisher's
+account closed.
 
-An answer about a post that was removed or published again while the index was asked changes nothing. And the index may
-know of a new owner before the room does: it then answers the old author that the item is missing, which the room
-reads as **away**, never **gone**, since the document is still here.
+**The post's link** is an index share link of the file, so everyone who may share the file sees it in the Share dialog,
+as Community Post, with no Revoke there. In a shared space the index refuses to delete it for a person's own request
+(`403 community_link`), and Revoke All leaves it: it goes with the post, by the rule above.
+
+An answer about a post that was removed or published again while the index was asked changes nothing.
 
 A post whose document is purged takes it with it (the room sends `gone` before its storage is dropped). That send
 does not hold the purge up: a failed one is caught by the sweep.
@@ -571,16 +648,24 @@ So the service checks every post against the index itself, from its own cron, **
 1. For each app with a key and an origin, it takes the app's `COMMUNITY_SWEEP_BATCH` (100) posts checked longest ago
    (`checked_at` older than `COMMUNITY_SWEEP_EVERY_MS`, 10 minutes), oldest first.
 2. It asks the app's door, `POST <app origin>/api/internal/items/community-states` with the app's own community key
-   as the bearer (the key both already hold, so nothing new is shared), `{ posts: [{ id, code, owner }] }`.
+   as the bearer (the key both already hold, so nothing new is shared), `{ posts: [{ id, code, owner, spaces? }] }`,
+   `spaces` for each post under the spaces' rule.
 3. The app's door asks the index's `POST /app/community/states` (the app's index key) and answers
    `{ states: [{ id, state }] }`: `gone` for an item that is missing, another app's or owned by a closed account
    (`deleted`); `away` in the Trash, archived, no longer holding the post's link, or now someone other than the
    post's owner's (a guest's post, which only the migration made, follows its guest into the account it became);
-   `closed` in a team or behind a share password; else `public`. Two indexed reads whatever the batch.
+   `closed` in a team or behind a share password; else `public`. Asked with `spaces`, neither the owner nor the team
+   closes it: the answer echoes `spaces: true` and names the team's `organisation`, and `off: true` while that has
+   publishing off. Two indexed reads whatever the batch, and one call to accounts when a team's file is among them; a
+   team accounts can't speak for is left out of the answer, and nothing changes for it.
 4. The service applies the answers as one sync (the rules above: `gone` removes the post, `away` removes it unless
    hidden after reports, `closed` and `public` set its state) and stamps the batch `checked_at`. An app that does not
    answer is asked again on the next run, and nothing is changed for it. An answer applies to the post it was asked
    about alone: one published in its place meanwhile, or given another link, is left for the next run.
+5. It asks accounts about the batch's organisations (one call), so a switch whose call was lost is caught here.
+
+**An app or index older than the spaces' rule** answers without the echo. Such an answer never removes a post under the
+rule: `away` and `gone` only close it, until an answer that knows the rule says so too.
 
 So the Community catches up with any document within about fifteen minutes while an app has at most 200 posts (each
 re-checked every 10 minutes, 100 per run, two runs in 10 minutes); past that, a full pass takes `posts / 100 x 5`
@@ -705,9 +790,13 @@ app knows who owns the document and whether it may be published).
   shared there, never on page load, and once per app. An app's own Explorer reads its own capabilities once per page,
   the same cached answer the rest of the page uses, for guests and accounts alike. Until it answers, the tab is
   offered.
-- The tab is offered for an owner's personal documents. A guest sees it too, with a one-line note that sharing to
+- The tab is offered to a member of the file's space: its owner, anyone in their shared My Work, any member of its team.
+  The app's answer says what they may do there (`can`), so the tab never works it out for itself. It says who a post's
+  publisher is only as the post does. A guest sees it on their own files too, with a one-line note that sharing to
   the Community needs an account and **Sign In to Share**, coming back to the document; nothing is read for a guest.
-  Someone else's document and a team library's document get the Share dialog without it.
+  A visitor through a link gets the Share dialog without it.
+- While the organisation has publishing off, the tab says so in place of Share to Community, and names it. A post that
+  is up stays shown with Remove, for those who may.
 - The tab's pieces are the same everywhere (`@liveworkspace/community-ui/share`); a host binds them once with a
   `CommunityShareHost`: the app, its words ("canvas", "plan"), the owner client, where a post's page is, and
   optionally its toasts, telemetry, help link and the card preview's picture. The Explorer's Share dialog with the

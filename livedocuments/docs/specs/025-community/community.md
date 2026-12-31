@@ -73,12 +73,13 @@ viewer does not stream changes. The publish dialog says so plainly.
 
 ## Publishing
 
-- **Who**: the document's owner, signed in. A guest sees the Community tab with a one-line explanation and **Sign In to
-  Share** (the editor itself never asks anyone to sign in; only publishing does). A team library's document
-  ([Team shared documents](../013-workspace/team-shared-documents.md)) cannot be published: it is not one person's to give away. A
-  post its document's current owner did not make (it came with the document from a team library) is not theirs: their Share
-  dialog shows none, and publishing replaces it with their own.
-- **Share roles**: only the owner publishes, edits a listing or removes it. An Editor, Participant or Viewer of a
+- **Who**: a signed-in member of the document's space. A guest sees the Community tab with a one-line explanation and **Sign In to
+  Share** (the editor itself never asks anyone to sign in; only publishing does). Any joined member of the
+  document's space can publish it: its owner, somebody they share their My Work with, any member of its team, unless the
+  team's organisation has publishing off. The post is in the name of whoever published it; only they edit its listing,
+  and they or the space's admins remove it ([liveworkspace's Community](../../../../liveworkspace/docs/specs/007-community/community.md#who-may-publish-edit-and-remove)).
+  Before publishing from a shared space the dialog says whose the document is.
+- **Share roles**: a share link's level never lets its visitor publish, edit a listing or remove a post. An Editor, Participant or Viewer of a
   shared document sees no Community tab (the Share dialog's Passes are the owner's too). Through a community link everyone,
   the author included, is a Viewer of a content-only pass (below).
 - **Where**: the **Community** tab of the shared Share dialog, beside Passes, the same everywhere it opens: the
@@ -104,7 +105,7 @@ viewer does not stream changes. The publish dialog says so plainly.
 - **Public**: while the post is listed, the document's visibility badge reads **Public** in the editor header and on every
   Explorer row and card (it wins over Private, Shared and Team; only Offline beats it). A post that is not
   public gives no badge.
-- An owner can have at most 50 posts in livedocuments's Community.
+- A person can have at most 50 posts in livedocuments's Community.
 
 ## The gallery
 
@@ -157,7 +158,8 @@ copy through a Community link is named after the post. Each distinct person who 
   shares it to the Community again ([liveworkspace community.md](../../../../liveworkspace/docs/specs/007-community/community.md#what-lives-where)).
 - **Archiving** removes the post the same way, and unarchiving does not bring it back.
 - **Permanent delete** deletes the post. The gallery catches up within one Community sweep at most (about fifteen
-  minutes); the post's link, card image and copy close at once. **Moving into a team library** stops it being listed.
+  minutes); the post's link, card image and copy close at once. **Moving into a team**, or out of one, keeps the post: it follows the document,
+  and stops showing only where the team's organisation has publishing off.
 - **Deleting an account** deletes its posts at once, with its documents, and the copies it took stop counting.
 - **Copying** a published document does not publish the copy.
 
