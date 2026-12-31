@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { forgetSpaces, saySpaces } from '@liveworkspace/ui/own-space';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AccountDeletion, DeletionCodeSent } from '../../lib/account-deletion';
@@ -83,9 +84,6 @@ describe('DeleteAccountDialog', () => {
     open();
     expect(screen.getByText(/everything you own in every liveworkspace app/)).toBeTruthy();
     expect(screen.getByText(/not just livediagram/)).toBeTruthy();
-    expect(
-      screen.getByText('any paid plan for My Work or those teams, which ends straight away'),
-    ).toBeTruthy();
     expect(screen.getByText(/Canvases kept Offline stay on this device/)).toBeTruthy();
     // Every app's work goes, so every app is named: the five that share the account today.
     expect(
@@ -93,6 +91,51 @@ describe('DeleteAccountDialog', () => {
         /every canvas, plan, document, design, space, knowledgebase and site in livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites/,
       ),
     ).toBeTruthy();
+  });
+
+  // accounts.md "Closing an account": until accounts' list is read, or on a page that never reads it, nothing is said
+  // to go that a shared space would keep.
+  it('says only what is true while who is in the spaces is not known', () => {
+    const { view } = open();
+    const text = view.baseElement.textContent ?? '';
+    expect(text).toContain(
+      'including the Trash, apart from what is in a space other people are in',
+    );
+    expect(text).toContain(
+      'any paid plan for those teams, or for a space nobody else is in, which',
+    );
+    expect(text).toContain('If your card pays for a space, a team or an organisation other people');
+    expect(text).not.toContain('My Work');
+  });
+
+  // own-space.md "Closing an account", and subscription.md "Whose card pays": the space, its files and its plan stay.
+  it('says their own space stays with the others in it, and that their card stops for it', () => {
+    const own = { id: 'my_ada', name: 'Ada’s Space', role: 'admin' as const, converted: true };
+    const none: ReadonlySet<string> = new Set();
+    const said = (converted: boolean, members: number) => {
+      saySpaces({ own: { ...own, converted }, members, alone: none, myWorksOf: none });
+      const { view } = open();
+      const text = view.baseElement.textContent ?? '';
+      view.unmount();
+      return text;
+    };
+    try {
+      const shared = said(true, 2);
+      expect(shared).toContain('What is in Ada’s Space stays with the other people in it');
+      expect(shared).toContain('any paid plan for those teams, which ends straight away');
+      expect(shared).toContain('If your card pays for Ada’s Space, a team or an organisation');
+      // Alone in it, or still a My Work, it goes with the account.
+      for (const gone of [said(true, 1), said(false, 2)]) {
+        expect(gone).not.toContain('stays with the other people');
+        expect(gone).toContain('any paid plan for Ada’s Space or those teams, which ends');
+        expect(gone).toContain('If your card pays for a team or an organisation');
+      }
+      // Only a shared My Work not converted yet goes for the others in it too.
+      expect(said(false, 2)).not.toContain('apart from what is in a space');
+      expect(said(true, 2)).toContain('apart from what is in a space other people are in');
+    } finally {
+      forgetSpaces();
+    }
   });
 
   it('asks for a code only once the email matches, whatever its case', async () => {

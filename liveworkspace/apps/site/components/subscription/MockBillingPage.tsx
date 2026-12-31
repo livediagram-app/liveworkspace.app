@@ -100,7 +100,8 @@ export function MockBillingPage() {
               </h1>
               <p className="text-sm text-slate-600 dark:text-slate-300">
                 {load.portal.ownerName}
-                {load.portal.members === null ? ', My Work' : ''}
+                {/* A space is named already; a My Work not converted yet by its owner, so it says which. */}
+                {load.portal.subscription.owner.startsWith('p:') ? ', My Work' : ''}
               </p>
             </div>
             <a

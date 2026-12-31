@@ -4,6 +4,7 @@
 // spaces, the confirmations, This Browser's dialogs and the dialog frame) loads from its own chunk, the first time a
 // dialog opens or once the page is idle (Dialogs.tsx, lazy-dialogs.ts), never in the Explorer's first load.
 
+import { isSharedSpace, spacesHere, useSpacesHere } from '@liveworkspace/ui/own-space';
 import { lazy, Suspense, useMemo, useRef } from 'react';
 import type { Folder } from '@liveworkspace/index-client';
 import { isWithin } from '../data/useFolders';
@@ -84,6 +85,7 @@ const THIS_BROWSER_SPACE: PlacementSpace = {
 export function OpenDialog() {
   const ctx = useExplorer();
   const teamsCtx = useTeams();
+  const ownId = useSpacesHere().own?.id ?? null;
   // New Team in Move, name only: the same `create` as the sidebar's, the item then filed into it.
   const onCreateTeam = teamsCtx.canRun
     ? async (name: string) => {
@@ -253,18 +255,22 @@ export function OpenDialog() {
     case 'share': {
       const item = dialog.item;
       const loadTabs = shareHost?.loadTabs;
+      // The space whose people the Team tab lists: the reader's own has an id once it is one, or is shared.
+      const spaceId = item.teamId ?? ownId;
       const community = shareHost?.community?.(item);
       const share = {
         client,
         item,
         // The Team tab's link: the item's own address, absolute, as a member opens it (never through a link).
         itemUrl: absoluteHref(itemHref({ ...item, sharedVia: null })),
-        teamName: item.teamId ? (teams.find((t) => t.id === item.teamId)?.name ?? null) : null,
+        teamName: item.teamId
+          ? (teams.find((t) => t.id === item.teamId)?.name ?? null)
+          : ctx.spaceName(null),
         // The Team tab's list, from accounts.
         loadTeamMembers:
-          item.teamId && teamsCtx.host
+          spaceId && teamsCtx.host
             ? async () => {
-                const details = await teamsCtx.host!.team(item.teamId!);
+                const details = await teamsCtx.host!.team(spaceId);
                 return (details?.members ?? []).map((m) => ({
                   ...m,
                   self: m.id === details!.team.myMemberId,
@@ -367,7 +373,7 @@ export function OpenDialog() {
         ? (folders.byId.get(to.folderId)?.name ?? 'the folder')
         : to.teamId
           ? (ctx.teamName(to.teamId) ?? 'the team')
-          : SIDEBAR_LABELS.myWork;
+          : ctx.spaceName(null);
       const sync = thisBrowser?.sync;
       const syncHref = thisBrowser?.syncHref?.(item);
       if (!sync && !syncHref) return null;
@@ -429,10 +435,10 @@ export function OpenDialog() {
   }
 }
 
-/** What emptying this Trash deletes: whose, every app's items in it. */
+/** What emptying this Trash deletes: whose, every app's items in it, and that others lose it too where they are in it. */
 function emptyTrashMessage(target: { teamId: string | null; title: string }): string {
-  if (target.teamId) {
-    return `Everything in ${target.title}’s Trash is deleted for good, for the whole team. This can’t be undone.`;
+  if (isSharedSpace(spacesHere(), target.teamId)) {
+    return `Everything in ${target.title}’s Trash is deleted for good, for everyone in the space. This can’t be undone.`;
   }
   return 'Everything in your Trash is deleted for good. This can’t be undone.';
 }

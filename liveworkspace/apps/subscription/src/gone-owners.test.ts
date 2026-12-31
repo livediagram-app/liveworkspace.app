@@ -43,7 +43,13 @@ beforeEach(() => {
         asked.push(owners);
         if (instead) return instead();
         return Response.json({
-          owners: Object.fromEntries(owners.map((owner) => [owner, standings[owner] ?? 'here'])),
+          owners: Object.fromEntries(
+            owners.map((owner) => [
+              owner,
+              // A My Work not converted yet has no row of its own at accounts.
+              standings[owner] ?? (owner.startsWith('t:my_') ? 'unknown' : 'here'),
+            ]),
+          ),
         });
       },
     },
@@ -341,7 +347,7 @@ describe('accounts’ poke', () => {
     expect(res.status).toBe(202);
     expect(cancels().sort()).toEqual(['sub_p', 'sub_t']);
     // Only an owner holding something is asked about.
-    expect(asked.flat().sort()).toEqual(['p:user_gone', 't:team_gone']);
+    expect(asked.flat().sort()).toEqual(['p:user_gone', 't:my_user_gone', 't:team_gone']);
     // Again changes nothing.
     await poke({ owners: ['p:user_gone'] });
     expect(cancels()).toHaveLength(2);

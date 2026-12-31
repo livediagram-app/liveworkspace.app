@@ -13,6 +13,7 @@ import { siteHandOver, shareHelpHref, trackShare } from '@/lib/explorer-share-ho
 import { randomName } from '@liveworkspace/workbench/lib/identity';
 import { firstPageLooksEmpty } from '@/lib/community-first-page';
 import { useToast } from '@/hooks/ui/useToast';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 const ExportTabDialog = dynamic(
   () => import('@/components/dialogs/ExportTabDialog').then((m) => m.ExportTabDialog),
@@ -60,6 +61,8 @@ export function EditorTabDialogs() {
     siteTeamId,
     setSelfParticipant,
   } = useEditorContext();
+  // Who else can open it: the people of its space, once there are any.
+  const sharedSpace = useSharedSpace(siteTeamId);
   const toast = useToast();
   // Offline sites (docs/specs/006-site/offline-mode.md) can't be shared until they're synced to the
   // owner's account; the Share dialog says so and offers Sync Site, which converts the open site
@@ -103,8 +106,8 @@ export function EditorTabDialogs() {
         <ShareDialog
           // The Team tab's list: the team's members, for a signed-in member (the dialog keeps the joined ones).
           loadTeamMembers={
-            accountUserId && siteTeamId
-              ? () => apiTeamMembers(accountUserId, siteTeamId)
+            accountUserId && sharedSpace
+              ? () => apiTeamMembers(accountUserId, sharedSpace)
               : undefined
           }
           viewerUserId={accountUserId}
@@ -115,7 +118,7 @@ export function EditorTabDialogs() {
             kind: 'site',
             sharedVia: null,
             title: siteName,
-            teamId: siteTeamId,
+            teamId: sharedSpace,
           }}
           // No tabs: a site has one (site-editor.md "One site, one tab"), so every pass opens the whole site and the
           // dialog offers no tab choice (docs/specs/013-workspace/tab-scoped-share-links.md "Owner experience").

@@ -91,7 +91,7 @@ describe('CallSpacePanel', () => {
       'checked',
       true,
     );
-    expect(screen.getByText('Your Space')).toBeTruthy();
+    expect(screen.getByText('My Work')).toBeTruthy();
     expect(screen.getByText('Team Space')).toBeTruthy();
     // Call asks first (Work Tracker 1470): the setting is the place it suggests, not where every call must go.
     expect(screen.getByText(/asks where to meet/)).toBeTruthy();

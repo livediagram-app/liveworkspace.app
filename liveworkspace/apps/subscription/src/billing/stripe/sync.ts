@@ -7,12 +7,13 @@ import {
   anchorDayOf,
   GRACE_MS,
   isCurrency,
-  isPayerScope,
   PRICES,
   seatsFor,
   type PayerScope,
   type SubscriptionState,
 } from '@liveworkspace/subscription';
+import { stripeNameDue } from '../../own-spaces/due';
+import { payerNamed } from '../../spaces';
 import { clearTeamRequests } from '../../team-requests';
 import {
   keepProUntil,
@@ -53,7 +54,7 @@ type Unsynced = 'not_ours' | 'not_used' | 'another_is_live' | 'duplicate' | 'rep
  * The row Stripe's subscription makes for its owner, given what the owner's row holds now, or why it makes none.
  * Pure.
  *
- * - `not_ours`: no owner in its metadata, or a Price that is not Pro's nor one it was sold at before.
+ * - `not_ours`: no owner in its metadata, a guest's, or a Price that is not Pro's nor one it was sold at before.
  * - `not_used`: a state this service has no use for (never paid, paused).
  * - `another_is_live`: the owner's live row is another subscription's, and this one has ended: an old one's late word.
  * - `duplicate`: the owner's live row is another Stripe subscription's, and this one is live too. The caller cancels it.
@@ -68,9 +69,9 @@ export function rowFromStripe(
   now: number,
   proUntil: number | null = null,
 ): { row: SubscriptionRow; owner: PayerScope } | Unsynced {
-  const owner = sub.metadata?.owner;
+  const owner = payerNamed(sub.metadata?.owner);
   const item = sub.items?.data?.[0];
-  if (!isPayerScope(owner) || !item || !isOurPrice(config, item.price.id)) return 'not_ours';
+  if (!owner || !item || !isOurPrice(config, item.price.id)) return 'not_ours';
   const atStripe = STATES[sub.status];
   if (atStripe === null) return 'not_used';
   const same = held?.provider === STRIPE && held.provider_ref === sub.id;
@@ -247,15 +248,17 @@ async function trySync(
 ): Promise<Read | null> {
   let sub = await readFromStripe(call, subscriptionId);
   if (!sub) return { synced: 'not_ours', sub, payer: null };
-  // Whose it is comes from Stripe, so the row is read after it.
-  const owner = sub.metadata?.owner;
-  const held = isPayerScope(owner) ? await readSubscription(db, owner) : null;
+  // Whose it is comes from Stripe, so the row is read after it. One from before its space was converted names it the old
+  // way: every statement below reads either name as the space's (src/spaces.ts `heldSql`).
+  const said = sub.metadata?.owner;
+  const owner = payerNamed(said);
+  const held = owner ? await readSubscription(db, owner) : null;
   // The row already holds this subscription, perhaps from a later read than the one above: Stripe is asked again, so
   // what is written is never older than what the row says.
   if (held?.provider === STRIPE && held.provider_ref === sub.id) {
     sub = await readFromStripe(call, subscriptionId);
     if (!sub) return { synced: 'not_ours', sub, payer: null };
-    if (sub.metadata?.owner !== owner) return null;
+    if (sub.metadata?.owner !== said) return null;
   }
   const payer = await readPayer(db, sub.id);
   const unsynced = (synced: Unsynced): Read => ({ synced, sub, payer });
@@ -293,6 +296,8 @@ async function trySync(
   const [written] = await db.batch([
     writeSubscriptionStatement(db, made.row, held),
     rememberCustomer(db, made.owner, sub.customer, now),
+    // Stripe names it the way it was before it was converted: told the name it has now, next sweep.
+    stripeNameDue(db, made.owner),
     // Both land only with the row.
     ...(sub.metadata.payer
       ? [

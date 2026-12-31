@@ -28,6 +28,7 @@ import type { EditorPlanDataSlice } from './useEditorPlanData';
 import type { EditorViewportSlice } from './useEditorViewport';
 import type { EditorEditingSlice } from './useEditorEditing';
 import type { EditorPlanSlice } from './useEditorPlan';
+import { usePeopleSpace } from '@/hooks/plan/useTeamPeople';
 
 // A slice of the editor's state, composed by useEditorState in a fixed order (docs/development/architecture.md
 // "The editor's shape"). It takes the slices composed before it and returns what the slices after it, and the
@@ -231,13 +232,14 @@ export function useEditorTabs(
     sessionShareCode,
   });
 
+  const peopleSpace = usePeopleSpace(teams, projectTeamId);
   // A board from another tool (docs/specs/026-plan/tracker-import.md): an Editor's, into a new Board tab or plan.
   const trackerImport = useTrackerImport({
     canImport: !isStructureReadOnly,
     projectId,
     ownerId: selfParticipant.id,
     signedIn: !!accountUserId,
-    teamId: projectTeamId && teams.some((t) => t.id === projectTeamId) ? projectTeamId : null,
+    teamId: peopleSpace,
     self: planItems.self,
     selfParticipant,
     teamPeople,

@@ -52,6 +52,7 @@ async function submit(db: SqliteD1, operations: unknown[]) {
     request: parsed.value,
     dryRun: false,
     author: { id: 'user_o', name: 'W', color: '#000' },
+    teams: null,
     tokenId: 'tok_1',
     frontDoor: 'Api',
   });

@@ -56,10 +56,10 @@ describe('createItemReaders', () => {
     };
   }
 
-  it("lets a personal item's owner read with no team read and no index ask", async () => {
+  it("lets a personal item's owner read with no index ask, their own space read once", async () => {
     const { readers, teamPeople, indexGrants } = setup(null);
     expect(await readers.mayRead({ name: 'a' }, personal, 'user_maker')).toBe(true);
-    expect(teamPeople).not.toHaveBeenCalled();
+    expect(teamPeople.mock.calls).toEqual([[{ name: 'a' }, 'my_user_maker']]);
     expect(indexGrants).not.toHaveBeenCalled();
   });
 

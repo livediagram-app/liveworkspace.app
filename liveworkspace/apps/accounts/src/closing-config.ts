@@ -12,6 +12,8 @@ import type { DeletionCodeConfig } from './deletion-code.ts';
 import { sendDeletionCodeEmail } from './email.ts';
 import type { Env } from './env.ts';
 import { indexPurgeConfig } from './index-purge.ts';
+import { callOwnSpace } from './own-spaces/services.ts';
+import { readyToClose } from './own-spaces/settle.ts';
 import { leavingSteps, stopBeforeLeaving } from './teams/leaving.ts';
 import { closeAccountWorkbench } from './workbench/revoke.ts';
 
@@ -24,6 +26,7 @@ export function deletionCodeConfig(env: Env, auth: Auth = getAuth(env)): Deletio
     emailLimiter: env.CODE_EMAIL_LIMITER,
     checkLimiter: env.CODE_IP_LIMITER,
     send: (to, code, app) => sendDeletionCodeEmail(env, to, code, app),
+    readyToClose: (userId) => readyToClose(env.AUTH_DB, callOwnSpace(env), userId),
   };
 }
 

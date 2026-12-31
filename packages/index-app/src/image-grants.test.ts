@@ -170,6 +170,68 @@ describe('a team\'s pictures (media.md "Team galleries")', () => {
   });
 });
 
+// A person's own space has one gallery under two names, and its items name it or no team (media.md "A person's own
+// space"): the room, the service and the index may each say it either way.
+describe("a person's own space", () => {
+  const space = 'my_user_ada';
+  const old = { ownerId: 'user_ada', teamId: null };
+  const named = { ownerId: 'user_ada', teamId: space };
+  const beas = { ownerId: 'user_bea', teamId: space };
+
+  it('serves its gallery’s pictures in its items, whichever way each names it', async () => {
+    owners.set('hers', 'user_ada').set('new', `team:${space}`).set('other', 'team:my_user_cy');
+    const ids = ['hers', 'new', 'other'];
+    const g = createImageGrants(deps);
+    for (const item of [old, named, beas]) {
+      expect([...(await g.servableImageIds(sql(), item, ids, []))].sort()).toEqual(['hers', 'new']);
+      expect(await g.grantPlaced(sql(), item, ids, [], 1)).toBe(0);
+    }
+    expect(granted()).toEqual([]);
+  });
+
+  it('goes on serving what a room remembers from before it was converted', async () => {
+    owners.set('hers', 'user_ada');
+    const g = createImageGrants(deps);
+    await g.servableImageIds(sql(), old, ['hers'], []);
+    owners.set('hers', `team:${space}`);
+    deps.lookupOwner.mockClear();
+    expect((await g.servableImageIds(sql(), named, ['hers'], [])).size).toBe(1);
+    expect(deps.lookupOwner).not.toHaveBeenCalled();
+  });
+
+  it('serves its pictures in its person’s items elsewhere while they are in it', async () => {
+    owners.set('new', `team:${space}`);
+    members.set(space, ['user_ada', 'user_bea']);
+    const away = { ownerId: 'user_ada', teamId: 't1' };
+    let at = 0;
+    const g = createImageGrants(deps, { now: () => at, teamTtlMs: 1_000 });
+    expect((await g.servableImageIds(sql(), away, ['new'], [])).size).toBe(1);
+    // In somebody else's, only while one of its people wrote.
+    const cys = { ownerId: 'user_cy', teamId: null };
+    expect((await g.servableImageIds(sql(), cys, ['new'], ['user_dee@1'])).size).toBe(0);
+    expect((await g.servableImageIds(sql(), cys, ['new'], ['user_bea@1'])).size).toBe(1);
+    members.set(space, ['user_bea']);
+    at = 2_000;
+    expect((await g.servableImageIds(sql(), away, ['new'], [])).size).toBe(0);
+  });
+
+  it('grants an item leaving it what it held from there, by either name', async () => {
+    owners.set('hers', 'user_ada').set('new', `team:${space}`).set('cys', 'user_cy');
+    const g = createImageGrants(deps);
+    const next = { ownerId: 'user_bea', teamId: 't1' };
+    expect(await g.grantLeaving(sql(), space, next, ['hers', 'new', 'cys'], 1)).toBe(2);
+    expect(granted()).toEqual(['hers', 'new']);
+  });
+
+  it('asks accounts nothing of a guest’s', async () => {
+    owners.set('bobs', 'user_bob');
+    const g = createImageGrants(deps);
+    const guests = { ownerId: 'guest-1', teamId: 'my_guest_1' };
+    expect((await g.servableImageIds(sql(), guests, ['bobs'], [])).size).toBe(0);
+    expect(deps.teamMembers).not.toHaveBeenCalled();
+  });
+});
+
 describe('leaving a team (media.md "Team galleries")', () => {
   const home = { ownerId: 'user_ada', teamId: null };
 

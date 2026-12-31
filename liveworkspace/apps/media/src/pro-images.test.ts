@@ -11,6 +11,7 @@ import { TIER_LIMITS } from '@liveworkspace/subscription';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from './index';
 import type { Env } from './env';
+import { convertOwnSpace } from './own-space/convert';
 import { testDb, type TestDb } from './test-sqlite-d1';
 import { person, subscriptionStub } from './test-subscription';
 
@@ -354,13 +355,13 @@ describe('Image Storage', () => {
       maxImageBytes: FREE.imageMaxBytes,
       owner: `p:${owner}`,
     });
-    // The list and the total are two reads with Pro on; with it off the list is the only one.
+    // Which gallery it is, the list and the total are three reads with Pro on; with it off there is no total.
     const prepare = vi.spyOn(db.env.MEDIA_DB, 'prepare');
     await list(env, owner);
-    expect(prepare).toHaveBeenCalledTimes(2);
+    expect(prepare).toHaveBeenCalledTimes(3);
     prepare.mockClear();
     expect(await list({ ...env, PRO_ENABLED: '' }, owner)).not.toHaveProperty('storage');
-    expect(prepare).toHaveBeenCalledTimes(1);
+    expect(prepare).toHaveBeenCalledTimes(2);
   });
 
   it('reports nothing to the subscription service: it is asked, live, when a person reads their usage', async () => {
@@ -377,5 +378,34 @@ describe('Image Storage', () => {
       env,
     );
     expect(sub.gauges).toEqual([]);
+  });
+});
+
+// A person's own space (media.md "A person's own space"): one gallery, whichever name asks and whoever sees what in it.
+describe('someone whose space is converted', () => {
+  it('stores up to the same limit, counting what only they see, for them and for anyone adding to it', async () => {
+    const owner = person('mover');
+    const space = `my_${owner}`;
+    const sub = subscriptionStub();
+    const env = { ...db.env, ...sub.env };
+    await fill(owner, FREE.imageStorageBytes - 1000);
+    await convertOwnSpace(env, owner, space);
+    for (const to of [owner, `team:${space}&viewer=user_bea`]) {
+      const full = await upload(env, png(1001), { owner: to });
+      expect([full.status, await full.json()]).toMatchObject([
+        403,
+        { error: 'gallery_full', current: FREE.imageStorageBytes - 1000 },
+      ]);
+    }
+    expect((await upload(env, png(1000), { owner })).status).toBe(200);
+    // Named as it was asked for, so an offer made from it is for the space they know.
+    expect((await list(env, owner)).storage).toMatchObject({
+      used: FREE.imageStorageBytes,
+      owner: `p:${owner}`,
+    });
+    expect((await list(env, `team:${space}&viewer=user_bea`)).storage).toMatchObject({
+      used: FREE.imageStorageBytes,
+      owner: `t:${space}`,
+    });
   });
 });

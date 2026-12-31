@@ -108,14 +108,17 @@ function logRoute(route: string, outcome: string, person?: string): void {
   driveLog(`route ${route}`, { outcome, ...(person ? { person } : {}) });
 }
 
-// The spaces a person may have a sync in: their own My Work, which they run, and those their token names. Which of them
+// The spaces a person may have a sync in: those their token names, and the space made for them until it names their own
+// (own-space.md), which until then is theirs alone to run. Which of them
 // have one is the index's to say, in one read, so none of the others' objects is woken; null when it can't.
 async function syncedSpaces(
   deps: RouteDeps,
   caller: Caller,
 ): Promise<{ id: string; admin: boolean }[] | null> {
   const mine = { id: myWorkId(caller.id), admin: true };
-  const all = [mine, ...caller.spaces.filter((space) => space.id !== mine.id)];
+  const all = caller.spaces.some((space) => space.own)
+    ? caller.spaces
+    : [mine, ...caller.spaces.filter((space) => space.id !== mine.id)];
   const mirrored = await deps.index.mirroredAmong(all.map((space) => space.id));
   return (
     mirrored && all.filter((space) => mirrored.includes(space.id)).slice(0, DRIVE_MARKS_SPACES_MAX)
@@ -123,16 +126,18 @@ async function syncedSpaces(
 }
 
 // Those of `spaces` with whether the person runs each now, one they are out of left out; null while the index can't say.
-// Asked only where the token calls them an admin, which can be as old as the token (their own My Work is always theirs):
+// Asked only where the token calls them an admin, which can be as old as the token. The space made for them is always
+// theirs until it is a space like any other (own-space.md): then another admin can change their role in it.
 // the items' names are for those who run the space now, and anyone else reads what a member does.
 async function standingNow(
   deps: RouteDeps,
   caller: Caller,
   spaces: { id: string; admin: boolean }[],
 ): Promise<{ id: string; admin: boolean }[] | null> {
+  const alone = caller.spaces.some((space) => space.own) ? null : myWorkId(caller.id);
   const now = await Promise.all(
     spaces.map(async (space) => {
-      if (!space.admin || space.id === myWorkId(caller.id)) return { ...space, in: true };
+      if (!space.admin || space.id === alone) return { ...space, in: true };
       const { admin, member } = await deps.index.spaceStanding(space.id, caller.id);
       return admin === null ? null : { id: space.id, admin, in: admin || member === true };
     }),

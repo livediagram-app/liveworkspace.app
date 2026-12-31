@@ -96,4 +96,22 @@ describe('importMigrated (the migration door into a design)', () => {
     expect(await r.room.importMigrated('G', third)).toMatchObject({ written: [], edited: ['t1'] });
     expect(one(r.db, 'SELECT data FROM tabs').data).toBe('{"elements":[]}');
   });
+
+  // own-space.md: the old side names no space, which would let whoever made it back in once they are out of theirs.
+  it('keeps the name its owner’s own space has taken since, and takes a team as the old side has it', async () => {
+    const r = open();
+    const { ownerId } = payload();
+    const team = () => one(r.db, 'SELECT team_id FROM design').team_id;
+    await r.room.importMigrated('G', payload({ teamId: null }));
+    expect(team()).toBeNull();
+    r.db.exec(`UPDATE design SET team_id = 'my_${ownerId}'`);
+    expect(await r.room.importMigrated('G', payload({ teamId: null }))).toMatchObject({
+      meta: true,
+    });
+    expect(team()).toBe(`my_${ownerId}`);
+    await r.room.importMigrated('G', payload({ teamId: 'team_1' }));
+    expect(team()).toBe('team_1');
+    await r.room.importMigrated('G', payload({ teamId: null }));
+    expect(team()).toBeNull();
+  });
 });

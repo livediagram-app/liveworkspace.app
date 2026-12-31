@@ -3,6 +3,7 @@
 // that can't be confirmed keeps them in; and each space's other admins are told once they have gone.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { driveLeavingStep } from './drive-leaving.ts';
+import { ownSpaceStatements } from './teams/own-space.ts';
 import type { Env } from './env.ts';
 import { removeOrganisationAdmin } from './organisations/writes.ts';
 import {
@@ -188,6 +189,23 @@ describe('a member who leaves or is removed', () => {
     expect(asked[0]!.body.spaces).toEqual([space]);
     expect(mails).toEqual([
       expect.objectContaining({ to: ADA.email, subject: 'Google Drive sync stopped in My Work' }),
+    ]);
+  });
+
+  it('calls the person’s own space by its name once it is an ordinary one', async () => {
+    const shared = await shareMyWork(db, ADA, true);
+    if (!shared.ok) throw new Error(shared.error);
+    const space = shared.value.id;
+    await join(space, [BEA, 'admin']);
+    await db.batch(ownSpaceStatements(db, ADA.id, space, { now: 1, readyAt: 1 }));
+    theirs.add(space);
+    const { name } = (await db.prepare('SELECT name FROM team WHERE id = ?').bind(space).first<{
+      name: string;
+    }>())!;
+    expect(name).not.toContain('My Work');
+    await removeMember(db, ADA, space, await memberId(space, BEA), 5, stop());
+    expect(mails).toEqual([
+      expect.objectContaining({ to: ADA.email, subject: `Google Drive sync stopped in ${name}` }),
     ]);
   });
 });

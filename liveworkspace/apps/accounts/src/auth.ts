@@ -17,6 +17,7 @@ import { appOriginOfProxy } from './handoff.ts';
 import { startNewAccount } from './new-account.ts';
 import { RESOURCES } from './resources.ts';
 import { readProfileLook, storeAccountPicture, clearGuestProfileName } from './profiles.ts';
+import { nameOwnSpaceStatements } from './teams/own-space.ts';
 import { reportSignInMethod } from './sign-in-report.ts';
 import { teamsClaim } from './teams.ts';
 
@@ -70,6 +71,9 @@ function build(env: Env, googleRedirectURI?: string) {
         lookFor: (userId) => readProfileLook(db, userId),
         storePicture: (userId, picture) => storeAccountPicture(db, userId, picture),
         onFirstNamed: (userId) => clearGuestProfileName(db, userId),
+        onNameWritten: async (userId) => {
+          await db.batch(nameOwnSpaceStatements(db, userId, Date.now()));
+        },
         guestMerge: guestMergeConfig(env),
         onSignIn: (what) => reportSignInMethod(env, db, what),
         // Its email series, its welcome and its first-run setup (new-account.ts).

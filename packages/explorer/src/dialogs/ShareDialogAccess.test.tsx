@@ -114,7 +114,7 @@ describe('the Team tab', () => {
     expect(screen.getByText('Issue a pass for non-team members to access this plan.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Issue a Pass' }));
     expect(screen.getByRole('tab', { name: 'Passes' }).getAttribute('aria-selected')).toBe('true');
-    expect(await screen.findByText('Only the team can open this plan.')).toBeTruthy();
+    expect(await screen.findByText('Only people in its space can open this plan.')).toBeTruthy();
     // And back.
     fireEvent.click(screen.getByRole('tab', { name: 'Team' }));
     expect(screen.getByText('Everyone in the team can already open this plan')).toBeTruthy();

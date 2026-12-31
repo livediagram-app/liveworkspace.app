@@ -268,7 +268,7 @@ describe('POST ask on built-in AI', () => {
     const ai = fakeAi('<answer>Tuesdays [1].</answer>');
     const kit = await knowledgeKit({ AI: ai });
     proEnv(kit.db.env, fake);
-    fake.spent.set('p:user_o:aiCredits', 50);
+    fake.spent.set('t:my_user_o:aiCredits', 50);
     expect(await failure(await ask(kit, 'editor'))).toEqual([429, 'ai_credits_used']);
     expect(ai.sent).toEqual([]);
   });

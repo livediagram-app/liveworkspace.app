@@ -45,6 +45,7 @@ async function membersFor(
   if (!people?.some((p) => p.status === 'joined' && p.userId === owner)) return null;
   const byEmail = new Map<string, ItemPerson>();
   for (const p of people) {
+    if (!p.email) continue;
     const person = await teamMemberPersonOf(p, (name) => presenceColourOf(name, p.color));
     if (person) byEmail.set(p.email.trim().toLowerCase(), person);
   }

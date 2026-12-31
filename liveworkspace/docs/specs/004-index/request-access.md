@@ -21,7 +21,7 @@ Explorer draws.
 - An **access request** is one account asking for one item. Each person has at most one per item, which is asked
   again rather than repeated.
 - The **requester** is the account asking. The item's **managers** are those who manage its sharing
-  ([Sharing and access](one-explorer-contracts.md#sharing-and-access)): the owner of a personal item, every joined
+  ([Sharing and access](one-explorer-contracts.md#sharing-and-access)): the owner of an item that names no space, every joined
   member of a team item's team.
 - A request is `open` until a manager **grants** it (`granted`) or **declines** it (`declined`).
 
@@ -63,7 +63,7 @@ then told:
 - **In the Inbox**, at once (below).
 - **By email**, unless the item has already sent `ACCESS_REQUEST_EMAILS_PER_ITEM_DAY` (10) request emails in the last
   24 hours. The index tells the item's app (`access_requested`, [The emails](#the-emails)), which emails the people
-  named: the owner of a personal item; for a team item, the person who made it while they are still in its team
+  named: the owner of an item that names no space; for a team item, the person who made it while they are still in its team
   (as accounts says now), and nobody when they are not (the team still sees it in the Inbox).
 
 ### Limits

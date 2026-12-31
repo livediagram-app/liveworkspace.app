@@ -4,6 +4,7 @@
 // hands them over as a `TeamsHost`, built here once for every host: on liveworkspace.app by the session cookie, on an
 // app's address and in an editor through the app's router (`/api/workspace/account`) by the app's access token.
 
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import {
   isBrandLogo,
   parseBrandKit,
@@ -14,9 +15,33 @@ import { isSquareLogo } from '@liveworkspace/settings/square-logo';
 import type { TeamRef } from '../types';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 import { errorCodeForStatus } from '@liveworkspace/ui/error-words';
-import { TEAM_CREATE_UNCONFIRMED } from './team-errors';
+import { TEAM_CREATE_UNCONFIRMED } from './team-unconfirmed';
+import type {
+  OrganisationRef,
+  MergeChoice,
+  OrganisationPage,
+  ImportReport,
+  ImportDone,
+  ImportPeopleInput,
+} from './organisation-types';
+export type {
+  OrganisationRole,
+  OrganisationRef,
+  MergeChoice,
+  OrganisationTeam,
+  OrganisationPerson,
+  OrganisationRequest,
+  OrganisationPage,
+  ImportRowInput,
+  ImportSkipReason,
+  ImportRowOutcome,
+  ImportReport,
+  ImportDone,
+  ImportPeopleInput,
+} from './organisation-types';
 
-export { joinRequestErrorMessage, TEAM_CREATE_UNCONFIRMED, teamErrorMessage } from './team-errors';
+export { joinRequestErrorMessage, teamErrorMessage } from './team-errors';
+export { TEAM_CREATE_UNCONFIRMED } from './team-unconfirmed';
 
 export type TeamRole = 'admin' | 'member';
 
@@ -60,6 +85,8 @@ export type TeamDetails = {
     pendingOrganisation?: PendingOrganisation | null;
     /** The team's square logo (accounts.md "The team's logo"), or null; absent from an older accounts. */
     logo?: string | null;
+    /** Made for a person when they signed up (own-space.md "The mark"): it can't be deleted or put in an organisation. */
+    madeForPerson?: boolean;
   };
   members: TeamMember[];
   // Only an admin is told it; null when it is off (or for a member).
@@ -138,139 +165,45 @@ export type MyTeams = {
   /** The person's own My Work once they have shared it, with who is in it and who is asked; null (or absent, from an
    *  older accounts) until then. */
   myWork?: SharedMyWork | null;
+  /** The person's own space (liveworkspace/docs/specs/003-accounts/own-space.md), never among `teams`; null (or absent,
+   *  from an older accounts) while it is still the My Work it was. */
+  own?: OwnSpace | null;
   /** The organisations the person is in (a team of theirs is in it, or they run it), with their role in each. */
   organisations?: OrganisationRef[];
   /** What waits on them from organisations: requests to answer and notices (none from an older accounts). */
   organisationInbox?: OrganisationInbox;
 };
 
-export type SharedMyWork = { id: string; members: number; invited: number };
-
-export type OrganisationRole = 'admin' | 'member';
-export type OrganisationRef = { id: string; name: string; role: OrganisationRole };
-
-/** Another organisation the person runs, as Merge Organisations offers it: its live teams and its people. */
-export type MergeChoice = { id: string; name: string; teams: number; people: number };
-
-/** One team of an organisation, as its page lists it (organisations.md "The organisation's page"). */
-export type OrganisationTeam = {
+/** The person's own space as accounts' list answers it. `renamed` until they have been told of the name it took. */
+export type OwnSpace = {
   id: string;
   name: string;
+  /** Theirs in it: an admin of it may have made them a member. */
+  role: TeamRole;
   memberCount: number;
-  /** Its admins' names. */
-  admins: string[];
-  /** The reader's role in it; null when they are not in it. */
-  myRole: TeamRole | null;
-  /** The reader asked to join it and it is waiting. */
-  requested: boolean;
+  invitedCount: number;
+  renamed: boolean;
 };
 
-/** Someone in the organisation, for its admins: their teams and whether they run the organisation. */
-export type OrganisationPerson = {
-  userId: string;
-  name: string | null;
-  email: string | null;
-  picture?: string | null;
-  role: OrganisationRole;
-  teams: { id: string; name: string; role: TeamRole }[];
-};
-
-export type OrganisationRequest = {
-  id: string;
-  kind: 'join_team' | 'add_team';
-  teamId: string;
-  teamName: string;
-  userId: string;
-  name: string | null;
-  email?: string | null;
-  createdAt: number;
-};
-
-export type OrganisationPage = {
-  organisation: {
-    id: string;
-    name: string;
-    myRole: OrganisationRole;
-    people: number;
-    /** Restrict Members: the email domains a person must have to join its teams; empty (or absent from an older
-     *  accounts) when anyone may. */
-    domains?: string[];
-    /** AI in Teams turned off: no AI in any of its teams' work (organisations.md "AI in Teams"). */
-    noAi?: boolean;
-    /** Community publishing turned off: no file in its teams can be in the Community (organisations.md "Community
-     *  publishing"). Absent from an older accounts, which has no switch. */
-    communityOff?: boolean;
-    /** Its square logo (organisations.md "The organisation's logo"), or null; absent from an older accounts. */
-    logo?: string | null;
-  };
-  teams: OrganisationTeam[];
-  people: OrganisationPerson[];
-  requests: OrganisationRequest[];
-};
-
-/** One row of Import From CSV as the file has it (organisations.md "Importing people from a CSV"): `row` is its line in
- *  the spreadsheet, the header being row 1. */
-export type ImportRowInput = {
-  row: number;
-  firstName: string;
-  lastName: string;
-  email: string;
-  team: string;
-  role: string;
-};
-
-/** Why accounts skips a row. */
-export type ImportSkipReason =
-  | 'email_invalid'
-  | 'team_missing'
-  | 'team_not_found'
-  | 'team_ambiguous'
-  | 'role_invalid'
-  | 'duplicate'
-  | 'already_in_team'
-  | 'email_domain_restricted'
-  | 'team_full'
-  | 'organisation_team_limit'
-  | 'team_failed';
-
-export type ImportRowOutcome = ImportRowInput & {
-  outcome: 'add' | 'skip';
-  /** The team as the organisation names it (or will), else the cell as typed. */
-  teamName: string;
-  newTeam: boolean;
-  roleValue: TeamRole | null;
-  reason?: ImportSkipReason;
-  duplicateOf?: number;
-  domain?: string;
-};
-
-/** The report, before anything is saved (`check`), and after (`done`, with each team's outcome). */
-export type ImportReport = {
-  rows: ImportRowOutcome[];
-  counts: { add: number; teamsCreated: number; skipped: number };
-  newTeams: string[];
-};
-
-export type ImportDone = ImportReport & {
-  teams: { name: string; added: number; created: boolean; admins: string[] }[];
-  failedTeams: string[];
-  emailsSent: boolean;
-  emailsFailed: number;
-};
-
-export type ImportPeopleInput = {
-  rows: ImportRowInput[];
-  createMissingTeams: boolean;
-  /** Teams made even with Create Missing Teams off (the report's "Create <Team>"). */
-  createTeams: string[];
-  sendEmails: boolean;
-  fileName: string;
-};
+export type SharedMyWork = { id: string; members: number; invited: number };
 
 /** A change's answer: what it made, or the account API's error code (teamErrorMessage words it). A taken organisation
  *  name names the organisation that holds it (`organisation_name_taken`), to ask it instead. */
 export type TeamResult<T> =
   { ok: true; value: T } | { ok: false; error: string; organisation?: NamedOrganisation };
+
+/** Whether a space was made for a person when they signed up (own-space.md "The mark"), and is an ordinary one: accounts
+ *  says whose My Work one is while it isn't (`myWorkOf`). */
+export function isMadeForPerson(
+  team: Pick<TeamDetails['team'], 'id' | 'madeForPerson'>,
+  mine: MyTeams | null,
+): boolean {
+  if (team.madeForPerson) return true;
+  if (myWorkOwner(team.id) === null) return false;
+  if (mine?.own?.id === team.id) return true;
+  const listed = mine?.teams.find((t) => t.id === team.id);
+  return listed !== undefined && !listed.myWorkOf;
+}
 
 export type RemovedMember = { teamDeleted: boolean; removed: 'self' | 'invite' | 'member' };
 
@@ -351,6 +284,8 @@ export type TeamsHost = {
   /** The person accepts that whoever they add to My Work sees and edits everything in it (accounts.md "Sharing My
    *  Work"): until this is sent nobody can be added. A host without it offers no People on My Work. */
   shareMyWork?: () => Promise<TeamResult<SharedMyWork>>;
+  /** The person has read what their own space is called now (own-space.md "Its name"): the notice isn't shown again. */
+  ownSpaceNameSeen?: () => Promise<TeamResult<null>>;
   /** The company of the AI key `spaceId` has, or null for none or a space whose keys can't be read: whoever adds people
    *  there is told they can use it (ai-keys.md "What adding a key says"). Never a key. */
   spaceAiKey?: (spaceId: string) => Promise<SpaceAiKeyCompany | null>;
@@ -565,6 +500,16 @@ export function createTeamsHost({
         })),
         invitations: res.invitations,
         myWork: res.myWork ?? null,
+        own: res.own
+          ? {
+              id: res.own.id,
+              name: res.own.name,
+              role: res.own.role === 'member' ? 'member' : 'admin',
+              memberCount: res.own.memberCount,
+              invitedCount: res.own.invitedCount,
+              renamed: res.own.renamed === true,
+            }
+          : null,
         organisations: res.organisations ?? [],
         organisationInbox: {
           requests: res.organisationInbox?.requests ?? [],
@@ -708,6 +653,7 @@ export function createTeamsHost({
       change(`/teams/${id(teamId)}/members/${id(memberId)}/resend`, 'POST', undefined, none),
     resetInviteLink: (teamId) => change(`/teams/${id(teamId)}/invite-link`, 'POST'),
     shareMyWork: () => change<SharedMyWork>('/my-work/share', 'POST', { accepted: true }),
+    ownSpaceNameSeen: () => change('/own-space/name-seen', 'POST', undefined, none),
     spaceAiKey: async (spaceId) => {
       type Held = { id: string; key: { provider: string } | null };
       const state = await read<{ myWork?: Held; teams?: Held[] }>('/ai-key').catch(() => null);

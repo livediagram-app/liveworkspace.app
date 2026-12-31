@@ -43,9 +43,9 @@ Top to bottom, left column:
 - **Status pills**, two, each a link with a coloured dot, on the hero's top line: level with Help and the close
   (the same top, centred on them), so the greeting starts right under them. On a narrow phone the pills wrap or
   shrink beside the corner, never under it:
-  - the person's designs: "1 design" / "N designs" (every space the person is in: My Work and each of their
+  - the person's designs: "1 design" / "N designs" (every space the person is in: their [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md) and each of their
     teams, each design counted once; not what was shared with them through a link, nor this browser's designs in
-    Offline), opening **My Work**, or for someone in a team, Search results narrowed to those spaces
+    Offline), opening **their own space**, or for someone in a team, Search results narrowed to those spaces
     (`space:mine,team:…`); a green dot;
   - the Inbox: "Inbox is clear" when no open action is assigned to the person, else "N open in your Inbox", the
     sidebar's Inbox count ([Inbox](inbox.md)), opening the **Inbox**; a sky dot.

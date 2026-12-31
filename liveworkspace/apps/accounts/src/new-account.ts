@@ -5,6 +5,7 @@
 import { clientApp } from './clients.ts';
 import { queueWelcome, startLifecycle } from './lifecycle.ts';
 import { seedOnboarding } from './settings.ts';
+import { makeSignUpSpace } from './teams/own-space.ts';
 
 export async function startNewAccount(
   db: D1Database,
@@ -12,6 +13,11 @@ export async function startNewAccount(
   clientId: string | null,
   now = Date.now(),
 ): Promise<void> {
+  // Their space, before any token names one. Its own failure never stops the sign-up: the cron makes it
+  // (teams/own-space.ts makeMissedSpaces), and until then their work is as every account's was before.
+  await makeSignUpSpace(db, user.id, now).catch((error: unknown) =>
+    console.error('[own-space] not made at sign-up', error),
+  );
   const app = clientId ? await clientApp(db, clientId) : 'liveworkspace.app';
   // Not a new series (the client registrar's `.invalid` address, a row already there): nothing more.
   if (!(await startLifecycle(db, user, now, app))) return;

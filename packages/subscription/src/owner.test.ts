@@ -7,6 +7,7 @@ import {
   parseOwnerScope,
   parsePayerScope,
   personScope,
+  sameSpace,
   teamScope,
 } from './owner';
 
@@ -43,6 +44,24 @@ describe('an owner', () => {
       expect(isOwnerScope(value)).toBe(false);
     }
     expect(isOwnerScope('t:team_1')).toBe(true);
+  });
+});
+
+describe('one space by two names', () => {
+  it('is a person’s and the space made for them, and no other two', () => {
+    expect(sameSpace('p:user_ada', 't:my_user_ada')).toBe(true);
+    expect(sameSpace('t:my_user_ada', 'p:user_ada')).toBe(true);
+    expect(sameSpace('t:team_1', 't:team_1')).toBe(true);
+    for (const other of [
+      't:my_user_bea',
+      'p:user_bea',
+      't:user_ada',
+      'o:user_ada',
+      null,
+      undefined,
+    ])
+      expect(sameSpace('p:user_ada', other), String(other)).toBe(false);
+    expect(sameSpace(null, null)).toBe(false);
   });
 });
 

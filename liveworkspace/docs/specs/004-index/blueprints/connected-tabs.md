@@ -109,7 +109,7 @@ left out), `name` a title of at most `TITLE_MAX` once trimmed (`besideName(host 
 3. The host's grant and the host as Making's steps 3 (`hostForConnect`, shared with Making).
 4. Where it lands (`besidePlace`): the person's own access to the host (`accessTo` without a share). Not through a
    link (its owner, or a joined member of its team): the host's `team_id` and `folder_id`; else no team and the
-   top of their My Work.
+   top of their own space.
 5. The kind's (or the offer's) app's template door (`POST <app>/api/internal/items/from-template`,
    `KIT_CREATE_TIMEOUT_MS`), through `makeOnce` with `tabId` as the attempt ([send-to.md](send-to.md) "One item an
    attempt"): `{ owner: person, folderId, name, template, newId }`, `folderId` the host's folder when it

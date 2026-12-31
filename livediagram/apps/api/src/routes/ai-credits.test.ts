@@ -197,7 +197,7 @@ describe('on the space’s key', () => {
   it.each([50, 300])('spends no credit with a month of %i used up', async (month) => {
     grant = grantOn(OWNER);
     limit = month;
-    used.set('p:user_owner', month);
+    used.set('t:my_user_owner', month);
     keyFor.mockResolvedValue({
       status: 'key',
       source: 'team',
@@ -212,7 +212,7 @@ describe('on the space’s key', () => {
     expect(res.status).toBe(200);
     expect(sent).toHaveLength(1);
     expect(order).toEqual([]);
-    expect(used.get('p:user_owner')).toBe(month);
+    expect(used.get('t:my_user_owner')).toBe(month);
   });
 });
 
@@ -221,9 +221,9 @@ describe('the credits, before the model is called', () => {
     grant = grantOn(OWNER);
     const res = await read({ documentId: DOC, read: READ }, { account: OWNER });
     expect(res.status).toBe(200);
-    expect(order).toEqual(['spend:p:user_owner', 'model']);
+    expect(order).toEqual(['spend:t:my_user_owner', 'model']);
     expect(await credits(res)).toEqual({
-      owner: 'p:user_owner',
+      owner: 't:my_user_owner',
       pass: expect.stringMatching(/^\d+\.[\w-]+$/),
       cost: 1,
       used: 1,
@@ -246,16 +246,16 @@ describe('the credits, before the model is called', () => {
       { account: OWNER },
     );
     expect(await credits(res)).toMatchObject({ cost, used: cost });
-    expect(order).toEqual(['spend:p:user_owner', 'model']);
+    expect(order).toEqual(['spend:t:my_user_owner', 'model']);
   });
 
   it('refuses a read that costs more than is left, whole: nothing is spent and the model is not called', async () => {
     grant = grantOn(OWNER);
-    used.set('p:user_owner', 49);
+    used.set('t:my_user_owner', 49);
     const res = await read({ documentId: DOC, read: READ, notes: 30 }, { account: OWNER });
     expect(res.status).toBe(429);
     expect(await res.json()).toMatchObject({ error: 'ai_credits_used', used: 49, max: 50 });
-    expect(used.get('p:user_owner')).toBe(49);
+    expect(used.get('t:my_user_owner')).toBe(49);
     expect(order).not.toContain('model');
   });
 
@@ -278,7 +278,10 @@ describe('the credits, before the model is called', () => {
     const res = await read({ documentId: DOC, read: READ, notes: 30 }, { account: OWNER });
     expect(res.status).toBe(502);
     const body = await res.json<{ error: string; credits: { pass: string } }>();
-    expect(body).toMatchObject({ error: 'ai_error', credits: { owner: 'p:user_owner', cost: 2 } });
+    expect(body).toMatchObject({
+      error: 'ai_error',
+      credits: { owner: 't:my_user_owner', cost: 2 },
+    });
     // Asked once more, for nothing, before it is given up.
     expect(model).toHaveBeenCalledTimes(2);
     const again = await read(
@@ -286,7 +289,7 @@ describe('the credits, before the model is called', () => {
       { account: OWNER },
     );
     expect(await again.json()).toMatchObject({ error: 'ai_error', credits: { cost: 2 } });
-    expect(used.get('p:user_owner')).toBe(2);
+    expect(used.get('t:my_user_owner')).toBe(2);
     // With nobody charged, a failure says nothing of credits.
     const guest = await read({}, { account: null });
     expect(await guest.json()).toEqual({ error: 'ai_error' });
@@ -294,7 +297,7 @@ describe('the credits, before the model is called', () => {
 
   it('refuses with none left, and never calls the model', async () => {
     grant = grantOn(OWNER);
-    used.set('p:user_owner', 50);
+    used.set('t:my_user_owner', 50);
     const res = await read({ documentId: DOC, read: READ }, { account: OWNER });
     expect(res.status).toBe(429);
     expect(await res.json()).toEqual({
@@ -302,9 +305,9 @@ describe('the credits, before the model is called', () => {
       limit: 'aiCreditsPerMonth',
       used: 50,
       max: 50,
-      owner: 'p:user_owner',
+      owner: 't:my_user_owner',
     });
-    expect(order).toEqual(['spend:p:user_owner']);
+    expect(order).toEqual(['spend:t:my_user_owner']);
   });
 
   it('reads nothing uncounted when the service refuses this Worker, and never says the credits are used', async () => {
@@ -326,7 +329,7 @@ describe('the credits, before the model is called', () => {
     expect(res.status).toBe(200);
     expect(order.at(-1)).toBe('model');
     const said = await credits(res);
-    expect(said).toMatchObject({ owner: 'p:user_owner' });
+    expect(said).toMatchObject({ owner: 't:my_user_owner' });
     expect(said).not.toHaveProperty('used');
   });
 
@@ -336,10 +339,10 @@ describe('the credits, before the model is called', () => {
     expect((await read({ documentId: DOC, read: READ }, {}, env)).status).toBe(200);
     const res = await read({ documentId: DOC, read: 'read-0002' }, {}, env);
     expect(await res.json()).toEqual({ error: 'ai_quota' });
-    expect(used.get('p:user_owner')).toBe(1);
+    expect(used.get('t:my_user_owner')).toBe(1);
     // Nor does a body that is no read at all.
     expect((await read({ crops: [] })).status).toBe(400);
-    expect(used.get('p:user_owner')).toBe(1);
+    expect(used.get('t:my_user_owner')).toBe(1);
   });
 });
 
@@ -351,7 +354,7 @@ describe('who pays', () => {
       { account: 'user_collaborator' },
     );
     expect(await credits(collaborator)).toEqual({
-      owner: 'p:user_owner',
+      owner: 't:my_user_owner',
       pass: expect.any(String),
       cost: 1,
     });
@@ -361,7 +364,7 @@ describe('who pays', () => {
     const guest = await read({ documentId: DOC, read: 'read-0002' }, { account: null });
     expect(guest.status).toBe(200);
     expect(await credits(guest)).toBeUndefined();
-    expect(order.filter((o) => o.startsWith('spend'))).toEqual(['spend:p:user_owner']);
+    expect(order.filter((o) => o.startsWith('spend'))).toEqual(['spend:t:my_user_owner']);
     expect(used.has('p:user_collaborator')).toBe(false);
   });
 
@@ -393,7 +396,7 @@ describe('who pays', () => {
       expect(over.status).toBe(429);
       expect(await over.json()).toEqual({ error: 'ai_quota' });
     }
-    expect(used.get('p:user_owner')).toBe(OWNER_READS_BY_OTHERS_PER_DAY);
+    expect(used.get('t:my_user_owner')).toBe(OWNER_READS_BY_OTHERS_PER_DAY);
     // A read already paid for still finishes on its pass.
     // The owner's own reads are never counted against it.
     grant = grantOn(OWNER);
@@ -415,7 +418,7 @@ describe('who pays', () => {
 
   it('gives the day’s slot back for a read the owner’s credits refused, so a used month never shortens the day', async () => {
     grant = grantOn('user_collaborator');
-    used.set('p:user_owner', 50);
+    used.set('t:my_user_owner', 50);
     for (let n = 0; n < 5; n += 1) {
       const res = await read(
         { documentId: DOC, read: `read-${2000 + n}` },
@@ -449,7 +452,7 @@ describe('who pays', () => {
   });
 
   it('tells the numbers of a used month to the payer and the paying team alone', async () => {
-    used.set('p:user_owner', 50);
+    used.set('t:my_user_owner', 50);
     grant = grantOn(OWNER);
     const own = await read({ documentId: DOC, read: READ }, { account: OWNER });
     expect(await own.json()).toEqual({
@@ -457,14 +460,14 @@ describe('who pays', () => {
       limit: 'aiCreditsPerMonth',
       used: 50,
       max: 50,
-      owner: 'p:user_owner',
+      owner: 't:my_user_owner',
     });
     grant = grantOn('user_collaborator');
     const other = await read({ documentId: DOC, read: READ }, { account: 'user_collaborator' });
     expect(await other.json()).toEqual({
       error: 'ai_credits_used',
       limit: 'aiCreditsPerMonth',
-      owner: 'p:user_owner',
+      owner: 't:my_user_owner',
     });
   });
 
@@ -491,12 +494,12 @@ describe('who pays', () => {
         documentId: DOC,
         read: READ,
         tier: 'pro',
-        owner: 'p:user_rich',
-        credits: { owner: 'p:user_rich' },
+        owner: 't:my_user_rich',
+        credits: { owner: 't:my_user_rich' },
       },
       { account: 'user_collaborator' },
     );
-    expect(order).toEqual(['spend:p:user_owner', 'model']);
+    expect(order).toEqual(['spend:t:my_user_owner', 'model']);
   });
 
   it('is the signed-in reader with no diagram or no Editor grant on it, and nobody for a guest’s diagram', async () => {
@@ -548,7 +551,7 @@ describe('the pass is bounded by the notes paid for', () => {
       );
       expect(res.status).toBe(200);
     }
-    expect(used.get('p:user_owner')).toBe(1);
+    expect(used.get('t:my_user_owner')).toBe(1);
   });
 
   it('refuses a crop past the notes paid for, with or without a pass, before anything is spent', async () => {
@@ -565,7 +568,7 @@ describe('the pass is bounded by the notes paid for', () => {
         expect(await res.json()).toEqual({ error: 'notes_exceeded' });
       }
     }
-    expect(used.get('p:user_owner')).toBe(1);
+    expect(used.get('t:my_user_owner')).toBe(1);
   });
 
   it('never stretches a pass to a larger count: the count is signed, so claiming more is a new read', async () => {
@@ -579,7 +582,7 @@ describe('the pass is bounded by the notes paid for', () => {
       { account: OWNER },
     );
     expect(await credits(more)).toMatchObject({ cost: 5 });
-    expect(used.get('p:user_owner')).toBe(1 + 5);
+    expect(used.get('t:my_user_owner')).toBe(1 + 5);
   });
 });
 
@@ -591,8 +594,8 @@ describe('a read is paid for once', () => {
       { documentId: DOC, read: READ, pass: first?.pass },
       { account: OWNER },
     );
-    expect(await credits(again)).toEqual({ owner: 'p:user_owner', pass: first?.pass, cost: 1 });
-    expect(used.get('p:user_owner')).toBe(1);
+    expect(await credits(again)).toEqual({ owner: 't:my_user_owner', pass: first?.pass, cost: 1 });
+    expect(used.get('t:my_user_owner')).toBe(1);
   });
 
   it('spends again for another read, another payer, a lapsed pass or a forged one', async () => {
@@ -610,7 +613,7 @@ describe('a read is paid for once', () => {
     // Ten minutes on.
     vi.setSystemTime(START + READ_PASS_MS);
     await read({ documentId: DOC, read: READ, pass }, { account: OWNER });
-    expect(used.get('p:user_owner')).toBe(1 + 1 + 4 + 1);
+    expect(used.get('t:my_user_owner')).toBe(1 + 1 + 4 + 1);
     expect(used.get('p:user_reader')).toBe(1);
   });
 
@@ -636,22 +639,22 @@ describe('a read is paid for once', () => {
       { SUBSCRIPTION_KEY: undefined },
     );
     // No key, so nothing can be asked of the service either: the read goes ahead uncounted.
-    expect(await credits(keyless)).toEqual({ owner: 'p:user_owner', cost: 1 });
+    expect(await credits(keyless)).toEqual({ owner: 't:my_user_owner', cost: 1 });
   });
 
   it('seals a pass to its payer, its read and its hour', async () => {
-    const pass = await sealReadPass('k', 'p:user_owner', READ, 30, START + 1000);
-    expect(await readPassHolds('k', 'p:user_owner', READ, 30, pass, START)).toBe(true);
-    expect(await readPassHolds('k', 'p:user_owner', READ, 30, pass, START + 1000)).toBe(false);
-    expect(await readPassHolds('other', 'p:user_owner', READ, 30, pass, START)).toBe(false);
+    const pass = await sealReadPass('k', 't:my_user_owner', READ, 30, START + 1000);
+    expect(await readPassHolds('k', 't:my_user_owner', READ, 30, pass, START)).toBe(true);
+    expect(await readPassHolds('k', 't:my_user_owner', READ, 30, pass, START + 1000)).toBe(false);
+    expect(await readPassHolds('other', 't:my_user_owner', READ, 30, pass, START)).toBe(false);
     expect(await readPassHolds('k', 't:team_garden', READ, 30, pass, START)).toBe(false);
     // Sealed for 30 notes, never a pass for another count.
-    expect(await readPassHolds('k', 'p:user_owner', READ, 400, pass, START)).toBe(false);
+    expect(await readPassHolds('k', 't:my_user_owner', READ, 400, pass, START)).toBe(false);
   });
 
   it('never signs a pass with the bearer key itself: the signing key is derived from it', async () => {
     const lapses = START + 1000;
-    const pass = await sealReadPass('k', 'p:user_owner', READ, 30, lapses);
+    const pass = await sealReadPass('k', 't:my_user_owner', READ, 30, lapses);
     const hmac = async (secret: string, message: string) => {
       const key = await crypto.subtle.importKey(
         'raw',
@@ -668,7 +671,7 @@ describe('a read is paid for once', () => {
         .replaceAll('/', '_')
         .replace(/=+$/, '');
     };
-    const message = `read|p:user_owner|${READ}|30|${lapses}`;
+    const message = `read|t:my_user_owner|${READ}|30|${lapses}`;
     // What the bearer key itself would sign is not the pass.
     expect(pass).not.toBe(`${lapses}.${await hmac('k', message)}`);
     // The pass is signed with HMAC(key, the fixed label).

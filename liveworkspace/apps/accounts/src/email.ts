@@ -139,7 +139,7 @@ const origin = (baseUrl: string) => withoutTrailingSlashes(baseUrl);
 export function accountClosedEmail(baseUrl: string) {
   const subject = 'Your liveworkspace account has been deleted';
   const lead =
-    'This confirms that your liveworkspace account and everything you owned in every liveworkspace app have been permanently deleted, as you asked. There’s nothing left for you to do.';
+    'This confirms that your liveworkspace account and everything that was only yours in every liveworkspace app have been permanently deleted, as you asked. There’s nothing left for you to do.';
   const back =
     'If this wasn’t you, or you change your mind, you’re welcome back anytime: a new account takes a minute, and every app works without one.';
   const footer =
@@ -173,7 +173,7 @@ export function settingsUrl(baseUrl: string): string {
 const declineUrl = (baseUrl: string, token: string) =>
   `${origin(baseUrl)}/join/decline?token=${encodeURIComponent(token)}`;
 
-// An invitation to a space (a team, or someone's shared My Work, so the email never says "team"), sent when an admin invites an address in the Explorer, and again as a
+// An invitation to a space (a team, or a space made for somebody, so the email never says "team"), sent when an admin invites an address in the Explorer, and again as a
 // reminder (stage 1 to 3) while nobody answers. Accepting happens in the Explorer's Invites, signed in
 // with that address; declining needs no account, through the email's own link.
 export function teamInviteEmail(
@@ -255,7 +255,7 @@ export async function sendTeamInviteEmail(
   if (invite.app && type) reportServerEvent(env, 'Email', 'Sent', type, invite.app);
 }
 
-// To a team's admins when someone accepts or declines an invitation (each can turn it off).
+// To a space's admins when someone accepts or declines an invitation (each can turn it off).
 export function inviteResponseEmail(
   baseUrl: string,
   teamName: string,
@@ -264,7 +264,7 @@ export function inviteResponseEmail(
   teamId?: string,
 ) {
   const verb = accepted ? 'accepted' : 'declined';
-  // The team's view in the Explorer, where it is run.
+  // The space's view in the Explorer, where it is run.
   const link = teamId
     ? `${origin(baseUrl)}/explorer/team?id=${encodeURIComponent(teamId)}`
     : `${origin(baseUrl)}/explorer`;
@@ -273,9 +273,9 @@ export function inviteResponseEmail(
   const text = [
     `${responder} ${verb} the invitation to join ${teamName} on liveworkspace.`,
     '',
-    `See the team at ${link}.`,
+    `See the space at ${link}.`,
     '',
-    `You get this as one of the team's admins. Manage your notifications: ${unsubscribeUrl}`,
+    `You get this as one of the space's admins. Manage your notifications: ${unsubscribeUrl}`,
   ].join('\n');
   const html = frame(workspaceBrand({ BASE_URL: baseUrl }), {
     preheader: escapeHtml(
@@ -283,8 +283,8 @@ export function inviteResponseEmail(
     ),
     heading: accepted ? 'Invitation accepted' : 'Invitation declined',
     body: `${paragraph(`<strong>${escapeHtml(responder)}</strong> ${verb} the invitation to join <strong>${escapeHtml(teamName)}</strong> on liveworkspace.`)}
-        ${button('See the team', escapeHtml(link))}`,
-    footer: `You get this as one of the team's admins. <a href="${escapeHtml(unsubscribeUrl)}" style="color:${INK};text-decoration:underline">Manage your notifications</a> to turn these off.`,
+        ${button('See the space', escapeHtml(link))}`,
+    footer: `You get this as one of the space's admins. <a href="${escapeHtml(unsubscribeUrl)}" style="color:${INK};text-decoration:underline">Manage your notifications</a> to turn these off.`,
   });
   return { subject, text, html, unsubscribeUrl };
 }
@@ -317,17 +317,17 @@ export async function sendInviteResponseEmails(
 
 // To a space's other admins when the person whose Google Drive its sync copied to left or closed their account
 // (liveworkspace/docs/specs/005-drive/drive.md "When it stops"). Each of them can put it right, and nothing else says so
-// until they open the space, so it can't be turned off. `own`: the space is the reader's own My Work.
+// until they open the space, so it can't be turned off. `own`: it is the reader's own space, whose
+// page has an address of its own.
 export function driveStoppedEmail(
   baseUrl: string,
   stopped: { spaceId: string; space: string; name: string; closed: boolean; own: boolean },
 ) {
-  const { spaceId, name, closed, own } = stopped;
-  const space = own ? 'My Work' : stopped.space;
+  const { spaceId, space, name, closed, own } = stopped;
   const path = own ? 'people?' : `team?id=${encodeURIComponent(spaceId)}&tab=people&`;
   const link = `${origin(baseUrl)}/explorer/${path}at=drive`;
   const subject = `Google Drive sync stopped in ${space}`;
-  const why = closed ? 'closed their account' : `left ${own ? 'it' : 'the space'}`;
+  const why = closed ? 'closed their account' : 'left the space';
   const lead = (person: string, where: string) =>
     `Google Drive sync in ${where} copied to ${person}’s Google Drive. ${person} ${why}, so it has stopped.`;
   const rest =
@@ -349,14 +349,19 @@ export function driveStoppedEmail(
 
 export async function sendDriveStoppedEmails(
   env: Env,
-  admins: readonly { id: string; email: string; space: string }[],
+  admins: readonly { id: string; email: string; space: string; madeForPerson: number }[],
   stopped: { spaceId: string; name: string; closed: boolean },
 ): Promise<void> {
-  await sendToEach(admins, async ({ id, email, space }) => {
+  await sendToEach(admins, async ({ id, email, space, madeForPerson }) => {
     const own = myWorkOwner(stopped.spaceId) === id;
+    // Its owner's My Work until it is an ordinary space, which has one name to everybody (own-space.md "Its name").
     await sendEmail(env, {
       to: email,
-      ...driveStoppedEmail(env.BASE_URL, { ...stopped, space, own }),
+      ...driveStoppedEmail(env.BASE_URL, {
+        ...stopped,
+        space: own && !madeForPerson ? 'My Work' : space,
+        own,
+      }),
     });
   });
 }

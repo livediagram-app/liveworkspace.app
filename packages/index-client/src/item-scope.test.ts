@@ -13,6 +13,21 @@ describe('sameItemScope', () => {
     expect(sameItemScope({ team: null, owner: null }, { team: null, owner: null })).toBe(false);
     expect(sameItemScope(undefined, { team: null, owner: 'a' })).toBe(false);
   });
+
+  it('is a person’s own space by either of its names, and never by somebody else’s', () => {
+    const old = { team: null, owner: 'user_ada' };
+    const named = { team: 'my_user_ada', owner: 'user_ada' };
+    const others = { team: 'my_user_ada', owner: 'user_bea' };
+    for (const other of [old, named, others]) {
+      expect(sameItemScope(old, other)).toBe(true);
+      expect(sameItemScope(other, named)).toBe(true);
+    }
+    // Bea's own file is in her space, not the one she made another in.
+    expect(sameItemScope({ team: null, owner: 'user_bea' }, others)).toBe(false);
+    expect(
+      sameItemScope({ team: null, owner: 'guest_g' }, { team: 'my_guest_g', owner: 'guest_g' }),
+    ).toBe(true);
+  });
 });
 
 describe('itemScopeOf', () => {

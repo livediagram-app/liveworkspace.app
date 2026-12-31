@@ -696,7 +696,7 @@ describe('a team’s Drive flag', () => {
 describe('whether a space has Google Drive sync', () => {
   it('is Pro’s alone with Pro on, each space by its own tier, every space’s with it off, and unknown in an outage', async () => {
     forgetEntitlementsForTests();
-    const fake = fakeSubscription({ 't:team_paid': 'pro', 'p:user_paid': 'pro' });
+    const fake = fakeSubscription({ 't:team_paid': 'pro', 't:my_user_paid': 'pro' });
     const on = {
       ...h.db.env,
       PRO_ENABLED: 'true',
@@ -713,10 +713,10 @@ describe('whether a space has Google Drive sync', () => {
     expect(fake.calls.map((c) => c.body['owner'])).toEqual([
       't:team_paid',
       't:team_free',
-      'p:user_paid',
-      'p:user_free',
+      't:my_user_paid',
+      't:my_user_free',
       't:user_paid',
-      'p:team_paid',
+      't:my_team_paid',
     ]);
     const off = { ...h.db.env, PRO_ENABLED: 'false' };
     expect(await driveIncluded(off)('team_free')).toBe(true);

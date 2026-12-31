@@ -289,12 +289,12 @@ describe('driveStoppedEmail', () => {
     expect(email.html).not.toContain('<b>');
   });
 
-  it('calls the reader’s own My Work that, and says when an account closed', () => {
-    const own = { ...STOPPED, spaceId: 'my_user_ada', space: 'Ada’s My Work', own: true };
+  it('opens the reader’s own space at its own address, and says when an account closed', () => {
+    const own = { ...STOPPED, spaceId: 'my_user_ada', space: 'Ada’s Space', own: true };
     const left = driveStoppedEmail('https://liveworkspace.test', own);
-    expect(left.subject).toBe('Google Drive sync stopped in My Work');
+    expect(left.subject).toBe('Google Drive sync stopped in Ada’s Space');
     expect(left.text).toContain('https://liveworkspace.test/explorer/people?at=drive');
-    expect(left.text).toContain('Bo left it, so it has stopped.');
+    expect(left.text).toContain('Bo left the space, so it has stopped.');
     const closed = driveStoppedEmail('https://liveworkspace.test', { ...STOPPED, closed: true });
     expect(closed.text).toContain('Bo closed their account, so it has stopped.');
   });

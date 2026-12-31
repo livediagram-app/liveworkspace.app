@@ -45,7 +45,7 @@ const galleryImage = {
   height: z.number().describe('Its height in pixels.'),
   size: z.number().describe('Its size in bytes.'),
   uploadedAt: z.string().describe('When it was uploaded, ISO 8601.'),
-  gallery: z.string().optional().describe('The gallery it is in: a space’s name, or My Work.'),
+  gallery: z.string().optional().describe('The name of the space it is in.'),
   teamId: z.string().optional().describe('That space’s id.'),
 };
 
@@ -84,7 +84,7 @@ export const uploadImageFields = {
 export const uploadImageShape = <A extends string>(file: FileArg<A>) => ({
   ...fileShape(
     file,
-    `The ${file.noun} the picture is for: it goes to that ${file.noun}’s space. Default: My Work.`,
+    `The ${file.noun} the picture is for: it goes to that ${file.noun}’s space. Default: the user’s own space.`,
   ),
   ...uploadImageFields,
 });

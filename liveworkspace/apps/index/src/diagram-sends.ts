@@ -168,6 +168,7 @@ export async function handleDiagramSends(ctx: PersonContext): Promise<Response> 
       ? targetAccess.access
       : { level: 'edit', tabId: null, via: 'owner', code: null },
     { lastOpenedAt: null, hiddenFromRecent: false },
+    person,
   );
   const link = diagramLink(env, row.id, tabId || null);
   const sent: SendRow = {

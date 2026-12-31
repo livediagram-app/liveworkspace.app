@@ -7,6 +7,7 @@
 // bring it back. The list is the view's own paged list, so nothing more is fetched. Offline's Archive lists what this
 // browser archived.
 
+import { useSharedSpace } from '@liveworkspace/ui/own-space';
 import { memo, useCallback, useMemo, useRef } from 'react';
 import { canBringBackItem } from '@liveworkspace/api-schema/archive-rules';
 import { Button } from '@liveworkspace/ui';
@@ -132,6 +133,7 @@ export function ArchivePane({
 }) {
   const { actions, teamName, words, renamingId } = useExplorer();
   const space = trashSpace(team, teamName);
+  const shared = useSharedSpace(team);
   const bringBack = useCallback((item: ShownItem) => void actions.bringBack(item), [actions]);
   const list = useRef<HTMLDivElement>(null);
   useFocusAfterRemoval(
@@ -154,7 +156,7 @@ export function ArchivePane({
         words={words}
         count={items.length}
         more={hasMore}
-        space={team ? space.title : null}
+        space={shared ? space.title : null}
       />
       <section
         aria-labelledby={`archive-${space.key}`}

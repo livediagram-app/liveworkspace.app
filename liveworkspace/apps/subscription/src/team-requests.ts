@@ -14,6 +14,7 @@ import {
   type TeamRequestResponse,
   type TeamRequests,
 } from '@liveworkspace/subscription';
+import { heldSql, namedSql } from './spaces';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 
 /** The longest name kept with a request. */
@@ -38,7 +39,7 @@ export async function recordTeamRequest(
   const written = await db
     .prepare(
       `INSERT INTO team_requests (team, account, day, name, limit_key, note, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)
+       VALUES (${heldSql('?1')}, ?2, ?3, ?4, ?5, ?6, ?7)
        ON CONFLICT (team, account, day) DO NOTHING RETURNING created_at`,
     )
     .bind(
@@ -53,7 +54,9 @@ export async function recordTeamRequest(
     .first<{ created_at: number }>();
   if (written) return { sent: true, askedAt: written.created_at };
   const held = await db
-    .prepare('SELECT created_at FROM team_requests WHERE team = ? AND account = ? AND day = ?')
+    .prepare(
+      `SELECT created_at FROM team_requests WHERE team = ${heldSql('?1')} AND account = ?2 AND day = ?3`,
+    )
     .bind(request.team, request.account, day)
     .first<{ created_at: number }>();
   return { sent: false, askedAt: held?.created_at ?? now };
@@ -61,21 +64,23 @@ export async function recordTeamRequest(
 
 /** The statement that forgets a team's requests: it has subscribed, so they are answered. For the paying batch. */
 export function clearTeamRequests(db: D1Database, team: PayerScope): D1PreparedStatement {
-  return db.prepare('DELETE FROM team_requests WHERE team = ?').bind(team);
+  return db.prepare(`DELETE FROM team_requests WHERE team = ${heldSql('?1')}`).bind(team);
 }
 
-/** Each member's newest request of several teams (`marks`: one `?` a team), the newest few a team, all counted.
+const TEAMS = `(SELECT ${namedSql('value')} FROM json_each(?1))`;
+
+/** Each member's newest request of several teams (a JSON list of scopes), the newest few a team, all counted.
  *  The bare columns beside MAX(created_at) are that newest row's: SQLite's rule for a lone MAX. */
-export const requestsOfTeams = (marks: string) => `SELECT team, name, limit_key, note, at, n FROM (
+export const REQUESTS_OF_TEAMS = `SELECT team, name, limit_key, note, at, n FROM (
     SELECT team, name, limit_key, note, at, COUNT(*) OVER (PARTITION BY team) AS n,
            ROW_NUMBER() OVER (PARTITION BY team ORDER BY at DESC) AS rank
     FROM (SELECT team, account, name, limit_key, note, MAX(created_at) AS at FROM team_requests
-          WHERE team IN (${marks}) AND created_at > ? GROUP BY team, account))
-  WHERE rank <= ? ORDER BY team, at DESC`;
+          WHERE team IN ${TEAMS} AND created_at > ?2 GROUP BY team, account))
+  WHERE rank <= ?3 ORDER BY team, at DESC`;
 
 /** One account's request today in each of several teams. */
-export const ownRequests = (marks: string) =>
-  `SELECT team, created_at AS at FROM team_requests WHERE team IN (${marks}) AND account = ? AND day = ?`;
+export const OWN_REQUESTS = `SELECT team, created_at AS at FROM team_requests
+  WHERE team IN ${TEAMS} AND account = ?2 AND day = ?3`;
 
 type Asked = {
   team: OwnerScope;
@@ -87,9 +92,9 @@ type Asked = {
 };
 
 type TeamRequestsRead = {
-  /** By team: how many members asked lately, and the newest few. A space nobody asked is absent. */
+  /** By the owner a team's rows are under: how many members asked lately, and the newest few. A space nobody asked is absent. */
   byTeam: Map<OwnerScope, TeamRequests>;
-  /** By team: when `account` themself asked today. */
+  /** The same: when `account` themself asked today. */
   mine: Map<OwnerScope, number>;
 };
 
@@ -108,13 +113,11 @@ export function teamRequestStatements(
   now: number,
 ): D1PreparedStatement[] {
   if (teams.admin.length === 0 && teams.member.length === 0) return [];
-  // `IN ()` with nobody in it reads nothing.
-  const marks = (owners: readonly OwnerScope[]) => owners.map(() => '?').join(', ');
   return [
     db
-      .prepare(requestsOfTeams(marks(teams.admin)))
-      .bind(...teams.admin, now - TEAM_REQUESTS_KEPT_MS, TEAM_REQUESTS_SHOWN),
-    db.prepare(ownRequests(marks(teams.member))).bind(...teams.member, account, dayKey(now)),
+      .prepare(REQUESTS_OF_TEAMS)
+      .bind(JSON.stringify(teams.admin), now - TEAM_REQUESTS_KEPT_MS, TEAM_REQUESTS_SHOWN),
+    db.prepare(OWN_REQUESTS).bind(JSON.stringify(teams.member), account, dayKey(now)),
   ];
 }
 

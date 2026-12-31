@@ -3,6 +3,7 @@
 import {
   limitsFor,
   priceList,
+  sameSpace,
   type MeResponse,
   type OrganisationBilling,
   type OwnerScope,
@@ -133,8 +134,11 @@ export function serviceFetch(service: Service = {}) {
       return found ? json(found) : json({ error: 'not_found' }, 404);
     }
     if (path.startsWith('/owner')) {
-      const scope = url.searchParams.get('scope') ?? '';
-      const view = service.owners?.[scope];
+      const scope = url.searchParams.get('scope') as OwnerScope | null;
+      // A person's own space answers to both its names, as the Worker's does.
+      const view = Object.entries(service.owners ?? {}).find(([owner]) =>
+        sameSpace(owner as OwnerScope, scope),
+      )?.[1];
       return view ? json(view) : json({ error: 'not_found' }, 404);
     }
     if (method === 'POST' && service.refuse)

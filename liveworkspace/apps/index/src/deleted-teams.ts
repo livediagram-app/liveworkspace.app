@@ -24,6 +24,7 @@ import { personalCourseStatement } from './courses';
 import { sendDriveSignals, touchItem, type DriveTouched } from './drive';
 import { accountsUrl, type Env } from './env';
 import { eventId } from './events';
+import { settleOwnSpace } from './own-spaces';
 import { badRequest, json, notFound, readObject, unauthorized } from './http';
 
 type Db = D1Database;
@@ -36,6 +37,8 @@ export const TEAMS_PER_CALL = 100;
 const TEAMS_MAX = 200;
 // The teams one cron run looks at, from a starting point that moves each run.
 export const TEAMS_PER_RUN = 2_000;
+// And of the spaces made for people, beside them.
+export const OWN_PER_RUN = 400;
 
 // How much one invocation may spend: wall time, and calls to D1 and accounts.
 const CALL_BUDGET = { ms: 5_000, calls: 200 };
@@ -250,6 +253,8 @@ async function moveItems(
         )
         .bind(scope, people, ids),
       personalCourseStatement(db, ids),
+      // Home is the maker's own space, once it is an ordinary one (own-spaces.ts). What was archived stays theirs alone.
+      settleOwnSpace(db, 'items', ids),
     ]);
     const moved = written[2]!.results;
     items += moved.length;
@@ -404,6 +409,52 @@ const startOf = (prefix: string, now: number): string => {
   return `${prefix}${at.toString(16).padStart(8, '0')}`;
 };
 
+// Where a run starts among the spaces made for people (`my_user_…`): their ids are letters and digits of either case.
+const OWN = 'my_';
+const OWN_ACCOUNT = `${OWN}user_`;
+const OWN_LETTERS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+const ownStartOf = (prefix: string, now: number): string => {
+  let at = (Math.floor(now / (15 * 60 * 1000)) * 0.6180339887498949) % 1;
+  let start = `${prefix}${OWN_ACCOUNT}`;
+  for (let i = 0; i < 4; i++) {
+    at *= OWN_LETTERS.length;
+    start += OWN_LETTERS[Math.floor(at)];
+    at %= 1;
+  }
+  return start;
+};
+
+/**
+ * What one run walks. The teams' own scopes, then their Archives' (a team may hold nothing else), each from the starting
+ * point to the end, then from the beginning up to it; one found by its own scope has had its Archive looked at with it.
+ * Then the spaces made for people, one each, in what is left: they end only with an account, whose closing names them
+ * here itself (account-purge.ts), so this is a second look, and it never keeps a team waiting.
+ */
+export function sweepRanges(now: number) {
+  const prefixes = [teamScope(''), archiveScopeOf(teamScope(''))];
+  // `\`` follows `_`: just past every id that starts `my_`.
+  const pastOwn = (prefix: string) => `${prefix}my\``;
+  const teams = prefixes.flatMap((prefix) => {
+    const start = startOf(prefix, now);
+    return [
+      { prefix, from: start, to: `${prefix}${OWN}` },
+      { prefix, from: pastOwn(prefix), to: pastEvery(prefix) },
+      { prefix, from: prefix, to: `${start}!` },
+    ];
+  });
+  const people = prefixes.flatMap((prefix) => {
+    const start = ownStartOf(prefix, now);
+    return [
+      { prefix, from: start, to: pastOwn(prefix) },
+      { prefix, from: `${prefix}${OWN}`, to: `${start}!` },
+    ];
+  });
+  return [
+    ...teams.map((range) => ({ ...range, upTo: TEAMS_PER_RUN })),
+    ...people.map((range) => ({ ...range, upTo: TEAMS_PER_RUN + OWN_PER_RUN })),
+  ];
+}
+
 /** The frequent cron: every team the index holds items or folders for, up to TEAMS_PER_RUN, asked about and, where
  *  accounts names it as deleted, its work handed back. */
 export async function sweepDeletedTeams(env: Env, now = Date.now()): Promise<TeamsReturned> {
@@ -411,19 +462,11 @@ export async function sweepDeletedTeams(env: Env, now = Date.now()): Promise<Tea
   if (!env.MERGE_KEY?.trim()) return { ...out, done: false };
   const budget = budgetOf(CRON_BUDGET);
   let teams = 0;
-  // The teams' own scopes, then their Archives' (a team may hold nothing else), each from the starting point to the end,
-  // then from the beginning up to it. One found by its own scope has had its Archive looked at with it.
-  const ranges = [teamScope(''), archiveScopeOf(teamScope(''))].flatMap((prefix) => {
-    const start = startOf(prefix, now);
-    return [
-      { prefix, from: start, to: pastEvery(prefix) },
-      { prefix, from: prefix, to: `${start}!` },
-    ];
-  });
-  for (const { prefix, from, to } of ranges) {
-    let after: string = from;
+  for (const range of sweepRanges(now)) {
+    const { prefix, to } = range;
+    let after: string = range.from;
     for (;;) {
-      if (spent(budget) || teams >= TEAMS_PER_RUN) return { ...out, done: false };
+      if (spent(budget) || teams >= range.upTo) return { ...out, done: false };
       budget.calls--;
       const { results } = await env.INDEX_DB.prepare(HELD_SQL)
         .bind(after, to, TEAMS_PER_CALL)

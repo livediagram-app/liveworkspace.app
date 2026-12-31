@@ -9,6 +9,7 @@
 // has no mark for (just made), or whose updatedAt is past the one its mark says was last uploaded (saved since). Those
 // are "seen" here (DriveSeen) as their marks draw, so the sync icon's list holds them too, without a request per item.
 
+import { spacesHere } from '@liveworkspace/ui/own-space';
 import { myWorkId } from '@liveworkspace/api-schema/my-work';
 import type { Item } from '@liveworkspace/index-client';
 import type {
@@ -80,9 +81,12 @@ export function driveStateOf(answer: readonly DriveSpaceSync[]): DriveSyncState 
   };
 }
 
-/** The space an item is in: its team, else its owner's My Work. */
-export const spaceOfItem = (item: Pick<Item, 'teamId' | 'ownerId'>): string =>
-  item.teamId ?? myWorkId(item.ownerId);
+/** The space an item is in: the one it names, else the reader's own, whoever in it made the item; an item of somebody's
+ *  My Work that isn't an ordinary space is in its owner's. */
+export const spaceOfItem = (item: Pick<Item, 'teamId' | 'ownerId'>): string => {
+  const { own } = spacesHere();
+  return item.teamId ?? (own?.converted ? own.id : myWorkId(item.ownerId));
+};
 
 /** The syncs of the spaces the person runs, in the service's order. */
 export function* runsOf(sync: DriveSyncState): Generator<DriveSpaceState & { run: DriveSpaceRun }> {

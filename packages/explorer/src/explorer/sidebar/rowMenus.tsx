@@ -5,10 +5,10 @@
 // right-click on the row, or Shift+F10 / the Menu key on the focused row (useTreeNavigation turns those into the
 // row's context menu). Rename and a new folder's name are typed in the sidebar's own row.
 
+import { useOwnSpaceName } from '@liveworkspace/ui/own-space';
 import { lazy, Suspense } from 'react';
 import type { Folder } from '@liveworkspace/index-client';
 import { EllipsisTriggerButton, useRowMenu } from '../../ui/RowMenu';
-import { SIDEBAR_LABELS } from '../../views';
 import { FolderMenu, MyWorkMenu } from '../menus';
 
 const TeamMenu = lazy(() => import('../team-menu').then((m) => ({ default: m.TeamMenu })));
@@ -57,6 +57,7 @@ export function useMyWorkMenu({
   onRename: (folderId: string) => void;
 }): RowMenuParts {
   const menu = useRowMenu();
+  const ownName = useOwnSpaceName();
   return {
     onContextMenu: menu.onContextMenu,
     trailing: (
@@ -66,7 +67,7 @@ export function useMyWorkMenu({
           size="md"
           reveal
           tabIndex={-1}
-          label={`Menu for ${SIDEBAR_LABELS.myWork}`}
+          label={`Menu for ${ownName}`}
         />
         {menu.open ? (
           <MyWorkMenu anchor={menu.triggerRef.current} onClose={menu.close} onRename={onRename} />

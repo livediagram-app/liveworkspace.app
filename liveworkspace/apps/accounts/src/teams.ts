@@ -45,6 +45,7 @@ export {
   resendInvitation,
   answerInvitation,
   DELETED_MEMBER_EMAIL,
+  isOwnSpaceUnsettled,
   leaveAllTeams,
 } from './teams/members.ts';
 export { type MemberChange, parseCursor, CHANGES_PAGE_SIZE, teamChanges } from './teams/changes.ts';

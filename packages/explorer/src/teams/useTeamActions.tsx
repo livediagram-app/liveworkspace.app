@@ -17,7 +17,9 @@ import {
 } from 'react';
 import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { ConfirmDialog } from '@liveworkspace/ui';
+import { useSpacesHere } from '@liveworkspace/ui/own-space';
 import {
+  isMadeForPerson,
   teamErrorMessage,
   type TeamDetails,
   type TeamMember,
@@ -27,7 +29,7 @@ import {
 import { useToast } from '../ui/Toasts';
 import { useTeams } from './context';
 import { InviteLinkDialog } from './InviteLinkDialog';
-import { deleteCopy, lastAdmin, memberName, removalCopy, removalOf } from './rules';
+import { deleteCopy, lastAdmin, memberName, removalCopy, removalOf, type SpaceWord } from './rules';
 import { TeamFormDialog } from './TeamFormDialog';
 import {
   clearTeamPageAsk,
@@ -58,9 +60,18 @@ type Asking =
   | null;
 
 export type TeamActions = {
-  /** Whether the space is someone's My Work (accounts.md "Sharing My Work"): the reader's `own`, or one they were added
-   *  to. It has no name, logo, organisation or Delete Team of its own, and its owner is always in it. */
+  /** Whether the space is a My Work that isn't an ordinary space yet (accounts.md "Sharing My Work"): the reader's `own`,
+   *  or one they were added to. It has no name, logo, organisation or Delete Team, and its owner is always in it. */
   myWork: 'own' | 'theirs' | null;
+  /** Whether it is the reader's own space, which nobody leaves. */
+  isOwn: boolean;
+  /** What its actions call it: "Edit Team", "Leave Space". */
+  word: SpaceWord;
+  /** Its name and logo are its admins' to change. */
+  canEdit: boolean;
+  /** It can be in an organisation, and deleted: any space but one made for a person (own-space.md "The mark"). */
+  canOrganise: boolean;
+  canDelete: boolean;
   /** Whether a member is the owner of the My Work this is. */
   isOwner: (m: TeamMember) => boolean;
   admin: boolean;
@@ -93,8 +104,11 @@ export function useTeamActions({
   viewerId,
   onGone,
   takesAsks = false,
+  beforeAdding,
 }: {
   details: TeamDetails;
+  /** Asked before the join link is turned on; false leaves it as it is. */
+  beforeAdding?: () => Promise<boolean>;
   reload: () => void;
   viewerId?: string | null;
   onGone: () => void;
@@ -105,17 +119,30 @@ export function useTeamActions({
   const toast = useToast();
   const { team } = details;
   const admin = team.myRole === 'admin';
-  const owner = myWorkOwner(team.id);
+  const { own } = useSpacesHere();
+  // The space a request that names none means: nobody leaves their own.
+  const isOwn = Boolean(own?.converted) && team.id === own?.id;
+  const madeForPerson = isOwn || isMadeForPerson(team, teams.myTeams);
+  const owner = madeForPerson ? null : myWorkOwner(team.id);
   const myWork = owner === null ? null : owner === viewerId ? 'own' : 'theirs';
-  const rule = lastAdmin(details.members, team.myMemberId);
+  const word: SpaceWord = myWork ? 'My Work' : madeForPerson ? 'Space' : 'Team';
+  const canEdit = admin && !myWork;
+  const canOrganise = canEdit && !madeForPerson;
+  const lastRule = lastAdmin(details.members, team.myMemberId);
+  // The last one out of a team deletes it, which a space made for a person can't be.
+  const rule = {
+    ...lastRule,
+    canLeave: lastRule.canLeave && !isOwn && myWork !== 'own' && !(madeForPerson && lastRule.alone),
+  };
   const me = details.members.find((m) => m.id === team.myMemberId);
   // The dialog an ask opens, if the person may: Leave Team when they may leave, the rest for its admins.
   const fromAsk = (ask: TeamPageAsk | null): Asking => {
     if (!ask) return null;
     if (ask === 'leave')
       return me && rule.canLeave ? { kind: 'remove', member: me, self: true } : null;
-    // A My Work is run on its People tab: nothing of it to edit, move or delete.
-    return admin && !myWork ? { kind: ask } : null;
+    if (ask === 'organisation' || ask === 'delete') return canOrganise ? { kind: ask } : null;
+    // A My Work is run on its People tab: nothing of it to edit.
+    return canEdit ? { kind: ask } : null;
   };
   const fromAskNow = useRef(fromAsk);
   useEffect(() => {
@@ -226,6 +253,7 @@ export function useTeamActions({
   }
 
   async function setLink(on: boolean): Promise<TeamResult<unknown>> {
+    if (on && beforeAdding && !(await beforeAdding())) return { ok: true, value: null };
     if (!teams.host) return { ok: false, error: 'unavailable' };
     const result = on
       ? await teams.host.resetInviteLink(team.id)
@@ -241,7 +269,7 @@ export function useTeamActions({
         memberName(removing.member, removing.self),
         team.name,
         rule.alone,
-        Boolean(myWork),
+        word,
       )
     : null;
   const deleteWords = deleteCopy(team.name);
@@ -271,9 +299,10 @@ export function useTeamActions({
       {asking?.kind === 'edit' ? (
         <TeamFormDialog
           mode="edit"
+          word={madeForPerson ? 'space' : 'team'}
           initial={{ name: team.name, organisation: null }}
           organisationRow={
-            teams.host?.changeOrganisation
+            canOrganise && teams.host?.changeOrganisation
               ? {
                   name: organisationName,
                   pending: team.pendingOrganisation?.name ?? null,
@@ -296,7 +325,7 @@ export function useTeamActions({
       {asking?.kind === 'logo' && teams.host?.setTeamLogo ? (
         <Suspense fallback={null}>
           <SpaceLogoDialog
-            kind="team"
+            kind={madeForPerson ? 'space' : 'team'}
             name={team.name}
             current={team.logo ?? null}
             onSave={(logo) => teams.host!.setTeamLogo!(team.id, logo)}
@@ -306,7 +335,7 @@ export function useTeamActions({
               void import('./team-logos').then((m) =>
                 m.teamLogoStore(teams.host)?.setOwn(team.id, logo),
               );
-              toast.show(logo ? 'Team logo saved.' : 'Team logo removed.', { tone: 'success' });
+              toast.show(`${word} logo ${logo ? 'saved' : 'removed'}.`, { tone: 'success' });
               reload();
             }}
           />
@@ -341,6 +370,11 @@ export function useTeamActions({
 
   return {
     myWork,
+    isOwn: isOwn || myWork === 'own',
+    word,
+    canEdit,
+    canOrganise,
+    canDelete: canOrganise,
     isOwner: (m) => owner !== null && m.userId === owner,
     admin,
     rule,
@@ -356,7 +390,7 @@ export function useTeamActions({
     askEdit: () => setAsking({ kind: 'edit' }),
     askLink: () => setAsking({ kind: 'link' }),
     askOrganisation: () => setAsking({ kind: 'organisation' }),
-    askLogo: admin && !myWork && teams.host?.setTeamLogo ? () => setAsking({ kind: 'logo' }) : null,
+    askLogo: canEdit && teams.host?.setTeamLogo ? () => setAsking({ kind: 'logo' }) : null,
     resend,
     inviteAgain,
     setLink,

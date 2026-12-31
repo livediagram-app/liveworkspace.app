@@ -12,7 +12,6 @@ import type { Auth } from '../auth.ts';
 import type { Env } from '../env.ts';
 import { USER_ID } from '../ids.ts';
 import { readAiOff } from './ai-off.ts';
-import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { readMemberTeamAiOff } from './no-ai-scopes.ts';
 import { aiKeySecrets, AiKeySealError, openAiKey } from './seal.ts';
 import { ownerOf, readApplyingKey } from './store.ts';
@@ -87,9 +86,8 @@ export async function handleAiKeyInternal(
   // No AI (ai-keys.md "No AI"): the person turned every AI feature off, so no app runs a model for them, on a key or
   // on built-in AI. Said before the secret's check, so it holds on a deployment that keeps no keys too.
   if (off) return noStore({ error: 'ai_off', by: 'account' }, 403);
-  // The space's work with AI turned off by its admins or its organisation's: refused the same way. A My Work has no
-  // such switch.
-  if (spaceId && !myWorkOwner(spaceId)) {
+  // The space's work with AI turned off by its admins or its organisation's: refused the same way.
+  if (spaceId) {
     const by = await readMemberTeamAiOff(env.AUTH_DB, person, spaceId);
     if (by) return noStore({ error: 'ai_off', by }, 403);
   }

@@ -51,7 +51,7 @@ Invitations are made, reminded and expired by liveworkspace ([liveworkspace/docs
 
 ## Explorer UI
 
-The shared Explorer's ([packages/explorer/README.md](../../../../packages/explorer/README.md) "Teams"). In the sidebar, each team is a root-level row in the **Spaces** group, after **My Work**: the two kinds of space read as the same noun ([Explorer structure](explorer-structure.md)).
+The shared Explorer's ([packages/explorer/README.md](../../../../packages/explorer/README.md) "Teams"). In the sidebar, each team is a root-level row in the **Spaces** group, after the person's [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md), which goes by its own name ("Ada’s Space", or My Work for a guest): both are spaces, and read as the same noun ([Explorer structure](explorer-structure.md)).
 
 - One row per team the person has joined; selecting it shows the team's card over its library, and it expands to the team's folders.
 - **New Team**, the group's last row (signed-in only), opens the team dialog (name, optional organisation) and opens the team made. A guest sees the sign-in nudge in its place.

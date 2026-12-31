@@ -411,7 +411,7 @@ function KnowledgeStep({
   onPick: (itemId: string) => void;
   onClose: () => void;
 }) {
-  const { client, teamName, renderThumbnail } = useExplorer();
+  const { client, spaceName, renderThumbnail } = useExplorer();
   const [list, setList] = useState<Item[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -514,9 +514,7 @@ function KnowledgeStep({
                     <span className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
                       {kb.title || 'Untitled'}
                     </span>
-                    <span className={`truncate text-xs ${MUTED}`}>
-                      {kb.teamId ? (teamName(kb.teamId) ?? 'Team') : 'My Work'}
-                    </span>
+                    <span className={`truncate text-xs ${MUTED}`}>{spaceName(kb.teamId)}</span>
                   </span>
                   <span
                     aria-hidden

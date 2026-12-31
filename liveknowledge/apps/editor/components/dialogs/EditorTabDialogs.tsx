@@ -25,6 +25,7 @@ import { DescribeStructureWhenOpen } from '@/components/describe-structure/Descr
 import { usePublishingOpen } from '@/lib/publishing/publish-open';
 import { useAiEditingOpen } from '@/lib/knowledge-settings/ai-editing-open';
 import { WelcomeHost } from '@/components/welcome/WelcomeHost';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 const ExportTabDialog = dynamic(
   () => import('@/components/dialogs/ExportTabDialog').then((m) => m.ExportTabDialog),
@@ -116,6 +117,8 @@ function OpenEditorTabDialogs() {
     documentTeamId,
     setSelfParticipant,
   } = useEditorContext();
+  // Who else can open it: the people of its space, once there are any.
+  const sharedSpace = useSharedSpace(documentTeamId);
   const toast = useToast();
   // The three Knowledgebase import sources, for an Editor on the whole knowledgebase only.
   const knowledgebase = useKnowledgeImportProps();
@@ -195,8 +198,8 @@ function OpenEditorTabDialogs() {
         <ShareDialog
           // The Team tab's list: the team's members, for a signed-in member (the dialog keeps the joined ones).
           loadTeamMembers={
-            accountUserId && documentTeamId
-              ? () => apiTeamMembers(accountUserId, documentTeamId)
+            accountUserId && sharedSpace
+              ? () => apiTeamMembers(accountUserId, sharedSpace)
               : undefined
           }
           viewerUserId={accountUserId}
@@ -207,7 +210,7 @@ function OpenEditorTabDialogs() {
             kind: 'document',
             sharedVia: null,
             title: documentName,
-            teamId: documentTeamId,
+            teamId: sharedSpace,
           }}
           tabs={tabs.map((t) => ({ id: t.id, name: t.name }))}
           shareUrl={shareUrl}

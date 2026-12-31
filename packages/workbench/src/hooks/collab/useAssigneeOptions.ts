@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from
 import type { TeamMember } from '@liveworkspace/api-schema/teams';
 import type { ElementAction } from '@liveworkspace/element-model/element-action';
 import { teamMemberRows } from './team-member-rows';
+import { useSharedSpace, useSpacesWithOwn } from './useSharedSpace';
 import type { PickableMember } from '../../components/dialogs/AssignActionAssigneePicker';
 
 // The Assign Action dialog's assignee dataset (docs/specs/012-collaboration/assigned-actions.md §2 + §4), one copy
@@ -11,7 +12,7 @@ import type { PickableMember } from '../../components/dialogs/AssignActionAssign
 // resolution, whether the pick can open the item, and the by-team grouping the picker renders. The dialog keeps the
 // `assignee` selection itself; each editor hands in its own read of a team's people (`loadTeamMembers`).
 //
-// Only the team whose library holds this item is pickable, and its people can open the item by being in it: a
+// Only the people of the space this item is in are pickable, and its people can open the item by being in it: a
 // joined teammate is a yes, an invited one gets in on accepting. Anyone else (an action kept from before the item
 // moved) is unknown, and the email names no item they cannot open (the api decides).
 export type AssigneeAccess = 'unknown' | 'yes' | 'no' | 'error' | 'invited';
@@ -40,7 +41,7 @@ export function useAssigneeOptions({
   selfUserId,
   selfName,
   selfColor = null,
-  itemTeamId,
+  itemTeamId: namedTeamId,
   assignee,
   setAssignee,
   loadTeamMembers,
@@ -53,7 +54,7 @@ export function useAssigneeOptions({
   selfName: string | null;
   // The caller's own participant colour, as their cursor wears it: the Myself row's disc.
   selfColor?: string | null;
-  // The team whose library holds the item; null for a personal item.
+  // The space the item names; null for the reader's own.
   itemTeamId: string | null;
   assignee: PickableMember | null;
   setAssignee: Dispatch<SetStateAction<PickableMember | null>>;
@@ -62,6 +63,9 @@ export function useAssigneeOptions({
   loadTeamMembers: (ownerId: string, teamId: string) => Promise<readonly TeamMember[]>;
 }) {
   const [loaded, setLoaded] = useState<LoadedMembers | null>(null);
+  // Their own space's people too, once it is an ordinary space with others in it.
+  const itemTeamId = useSharedSpace(namedTeamId) ?? namedTeamId;
+  const spaces = useSpacesWithOwn(teams);
 
   // The pinned Myself row: every session has one once identity has hydrated (account or guest participant id).
   const selfRow = useMemo<PickableMember | null>(
@@ -82,8 +86,8 @@ export function useAssigneeOptions({
   // The item's team, when the caller is in it; none for a personal item, a guest, or a share-link editor
   // outside the team.
   const team = useMemo(
-    () => (ownerId ? (teams.find((t) => t.id === itemTeamId) ?? null) : null),
-    [ownerId, teams, itemTeamId],
+    () => (ownerId ? (spaces.find((t) => t.id === itemTeamId) ?? null) : null),
+    [ownerId, spaces, itemTeamId],
   );
   const memberOfItemTeam = team !== null;
   // A team is only ever found for a signed-in owner, so the key names both.

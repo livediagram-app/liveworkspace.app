@@ -125,7 +125,8 @@ describe('entitlement', () => {
     await subscribe(db.env, 'p:user_ada', NOW, { seats: 2 });
     for (const owner of ['p:user_ada', 't:my_user_ada'])
       expect(await post<Entitlement>('/entitlement', { owner })).toMatchObject({
-        owner: 'p:user_ada',
+        // By the name it was asked by: the caller matches on it.
+        owner,
         tier: 'pro',
         seats: 2,
         limits: { aiCreditsPerMonth: 600 },
@@ -518,7 +519,7 @@ describe('usage for several owners at once', () => {
     expect(read.usage.has('p:nobody')).toBe(false);
   });
 
-  it('splits more owners than one statement binds, and ignores a meter it does not know', async () => {
+  it('reads more owners than one statement binds in one batch, and ignores a meter it does not know', async () => {
     db.sql
       .prepare("INSERT INTO spend_counters VALUES ('p:user_ada', 'retired', '2026-11', 5, 0)")
       .run();
@@ -529,7 +530,7 @@ describe('usage for several owners at once', () => {
     const owners = Array.from({ length: 200 }, (_, i) => `p:user_${i}` as const);
     const batch = vi.spyOn(db.env.SUBSCRIPTION_DB, 'batch');
     const read = await readOwners(db.env.SUBSCRIPTION_DB, ['p:user_ada', ...owners], NOW);
-    expect(batch).toHaveBeenCalledTimes(3);
+    expect(batch).toHaveBeenCalledTimes(1);
     expect(read.usage.get('p:user_199')).toEqual({ aiCredits: { used: 2 } });
     expect(read.usage.get('p:user_ada')).toBeUndefined();
   });

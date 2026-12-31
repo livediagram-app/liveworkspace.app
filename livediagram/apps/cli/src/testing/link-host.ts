@@ -79,6 +79,8 @@ export type LinkHost = {
   docs: HostDoc[];
   folders: HostFolder[];
   teams: { id: string; name: string }[];
+  // The account's own space by its name; null before it has one.
+  own: { id: string; name: string } | null;
   doc(id: string): HostDoc;
   // Moves a tab on: a new revision, with its elements when given.
   edit(documentId: string, tabIndex?: number, elements?: Element[]): void;
@@ -100,6 +102,7 @@ export function linkHost(
     docs,
     folders,
     teams,
+    own: null,
     asked,
     images,
     doc: (id) => docs.find((d) => d.id === id)!,
@@ -121,7 +124,7 @@ export function linkHost(
         return Response.json({ documents: docs.filter((d) => live(d) && !d.teamId).map(summary) });
       if (path === '/folders')
         return Response.json({ folders: folders.filter((f) => !f.teamId).map(folderDto) });
-      if (path === '/teams') return Response.json({ teams });
+      if (path === '/teams') return Response.json({ teams, own: host.own });
       const team = /^\/teams\/([^/]+)\/library$/.exec(path);
       if (team)
         return Response.json({

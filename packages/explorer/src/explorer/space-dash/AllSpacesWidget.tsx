@@ -78,7 +78,7 @@ export default function AllSpacesWidget({
         links={dash?.links ?? null}
         loading={loading}
         failed={failed}
-        mine={false}
+        alone={false}
         now={now || null}
       />
     );

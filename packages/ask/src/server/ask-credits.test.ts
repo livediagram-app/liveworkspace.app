@@ -53,17 +53,41 @@ describe('who pays for a built-in question (share roles)', () => {
     for (const level of ['edit', 'participate']) {
       const { door } = doorOf(grantOf(level));
       expect(await askPayer(door, ASKER, 'doc_1')).toEqual({
-        scope: `p:${OWNER}`,
+        scope: `t:my_${OWNER}`,
         theirs: false,
         others: 'doc_1',
       });
     }
     const { door } = doorOf(grantOf('edit'));
     expect(await askPayer(door, OWNER, 'doc_1')).toEqual({
-      scope: `p:${OWNER}`,
+      scope: `t:my_${OWNER}`,
       theirs: true,
       others: null,
     });
+  });
+
+  it('knows the asker’s own space and any they are in as theirs, in both forms, and not one they were taken out of', async () => {
+    const SPACE = `my_${OWNER}`;
+    const spaces: [string, string | null, string[], boolean][] = [
+      [OWNER, null, [], true],
+      [OWNER, SPACE, [SPACE], true],
+      [ASKER, SPACE, [`my_${ASKER}`, SPACE], true],
+      [ASKER, SPACE, [`my_${ASKER}`], false],
+      // Whoever it was made for, out of it now: only a link lets them in.
+      [OWNER, SPACE, ['space_new'], false],
+    ];
+    for (const [asker, team, teams, theirs] of spaces) {
+      const { door } = doorOf(grantOf('edit', { team }), { teams });
+      expect(await askPayer(door, asker, 'doc_1')).toMatchObject({
+        theirs,
+        others: theirs ? null : 'doc_1',
+      });
+    }
+  });
+
+  it('has nobody pay for a guest’s, once their space has a name', async () => {
+    const { door } = doorOf(grantOf('edit', { owner: 'guest_g', team: 'my_guest_g' }));
+    expect(await askPayer(door, ASKER, 'doc_1')).toBeNull();
   });
 
   it('lends a Viewer nothing: their own month pays', async () => {
@@ -112,7 +136,7 @@ describe('the spend', () => {
   it('spends one credit from the payer and goes ahead', async () => {
     const { door, spend, byOthers } = doorOf(grantOf('edit'));
     expect(await chargeAsk(door, OWNER, 'doc_1', NOW)).toBeNull();
-    expect(spend).toHaveBeenCalledWith(`p:${OWNER}`, 'aiCredits', 1);
+    expect(spend).toHaveBeenCalledWith(`t:my_${OWNER}`, 'aiCredits', 1);
     expect(byOthers).not.toHaveBeenCalled();
   });
 
@@ -148,12 +172,12 @@ describe('the spend', () => {
       status: 429,
       error: 'ai_credits_used',
       message: ASK_CREDITS_WORDS.used,
-      more: { limit: 'aiCreditsPerMonth', owner: `p:${OWNER}`, used: 50, max: 50 },
+      more: { limit: 'aiCreditsPerMonth', owner: `t:my_${OWNER}`, used: 50, max: 50 },
     });
     const theirs = doorOf(grantOf('participate'));
     theirs.spend.mockResolvedValue({ ...used, limit: null });
     expect(await chargeAsk(theirs.door, ASKER, 'doc_1', NOW)).toMatchObject({
-      more: { limit: 'aiCreditsPerMonth', owner: `p:${OWNER}` },
+      more: { limit: 'aiCreditsPerMonth', owner: `t:my_${OWNER}` },
     });
     expect((await chargeAsk(theirs.door, ASKER, 'doc_1', NOW))!.more).not.toHaveProperty('used');
     const unlimited = doorOf(grantOf('edit'));

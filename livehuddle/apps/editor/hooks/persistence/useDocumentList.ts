@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import type { Item } from '@liveworkspace/index-client';
 import type { DocumentListItem } from '@/lib/api-client';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
+import { listedSpaceId } from '@liveworkspace/ui/own-space';
 
 // One page: the pickers show the most recent few, and search filters what is here.
 const DOCUMENT_LIST_LIMIT = 100;
@@ -23,6 +24,8 @@ function documentListItem(item: Item): DocumentListItem {
     savedAt: item.updatedAt,
     shareCode: item.sharedVia,
     ownerId: item.ownerId,
+    // Its space, so a shared tab is offered only where it may go (lib/add-to-*-targets.ts).
+    teamId: listedSpaceId(item),
     createdAt: item.createdAt,
   };
 }

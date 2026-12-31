@@ -710,6 +710,27 @@ describe('the marks', () => {
       expect(objectWakes).toBe(0);
     });
 
+    // own-space.md "Nobody owns it": whoever a space was made for is asked about once it is a space like any other.
+    it('asks about the space made for somebody once it is theirs as any admin’s, and leaves it out when they are not in it', async () => {
+      h.index.flags.clear();
+      h.index.flags.set('my_user_cy', true);
+      const signedIn = async (spaces: Record<string, unknown>[]) =>
+        call('/api/drive/marks', { bearer: await token('user_cy', { teams: spaces }) });
+      const own = { id: 'my_user_cy', name: 'Cy’s Space', role: 'admin', own: true };
+      h.index.admins.set('my_user_cy', new Set(['user_bo']));
+      h.index.members.set('my_user_cy', new Set(['user_cy']));
+      const demoted = await (await signedIn([own])).text();
+      expect(demoted).not.toContain('Secret plan');
+      expect(asked).toEqual(['user_cy my_user_cy']);
+      // Taken out of it: their own is another, and the one made for them isn't even looked at.
+      asked.length = 0;
+      objectWakes = 0;
+      const elsewhere = { ...own, id: 'space_new' };
+      expect(await (await signedIn([elsewhere])).json()).toEqual({ spaces: [] });
+      expect(asked).toEqual([]);
+      expect(objectWakes).toBe(0);
+    });
+
     it('asks nothing of anyone with no synced space, nor of My Work’s owner', async () => {
       h.index.flags.clear();
       expect(await (await marks()).json()).toEqual({ spaces: [] });

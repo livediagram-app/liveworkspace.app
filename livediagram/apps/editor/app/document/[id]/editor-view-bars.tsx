@@ -38,6 +38,8 @@ export function editorViewHeader(
   ctx: EditorContextValue,
   view: {
     isOffline: boolean;
+    // Someone else is in its space.
+    shared: boolean;
     onTakeOffline: (() => void) | undefined;
     visibilityActions: VisibilityActions | undefined;
     headerCommunity: ReturnType<typeof documentIsPublic>;
@@ -80,7 +82,7 @@ export function editorViewHeader(
         shareable={documentShareable}
         // The Share button's words wear who can see the document; hovering it shows the legend.
         visibility={{
-          team: !!ctx.documentTeamId,
+          team: view.shared,
           offline: view.isOffline,
           community: !!view.headerCommunity,
         }}

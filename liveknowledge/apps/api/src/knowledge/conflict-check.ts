@@ -4,6 +4,7 @@
 // outside any transaction, on the team's own key or, with none, on built-in AI (search-and-ask.md "Built-in AI").
 // Bounds (the package's, checked by `conflictCheckRefusal`): once a page per 10 minutes, 50 a knowledgebase a day on
 // a key and 20 on built-in AI, 5 passages looked up, 5 pairs asked about, one call.
+import { isGuestSpace } from '@liveworkspace/api-schema/own-space';
 import { spendBuiltInCredit } from './ai-credits';
 import type { ItemSql } from '@liveworkspace/index-app';
 import {
@@ -149,7 +150,8 @@ export async function runConflictCheck(
   // A team's knowledgebase whose admins, or whose organisation's, turned AI off (liveworkspace/docs/specs/003-accounts/
   // ai-keys.md "No AI for a team or an organisation"): no passage goes to a model. Asked with the team alone, as no
   // person's request is behind a check; an answer that does not come counts as off.
-  if (meta.teamId && (await teamAiOff(env, meta.teamId))) {
+  // A guest's space has no admins to turn it off, and accounts no record to ask of.
+  if (meta.teamId && !isGuestSpace(meta.teamId) && (await teamAiOff(env, meta.teamId))) {
     console.info('[knowledge] conflict check skipped', { documentId, tab, reason: 'ai-off' });
     return null;
   }

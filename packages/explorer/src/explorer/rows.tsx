@@ -4,6 +4,7 @@
 // FolderCard). Rows are memoised on their item: the overlay hands a new object only to the item that
 // changed, and the context's callbacks are stable, so a rename or a star re-renders one row, not the list.
 
+import { ownSpaceName, spacesHere } from '@liveworkspace/ui/own-space';
 import { memo, useCallback, useMemo, type ReactNode } from 'react';
 import type { App, Folder, FolderPreview } from '@liveworkspace/index-client';
 import type { ShownItem } from '../data/overlay';
@@ -24,7 +25,6 @@ import { useExtras } from './extras';
 import { usePersonName } from '../data/usePeople';
 import { DefaultFolderMarker } from '../defaults/DefaultFolderMarker';
 import { folderCountLabel } from '../words';
-import { SIDEBAR_LABELS } from '../views';
 import { SPACE_TAB_LABELS } from './space-tabs/space';
 
 // Every list row is this tall, so a long list can be windowed by arithmetic.
@@ -64,8 +64,10 @@ export function ownerLabel(
   ownerName?: string | null,
 ): string {
   if (item.teamId) return teamName(item.teamId) ?? 'Team';
-  if (item.sharedVia || (viewerId && item.ownerId !== viewerId))
-    return ownerName || 'Shared with you';
+  if (item.sharedVia) return ownerName || 'Shared with you';
+  // Made by someone else in the reader's own space.
+  if (viewerId && item.ownerId !== viewerId)
+    return ownerName || (spacesHere().own?.converted ? ownSpaceName() : 'Shared with you');
   return 'You';
 }
 
@@ -80,7 +82,8 @@ export function useOwnerLabel(item: ShownItem, enabled: boolean): string {
 }
 
 export function useItemBits(item: ShownItem) {
-  const { folders, navigate, actions, setRenamingId, itemHref, teamName } = useExplorer();
+  const { folders, navigate, actions, setRenamingId, itemHref, teamName, spaceName } =
+    useExplorer();
   const folder = item.folderId ? folders.byId.get(item.folderId) : undefined;
   // Where the item lives, for the location chip (livediagram's rowLocation): its folder, its team's library for a
   // team item in no folder, My Work for one of yours in none; nothing for an item reached through a link, which
@@ -90,14 +93,14 @@ export function useItemBits(item: ShownItem) {
   const placeLabel = item.sharedVia
     ? null
     : archived
-      ? `${item.teamId ? (teamName(item.teamId) ?? 'Team') : SIDEBAR_LABELS.myWork}${ARCHIVE_TAIL}`
+      ? `${item.teamId ? (teamName(item.teamId) ?? 'Team') : spaceName(null)}${ARCHIVE_TAIL}`
       : folder
         ? folder.name
         : item.folderId
           ? null
           : item.teamId
             ? teamName(item.teamId)
-            : SIDEBAR_LABELS.myWork;
+            : spaceName(null);
   const placeTeam = item.teamId;
   const placeFolderId = folder?.id ?? null;
   const open = useCallback(() => {

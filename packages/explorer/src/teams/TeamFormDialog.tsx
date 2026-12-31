@@ -105,7 +105,7 @@ export function TeamFormDialog({
   const forOrganisation = offersOrganisation && addToOrganisationFirst && addToOrganisation;
   const Word = word === 'space' ? 'Space' : 'Team';
   const title =
-    mode === 'create' ? (forOrganisation ? 'New Organisation' : `New ${Word}`) : 'Edit Team';
+    mode === 'create' ? (forOrganisation ? 'New Organisation' : `New ${Word}`) : `Edit ${Word}`;
   const unchanged =
     mode === 'edit' &&
     name.trim() === (initial?.name ?? '') &&
@@ -155,7 +155,9 @@ export function TeamFormDialog({
                 : forOrganisation
                   ? 'Your company’s teams in one place, starting with this one.'
                   : 'One home for your work, in every app.'
-              : 'Saved for the whole team, in every app.'
+              : word === 'space'
+                ? 'Everyone in the space sees this name, in every app.'
+                : 'Saved for the whole team, in every app.'
           }
           help={<ExplorerHelp article="teams" />}
           onClose={onClose}

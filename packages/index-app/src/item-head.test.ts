@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createItemHeadSync, itemHeadOf, type ItemHead } from './item-head';
+import { createItemHeadSync, itemHeadOf, sameItemPlace, type ItemHead } from './item-head';
 
 function memoryStore(initial: ItemHead | null) {
   let stored = initial;
@@ -107,5 +107,55 @@ describe('createItemHeadSync', () => {
     fail = false;
     await sync.sync({ owner: 'user_u', team: null });
     expect(m.stored).toEqual({ ownerId: 'user_u', teamId: null });
+  });
+});
+
+// own-space.md: a person's own space is named by no team, then by `my_<owner>` once they are converted.
+describe('a person’s own space, by either name', () => {
+  const NAMED: ItemHead = { ownerId: 'user_ada', teamId: 'my_user_ada' };
+
+  it('takes its name, and a grant signed before that never takes it off again', async () => {
+    const m = memoryStore({ ownerId: 'user_ada', teamId: null });
+    const sync = createItemHeadSync(m.store);
+    expect(await sync.sync({ owner: 'user_ada', team: 'my_user_ada' })).toEqual(NAMED);
+    expect(await sync.sync({ owner: 'user_ada', team: null })).toBeNull();
+    expect(m.stored).toEqual(NAMED);
+    // Nor the first grant after the item wakes.
+    const woken = createItemHeadSync(m.store);
+    expect(await woken.sync({ owner: 'user_ada', team: null })).toBeNull();
+    expect(m.stored).toEqual(NAMED);
+    expect(m.counts.writes).toBe(1);
+  });
+
+  it('is the same for a guest’s', async () => {
+    const m = memoryStore({ ownerId: 'guest_g', teamId: 'my_guest_g' });
+    expect(await createItemHeadSync(m.store).sync({ owner: 'guest_g', team: null })).toBeNull();
+    // Signing up is a new owner, whose space it is in from then on.
+    await createItemHeadSync(m.store).sync({ owner: 'user_ada', team: 'my_user_ada' });
+    expect(m.stored).toEqual(NAMED);
+  });
+
+  it('still takes a real move out of it, into it, and to a new own space', async () => {
+    const m = memoryStore(NAMED);
+    const sync = createItemHeadSync(m.store);
+    await sync.sync({ owner: 'user_ada', team: 'team_1' });
+    expect(m.stored?.teamId).toBe('team_1');
+    await sync.sync({ owner: 'user_ada', team: 'my_user_ada' });
+    expect(m.stored).toEqual(NAMED);
+    await sync.sync({ owner: 'user_ada', team: 'space_new' });
+    expect(m.stored?.teamId).toBe('space_new');
+    await sync.sync({ owner: 'user_bea', team: null });
+    expect(m.stored).toEqual({ ownerId: 'user_bea', teamId: null });
+  });
+
+  it('is another place under another owner, or in somebody else’s own space', () => {
+    expect(sameItemPlace(NAMED, { ownerId: 'user_ada', teamId: null })).toBe(true);
+    expect(sameItemPlace(NAMED, { ownerId: 'user_bea', teamId: 'my_user_ada' })).toBe(false);
+    expect(
+      sameItemPlace(
+        { ownerId: 'user_bea', teamId: null },
+        { ownerId: 'user_bea', teamId: 'my_user_ada' },
+      ),
+    ).toBe(false);
   });
 });

@@ -25,7 +25,7 @@ import { upsertTab } from '../db/tabs';
 import { recordBlobs } from '../db/photo-blobs';
 import { putComponent } from '../db/components';
 import { readDesignFile } from '../design-room/design-file';
-import { ACCOUNTS_ENV, fakeAccounts } from '../test-accounts';
+import { ACCOUNTS_ENV } from '../test-accounts';
 import { sqliteD1 } from '../test-sqlite-d1';
 import { handleInternalItems } from './internal-items';
 
@@ -212,20 +212,21 @@ describe('POST /api/internal/items/import', () => {
       expect(requestGrant).toHaveBeenLastCalledWith(expect.anything(), caller, 'A', null);
     });
 
-    it("asks as the owner with the teams accounts has them in now, so a team design's files come too", async () => {
+    it('asks as somebody in every space accounts has them in now, their own included, so their files come too', async () => {
       const { refsOf } = await photoFile(ACCOUNTS_ENV);
-      const accounts = fakeAccounts();
-      vi.stubGlobal('fetch', accounts.fetch);
-      const ada = { id: 'm1', userId: OWNER, email: 'a@x.test', name: 'Ada', color: null };
-      accounts.teamPeople.set('team_1', [{ ...ada, role: 'member', status: 'joined' }]);
-      // As the index answers a team's design: only to someone named as in the team.
+      const teams = [
+        { id: 'my_user_ada', name: 'Ada’s Space', role: 'admin', own: true },
+        { id: 'team_1', name: 'Crew', role: 'member' },
+      ];
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({ teams }));
+      // As the index answers a space's design: only to someone named as in the space.
       requestGrant.mockImplementation(async (_env, caller: { teams: string[] }) =>
         caller.teams.includes('team_1')
           ? { ok: true, grant: { level: 'edit', tabId: null } }
           : { ok: false, status: 404, error: 'not_found' },
       );
       expect(await refsOf()).toHaveLength(1);
-      vi.unstubAllGlobals();
+      expect(requestGrant.mock.lastCall![1]).toMatchObject({ teams: ['my_user_ada', 'team_1'] });
     });
 
     it('lands without them when its owner may not, or the index cannot say', async () => {

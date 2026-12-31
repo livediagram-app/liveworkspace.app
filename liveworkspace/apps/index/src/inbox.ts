@@ -29,7 +29,7 @@ import {
   type InboxResponse,
   inboxRowKeys,
 } from '@liveworkspace/index-client';
-import { scopesOf, type Person } from './auth';
+import { ownSpaceOf, scopesOf, spacesIn, type Person } from './auth';
 import type { Env } from './env';
 import { INBOX_LIMIT_DEFAULT } from './config';
 import { parseLimit } from './codec';
@@ -349,7 +349,7 @@ export async function handleInbox(ctx: PersonContext): Promise<Response> {
   const notices = noticesQuery(person.id, now, reach.clause, reach.args);
   const invites = invitesQuery(person.id, now, reach.clause, reach.args);
   // Open courses asked of me (courses.ts): by my id or one of my teams, an item I reach or one of my organisation.
-  const courses = coursesQuery(person.id, person.teams, app, limit, reach.clause, reach.args);
+  const courses = coursesQuery(person.id, spacesIn(person), app, limit, reach.clause, reach.args);
   // Sign-offs waiting on me as their signer (courses.ts), on the same reach.
   const signOffs = signOffsQuery(person.id, app, limit, reach.clause, reach.args);
   const cardNotices = cardNoticesQuery(person.id, now, reach.clause, reach.args);
@@ -505,14 +505,22 @@ export async function handleInbox(ctx: PersonContext): Promise<Response> {
   if (markRes && readRes) {
     answer.read = inboxReadOf(markRes.results, readRes.results, inboxRowKeys(answer));
   }
-  await nameMyWorks(env, person, answer);
+  await nameSpaces(env, person, answer);
   return json(answer);
 }
 
-/** Names the space of each row on an item in someone else's My Work the reader was added to (my-work.ts), which the
- *  queries leave as no team's: without it, it would read as the reader's own. One read by id, and only for someone in
- *  such a My Work. */
-async function nameMyWorks(env: Env, person: Person, answer: InboxResponse): Promise<void> {
+/** Names the space of each row as its reader does (my-work.ts spaceSeenBy): none for an item in their own, and for one
+ *  in someone else's still in the old form, which the queries leave as no team's, that space: without it, it would read
+ *  as the reader's own. One read by id, and only for someone in such a space. */
+async function nameSpaces(env: Env, person: Person, answer: InboxResponse): Promise<void> {
+  const own = ownSpaceOf(person);
+  for (const list of Object.values(answer)) {
+    if (!Array.isArray(list)) continue;
+    for (const row of list as { itemTeamId?: string | null; teamId?: string | null }[]) {
+      if (row.itemTeamId === own) row.itemTeamId = null;
+      if (row.teamId === own) row.teamId = null;
+    }
+  }
   if (!person.teams.some((id) => myWorkOwner(id) !== null)) return;
   const rows = Object.values(answer).flatMap((list) =>
     Array.isArray(list)

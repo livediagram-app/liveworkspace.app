@@ -2,13 +2,13 @@
 // one the Library already copies a team item's pictures into. The service treats it as any owner; each app's api
 // decides who acts for it from the caller's teams, by these rules, so the apps can't drift.
 
-import { myWorkId, myWorkOwner } from '@liveworkspace/api-schema/my-work';
+import { itemSpaceId, myWorkId } from '@liveworkspace/api-schema/my-work';
 
 /** The index's grant on the item an upload is for, as far as this needs it. */
 export type UploadItemGrantLike = {
   level: 'view' | 'participate' | 'edit';
   team: string | null;
-  /** Whose item it is, where no team's: its My Work's owner. */
+  /** Whose item it is: where it names no team, it is in that person's own space. */
   owner?: string | null;
   trashed?: boolean;
 };
@@ -27,34 +27,45 @@ export function teamOfGalleryOwner(owner: string | null | undefined): string | n
   return id === '' ? null : id;
 }
 
-/** A team as the caller's token (or accounts) names it. */
-export type GalleryTeamClaim = { id: string; name?: string | null; role?: string | null };
+/** A team as the caller's token (or accounts) names it; `own`: the caller's own space. */
+export type GalleryTeamClaim = {
+  id: string;
+  name?: string | null;
+  role?: string | null;
+  own?: true;
+};
 
 /** A team gallery the caller may act for: theirs to see, upload to and place from; `admin` also deletes. */
-export type GalleryTeam = { id: string; name: string; admin: boolean };
+export type GalleryTeam = { id: string; name: string; admin: boolean; own?: true };
 
-/** The caller's hold on `teamId`'s gallery, or null when they are not in the team. */
+/** The caller's hold on `teamId`'s gallery, or null when they are not in the team. A person's own space is a space like
+ *  any other here. While it is not converted, the media service still keeps its gallery as that person's alone and shows
+ *  it to nobody else (media.md "A person's own space"), so nothing about it is refused here. */
 export function galleryTeamIn(
   teams: readonly GalleryTeamClaim[] | null | undefined,
   teamId: string | null | undefined,
 ): GalleryTeam | null {
-  // Someone's My Work is no team: its owner's gallery is theirs, whoever they add (media.md "A shared My Work").
-  if (!teamId || myWorkOwner(teamId)) return null;
+  if (!teamId) return null;
   const team = (teams ?? []).find((t) => t.id === teamId);
   if (!team) return null;
-  return { id: team.id, name: team.name ?? '', admin: team.role === 'admin' };
+  return {
+    id: team.id,
+    name: team.name ?? '',
+    admin: team.role === 'admin',
+    ...(team.own ? { own: true as const } : {}),
+  };
 }
 
 /** The caller's teams, read for one team in question (`need`): the token's claim, and accounts' answer when the
  *  claim lacks it (a team joined since the token was minted). */
 export type GalleryTeamsReader = (need: string) => Promise<readonly GalleryTeamClaim[]>;
 
-/** `shared`: the gallery is the owner's of a shared My Work the uploader is in. They add to it and never see it, so a
- *  bare hash is never looked up in it for them. */
+/** `shared`: the item is in the own space of someone not converted yet, and the uploader was added to it. They add to
+ *  its gallery and never see it, so a bare hash is never looked up in it for them. */
 export type GalleryOf = { owner: string; team: GalleryTeam | null; shared?: true };
 
 /** The gallery a request names: `?team=<id>` (that team's, for a member; `null`, answered 404, for anyone else), or
- *  the caller's own (`own`). */
+ *  the caller's own (`own`, their bare media owner: the service knows which space is theirs). */
 export async function requestGalleryOf({
   own,
   team,
@@ -73,8 +84,10 @@ export async function requestGalleryOf({
  * The gallery an upload goes to (media.md "Team galleries", "Which gallery an upload goes to"):
  * - `?team=<id>` (the Explorer's team Gallery): that team's, for a member; `null` (refused, 404) for anyone else.
  * - else, for an item of a team the caller is in and may add to (a grant of edit or participate, not in the Trash):
- *   the team's, so a picture added to a team's document is the team's.
- * - else, for an item in someone else's My Work the caller was added to, that owner's: their My Work pays for it.
+ *   the team's, so a picture added to a team's document is the team's. In the caller's own space it is that space's
+ *   too, and `team` is null: their own is no team to them.
+ * - else, for an item that names no team and is someone else's whose own space the caller is in (`my_<owner>`), that
+ *   space's, which pays for it.
  * - else the caller's own (`own`).
  * `teams` is read only when a team is in question, so a person's own upload costs no lookup.
  */
@@ -96,11 +109,12 @@ export async function uploadGalleryOf({
     if (!grant.owner || grant.owner === own) return { owner: own, team: null };
     const space = myWorkId(grant.owner);
     return (await teams(space)).some((t) => t.id === space)
-      ? { owner: grant.owner, team: null, shared: true }
+      ? { owner: teamGalleryOwner(space), team: null, shared: true }
       : { owner: own, team: null };
   }
   const held = galleryTeamIn(await teams(grant.team), grant.team);
-  return held ? { owner: teamGalleryOwner(held.id), team: held } : { owner: own, team: null };
+  if (!held) return { owner: own, team: null };
+  return { owner: teamGalleryOwner(held.id), team: held.own ? null : held };
 }
 
 /** Whether a caller may read a team gallery's picture directly (a member), as an owner reads their own. */
@@ -113,8 +127,9 @@ export async function readsTeamPicture(
 }
 
 /**
- * Whether a caller may read `imageOwner`'s picture through one of their items: someone in their My Work, on an item
- * there they may edit. It serves a picture they just added, before the item's room has it placed; an editor of the
+ * Whether a caller may read a picture only `imageOwner` sees when browsing (their gallery before their space was
+ * converted, or a picture that came from it: the service names the person as its owner) through an item in that person's
+ * own space: someone in the space, on an item there they may edit, whichever way the item names it. It serves a picture they just added, before the item's room has it placed; an editor of the
  * item could place it there anyway. `teams` is their token's claim alone, so a visitor's read asks accounts nothing.
  */
 export async function readsMyWorkPicture(
@@ -126,11 +141,13 @@ export async function readsMyWorkPicture(
   const space = myWorkId(imageOwner);
   if (!(teams ?? []).some((t) => t.id === space)) return false;
   const grant = await item();
-  return grant?.level === 'edit' && !grant.team && !grant.trashed && grant.owner === imageOwner;
+  if (grant?.level !== 'edit' || grant.trashed) return false;
+  return (grant.team ?? itemSpaceId({ ownerId: grant.owner })) === space;
 }
 
 /** The team gallery an image picker shows first on a team's item (media.md "Team galleries", "In the editors"):
- *  the item's team's pictures, for a member, read with `list`; null on anyone else's item, or for anyone else. */
+ *  the item's team's pictures, for a member, read with `list`; null on anyone else's item, for anyone else, and in the
+ *  caller's own space, whose pictures the picker's own list already is. */
 export async function pickerTeamGallery<Image>({
   item,
   teams,
@@ -143,7 +160,7 @@ export async function pickerTeamGallery<Image>({
   const grant = await item();
   if (!grant?.team || grant.trashed) return null;
   const held = galleryTeamIn(await teams(grant.team), grant.team);
-  if (!held) return null;
+  if (!held || held.own) return null;
   const images = await list(teamGalleryOwner(held.id));
   return images ? { id: held.id, name: held.name, images } : null;
 }

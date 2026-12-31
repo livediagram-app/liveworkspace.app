@@ -13,6 +13,7 @@ import { inFolderView, isMyWork, type FilesCountNote, type SpaceTab } from './sp
 import { useExplorer } from '../context';
 import { OpenSpaceMark, SpaceTitle } from './SpaceTitle';
 import { SpaceTabs } from './SpaceTabs';
+import { TONES } from './tones';
 import {
   dashboardViewOf,
   useAssetKinds,
@@ -21,14 +22,8 @@ import {
   useSpaceTabNav,
 } from './hooks';
 import { useOwnUsage } from './own-usage';
+import { useOwnPeople } from './own-people';
 import { useTeams } from '../../teams/context';
-
-export const TONES = {
-  sky: 'bg-sky-50 text-sky-700 ring-sky-200 dark:bg-sky-400/10 dark:text-sky-300 dark:ring-sky-400/25',
-  teal: 'bg-teal-50 text-teal-700 ring-teal-200 dark:bg-teal-400/10 dark:text-teal-300 dark:ring-teal-400/25',
-  brand:
-    'bg-gradient-to-br from-brand-500 to-brand-700 text-white ring-transparent text-xl font-bold max-sm:text-lg',
-} as const;
 
 export function SpaceHead({
   space,
@@ -58,9 +53,10 @@ export function SpaceHead({
   // My Work's Usage after its Trash, while usage can be shown (own-usage.ts), and while it is the open tab.
   const usage = useOwnUsage();
   const ownUsage = isMyWork(space) && ((usage !== null && usage !== 'loading') || tab === 'usage');
-  // My Work's People for its signed-in owner, where the host can share it (accounts.md "Sharing My Work").
-  const { host: teams, myTeams } = useTeams();
-  const ownPeople = isMyWork(space) && Boolean(teams?.shareMyWork);
+  // My Work's People for its signed-in owner, where the host can share it (accounts.md "Sharing My Work"), and for a
+  // guest, who is asked for an account there before anyone is added (own-space.md "Guests").
+  const { myTeams } = useTeams();
+  const ownPeople = useOwnPeople() && isMyWork(space);
   const shared = myTeams?.myWork;
   const disc = (
     <span

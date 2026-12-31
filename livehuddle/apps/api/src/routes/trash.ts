@@ -1,5 +1,6 @@
 // The Trash (own and every joined team's), for API clients (index-adapters.ts).
 
+import { ownSpaceIdOf } from '@liveworkspace/api-schema/own-space';
 import { trashPurgeDueAt, type TrashedDocument } from '@livehuddle/api-schema';
 import { LIST_LIMIT_MAX, emptyWholeTrash } from '@liveworkspace/index-client';
 import { INDEX_APP } from '../index-service';
@@ -24,7 +25,9 @@ export async function handleTrash(ctx: RouteContext): Promise<Response> {
   if (client instanceof Response) return client;
   const names = new Map((ctx.teams ?? []).map((t) => [t.id, t.name]));
   // A team the caller has not joined reads as missing, as it always has.
-  const team = isEmpty ? url.searchParams.get('team') : null;
+  const asked = isEmpty ? url.searchParams.get('team') : null;
+  // Their own space is the one emptied when none is named.
+  const team = asked === 'personal' || asked === ownSpaceIdOf(owner, ctx.teams) ? null : asked;
   if (team !== null && !names.has(team)) return notFound();
   try {
     if (isEmpty) {

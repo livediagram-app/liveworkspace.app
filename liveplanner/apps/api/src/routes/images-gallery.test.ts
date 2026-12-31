@@ -179,6 +179,17 @@ describe("the person's own gallery", () => {
     expect(await listIds(res)).toEqual([mine]);
   });
 
+  it('answers an upload to it with the name their own space has', async () => {
+    const own: TeamClaim = { id: 'my_user_ada', name: 'Ada’s Space', role: 'admin', own: true };
+    const uploadedBy = async (path: string, teams: TeamClaim[]) =>
+      (await upload(path, 'user_ada', teams)).json<{ own?: unknown; team?: unknown }>();
+    const mine = await uploadedBy('/api/images', [own]);
+    expect(mine.own).toEqual({ id: 'my_user_ada', name: 'Ada’s Space' });
+    expect(mine.team).toBeUndefined();
+    expect(await uploadedBy('/api/images', [])).not.toHaveProperty('own');
+    expect(await uploadedBy('/api/images?team=t1', [own, ...ADMIN])).not.toHaveProperty('own');
+  });
+
   it("names the plans that use each picture in one lookup, the caller's own items alone", async () => {
     const a = await uploadedId('/api/images', 'user_ada');
     const b = await uploadedId('/api/images', 'user_ada');

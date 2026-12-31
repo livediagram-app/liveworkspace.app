@@ -19,16 +19,16 @@ Scope, by file:
 
 ## Domain and naming
 
-| Term          | Identifier                                                                        | Meaning                                                     |
-| ------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Team          | `team` row, id a UUID                                                             | Name ≤ 80, organisation ≤ 80 or null; `deletedAt` once gone |
-| Member row    | `team_member`, id a UUID                                                          | Doubles as the invitation; deleted only by `sweepExpired`   |
-| Status        | `invited` → `joined` / `declined` (expired: `declined` + `expiredAt`) / `removed` | One row's life                                              |
-| Role          | `admin`, `member`                                                                 |                                                             |
-| Rev           | `team_seq.value`, bumped before every write                                       | The change feed's order                                     |
-| Decline token | `<member id>.<32 random bytes base64url>`                                         | Only the secret's SHA-256 kept, up to 4 per row             |
-| Join link     | `<BASE_URL>/join?token=<HMAC(team-join-link:<team>:<nonce>)>`                     | One per team, a week                                        |
-| Claim         | `TeamClaim { id, name, role }`                                                    | Every joined team, in each access token                     |
+| Term          | Identifier                                                                        | Meaning                                                        |
+| ------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Team          | `team` row, id a UUID                                                             | Name ≤ 80, organisation ≤ 80 or null; `deletedAt` once gone    |
+| Member row    | `team_member`, id a UUID                                                          | Doubles as the invitation; deleted only by `sweepExpired`      |
+| Status        | `invited` → `joined` / `declined` (expired: `declined` + `expiredAt`) / `removed` | One row's life                                                 |
+| Role          | `admin`, `member`                                                                 |                                                                |
+| Rev           | `team_seq.value`, bumped before every write                                       | The change feed's order                                        |
+| Decline token | `<member id>.<32 random bytes base64url>`                                         | Only the secret's SHA-256 kept, up to 4 per row                |
+| Join link     | `<BASE_URL>/join?token=<HMAC(team-join-link:<team>:<nonce>)>`                     | One per team, a week                                           |
+| Claim         | `TeamClaim { id, name, role, own? }`                                              | Every joined team, their own space first; in each access token |
 
 ## Behaviour and state
 
@@ -59,7 +59,7 @@ demoting or removing each other at once can't leave none (`409 last_admin` when 
 
 | Route                                                                                   | Who                       | Effect                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | --------------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/account/teams`                                                                | anyone                    | `{ teams: MyTeam[], invitations, organisations, organisationInbox }`: one statement, each team with counts and its first 4 members (admins, then longest standing)                                                                                                                                                                                                                                                                                                                                            |
+| `GET /api/account/teams`                                                                | anyone                    | `{ teams: MyTeam[], own, myWork, invitations, organisations, organisationInbox }`: one statement, each team with counts and its first 4 members (admins, then longest standing)                                                                                                                                                                                                                                                                                                                               |
 | `POST /api/account/teams { name, organisation?, organisationId?, joinOrganisationId? }` | anyone                    | `400 name_required`; `409 team_limit_reached` at 50; `409 organisation_name_taken { organisation }`; `201 MyTeam` (`pendingOrganisation` when it asked to join)                                                                                                                                                                                                                                                                                                                                               |
 | `PATCH /api/account/teams/:id { name?, organisation? }`                                 | admin                     | `404`, `403 admin_only`, `400 name_required`; a rename writes `team_renamed { from }`                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `DELETE /api/account/teams/:id`                                                         | admin                     | the team and open rows go                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
@@ -209,12 +209,26 @@ space-separated (default `''`); `reminder1SentAt`..`reminder3SentAt`, `reminderA
 ## A space's member limit
 
 `teams/space-limit.ts`: `spaceLimit(env, teamId, open)` answers `{ limit: number | null }` or `'unknown'`. With Pro off, 200. With fewer open rows than Free's 5 it answers 5's worth of room without asking. Otherwise it asks the subscription
-service for `t:<teamId>`, or `p:<accountId>` for a `my_<accountId>`, and answers its `spaceMembers`. Every write that adds
+service for `t:<teamId>`, or `p:<accountId>` for a `my_<accountId>` not converted yet, and answers its `spaceMembers`. Every write that adds
 a row carries the limit into its own `WHERE`, so two at once can't both take the last place.
 
-## My Work's membership record
+## A person's own space
 
-`teams/my-work.ts`: `myWorkId(accountId)`, `myWorkOwner(teamId)`, `shareMyWork` (inserts the `team` row `my_<accountId>` and
+`teams/own-space.ts`: an ordinary `team` row marked `madeForPerson` 1, and the pointer `own_space`
+([own-space.md](own-space.md)). `makeSignUpSpace` makes both with the account while the `signups` switch is on;
+`ownSpaceStatements` makes them in a batch, for the job and for someone just removed from theirs (`removeMember`, the same
+write). `IS_OWN(t, person)` is the one test, in SQL, of whether a team is somebody's own, in either form.
+
+- `deleteTeam` and a move to an organisation refuse a marked space (`409 made_for_person`), and `removeMember` refuses
+  somebody leaving their own (`409 own_space`). Its name, logo, roles and removals are any team's.
+- `leaveAllTeams` treats it as any team: deleted when its person is alone in it, else passed on.
+- `teamsClaim` names it first, `own: true`, over and above the 50. `listMyTeams` leaves it out; with `{ own: true }` it
+  answers it alone.
+
+### Before an account is converted
+
+`teams/my-work.ts`, for a My Work with no mark ([Sharing My Work](../accounts.md#sharing-my-work)): `myWorkId(accountId)`,
+`myWorkOwner(teamId)`, `shareMyWork` (inserts the `team` row `my_<accountId>` and
 its owner's `admin`, `joined` row in one batch, once; `accepted: true` or `400 warning_not_accepted`) and `myWorkOf`.
 `updateTeam`, `deleteTeam`, a move to an organisation and a logo refuse one with `my_work_fixed`; `setMemberRole` and
 `removeMember` refuse its owner's row with `owner_of_my_work`. `leaveAllTeams` closes the caller's own rather than handing

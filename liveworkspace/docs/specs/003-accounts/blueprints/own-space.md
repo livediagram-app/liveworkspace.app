@@ -1,0 +1,120 @@
+# Blueprint: a person's own space
+
+What [own-space.md](../own-space.md) needs of each service. "Old form" is a row that names no space and belongs to its
+owner; "new form" is the same row naming `my_<personId>`. Every service reads both until Work Tracker 2079.
+
+## Words
+
+| Word      | Means                                                                                                    |
+| --------- | -------------------------------------------------------------------------------------------------------- |
+| own space | The space a request by a person means when it names none. A pointer, `own_space`, that can change        |
+| `my_<id>` | The space made for that account or guest. An address both forms share: `(owner x, no team)` is in `my_x` |
+| converted | The service holds an `own_spaces` row for the person, so what it writes for them takes the new form      |
+
+**Two ways of naming a space, never mixed up.** A caller speaking of an **item** names the item's space: its team, or
+`my_<owner>` for one with none. A caller speaking of a **person** (AI with no file open, their own gallery) names the
+person, `p:<id>` or the bare account id, and each service reads their pointer. They differ for someone removed from the
+space made for them.
+
+## accounts (migration 0036)
+
+- `team.madeForPerson INTEGER NOT NULL DEFAULT 0`: the mark.
+- `own_space (person_id PRIMARY KEY, space_id, named, renamed_at, name_seen_at, made_at, told_at)`. `named` 0: still
+  "My Space", taking a name when the person gives their first. `told_at` null: the other services haven't all taken it,
+  or a put back has begun.
+- `own_space_switch (name PRIMARY KEY, is_on, changed_at)`: `signups`, `job`, `guests`. No row is off.
+- `own_space_job (person_id PRIMARY KEY, ...)`: one row an account, its step, both counts, its times and its error.
+  `cleared`: its space was made and it was then taken back. The row stays, as it holds the old name.
+
+**The token.** The `teams` claim names the own space among the rest, first, with `own: true`; it is over and above the 50. `POST /api/account/index/teams`, `internal/teams/of` and the API token check answer the same. A space in the claim
+without `own` is any other.
+
+**The lists.** `GET /api/account/teams` leaves the own space out of `teams`, so nothing that reads it shows a file twice,
+and answers it as `own: { id, name, role, memberCount, invitedCount, members, renamed } | null` (null: not converted).
+`renamed` is true until `POST /api/account/own-space/name-seen`. `myWork` goes on answering for tabs opened before.
+
+## The one call
+
+Accounts tells each service with `POST …/internal/own-space`, on the key and binding it already has. The index passes
+it on to media, which accounts has no link to.
+
+```
+{ personId, ownSpaceId, op: 'convert' | 'put_back' | 'count' | 'point' }
+```
+
+| op         | Does                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| `convert`  | Everything in the old form becomes the new form of `my_<personId>`, and the pointer is set              |
+| `put_back` | What `convert` changed and nobody has since goes back, and the pointer goes. Answers `left`: what stays |
+| `count`    | Counts both forms together. Changes nothing                                                             |
+| `point`    | Sets the pointer only: someone has a new own space                                                      |
+
+Each is one D1 batch, so an account is never half converted in a service, and each may be repeated freely. Each service
+keeps `own_spaces (person_id PRIMARY KEY, space_id, converted_at)`.
+
+**Closing and removing.** `ownSpaceLeavingStep` runs before the other leaving steps. While `told_at` is null it converts
+the person in every service, in the job's own order, then sets it. A close goes on without that only when nobody else is in
+the space made for them; a removal from their own space never does. The batch that closes the account checks both again, and
+fails whole if someone joined meanwhile. `POST /api/auth/delete-account/check`, which an app asks before it deletes its own
+part, does the same, and answers `ownSpace: true` for anyone who has one, so the app leaves the files to the index.
+
+**The purge.** `purge-person` carries `ownSpaceOpen: true` while the space made for the person is open. The index then
+converts what is left in the old form, in media too, before it records or deletes anything, and answers `503` when media
+can't. `teamIds` names the space made for them whenever it has closed; the index keeps their `own_spaces` row until then,
+since that row is what files anyone's new work there under the space.
+
+## index (migration 0048)
+
+- `convert` moves live, trashed and archived items and folders together: `p:x` to `t:my_x`, `a:p:x` to `a:t:my_x`, with
+  `team_id`. Never `a:x`. The old values go to `own_space_undo` in the same batch. No `moved` event is written.
+- **Reading.** `scopesOfSpace('my_x')` is both scopes. A person's own scopes are `p:<id>` and their own space's.
+- **Writing.** Every write that can leave a row in the old form ends its batch with `settleOwnSpace`, which gives such a
+  row its owner's own space when they have one. So no new old-form row is ever made for a converted person, whichever
+  route or race made it.
+- **Delegates.** An app acting for an account reaches that account's own space by the pointer, whether or not it named
+  it in `X-Index-Teams`. A removal moves the pointer before it ends access.
+
+## media (migration 0011)
+
+- `images.owner` `x` becomes `team:my_x` (`left:x`, `left:team:my_x`); `library_items` `personal`/`x` becomes
+  `team`/`my_x`. Both get `private_to = x`, and a list or a lookup by hash for anyone else leaves those out.
+- A guest's `guest:<hash>` galleries are not converted.
+- `x` and `team:my_x` are one gallery to picture moves and to a room's picture check.
+
+## subscription (migration 0005)
+
+- `p:x` becomes `t:my_x` in `subscriptions`, `stripe_customers`, `subscription_payers`, `gauge_entries`,
+  `spend_counters`, `item_usage` and `team_requests`; where both exist, counts are added.
+- `p:x` in a request is the person's own space; `t:my_x` is that space, kept under `p:x` until converted. The answer
+  names the owner that was asked for.
+- After the rows, the job sets the Stripe subscription's `metadata.owner`. A webhook naming `p:x` is read as `t:my_x`.
+- `t:my_guest_…` is a guest's: no plan, no meter.
+
+## drive
+
+No change of address: a sync is found by `my_<accountId>`, before and after.
+
+## The apps
+
+- **A file's room keeps the real space**, as the last grant named it. A grant that names none never takes the name off
+  `my_<owner>` again: a grant signed before the conversion must not make someone taken out of that space its owner.
+  Taking the name is no move: no push, count, picture or Community check follows it.
+- **An answer to a person** names no space for a file in their own, its id to anyone else in it, and none to anyone
+  outside `my_<id>`, since that id names a person (`redactItemForReader`). A list of someone's teams leaves their own out.
+- **Who is told of a file** is who accounts says is in its space now. A `my_<id>` accounts has no record of is that person
+  alone. While accounts can't say, nobody is told.
+- **Closing an account** in an app deletes no file there once the claim names an own space: the index does it, as it is
+  told which spaces go.
+
+## The job
+
+In accounts, on its 15-minute cron, under a lease. One account at a time:
+
+1. **make** the space, its admin and its pointer. The person's tokens name it from now on.
+2. **wait** until every token minted before step 1 has run out (15 minutes and a margin), so no request can come from
+   someone whose token doesn't name the space.
+3. **count** in the index and media.
+4. **media**, **index**, **media** again (a picture added between the two), **subscription**.
+5. **count** again and compare. The same: done. Different: `put_back` everywhere, the switch goes off, an error is logged.
+
+A crash at any point leaves the row at its last finished step, and the next run goes on from there.

@@ -51,7 +51,7 @@ export const InviteComposer = forwardRef<
   const canSend = all.length > 0 && bad.length === 0 && !tooMany;
 
   async function send() {
-    if (!host || !canSend || busy) return;
+    if (!canSend || busy) return;
     setBusy(true);
     setRefused([]);
     if (beforeAdding && !(await beforeAdding())) {
@@ -59,6 +59,7 @@ export const InviteComposer = forwardRef<
       field.current?.focus();
       return;
     }
+    if (!host) return setBusy(false);
     const sent: string[] = [];
     const failed: Refusal[] = [];
     for (const address of all) {

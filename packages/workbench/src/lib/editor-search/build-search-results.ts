@@ -9,6 +9,7 @@
 // stops at its cap.
 
 // The palette ranking lives with the icon catalogues, so the api's icon search ranks alike.
+import { ownSpaceName } from '@liveworkspace/ui/own-space';
 import { matches, paletteRank } from '@liveworkspace/icons';
 import type { App } from '@liveworkspace/index-client';
 import type {
@@ -163,7 +164,7 @@ export function buildEditorSearchResults<
   if (folderMatches.length > 0) {
     groups.push({
       key: 'folders',
-      label: 'My Work',
+      label: ownSpaceName(),
       items: folderMatches.map((f): FolderItem => ({
         kind: 'folder',
         id: f.id,

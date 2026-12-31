@@ -68,12 +68,12 @@ describe('diagrams kept in GitHub and Pro', () => {
       id: 'd1',
       name: 'Board',
       reason: 'needs_pro',
-      space: `p:${ANA}`,
+      space: `t:my_${ANA}`,
     });
     expect((await w.save(ANA, 'd1', { id: 'd1-t1', name: 'One', elements: [box('b')] })).ok).toBe(
       true,
     );
-    tiers[`p:${ANA}`] = 'pro';
+    tiers[`t:my_${ANA}`] = 'pro';
     vi.setSystemTime(Date.now() + TIER_RECHECK_MS);
     await w.account(ANA);
     await w.settle();
@@ -85,7 +85,7 @@ describe('diagrams kept in GitHub and Pro', () => {
 
   it('back on Free it unlocks within the hour as it stands, the holder’s edits kept, and locks again with Pro', async () => {
     w = await world(true);
-    tiers[`p:${ANA}`] = 'pro';
+    tiers[`t:my_${ANA}`] = 'pro';
     await w.kept();
     expect((await w.move(ANA, 'd1', 'unlock')).status).toBe(200);
     await w.save(ANA, 'd1', { id: 'd1-t1', name: 'One', elements: [box('b')] });
@@ -93,7 +93,7 @@ describe('diagrams kept in GitHub and Pro', () => {
     await w.pass(REPOSITORY_RECHECK_MS, REPOSITORY_RECHECK_MS / 2);
     expect(stateNow()).toBeNull();
     expect(await w.labels('d1')).toEqual(['b']);
-    tiers[`p:${ANA}`] = 'pro';
+    tiers[`t:my_${ANA}`] = 'pro';
     await w.pass(REPOSITORY_RECHECK_MS, REPOSITORY_RECHECK_MS / 2);
     expect(stateNow()).toBe('locked');
   });
@@ -118,7 +118,7 @@ describe('diagrams kept in GitHub and Pro', () => {
 
   it('it is the team’s tier that counts, never that of whoever connected', async () => {
     w = await world(true);
-    tiers[`p:${ANA}`] = 'pro';
+    tiers[`t:my_${ANA}`] = 'pro';
     w.person(ANA, 'Ana Lima', 'ana');
     w.accounts.memberships.set(ANA, [{ id: 'team-1', name: 'team-1', role: 'member' as const }]);
     await w.create(ANA, 'd1', 'Board', undefined, { teamId: 'team-1' });

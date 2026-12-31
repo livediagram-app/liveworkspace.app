@@ -83,6 +83,10 @@ describe('whether the owner’s tier has calendar feeds', () => {
     const ready = { status: 'ready' as const, me };
     expect(feedsIncludedIn(ready, 'p:user_ada')).toBe(false);
     expect(feedsIncludedIn(ready, 't:team_garden')).toBe(true);
+    // Their own space once it is an ordinary one, however either names it.
+    const own = { ...ready.me.personal, owner: 't:my_user_ada' as const };
+    const converted = { ...ready, me: { ...ready.me, personal: own } };
+    expect(feedsIncludedIn(converted, 'p:user_ada')).toBe(false);
   });
 
   it('guesses nothing while it is not known', () => {

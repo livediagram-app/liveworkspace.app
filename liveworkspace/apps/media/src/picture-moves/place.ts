@@ -6,12 +6,13 @@
 import type { Env } from '../env';
 import { copyPicture } from '../copy-picture';
 import { findBySha, type ImageRow } from '../images';
+import { formsOf, formsOfOwner, type Gallery } from '../own-space/gallery';
 import type { Doc } from './ask';
 import { LEFT_OWNERS, LEFT_PREFIX } from './held';
 
 /** One picture, the gallery its files are in now, and those files. `goes`: nothing outside them uses it and it may leave
  *  its gallery, so it moves rather than being copied. */
-export type Placing = { image: ImageRow; to: string; docs: readonly Doc[]; goes: boolean };
+export type Placing = { image: ImageRow; to: Gallery; docs: readonly Doc[]; goes: boolean };
 
 const docsJson = (docs: readonly Doc[]) => JSON.stringify(docs.map((d) => [d.app, d.document]));
 // Whether the row `r` (its app and document) is one of the files in the JSON list `list`.
@@ -25,7 +26,9 @@ const UNUSED = `NOT EXISTS (SELECT 1 FROM refs r WHERE r.image_id = images.id)
   AND NOT EXISTS (SELECT 1 FROM pending_refs p WHERE p.image_id = images.id)`;
 
 /** Moves those of `placings` that may go as they are, in one batch. Answers the ones left to place one by one: the
- *  gallery already has the bytes, or something else came to use the picture since it was read. */
+ *  gallery already has the bytes, or something else came to use the picture since it was read. One that came from a
+ *  personal gallery is its new gallery's like any other: everyone there sees it. Its old gallery is matched by either
+ *  name, so one converted meanwhile still goes. */
 export async function moveWhole(
   env: Env,
   placings: readonly Placing[],
@@ -37,14 +40,23 @@ export async function moveWhole(
     placings.map(({ image, to, docs }) =>
       db
         .prepare(
-          `UPDATE images SET owner = ?1, arrived_at = ?2
-            WHERE id = ?3 AND owner = ?4
+          `UPDATE images SET owner = ?1, arrived_at = ?2, private_to = NULL
+            WHERE id = ?3 AND owner IN (?4, ?6)
               AND NOT EXISTS (SELECT 1 FROM images held
-                 WHERE held.owner IN (?1, '${LEFT_PREFIX}' || ?1) AND held.sha256 = images.sha256)
+                 WHERE held.owner IN (?7, ?8, '${LEFT_PREFIX}' || ?7, '${LEFT_PREFIX}' || ?8)
+                   AND held.sha256 = images.sha256)
               AND NOT EXISTS (SELECT 1 FROM refs r WHERE r.image_id = images.id AND NOT ${oneOf('r', '?5')})
               AND NOT EXISTS (SELECT 1 FROM pending_refs p WHERE p.image_id = images.id)`,
         )
-        .bind(to, now, image.id, image.owner, docsJson(docs)),
+        .bind(
+          to.into,
+          now,
+          image.id,
+          formsOfOwner(image.owner)[0],
+          docsJson(docs),
+          formsOfOwner(image.owner)[1],
+          ...formsOf(to),
+        ),
     ),
   );
   const rest = placings.filter((_, i) => !results[i]!.meta?.changes);
@@ -84,9 +96,9 @@ async function point(env: Env, image: string, held: string, docs: readonly Doc[]
 async function letGo(env: Env, image: ImageRow, now: number): Promise<void> {
   await env.MEDIA_DB.prepare(
     `UPDATE OR IGNORE images SET owner = '${LEFT_PREFIX}' || owner, left_at = ?1
-      WHERE id = ?2 AND owner = ?3 AND ${UNUSED}`,
+      WHERE id = ?2 AND owner IN (?3, ?4) AND ${UNUSED}`,
   )
-    .bind(now, image.id, image.owner)
+    .bind(now, image.id, ...formsOfOwner(image.owner))
     .run();
 }
 
@@ -99,7 +111,7 @@ export async function placeOne(
   { image, to, docs, goes }: Placing,
   now: number,
 ): Promise<{ copied: boolean } | null> {
-  const there = await findBySha(env, to, image.sha256);
+  const there = await findBySha(env, to, image.sha256, 'any');
   const held =
     there?.id ?? (await copyPicture(env, bucket, image.app, image, to, { maxBytes: null }, now));
   // `full` cannot be: no cap was given. It would mean the same bytes came and went at that moment.

@@ -28,6 +28,7 @@ import {
   buildRemoteSelectionsByElement,
   type RemoteSelection,
 } from '@/lib/presence-rows';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 // Stable empty stand-in for the remote laser map while cursors are hidden,
 // so the memo below doesn't rebuild on every render from a fresh literal.
@@ -120,10 +121,11 @@ export function usePresenceRows(deps: PresenceRowsDeps) {
     () => (ownPicture ? { ...selfParticipant, picture: ownPicture } : selfParticipant),
     [ownPicture, selfParticipant],
   );
+  const sharedSpace = useSharedSpace(documentTeamId);
   const participantsByTab = foldAgentPresence({
     participantsByTab: buildParticipantsByTab({
       documentShareable,
-      documentTeamId,
+      documentTeamId: sharedSpace,
       agentsPresent: liveAgents.length > 0,
       activeId,
       selfParticipant: shownSelf,

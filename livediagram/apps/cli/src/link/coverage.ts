@@ -3,10 +3,14 @@
 // folder path (RL7). A covered folder no library holds leaves its documents unknown (RL6).
 
 import { type LinkFile, folderPathSegments } from '@livediagram/repository-link';
-import { readLibraries, type Libraries, type VerbContext } from '@livediagram/agent-verbs';
+import {
+  ownSpaceName,
+  readLibraries,
+  type Libraries,
+  type VerbContext,
+} from '@livediagram/agent-verbs';
 import type { DocumentSummary, Folder } from '@livediagram/api-schema';
 
-const PERSONAL_SPACE = 'My Work';
 const SHARED_SPACE = 'Shared with me';
 
 export type CoveredDocument = {
@@ -31,8 +35,8 @@ export type Coverage = {
 
 type Space = { name: string; library: string; folders: Folder[]; documents: DocumentSummary[] };
 
-const spacesOf = (libraries: Libraries): Space[] => [
-  { name: PERSONAL_SPACE, library: 'personal', ...libraries.personal },
+const spacesOf = (libraries: Libraries, own: string): Space[] => [
+  { name: own, library: 'personal', ...libraries.personal },
   ...libraries.teams.map((t) => ({
     name: t.name,
     library: t.name,
@@ -73,7 +77,7 @@ export function isCovered(coverage: Coverage, documentId: string): boolean | nul
 
 export async function readCoverage(ctx: VerbContext, link: LinkFile): Promise<Coverage> {
   const libraries = await readLibraries(ctx.api);
-  const spaces = spacesOf(libraries);
+  const spaces = spacesOf(libraries, await ownSpaceName(ctx.api));
   const folderId = link.covers.folder;
   const home =
     folderId === null ? undefined : spaces.find((s) => s.folders.some((f) => f.id === folderId));

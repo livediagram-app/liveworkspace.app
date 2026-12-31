@@ -6,6 +6,7 @@
 // itemPersonId); @liveworkspace/index-app `cardsCollabPush` names them by matching it against the people the plan
 // knows: its owner, the editors it has seen (`known_people`) and everyone who commented on or was mentioned in a card.
 
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import {
   cardsCollabPush,
   type CardsPush,
@@ -194,7 +195,9 @@ export async function cardsPushOf(env: PlanEnv, planId: string): Promise<CardsPu
         // My Work feed"): on a card listed for someone, as plain days only.
         ...(listed ? cardDaysOf(item) : {}),
       },
-      teamId: plan.team_id,
+      // The space made for someone names none, as a plan of theirs never did: a card says the same before and after its
+      // plan's space is named, so the trigger that sends them again (plan-schema.ts) changes nothing at the index.
+      teamId: myWorkOwner(plan.team_id) === null ? plan.team_id : null,
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
       assignees: listed ? inboxAssigneesOf(item, told) : [],

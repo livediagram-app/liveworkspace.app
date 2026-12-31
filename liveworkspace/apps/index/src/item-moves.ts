@@ -4,13 +4,14 @@
 // on its own.
 
 import { accountsPersonTeams, type PersonTeams } from './accounts-access';
-import type { Person } from './auth';
+import { ownSpaceOf, type Person } from './auth';
 import { askNewOrganisation, movedCourseStatements, personalCourseStatement } from './courses';
 import type { Env } from './env';
 import { inTeamNow } from './fresh-teams';
 import { forbidden } from './http';
 import { keepMadeSpaces } from './item-call-sweep';
-import { myWorkId, placeOf } from './my-work';
+
+import type { Place } from './own-spaces';
 import type { ItemRow } from './rows';
 
 /** Whether `person` may move what is in `from` to `to`, each a space as they name it (null: their own My Work): joined
@@ -24,7 +25,7 @@ export async function mayMoveBetween(
   to: string | null,
   personTeams: PersonTeams = accountsPersonTeams(env),
 ): Promise<Response | null> {
-  const spaces = [from, to].filter((s): s is string => s !== null && s !== myWorkId(person.id));
+  const spaces = [from, to].filter((s): s is string => s !== null && s !== ownSpaceOf(person));
   for (const space of spaces)
     if (!(await inTeamNow(env, person, space))) return forbidden('not_team_member');
   if (spaces.length === 0 || person.kind !== 'account' || person.app || person.drive) return null;
@@ -32,19 +33,17 @@ export async function mayMoveBetween(
   return now && spaces.some((s) => !now.has(s)) ? forbidden('not_team_member') : null;
 }
 
-export type Placed = { ownerId: string; teamId: string | null; scope: string };
-
-/** Whose a file or folder is, and where, once `personId` has moved it to `to`. Leaving a team for their own My Work, it
- *  becomes the mover's; into someone else's, that person's (my-work.ts). Out of someone's My Work into a team, it is the
- *  mover's there: its old owner may not be in that team. Between teams it keeps its owner. */
+/** Whose a file or folder is in `place`, once `personId` has moved it there (`toOwn`: into their own space). Into their own,
+ *  it is theirs. Out of or into a space whose rows are still in the old form (own-spaces.ts), which only its owner's can
+ *  be, it is that person's, or the mover's: its old owner may not be where it goes. Between spaces it keeps its maker. */
 export function placedAfterMove(
   personId: string,
   row: Pick<ItemRow, 'owner_id' | 'team_id'>,
-  to: string | null,
-): Placed {
-  const place = placeOf(personId, to);
-  const handed = place.teamId === null || row.team_id === null;
-  return { ...place, ownerId: handed ? place.ownerId : row.owner_id };
+  place: Place,
+  toOwn: boolean,
+): Place {
+  if (place.teamId === null) return place;
+  return { ...place, ownerId: toOwn || row.team_id === null ? personId : row.owner_id };
 }
 
 /** A file's move, as what follows it reads it. */

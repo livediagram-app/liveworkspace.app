@@ -1,4 +1,5 @@
-// A team or organisation change's refusals, in words. Read through ./teams.ts, which sends the changes.
+// A team or organisation change's refusals, in words. Read through ./teams.ts, which sends the changes but uses none of
+// them, so they load with the dialogs and pages that say one, never with the Explorer's first load.
 
 import { ownErrorWords } from '@liveworkspace/ui/error-words';
 
@@ -12,6 +13,9 @@ const MESSAGES: Record<string, string> = {
   my_work_not_shared: 'My Work isn’t shared yet. Accept what sharing it means first.',
   warning_not_accepted: 'My Work isn’t shared yet. Accept what sharing it means first.',
   owner_of_my_work: 'This is their My Work, so they’re always in it, as its admin.',
+  own_space: 'This is your own space, so you can’t leave it.',
+  made_for_person:
+    'This space was made for somebody, so it can’t be deleted or put in an organisation.',
   my_work_fixed: 'That can’t be changed for someone’s My Work.',
   team_limit_reached: 'You can be in up to 50 teams.',
   last_admin: 'A team needs an admin. Make someone else an admin first.',
@@ -28,6 +32,8 @@ const MESSAGES: Record<string, string> = {
   too_many_domains: 'An organisation keeps 20 domains at most.',
   drive_unavailable:
     'Couldn’t stop Google Drive sync just now, so nobody was removed. Try again in a moment.',
+  own_space_unavailable:
+    'Couldn’t get their space ready just now, so nobody was removed. Try again in a moment.',
   role_invalid: 'Choose Member or Admin.',
   email_unverified: 'Sign in with the invited address to answer this.',
   not_found: 'That’s no longer there. It may have changed elsewhere.',
@@ -56,9 +62,6 @@ const MESSAGES: Record<string, string> = {
   too_many_rows: 'Import up to 1,000 people at a time. Split the file and import each part.',
   rows_invalid: 'That file couldn’t be read. Start from the template and try again.',
 };
-
-/** The error New Team answers when the outcome is unknown, the one that offers Refresh. */
-export const TEAM_CREATE_UNCONFIRMED = 'team_create_unconfirmed';
 
 /** A change's refusal, in words. */
 export function teamErrorMessage(error: string): string {

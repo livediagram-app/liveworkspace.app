@@ -6,6 +6,7 @@
 // first opens. Items come from the index's `search` view once the typing pauses, the request before cancelled;
 // folders are read once per opening (the first page); every group shows at most SEARCH_GROUP_MAX.
 
+import { useSpacesHere } from '@liveworkspace/ui/own-space';
 import {
   useCallback,
   useEffect,
@@ -31,7 +32,7 @@ import {
   SettingsGlyphIcon,
   TeamIcon,
 } from '../ui/icons';
-import { DEFAULT_BASE_PATH, explorerPath, teamFilesView } from '../views';
+import { DEFAULT_BASE_PATH, explorerPath, ownSpaceView, teamFilesView } from '../views';
 import type { ItemHref, RenderAppLogo, TeamRef } from '../types';
 import { matchAll, queryWords, SEARCH_GROUP_MAX } from './match';
 import { useBlogSearch } from './useBlogSearch';
@@ -202,6 +203,7 @@ export function SearchPanel({
   const optionId = (index: number) => `${id}-${index}`;
 
   const teamName = useMemo(() => new Map(teams.map((t) => [t.id, t.name])), [teams]);
+  const { own } = useSpacesHere();
   const itemResult = useCallback(
     (item: Item): Result => ({
       key: `item:${item.id}`,
@@ -242,12 +244,15 @@ export function SearchPanel({
       {
         key: 'teams',
         label: 'Teams',
-        results: matchAll(teams, words, (t) => t.name).map((t) => ({
-          key: `team:${t.id}`,
-          label: t.name,
-          icon: <TeamIcon />,
-          href: explorerPath(teamFilesView(t.id), basePath),
-        })),
+        // The reader's own space too, once it has a name of its own.
+        results: matchAll(own?.converted ? [own, ...teams] : teams, words, (t) => t.name).map(
+          (t) => ({
+            key: `team:${t.id}`,
+            label: t.name,
+            icon: <TeamIcon />,
+            href: explorerPath(ownSpaceView(teamFilesView(t.id), own?.id ?? null), basePath),
+          }),
+        ),
       },
       ...(['help', 'settings'] as const).map((group) => ({
         key: group,
@@ -266,7 +271,7 @@ export function SearchPanel({
         })),
       })),
     ],
-    [folders, teams, teamName, entries, basePath],
+    [folders, teams, own, teamName, entries, basePath],
   );
   const groups = useMemo<Group[]>(() => {
     if (words.length === 0) return [];

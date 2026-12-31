@@ -196,7 +196,14 @@ export async function createItemGrant(
   const client = service.clientFor(env, caller);
   if (!client) return respond({ error: 'index_unavailable' }, 503);
   try {
-    const { item, grant } = await client.createItem({ ...create, id: itemId, app: service.app });
+    // `personal` is the caller's own space, as in every list: the one a create that names none lands in.
+    const own = create.teamId === 'personal' ? { teamId: null } : {};
+    const { item, grant } = await client.createItem({
+      ...create,
+      ...own,
+      id: itemId,
+      app: service.app,
+    });
     const claims = await service.verifyGrant(env, grant.grant, itemId);
     return claims ? { grant: itemGrantOf(claims, null, grant.grant), item } : null;
   } catch (err) {

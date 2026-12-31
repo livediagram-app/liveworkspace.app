@@ -15,7 +15,7 @@ import {
   type ItemEvent,
 } from '@liveworkspace/index-client';
 import { ownAccess } from './access';
-import type { Person } from './auth';
+import { ownSpaceOf, type Person } from './auth';
 import { decodeCursor, encodeCursor } from './codec';
 import type { RouteContext } from './context';
 import { badRequest, json, notFound } from './http';
@@ -74,6 +74,15 @@ function parseDetail(text: string | null): Record<string, string | null> | null 
   }
 }
 
+// A move's spaces as the reader names them: their own is none, as in every answer (my-work.ts spaceSeenBy).
+function seenDetail(detail: Record<string, string | null> | null, person: Person) {
+  if (!detail) return null;
+  const own = ownSpaceOf(person);
+  const seen = { ...detail };
+  for (const key of ['teamId', 'fromTeamId']) if (seen[key] === own) seen[key] = null;
+  return seen;
+}
+
 const NO_EXTRAS = { lastOpenedAt: null, hiddenFromRecent: false };
 
 /** GET /items/:id/history?limit=&cursor=: `{events, nextCursor}`; 404 to anyone who doesn't reach it directly. */
@@ -102,7 +111,7 @@ export async function itemHistory(ctx: RouteContext, id: string): Promise<Respon
     .all<EventRow>();
   const more = results.length > limit;
   const page = more ? results.slice(0, limit) : results;
-  const item = toItem(row, access, NO_EXTRAS);
+  const item = toItem(row, access, NO_EXTRAS, person);
   const events: ItemEvent[] = page.map((r) => ({
     id: r.id,
     app: r.app,
@@ -111,7 +120,7 @@ export async function itemHistory(ctx: RouteContext, id: string): Promise<Respon
     actorName: r.actor_name,
     itemId: r.item_id,
     title: r.title,
-    detail: parseDetail(r.detail),
+    detail: seenDetail(parseDetail(r.detail), person),
     occurredAt: r.occurred_at,
     item,
   }));

@@ -81,6 +81,9 @@ interface AuthConfig {
   // An account taking its first name (profiles.ts clearGuestProfileName): the display name a guest's merge gave it
   // while it had none gives way. Left out where there is no database.
   onFirstNamed?: (userId: string) => Promise<void>;
+  // The same moment, once the name is written: a space still called My Space takes it (teams/own-space.ts
+  // nameOwnSpaceStatements reads the name from the database). Left out where there is no database.
+  onNameWritten?: (userId: string) => Promise<void>;
   // Telling the index when a guest signs in (guests.ts). Left out where there is no index, as when
   // generating the schema.
   guestMerge?: Omit<MergeConfig, 'secret'>;
@@ -190,6 +193,14 @@ export function authOptions(config: AuthConfig, database: BetterAuthOptions['dat
                 );
             }
             return { data };
+          },
+          after: async (user, ctx) => {
+            const before = ctx?.context.session?.user;
+            if (config.onNameWritten && before && !before.name?.trim() && user.name?.trim()) {
+              await config
+                .onNameWritten(before.id)
+                .catch((error: unknown) => console.error('[profile] space name failed', error));
+            }
           },
         },
       },

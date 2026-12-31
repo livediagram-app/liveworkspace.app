@@ -68,8 +68,17 @@ describe('openCommunityCode', () => {
   });
 
   it('opens one on its publisher’s own work as before', () => {
-    for (const state of ['listed', 'public', null] as const)
-      expect(openCommunityCode({}, post(state), OWN)).toBe('CODE2345');
+    // By either name of their own space: a file that takes its id keeps its post open.
+    const named = { ownerId: 'user_a', teamId: 'my_user_a' };
+    for (const where of [OWN, named])
+      for (const state of ['listed', 'public', null] as const)
+        expect(openCommunityCode({}, post(state), where)).toBe('CODE2345');
+    // Somebody else's file there, or theirs in another's space, opens by the spaces' rule.
+    for (const where of [
+      { ownerId: 'user_b', teamId: 'my_user_a' },
+      { ownerId: 'user_a', teamId: 'my_user_b' },
+    ])
+      expect(openCommunityCode({}, post('public'), where)).toBeNull();
   });
 
   it('never opens a hidden or withdrawn post, a document that is gone, or with the Community off', () => {

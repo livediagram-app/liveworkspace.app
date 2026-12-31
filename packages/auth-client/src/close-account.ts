@@ -12,7 +12,15 @@ import { accountsFetch, accountsRoute, basicAuthorization, type ClientCredential
 // (a second code replaces the first; a check spends nothing), and the person sees "try again" either way.
 export const CODE_TIMEOUT_MS = 10_000;
 
-export type DeletionCodeCheck = 'ok' | 'invalid_code' | 'too_many_attempts' | 'rate_limited';
+export type DeletionCodeCheck =
+  | 'ok'
+  // Right, and the account has a space of its own: which of its files go is not the app's to say.
+  | 'ok_own_space'
+  | 'invalid_code'
+  | 'too_many_attempts'
+  | 'rate_limited'
+  // Right, but what is in the account's own space couldn't be made its members' just now: nothing may be deleted.
+  | 'own_space_unavailable';
 
 /** What an app's route answers: its status and JSON body. */
 export interface DeletionAnswer {
@@ -81,15 +89,16 @@ export async function checkDeletionCode(
     { token: accessToken, code },
     fetchImpl,
   );
-  if (response.ok) return 'ok';
   if (response.status === 429) return 'rate_limited';
+  const body = (await response
+    .clone()
+    .json()
+    .catch(() => null)) as { error?: unknown; ownSpace?: unknown } | null;
+  if (response.ok) return body?.ownSpace === true ? 'ok_own_space' : 'ok';
   if (response.status === 403) {
-    const body = (await response
-      .clone()
-      .json()
-      .catch(() => null)) as { error?: unknown } | null;
     if (body?.error === 'invalid_code' || body?.error === 'too_many_attempts') return body.error;
   }
+  if (response.status === 503 && body?.error === 'own_space_unavailable') return body.error;
   throw await failure('checking the deletion code', response);
 }
 
@@ -135,6 +144,9 @@ export async function requestDeletionCode(
 /** The code checked out: the app may delete its data, then close the account with the same code. */
 export interface ConfirmedDeletion {
   ok: true;
+  /** They have a space of their own, which others may be in: the app deletes none of their files itself, whatever the
+   *  caller's token names, and the index deletes those that go (liveworkspace/docs/specs/003-accounts/own-space.md). */
+  ownSpace: boolean;
   closeAccount: () => Promise<void>;
 }
 
@@ -159,11 +171,13 @@ export async function confirmDeletionCode(
     console.warn('[account] code_not_checked', err instanceof Error ? err.message : 'unknown');
     return refuse({ status: 502, body: { error: 'code_not_checked' } });
   }
-  if (checked === 'ok') {
+  if (checked === 'ok' || checked === 'ok_own_space') {
     return {
       ok: true,
+      ownSpace: checked === 'ok_own_space',
       closeAccount: () => closeAccount(credentials, accessToken, code, fetchImpl),
     };
   }
+  if (checked === 'own_space_unavailable') return refuse({ status: 503, body: { error: checked } });
   return refuse(checked === 'rate_limited' ? limited : { status: 403, body: { error: checked } });
 }

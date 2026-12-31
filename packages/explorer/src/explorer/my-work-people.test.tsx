@@ -10,7 +10,7 @@ import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { explorerPath, viewFromLocation, type ExplorerView } from '../views';
 import type { ExplorerDriveHost } from '../drive/useDriveMarks';
 import { Explorer } from './Explorer';
-import { sharedAlready } from './space-tabs/MyWorkPeople';
+import { sharedAlready } from '../teams/page/ShareSpaceWarning';
 
 proOnForTests();
 afterEach(cleanup);

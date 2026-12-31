@@ -19,6 +19,7 @@ export {
 } from './define';
 export { PART_WAY } from '@liveworkspace/agent-verbs/part-way';
 export { REF_MIN_PREFIX, shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
+export { ownSpaceName } from '@liveworkspace/agent-verbs/spaces';
 export {
   folderChoices,
   folderLines,

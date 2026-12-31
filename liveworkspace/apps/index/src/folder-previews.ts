@@ -15,7 +15,7 @@ import {
   type App,
   type FolderPreview,
 } from '@liveworkspace/index-client';
-import { scopesOf, type Person } from './auth';
+import { scopesOf, spacesIn, type Person } from './auth';
 import { isId } from './codec';
 import { inTeamNow } from './fresh-teams';
 import type { PersonContext } from './context';
@@ -97,7 +97,7 @@ async function reachMoreTeams(env: Env, person: Person, folderIds: string[]): Pr
     .all<{ team_id: string }>();
   let added = false;
   for (const { team_id } of results) {
-    if (person.teams.includes(team_id)) continue;
+    if (spacesIn(person).includes(team_id)) continue;
     if (await inTeamNow(env, person, team_id)) added = true;
   }
   return added;

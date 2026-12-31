@@ -313,7 +313,7 @@ describe('POST /api/ask on built-in AI', () => {
     );
     expect((await eventsOf(res)).at(-1)!.type).toBe('done');
     expect(order).toEqual(['day', 'credit']);
-    expect(spendCredit).toHaveBeenCalledWith('p:user_owner', 'aiCredits', 1);
+    expect(spendCredit).toHaveBeenCalledWith('t:my_user_owner', 'aiCredits', 1);
 
     // An item id that is no id is not read: the asker's own month pays.
     spendCredit.mockClear();
@@ -365,7 +365,7 @@ describe('POST /api/ask on built-in AI', () => {
       Date.UTC(2026, 10, 23),
       BUILT_IN_CEILING_PER_PERSON_PER_DAY,
     );
-    expect(spendCredit).toHaveBeenCalledWith('p:user_owner', 'aiCredits', 1);
+    expect(spendCredit).toHaveBeenCalledWith('t:my_user_owner', 'aiCredits', 1);
 
     // At the ceiling: refused in words with no figure, and no credit spent.
     spendCredit.mockClear();

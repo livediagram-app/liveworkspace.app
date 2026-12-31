@@ -185,7 +185,7 @@ describe('Call', () => {
       'meeting',
     );
     expect(screen.queryByText('Your Choice')).toBeNull();
-    expect(screen.getByText('Your Space')).toBeTruthy();
+    expect(screen.getByText('My Work')).toBeTruthy();
     expect(listItems).toHaveBeenCalledWith({ app: 'livehuddle', view: 'all', limit: 200 });
   });
 

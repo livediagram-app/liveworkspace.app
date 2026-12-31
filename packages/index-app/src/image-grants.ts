@@ -15,22 +15,25 @@
 // Owners are as the media service names them (a guest's id is a one-way hash there), learned from the service once
 // per image and kept in `image_owners`. The app supplies the three things only it knows: how to ask the service who
 // owns an image, how the service names a person, and a team's joined people.
+//
+// A person's own space has one gallery under two names, their bare media owner and `team:my_<them>` (media.md "A
+// person's own space"), and an item in it says no team or `my_<them>`: whichever each says, they are one space.
 
+import { isGuestSpace } from '@liveworkspace/api-schema/own-space';
+import {
+  personOfGallery,
+  sameGallery,
+  teamGalleryOwner,
+  teamOfGalleryOwner,
+} from '@liveworkspace/media';
 import { editedOf, type SqlExec } from './outbox';
 
-// A team's gallery as the media service names it (@liveworkspace/media team-gallery.ts; media.md "Team galleries"):
-// its pictures are the team's, so an item of that team serves them as an owner's own item serves theirs.
-const TEAM_OWNER = 'team:';
-const teamOfOwner = (owner: string): string | null =>
-  owner.startsWith(TEAM_OWNER) && owner.length > TEAM_OWNER.length
-    ? owner.slice(TEAM_OWNER.length)
-    : null;
-
-/** Whether `owner` is the item's own: its owner's media name, or its team's gallery. */
+/** Whether `owner` is the item's own: its owner's media name, or the gallery of the space it is in (a team's pictures
+ *  are the team's, so an item of that team serves them as an owner's own item serves theirs). */
 function ownsItem(owner: string, itemOwner: string | null, item: ImageGrantItem): boolean {
   if (owner === '') return false;
   if (owner === itemOwner) return true;
-  return item.teamId !== null && teamOfOwner(owner) === item.teamId;
+  return sameGallery(owner, item.teamId === null ? itemOwner : teamGalleryOwner(item.teamId));
 }
 
 // The two tables, in the item's SQLite. Idempotent.
@@ -199,9 +202,11 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
 
   // Of `ids` (owners known), those whose owner is entitled here right now: an editor since the last push, or a
   // joined teammate; a team's picture (another team's than the item's), while an editor since the last push is one
-  // of that team's joined members. The teams are read only when there is someone else's image to judge.
+  // of that team's joined members; the item's owner's own space's, while they are in that space. The teams are read
+  // only when there is someone else's image to judge.
   async function entitled(
     item: ImageGrantItem,
+    itemOwner: string | null,
     ids: readonly string[],
     owners: Map<string, string>,
     editorKeys: EditorKeys,
@@ -209,7 +214,9 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
     if (ids.length === 0) return [];
     const [editors, members] = await Promise.all([
       editorsOf(editorKeys),
-      item.teamId ? joinedMembersOf(item.teamId) : Promise.resolve(new Set<string>()),
+      item.teamId && !isGuestSpace(item.teamId)
+        ? joinedMembersOf(item.teamId)
+        : Promise.resolve(new Set<string>()),
     ]);
     // Each other team whose picture is here, asked once: is any editor since the last push one of its people?
     const teamsOf = new Map<string, Promise<boolean>>();
@@ -228,8 +235,10 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
       ids.map(async (id) => {
         const owner = owners.get(id)!;
         if (editors.has(owner) || members.has(owner)) return true;
-        const team = teamOfOwner(owner);
-        return team !== null && (await editorIn(team));
+        const team = teamOfGalleryOwner(owner);
+        if (team === null) return false;
+        const itsOwners = itemOwner !== null && personOfGallery(owner) === itemOwner;
+        return (itsOwners && (await joinedMembersOf(team)).has(itemOwner)) || editorIn(team);
       }),
     );
     return ids.filter((_, i) => verdicts[i]);
@@ -263,7 +272,8 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
           if (granted.has(id) || ownsItem(owner, itemOwner, item)) servable.add(id);
           else if (owner !== '') others.push(id);
         }
-        for (const id of await entitled(item, others, owners, editorKeys)) servable.add(id);
+        for (const id of await entitled(item, itemOwner, others, owners, editorKeys))
+          servable.add(id);
       };
       const remembered = new Map(owners);
       await judge(ids);
@@ -307,7 +317,7 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
         const owner = owners.get(id) ?? '';
         return owner !== '' && !ownsItem(owner, itemOwner, item);
       });
-      const grants = await entitled(item, foreign, owners, editorKeys);
+      const grants = await entitled(item, itemOwner, foreign, owners, editorKeys);
       await grantImages(sql, grants, at);
       return grants.length;
     },
@@ -333,7 +343,7 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
         ids.map(async (id) => {
           const owner = owners.get(id) ?? '';
           if (owner !== '' && owner === person) return true;
-          const team = teamOfOwner(owner);
+          const team = teamOfGalleryOwner(owner);
           return team !== null && (await joinedMembersOf(team)).has(person);
         }),
       );
@@ -366,11 +376,11 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
         sql,
         open.filter((id) => {
           const owner = owners.get(id)!;
-          return owner !== '' && owner !== nextOwner && teamOfOwner(owner) === null;
+          return owner !== '' && owner !== nextOwner && teamOfGalleryOwner(owner) === null;
         }),
         owners,
       );
-      const theirs = open.filter((id) => teamOfOwner(owners.get(id)!) === left);
+      const theirs = open.filter((id) => sameGallery(owners.get(id), teamGalleryOwner(left)));
       await grantImages(sql, theirs, at);
       return theirs.length;
     },

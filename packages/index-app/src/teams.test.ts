@@ -41,6 +41,32 @@ describe('team access', () => {
     expect(a.calls).toHaveLength(1);
   });
 
+  it('knows a person’s own space by its id, claimed or not, and nobody else’s', async () => {
+    const a = accounts(() => []);
+    const access = createTeamAccess();
+    const R = accountsTeamReader(CREDENTIALS, a.fetcher);
+    expect(await access.inTeam(R, 'user_a', [T1], 'my_user_a')).toBe(true);
+    expect(await access.inTeam(R, 'user_a', [T1], 'my_user_b')).toBe(false);
+    // Taken out of the one made for them, they have another.
+    const moved = [{ id: 'space_new', name: 'Mine', role: 'admin' as const, own: true as const }];
+    expect(await access.inTeam(R, 'user_a', moved, 'my_user_a')).toBe(false);
+    expect(await access.inTeam(R, 'user_a', moved, 'space_new')).toBe(true);
+  });
+
+  it('holds one own space, accounts’ answer now over an older claim’s', async () => {
+    const own = (id: string) => ({ id, name: id, role: 'admin' as const, own: true as const });
+    const a = accounts(() => [own('space_new'), T2]);
+    const access = createTeamAccess();
+    const R = accountsTeamReader(CREDENTIALS, a.fetcher);
+    for (const teams of [
+      await access.teamsOf(R, 'user_a', [own('my_user_a')], 't2'),
+      await access.currentTeams(R, 'user_a', [own('my_user_a')], Date.now() + MISS_RECHECK_MS),
+    ]) {
+      expect(teams.filter((t) => t.own).map((t) => t.id)).toEqual(['space_new']);
+      expect(teams.map((t) => t.id).sort()).toEqual(['my_user_a', 'space_new', 't2']);
+    }
+  });
+
   it("reaches a team entered as its organisation's admin, but never lists it as one they are in", async () => {
     const entered = { id: 't2', name: 'Engineering', role: 'admin', via: 'organisation' };
     const a = accounts(() => [T1, entered]);

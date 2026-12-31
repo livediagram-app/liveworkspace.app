@@ -8,6 +8,7 @@ import { KeyIcon, LockIcon, NoAiIcon, SparkIcon } from '../icons';
 import { At, FollowBeam, Halo, Orbit, Prism, Satellite, StageLabel } from '../stage-parts';
 import { type ArtItems, type ArtState, W, H, CX, CY, PW, PH, PCX, ArtButton, Frame } from './frame';
 import { OrbitField, Orbiter, type Hub, type Ring } from './orbit';
+import { useOwnSpaceName } from '@liveworkspace/ui/own-space';
 
 /** The three, a third of a lap apart and in the options' order as the ring turns: Built-In AI on the left, My Work’s Key
  *  up on the right, No AI in front. */
@@ -24,7 +25,8 @@ export const AI_ITEMS = [
   {
     key: 'own',
     angle: 320,
-    title: 'My Work’s Key',
+    // Named by the space it is for, where it is drawn.
+    title: 'Your Key',
     sub: 'Anthropic or OpenAI',
     color: '#f59e0b',
     beam: { light: '#d97706', dark: '#f59e0b' },
@@ -53,6 +55,7 @@ export function AiArt({
   phone: boolean;
   items?: ArtItems;
 }) {
+  const name = useOwnSpaceName();
   const w = phone ? PW : W;
   const h = phone ? PH : H;
   const cx = phone ? PCX : CX;
@@ -136,7 +139,7 @@ export function AiArt({
               label={
                 phone ? undefined : (
                   <At x={-90} y={size / 2 + 8} className="flex w-[180px] justify-center">
-                    <StageLabel title={s.title} sub={s.sub} />
+                    <StageLabel title={s.key === 'own' ? `${name}’s Key` : s.title} sub={s.sub} />
                   </At>
                 )
               }

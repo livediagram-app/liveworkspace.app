@@ -12,6 +12,8 @@ export type AccountDeletion =
   // The code died on its third wrong try: the person asks for a new one.
   | 'too_many_attempts'
   | 'rate_limited'
+  // What is in their own space couldn't be made the space's just now, so the others in it would have lost it.
+  | 'own_space_unavailable'
   | 'failed';
 
 async function errorOf(res: Response): Promise<unknown> {
@@ -34,5 +36,6 @@ export async function accountDeletionOf(res: Response): Promise<AccountDeletion>
   if (res.status === 403 && (error === 'invalid_code' || error === 'too_many_attempts')) {
     return error;
   }
+  if (res.status === 503 && error === 'own_space_unavailable') return error;
   return 'failed';
 }

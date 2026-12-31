@@ -8,7 +8,7 @@ there from the pointers the editor sends ([one-explorer.md](../../../../livework
 `/offline-action` page. The editor serves no `/explorer` page of its own; its links to it go through `explorerHref`
 (`../packages/workbench/src/lib/explorer-href.ts`) and the redirect, and it keeps its own Explorer panel.
 
-**From an open canvas.** The editor's doors to the Explorer from an open canvas, the header's logo (`apps/editor/components/chrome/EditorHeader.tsx`) and **Open Explorer** in the Explorer panel's ⋯ menu (`apps/editor/components/panels/ExplorerHeaderMenu.tsx`), pass only the canvas's id (`/explorer?item=<id>`, `explorerItemHref`). The Explorer opens the place that holds it, with the canvas marked: its My Work folder or My Work, its team's library at its folder, Offline at its local folder, or Shared With Me ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#opening-from-an-open-item) "Opening from an open item"). Back returns to the canvas. Every other door (a page with no canvas, a trashed canvas's card) opens the Explorer as before.
+**From an open canvas.** The editor's doors to the Explorer from an open canvas, the header's logo (`apps/editor/components/chrome/EditorHeader.tsx`) and **Open Explorer** in the Explorer panel's ⋯ menu (`apps/editor/components/panels/ExplorerHeaderMenu.tsx`), pass only the canvas's id (`/explorer?item=<id>`, `explorerItemHref`). The Explorer opens the place that holds it, with the canvas marked: its folder in the person's own space or that space's top, its team's library at its folder, Offline at its local folder, or Shared With Me ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#opening-from-an-open-item) "Opening from an open item"). Back returns to the canvas. Every other door (a page with no canvas, a trashed canvas's card) opens the Explorer as before.
 
 **Offline, by name.** The Explorer names the place **Offline**, as the editor's badge on an open item kept only in
 this browser does ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "Offline, a
@@ -18,12 +18,13 @@ on 2026-11-10, for clarity, then "Browser Storage" to "Offline" on 2026-11-19.
 
 ## Views
 
-Its views are Home, My Work, Recent, Shared With Me, Trash, Inbox, Timeline, Invites, Search,
-a folder, a team's library and the Library's pages, at `/explorer/<view>` ([its README](../../../../packages/explorer/README.md)
-"Views"). There is no Unsorted view: an item in no folder sits at the root of My Work, or of its
+Its views are Home, the person's [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md), Recent,
+Shared With Me, Trash, Inbox, Timeline, Invites, Search, a folder, a team's library and the Library's pages, at
+`/explorer/<view>` ([its README](../../../../packages/explorer/README.md)
+"Views"). There is no Unsorted view: an item in no folder sits at the root of the person's own space, or of its
 team, which lists it. Older addresses still lead somewhere, so links already out there keep working: `/explorer/profile` opens
 Settings on Notifications (every notification email carries it as its unsubscribe link), `/explorer/activity` the
-Inbox, `/explorer/unsorted` and `/explorer/dynamic` My Work and `/explorer/generated` the Made by AI filter.
+Inbox, `/explorer/unsorted` and `/explorer/dynamic` the person's own space and `/explorer/generated` the Made by AI filter.
 
 On livediagram's address the page reads as livediagram: New makes a Canvas, items of livediagram open on the same
 origin and other apps' items on their own sites, and every list holds every app's items until the header's Which apps switch narrows it to the app's own.

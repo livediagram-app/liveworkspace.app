@@ -1,3 +1,5 @@
+// Every owner here is the one its rows are under (src/spaces.ts): `p:` is a My Work not converted yet.
+//
 // Who may change a team's billing (subscription.md "Billing"): its admins may subscribe it, and whoever's card pays may
 // open its billing page, as accounts has them at this moment.
 
@@ -45,6 +47,10 @@ export async function portalRefusal(
   payer: PayerRow | null,
   now: number,
 ): Promise<Response | null> {
+  // Its owner's alone. Put back after somebody else's card took it over, it is not theirs to open: the page shows whose
+  // card it is.
+  if (owner.startsWith('p:') && payer?.account && payer.account !== userId)
+    return refusal('not_payer');
   if (owner.startsWith('p:') || !payer?.account) return teamBillingRefusal(env, owner, userId, now);
   if (!mayManage(payer, userId, false)) {
     // Someone with no part in the space learns only that it isn't theirs, never that somebody else pays.

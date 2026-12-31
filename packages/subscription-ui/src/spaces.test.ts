@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { forgetSpaces, sayTokenOwnSpace } from '@liveworkspace/ui/own-space';
 import { formatPrice, priceList, PRICES } from '@liveworkspace/subscription';
 import { initialSpace, myWorkSpace, spaceLine, spacesOf } from './spaces';
 import { GARDEN, ME, meResponse, personal, SIDE, team } from './testing';
@@ -47,5 +48,21 @@ describe('the spaces Pro lists', () => {
     const pro = spacesOf(meResponse({ personal: personal('pro'), teams }));
     expect(initialSpace(pro)?.owner).toBe(SIDE);
     expect(initialSpace(spacesOf(meResponse({ personal: personal('pro') })))?.owner).toBe(ME);
+  });
+});
+
+describe('the person’s own space by name', () => {
+  afterEach(forgetSpaces);
+
+  it('is what the page knows it as, else what the service says, else My Work', () => {
+    const named = (over = {}) => myWorkSpace(meResponse({ personal: { ...personal(), ...over } }));
+    expect(named()).toMatchObject({ name: 'My Work', admin: true });
+    expect(named({ name: 'Ada’s Space', role: 'member' })).toMatchObject({
+      name: 'Ada’s Space',
+      admin: false,
+    });
+    // Renamed on this page: the service's answer is older.
+    sayTokenOwnSpace({ id: 'my_user_ada', name: 'Studio', role: 'admin' });
+    expect(named({ name: 'Ada’s Space', role: 'admin' }).name).toBe('Studio');
   });
 });

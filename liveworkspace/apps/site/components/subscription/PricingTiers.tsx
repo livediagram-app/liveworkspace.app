@@ -23,7 +23,7 @@ import { FREE_FEATURES, PRO_FEATURES, type PricingFeatureGroup } from './pricing
 const CheckIcon = lucideGlyph(lucideCheck, 12);
 const OrganisationIcon = lucideGlyph(lucideNetwork, 20);
 
-/** Where Start Free lands: the person's My Work, never back on this page (Thomas, Work Tracker 2069). */
+/** Where Start Free lands: the person's own space, never back on this page (Thomas, Work Tracker 2069). */
 const MY_WORK_PATH = '/explorer/all';
 
 const CARD = 'flex min-w-0 flex-col rounded-2xl bg-white p-6 sm:p-7 dark:bg-slate-900';
@@ -74,7 +74,7 @@ export function PricingTiers({ account }: { account: AccountKnown }) {
                 className: 'min-h-11 w-full',
               })}
             >
-              <ButtonContent>{signedOut ? 'Start Free' : 'Open My Work'}</ButtonContent>
+              <ButtonContent>{signedOut ? 'Start Free' : 'Open Your Space'}</ButtonContent>
             </a>
           </div>
         </section>
@@ -158,8 +158,8 @@ export function PricingTiers({ account }: { account: AccountKnown }) {
       {/* A price by the space needs the word said (Thomas, Work Tracker 2069). */}
       <p className={`mx-auto max-w-xl text-center text-pretty ${WORDS}`}>
         <strong className="font-semibold text-slate-900 dark:text-white">What’s a space?</strong>{' '}
-        Where your work lives, with the people you share it with. You start with My Work, and it’s
-        just you until you add someone.
+        Where your work lives, with the people you share it with. You start with one of your own,
+        and it’s just you until you add someone.
       </p>
     </div>
   );
@@ -191,7 +191,7 @@ function Features({ group }: { group: PricingFeatureGroup }) {
 }
 
 /**
- * The line under the cards. For a visitor, and on Free, how the price works; for someone whose My Work is on Pro, where
+ * The line under the cards. For a visitor, and on Free, how the price works; for someone whose own space is on Pro, where
  * that stands (when it renews or ends, in amber while a renewal has failed). One line either way, so the page does not
  * move when the subscription is read.
  */
@@ -217,16 +217,16 @@ function Footnote({ summary }: { summary: SubscriptionSummary | null }) {
   );
 }
 
-/** Where My Work's own subscription stands as one sentence, with where to act on it. Null where the service named no
+/** Where the subscription of the person's own space stands as one sentence, with where to act on it. Null where the service named no
  *  day. */
 export function standingSentence(summary: SubscriptionSummary): string | null {
   if (summary.state === 'past_due' && summary.graceEnds !== null)
-    return `The payment for My Work’s Pro failed. It stays on until ${formatDay(summary.graceEnds)}: update your payment in Manage Billing.`;
+    return `The payment for Pro in your own space failed. It stays on until ${formatDay(summary.graceEnds)}: update your payment in Manage Billing.`;
   if (summary.periodEnd === null) return null;
   if (summary.state === 'cancelling')
-    return `My Work’s Pro ends on ${formatDay(summary.periodEnd)}. Keep it in Manage Billing.`;
+    return `Pro in your own space ends on ${formatDay(summary.periodEnd)}. Keep it in Manage Billing.`;
   if (summary.state === 'active')
-    return `My Work’s Pro renews on ${formatDay(summary.periodEnd)}. Cancel any time in Manage Billing.`;
+    return `Pro in your own space renews on ${formatDay(summary.periodEnd)}. Cancel any time in Manage Billing.`;
   return null;
 }
 

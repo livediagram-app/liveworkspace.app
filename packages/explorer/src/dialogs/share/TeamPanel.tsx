@@ -69,7 +69,7 @@ export function TeamPanel({
               </h3>
             }
           >
-            {`It lives in ${team}’s space, so members need no pass. Send them its link and they open it as Editors.`}
+            {`It lives in ${team}, so members need no pass. Send them its link and they open it as Editors.`}
           </Callout>
         </section>
 

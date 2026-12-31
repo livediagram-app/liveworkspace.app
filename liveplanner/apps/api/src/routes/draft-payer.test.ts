@@ -143,6 +143,34 @@ describe('Describe a Form on a tab of an existing plan', () => {
     expect(await used('user_b', ['team_other'])).not.toHaveProperty('used');
   });
 
+  it('tells the figures to whoever’s own space the plan is in, and to those in it, by either name', async () => {
+    full = true;
+    const figures = async (account: string, team: string | null, spaces: string[]) => {
+      grants.set('plan-1', grant({ owner: 'user_owner', team }));
+      const res = await handleFormDrafts(
+        makeTestRouteContext('POST', '/api/form-drafts', {
+          owner: account,
+          accountUserId: account,
+          teams: spaces.map((id) => ({
+            id,
+            role: 'admin',
+            ...(id === spaces[0] ? { own: true } : {}),
+          })),
+          body: { prompt: 'An RSVP form for the summer party', projectId: 'plan-1' },
+          env,
+        } as Parameters<typeof makeTestRouteContext>[2]),
+      );
+      return 'used' in (await res.json<object>());
+    };
+    const SPACE = 'my_user_owner';
+    expect(await figures('user_owner', null, [])).toBe(true);
+    expect(await figures('user_owner', SPACE, [SPACE])).toBe(true);
+    expect(await figures('user_a', SPACE, ['my_user_a', SPACE])).toBe(true);
+    expect(await figures('user_a', SPACE, ['my_user_a'])).toBe(false);
+    // Taken out of the space made for them.
+    expect(await figures('user_owner', SPACE, ['space_new'])).toBe(false);
+  });
+
   it('spends the team’s AI credit for a team’s plan, never the person’s who asked', async () => {
     grants.set('plan-1', grant({ team: 'team_garden' }));
     expect((await formDraft({ projectId: 'plan-1' })).status).toBe(200);
@@ -153,7 +181,7 @@ describe('Describe a Form on a tab of an existing plan', () => {
   it('spends the plan’s owner’s for a person’s plan someone else edits', async () => {
     grants.set('plan-1', grant({ owner: 'user_owner' }));
     expect((await formDraft({ projectId: 'plan-1' })).status).toBe(200);
-    expect(spends).toEqual([{ owner: 'p:user_owner', meter: 'aiCredits', amount: 1 }]);
+    expect(spends).toEqual([{ owner: 't:my_user_owner', meter: 'aiCredits', amount: 1 }]);
   });
 
   it('spends the person’s own with no plan at all, and nobody’s for a guest’s plan (the day’s cap alone holds it)', async () => {

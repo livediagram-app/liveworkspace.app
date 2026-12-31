@@ -32,6 +32,8 @@ import type {
   TeamsHost,
 } from '../data/teams';
 import { useChanged } from '../ui/useChanged';
+import { forgetSpaces, sayOwnSpaceName, saySpaces } from '@liveworkspace/ui/own-space';
+import { spacesHereOf } from '../data/spaces-here';
 
 type TeamsContext = {
   host: TeamsHost | null;
@@ -172,6 +174,13 @@ export function TeamsProvider({
     [myTeams],
   );
 
+  // The own space's name and who is in each space, for every screen on the page.
+  useEffect(() => {
+    // The page knows who is here; the editor's panel can be drawn before it does.
+    if (!signedIn && eager) forgetSpaces();
+    if (signedIn && myTeams) saySpaces(spacesHereOf(myTeams));
+  }, [signedIn, eager, myTeams]);
+
   // After a change to the person's teams: the host renews its token, and the page reads the list again.
   const changed = useCallback(() => {
     // The subscription is read again with the renewed token, so a team just joined or made shows its tier (the Pro
@@ -222,6 +231,7 @@ export function TeamsProvider({
         const result = await live.update(teamId, patch);
         if (result.ok) {
           teamChanges.renamed(teamId, result.value.name);
+          sayOwnSpaceName(teamId, result.value.name);
           changed();
         }
         return result;
@@ -239,7 +249,7 @@ export function TeamsProvider({
         if (result.ok && (result.value.removed === 'self' || result.value.teamDeleted)) {
           teamChanges.gone(teamId);
           changed();
-        }
+        } else if (result.ok && eager) refresh(); // Who is in it changed: a space of one is private again.
         return result;
       },
       answer: async (invitation, accept) => {

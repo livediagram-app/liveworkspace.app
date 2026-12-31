@@ -18,7 +18,7 @@ import {
 } from '@liveworkspace/api-schema/trash';
 import type { Tier } from '@liveworkspace/subscription';
 import type { Words } from '../words';
-import { SIDEBAR_LABELS } from '../views';
+import { ownSpaceName } from '@liveworkspace/ui/own-space';
 import type { ShelfStat } from './ShelfIntro';
 
 /** What the Offline Mode Trash keeps, on every tier: nothing in this browser knows one. */
@@ -31,7 +31,7 @@ export function trashSpace(
   team: string | null,
   teamName: (id: string | null) => string | null,
 ): { key: string; title: string } {
-  if (team === null) return { key: 'mine', title: SIDEBAR_LABELS.myWork };
+  if (team === null) return { key: 'mine', title: ownSpaceName() };
   return { key: `team:${team}`, title: teamName(team) ?? 'Team' };
 }
 
