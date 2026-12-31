@@ -87,7 +87,9 @@ export function latestMissed(
   now: number,
 ): number | null {
   if (isOnDate(trigger)) {
-    const at = dateMoments(trigger, timeZone).findLast((m) => m > since && m <= now);
+    const at = dateMoments(trigger, timeZone)
+      .filter((m) => m > since && m <= now)
+      .at(-1);
     return at !== undefined && now - at <= AUTOMATION_LATE_MAX_MS ? at : null;
   }
   const today = localDay(now, timeZone);
