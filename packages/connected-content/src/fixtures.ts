@@ -430,7 +430,7 @@ export function fixtureReader(
 ): ConnectedReader {
   const fail = () => {
     if (options.failing)
-      throw new ReadFailure('unavailable', "livedocuments didn't answer. Try again.");
+      throw new ReadFailure('unavailable', 'livedocuments didn’t answer. Try again.');
   };
   return {
     async list(kind, { q } = {}) {

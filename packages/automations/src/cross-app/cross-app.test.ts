@@ -261,7 +261,7 @@ describe('the words', () => {
     expect(refusalWords('capped', '', target)).toBe(CROSS_APP_AUTHOR_CAPPED);
     expect(refusalWords('unavailable', '', target)).toBe(CROSS_APP_UNREACHED);
     expect(refusalWords('target_gone', 'The board is gone', target)).toBe('The board is gone');
-    expect(refusalWords('failed', '', target)).toBe("Couldn't do it in the other app");
+    expect(refusalWords('failed', '', target)).toBe('Couldn’t do it in the other app');
   });
 });
 

@@ -12,10 +12,10 @@ import { isObj, type Obj } from './validate-read';
 export const AI_MAX_TOKENS = { summarise: 300 } as const;
 
 // The reasons a step fails or is skipped, as the Audit Trail says them.
-export const AI_NOT_SET_UP = "AI isn't set up here";
-export const AI_FAILED = "The AI couldn't answer: try again later";
+export const AI_NOT_SET_UP = 'AI isn’t set up here';
+export const AI_FAILED = 'The AI couldn’t answer: try again later';
 export const AI_SLOW = 'The AI took too long to answer';
-export const AI_UNREADABLE = "The AI's reply couldn't be read";
+export const AI_UNREADABLE = 'The AI’s reply couldn’t be read';
 // `item`: what the app calls it ("space", "design").
 export const aiCappedWords = (item: string): string =>
   `This ${item} has used its ${AUTOMATION_AI_PER_DAY} AI steps today`;
@@ -24,7 +24,7 @@ export const aiCeilingWords = (item: string): string =>
   `Built-in AI has done all it can for this ${item} today`;
 // The owner's AI credits for the month are used (liveworkspace/docs/specs/019-subscription/subscription.md "Tiers and
 // limits", Pro on only): the step is skipped as the day's cap skips it, and a draft is refused with these words.
-export const AI_CREDITS_USED = "This month's AI credits are used";
+export const AI_CREDITS_USED = 'This month’s AI credits are used';
 // The subscription service refused the item's request (its key, never the owner's month): the step is skipped and
 // nothing is spent or asked uncounted. Never an offer to upgrade: no tier would change it.
 export const AI_CREDITS_UNCHECKED = 'AI credits could not be checked, so the AI was not asked';
@@ -32,7 +32,7 @@ export const AI_CREDITS_UNCHECKED = 'AI credits could not be checked, so the AI 
 export const AI_NOT_ASKED = 'Not asked: a step before it failed';
 // A step after a failed AI step: never written.
 export const STEP_NOT_DONE = 'Not done: a step before it failed';
-export const AI_EMPTY = "The AI's summary came out empty";
+export const AI_EMPTY = 'The AI’s summary came out empty';
 
 /** A part of a message as Workers AI takes it: words, or a picture as a `data:` URL (liveplanner's Add from Photo;
  *  liveworkspace/docs/specs/020-ask/ask.md "Built-in AI reads pictures"). */

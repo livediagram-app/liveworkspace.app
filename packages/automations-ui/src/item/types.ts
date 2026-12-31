@@ -143,6 +143,8 @@ export interface ItemAutomationsKitInput {
   useSignInHref: () => string;
   /** The header the app's Incoming Webhook door reads a signature from. */
   signatureHeader: string;
+  /** Every item is one tab (a site): no run is about one of several, so the Audit Trail has no column for it. */
+  oneTab?: true;
   /** A new rule's trigger. `edited` otherwise. */
   firstTrigger?: string;
 }

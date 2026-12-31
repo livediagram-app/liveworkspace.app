@@ -391,7 +391,7 @@ describe('the shared triggers', () => {
     expect(trigger('edited').words({ kind: 'edited', minutes: 90, tab: 'zz' }, names)).toEqual([
       { chip: 'Edited, Then Quiet for 1 Hour 30 Minutes', trigger: true },
       { word: 'on' },
-      { chip: "a tab that's gone" },
+      { chip: 'a tab that’s gone' },
     ]);
     expect(
       trigger('not_edited').words({ kind: 'not_edited', days: 90, at: '09:00' }, names),
@@ -554,7 +554,7 @@ describe('the shared conditions', () => {
     ]);
     expect(words({ kind: 'who', who: [{ person: 'zz' }] })).toEqual([
       { word: 'it is by' },
-      { chip: "someone who's gone" },
+      { chip: 'someone who’s gone' },
     ]);
     expect(words({ kind: 'weekday', days: [6, 0] })).toEqual([
       { word: 'today is' },

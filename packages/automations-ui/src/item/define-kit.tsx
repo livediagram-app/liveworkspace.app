@@ -157,9 +157,10 @@ export function defineItemAutomationsKit(input: ItemAutomationsKitInput): AnyAut
     Test: itemTestRule(registry),
     runRule: { offered: runOffered, Run: ItemRunRule },
     audit: {
-      column: tabbed('Tab'),
+      column: input.oneTab ? null : tabbed('Tab'),
       none: tabbed('No tab'),
-      subjectOf: (run) => (run.subject ? { id: run.subject.id, title: run.subject.title } : null),
+      subjectOf: (run) =>
+        run.subject && !input.oneTab ? { id: run.subject.id, title: run.subject.title } : null,
       useRef: useNoRef,
       open: { label: tabbed('Open Tab'), useGo: () => input.useItem().openTab },
     },

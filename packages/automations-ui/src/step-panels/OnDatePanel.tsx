@@ -12,7 +12,7 @@ import {
 } from '@liveworkspace/automations';
 import { DateInput, SwitchRow } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
-import type { ComponentType } from 'react';
+import { useId, useState, type ComponentType } from 'react';
 import type { TriggerPanelProps } from '../kit';
 import { useMinuteClock } from '../screen-clock';
 import { PanelField, PanelNote, PanelSelect } from './panel-parts';
@@ -27,13 +27,22 @@ export function DateTimeFields({
   value,
   onChange,
   invalid = false,
+  onEmptied,
 }: {
   // What the pair is: "Day" alone, or "From" and "Until".
   label: string;
   value: When;
   onChange: (next: When) => void;
   invalid?: boolean;
+  /** Whether the day stands empty, which this says itself: what the caller says of the day it held waits meanwhile. */
+  onEmptied?: (emptied: boolean) => void;
 }) {
+  const emptyId = useId();
+  const [empty, setEmpty] = useState(false);
+  const say = (emptied: boolean) => {
+    setEmpty(emptied);
+    onEmptied?.(emptied);
+  };
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,7.5rem)] gap-2">
       <PanelField label={label}>
@@ -45,10 +54,16 @@ export function DateTimeFields({
             value={value.on || undefined}
             invalid={invalid}
             clearable={false}
-            requiredReason="Pick a day."
+            hintId={emptyId}
             onCommit={(on) => {
+              say(!on);
               if (on) onChange({ ...value, on });
             }}
+            // The same day typed back commits nothing; the box left empty takes its day back.
+            onInput={(e) => {
+              if (empty && e.currentTarget.value === value.on) say(false);
+            }}
+            onBlur={() => say(false)}
           />
         )}
       </PanelField>
@@ -67,6 +82,13 @@ export function DateTimeFields({
           </PanelSelect>
         )}
       </PanelField>
+      <p
+        id={emptyId}
+        role="status"
+        className="col-span-2 -mt-1 text-[12px] text-amber-700 empty:hidden dark:text-amber-300"
+      >
+        {empty ? 'Pick a day.' : ''}
+      </p>
     </div>
   );
 }
@@ -84,12 +106,15 @@ export function onDatePanel(
     const { until: _until, ...once } = trigger;
     const start: When = { on: trigger.on, at: trigger.at };
     const past = nextMoment(trigger, timeZone, now) === null;
+    // Either day emptied says so itself, in place of what is wrong with the one it held.
+    const [emptied, setEmptied] = useState(false);
     return (
       <>
         <DateTimeFields
           label={until ? 'From' : 'Day'}
           value={start}
           onChange={(when) => onChange({ ...trigger, ...when })}
+          onEmptied={setEmptied}
         />
         {ends ? (
           <SwitchRow
@@ -117,9 +142,10 @@ export function onDatePanel(
             value={until}
             invalid={!whenBefore(start, until)}
             onChange={(when) => onChange({ ...trigger, until: when })}
+            onEmptied={setEmptied}
           />
         ) : null}
-        {until && !whenBefore(start, until) ? (
+        {emptied ? null : until && !whenBefore(start, until) ? (
           <Callout tone="warning" title="The end comes before the start.">
             Pick a later day or time to save the rule.
           </Callout>

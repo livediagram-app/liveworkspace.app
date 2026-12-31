@@ -14,7 +14,7 @@ import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { BoltIcon } from './glyphs';
 import type { AutomationsScope } from './kit';
 import { useAutomationsKit } from './kit-context';
-import { RUN_GRID, RunRow } from './RunRow';
+import { RunRow, runGrid } from './RunRow';
 import { RESULT_LABELS } from './run-words';
 import type { ListedRule, ListedRun } from './types';
 
@@ -259,11 +259,11 @@ export function RunLog({
             {phone ? null : (
               <div
                 aria-hidden
-                className={`${RUN_GRID} border-b border-slate-100 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:text-slate-400`}
+                className={`${runGrid(kit.audit.column !== null)} border-b border-slate-100 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:text-slate-400`}
               >
                 <span>When</span>
                 <span>Rule</span>
-                <span>{kit.audit.column}</span>
+                {kit.audit.column === null ? null : <span>{kit.audit.column}</span>}
                 <span>Result</span>
                 <span>Took</span>
                 <span />

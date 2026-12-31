@@ -341,7 +341,7 @@ describe('words', () => {
   it('makes the Rules list’s sentence from the kinds’ own words', () => {
     expect(sentenceText(itemRuleSentence(whole, TEST_KINDS, names))).toBe(
       'When Comment Added on Roadmap only if today is Monday and it is by an Editor then Take Snapshot “Kept” ' +
-        "and Revert to “Clean board” and Revert to “a snapshot that's gone” and Revert to “a snapshot that's gone” " +
+        'and Revert to “Clean board” and Revert to “a snapshot that’s gone” and Revert to “a snapshot that’s gone” ' +
         'and Send Email to a@example.com and 1 more and Send Email to Ana Costa and ' +
         'Add a Tab “Retro” from Retrospective and Post to Slack Launch Channel and Summarise with AI and ' +
         'Summarise the Tab with AI and Summarise Retro with AI and Wait 2 Days and If / Else (1 Actions) and gone_step',

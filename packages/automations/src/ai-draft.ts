@@ -33,11 +33,11 @@ export const AI_DRAFT_STEPS_READ_MAX = AUTOMATION_ACTIONS_MAX + 5;
 // The words a draft's refusals say (the dialog's are the editor's; these are the api's `message`). `item`: what the
 // app calls it ("space", "design").
 export const aiDraftOffTopicWords = (item: string): string =>
-  `That doesn't read as a rule for this ${item}. Say when it should run and what it should do, like the examples.`;
+  `That doesn’t read as a rule for this ${item}. Say when it should run and what it should do, like the examples.`;
 export const AI_DRAFT_UNREADABLE =
-  "Couldn't draft a rule from that. Try saying it another way, or start from a template.";
+  'Couldn’t draft a rule from that. Try saying it another way, or start from a template.';
 // A failed ask (slow, down or refused) in the dialog's words: the step outcomes' own wording stays the Audit Trail's.
-export const AI_DRAFT_FAILED = "The AI couldn't answer just now. Try again in a moment.";
+export const AI_DRAFT_FAILED = 'The AI couldn’t answer just now. Try again in a moment.';
 export const aiDraftCappedWords = (item: string): string =>
   `This ${item} has drafted ${AI_DRAFT_PER_DAY} rules today. Try again tomorrow, or build the rule yourself.`;
 // With Pro on, where the owner's AI credits pay, the day's drafts and AI asks are only abuse ceilings (019 "Credits

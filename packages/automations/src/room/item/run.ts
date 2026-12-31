@@ -69,7 +69,7 @@ import { withItemWriter } from './writer';
 import { RUNS_USED, runsOfMonthUsed } from '../tier';
 
 export const CHAIN_STOPPED = `Chain stopped after ${AUTOMATION_CHAIN_MAX} rules`;
-export const CHAIN_KEPT = "Started by another rule's change";
+export const CHAIN_KEPT = 'Started by another rule’s change';
 export const BUDGET_SPENT = 'Daily limit reached: rules run again tomorrow';
 export const WENT_WRONG = 'Something went wrong';
 
@@ -354,7 +354,7 @@ export async function runItemRule(
       if (dry) return action(true, def.would(step, { fill, names }));
       const runner = SHARED_RUNNERS.get(step.kind);
       const mine = Object.hasOwn(kit.run, step.kind) ? kit.run[step.kind] : undefined;
-      if (!runner && !mine) return action(false, `${def.name} can't run here`);
+      if (!runner && !mine) return action(false, `${def.name} can’t run here`);
       try {
         const outcome = await withItemWriter(
           sql,

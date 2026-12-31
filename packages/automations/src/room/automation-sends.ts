@@ -50,7 +50,7 @@ export interface AutomationSendsClient<Subject> {
   ): Promise<AutomationMessageResult[]>;
 }
 
-export const SENDS_UNREACHABLE = "Couldn't reach webhooks: try again";
+export const SENDS_UNREACHABLE = 'Couldn’t reach webhooks: try again';
 export const SEND_EMPTY = 'The message came out empty';
 // A message after an AI step that failed: the run stopped there.
 export const SEND_NOT_SENT = 'Not sent: a step before it failed';

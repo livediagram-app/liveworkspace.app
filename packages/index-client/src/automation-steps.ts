@@ -171,6 +171,8 @@ export type AutomationTargetDescription = {
   pages?: { id: string; name: string; parent: string | null }[];
   templates?: { id: string; name: string }[];
   tabs?: { id: string; name: string }[];
+  // A site's live address, as people read it; absent for one not live.
+  address?: string;
   // A plan's people by name, for Send to Plan's Assignee (send-to-plan.md "The picker").
   people?: { name: string }[];
 };
