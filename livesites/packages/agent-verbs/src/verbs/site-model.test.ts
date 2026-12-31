@@ -74,7 +74,7 @@ describe('site layouts', () => {
     const out = await siteLayouts.run!(ctx, siteLayouts.input.parse({ layout: 'features' }));
     const lines = siteLayouts.text!(out);
     expect(lines).toContain('features.list  Points that need a sentence or two each.');
-    expect(lines).toContain('  items leave out: meta, picture, points, button, link');
+    expect(lines).toContain('  items leave out: picture, points, button, link');
     expect(siteLayouts.quiet!(out)).toContain('features.bento');
     expect(sent).toEqual([]);
   });

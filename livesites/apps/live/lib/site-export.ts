@@ -5,8 +5,7 @@
 // at a time, yielding between pages, so a big site never holds the main thread for long.
 import {
   BREAKPOINT_WIDTHS,
-  googleFontsHref,
-  themeFonts,
+  siteFontsHref,
   type Breakpoint,
   type Site,
   type SitePage,
@@ -83,7 +82,7 @@ export type SiteExportAssets = {
 
 export function siteExportAssets(site: Site): SiteExportAssets {
   return {
-    faces: embeddedFaceCssFromHref(googleFontsHref(themeFonts(site.theme))),
+    faces: embeddedFaceCssFromHref(siteFontsHref(site)),
     pictures: new Map(),
   };
 }

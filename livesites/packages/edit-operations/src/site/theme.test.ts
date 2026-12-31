@@ -66,8 +66,8 @@ describe('typography', () => {
     expect(refusal({ heading: 'comic' }).message).toMatch(/^heading takes a face: /);
     expect(refusal({ body: 'comic' }).message).toMatch(/^body takes a face: /);
     // A display face sets headings only (theme-studio.md "Readable type").
-    expect(refusal({ body: 'bebas-neue' }).message).toMatch(
-      /^Bebas Neue is for headings only; body takes newsreader, .*inter, /,
+    expect(refusal({ body: 'anton' }).message).toMatch(
+      /^Anton is for headings only; body takes newsreader, .*inter, /,
     );
     expect(refusal({ headingWeight: 12345 }).message).toMatch(
       /^headingWeight takes .*'s weights: /,
@@ -78,6 +78,44 @@ describe('typography', () => {
     expect(refusal({ baseSize: BASE_SIZE_MAX + 1 }).message).toMatch(
       /^baseSize takes a number from /,
     );
+  });
+});
+
+describe('faces no longer offered', () => {
+  it('refuses one, naming the nearest on offer', () => {
+    expect(refusal({ heading: 'syne' }).message).toBe(
+      'Syne is no longer offered; the nearest is Red Hat Display (red-hat-display).',
+    );
+    expect(refusal({ body: 'space-mono' }).message).toContain('JetBrains Mono');
+    expect(refusal({ heading: 'comic' }).message).not.toMatch(/syne|unbounded|bebas|space-mono/);
+  });
+
+  it('still sets the weight of a site already in one', () => {
+    const syne = { ...theme, type: { ...theme.type, heading: 'syne', headingWeight: 700 } };
+    expect(after({ headingWeight: 600 }, syne).theme.type).toMatchObject({
+      heading: 'syne',
+      headingWeight: 600,
+    });
+  });
+});
+
+describe('heading sizes', () => {
+  it('takes a scale up to 1.4 and warns where headings come out very large', () => {
+    expect(refusal({ scale: 1.5 }).message).toBe('scale takes a number from 1.125 to 1.4.');
+    expect(after({ scale: 1.25 }).said).toEqual(['scale 1.25']);
+    expect(after({ scale: 1.4 }).said[1]).toBe(
+      'headings come out very large (the biggest 64 px on a desktop, 40 px on a phone): most sites suit a scale of 1.25 to 1.33',
+    );
+  });
+
+  it('turns Poster Headings on and off', () => {
+    const on = after({ posterHeadings: true });
+    expect(on.said).toEqual(['poster headings on']);
+    expect(on.theme.type.posterHeadings).toBe(true);
+    const off = after({ posterHeadings: false }, on.theme);
+    expect(off.theme.type.posterHeadings).toBeUndefined();
+    expect(off.said).toEqual(['poster headings off']);
+    expect(refusal({ posterHeadings: 'yes' }).message).toBe('posterHeadings takes true or false.');
   });
 });
 

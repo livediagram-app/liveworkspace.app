@@ -128,6 +128,8 @@ describe('chromeContent', () => {
     expect(chromeContent({ ...site, sections: [] }, 'header')).toEqual({
       brand: site.settings.name,
       buttons: [],
+      // A header made anew stays in view (section-library.md "A header that stays in view").
+      look: { sticky: true },
     });
   });
 });

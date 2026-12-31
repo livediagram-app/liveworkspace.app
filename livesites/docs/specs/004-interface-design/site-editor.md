@@ -557,13 +557,34 @@ that is visual is picked by its picture, never by a word list.
   people who can't see it"). **Use a Link**, a disclosure under the card, takes a web address instead.
   **Frame**: **Fit** (Fill or Fit, each a glyph), **Shape** (Original, Square, 4:3, Tall, Wide, Banner, each a small
   frame of that shape) and **Width** (a slider from 160 px to 1280 px with **Column** at its left end, which is no
-  fixed width).
+  fixed width). In a section with **Pictures** (below), Frame has the picture's own choice in place of Fit and Shape:
+  **Show** (Whole, Own Shape or Fill, the section's until one is pressed); once it fills its frame, **Keep in View**, the
+  picture itself with nine places over it, the pressed one marked and the part the frame cuts faded (measured from the
+  frame on the canvas; arrow keys move it); **Shape**, with **Auto** first; and, once any is its own, **Use the Section's
+  Choice**, which clears them. They are the same at every size.
+- **Pictures** (a Work, Gallery, Features or Hero section with a picture selected;
+  [Section library](../030-site/section-library.md#pictures-whole-or-filling)): **Show** as three small drawings, **Shape**
+  as a row of frames with **Auto** first, and in Showcase **Size** as a slider (Small, Medium, Large, Full, with its px).
+  A line under them says what Auto is and how many pictures have their own choice. A Work section with no choice made,
+  one from before there was one, opens with a notice that the edges of its pictures may be cut off and **Show Whole**. A
+  section of videos alone has Shape and Size only.
+- **Content** (a Features item selected; [Section library](../030-site/section-library.md#a-features-subtitle-and-detail)):
+  its **Title**, **Subtitle**, **Detail** and **Text** as fields, those it has. A quiet dashed button adds each part it
+  lacks (**Add Subtitle**, **Add Detail**; **Show 2018 to 2022** for a detail kept hidden), putting the typing in its new
+  field. While an item has a part others lack, **Add Detail to All 4** gives it to every one. With a word of the item
+  selected, the buttons alone show, as **Item Parts**.
+- **Details Sit** (a Features section or item, once an item shows a detail): **Above**, **Beside** or **Own Column**, drawn as
+  small items; where the layout has no room for a column it says the details sit above.
 - **Logo** (a header, or its brand, selected): the logo left of the site name ([Section library](../030-site/section-library.md)
   "A header's logo sits left of its name"; Thomas, 2026-12-29: "Headers should allow me to have a logo to the left
   of the site name"). The same thumbnail card as Image, with **Choose a Logo** while there is none, else
   **Replace** and **Remove**; Replace opens the same image picker, without Built In (a logo is the person's own
   picture), and Use a Link takes a web address. Remove takes the logo away, leaving the name. The logo is the same
   at every size, so it is set on the brand's Desktop base whichever breakpoint is shown.
+- **When Scrolling** (a header selected, under its Logo): **Scrolls Away** or **Stays in View**, drawn as two small pages
+  scrolled part way, with a line on what the choice does and **See It in Preview**, which opens the site's Preview tab,
+  since the canvas does not scroll as a site does. The same at every size
+  ([Section library](../030-site/section-library.md#a-header-that-stays-in-view)).
 - **Logo** (a logo in a Logos section, its picture or its name selected; [Section library](../030-site/section-library.md)
   "A logo may be a picture"): the same thumbnail card as Image, a built-in mark drawn in the site's colours with
   its name, the person's picture, or **Shown as Words** while it has neither. **Replace** opens the image picker,

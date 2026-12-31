@@ -40,10 +40,10 @@ describe('every layout', () => {
 });
 
 describe('the facts that surprised an assistant', () => {
-  it('features.list leaves an item’s meta out', () => {
+  it('features.list draws an item’s subtitle and its detail', () => {
     expect(layoutFacts('features.list')).toMatchObject({
-      items: '1 to 9 features, each title, text, icon',
-      itemsLeaveOut: 'meta, picture, points, button, link',
+      items: '1 to 9 features, each title, subtitle, text, meta, icon',
+      itemsLeaveOut: 'picture, points, button, link',
     });
   });
 
@@ -59,11 +59,15 @@ describe('the facts that surprised an assistant', () => {
     const turned = expect.stringContaining('dark on a light theme, light on a dark one');
     expect(layoutFacts('hero.statement')).toMatchObject({
       background: turned,
-      picture: '21/9 (1/1 on a phone)',
+      picture: '21/9 (1/1 on a phone); cut to fill it unless content.pictures says',
       comesWith: 'heading, body, 2 buttons, a picture',
     });
     expect(layoutFacts('footer.big')!.background).toEqual(turned);
     expect(layoutFacts('hero.split')!.background).toBeUndefined();
+  });
+
+  it('a Work layout shows its pictures whole', () => {
+    expect(layoutFacts('work.grid')!.picture).toContain('; whole in the frame unless');
   });
 
   it('video, embed and photo layouts say where their picture is', () => {

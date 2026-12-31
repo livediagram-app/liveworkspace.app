@@ -253,8 +253,8 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
     id: 'work.showcase',
     kind: 'work',
     label: 'Showcase',
-    blurb: 'Projects one under another, each picture the full width.',
-    goodFor: 'A few projects with wide, striking pictures.',
+    blurb: 'Projects one under another, each on the full width.',
+    goodFor: 'A few projects, each with a picture worth seeing large.',
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
         header(c),

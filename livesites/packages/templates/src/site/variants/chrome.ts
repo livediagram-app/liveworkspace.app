@@ -8,7 +8,7 @@ import { columnLines } from '../footer-links';
 const home = { kind: 'url' as const, url: '/' };
 // The site's name, linking home, with its logo (when it has one) left of it in the same link (section-library.md
 // "A header's logo sits left of its name").
-const brand = (c: SectionContent, style: 'h3' | 'display' = 'h3', oneLine = false) =>
+const brand = (c: SectionContent, style: 'h3' | 'h2' = 'h3', oneLine = false) =>
   link(
     { text: c.brand || 'Your Site', link: home },
     {
@@ -274,7 +274,7 @@ export const FOOTER_VARIANTS: readonly SectionVariant[] = [
         },
         [
           row({ gap: '2xl', justify: 'between', wrap: true }, columns(c, true), SLOTS.items),
-          brand(c, 'display'),
+          brand(c, 'h2'),
           text(SLOTS.note, c.note, 'small'),
         ],
       ),

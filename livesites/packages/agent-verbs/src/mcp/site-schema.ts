@@ -9,6 +9,8 @@ import {
   BASE_SIZE_MIN,
   BODY_FONTS,
   DARK_MODES,
+  HEADING_FONTS,
+  POSTER,
   PAGE_TRANSITIONS,
   TRANSITION_SPEEDS,
   PALETTE_ROLES,
@@ -40,9 +42,9 @@ const section = z
 const content = z
   .record(z.string(), z.unknown())
   .describe(
-    `Words and pictures by role: eyebrow, heading, body, note, brand, image {src, alt, art: a built-in picture (${BUILT_IN_IMAGES.map((b) => b.id).join(', ')}) shown while there is no src}, buttons [{text, page|url|email}], ` +
-      "items [{title, text, meta, image, icon, points, button, link}] (link {page|url|email}: a Work project's; a Logos item's image may name a built-in logo mark: image {mark}; a point is words, or {text, page | url | email} for a footer column's line that links), fields [{title, meta}], " +
-      "concept {rows: [{label, note?}], label?} (a concept.* graphic's rows in order, within its fewest and most, a note where it draws one; label is a cycle's or hub's centre, alone it changes only that). fill_section keeps what is left out (items matched by place, or by an id); add_section fills it with sample words; null leaves a part out on both.",
+    `Words and pictures by role: eyebrow, heading, body, note, brand, image {src, alt, art: a built-in picture (${BUILT_IN_IMAGES.map((b) => b.id).join(', ')}) shown while there is no src; show, keep (top-left, left, center...): this picture's own choice}, buttons [{text, page|url|email}], ` +
+      "items [{title, subtitle, text, meta, image, icon, points, button, link}] (subtitle: a features item's line under its title, such as a company; meta there: its dates or price; link {page|url|email}: a Work project's; a Logos item's image may name a built-in logo mark: image {mark}; a point is words, or {text, page | url | email} for a footer column's line that links), fields [{title, meta}], details (features, where each meta sits: above|beside|column, the last in features.list), pictures {show: whole (never cut: logos, words, screenshots) | own (its own shape) | fill (cut to its frame: photos), shape: auto|1/1|4/3|4/5|16/9|21/9, size: small|medium|large|full (work.showcase)} for work, gallery, features and hero, " +
+      "concept {rows: [{label, note?}], label?} (a concept.* graphic's rows in order, within its fewest and most, a note where it draws one; label is a cycle's or hub's centre, alone it changes only that). fill_section keeps what is left out (items matched by place, or by an id); add_section fills it with sample words; null leaves a part out on both. Keep a hero heading under 60 letters, the rest in its body; Display, the biggest size, goes once on a page, in its hero.",
   );
 
 // Each op's fields, in one line an agent reads beside the op: cheaper in the tool list than a field each.
@@ -54,12 +56,13 @@ const OPS_GUIDE =
   'duplicate_page {page}; remove_page {page}; add_section {variant, page? (needed on a site of several pages; not for header or footer), content?, at?}; ' +
   'move_section {section, to, page?}; duplicate_section {section}; remove_section {section}; ' +
   'swap_section {section, variant?} (another layout of its kind; none: the next); fill_section {section, content}; ' +
+  'set_header {sticky: true (it stays in view as visitors scroll) | false}; ' +
   'add_item {section, item? (after it), content?, group? (items|fields|paragraphs|buttons)}; duplicate_item, remove_item ' +
   '{section, item}; move_item {section, item, to} (item: an Item node’s id or its place); ' +
   'set_node {section, node, props, at?: desktop|tablet|phone}; reset_node {section, node, at: tablet|phone, keys}; ' +
   'set_media {section, node? | item?, url (YouTube, Vimeo, MP4 or WebM; a website; or one of our files, with make_public: true once the person agrees), title?, start?, load?: press|near, height?, remove?: true}; ' +
-  `theme {preset? (${THEME_PRESETS.map((p) => p.id).join(', ')}), heading? (font id), body? (${BODY_FONTS.map((f) => f.id).join(', ')}), headingWeight?, capitals?, ` +
-  `scale? (${SCALE_MIN}-${SCALE_MAX}), baseSize? (${BASE_SIZE_MIN}-${BASE_SIZE_MAX}), palette? {${PALETTE_ROLES.join(', ')}: hex}, locks?, ` +
+  `theme {preset? (${THEME_PRESETS.map((p) => p.id).join(', ')}), heading? (${HEADING_FONTS.map((f) => f.id).join(', ')}), body? (${BODY_FONTS.map((f) => f.id).join(', ')}), headingWeight?, capitals?, ` +
+  `scale? (heading sizes, ${SCALE_MIN}-${SCALE_MAX}: about 1.25 for a calm site, 1.33 for a bold one), posterHeadings? (true only for a band, festival, club or launch: a hero heading of ${POSTER.letters} letters or fewer drawn larger), baseSize? (${BASE_SIZE_MIN}-${BASE_SIZE_MAX}), palette? {${PALETTE_ROLES.join(', ')}: hex}, locks?, ` +
   `shape? (${THEME_SHAPES.join('|')}), motion? (${THEME_MOTIONS.join('|')}), darkMode? (${DARK_MODES.join('|')}), ` +
   `transition? (${PAGE_TRANSITIONS.join('|')}), transitionSpeed? (${TRANSITION_SPEEDS.join('|')}), fixContrast?: true}; ` +
   'settings {name?, description?, language?, favicon?, socialImage?} (picture addresses, as a src; null clears); connect {section, source, postsUnder?}; disconnect {section}.';

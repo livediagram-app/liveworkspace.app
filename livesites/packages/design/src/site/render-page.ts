@@ -11,13 +11,14 @@ import {
 import { connectedCss, contactFormCss } from './connected-css';
 import { isContactForm } from './contact';
 import { postHtml } from './connected-html';
-import { googleFontsHref } from './fonts';
+import { siteFontsHref } from './site-fonts';
 import { darkScope } from './dark-scope';
 import { conceptCss } from './concept-graphic';
 import { isDark } from './colour';
 import { designCss, designFillsIn, type SiteDesignFill } from './site-designs';
 import { animationCss, treeAnimates } from './animation';
 import { LINKED_ITEM_MARK } from './item-link';
+import { PICTURE_MARK } from './pictures';
 import { treeHasLogos } from './render-logo';
 import { treeHasMedia } from './render-media';
 import { atMost, baseCss, BASE_LAYER, ROOT_CLASS, sectionCss, textStylesCss } from './render-css';
@@ -30,6 +31,7 @@ import {
   themeFonts,
   themeVariables,
 } from './theme';
+import { stickyHeaderCss } from './sticky-header';
 import { sectionRoot } from './tree';
 import {
   SITE_FOOTER,
@@ -128,6 +130,7 @@ export function siteSharedCss(
     animation?: boolean;
     logos?: boolean;
     itemLinks?: boolean;
+    pictures?: boolean;
     media?: boolean;
   },
 ): string {
@@ -264,6 +267,7 @@ export function renderSitePage(
     animation: sections.some((s) => treeAnimates(sectionRoot(site, s))),
     logos: sections.some((s) => treeHasLogos(sectionRoot(site, s))),
     itemLinks: body.includes(LINKED_ITEM_MARK),
+    pictures: PICTURE_MARK.test(body),
     media: sections.some((s) => treeHasMedia(sectionRoot(site, s))),
   });
   const own: string[] = [];
@@ -275,7 +279,7 @@ export function renderSitePage(
     // A component's tree is shared by every section that shows it: its rules once.
     if (seen.has(root.id)) continue;
     seen.add(root.id);
-    own.push(sectionCss(root));
+    own.push(sectionCss(root, s.variant));
     designFillsIn(root, designs);
   }
   // The Design backgrounds' pictures, in the theme's colours (site-designs.ts).
@@ -290,9 +294,17 @@ export function renderSitePage(
   // A published Contact form's messages (contact.ts).
   const contact =
     !options.editor && sections.some((s) => isContactForm(site, s)) ? contactFormCss() : '';
+  const header = sections.find((s) => s.pageId === SITE_HEADER);
   const css = [
     shared,
     connectedCss(kinds),
+    // A header that stays in view, only on a site that has one (sticky-header.ts).
+    header
+      ? stickyHeaderCss(sectionRoot(site, header), {
+          editor: options.editor,
+          columns: kinds.has('docs') || kinds.has('form'),
+        })
+      : '',
     concepts,
     contact,
     designRules,
@@ -310,7 +322,7 @@ export function renderSitePage(
     html: `${rootOpenTag(site.theme, '', site.settings.language)}${body}</div>`,
     css: css.join('\n'),
     fonts,
-    fontsHref: googleFontsHref(fonts),
+    fontsHref: siteFontsHref(site),
     title: title || 'Untitled Site',
     description:
       post?.article.excerpt ??

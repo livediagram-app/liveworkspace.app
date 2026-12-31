@@ -158,9 +158,7 @@ export const STATS_VARIANTS: readonly SectionVariant[] = [
               stack(
                 { gap: 'xs' },
                 [
-                  // The display style for up to three; Heading 1 for four or more, so each figure stays whole in its
-                  // quarter of the band in the biggest type scales.
-                  text(SLOTS.itemTitle, item.title, items(c).length >= 4 ? 'h1' : 'display'),
+                  text(SLOTS.itemTitle, item.title, 'h1'),
                   text(SLOTS.itemText, item.text, 'body', { measure: 22 }),
                 ],
                 SLOTS.item,
@@ -235,7 +233,7 @@ export const STATS_VARIANTS: readonly SectionVariant[] = [
                     justify: 'end',
                   },
                   [
-                    text(SLOTS.itemTitle, lead.title, 'display', { color: { token: 'accent' } }),
+                    text(SLOTS.itemTitle, lead.title, 'h1', { color: { token: 'accent' } }),
                     text(SLOTS.itemText, lead.text, 'lead', { measure: 26 }),
                   ],
                   SLOTS.item,

@@ -3,7 +3,7 @@
 // passing the contrast check. Deterministic for a seed, so a test, an undo and a peer all see the same draw.
 import { hexToOklch, contrastRatio, oklchToHex } from './colour';
 import { readablePalette } from './contrast';
-import { withReadableDark } from './theme';
+import { SCALE_MAX, withReadableDark } from './theme';
 import { THEME_PRESETS } from './presets';
 import {
   THEME_SHAPES,
@@ -31,7 +31,7 @@ export const TYPE_PAIRINGS: readonly ThemeType[] = [
     body: 'inter',
     headingWeight: 500,
     headingTracking: -0.02,
-    scale: 1.45,
+    scale: 1.4,
     baseSize: 17,
   },
   {
@@ -47,7 +47,7 @@ export const TYPE_PAIRINGS: readonly ThemeType[] = [
     body: 'manrope',
     headingWeight: 500,
     headingTracking: -0.01,
-    scale: 1.5,
+    scale: 1.4,
     baseSize: 17,
   },
   {
@@ -64,7 +64,7 @@ export const TYPE_PAIRINGS: readonly ThemeType[] = [
     headingWeight: 400,
     headingUpper: true,
     headingTracking: 0,
-    scale: 1.6,
+    scale: 1.4,
     baseSize: 17,
   },
   {
@@ -72,7 +72,7 @@ export const TYPE_PAIRINGS: readonly ThemeType[] = [
     body: 'work-sans',
     headingWeight: 400,
     headingTracking: -0.02,
-    scale: 1.42,
+    scale: 1.4,
     baseSize: 17,
   },
   {
@@ -84,12 +84,44 @@ export const TYPE_PAIRINGS: readonly ThemeType[] = [
     baseSize: 17,
   },
   {
-    heading: 'bebas-neue',
-    body: 'inter',
-    headingWeight: 400,
+    heading: 'barlow-condensed',
+    body: 'work-sans',
+    headingWeight: 700,
     headingUpper: true,
-    headingTracking: 0.01,
-    scale: 1.7,
+    headingTracking: 0.005,
+    scale: 1.4,
+    baseSize: 17,
+  },
+  {
+    heading: 'figtree',
+    body: 'figtree',
+    headingWeight: 700,
+    headingTracking: -0.025,
+    scale: 1.3,
+    baseSize: 17,
+  },
+  {
+    heading: 'instrument-sans',
+    body: 'instrument-sans',
+    headingWeight: 600,
+    headingTracking: -0.03,
+    scale: 1.32,
+    baseSize: 17,
+  },
+  {
+    heading: 'bitter',
+    body: 'inter',
+    headingWeight: 700,
+    headingTracking: -0.02,
+    scale: 1.32,
+    baseSize: 17,
+  },
+  {
+    heading: 'marcellus',
+    body: 'figtree',
+    headingWeight: 400,
+    headingTracking: -0.01,
+    scale: 1.36,
     baseSize: 17,
   },
 ];
@@ -170,7 +202,8 @@ export function shuffleTheme(theme: SiteTheme, keep: ShuffleKeep, seed: number):
     // The pairing's own scale nudged within a readable range, so the same faces come back in a new rhythm rather than
     // as the same fixed look (Thomas, 2026-12-20: "shuffle is meant to randomise ... not fixed all the time").
     const scale =
-      Math.round(Math.min(1.7, Math.max(1.25, pairing.scale + (r() - 0.5) * 0.16)) * 100) / 100;
+      Math.round(Math.min(SCALE_MAX, Math.max(1.2, pairing.scale + (r() - 0.5) * 0.16)) * 100) /
+      100;
     type = { ...pairing, scale };
   }
   let palette = theme.palette;

@@ -27,8 +27,10 @@ export const FESTIVAL_SITE: SiteTemplate = {
     'family festival',
   ],
   theme: templateTheme({
-    type: themeType('unbounded', 'outfit', 800, 1.33, {
-      headingTracking: -0.03,
+    type: themeType('barlow-condensed', 'outfit', 700, 1.4, {
+      headingUpper: true,
+      headingTracking: 0,
+      posterHeadings: true,
       baseSize: 17,
     }),
     palette: {

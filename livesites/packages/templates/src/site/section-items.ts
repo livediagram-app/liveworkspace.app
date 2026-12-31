@@ -23,7 +23,9 @@ import {
   type Site,
   type SiteNode,
   type SiteSection,
+  hiddenEverywhere,
 } from '@livesites/design/site';
+import { NEW_PART } from './new-parts';
 import { SLOTS } from './section-kit';
 import { extractContent, type ItemContent, type SectionContent } from './section-content';
 import { KEPT_GROUP, keepLeftovers } from './section-keep';
@@ -504,6 +506,14 @@ function insertAt(site: Site, plan: Plan, at: number, made: SiteNode): Site {
   );
 }
 
+/** A new feature's subtitle and detail, where the one it is built like shows them. */
+const partsLike = (sibling: SiteNode): ItemContent => ({
+  ...(shownSlot(sibling, SLOTS.itemSubtitle) ? { subtitle: NEW_PART.subtitle } : {}),
+  ...(shownSlot(sibling, SLOTS.itemMeta) ? { meta: NEW_PART.meta } : {}),
+});
+const shownSlot = (n: SiteNode, slot: string): boolean =>
+  !hiddenEverywhere(n) && (n.name === slot || (n.children ?? []).some((c) => shownSlot(c, slot)));
+
 /** A new item at place `at` (0 first; absent, the end), built like its sibling with the kind's placeholder words and
  *  `content` laid over them. `id` names it, so a caller can select it before the commit runs. */
 export function addSectionItem(
@@ -546,7 +556,11 @@ export function addSectionItem(
     const made = { ...setPointWords(cloneTree(template), words, opts.content?.link ?? null), id };
     return { site: insertAt(site, plan, at, made), id };
   }
-  const words: ItemContent = { ...placeholderItem(plan.section.kind), ...opts.content };
+  const words: ItemContent = {
+    ...placeholderItem(plan.section.kind),
+    ...(plan.section.kind === 'features' ? partsLike(templateFor(plan.items, at)) : {}),
+    ...opts.content,
+  };
   // A footer column's words given as its text are its lines (footer-links.ts), not the placeholder's.
   if (plan.section.kind === 'footer' && opts.content?.text !== undefined && !opts.content.points)
     delete words.points;

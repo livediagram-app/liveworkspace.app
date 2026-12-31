@@ -3,13 +3,14 @@
 // others read.
 import {
   cloneTree,
+  hiddenEverywhere,
   type NodeProps,
   type SectionKind,
   type SiteLink,
   type SiteNode,
 } from '@livesites/design/site';
 import { columnLines } from './footer-links';
-import { SLOTS, mediaOf, type ImageContent } from './section-kit';
+import { SLOTS, frameOf, mediaOf, type ImageContent } from './section-kit';
 import type { ItemContent } from './section-content';
 import { pointRows, setPointWords } from './section-points';
 import type { ItemGroup } from './section-items';
@@ -17,6 +18,7 @@ import type { ItemGroup } from './section-items';
 // --- Placeholders --------------------------------------------------------------------------------------------------
 
 const PLACEHOLDER: Partial<Record<SectionKind, ItemContent>> = {
+  // Its subtitle and detail only where the item it is built like shows one (fillItem writes into what is there).
   features: { title: 'New Feature', text: 'A line on what it does, and why it matters.' },
   work: { title: 'New Project', meta: 'Year · Kind', text: 'A line on the project.' },
   gallery: { title: 'New Picture', text: 'A line about the picture.' },
@@ -54,7 +56,16 @@ export function placeholderItem(kind: SectionKind): ItemContent {
 
 /** A picture node's props showing `image`: its address, description, art, mark and film or embed. */
 export function withPicture(props: NodeProps, image: ImageContent): NodeProps {
-  const { src: _src, alt: _alt, video: _video, embed: _embed, ...rest } = props;
+  const {
+    src: _src,
+    alt: _alt,
+    video: _video,
+    embed: _embed,
+    show: _show,
+    shape: _shape,
+    focus: _focus,
+    ...rest
+  } = props;
   return {
     ...rest,
     ...(image.src ? { src: image.src } : {}),
@@ -62,6 +73,7 @@ export function withPicture(props: NodeProps, image: ImageContent): NodeProps {
     ...(image.art ? { art: image.art } : {}),
     ...(image.mark && props.logo ? { mark: image.mark } : {}),
     ...mediaOf(image),
+    ...frameOf(image),
   };
 }
 
@@ -87,6 +99,9 @@ export function fillItem(item: SiteNode, content: ItemContent, fresh: boolean): 
       case SLOTS.itemText:
         if (content.text !== undefined) props.text = content.text;
         break;
+      case SLOTS.itemSubtitle:
+        if (content.subtitle !== undefined) props.text = content.subtitle;
+        break;
       case SLOTS.itemMeta:
         if (content.meta !== undefined) props.text = content.meta;
         break;
@@ -98,6 +113,10 @@ export function fillItem(item: SiteNode, content: ItemContent, fresh: boolean): 
           // Still a film or an embed, with none chosen yet.
           delete props.video;
           delete props.embed;
+          // How its sibling's picture sits is that picture's: a new one follows the section.
+          delete props.show;
+          delete props.shape;
+          delete props.focus;
         }
         break;
       case SLOTS.itemIcon:
@@ -113,7 +132,9 @@ export function fillItem(item: SiteNode, content: ItemContent, fresh: boolean): 
         break;
     }
     if (fresh && n.type === 'link' && n.name === SLOTS.item && !content.link) delete props.link;
-    const children = n.children?.map(set);
+    // A detail its sibling keeps hidden is the sibling's own: a new item starts without one.
+    const kids = fresh ? n.children?.filter((k) => !isHiddenMeta(k)) : n.children;
+    const children = kids?.map(set);
     return { ...n, props, ...(children ? { children } : {}) };
   };
   let out = set(item);
@@ -124,6 +145,8 @@ export function fillItem(item: SiteNode, content: ItemContent, fresh: boolean): 
   if (content.link) out = { ...out, props: { ...out.props, link: content.link } };
   return points ? withPoints(out, points, pointLinks) : out;
 }
+
+const isHiddenMeta = (n: SiteNode) => n.name === SLOTS.itemMeta && hiddenEverywhere(n);
 
 export const hasSlot = (n: SiteNode, slot: string): boolean =>
   n.name === slot || (n.children ?? []).some((c) => hasSlot(c, slot));

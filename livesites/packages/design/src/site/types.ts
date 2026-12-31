@@ -8,6 +8,8 @@
 
 import type { SiteConcept } from './concept-graphic';
 import type { CardSlot } from '@liveworkspace/connected-content/cards-slots';
+import type { FeatureDetails } from './feature-details';
+import type { PicturesLook, PictureShow } from './pictures';
 import type { MediaLook, MediaMode, SiteEmbed, SiteVideo } from './media';
 
 // --- Breakpoints --------------------------------------------------------------------------------------------------
@@ -114,9 +116,12 @@ export type ThemeType = {
   headingWeight: number;
   /** Headings in capitals. */
   headingUpper?: true;
+  /** Poster Headings: a hero's heading of 24 letters or fewer is drawn larger than Display (theme-studio.md "Poster
+   *  Headings"). Absent is off. */
+  posterHeadings?: true;
   /** Heading letter spacing, in em (-0.06 to 0.1). */
   headingTracking: number;
-  /** The contrast scale: how far each text style steps up from the body (1.125 to 1.75). */
+  /** How far each text style steps up from the body (1.125 to 1.4; an older site's, up to 1.75, is drawn as 1.4). */
   scale: number;
   /** The body size at Desktop, px (15 to 20). */
   baseSize: number;
@@ -331,7 +336,8 @@ export type NodeProps = {
   columns?: number;
   gap?: SpaceToken;
   padding?: SpaceToken;
-  align?: 'start' | 'center' | 'end' | 'stretch';
+  /** `baseline`: a row's children on their first lines' baseline (a date beside a title). */
+  align?: 'start' | 'center' | 'end' | 'stretch' | 'baseline';
   justify?: 'start' | 'center' | 'end' | 'between';
   /** A row's children wrap onto new lines instead of shrinking. */
   wrap?: boolean;
@@ -359,6 +365,12 @@ export type NodeProps = {
   width?: ContentWidth;
   /** The section fills the window's height (a hero). */
   tall?: boolean;
+  /** How the section's pictures sit in their frames (pictures.ts), at every size. Absent is as the layout draws them. */
+  pictures?: PicturesLook;
+  /** Where a Features section's items show their detail (feature-details.ts), on its root. Absent is `above`. */
+  details?: FeatureDetails;
+  /** A header that stays in view as visitors scroll (sticky-header.ts), at every size. Absent scrolls away. */
+  sticky?: boolean;
   // Background picture or video (section, stack): behind the content, over the background colour
   /** Picture or video behind the content; absent is none (the other bg props are kept, unshown). */
   bgMedia?: BgMedia;
@@ -412,6 +424,12 @@ export type NodeProps = {
   aspect?: string;
   /** `cover` fills the frame, cropping the picture (Fill); `contain` shows all of it (Fit). Absent is cover. */
   fit?: 'cover' | 'contain';
+  /** This picture's own choice in a section that has one for all of them. Absent follows it, else `fit`. */
+  show?: PictureShow;
+  /** The frame's shape chosen for this picture, whatever its layout's (`aspect`); absent is the layout's. */
+  shape?: string;
+  /** The part kept in view when the picture is cut to its frame. Absent is center. */
+  focus?: BgFocus;
   /** A fixed width in px (at most the space it sits in); absent fills the width it is given. */
   imageWidth?: number;
   // A video or an embed in the picture's place (./media.ts), the same at every size but for its height

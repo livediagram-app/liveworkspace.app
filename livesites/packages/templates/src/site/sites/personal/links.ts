@@ -26,7 +26,7 @@ export const LINKS_SITE: SiteTemplate = {
     'social media',
   ],
   theme: templateTheme({
-    type: themeType('unbounded', 'plus-jakarta-sans', 800, 1.36, {
+    type: themeType('nunito', 'plus-jakarta-sans', 800, 1.36, {
       headingTracking: -0.03,
       baseSize: 17,
     }),
