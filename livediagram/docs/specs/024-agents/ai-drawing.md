@@ -264,8 +264,7 @@ request.
 
 ## Which AI draws it, and what it costs
 
-Ask's rules ([Ask AI](../../../../liveworkspace/docs/specs/020-ask/ask.md#choosing-which-ai-answers)): the person's own
-key, or their team's for the canvas's team, unless they picked built-in AI in the pill; else built-in AI. The pill and
+Ask's rules ([Ask AI](../../../../liveworkspace/docs/specs/020-ask/ask.md#choosing-which-ai-answers)): the key of the space the canvas is in, unless they picked built-in AI in the pill; else built-in AI. The pill and
 its choice are Ask's own.
 
 - On built-in AI a turn is one of Ask's questions for the day (30 a person a day), counted once before the first ask,

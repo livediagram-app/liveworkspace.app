@@ -74,7 +74,7 @@ article) and the close share one pill at the header's end, in its dark look over
 3. **Review**: the photo as a 240 px header, its pills **Keep Photo on Card** (a switch) and **Change Photo**. Under
    it the note, a sparkle with **Suggested by AI** "Untick what's wrong, click to change. Nothing is added until Add
    Card.", and the **card type** chip at its right. Then the [checklist](#the-checklist), then the footer: "Read by
-   Your Team's Key · OpenAI" (or Built-in AI), **Cancel**, **Add and Open** (the expand glyph) and **Add Card**.
+   This Space's Key · OpenAI" (or Built-in AI), **Cancel**, **Add and Open** (the expand glyph) and **Add Card**.
 4. **Next photo**: after Add Card the header is the drop zone again, with "Added “Office chair, left armrest snapped
    off” to To Do." over "Drop the next photo, or paste one", and the **run strip** above the footer: "This run · 3
    added" and a thumbnail of each card's photo, newest last. A thumbnail opens its card's panel and ends the run. The
@@ -138,14 +138,14 @@ out of the type, the tab locked), the refusal's own words show above Add Card an
 Plan AI's rule ([plan-ai.md "Which AI answers"](plan-ai.md#which-ai-answers);
 [ai-keys.md "In the apps"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#in-the-apps)):
 
-- **The configured AI first**: the person's own key, or their team's key for the plan's team, unless they picked
+- **The configured AI first**: the key of the space the plan is in, unless they picked
   built-in AI in Ask's pill. Both providers a key may be (Anthropic's Claude, OpenAI) read pictures.
 - **Else built-in AI**, which reads pictures through the Workers AI binding the apps already have (`AI`), no new
   secret or binding: [ask.md "Built-in AI reads pictures"](../../../../liveworkspace/docs/specs/020-ask/ask.md#built-in-ai-reads-pictures)
   (Decision 1). Its model was measured on object photos at build (below).
 - **The source line** (`AiSource`) shows under the capture band and on the phone's capture sheet: **Built-in AI**
   with "Uses one of your 30 built-in AI questions a day" (with Pro on, the credits line "A photo uses 1 AI credit."
-  instead), or **Your Key** / **Your Team's Key** with the provider and its model by name and "No daily limits".
+  instead), or **This Space's Key** / **This Space's Key** with the provider and its model by name and "No daily limits".
   **Setup Key** or **Change** opens Settings on its AI category over the dialog, which keeps the photo.
 - **A key the provider refuses** turns the line to **Key Needs Attention** in the key's fixed failure words
   (`aiKeyFailureWords`), with **Fix Key**; the review opens empty. The photo is never sent to built-in AI instead.
@@ -165,8 +165,7 @@ every field empty, the photo kept, and a callout over the photo's foot:
   up here." and the callout "AI isn't set up here, so add the details yourself. The photo is kept on the card."
 - **The AI failed, or answered nothing usable twice**: "The AI couldn't read this photo just now." with **Try Again**
   (a new read, counted as one).
-- **Built-in AI's day used**: Ask's own words ("You have used today's 30 built-in questions. Try again tomorrow, or use
-  your own AI key."), with **Setup Key**.
+- **Built-in AI's day used**: Ask's own words ("You have used today's 30 built-in questions. Try again tomorrow, or add an AI key to this space."), with **Setup Key**.
 - **The month's AI credits used** (Pro on): the credits notice (`AiCreditsNotice`) in its own words ("This month's AI
   credits are used. They start again on 1 January."), its offer for whoever may take it, and **Fill In Myself** as its
   way on by hand.

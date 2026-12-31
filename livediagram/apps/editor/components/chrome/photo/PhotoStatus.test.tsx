@@ -89,7 +89,7 @@ describe('a read that failed', () => {
         {...base}
         reading={false}
         readError="ai_key_failed"
-        keyFailure={{ source: 'account', provider: 'openai', kind: 'no-pictures' }}
+        keyFailure={{ source: 'team', provider: 'openai', kind: 'no-pictures' }}
         keyFailureSaid
       />,
     );

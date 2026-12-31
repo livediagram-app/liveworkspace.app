@@ -37,7 +37,7 @@ describe('a model that takes no pictures', () => {
 
   it('is the key’s to fix, in words that say so', () => {
     expect(isKeyFailureKind('no-pictures')).toBe(true);
-    expect(aiKeyFailureWords({ source: 'account', provider: 'openai', kind: 'no-pictures' })).toBe(
+    expect(aiKeyFailureWords({ source: 'team', provider: 'openai', kind: 'no-pictures' })).toBe(
       'The chosen model cannot read pictures. Choose another in Settings.',
     );
   });

@@ -18,7 +18,7 @@ export type PageDraftRequest = {
   tabId: string;
   // The tab's kind: the page made is one of it.
   kind: PageKind;
-  // The document's team, for its key.
+  // The team the page says it is in. It never picks a key: the api reads the space from the item's own record.
   teamId?: string;
   // Built-in AI chosen though a key applies.
   ai?: 'built-in';

@@ -21,6 +21,8 @@ import {
   type OwnKey,
 } from '@liveworkspace/ai';
 import { personAiKey } from '@liveworkspace/auth-client/ai-key';
+import { aiSpaceOf } from '@liveworkspace/auth-client/ai-space';
+import { resolveDocumentGrant } from './document-grant';
 import { cutText } from '@livediagram/document';
 import { accountCredentials } from '../auth/accounts';
 import { aiError, CORS_HEADERS, json } from '../responses';
@@ -74,11 +76,15 @@ export async function handleAiReadNotes(ctx: RouteContext): Promise<Response> {
   }
 
   // Whose AI reads (note-reader.md "Which AI reads the notes"): asked of accounts only for a signed-in person in
-  // person. The team is the diagram's as the editor says it; accounts applies its key to a joined member alone, so a
-  // team made up here changes nothing.
-  const teamId = typeof body.teamId === 'string' && body.teamId ? body.teamId : null;
+  // person. The space is the diagram's by the index's grant on it, never the editor's word.
   const own: OwnKey = ctx.accountUserId
-    ? ownKeyOf(await personAiKey(accountCredentials(env), ctx, teamId))
+    ? ownKeyOf(
+        await personAiKey(
+          accountCredentials(env),
+          ctx,
+          aiSpaceOf(await grantOf(ctx, body.documentId), body.teamId),
+        ),
+      )
     : { status: 'built-in' };
   if (own.status === 'refused')
     return own.reason === 'unreadable'
@@ -109,6 +115,12 @@ export async function handleAiReadNotes(ctx: RouteContext): Promise<Response> {
   return json({ ...answer, ...credits }, { headers: CORS_HEADERS });
 }
 
+/** The index's grant on the diagram the notes are read into; null for none named, or none given. */
+const grantOf = async (ctx: RouteContext, documentId: unknown) =>
+  typeof documentId === 'string' && documentId && documentId.length <= 100
+    ? resolveDocumentGrant(ctx, documentId).catch(() => null)
+    : null;
+
 /** One ask of built-in AI: the notes' words, or null when it failed or its answer cannot be read. */
 async function readBuiltIn(
   caller: { provider: 'built-in'; ai: BuiltInAiBinding },
@@ -124,7 +136,7 @@ async function readBuiltIn(
   }
 }
 
-/** The crops read on the team's or person's own key. A key the provider refuses, or whose model reads no pictures, is
+/** The crops read on the space's key. A key the provider refuses, or whose model reads no pictures, is
  *  said as `ai_key_failed`: the notes never go to built-in AI instead. */
 async function readOnKey(
   own: Extract<OwnKey, { status: 'key' }>,

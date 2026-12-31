@@ -1,3 +1,4 @@
+import { UNCONFIRMED_SPACE } from '@liveworkspace/auth-client/ai-space';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CROP_MAX_BYTES, READ_MAX_CROPS_PER_REQUEST, type NoteText } from '@livediagram/api-schema';
 import { BUILT_IN_VISION_MODEL, type KeyAnswer } from '@liveworkspace/ai';
@@ -14,6 +15,9 @@ import { testPersonStores } from '../test-person-store';
 
 // Whose key reads the notes (note-reader.md "On your own key"): none unless a test says so.
 const keyFor = vi.hoisted(() => vi.fn(async (): Promise<unknown> => null));
+// The index's grant on the diagram the notes are read into.
+const grantNow = vi.hoisted(() => ({ value: null as unknown }));
+vi.mock('./document-grant', () => ({ resolveDocumentGrant: vi.fn(async () => grantNow.value) }));
 vi.mock('@liveworkspace/auth-client/ai-key', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@liveworkspace/auth-client/ai-key')>()),
   personAiKey: keyFor,
@@ -349,11 +353,11 @@ describe('the log never carries content', () => {
   });
 });
 
-describe('on an own key', () => {
+describe('on the space’s key', () => {
   const KEY = 'sk-ant-api03-planted-secret-key-3d3d';
   const MINE: KeyAnswer = {
     status: 'key',
-    source: 'account',
+    source: 'team',
     provider: 'anthropic',
     model: 'claude-opus-5-5',
     key: KEY,
@@ -395,7 +399,7 @@ describe('on an own key', () => {
     expect(res.status).toBe(422);
     const body = await res.json<Record<string, unknown>>();
     expect(body['error']).toBe('ai_key_failed');
-    expect(body['aiKey']).toEqual({ source: 'account', provider: 'anthropic', kind: 'bad-key' });
+    expect(body['aiKey']).toEqual({ source: 'team', provider: 'anthropic', kind: 'bad-key' });
     expect(JSON.stringify(body)).not.toContain(KEY);
     expect(run).not.toHaveBeenCalled();
   });
@@ -423,14 +427,23 @@ describe('on an own key', () => {
     expect(run).not.toHaveBeenCalled();
   });
 
-  it('asks accounts for the diagram’s team, and reads on built-in AI when no key applies', async () => {
+  it('asks accounts for the space the diagram is in by its grant, and reads on built-in AI when no key applies', async () => {
     keyFor.mockResolvedValue({ status: 'none' });
     const crops = [{ id: 1, image: TINY_JPEG }];
-    const res = await handleAiReadNotes(signedIn({}, { crops, teamId: 'team_1' }));
+    grantNow.value = { owner: 'user_owner', team: 'team_1' };
+    const res = await handleAiReadNotes(
+      signedIn({}, { crops, documentId: 'd1', teamId: 'team_9' }),
+    );
     expect(res.status).toBe(200);
     expect(keyFor).toHaveBeenCalledWith(null, expect.anything(), 'team_1');
     expect(run).toHaveBeenCalledTimes(1);
-    // Anything but a name is no team.
+    // Moved back to its owner, whoever reads it: the owner's My Work.
+    grantNow.value = { owner: 'user_owner', team: null };
+    await handleAiReadNotes(signedIn({}, { crops, documentId: 'd1' }));
+    expect(keyFor).toHaveBeenLastCalledWith(null, expect.anything(), 'my_user_owner');
+    // The page names a team and no diagram confirms it: never a guess. No diagram and no team: no space.
+    await handleAiReadNotes(signedIn({}, { crops, teamId: 'team_1' }));
+    expect(keyFor).toHaveBeenLastCalledWith(null, expect.anything(), UNCONFIRMED_SPACE);
     await handleAiReadNotes(signedIn({}, { crops, teamId: 7 }));
     expect(keyFor).toHaveBeenLastCalledWith(null, expect.anything(), null);
   });
@@ -444,7 +457,7 @@ describe('on an own key', () => {
   });
 
   it('refuses a key that will not open, and accounts that could not say, before anything is read', async () => {
-    keyFor.mockResolvedValue({ status: 'unreadable', source: 'account' });
+    keyFor.mockResolvedValue({ status: 'unreadable', source: 'team' });
     const unreadable = await handleAiReadNotes(signedIn());
     expect(unreadable.status).toBe(422);
     expect((await unreadable.json<Record<string, unknown>>())['aiKey']).toMatchObject({

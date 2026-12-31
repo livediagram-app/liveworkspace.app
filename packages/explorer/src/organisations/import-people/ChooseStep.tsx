@@ -169,6 +169,10 @@ export function ChooseStep({
           Download Template
         </button>
       </div>
+      <p className={`m-0 text-[12.5px] ${MUTED}`}>
+        Everyone you add to a team with an AI key can use that key in every app, billed to its
+        owner.
+      </p>
       {busy && file?.rows ? (
         <div className="flex flex-col gap-2" aria-live="polite">
           <span className="text-[12.5px] font-semibold text-slate-900 dark:text-slate-100">

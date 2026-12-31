@@ -167,7 +167,7 @@ export async function handleAsk({ ctx, document, grant }: KnowledgeRoute): Promi
   if (refusal) return refused(REFUSAL[refusal].status, refusal, REFUSAL[refusal].message);
   // Built-in AI when the person chose it, whatever key is kept (search-and-ask.md "Choosing which AI answers").
   // Else the knowledgebase's key, its team's, the asker's own, or built-in AI (search-and-ask.md "Which key answers").
-  const ai = await personAi(env, ctx, document.id, document.teamId, body?.ai === 'built-in');
+  const ai = await personAi(env, ctx, document.id, document, body?.ai === 'built-in');
   // A key that is kept but does not open, or accounts that could not say whose key applies, is refused, never swapped
   // quietly for the next in line or built-in AI.
   // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): nothing runs, on any key or built-in AI.

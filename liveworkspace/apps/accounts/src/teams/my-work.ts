@@ -114,9 +114,9 @@ export async function shareMyWork(
   return made ? ok(made) : fail(404, 'not_found');
 }
 
-// What a team has that a My Work does not: a name, a logo, a brand kit, an AI key and AI switch, and an organisation
-// are its owner's own, and it ends only with their account.
-const TEAM_ONLY = new Set(['organisation', 'logo', 'brand-kit', 'ai-key', 'ai-off', 'ai-use']);
+// What a team has that a My Work does not: a name, a logo, a brand kit, an AI switch and an organisation are its owner's
+// own, and it ends only with their account.
+const TEAM_ONLY = new Set(['organisation', 'logo', 'brand-kit', 'ai-off']);
 
 /**
  * The refusal for a request a My Work can't have, before any route reads it: one that would add people before the
@@ -134,6 +134,8 @@ export async function myWorkRefusal(
   const owner = myWorkOwner(id);
   if (!owner) return null;
   const me = await getTeamAuthority(db, id, actorId);
+  // Its AI key is its owner's to set before they share it too (ai-keys.md "What a key is"): it adds nobody.
+  if (!me && owner === actorId && sub === 'ai-key') return null;
   if (!me) return owner === actorId ? fail(409, 'my_work_not_shared') : fail(404, 'not_found');
   const fixed = sub ? TEAM_ONLY.has(sub) : method !== 'GET';
   return fixed ? fail(409, 'my_work_fixed') : null;

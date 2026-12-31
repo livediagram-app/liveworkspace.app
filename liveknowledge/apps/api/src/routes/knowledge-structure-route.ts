@@ -165,7 +165,7 @@ export async function handleDescribeStructure(
   // Built-in AI when the person chose it, whatever key is kept (search-and-ask.md "Choosing which AI answers").
   // Otherwise the knowledgebase's key, its team's, the person's own, or built-in AI (search-and-ask.md "Which key
   // answers").
-  const ai = await personAi(env, ctx, document.id, document.teamId, body?.ai === 'built-in');
+  const ai = await personAi(env, ctx, document.id, document, body?.ai === 'built-in');
   // A key that does not open, or accounts that could not answer, is refused as Ask refuses it (isAiRefusal).
   // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): nothing runs, on any key or built-in AI.
   if (ai === 'ai-off') return refused(403, AI_OFF, AI_OFF_WORDS);

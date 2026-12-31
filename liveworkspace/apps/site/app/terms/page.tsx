@@ -203,9 +203,10 @@ const SECTIONS: LegalSection[] = [
             on the same &ldquo;as is&rdquo; basis as the rest of the Service.
           </li>
           <li>
-            <strong>Your own key.</strong> If you or your team add an AI provider&rsquo;s key, that
-            provider bills the key&rsquo;s owner and its own terms govern the calls on it. A team
-            key is the team admins&rsquo; to set and to remove.
+            <strong>A space&rsquo;s own key.</strong> If you add an AI provider&rsquo;s key to a
+            space, everyone in that space, and anyone who joins later, can use it. The provider
+            bills the key&rsquo;s owner for what they use, and its own terms govern the calls on it.
+            The space&rsquo;s admins set and remove it.
           </li>
         </ul>
       </>

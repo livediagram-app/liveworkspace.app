@@ -37,7 +37,7 @@ vi.mock('@/lib/api/text-actions', async (importOriginal) => ({
 }));
 
 function Scope({ on, children }: { on: boolean; children: React.ReactNode }) {
-  useAiSourceScope(null, on);
+  useAiSourceScope({ itemId: 'd1', teamId: null, own: on, accountId: on ? 'user_ada' : null });
   return <>{children}</>;
 }
 

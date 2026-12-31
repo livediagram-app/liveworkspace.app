@@ -256,7 +256,7 @@ will sit under, a line under each on what goes there, and where it helps a list,
   for the hero's two lines on a phone. One field, **What Is This Page For?**
   (up to 500 characters, optional when the page has a title), its placeholder built from the title ("What goes on
   Deploys, in your own words."), and under it the quiet line saying which AI answers, as Ask and Describe to Set Up say
-  it (**Uses built-in AI**, or the key that answers Ask: the knowledgebase's, the team's or the person's own,
+  it (**Uses built-in AI**, or the key that answers Ask: the knowledgebase's or its space's,
   [Which key answers](search-and-ask.md); where a key answers and built-in AI is here, the person's choice in Ask's
   picker applies here too). Buttons: Cancel and **Describe** (primary; `Mod-Enter` in the field). While it
   works the field is locked and Describe reads "Drafting..."; Cancel stops the request. The microphone under the field, before the count, fills it from speech

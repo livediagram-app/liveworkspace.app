@@ -5,15 +5,15 @@ import { ComparisonGrid, useSubscription, type AccountKnown } from '@liveworkspa
 import { accountApi } from '@/lib/account-api';
 import { signInHref } from '@/lib/accounts';
 
-/** Whether a signed-in person has their own AI key set (Settings › AI), read once: null for a visitor, or when the
+/** Whether a signed-in person's My Work has an AI key set (Settings › AI), read once: null for a visitor, or when the
  *  account API cannot say, so the cell stays quiet rather than guess. */
 function useOwnAiKey(account: AccountKnown): boolean | 'loading' | null {
   const [key, setKey] = useState<boolean | 'loading' | null>('loading');
   useEffect(() => {
     if (account !== 'in') return;
     let live = true;
-    void accountApi<{ key: unknown }>('/ai-key').then((result) => {
-      if (live) setKey(result.ok ? result.data.key != null : null);
+    void accountApi<{ myWork?: { key: unknown } }>('/ai-key').then((result) => {
+      if (live) setKey(result.ok ? result.data.myWork?.key != null : null);
     });
     return () => {
       live = false;

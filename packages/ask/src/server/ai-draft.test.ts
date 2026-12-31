@@ -29,7 +29,6 @@ async function opened(run: (model: string, input: object, options?: object) => P
     },
     {
       accountId: 'acc_1',
-      teamId: null,
       builtInChosen: false,
       codes: { unavailable: 'op_unavailable', limit: 'op_limit', failed: 'op_failed' },
       words: { notSetUp: 'No AI.', limit: 'Used.', countFailed: 'No count.', used: 'No credits.' },
@@ -89,7 +88,7 @@ describe('openAiDraft on AI credits (019 "Credits first, ceilings behind")', () 
           over.keyed
             ? {
                 status: 'key',
-                source: 'account',
+                source: 'team',
                 provider: 'anthropic',
                 model: 'claude-fable-5-2',
                 key: 'sk-ant-x',
@@ -102,7 +101,6 @@ describe('openAiDraft on AI credits (019 "Credits first, ceilings behind")', () 
       },
       {
         accountId: 'acc_1',
-        teamId: null,
         builtInChosen: false,
         codes: { unavailable: 'op_unavailable', limit: 'op_limit', failed: 'op_failed' },
         words: {
@@ -131,7 +129,7 @@ describe('openAiDraft on AI credits (019 "Credits first, ceilings behind")', () 
     expect(await refusalOf(await open({ spend, credits: paid }))).toEqual({
       error: 'op_limit',
       message:
-        'Built-in AI has done all it can for you today. Try again tomorrow, or use your own AI key.',
+        'Built-in AI has done all it can for you today. Try again tomorrow, or add an AI key to this space.',
     });
     expect(spend).toHaveBeenCalledWith('acc_1', 0, BUILT_IN_CEILING_PER_PERSON_PER_DAY);
     expect((await refusalOf(await open({ spend, credits: paid, ceiling: 'Own.' })))?.message).toBe(

@@ -28,7 +28,7 @@ export const builtInDetail = (app: AppName): string =>
 export const nothingToReadWords = (app: AppName): string =>
   `This ${itemWords(app).lower} has no text to answer from yet. Add some and ask again.`;
 
-const OWNER = { you: 'Your Key', team: 'Your Team’s Key', item: 'Its Own Key' } as const;
+const OWNER = { space: 'This Space’s Key', item: 'Its Own Key' } as const;
 const PROVIDER = { anthropic: 'Anthropic', openai: 'OpenAI' } as const;
 
 /** What the AI pill and the Answer With menu say, from the source line and the person's choice. */

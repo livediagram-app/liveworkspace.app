@@ -29,7 +29,6 @@ const BUILT_IN_FAILED: AskFailureWords = {
 // own key keeps the code as its kind; the shared keys and accounts out of reach have kinds of their own.
 const UNAVAILABLE_REASONS: Record<string, string> = {
   'team-unreadable': 'team-key-unreadable',
-  'personal-unreadable': 'personal-key-unreadable',
   'shared-unavailable': 'key-settings-unreachable',
 };
 
@@ -182,13 +181,7 @@ export function askFailureWords(
     case 'team-key-unreadable':
       return {
         title: 'Ask Is Not Available Right Now',
-        text: "Your team's AI key could not be read. An admin can replace it in Settings, under AI.",
-        step: 'none',
-      };
-    case 'personal-key-unreadable':
-      return {
-        title: 'Ask Is Not Available Right Now',
-        text: 'Your AI key could not be read. Replace it in Settings, under AI.',
+        text: "This space's AI key could not be read. One of its admins can replace it in Settings, under AI.",
         step: 'none',
       };
     // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): a page opened before AI was turned off.
@@ -214,7 +207,7 @@ export function askFailureWords(
     case 'ai_by_others_limit':
       return {
         title: 'Built-In AI Has Had Its Fill Today',
-        text: 'Built-in AI here has had its fill for today. Try again tomorrow, or add your own AI key.',
+        text: 'Built-in AI here has had its fill for today. Try again tomorrow, or add an AI key to this space.',
         step: 'none',
       };
     case 'sign_in_required':

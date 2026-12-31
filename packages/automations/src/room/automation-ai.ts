@@ -26,7 +26,7 @@ export interface AutomationsAi {
 // list, its thinking mode turned off so an answer costs only its own tokens.
 export const AUTOMATION_AI_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 export const AUTOMATION_AI_TIMEOUT_MS = 15_000;
-// An ask on a person's own key (Describe a Rule): the providers' models think before they answer, so it may take
+// An ask on a space's key (Describe a Rule): the providers' models think before they answer, so it may take
 // longer than built-in AI's small model.
 export const AUTOMATION_KEYED_TIMEOUT_MS = 60_000;
 
@@ -92,7 +92,7 @@ export function countDraftAsk(sql: Sql, now: number, retry: boolean): void {
 
 const SLOW = Symbol('slow');
 
-// A failure on a person's key that they fix in Settings: the provider and the kind, never any part of the key.
+// A failure on a space's key that its admins fix in Settings: the provider and the kind, never any part of the key.
 export type AskKeyFailure = { provider: KeyProviderId; kind: AiKeyFailureKind };
 
 export type Asked =

@@ -28,7 +28,7 @@ vi.mock('@liveworkspace/workbench/components/send-to-plan/AnswerSendActions', ()
 }));
 vi.mock('@liveworkspace/workbench/components/ai/ai-source-scope', () => ({
   accountDoor: () => async () => ({ ok: false }),
-  useEditorAiScope: () => ({ teamId: 'team_1', signedIn: true }),
+  useEditorAiScope: () => ({ teamId: 'team_1', spaceId: 'team_1', signedIn: true }),
 }));
 vi.mock('@liveworkspace/workbench/components/chrome/auth-routes', () => ({
   useAuthHrefs: () => ({ signInHref: '/sign-in/?return=here', signUpHref: '/get-started/' }),
@@ -311,14 +311,14 @@ describe('Ask AI, which AI answers', () => {
   it('names the key in use and switches to built-in AI for the next question', async () => {
     mocks.line = {
       kind: 'key',
-      owner: 'you',
+      owner: 'space',
       provider: 'anthropic',
       model: 'Claude Fable 5.2',
       canChange: true,
     } satisfies AiSourceLine;
     render(<AskTool host={hostOf()} ctx={ctx} />);
     fireEvent.click(
-      screen.getByRole('button', { name: 'Answer With: Claude Fable 5.2 (Your Key)' }),
+      screen.getByRole('button', { name: 'Answer With: Claude Fable 5.2 (This Space’s Key)' }),
     );
     const menu = screen.getByRole('dialog', { name: 'Answer With' });
     expect(within(menu).getByText('Anthropic · Claude Fable 5.2 · No daily limits')).toBeTruthy();
@@ -345,7 +345,7 @@ describe('Ask AI, which AI answers', () => {
   it('turns amber on a key that failed, offering to fix it; a member cannot change a team key', () => {
     mocks.line = {
       kind: 'failed',
-      owner: 'you',
+      owner: 'space',
       provider: 'anthropic',
       words: 'Claude did not accept the API key.',
       canChange: true,
@@ -357,14 +357,14 @@ describe('Ask AI, which AI answers', () => {
     unmount();
     mocks.line = {
       kind: 'key',
-      owner: 'team',
+      owner: 'space',
       provider: 'openai',
       model: 'GPT',
       canChange: false,
     } satisfies AiSourceLine;
     mocks.canManage = false;
     render(<AskTool host={hostOf()} ctx={ctx} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Answer With: GPT (Your Team’s Key)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Answer With: GPT (This Space’s Key)' }));
     const menu = screen.getByRole('dialog', { name: 'Answer With' });
     expect(within(menu).getByText('Applies to your next question')).toBeTruthy();
     expect(within(menu).queryByRole('button', { name: 'Manage Keys' })).toBeNull();
@@ -394,7 +394,7 @@ describe('Ask AI, AI credits (020-ask "AI credits")', () => {
     on.unmount();
     mocks.line = {
       kind: 'key',
-      owner: 'you',
+      owner: 'space',
       provider: 'anthropic',
       model: 'Claude Fable 5.2',
       canChange: true,

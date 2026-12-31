@@ -148,8 +148,7 @@ worn, or one the person can't read, it is drafted as on any tab.
 
 ## Which AI makes it
 
-Ask AI's rules ([ask.md](../../../../liveworkspace/docs/specs/020-ask/ask.md) "Which AI answers"): the item's team's key
-or the person's own when one applies, else built-in AI. On built-in AI a page is one of the day's built-in questions
+Ask AI's rules ([ask.md](../../../../liveworkspace/docs/specs/020-ask/ask.md) "Which AI answers"): the key of the space the document is in when it has one and the person is in that space, else built-in AI. On built-in AI a page is one of the day's built-in questions
 (Ask's count, `ASK_BUILT_IN_PER_PERSON_PER_DAY`), however many times the model is asked for it (three asks for a
 laid-out page: its category, its layout and its words; one for a written one, and one more when a reply held placeholders or showed one number on two cards), and with Pro on it
 costs **1 AI credit** (`AI_CREDIT_COSTS.pageDraft`), spent only once the page's words are in hand, so a failure, a

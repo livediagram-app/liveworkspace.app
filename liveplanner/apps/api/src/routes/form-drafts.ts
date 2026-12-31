@@ -19,6 +19,7 @@ import type {
   FormDraftErrorBody,
   FormDraftResponse,
 } from '@liveplanner/api-schema';
+import { aiSpaceOf, type AiSpace } from '@liveworkspace/auth-client/ai-space';
 import { draftAi, keyFailedResponse, keyFailureOf } from './draft-ai';
 import { itemPayer, type OwnerScope } from '@liveworkspace/subscription';
 import { giveBackPlanDraft, spendPlanDraft } from '../plan-draft-count';
@@ -64,6 +65,7 @@ async function draftForm(ctx: RouteContext): Promise<Response> {
   // an Editor of it may draft there. The index's grant says both, never the request.
   const planId = raw['projectId'];
   let payer: OwnerScope | 'nobody' | null = null;
+  let spaceId: AiSpace = null;
   if (planId !== undefined) {
     if (typeof planId !== 'string' || planId.length === 0 || planId.length > PLAN_ID_MAX)
       return refuse(400, 'form_draft_invalid', 'projectId must name a plan', 'projectId');
@@ -76,13 +78,16 @@ async function draftForm(ctx: RouteContext): Promise<Response> {
         'Only an Editor of the plan can draft a form for it',
         'projectId',
       );
+    spaceId = aiSpaceOf(grant);
     // The one rule of who pays (`itemPayer`): the plan's owner; nobody for a guest's plan, whose drafts the day's
     // cap alone holds; the person's own only where the plan names no owner at all.
     const who = itemPayer(grant);
     payer = who.kind === 'owner' ? who.scope : who.kind === 'guest' ? 'nobody' : null;
   }
-  // The person's own key when they have one (a key of the plan's team is not looked for), else built-in AI.
-  const ai = await draftAi(ctx, null, (message) => refuse(503, 'form_draft_unavailable', message));
+  // The key of the space the plan is in, else built-in AI; with no plan named, built-in AI.
+  const ai = await draftAi(ctx, spaceId, (message) =>
+    refuse(503, 'form_draft_unavailable', message),
+  );
   if ('refused' in ai) return ai.refused;
   const { client } = ai;
   if (!client) return refuse(503, 'form_draft_unavailable', PLAN_DRAFT_NOT_SET_UP);

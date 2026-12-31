@@ -33,8 +33,8 @@ export interface ItemCallerFacts {
   person: () => Promise<AutomationPerson>;
   // Holds any grant on the item, for a rule's summary.
   reader: boolean;
-  // Which AI key applies to the caller, with the key: the app asks accounts (`aiKeyFor`, `want: 'key'`, the item's
-  // team) for a signed-in person in person, and answers null for anyone else (an API token, a workbench session).
+  // Which AI key applies to the caller, with the key: the app asks accounts (`aiKeyFor`, `want: 'key'`, the space
+  // the item is in) for a signed-in person in person, and answers null for anyone else (an API token, a workbench session).
   aiKey?: () => Promise<KeyAnswer | null>;
 }
 

@@ -70,7 +70,7 @@ export function AskConversationPane({
   const choosing = settings !== null && offersAiChoice(settings);
   const choice = useAskAiChoice(session.who, session.documentId);
   const uses = settings ? aiInUse(settings) : null;
-  // A team's or a person's key may be another provider's than the knowledgebase's own (`usesProvider`).
+  // The space's key may be another provider's than the knowledgebase's own (`usesProvider`).
   const provider = settings
     ? uses !== null && uses !== 'built-in' && !(choosing && choice === 'built-in')
       ? uses === 'knowledgebase'

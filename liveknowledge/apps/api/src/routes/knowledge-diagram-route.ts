@@ -143,7 +143,7 @@ export async function handleDescribeDiagram(
   const page = document.tabs.find((t) => t.id === tab)?.name ?? '';
   const input: DiagramDraftInput = { words, kind, page };
   // Built-in AI when the person chose it; otherwise the key order Ask uses (search-and-ask.md "Which key answers").
-  const ai = await personAi(env, ctx, document.id, document.teamId, body?.ai === 'built-in');
+  const ai = await personAi(env, ctx, document.id, document, body?.ai === 'built-in');
   // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): nothing runs, on any key or built-in AI.
   if (ai === 'ai-off') return refused(403, AI_OFF, AI_OFF_WORDS);
   if (isAiRefusal(ai))

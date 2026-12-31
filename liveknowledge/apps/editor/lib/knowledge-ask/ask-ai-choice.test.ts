@@ -55,7 +55,6 @@ describe('the words', () => {
     expect(offersAiChoice({ hasKey: false, builtIn: true })).toBe(false);
     expect(offersAiChoice({ hasKey: true, builtIn: false })).toBe(false);
     expect(offersAiChoice({ hasKey: false, builtIn: true, uses: 'team' })).toBe(true);
-    expect(offersAiChoice({ hasKey: false, builtIn: true, uses: 'personal' })).toBe(true);
     expect(offersAiChoice({ hasKey: false, builtIn: true, uses: 'built-in' })).toBe(false);
     expect(offersAiChoice({ hasKey: false, builtIn: false, uses: 'team' })).toBe(false);
   });

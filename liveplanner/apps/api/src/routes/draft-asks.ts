@@ -15,7 +15,7 @@ type Read = { off: true } | { draft: unknown } | { refused: Refused };
 type DraftAsked<D> =
   | { answer: 'drafted'; asks: number; out: D }
   | { answer: 'off_topic'; asks: number }
-  // `reason`: the ask's fixed words; `keyFailure`: on a person's key, a failure they fix in Settings.
+  // `reason`: the ask's fixed words; `keyFailure`: on the space's key, a failure they fix in Settings.
   | { answer: 'failed'; asks: number; reason: string; keyFailure?: AskKeyFailure }
   | { answer: 'unreadable'; asks: number; refused: Refused | undefined };
 
@@ -27,7 +27,7 @@ export async function askForDraft<O extends Read>(input: {
   request: (previous?: Refused) => AiRequest<AiContent>;
   read: (reply: Record<string, unknown>) => O;
   onAsk?: () => void;
-  // How long one ask may take (a call on a person's key, whose model thinks, is given longer).
+  // How long one ask may take (a call on the space's key, whose model thinks, is given longer).
   timeoutMs?: number;
 }): Promise<DraftAsked<Extract<O, { draft: unknown }>>> {
   let previous: Refused | undefined;

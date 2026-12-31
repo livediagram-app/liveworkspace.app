@@ -18,14 +18,14 @@ export type NoteCrop = {
 
 export type ReadNotesRequest = {
   crops: NoteCrop[];
-  // The team the diagram is in, so its key reads the notes for a member (docs/specs/021-event-storming/note-reader.md
-  // "On your own key"). Absent for a personal one.
+  // The team the page says the diagram is in: never picks a key, only refuses when the diagram can't be confirmed.
   teamId?: string;
-  // With Pro on (docs/specs/021-event-storming/note-reader.md "AI credits (Pro)"): the diagram the notes are read
-  // into, whose owner pays the read's AI credits; this read's id; how many notes the photo has (1 to
+  // The diagram the notes are read into: the space it is in picks the key (docs/specs/021-event-storming/note-reader.md
+  // "On the space's key"), and with Pro on its owner pays the read's AI credits.
+  documentId?: string;
+  // With Pro on (docs/specs/021-event-storming/note-reader.md "AI credits (Pro)"): this read's id; how many notes the photo has (1 to
   // PHOTO_MAX_NOTES), which is what the read costs, one credit for every 24; and the pass an earlier request of the
   // same read was given, so the read is paid for once. A server with Pro off reads none of them.
-  documentId?: string;
   read?: string;
   notes?: number;
   pass?: string;

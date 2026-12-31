@@ -387,7 +387,8 @@ const aiRoute = {
   'GET /ai-key': () => ({
     body: {
       available: true,
-      key: null,
+      myWork: { id: 'my_user_a', shared: false, key: null },
+      teams: [],
       providers: [{ id: 'anthropic', label: 'Anthropic', defaultModel: 'm', keyPrefix: 'sk-ant-' }],
     },
   }),
@@ -581,9 +582,9 @@ describe('back where you were', () => {
     setup({ status: 'due' }, aiRoute);
     render(<WelcomeFlow />);
     await heading('Choose your AI.');
-    const own = await screen.findByRole('radio', { name: /Your Own Key/ });
+    const own = await screen.findByRole('radio', { name: /My Work’s Key/ });
     expect(own.getAttribute('aria-checked')).toBe('false');
-    fireEvent.click((await screen.findAllByRole('button', { name: 'Choose Your Own Key' }))[0]!);
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Choose My Work’s Key' }))[0]!);
     await waitFor(() => expect(own.getAttribute('aria-checked')).toBe('true'));
   });
 });

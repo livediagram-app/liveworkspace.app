@@ -23,7 +23,7 @@ export const SITE_NAME = 'liveknowledge';
 // share rail builds on. The same words as the marketing site's (apps/marketing/lib/site-words.ts).
 export const SITE_TITLE = 'liveknowledge: A team knowledgebase, for people and for AI';
 export const SITE_DESCRIPTION =
-  'An open-source team knowledgebase. Pages with owners and verified dates, cited answers on your own Claude or OpenAI key, and an MCP server your agents read.';
+  'An open-source team knowledgebase. Pages with owners and verified dates, cited answers on built-in AI or a Claude or OpenAI key you add, and an MCP server your agents read.';
 // Lower case: it follows "liveknowledge: " or starts a sentence through sentencePitch.
 export const SITE_PITCH = 'a team knowledgebase, for people and for AI';
 export const sentencePitch = () => `${SITE_PITCH[0]!.toUpperCase()}${SITE_PITCH.slice(1)}.`;

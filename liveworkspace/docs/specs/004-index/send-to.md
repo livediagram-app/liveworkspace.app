@@ -190,8 +190,7 @@ beside another (Connect File) and the Space a call starts in.
 
 ### Credits
 
-The drafting is Describe a Document's, on livedocuments' AI as the person: the team's key or the person's own, else
-built-in AI, each step (the outline, each page) one of the day's built-in questions, or with Pro on 1 AI credit
+The drafting is Describe a Document's, on livedocuments' AI as the person: My Work's key, where the document is made, else built-in AI, each step (the outline, each page) one of the day's built-in questions, or with Pro on 1 AI credit
 (`AI_CREDIT_COSTS.pageDraft`), spent only once its words are in hand. Making the empty document costs nothing.
 
 ## Keyboard, screen readers and touch

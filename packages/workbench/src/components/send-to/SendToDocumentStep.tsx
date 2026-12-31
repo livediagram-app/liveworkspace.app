@@ -23,6 +23,7 @@ import { AI_CREDIT_COSTS, usesAiCredits } from '@liveworkspace/subscription';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
 import { Button, DialogFooter, SparkleIcon, TextInput } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { OWN_MY_WORK } from '@liveworkspace/settings-ui/ai-source';
 import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import { sendToHeroArt } from '@liveworkspace/ui/dialog-hero-art/send-to';
 import { workbench } from '../../bindings';
@@ -284,7 +285,7 @@ export function SendToDocumentStep({
                   names={{ source: source.title, target: name }}
                 />
               </fieldset>
-              <WorkbenchAiSource id={costId} teamId={null} allowance={cost} />
+              <WorkbenchAiSource id={costId} spaceId={OWN_MY_WORK} allowance={cost} />
               {busy ? (
                 <div role="status" data-send-to-making="" className="flex flex-col gap-2">
                   <p className="text-sm text-slate-600 dark:text-slate-300">

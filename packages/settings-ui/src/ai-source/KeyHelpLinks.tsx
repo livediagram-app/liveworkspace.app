@@ -3,7 +3,7 @@
 // of the provider picked, each in a new tab so what they were doing stays put. One piece for Settings › AI's key editor
 // and the welcome's Your AI step.
 
-/** Each provider's help section (the "Your AI Keys" article, served at /help on every app's address) and console. */
+/** Each provider's help section (the "AI Keys" article, served at /help on every app's address) and console. */
 export const AI_KEY_HELP = {
   anthropic: {
     name: 'Anthropic',

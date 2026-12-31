@@ -18,6 +18,7 @@ import {
   costNote,
   keySteps,
   refusalWords,
+  whoCanUse,
   wrongCompany,
 } from './ai-words';
 import { AiMark } from '../../ai-source/marks';
@@ -45,7 +46,8 @@ export function KeySetup({
   providers,
   initial,
   replacing = false,
-  team,
+  space,
+  alone,
   onSave,
   onCancel,
   onDone,
@@ -55,8 +57,10 @@ export function KeySetup({
   initial: AiKeyState | null;
   // Replace Key: steps 3 to 5 only, the current key kept until the new one passes.
   replacing?: boolean;
-  // The team whose key it is, for the words; null for the person's own.
-  team: string | null;
+  // The space whose key it is, for the words.
+  space: string;
+  // A My Work nobody else has been added to, for who can use the key.
+  alone: boolean;
   onSave: (body: SaveBody) => Promise<SaveResult>;
   onCancel: (() => void) | null;
   onDone: () => void;
@@ -210,6 +214,7 @@ export function KeySetup({
             onModel={setModel}
             checking={n === 4}
             error={error}
+            alone={alone}
             onSave={(key) => void save(key)}
             onCancel={onCancel}
           />
@@ -217,17 +222,15 @@ export function KeySetup({
       case 5:
         return (
           <div className="space-y-4" role="status">
-            <Callout tone="good" title={team ? 'The team’s key works' : 'Your key works'}>
-              {team
-                ? `${team}’s work now uses ${company} · ${modelName} for everyone in it.`
-                : `Every app now uses ${company} · ${modelName} for you. No daily limits, and no AI credits spent.`}
+            <Callout tone="good" title="The key works">
+              {space} now uses {company} · {modelName}{' '}
+              {alone ? 'in every app' : 'for everyone in it'}. No daily limits, and no AI credits
+              spent.
             </Callout>
             <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-              {team
-                ? `We’ve emailed the team’s admins that a key was ${replacing ? 'replaced' : 'added'}.`
-                : `We’ve emailed you that a key was ${replacing ? 'replaced' : 'added'}.`}{' '}
-              If it wasn’t you, remove it here and revoke it in the{' '}
-              {PROVIDER_PAGES[providerId].consoleName}.
+              We’ve emailed {alone ? 'you' : 'this space’s admins'} that a key was{' '}
+              {replacing ? 'replaced' : 'added'}. If it wasn’t you, remove it here and revoke it in
+              the {PROVIDER_PAGES[providerId].consoleName}.
             </p>
             <div className="flex justify-end">
               <button
@@ -244,7 +247,7 @@ export function KeySetup({
   };
 
   return (
-    <ol aria-label={team ? `Set up ${team}’s key` : 'Set up your own key'} className="space-y-2">
+    <ol aria-label={`Set up ${space}’s key`} className="space-y-2">
       {steps.map((n) => {
         const done = n < step;
         const open = n === step;
@@ -331,6 +334,7 @@ function PasteStep({
   onModel,
   checking,
   error,
+  alone,
   onSave,
   onCancel,
 }: {
@@ -343,6 +347,7 @@ function PasteStep({
   onModel: (model: string) => void;
   checking: boolean;
   error: string | null;
+  alone: boolean;
   onSave: (key: string) => void;
   onCancel: (() => void) | null;
 }) {
@@ -353,6 +358,7 @@ function PasteStep({
   const modelId = useId();
   const noteId = useId();
   const fieldRef = useRef<HTMLInputElement>(null);
+  const who = whoCanUse(providerId, alone);
   const mismatch = wrongCompany(providerId, key);
   const modelName = provider?.models.find((m) => m.id === model)?.label ?? model;
   const refusal = error ? refusalWords(error, providerId, modelName) : null;
@@ -509,6 +515,10 @@ function PasteStep({
           </p>
         </div>
       ) : null}
+      {/* Said in place, before anything is saved: who can use the key, people who join later included, and who pays. */}
+      <Callout tone="info" title={who.title} data-ai-who-can-use="">
+        {who.body}
+      </Callout>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <Button
           type="button"
@@ -534,7 +544,8 @@ function PasteStep({
       <div id={noteId} className="space-y-1 text-sm text-slate-600 dark:text-slate-400">
         <p>One free request to {company} proves the key before anything is saved.</p>
         <p>
-          Encrypted when saved. After that only its last four characters show, to you or anyone.
+          Encrypted when saved. After that only its last four characters show, to this space’s
+          admins.
         </p>
       </div>
     </div>

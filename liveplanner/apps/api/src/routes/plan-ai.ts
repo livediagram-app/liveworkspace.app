@@ -13,6 +13,7 @@ import {
   type AiKeySource,
 } from '@liveworkspace/ai';
 import { personAiKey } from '@liveworkspace/auth-client/ai-key';
+import { aiSpaceOf } from '@liveworkspace/auth-client/ai-space';
 import {
   ASK_WORDS,
   askCreditsOf,
@@ -131,12 +132,11 @@ async function askPlanAi(ctx: RouteContext): Promise<Response> {
     grant.level === 'edit' ? 'edit' : grant.level === 'participate' ? 'participate' : 'view';
 
   // Which AI answers (Ask's rule, ai-keys.md "Every AI feature honours the choice"): built-in AI when the person
-  // picked it, else the key that applies in the plan's team, else built-in AI. A key that will not open, or accounts
+  // picked it, else the key of the space the plan is in, else built-in AI. A key that will not open, or accounts
   // that could not say, is refused in words, never swapped for built-in AI on a guess.
   const env = ctx.env;
-  const teamId = idOf(body['teamId']);
   // Accounts is asked even when built-in AI is picked: No AI refuses either way.
-  const applies = ownKeyOf(await personAiKey(accountCredentials(env), ctx, teamId));
+  const applies = ownKeyOf(await personAiKey(accountCredentials(env), ctx, aiSpaceOf(grant)));
   const own = body['ai'] === 'built-in' ? builtInUnlessOff(applies) : applies;
   if (own.status === 'refused')
     return own.reason === 'unreadable'

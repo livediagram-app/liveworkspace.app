@@ -281,14 +281,17 @@ export type KnowledgeAiSettings = {
   /** Which key answers the asker (search-and-ask.md "Which key answers"), and its model's id; on `GET ai` only, never
    *  in the overview. `usesModel` and its label are absent for built-in AI and for a key that will not open. */
   uses?: KnowledgeAiUses;
+  /** `uses` is `team` and that space is the asker's own My Work: its key is theirs to change in Settings › AI. */
+  usesOwn?: boolean;
   usesModel?: string;
   /** `usesModel`'s name ("Claude Fable 5.2"), for "Answer With". */
   usesModelLabel?: string;
-  /** The provider of the key that answers (a team's or a person's may differ from `provider`, the knowledgebase's
+  /** The provider of the key that answers (its space's may differ from `provider`, the knowledgebase's
    *  own), for the source line; with `usesModel`. */
   usesProvider?: KnowledgeAiProvider;
 };
-export type KnowledgeAiUses = 'knowledgebase' | 'team' | 'personal' | 'built-in';
+/** `team`: the key of the space the knowledgebase is in, a My Work's included. */
+export type KnowledgeAiUses = 'knowledgebase' | 'team' | 'built-in';
 
 export type AskTurn = { question: string; answer: string };
 /** Which AI a person asked to answer (search-and-ask.md "Choosing which AI answers"): built-in AI even with a key

@@ -17,6 +17,7 @@ import {
   type AiDraftSharedCode,
 } from '@liveworkspace/ask/server';
 import { personAiKey } from '@liveworkspace/auth-client/ai-key';
+import { aiSpaceOf } from '@liveworkspace/auth-client/ai-space';
 import { AUTOMATION_KEYED_TIMEOUT_MS } from '@liveworkspace/automations/room';
 import { AI_CREDIT_COSTS } from '@liveworkspace/subscription';
 import { isRecord } from '@livedesign/design';
@@ -145,7 +146,7 @@ export async function handleModelAi(ctx: RouteContext): Promise<Response> {
       request: ctx.request,
       accountId,
       itemId: designId,
-      aiKey: (teamId) => personAiKey(accountCredentials(env), ctx, teamId),
+      aiKey: () => personAiKey(accountCredentials(env), ctx, aiSpaceOf(grant, body['teamId'])),
       builtIn: env.AI ?? null,
       spend: (who, now, cap) => spendAsk(env.DESIGN_ROOM, who, now, cap),
       // Null with Pro off: no grant is read and the subscription service is never asked.
@@ -159,7 +160,6 @@ export async function handleModelAi(ctx: RouteContext): Promise<Response> {
     },
     {
       accountId,
-      teamId: idOf(body['teamId']),
       builtInChosen: body['ai'] === 'built-in',
       codes: CODES,
       words: DRAFT_WORDS,

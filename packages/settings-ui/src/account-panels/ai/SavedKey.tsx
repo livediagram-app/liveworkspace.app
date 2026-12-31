@@ -2,7 +2,8 @@
 
 // A saved key in Settings › AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "Settings", "Once saved"): its
 // company, its last four characters and when it was added, whether it works now (Check Now), its model, changed in
-// place, and Replace Key and Remove Key. Never more of the key than its hint, and a team member never sees that.
+// place, and Replace Key and Remove Key. Never more of the key than its hint, and only a space's
+// admins see that.
 
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { lucideRefreshCw } from '@liveworkspace/icons/lucide';
@@ -17,13 +18,10 @@ import {
   useMinuteClock,
   type HealthRead,
 } from './ai-bits';
-import { COMPANY, PROVIDER_PAGES, checkedAgo, healthWords } from './ai-words';
+import { COMPANY, PROVIDER_PAGES, checkedAgo, healthWords, whoCanUse } from './ai-words';
 import { modelLabel, providerLabel, type AiKeyState, type AiProviderChoice } from './ai-keys';
 
 const RefreshGlyph = /* @__PURE__ */ lucideGlyph(lucideRefreshCw, 14);
-
-/** Where AI answers once the key goes, one line a place, for Remove Key's question. */
-export type AfterRemoval = { place: string; then: string }[];
 
 export function SavedKey({
   state,
@@ -33,8 +31,8 @@ export function SavedKey({
   onModel,
   onReplace,
   onRemove,
-  after,
-  billed,
+  space,
+  alone,
   error,
 }: {
   state: AiKeyState;
@@ -44,12 +42,12 @@ export function SavedKey({
   onModel: (model: string) => void;
   onReplace: () => void;
   onRemove: () => Promise<boolean>;
-  after: AfterRemoval;
-  // Who the company bills: "you", or "the team Design".
-  billed: string;
+  // The space's name, for the words.
+  space: string;
+  // A My Work nobody else has been added to, for who can use the key.
+  alone: boolean;
   error: string | null;
 }) {
-  const teamKey = billed !== 'you';
   const company = COMPANY[state.provider];
   const model = modelLabel(providers, state);
   const provider = providers.find((p) => p.id === state.provider);
@@ -57,6 +55,7 @@ export function SavedKey({
   const now = useMinuteClock(health.kind === 'done');
   const words =
     health.kind === 'done' ? healthWords(health.health.state, state.provider, model) : null;
+  const who = whoCanUse(state.provider, alone);
   const failing = words?.title !== undefined && health.kind === 'done';
 
   return (
@@ -166,18 +165,18 @@ export function SavedKey({
       ) : null}
       <RemoveKey
         company={company}
-        after={after}
+        space={space}
+        alone={alone}
         onRemove={onRemove}
-        teamKey={teamKey}
         lead={
           <button type="button" className={BUTTON.secondary} onClick={onReplace}>
             Replace Key
           </button>
         }
       />
-      <p className="text-sm text-slate-600 dark:text-slate-400">
-        {company} bills {billed} for what it answers. Each change to{' '}
-        {teamKey ? 'the team’s' : 'your'} key is emailed to {teamKey ? 'its admins' : 'you'}.
+      <p className="text-sm text-slate-600 dark:text-slate-400" data-ai-who-can-use="">
+        {who.title} {who.body} Each change to it is emailed to{' '}
+        {alone ? 'you' : 'this space’s admins'}.
       </p>
     </div>
   );
@@ -236,30 +235,22 @@ function HealthPill({
 }
 
 /** Remove Key, asking in place what then answers where (ai-keys.md "Settings"): Remove Now or Keep. The keyboard
- *  follows the question, to Keep (the safe answer) when asked and back to Remove Key when kept. Also drawn on its own
- *  when Built-In AI is picked with a key saved, already asking. */
-export function RemoveKey({
+ *  follows the question, to Keep (the safe answer) when asked and back to Remove Key when kept. */
+function RemoveKey({
   company,
-  after,
+  space,
+  alone,
   onRemove,
   lead,
-  asking = false,
-  onKeep,
-  title,
-  teamKey = false,
 }: {
   company: string;
-  after: AfterRemoval;
+  space: string;
+  alone: boolean;
   onRemove: () => Promise<boolean>;
   // Drawn before Remove Key while not asking (Replace Key).
-  lead?: ReactNode;
-  // Open already asking (Built-In AI picked with a key saved).
-  asking?: boolean;
-  onKeep?: () => void;
-  title?: string;
-  teamKey?: boolean;
+  lead: ReactNode;
 }) {
-  const [open, setOpen] = useState(asking);
+  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const askRef = useRef<HTMLButtonElement>(null);
   const keepRef = useRef<HTMLButtonElement>(null);
@@ -292,26 +283,14 @@ export function RemoveKey({
       className="rounded-xl border border-rose-200 bg-rose-50/60 p-4 dark:border-rose-400/30 dark:bg-rose-500/10"
     >
       <p id={titleId} className="text-sm font-semibold text-slate-900 dark:text-white">
-        {title ?? (teamKey ? `Remove the team’s ${company} key?` : `Remove your ${company} key?`)}
+        Remove <bdi>{space}</bdi>’s {company} key?
       </p>
       <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
-        Every app stops using it at once. AI then answers from:
+        Every app stops using it at once, for everyone in the space. Built-in AI then answers there.
+        Your other spaces are not changed.
       </p>
-      <ul className="mt-2 divide-y divide-rose-200/70 rounded-lg bg-white/70 text-sm dark:divide-rose-400/20 dark:bg-slate-900/50">
-        {after.map((row) => (
-          <li
-            key={row.place}
-            className="flex flex-col gap-0.5 px-3 py-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
-          >
-            <span className="font-medium text-slate-900 dark:text-white">
-              <bdi>{row.place}</bdi>
-            </span>
-            <span className="text-slate-700 dark:text-slate-300">{row.then}</span>
-          </li>
-        ))}
-      </ul>
       <p className="mt-3 text-sm text-slate-700 dark:text-slate-300">
-        {teamKey ? 'We’ll email the team’s admins' : 'We’ll email you'} that it was removed. If you
+        {alone ? 'We’ll email you' : 'We’ll email this space’s admins'} that it was removed. If you
         won’t use it again, revoke it with {company} too: liveworkspace can’t revoke it for you.
       </p>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -328,15 +307,7 @@ export function RemoveKey({
         >
           Remove Now
         </Button>
-        <button
-          ref={keepRef}
-          type="button"
-          className={BUTTON.secondary}
-          onClick={() => {
-            if (onKeep) onKeep();
-            else set(false);
-          }}
-        >
+        <button ref={keepRef} type="button" className={BUTTON.secondary} onClick={() => set(false)}>
           Keep
         </button>
       </div>
