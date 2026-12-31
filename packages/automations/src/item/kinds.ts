@@ -7,7 +7,7 @@ import type { Obj, TextCheck } from '../validate-read';
 import type { RuleSentencePart } from '../words';
 import type { ItemNames } from './names';
 import type { ItemOwnRef } from './refs';
-import type { ItemEvent, ItemOutline, ItemPart, ItemWord } from './types';
+import type { ItemEvent, ItemEventData, ItemOutline, ItemPart, ItemWord } from './types';
 
 // What a condition or a step reads of the rule around it as it is checked.
 export interface ItemReadContext {
@@ -41,6 +41,9 @@ interface KindBase<Part extends ItemPart> {
 export interface ItemTimeMoment {
   moment: number;
   editedAt: number;
+  // When what the kind counts from began, for one that counts from something other than the last edit (the app's
+  // kit answers it: ItemRoomKit.since); null while there is nothing to count.
+  since?: number | null;
 }
 
 // A trigger that fires once things go quiet.
@@ -70,6 +73,13 @@ export interface TriggerKind<Trigger extends ItemPart = ItemPart> extends KindBa
   collab?: true;
   // A time kind that runs once per stretch: the stretch's key at this moment, or null when it is not due.
   due?(trigger: Trigger, at: ItemTimeMoment): string | null;
+  // It counts from `ItemTimeMoment.since`, which the app's kit is then asked for.
+  counts?: true;
+  // What a time kind's event says of the moment it is for.
+  momentData?(trigger: Trigger, moment: number, timeZone: string): ItemEventData;
+  // A rule's own change starts it whatever that rule's chain setting: still never the rule that made it, nor one
+  // already in the chain.
+  fromRules?: true;
   settle?: ItemSettle<Trigger>;
 }
 
@@ -146,6 +156,10 @@ export interface ItemKindsInput {
   collab: boolean;
   // The app can add a tab from a template.
   tabTemplates: boolean;
+  // The app has a step its opposite undoes, so an On a Date may have an end.
+  dateEnds?: boolean;
+  // False where the app offers no approvals (a livehuddle Space), so no rule waits for one.
+  approvals?: boolean;
   triggers?: readonly TriggerKind[];
   conditions?: readonly ConditionKind[];
   actions?: readonly ActionKind[];

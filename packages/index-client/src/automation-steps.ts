@@ -65,6 +65,8 @@ export type DocTabStep = {
   docTemplate: string;
   name: string;
 };
+// Publish a Site: every change waiting on a livesites site, as the author, by its own Publish button's path.
+export type SitePublishStep = { kind: 'site_publish'; target: CrossAppTarget };
 // A person of the item by id, or a value naming one (`{{person}}`).
 export type NoticeRecipient = { person: string } | { value: string };
 export type InboxNoticeStep = {
@@ -72,7 +74,8 @@ export type InboxNoticeStep = {
   to: NoticeRecipient[];
   text: string;
 };
-export type CrossAppStep = PlanCardStep | KbPageStep | SpacePostStep | DocTabStep | InboxNoticeStep;
+export type CrossAppStep =
+  PlanCardStep | KbPageStep | SpacePostStep | DocTabStep | SitePublishStep | InboxNoticeStep;
 export type CrossAppKind = CrossAppStep['kind'];
 export type CrossAppTargetedStep = Exclude<CrossAppStep, InboxNoticeStep>;
 
@@ -81,6 +84,7 @@ export const CROSS_APP_KINDS: readonly CrossAppKind[] = [
   'kb_page',
   'space_post',
   'doc_tab',
+  'site_publish',
   'inbox_notice',
 ];
 export const isCrossAppKind = (kind: unknown): kind is CrossAppKind =>
@@ -92,6 +96,7 @@ export const CROSS_APP_KIND_APPS: Readonly<Record<CrossAppTargetedStep['kind'], 
   kb_page: ['liveknowledge'],
   space_post: ['livehuddle'],
   doc_tab: ['livedocuments', 'livediagram'],
+  site_publish: ['livesites'],
 };
 
 // The level the author needs on the target: every targeted kind writes, so an Editor's.

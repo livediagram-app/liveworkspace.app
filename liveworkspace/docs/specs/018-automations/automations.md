@@ -120,7 +120,7 @@ steps, the saver's time zone, and whether its changes may start other rules. An 
   opposite, so one rule puts an offer up and takes it down (a Wait stops at 30 days). An end that is not after its
   start is refused on save. Elsewhere there is no end to pick, and one in a body is refused.
 - **Approval Given** hears an [approval](../004-index/approvals.md) close as approved, never one approver of several, and
-  never Changes Requested. The person is the approver who closed it. The index tells the item's app off its own
+  never Changes Requested. livehuddle has no approvals (a Space is not sent for sign-off), so it has no such trigger. The person is the approver who closed it. The index tells the item's app off its own
   request, best effort, as its other notices.
 - **Not Edited For** fires once each time the item goes that long untouched, not daily while it stays untouched.
 - A step panel's whole-number field (Not Edited For's days, a date's Today ± days) keeps what is typed: a cleared

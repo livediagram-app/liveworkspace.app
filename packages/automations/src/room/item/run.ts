@@ -9,6 +9,7 @@
 import { Failed, allHold } from '../../failed';
 import {
   ITEM_RESUME_EVENT,
+  ITEM_SETTLED_EVENT,
   eventTabName,
   itemNames,
   itemTriggerLine,
@@ -51,10 +52,12 @@ import type { AutomationTally } from '../automation-telemetry';
 import { WAIT_CONDITIONS, WAIT_RULE_CHANGED, holdRun, waitFullWords } from '../automation-waits';
 import { SHARED_RUNNERS } from './actions';
 import { chainOf } from '../../cross-app/chain';
+import { CROSS_APP_LOOP } from '../../cross-app/words';
 import { fillCrossAppStep, runCrossAppStep } from '../cross-app';
 import {
   ANONYMISED_PERSON,
   isCrossAppKind,
+  ruleKeyOf,
   type CrossAppChain,
   type CrossAppStep,
 } from '@liveworkspace/index-client';
@@ -94,10 +97,21 @@ export type ItemRunOptions = { dry?: boolean };
 export const itemRunId = (eventId: string, ruleId: string): Promise<string> =>
   sha256Hex(`${eventId}:${ruleId}`);
 
+// The rule as a chain names it (`<app>:<item>:<rule>`).
+const ownKey = (deps: ItemDeps, ruleId: string): string =>
+  ruleKeyOf(deps.kit.crossApp?.app ?? 'livediagram', deps.kit.itemId, ruleId);
+
 // Why a rule's change starts no further rule, or null when it may.
-function chainStop(event: ItemEvent, deps: ItemDeps): string | null {
+function chainStop(event: ItemEvent, deps: ItemDeps, rule: ItemRule): string | null {
+  const heard = deps.kit.kinds.trigger(rule.trigger.kind)?.fromRules === true;
+  // Always heard, so what stops it is the chain itself: this rule is in it already.
+  if (
+    event.cross?.rules.includes(ownKey(deps, rule.id)) &&
+    (heard || event.kind === ITEM_SETTLED_EVENT)
+  )
+    return CROSS_APP_LOOP;
   if (event.role !== 'automation' || event.rule === undefined) return null;
-  if (!deps.store.get(event.rule)?.chain) return CHAIN_KEPT;
+  if (!heard && !deps.store.get(event.rule)?.chain) return CHAIN_KEPT;
   return (event.chain ?? 0) >= AUTOMATION_CHAIN_MAX ? CHAIN_STOPPED : null;
 }
 
@@ -243,7 +257,7 @@ export async function runItemRule(
     const names: ItemNames = itemNames(kit.itemWord, outline);
     lines.push(itemTriggerLine(rule, event, kinds, names));
     if (resume && rule.edited.at !== event.edited) return end('skipped', WAIT_RULE_CHANGED);
-    const stop = chainStop(event, deps);
+    const stop = chainStop(event, deps, rule);
     const held = event.tab === undefined ? undefined : outline.tabs.find((t) => t.id === event.tab);
     const tab = held ? { id: held.id, name: held.name, url: kit.tabUrl(held.id) } : null;
     // A tab since removed is still what the run is about, by the name its event kept.
@@ -253,7 +267,7 @@ export async function runItemRule(
         title: tab?.name ?? eventTabName(event, names),
         ...(tab ? { url: tab.url } : {}),
       };
-    const own = kit.values ? await kit.values(event) : undefined;
+    const own = kit.values ? await kit.values(event, rule) : undefined;
     const carried = event.data?.['summary'];
     const filling: ItemFillContext = {
       event,
@@ -291,6 +305,13 @@ export async function runItemRule(
       return end('skipped', stop);
     }
     if (!holds) return resume ? end('no_match', WAIT_CONDITIONS) : end('no_match');
+    // The app may know the run would do nothing, or put it off: free either way.
+    const before = !dry && !resume ? ((await kit.before?.(rule, event)) ?? null) : null;
+    if (before && 'later' in before) return (dropRun(sql, id), null);
+    if (before) {
+      lines.push(action(false, before.skip));
+      return end('skipped', before.skip);
+    }
     // The run acts: one of the owner's runs this month, spent before its first step (a run going on after a Wait
     // spent when it started). The month used drops the claim, so the run never started.
     if (!dry && !resume && (await monthOfRunsUsed(deps, state, at)))
@@ -304,7 +325,17 @@ export async function runItemRule(
       chain: (event.chain ?? 0) + 1,
       ...(event.cross ? { cross } : {}),
     };
-    const ctx: ItemActionContext = { rule, event, outline, names, tab, fill, source, now: at };
+    const ctx: ItemActionContext = {
+      rule,
+      event,
+      outline,
+      names,
+      tab,
+      fill,
+      source,
+      cross,
+      now: at,
+    };
     // A step the day's limit held back skips only itself: the run goes on and is Skipped once the rest is done.
     let capped: string | undefined;
     const shared = {
@@ -314,7 +345,10 @@ export async function runItemRule(
       },
     };
     // One action: what it would do (a dry run), or done through its runner inside the rule's own write window.
+    // `answered`: what a step of the app's own said beside its line (nothing to do, or its author's right lost).
+    let answered: { skip?: true; pause?: true } = {};
     const act = async (step: ItemPart): Promise<AutomationActionLine> => {
+      answered = {};
       const def = kinds.action(step.kind);
       if (!def) return action(false, `${step.kind} is not a step here`);
       if (dry) return action(true, def.would(step, { fill, names }));
@@ -328,6 +362,7 @@ export async function runItemRule(
           () => (runner ? runner(step, ctx, shared) : mine!(step, ctx)),
           deps.fed(),
         );
+        if (!outcome.ok) answered = outcome;
         return action(outcome.ok, outcome.text, outcome.ok ? undefined : outcome.gone);
       } catch (error) {
         if (error instanceof Failed) return action(false, error.message, (error as Failed).gone);
@@ -456,7 +491,14 @@ export async function runItemRule(
         }
         const line = await act(one);
         lines.push(line);
-        if (!line.ok) return end('failed', line.text, line.gone);
+        if (line.ok) continue;
+        if (answered.skip) {
+          shared.cap(line.text);
+          continue;
+        }
+        if (answered.pause && store.pauseNow(rule.id, line.text, at))
+          state.tally?.track(kit.category, ITEM_TELEMETRY_ACTION, 'AutomationPaused');
+        return end('failed', line.text, line.gone);
       }
     }
     return capped === undefined ? end('done') : end('skipped', capped);

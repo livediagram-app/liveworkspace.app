@@ -62,6 +62,7 @@ describe('the registry', () => {
   it('holds the shared kinds and the app’s own, by kind', () => {
     expect(TEST_KINDS.triggers.map((t) => t.kind)).toEqual([
       'scheduled',
+      'on_date',
       'manual',
       'incoming_webhook',
       'tab_added',
@@ -71,6 +72,7 @@ describe('the registry', () => {
       'snapshot_taken',
       'joined',
       'access_requested',
+      'approval_given',
       'comment_added',
       'thread_resolved',
       'threads_resolved',
@@ -94,6 +96,7 @@ describe('the registry', () => {
       'kb_page',
       'space_post',
       'doc_tab',
+      'site_publish',
       'inbox_notice',
       'clear_box',
       'unwired',

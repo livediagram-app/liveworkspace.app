@@ -134,6 +134,7 @@ const ELSEWHERE_FIELDS: Readonly<Record<CrossAppTargetedStep['kind'], readonly s
   kb_page: [],
   space_post: ['spaceTab'],
   doc_tab: ['docTemplate'],
+  site_publish: [],
 };
 const ELSEWHERE_TEXTS: readonly (readonly [string, number, boolean])[] = [
   ['title', CROSS_APP_TITLE_MAX, false],

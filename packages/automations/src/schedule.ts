@@ -7,10 +7,20 @@
 
 import { RECURRENCE_SEARCH_DAYS, addDays, clockMoment, localDay, occursOn } from './dates';
 import { AUTOMATION_LATE_MAX_MS } from './limits';
-import type { AutomationClock, AutomationScheduled } from './types';
+import type { AutomationClock, AutomationOnDate, AutomationScheduled } from './types';
 
-// A trigger with a time of day: Scheduled, or an app's own (which fires every day).
-export type AutomationTimed = AutomationScheduled | { kind: string; at: AutomationClock };
+// A trigger with a time of day: Scheduled, On a Date, or an app's own (which fires every day).
+export type AutomationTimed =
+  AutomationScheduled | AutomationOnDate | { kind: string; at: AutomationClock };
+
+const isOnDate = (t: AutomationTimed): t is AutomationOnDate => t.kind === 'on_date';
+
+// On a Date's moments, in order: its day's, and its end's when it has one.
+export function dateMoments(t: AutomationOnDate, timeZone: string): number[] {
+  const at = (on: string, time: AutomationClock) =>
+    clockMoment(on, clockMinutes(time) ?? 0, timeZone);
+  return t.until ? [at(t.on, t.at), at(t.until.on, t.until.at)] : [at(t.on, t.at)];
+}
 
 // A rule's time: 'HH:MM', 24-hour, on the quarter hour.
 const CLOCK = /^([01]\d|2[0-3]):(00|15|30|45)$/;
@@ -29,6 +39,7 @@ export const clockWords = (at: AutomationClock): string =>
 
 // Whether the trigger has a moment on `day`.
 export function firesOn(trigger: AutomationTimed, day: string): boolean {
+  if (isOnDate(trigger)) return day === trigger.on || day === trigger.until?.on;
   if (trigger.kind !== 'scheduled') return true;
   const scheduled = trigger as AutomationScheduled;
   return occursOn(
@@ -45,13 +56,14 @@ export function firesOn(trigger: AutomationTimed, day: string): boolean {
 export const momentOn = (trigger: AutomationTimed, day: string, timeZone: string): number =>
   clockMoment(day, clockMinutes(trigger.at) ?? 0, timeZone);
 
-// The first moment strictly after `after`, or null when none comes within a year and a month (never, for a rule
-// the check accepts).
+// The first moment strictly after `after`, or null when none comes: a Scheduled's always does within a year and a
+// month, an On a Date's no more once its last day has passed.
 export function nextMoment(
   trigger: AutomationTimed,
   timeZone: string,
   after: number,
 ): number | null {
+  if (isOnDate(trigger)) return dateMoments(trigger, timeZone).find((at) => at > after) ?? null;
   const first = localDay(after, timeZone);
   for (let i = 0; i <= RECURRENCE_SEARCH_DAYS; i += 1) {
     const day = addDays(first, i);
@@ -74,6 +86,10 @@ export function latestMissed(
   since: number,
   now: number,
 ): number | null {
+  if (isOnDate(trigger)) {
+    const at = dateMoments(trigger, timeZone).findLast((m) => m > since && m <= now);
+    return at !== undefined && now - at <= AUTOMATION_LATE_MAX_MS ? at : null;
+  }
   const today = localDay(now, timeZone);
   for (let i = 0; i < LATE_DAYS; i += 1) {
     const day = addDays(today, -i);

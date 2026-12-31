@@ -1,9 +1,10 @@
-// Automations: the Scheduled trigger, checked (liveworkspace/docs/specs/018-automations/automations.md "Triggers every
+// Automations: the Scheduled and On a Date triggers, checked (liveworkspace/docs/specs/018-automations/automations.md "Triggers every
 // app has"). Read with the primitives of validate-read.ts, so a part at fault throws its refusal for readRuleShell
 // (validate.ts) to answer. Pure.
 
-import type { AutomationScheduled } from './types';
-import { clock, refuse, whole, type Obj } from './validate-read';
+import { isDay } from './dates';
+import type { AutomationOnDate, AutomationScheduled } from './types';
+import { clock, obj, refuse, whole, type Obj } from './validate-read';
 
 const EVERY = new Set(['day', 'weekday', 'week', 'month']);
 
@@ -29,4 +30,24 @@ export function readScheduled(t: Obj): AutomationScheduled {
       at,
     };
   return { kind: 'scheduled', every: every as 'day' | 'weekday', at };
+}
+
+const readDate = (v: unknown, path: string): string =>
+  isDay(v) ? v : refuse(path, `${path} must be a day, as 2027-01-14`);
+
+/** On a Date. `ends`: whether the app's rules may have an end, which must be after the start. */
+export function readOnDate(t: Obj, ends: boolean): AutomationOnDate {
+  const on = readDate(t['on'], 'trigger.on');
+  const at = clock(t['at'], 'trigger.at');
+  if (t['until'] === undefined || t['until'] === null) return { kind: 'on_date', on, at };
+  if (!ends)
+    refuse('trigger.until', 'trigger.until is not used here: a date has no end in this app');
+  const raw = obj(t['until'], 'trigger.until');
+  const until = {
+    on: readDate(raw['on'], 'trigger.until.on'),
+    at: clock(raw['at'], 'trigger.until.at'),
+  };
+  if (`${until.on} ${until.at}` <= `${on} ${at}`)
+    refuse('trigger.until', 'trigger.until must be after the start');
+  return { kind: 'on_date', on, at, until };
 }

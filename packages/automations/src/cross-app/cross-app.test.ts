@@ -181,6 +181,7 @@ describe('the kinds', () => {
       { chip: 'Write a Page in a Knowledgebase' },
       { chip: 'Post in a Space' },
       { chip: 'Add a Tab “” to a livedocuments Document' },
+      { chip: 'Publish a Site' },
       { chip: 'Notify ' },
     ]);
   });
@@ -203,6 +204,7 @@ describe('the kinds', () => {
       'kb_page',
       'space_post',
       'doc_tab',
+      'site_publish',
       'inbox_notice',
     ]);
   });

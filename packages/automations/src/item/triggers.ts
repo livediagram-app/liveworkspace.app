@@ -7,8 +7,9 @@ import { clockWords, type ClockWords } from '../schedule';
 import type { AutomationScheduled } from '../types';
 import { clock, id, whole, type Obj } from '../validate-read';
 import { readScheduled } from '../validate-scheduled';
-import { defineTrigger, type TriggerKind } from './kinds';
+import { defineTrigger, type ItemKindsInput, type TriggerKind } from './kinds';
 import { refName, type ItemNames } from './names';
+import { onDateTrigger } from './on-date';
 import {
   EDITED_MINUTES_MAX,
   EDITED_MINUTES_MIN,
@@ -61,7 +62,7 @@ const onTab = (tab: string | undefined, event: ItemEvent): boolean => !tab || ta
 
 /** A trigger that one kind of event starts, with an optional tab to keep it to: the shape of most triggers, the
  *  shared ones and an app's own. `note`: what its format says in place of its line; `personless`: nobody is behind
- *  its events. */
+ *  its events; `fromRules`: a rule's own change starts it whatever that rule's chain setting. */
 export function defineEventTrigger(o: {
   kind: string;
   name: string;
@@ -72,6 +73,7 @@ export function defineEventTrigger(o: {
   tabbed?: true;
   collab?: true;
   personless?: true;
+  fromRules?: true;
   said: (who: string, tab: string) => string;
 }): TriggerKind {
   return defineTrigger<ItemTabTrigger & ItemPart>({
@@ -84,6 +86,7 @@ export function defineEventTrigger(o: {
     ...(o.tabbed ? { tabbed: true as const } : {}),
     ...(o.collab ? { collab: true as const } : {}),
     ...(o.personless ? { personless: true as const } : {}),
+    ...(o.fromRules ? { fromRules: true as const } : {}),
     read: (value, path) => ({ kind: o.kind, ...(o.picksTab ? tabOf(value, path) : {}) }),
     defaults: () => ({ kind: o.kind }),
     matches: (trigger, event) => onTab(trigger.tab, event),
@@ -101,6 +104,10 @@ const eventTrigger = defineEventTrigger;
 // through an API token, changed a tab. Every app with agent changesets has it, each saying in its own words what an
 // agent changes there; the room queues it once per write a token made (room/app/host.ts queueAgentChanged).
 export const AGENT_CHANGED_EVENT = 'agent_changed';
+
+// Approval Given (liveworkspace/docs/specs/004-index/approvals.md "Rules that wait for it"): the index tells the item's
+// app when the last approver approves (room/app/host.ts queueApprovalGiven).
+export const APPROVAL_GIVEN_EVENT = 'approval_given';
 
 /** Agent Made Changes, in the app's own words: `line` for the picker, `note` for its format. */
 export const agentChangedTrigger = (words: { line: string; note: string }): TriggerKind =>
@@ -222,10 +229,16 @@ const notEdited = defineTrigger<ItemNotEdited & ItemPart>({
     at.moment - at.editedAt >= trigger.days * DAY_MS ? String(at.editedAt) : null,
 });
 
-/** The triggers every app has; with `collab`, the comment and action ones too. */
-export function sharedTriggers(collab: boolean): TriggerKind[] {
+/** The triggers every app has; with `collab`, the comment and action ones too; without approvals, no Approval
+ *  Given. */
+export function sharedTriggers({
+  collab,
+  dateEnds = false,
+  approvals = true,
+}: Pick<ItemKindsInput, 'collab' | 'dateEnds' | 'approvals'>): TriggerKind[] {
   const all = [
     scheduled,
+    onDateTrigger(dateEnds),
     manual,
     incoming,
     eventTrigger({
@@ -263,6 +276,13 @@ export function sharedTriggers(collab: boolean): TriggerKind[] {
       group: 'People',
       line: 'someone asks for access',
       said: (who) => `${who} asked for access`,
+    }),
+    eventTrigger({
+      kind: APPROVAL_GIVEN_EVENT,
+      name: 'Approval Given',
+      group: 'People',
+      line: 'its approval request is approved by everyone asked',
+      said: (who) => `${who} approved it`,
     }),
     eventTrigger({
       kind: 'comment_added',
@@ -313,5 +333,5 @@ export function sharedTriggers(collab: boolean): TriggerKind[] {
       said: (who) => `${who} finished an action`,
     }),
   ];
-  return all.filter((t) => collab || !t.collab);
+  return all.filter((t) => (collab || !t.collab) && (approvals || t.kind !== APPROVAL_GIVEN_EVENT));
 }

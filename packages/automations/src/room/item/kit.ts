@@ -23,8 +23,15 @@ import type { CrossAppClient } from '../cross-app';
 import type { Sql } from '../sql';
 
 // How a step went, as its line on the Audit Trail says it. `gone`: what a failure names that the item lacks.
+// `skip`: nothing was wrong and nothing was done (a limit, nothing to do): the run goes on and ends Skipped with it.
+// `pause`: the rule's author lost the right the step acts with, so the rule stops now, to be taken over.
 export type StepOutcome =
-  { ok: true; text: string } | { ok: false; text: string; gone?: AutomationGone };
+  | { ok: true; text: string }
+  | { ok: false; text: string; gone?: AutomationGone; skip?: true; pause?: true };
+
+// What an app says of a run before it spends anything (spec "Runs, limits and loops"): `skip`, it would do nothing, so
+// it ends Skipped with these words, free; `later`, the app has put it off itself, so it leaves no trace.
+export type RunBefore = { skip: string } | { later: true };
 
 // The steps in other apps (cross-app.ts): how the room reaches the index, and which app the item is.
 export interface ItemCrossApp {
@@ -78,6 +85,8 @@ export interface ItemActionContext {
   // A text with the run's values filled in.
   fill(text: string): string;
   source: ItemSource;
+  // The chain across apps the run goes on in: its event's, or one it starts. This rule is not in it yet.
+  cross: CrossAppChain;
   now: number;
 }
 
@@ -113,8 +122,13 @@ export interface ItemRoomKit {
   ai: { client: AutomationsAi | null; gateway?: string };
   // The app's own steps, by kind.
   run: Readonly<Record<string, ItemActionRunner>>;
-  // The app's own values that need the room (the rest are filled by their kinds from the event).
-  values?(event: ItemEvent): Promise<Readonly<Record<string, string>>>;
+  // The app's own values that need the room (the rest are filled by their kinds from the event). `rule` says which
+  // values and conditions are named, so only those are worked out.
+  values?(event: ItemEvent, rule: ItemRule): Promise<Readonly<Record<string, string>>>;
+  // Asked once a run's conditions hold, before one of the month's runs is spent. Null: the run goes on.
+  before?(rule: ItemRule, event: ItemEvent): Promise<RunBefore | null>;
+  // When what a counting time trigger counts from began (TriggerKind.counts), or null for nothing to count.
+  since?(kind: string): Promise<number | null>;
   // Which of `ids` the item still has, for a reference of the app's own (`field`: item/refs.ts ItemOwnRef). Asked by
   // the Rules list only when a rule names one; absent, such a reference is never said to be gone.
   owns?(field: string, ids: readonly string[]): Promise<ReadonlySet<string>>;
