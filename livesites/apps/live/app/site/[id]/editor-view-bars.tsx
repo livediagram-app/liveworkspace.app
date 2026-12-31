@@ -17,6 +17,7 @@ import { ItemCallButton } from '@liveworkspace/workbench/components/item-call/It
 // Pages sidebar's foot).
 import { GatedPublishPill, PublishPill } from '@/components/publish/PublishPill';
 import { PublishHost } from '@/components/publish/PublishHost';
+import { publishAccess } from '@/lib/publish-access';
 
 type EditorContextValue = ReturnType<typeof useEditorContext>;
 
@@ -45,11 +46,21 @@ export function editorViewHeader(
     zenMode,
     sessionCommunity,
   } = ctx;
-  // Publish (docs/specs/040-publishing/publishing.md "The Publish panel"): an Editor's, on a site saved to the cloud.
-  const publishing = offersPublish(ctx, view.isOffline);
-  // An Offline site's Editor still finds Publish in its place: it opens the gate that syncs (or signs in) first.
-  const gatedPublish = !publishing && offersGatedPublish(ctx, view.isOffline);
-  const lead = publishing ? <PublishPill /> : gatedPublish ? <GatedPublishPill /> : undefined;
+  // Publish (docs/specs/040-publishing/publishing.md "Who may publish"): an Editor's to publish from and a Participant's
+  // to read, on a site saved to the cloud. An Offline site's Editor still finds Publish in its place: it opens the gate
+  // that syncs (or signs in) first.
+  const access = publishAccess({
+    hydrated,
+    siteId,
+    isOffline: view.isOffline,
+    level: ctx.can.level,
+    tabScope: ctx.sessionTabScope,
+  });
+  const lead = access.open ? (
+    <PublishPill reader={!access.publish} />
+  ) : access.gated ? (
+    <GatedPublishPill />
+  ) : undefined;
   // Experiment: no header bar. The name and its visibility badge are gone; Publish, Copy, Share and the account float in a
   // card at the top right.
   return zenMode || !appChrome ? null : (
@@ -84,11 +95,12 @@ export function editorViewHeader(
           track('UI', 'Opened', 'Share');
         }}
       />
-      {publishing && siteId ? (
+      {access.open && siteId ? (
         <PublishHost
           siteId={siteId}
           ownerId={ctx.selfParticipant.id}
           shareCode={ctx.sessionShareCode}
+          editor={access.publish}
           siteName={ctx.siteName}
           editsVersion={ctx.tabs}
           hasUnsavedChanges={ctx.hasUnsavedChanges}
@@ -97,17 +109,6 @@ export function editorViewHeader(
       ) : null}
     </AreaErrorBoundary>
   );
-}
-
-// Who sees Publish: an Editor (a Participant and a Viewer never publish), on a site the cloud holds (an Offline one is
-// in this browser only), once the site has loaded.
-function offersPublish(ctx: EditorContextValue, isOffline: boolean): boolean {
-  return ctx.hydrated && !!ctx.siteId && !isOffline && ctx.can.level === 'edit';
-}
-
-// The same Editor on an Offline site: Publish shows, gated (GatedPublishPill), rather than going missing.
-function offersGatedPublish(ctx: EditorContextValue, isOffline: boolean): boolean {
-  return ctx.hydrated && !!ctx.siteId && isOffline && ctx.can.level === 'edit';
 }
 
 // No footer (docs/specs/004-interface-design/site-editor.md "One site, one tab"): livesites has no bottom bar and no

@@ -35,6 +35,7 @@ import { useSiteView } from '@/components/site/site-view';
 import { switchFrame } from '@/components/site/site-frame';
 import { pagesRail } from '@/components/site/pages/pages-rail';
 import { openPublish } from '@/components/publish/publish-store';
+import { publishAccess } from '@/lib/publish-access';
 
 // What the catalogue is built with: which commands exist, and their words, depend on the context
 // alone, never on the handlers, so the searchable list needs none.
@@ -113,8 +114,14 @@ export function useEditorCommands(): {
             pagesCollapsed: sitePagesCollapsed ?? false,
             phone: isMobile,
             breakpoint: siteBreakpoint,
-            // As the Publish pill shows (editor-view-bars.tsx offersPublish).
-            canPublish: ctx.hydrated && !!siteId && !isOffline && ctx.can.level === 'edit',
+            // As the corner card's button shows: the one rule.
+            publish: publishAccess({
+              hydrated: ctx.hydrated,
+              siteId,
+              isOffline,
+              level: ctx.can.level,
+              tabScope: ctx.sessionTabScope,
+            }),
           }
         : undefined,
     [
@@ -129,6 +136,7 @@ export function useEditorCommands(): {
       siteId,
       isOffline,
       ctx.can.level,
+      ctx.sessionTabScope,
     ],
   );
   const runSite = (action: SiteCommandAction) => {
