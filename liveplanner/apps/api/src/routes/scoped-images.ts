@@ -5,7 +5,7 @@
 // plan holds no grant for serves nothing and passes.
 
 import type { Item } from '@liveplanner/items';
-import { sameGallery } from '@liveworkspace/media';
+import { isOwnPicture, type GalleryTeamClaim } from '@liveworkspace/media';
 import { mediaClient, mediaImageOwner, mediaOwner } from '../media';
 import { IMAGE_ID_MAX } from '../plan-room/image-grants';
 import { planRoom } from '../plan-client';
@@ -35,6 +35,9 @@ function imageCandidates(fields: Item['fields'] | undefined): Map<string, string
   return out;
 }
 
+/** Who writes, and their teams as their token names them: which space's gallery is their own. */
+export type ImageWriter = { id: string; teams: readonly GalleryTeamClaim[] | null };
+
 export type ScopedImageWrite = { before?: Item | null; next: Item };
 
 /**
@@ -46,7 +49,7 @@ export async function foreignImageField(
   env: Env,
   planId: string,
   tabScope: string,
-  owner: string,
+  writer: ImageWriter,
   writes: readonly ScopedImageWrite[],
 ): Promise<{ id: string; field: string } | null> {
   const fresh = new Map<string, { id: string; field: string }>();
@@ -57,7 +60,7 @@ export async function foreignImageField(
     }
   }
   if (fresh.size === 0) return null;
-  const foreign = await foreignImageIds(env, planId, tabScope, owner, [...fresh.keys()]);
+  const foreign = await foreignImageIds(env, planId, tabScope, writer, [...fresh.keys()]);
   const first = foreign[0];
   return first === undefined ? null : fresh.get(first)!;
 }
@@ -70,7 +73,7 @@ export async function foreignImageIds(
   env: Env,
   planId: string,
   tabScope: string,
-  owner: string,
+  writer: ImageWriter,
   ids: readonly string[],
 ): Promise<string[]> {
   const room = planRoom(env, planId);
@@ -83,10 +86,10 @@ export async function foreignImageIds(
   // Without the service nothing could be uploaded here, so nothing is the writer's own.
   if (!media) return rest;
   const [own, owners] = await Promise.all([
-    mediaOwner(owner),
+    mediaOwner(writer.id),
     Promise.all(rest.map((id) => mediaImageOwner(media, id))),
   ]);
-  return rest.filter((_, i) => !sameGallery(owners[i], own));
+  return rest.filter((_, i) => !isOwnPicture(owners[i], own, writer.teams));
 }
 
 /**
@@ -98,14 +101,14 @@ export async function foreignTabImages(
   env: Env,
   planId: string,
   tabScope: string,
-  owner: string,
+  writer: ImageWriter,
   stored: unknown,
   next: unknown,
 ): Promise<Set<string>> {
   const held = tabImageIds(stored);
   const fresh = [...tabImageIds(next)].filter((id) => !held.has(id));
   if (fresh.length === 0) return new Set();
-  const foreign = await foreignImageIds(env, planId, tabScope, owner, fresh);
+  const foreign = await foreignImageIds(env, planId, tabScope, writer, fresh);
   if (foreign.length > 0) console.info('[tabs] scoped write named a foreign picture', { planId });
   return new Set(foreign);
 }

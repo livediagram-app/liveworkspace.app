@@ -40,7 +40,7 @@
     },
     {
       "name": "find_docs",
-      "does": "Search the user’s documents by name — their own space AND the shared libraries of every team they belong to.",
+      "does": "Search the user’s documents by name: their own space AND the shared libraries of every team they belong to.",
       "readOnly": true
     },
     {

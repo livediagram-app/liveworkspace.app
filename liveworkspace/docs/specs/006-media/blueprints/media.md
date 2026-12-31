@@ -273,8 +273,9 @@ images, library, letGo } }`, both forms together; every other op `{ ok: true, co
    never stored.
 6. `answeredOwner`: every route answers a private picture's owner as its person's bare id.
 
-In the apps: `sameGallery` and `personOfGallery` (`one-gallery.ts`) compare owners; `ownsPicture` is a caller's own
-picture, theirs alone or in their own space. `image-grants.ts` serves a space's gallery in its items whichever way each
+In the apps: `sameGallery` and `personOfGallery` (`one-gallery.ts`) compare the galleries of an item or a move.
+`isOwnPicture(owner, own, claims)`, and `ownsPicture` with a teams reader, say what is a person's own: `foreignImageIds`
+(a tab-scoped save, changeset and revert) and liveplanner's `scoped-images.ts` and claim take the writer's `teams`. `image-grants.ts` serves a space's gallery in its items whichever way each
 names it, and `team:my_x` in an item x owns elsewhere while x is in `my_x`.
 
 ### Pictures follow their file (media.md "Pictures follow their file")

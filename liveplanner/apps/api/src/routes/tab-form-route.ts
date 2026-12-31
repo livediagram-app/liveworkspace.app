@@ -44,7 +44,7 @@ export async function handleTabForm(
       ctx.env,
       id,
       tabId,
-      owner,
+      { id: owner, teams: ctx.teams ?? null },
       stored?.form,
       (body as { form?: unknown }).form,
     );

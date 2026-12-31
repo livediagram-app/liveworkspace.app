@@ -108,6 +108,7 @@ async function handleSubmit(
     agentName: itemAgentOf(ctx.request, ctx.token, AGENT_HEADERS)?.name ?? null,
     frontDoor: frontDoorOf(ctx.request),
     tabScoped: (grantOn(ctx, document.id)?.tabScope ?? null) !== null,
+    teams: ctx.teams ?? null,
     mayCreateTab: (grantOn(ctx, document.id)?.tabScope ?? null) === null,
     ...(ctx.waitUntil ? { waitUntil: ctx.waitUntil } : {}),
   });
@@ -202,6 +203,7 @@ async function handleRevert(
     agentName: itemAgentOf(ctx.request, ctx.token, AGENT_HEADERS)?.name ?? null,
     frontDoor: frontDoorOf(ctx.request),
     tabScoped: (grantOn(ctx, document.id)?.tabScope ?? null) !== null,
+    teams: ctx.teams ?? null,
     ...(ctx.waitUntil ? { waitUntil: ctx.waitUntil } : {}),
   });
   refreshAfterWrite(ctx, document.id, record.tabId, author, result);

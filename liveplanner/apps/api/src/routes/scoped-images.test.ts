@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Item } from '@liveplanner/items';
 import { clearMediaOwnersForTests } from '../media';
+import type { TeamClaim } from '@liveworkspace/auth-client';
 import type { Env } from '../types';
 import { foreignImageField, foreignImageIds } from './scoped-images';
 
@@ -9,6 +10,7 @@ import { foreignImageField, foreignImageIds } from './scoped-images';
 
 const MEDIA_URL = 'https://media.test/api/media';
 const PLAN = 'plan-1';
+const ALICE = { id: 'alice', teams: null };
 
 let granted: string[];
 let shown: string[];
@@ -59,34 +61,40 @@ describe('foreignImageIds', () => {
     owners.set('own', await mediaOwner('alice'));
     owners.set('foreign', 'someone-else');
     const ids = ['shown', 'own', 'foreign', 'gone', 'ungranted'];
-    expect(await foreignImageIds(envOf(), PLAN, 't1', 'alice', ids)).toEqual(['foreign', 'gone']);
+    expect(await foreignImageIds(envOf(), PLAN, 't1', ALICE, ids)).toEqual(['foreign', 'gone']);
     expect(room.imagesShownOnTab).toHaveBeenCalledWith(
       PLAN,
       ['shown', 'own', 'foreign', 'gone'],
       't1',
     );
     // Without the service nothing is anyone's upload.
-    expect(await foreignImageIds(envOf(false), PLAN, 't1', 'alice', ids)).toEqual([
+    expect(await foreignImageIds(envOf(false), PLAN, 't1', ALICE, ids)).toEqual([
       'own',
       'foreign',
       'gone',
     ]);
   });
 
-  it('takes a picture in the writer’s own space for theirs, by either name of its gallery', async () => {
-    granted = ['before', 'since', 'another'];
+  it('takes a picture in the writer’s own space for theirs, and none of a space they were taken out of', async () => {
+    granted = ['before', 'since', 'new', 'another'];
     owners.set('before', 'user_ada');
     owners.set('since', 'team:my_user_ada');
+    owners.set('new', 'team:new');
     owners.set('another', 'team:my_user_bea');
-    expect(await foreignImageIds(envOf(), PLAN, 't1', 'user_ada', granted)).toEqual(['another']);
+    const foreign = (teams: TeamClaim[] | null) =>
+      foreignImageIds(envOf(), PLAN, 't1', { id: 'user_ada', teams }, granted);
+    const own = (id: string): TeamClaim => ({ id, name: 'Ada', role: 'admin', own: true });
+    expect(await foreign(null)).toEqual(['new', 'another']);
+    expect(await foreign([own('my_user_ada')])).toEqual(['new', 'another']);
+    expect(await foreign([own('new')])).toEqual(['since', 'another']);
   });
 
   it('asks nothing more when nothing asked is granted, or all of it is shown', async () => {
-    expect(await foreignImageIds(envOf(), PLAN, 't1', 'alice', ['x'])).toEqual([]);
+    expect(await foreignImageIds(envOf(), PLAN, 't1', ALICE, ['x'])).toEqual([]);
     expect(room.imagesShownOnTab).not.toHaveBeenCalled();
     granted = ['x'];
     shown = ['x'];
-    expect(await foreignImageIds(envOf(), PLAN, 't1', 'alice', ['x'])).toEqual([]);
+    expect(await foreignImageIds(envOf(), PLAN, 't1', ALICE, ['x'])).toEqual([]);
   });
 });
 
@@ -99,7 +107,7 @@ describe('foreignImageField', () => {
       [{ attachments: [{ id: 'foreign', name: 'a.png' }] }, 'attachments'],
     ] as const) {
       expect(
-        await foreignImageField(envOf(), PLAN, 't1', 'alice', [{ next: card(fields, 'c9') }]),
+        await foreignImageField(envOf(), PLAN, 't1', ALICE, [{ next: card(fields, 'c9') }]),
       ).toEqual({ id: 'c9', field });
     }
   });
@@ -108,8 +116,8 @@ describe('foreignImageField', () => {
     granted = ['foreign'];
     const before = card({ photo: 'foreign', title: 'T' });
     const next = card({ photo: 'foreign', title: 'T', count: 3, long: 'x'.repeat(201) });
-    expect(await foreignImageField(envOf(), PLAN, 't1', 'alice', [{ before, next }])).toBeNull();
-    expect(await foreignImageField(envOf(), PLAN, 't1', 'alice', [])).toBeNull();
+    expect(await foreignImageField(envOf(), PLAN, 't1', ALICE, [{ before, next }])).toBeNull();
+    expect(await foreignImageField(envOf(), PLAN, 't1', ALICE, [])).toBeNull();
     expect(room.grantedImages).not.toHaveBeenCalled();
   });
 });

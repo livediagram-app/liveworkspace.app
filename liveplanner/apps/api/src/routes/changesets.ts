@@ -164,6 +164,7 @@ async function handleRevert(
     tokenId: ctx.token?.id ?? null,
     frontDoor: frontDoorOf(ctx.request),
     scope: grantOn(ctx, project.id)?.tabScope ?? null,
+    teams: ctx.teams ?? null,
     ...(ctx.waitUntil ? { waitUntil: ctx.waitUntil } : {}),
   });
   refreshAfterWrite(ctx, project.id, record.tabId, author, result);

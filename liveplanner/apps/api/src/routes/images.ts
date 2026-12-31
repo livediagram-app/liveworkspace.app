@@ -264,7 +264,15 @@ async function grants(ctx: RouteContext, media: MediaClient): Promise<Response> 
   // A tab-scoped caller hears only of the pictures its tab already shows or that it uploaded (items.md "What a
   // tab-scoped writer places"), never of another tab's.
   if (held.tabScope !== null && granted.length > 0) {
-    const foreign = new Set(await foreignImageIds(ctx.env, planId, held.tabScope, owner, granted));
+    const foreign = new Set(
+      await foreignImageIds(
+        ctx.env,
+        planId,
+        held.tabScope,
+        { id: owner, teams: ctx.teams ?? null },
+        granted,
+      ),
+    );
     granted = granted.filter((id) => !foreign.has(id));
   }
   // One service read a granted picture, in parallel: a call's pictures are few (IMAGE_GRANT_CHECK_MAX at most).

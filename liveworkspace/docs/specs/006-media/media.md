@@ -86,6 +86,11 @@ that person's alone; from then on it is `team:my_x`. The service reads both as o
 under the old name at the wrong moment is never lost, and `@liveworkspace/media`'s `sameGallery` is the one place that
 says two owners are the same gallery.
 
+**What is a person's own** is another question (what a tab-scoped writer may place, what a person may claim), and
+`isOwnPicture` answers it from the teams in their token: what is theirs alone, and their own space's as the token names it.
+The space made for them counts only until a token says their own is another, so someone taken out of it can place nothing
+of it as theirs.
+
 - `x` as an owner in a request is **that person asking for their own gallery**: their own space's, whichever it is now.
 - `team:my_x` is the gallery of **the space made for them**, for anyone in it. While it is not converted it is still x's
   alone: someone added to it adds to it and never sees it (`404`), and counts against its Image Storage.
