@@ -14,7 +14,10 @@ import {
   type EditorContextValue,
 } from '@/app/document/[id]/EditorContext';
 import { sameTabsForBar } from '@/app/document/[id]/editor-view-bars';
-import type { SearchLeadGroup, SearchLeadItem } from '@/components/panels/search-lead-group';
+import type {
+  SearchLeadGroup,
+  SearchLeadItem,
+} from '@liveworkspace/workbench/components/panels/search-lead-group';
 import { useIsOfflineDocument } from '@/hooks/persistence/useIsOfflineDocument';
 import { apiSearchKnowledge } from '@/lib/api/knowledge';
 import { goToBlock } from '@/lib/knowledge/go-to-block';
