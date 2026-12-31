@@ -10,6 +10,9 @@ export type SectionVariant = {
   label: string;
   /** One sentence on how it lays its content out, on its card in the category bar's flyout (at most 60 characters). */
   blurb: string;
+  /** What it is good for, for an agent choosing a layout (at most 70 characters; layout-facts.ts). Written by hand:
+   *  every other fact list_site_layouts gives is read from the layout itself. */
+  goodFor: string;
   /** Drawn over a background picture or video built from the section's picture (section-library.md "Over a
    *  picture"): Swap Layout moves the picture between the background and an Image (./section-backdrop.ts). */
   backdrop?: true;

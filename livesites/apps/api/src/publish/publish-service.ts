@@ -319,13 +319,13 @@ function badgeShown(pc: Pick<PublishContext, 'pro'>, reg: RegistrySite | null): 
 
 // --- the publish ---------------------------------------------------------------------------------------------------
 
-/** Publishes the site's saved site, calling `emit` at each step. Throws a PublishFailure when it stops; the live
+/** Publishes the site's saved site, calling `emit` at each step, and answers the site it published. Throws a PublishFailure when it stops; the live
  *  site is untouched until the registry has said yes. */
 export async function publishSite(
   pc: PublishContext,
   input: { name?: string; by: string; byName: string | null },
   emit: (e: PublishEvent) => void,
-): Promise<{ warnings: PublishProblem[]; buildId: string }> {
+): Promise<{ warnings: PublishProblem[]; buildId: string; site: Site }> {
   await ensurePublishSchema(pc.db);
   const now = pc.now();
   const recent = await pc.db
@@ -581,7 +581,7 @@ export async function publishSite(
     )
     .run();
   await prune(pc, buildId);
-  return { warnings, buildId };
+  return { warnings, buildId, site };
 }
 
 function problemOf(p: BuildProblem): PublishProblem {

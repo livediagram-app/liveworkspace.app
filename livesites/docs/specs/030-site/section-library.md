@@ -250,7 +250,9 @@ A layout's numbers (a step's, a story picture's, a question's) and its marks are
 swap carries the words, never them. Each layout has its own glyph on its card (`kind-icons.tsx`) and a one-line
 **blurb** saying how it
 lays its content out ("Three to six points in a grid, each with an icon."), shown on its card; a blurb is one
-sentence of at most 60 characters. A variant is a builder: content in, a section
+sentence of at most 60 characters. Beside it a **good for** line (`goodFor`, at most 70 characters) says when to choose
+the layout; only `list_site_layouts` shows it, to an agent
+([Sites for agents](../024-agents/site-for-agents.md#list_site_layouts)). A variant is a builder: content in, a section
 tree out (`SectionVariant.build`), an auto-layout tree whose colours are theme tokens and whose sizes are text styles
 and space tokens, so it takes any theme and reflows at Tablet and Phone with no work
 ([The site model](site-model.md) "Responsive with no work"). Its id, `<kind>.<name>` (`hero.split`), is stored on

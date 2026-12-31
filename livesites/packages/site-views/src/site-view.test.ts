@@ -343,6 +343,40 @@ describe('siteView refs', () => {
     expect(text).toMatch(/… \d+ more nodes: read one section with ref <section id>\./);
   });
 
+  it('gives a connected file’s whole name in its section’s own view, cut in the whole one', () => {
+    const site = bakery();
+    const [s] = sectionsOf(site, site.pages[0]!.id);
+    const name = `Journal ${'of the harbour '.repeat(12)}bakery`;
+    const source = { app: 'livedocuments', kind: 'articles', itemId: 'doc_1', name };
+    const edited = {
+      ...site,
+      sections: site.sections.map((x) => (x.id === s!.id ? { ...x, source } : x)),
+    } as Site;
+    expect(viewText(edited, { budget: 8000, ref: s!.id })).toContain(`"${name}" (doc_1)`);
+    const whole = viewText(edited);
+    expect(whole).not.toContain(name);
+    expect(whole).toContain('connected livedocuments "Journal of the harbour');
+  });
+
+  it('says no text was shortened when only nodes were cut', () => {
+    const site = bakery();
+    const [s] = sectionsOf(site, site.pages[0]!.id);
+    const children = Array.from({ length: 60 }, (_, i) => ({
+      id: `n${i}`,
+      type: 'stack',
+      props: {},
+    }));
+    const edited = {
+      ...site,
+      sections: site.sections.map((x) =>
+        x.id === s!.id ? { ...x, root: { ...x.root, children } } : x,
+      ),
+    } as unknown as Site;
+    const text = viewText(edited, { budget: 200, ref: s!.id });
+    expect(text).toMatch(new RegExp(`… \\d+ more nodes: read ref ${s!.id} with budget \\d+\\.$`));
+    expect(text).not.toContain('shortened');
+  });
+
   it('cuts long words in the key text and the page title', () => {
     const site = bakery();
     const long = 'word '.repeat(60);

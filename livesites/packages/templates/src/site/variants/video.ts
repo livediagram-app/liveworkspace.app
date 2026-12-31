@@ -51,6 +51,7 @@ export const VIDEO_VARIANTS: readonly SectionVariant[] = [
     kind: 'video',
     label: 'Stage',
     blurb: 'The film across the page, words above it.',
+    goodFor: 'One film that is the point of the page.',
     build: (c) =>
       section({ gap: '2xl', width: 'wide', align: 'center' }, [
         intro(c, { align: 'center', measure: 22 }),
@@ -63,6 +64,7 @@ export const VIDEO_VARIANTS: readonly SectionVariant[] = [
     kind: 'video',
     label: 'Beside Words',
     blurb: 'The film on the left, words on its right.',
+    goodFor: 'A film with a paragraph to introduce it.',
     build: (c) =>
       section({ width: 'wide' }, [
         row(
@@ -80,6 +82,7 @@ export const VIDEO_VARIANTS: readonly SectionVariant[] = [
     kind: 'video',
     label: 'Accent Panel',
     blurb: 'Words on an accent panel, joined to the film.',
+    goodFor: 'A film that needs colour around it.',
     build: (c) =>
       section({ width: 'wide' }, [
         row(
@@ -120,6 +123,7 @@ export const VIDEO_VARIANTS: readonly SectionVariant[] = [
     kind: 'video',
     label: 'Chapters',
     blurb: 'A list of moments beside the film; press one to jump.',
+    goodFor: 'A longer film with moments to jump to.',
     build: (c) =>
       section({ gap: '2xl', width: 'wide' }, [
         intro(c, { measure: 22 }),
@@ -152,6 +156,7 @@ export const VIDEO_VARIANTS: readonly SectionVariant[] = [
     kind: 'video',
     label: 'Full Bleed',
     blurb: 'The still fills the band, a large title over it.',
+    goodFor: 'A film as a dramatic break in the page.',
     build: (c) =>
       section({ spacing: 'none', width: 'full' }, [
         stack(
@@ -178,6 +183,7 @@ export const VIDEO_VARIANTS: readonly SectionVariant[] = [
     kind: 'video',
     label: 'Tall Clips',
     blurb: 'Upright clips in a row, to swipe on a phone.',
+    goodFor: 'Short upright clips from a phone.',
     build: (c) =>
       section({ gap: '2xl', width: 'wide' }, [
         intro(c, { measure: 22 }),
@@ -204,6 +210,7 @@ export const VIDEO_VARIANTS: readonly SectionVariant[] = [
     kind: 'video',
     label: 'Playlist',
     blurb: 'One large player, the other films in a list beside it.',
+    goodFor: 'A few films to watch in turn.',
     build: (c) => {
       const [first, ...rest] = mediaItems(c);
       return section({ gap: '2xl', width: 'wide' }, [
@@ -234,6 +241,7 @@ export const VIDEO_VARIANTS: readonly SectionVariant[] = [
     kind: 'video',
     label: 'Episodes',
     blurb: 'Ruled rows: a still, a number, a title and a line.',
+    goodFor: 'A series, each with a title and a line.',
     build: (c) =>
       section({ gap: '2xl', width: 'wide' }, [
         intro(c, { measure: 22 }),

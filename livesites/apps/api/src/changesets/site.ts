@@ -107,7 +107,7 @@ export async function submitSite(args: SiteArgs): Promise<SiteResult> {
         tab: { id: tabId, rev },
         lines: out.lines,
         pages: next.site ? sitePageLines(next.site) : [],
-        checks: next.site ? siteChecks(next.site) : [],
+        checks: next.site ? siteChecks(next.site, stored.tab.site) : [],
       },
     };
   }

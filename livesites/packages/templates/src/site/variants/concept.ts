@@ -17,11 +17,23 @@ const BLURB: Record<string, string> = {
   'concept.hub': 'Everything round one centre, joined to it.',
 };
 
+const GOOD_FOR: Record<string, string> = {
+  'concept.layer-stack': 'What sits on what, with a note on each layer.',
+  'concept.pyramid': 'Levels of importance, or needs that build up.',
+  'concept.onion': 'A core with things around it, from inside out.',
+  'concept.funnel': 'Numbers that narrow at each stage.',
+  'concept.chevrons': 'Stages of a process, left to right.',
+  'concept.timeline': 'Milestones with their dates.',
+  'concept.cycle': 'Steps that repeat.',
+  'concept.hub': 'Parts that all join one centre.',
+};
+
 export const CONCEPT_VARIANTS: readonly SectionVariant[] = CONCEPT_GRAPHICS.map((g) => ({
   id: g.id,
   kind: 'concept',
   label: g.name,
   blurb: BLURB[g.id] ?? g.name,
+  goodFor: GOOD_FOR[g.id] ?? '',
   build: (c) =>
     section({ gap: '3xl', width: 'wide', align: 'center' }, [
       intro(c, { align: 'center', measure: 24 }),

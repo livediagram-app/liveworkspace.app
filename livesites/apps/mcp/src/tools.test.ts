@@ -175,6 +175,7 @@ const ARGS = {
   imageIds: ['img-1'],
   // style_site refuses a call with nothing to change.
   theme: 'forest',
+  layout: 'hero',
 };
 
 const AUTHED = { authInfo: { token: 'tok_test' } };
@@ -189,7 +190,7 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 afterEach(() => vi.unstubAllGlobals());
 
 describe('registerTools', () => {
-  it('registers the twenty-four documented tools, each with a description', () => {
+  it('registers the twenty-five documented tools, each with a description', () => {
     const { registered } = harness();
     expect(registered.map((r) => r.name).sort()).toEqual([
       'archive_site',
@@ -202,6 +203,7 @@ describe('registerTools', () => {
       'find_sites',
       'list_images',
       'list_rules',
+      'list_site_layouts',
       'list_templates',
       'list_threads',
       'list_trash',
@@ -256,7 +258,12 @@ describe('registerTools', () => {
     for (const tool of registered) {
       // These need no api, so cannot fail here.
       // change_threads with no changes makes no call either.
-      if (['list_templates', 'search_icons', 'change_threads'].includes(tool.name)) continue;
+      if (
+        ['list_templates', 'search_icons', 'list_site_layouts', 'change_threads'].includes(
+          tool.name,
+        )
+      )
+        continue;
       await tool.handler(ARGS, AUTHED).catch(() => undefined);
     }
     await flush();
@@ -340,6 +347,7 @@ describe('tool annotations', () => {
     // visitors see, and unpublish takes it down.
     change_site: 'destructive',
     publish_site: 'destructive',
+    list_site_layouts: 'read',
   };
 
   it('gives every tool one of the three documented presets', () => {
@@ -392,6 +400,7 @@ describe('tool annotations', () => {
       'find_sites',
       'list_images',
       'list_rules',
+      'list_site_layouts',
       'list_templates',
       'list_threads',
       'list_trash',
