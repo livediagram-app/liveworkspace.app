@@ -81,7 +81,7 @@ export function SidebarRow({
   // The place a dragged item dropped here lands in (a folder, My Work, a team); a closed row opens under a resting
   // drag.
   dropTo?: DropPlace | LocalDropPlace | null;
-  // The folder this row is, which drags to the Trash.
+  // The folder this row is, which drags to another place or the Trash.
   dragFolder?: Folder | null;
   // What the row says, when it says more than its name (the Trash mid-drag); the name stays its accessible name.
   shownLabel?: ReactNode;
