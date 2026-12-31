@@ -2,6 +2,7 @@
 // "Pictures"): every `<img>` the renderer drew from an uploaded picture becomes a sized, responsive picture served
 // from the site's own address, the hero eager and first, the rest lazy. Pure.
 
+import type { PictureShape } from '@livesites/api-schema/publish';
 import {
   hasBackdrop,
   isMedia,
@@ -20,8 +21,8 @@ const SRC_WIDTH = 1080;
 /** The width a phone loads, for the page-weight estimate. */
 export const PHONE_PICTURE_WIDTH = 768;
 
-/** Where a picture is served: its original, or one width of it. */
-export function mediaPath(sha: string, width?: number): string {
+/** Where a picture is served: its original, one width of it, or a shape (a favicon's, a shared link's). */
+export function mediaPath(sha: string, width?: number | PictureShape): string {
   return width === undefined ? `/_media/${sha}` : `/_media/${sha}/${width}`;
 }
 

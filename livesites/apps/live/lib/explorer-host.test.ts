@@ -25,6 +25,12 @@ describe('explorer host', () => {
       at: { tabId: 't 1', elementId: 'e1' },
       open: 'action',
     });
+    // A comment, from the Inbox and from the editor's Comments Here alike.
+    const comment = itemHref(siteItem, { tabId: 't1', elementId: 'e2', open: 'comments' });
+    expect(parseCollabDeepLink(hashOf(comment))).toEqual({
+      at: { tabId: 't1', elementId: 'e2' },
+      open: 'comments',
+    });
     // A tab alone: a plain tab pin.
     expect(itemHref(siteItem, { tabId: 'b1' })).toBe('/site/p1#t=b1');
   });

@@ -165,8 +165,9 @@ website ... no editor code in it").
 | `/_fonts/<sha>.woff2`        | The Theme's two faces, self-hosted                                                                                                                         | immutable  |
 | `/sitemap.xml`               | Every page, canonical addresses                                                                                                                            | revalidate |
 | `/robots.txt`                | Allows everything, names the sitemap                                                                                                                       | revalidate |
-| `/favicon.svg`, `.ico`       | The site's favicon (its own, else its initial on the Theme's accent)                                                                                       | revalidate |
-| `/_social/card.png`          | The social card, when the site has a social picture                                                                                                        | immutable  |
+| `/favicon.svg`               | The favicon of a site without its own: its initial on the Theme's accent                                                                                   | revalidate |
+| `/_media/<sha>/icon`         | The site's own favicon, 180 by 180 ([Hosting](hosting.md) "Pictures")                                                                                      | immutable  |
+| `/_media/<sha>/card`         | A social picture, 1200 by 630                                                                                                                              | immutable  |
 
 ### Pages
 
@@ -195,6 +196,17 @@ address"), Open Graph (`og:title`, `og:description`, `og:url`, `og:type`, `og:si
 favicon links, the preloads, the stylesheet, and the JSON-LD (`WebSite` on every page; `Organization` with the
 site's name, logo and the footer's links on the home page).
 
+- **The social picture** is the page's own (`page.seo.image`), then the site's (`settings.socialImage`), then none:
+  the link shows words only. `og:image` and `twitter:image` are always absolute, on the build's origin, so a free
+  address's is `https://www.livesites.app/live/<name>/_media/<sha>/card` and a custom domain's
+  `https://<domain>/_media/<sha>/card`.
+- **The favicon** is the site's (`settings.favicon`) as `rel="icon"` and `rel="apple-touch-icon"`, else the initial. Its
+  address is a root path, which the host puts under `/live/<name>` on a free address as it does every other.
+- Both are sent out in the shape they are shown in, cut from the middle and never stretched, whatever shape the
+  picture is (the editor offers the crop first, so its owner chooses the part; an agent's may be any shape). One
+  smaller than it needs ([The Publish panel](#the-publish-panel) "Site Pictures"), or that could not be fetched, is a
+  warning after the publish, never a stop; one that could not be fetched is left out, so the favicon is the initial
+  and the next picture in the order above stands in.
 - `sitemap.xml` lists every page at its canonical address with the build's date as `lastmod`.
 - `robots.txt` allows everything and names the sitemap. A page whose SEO says **noIndex** carries
   `<meta name="robots" content="noindex">` and is left out of the sitemap.
@@ -364,7 +376,9 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
 4. **Custom Domain**, offered to every owner, published or not ([Custom domains](custom-domains.md) "The panel").
    On Free its heading carries the outline Pro badge and **Connect Domain** stays, greyed, with "Part of Pro." and
    **Upgrade** under its sentence.
-5. **What Gets Published:** the pages that go out ("7 pages: Home, Menu, About and 4 more") and what the editor can
+5. **Site Pictures:** the favicon and the site's social picture, in one card of two rows
+   ([Site Pictures](#site-pictures)).
+6. **What Gets Published:** the pages that go out ("7 pages: Home, Menu, About and 4 more") and what the editor can
    already see would stop the publish or make the site worse, worked out from the site as it is now (no request but
    the Contact forms' reach check, [Section library](../030-site/section-library.md) "Who chose the plan"):
 
@@ -384,25 +398,63 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
    ([What a publish is](#what-a-publish-is) 3): this is a heads-up, not the gate, so only a site with no pages
    disables Publish here.
 
-6. **Speed, last publish:** Largest Paint, Layout Shift and Response for the home page, each in its rating's colour,
+7. **Speed, last publish:** Largest Paint, Layout Shift and Response for the home page, each in its rating's colour,
    with **All Pages** listing every page's weight and estimates. Published sites only.
-7. **History:** the last three publishes, each with when, who and its weight, **Roll Back** on each kept build, and
+8. **History:** the last three publishes, each with when, who and its weight, **Roll Back** on each kept build, and
    **Show All** for the rest.
-8. **Built with livesites:** the same setting as the footer's Design panel group, drawn the same way
+9. **Built with livesites:** the same setting as the footer's Design panel group, drawn the same way
    ([Section library](../030-site/section-library.md) "Built with livesites"). Shown before the first publish too.
-9. **The foot**, pinned under the scrolling body with a hairline over it: the primary button on the right,
-   **Publish** before the first publish, **Publish 3 Changes** with changes, **Publish Again** when unpublished, and
-   a quiet **Publish Again** when up to date; **Preview** (secondary, an eye beside its label) directly left of it,
-   opening the draft at `/site/<id>/preview` in its own tab so the site can be tried before it goes out
-   ([Site editor](../004-interface-design/site-editor.md) "Preview"); **Unpublish** on the left while live (the
-   owner). Unpublish opens its
-   confirmation in the foot, its consequence spelt out ("Unpublish this site? livesites.app/live/harbour-and-hearth
-   shows "This site isn't published" within a minute, and its address stays yours for 30 days."; the host
-   holds a site's record for up to 30 seconds per isolate and in KV's edge cache, DEFAULTS P9), with
-   **Unpublish Site** and **Keep It Live**. A held or taken-down site has no Publish.
+10. **The foot**, pinned under the scrolling body with a hairline over it: the primary button on the right,
+    **Publish** before the first publish, **Publish 3 Changes** with changes, **Publish Again** when unpublished, and
+    a quiet **Publish Again** when up to date; **Preview** (secondary, an eye beside its label) directly left of it,
+    opening the draft at `/site/<id>/preview` in its own tab so the site can be tried before it goes out
+    ([Site editor](../004-interface-design/site-editor.md) "Preview"); **Unpublish** on the left while live (the
+    owner). Unpublish opens its
+    confirmation in the foot, its consequence spelt out ("Unpublish this site? livesites.app/live/harbour-and-hearth
+    shows "This site isn't published" within a minute, and its address stays yours for 30 days."; the host
+    holds a site's record for up to 30 seconds per isolate and in KV's edge cache, DEFAULTS P9), with
+    **Unpublish Site** and **Keep It Live**. A held or taken-down site has no Publish.
 
 A guest sees **Sign In to Publish**; a Participant reads the overview, the addresses and the history, with no buttons.
 
 The panel follows the editor's appearance (light, dark, Steel, Midnight), every control is reachable by keyboard in
 order, the progress bar is a `progressbar` with its value, each step's result is announced politely, and the sheet
 traps focus and returns it to the Publish pill when closed.
+
+### Site Pictures
+
+The site's **favicon** (its picture in the browser tab) and its **social picture** (the picture on a shared link), set
+here because they are what the web shows of the site before anyone opens it (the owner's design A, "Two Rows").
+
+- **Favicon row:** the icon in a tile, "Automatic, the site's initial", "Uploaded" or the picture's name, and
+  **Change**.
+- **Social Picture row:** a landscape thumbnail (a dashed box with a picture glyph when there is none), "None, links
+  show words only", what the picture is, or which pages have their own ("Menu has its own", "2 pages have their
+  own"), and **Change** (**Choose** when there is none).
+
+Each button opens a window beside the panel on a desktop, a sheet over it on a phone. It says when the change is seen
+("from the next publish"), with Help and close.
+
+- **The Favicon window** previews the icon in two browser tabs with the site's name, Light and Dark. Under them:
+  **Automatic**; **From Your Site**, three of the pictures the site draws (its logo first) and **All**, which opens
+  the image picker; and **Uploaded**, the file's tile, name and size with **Replace**, or **Upload a Picture**.
+- **The Social Picture window** previews the shared link's card at 1.91:1 with the site's domain, the home page's title
+  and its description. Under it: **From Your Site**, **All**, **Upload a Picture** and **Use No Picture**. Then
+  **Pages With Their Own**, a row for each with **Change**, and how many pages use the site's.
+- **A page's own** is set in its Page Settings, under Search Description
+  ([Site editor](../004-interface-design/site-editor.md) "Pages sidebar"): **Choose Its Own**, or **Change** and **Use the
+  Site's**. The order is the page's own, then the site's, then words only.
+- **Too small:** a favicon needs 180 by 180 or more, a social picture 600 by 315 or more. A smaller one is not taken:
+  an amber notice at the top names it, its size and what is needed, says nothing changed, and offers **Choose
+  Another**.
+- **The wrong shape:** more than 2% off square, or off 1.91:1, the window offers a crop of that shape that is dragged
+  (or moved with the arrow keys) and zoomed, never past the size needed. **Use This Crop** keeps the cropped copy as
+  a new picture in the gallery; the original is untouched. Nothing is ever stretched.
+- **Uploads** are the image picker's: PNG, JPEG, WebP or GIF, never SVG ([Images](../009-elements/images.md)), and a refused or
+  failed one says why in the window with what was there kept.
+- Every change is saved at once as one undo step, as any site setting is, and counts as one change to publish (the
+  site's settings, or the page for its own). A picture only a setting names is one the site uses: it is copied at
+  publish and never cleaned up as unused.
+- **Who:** an Editor changes them. A Participant reads both rows with no buttons, and a Viewer has no Publish panel;
+  the room refuses a site change from either. On an Offline site a page's own social picture waits for **Sync Site**,
+  since a shared link can only show a picture that has an address.

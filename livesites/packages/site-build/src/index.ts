@@ -2,8 +2,9 @@
 // rules publishing shares between the api and the editor (addresses, custom domains, changes to publish, speed).
 export { buildSite } from './build';
 export * from './types';
-export { siteOfTabs, publishablePages } from './site-of';
+export { siteOfTabs, publishablePages, siteNameOf } from './site-of';
 export { pictureAddresses } from './pictures';
+export { initialFaviconSvg } from './seo';
 export { videoAddresses } from './videos';
 export { mediaUses, stillAddresses, videoFiles, impersonates } from './media/media';
 export { EMBED_GONE_MESSAGE } from './media/script';

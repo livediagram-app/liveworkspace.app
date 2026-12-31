@@ -101,6 +101,8 @@ export type SiteChange =
       home?: boolean;
       nav?: boolean;
       description?: string | null;
+      /** The page's own social picture (a picture address); null goes back to the site's. */
+      socialImage?: string | null;
       noIndex?: boolean;
     }
   | { op: 'move_page'; page: SitePageRef; to: number }
@@ -196,7 +198,16 @@ export type SiteChange =
       transitionSpeed?: string;
       fixContrast?: boolean;
     }
-  | { op: 'settings'; name?: string; description?: string | null; language?: string }
+  | {
+      op: 'settings';
+      name?: string;
+      description?: string | null;
+      language?: string;
+      /** A picture address (https, or a gallery picture's); null puts back the automatic one. */
+      favicon?: string | null;
+      /** The picture shared links show; null for none. */
+      socialImage?: string | null;
+    }
   | {
       op: 'connect';
       section: SiteSectionRef;

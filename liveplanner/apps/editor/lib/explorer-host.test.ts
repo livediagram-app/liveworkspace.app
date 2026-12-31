@@ -16,6 +16,9 @@ describe('explorer host', () => {
     const elsewhere = itemHref({ id: 'd1', app: 'livediagram', sharedVia: 'CODE' } as never);
     expect(elsewhere).toMatch(/^https?:\/\//);
     expect(elsewhere.endsWith('/d1?s=CODE')).toBe(true);
+    // Every app's own address for its items: a site's is /site/, where its comments open.
+    const site = itemHref({ id: 's1', app: 'livesites', sharedVia: null } as never);
+    expect(site.endsWith('/site/s1')).toBe(true);
   });
 
   it('links an Inbox row the way the editor reads it back', () => {
@@ -33,6 +36,19 @@ describe('explorer host', () => {
       at: { tabId: 't1', elementId: 'board' },
       open: null,
       itemId: 'c9',
+    });
+    // One of a card's threads, from the Inbox and from Comments Here alike.
+    const threadHref = itemHref(plan, {
+      tabId: 't1',
+      elementId: 'board',
+      cardId: 'c9',
+      threadId: 'th-1',
+    });
+    expect(parseCollabDeepLink(hashOf(threadHref))).toEqual({
+      at: { tabId: 't1', elementId: 'board' },
+      open: null,
+      itemId: 'c9',
+      threadId: 'th-1',
     });
     expect(itemHref(plan, { cardId: 'c9' })).toBe('/project/p1#item=c9');
     // A form's board: a plain tab pin.

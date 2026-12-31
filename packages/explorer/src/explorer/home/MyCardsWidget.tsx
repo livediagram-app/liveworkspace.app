@@ -12,6 +12,8 @@ import { actionDueWords } from '@liveworkspace/index-client/action-due';
 import { FOCUS_RING, MUTED, SKELETON } from '../../ui/classes';
 import { useNow } from '../../time';
 import { useExplorer } from '../context';
+import { entryPlace } from '../inbox/inbox-entry-place';
+import { openInPlace } from '../inbox/open-in-place';
 import { DashEmpty } from './DashEmpty';
 import { DashPanel, PanelEmpty } from './DashPanel';
 import { cardsCount, myCards, overdueCount, type MyCard } from './my-cards';
@@ -97,11 +99,7 @@ export const CardRow = memo(function CardRow({ card: c }: { card: MyCard }) {
   const card = c.card;
   const href = itemHref(
     { id: c.itemId, app: c.app, kind: APP_KINDS[c.app], sharedVia: null },
-    {
-      tabId: card.board?.tabId ?? null,
-      elementId: card.board?.elementId ?? null,
-      cardId: card.id ?? c.elementId,
-    },
+    entryPlace({ kind: 'Card', row: c }),
   );
   const number = cardNumber(card);
   const due = now && card.due ? actionDueWords(card.due, now) : null;
@@ -122,6 +120,7 @@ export const CardRow = memo(function CardRow({ card: c }: { card: MyCard }) {
   return (
     <Link
       href={href}
+      onClick={(e) => void openInPlace(e, href)}
       aria-label={said}
       className={`group flex min-h-14 min-w-0 items-center gap-3 rounded-[14px] p-2 transition duration-micro hover:bg-slate-100 dark:hover:bg-slate-700/50 ${FOCUS_RING}`}
     >

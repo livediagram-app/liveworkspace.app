@@ -27,6 +27,7 @@ import {
   sectionRoot,
   sectionsOf,
   setNodeProps,
+  setPageSocialPicture,
   setTheme,
   splitMotion,
   updatePage,
@@ -82,6 +83,7 @@ import {
   type Added,
 } from './refs';
 import { SiteRefused } from './refused';
+import { pictureAddress, settingsAfter } from './settings';
 import { themeAfter } from './theme';
 import { setMedia, type FoundMedia } from './media';
 
@@ -401,6 +403,11 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
         site = updatePage(site, page.id, { seo });
         said.push('search settings');
       }
+      if (c.socialImage !== undefined) {
+        const src = pictureAddress(c.socialImage, 'socialImage');
+        site = setPageSocialPicture(site, page.id, src);
+        said.push(src ? 'a social picture of its own' : "the site's social picture");
+      }
       if (!said.length)
         throw new SiteRefused(
           'invalid_change',
@@ -691,45 +698,9 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       return;
     }
     case 'settings': {
-      const site = siteOf(state);
-      const settings = { ...site.settings };
-      if (c.name !== undefined) {
-        if (typeof c.name !== 'string' || !c.name.trim() || c.name.length > SITE_LIMITS.nameLength)
-          throw new SiteRefused(
-            'invalid_change',
-            `name is the site's name, 1 to ${SITE_LIMITS.nameLength} characters.`,
-          );
-        settings.name = c.name.trim();
-      }
-      if (c.description === null || c.description === '') delete settings.description;
-      else if (c.description !== undefined) {
-        if (
-          typeof c.description !== 'string' ||
-          c.description.length > SITE_LIMITS.descriptionLength
-        )
-          throw new SiteRefused(
-            'too_long',
-            `description holds ${SITE_LIMITS.descriptionLength} characters.`,
-          );
-        settings.description = c.description;
-      }
-      if (c.language !== undefined) {
-        const parts = typeof c.language === 'string' ? c.language.split('-') : [];
-        const ok =
-          parts.length >= 1 &&
-          parts.length <= 4 &&
-          /^[a-z]{2,3}$/i.test(parts[0]!) &&
-          parts.slice(1).every((p) => /^[a-z0-9]{2,8}$/i.test(p));
-        if (!ok)
-          throw new SiteRefused('invalid_change', 'language is a language tag such as en-GB.');
-        settings.language = c.language;
-      }
-      state.site = { ...site, settings };
-      lines.push(
-        `~ settings: ${Object.keys(c)
-          .filter((k) => k !== 'op')
-          .join(', ')}`,
-      );
+      const { site, line } = settingsAfter(siteOf(state), c);
+      state.site = site;
+      lines.push(line);
       return;
     }
     case 'connect': {

@@ -7355,6 +7355,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "route": {
             "type": "string"
           },
+          "socialImage": {
+            "description": "The page's own social picture (a picture address); null goes back to the site's.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "title": {
             "type": "string"
           }
@@ -7887,6 +7894,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
               "null"
             ]
           },
+          "favicon": {
+            "description": "A picture address (https, or a gallery picture's); null puts back the automatic one.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "language": {
             "type": "string"
           },
@@ -7896,6 +7910,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "op": {
             "const": "settings",
             "type": "string"
+          },
+          "socialImage": {
+            "description": "The picture shared links show; null for none.",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [

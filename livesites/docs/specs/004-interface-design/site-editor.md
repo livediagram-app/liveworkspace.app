@@ -387,7 +387,7 @@ editor').
   pointed at, focused or current, and always on a touch screen; also a right-click on the row; on the current row
   the address is not drawn behind it at all, so a long title has the address's room) and keys on the
   focused row: **Page Settings** (Title, Address checked as typed with the reason when it cannot be used, Search
-  Description; a popover anchored to the row's More button, **never inline** in the sidebar (Thomas, 2026-12-20:
+  Description, and the page's own Social Picture ([Publishing](../040-publishing/publishing.md) "Site Pictures"); a popover anchored to the row's More button, **never inline** in the sidebar (Thomas, 2026-12-20:
   "page settings should be a popover never inline"): the workbench's control menu, Tab through its fields, Escape or
   a press outside closes it and hands the focus back to More; a sheet on a phone), **Add Page Inside** (a child page,
   its address under this page's, starting out of the navigation because the header lists pages in one row), **Rename** (F2), **Set as Home Page**, **Duplicate Page** (the copy, "<title> Copy", lands after the page, is

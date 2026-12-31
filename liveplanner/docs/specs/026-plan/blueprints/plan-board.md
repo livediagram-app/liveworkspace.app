@@ -586,6 +586,15 @@ itemId })` is `<origin>/project/<id>[?s=<code>]` plus `cardHash`, keeping only t
   - `useCollabDeepLinkCapture(hydrated)` reads the hash on each commit until it holds a link or the hydration
     commit has run; after that the address is the editor's own, so a card opened later is never read back as a
     link and reopened.
+  - `useCollabDeepLink` waits for `target.at`'s tab only while `canShowTab(tabId)` (a tab of the plan, in the share's
+    scope); a link with a card and no such tab, or whose tab failed to load, opens the card alone.
+  - `useArrivedCard` (`app/project/[id]/useArrivedCard.ts`), a layout effect composed before `useCardAddress`: follows
+    the card `arrivingCardRef` named while it is the open one. Once the items are `loaded` (`PlanItems.isRead`: a
+    load's cards are drawn, not the warm open's, nor a big plan's before its transition) and the card is missing or in
+    the Trash, or the items `failed`, it clears the ref, closes the card and says `arrivedCardMessage(...)` with `toast.info`.
+  - `useFocusedThreadTab` (`components/plan/threads/useFocusedThreadTab.ts`): the panel shows the tab holding the field
+    (`threadFieldOn`) of the thread `cardThreads.focused` names, once the threads are read. `CardThreads` lets the
+    focus go in the frame that scrolls to it, so letting go never cancels the scroll.
   - Copy Card Link: `usePlanSlice({ cardLink })` puts a stable `cardLink(itemId)` on `PlanContextValue` (read through
     `useLatest`, so the context keeps its identity); `PlanSheetsHost` hands `ItemPanel` `onCopyLink`, which
     `ItemPanelMenu` shows as **Copy Card Link** (lucide `link`, 14 px) before Help for every role.
@@ -1118,6 +1127,7 @@ Setup Board's Suggested States sends `ColumnAddedSuggested` once a press.
 | Card address: hash, link, mark, deep link reads it             | `apps/editor/lib/card-address.test.ts`                                                                                                                         |
 | Card address: push, back, replace, arrive, Back/Forward        | `apps/editor/app/project/[id]/useCardAddress.test.tsx`                                                                                                         |
 | Capture stops at hydration; tab pin keeps the mark             | `apps/editor/app/project/[id]/useCollabDeepLink.test.tsx`, `useTabEntryEffects.test.tsx`                                                                       |
+| Arriving: a gone card said, a gone tab, the thread's tab       | `useArrivedCard.test.tsx`, `useCollabDeepLink.test.tsx`, `components/plan/ItemPanel.comments.test.tsx`                                                         |
 | Copy Card Link: every role, before Help; toasts                | `apps/editor/components/plan/ItemPanelMenu.test.tsx`, `copy-card-link.test.ts`                                                                                 |
 | Drag, Add Card, card menu, item panel                          | checked by hand against the dev stack (screenshots in the PR)                                                                                                  |
 | Linked Cards tab: shown, hidden, sections off Overview, count  | `apps/editor/components/plan/ItemPanel.linked.test.tsx`, `ItemPanel.navigation.test.tsx`                                                                       |

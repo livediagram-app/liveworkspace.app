@@ -6,7 +6,10 @@ import { Button } from '@livesites/ui';
 import { clock, type NodeProps } from '@livesites/design/site';
 import { VIDEO_REFUSED } from '@livesites/design/site';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
+import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { INPUT } from '../design/fields';
+import { addVideoHeroArt } from './MediaHeroArt';
 import { FoundRow, FoundWords, Still } from './FoundRow';
 import { useFoundMedia, type FoundState } from './useFoundMedia';
 import { withVideo } from './media-edits';
@@ -26,7 +29,6 @@ export function AddVideoDialog({
 }) {
   const titleId = useId();
   const fieldId = useId();
-  const lineId = useId();
   const [url, setUrl] = useState('');
   const read = useFoundMedia(ownerId, url);
   const video = read.state === 'found' && read.found.kind === 'video' ? read.found : null;
@@ -35,6 +37,14 @@ export function AddVideoDialog({
   const ready = !!video && !video.gone;
   return (
     <Dialog open onClose={onClose} titleId={titleId} size="md">
+      <HeroDialogHeader
+        art={addVideoHeroArt}
+        titleId={titleId}
+        title="Add a Video"
+        subtitle="Paste a link from YouTube or Vimeo, or to an MP4 or WebM file."
+        help={<HelpArticleLink article="videosAndEmbeds" variant="header" />}
+        onClose={onClose}
+      />
       <form
         className="space-y-4 p-5"
         onSubmit={(e) => {
@@ -42,20 +52,9 @@ export function AddVideoDialog({
           if (ready) onAdd(withVideo(props, video));
         }}
       >
-        <div>
-          <h2 id={titleId} className="text-lg font-semibold text-slate-900 dark:text-slate-100">
-            Add a Video
-          </h2>
-          <label
-            id={lineId}
-            htmlFor={fieldId}
-            className="mt-1 block text-sm text-slate-600 dark:text-slate-300"
-          >
-            Paste a link from YouTube or Vimeo, or to an MP4 or WebM file.
-          </label>
-        </div>
         <input
           id={fieldId}
+          aria-label="Video link"
           type="url"
           inputMode="url"
           autoFocus

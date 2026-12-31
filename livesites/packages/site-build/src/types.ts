@@ -109,6 +109,7 @@ export type ProblemCode =
   | 'page_too_large'
   | 'too_many_pages'
   | 'picture_missing'
+  | 'picture_small'
   | 'video_missing'
   | 'h1_count'
   | 'no_pages'

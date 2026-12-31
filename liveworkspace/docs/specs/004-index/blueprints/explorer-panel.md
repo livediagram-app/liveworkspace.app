@@ -85,6 +85,11 @@ EP6. `aboutId` is the open item's id where the index has it (`current`), null fo
 row is the every-space Dashboard's live row for the item (`useSpaceDash(null, true)`), left out when its editor is the
 reader and no agent.
 
+EP6a. Comments Here (Work Tracker 2123): a row's place is `entryPlace({ kind, row })`, the Inbox's own rule, so a card's
+thread gives `#t=<tab>&el=<board>&item=<card>&thread=<thread>`. A row about a card passes `PlaceRow` `about`
+(`cardName`: its number and title), drawn before the line and truncated first; the line keeps at most half the width. A
+card's action is titled by the card. The row's `aria-label` says all of it.
+
 EP7. Cost: `ItemCards` and `HomeDashboard` are `import()` chunks fetched as the panel mounts; `HomeDashboard` fetches its
 own widgets' chunks as on Home. The dashboard adds no request beside Home's one read.
 
@@ -95,7 +100,7 @@ own widgets' chunks as on Home. The dashboard adds no request beside Home's one 
 | `packages/explorer/src/panel/ExplorerPanel.test.tsx`          | no rail, This <Kind> and Share, the Inbox doors, the current card, Offline's card, returns                                                                                                               |
 | `packages/explorer/src/panel/PanelDashboard.test.tsx`         | Home's layout drawn, an edit in each place showing in the other, an old panel layout retired, the open item left out, Edit Widgets, the widget menu, Undo, keyboard and focus, one column, sheet, no kit |
 | `packages/explorer/src/panel/PanelNew.test.tsx`               | New <Kind> before Open Explorer, not drawn without `canCreate`, creates, busy, sheet                                                                                                                     |
-| `packages/explorer/src/panel/panel-widgets.test.tsx`          | Comments Here and Here Now                                                                                                                                                                               |
+| `packages/explorer/src/panel/panel-widgets.test.tsx`          | Comments Here and Here Now, each row's place and card                                                                                                                                                    |
 | `packages/explorer/src/explorer/home/home-dashboard.test.tsx` | the dashboard itself, a guest's layout sent to the index, a newer read winning over a landed save                                                                                                        |
 | `packages/explorer/src/explorer/home/top-widgets.test.tsx`    | Continue and Pinned moved, removed and added back, their row, looks, empty panels and telemetry, a pin with Pinned off Home                                                                              |
 | `packages/explorer/src/inbox-apps.test.tsx`                   | livehuddle's panel reads no Inbox; the others' Inbox link and count                                                                                                                                      |

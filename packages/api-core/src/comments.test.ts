@@ -21,7 +21,6 @@ const hostsOf = (tab: Tab) =>
 const bound = {
   places: ownThread<Element>(),
   keepsEmptyProfile: false,
-  agentMarks: true,
   announces: () => true,
   hostsOf,
 };
@@ -636,17 +635,28 @@ describe('what a product binds', () => {
     });
   });
 
-  it('leaves marks alone where a comment never carries them', () => {
-    const plain = createItemComments<Element, Tab>({ ...bound, agentMarks: false });
-    const marked = [mkShape('a', [{ ...mkComment('c1', 'P', '#000'), ai: true, editedAt: 4 }])];
-    const tab = { id: 't1', name: 'Main', elements: marked };
-    const listed = (from: typeof comments) =>
-      from.threadsOfTab(tab, 'all', null, () => ({}))[0]!.comments[0];
-    expect(listed(comments)).toMatchObject({ ai: true, editedAt: 4 });
-    expect(listed(plain)).not.toHaveProperty('ai');
-    expect(listed(plain)).not.toHaveProperty('editedAt');
-    const [saved] = plain.rewriteCommentAuthors(marked, [], writer) as ShapeElement[];
-    expect(saved!.commentThread!.comments[0]).toMatchObject({ ai: true, editedAt: 4 });
+  it('drops the marks a save sends on a new comment: only the comment routes stamp them', () => {
+    const marks = { ai: true as const, agent: 'Claude', needsResponse: true as const, editedAt: 4 };
+    const sent = [mkShape('a', [{ ...mkComment('c1', 'P', '#000'), ...marks }])];
+    const [saved] = rewriteCommentAuthors(sent, [], writer) as ShapeElement[];
+    for (const mark of Object.keys(marks))
+      expect(saved!.commentThread!.comments[0]).not.toHaveProperty(mark);
+  });
+
+  it("hands the item's owner every author id, and anyone else only their own", () => {
+    const posted = [
+      mkShape('a', [
+        { ...mkComment('c1', 'Ana', '#000'), authorId: 'ana' },
+        { ...mkComment('c2', 'Bea', '#000'), authorId: 'bea' },
+      ]),
+    ];
+    const idsFor = (reader: string | null) =>
+      (
+        comments.elementsForReader(posted, reader, 'ana') as ShapeElement[]
+      )[0]!.commentThread!.comments.map((c) => c.authorId);
+    expect(idsFor('ana')).toEqual(['ana', 'bea']);
+    expect(idsFor('bea')).toEqual([undefined, 'bea']);
+    expect(idsFor(null)).toEqual([undefined, undefined]);
   });
 
   it('reads threads wherever the product keeps them, and announces where it says', () => {

@@ -47,6 +47,7 @@ export const HELP_ARTICLES = {
   // Canvas / themes
   changingTheBackground: 'site/style',
   changingTheme: 'site/style',
+  videosAndEmbeds: 'site/videos-and-embeds',
   choosingAFinish: 'site/style',
   choosingFonts: 'site/style',
   // Comments and presence
@@ -85,6 +86,9 @@ export const HELP_ARTICLES = {
   workingWithPages: 'site/pages-and-routes',
   // The Image dialog's Help (the palette's Image tool and every image picker).
   images: 'site/section-library',
+  // The Publish panel's Site Pictures: the favicon's and the social picture's windows.
+  favicon: 'publishing/publish-your-site',
+  socialPicture: 'publishing/seo',
   // The name prompt a guest sees before joining in.
   guestIdentity: 'account-and-data/guest-identity',
   guestVsAccount: 'getting-started/guest-vs-account',
@@ -108,6 +112,14 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   images: {
     title: 'Learn about images',
     description: 'Upload an image, pick one from your gallery, or search for one.',
+  },
+  favicon: {
+    title: 'Learn about the favicon',
+    description: 'What browser tabs show, the size it needs, and when it goes live.',
+  },
+  socialPicture: {
+    title: 'Learn about shared links',
+    description: 'The picture, title and description a shared link shows.',
   },
   guestIdentity: {
     title: 'Learn about guest identity',
@@ -184,6 +196,10 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   changingTheBackground: {
     title: 'Learn about the canvas',
     description: 'Tips for the background, patterns and the canvas behind what you draw.',
+  },
+  videosAndEmbeds: {
+    title: 'Learn about videos and embeds',
+    description: 'Which links work, and what visitors see.',
   },
   changingTheme: {
     title: 'Learn about Style',

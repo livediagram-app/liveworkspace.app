@@ -5,7 +5,7 @@
 // Dashboard's card shell; Home draws the Inbox-based ones across every space. Nothing here reads on its own: the
 // Inbox's rows are the Explorer's one Inbox read, the rest the Dashboard's one read, each narrowed to its space.
 
-import { memo, useMemo, type MouseEvent, type ReactNode } from 'react';
+import { memo, useMemo, type ReactNode } from 'react';
 import { CompactEmptyState } from '@liveworkspace/ui';
 import {
   APP_KINDS,
@@ -31,6 +31,8 @@ import { AppMark } from '../badges';
 import { PinIcon } from '../home/home-icons';
 import { useExplorer } from '../context';
 import { HomeItemMenu, HomeItemName, useHomeItem } from '../home/HomeItem';
+import { entryPlace, threadKind } from '../inbox/inbox-entry-place';
+import { openInPlace } from '../inbox/open-in-place';
 import { CardRow } from '../home/MyCardsWidget';
 import { DashCard, DashUnread } from './DashCard';
 import { RowsSkeleton } from './DashSkeleton';
@@ -86,17 +88,17 @@ export const PlaceRow = memo(function PlaceRow({
   place,
   icon,
   title,
+  about,
   line,
-  onOpen,
 }: {
   app: App;
   itemId: string;
   place?: ItemPlace;
   icon: ReactNode;
   title: string;
+  /** What it is on, before the line ("WI-12 Fix login"): cut first, so who and when always show. */
+  about?: string;
   line: string;
-  /** Opens it another way than a link's (a place in the item open in the editor: a full load, as the Inbox does). */
-  onOpen?: (href: string, e: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const { itemHref, Link } = useExplorer();
   const href = itemHref({ id: itemId, app, kind: APP_KINDS[app], sharedVia: null }, place);
@@ -104,8 +106,10 @@ export const PlaceRow = memo(function PlaceRow({
     <li className="min-w-0">
       <Link
         href={href}
-        onClick={onOpen ? (e) => onOpen(href, e) : undefined}
-        aria-label={`${title}, ${line}`}
+        // A place in the item open in the editor is a full load of it, as the Inbox's Open is: a link would only move
+        // the address (inbox/open-in-place.ts).
+        onClick={place ? (e) => void openInPlace(e, href) : undefined}
+        aria-label={[title, about, line].filter(Boolean).join(', ')}
         className={`flex h-12 min-w-0 items-center gap-3 rounded-[10px] px-1.5 transition duration-micro hover:bg-slate-50 dark:hover:bg-slate-700/50 ${FOCUS_ROW}`}
       >
         <span
@@ -121,9 +125,17 @@ export const PlaceRow = memo(function PlaceRow({
           <span className="truncate text-[13.5px] font-medium leading-5 text-slate-900 dark:text-slate-100">
             {title}
           </span>
-          <span className="truncate text-xs leading-[18px] text-slate-500 dark:text-slate-400">
-            {line}
-          </span>
+          {about ? (
+            <span className="flex min-w-0 text-xs leading-[18px] text-slate-500 dark:text-slate-400">
+              <span className="min-w-0 truncate">{about}</span>
+              <span className="shrink-0 whitespace-pre"> · </span>
+              <span className="max-w-[50%] shrink-0 truncate">{line}</span>
+            </span>
+          ) : (
+            <span className="truncate text-xs leading-[18px] text-slate-500 dark:text-slate-400">
+              {line}
+            </span>
+          )}
         </span>
       </Link>
     </li>
@@ -223,7 +235,7 @@ function WaitingItem({ r, now }: { r: WaitingRow; now: number }) {
       <PlaceRow
         app={r.row.app}
         itemId={r.row.itemId}
-        place={{ tabId: r.row.tabId, elementId: r.row.elementId, open: 'comments' }}
+        place={entryPlace({ kind: threadKind(r.row), row: r.row })}
         icon={<AtSignIcon />}
         title={r.row.latestText || 'A comment'}
         line={`${r.row.asks ? `${r.row.latestAgent ?? 'An assistant'} asks` : `${r.row.latestAuthorName || 'Someone'} mentioned you`} · ${r.row.itemTitle} · ${when}`}
@@ -234,7 +246,7 @@ function WaitingItem({ r, now }: { r: WaitingRow; now: number }) {
       <PlaceRow
         app={r.row.app}
         itemId={r.row.itemId}
-        place={{ tabId: r.row.tabId, elementId: r.row.elementId, open: 'action' }}
+        place={entryPlace({ kind: 'Action', row: r.row })}
         icon={<ActionIcon />}
         title={r.row.name || 'An action'}
         line={`Action for you · ${r.row.itemTitle} · ${when}`}
@@ -245,7 +257,7 @@ function WaitingItem({ r, now }: { r: WaitingRow; now: number }) {
       <PlaceRow
         app={r.row.app}
         itemId={r.row.itemId}
-        place={{ tabId: r.row.tabId }}
+        place={entryPlace({ kind: 'Suggestion', row: r.row })}
         icon={<CardIcon />}
         title={r.row.reason || 'A suggested edit'}
         line={`${r.row.agent} suggests an edit · ${r.row.itemTitle} · ${when}`}
@@ -327,7 +339,7 @@ export function FormsCard({ space }: { space: DashSpace }) {
                   key={`${f.itemId}:${f.tabId}`}
                   app={f.app}
                   itemId={f.itemId}
-                  place={{ tabId: f.boardTabId ?? f.tabId }}
+                  place={entryPlace({ kind: 'FormResponses', row: f })}
                   icon={<FormIcon />}
                   title={f.heading || 'A form'}
                   line={`${f.unseen === 1 ? '1 new response' : `${f.unseen} new responses`} · ${f.itemTitle} · ${now ? agoWords(f.latestAt, now) : ''}`}

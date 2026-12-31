@@ -50,7 +50,7 @@ const OPS_GUIDE =
   // Too many templates to list in every tools/list: a few to show the shape, the rest from list_templates.
   `start {template (an id from list_templates: ${SITE_TEMPLATE_EXAMPLES}, ...) | blank: true | describe: words; name?, replace?}; ` +
   'add_page {title, route?, at?, nav?, sections?: [{variant, content?}]}; ' +
-  'set_page {page, title?, route?, home?: true, nav?, description?, noIndex?}; move_page {page, to}; ' +
+  'set_page {page, title?, route?, home?: true, nav?, description?, socialImage?, noIndex?}; move_page {page, to}; ' +
   'duplicate_page {page}; remove_page {page}; add_section {variant, page? (needed on a site of several pages; not for header or footer), content?, at?}; ' +
   'move_section {section, to, page?}; duplicate_section {section}; remove_section {section}; ' +
   'swap_section {section, variant?} (another layout of its kind; none: the next); fill_section {section, content}; ' +
@@ -62,7 +62,7 @@ const OPS_GUIDE =
   `scale? (${SCALE_MIN}-${SCALE_MAX}), baseSize? (${BASE_SIZE_MIN}-${BASE_SIZE_MAX}), palette? {${PALETTE_ROLES.join(', ')}: hex}, locks?, ` +
   `shape? (${THEME_SHAPES.join('|')}), motion? (${THEME_MOTIONS.join('|')}), darkMode? (${DARK_MODES.join('|')}), ` +
   `transition? (${PAGE_TRANSITIONS.join('|')}), transitionSpeed? (${TRANSITION_SPEEDS.join('|')}), fixContrast?: true}; ` +
-  'settings {name?, description?, language?}; connect {section, source, postsUnder?}; disconnect {section}.';
+  'settings {name?, description?, language?, favicon?, socialImage?} (picture addresses, as a src; null clears); connect {section, source, postsUnder?}; disconnect {section}.';
 
 const siteChange = z
   .object({

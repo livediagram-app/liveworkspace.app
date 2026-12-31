@@ -1,21 +1,16 @@
 // Which links a video or an embed may hold (docs/specs/030-site/video-and-embeds.md "Which links work"): read by the
 // URL parser, then left to right by segment, never by a pattern that can look back, so a very long link costs what it
 // is long. An id is taken whole or not at all, so nothing typed reaches a player's address but the id.
+import { LIVE_EMBED_APPS, type LiveEmbedApp } from '@liveworkspace/element-model/live-item';
 import { youtubePosterUrl, youtubeVideoId } from '@liveworkspace/model-core/youtube';
 import { classifyHost } from '@liveworkspace/model-core/private-host';
 
 export const LINK_MAX = 2000;
 const POSTER_MAX = 60_000;
 
-/** The apps whose files a site embeds (the platform's LIVE_EMBED_APPS). */
-export const EMBED_APPS = [
-  'livediagram',
-  'liveplanner',
-  'livedocuments',
-  'livedesign',
-  'liveknowledge',
-] as const;
-export type EmbedApp = (typeof EMBED_APPS)[number];
+/** The apps whose files a site embeds: the platform's live embed apps. */
+export const EMBED_APPS = LIVE_EMBED_APPS;
+export type EmbedApp = LiveEmbedApp;
 export const isEmbedApp = (v: unknown): v is EmbedApp =>
   typeof v === 'string' && (EMBED_APPS as readonly string[]).includes(v);
 

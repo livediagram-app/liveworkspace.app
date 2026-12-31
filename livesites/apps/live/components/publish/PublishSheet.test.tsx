@@ -10,6 +10,7 @@ import {
   acceptStatus,
   bindPublishSite,
   getPublishState,
+  openPublish,
   resetPublishStore,
   runAfter,
 } from './publish-store';
@@ -57,6 +58,18 @@ describe('the Publish sheet', () => {
     const dialog = screen.getByRole('dialog', { name: 'Publish Harbour & Hearth' });
     expect(dialog).toBeTruthy();
     expect(document.activeElement?.id).toBe('publish-sheet-title');
+  });
+
+  it('leaves Escape to a window open beside it, wherever the focus is', () => {
+    show(liveStatus());
+    act(() => openPublish());
+    const beside = document.body.appendChild(document.createElement('div'));
+    beside.dataset.pictureWindow = '';
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(getPublishState().open).toBe(true);
+    beside.remove();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(getPublishState().open).toBe(false);
   });
 
   it('offers the address and Publish before the first publish', () => {

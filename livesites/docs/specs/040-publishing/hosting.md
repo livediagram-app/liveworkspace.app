@@ -154,6 +154,9 @@ SHA-256). The build names its widths as `/_media/<sha>/<width>` and the original
 - When Images refuses a resize (a picture it can't read, or the account past its month's free transformations: the
   launch runs on Images' free allowance, owner 2026-12-29), the host serves the original with an `-original` ETag and
   does not cache it, so the next request asks Images again and a refusal never stands in for the resized picture.
+- Two more names are shapes rather than widths: `/_media/<sha>/icon` is the picture cut to a 180 by 180 PNG (a
+  favicon) and `/_media/<sha>/card` to a 1200 by 630 JPEG on white (a shared link's picture; every crawler reads
+  JPEG). Both are cut from the middle, never stretched, and fall back to the original as a width does.
 - A width that is not one of the build's (480, 768, 1080, 1440, 1920) is a `404`, so nobody can make the host resize
   to arbitrary sizes.
 

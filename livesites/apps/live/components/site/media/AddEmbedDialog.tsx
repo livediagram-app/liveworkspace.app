@@ -7,12 +7,15 @@ import { useId, useState } from 'react';
 import { Button } from '@livesites/ui';
 import { isEmbedApp, type NodeProps } from '@livesites/design/site';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
+import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import {
   choiceOf,
   type LiveEmbedChoice,
 } from '@liveworkspace/workbench/components/live-embed/choose-live-embed';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { INPUT } from '../design/fields';
+import { addEmbedHeroArt } from './MediaHeroArt';
 import { FoundRow, FoundWords, Still } from './FoundRow';
 import { useFoundMedia } from './useFoundMedia';
 import { embedOfFile, shareErrorWords, withPage } from './media-edits';
@@ -100,6 +103,14 @@ export function AddEmbedDialog({
     );
   return (
     <Dialog open onClose={onClose} titleId={titleId} size="md">
+      <HeroDialogHeader
+        art={addEmbedHeroArt}
+        titleId={titleId}
+        title="Add an Embed"
+        subtitle="Paste a website’s address, or a link to one of your files."
+        help={<HelpArticleLink article="videosAndEmbeds" variant="header" />}
+        onClose={onClose}
+      />
       <form
         className="space-y-4 p-5"
         onSubmit={(e) => {
@@ -107,19 +118,9 @@ export function AddEmbedDialog({
           addFound();
         }}
       >
-        <div>
-          <h2 id={titleId} className="text-lg font-semibold text-slate-900 dark:text-slate-100">
-            Add an Embed
-          </h2>
-          <label
-            htmlFor={fieldId}
-            className="mt-1 block text-sm text-slate-600 dark:text-slate-300"
-          >
-            Paste a website&rsquo;s address, or a link to one of your files.
-          </label>
-        </div>
         <input
           id={fieldId}
+          aria-label="Address or file link"
           type="url"
           inputMode="url"
           autoFocus

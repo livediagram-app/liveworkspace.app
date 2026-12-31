@@ -4,6 +4,16 @@
 
 export * from './free-address';
 
+// --- The shapes a picture is served in (hosting.md "Pictures") -----------------------------------------------------
+
+/** The two shapes the host cuts a picture to, by the last part of its address (`/_media/<sha>/icon`): a favicon, and a
+ *  shared link's picture, on white where it is see-through (JPEG has no transparency). Cut from the middle. */
+export const PICTURE_SHAPES = {
+  icon: { width: 180, height: 180, format: 'image/png', ground: {} },
+  card: { width: 1200, height: 630, format: 'image/jpeg', ground: { background: '#ffffff' } },
+} as const;
+export type PictureShape = keyof typeof PICTURE_SHAPES;
+
 // --- What the host reads (KV) --------------------------------------------------------------------------------------
 
 /** The KV key for a hostname: `host:<hostname>`, a free address's by its internal key (free-address.ts). */

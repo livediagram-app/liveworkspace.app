@@ -141,6 +141,7 @@ function pageHead(p: SitePage, place: number, problem: string | undefined): stri
     p.route === HOME_ROUTE ? 'home' : null,
     p.nav === false ? 'nav off' : null,
     p.seo?.noIndex ? 'noindex' : null,
+    p.seo?.image ? `own social picture ${cut(p.seo.image, 120)}` : null,
     problem ? `route problem: ${problem}` : null,
   ].filter(Boolean);
   return `page ${place} ${p.id} ${p.route} ${q(p.title, 80)}${flags.length ? ` (${flags.join(', ')})` : ''}`;
@@ -249,6 +250,11 @@ function wholeSite(site: Site, options: SiteViewOptions, withText: boolean): str
     `site ${q(site.settings.name || 'Untitled Site', 80)}: ${site.pages.length} page${site.pages.length === 1 ? '' : 's'}, ${sections} section${sections === 1 ? '' : 's'}${site.settings.language ? `, language ${site.settings.language}` : ''}`,
     ...themeLines(site),
   ];
+  const { favicon, socialImage } = site.settings;
+  if (favicon || socialImage)
+    head.push(
+      `site pictures: favicon ${favicon ? cut(favicon, 120) : 'automatic'}, social picture ${socialImage ? cut(socialImage, 120) : 'none'}`,
+    );
   const publish = publishLine(options.publish);
   if (publish) head.push(publish);
   const header = site.sections.find((s) => s.pageId === SITE_HEADER);

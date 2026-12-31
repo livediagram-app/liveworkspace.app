@@ -10,9 +10,7 @@ describe('explorer host', () => {
   });
 
   it('opens a design here and another app’s item on its own site', () => {
-    expect(itemHref({ id: 'p1', app: 'livedesign', sharedVia: null } as never)).toBe(
-      '/design/p1',
-    );
+    expect(itemHref({ id: 'p1', app: 'livedesign', sharedVia: null } as never)).toBe('/design/p1');
     const elsewhere = itemHref({ id: 'd1', app: 'livediagram', sharedVia: 'CODE' } as never);
     expect(elsewhere).toMatch(/^https?:\/\//);
     expect(elsewhere.endsWith('/d1?s=CODE')).toBe(true);
@@ -26,6 +24,12 @@ describe('explorer host', () => {
     expect(parseCollabDeepLink(hashOf(action))).toEqual({
       at: { tabId: 't 1', elementId: 'e1' },
       open: 'action',
+    });
+    // A comment, from the Inbox and from the editor's Comments Here alike.
+    const comment = itemHref(design, { tabId: 't1', elementId: 'e2', open: 'comments' });
+    expect(parseCollabDeepLink(hashOf(comment))).toEqual({
+      at: { tabId: 't1', elementId: 'e2' },
+      open: 'comments',
     });
     // A tab alone: a plain tab pin.
     expect(itemHref(design, { tabId: 'b1' })).toBe('/design/p1#t=b1');

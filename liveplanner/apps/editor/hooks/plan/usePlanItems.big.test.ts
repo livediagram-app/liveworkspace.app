@@ -49,9 +49,9 @@ const creates = (from: number, n: number): ItemWrite => ({
   creates: cards(from, n).map((c) => ({ id: c.id, type: 'task', fields: c.fields })),
 });
 
-function mount() {
-  return renderHook(() =>
-    usePlanItems({
+function mount(seen?: (now: ReturnType<typeof usePlanItems>) => void) {
+  return renderHook(() => {
+    const now = usePlanItems({
       projectId: 'doc',
       ready: true,
       ownerId: 'owner-me',
@@ -62,8 +62,10 @@ function mount() {
       pushUndo: vi.fn(),
       onError: vi.fn(),
       level: 'edit',
-    }),
-  );
+    });
+    seen?.(now);
+    return now;
+  });
 }
 
 beforeEach(() => {
@@ -79,6 +81,16 @@ describe('a big change of the items', () => {
     const { result } = mount();
     await waitFor(() => expect(result.current.items.size).toBe(BIG_ITEMS_CHANGE));
     expect(transitions.count).toBe(1);
+  });
+
+  // A card looked for before then would be called deleted (app/project/[id]/useArrivedCard.ts, Work Tracker 2123).
+  it('says the cards are read only once they are drawn', async () => {
+    api.fetchItems.mockResolvedValue(store(cards(0, BIG_ITEMS_CHANGE), 1));
+    const seen: { isRead: boolean; size: number }[] = [];
+    const { result } = mount((r) => seen.push({ isRead: r.isRead, size: r.items.size }));
+    await waitFor(() => expect(result.current.isRead).toBe(true));
+    expect(seen[0]).toEqual({ isRead: false, size: 0 });
+    expect(seen.filter((s) => s.isRead).every((s) => s.size === BIG_ITEMS_CHANGE)).toBe(true);
   });
 
   it('draws an import’s cards, and their answer, as transitions; a few cards and a small read at once', async () => {

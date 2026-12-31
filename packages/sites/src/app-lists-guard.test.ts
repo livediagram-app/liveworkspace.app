@@ -65,6 +65,7 @@ const MARKED: Readonly<Record<string, Mark>> = {
     'livedesign',
     'livesites',
   ),
+  'livesites/packages/design/src/site/render-media.ts': mark(NO_FRAME, 'livehuddle', 'livesites'),
   'livesites/apps/api/src/connected/reader-env.ts': mark(CONTENT, 'livehuddle', 'livesites'),
   'livesites/apps/marketing/components/feature-art/site-kit.tsx': mark(
     'The colours of the apps its scenes draw',

@@ -13,7 +13,7 @@ Derived from [Hosting](../hosting.md) and [Abuse](../abuse.md) "Reporting a site
 | `src/lookup.ts`        | `lookupHost`, `lookupSite`: KV reads behind a 30 s in-memory cache                                                                                                        |
 | `src/paths.ts`         | `resolvePath(pathname)`: a build file, a picture, a font, the report path, a redirect or `bad`                                                                            |
 | `src/serve.ts`         | R2 to response: content type, ETag, 304, HEAD, cache headers, edge cache                                                                                                  |
-| `src/media.ts`         | `/_media/<sha>[/<width>]` (the Images binding when bound) and `/_fonts/<sha>.woff2`                                                                                       |
+| `src/media.ts`         | `/_media/<sha>[/<width>\|/icon\|/card]` (the Images binding when bound) and `/_fonts/<sha>.woff2`                                                                         |
 | `src/headers.ts`       | `securityHeaders(site, free)`: CSP, HSTS on custom domains only, and the rest                                                                                             |
 | `src/pages.ts`         | No Site Here, Not Published, Not Available, Report This Site, Thanks, and their `/_host/host.css`                                                                         |
 | `src/report.ts`        | Reads the report form's `POST` and forwards it to the api                                                                                                                 |

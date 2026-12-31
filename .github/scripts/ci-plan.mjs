@@ -11,7 +11,7 @@
 //   BASE=<sha or empty> HEAD=<sha> node .github/scripts/ci-plan.mjs
 //
 // With no BASE (a manual run, the nightly run, a new branch's first push) or a change to CI itself
-// or to the root's shared config or the parts of .github/ every job runs (ci-run-all.mjs), everything runs. Writes `groups`, `editors`, `e2e`, `sites`, `deploys` and
+// or to the root's shared config or the parts of .github/ every job runs (ci-run-all.mjs), everything runs. Writes `groups`, `tests`, `editors`, `e2e`, `sites`, `deploys` and
 // `any` to $GITHUB_OUTPUT when it is set, and prints the plan either way.
 //
 // The deploys (docs/ci.md "Deploys") read the same answer with PLAN_MODE=deploy and BASE set to the
@@ -95,6 +95,9 @@ const GROUPS = [
     // The one CLI every app's commands ship in (liveworkspace/docs/specs/023-cli/cli.md); a change to an app's CLI
     // reaches it through turbo's graph.
     cli: 'liveworkspace/apps/cli',
+    // The most tests of any group: its plain suites and its coverage run as two jobs, side by side (docs/ci.md
+    // "Workflows", Tests).
+    splitTests: true,
   },
 ];
 
@@ -199,6 +202,7 @@ function scriptsOf(path) {
 const filters = (names) => names.map((name) => `--filter=${name}`).join(' ');
 
 const groups = [];
+const tests = [];
 const editors = [];
 const e2e = [];
 for (const spec of GROUPS) {
@@ -226,13 +230,19 @@ for (const spec of GROUPS) {
     build: filters(
       runnable.filter((p) => !(editorAffected && p.name === spec.editor)).map((p) => p.name),
     ),
-    coverage: filters(coverage),
-    plain: filters(plain),
     cli: spec.cli && runnable.some((p) => p.path === spec.cli) ? spec.cli : '',
     format: spec.group === 'platform' ? '' : spec.group,
     // The format check covers only the files the change touched (format-check.sh); with no base, all.
     base: noBase ? '' : base,
   });
+  // The Tests jobs: one per group, or for a split group one for each kind of suite it has. `name` is the job's
+  // and its turbo cache's, so no two share one; `group` stays the Codecov flag's and the coverage artifact's.
+  const suites = { plain: filters(plain), coverage: filters(coverage) };
+  if (spec.splitTests) {
+    if (suites.plain) tests.push({ ...suites, name: spec.group, group: spec.group, coverage: '' });
+    if (suites.coverage)
+      tests.push({ ...suites, name: `${spec.group}-coverage`, group: spec.group, plain: '' });
+  } else tests.push({ ...suites, name: spec.group, group: spec.group });
   if (editorAffected) {
     for (let shard = 1; shard <= EDITOR_SHARDS; shard++) {
       editors.push({
@@ -345,7 +355,7 @@ if (!all && !deployMode && changed.some(forcesE2e)) {
   reason += ", plus every product's E2E for its workflow";
 }
 
-const plan = { reason, groups, editors, e2e, sites, deploys, any: groups.length > 0 };
+const plan = { reason, groups, tests, editors, e2e, sites, deploys, any: groups.length > 0 };
 console.error(`[ci-plan] ${reason}; ${packages.length} workspaces`);
 for (const g of groups) console.error(`[ci-plan]   ${g.group}: ${g.count}${g.cli ? ', CLI' : ''}`);
 if (deployMode) {
@@ -365,6 +375,7 @@ console.log(JSON.stringify(plan, null, 2));
 if (process.env.GITHUB_OUTPUT) {
   const lines = [
     `groups=${JSON.stringify(groups)}`,
+    `tests=${JSON.stringify(tests)}`,
     `editors=${JSON.stringify(editors)}`,
     `e2e=${JSON.stringify(e2e)}`,
     `sites=${JSON.stringify(sites)}`,
