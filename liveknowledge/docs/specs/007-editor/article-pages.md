@@ -178,6 +178,10 @@ or Code into text, keeps its line breaks.
   a quote or heading becomes a paragraph; otherwise it joins the block before (a divider or page
   break before it is removed instead; a zone or a contents block before it is selected, then a second Backspace
   removes it; a table before it takes the caret to the end of its last cell, an empty block going). **Delete** at the end joins the next block in the same way.
+- **A block selected whole** (a drawing or object zone, a contents block, a divider or a page break): a printable key
+  does nothing, **Space** included, so typing never replaces or removes it. Backspace or Delete removes it, Enter
+  starts a paragraph beside it, and a paste still goes in its place. Selected text is typed over as in any editor, a
+  footnote's reference selected on its own included, being part of the text.
 - **Tab** / **Shift+Tab** in a list item move it a level in or out; Tab at the start of a
   paragraph makes it a bullet.
 - **Markdown as you type**, at the start of a block followed by Space: `#`, `##`, `###` headings;

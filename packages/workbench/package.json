@@ -1276,6 +1276,7 @@
     "./lib/article/article-paste-rules": "./src/lib/article/article-paste-rules.ts",
     "./lib/article/article-pdf-tags": "./src/lib/article/article-pdf-tags.ts",
     "./lib/article/article-schema-table": "./src/lib/article/article-schema-table.ts",
+    "./lib/article/article-whole-block": "./src/lib/article/article-whole-block.ts",
     "./lib/explorer-landing": "./src/lib/explorer-landing.ts",
     "./lib/find/find-highlight-store": "./src/lib/find/find-highlight-store.ts",
     "./lib/find/find-text": "./src/lib/find/find-text.ts",

@@ -301,6 +301,10 @@ caretOf(state))` (editable only), and `setActiveArticle({ handle, pageId, select
   `undoInputRule`.
 - `tab`: list in; code two spaces; body at offset 0 becomes a bullet; otherwise swallowed (focus
   stays). `shiftTab` list out.
+- `wholeBlockKeysPlugin` (`packages/workbench/src/lib/article/article-whole-block.ts`), the first `articleKeymap`
+  returns: with a `NodeSelection` on a block that is no textblock (`wholeBlockSelected`), `handleTextInput` takes the
+  text and does nothing, and a `beforeinput` of `insertText` or `insertReplacementText` (an emoji picker, dictation) is
+  prevented. One check of the selection's class a key, with no walk of the writing.
 - Input rules (`articleInputRules`): block rules only at offset 0 of a paragraph; `#`/`##`/`###`,
   `>`, `-*+`, `1.`/`1)`, `[ ]`/`[x]` followed by a space; ` ``` ` (code) and `---`/`***`/
   `___` (divider) as the paragraph's whole text; inline closing-mark rules, never in code.
@@ -889,6 +893,7 @@ ended`, `articles turned into pages`. Page-level edits log `[page] …` (Pages
 | Our hold: claimed while typing, refreshed, let go on leaving, idling or blur; peers' holds named, per tab, swept                                                                                                   | `packages/workbench/src/lib/article/article-holds-store.test.ts`                                                              |
 | A claim through `sequence`, refreshed by `send`, released once                                                                                                                                                     | `apps/editor/hooks/collab/useArticleHoldBroadcast.test.tsx`                                                                   |
 | Held blocks outlined, with no name chip; typing, cell edits and a table's shape refused; two writers in one paragraph never lose words; a keystroke's cost with holds (5,000 paragraphs, budget 8 ms)              | `apps/editor/lib/article/article-holds.test.ts`                                                                               |
+| A key over a block selected whole leaves it; selected text is typed over                                                                                                                                           | `apps/editor/lib/article/article-whole-block.test.ts`, `packages/workbench/src/lib/article/article-whole-block.test.ts`       |
 | A pending claim commits its block as it was; a refused one is put back with the notice                                                                                                                             | `article-hold-commit.test.ts`, `apps/editor/components/canvas/article/useWritingHolds.test.tsx`                               |
 | An undo or redo keeps a peer-held block as its writer has it (replaced or put back in place), and a restore during a hold keeps their words                                                                        | `article-hold-undo.test.ts`, `apps/editor/hooks/canvas/useDocumentHistory.test.ts`                                            |
 | A peer's hold arriving from the room                                                                                                                                                                               | `apps/editor/app/document/[id]/room-op-article-hold.test.ts`                                                                  |

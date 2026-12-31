@@ -47,7 +47,8 @@ replaces what the fork still shows around the writing.
   (owner 2026-11-24: "the comments touches the footer of the page, needs spacing below it").
 - **No zoom and no panning.** The zoom cluster, Fit to Screen, the minimap and the hand tool are not in
   liveknowledge. The browser's own zoom is the zoom. A wide table or a wide drawing scrolls sideways inside its own
-  box. On the page itself the canvas's bare-ground gestures do not exist: held Space scrolls the page, the middle
+  box. On the page itself the canvas's bare-ground gestures do not exist: held Space scrolls the page (over a block
+  selected whole in the writing it does nothing, [Article pages](../007-editor/article-pages.md)), the middle
   button is the browser's, a drag on the ground draws no marquee (selecting text is the browser's own), the ground's
   cursor is the plain one (its margins, its cover and the room round the page alike, read or edited: the canvas's
   Select crosshair never shows on a page, Work Tracker 1490), and a letter typed outside the writing adds no shape. Nothing moves the page by itself
