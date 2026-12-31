@@ -112,17 +112,18 @@ describe('a file that is not whole', () => {
       );
   });
 
-  // Every byte of a small file changed in turn: whatever it makes of it, it answers.
-  it('never throws or runs on, whatever a byte is changed to', async () => {
-    const files = [
-      ['restarts.jpg', (b: Uint8Array) => shrinkJpeg(b, CELL, 1)],
-      ['large.webp', (b: Uint8Array) => nodeWebp(b, { width: 2160, height: 2700 }, CELL)],
-      ['grey.jpg', (b: Uint8Array) => shrinkJpeg(b, CELL, 1)],
-      ['progressive.jpg', (b: Uint8Array) => shrinkJpeg(b, CELL, 6)],
-      ['interlaced.gif', (b: Uint8Array) => shrinkGif(b, CELL)],
-      ['interlaced.png', (b: Uint8Array) => shrinkPng(b, CELL, 1)],
-    ] as const;
-    for (const [name, draw] of files) {
+  // Bytes of a file's first 700, every third, changed in turn: whatever it makes of it, it answers. One test a
+  // file, since coverage makes each several times slower.
+  it.each([
+    ['restarts.jpg', (b: Uint8Array) => shrinkJpeg(b, CELL, 1)],
+    ['large.webp', (b: Uint8Array) => nodeWebp(b, { width: 2160, height: 2700 }, CELL)],
+    ['grey.jpg', (b: Uint8Array) => shrinkJpeg(b, CELL, 1)],
+    ['progressive.jpg', (b: Uint8Array) => shrinkJpeg(b, CELL, 6)],
+    ['interlaced.gif', (b: Uint8Array) => shrinkGif(b, CELL)],
+    ['interlaced.png', (b: Uint8Array) => shrinkPng(b, CELL, 1)],
+  ] as const)(
+    'never throws or runs on, whatever a byte of %s is changed to',
+    async (name, draw) => {
       const good = fixture(name);
       for (let at = 2; at < Math.min(good.length, 700); at += 3) {
         const bad = good.slice();
@@ -130,8 +131,9 @@ describe('a file that is not whole', () => {
         const drawn = await draw(bad);
         if (drawn) expect(drawn.data.length).toBe(drawn.width * drawn.height * 4);
       }
-    }
-  }, 30_000);
+    },
+    30_000,
+  );
 });
 
 describe('limits', () => {
