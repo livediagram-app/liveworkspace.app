@@ -3,7 +3,7 @@
 import { PAGE_HEADING_MAX, type ShapeElement } from '@livedesign/design';
 import { InlineTextLine } from '@liveworkspace/workbench/components/canvas/InlineTextLine';
 import { useCanvasZoom } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
-import { renderUnits, unitCount } from '@/components/canvas/animated-words';
+import { renderUnits, unitCount } from '@liveworkspace/workbench/components/canvas/animated-words';
 import { useTextAnimation } from '@/components/canvas/useTextAnimation';
 
 // A Page's fixed masthead (docs/specs/009-elements/page-element.md): a heading and a subtitle above the body,

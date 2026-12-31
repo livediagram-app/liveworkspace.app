@@ -731,6 +731,14 @@ Each step is its own PR, and both products build and pass their tests after ever
      themes, the room connector, the tab-by-tab load, the editor page's pure parts, the element style setters, the
      presence rows, autosave, the canvas pinch and wheel, the image element and the text box that hugs its words. A
      suite says `item` where a product says its own noun, which it is handed (`noun: 'document'`).
+     To `@liveworkspace/workbench`, with their tests once: the video and embed face, the progress bar and ring, the
+     concept face (livedesign hands in its own stage bar, whose buttons carry tooltips), the table's cell selection, keys
+     and editor over `EditableTable`, the drop zone of a dragged tab, the label's Text animation
+     (`createTextAnimation`, bound to the brand and the animation classes) and its words, the theme card's swatch
+     (`createThemeSwatch`), the Accent Edge row, the name row, the animation set's tiles and double-tap to zoom. What
+     each still differs in is a prop: the canvas's own paste (livediagram takes Excalidraw's too), the colour row, the
+     name list, the miniatures. Still per editor: the arrow drag handlers, `useCanvasPanAndMarquee`, the changeset feed,
+     `TableView` and `TableCellView`, and `canvas-motion.css`.
 5. **`api-core`** out of the two `apps/api` Workers.
    - First slices, the plumbing every product's api, MCP and CLI had in its own copy, each one copy
      now with the product's own names handed in:

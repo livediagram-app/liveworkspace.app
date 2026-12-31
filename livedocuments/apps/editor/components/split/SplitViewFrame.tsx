@@ -24,13 +24,16 @@ import { EDITOR_VIEWPORT_ATTR } from '@liveworkspace/workbench/lib/editor-viewpo
 import { setLocalBesideTab } from '@liveworkspace/workbench/lib/split-presence';
 import { SplitDivider } from '@liveworkspace/workbench/components/split/SplitDivider';
 import { SplitSeamControls } from '@liveworkspace/workbench/components/split/SplitSeamControls';
-import { SplitDropZone } from './SplitDropZone';
+import { SplitDropZone } from '@liveworkspace/workbench/components/split/SplitDropZone';
 import { SplitViewContext } from '@liveworkspace/document-editor/components/split/SplitViewContext';
 import type { TabSvgViewportHandle } from '@liveworkspace/workbench/components/split/TabSvgViewport';
 
 // The other pane loads with the first split: the SVG renderer and icon catalogues it draws with
 // stay out of the editor's first load.
 const SplitStaticPane = dynamic(() => import('./SplitStaticPane').then((m) => m.SplitStaticPane), {
+  ssr: false,
+});
+const SplitTabPreview = dynamic(() => import('./SplitStaticPane').then((m) => m.SplitTabPreview), {
   ssr: false,
 });
 
@@ -307,7 +310,12 @@ export function SplitViewFrame({
           </div>
         ) : null}
       </div>
-      <SplitDropZone split={split} tabs={tabs} loadedTabIds={loadedTabIds} />
+      <SplitDropZone
+        split={split}
+        tabs={tabs}
+        loadedTabIds={loadedTabIds}
+        TabPreview={SplitTabPreview}
+      />
     </SplitViewContext.Provider>
   );
 }

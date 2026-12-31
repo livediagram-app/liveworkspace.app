@@ -27,6 +27,7 @@ export type WorkbenchTelemetryAction =
   | 'Played'
   | 'Refused'
   | 'Removed'
+  | 'Reordered'
   | 'Reverted'
   | 'Selected'
   | 'SignedOut'

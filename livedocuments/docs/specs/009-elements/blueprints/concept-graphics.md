@@ -11,7 +11,7 @@ Derived from [Concept graphics](../concept-graphics.md). Defaults in [DEFAULTS.m
 | `../packages/workbench/src/components/canvas/ConceptTimelineBody.tsx`, `concept-row-layer.tsx`         | The Timeline's face body; `ConceptRowLayer`, one animated row layer          |
 | `../packages/document-model/src/element-normalise.ts`                                                  | `railToTimeline`: a saved timeline rail's points into milestones             |
 | `../packages/document-model/src/shape-variants.ts`                                                     | `pyramid` + `funnel` / `inverted` variants                                   |
-| `apps/editor/components/canvas/ConceptFace.tsx`                                                        | Canvas face: rows, in-place lines, the Cycle's centre label                  |
+| `../packages/workbench/src/components/canvas/ConceptFace.tsx`                                          | Canvas face: rows, in-place lines, the Cycle's centre label                  |
 | `apps/editor/app/canvas-motion.css`                                                                    | `lvd-concept-*` keyframes                                                    |
 | `../packages/workbench/src/components/palette/ConceptMenuSection.tsx`                                  | Variant tiles, a hub's Spokes; none for a kind with neither                  |
 | `apps/editor/components/palette/context-menu-web-editors.tsx`                                          | The Rows editor (label + note); none for chevrons                            |
@@ -225,7 +225,7 @@ In-place edits commit on blur (INP); animations are compositor-only except Flow'
 | Bounds (I1), ramp, layouts per kind (I2)         | `../packages/document-model/src/concept.test.ts`                                             |
 | Writes, anims offered (I3), validation           | same                                                                                         |
 | Export draws rows, notes, arcs                   | same                                                                                         |
-| Face, in-place commit                            | `apps/editor/components/canvas/ConceptFace.test.tsx`                                         |
+| Face, in-place commit                            | `../packages/workbench/src/components/canvas/ConceptFace.test.tsx`                           |
 | Menu section                                     | `../packages/workbench/src/components/palette/ConceptMenuSection.test.tsx`                   |
 | Chevron stage bars (hover, phone, roles, writes) | `apps/editor/components/canvas/ConceptRowBar.test.tsx`                                       |
 | Timeline layout, export, rail migration          | `../packages/element-model/src/concept-timeline.test.ts`, `concept-timeline-element.test.ts` |
