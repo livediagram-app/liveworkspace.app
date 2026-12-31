@@ -13,8 +13,16 @@ import { useCallback, useEffect, useInsertionEffect, useMemo, useRef, useState }
 import { useSyncExternalStore } from 'react';
 import type { ItemPresence, SpaceDash } from '@liveworkspace/index-client';
 import { isAbort } from '../../data/errors';
-import { dashStamp, noteDash, noteDashSettled, remember, remembered } from './dash-cache';
+import {
+  dashAskedAt,
+  dashStamp,
+  noteDash,
+  noteDashSettled,
+  remember,
+  remembered,
+} from './dash-cache';
 import type { ShownItem } from '../../data/overlay';
+import { useTrashDueTaken } from '../../data/trash-count';
 import { useReturnToTab } from '../../data/useReturnToTab';
 import { useLibraryHost, useSpaceHosts } from '../../library/context';
 import { readGallery, type GalleryRead } from '../../library/gallery-cache';
@@ -49,6 +57,8 @@ export type ShownDash = Omit<
 export type SpaceDashState = {
   /** Null until the first answer (or the one this page remembers). */
   dash: ShownDash | null;
+  /** How many items going at the next clean-up this page took out of the Trash since the answer was asked for. */
+  dueTaken: number;
   /** The read failed with nothing to show. */
   error: boolean;
   retry: () => void;
@@ -148,8 +158,14 @@ export function useSpaceDash(team: string | null, all = false): SpaceDashState {
     };
     // oxlint-disable-next-line react/exhaustive-deps -- `version` re-runs the overlay when a patch lands: the overlay is a store that changes in place
   }, [raw, overlay, version, inScope]);
+  const dueTaken = useTrashDueTaken(
+    client,
+    team ?? '',
+    raw ? dashAskedAt(raw) : 0,
+    app ?? undefined,
+  );
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
-  return { dash, error: loaded.key === key && loaded.error && !raw, retry };
+  return { dash, dueTaken, error: loaded.key === key && loaded.error && !raw, retry };
 }
 
 export type DashGallery =

@@ -1,6 +1,6 @@
 // Connected sections in the site model (docs/specs/050-connected-content/blueprints/model-and-render.md "The link"):
 // which kinds are connected, a link read defensively, and where a connected section's own pages go.
-import { showsRows } from '@liveworkspace/connected-content/cards-slots';
+import { shownAs } from '@liveworkspace/connected-content/cards-slots';
 import { isRecord } from './is-record';
 import { COLLECTION_SEGMENT, HOME_ROUTE, isCollectionRoute } from './routes';
 import {
@@ -168,7 +168,7 @@ export function parseSource(kind: SectionKind, v: unknown): SectionSource | unde
           count: Math.max(0, Math.min(100, count)),
           ...(Object.keys(slots).length ? { slots } : {}),
           // A row is never done, so a sheet has no Reminders.
-          show: showsRows(show) ? show : 'list',
+          show: shownAs({ sheet, show }),
         };
       }
       return {

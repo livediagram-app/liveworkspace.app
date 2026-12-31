@@ -17,7 +17,8 @@ import type {
 import {
   GROUPED_SHOWS,
   pinnedSlots,
-  showsRows,
+  shownAs,
+  takesShow,
   type DesignPageChoice,
   type FormChoice,
   type ListedSource,
@@ -178,7 +179,7 @@ type CardsLink = Extract<SectionSource, { kind: 'cards' }>;
 
 /** A Cards link as the draft holds it: every choice, so an undo or someone else's change shows at once. */
 const cardsLink = (source: CardsLink) => ({
-  cardsShow: source.show,
+  cardsShow: shownAs(source),
   board: source.board ?? '',
   column: source.column ?? '',
   cardType: source.type ?? '',
@@ -196,7 +197,7 @@ const cardsLink = (source: CardsLink) => ({
 
 /** The Shows this draft may take: a sheet's rows are never done, so it has no Reminders. */
 export const cardsShows = (d: Pick<ConnectDraft, 'sheet'>): ShowChoice<CardsShow>[] =>
-  d.sheet ? CARDS_SHOW_CHOICES.filter((c) => showsRows(c.id)) : CARDS_SHOW_CHOICES;
+  CARDS_SHOW_CHOICES.filter((c) => takesShow(d, c.id));
 
 /** Whether a Show draws its cards in groups. */
 export const isGrouped = (show: CardsShow): boolean => GROUPED_SHOWS.includes(show);
@@ -224,7 +225,7 @@ export function cardsPatch(d: ConnectDraft, patch: Partial<ConnectDraft>): Parti
       : {}),
   };
   const now = { ...d, ...next };
-  if (now.sheet && !showsRows(now.cardsShow)) next.cardsShow = 'list';
+  if (!takesShow(now, now.cardsShow)) next.cardsShow = 'list';
   const fields = cardsFields(now);
   // Nothing to map to (the sheet is gone, or empty): what was chosen stays.
   if (fields.length) {

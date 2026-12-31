@@ -4,7 +4,7 @@
 // it opens (before it judges anything), and a palette command loads them at the press.
 
 import { createLazyEngine } from '@liveworkspace/workbench/lib/lazy-engine';
-import type { cleanupElements } from './tab-cleanup';
+import type { cleanupElements } from '@liveworkspace/document-editor/lib/tab-cleanup';
 import type { assessCleanup, verdictNotice } from './tidy-verdict';
 
 export type TidyEngine = {
@@ -14,7 +14,10 @@ export type TidyEngine = {
 };
 
 const lazy = createLazyEngine<TidyEngine>(() =>
-  Promise.all([import('./tab-cleanup'), import('./tidy-verdict')]).then(([cleanup, verdict]) => ({
+  Promise.all([
+    import('@liveworkspace/document-editor/lib/tab-cleanup'),
+    import('./tidy-verdict'),
+  ]).then(([cleanup, verdict]) => ({
     cleanupElements: cleanup.cleanupElements,
     assessCleanup: verdict.assessCleanup,
     verdictNotice: verdict.verdictNotice,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { officeImportReport } from './report';
-import type { PictureOutcome } from './store-images';
+import type { PictureOutcome } from '@liveworkspace/document-editor/lib/office-import/store-images';
 import { SKIP_KINDS, addSkip, type SkipTally } from '@liveworkspace/office-files/tally';
 
 describe('officeImportReport', () => {

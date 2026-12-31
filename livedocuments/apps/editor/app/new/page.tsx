@@ -52,7 +52,7 @@ import {
   newDocumentStartFirst,
 } from '@/lib/new-document-params';
 import { useBackOutOnRestore } from '@liveworkspace/workbench/hooks/ui/useBackOutOnRestore';
-import { themeTelemetryLabel } from '@/lib/theme-telemetry-label';
+import { themeTelemetryLabel } from '@liveworkspace/document-editor/lib/theme-telemetry-label';
 import { useResolveSelf } from '@liveworkspace/workbench/hooks/persistence/useResolveSelf';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { handStartQuery } from '@liveworkspace/workbench/components/start/start-query';

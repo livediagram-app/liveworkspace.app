@@ -14,12 +14,12 @@
 // handlers; this component only decides which items to show.
 
 import dynamic from 'next/dynamic';
-import { CardMenuSection } from '@/components/palette/CardMenuSection';
-import { QuoteMenuSection } from '@/components/palette/QuoteMenuSection';
-import { ChipMenuSection } from '@/components/palette/ChipMenuSection';
-import { PointerNoteMenuSection } from '@/components/palette/PointerNoteMenuSection';
+import { CardMenuSection } from '@liveworkspace/workbench/components/palette/CardMenuSection';
+import { QuoteMenuSection } from '@liveworkspace/document-editor/components/palette/QuoteMenuSection';
+import { ChipMenuSection } from '@liveworkspace/workbench/components/palette/ChipMenuSection';
+import { PointerNoteMenuSection } from '@liveworkspace/document-editor/components/palette/PointerNoteMenuSection';
 import { TagColoursBlock } from '@/components/palette/TagColoursBlock';
-import { StackMenuSection } from '@/components/palette/StackMenuSection';
+import { StackMenuSection } from '@liveworkspace/document-editor/components/palette/StackMenuSection';
 import {
   elementKindLabel,
   isChipShape,
@@ -73,9 +73,15 @@ const SankeyMenuSections = dynamic(
 );
 
 // So do a map's (docs/specs/009-elements/map.md "The menu").
-const MapMenuSections = dynamic(() => import('./MapMenuSection').then((m) => m.MapMenuSections), {
-  ssr: false,
-});
+const MapMenuSections = dynamic(
+  () =>
+    import('@liveworkspace/document-editor/components/palette/MapMenuSection').then(
+      (m) => m.MapMenuSections,
+    ),
+  {
+    ssr: false,
+  },
+);
 
 type Scaffold = ReturnType<typeof useContextMenuScaffold>;
 

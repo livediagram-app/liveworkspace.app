@@ -538,12 +538,14 @@ that is visual is picked by its picture, never by a word list.
   Text**, a box of several lines), and its **Example**, the placeholder words in the box until a visitor types (Example, not Placeholder, so the name fits inside its field). Like a text's
   words they are the page's at every size, set on Desktop. A field's group was missing before (Thomas, 2026-12-29:
   "review all UI"): a selected field showed only Visibility and Motion.
-- **Link** (a button or link): **Goes To**, as the panel's choice tiles, **None**, **Page**, **Website** or **Email**; then the page
+- **Link** (a button or link, and a project in a Work section, or any part of one but a button or link of its own: the
+  link is the whole project's, the same at every size, [Section Library](../030-site/section-library.md#a-projects-link)): **Goes To**, as the panel's choice tiles, **None**, **Page**, **Website** or **Email**; then the page
   (a list of the site's pages, each with its address, ending with **New Page…**) or the address. New Page… asks for a
   name in place (the address it will get shown under it, Enter to add, Escape to go back to the list) and adds that
   page with the link pointed at it, in one undo step, so a button can lead to a page that doesn't exist yet. It is
   left out once the site has its most pages. A website typed without `https://` gets it
-  when the field is left; an email is checked as it is typed and says when it isn't one.
+  when the field is left; an email is checked as it is typed and says when it isn't one, and so is an address the site
+  would never write as a link (`safeHref`).
 - **Image**: the picture as a thumbnail card with **Replace** and **Remove** (a picture, else its built-in art, the
   card then labelled **Built In** with the art's name). Replace opens the editor's **image picker**, the one every
   product's editor uses: **Upload** (choose, drop or paste a file), **Gallery** (the person's and their team's

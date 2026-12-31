@@ -12,8 +12,8 @@ import {
   type ImageElement,
 } from '@liveknowledge/document';
 import { buildArticleTab, pictureZoneSize } from './build-article';
-import type { DocxBlock } from './docx';
-import type { PictureOutcome } from './store-images';
+import type { DocxBlock } from '@liveworkspace/document-editor/lib/office-import/docx';
+import type { PictureOutcome } from '@liveworkspace/document-editor/lib/office-import/store-images';
 
 const para = (id: string, text: string): DocxBlock => ({ id, type: 'paragraph', runs: [{ text }] });
 const pic = (

@@ -4,7 +4,7 @@
 // Pure, so the placement rule is testable without the hook.
 
 import type { Tab } from '@liveknowledge/document';
-import { newTabSeed } from '@/lib/new-tab-seed';
+import { newTabSeed } from '@liveworkspace/document-editor/lib/new-tab-seed';
 
 type TemplateTabContent = {
   id: string;

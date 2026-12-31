@@ -3,7 +3,13 @@
 // slots draw (`GET /api/projects/:id/sheet-rows`), filtered, sorted, grouped and cut by liveplanner, which works the
 // formulas out. Each value is checked again here: this is what a public page is built from.
 import { countOf, cut, finished, webHref, type SheetChoice } from './cards';
-import { CARD_FIELD_KINDS, GROUPED_SHOWS, resolveSlots, type CardFieldKind } from './cards-slots';
+import {
+  CARD_FIELD_KINDS,
+  GROUPED_SHOWS,
+  resolveSlots,
+  shownAs,
+  type CardFieldKind,
+} from './cards-slots';
 import { itemPathOf, type AppReads } from './pictures';
 import {
   ReadFailure,
@@ -57,6 +63,8 @@ function rowValue(kind: CardFieldKind, v: unknown): string | null {
   }
 }
 
+const showOf = (source: CardsRef): string => shownAs({ ...source, show: source.show ?? 'grid' });
+
 /** Which of the link's settings name a column the sheet doesn't offer any more. */
 export function lostSettings(sheet: SheetChoice, source: CardsRef): SheetSetting[] {
   const ids = new Set(sheet.columns.map((c) => c.id));
@@ -66,11 +74,11 @@ export function lostSettings(sheet: SheetChoice, source: CardsRef): SheetSetting
 /** What the section asks of the sheet, or null when there is nothing to ask for: no slot has a column, or the filter's
  *  column is gone (showing every row then could publish what the filter kept back). */
 export function rowsQuery(sheet: SheetChoice, source: CardsRef): URLSearchParams | null {
-  const { slots } = resolveSlots(sheet.columns, source.slots, source.show);
+  const { slots } = resolveSlots(sheet.columns, source.slots, showOf(source));
   const cols = [...new Set(Object.values(slots).filter(Boolean))];
   const lost = lostSettings(sheet, source);
   if (!cols.length || lost.includes('where')) return null;
-  const grouped = GROUPED_SHOWS.includes(source.show ?? 'grid');
+  const grouped = GROUPED_SHOWS.includes(showOf(source));
   return new URLSearchParams({
     sheet: sheet.id,
     cols: cols.join(','),
@@ -89,7 +97,7 @@ export function sheetRowsOf(
   source: CardsRef,
   name: string,
 ): ConnectedCards {
-  const { slots, missing } = resolveSlots(sheet.columns, source.slots, source.show);
+  const { slots, missing } = resolveSlots(sheet.columns, source.slots, showOf(source));
   const mapped = new Set(Object.values(slots).filter(Boolean));
   const fields = sheet.columns.filter((c) => mapped.has(c.id));
   const lost = lostSettings(sheet, source);
@@ -111,7 +119,7 @@ export function sheetRowsOf(
   // A sheet with no groups is one group; rows with none, beside others, are drawn last under Other.
   const columns = groups.length
     ? groups.map((g) => ({ status: g, name: g }))
-    : GROUPED_SHOWS.includes(source.show ?? 'grid')
+    : GROUPED_SHOWS.includes(showOf(source))
       ? [{ status: OTHER, name: sheet.name }]
       : [];
   return finished({

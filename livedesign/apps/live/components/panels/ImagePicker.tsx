@@ -15,7 +15,7 @@ import { GalleryEmpty } from '@liveworkspace/workbench/components/panels/Gallery
 import { GalleryLoading } from '@liveworkspace/workbench/components/panels/GalleryLoading';
 import { PickerGallerySections } from '@liveworkspace/workbench/components/panels/PickerGallerySections';
 import { GalleryImageButton } from '@/components/panels/GalleryImageButton';
-import { ImageDropZone } from '@/components/canvas/ImageDropZone';
+import { ImageDropZone } from '@liveworkspace/workbench/components/canvas/ImageDropZone';
 import { ImageSearchPane } from '@/components/panels/ImageSearchPane';
 import { Callout } from '@liveworkspace/ui/callout';
 import { ImageLimitNotice } from '@liveworkspace/subscription-ui';

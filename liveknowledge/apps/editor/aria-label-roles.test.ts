@@ -19,6 +19,7 @@ const DIRS = [
   join(ROOT, '../../../packages/ui/src'),
   // The editor code every editor shares (@liveworkspace/workbench) renders here too, so it is held to the rule as well.
   join(ROOT, '../../../packages/workbench/src'),
+  join(ROOT, '../../../packages/document-editor/src'),
 ];
 
 describe('a name needs a role', () => {

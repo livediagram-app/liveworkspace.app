@@ -8,7 +8,11 @@
 // for a comment, a rounded square for an action) is element-variant.ts's.
 import type { ArticleNoteElement } from '@livedocuments/document';
 import { GlyphDisc, IDENTITY_FILL, identityVars } from '@livedocuments/ui';
-import { NOTE_INK, noteLook, type NoteAssignee } from '@/lib/article/article-note-look';
+import {
+  NOTE_INK,
+  noteLook,
+  type NoteAssignee,
+} from '@liveworkspace/document-editor/lib/article/article-note-look';
 
 const BUBBLE =
   'M5 4.5h14A2.5 2.5 0 0 1 21.5 7v8a2.5 2.5 0 0 1-2.5 2.5h-8l-4.5 3.5v-3.5H5A2.5 2.5 0 0 1 2.5 15V7A2.5 2.5 0 0 1 5 4.5Z';

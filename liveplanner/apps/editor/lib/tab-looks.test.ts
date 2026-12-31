@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FONTS, isAnimatedPattern, type Element, type Tab } from '@liveplanner/project';
-import { PATTERNS } from '@/components/palette/palette-patterns';
+import { PATTERNS } from '@liveworkspace/workbench/components/palette/palette-patterns';
 import { resolveTheme } from '@/lib/themes';
 import { LOOKS_PER_PAGE, TAB_LOOKS, activeLookId, tabLookById, withLookApplied } from './tab-looks';
 import { withThemeApplied } from './tab-theme-apply';

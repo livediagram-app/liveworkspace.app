@@ -20,7 +20,7 @@ import {
   ITEM_VIEWS,
 } from '@liveworkspace/index-client';
 import { type Person, personalScope, teamScope, ownScopes } from '../auth';
-import { isId, parseLimit, decodeCursor } from '../codec';
+import { isId, parseLimit, decodeCursor, decodeTrashCursor } from '../codec';
 import { PURGE_NOW_MAX } from '../config';
 import type { PersonContext } from '../context';
 import type { Env } from '../env';
@@ -125,7 +125,8 @@ export async function parseListSpec(
   if (app !== null && !isApp(app)) return badRequest('invalid_app');
   const limit = parseLimit(params.get('limit'));
   if (limit === null) return badRequest('invalid_query');
-  const cursor = decodeCursor(params.get('cursor'));
+  const decode = view === 'trash' ? decodeTrashCursor : decodeCursor;
+  const cursor = decode(params.get('cursor'));
   if (cursor === null) return badRequest('invalid_cursor');
   // The data export's scope is set below, whatever team the query names.
   const scopes = person.export ? undefined : await teamFilter(env, person, params.get('team'));

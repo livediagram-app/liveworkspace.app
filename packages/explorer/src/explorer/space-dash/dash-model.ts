@@ -3,7 +3,7 @@
 // the words for a count, a time and an event. Each runs once per change of its inputs, never per render.
 
 import type { ItemEditor, SpaceActivityType, SpaceDashCount } from '@liveworkspace/index-client';
-import { trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
+import { isTrashExpired, trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
 import { agentForPerson } from '@liveworkspace/ui/agent-for-person';
 import { dateFormat, TIME } from '@liveworkspace/ui/date-format';
 import type { TeamMember, TeamRole } from '../../data/teams';
@@ -211,13 +211,15 @@ export function editorName(
   return agentForPerson(editor.agent, mine ? 'you' : person);
 }
 
-/** What the Trash stat's line says (Work Tracker 1687), by the Trash's real dates: the first due at the next clean-up,
- *  else how many are leaving soon and by when (both amber), else when the next goes, else, empty, how long the Trash
- *  keeps things. `count` is the Trash's count now where this page moved it since the read (a Restore from the card),
- *  so an emptied Trash reads empty at once. */
+/** What the Trash stat's line says (Work Tracker 1687), by the Trash's real dates: how many go at the next clean-up, as
+ *  the index counted them over the whole Trash (Work Tracker 2090), else how many are leaving soon and by when (both
+ *  amber), else when the next goes, else, empty, how long the Trash keeps things. `count` is the Trash's count now where
+ *  this page moved it since the read (a Restore from the card), so an emptied Trash reads empty at once, and `taken` how
+ *  many of the due ones it took out since. */
 export function trashLine(
   trash: {
     count: SpaceDashCount;
+    due?: SpaceDashCount;
     soon: number;
     soonBy: number | null;
     nextAt: number | null;
@@ -226,20 +228,47 @@ export function trashLine(
   count: number | null,
   now: number,
   keepDays: number,
+  taken = 0,
 ): { words: string; soon: boolean } {
-  if ((count ?? trash.count.count) === 0 || trash.nextAt === null)
-    return { words: keptForLabel(keepDays), soon: false };
-  if (trash.nextAt <= now) {
-    const due = trash.items.filter(
-      (i) => trashPurgeDueAt(i.trashedAt ?? now, i.purgeAt) <= now,
-    ).length;
-    const n = Math.max(1, due);
-    return { words: `${n} ${n === 1 ? 'goes' : 'go'} at the next clean-up`, soon: true };
-  }
-  if (trash.soon > 0 && trash.soonBy !== null)
+  const held = count ?? trash.count.count;
+  if (held === 0 || trash.nextAt === null) return { words: keptForLabel(keepDays), soon: false };
+  const going = goingNext(trash, held, now, taken);
+  if (going.count > 0)
     return {
-      words: `${trash.soon.toLocaleString()} leaving by ${DAY_MONTH.format(trash.soonBy)}`,
+      words: `${orMore(going)} ${going.count === 1 && !going.more ? 'goes' : 'go'} at the next clean-up`,
       soon: true,
     };
-  return { words: `Next goes on ${DAY_MONTH.format(trash.nextAt)}`, soon: false };
+  // Every due one was just taken out here: what the answer says of the rest is from before that.
+  const nextAt = trash.nextAt > now ? trash.nextAt : dueAt(trash.items[0], now);
+  if (nextAt === null) return { words: keptForLabel(keepDays), soon: false };
+  if (trash.nextAt > now && trash.soon > 0 && trash.soonBy !== null)
+    return {
+      words: `${orMore({ count: trash.soon, more: trash.due?.more ?? false })} leaving by ${DAY_MONTH.format(trash.soonBy)}`,
+      soon: true,
+    };
+  return { words: `Next goes on ${DAY_MONTH.format(nextAt)}`, soon: false };
+}
+
+const orMore = ({ count, more }: SpaceDashCount) =>
+  `${count.toLocaleString()}${more ? ' or more' : ''}`;
+
+const dueAt = (
+  item: { purgeAt?: number | null; trashedAt: number | null } | undefined,
+  now: number,
+): number | null => (item ? trashPurgeDueAt(item.trashedAt ?? now, item.purgeAt) : null);
+
+/** How many go at the next clean-up: the index's count, less those taken out here since. With none from it (an older
+ *  index, or dates that came after it counted), only what the card's few prove: all of them, when one on the card is not
+ *  due or the card holds the whole Trash, else that many "or more". */
+function goingNext(
+  trash: Parameters<typeof trashLine>[0],
+  held: number,
+  now: number,
+  taken: number,
+): SpaceDashCount {
+  const sent = trash.due ? Math.max(0, trash.due.count - taken) : 0;
+  if (trash.due && sent > 0) return { count: sent, more: trash.due.more };
+  const { items } = trash;
+  const shown = items.filter((i) => isTrashExpired(i.trashedAt ?? now, now, i.purgeAt)).length;
+  return { count: shown, more: shown > 0 && shown === items.length && shown < held };
 }

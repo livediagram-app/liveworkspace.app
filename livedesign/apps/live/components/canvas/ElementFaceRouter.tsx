@@ -24,7 +24,7 @@ import {
   type TextAlignY,
   type TextSize,
 } from '@livedesign/design';
-import { AnnotationGlyph } from '@/components/canvas/AnnotationMarker';
+import { AnnotationGlyph } from '@liveworkspace/workbench/components/canvas/AnnotationMarker';
 import { FreehandSvg } from '@/components/canvas/boxed-element-overlays';
 import { PathSvg } from '@/components/canvas/path/PathSvg';
 import { ImageElementView } from '@/components/canvas/ImageElementView';
@@ -40,7 +40,7 @@ import { VideoView } from '@/components/canvas/VideoView';
 import { HeroCaptionCard } from '@liveworkspace/workbench/components/canvas/web/HeroCaptionCard';
 import { ChipFace } from '@liveworkspace/workbench/components/canvas/ChipFace';
 import { ConceptFace } from '@/components/canvas/ConceptFace';
-import { WebComponentFace } from '@/components/canvas/web/WebComponentFace';
+import { WebComponentFace } from '@liveworkspace/workbench/components/canvas/web/WebComponentFace';
 import type { BoxedElementViewProps } from './BoxedElementView.types';
 import { useElementSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 

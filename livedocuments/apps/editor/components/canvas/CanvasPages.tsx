@@ -19,7 +19,10 @@ import { useCurrentPageFollow } from '@/hooks/canvas/useCurrentPageFollow';
 import { ReaderInsightsRecorder } from '@/components/reader-insights/ReaderInsightsRecorder';
 import { usePageImageSources } from './page-image-access';
 import { PagePanel, type PagePanelTab } from './PagePanel';
-import { articleTitlesOf, shownPageName } from '@/lib/article-page-name';
+import {
+  articleTitlesOf,
+  shownPageName,
+} from '@liveworkspace/document-editor/lib/article-page-name';
 import {
   PAGE_TOUR_HELP,
   PageShowMeButton,

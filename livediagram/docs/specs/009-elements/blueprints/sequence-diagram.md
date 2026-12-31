@@ -215,7 +215,7 @@ dialog, `useSequenceSetters`), `SequenceNumbered`, `SequenceAnim`.
 | Dialog writes               | `apps/editor/hooks/canvas/useSequenceSetters.test.ts`                                                   |
 | Who may edit                | `apps/editor/lib/sequence-edit.test.ts`                                                                 |
 | Face label, Play class      | `apps/editor/components/canvas/SequenceFace.test.tsx`                                                   |
-| Dialog closes (E4)          | `apps/editor/components/dialogs/useCloseVanishedDialogs.test.ts`                                        |
+| Dialog closes (E4)          | `../packages/workbench/src/components/dialogs/useCloseVanishedDialogs.test.ts`                          |
 
 ## Constants and configuration
 

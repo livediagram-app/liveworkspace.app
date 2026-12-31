@@ -1,7 +1,7 @@
 'use client';
 
 import { useGithubShut } from '@/lib/github-keep-store';
-import { useCloseVanishedDialogs } from '@/components/dialogs/useCloseVanishedDialogs';
+import { useCloseVanishedDialogs } from '@liveworkspace/workbench/components/dialogs/useCloseVanishedDialogs';
 import dynamic from 'next/dynamic';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { elementActions, isBoxed } from '@livediagram/document';

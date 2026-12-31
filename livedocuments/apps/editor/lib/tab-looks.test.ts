@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FONTS, type Element, type Tab } from '@livedocuments/document';
-import { PATTERNS } from '@/components/palette/palette-patterns';
+import { PATTERNS } from '@liveworkspace/workbench/components/palette/palette-patterns';
 import { resolveTheme } from '@/lib/themes';
 import {
   LOOKS_PER_PAGE,

@@ -1,6 +1,6 @@
 'use client';
 
-import { onPaletteCategoryRequest } from '@/lib/palette-category-request';
+import { onPaletteCategoryRequest } from '@liveworkspace/workbench/lib/palette-category-request';
 import {
   openedPaletteCategory,
   paletteCategoryFor,

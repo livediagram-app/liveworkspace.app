@@ -6,7 +6,10 @@ import {
   type ArrowElement,
   type Element,
 } from '@liveknowledge/document';
-import { ARROW_SNAP_REVEAL_PX, ARROW_SNAP_THRESHOLD_PX } from '@/lib/canvas';
+import {
+  ARROW_SNAP_REVEAL_PX,
+  ARROW_SNAP_THRESHOLD_PX,
+} from '@liveworkspace/document-editor/lib/canvas';
 import type { PendingDraw } from '@/lib/draw-mode';
 import { drawnDragBox } from '@/lib/draw-commit';
 import type { SnapTarget } from '@/components/canvas/Canvas.types';

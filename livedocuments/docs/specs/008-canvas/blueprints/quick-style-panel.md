@@ -14,9 +14,9 @@ Scope, by file:
 | `packages/document/src/validate.ts`                                           | Rejects a swatch field that is not a slot                                                                        |
 | `../packages/element-model/src/quick-swatch-rederive.ts`                      | `rederiveQuickSwatches(el, theme)`: a bound colour re-read from its slot                                         |
 | `../packages/element-model/src/theme-graph.ts`                                | The four theme walks call the re-derive last                                                                     |
-| `apps/editor/lib/style-presets.ts`                                            | Hand-set colour and presets clear the matching binding                                                           |
+| `../packages/document-editor/src/lib/style-presets.ts`                        | Hand-set colour and presets clear the matching binding                                                           |
 | `apps/editor/hooks/canvas/useColorStyleSetters.ts`, `useShapeStyleSetters.ts` | Resets clear both bindings                                                                                       |
-| `apps/editor/lib/format-painter.ts`, `format-config.ts`                       | The painter carries a binding only together with its colour                                                      |
+| `../packages/document-editor/src/lib/format-painter.ts`, `format-config.ts`   | The painter carries a binding only together with its colour                                                      |
 | `apps/editor/lib/quick-style.ts`                                              | Pure: eligibility, sections, shared values, the apply transforms, clear                                          |
 | `apps/editor/lib/style-memory.ts`                                             | Pure: memory shape, record from an edit, apply to a new element, forget, parse                                   |
 | `apps/editor/hooks/canvas/useStyleMemory.ts`                                  | Per-document memory state + `localStorage`; `recordEdit`, `styleNewElement`, `forget`                            |

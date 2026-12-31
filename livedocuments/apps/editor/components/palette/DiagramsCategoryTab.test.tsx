@@ -8,7 +8,7 @@ import {
 } from './DiagramsCategoryTab';
 import { DiagramPreviewLookProvider } from './diagram-preview-look';
 import { barCategoriesFor } from './bar-categories';
-import { BrowseLayoutContext } from './PaletteCategoryBrowser';
+import { BrowseLayoutContext } from '@liveworkspace/document-editor/components/palette/PaletteCategoryBrowser';
 import { paletteCategoriesFor } from './palette-layouts';
 import { paletteCategoryTabs } from './palette-category-tabs';
 import { PALETTE_TILES, tileDisplayName, type PaletteTileDef } from './palette-tile-defs';

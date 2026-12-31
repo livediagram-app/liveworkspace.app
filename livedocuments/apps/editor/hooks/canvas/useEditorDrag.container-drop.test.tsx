@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { createShape, type Element, type ShapeKind, type Tab } from '@livedocuments/document';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import { resetDragPreviewForTests } from '@/lib/drag-preview';
+import { resetDragPreviewForTests } from '@liveworkspace/document-editor/lib/drag-preview';
 import {
   setContainerDropTarget,
   useContainerDropTarget,

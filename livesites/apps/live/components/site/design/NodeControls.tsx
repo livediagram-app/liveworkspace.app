@@ -145,12 +145,13 @@ export function NodeControls({
       {logo ? <LogoControls editor={logo} /> : null}
       {node.type === 'button' || node.type === 'link' ? (
         <PanelSection title="Link">
-          <Field label="Goes To" k="link" editor={editor} inside>
+          {/* Where it goes is the same at every size: Desktop's base, which is all the page draws. */}
+          <Field label="Goes To" k="link" editor={base ?? editor} inside>
             <LinkField
               site={editor.site}
-              value={p.link}
-              onChange={(link) => set({ link })}
-              onNewPage={editor.linkToNewPage}
+              value={(base ?? editor).props.link}
+              onChange={(link) => (base ?? editor).set({ link })}
+              onNewPage={(base ?? editor).linkToNewPage}
               auto={node.type === 'link' ? autoLink(p.text) : null}
             />
           </Field>

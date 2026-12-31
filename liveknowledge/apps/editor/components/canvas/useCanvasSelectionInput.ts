@@ -4,7 +4,7 @@
 // so the hooks keep their order.
 import { useMemo } from 'react';
 import { useFontEpoch } from '@liveworkspace/workbench/components/canvas/useFontEpoch';
-import type { CanvasSelectionInput } from '@/hooks/canvas/useCanvasSelectionView';
+import type { CanvasSelectionInput } from '@liveworkspace/document-editor/hooks/canvas/useCanvasSelectionView';
 import { useArrowLabelLayouts } from '@liveworkspace/workbench/hooks/canvas/useArrowLabelLayouts';
 import { articlePlusBlocked } from '@/lib/article-plus-blocked';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';

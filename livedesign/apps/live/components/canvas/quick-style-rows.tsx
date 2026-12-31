@@ -10,7 +10,7 @@ import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { Tooltip, Glyph } from '@livedesign/ui';
 import { SwatchChip } from '@liveworkspace/workbench/components/colour/ColourSwatch';
 import { colourKeyTarget } from '@liveworkspace/workbench/components/colour/useColourKeys';
-import { QUICK_TARGET_PX } from './quick-style-metrics';
+import { QUICK_TARGET_PX } from '@liveworkspace/workbench/components/canvas/quick-style-metrics';
 
 export type QuickOption<V> = {
   value: V;

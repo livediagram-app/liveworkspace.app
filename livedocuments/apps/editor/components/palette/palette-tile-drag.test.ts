@@ -5,10 +5,10 @@ import {
   STICKER_DND_MIME,
   TECH_ICON_DND_MIME,
 } from '@/lib/dnd-mime';
-import { setPaletteDragPreview } from '@/lib/palette-drag-preview';
+import { setPaletteDragPreview } from '@liveworkspace/document-editor/lib/palette-drag-preview';
 import { tileDragStart } from './palette-tile-drag';
 
-vi.mock('@/lib/palette-drag-preview', () => ({
+vi.mock('@liveworkspace/document-editor/lib/palette-drag-preview', () => ({
   setPaletteDragPreview: vi.fn(),
   suppressNativeDragImage: vi.fn(),
 }));

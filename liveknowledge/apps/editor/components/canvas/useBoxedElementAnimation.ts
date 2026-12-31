@@ -14,7 +14,7 @@ import {
   stepOrdinal,
 } from '@liveknowledge/document';
 import { drawsShapeSvgOverlay } from '@/components/canvas/ShapeContentRouter';
-import { bodySetClass } from '@/lib/animation-classes';
+import { bodySetClass } from '@liveworkspace/document-editor/lib/animation-classes';
 import { useElementSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { useArrivesWithBoard } from '@liveworkspace/workbench/components/canvas/CanvasArrivalContext';
 

@@ -34,6 +34,26 @@ emoji text, and always shown in that order.
 - A comment in a **resolved** thread keeps its chips and their cards, but takes no new reactions until the thread
   is reopened, as it takes no deletes.
 
+## On a touch screen
+
+Under a mouse a comment's actions stand in a column beside its text. On a touch screen, where they always show, that
+column would squeeze the text for the whole height of the comment, so the row is laid out differently there:
+
+- **The actions sit on the name's line**, at the row's top right, and everything under that line (the text, the
+  reactions, the open tray) runs from the author's disc to the row's right edge. Replies, an assistant's comments and
+  comments with a long web address are all laid out so.
+- **The name's line wraps in its own column.** The name, the AI chip, "for Ada Byron", "Asks for a response", the time
+  and "Edited" go onto further lines when they don't fit beside the actions, and the text starts under the last of
+  them. The actions stay where they are, level with the first line, however many lines there are. Only a name longer
+  than the column by itself is cut short.
+- **Each action is 44 x 44px to a finger**, drawn at 32px (Add Reaction and Delete). No tap area overlaps another, the
+  text or a link in it. A chip is at least 44px wide and tall to a finger, and chips that wrap keep their lines apart
+  to match.
+- **The tray is the content's full width**, each emoji at least 44 x 44px: one line of six, or two lines of three
+  where the row is too narrow for six (the canvas's popover).
+- It follows the **pointer** (`pointer: coarse`), not the width: the canvas's popover is as narrow on a desktop, and a
+  desktop's rows are as they were.
+
 ## Motion
 
 A chip's emoji pops in (small, a little overshoot, settling) when the chip first appears and when you add yours;
@@ -93,6 +113,8 @@ Outside an editor (an embed, an export) the chips are not drawn.
 - `@liveworkspace/workbench/components/comments/CommentReactions`: `AddReactionButton`, `CommentReactions` (chips
   and tray) and `useReactionTray`; `.../CommentReactionsContext` hands each comment row the session's key, name,
   role and how to send a change, so every surface draws the same thing with no props threaded through the canvas.
+- `.../comment-row-layout`: the row's layout on a touch screen (above), as class names each product's own comment row
+  wears.
 - Each product's comment row places the two parts; each product's delta, ledger and room carry `comment-react`.
 - livedocuments: `useCommentReactionScope` (apps/editor/hooks/collab) supplies the scope, provided at the editor
   page beside the mention scope; `CommentBubbles` draws the read-only line.

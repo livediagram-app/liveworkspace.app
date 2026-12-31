@@ -13,14 +13,14 @@ import {
   useCanvasSurface,
   useCanvasTheme,
 } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
-import { ImageEmptyFace } from '@/components/canvas/ImageEmptyFace';
+import { ImageEmptyFace } from '@liveworkspace/workbench/components/canvas/ImageEmptyFace';
 import {
   IMAGE_BROKEN_TONE,
   IMAGE_SKELETON_BODY,
   imagePlaceholderMetrics,
-  imagePlaceholderTone,
   placeholderThemeInk,
-} from '@/components/canvas/image-placeholder-look';
+} from '@liveworkspace/workbench/components/canvas/image-placeholder-look';
+import { imagePlaceholderTone } from '@/components/canvas/image-placeholder-tone';
 import { useImageBlobUrl } from '@/hooks/persistence/useImageBlobUrl';
 import { bodySetClass } from '@/lib/animation-classes';
 import { Glyph } from '@livediagram/ui';

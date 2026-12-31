@@ -3,7 +3,11 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinnedArrow, createShape, type Element } from '@liveknowledge/document';
 import { DRAG_PREVIEW_MAX_ELEMENTS } from '@liveknowledge/api-schema';
-import { clearLocalPreview, resetDragPreviewForTests, setLocalPreview } from '@/lib/drag-preview';
+import {
+  clearLocalPreview,
+  resetDragPreviewForTests,
+  setLocalPreview,
+} from '@liveworkspace/document-editor/lib/drag-preview';
 import {
   DRAG_PREVIEW_HOLD_MS,
   DRAG_PREVIEW_SEND_MS,

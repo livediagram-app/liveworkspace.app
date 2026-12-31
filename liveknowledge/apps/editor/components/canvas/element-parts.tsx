@@ -4,7 +4,7 @@
 import { useElementIndicatorsSuppressed } from '@liveworkspace/workbench/components/canvas/ElementIndicatorStyleContext';
 import type { ComponentProps, CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
 import { LockIcon, SOLID_BRAND_DARK } from '@liveknowledge/ui';
-import type { DragMode } from '@/lib/canvas';
+import type { DragMode } from '@liveworkspace/document-editor/lib/canvas';
 import { handlePressStarts } from '@liveworkspace/workbench/lib/double-press';
 import { ADORNMENT_MIN_ZOOM } from '@/components/canvas/element-badges';
 import { BoxGripsPortal } from '@liveworkspace/workbench/components/canvas/SelectionGripsLayer';

@@ -5,7 +5,7 @@ import type { LaidOutPage, CanvasSurface, ResolveTabWindow, Tab } from '@livedes
 import { r2 } from '@livedesign/design';
 import { backgroundPatternTile } from './canvas-backgrounds';
 import type { ExportImageMap } from './export-tab-images';
-import type { MotionFrameCache } from './page-motion-canvas';
+import type { MotionFrameCache } from '@liveworkspace/workbench/lib/page-motion-canvas';
 
 // Shared options for the image exports (PNG / SVG / PDF). `pattern` paints the tab's backdrop pattern (grid / dots /
 // …); on by default, the user can switch it off in the Export dialog.

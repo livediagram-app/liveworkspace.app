@@ -413,7 +413,9 @@ export function ThreadTile({
                     return ok;
                   })
               }
-              className="max-h-96 overflow-y-auto"
+              // On a touch screen the scroller takes 8px of the tile's padding each side, so it doesn't clip the
+              // last action's 44px tap area or scroll sideways (comment-reactions.md "On a touch screen").
+              className="max-h-96 overflow-y-auto pointer-coarse:-mx-2 pointer-coarse:px-2"
             />
           </CommentReactionsProvider>
           {resolved ? (

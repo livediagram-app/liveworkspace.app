@@ -29,6 +29,8 @@ const CANVAS_STYLESHEETS = [
   'styles/motion-drawing.css',
   'styles/motion-media.css',
   'styles/motion-table.css',
+  // A page's animated backgrounds (docs/specs/007-editor/pages-mode.md "Animated backgrounds").
+  'styles/motion-page.css',
   'styles/auth-motion.css',
   // The Picker's reel: the spin is the element's whole moment (each product's 012-collaboration picker.md).
   'styles/picker-face.css',

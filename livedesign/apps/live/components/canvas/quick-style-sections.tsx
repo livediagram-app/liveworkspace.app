@@ -31,7 +31,10 @@ import type { ShownSwatch } from '@liveworkspace/workbench/lib/swatch-overrides'
 import { QuickMoreColours } from './QuickMoreColours';
 import { standardGroup } from '@liveworkspace/workbench/components/colour/colour-options';
 import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
-import { QUICK_ROW_TARGETS, QUICK_TARGET_PX } from './quick-style-metrics';
+import {
+  QUICK_ROW_TARGETS,
+  QUICK_TARGET_PX,
+} from '@liveworkspace/workbench/components/canvas/quick-style-metrics';
 import {
   FlowingLineGlyph,
   IconAlignGlyph,

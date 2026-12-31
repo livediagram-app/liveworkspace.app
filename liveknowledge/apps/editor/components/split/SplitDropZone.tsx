@@ -11,7 +11,7 @@ import {
   inDropZone,
 } from '@liveworkspace/workbench/lib/split-view';
 import { setDraggedTab, useDraggedTab } from '@liveworkspace/workbench/lib/tab-drag-store';
-import type { SplitView } from '@/hooks/ui/useSplitView';
+import type { SplitView } from '@liveworkspace/workbench/hooks/ui/useSplitView';
 
 const SplitTabPreview = dynamic(() => import('./SplitStaticPane').then((m) => m.SplitTabPreview), {
   ssr: false,

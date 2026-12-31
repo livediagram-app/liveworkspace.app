@@ -10,7 +10,7 @@ graph. Both are editor-only (they mutate) and run a single undoable operation.
 
 Neither tidier moves or resizes a **locked element** or anything on a **locked layer**
 ([Layers](../006-document/layers.md)): a lock means "protected from moves and resizes",
-and a cleanup is a bulk move. `cleanupElements` (`lib/tab-cleanup.ts`) collects those ids
+and a cleanup is a bulk move. `cleanupElements` (`../packages/document-editor/src/lib/tab-cleanup.ts`) collects those ids
 (`lockedElementIds`) and hands them to both passes. Auto-align leaves them unsnapped.
 Auto Layout treats a locked box as scenery rather than a graph node, so arrows to it are
 not edges and it is never placed, and a locked arrow keeps its anchors. The editor's Tidy Up
@@ -20,7 +20,7 @@ locked element is never a [unit](#what-moves-together).
 
 ## Auto-align (grid snap)
 
-`autoAlignElements` (`apps/editor/lib/auto-align.ts`, positions in `auto-align-lines.ts`). A
+`autoAlignElements` (`../packages/document-editor/src/lib/auto-align.ts`, positions in `auto-align-lines.ts`). A
 **grid snap that keeps what is already lined up**: so near-aligned shapes become exactly aligned
 and small drift collapses, without breaking the alignment the author already has. It never reads
 the arrow graph for structure and never moves anything far: the use case is "things are a few px

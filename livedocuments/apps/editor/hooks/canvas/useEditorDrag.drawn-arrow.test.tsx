@@ -3,7 +3,7 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { createShape, type ArrowElement, type Element, type Tab } from '@livedocuments/document';
-import { resetDragPreviewForTests } from '@/lib/drag-preview';
+import { resetDragPreviewForTests } from '@liveworkspace/document-editor/lib/drag-preview';
 import {
   historyCommit,
   historyMarkCheckpoint,

@@ -52,7 +52,7 @@ import {
 } from './page-tree-edits';
 import { apiLinkTab } from '@/lib/api-client';
 import { connectionOf } from '@liveworkspace/workbench/components/connect/tab-connection';
-import { newTabSeed } from '@/lib/new-tab-seed';
+import { newTabSeed } from '@liveworkspace/document-editor/lib/new-tab-seed';
 import { track } from '@/lib/telemetry';
 import { revertStep, useUndoableAction } from '@liveworkspace/ui/undo';
 import type { RowFocus } from '@liveworkspace/workbench/lib/row-focus';

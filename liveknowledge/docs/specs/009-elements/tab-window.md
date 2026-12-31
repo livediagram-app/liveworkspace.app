@@ -19,7 +19,7 @@ A document saved with a window keeps it, so nobody's page loses something silent
 - It validates and loads as before (`packages/document/src/validate.ts`, `element-types.ts`), keeping `windowTabId`,
   its size and its place.
 - On the canvas it is a still frame: the window's ground and hairline (`TAB_WINDOW_EMPTY`, `TAB_WINDOW_HAIRLINE`) with
-  the name of the tab it showed, or "Tab Window" when that tab is gone (`apps/editor/components/canvas/RetiredTabWindowFace.tsx`).
+  the name of the tab it showed, or "Tab Window" when that tab is gone (`../packages/document-editor/src/components/canvas/RetiredTabWindowFace.tsx`).
   It draws no live tab, fetches nothing, and has no controls: it selects, moves, resizes, copies and deletes like any
   box.
 - Exports draw the same frame named for its tab (`svgTabWindow` with `tabWindowNames`, `../packages/document-model/src/tab-window.ts`),

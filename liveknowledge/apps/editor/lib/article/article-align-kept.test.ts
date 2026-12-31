@@ -10,7 +10,7 @@ import {
   parseArticleOps,
   type ArticleBlock,
 } from '@liveknowledge/document';
-import { docxBody } from '@/lib/office-export/docx-body';
+import { docxBody } from '@liveworkspace/document-editor/lib/office-export/docx-body';
 import { docxLook } from '@/lib/office-export/docx-build';
 import { setAlign } from './article-block-commands';
 import { blocksToDoc, docToBlocks } from './article-convert';

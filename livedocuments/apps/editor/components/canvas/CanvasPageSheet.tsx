@@ -14,7 +14,7 @@ import { openTabStyleFrom, useTabStyleOpen } from '@/lib/tab-style-opener';
 const DesignIcon = lucideGlyph(lucidePalette, 18);
 import { layoutInviteShows } from '@/lib/layout-invite';
 import { track } from '@/lib/telemetry';
-import { PageMotionLayer } from './PageMotionLayer';
+import { PageMotionLayer } from '@liveworkspace/workbench/components/canvas/PageMotionLayer';
 import { PageDesignLayer } from './PageDesignLayer';
 import type { PageDesignView } from '@/lib/page-design-views';
 import { PageSheetTitleBar, steady } from './PageSheetTitleBar';

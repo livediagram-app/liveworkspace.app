@@ -8,7 +8,7 @@
 // straight away, with no render. It lays its parts out again only when the band's width moves a bucket.
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { PageMotion } from '@liveknowledge/document';
-import { PageMotionLayer } from '@/components/canvas/PageMotionLayer';
+import { PageMotionLayer } from '@liveworkspace/workbench/components/canvas/PageMotionLayer';
 
 // The band's width is laid out in steps of this, so a sliding tree or rail lays the parts out a handful of times,
 // not on every frame of its slide.

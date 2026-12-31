@@ -24,7 +24,7 @@ Scope, by file:
 | `../packages/ui/src/Tooltip.tsx`                                                 | `Tooltip`: names each player control button                                         |
 | `../packages/ui/src/HoverCard.tsx`                                               | `HoverCard`: explains the website's new-tab link                                    |
 | `../packages/workbench/src/components/canvas/use-frame-blocked.ts`               | `useFrameBlocked`: the no-load watch                                                |
-| `apps/editor/components/canvas/element-variant.ts`                               | The dark rounded frame (`case 'video'`)                                             |
+| `../packages/document-editor/src/components/canvas/element-variant.ts`           | The dark rounded frame (`case 'video'`)                                             |
 | `apps/editor/components/canvas/ElementFaceRouter.tsx`                            | Routes `video` to `VideoView`                                                       |
 | `apps/editor/components/canvas/useBoxedElementGestures.ts`                       | Double-click opens the link picker                                                  |
 | `apps/editor/components/canvas/BoxedElementView.tsx`                             | The link badge (`linked`) applies to `video`                                        |
@@ -41,7 +41,7 @@ Scope, by file:
 | `apps/editor/lib/draw-commit.ts`                                                 | `drawnDragBox` 16:9 fit, `buildDrawnBoxed`                                          |
 | `apps/editor/hooks/canvas/useShapeDrawing.ts`                                    | `Element·Added·Video` on a drawn embed                                              |
 | `apps/editor/lib/element-telemetry.ts`                                           | `elementTelemetryType`: `video` → `Video` for copy paths                            |
-| `apps/editor/lib/element-names.ts`                                               | `kindLabel`: `video` reads "Embed"                                                  |
+| `../packages/document-editor/src/lib/element-names.ts`                           | `kindLabel`: `video` reads "Embed"                                                  |
 
 ## Domain and naming
 

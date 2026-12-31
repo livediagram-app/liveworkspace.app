@@ -4,19 +4,10 @@
 // tablet turned, is followed by what is already on screen.
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import {
-  chevronLayout,
-  createShape,
-  type ConceptShape,
-  type ShapeElement,
-  type TableElement,
-} from '@livedocuments/document';
+import type { TableElement } from '@livedocuments/document';
 import type { ComponentProps } from 'react';
 
 const { TableView } = await vi.importActual<typeof import('./TableView')>('./TableView?compiled');
-const { ChevronStageControls } = await vi.importActual<typeof import('./ConceptRowBar')>(
-  './ConceptRowBar?compiled',
-);
 const { TopCenterChrome } = await vi.importActual<typeof import('../chrome/TopCenterChrome')>(
   '../chrome/TopCenterChrome?compiled',
 );
@@ -83,24 +74,4 @@ it('names the press of an armed tool for the pointer in use', () => {
   expect(screen.getByText('Click to drop or drag to place text')).toBeTruthy();
   narrow();
   expect(screen.getByText('Tap to drop or drag to place text')).toBeTruthy();
-});
-
-it('shows every stage of a chevron process its bar on a phone, with no hover to reveal one', () => {
-  const element = createShape('chevrons', 0, 0) as ShapeElement & { shape: ConceptShape };
-  const rows = element.conceptRows ?? [];
-  render(
-    <ChevronStageControls
-      stages={chevronLayout(1200, 300, rows.length, false).stages}
-      labelPx={12}
-      rows={rows}
-      notes={false}
-      invScale={1}
-      onSetRows={vi.fn()}
-    >
-      <i />
-    </ChevronStageControls>,
-  );
-  expect(screen.queryAllByRole('toolbar')).toHaveLength(0);
-  narrow();
-  expect(screen.getAllByRole('toolbar').length).toBeGreaterThan(1);
 });

@@ -10,7 +10,7 @@ import {
   RowEyeIcon,
   RowEyeOffIcon,
   UnlockIcon,
-} from '@/components/panels/layers-panel-icons';
+} from '@liveworkspace/workbench/components/panels/layers-panel-icons';
 import { HoverCard, Tooltip, htmlProps } from '@livediagram/ui';
 
 // ONE ROW OF THE LAYERS PANEL (docs/specs/006-document/layers.md "The Layers panel"): grip ·

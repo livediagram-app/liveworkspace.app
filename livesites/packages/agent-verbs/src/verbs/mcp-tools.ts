@@ -100,8 +100,8 @@ export const mcpCreateSite = mcpTool('create_site', {
   behaviour: 'write',
   title: 'Create a site',
   description:
-    'Create a website. Only "name" is needed: alone it makes a site with no pages yet, which change_site\u2019s start ' +
-    'begins. Or start it in the same call: "site" with a template (an id from list_templates), blank: true, or ' +
+    'Create a website from a template, blank or from a description; a name alone is enough. With only "name" it has ' +
+    'no pages yet, and change_site\u2019s start begins it. Or start it in the same call: "site" with a template (an id from list_templates), blank: true, or ' +
     'describe: words AI drafts from, as Start a Site does; or a tab with a "template". change_site then changes its ' +
     'pages, sections, words, pictures and theme. A site is made of pages and sections, ' +
     "never of drawn elements. It is tagged as made by AI (the Explorer's Made by AI filter finds it) and filed at the " +

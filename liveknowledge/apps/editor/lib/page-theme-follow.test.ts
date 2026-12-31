@@ -7,7 +7,7 @@ import {
   type Tab,
 } from '@liveknowledge/document';
 import { themeBackgroundPresets } from './page-paint';
-import { motionFill } from './page-motion';
+import { motionFill } from '@liveknowledge/document';
 import { followedFill, withPageBackgroundsFollowingTheme } from './page-theme-follow';
 import { themePresetColors } from './themes';
 

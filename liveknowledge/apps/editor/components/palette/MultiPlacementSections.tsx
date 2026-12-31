@@ -24,9 +24,12 @@ import {
 import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/primitives/MenuTiles';
 import { OpacityRow } from '@/components/palette/context-menu-rows';
 import { AlignLeftGlyph, AlignRows } from '@liveworkspace/workbench/components/canvas/AlignMenu';
-import { ShapeIcon } from '@/components/primitives/shape-icon';
-import { shapeKindLabel } from '@/lib/element-names';
-import { COMMON_SHAPES, ROTATION_ANGLES } from './context-menu-constants';
+import { ShapeIcon } from '@liveworkspace/document-editor/components/primitives/shape-icon';
+import { shapeKindLabel } from '@liveworkspace/document-editor/lib/element-names';
+import {
+  COMMON_SHAPES,
+  ROTATION_ANGLES,
+} from '@liveworkspace/document-editor/components/palette/context-menu-constants';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 import type { useContextMenuScaffold } from '@liveworkspace/workbench/components/palette/useContextMenuScaffold';
 import { Switch } from '@liveknowledge/ui';

@@ -34,12 +34,12 @@ import { explorerShareHost } from '@/lib/explorer-share-host';
 import { explorerCommunity } from '@/lib/explorer-community-host';
 import { useCommunityEnabled } from '@liveworkspace/community-ui';
 import { explorerInboxActions, explorerInboxHost } from '@/lib/explorer-inbox-host';
-import { trackOrganise } from '@/lib/explorer-organise';
+import { trackOrganise } from '@liveworkspace/document-editor/lib/explorer-organise';
 import { track } from '@/lib/telemetry';
 import { renderDocumentThumbnail } from '@/lib/explorer-thumbnail';
 import { trashOpenDocument } from '@/lib/document-delete-undo';
 import { cloudSyncHost } from '@/components/dialogs/settings/settings-panel-host';
-import type { ExplorerProps } from './Explorer.types';
+import type { ExplorerProps } from '@liveworkspace/document-editor/components/panels/Explorer.types';
 
 // An app's logo (New's choices, Search's results): this app's own mark.
 const renderAppLogo: RenderAppLogo = () => <BrandMark />;

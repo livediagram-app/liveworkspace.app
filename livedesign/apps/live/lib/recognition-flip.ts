@@ -2,7 +2,7 @@
 // shape it reads as (docs/specs/023-draw-mode/drawing-tools.md "Shape recognition"), whichever way
 // the recognition setting is, and never changes that setting.
 import type { LiveStroke } from './live-stroke';
-import { recogniseBoardStroke } from './recognition-preview';
+import { recogniseBoardStroke } from '@liveworkspace/workbench/lib/recognition-preview';
 import { track } from './telemetry';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 

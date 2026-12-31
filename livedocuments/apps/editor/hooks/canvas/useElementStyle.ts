@@ -17,8 +17,8 @@
 // burst through `checkpointBurst`.
 // Keeping that policy in one file makes it auditable.
 
-import { useSankeySetters } from '@/hooks/canvas/useSankeySetters';
-import { useMapSetters } from '@/hooks/canvas/useMapSetters';
+import { useSankeySetters } from '@liveworkspace/document-editor/hooks/canvas/useSankeySetters';
+import { useMapSetters } from '@liveworkspace/document-editor/hooks/canvas/useMapSetters';
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import {
   bringElementsToFrontLayer,
@@ -38,8 +38,8 @@ import {
   withSetAnimationRepeat,
   withSetAnimationSpeed,
   withoutAnimations,
-} from '@/lib/animation-set-writes';
-import { useArrowStyleSetters } from './useArrowStyleSetters';
+} from '@liveworkspace/document-editor/lib/animation-set-writes';
+import { useArrowStyleSetters } from '@liveworkspace/document-editor/hooks/canvas/useArrowStyleSetters';
 import { useDataShapeSetters } from './useDataShapeSetters';
 import { useShapeStyleSetters } from './useShapeStyleSetters';
 import { useTextStyleSetters } from './useTextStyleSetters';

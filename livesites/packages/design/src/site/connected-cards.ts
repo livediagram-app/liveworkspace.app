@@ -5,6 +5,7 @@
 // Read-only: a done card's tick is drawn, never a control. No script, no inline handler.
 import {
   SHOW_SLOTS,
+  shownAs,
   type CardSlot,
   type ConnectedCard,
   type ConnectedCardField,
@@ -239,7 +240,7 @@ export function cardsHtml(source: CardsSource, content: ConnectedCards, ctx: Con
       `${source.name || 'This plan'} has no ${source.sheet ? 'rows' : 'cards'} to show.`,
       ctx,
     );
-  switch (source.show) {
+  switch (shownAs(source)) {
     case 'list':
       return `<div class="ls-cx-cards ls-cx-klist">${cards.map((c) => listRow(d, c)).join('')}</div>`;
     case 'menu':

@@ -7,7 +7,7 @@ import { isInTable, tableEditing } from 'prosemirror-tables';
 import { track } from '@/lib/telemetry';
 import { tableColsPlugin, tableKeymap } from './article-table-plugins';
 import { repeatHeaderPlugin } from './article-table-repeat';
-import { ArticleTableView } from './article-table-view';
+import { ArticleTableView } from '@liveworkspace/document-editor/lib/article/article-table-view';
 import { TocView, tocPlugin } from './article-toc-view';
 import { trimPastedTables } from './article-table-size';
 import {

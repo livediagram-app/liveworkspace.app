@@ -9,7 +9,7 @@ import {
 } from '@livediagram/document';
 
 import { usePressWithoutDrag } from '@liveworkspace/workbench/hooks/ui/usePressWithoutDrag';
-import { tint } from '@/lib/element-tint';
+import { tint } from '@liveworkspace/workbench/lib/element-tint';
 
 // The face of a Reaction Pad (docs/specs/009-elements/reaction-pad.md): a big pressable glyph over a
 // spotlight in the reaction's own colour, the label under it ("The look").

@@ -7,12 +7,7 @@ import { checkMotionBudget, formatViolations } from '@liveworkspace/style-guards
 // whole within 250ms. Canvas motion follows its own specs and lives only in the
 // stylesheets listed here, which the guard does not read. The animation sets and the account pages' lines are every
 // editor's one copy (@liveworkspace/workbench/styles), named in that package's style-guards.test.ts.
-const CANVAS_STYLESHEETS = [
-  'app/canvas-motion.css',
-  'app/collab-cards.css',
-  // A page's animated backgrounds (docs/specs/007-editor/pages-mode.md "Animated backgrounds").
-  'app/motion-page.css',
-];
+const CANVAS_STYLESHEETS = ['app/canvas-motion.css', 'app/collab-cards.css'];
 
 describe('editor motion budget', () => {
   it('keeps every chrome duration within the budget', () => {

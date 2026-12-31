@@ -65,7 +65,7 @@ import {
   insertFootnote,
   removeFootnoteTr,
 } from '@liveworkspace/article/article-footnote-editor';
-import { FootnoteNotes } from '@/lib/article/article-footnote-notes';
+import { FootnoteNotes } from '@liveworkspace/document-editor/lib/article/article-footnote-notes';
 import { articleClipboardSerializer } from '@/lib/article/article-clipboard-lists';
 import { commitWritingOnLeave } from '@liveworkspace/workbench/lib/article/article-open-edit';
 import type { ArticleEditorProps, SlashState } from './article-editor-types';

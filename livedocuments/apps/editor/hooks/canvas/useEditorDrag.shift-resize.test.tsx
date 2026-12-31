@@ -15,8 +15,12 @@ import {
   type Element,
   type Tab,
 } from '@livedocuments/document';
-import type { DragMode } from '@/lib/canvas';
-import { applyOverlay, localPreview, resetDragPreviewForTests } from '@/lib/drag-preview';
+import type { DragMode } from '@liveworkspace/document-editor/lib/canvas';
+import {
+  applyOverlay,
+  localPreview,
+  resetDragPreviewForTests,
+} from '@liveworkspace/document-editor/lib/drag-preview';
 import { useEditorDrag } from './useEditorDrag';
 import type { EditorDragDeps } from './useEditorDrag.types';
 

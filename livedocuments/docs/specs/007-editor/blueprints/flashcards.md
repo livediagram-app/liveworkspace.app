@@ -170,7 +170,7 @@ does (no zones, no page breaks are new to it); adding or splitting a card is a p
   anyway). An unmounted card has no `ArticleEditorHandle`: `pageWriting` (exports) and `pageWritingBars` (slide
   thumbnails, Contents, the Map) fall back to `estimateArticle`'s ops for its page (`estimatedPageOps`,
   `lib/article/article-estimate-cache.ts`, cached per writing object and flow), the bars drawn one per estimated line;
-  in the browser the estimate takes a measure (`canvasTextMeasure`, `lib/article/canvas-text-measure.ts`: an
+  in the browser the estimate takes a measure (`canvasTextMeasure`, `../packages/document-editor/src/lib/article/canvas-text-measure.ts`: an
   `OffscreenCanvas` (else a page canvas) 2D context's `measureText` in the block's CSS font, widths kept per font and
   text up to `MEASURE_CACHE_MAX` (20,000), the store and the cache key's `measureGeneration` moved on at each
   `document.fonts` `loadingdone`), and `estimateArticle`'s paragraphs, lists, headings and code wrap by
@@ -192,7 +192,7 @@ does (no zones, no page breaks are new to it); adding or splitting a card is a p
   the build machine (Playwright's Firefox 157 exits "Could not find profile folder"), so it stays assumed to fit a line
   whole like Blink; re-run the same comparison (`wrapMeasured`'s lines against the div's own) in Firefox
   when one launches.
-  Tests: `packages/document/src/article-layout-measured.test.ts`, `apps/editor/lib/article/canvas-text-measure.test.ts`.
+  Tests: `packages/document/src/article-layout-measured.test.ts`, `../packages/document-editor/src/lib/article/canvas-text-measure.test.ts`.
   Find's block pages put an unmounted one-page card's blocks on its page.
 - Measured (#234, a 100-card stack with two lines a card, 390x844 touch, CPU 4x, the dev build): before, 100
   editors mounted, 9,407 event listeners, opening ran 1,073 ms of long tasks (worst 340 ms) and typing's p95 frame

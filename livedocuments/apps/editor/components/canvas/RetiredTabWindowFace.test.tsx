@@ -2,7 +2,10 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { coerceShapeKind, isValidElement, type ShapeElement } from '@livedocuments/document';
-import { RetiredTabWindowFace, retiredTabWindowName } from './RetiredTabWindowFace';
+import {
+  RetiredTabWindowFace,
+  retiredTabWindowName,
+} from '@liveworkspace/document-editor/components/canvas/RetiredTabWindowFace';
 
 // docs/specs/009-elements/tab-window.md "A stored window".
 

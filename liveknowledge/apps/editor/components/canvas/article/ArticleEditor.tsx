@@ -51,7 +51,7 @@ import {
   noteArticleCaret,
   pendingArticleHoldBlock,
 } from '@liveworkspace/workbench/lib/article/article-holds-store';
-import { heldBackBlocks } from '@/lib/article/article-hold-commit';
+import { heldBackBlocks } from '@liveworkspace/document-editor/lib/article/article-hold-commit';
 import { useWritingHolds } from './useWritingHolds';
 import { SlashMenu } from './SlashMenu';
 import { useArticleLinkHover } from './useArticleLinkHover';
@@ -60,7 +60,7 @@ import { track } from '@/lib/telemetry';
 import { slashInsertEvent } from '@/lib/article/article-telemetry';
 import { insertTable } from '@/lib/article/article-table-commands';
 import { insertFootnote } from '@liveworkspace/article/article-footnote-editor';
-import { FootnoteNotes } from '@/lib/article/article-footnote-notes';
+import { FootnoteNotes } from '@liveworkspace/document-editor/lib/article/article-footnote-notes';
 import type { ArticleEditorProps, SlashState } from './article-editor-types';
 import { measureArticleLayout } from './article-measure';
 import { mountArticleView } from './article-view-mount';

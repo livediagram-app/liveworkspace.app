@@ -10,9 +10,12 @@ import {
   type LaidOutPage,
   type Layer,
 } from '@livedocuments/document';
-import { pointerToCanvas } from '@/lib/canvas';
+import { pointerToCanvas } from '@liveworkspace/document-editor/lib/canvas';
 import { paletteDragSnapAt } from '@/lib/palette-drag-snap';
-import { setPaletteDragSnap, usePaletteDragPreview } from '@/lib/palette-drag-preview';
+import {
+  setPaletteDragSnap,
+  usePaletteDragPreview,
+} from '@liveworkspace/document-editor/lib/palette-drag-preview';
 import {
   paletteDropTargetOf,
   setContainerDropTarget,

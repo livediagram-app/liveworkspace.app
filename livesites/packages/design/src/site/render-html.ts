@@ -15,6 +15,13 @@ import { isCollectionRoute, isRouteShape } from './routes';
 import { navPages, pageParents } from './site-map';
 import { contactAction, isContactForm } from './contact';
 import { autoLink } from './auto-link';
+import {
+  LINKED_ITEM_CLASS,
+  coverLinkHtml,
+  isLinkableItem,
+  planItemLink,
+  titleLinkHtml,
+} from './item-link';
 import { conceptHtml, conceptOf } from './concept-graphic';
 import { darkScope } from './dark-scope';
 import { darkPalette } from './theme';
@@ -115,6 +122,10 @@ type Ctx = {
   menuButtons?: string;
   /** The section being drawn's figure slots (FIGURE_SLOTS): their words wear a heading's look but are not headings. */
   figure?: readonly string[];
+  /** The section being drawn's kind: only a Work section's items link (item-link.ts). */
+  kind?: SiteSection['kind'];
+  /** The linked item being drawn's title, and its address when the title holds the link. */
+  itemTitle?: { id: string; href: string | null };
 };
 
 /** The slots whose words are figures, not headings (site-model.md "A page has one `<h1>`"): a stat's number, a plan's
@@ -267,7 +278,10 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
   const bg = () => backdropHtml(node, escapeHtml, safeSrc);
   switch (node.type) {
     case 'section': {
-      if (section) ctx.figure = FIGURE_SLOTS[section.kind];
+      if (section) {
+        ctx.figure = FIGURE_SLOTS[section.kind];
+        ctx.kind = section.kind;
+      }
       const tag =
         section?.kind === 'header' ? 'header' : section?.kind === 'footer' ? 'footer' : 'section';
       const width = p.width && p.width !== 'normal' ? ` ls-w-${p.width}` : '';
@@ -325,6 +339,8 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
         return `<div class="ls-ct"><div class="ls-cx-sent" id="form-sent-${c.sid}" tabindex="-1"><p class="ls-t-lead">Thanks, your message was sent.</p></div><form ${attrs(node, `ls-stack${eq}`)} data-form="${c.sid}" method="post" action="${contactAction(c.sid)}">${contactHidden(c.sid)}${inner}</form><div class="ls-cx-failed" id="form-error-${c.sid}" role="alert"><p>Your message couldn't be sent. Try again.</p></div></div>`;
       }
       const look = `${p.bleed ? ' ls-bleed' : ''}${p.ruled ? ' ls-ruled' : ''}${p.marquee ? ' ls-mq' : ''}${inkGround(p) ? ' ls-band' : ''}`;
+      const href = isLinkableItem(ctx.kind, node) ? hrefOf(p.link, ctx) : null;
+      if (href) return linkedItemHtml(node, href, `ls-stack${eq}${look}`, bg, kids, ctx);
       const inner = logoItemHtml(node, ctx) ?? kids();
       return `<div ${attrs(node, `ls-stack${eq}${look}`)}>${bg()}${p.marquee ? marqueeHtml(inner) : inner}</div>`;
     }
@@ -335,7 +351,7 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
       // A Rise heading's words each rise on their own (animation.md); its name is still the whole heading.
       const words = risesByWord(node)
         ? ` aria-label="${escapeHtml(p.text ?? '')}">${riseWordsHtml(p.text ?? '', wordsHtml)}`
-        : `>${wordsHtml(p.text ?? '')}`;
+        : `>${ctx.itemTitle?.id === node.id ? titleLinkHtml(wordsHtml(p.text ?? ''), ctx.itemTitle.href) : wordsHtml(p.text ?? '')}`;
       return `<${tag} ${attrs(node, `ls-text ls-t-${style}`)}${words}</${tag}>`;
     }
     case 'button':
@@ -395,6 +411,27 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
       return `<label ${attrs(node, 'ls-field')}><span>${label}</span>${control}</label>`;
     }
   }
+}
+
+/** A Work project that links (item-link.ts): its title holds the link, or the item's own cover does. The editor draws
+ *  neither, only the title marked for its hover, so a press selects what is under it. */
+function linkedItemHtml(
+  node: SiteNode,
+  href: string,
+  cls: string,
+  bg: () => string,
+  kids: () => string,
+  ctx: Ctx,
+): string {
+  const plan = planItemLink(node);
+  const to = ctx.options.editor ? null : escapeHtml(href);
+  const outer = ctx.itemTitle;
+  ctx.itemTitle = plan.titleId ? { id: plan.titleId, href: plan.inTitle ? to : null } : undefined;
+  const inner = kids();
+  ctx.itemTitle = outer;
+  const cover =
+    to && !plan.inTitle ? coverLinkHtml(to, escapeHtml(plan.name), plan.coverArrow) : '';
+  return `<div ${attrs(node, `${cls}${LINKED_ITEM_CLASS}`)}>${bg()}${inner}${cover}</div>`;
 }
 
 /** A logo's item (a stack holding a logo): its logo named by its words, which it stands in for while it draws a

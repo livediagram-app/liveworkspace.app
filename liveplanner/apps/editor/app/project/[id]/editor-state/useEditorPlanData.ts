@@ -23,7 +23,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { type Element, type Tab, voteHidesCursors } from '@liveplanner/project';
 import type { ItemTypeDef } from '@liveplanner/items';
 import { useCommentMentions } from '@/hooks/collab/useCommentMentions';
-import { useAddCustomColour } from '@/hooks/editor/useAddCustomColour';
+import { useAddCustomColour } from '@liveworkspace/workbench/hooks/editor/useAddCustomColour';
 import { useEditorBroadcast } from '@/hooks/collab/useEditorBroadcast';
 import { useCommentReactionScope } from '@/hooks/collab/useCommentReactionScope';
 import { useTokenTeams } from '@/lib/explorer-host';

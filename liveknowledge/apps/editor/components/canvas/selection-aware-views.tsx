@@ -7,13 +7,16 @@
 
 import { memo, type ComponentProps, type PointerEvent as ReactPointerEvent } from 'react';
 import { arrowRoutePoints, type ArrowElement, type Element } from '@liveknowledge/document';
-import { ArrowView, arrowViewPropsEqual } from '@/components/canvas/ArrowView';
+import {
+  ArrowView,
+  arrowViewPropsEqual,
+} from '@liveworkspace/document-editor/components/canvas/ArrowView';
 import { BoxedElementView } from '@/components/canvas/BoxedElementView';
 import { FreeArrowSelection } from '@/components/canvas/FreeArrowSelection';
 import { BoxGripsPortal } from '@liveworkspace/workbench/components/canvas/SelectionGripsLayer';
 import { useCanvasZoom } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
 import { useSelectionOf } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
-import { elementGrips } from '@/lib/canvas-selection';
+import { elementGrips } from '@liveworkspace/document-editor/lib/canvas-selection';
 import {
   elementSelectionFlags,
   sameFlags,

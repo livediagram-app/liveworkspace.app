@@ -32,6 +32,7 @@ import { useLiveSiteEdit } from './useLiveSiteEdit';
 import { EditingLine } from './design/EditingLine';
 import { NodeControls } from './design/NodeControls';
 import { FieldControls } from './design/FieldControls';
+import { ItemLinkControls, linkedItemOf } from './design/ItemLinkControls';
 import { MotionControls } from './design/MotionControls';
 import { SectionLooks } from './design/SectionLooks';
 import { ContactSendTo } from './design/ContactSendTo';
@@ -105,7 +106,7 @@ export function SiteDesignPanel() {
       commit((s) => {
         const added = addPage(s, title);
         return added.pageId
-          ? setNodeProps(added.site, section.id, target.id, bp, {
+          ? setNodeProps(added.site, section.id, target.id, at, {
               link: { kind: 'page', pageId: added.pageId },
             })
           : s;
@@ -135,6 +136,8 @@ export function SiteDesignPanel() {
   const logosLook = node === root && section.kind === 'logos';
   // The item the selection is, or is inside: its list shows with it marked (site-editor.md "Items in a section").
   const item = selectedItem(site, selection);
+  // A Work project's link, from the project or any part of it (section-library.md "A project's link").
+  const project = linkedItemOf(section, root, node);
   // A whole section on a phone offers On Phone for its main row or grid (its cards, people, plans), as o1-phone draws.
   const main = node === root ? mainRowOf(root) : null;
   const title =
@@ -204,6 +207,7 @@ export function SiteDesignPanel() {
           showName={node.type !== 'text'}
         />
       ) : null}
+      {project ? <ItemLinkControls editor={editorFor(project, 'desktop')} /> : null}
       {node.type === 'field' ? (
         <FieldControls editor={bp === 'desktop' ? editor : editorFor(node, 'desktop')} />
       ) : null}

@@ -22,31 +22,56 @@ export function base64UrlToBytes(text: string): Uint8Array | null {
 // A page's place in its sort: the last row's sort value and id, opaque to the caller.
 export type Cursor = { at: number; id: string };
 
-export function encodeCursor(cursor: Cursor): string {
-  return bytesToBase64Url(new TextEncoder().encode(JSON.stringify([cursor.at, cursor.id])));
+// The Trash's place: the last item's purge date, its name as the order compares it, and its id (trash-list.ts).
+export type TrashCursor = Cursor & { name: string };
+
+export function encodeCursor(cursor: Cursor | TrashCursor): string {
+  const parts = 'name' in cursor ? [cursor.at, cursor.name, cursor.id] : [cursor.at, cursor.id];
+  return bytesToBase64Url(new TextEncoder().encode(JSON.stringify(parts)));
+}
+
+// The longest name and id, every character escaped, stay under this.
+const TRASH_CURSOR_MAX = 800;
+
+/** A Trash's cursor: its own, or one from before the Trash was ordered by purge date (a plain `Cursor`), which pages on
+ *  in the order it began. undefined and null as `decodeCursor`'s. */
+export function decodeTrashCursor(text: string | null): TrashCursor | Cursor | null | undefined {
+  const value = text && text.length <= TRASH_CURSOR_MAX ? parsedCursor(text) : null;
+  if (
+    Array.isArray(value) &&
+    value.length === 3 &&
+    Number.isFinite(value[0]) &&
+    typeof value[1] === 'string' &&
+    typeof value[2] === 'string' &&
+    value[2].length <= ID_MAX
+  )
+    return { at: value[0] as number, name: value[1], id: value[2] };
+  return decodeCursor(text);
+}
+
+function parsedCursor(text: string): unknown {
+  const bytes = base64UrlToBytes(text);
+  if (!bytes) return null;
+  try {
+    return JSON.parse(new TextDecoder().decode(bytes)) as unknown;
+  } catch {
+    // Not ours.
+    return null;
+  }
 }
 
 // undefined when none was sent, null when one was sent but isn't ours.
 export function decodeCursor(text: string | null): Cursor | null | undefined {
   if (text === null || text === '') return undefined;
   if (text.length > 400) return null;
-  const bytes = base64UrlToBytes(text);
-  if (!bytes) return null;
-  try {
-    const value = JSON.parse(new TextDecoder().decode(bytes)) as unknown;
-    if (
-      Array.isArray(value) &&
-      value.length === 2 &&
-      Number.isFinite(value[0]) &&
-      typeof value[1] === 'string' &&
-      value[1].length <= ID_MAX
-    ) {
-      return { at: value[0] as number, id: value[1] };
-    }
-  } catch {
-    // Not ours.
-  }
-  return null;
+  const value = parsedCursor(text);
+  return Array.isArray(value) &&
+    value.length === 2 &&
+    Number.isFinite(value[0]) &&
+    typeof value[1] === 'string' &&
+    value[1].length <= ID_MAX
+    ? { at: value[0] as number, id: value[1] }
+    : null;
 }
 
 // `limit` from a query: the default when absent, null when it isn't 1 to LIST_LIMIT_MAX.

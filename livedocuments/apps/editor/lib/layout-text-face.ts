@@ -9,7 +9,7 @@ import {
   type Tab,
   type TextFace,
 } from '@livedocuments/document';
-import { canvasTextMeasure } from '@/lib/article/canvas-text-measure';
+import { canvasTextMeasure } from '@liveworkspace/document-editor/lib/article/canvas-text-measure';
 
 type FontSet = { check?: (font: string) => boolean };
 

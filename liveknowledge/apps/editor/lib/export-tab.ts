@@ -45,7 +45,7 @@ import {
 } from '@liveworkspace/workbench/lib/icon-registry';
 import { EXPORT_PAPER, pageExportFrame } from './export-page';
 import { exportChartInk } from './export-chart-ink';
-import { motionFrameHref } from './page-motion-canvas';
+import { motionFrameHref } from '@liveworkspace/workbench/lib/page-motion-canvas';
 
 // Re-export so callers (the export dialog) get the loader from the same
 // `@/lib/export-tab` barrel they already import the exporters from.
@@ -54,7 +54,7 @@ export { loadTabImages } from './export-tab-images';
 // Webfont embedding for downloads (docs/specs/004-interface-design/fonts.md) — the bytes travel with the file.
 import { embeddedFontFaceCss } from '@liveworkspace/workbench/lib/export-fonts';
 import { pageRulingOf, pageWriting, pageWritingFonts } from './article/article-export';
-import { articleOpsToSvg } from './article/article-draw';
+import { articleOpsToSvg } from '@liveworkspace/document-editor/lib/article/article-draw';
 import {
   exportZoneClips,
   svgZoneClipped,

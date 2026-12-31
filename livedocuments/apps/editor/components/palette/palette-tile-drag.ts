@@ -5,7 +5,10 @@ import {
   STICKER_DND_MIME,
   TECH_ICON_DND_MIME,
 } from '@/lib/dnd-mime';
-import { setPaletteDragPreview, suppressNativeDragImage } from '@/lib/palette-drag-preview';
+import {
+  setPaletteDragPreview,
+  suppressNativeDragImage,
+} from '@liveworkspace/document-editor/lib/palette-drag-preview';
 import type { PaletteTileDef } from './palette-tile-defs';
 
 // The drag payload of a catalogue tile (docs/specs/010-palette/palette-drag-ghost.md), one definition for every

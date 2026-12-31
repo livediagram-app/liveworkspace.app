@@ -5,7 +5,7 @@
 // (useSectionActions.swap): everything kept, and what the new layout has no place for kept hidden, which its toast says.
 import { lazy, Suspense } from 'react';
 import type { Site, SiteSection } from '@livesites/design/site';
-import { variantsOf } from '@livesites/templates/site';
+import { layoutsOf, shownVariant } from '@livesites/templates/site';
 import { PanelSection } from '../site-ui';
 import { useSectionActions } from '../useSectionActions';
 
@@ -17,13 +17,14 @@ export const TEMPLATE_THUMB_PX = 64;
 
 export function SectionLooks({ site, section }: { site: Site; section: SiteSection }) {
   const actions = useSectionActions();
-  const variants = variantsOf(section.kind);
+  const variants = layoutsOf(section);
+  const shown = shownVariant(section);
   if (variants.length < 2 || section.componentId) return null;
   return (
     <PanelSection title="Template">
       <div className="grid grid-cols-2 gap-2" data-template-grid>
         {variants.map((v) => {
-          const on = v.id === section.variant;
+          const on = v.id === shown;
           return (
             <button
               key={v.id}

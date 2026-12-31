@@ -13,7 +13,7 @@ import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useSelectTab } from '@/app/document/[id]/useSelectTab';
 import { useBodyEndAnchor } from '@liveworkspace/workbench/hooks/ui/useBodyEndAnchor';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
-import { useSplitView } from '@/hooks/ui/useSplitView';
+import { useSplitView } from '@liveworkspace/workbench/hooks/ui/useSplitView';
 import { useViewportWidth } from '@liveworkspace/workbench/hooks/ui/useViewportWidth';
 import {
   anchorFromEditorView,
@@ -25,7 +25,7 @@ import { setLocalBesideTab } from '@liveworkspace/workbench/lib/split-presence';
 import { SplitDivider } from '@liveworkspace/workbench/components/split/SplitDivider';
 import { SplitSeamControls } from '@liveworkspace/workbench/components/split/SplitSeamControls';
 import { SplitDropZone } from './SplitDropZone';
-import { SplitViewContext } from './SplitViewContext';
+import { SplitViewContext } from '@liveworkspace/document-editor/components/split/SplitViewContext';
 import type { TabSvgViewportHandle } from '@liveworkspace/workbench/components/split/TabSvgViewport';
 
 // The other pane loads with the first split: the SVG renderer and icon catalogues it draws with
@@ -86,7 +86,7 @@ export function SplitViewFrame({
     tabs,
     activeId,
     selectTab,
-    documentId,
+    itemId: documentId,
     hydrated,
     loadedTabIds,
     loadTabs: loadAllTabs,

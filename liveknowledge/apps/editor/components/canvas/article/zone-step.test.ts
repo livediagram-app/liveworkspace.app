@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ArticleBlock } from '@liveknowledge/document';
 import { blocksToDoc } from '@/lib/article/article-convert';
 import { nearestDrop, zoneStepTarget } from './article-editor-handle';
-import { zoneGripStep } from './ZoneBar';
+import { zoneGripStep } from '@liveworkspace/document-editor/components/canvas/article/ZoneBar';
 
 // docs/specs/007-editor/article-pages.md "Zones": the zone bar's grip, focused, steps its zone a
 // block up or down with the arrow keys.

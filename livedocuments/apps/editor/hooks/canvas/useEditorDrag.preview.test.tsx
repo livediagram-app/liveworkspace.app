@@ -2,7 +2,10 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Element, Tab } from '@livedocuments/document';
-import { localPreview, resetDragPreviewForTests } from '@/lib/drag-preview';
+import {
+  localPreview,
+  resetDragPreviewForTests,
+} from '@liveworkspace/document-editor/lib/drag-preview';
 import { useEditorDrag } from './useEditorDrag';
 import type { EditorDragDeps } from './useEditorDrag.types';
 

@@ -1,4 +1,4 @@
-import type { ElementStyleOps } from '@/lib/element-style-ops';
+import type { ElementStyleOps } from '@liveworkspace/document-editor/lib/element-style-ops';
 import type { RowsEditorKind } from '@liveworkspace/workbench/components/dialogs/ElementRowsDialog';
 import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 import type {
@@ -194,7 +194,7 @@ export type EditorContextMenuProps = {
   // otherwise.
   build?: { slideElements: readonly import('@livedocuments/document').Element[] };
   // Map (docs/specs/009-elements/map.md "The menu"): present only for an Editor, on an unlocked map.
-  map?: import('./MapMenuSection').MapMenuHandlers;
+  map?: import('@liveworkspace/document-editor/components/palette/MapMenuSection').MapMenuHandlers;
   // The tab theme's chart ramp (themeChartPalette), so a chart or legend's data-row swatches show the colours the
   // canvas draws (chartRamp). Absent falls back to the built-in ramp.
   chartThemeRamp?: readonly string[];

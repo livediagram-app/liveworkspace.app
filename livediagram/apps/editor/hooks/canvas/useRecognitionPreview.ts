@@ -16,7 +16,7 @@ import {
   RECOGNITION_PREVIEW_DWELL_MS,
   recogniseBoardStroke,
   stillSince,
-} from '@/lib/recognition-preview';
+} from '@liveworkspace/workbench/lib/recognition-preview';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 
 type Point = { x: number; y: number };

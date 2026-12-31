@@ -14,7 +14,7 @@ import { useAutomationsGate } from '@liveworkspace/automations-ui/use-automation
 import type { AutomationsGate } from '@liveworkspace/automations-ui/AutomationsHost';
 import type { AutomationsScope } from '@liveworkspace/automations-ui/kit';
 import type { ItemView } from '@liveworkspace/automations-ui/item';
-import { useDocumentItemView } from './document-item';
+import { useDocumentItemView } from '@liveworkspace/document-editor/components/automations/document-item';
 
 // The editor context's parts this reads (EditorContext).
 export type DocumentAutomationsContext = {

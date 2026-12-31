@@ -318,7 +318,7 @@ title, so nobody has to rename a page to tell it apart: an article page or a car
 article's title (or its first heading; never "Untitled"), in its label, its panel and its cog's
 tooltip; Contents also names a slide or an infographic by its biggest words ("Contents" "The
 list"). The title is never written onto the page: it keeps following the title as it changes, and a
-name of its own always wins (`apps/editor/lib/article-page-name.ts`, the articles' titles read once
+name of its own always wins (`../packages/document-editor/src/lib/article-page-name.ts`, the articles' titles read once
 per change, not per page per render).
 
 - **Hover previews**: hovering (or focusing) a background swatch or pattern paints it on the page
@@ -656,7 +656,7 @@ press sets it (`Tab · Changed · PageBackgroundAnimated`).
   frame: every part where it stands as the slide opens, never the bare gradient. The parts are
   described once (`motionParts`, `../packages/page-background/src/motion-parts.ts`), so the moving layer and the
   export draw the same ones; where each stands is its loop evaluated at its start
-  (`openingPose`, `page-motion-frame.ts`, which restates `app/motion-page.css`'s keyframes and
+  (`openingPose`, `page-motion-frame.ts`, which restates `../packages/workbench/src/styles/motion-page.css`'s keyframes and
   matches the browser's own first frame). The PNG and PDF paint it onto the page
   (`paintMotionFrame`, `page-motion-canvas.ts`); the SVG embeds a picture of the gradient with the
   frame over it (a JPEG, 29 to 141 KiB for a 1920 x 1080 slide, about a fiftieth of a see-through

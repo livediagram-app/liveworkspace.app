@@ -9,12 +9,12 @@ import {
   type ArticleStyle,
   type Tab,
 } from '@livedocuments/document';
-import { readDocx } from '../office-import/docx';
+import { readDocx } from '@liveworkspace/document-editor/lib/office-import/docx';
 import { openOfficePackage } from '@liveworkspace/office-files/package';
 import { openZip } from '@liveworkspace/office-files/zip';
 import { parseXml } from '@liveworkspace/office-files/xml';
 import { buildDocx } from './docx-build';
-import { tocBookmark } from './docx-body';
+import { tocBookmark } from '@liveworkspace/document-editor/lib/office-export/docx-body';
 import { writeDocx } from './docx-write';
 import { fakeDrawer } from './test-tabs';
 

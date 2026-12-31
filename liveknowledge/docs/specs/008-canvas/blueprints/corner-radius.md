@@ -26,7 +26,7 @@ export function cornerRadiusPx(
 
 | File                                                                                 | Fallback px                 |
 | ------------------------------------------------------------------------------------ | --------------------------- |
-| `apps/editor/components/canvas/element-variant.ts`                                   | 8 (`DEFAULT_BOX_RADIUS_PX`) |
+| `../packages/document-editor/src/components/canvas/element-variant.ts`               | 8 (`DEFAULT_BOX_RADIUS_PX`) |
 | `apps/editor/components/canvas/boxed-element-face-parts.tsx` (dashed-border overlay) | 8                           |
 | `apps/editor/components/canvas/ImageElementView.tsx`                                 | 4                           |
 | `../packages/workbench/src/components/canvas/web/BannerFace.tsx`                     | `lg`'s px (24)              |
@@ -47,7 +47,7 @@ row's cards) are smaller than the element pass the sub-box size.
 | Quarter cap, presets, fallback, Full exempt, None 0, broken sides | `../packages/model-core/src/corner-radius.test.ts`                                     |
 | Shorter side at least 4x the preset: unchanged, every preset      | same                                                                                   |
 | SVG export and hit outline use the rule (small rounded square)    | `../packages/document-model/src/corner-radius-renderers.test.ts`, `svg-render.test.ts` |
-| Canvas variant uses the rule (presets, kind defaults, Full)       | `apps/editor/components/canvas/element-variant.test.ts`                                |
+| Canvas variant uses the rule (presets, kind defaults, Full)       | `../packages/document-editor/src/components/canvas/element-variant.test.ts`            |
 
 ## Constants and configuration
 

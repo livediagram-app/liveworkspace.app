@@ -1,7 +1,7 @@
 import type { BoxedElement, RunSize } from '@livedocuments/document';
 import { describe, expect, it } from 'vitest';
 import { effectiveRunStyle } from './label-style';
-import { runEffectCss } from './run-effect-style';
+import { runEffectCss } from '@liveworkspace/document-editor/components/canvas/run-effect-style';
 
 const SHADOW = { offsetX: 0, offsetY: 2, blur: 8, opacity: 0.18 };
 

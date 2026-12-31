@@ -19,7 +19,7 @@
 // semantics that `tick` carries, and the once-per-gesture guard behind
 // `onArrowConnected`.
 
-import { ALIGN_SNAP_THRESHOLD, type DragState } from '@/lib/canvas';
+import { ALIGN_SNAP_THRESHOLD, type DragState } from '@liveworkspace/document-editor/lib/canvas';
 import type { SnapTarget } from '@/components/canvas/Canvas.types';
 import {
   applyArrowBend,

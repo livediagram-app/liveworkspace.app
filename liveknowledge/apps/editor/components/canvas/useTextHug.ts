@@ -11,7 +11,7 @@ import {
   textHugFontPx,
   textHugPaddingCss,
   type BlockSize,
-} from '@/lib/text-hug';
+} from '@liveworkspace/document-editor/lib/text-hug';
 import { measureTextHug } from './text-hug-measure';
 
 // What the label renderer needs to draw a hugging text box.

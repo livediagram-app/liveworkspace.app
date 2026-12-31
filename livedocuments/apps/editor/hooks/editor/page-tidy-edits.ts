@@ -13,10 +13,14 @@ import {
 } from '@livedocuments/document';
 import { tidyPageElements, type PageTidyInput } from '@/lib/page-tidy';
 import { pageTidyChecker, type PageTidyChecker } from '@/lib/page-tidy-check/page-tidy-checker';
-import { lockedElementIds } from '@/lib/locked-element-ids';
+import { lockedElementIds } from '@liveworkspace/document-editor/lib/locked-element-ids';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
-import { clearLocalPreview, localPreview, setLocalPreview } from '@/lib/drag-preview';
+import {
+  clearLocalPreview,
+  localPreview,
+  setLocalPreview,
+} from '@liveworkspace/document-editor/lib/drag-preview';
 import { track } from '@/lib/telemetry';
 
 // Whether a page would change under a Tidy, by tab and page, with what the answer was for: the

@@ -6,8 +6,8 @@ import {
   defaultStrokeColor,
   withTagAccent,
 } from '@livedocuments/document';
-import { isSvgRenderedShape } from '@/components/canvas/shape-svg-overlay';
-import { BoxBorderOverlay } from '@/components/canvas/BoxBorderOverlay';
+import { isSvgRenderedShape } from '@liveworkspace/document-editor/components/canvas/shape-svg-overlay';
+import { BoxBorderOverlay } from '@liveworkspace/document-editor/components/canvas/BoxBorderOverlay';
 import { isCssNativeBorderStyle } from '@liveworkspace/workbench/components/canvas/border-css';
 import type { useElementSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import type { useElementFinish } from '@liveworkspace/workbench/components/canvas/CanvasFinishContext';
@@ -17,7 +17,7 @@ import { PointerNoteOverlay } from '@liveworkspace/workbench/components/canvas/P
 import type { useTagColours } from '@liveworkspace/workbench/components/canvas/TagColoursContext';
 import type { useBoxedElementAnimation } from '@/components/canvas/useBoxedElementAnimation';
 import { ShapeContentRouter } from '@/components/canvas/ShapeContentRouter';
-import { BrowserChrome } from '@/components/canvas/boxed-element-overlays';
+import { BrowserChrome } from '@liveworkspace/document-editor/components/canvas/boxed-element-overlays';
 import type { BoxedElementViewProps } from './BoxedElementView.types';
 
 type Animation = ReturnType<typeof useBoxedElementAnimation>;

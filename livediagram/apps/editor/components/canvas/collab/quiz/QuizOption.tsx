@@ -9,7 +9,7 @@ import {
   quizOptionGrowth,
   quizOptionLetter,
 } from '@livediagram/document';
-import { tint } from '@/lib/element-tint';
+import { tint } from '@liveworkspace/workbench/lib/element-tint';
 import { usePressWithoutDrag } from '@liveworkspace/workbench/hooks/ui/usePressWithoutDrag';
 import { Chip } from '@livediagram/ui';
 

@@ -35,7 +35,7 @@ import { useCommunityEnabled } from '@liveworkspace/community-ui';
 import { explorerInboxHost } from '@/lib/explorer-inbox-host';
 import { renderDocumentThumbnail } from '@/lib/explorer-thumbnail';
 import { arrivedTrashed } from '@/lib/document-delete-undo';
-import { trackOrganise } from '@/lib/explorer-organise';
+import { trackOrganise } from '@liveworkspace/document-editor/lib/explorer-organise';
 import { track } from '@/lib/telemetry';
 import { commitUserPreferences, type UserPreferences } from '@/lib/user-preferences';
 import {

@@ -3,14 +3,14 @@
 Derived from [The pointer note](../pointer-note.md). Attachment is the badge's ([Badge blueprint](badge.md)); this adds
 the note's own tip. Defaults in [DEFAULTS.md](DEFAULTS.md) as `Dn`.
 
-| File                                                                 | Role                                                                |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `../packages/element-model/src/pointer-note.ts`                      | Kind guard, tip read / write, leader geometry, tip snapping         |
-| `../packages/element-model/src/attachment.ts`                        | `settleChips` settles a pointer note; `withAttached` carries it     |
-| `../packages/element-model/src/svg-render-pointer-note.ts`           | Headless body: panel, leader, tip                                   |
-| `../packages/workbench/src/components/canvas/PointerNoteOverlay.tsx` | Canvas face: leader, tip, the tip handle while selected             |
-| `apps/editor/components/palette/PointerNoteMenuSection.tsx`          | Detach                                                              |
-| `apps/editor/hooks/canvas/usePointerNoteSetters.ts`                  | `setPointerTip(id, tipAbs)`: snap, attach or free, one history step |
+| File                                                                            | Role                                                                |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `../packages/element-model/src/pointer-note.ts`                                 | Kind guard, tip read / write, leader geometry, tip snapping         |
+| `../packages/element-model/src/attachment.ts`                                   | `settleChips` settles a pointer note; `withAttached` carries it     |
+| `../packages/element-model/src/svg-render-pointer-note.ts`                      | Headless body: panel, leader, tip                                   |
+| `../packages/workbench/src/components/canvas/PointerNoteOverlay.tsx`            | Canvas face: leader, tip, the tip handle while selected             |
+| `../packages/document-editor/src/components/palette/PointerNoteMenuSection.tsx` | Detach                                                              |
+| `../packages/document-editor/src/hooks/canvas/usePointerNoteSetters.ts`         | `setPointerTip(id, tipAbs)`: snap, attach or free, one history step |
 
 ## Domain and naming
 
@@ -132,7 +132,7 @@ on key-up.
 | Settling (I1, I2, deletes, carries) | `../packages/document-model/src/pointer-note.test.ts`                                                                                   |
 | Leader, snapping, export (I3)       | same                                                                                                                                    |
 | Face, tip handle drag and keys      | `../packages/workbench/src/components/canvas/PointerNoteOverlay.test.tsx`                                                               |
-| Menu section                        | `apps/editor/components/palette/PointerNoteMenuSection.test.tsx`                                                                        |
+| Menu section                        | `../packages/document-editor/src/components/palette/PointerNoteMenuSection.test.tsx`                                                    |
 | E5, no turn kept or offered         | `../packages/document-model/src/unturnable-rotation.test.ts`; `apps/editor/components/palette/MultiPlacementSections.rotation.test.tsx` |
 
 ## Constants and configuration

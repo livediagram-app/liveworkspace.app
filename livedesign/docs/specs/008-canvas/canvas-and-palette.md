@@ -814,7 +814,7 @@ The popover is portal-rendered (it escapes the canvas transform), anchored to th
   truncates first, so close is never cut off at the popover's edge.
 - Focus stays in the popover when the control that had it goes (**Resolve**, **Reopen**, a deleted comment's own
   button): the popover itself takes it, so the next Backspace never reaches the element behind.
-- Scrolling list of comments (oldest first). Each row shows the author's circular initial badge (in their colour), their name, a relative timestamp ("3m ago"), and the text. Hovering a row reveals a delete button (disabled when the thread is resolved).
+- Scrolling list of comments (oldest first). Each row shows the author's circular initial badge (in their colour), their name, a relative timestamp ("3m ago"), and the text. Hovering a row reveals a delete button (disabled when the thread is resolved). On a touch screen the buttons always show, on the name's line, and the text has the full width under them ([Comment Reactions](../012-collaboration/comment-reactions.md) "On a touch screen").
 - Under each comment's text, its **reactions** (👍 👎 😄 🎉 ❤️ 👀): a chip per emoji with its count, yours highlighted, toggled by a press, with an **Add Reaction** button in the row's actions that opens the six in place ([Comment Reactions](../012-collaboration/comment-reactions.md)).
 - Reply box at the bottom with a textarea + Comment button. **Cmd/Ctrl + Enter** submits.
 
@@ -1496,7 +1496,7 @@ Items still genuinely out of scope today (most of the original list has shipped;
 
 ## Clipboard
 
-`⌘C` puts the selection on the **OS clipboard**, serialised (`apps/live/lib/clipboard-payload.ts`); `⌘V` reads it back, re-mints it through `duplicateElements` so ids are remapped and pinned arrows re-wired, and drops the copies 24px offset on the active tab. **A paste lands where the person is looking**: when the copies' usual spot would put their centre outside the view (copied on one tab and pasted on another, or copied on the first slide of a deck and pasted while on the twelfth), they land centred in the middle of the view instead, on whole pixels (`pasteTranslation` in `apps/live/lib/paste-placement.ts`). A paste at the pointer is unaffected. `⌘X` is the same copy followed by a delete. So a selection crosses a browser tab, a second window, and a reload: copy from one design, paste into another.
+`⌘C` puts the selection on the **OS clipboard**, serialised (`apps/live/lib/clipboard-payload.ts`); `⌘V` reads it back, re-mints it through `duplicateElements` so ids are remapped and pinned arrows re-wired, and drops the copies 24px offset on the active tab. **A paste lands where the person is looking**: when the copies' usual spot would put their centre outside the view (copied on one tab and pasted on another, or copied on the first slide of a deck and pasted while on the twelfth), they land centred in the middle of the view instead, on whole pixels (`pasteTranslation` in `../packages/workbench/src/lib/paste-placement.ts`). A paste at the pointer is unaffected. `⌘X` is the same copy followed by a delete. So a selection crosses a browser tab, a second window, and a reload: copy from one design, paste into another.
 
 **A link between two copied elements joins the copies.** An element link (an element's own, an arrow's or a table
 cell's) whose target was copied too points at the target's copy, on the tab the copies land on. A link to anything
