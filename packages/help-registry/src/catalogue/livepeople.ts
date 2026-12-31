@@ -267,6 +267,18 @@ export const articles: Article[] = [
     apps: ['livepeople'],
   },
   {
+    slug: 'person-snapshots',
+    title: 'Snapshots of a Person',
+    description:
+      'Save a person’s whole file before a big change, and put it all back in one step if you need to.',
+    keywords:
+      'snapshot save point restore revert undo backup version history rollback go back earlier deleted record',
+    category: 'People',
+    categorySlug: 'people',
+    group: 'The File',
+    apps: ['livepeople'],
+  },
+  {
     slug: 'people-limits',
     title: 'Free and Pro Limits',
     description:

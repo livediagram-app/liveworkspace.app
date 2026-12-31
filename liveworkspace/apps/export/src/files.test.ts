@@ -149,7 +149,9 @@ describe('readme', () => {
     expect(text).toContain(
       'livediagram/, liveplanner/, livedocuments/, livedesign/, livehuddle/, liveknowledge/, livesites/, livepeople/',
     );
-    expect(text).toContain('.livedesign, .livehuddle, .liveknowledge or .livesites file');
+    expect(text).toContain(
+      '.livedesign, .livehuddle, .liveknowledge, .livesites or .livepeople file',
+    );
     expect(text).toContain('2026-11-01: 2 items, 1 comment and 1 image.');
     expect(text).toContain('profile.json');
     expect(text).toContain('Import as a copy');

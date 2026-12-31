@@ -12,6 +12,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'person-files': '#0284c7',
   'person-style': '#ea580c',
   'export-and-import-a-person': '#0f766e',
+  'person-snapshots': '#475569',
   'people-limits': '#7c3aed',
   // ---- Catchups ----
   'log-a-catchup': '#b58900',

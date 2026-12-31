@@ -1,0 +1,40 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Snapshots of a Person',
+  description:
+    'Save a person’s whole file in livepeople before a big change, and put it all back in one step if you need to.',
+  path: '/help/people/person-snapshots/',
+});
+
+<ArticleLayout path="people/person-snapshots" title="Snapshots of a Person" description="Save a person's whole file before a big change, and put it all back in one step if you need to." categoryTitle="People" categorySlug="people">
+
+A snapshot keeps a person's whole file as it is right now: their details, every record, reminders, reviews and connected files. Take one before a big change, such as letting an assistant write up a month of notes.
+
+## Take One
+
+<Step n={1}>
+  Press the button with three dots in the banner and choose **Snapshots**.
+</Step>
+<Step n={2}>
+  Press **Take Snapshot**. Give it a name if you like, such as "Before the review".
+</Step>
+
+The latest five are kept. With subscriptions on, Free keeps each for 7 days, and Pro keeps the latest 50 with no time limit. livepeople takes none on its own, unless an [automation](/help/tools/people-automations/) you set up does.
+
+## Go Back to One
+
+Press **Revert** on a snapshot and confirm. Everything goes back to how it was: records added since are removed, and records deleted since come back. The person's name and who can open their file stay as they are.
+
+First, livepeople takes a snapshot of the file as it is now, marked **Before revert**. If you change your mind, revert to that one.
+
+## What You Deleted Is Still in It
+
+A record you delete stays in any snapshot taken before you deleted it. If something must be gone for good, delete those snapshots too. Moving a person to the Trash and deleting them for good removes their snapshots with them.
+
+## Who Can Use Them
+
+The Owner and Editors. Participants and Viewers don't see snapshots, and neither do [assistants or scripts](/help/developers/people-assistants/). A person kept [Offline](/help/privacy-and-security/offline-mode/) has none: [export a file](/help/people/export-and-import-a-person/) instead.
+
+</ArticleLayout>

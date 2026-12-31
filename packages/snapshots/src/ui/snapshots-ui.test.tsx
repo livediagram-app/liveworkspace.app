@@ -653,6 +653,12 @@ describe('useSnapshots', () => {
       fireEvent.click(screen.getAllByRole('link', { name: /snapshots/i }).at(-1)!);
       expect(track.mock.calls).toEqual([['UI', 'Opened', 'snapshots']]);
     });
+
+    it('leads a person to livepeople’s own article', () => {
+      render(<SnapshotsHelp noun="person" />);
+      const link = screen.getAllByRole('link', { name: /snapshots/i }).at(-1)!;
+      expect(link.getAttribute('href')).toBe('/help/people/person-snapshots/');
+    });
   });
 });
 

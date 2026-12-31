@@ -82,10 +82,11 @@ function TakeSnapshotForm({
 
 // The Snapshots dialog's and the Take a Snapshot form's Help, in their headers' Help and close pill: the one article on
 // snapshots, which every app's help centre holds at the same path, so no host passes it.
-export function SnapshotsHelp() {
+/** livepeople's help has a page of its own: a person has no tabs or History, and a deleted record stays in one. */
+export function SnapshotsHelp({ noun }: { noun?: string }) {
   return (
     <HeaderHelpLink
-      href="/help/collaboration/snapshots/"
+      href={noun === 'person' ? '/help/people/person-snapshots/' : '/help/collaboration/snapshots/'}
       title="Learn about snapshots"
       description="Taking one before a big change, what is kept, and reverting."
     />
@@ -134,7 +135,7 @@ export function SnapshotListFailed({ state }: { state: SnapshotsState }) {
 
 /** The Snapshot button (snapshots.md "In History"): Take a Snapshot is not always on show; the button opens its form
  *  beside the list as a popover (a drawer from the bottom on a phone), which closes once the snapshot is taken. */
-export function SnapshotButton({ state }: { state: SnapshotsState }) {
+export function SnapshotButton({ state, noun }: { state: SnapshotsState; noun?: string }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const titleId = useId();
   const close = () => setAnchor(null);
@@ -167,7 +168,7 @@ export function SnapshotButton({ state }: { state: SnapshotsState }) {
           art={historyHeroArt}
           titleId={titleId}
           title="Take a Snapshot"
-          help={<SnapshotsHelp />}
+          help={<SnapshotsHelp noun={noun} />}
           onClose={close}
         />
         <TakeSnapshotForm state={state} className="px-5 py-4" onTaken={close} />

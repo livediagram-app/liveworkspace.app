@@ -80,6 +80,12 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
   ),
   'person-style': lucide(lucidePalette),
   'export-and-import-a-person': lucide(lucideDownload),
+  // A camera: the file as it stands.
+  'person-snapshots': (
+    <Glyph>
+      <path d="M4 8h3.5L9.5 5h5l2 3H20v11H4zM12 16.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" />
+    </Glyph>
+  ),
   // A dial: what each plan allows.
   'people-limits': (
     <Glyph>
