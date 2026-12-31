@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS documents (
   reason      TEXT    NULL,
   pull        INTEGER NULL,
   pull_seen   TEXT    NULL,
+  space       TEXT    NULL,
   PRIMARY KEY (repo_id, document_id)
 );
 CREATE TABLE IF NOT EXISTS files (
@@ -86,6 +87,8 @@ export type DocumentRow = {
   pull: number | null;
   // The pull request as last acted on, so an unchanged one asks nothing more.
   pullSeen: string | null;
+  // The space that needs Pro (`p:<id>` or `t:<id>`), while the reason is `needs_pro`.
+  space: string | null;
 };
 
 export type ConnectionRow = { personId: string; name: string; connectedAt: number };
@@ -119,6 +122,7 @@ const documentOf = (r: Raw): DocumentRow => ({
   reason: r.reason as GithubNotKeptReason | null,
   pull: typeof r.pull === 'number' ? r.pull : null,
   pullSeen: str(r.pull_seen),
+  space: str(r.space),
 });
 
 export class InstallationStore {
@@ -132,6 +136,10 @@ export class InstallationStore {
   private rows(query: string, ...bindings: unknown[]): Raw[] {
     if (!this.ready) {
       this.sql.exec(SCHEMA);
+      // An object made before diagrams kept in GitHub were Pro's.
+      const have = this.sql.exec('PRAGMA table_info(documents)').toArray();
+      if (!have.some((c) => c.name === 'space'))
+        this.sql.exec('ALTER TABLE documents ADD COLUMN space TEXT NULL');
       this.ready = true;
     }
     return this.sql.exec(query, ...bindings).toArray();
@@ -272,8 +280,8 @@ export class InstallationStore {
   saveDocument(repoId: number, d: DocumentRow): void {
     this.rows(
       `INSERT OR REPLACE INTO documents
-         (repo_id, document_id, path, person_id, name, state, reason, pull, pull_seen)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         (repo_id, document_id, path, person_id, name, state, reason, pull, pull_seen, space)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       repoId,
       d.documentId,
       d.path,
@@ -283,6 +291,7 @@ export class InstallationStore {
       d.reason,
       d.pull,
       d.pullSeen,
+      d.space,
     );
   }
 

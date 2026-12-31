@@ -39,6 +39,7 @@ describe('the pricing cards’ lists', () => {
       'Custom domains for your sites',
       'Plan dates in your own calendar',
       'Google Drive sync',
+      'Diagrams kept in GitHub',
       'Members in a space',
       'Emails to a board',
       'Version history',

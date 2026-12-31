@@ -587,6 +587,31 @@ const driveSyncArt = (
   </Art>
 );
 
+/** Diagrams Kept in GitHub: a locked diagram, and the branch its change goes through. */
+const githubDiagramsArt = (
+  <Art label="A locked diagram whose change goes in as a pull request">
+    <rect x="28" y="22" width="96" height="76" rx="8" className={CARD} strokeWidth={1.5} />
+    <rect x="40" y="36" width="30" height="16" rx="4" className={BRAND} />
+    <rect x="82" y="36" width="30" height="16" rx="4" className={SOFT} />
+    <rect x="61" y="70" width="30" height="16" rx="4" className={SOFT} />
+    <Arrow x1={136} x2={168} y={60} />
+    <g className={FLOAT} style={FLOAT_STYLE}>
+      <g className={STROKE_BRAND} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M190 38 V82" />
+        <path d="M222 82 V60 a10 10 0 0 0 -10 -10 H204" />
+        <path d="M210 44 l-6 6 6 6" />
+      </g>
+      {[
+        [190, 32],
+        [190, 88],
+        [222, 88],
+      ].map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="6" className={CARD} strokeWidth={2} />
+      ))}
+    </g>
+  </Art>
+);
+
 /** Custom Domains: a site answering at an address of its own, with its padlock. */
 const customDomainsArt = (
   <Art label="A site answering at a domain of its own">
@@ -624,6 +649,7 @@ const LIMIT_ART: Record<LimitKey, ReactNode> = {
   calendarFeeds: calendarFeedArt,
   customDomains: customDomainsArt,
   driveSync: driveSyncArt,
+  githubDiagrams: githubDiagramsArt,
   readerInsights: readerInsightsArt,
   aiCreditsPerMonth: aiCreditsArt,
   ownAiKey: ownAiKeyArt,

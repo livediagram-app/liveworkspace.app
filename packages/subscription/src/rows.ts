@@ -270,6 +270,18 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     unit: 'included',
   },
   {
+    key: 'githubDiagrams',
+    label: 'Diagrams Kept in GitHub',
+    group: 'Storage and History',
+    apps: ['livediagram'],
+    info: [
+      'A repository keeps a diagram, which locks here.',
+      'Every change goes in as a pull request.',
+      'On Free they unlock and stay. Nothing is deleted.',
+    ],
+    unit: 'included',
+  },
+  {
     key: 'walkthroughMaxMs',
     label: 'Walkthrough Length',
     group: 'Recording and Calls',

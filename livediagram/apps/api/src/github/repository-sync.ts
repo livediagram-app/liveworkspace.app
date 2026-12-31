@@ -39,8 +39,8 @@ const FILES = new Set(['100644', '100755']);
 
 /** A read that failed: nothing it would have decided is decided. */
 export class SyncFailure extends Error {
-  readonly why: GithubFailure | 'index';
-  constructor(why: GithubFailure | 'index') {
+  readonly why: GithubFailure | 'index' | 'subscription';
+  constructor(why: GithubFailure | 'index' | 'subscription') {
     super(`repository not read: ${why}`);
     this.name = 'SyncFailure';
     this.why = why;
@@ -175,16 +175,22 @@ export async function syncRepository(
       const paths = byDocument.get(documentId) ?? [];
       const known = before?.path && byPath.has(before.path) ? before.path : null;
       const path = paths[0] ?? known ?? before?.path ?? '';
-      const not = (reason: GithubNotKeptReason, personId: string | null = null) =>
+      const not = async (
+        reason: GithubNotKeptReason,
+        personId: string | null = null,
+        space: string | null = null,
+      ) =>
         store.saveDocument(repo.id, {
           documentId,
           path,
           personId,
-          name: null,
+          // Only for the person it belongs to: nobody else's page names it.
+          name: personId ? await deps.access(personId).nameOf(documentId) : null,
           state: null,
           reason,
           pull: null,
           pullSeen: null,
+          space,
         });
 
       const who = await keeperOf(deps, repo.id, documentId, before?.personId ?? null, {
@@ -198,11 +204,18 @@ export async function syncRepository(
       if (who === 'trashed') continue;
       if (who === 'no_access') {
         if (before && before.state !== null) await deps.room(documentId).githubRelease(repo.id);
-        not('no_access');
+        await not('no_access');
+        continue;
+      }
+      const included = await deps.access(who.personId).included(documentId);
+      if (included === null) throw new SyncFailure('subscription');
+      if (!included.yes) {
+        if (before && before.state !== null) await deps.room(documentId).githubRelease(repo.id);
+        await not('needs_pro', who.personId, included.space);
         continue;
       }
       if (paths.length === 0 && (before === null || before.state === null)) {
-        not(broken ? 'file_problem' : 'no_file', who.personId);
+        await not(broken ? 'file_problem' : 'no_file', who.personId);
         continue;
       }
 
@@ -223,7 +236,7 @@ export async function syncRepository(
       };
       const answer = await tell(deps, repo, documentId, facts, texts);
       if (answer.status === 'refused') {
-        not(answer.reason, who.personId);
+        await not(answer.reason, who.personId);
         continue;
       }
       if (answer.status === 'busy') {
@@ -246,6 +259,7 @@ export async function syncRepository(
           pull && answer.pull === pull.number && answer.pullHead === pull.head
             ? seenOf(pull)
             : null,
+        space: null,
       });
     } catch (err) {
       // One diagram's trouble never stops the others; the pass as a whole is tried again.

@@ -206,7 +206,7 @@ const LIST: Alternative[] = [
       {
         heading: 'Almost every feature on the free plan',
         paragraphs: [
-          "Miro's free tier is real, but it's the top of a pricing funnel: board limits and gated features exist to move teams onto paid seats. livediagram caps no boards. The hosted version at livediagram.app is free to start, almost every feature works on the free plan, and Pro adds Google Drive sync and raises a few limits.",
+          "Miro's free tier is real, but it's the top of a pricing funnel: board limits and gated features exist to move teams onto paid seats. livediagram caps no boards. The hosted version at livediagram.app is free to start, almost every feature works on the free plan, and Pro adds Google Drive sync and diagrams kept in GitHub, and raises a few limits.",
           'That includes the meeting basics: Miro keeps its timer and voting for paid plans and caps Talktrack recordings on its free plan, while in livediagram the timer, dot votes and polls come with Workshop mode, and walkthroughs come with every canvas.',
           'The whole codebase is MIT-licensed and public, so anyone can read exactly how it works.',
         ],
@@ -229,7 +229,7 @@ const LIST: Alternative[] = [
     faqs: [
       {
         q: 'Is livediagram really free?',
-        a: 'Yes. Almost every feature works on the free plan at livediagram.app, with no trial and no card, and Pro adds Google Drive sync and raises a few limits. The code is MIT-licensed and public.',
+        a: 'Yes. Almost every feature works on the free plan at livediagram.app, with no trial and no card, and Pro adds Google Drive sync and diagrams kept in GitHub, and raises a few limits. The code is MIT-licensed and public.',
       },
       {
         q: 'Do my teammates need an account to edit with me?',

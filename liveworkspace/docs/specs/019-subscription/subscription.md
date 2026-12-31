@@ -8,7 +8,7 @@ liveworkspace's hosted service has two tiers, **Free** and **Pro**, and **every 
 Work Tracker 2069). Everything a person makes lives in a space: **My Work**, the space each account has from sign-up,
 and every space they make or join. A tier sets the limits of a handful of features across the apps, and how many people
 a space holds. Almost everything works on Free, with smaller limits; a few features are Pro's alone (Publish to the
-Web, Public Roadmaps, Subscribe to Calendar, Custom Domains and Google Drive Sync: "Pro's features" below).
+Web, Public Roadmaps, Subscribe to Calendar, Custom Domains, Google Drive Sync and Diagrams Kept in GitHub: "Pro's features" below).
 
 - **Free** holds up to **5 members**. **Pro** is **£6 a member a month**, with no minimum and no most.
 - **Each space pays for its own members.** Someone in two Pro spaces is paid for in both, unless an
@@ -127,6 +127,7 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
 | Subscribe to Calendar              | included           | not included | included               |
 | Reader Insights                    | 180 days           | last 7 days  | 180 days               |
 | Google Drive Sync                  | included           | not included | included               |
+| Diagrams Kept in GitHub            | included           | not included | included               |
 | Custom Domains                     | included           | not included | included               |
 | AI Credits, a month                | not counted        | 50           | 300 a member, pooled   |
 | Image Storage                      | 1 GiB              | 500 MB       | 5 GB a member, pooled  |
@@ -200,6 +201,11 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
   connecting is refused on Free, and a sync connected before is **paused** while its space is on Free: nothing more is
   written to Drive, nothing in the folder is deleted or binned, the connection and folder are kept, and it catches up as
   soon as the space has Pro. A My Work that was syncing on Free before this pauses the same way and says why.
+- **Diagrams Kept in GitHub are Pro's** (Thomas, 2026-12-31): a repository in charge of a livediagram diagram, which then
+  locks and changes by pull request ([github-diagrams.md](../../../../livediagram/docs/specs/027-repositories/github-diagrams.md#pro)),
+  is `githubDiagrams` in the limits, a yes or no as Google Drive Sync is. It follows the diagram's owner (its space's tier),
+  never who connected GitHub. A diagram in a Free space doesn't lock, and one that was locked unlocks and stays as it is when
+  its space moves to Free: the connection is kept, and it locks again once the space has Pro. A service that can't say changes nothing.
 - **Custom Domains are Pro's** (livesites, build plan step 10): a published site served at the owner's own domain
   (Cloudflare for SaaS custom hostnames) is `customDomains` in the limits, a yes or no as Subscribe to Calendar is:
   Free has none, Pro has them. It follows the site's owner (its space's tier),
@@ -208,7 +214,7 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
   The free `<name>.livesites.app` address is every tier's. With Pro off a deployment that has custom domains set up has
   them for every site ([custom-domains.md](../../../../livesites/docs/specs/040-publishing/custom-domains.md)).
 - **Pro's features**, the ones Free has none of: Public Roadmaps, Public Knowledgebases (Publish to the Web),
-  Subscribe to Calendar, Custom Domains and Google Drive Sync. Everything else works on every tier, with the limits
+  Subscribe to Calendar, Custom Domains, Google Drive Sync and Diagrams Kept in GitHub. Everything else works on every tier, with the limits
   above (Reader Insights with its last 7 days).
 - **With Pro on, AI credits are the limit people meet** (Work Tracker 1588): a built-in AI operation that spends
   credits meets its month's credits first, never a fixed daily cap. Its daily caps become abuse ceilings, set so a
@@ -769,7 +775,7 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   links show no cards until Pro is back, nothing deleted; Work Tracker 1666), Reader Insights (Lower Limit: readers
   from the last 7 days, what was recorded on Pro kept to its 180 days; Work Tracker 1971) and Google
   Drive Sync (Paused: nothing more is copied to the space's Drive folder until Pro is back, nothing in it deleted; Work
-  Tracker 1973). Go Pro Again opens the upgrade dialog;
+  Tracker 1973), and Diagrams Kept in GitHub (Paused: they unlock and stay, nothing deleted, and lock again with Pro). Go Pro Again opens the upgrade dialog;
   Dismiss ends it for good. The service says it: the summary of an owner whose paid tier ended in the last 30 days
   carries when it ended (`endedAt`) and the tier it was, from the subscription's own row, so every browser says the
   same and nothing is kept in a browser. Dismiss is kept on that row, for that ending: another browser says nothing

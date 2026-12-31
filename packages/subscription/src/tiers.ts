@@ -55,6 +55,10 @@ export type Limits = {
    *  Pro only (Work Tracker 1973 for a team's, 2069 for every space): on Free it can't be connected, and one made before
    *  pauses with nothing in Drive deleted. */
   driveSync: boolean;
+  /** Whether a repository may be in charge of the owner's diagrams, which lock and change by pull request (livediagram/
+   *  docs/specs/027-repositories/github-diagrams.md "Pro"). Pro only (Thomas, 2026-12-31): on Free none lock, and one
+   *  locked before unlocks and stays as it is. */
+  githubDiagrams: boolean;
   /** Whether livedocuments records who opened the owner's shared documents and how far they read (Reader Insights).
    *  Every tier records and shows the last 7 days; this is its longer history, 30 days, all time and 180 days kept: Pro
    *  only (Thomas, 2026-12-18, Work Tracker 1933; 2026-12-19, Work Tracker 1971). Free keeps an open 7 days. */
@@ -90,6 +94,7 @@ const FREE: Limits = {
   calendarFeeds: false,
   customDomains: false,
   driveSync: false,
+  githubDiagrams: false,
   readerInsights: false,
   aiCreditsPerMonth: 50,
   imageStorageBytes: 500 * MB,
@@ -114,6 +119,7 @@ const PRO: Limits = {
   calendarFeeds: true,
   customDomains: true,
   driveSync: true,
+  githubDiagrams: true,
   readerInsights: true,
   aiCreditsPerMonth: 300,
   imageStorageBytes: 5 * GB,

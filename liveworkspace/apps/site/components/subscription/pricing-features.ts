@@ -68,6 +68,7 @@ export const PRO_FEATURES: readonly PricingFeatureGroup[] = [
       named('customDomains', 'Custom domains for your sites'),
       named('calendarFeeds', 'Plan dates in your own calendar'),
       named('driveSync', 'Google Drive sync'),
+      named('githubDiagrams', 'Diagrams kept in GitHub'),
     ],
   },
   {

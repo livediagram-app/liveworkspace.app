@@ -38,6 +38,8 @@ export const SYNC_RETRY_MS = 30_000;
 export const SYNC_RETRY_MAX_MS = 60 * 60 * 1000;
 /** A sync asked again soon: GitHub still working out a merge, or a diagram whose pull request is being made. */
 export const SYNC_SOON_MS = 5_000;
+/** How often a look at the GitHub page may ask again whether a diagram's space has Pro. */
+export const TIER_RECHECK_MS = 60_000;
 /** How many times "soon" is asked before the answer in hand is taken. */
 export const SYNC_SOON_TRIES = 3;
 /** How many trips to GitHub one person may have open at once; the oldest goes. */

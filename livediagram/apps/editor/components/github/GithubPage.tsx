@@ -13,6 +13,9 @@ import {
   IconSlot,
   lucideGlyph,
 } from '@liveworkspace/ui';
+import { ProBadge } from '@liveworkspace/subscription-ui';
+import { proOn } from '@liveworkspace/subscription-ui/flag';
+import { TierOfferButton, useItemTier } from '@liveworkspace/subscription-ui/item-tier';
 import { Callout } from '@liveworkspace/ui/callout';
 import { relativeSince } from '@liveworkspace/ui/relative-time';
 import { useToast } from '@liveworkspace/ui/toast';
@@ -36,6 +39,9 @@ const WarnIcon = /* @__PURE__ */ lucideGlyph(lucideTriangleAlert, 12);
 
 /** How often the page looks again while a repository is still being read for the first time. */
 export const GITHUB_WAITING_MS = 2_000;
+
+/** When the page looks once more at a diagram that needs Pro: its space may have just been upgraded. */
+export const GITHUB_TIER_MS = 4_000;
 
 const FACTS = [
   'Writes files and opens pull requests, nothing else.',
@@ -85,6 +91,15 @@ export function GithubPage({
     const timer = setInterval(() => void load(), GITHUB_WAITING_MS);
     return () => clearInterval(timer);
   }, [waiting, load]);
+
+  const needsPro = !!account?.connections.some((c) =>
+    c.repositories.some((r) => r.diagrams.some((d) => d.reason === 'needs_pro')),
+  );
+  useEffect(() => {
+    if (!needsPro) return;
+    const timer = setTimeout(() => void load(), GITHUB_TIER_MS);
+    return () => clearTimeout(timer);
+  }, [needsPro, load]);
 
   const connect = async () => {
     setBusy('connect');
@@ -162,6 +177,12 @@ export function GithubPage({
             </li>
           ))}
         </ul>
+        {proOn() ? (
+          <p className="mt-3 flex items-center gap-2 px-3 text-[13px] leading-5 text-slate-600 dark:text-slate-300">
+            <ProBadge form="outline" size="sm" tooltip={false} />
+            For diagrams in a space with Pro.
+          </p>
+        ) : null}
         <div className="mt-5 flex flex-wrap justify-center gap-2 phone:flex-col">
           <Button
             className="pointer-coarse:min-h-11"
@@ -319,6 +340,16 @@ function StatePill({ diagram }: { diagram: GithubRepositoryView['diagrams'][numb
   );
 }
 
+// Upgrade to Pro for the space the diagram is in, or Ask an Admin for a team's member: never My Work's by default.
+function SpaceOffer({ space }: { space: string | undefined }) {
+  const tier = useItemTier(space);
+  return (
+    <div className="mt-2.5 empty:hidden">
+      <TierOfferButton tier={tier} limitKey="githubDiagrams" size="sm" />
+    </div>
+  );
+}
+
 function Repository({
   web,
   repository,
@@ -368,13 +399,13 @@ function Repository({
               key={d.id ?? `hidden-${i}`}
               className="flex min-h-10 items-center gap-2.5 border-t border-slate-200 py-1 pl-3.5 pr-3 text-[13px] dark:border-slate-700"
             >
-              {d.id && d.name ? (
+              {d.id ? (
                 <a
                   href={`/document/${encodeURIComponent(d.id)}`}
                   onClick={onLeave}
                   className="min-w-0 flex-1 truncate font-medium text-slate-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand-600 dark:text-slate-200"
                 >
-                  {d.name}
+                  {d.name ?? 'One of your diagrams'}
                 </a>
               ) : (
                 <span className="min-w-0 flex-1 truncate text-slate-600 dark:text-slate-400">
@@ -395,6 +426,9 @@ function Repository({
               </span>
             ))}
           </Callout>
+          {reasons.includes('needs_pro') ? (
+            <SpaceOffer space={left.find((d) => d.space)?.space} />
+          ) : null}
         </div>
       ) : null}
     </div>
