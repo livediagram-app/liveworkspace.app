@@ -6,6 +6,7 @@
 
 import { answerTabDelta } from '@liveworkspace/api-kit/tab-delta-door';
 import { applyElementOps, type Element, type ElementOp } from '@liveknowledge/document';
+import { elementsForReader } from '../comments';
 import { getTab } from '../db';
 import { badRequest, json } from '../responses';
 import type { TabSaveDocument } from '../db/tab-save-document';
@@ -21,14 +22,20 @@ export async function handleTabDelta(
 ): Promise<Response> {
   const read = await readBody(ctx);
   if (read instanceof Response) return read;
+  const seen = (elements: Element[]) => elementsForReader(elements, owner, saving.ownerId);
   return answerTabDelta({
     body: read,
     idKey: 'documentId',
     itemId: saving.id,
     tabId,
     readStored: () => getTab(ctx.env, saving.id, tabId),
-    apply: (elements: Element[], ops) => applyElementOps(elements, ops as ElementOp[]),
-    write: (tab, stored) => writeTabSave(ctx, saving, tabId, owner, tab, { stored }),
+    // The editor's ops are over the copy it was handed, so they are proved over that copy: the stored one as this saver
+    // reads it. `write` still gets the stored tab itself, whose comment authors it puts back.
+    apply: (elements: Element[], ops) => applyElementOps(seen(elements), ops as ElementOp[]),
+    write: async (tab, stored) => {
+      const saved = await writeTabSave(ctx, saving, tabId, owner, tab, { stored });
+      return saved instanceof Response ? saved : { ...saved, elements: seen(saved.elements) };
+    },
     badRequest,
     json,
   });
