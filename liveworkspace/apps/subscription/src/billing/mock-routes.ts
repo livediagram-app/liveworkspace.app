@@ -23,6 +23,7 @@ import { networkKey, withinBudget } from '../rate';
 import { spaceMembers } from '../seats';
 import { spaceOfOwner } from '../spaces';
 import { afterPayerChanged } from '../organisations';
+import { payersMayHaveLeft } from '../payers/leaving';
 import { firstChargeAt, mayAddCard } from '../payers/rules';
 import { notePayerStatement, payerOf, replacedStatement } from '../payers/store';
 import { portalRefusal, teamBillingRefusal } from '../team-billing';
@@ -76,13 +77,15 @@ async function actOnCheckout(
     // Back without the paid marker, as Stripe's cancel_url is: no "subscribed" notice for nothing bought.
     return json({ url: cancelUrl(session.return_to) } satisfies RedirectResponse);
   }
+  const held = await readSubscription(db, session.owner);
+  const took = held && isLive(held, now) ? held : null;
+  // Someone's card pays already: said of a link closed as theirs was opened too, which is why it closed.
+  const paid = took && !mayAddCard(took, await payerOf(db, took), session.created_by, now);
+  if (session.expires_at <= now) return paid ? refusal('already_subscribed') : notFound();
   // The link was made by an admin of the team then: paying needs them to be one still.
   const demoted = await teamBillingRefusal(env, session.owner, session.created_by, now);
   if (demoted) return demoted;
-  const held = await readSubscription(db, session.owner);
-  const took = held && isLive(held, now) ? held : null;
-  if (took && !mayAddCard(took, await payerOf(db, took), session.created_by, now))
-    return refusal('already_subscribed');
+  if (paid) return refusal('already_subscribed');
   // Taking over from someone's paid month: this one's first renewal is the day that ends, and nothing is paid till then.
   const starts = took ? firstChargeAt(took, now) : null;
   const row: SubscriptionRow = {
@@ -111,7 +114,13 @@ async function actOnCheckout(
     writeSubscriptionStatement(db, row, held),
     notePayerStatement(
       db,
-      { ...by, owner: session.owner, account: session.created_by, customer: null },
+      {
+        ...by,
+        owner: session.owner,
+        account: session.created_by,
+        customer: null,
+        since: session.created_at,
+      },
       now,
     ),
     ...(took ? [replacedStatement(db, took, by, now, true)] : []),
@@ -121,6 +130,8 @@ async function actOnCheckout(
   if (written?.meta.changes !== 1) return refusal('already_subscribed');
   // An organisation's teams are Pro from this moment (organisations.ts).
   await afterPayerChanged(env, session.owner, now);
+  // Whoever paid may have left while it was open.
+  await payersMayHaveLeft(env, [session.owner], now);
   return json(back);
 }
 
@@ -208,12 +219,12 @@ export async function handleMock(request: Request, env: Env, path: string): Prom
   const now = Date.now();
   const db = env.SUBSCRIPTION_DB;
   if (kind === 'checkout') {
-    const session = await readMockCheckout(db, id, now);
+    const session = await readMockCheckout(db, id);
     if (!session) return notFound();
+    if (request.method === 'POST') return actOnCheckout(request, env, session, now);
+    if (session.expires_at <= now) return notFound();
     const held = await readSubscription(db, session.owner);
-    return request.method === 'GET'
-      ? json(checkoutView(session, held && isLive(held, now) ? firstChargeAt(held, now) : null))
-      : actOnCheckout(request, env, session, now);
+    return json(checkoutView(session, held && isLive(held, now) ? firstChargeAt(held, now) : null));
   }
   const session = await readMockPortal(db, id, now);
   if (!session) return notFound();

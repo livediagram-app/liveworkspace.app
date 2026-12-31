@@ -137,12 +137,16 @@ async function garden(): Promise<{ id: string; organisationId: string }> {
   people.length = 0;
   return team;
 }
-const standing = async (...payers: [string, string][]) =>
+/** When whoever is asked about began to pay: before anything here happened, unless told otherwise. */
+const LONG_AGO = 1;
+const stands = async (...payers: [string, string, (number | null)?][]) =>
   (
     await service('payers/standing', {
-      payers: payers.map(([owner, account]) => ({ owner, account })),
+      payers: payers.map(([owner, account, since = LONG_AGO]) => ({ owner, account, since })),
     })
-  ).body.payers;
+  ).body as { payers: string[]; recorded: boolean[] };
+const standing = async (...payers: [string, string, (number | null)?][]) =>
+  (await stands(...payers)).payers;
 
 describe('how a payer stands', () => {
   it('is admin, member or gone of a space, in the order asked', async () => {
@@ -153,16 +157,109 @@ describe('how a payer stands', () => {
       'admin',
       'gone',
     ]);
-    await as('ada', 'DELETE', `/teams/${id}/members/${await memberId(id, 'bea')}`);
-    expect(await standing([t, 'user_bea'])).toEqual(['gone']);
-    // Its organisation's admin runs it without being in it.
-    sql.prepare('INSERT INTO organisation_admin VALUES (?, ?, 1)').run(organisationId, 'user_bea');
-    expect(await standing([t, 'user_bea'], [`o:${organisationId}`, 'user_bea'])).toEqual([
+    // In it as a member, and its organisation's admin: they run it.
+    sql.prepare('INSERT INTO organisation_admin VALUES (?, ?, 1)').run(organisationId, 'user_cy');
+    expect(await standing([t, 'user_cy'], [`o:${organisationId}`, 'user_cy'])).toEqual([
       'admin',
       'admin',
     ]);
+    sql.prepare('DELETE FROM organisation_admin WHERE userId = ?').run('user_cy');
     // An organisation has no members of its own.
     expect(await standing([`o:${organisationId}`, 'user_cy'])).toEqual(['gone']);
+  });
+
+  // subscription.md "Whose card pays": every row of its table for someone who isn't in the space.
+  describe.each([
+    ['its organisation’s admin', true],
+    ['not its organisation’s admin', false],
+  ])('for someone out of the space, %s', (_, runs) => {
+    const AT = Date.UTC(2027, 0, 10);
+    let t: string;
+    let team: { id: string; organisationId: string };
+    beforeEach(async () => {
+      team = await garden();
+      t = `t:${team.id}`;
+      if (runs)
+        sql
+          .prepare('INSERT INTO organisation_admin VALUES (?, ?, 1)')
+          .run(team.organisationId, 'user_bea');
+    });
+    const outAt = async (at: number) => {
+      vi.useFakeTimers({ now: at, toFake: ['Date'] });
+      await as('ada', 'DELETE', `/teams/${team.id}/members/${await memberId(team.id, 'bea')}`);
+      vi.useRealTimers();
+    };
+    const comes = async (accepts: boolean) => {
+      const { body } = await as('ada', 'POST', `/teams/${team.id}/members`, {
+        email: PEOPLE.bea.email,
+      });
+      if (accepts) await as('bea', 'POST', `/invitations/${body.id}/accept`);
+    };
+
+    it('who left at or after their payment began: gone, and on record', async () => {
+      await outAt(AT);
+      expect(await stands([t, 'user_bea', AT - 1], [t, 'user_bea', AT])).toEqual({
+        payers: ['gone', 'gone'],
+        recorded: [true, true],
+      });
+    });
+
+    it('who had left before, never joined or whose start isn’t known: only that admin goes on', async () => {
+      await outAt(AT);
+      const said = runs ? 'admin' : 'gone';
+      expect(await standing([t, 'user_bea', AT + 1], [t, 'user_bea', null])).toEqual([said, said]);
+      sql.prepare('DELETE FROM team_member WHERE userId = ?').run('user_bea');
+      expect(await stands([t, 'user_bea', AT])).toEqual({ payers: [said], recorded: [false] });
+    });
+
+    it('who is invited again: still gone, and here once they accept', async () => {
+      await outAt(AT);
+      await comes(false);
+      expect(await standing([t, 'user_bea', AT - 1])).toEqual(['gone']);
+      sql.prepare(`DELETE FROM team_member WHERE status = 'invited'`).run();
+      await comes(true);
+      expect(await standing([t, 'user_bea', AT - 1])).toEqual([runs ? 'admin' : 'member']);
+    });
+
+    it('who was in it more than once: by when they last left', async () => {
+      await outAt(AT);
+      await comes(true);
+      await outAt(AT + 5);
+      expect(await standing([t, 'user_bea', AT + 3])).toEqual(['gone']);
+      expect(await standing([t, 'user_bea', AT + 6])).toEqual([runs ? 'admin' : 'gone']);
+    });
+
+    it('who only had an invitation withdrawn: never in it, so not by when that was', async () => {
+      sql.prepare('DELETE FROM team_member WHERE userId = ?').run('user_bea');
+      await comes(false);
+      const { id } = sql.prepare(`SELECT id FROM team_member WHERE status = 'invited'`).get()!;
+      await as('ada', 'DELETE', `/teams/${team.id}/members/${id}`);
+      expect(await stands([t, 'user_bea'])).toEqual({
+        payers: [runs ? 'admin' : 'gone'],
+        recorded: [false],
+      });
+    });
+  });
+
+  it('says whether the leaving is on record: a closed account’s is, one it finds nothing of is not', async () => {
+    const { id, organisationId } = await garden();
+    const t = `t:${id}`;
+    await storeDeletionCode(env.AUTH_DB, 'user_bea', '123456');
+    expect((await as('bea', 'POST', '/close', { code: '123456' })).status).toBe(200);
+    expect(
+      await stands(
+        [t, 'user_bea'],
+        [t, 'user_bea', Date.now() + 60_000],
+        [`o:${organisationId}`, 'user_bea'],
+        [t, 'user_ada'],
+      ),
+    ).toEqual({ payers: ['gone', 'gone', 'gone', 'admin'], recorded: [true, false, false, false] });
+    // A database that had lost its people, not deleted them: their places are as they were.
+    sql.exec('PRAGMA foreign_keys = OFF');
+    sql.prepare('DELETE FROM "user" WHERE id = ?').run('user_cy');
+    expect((await stands([t, 'user_cy'])).payers).toEqual(['gone']);
+    sql.prepare(`DELETE FROM team_member WHERE email = 'Deleted account'`).run();
+    expect((await stands([t, 'user_cy'])).recorded).toEqual([false]);
   });
 
   it('is unknown where this database can’t say', async () => {
@@ -177,7 +274,20 @@ describe('how a payer stands', () => {
   it('refuses what it can’t read', async () => {
     expect((await service('payers/standing', {})).status).toBe(400);
     expect((await service('payers/standing', { payers: [{ owner: 't:a' }] })).status).toBe(400);
-    const many = Array.from({ length: 101 }, () => ({ owner: 't:a', account: 'user_ada' }));
+    // Since when is said to be unknown, never left out.
+    for (const since of [undefined, 'yesterday'])
+      expect(
+        (
+          await service('payers/standing', {
+            payers: [{ owner: 't:a', account: 'user_ada', since }],
+          })
+        ).status,
+      ).toBe(400);
+    const many = Array.from({ length: 101 }, () => ({
+      owner: 't:a',
+      account: 'user_ada',
+      since: null,
+    }));
     expect((await service('payers/standing', { payers: many })).status).toBe(400);
   });
 });
@@ -310,6 +420,10 @@ describe('the emails', () => {
     const { id } = await garden();
     const notice = { kind: 'stopped', owner: `t:${id}`, payer: 'user_bea', endsAt: ENDS };
     expect((await service('billing/notice', notice, 'an-app')).status).toBe(403);
+    expect(console.error).toHaveBeenCalledWith(
+      expect.stringContaining('the client asking belongs to an app'),
+      { app: 'livediagram.app' },
+    );
     for (const bad of [{ kind: 'hello' }, { owner: 1 }, { payer: '' }, { endsAt: 'soon' }])
       expect((await service('billing/notice', { ...notice, ...bad })).status).toBe(400);
     expect(mails).toEqual([]);

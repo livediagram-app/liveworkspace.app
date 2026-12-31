@@ -50,7 +50,7 @@ export async function portalRefusal(
     // Someone with no part in the space learns only that it isn't theirs, never that somebody else pays.
     return (await teamBillingRefusal(env, owner, userId, now)) ?? refusal('not_payer');
   }
-  const standing = await payerStandingNow(env, owner, userId);
+  const standing = await payerStandingNow(env, payer);
   if (standing === 'unknown') return refusal('accounts_unavailable', { 'Retry-After': '5' });
   return standing === 'gone' ? refusal('not_payer') : null;
 }

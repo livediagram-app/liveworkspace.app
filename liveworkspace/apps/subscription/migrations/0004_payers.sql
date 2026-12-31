@@ -14,8 +14,13 @@ CREATE TABLE subscription_payers (
   unknown_why TEXT,
   -- cus_...: the payer's own at Stripe for this owner. Null for the mock's.
   customer TEXT,
+  -- When their payment began: their checkout, or for one from before that was sent, Stripe's own start of it. Null when
+  -- nobody can say, never when this row was written: accounts goes by it to tell who left while they paid.
+  paying_since INTEGER,
   -- When accounts was last asked how they stand, or, once they left, when the provider was last checked.
   checked_at INTEGER NOT NULL DEFAULT 0,
+  -- When accounts said they had gone and the safety stop held it (src/payers/leaving.ts). Null once settled.
+  held_at INTEGER,
   -- When this service learnt they had left, and when the provider confirmed nothing more can be taken.
   left_at INTEGER,
   stopped_at INTEGER,

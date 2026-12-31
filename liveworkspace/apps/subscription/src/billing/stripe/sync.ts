@@ -31,6 +31,7 @@ import {
 } from './api';
 import { STRIPE, isOurPrice, type StripeConfig } from './config';
 import { clearOpenCheckout, rememberCustomer } from './customers';
+import { payingSince } from './paying-since';
 import { dropWaitingItems, endsByItself, holdRetries, stopCharging } from './stop';
 
 const STATES: Record<StripeSubscriptionStatus, Exclude<SubscriptionState, 'cancelling'> | null> = {
@@ -297,7 +298,13 @@ async function trySync(
       ? [
           notePayerStatement(
             db,
-            { ...by, owner: made.owner, account: sub.metadata.payer, customer: sub.customer },
+            {
+              ...by,
+              owner: made.owner,
+              account: sub.metadata.payer,
+              customer: sub.customer,
+              since: payingSince(sub, sub.metadata.payer, sub.metadata.by),
+            },
             now,
           ),
         ]

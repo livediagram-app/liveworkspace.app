@@ -151,8 +151,13 @@ export async function vouchedPerson(
 }
 
 const isPayerAsked = (value: unknown): value is PayerAsked => {
-  const { owner, account } = (value ?? {}) as Partial<Record<string, unknown>>;
-  return typeof owner === 'string' && typeof account === 'string';
+  const { owner, account, since } = (value ?? {}) as Partial<Record<string, unknown>>;
+  return (
+    typeof owner === 'string' &&
+    typeof account === 'string' &&
+    // Said to be unknown, never left out: a caller that forgets it would keep charging whoever left.
+    (since === null || (typeof since === 'number' && Number.isFinite(since)))
+  );
 };
 
 export async function handleInternal(
@@ -445,13 +450,19 @@ export async function handleInternal(
     const { payers } = await readBody(request);
     if (!Array.isArray(payers) || !payers.every(isPayerAsked)) return error(400, 'payers_required');
     if (payers.length > MAX_OWNER_STANDINGS) return error(400, 'too_many_payers');
-    return json({ payers: await payerStandings(db, payers) });
+    return json(await payerStandings(db, payers));
   }
 
   // An email about a payer who left (billing-notice.ts). Only a platform service's client asks for one: an app's has no
   // business writing to a space's admins.
   if (route === 'POST billing/notice') {
-    if (client.app !== null) return error(403, 'not_allowed');
+    if (client.app !== null) {
+      console.error(
+        '[billing] a billing email was refused: the client asking belongs to an app, and only a platform service’s may. Nobody was emailed',
+        { app: client.app },
+      );
+      return error(403, 'not_allowed');
+    }
     const { kind, owner, payer, endsAt, paidUntilThen } = await readBody(request);
     const known = BILLING_NOTICES.find((notice) => notice === kind);
     if (!known || typeof owner !== 'string' || typeof payer !== 'string' || !USER_ID.test(payer))

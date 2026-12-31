@@ -3,10 +3,17 @@
 // (src/gone-owners.ts), a nudge from accounts is only a reason to ask it, nothing is stopped without its word `gone`, and
 // the hourly sweep makes up for whatever was lost: a nudge, a call to Stripe, an email.
 
-import { MAX_OWNER_STANDINGS, readPayerStandings } from '@liveworkspace/auth-client';
+import {
+  MAX_OWNER_STANDINGS,
+  readPayerStandings,
+  type PayerAsked,
+  type PayerStanding,
+  type PayerStands,
+} from '@liveworkspace/auth-client';
 import { accountCredentials } from '@liveworkspace/auth-client/api-tokens';
 import type { PayerScope } from '@liveworkspace/subscription';
-import { MOCK } from '../billing/mock';
+import { closeMockCheckouts, MOCK, openMockCheckoutsBy } from '../billing/mock';
+import { isMock } from '../billing/provider';
 import { StripeError } from '../billing/stripe/api';
 import { STRIPE } from '../billing/stripe/config';
 import { stripeOf, type Stripe } from '../billing/stripe/connect';
@@ -18,7 +25,9 @@ import {
   PAYER_CHECKS_PER_SWEEP,
   PAYER_RECHECK_EVERY_MS,
   PAYER_STOPS_PER_RUN,
+  PAYERS_LET_THROUGH,
   SERVICE_CALL_TIMEOUT_MS,
+  STRIPE_CHECKOUT_TTL_MS,
 } from '../config';
 import { accountsUrl, type Env } from '../env';
 import { afterPayerChanged } from '../organisations';
@@ -27,17 +36,23 @@ import { tellAboutLeavers } from './notices';
 import { markLeft, noteChecked, type PayerRow } from './store';
 import { workOutPayers } from './work-out';
 
-type Paying = Pick<PayerRow, 'subscription' | 'owner'> & { account: string };
+type Paying = Pick<PayerRow, 'subscription' | 'owner'> & {
+  account: string;
+  since: number | null;
+  /** When it renews next, or runs out. */
+  period_end: number;
+};
 
 // A payer accounts is asked about: of the subscription its owner's row holds now, not ended, and nobody's My Work, whose
 // owner going is another matter (gone-owners.ts).
-const PAYING = `SELECT p.subscription, p.owner, p.account FROM subscription_payers p
+const PAYING = `SELECT p.subscription, p.owner, p.account, p.paying_since AS since, s.period_end
+  FROM subscription_payers p
   JOIN subscriptions s ON s.owner = p.owner AND s.provider_ref = p.subscription AND s.state != 'ended'
   WHERE p.left_at IS NULL AND p.replaced_at IS NULL AND p.account IS NOT NULL AND p.owner NOT LIKE 'p:%'`;
 
 export const PAYERS_DUE = `${PAYING} AND p.checked_at <= ? ORDER BY p.checked_at LIMIT ?`;
 export const PAYERS_NAMED = `${PAYING} AND p.account IN (SELECT value FROM json_each(?)) LIMIT ?`;
-const PAYER_OF_OWNER = `${PAYING} AND p.owner = ? LIMIT ?`;
+export const PAYERS_OF_OWNERS = `${PAYING} AND p.owner IN (SELECT value FROM json_each(?)) LIMIT ?`;
 
 /** To stop now (never confirmed yet), or to look at again until the provider says it is over. */
 export const STOPS_DUE = `SELECT * FROM subscription_payers
@@ -48,9 +63,9 @@ export const STOPS_DUE = `SELECT * FROM subscription_payers
 /** How each of these stands at accounts now, or null when it can't be asked. Never throws. */
 async function standingsOf(
   env: Env,
-  payers: readonly { owner: string; account: string }[],
+  payers: readonly PayerAsked[],
   fetcher: typeof fetch,
-): Promise<Awaited<ReturnType<typeof readPayerStandings>> | null> {
+): Promise<PayerStands[] | null> {
   const credentials = accountCredentials({ ...env, ACCOUNTS_URL: accountsUrl(env) });
   if (!credentials) return null;
   try {
@@ -66,11 +81,36 @@ async function standingsOf(
 /** One person's standing to what they pay for, for a page of theirs about to be opened. */
 export async function payerStandingNow(
   env: Env,
-  owner: PayerScope,
-  account: string,
+  { owner, account, paying_since }: Pick<PayerRow, 'owner' | 'account' | 'paying_since'>,
   fetcher: typeof fetch = fetch,
-): Promise<'admin' | 'member' | 'gone' | 'unknown'> {
-  return (await standingsOf(env, [{ owner, account }], fetcher))?.[0] ?? 'unknown';
+): Promise<PayerStanding> {
+  if (account === null) return 'unknown';
+  const asked = [{ owner, account, since: paying_since }];
+  return (await standingsOf(env, asked, fetcher))?.[0]?.standing ?? 'unknown';
+}
+
+type Gone = Paying & { recorded: boolean };
+const peopleIn = (payers: readonly Paying[]) => new Set(payers.map((payer) => payer.account)).size;
+
+/**
+ * Which of these to act on. A wrong or half-restored accounts database would say `gone` of everyone, so past a few people
+ * at once, half or more of those it could answer for is taken as that, and an error is logged. But many may really have
+ * gone (the first sweep finds everyone who left before payers were kept), and must not wait for ever: accounts holds a
+ * record of a real leaving, which a database that had lost its people would not have. Those go through a few a run, the
+ * soonest to renew first, slowly enough for the error to be read. The rest are held, for the owner to look at.
+ */
+function believed(gone: readonly Gone[], here: readonly Paying[]): readonly Gone[] {
+  const people = peopleIn(gone);
+  if (people <= GONE_ACCOUNTS_TRUSTED || people * 2 < people + peopleIn(here)) return gone;
+  const through = gone
+    .filter((payer) => payer.recorded)
+    .sort((a, b) => a.period_end - b.period_end)
+    .slice(0, PAYERS_LET_THROUGH);
+  console.error(
+    '[subscription] too many payers read as gone at once: only a few with a record of leaving are stopped each run, and the rest are held. Check the accounts database, and payers:unknown',
+    { gone: people, asked: people + peopleIn(here), stopping: through.length },
+  );
+  return through;
 }
 
 /** Asks accounts about these payers and marks the ones it says are gone. Answers how many it marked. */
@@ -81,33 +121,37 @@ async function markGone(
   fetcher: typeof fetch,
 ): Promise<number> {
   const db = env.SUBSCRIPTION_DB;
-  const gone: Paying[] = [];
+  const gone: Gone[] = [];
   const here: Paying[] = [];
+  const unsaid: Paying[] = [];
   for (let at = 0; at < payers.length; at += MAX_OWNER_STANDINGS) {
     const asked = payers.slice(at, at + MAX_OWNER_STANDINGS);
     const standings = await standingsOf(env, asked, fetcher);
     // Out of reach: the rest would wait out the same silence. They are the first the next run asks about.
     if (!standings) break;
-    asked.forEach((payer, i) => (standings[i] === 'gone' ? gone : here).push(payer));
+    asked.forEach((payer, i) => {
+      const { standing, recorded } = standings[i]!;
+      if (standing === 'gone') gone.push({ ...payer, recorded });
+      else (standing === 'unknown' ? unsaid : here).push(payer);
+    });
   }
-  if (here.length > 0)
+  const leavers = believed(gone, here);
+  let marked = 0;
+  for (const payer of leavers) if (await markLeft(db, payer.subscription, now)) marked++;
+  // All looked at, the held ones too, so they never keep others from their turn. Theirs comes again next run.
+  const list = (payers: readonly Paying[]) =>
+    JSON.stringify(payers.map((payer) => payer.subscription));
+  const held = gone.filter((payer) => !leavers.includes(payer));
+  if (here.length + unsaid.length + held.length > 0)
     await db
       .prepare(
-        `UPDATE subscription_payers SET checked_at = ?
-         WHERE left_at IS NULL AND subscription IN (SELECT value FROM json_each(?))`,
+        `UPDATE subscription_payers SET checked_at = ?1, held_at = CASE
+             WHEN subscription IN (SELECT value FROM json_each(?3)) THEN COALESCE(held_at, ?1)
+             WHEN subscription IN (SELECT value FROM json_each(?4)) THEN held_at END
+         WHERE left_at IS NULL AND subscription IN (SELECT value FROM json_each(?2))`,
       )
-      .bind(now, JSON.stringify(here.map((payer) => payer.subscription)))
+      .bind(now, list([...here, ...unsaid, ...held]), list(held), list(unsaid))
       .run();
-  // A wrong or half-restored database would say it of everyone, as with owners that are gone.
-  if (gone.length > GONE_ACCOUNTS_TRUSTED && gone.length * 2 >= gone.length + here.length) {
-    console.error(
-      '[subscription] too many payers read as gone at once: none was stopped. Check the accounts database',
-      { gone: gone.length, asked: gone.length + here.length },
-    );
-    return 0;
-  }
-  let marked = 0;
-  for (const payer of gone) if (await markLeft(db, payer.subscription, now)) marked++;
   return marked;
 }
 
@@ -176,22 +220,42 @@ async function closeCheckouts(
   fetcher: typeof fetch,
 ): Promise<void> {
   const db = env.SUBSCRIPTION_DB;
-  const { results } = await db
-    .prepare(
-      `SELECT owner, open_checkout AS session, open_checkout_by AS account FROM stripe_customers
-       WHERE open_checkout_by IN (SELECT value FROM json_each(?)) AND open_checkout_expires > ?
-         AND open_checkout IS NOT NULL AND owner NOT LIKE 'p:%' LIMIT ?`,
-    )
-    .bind(JSON.stringify(people), now, MAX_OWNER_STANDINGS)
-    .all<{ owner: PayerScope; session: string; account: string }>();
   const stripe = stripeOf(env, fetcher);
-  if (!stripe || results.length === 0) return;
-  const standings = await standingsOf(env, results, fetcher);
-  for (const [i, open] of results.entries()) {
-    if (standings?.[i] !== 'gone' && standings?.[i] !== 'member') continue;
+  // `since`: when it was opened. Someone who was in the space then, and isn't now, has left it.
+  const open = stripe
+    ? await db
+        .prepare(
+          `SELECT owner, open_checkout AS session, open_checkout_by AS account, open_checkout_expires - ? AS since
+           FROM stripe_customers
+           WHERE open_checkout_by IN (SELECT value FROM json_each(?)) AND open_checkout_expires > ?
+             AND open_checkout IS NOT NULL AND owner NOT LIKE 'p:%' LIMIT ?`,
+        )
+        .bind(STRIPE_CHECKOUT_TTL_MS, JSON.stringify(people), now, MAX_OWNER_STANDINGS)
+        .all<PayerAsked & { session: string }>()
+    : isMock(env)
+      ? await openMockCheckoutsBy(db, people, now, MAX_OWNER_STANDINGS)
+      : null;
+  if (!open || open.results.length === 0) return;
+  const standings = await standingsOf(env, open.results, fetcher);
+  for (const [i, { session }] of open.results.entries()) {
+    const standing = standings?.[i]?.standing;
+    if (standing !== 'gone' && standing !== 'member') continue;
     // Kept as the open one either way: the next checkout reads it, so one paid in this moment is still found.
-    await expireCheckout(stripe.call, open.session);
+    if (stripe) await expireCheckout(stripe.call, session);
+    else await closeMockCheckouts(db, { session }, now).run();
   }
+}
+
+/** Asks about these payers now, and stops and tells whatever that turns up. */
+async function lookAt(
+  env: Env,
+  payers: readonly Paying[],
+  now: number,
+  fetcher: typeof fetch,
+): Promise<void> {
+  if ((await markGone(env, payers, now, fetcher)) === 0) return;
+  await stopDue(env, now, fetcher);
+  await tellAboutLeavers(env, now, fetcher);
 }
 
 /** Accounts' nudge: these people may have left something they pay for. */
@@ -208,27 +272,24 @@ export async function peopleMayHaveLeft(
   const { results } = await env.SUBSCRIPTION_DB.prepare(PAYERS_NAMED)
     .bind(JSON.stringify(people), PAYER_CHECKS_PER_SWEEP)
     .all<Paying>();
-  if ((await markGone(env, results, now, fetcher)) === 0) return;
-  await stopDue(env, now, fetcher);
-  await tellAboutLeavers(env, now, fetcher);
+  await lookAt(env, results, now, fetcher);
 }
 
-/** A checkout just paid: whoever paid it may have left while it was open. Never throws. */
-export async function payerJustPaid(
+/** These spaces just had a checkout paid, whose payer may have left while it was open, or moved between organisations,
+ *  whose payer may have been only the old one's admin. Never throws. */
+export async function payersMayHaveLeft(
   env: Env,
-  owner: PayerScope,
+  owners: readonly PayerScope[],
   now: number,
   fetcher: typeof fetch = fetch,
 ): Promise<void> {
   try {
-    const { results } = await env.SUBSCRIPTION_DB.prepare(PAYER_OF_OWNER)
-      .bind(owner, 1)
+    const { results } = await env.SUBSCRIPTION_DB.prepare(PAYERS_OF_OWNERS)
+      .bind(JSON.stringify(owners), MAX_OWNER_STANDINGS)
       .all<Paying>();
-    if ((await markGone(env, results, now, fetcher)) === 0) return;
-    await stopDue(env, now, fetcher);
-    await tellAboutLeavers(env, now, fetcher);
+    await lookAt(env, results, now, fetcher);
   } catch (error) {
-    console.warn('[subscription] a new payer was not checked', { error: String(error) });
+    console.warn('[subscription] a space’s payer was not checked', { error: String(error) });
   }
 }
 

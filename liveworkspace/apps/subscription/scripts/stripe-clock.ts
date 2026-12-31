@@ -123,15 +123,18 @@ async function customer(name: string, card = 'pm_card_visa') {
 /** Someone pays for the space, with the fields the Worker's checkout would send for them now. */
 async function pays(account: string, customerId: string): Promise<string> {
   const held = await row();
-  const sent = sendsAtCheckout({
-    owner: TEAM,
-    by: account,
-    spaceName: 'Garden',
-    unitAmount: 6,
-    takesOver: held
-      ? { subscription: held.provider_ref!, firstChargeAt: firstChargeAt(held, now()) }
-      : null,
-  });
+  const sent = sendsAtCheckout(
+    {
+      owner: TEAM,
+      by: account,
+      spaceName: 'Garden',
+      unitAmount: 6,
+      takesOver: held
+        ? { subscription: held.provider_ref!, firstChargeAt: firstChargeAt(held, now()) }
+        : null,
+    },
+    now(),
+  );
   const sub = await call<StripeSubscription>('POST', '/subscriptions', {
     customer: customerId,
     items: [{ price, quantity: 2 }],
@@ -143,6 +146,9 @@ async function pays(account: string, customerId: string): Promise<string> {
 
 async function leaves(account: string) {
   accounts.state.teams.team_1 = accounts.state.teams.team_1!.filter((p) => p.userId !== account);
+  // Still an admin of the space's organisation, as whoever made it is: they have left it all the same.
+  accounts.state.entered[account] = ['team_1'];
+  (accounts.state.left.team_1 ??= []).push({ userId: account, at: now() });
   await peopleMayHaveLeft(db.env, [account], now());
 }
 

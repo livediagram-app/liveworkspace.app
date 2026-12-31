@@ -325,12 +325,25 @@ describe('readTeamMemberCounts', () => {
 
 describe('readPayerStandings', () => {
   const asked = [
-    { owner: 't:a', account: 'user_1' },
-    { owner: 'o:b', account: 'user_2' },
+    { owner: 't:a', account: 'user_1', since: 5 },
+    { owner: 'o:b', account: 'user_2', since: null },
   ];
   it('answers in the order asked, and reads anything else as unknown', async () => {
-    const { fetcher } = fakeFetch(() => Response.json({ payers: ['gone', 'left'] }));
-    expect(await readPayerStandings(CREDENTIALS, asked, fetcher)).toEqual(['gone', 'unknown']);
+    const { fetcher, calls } = fakeFetch(() =>
+      Response.json({ payers: ['gone', 'left'], recorded: [true, true] }),
+    );
+    expect(await readPayerStandings(CREDENTIALS, asked, fetcher)).toEqual([
+      { standing: 'gone', recorded: true },
+      { standing: 'unknown', recorded: false },
+    ]);
+    expect(JSON.parse(String(calls[0]!.init?.body))).toEqual({ payers: asked });
+  });
+  it('takes a leaving nothing is said of as not recorded', async () => {
+    const { fetcher } = fakeFetch(() => Response.json({ payers: ['gone', 'admin'] }));
+    expect(await readPayerStandings(CREDENTIALS, asked, fetcher)).toEqual([
+      { standing: 'gone', recorded: false },
+      { standing: 'admin', recorded: false },
+    ]);
   });
   it('throws on an answer that is not one', async () => {
     for (const answer of [
@@ -352,11 +365,14 @@ describe('sendBillingNotice', () => {
     endsAt: 1,
     paidUntilThen: true,
   } as const;
-  it('says whether accounts sent it', async () => {
-    const yes = fakeFetch(() => Response.json({ sent: 1 }));
-    expect(await sendBillingNotice(CREDENTIALS, notice, yes.fetcher)).toBe(true);
-    const no = fakeFetch(() => new Response(null, { status: 502 }));
-    expect(await sendBillingNotice(CREDENTIALS, notice, no.fetcher)).toBe(false);
+  it.each([
+    [200, 'sent'],
+    [502, 'not_sent'],
+    [401, 'refused'],
+    [403, 'refused'],
+  ])('says what accounts did with it (%i)', async (status, said) => {
+    const { fetcher } = fakeFetch(() => Response.json({}, { status }));
+    expect(await sendBillingNotice(CREDENTIALS, notice, fetcher)).toBe(said);
   });
 });
 

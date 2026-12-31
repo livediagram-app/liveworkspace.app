@@ -2,7 +2,7 @@
 // index under every statement on a hot path or in the sweep, so none of them walks a whole table.
 import { describe, expect, it } from 'vitest';
 import { COUNT_HELD, PAGE_HELD } from './gone-owners';
-import { PAYERS_DUE, PAYERS_NAMED, STOPS_DUE } from './payers/leaving';
+import { PAYERS_DUE, PAYERS_NAMED, PAYERS_OF_OWNERS, STOPS_DUE } from './payers/leaving';
 import { NOTICES_DUE } from './payers/notices';
 import { UNKNOWN_DUE } from './payers/work-out';
 import { ENDS_RUN_OUT, ENDS_UNRENEWED, SEATS_DUE } from './sweep';
@@ -97,6 +97,7 @@ describe('the schema', () => {
     ['the seat check', SEATS_DUE, [1, 200]],
     ['the payers to ask accounts about', PAYERS_DUE, [1, 500]],
     ['what the people named in a nudge pay for', PAYERS_NAMED, ['["a"]', 500]],
+    ['who pays for the spaces named in one', PAYERS_OF_OWNERS, ['["t:a"]', 100]],
     ['the payers who left, to stop or look at again', STOPS_DUE, [1, 20]],
     ['the payers to work out', UNKNOWN_DUE, [1, 20]],
     ['the emails due', NOTICES_DUE, [1, 50]],

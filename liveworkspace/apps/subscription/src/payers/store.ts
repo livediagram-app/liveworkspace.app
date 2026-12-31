@@ -14,7 +14,9 @@ export type PayerRow = {
   account: string | null;
   unknown_why: UnknownWhy | null;
   customer: string | null;
+  paying_since: number | null;
   checked_at: number;
+  held_at: number | null;
   left_at: number | null;
   stopped_at: number | null;
   pro_until: number | null;
@@ -71,19 +73,24 @@ export function notePayerStatement(
     account: string | null;
     why?: UnknownWhy | null;
     customer: string | null;
+    /** When `account`'s payment began, or null when that isn't known: never when it is written down here. */
+    since: number | null;
   },
   now: number,
 ): D1PreparedStatement {
   return db
     .prepare(
       `INSERT INTO subscription_payers
-         (subscription, owner, provider, account, unknown_why, customer, checked_at, created_at, updated_at)
-       SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7, ?7 WHERE ${HELD}
+         (subscription, owner, provider, account, unknown_why, customer, paying_since, checked_at, created_at, updated_at)
+       SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?8, ?7, ?7, ?7 WHERE ${HELD}
        ON CONFLICT (subscription) DO UPDATE SET
          account = COALESCE(subscription_payers.account, excluded.account),
          unknown_why = CASE WHEN COALESCE(subscription_payers.account, excluded.account) IS NULL
            THEN excluded.unknown_why END,
          customer = COALESCE(excluded.customer, subscription_payers.customer),
+         paying_since = CASE WHEN COALESCE(subscription_payers.account, excluded.account) IS excluded.account
+           THEN COALESCE(subscription_payers.paying_since, excluded.paying_since)
+           ELSE subscription_payers.paying_since END,
          checked_at = CASE WHEN subscription_payers.account IS NULL THEN excluded.checked_at
            ELSE subscription_payers.checked_at END,
          updated_at = excluded.updated_at`,
@@ -96,6 +103,7 @@ export function notePayerStatement(
       payer.why ?? null,
       payer.customer,
       now,
+      payer.since,
     );
 }
 
@@ -135,7 +143,7 @@ export async function markLeft(
 ): Promise<boolean> {
   const marked = await db
     .prepare(
-      `UPDATE subscription_payers SET left_at = ?2, checked_at = 0, updated_at = ?2
+      `UPDATE subscription_payers SET left_at = ?2, held_at = NULL, checked_at = 0, updated_at = ?2
        WHERE subscription = ?1 AND left_at IS NULL`,
     )
     .bind(subscription, now)

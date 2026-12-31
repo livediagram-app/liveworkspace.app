@@ -21,6 +21,7 @@ import { syncSubscription } from './sync';
  *  Apart from the rest, so scripts/stripe-clock.ts makes its subscriptions with exactly these. */
 export function sendsAtCheckout(
   start: Pick<CheckoutStart, 'owner' | 'by' | 'spaceName' | 'unitAmount' | 'takesOver'>,
+  now: number,
 ) {
   const anchor = start.takesOver?.firstChargeAt;
   const firstCharge = anchor ? Math.ceil(anchor / 1000) : undefined;
@@ -29,6 +30,8 @@ export function sendsAtCheckout(
     by: start.by,
     // Whose card it is (subscription.md "Whose card pays"). A subscription without it is from before that was kept.
     payer: start.by,
+    // Since when: whoever is in the space now and leaves before they press Pay has left it too.
+    paying_since: now,
     unit_amount: start.unitAmount,
     takes_over: start.takesOver?.subscription,
     first_charge_at: firstCharge,
@@ -50,7 +53,7 @@ function checkoutFields(
   customer: string | null,
   now: number,
 ) {
-  const subscription = sendsAtCheckout(start);
+  const subscription = sendsAtCheckout(start, now);
   return {
     mode: 'subscription',
     line_items: [{ price: config.price, quantity: start.seats }],

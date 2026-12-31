@@ -39,6 +39,8 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+/** Since when their card pays: Stripe's own start of it, never when this was worked out. */
+const STARTED = NOW - 90 * DAY;
 /** A subscription as the Worker before this one left it. */
 async function old(
   owner: 't:team_1' | 'p:user_zoe',
@@ -52,7 +54,9 @@ async function old(
     subscribed_by: metadata.by ?? '',
     ...row,
   });
-  const sub = stripe.put(stripeSub(owner, NOW, { metadata: { owner, ...metadata } }));
+  const sub = stripe.put(
+    stripeSub(owner, NOW, { created: STARTED / 1000, metadata: { owner, ...metadata } }),
+  );
   if (card !== null) {
     sub.default_payment_method = 'pm_1';
     stripe.state.cards.set('pm_1', { id: 'pm_1', created: sub.created + card });
@@ -72,7 +76,11 @@ describe('working out a payer', () => {
   it('takes whoever started the checkout whose card is still on it', async () => {
     await old(TEAM, { by: 'user_ada' }, {}, -20);
     await work();
-    expect(await found()).toMatchObject({ account: 'user_ada', unknown_why: null });
+    expect(await found()).toMatchObject({
+      account: 'user_ada',
+      unknown_why: null,
+      paying_since: STARTED,
+    });
     // Again changes nothing, and asks Stripe nothing.
     const calls = stripe.state.calls.length;
     expect(await work(NOW + 2 * DAY)).toBe(0);
@@ -90,6 +98,38 @@ describe('working out a payer', () => {
     await sweepSubscriptions(db.env, NOW, stripe.fetcher);
     expect(await found()).toMatchObject({ account: 'user_gone', stopped_at: NOW });
     expect(stripe.state.subscriptions.get('sub_1')?.cancel_at_period_end).toBe(true);
+  });
+
+  /** user_gone runs the organisation the space is in, and has a row in it that ended then. */
+  const organiserLeft = (at: number) => {
+    accounts.state.entered.user_gone = ['team_1'];
+    accounts.state.left.team_1 = [{ userId: 'user_gone', at }];
+  };
+
+  it('stops one who left while they paid, though they still run its organisation', async () => {
+    await old(TEAM, { by: 'user_gone' });
+    organiserLeft(STARTED + DAY);
+    await sweepSubscriptions(db.env, NOW, stripe.fetcher);
+    expect(await found()).toMatchObject({ account: 'user_gone', stopped_at: NOW });
+    expect(stripe.state.subscriptions.get('sub_1')?.cancel_at_period_end).toBe(true);
+  });
+
+  it.each([0, null])(
+    'keeps one who had left before they paid, as its organisation’s admin (card: %s)',
+    async (card) => {
+      await old(TEAM, { by: 'user_gone' }, {}, card);
+      organiserLeft(STARTED - DAY);
+      await sweepSubscriptions(db.env, NOW, stripe.fetcher);
+      expect(await found()).toMatchObject({ account: 'user_gone', left_at: null });
+      expect(stripe.state.subscriptions.get('sub_1')?.cancel_at_period_end).toBe(false);
+    },
+  );
+
+  it('lists rather than stops one who left and runs its organisation, when nothing shows the card is theirs', async () => {
+    await old(TEAM, { by: 'user_gone' }, {}, null);
+    organiserLeft(STARTED + DAY);
+    await sweepSubscriptions(db.env, NOW, stripe.fetcher);
+    expect(await found()).toMatchObject({ account: null, unknown_why: 'left_unconfirmed' });
   });
 
   it('leaves such a one alone when nothing shows the card is', async () => {
@@ -111,7 +151,8 @@ describe('working out a payer', () => {
     await old(TEAM, {});
     stripe.state.customers.set('cus_1', { id: 'cus_1', email: 'User_Bea@example.com' });
     await work();
-    expect((await found())?.account).toBe('user_bea');
+    // Theirs by the address alone: since when, nobody can say.
+    expect(await found()).toMatchObject({ account: 'user_bea', paying_since: null });
   });
 
   it('says so when the address is nobody’s, or can’t be read', async () => {
@@ -146,7 +187,42 @@ describe('working out a payer', () => {
     await work();
     sub.metadata.payer = 'user_bea';
     await work(NOW + DAY);
-    expect(await found()).toMatchObject({ account: 'user_bea', unknown_why: null });
+    expect(await found()).toMatchObject({
+      account: 'user_bea',
+      unknown_why: null,
+      // Their card came some time after the checkout.
+      paying_since: null,
+    });
+  });
+
+  it('never takes one whose start isn’t known to have left while they run its organisation, until it is set', async () => {
+    const sub = await old(TEAM, { by: 'user_ada' }, {}, 3 * 86_400);
+    sub.metadata.payer = 'user_gone';
+    organiserLeft(NOW - DAY);
+    for (const at of [NOW, NOW + DAY, NOW + 2 * DAY])
+      await sweepSubscriptions(db.env, at, stripe.fetcher);
+    expect(await found()).toMatchObject({
+      account: 'user_gone',
+      paying_since: null,
+      left_at: null,
+    });
+    expect(stripe.state.subscriptions.get('sub_1')?.cancel_at_period_end).toBe(false);
+    // The owner looks it up, and says: a day, beside the payer.
+    sub.metadata.paying_since = 'not a day';
+    await sweepSubscriptions(db.env, NOW + 3 * DAY, stripe.fetcher);
+    expect((await found())?.paying_since).toBeNull();
+    sub.metadata.paying_since = '2026-11-03';
+    await sweepSubscriptions(db.env, NOW + 4 * DAY, stripe.fetcher);
+    await sweepSubscriptions(db.env, NOW + 4 * DAY + 3_600_000, stripe.fetcher);
+    expect(await found()).toMatchObject({ paying_since: Date.UTC(2026, 10, 3) });
+    expect((await found())?.left_at).not.toBeNull();
+  });
+
+  it('stops one whose start isn’t known once they are out altogether', async () => {
+    const sub = await old(TEAM, { by: 'user_ada' }, {}, 3 * 86_400);
+    sub.metadata.payer = 'user_gone';
+    await sweepSubscriptions(db.env, NOW, stripe.fetcher);
+    expect((await found())?.left_at).toBe(NOW);
   });
 
   it('takes the mock’s as whoever pressed Pay', async () => {

@@ -15,6 +15,7 @@ const POKE_OWNERS_MAX = 80;
 const JUST_CLOSED_MS = 60_000;
 const JUST_CLOSED_MAX = 20;
 
+/** `teams`: deleted, or moved between organisations, which may leave whoever pays for one out of it. */
 type Gone = { person?: string; teams?: readonly string[] };
 
 /** Names the owners that went, with any organisation closed just now. Never throws, and never holds the answer up. */

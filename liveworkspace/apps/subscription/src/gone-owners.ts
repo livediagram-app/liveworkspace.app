@@ -25,7 +25,7 @@ import {
 } from './config';
 import { accountsUrl, type Env } from './env';
 import { json, methodNotAllowed, notFound, badRequest, readObject } from './http';
-import { peopleMayHaveLeft } from './payers/leaving';
+import { payersMayHaveLeft, peopleMayHaveLeft } from './payers/leaving';
 import { endMirrorsStatement, ORGANISATION_PROVIDER } from './subscriptions/store';
 
 /** Where accounts pokes (`${API_PATH}/owners-gone`; liveworkspace/apps/accounts/src/billing-poke.ts). */
@@ -254,7 +254,11 @@ export async function handleOwnersGone(
   const now = Date.now();
   // One after the other: what an owner that is gone paid for ends at once, whoever else has left.
   const work = (async () => {
-    if (owners.length > 0) await endGoneOwners(env, owners, now, fetcher);
+    if (owners.length > 0) {
+      await endGoneOwners(env, owners, now, fetcher);
+      // One still here moved between organisations: whoever pays may have no part in it now.
+      await payersMayHaveLeft(env, owners, now, fetcher);
+    }
     await peopleMayHaveLeft(env, (people ?? []).slice(0, PEOPLE_PER_POKE), now, fetcher);
   })().catch((error: unknown) =>
     console.error('[subscription] a gone owner’s check failed', { error: String(error) }),

@@ -8,6 +8,7 @@ import { accountCredentials } from '@liveworkspace/auth-client/api-tokens';
 import { MOCK } from '../billing/mock';
 import { StripeError, type StripeCall, type StripeSubscription } from '../billing/stripe/api';
 import { STRIPE } from '../billing/stripe/config';
+import { payingSince } from '../billing/stripe/paying-since';
 import { stripeOf } from '../billing/stripe/connect';
 import { PAYER_RECHECK_EVERY_MS, PAYERS_WORKED_OUT_PER_SWEEP } from '../config';
 import { accountsUrl, type Env } from '../env';
@@ -25,7 +26,8 @@ export const UNKNOWN_DUE = `SELECT s.* FROM subscriptions s
 const CHECKOUT_CARD_S = 60 * 60;
 
 type Found =
-  { account: string; customer: string | null } | { why: UnknownWhy; customer: string | null };
+  | { account: string; customer: string | null; since: number | null }
+  | { why: UnknownWhy; customer: string | null };
 
 /** The subscription with the card it is charged to, or without it where this key may not read cards. */
 async function withCard(call: StripeCall, id: string): Promise<StripeSubscription> {
@@ -76,29 +78,34 @@ async function workOut(
   const sub = await withCard(call, row.provider_ref!);
   const { customer } = sub;
   // Said outright at Stripe: a checkout from since, or somebody settling this one by hand.
-  if (sub.metadata.payer) return { account: sub.metadata.payer, customer };
-  if (row.owner.startsWith('p:')) return { account: row.owner.slice(2), customer };
+  const by = sub.metadata.by || row.subscribed_by;
+  const theirs = (account: string): Found => ({
+    account,
+    customer,
+    since: payingSince(sub, account, by),
+  });
+  if (sub.metadata.payer) return theirs(sub.metadata.payer);
+  if (row.owner.startsWith('p:')) return theirs(row.owner.slice(2));
   const card = sub.default_payment_method;
   const made = card && typeof card === 'object' ? card.created : null;
   // Any admin could change it in the billing page they shared, so it may be anybody's.
   if (made !== null && made > sub.created + CHECKOUT_CARD_S)
     return { why: 'card_changed', customer };
-  const by = sub.metadata.by || row.subscribed_by;
   if (!by) {
     const account = await byAddress(env, call, row, customer, fetcher);
-    return account ? { account, customer } : { why: 'nobody_named', customer };
+    return account ? theirs(account) : { why: 'nobody_named', customer };
   }
-  if (made !== null) return { account: by, customer };
+  if (made !== null) return theirs(by);
   const credentials = accountCredentials({ ...env, ACCOUNTS_URL: accountsUrl(env) });
   if (!credentials) throw new Error('accounts can’t be asked');
-  const [standing] = await readPayerStandings(
+  const [stands] = await readPayerStandings(
     credentials,
-    [{ owner: row.owner, account: by }],
+    [{ owner: row.owner, account: by, since: payingSince(sub, by, by) }],
     fetcher,
   );
-  if (standing === 'unknown') throw new Error('accounts can’t say how they stand');
+  if (stands!.standing === 'unknown') throw new Error('accounts can’t say how they stand');
   // Someone who left before anything stopped them, and nothing shows the card is still theirs: a person's to judge.
-  return standing === 'gone' ? { why: 'left_unconfirmed', customer } : { account: by, customer };
+  return stands!.standing === 'gone' ? { why: 'left_unconfirmed', customer } : theirs(by);
 }
 
 /** Works out a few payers. Safe to run again: one known is never changed. Answers how many it settled. */
@@ -118,8 +125,9 @@ export async function workOutPayers(
   for (const row of results) {
     try {
       let found: Found;
-      // The mock's is whoever pressed Pay.
-      if (row.provider === MOCK) found = { account: row.subscribed_by, customer: null };
+      // The mock's is whoever pressed Pay. It kept nothing of when.
+      if (row.provider === MOCK)
+        found = { account: row.subscribed_by, customer: null, since: null };
       else if (stripe) found = await workOut(env, stripe.call, row, fetcher);
       else continue;
       await notePayerStatement(
@@ -131,6 +139,7 @@ export async function workOutPayers(
           account: 'account' in found ? found.account : null,
           why: 'why' in found ? found.why : null,
           customer: found.customer,
+          since: 'since' in found ? found.since : null,
         },
         now,
       ).run();

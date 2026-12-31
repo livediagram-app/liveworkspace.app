@@ -169,7 +169,8 @@ describe('telling billing who was deleted', () => {
     // Into a new organisation.
     const moved = await as('ada', 'POST', `/teams/${team.id}/organisation`, { name: 'New Home' });
     expect(moved.status).toBe(201);
-    expect(await named()).toEqual([`o:${team.organisationId}`]);
+    // The team too, though it is still here: whoever pays for it may be no part of it now.
+    expect(await named()).toEqual([`o:${team.organisationId}`, `t:${team.id}`]);
     aWhileLater();
     // Into one that exists, by someone who runs both.
     const home = (await ask({ owners: [`t:${team.id}`] })).body.owners;
@@ -177,13 +178,35 @@ describe('telling billing who was deleted', () => {
     await as('ada', 'POST', `/teams/${team.id}/organisation`, {
       organisationId: other.organisationId,
     });
-    expect(await named()).toEqual([expect.stringMatching(/^o:/)]);
+    expect(await named()).toEqual([expect.stringMatching(/^o:/), `t:${team.id}`]);
     aWhileLater();
     // On its own.
     await as('ada', 'DELETE', `/teams/${other.id}`);
     await named();
     await as('ada', 'DELETE', `/teams/${team.id}/organisation`);
-    expect(await named()).toEqual([`o:${other.organisationId}`]);
+    expect(await named()).toEqual([`o:${other.organisationId}`, `t:${team.id}`]);
+  });
+
+  it('names a team taken into an organisation from its own page, whichever way, and no other', async () => {
+    const team = await makeTeam('Mover');
+    const other = await makeTeam('Other');
+    const into = `/organisations/${other.organisationId}`;
+    const alone = async () => {
+      sql.prepare('UPDATE team SET organisationId = NULL WHERE id = ?').run(team.id);
+      await named();
+      aWhileLater();
+    };
+    for (const move of [
+      () => as('ada', 'POST', `${into}/teams`, { teamId: team.id }),
+      () => as('ada', 'POST', `${into}/requests`, { kind: 'add_team', teamId: team.id }),
+    ]) {
+      await alone();
+      expect((await move()).status).toBeLessThan(300);
+      expect(await named()).toContain(`t:${team.id}`);
+    }
+    // Something else changed about the organisation: no team is named.
+    await as('ada', 'PATCH', into, { name: 'Renamed' });
+    expect(await named()).toEqual([]);
   });
 
   it('names an organisation deleted by its admin', async () => {

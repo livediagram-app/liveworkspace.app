@@ -169,8 +169,9 @@ describe('the mock checkout', () => {
   it('a second link for an owner who has paid meanwhile is refused', async () => {
     const first = await open('checkout', 'p:user_ada');
     const second = await open('checkout', 'p:user_ada');
-    await page(`/checkout/${first}`, { action: 'pay' });
-    const res = await page(`/checkout/${second}`, { action: 'pay' });
+    // The first closed as the second opened, and says why once that is paid.
+    await page(`/checkout/${second}`, { action: 'pay' });
+    const res = await page(`/checkout/${first}`, { action: 'pay' });
     expect(res.status).toBe(409);
     expect(await res.json()).toEqual({ error: 'already_subscribed' });
   });

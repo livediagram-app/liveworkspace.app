@@ -558,6 +558,13 @@ export async function readOwnerStandings(
  *  closed their account), or accounts can't tell. */
 export type PayerStanding = 'admin' | 'member' | 'gone' | 'unknown';
 
+/** Someone whose card pays for the space or organisation `owner`, and when their payment began, in ms: null when that
+ *  isn't known, which accounts must be told, as it then never takes an organisation's admin to have left. */
+export type PayerAsked = { owner: string; account: string; since: number | null };
+
+/** `recorded`: of one who is gone, whether accounts holds a record of the leaving, rather than finding nothing of them. */
+export type PayerStands = { standing: PayerStanding; recorded: boolean };
+
 const PAYER_STANDINGS: readonly unknown[] = [
   'admin',
   'member',
@@ -565,26 +572,31 @@ const PAYER_STANDINGS: readonly unknown[] = [
   'unknown',
 ] satisfies PayerStanding[];
 
-// How each payer (`account`, of the space or organisation `owner`; at most MAX_OWNER_STANDINGS) stands now, in the order
-// asked. Anything the answer leaves out or garbles is `unknown`. Throws on any answer but a well-formed one.
+// How each payer (at most MAX_OWNER_STANDINGS) stands now, in the order asked. Anything the answer leaves out or garbles is `unknown`. Throws on any answer but a well-formed one.
 export async function readPayerStandings(
   credentials: ClientCredentials,
-  payers: readonly { owner: string; account: string }[],
+  payers: readonly PayerAsked[],
   fetcher: typeof fetch = fetch,
-): Promise<PayerStanding[]> {
+): Promise<PayerStands[]> {
   const response = await call(
     credentials,
     '/payers/standing',
-    { method: 'POST', body: { payers: payers.map(({ owner, account }) => ({ owner, account })) } },
+    {
+      method: 'POST',
+      body: { payers: payers.map(({ owner, account, since }) => ({ owner, account, since })) },
+    },
     fetcher,
   );
   if (!response.ok) throw new Error(`payer standings failed: ${response.status}`);
-  const answer = ((await response.json()) as { payers?: unknown } | null)?.payers;
+  const read = (await response.json()) as { payers?: unknown; recorded?: unknown } | null;
+  const answer = read?.payers;
   if (!Array.isArray(answer) || answer.length !== payers.length)
     throw new Error('payer standings failed: malformed answer');
-  return answer.map((standing: unknown) =>
-    PAYER_STANDINGS.includes(standing) ? (standing as PayerStanding) : 'unknown',
-  );
+  const recorded: unknown[] = Array.isArray(read?.recorded) ? read.recorded : [];
+  return answer.map((standing: unknown, at) => ({
+    standing: PAYER_STANDINGS.includes(standing) ? (standing as PayerStanding) : 'unknown',
+    recorded: standing === 'gone' && recorded[at] === true,
+  }));
 }
 
 export type BillingNotice = {
@@ -598,13 +610,13 @@ export type BillingNotice = {
   paidUntilThen: boolean;
 };
 
-// Asks accounts to email people about a payer who left. True once it has, false when it says nobody was sent one, so it
-// may be asked again. Throws when it did not answer: then nobody knows, and asking again could send it twice.
+// Asks accounts to email people about a payer who left: `sent` once it has; `not_sent` when it says nobody was sent one, so
+// it may be asked again; `refused` when it takes no such request from this client, so nobody was either. Throws when it did not answer: then nobody knows, and asking again could send it twice.
 export async function sendBillingNotice(
   credentials: ClientCredentials,
   notice: BillingNotice,
   fetcher: typeof fetch = fetch,
-): Promise<boolean> {
+): Promise<'sent' | 'not_sent' | 'refused'> {
   const response = await call(
     credentials,
     '/billing/notice',
@@ -612,7 +624,8 @@ export async function sendBillingNotice(
     fetcher,
   );
   await response.body?.cancel();
-  return response.ok;
+  if (response.ok) return 'sent';
+  return response.status === 401 || response.status === 403 ? 'refused' : 'not_sent';
 }
 
 // A billing change for the organisation's audit log (`organisation_changed`, `billing_changed`). Throws when accounts

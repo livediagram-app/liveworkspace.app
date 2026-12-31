@@ -1,5 +1,5 @@
 // The mock's own version of whose card pays (subscription.md "Whose card pays"), which is what a local stack shows.
-import type { MockCheckout, RedirectResponse } from '@liveworkspace/subscription';
+import type { MeResponse, MockCheckout, RedirectResponse } from '@liveworkspace/subscription';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readSubscription } from '../subscriptions/store';
 import { sweepSubscriptions } from '../sweep';
@@ -54,6 +54,7 @@ async function pays(user: string) {
 }
 async function leaves(user: string) {
   accounts.state.teams.team_1 = accounts.state.teams.team_1!.filter((p) => p.userId !== user);
+  accounts.state.left.team_1 = [{ userId: user, at: Date.now() }];
   await call(db.env, '/owners-gone', { method: 'POST', body: JSON.stringify({ people: [user] }) });
 }
 const row = () => readSubscription(db.env.SUBSCRIPTION_DB, TEAM);
@@ -69,20 +70,70 @@ describe('the mock’s payer', () => {
     // The billing page she left open is hers no more.
     expect((await act('portal', portal, 'resume')).status).toBe(403);
 
-    const [bea, eve] = [
-      await session(await opens('user_bea', 'checkout')),
-      await session(await opens('user_eve', 'checkout')),
-    ];
+    const bea = await session(await opens('user_bea', 'checkout'));
     const view = (await (await call(db.env, `/mock/checkout/${bea}`)).json()) as MockCheckout;
     expect(view.startsAt).toBe(MONTH);
-    const both = await Promise.all([act('checkout', bea, 'pay'), act('checkout', eve, 'pay')]);
-    expect(both.map((res) => res.status).sort()).toEqual([200, 409]);
+    const eve = await session(await opens('user_eve', 'checkout'));
+    // Hers closed as Eve's opened, as at Stripe.
+    expect((await call(db.env, `/mock/checkout/${bea}`)).status).toBe(404);
+    expect((await act('checkout', bea, 'pay')).status).toBe(404);
+    expect((await act('checkout', eve, 'pay')).status).toBe(200);
+    // And once Eve has paid, it says why.
+    const late = await act('checkout', bea, 'pay');
+    expect([late.status, await late.json()]).toEqual([409, { error: 'already_subscribed' }]);
     expect(await row()).toMatchObject({ state: 'active', period_end: MONTH, anchor_day: 28 });
     expect((await readPayer(db.env.SUBSCRIPTION_DB, ada))?.replaced_at).toBe(START + 5 * DAY);
     // It renews then, and nobody is written to again.
     await sweepSubscriptions(db.env, MONTH + DAY);
     expect((await row())!.period_end).toBe(Date.UTC(2027, 2, 28, 12));
     expect(accounts.state.notices).toHaveLength(2);
+  });
+
+  it('makes one subscription of two checkouts open at once', async () => {
+    const [ada, bea] = [
+      await session(await opens('user_ada', 'checkout')),
+      await session(await opens('user_bea', 'checkout')),
+    ];
+    // Both somehow open.
+    db.sql.prepare('UPDATE mock_checkout_sessions SET expires_at = ?').run(START + DAY);
+    const both = await Promise.all([act('checkout', ada, 'pay'), act('checkout', bea, 'pay')]);
+    expect(both.map((res) => res.status).sort()).toEqual([200, 409]);
+  });
+
+  it('closes the checkout someone has open as they leave, and no other', async () => {
+    const ada = await session(await opens('user_ada', 'checkout'));
+    accounts.state.entered.user_ada = ['team_1'];
+    vi.setSystemTime(START + 60_000);
+    await leaves('user_eve');
+    expect((await call(db.env, `/mock/checkout/${ada}`)).status).toBe(200);
+    await leaves('user_ada');
+    expect((await call(db.env, `/mock/checkout/${ada}`)).status).toBe(404);
+  });
+
+  it('is stopped at once when they left while it was open, and paid all the same', async () => {
+    const ada = await session(await opens('user_ada', 'checkout'));
+    accounts.state.entered.user_ada = ['team_1'];
+    vi.setSystemTime(START + 60_000);
+    accounts.state.teams.team_1 = accounts.state.teams.team_1!.slice(1);
+    accounts.state.left.team_1 = [{ userId: 'user_ada', at: Date.now() }];
+    vi.setSystemTime(START + 120_000);
+    expect((await act('checkout', ada, 'pay')).status).toBe(200);
+    expect((await row())?.state).toBe('cancelling');
+  });
+
+  // The page says "Cancel in Manage Billing to stop paying" to a payer it isn't told is an admin.
+  it.each([
+    ['in no organisation they run', 'member'],
+    ['in an organisation they run, whose admin is one there too', 'admin'],
+  ])('goes on paying, no longer its admin, for a space %s', async (_, role) => {
+    await pays('user_ada');
+    accounts.state.teams.team_1![0]!.role = 'member';
+    if (role === 'admin') accounts.state.entered.user_ada = ['team_1'];
+    await sweepSubscriptions(db.env, START + DAY);
+    expect((await row())?.state).toBe('active');
+    const token = await keys.token('user_ada', { teams: [{ id: 'team_1', name: 'T', role }] });
+    const me = (await (await call(db.env, '/me', fromPage(token))).json()) as MeResponse;
+    expect(me.teams[0]).toMatchObject({ role, payer: { who: 'you', left: false, manage: true } });
   });
 
   it('leaves alone a space that ends on Free, and one paid for already', async () => {

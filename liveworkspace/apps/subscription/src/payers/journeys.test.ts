@@ -61,6 +61,7 @@ afterEach(() => {
 const people = () => accounts.state.teams.team_1!;
 const leave = (userId: string) => {
   accounts.state.teams.team_1 = people().filter((person) => person.userId !== userId);
+  (accounts.state.left.team_1 ??= []).push({ userId, at: Date.now() });
 };
 const join = (userId: string, role: 'admin' | 'member' = 'member') =>
   people().push({ userId, role });
@@ -374,6 +375,24 @@ describe('Stripe or accounts failing', () => {
     expect(sent()).toHaveLength(4);
   });
 
+  it('says loudly why accounts refuses every email, and sends them once it no longer does', async () => {
+    await pays('user_ada', 'sub_a');
+    leave('user_ada');
+    accounts.state.notice = () => Response.json({ error: 'not_allowed' }, { status: 403 });
+    await nudge('user_ada');
+    await on(START + HOUR);
+    expect(sent()).toHaveLength(4);
+    expect(console.error).toHaveBeenCalledWith(
+      expect.stringMatching(/ACCOUNTS_CLIENT_ID names a client that belongs to an app/),
+      { kind: 'stopped' },
+    );
+    expect(await payer('sub_a')).toMatchObject({ told_payer_at: null, told_admins_at: null });
+    accounts.state.notice = () => Response.json({ sent: 1 });
+    await on(START + 2 * HOUR);
+    await on(START + 3 * HOUR);
+    expect(sent().slice(4)).toEqual(['stopped user_ada', 'card_needed user_ada']);
+  });
+
   it('never sends one twice, when two runs find it due at once', async () => {
     await pays('user_ada', 'sub_a');
     leave('user_ada');
@@ -385,8 +404,10 @@ describe('Stripe or accounts failing', () => {
     expect(sent().sort()).toEqual(['card_needed user_ada', 'stopped user_ada']);
   });
 
-  it('acts on none when most payers read as gone at once', async () => {
-    for (let i = 0; i < 6; i++) {
+  /** This many people each pay for a space of their own, each a day after the last. */
+  async function manyPay(count: number) {
+    for (let i = 0; i < count; i++) {
+      vi.setSystemTime(START + i * HOUR);
       accounts.state.teams[`many_${i}`] = [{ userId: `user_${i}`, role: 'admin' }];
       const t = await keys.token(`user_${i}`, {
         teams: [{ id: `many_${i}`, name: 'M', role: 'admin' }],
@@ -400,11 +421,92 @@ describe('Stripe or accounts failing', () => {
       stripe.complete(session, { id: `sub_${i}` });
       await hears(`sub_${i}`, 'checkout.session.completed');
     }
-    for (let i = 0; i < 6; i++) accounts.state.teams[`many_${i}`] = [];
-    await on(START + HOUR);
-    expect([...stripe.state.subscriptions.values()].some((s) => s.cancel_at_period_end)).toBe(
-      false,
-    );
+  }
+  const manyLeave = (ids: readonly number[], recorded: boolean) => {
+    for (const i of ids) {
+      accounts.state.teams[`many_${i}`] = [];
+      if (recorded)
+        accounts.state.left[`many_${i}`] = [{ userId: `user_${i}`, at: START + 12 * HOUR }];
+    }
+  };
+  const stopped = () =>
+    [...stripe.state.subscriptions.values()]
+      .filter((s) => s.cancel_at_period_end)
+      .map((s) => s.id)
+      .sort();
+  const upTo = (count: number) => [...Array(count).keys()];
+
+  describe('the safety stop', () => {
+    it('acts on none of many gone at once that accounts holds no record of, however long it goes on', async () => {
+      await manyPay(6);
+      manyLeave(upTo(6), false);
+      for (const hour of [20, 21, 22]) await on(START + hour * HOUR);
+      expect(stopped()).toEqual([]);
+      expect(console.error).toHaveBeenCalledWith(
+        expect.stringContaining('too many payers read as gone at once'),
+        { gone: 6, asked: 6, stopping: 0 },
+      );
+      expect(await payer('sub_0')).toMatchObject({ held_at: START + 20 * HOUR, left_at: null });
+      // The database put right: they are here after all, and nothing is held.
+      for (const i of upTo(6))
+        accounts.state.teams[`many_${i}`] = [{ userId: `user_${i}`, role: 'admin' }];
+      await on(START + 23 * HOUR);
+      expect((await payer('sub_0'))?.held_at).toBeNull();
+      expect(stopped()).toEqual([]);
+    });
+
+    it('lets those on record through a few a run, the soonest to renew first, until all are stopped', async () => {
+      await manyPay(14);
+      manyLeave(upTo(12), true);
+      await on(START + 20 * HOUR);
+      expect(stopped()).toEqual(['sub_0', 'sub_1', 'sub_2', 'sub_3', 'sub_4']);
+      expect((await payer('sub_5'))?.held_at).toBe(START + 20 * HOUR);
+      await on(START + 21 * HOUR);
+      expect(stopped()).toHaveLength(10);
+      await on(START + 22 * HOUR);
+      expect(stopped()).toHaveLength(12);
+      await on(MONTH + 40 * DAY);
+      // Nobody who left was charged twice; the two who stayed were.
+      for (const i of upTo(14))
+        expect(charged(`cus_sub_${i}`), `user_${i}`).toHaveLength(i < 12 ? 1 : 3);
+      expect((await payer('sub_5'))?.held_at).toBeNull();
+    });
+
+    it('holds those with no record while those with one go through beside them', async () => {
+      await manyPay(9);
+      manyLeave([0, 1], true);
+      manyLeave([2, 3, 4, 5, 6, 7], false);
+      await on(START + 20 * HOUR);
+      await on(START + 21 * HOUR);
+      expect(stopped()).toEqual(['sub_0', 'sub_1']);
+      // Somebody who leaves today is asked about alone.
+      manyLeave([8], true);
+      await nudge('user_8');
+      expect(stopped()).toEqual(['sub_0', 'sub_1', 'sub_8']);
+    });
+
+    it('believes few, or a small part of many, on accounts’ word alone', async () => {
+      await manyPay(13);
+      manyLeave(upTo(6), false);
+      await on(START + 20 * HOUR);
+      expect(stopped()).toHaveLength(6);
+    });
+
+    it('counts people, not spaces: one who paid for many and went is one', async () => {
+      await manyPay(6);
+      db.sql.exec(`UPDATE subscription_payers SET account = 'user_0'`);
+      manyLeave(upTo(6), false);
+      await on(START + 20 * HOUR);
+      expect(stopped()).toHaveLength(6);
+    });
+
+    it('does not count those accounts can’t answer for as people still here', async () => {
+      await manyPay(14);
+      manyLeave(upTo(6), false);
+      for (const i of upTo(14).slice(6)) delete accounts.state.teams[`many_${i}`];
+      await on(START + 20 * HOUR);
+      expect(stopped()).toEqual([]);
+    });
   });
 });
 

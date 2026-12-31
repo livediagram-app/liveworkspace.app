@@ -60,14 +60,20 @@ async function send(
       },
       (input, init) => fetcher(input, { ...init, signal: AbortSignal.timeout(NOTICE_TIMEOUT_MS) }),
     );
-    if (sent) return true;
+    if (sent === 'sent') return true;
     await db
       .prepare(
         `UPDATE subscription_payers SET ${columns.map((c) => `${c} = NULL`).join(', ')} WHERE subscription = ?`,
       )
       .bind(payer.subscription)
       .run();
-    console.warn('[subscription] a billing email was not sent: trying again next run', { kind });
+    if (sent === 'refused')
+      console.error(
+        '[subscription] accounts refuses this Worker’s billing emails, so nobody was sent one: ACCOUNTS_CLIENT_ID names a client that belongs to an app, or that accounts doesn’t know. It must be registered with --no-app. Trying again next run',
+        { kind },
+      );
+    else
+      console.warn('[subscription] a billing email was not sent: trying again next run', { kind });
   } catch (error) {
     console.error('[subscription] a billing email may not have been sent, and is not repeated', {
       kind,

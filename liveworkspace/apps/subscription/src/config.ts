@@ -47,12 +47,15 @@ export const GONE_CHECK_EVERY_MS = 60 * MINUTE_MS;
 export const GONE_CHECKS_PER_SWEEP = 500;
 /** One run cancels no more gone owners' subscriptions than this: the rest are the next run's. */
 export const GONE_CANCELS_PER_RUN = 20;
-/** Up to this many closed accounts at once are taken at accounts' word; past it, not when they are half or more of the
+/** Up to this many closed accounts (or people whose card pays, src/payers/leaving.ts) at once are taken at accounts' word; past it, not when they are half or more of the
  *  accounts asked about (src/gone-owners.ts). */
 export const GONE_ACCOUNTS_TRUSTED = 5;
 
 /** The sweep asks accounts about no more payers than this in one run, the ones asked about longest ago first. */
 export const PAYER_CHECKS_PER_SWEEP = 500;
+/** While more payers read as gone at once than is believable, one run lets through this many of those accounts holds a
+ *  record of leaving for (src/payers/leaving.ts). */
+export const PAYERS_LET_THROUGH = 5;
 /** One run stops, or checks again, no more payers' subscriptions than this. */
 export const PAYER_STOPS_PER_RUN = 20;
 /** One stopped for someone who left is looked at again this often until its provider says it is over, and one whose payer
