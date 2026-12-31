@@ -60,6 +60,8 @@ An address is 3 to 63 lower-case letters, digits and hyphens, starting and endin
 
 The **Publish** button shows where the site stands by its colour: plain before the site is live, green while it is live and up to date, and amber while changes are waiting. Hover over it for the same in words ("3 changes not published."). A change is a page added, removed or edited, the header or footer, the theme, or the site's settings. Open the panel and press **Publish 3 Changes** to put them live, after a look in **Preview** if you like.
 
+The button and the panel keep up by themselves: when someone else, a rule or an AI tool publishes, every open editor shows it at once, and still counts what has changed since.
+
 ## Publishing Later or on a Schedule
 
 Once the site is live, the small arrow beside **Publish** offers two ways to have it published for you.
@@ -76,9 +78,10 @@ Each is an ordinary [automation rule](/help/tools/automations/). **Automations**
 Any rule can publish the site, with **Publish Site** as a step. You can also have a section [republish the site when its article changes](/help/site/connected-content/#republish-when-it-changes), or [show a section between two dates](/help/site/editing-a-selection/#show-a-section-between-two-dates).
 
 - **It publishes as whoever made the rule**, who must still be able to edit the whole site. If they can't, the rule pauses, and anyone who can edit the site may press **Take Over Rule** to run it as themselves.
+- **It never publishes late.** If the day of a **Publish Later** went by while its rule was off or paused, the panel says so and offers **Pick a New Time** or **Publish Now**.
 - **It never publishes a site for the first time**, and never puts back one you unpublished.
 - **With nothing new it does nothing**, and says so.
-- **A stopped publish changes nothing.** The live site stays as it was, the panel says why with **Show Me**, and the site's owner gets an email.
+- **A stopped publish changes nothing.** The live site stays as it was, the panel says why with **Show Me**, and the site's owner gets an email. When several rules were stopped, the panel says how many and **Show All** lists each. They go once a publish goes live.
 - **History** names the rule: "Published by Automation: Publish Every Friday".
 - Rules may publish a site up to 20 times an hour, so you can always publish by hand.
 - With subscriptions on, each publish by a rule uses one automation run, and one with nothing new uses none. When the month's runs are used, rules wait until the 1st and the panel says so. Publishing by hand is never counted.
