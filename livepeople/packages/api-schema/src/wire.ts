@@ -1,0 +1,14 @@
+// What a browser and the API agree on beyond the bodies.
+import { createSignedInHintReader } from '@liveworkspace/api-schema/signed-in-hint';
+
+export const SIGNED_IN_HINT_COOKIE = 'lpeople_signed_in';
+/** Whether the browser says it is signed in, or null where it says nothing. */
+export const signedInHintOf = /* @__PURE__ */ createSignedInHintReader(SIGNED_IN_HINT_COOKIE);
+
+/** Raised when a stored person changes shape, so an open tab knows to reload. */
+export const PERSON_FORMAT = 1;
+export const PERSON_FORMAT_HEADER = 'X-Livepeople-Format';
+export const BUILD_ID_HEADER = 'X-Livepeople-Build';
+
+/** What a file in the Trash answers, only to someone who could have opened it. */
+export const PERSON_TRASHED_ERROR = 'person_trashed';

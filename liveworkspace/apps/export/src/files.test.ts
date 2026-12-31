@@ -144,10 +144,10 @@ describe('readme', () => {
     expect(text).toContain('Everything you owned');
     // Seven apps, livehuddle's Spaces (Work Tracker #447), liveknowledge's Knowledgebases and livesites's Sites among them.
     expect(text).toContain(
-      'livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites on',
+      'livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites and livepeople on',
     );
     expect(text).toContain(
-      'livediagram/, liveplanner/, livedocuments/, livedesign/, livehuddle/, liveknowledge/, livesites/',
+      'livediagram/, liveplanner/, livedocuments/, livedesign/, livehuddle/, liveknowledge/, livesites/, livepeople/',
     );
     expect(text).toContain('.livedesign, .livehuddle, .liveknowledge or .livesites file');
     expect(text).toContain('2026-11-01: 2 items, 1 comment and 1 image.');
