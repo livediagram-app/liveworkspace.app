@@ -4,7 +4,8 @@
 // Size, for every picture in it; and one picture's own Show, the part kept when it fills its frame, and Shape, with Use
 // the Section's Choice. All of it is Desktop's base, the same at every size.
 import { useState } from 'react';
-import { lucideCrop, lucideX } from '@liveworkspace/icons/lucide';
+import { lucideX } from '@liveworkspace/icons/lucide';
+import { Callout } from '@liveworkspace/ui/callout';
 import { Button, Tooltip, lucideGlyph } from '@livesites/ui';
 import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import {
@@ -28,7 +29,6 @@ import { FOCUS_LABEL } from './focus-label';
 import { AspectGlyph } from './glyphs';
 import { StepSlider, stepReadout } from './StepSlider';
 
-const Crop = lucideGlyph(lucideCrop, 14);
 const Close = lucideGlyph(lucideX, 14);
 
 const HINT = 'text-[11px] leading-snug text-slate-600 dark:text-slate-400';
@@ -154,20 +154,13 @@ export function PicturesControls({
   return (
     <PanelSection title="Pictures">
       {cut ? (
-        <div
-          data-pictures-cut
-          className="mb-3 flex items-center gap-2 rounded-lg bg-amber-50 py-1.5 pl-3 pr-1.5 text-amber-800 ring-1 ring-amber-900/10 dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-200/10"
-        >
-          <Crop className="shrink-0" />
-          <p className="min-w-0 flex-1 text-xs leading-snug">Edges of pictures may be cut off.</p>
-          <Button
-            variant="ghost"
-            size="xs"
-            className="shrink-0 pointer-coarse:min-h-11"
-            onClick={() => set({ show: 'whole' })}
+        <div data-pictures-cut className="mb-3">
+          <Callout
+            tone="warning"
+            action={{ label: 'Show Whole', onSelect: () => set({ show: 'whole' }) }}
           >
-            Show Whole
-          </Button>
+            Edges of pictures may be cut off.
+          </Callout>
         </div>
       ) : null}
       {stills.length ? (

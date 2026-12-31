@@ -4,15 +4,12 @@
 // named in its own letters, the one in use ticked. A face no longer offered shows only to a site still set in it.
 import { useEffect, useId, useState } from 'react';
 import { lucideCheck, lucideChevronDown } from '@liveworkspace/icons/lucide';
-import {
-  DialogCloseButton,
-  DialogHeader,
-  ResponsivePopover,
-  lucideGlyph,
-  useMediaQuery,
-} from '@livesites/ui';
+import { ResponsivePopover, lucideGlyph, useMediaQuery } from '@livesites/ui';
+import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { canvasThemeHeroArt } from '@liveworkspace/ui/dialog-hero-art/canvas-theme';
 import { googleFontsHref, siteFont, snapWeight, type SiteFont } from '@livesites/design/site';
 import { loadSiteFonts } from '../SiteFrame';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { fontColumns } from './theme-studio-helpers';
 
 const Chevron = lucideGlyph(lucideChevronDown, 14);
@@ -139,9 +136,16 @@ export function FontPicker({
         bare
       >
         {phone ? (
-          <DialogHeader title={<span id={titleId}>{title}</span>}>
-            <DialogCloseButton onClick={close} />
-          </DialogHeader>
+          // A screen of Style's Type: its art, with Back to Type where its mark stands.
+          <HeroDialogHeader
+            art={canvasThemeHeroArt}
+            titleId={titleId}
+            title={title}
+            help={<HelpArticleLink article="changingTheme" variant="header" />}
+            onBack={close}
+            backLabel="Back to Type"
+            onClose={close}
+          />
         ) : (
           <h2 id={titleId} className="sr-only">
             {title}
