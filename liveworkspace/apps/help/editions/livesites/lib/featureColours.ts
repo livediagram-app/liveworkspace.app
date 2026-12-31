@@ -12,6 +12,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'section-library': '#7c3aed',
   style: '#db2777',
   'connected-content': '#0d9488',
+  'videos-and-embeds': '#be123c',
   'publish-your-site': '#0891b2',
   'custom-domains': '#4f46e5',
   speed: '#16a34a',

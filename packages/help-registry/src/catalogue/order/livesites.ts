@@ -74,6 +74,7 @@ export const ORDER: readonly string[] = [
   'site/components',
   'site/style',
   'site/connected-content',
+  'site/videos-and-embeds',
   'publishing/publish-your-site',
   'publishing/custom-domains',
   'publishing/speed',
