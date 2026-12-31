@@ -8,6 +8,7 @@
 
 import type { SiteConcept } from './concept-graphic';
 import type { CardSlot } from '@liveworkspace/connected-content/cards-slots';
+import type { MediaLook, MediaMode, SiteEmbed, SiteVideo } from './media';
 
 // --- Breakpoints --------------------------------------------------------------------------------------------------
 
@@ -348,6 +349,8 @@ export type NodeProps = {
   /** A row that scrolls sideways without end, its children repeated, pausing under the pointer; still and wrapped
    *  under reduced motion, a still theme and in the editor. */
   marquee?: boolean;
+  /** Its children lie over each other, centred (words over a film). */
+  over?: boolean;
   /** A box straight in its section that runs past the section's width to the window's edges (Filmstrip's strip),
    *  while the rest of the section keeps its column, lined up with its neighbours'. */
   bleed?: boolean;
@@ -411,6 +414,13 @@ export type NodeProps = {
   fit?: 'cover' | 'contain';
   /** A fixed width in px (at most the space it sits in); absent fills the width it is given. */
   imageWidth?: number;
+  // A video or an embed in the picture's place (./media.ts), the same at every size but for its height
+  media?: MediaMode;
+  video?: SiteVideo;
+  embed?: SiteEmbed;
+  /** An embed's height in px, 160 to 1600; absent follows its shape. */
+  mediaHeight?: number;
+  mediaLook?: MediaLook;
   // Logo (an image drawn as a logo, a Logos section's: section-library.md "A logo may be a picture")
   /** Drawn as a logo: as tall as its section's Logo Height, its width its own, never cropped, no ground. With no
    *  picture and no mark it draws nothing, and its item's words show in its place. */
@@ -478,6 +488,8 @@ export const SECTION_KINDS = [
   'deck',
   'infographic',
   'concept',
+  'video',
+  'embed',
 ] as const;
 export type SectionKind = (typeof SECTION_KINDS)[number];
 

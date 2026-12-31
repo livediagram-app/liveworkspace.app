@@ -32,6 +32,9 @@ import { STATS_VARIANTS } from './variants/stats';
 import { shownAs, slotsForShow, takesShow } from '@liveworkspace/connected-content';
 import { CONNECTED_VARIANTS, connectedShowOf, connectedVariantOf } from './variants/connected';
 import { CONCEPT_VARIANTS } from './variants/concept';
+import { VIDEO_VARIANTS } from './variants/video';
+import { EMBED_VARIANTS } from './variants/embed';
+import { isMediaKind, mediaFor } from './section-media';
 import { withMore } from './section-more';
 import { SECTION_SAMPLES } from './section-samples';
 import type { SectionVariant } from './section-variant';
@@ -82,6 +85,20 @@ export const LIBRARY_KINDS: readonly {
     short: 'Gallery',
     icon: 'image',
     blurb: 'Pictures first, with a caption each.',
+  },
+  {
+    kind: 'video',
+    label: 'Video',
+    short: 'Video',
+    icon: 'play',
+    blurb: 'A film from YouTube, Vimeo or a file, played on a press.',
+  },
+  {
+    kind: 'embed',
+    label: 'Embed',
+    short: 'Embed',
+    icon: 'embed',
+    blurb: 'Another website, or a live file from your own apps.',
   },
   {
     kind: 'testimonials',
@@ -208,6 +225,8 @@ export const SECTION_VARIANTS: readonly SectionVariant[] = [
   ...WORK_VARIANTS,
   ...TEXT_VARIANTS,
   ...GALLERY_VARIANTS,
+  ...VIDEO_VARIANTS,
+  ...EMBED_VARIANTS,
   ...TESTIMONIALS_VARIANTS,
   ...TEAM_VARIANTS,
   ...PRICING_VARIANTS,
@@ -302,11 +321,12 @@ export function buildSection(
 ): Omit<SiteSection, 'pageId'> {
   const v = BY_ID.get(variantId);
   if (!v) throw new Error(`Unknown section variant ${variantId}`);
-  const c = !content
+  const given = !content
     ? sampleContent(v.kind)
     : opts.sample === false
       ? content
       : fillFromSample(v.kind, content);
+  const c = isMediaKind(v.kind) ? mediaFor(v.id, given) : given;
   const built = { id: siteNodeId('s'), kind: v.kind, variant: v.id, root: v.build(c) };
   // A Concept Graphic starts from the rows it is given, else its graphic's own (section-library.md "Concept graphics").
   return v.kind === 'concept'
@@ -338,7 +358,9 @@ export function swapLayout(section: SiteSection, variantId?: string): SiteSectio
   // A layout over a picture holds its picture as its background; the background goes with the section
   // (./section-backdrop.ts).
   const current = section.variant ? BY_ID.get(section.variant) : undefined;
-  const content = contentWithBackdrop(section.root, current, extractContent(section.root));
+  const held = contentWithBackdrop(section.root, current, extractContent(section.root));
+  // A Media layout of several shows the one film as its first, and one of one the first of several.
+  const content = isMediaKind(next.kind) ? mediaFor(next.id, held) : held;
   const built = carryBackdrop(section.root, current, next.build(fillForSwap(next.kind, content)));
   // A connected section's Look is its link's Show (connected-content.md "Layouts"): the two move together.
   const show = connectedShowOf(next.id);

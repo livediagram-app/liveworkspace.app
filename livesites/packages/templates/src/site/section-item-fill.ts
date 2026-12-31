@@ -3,7 +3,7 @@
 // others read.
 import { cloneTree, type SectionKind, type SiteLink, type SiteNode } from '@livesites/design/site';
 import { columnLines } from './footer-links';
-import { SLOTS } from './section-kit';
+import { SLOTS, mediaOf } from './section-kit';
 import type { ItemContent } from './section-content';
 import { pointRows, setPointWords } from './section-points';
 import type { ItemGroup } from './section-items';
@@ -30,6 +30,13 @@ const PLACEHOLDER: Partial<Record<SectionKind, ItemContent>> = {
   faq: { title: 'New Question', text: 'The answer, in a sentence or two.' },
   contact: { title: 'New Detail', text: 'How to reach you' },
   logos: { title: 'New Logo' },
+  video: {
+    title: 'New Video',
+    text: 'A line about it.',
+    meta: '0:00',
+    image: { art: 'stack', media: 'video' },
+  },
+  embed: { title: 'New Embed', text: 'A line about it.', image: { art: 'grid', media: 'embed' } },
   stats: { title: '00', text: 'What the figure counts' },
   footer: { title: 'New Column', points: ['A link', 'Another link'] },
 };
@@ -68,13 +75,19 @@ export function fillItem(item: SiteNode, content: ItemContent, fresh: boolean): 
         if (content.image) {
           delete props.src;
           delete props.alt;
+          delete props.video;
+          delete props.embed;
           if (content.image.src) props.src = content.image.src;
           if (content.image.alt) props.alt = content.image.alt;
           if (content.image.art) props.art = content.image.art;
           if (content.image.mark && props.logo) props.mark = content.image.mark;
+          Object.assign(props, mediaOf(content.image));
         } else if (fresh) {
           delete props.src;
           delete props.alt;
+          // Still a film or an embed, with none chosen yet.
+          delete props.video;
+          delete props.embed;
         }
         break;
       case SLOTS.itemIcon:

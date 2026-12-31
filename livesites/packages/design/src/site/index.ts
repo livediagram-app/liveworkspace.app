@@ -2,6 +2,9 @@
 // breakpoint cascade, routes, the Theme's tokens, presets, contrast, Shuffle and From a Photo, editing, merging, and
 // the one renderer the editor and the static build share.
 export * from './types';
+export * from './media';
+export * from './media-links';
+export * from './render-media';
 export * from './breakpoints';
 export * from './routes';
 export * from './site-map';

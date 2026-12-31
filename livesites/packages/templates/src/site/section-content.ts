@@ -2,7 +2,7 @@
 // variant of a kind is built from, and what is read back out of a section by its slots, so Swap Layout and Shuffle keep
 // what a person wrote.
 import type { NodeProps, SiteConcept, SiteLink, SiteNode } from '@livesites/design/site';
-import { SLOTS, type ButtonContent, type ImageContent } from './section-kit';
+import { SLOTS, mediaOf, type ButtonContent, type ImageContent } from './section-kit';
 
 export type ItemContent = {
   title?: string;
@@ -54,6 +54,7 @@ const imageOf = (n: SiteNode): ImageContent => ({
   ...(n.props.alt ? { alt: n.props.alt } : {}),
   ...(n.props.art ? { art: n.props.art } : {}),
   ...(n.props.mark ? { mark: n.props.mark } : {}),
+  ...mediaOf(n.props),
 });
 const buttonOf = (n: SiteNode): ButtonContent => ({
   text: textOf(n),

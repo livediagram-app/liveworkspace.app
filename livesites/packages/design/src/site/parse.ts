@@ -6,6 +6,7 @@ import { parseBackground } from './fills';
 import { parseStoredSendTo } from './contact';
 import { parseConcept } from './concept-graphic';
 import { parseAnim, parseHover } from './animation';
+import { MEDIA_LIMITS, MEDIA_LOOKS, MEDIA_MODES, parseEmbed, parseVideo } from './media';
 import { footerLines } from './footer-lines';
 import { isRecord } from './is-record';
 import { normaliseHex } from './colour';
@@ -104,6 +105,7 @@ export function parseProps(v: unknown): NodeProps {
   if (typeof v.ruled === 'boolean') out.ruled = v.ruled;
   if (typeof v.marquee === 'boolean') out.marquee = v.marquee;
   if (typeof v.bleed === 'boolean') out.bleed = v.bleed;
+  if (typeof v.over === 'boolean') out.over = v.over;
   set('spacing', oneOf(SECTION_SPACINGS, v.spacing));
   set('width', oneOf(CONTENT_WIDTHS, v.width));
   if (typeof v.tall === 'boolean') out.tall = v.tall;
@@ -128,6 +130,12 @@ export function parseProps(v: unknown): NodeProps {
     out.aspect = v.aspect;
   set('fit', oneOf(['cover', 'contain'] as const, v.fit));
   set('imageWidth', num(v.imageWidth, 24, 1280) && Math.round(num(v.imageWidth, 24, 1280)!));
+  set('media', oneOf(MEDIA_MODES, v.media));
+  set('video', parseVideo(v.video));
+  set('embed', parseEmbed(v.embed));
+  const height = num(v.mediaHeight, MEDIA_LIMITS.heightMin, MEDIA_LIMITS.heightMax);
+  set('mediaHeight', height && Math.round(height));
+  set('mediaLook', oneOf(MEDIA_LOOKS, v.mediaLook));
   if (v.logo === true) out.logo = true;
   set('mark', oneOf(LOGO_MARK_IDS, v.mark));
   set('logoTone', oneOf(['original', 'mono'] as const, v.logoTone));
@@ -168,6 +176,11 @@ function parseOverrides(v: unknown): NodeOverrides | undefined {
     delete p.anim;
     delete p.hover;
     delete p.reveal;
+    // So is what a video or an embed is; only its height may differ (video-and-embeds.md "The model").
+    delete p.media;
+    delete p.video;
+    delete p.embed;
+    delete p.mediaLook;
     if (Object.keys(p).length) out[bp] = p;
   }
   return Object.keys(out).length ? out : undefined;

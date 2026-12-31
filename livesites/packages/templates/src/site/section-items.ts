@@ -65,6 +65,8 @@ const NOUNS: Partial<Record<SectionKind, [string, string]>> = {
   stats: ['figure', 'figures'],
   footer: ['column', 'columns'],
   header: ['link', 'links'],
+  video: ['video', 'videos'],
+  embed: ['embed', 'embeds'],
 };
 
 export function itemNoun(kind: SectionKind, group: ItemGroup = 'items'): [string, string] {
@@ -87,6 +89,8 @@ const KIND_LIMITS: Partial<Record<SectionKind, ItemLimits>> = {
   logos: { min: 1, max: 18 },
   stats: { min: 1, max: 8 },
   footer: { min: 1, max: 4 },
+  video: { min: 1, max: 12 },
+  embed: { min: 1, max: 6 },
 };
 
 // Where a layout's room differs from its kind's.
@@ -348,7 +352,20 @@ function shapeOf(section: SiteSection, root: SiteNode, items: SiteNode[]): Shape
 
 // --- The sibling a new item copies -----------------------------------------------------------------------------------
 
-const CONTENT_KEYS = new Set(['text', 'src', 'alt', 'link', 'icon', 'art', 'mark', 'placeholder']);
+const CONTENT_KEYS = new Set([
+  'text',
+  'src',
+  'alt',
+  'link',
+  'icon',
+  'art',
+  'mark',
+  'placeholder',
+  'media',
+  'video',
+  'embed',
+  'mediaHeight',
+]);
 function signature(n: SiteNode): string {
   const props = Object.entries(n.props).filter(([k]) => !CONTENT_KEYS.has(k));
   return `${n.type}:${n.name ?? ''}:${JSON.stringify(props)}:${JSON.stringify(n.overrides ?? {})}(${(n.children ?? []).map(signature).join(',')})`;

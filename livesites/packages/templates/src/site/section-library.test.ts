@@ -14,6 +14,7 @@ import {
   KEPT_GROUP,
 } from './index';
 import type { SectionContent } from './section-content';
+import { listsMedia, mediaItems } from './section-media';
 
 const colours = (root: SiteNode) => {
   const out: unknown[] = [];
@@ -85,10 +86,10 @@ describe('the section library', () => {
     const sample = sampleContent(v.kind);
     const got = extractContent(buildSection(id).root);
     if (sample.heading && got.heading) expect(got.heading).toBe(sample.heading);
-    if (sample.items?.length && got.items?.length)
-      expect(got.items[0]!.title ?? got.items[0]!.text).toBe(
-        sample.items[0]!.title ?? sample.items[0]!.text,
-      );
+    // A Media layout that lists films draws the items that are films (section-media.ts).
+    const items = listsMedia(id) ? mediaItems(sample) : sample.items;
+    if (items?.length && got.items?.length)
+      expect(got.items[0]!.title ?? got.items[0]!.text).toBe(items[0]!.title ?? items[0]!.text);
   });
 
   it('swaps a section to every other layout of its kind, keeping its words and id', () => {

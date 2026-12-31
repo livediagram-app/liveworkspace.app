@@ -15,6 +15,7 @@ import {
   hasBackdrop,
 } from './render-backdrop';
 import { itemLinkRules } from './item-link';
+import { mediaRules } from './media-css';
 import { logoBaseRules, logoLookDecls, marqueeDecls } from './render-logo';
 import {
   BREAKPOINT_MAX_WIDTH,
@@ -185,6 +186,8 @@ function holdsNav(node: SiteNode): boolean {
   return node.type === 'nav' || (node.children ?? []).some(holdsNav);
 }
 
+const shapeOf = (aspect = '16/10') => (aspect === 'auto' ? 'auto' : aspect.replace('/', ' / '));
+
 function boxDecls(
   p: NodeProps,
   bp: Breakpoint,
@@ -289,8 +292,12 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
       break;
     }
     case 'image': {
-      if (p.aspect)
-        out['aspect-ratio'] = p.aspect === 'auto' ? 'auto' : p.aspect.replace('/', ' / ');
+      // An embed's shape is its box's, over the bar under it (media-css.ts); a height of its own takes its place.
+      if (p.media === 'embed') {
+        out['--ls-ar'] = p.mediaHeight ? 'auto' : shapeOf(p.aspect === 'auto' ? '16/10' : p.aspect);
+        if (p.mediaHeight) out['--ls-mh'] = `${p.mediaHeight}px`;
+      } else if (p.aspect)
+        out['aspect-ratio'] = p.media && p.aspect === 'auto' ? '16 / 9' : shapeOf(p.aspect);
       // Fit shows the whole picture inside the frame; Fill (the default) crops it to fill the frame.
       if (p.fit === 'contain') out['--ls-fit'] = 'contain';
       if (p.imageWidth) {
@@ -457,6 +464,7 @@ export function textStylesCss(theme: SiteTheme): string {
  *  canvas, zoomed and panned rather than scrolled, its observer plays it as an entrance (animation.md). */
 export function baseCss(options: {
   motion: boolean;
+  media?: boolean;
   logos?: boolean;
   itemLinks?: boolean;
   editor?: boolean;
@@ -547,6 +555,8 @@ export function baseCss(options: {
     ...(options.logos
       ? logoBaseRules(R, CONTAINER_NAME, BREAKPOINT_MAX_WIDTH.phone, options.motion)
       : []),
+    // Videos and embeds, only on a page that draws one (media-css.ts).
+    ...(options.media ? mediaRules(R, CONTAINER_NAME, options) : []),
     // A Work project's link, only on a page that draws one (item-link.ts).
     ...(options.itemLinks ? itemLinkRules(R, options.motion) : []),
   ];
