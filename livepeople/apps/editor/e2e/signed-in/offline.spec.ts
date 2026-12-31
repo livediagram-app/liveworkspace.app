@@ -1,6 +1,21 @@
 // Someone kept in this browser only, then brought into the account.
 import { expect, test } from '../fixtures';
-import { signIn, someone } from './people';
+import { madePerson, signIn, someone } from './people';
+
+test('its owner takes someone out of the account and into this browser', async ({ page }) => {
+  const api = await signIn(page, someone('Sam', 'Okafor'));
+  const { id } = await madePerson(api);
+  await page.goto(`/person/${id}`);
+  await page.getByRole('button', { name: 'More Options' }).first().click();
+  await page.getByRole('menuitem', { name: 'Take Offline' }).click();
+  const sure = page.getByRole('dialog', { name: /Offline\?/ });
+  await expect(sure).toContainText('no backup');
+  await sure.getByRole('button', { name: 'Take Offline' }).click();
+  await expect.poll(async () => (await api('GET', `persons/${id}`)).status).toBeGreaterThan(399);
+  // The page starts again by itself, now from this browser.
+  await expect(page.getByText('This Browser', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('main').getByText('Ready for more').first()).toBeVisible();
+});
 
 test('someone kept Offline reaches the server only when they are synced', async ({ page }) => {
   const api = await signIn(page, someone('Sam', 'Okafor'));

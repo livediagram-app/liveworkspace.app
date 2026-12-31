@@ -25,6 +25,7 @@ import type { Item } from '@liveworkspace/index-client';
 import Link from 'next/link';
 import { useMemo } from 'react';
 import { MovablePanel } from '@/components/primitives/MovablePanel';
+import { useOfflineItemMenu } from '@/hooks/persistence/useOfflineItemMenu';
 import { useOfflineMoves } from '@/hooks/persistence/useOfflineMoves';
 import {
   explorerInboxHost,
@@ -64,6 +65,7 @@ export function Explorer({ anchor, onClose }: { anchor: HTMLElement; onClose: ()
   const viewer = signedIn ? as.who.id : null;
   const teams = useTokenTeams(signedIn);
   const { syncToCloud } = useOfflineMoves();
+  const itemMenu = useOfflineItemMenu();
   const current = useOpenItem(
     indexClient,
     person.id,
@@ -138,6 +140,7 @@ export function Explorer({ anchor, onClose }: { anchor: HTMLElement; onClose: ()
         share={SHARE}
         inbox={inbox}
         thisBrowser={thisBrowser}
+        itemMenu={itemMenu}
         {...explorerLibrary}
         teamsHost={signedIn ? explorerTeamsHost : null}
         onOrganise={trackOrganise}

@@ -18,6 +18,8 @@ const world = vi.hoisted(() => ({
   items: new Map<string, Row>(),
   // `<person> <item>` to a level: what the index would answer.
   levels: new Map<string, string>(),
+  /** Gone from the index, while a grant made before still counts. */
+  deleted: new Map<string, Row>(),
   told: [] as unknown[],
 }));
 const PEOPLE: Record<
@@ -59,7 +61,7 @@ vi.mock('./index-service', async (original) => {
   const whoIs = (caller: { kind: string; token?: string | null; personId?: string }) =>
     caller.kind === 'delegate' ? caller.personId! : (PEOPLE[caller.token ?? '']?.userId ?? '');
   const levelOf = (who: string, id: string) => {
-    const item = world.items.get(id);
+    const item = world.items.get(id) ?? world.deleted.get(id);
     if (!item) return null;
     return item.ownerId === who ? 'edit' : (world.levels.get(`${who} ${id}`) ?? null);
   };
@@ -72,7 +74,7 @@ vi.mock('./index-service', async (original) => {
   });
   const claims = (who: string, id: string) => {
     const [level, tab] = (levelOf(who, id) ?? '').split(' ');
-    const row = world.items.get(id)!;
+    const row = (world.items.get(id) ?? world.deleted.get(id))!;
     return {
       item: id,
       level,
@@ -88,7 +90,7 @@ vi.mock('./index-service', async (original) => {
   const clientFor = (_env: Env, caller: Parameters<typeof whoIs>[0]) => {
     const who = whoIs(caller);
     const need = (id: string) => {
-      if (!levelOf(who, id)) throw new IndexError(404, 'not_found');
+      if (!world.items.has(id) || !levelOf(who, id)) throw new IndexError(404, 'not_found');
       return world.items.get(id)!;
     };
     return {
@@ -172,6 +174,7 @@ beforeEach(async () => {
     vi.spyOn(console, level).mockImplementation(() => {});
   world.items.clear();
   world.levels.clear();
+  world.deleted.clear();
   const rooms = new Map<string, unknown>();
   env = {
     INDEX_KEY: 'index-key',
@@ -491,6 +494,16 @@ describe('the platform’s doors', () => {
     for (const key of ['index-key', 'drive-key'])
       for (const path of ['items/p1/knowledge-text', 'items/p1/text'])
         expect((await door('GET', path, key)).status).toBeGreaterThanOrEqual(400);
+  });
+  it('never start an empty file for someone deleted, while a pass from before still counts', async () => {
+    const row = world.items.get('p1')!;
+    await door('DELETE', 'items/p1', 'index-key');
+    world.items.delete('p1');
+    world.deleted.set('p1', row);
+    expect((await send('owner', 'GET', 'persons/p1')).status).toBe(404);
+    const late = { record: { kind: 'comment', date: '2026-10-05', text: 'Too late' } };
+    expect((await send('owner', 'POST', 'persons/p1/records', late)).status).toBe(404);
+    expect((await door('GET', 'items/p1/export?format=file', 'drive-key')).status).toBe(404);
   });
   it('drop everything a purged person had', async () => {
     expect((await door('DELETE', 'items/p1', 'index-key')).status).toBeLessThan(300);

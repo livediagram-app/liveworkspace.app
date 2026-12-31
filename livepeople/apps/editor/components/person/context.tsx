@@ -29,6 +29,7 @@ export type Over =
         | 'history'
         | 'automations'
         | 'export'
+        | 'take-offline'
         | 'trash';
     };
 

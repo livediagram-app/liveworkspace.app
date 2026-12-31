@@ -8,7 +8,7 @@ import { SyncGateDialog } from '@liveworkspace/workbench/components/dialogs/Sync
 import { authHrefWithReturn } from '@liveworkspace/workbench/components/chrome/auth-routes';
 import { useItemSnapshotsDoor } from '@liveworkspace/snapshots/ui';
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useId, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, type ReactNode } from 'react';
 import { useOfflineMoves } from '@/hooks/persistence/useOfflineMoves';
 import { API_BASE, apiFetch, apiHeaders } from '@/lib/api/core';
 import { moveFailure } from '@/lib/offline/move';
@@ -79,6 +79,8 @@ export function Overlays() {
       return <OpenAutomations onOpened={close} />;
     case 'export':
       return <Export onClose={close} />;
+    case 'take-offline':
+      return <TakeOffline onAsked={close} />;
     case 'trash':
       return <MoveToTrash onClose={close} />;
   }
@@ -123,6 +125,20 @@ function History({ onClose }: { onClose: () => void }) {
     apiHeaders: headers,
   });
   return door ? <SnapshotsDialog door={door} onClose={onClose} /> : null;
+}
+
+/** Its question is a dialog of its own, which outlasts this one. */
+function TakeOffline({ onAsked }: { onAsked: () => void }) {
+  const { person } = usePersonPage();
+  const { takeOffline } = useOfflineMoves();
+  const asked = useRef(false);
+  useEffect(() => {
+    if (asked.current) return;
+    asked.current = true;
+    void takeOffline(person);
+    onAsked();
+  });
+  return null;
 }
 
 function OpenAutomations({ onOpened }: { onOpened: () => void }) {

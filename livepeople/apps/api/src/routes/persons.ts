@@ -97,6 +97,7 @@ async function askRoom(
     return away;
   }
   const name = await nameFor(ctx, id);
+  if (name instanceof Response) return name;
   return room.route(id, request, {
     caller: await callerOf(ctx, personId, grant),
     belongs: { owner: grant.owner ?? '', team: grant.team },
@@ -104,16 +105,17 @@ async function askRoom(
   });
 }
 
-/** What the index calls someone, asked only for a file nobody has opened yet. */
-async function nameFor(ctx: RouteContext, id: string): Promise<string> {
+/** What the index calls someone, asked only for a file nobody has opened yet. A grant outlives a deleted person by up to
+ *  a minute, so the index's own no is the answer: none is ever started again for someone it no longer lists. */
+async function nameFor(ctx: RouteContext, id: string): Promise<string | Response> {
   if (await roomOf(ctx.env, id).started()) return '';
-  const client = indexService.clientFor(ctx.env, grantCallerOf(ctx));
-  try {
-    const read = await client?.getItem(id, shareAccessOf(ctx.request));
-    return readName(read?.item.title) ?? 'Untitled';
-  } catch {
-    return 'Untitled';
-  }
+  let name = 'Untitled';
+  const read = await withIndex(ctx, async (client) => {
+    const { item } = await client.getItem(id, shareAccessOf(ctx.request));
+    name = readName(item.title) ?? name;
+    return noContent();
+  });
+  return read.ok ? name : read;
 }
 
 /** Only a human marks a part to share, so a file a token brings in comes with none marked. */
