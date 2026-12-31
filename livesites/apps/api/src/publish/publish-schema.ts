@@ -73,6 +73,21 @@ export const metaDelete = (db: D1Database, ...keys: string[]): Promise<unknown> 
     .bind(JSON.stringify(keys))
     .run();
 
+/** Every value kept under a key that starts with `prefix`. */
+export async function metaUnder(db: D1Database, prefix: string): Promise<string[]> {
+  const { results } = await db
+    .prepare('SELECT value FROM publish_meta WHERE substr(key, 1, ?) = ?')
+    .bind(prefix.length, prefix)
+    .all<{ value: string }>();
+  return results.map((r) => r.value);
+}
+
+export const metaDeleteUnder = (db: D1Database, prefix: string): Promise<unknown> =>
+  db
+    .prepare('DELETE FROM publish_meta WHERE substr(key, 1, ?) = ?')
+    .bind(prefix.length, prefix)
+    .run();
+
 export type BuildRow = {
   id: string;
   at: number;

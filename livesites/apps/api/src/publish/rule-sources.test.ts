@@ -24,7 +24,7 @@ vi.mock('../accounts/notify', async (original) => ({
 const PUBLISH = { kind: 'publish_site' };
 const WEEKLY = { kind: 'scheduled', every: 'week', days: [5], at: '17:00' };
 const NEW =
-  "The Diagrams section on the home page shows something new that hasn't been published by hand yet. Publish once by hand, and the rule can take it from there.";
+  'The Diagrams section on the home page shows something new that hasn’t been published by hand yet. Publish once by hand, and the rule can take it from there.';
 const NEW_ARTICLES = NEW.replace('Diagrams', 'Articles');
 
 const weekly = (w: World, who?: Who) =>
@@ -45,7 +45,7 @@ async function stopped(w: World, before: { live: string | null; files: number },
   expect(w.objects.size).toBe(before.files);
   expect(outside.grants.filter((g) => g === `${ANA}:secret`)).toEqual([]);
   expect(w.pages()).not.toContain('nine million');
-  const { stopped: s } = await w.status();
+  const [s] = (await w.status()).stopped ?? [];
   expect(s!.problems).toEqual([
     {
       code: 'connected_not_by_hand',
@@ -69,7 +69,7 @@ describe('a source only the rule’s author can open, put there by someone else'
     const before = await now(w);
     await w.at(MINUTE);
     await stopped(w, before);
-    expect(JSON.stringify(w.sent)).toContain('hasn&#39;t been published by hand yet');
+    expect(JSON.stringify(w.sent)).toContain('hasn’t been published by hand yet');
     expect(w.sent).toHaveLength(1);
   });
 
@@ -289,7 +289,7 @@ describe('what a rule does publish', () => {
     await stopped(
       w,
       before,
-      "The Diagrams section on the home page couldn't be checked, so nothing was published. Try again.",
+      'The Diagrams section on the home page couldn’t be checked, so nothing was published. Try again.',
     );
     outside.down[ANA] = 503;
     await w.at(WEEK + MINUTE);

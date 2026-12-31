@@ -243,6 +243,8 @@ export class SiteRoom extends DurableObject<Env> {
   lastFlushAt = 0;
   // Content writes so far (noteWrite), so route() can tell a request that wrote from one that didn't.
   writes = 0;
+  // Whether a rule tried to publish in this wake, so the sessions hear once its run is written (alarm).
+  rulesPublished = false;
   // The next daily upkeep (persisted, so a wake keeps the day).
   maintenanceAt: number | null = null;
   // When the site's Community post next asks where it stands (null: no post).
@@ -318,6 +320,7 @@ export class SiteRoom extends DurableObject<Env> {
           SITE_ROOM: localNamespace(this, env.SITE_ROOM),
           ROOM_PEOPLE: () => roomPeople(this),
           SNAPSHOT_REVERTED: () => closeAllReverted(this, this.ledger),
+          PUBLISH_CHANGED: () => this.broadcast({ kind: 'publish-changed' }),
         }
       : undefined;
     this.tier = roomTier({
@@ -677,6 +680,10 @@ export class SiteRoom extends DurableObject<Env> {
     if (this.maintenanceAt !== null && this.maintenanceAt <= now) await maintain(this, now);
     // The site's rules, after the drain that may have queued their comment triggers. Never throws.
     await runRoomAutomations(this, Date.now());
+    if (this.rulesPublished) {
+      this.rulesPublished = false;
+      this.broadcast({ kind: 'publish-changed', rules: true });
+    }
     this.armAlarm();
   }
 

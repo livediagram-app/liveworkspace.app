@@ -46,6 +46,7 @@ import type { Env } from '../types';
 import { relaySiteRename } from '../room-client';
 import { forgetPublishedSite } from '../publish/forget-site';
 import { publishStanding } from '../publish/trash-site';
+import { siteTargetOf } from '../publish/target-address';
 
 export function handleInternalItems(
   request: Request,
@@ -110,9 +111,10 @@ export function handleInternalItems(
       // Something the site shows from another app changed (liveworkspace/docs/specs/004-index/site-sources.md): its
       // rules at Connected Content Changed hear it. Ids alone, and nothing is answered.
       shownChanged: (id, change) => siteRoom(env, id).shownChanged(change),
-      // Publish a Site from another app's rule, and nothing to pick of a site but itself.
+      // Publish a Site from another app's rule, and nothing to pick of a site but itself, which its address tells
+      // from another of its name.
       automationStep: (id, call) => siteRoom(env, id).automationStep(call),
-      automationTarget: () => Promise.resolve({}),
+      automationTarget: (id) => siteTargetOf(env, id),
       // A closed account, wherever it was closed: what livesites keeps for them beside their sites (their images),
       // and their name off each site of someone else's that names them.
       personClosed: (personId) => deleteAccount(env, personId),

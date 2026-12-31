@@ -76,7 +76,7 @@ describe('Cloudflare for SaaS', () => {
       domainStateOf(h('pending', 'pending_validation', { verification_errors: ['no CNAME'] })),
     ).toEqual({
       state: 'dns_error',
-      detail: "Can't see the DNS record yet. It can take a few minutes after you add it.",
+      detail: 'Can’t see the DNS record yet. It can take a few minutes after you add it.',
     });
     expect(domainStateOf(h('active', 'pending_validation')).state).toBe('issuing');
     expect(domainStateOf(h('active', 'pending_deployment')).state).toBe('issuing');

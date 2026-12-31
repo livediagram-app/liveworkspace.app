@@ -16,6 +16,11 @@ export const CONNECTED_PUBLISH_EVERY_MS = 10 * MINUTE;
 export const RUNNING_WAIT_MS = 2 * MINUTE;
 /** Problems kept of a stopped publish, for the panel. */
 export const STOPPED_PROBLEMS_MAX = 10;
+/** Where each rule's last stopped publish is kept in publish_meta, before the rule's key, so two stopped at one moment
+ *  are both kept. */
+export const STOPPED = 'stopped:';
+/** Stopped publishes the panel is sent, the newest: one for each rule since the last that went live. */
+export const STOPPED_SHOWN_MAX = 20;
 /** How long a name given up by Change Address redirects, and stays the site's. */
 export const NAME_HOLD_MS = 30 * DAY;
 /** How long an unpublished site keeps its name. */

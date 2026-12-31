@@ -109,7 +109,7 @@ describe('a saved Add a Tab from a Template', () => {
     expect(KINDS.unavailable('add_tab')).toEqual(ADD_TAB_UNAVAILABLE);
     expect(KINDS.unavailableSteps).toEqual([ADD_TAB_UNAVAILABLE]);
     expect(ADD_TAB_UNAVAILABLE.reason).toBe(
-      "A site has one page tree in one tab, so a rule can't add a tab. Remove this step.",
+      'A site has one page tree in one tab, so a rule can’t add a tab. Remove this step.',
     );
     expect(KINDS.unavailable('take_snapshot')).toBeUndefined();
     expect(KINDS.unavailable('made_up')).toBeUndefined();

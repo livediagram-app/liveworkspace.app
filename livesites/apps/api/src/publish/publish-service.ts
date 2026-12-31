@@ -63,6 +63,7 @@ import { ensureCaptions, readMedia } from './media';
 import { fetchWebFile } from './site-files';
 import { fileHrefFrom } from '../site-media/lookup';
 import { ensurePublishSchema, type BuildRow } from './publish-schema';
+import { rulesSaid } from './rules-said';
 import type { RegistryCore, RegistrySite } from './registry-core';
 
 // A Concept Graphic section's picture is drawn by the canvas export's renderer (section-library.md "Concept graphics").
@@ -317,15 +318,6 @@ export async function publishStatus(
   };
 }
 
-/** What the site's rules last did, for the panel and a connected section: a stopped publish nothing has gone live
- *  since, and the last one connected content made (rule-publish.ts, site-publish-kit.ts keep them). */
-async function rulesSaid(db: D1Database): Promise<Pick<PublishStatus, 'stopped' | 'republished'>> {
-  const { results } = await db
-    .prepare("SELECT key, value FROM publish_meta WHERE key IN ('stopped', 'republished')")
-    .all<{ key: 'stopped' | 'republished'; value: string }>();
-  return Object.fromEntries(results.map((r) => [r.key, JSON.parse(r.value) as unknown]));
-}
-
 export function badgeShown(pc: Pick<PublishContext, 'pro'>, reg: RegistrySite | null): boolean {
   if (pc.pro === false) return true;
   return reg ? reg.showBadge : true;
@@ -360,7 +352,7 @@ export async function publishSite(
   }
   const reg = await pc.registry.site(pc.siteId);
   if (reg && (reg.state === 'taken-down' || reg.state === 'suspended'))
-    throw new PublishFailure('taken_down', "This site can't be published.", 403);
+    throw new PublishFailure('taken_down', 'This site can’t be published.', 403);
   if (!reg?.name) {
     const name = input.name?.trim().toLowerCase();
     if (!name)
@@ -371,7 +363,7 @@ export async function publishSite(
     if (!check.ok)
       throw check.reason === 'taken'
         ? new PublishFailure('name_taken', 'That address is taken. Try another.', 409)
-        : new PublishFailure('name_invalid', "That address can't be used.", 400, {
+        : new PublishFailure('name_invalid', 'That address can’t be used.', 400, {
             reason: check.reason,
           });
   }
@@ -418,10 +410,10 @@ export async function publishSite(
   if (!live.ok) {
     await deletePrefix(pc.bucket, `sites/${pc.siteId}/${buildId}/`);
     if (live.error === 'taken_down')
-      throw new PublishFailure('taken_down', "This site can't be published.", 403);
+      throw new PublishFailure('taken_down', 'This site can’t be published.', 403);
     if (live.error === 'name_taken')
       throw new PublishFailure('name_taken', 'That address is taken. Try another.', 409);
-    throw new PublishFailure('name_invalid', "That address can't be used.", 400, {
+    throw new PublishFailure('name_invalid', 'That address can’t be used.', 400, {
       reason: live.reason ?? 'length',
     });
   }
@@ -474,7 +466,7 @@ async function buildChecked(
       'checks_failed',
       sources.problems.length === 1
         ? sources.problems[0]!.message
-        : `${sources.unread} connected sections couldn't be read.`,
+        : `${sources.unread} connected sections couldn’t be read.`,
       422,
       { problems: sources.problems },
     );
@@ -605,7 +597,7 @@ async function buildChecked(
       code: 'fonts_unreachable',
       route: null,
       message:
-        "The site's fonts couldn't be fetched, so it uses system fonts until the next publish.",
+        'The site’s fonts couldn’t be fetched, so it uses system fonts until the next publish.',
       blocking: false,
     });
 
@@ -680,7 +672,7 @@ export async function rollBack(
     .bind(input.buildId)
     .first<BuildRow>();
   if (!row || row.kept !== 1)
-    throw new PublishFailure('not_found', "That version isn't kept any more.", 404);
+    throw new PublishFailure('not_found', 'That version isn’t kept any more.', 404);
   // A build's badge is in its files: one built without the line while the owner had Pro can't go back live on Free.
   if (pc.pro === false && (JSON.parse(row.manifest || '{}') as StoredManifest).badge === false)
     throw new PublishFailure(
@@ -709,7 +701,7 @@ export async function rollBack(
     buildId: row.id,
     ...(frames ? { frameOrigins: frames } : {}),
   });
-  if (!live.ok) throw new PublishFailure('taken_down', "This site can't be published.", 403);
+  if (!live.ok) throw new PublishFailure('taken_down', 'This site can’t be published.', 403);
   await pc.db
     .prepare(
       `INSERT INTO publish_builds (id, at, by, by_name, kind, of_build, pages, bytes, manifest, kept)

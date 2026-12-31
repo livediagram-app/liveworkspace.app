@@ -122,6 +122,8 @@ export function sitePublishKit(
       mail,
       owner: () => ownerOfSite(env, siteId),
     });
+    // Told again once this run is written, with what it left on the rule (site-room.ts alarm).
+    room.rulesPublished = true;
     if (out.ok && rule.trigger.kind === CONNECTED_CHANGED)
       await metaSet(
         db,

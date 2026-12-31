@@ -74,7 +74,7 @@ function refuse(status: number, body: PublishRefusal): Response {
   });
 }
 
-const FORBIDDEN = (message = "You can't do that on this site.") =>
+const FORBIDDEN = (message = 'You can’t do that on this site.') =>
   refuse(403, { error: 'forbidden', message });
 
 type Access = { participate: boolean; edit: boolean; manage: boolean; signedIn: boolean };
@@ -135,7 +135,7 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
   const access = accessOf(ctx, siteId);
   if (!access.participate) return refuse(404, { error: 'not_found', message: 'No such site.' });
   if (!publishingOn(env))
-    return refuse(503, { error: 'publishing_off', message: "Publishing isn't set up here." });
+    return refuse(503, { error: 'publishing_off', message: 'Publishing isn’t set up here.' });
   const meta = await getSiteMeta(env, siteId);
   if (!meta) return refuse(404, { error: 'not_found', message: 'No such site.' });
   const { pc, registry, pro } = await publishContextOf(env, siteId, meta);
@@ -153,6 +153,12 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
       }),
       access,
     );
+
+  // A change made: every open editor reads the status again (publishing.md "An open editor keeps up").
+  const changed = async () => {
+    env.PUBLISH_CHANGED?.();
+    return json(await status());
+  };
 
   // Every change needs an account: a guest is asked to sign in, unless signing in would not let them either.
   const needs = (level: 'edit' | 'manage'): Response | null => {
@@ -221,7 +227,7 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
             error: f?.error ?? 'publish_failed',
             message:
               f?.message ??
-              "Publishing didn't finish. Nothing changed on the live site. Try again.",
+              'Publishing didn’t finish. Nothing changed on the live site. Try again.',
             ...(f?.extra.problems ? { problems: f.extra.problems } : {}),
             ...(f?.extra.retryAfter ? { retryAfter: f.extra.retryAfter } : {}),
           });
@@ -256,7 +262,7 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
       const by = ctx.verifiedUserId!;
       const byName = await nameOf(env, by);
       await rollBack(pc, { buildId: body.buildId, by, byName });
-      return json(await status());
+      return changed();
     }
 
     if (rest === 'unpublish' && method === 'POST') {
@@ -264,9 +270,9 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
       if (refused) return refused;
       const reg = await registry.site(siteId);
       if (!reg)
-        return refuse(409, { error: 'not_published', message: "This site isn't published." });
+        return refuse(409, { error: 'not_published', message: 'This site isn’t published.' });
       await registry.unpublish(siteId);
-      return json(await status());
+      return changed();
     }
 
     if (rest === 'address' && method === 'GET') {
@@ -284,15 +290,15 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
       const refused = needs('manage');
       if (refused) return refused;
       const body = await readOptionalBody(request);
-      const changed = await registry.changeName(
+      const renamed = await registry.changeName(
         siteId,
         typeof body.name === 'string' ? body.name : '',
       );
-      if (!changed.ok) {
-        if (changed.reason === 'not_published') return publishFirst();
-        return nameRefusal(changed.reason);
+      if (!renamed.ok) {
+        if (renamed.reason === 'not_published') return publishFirst();
+        return nameRefusal(renamed.reason);
       }
-      return json(await status());
+      return changed();
     }
 
     if (rest === 'badge' && method === 'PUT') {
@@ -307,13 +313,13 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
       const body = await readOptionalBody(request);
       if (!(await registry.site(siteId))) return publishFirst();
       await registry.setBadge(siteId, body.show !== false);
-      return json(await status());
+      return changed();
     }
 
     if (rest.startsWith('domain')) {
       const saas = saasOf(env);
       if (!saas)
-        return refuse(404, { error: 'not_found', message: "Custom domains aren't set up here." });
+        return refuse(404, { error: 'not_found', message: 'Custom domains aren’t set up here.' });
       return await domainDoor(rest, method, {
         ctx,
         siteId,
@@ -336,7 +342,7 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
       });
       return refuse(502, {
         error: 'cloudflare_failed',
-        message: "The domain service didn't answer. Try again in a minute.",
+        message: 'The domain service didn’t answer. Try again in a minute.',
       });
     }
     throw err;

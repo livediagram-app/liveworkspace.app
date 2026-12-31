@@ -48,8 +48,8 @@ export type ConnectedRead = {
 
 const LOST_WORDS = {
   where: 'shows no rows, as the column it is filtered by was deleted or hidden',
-  groupBy: "isn't grouped, as the column it was grouped by was deleted or hidden",
-  sortBy: "is in the sheet's own order, as the column it was sorted by was deleted or hidden",
+  groupBy: 'isn’t grouped, as the column it was grouped by was deleted or hidden',
+  sortBy: 'is in the sheet’s own order, as the column it was sorted by was deleted or hidden',
 } as const;
 
 /** What a Cards section lost since it was set up, in a sentence, or null (connected-content.md "Field mapping"). */
@@ -107,13 +107,13 @@ function problemOf(stops: readonly Stop[]): PublishProblem {
       code: 'connected_not_by_hand',
       message:
         refused === 'new'
-          ? `${who} ${many ? 'show' : 'shows'} something new that hasn't been published by hand yet. Publish once by hand, and the rule can take it from there.`
-          : `${who} couldn't be checked, so nothing was published. Try again.`,
+          ? `${who} ${many ? 'show' : 'shows'} something new that hasn’t been published by hand yet. Publish once by hand, and the rule can take it from there.`
+          : `${who} couldn’t be checked, so nothing was published. Try again.`,
     };
   return {
     ...at,
     code: 'connected_unreadable',
-    message: `${who} couldn't read ${name}. ${reason}${reason === SIGN_IN || reason === TRY_AGAIN ? '' : ` Open it, or disconnect the ${many ? 'sections' : 'section'}.`}`,
+    message: `${who} couldn’t read ${name}. ${reason}${reason === SIGN_IN || reason === TRY_AGAIN ? '' : ` Open it, or disconnect the ${many ? 'sections' : 'section'}.`}`,
   };
 }
 const SIGN_IN = 'Sign in to publish connected content.';

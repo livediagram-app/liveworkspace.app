@@ -46,8 +46,8 @@ export const TAKEN_OFFLINE =
   'This site was unpublished by hand, so it stays offline until someone publishes it';
 export const RULES_LIMIT = `This site’s rules have published ${RULE_PUBLISH_PER_HOUR} times in the last hour; the rest is kept for people`;
 export const STILL_RUNNING = 'Another publish of this site is still under way';
-const NOT_SET_UP = "Publishing isn't set up here";
-const HELD = "This site can't be published";
+const NOT_SET_UP = 'Publishing isn’t set up here';
+const HELD = 'This site can’t be published';
 const UNREACHED =
   'Couldn’t check that the rule’s author can still edit this site; nothing was published';
 const TOO_MANY = 'The rule’s author has published too often in the last minute';
@@ -244,7 +244,8 @@ export async function publishByRule(p: RulePublish): Promise<StepOutcome> {
       message: f?.message ?? UNFINISHED,
       problems: (f?.extra.problems ?? []).slice(0, STOPPED_PROBLEMS_MAX),
     };
-    await keepStopped(pc, stopped);
+    await keepStopped(pc, rule.key, stopped);
+    env.PUBLISH_CHANGED?.();
     await tellOwner(p, pc, stopped);
     return failed(`Stopped: ${problemWords(stopped.problems, stopped.message)}`);
   }

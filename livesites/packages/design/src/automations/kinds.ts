@@ -18,7 +18,7 @@ import { WEBSITE_ACTIONS, WEBSITE_CONDITIONS, WEBSITE_REFS, WEBSITE_VALUES } fro
 export const ADD_TAB_UNAVAILABLE: UnavailableStep = {
   kind: 'add_tab',
   name: 'Add a Tab from a Template',
-  reason: "A site has one page tree in one tab, so a rule can't add a tab. Remove this step.",
+  reason: 'A site has one page tree in one tab, so a rule can’t add a tab. Remove this step.',
 };
 
 export const KINDS: ItemKinds = defineItemKinds({

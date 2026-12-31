@@ -95,7 +95,7 @@ describe('a background video on a published page', () => {
     expect(home).toMatch(/<div class="ls-bg"[^>]*><img /);
     const warning = problems.find((p) => p.code === 'video_missing');
     expect(warning).toMatchObject({ route: '/', blocking: false });
-    expect(warning?.message).toContain("couldn't be fetched, so its picture shows instead");
+    expect(warning?.message).toContain('couldn’t be fetched, so its picture shows instead');
   });
 
   it('leaves other HTML as it was', () => {

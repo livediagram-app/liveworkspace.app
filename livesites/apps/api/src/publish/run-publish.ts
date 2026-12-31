@@ -8,9 +8,10 @@ import type { ItemEvent } from '@liveworkspace/automations/item';
 import type { AutomationPerson } from '@liveworkspace/automations';
 import type { CrossAppChain } from '@liveworkspace/index-client';
 import { PUBLISH_FAILED, SITE_PUBLISHED } from '@livesites/design/automations';
-import type { PublishEvent, PublishProblem } from '@livesites/api-schema/publish';
+import type { PublishEvent, PublishProblem, StoppedPublish } from '@livesites/api-schema/publish';
 import type { SiteEnv } from '../types';
-import { metaDelete, metaSet } from './publish-schema';
+import { STOPPED } from './constants';
+import { metaDelete, metaDeleteUnder, metaSet } from './publish-schema';
 import { PublishFailure, publishSite, type PublishContext } from './publish-service';
 import { liveManifest, partWords, siteParts } from './waiting';
 
@@ -34,10 +35,9 @@ export async function publishSettled(siteId: string, ms: number): Promise<boolea
   return !running.has(siteId);
 }
 
-// The keys a publish that went live clears: what waited, and what stopped the last one (rule-publish.ts).
+// The keys a publish that went live clears: what waited, and who was told of the last stop (rule-publish.ts).
 export const WAITING_SINCE = 'waiting_since';
 export const SOURCES_EDITED = 'sources_edited';
-export const STOPPED = 'stopped';
 export const TOLD = 'told';
 // How many edits each source has had since the last publish.
 export const EDITS = 'edits';
@@ -136,7 +136,9 @@ async function publish(
       },
       emit,
     );
-    await metaDelete(pc.db, WAITING_SINCE, SOURCES_EDITED, STOPPED, TOLD, EDITS);
+    await metaDelete(pc.db, WAITING_SINCE, SOURCES_EDITED, TOLD, EDITS);
+    await metaDeleteUnder(pc.db, STOPPED);
+    env.PUBLISH_CHANGED?.();
     if (hears(SITE_PUBLISHED))
       queueEvent(
         env,
@@ -167,8 +169,11 @@ async function publish(
   }
 }
 
-export const UNFINISHED = "Publishing didn't finish. Nothing changed on the live site.";
+export const UNFINISHED = 'Publishing didn’t finish. Nothing changed on the live site.';
 
-/** What a rule's stopped publish leaves for the panel, until a publish goes live. */
-export const keepStopped = (pc: Pick<PublishContext, 'db'>, stopped: object): Promise<void> =>
-  metaSet(pc.db, STOPPED, JSON.stringify(stopped));
+/** What a rule's stopped publish leaves for the panel, until a publish goes live: that rule's last. */
+export const keepStopped = (
+  pc: Pick<PublishContext, 'db'>,
+  ruleKey: string,
+  stopped: StoppedPublish,
+): Promise<void> => metaSet(pc.db, `${STOPPED}${ruleKey}`, JSON.stringify(stopped));

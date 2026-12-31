@@ -74,7 +74,7 @@ export function checkLinksAndHeadings(
       ...(nodeId ? { nodeId } : {}),
       message: collection
         ? `A link on ${where} goes to ${path}, which publishes once its connected content is set up.`
-        : `A link on ${where} goes to ${path}, which isn't a page of this site. Point it at one of your pages.`,
+        : `A link on ${where} goes to ${path}, which isn’t a page of this site. Point it at one of your pages.`,
       blocking: !collection,
     });
   }
@@ -117,7 +117,7 @@ export function checkFields(site: Site, routeOfPage: ReadonlyMap<string, string>
           code: 'form_password',
           route,
           nodeId: field.id,
-          message: `Published forms can't ask for passwords. Remove the ${label} field on ${where}.`,
+          message: `Published forms can’t ask for passwords. Remove the ${label} field on ${where}.`,
           blocking: true,
         });
       else if (CARD.test(words))
@@ -125,7 +125,7 @@ export function checkFields(site: Site, routeOfPage: ReadonlyMap<string, string>
           code: 'form_card',
           route,
           nodeId: field.id,
-          message: `Published forms can't ask for card details. Remove the ${label} field on ${where}.`,
+          message: `Published forms can’t ask for card details. Remove the ${label} field on ${where}.`,
           blocking: true,
         });
     });
@@ -153,7 +153,7 @@ export function checkConnectedFields(
       problems.push({
         code: kind === 'password' ? 'form_password' : 'form_card',
         route,
-        message: `Published forms can't ask for ${kind === 'password' ? 'passwords' : 'card details'}. Remove the ${f.label} question from ${content.name || 'the form'} in liveplanner, or disconnect the form on ${pageWords(route)}.`,
+        message: `Published forms can’t ask for ${kind === 'password' ? 'passwords' : 'card details'}. Remove the ${f.label} question from ${content.name || 'the form'} in liveplanner, or disconnect the form on ${pageWords(route)}.`,
         blocking: true,
       });
     }

@@ -337,7 +337,10 @@ describe('Publish Site', () => {
         html: expect.stringContaining('/nowhere'),
       }),
     ]);
-    const { stopped } = await s.status();
+    const stops = (await s.status()).stopped!;
+    // The same rule twice is its last stop alone.
+    expect(stops).toHaveLength(1);
+    const [stopped] = stops;
     expect(stopped).toMatchObject({ rule: 'Friday', error: 'checks_failed' });
     expect(stopped!.problems.length).toBeGreaterThan(0);
     expect((await s.status({ id: BEN, level: 'participate' })).stopped).toBeUndefined();
@@ -354,12 +357,115 @@ describe('Publish Site', () => {
     expect((await s.status()).stopped).toBeUndefined();
   });
 
+  it('keeps every rule stopped at one moment, until a publish goes live', async () => {
+    const s = await started();
+    await s.go();
+    await rule(s.w, {});
+    await rule(s.w, {
+      name: 'Launch Day',
+      trigger: { kind: 'on_date', on: '2027-01-15', at: '17:00' },
+    });
+    s.edit((site) => {
+      site.sections[1]!.root.children!.push({
+        id: 'bad',
+        type: 'button',
+        props: { text: 'Order', link: { kind: 'url', url: '/nowhere' } },
+      } as never);
+    });
+    await s.at(MINUTE);
+    const names = async () => ((await s.status()).stopped ?? []).map((x) => x.rule).sort();
+    expect(await names()).toEqual(['Friday', 'Launch Day']);
+    s.edit((site) => void site.sections[1]!.root.children!.pop());
+    s.retitle('Fresh Bread');
+    expect((await s.publish('POST')).status).toBe(200);
+    expect(await names()).toEqual([]);
+  });
+
+  it('never publishes late: one taken over after its time is on and publishes nothing', async () => {
+    const s = await started();
+    await s.go();
+    const later = { kind: 'on_date', on: '2027-01-15', at: '17:00' };
+    const saved = await rule(s.w, { name: 'Launch Day', trigger: later });
+    s.retitle('Fresh Bread');
+    outside.author = 403;
+    await s.at(MINUTE);
+    expect(s.w.room.automations.store.get(saved.id)?.paused).toBeTruthy();
+    outside.author = 200;
+    vi.setSystemTime(FRIDAY + 5 * MINUTE);
+    const path = `/api/sites/${DOC}/automations/${saved.id}`;
+    expect((await s.w.send('POST', `${path}/toggle`, { enabled: true })).status).toBe(200);
+    await s.at(10 * MINUTE);
+    await s.at(26 * 60 * MINUTE);
+    expect(s.builds()).toHaveLength(1);
+    expect((await s.status()).changes).toBe(1);
+  });
+
   it('waits for a publish under way, and a person’s press is told one is', async () => {
     const s = await started();
     await s.go();
     s.retitle('Fresh Bread');
     const [a, b] = await Promise.all([s.publish('POST'), s.publish('POST')]);
     expect([a.status, b.status].sort()).toEqual([200, 409].sort());
+  });
+});
+
+describe('every open editor', () => {
+  type Frame = { kind: string; rules?: true };
+  const heard = (ws: { sent: string[] }) =>
+    ws.sent
+      .splice(0)
+      .map((f) => JSON.parse(f) as Frame)
+      .filter((f) => f.kind === 'publish-changed');
+
+  it('hears a rule’s publish, and again once its run is written, and counts what came since', async () => {
+    const s = await started();
+    await s.go();
+    await rule(s.w, {});
+    const editors = [s.w.connect('edit', 'Ana', true), s.w.connect('edit', 'Ben')];
+    editors.forEach(heard);
+    s.retitle('Fresh Bread');
+    await s.at(MINUTE);
+    // Nothing of the publish rides the frame: each reads the status with its own access.
+    for (const ws of editors)
+      expect(heard(ws)).toEqual([
+        { kind: 'publish-changed' },
+        { kind: 'publish-changed', rules: true },
+      ]);
+    expect((await s.status()).changes).toBe(0);
+    s.retitle('Fresher Bread');
+    expect((await s.status({ id: BEN, level: 'edit' })).changes).toBe(1);
+  });
+
+  it('hears a person’s publish, a roll back, an unpublish and a stop', async () => {
+    const s = await started();
+    await s.go();
+    const first = await s.live();
+    const ws = s.w.connect('edit', 'Ben');
+    heard(ws);
+    s.retitle('Fresh Bread');
+    await s.publish('POST');
+    expect(heard(ws)).toEqual([{ kind: 'publish-changed' }]);
+    expect((await s.publish('POST', '/rollback', { buildId: first })).status).toBe(200);
+    expect(heard(ws)).toEqual([{ kind: 'publish-changed' }]);
+    await rule(s.w, {});
+    s.edit((site) => {
+      site.sections[1]!.root.children!.push({
+        id: 'bad',
+        type: 'button',
+        props: { text: 'Order', link: { kind: 'url', url: '/nowhere' } },
+      } as never);
+    });
+    heard(ws);
+    await s.at(MINUTE);
+    expect(heard(ws)).toEqual([
+      { kind: 'publish-changed' },
+      { kind: 'publish-changed', rules: true },
+    ]);
+    expect((await s.publish('POST', '/unpublish')).status).toBe(200);
+    expect(heard(ws)).toEqual([{ kind: 'publish-changed' }]);
+    // A refusal changed nothing.
+    await s.publish('POST', '/rollback', { buildId: 'nope' });
+    expect(heard(ws)).toEqual([]);
   });
 });
 
@@ -546,7 +652,9 @@ describe('connected content', () => {
     await s.changed();
     await s.at(6 * MINUTE);
     expect(await s.live()).toBe(live);
-    expect((await s.status()).stopped!.problems[0]!.message).toContain("couldn't read How We Bake");
+    expect((await s.status()).stopped![0]!.problems[0]!.message).toContain(
+      'couldn’t read How We Bake',
+    );
     // It tries again at the next change, and what it reads then goes live.
     outside.grant = 200;
     await s.changed();

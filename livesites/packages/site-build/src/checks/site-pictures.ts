@@ -30,7 +30,7 @@ export function checkSitePictures(
       problems.push({
         code: 'picture_missing',
         route,
-        message: `${what} couldn't be fetched, so ${without}. Choose it again.`,
+        message: `${what} couldn’t be fetched, so ${without}. Choose it again.`,
         blocking: false,
       });
       return;
@@ -45,14 +45,14 @@ export function checkSitePictures(
     });
   };
   const { favicon, socialImage } = site.settings;
-  check('favicon', favicon, 'The favicon', "the site's initial is used", null);
+  check('favicon', favicon, 'The favicon', 'the site’s initial is used', null);
   check('social', socialImage, 'The social picture', 'shared links show words only', null);
   for (const page of pagesWithOwnPicture(site))
     check(
       'social',
       page.seo?.image,
       `The social picture of ${pageWords(page.route)}`,
-      "its links use the site's",
+      'its links use the site’s',
       page.route,
     );
   return problems;

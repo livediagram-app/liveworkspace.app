@@ -111,7 +111,7 @@ describe('readConnected', () => {
     const failing: ConnectedReader = {
       ...fixtureReader(),
       read: async () => {
-        throw new ReadFailure('no_access', "You can't open this diagram.");
+        throw new ReadFailure('no_access', 'You can’t open this diagram.');
       },
     };
     const read = await readConnected(
@@ -121,7 +121,7 @@ describe('readConnected', () => {
       failing,
     );
     expect(read.problems[0]!.message).toBe(
-      "The Diagrams section on the home page couldn't read Source. You can't open this diagram. Open it, or disconnect the section.",
+      'The Diagrams section on the home page couldn’t read Source. You can’t open this diagram. Open it, or disconnect the section.',
     );
   });
 
@@ -132,7 +132,7 @@ describe('readConnected', () => {
       read: async (s) => {
         throw new ReadFailure(
           'gone',
-          s.itemId === 'menu' ? "This sheet isn't there any more." : 'This plan is in the Trash.',
+          s.itemId === 'menu' ? 'This sheet isn’t there any more.' : 'This plan is in the Trash.',
         );
       },
     };
@@ -145,7 +145,7 @@ describe('readConnected', () => {
         route: '/',
         nodeId: 'a-root',
         message:
-          "7 Cards sections on the home page couldn't read Kanban. This plan is in the Trash. Open it, or disconnect the sections.",
+          '7 Cards sections on the home page couldn’t read Kanban. This plan is in the Trash. Open it, or disconnect the sections.',
         blocking: true,
       },
     ]);
@@ -157,8 +157,8 @@ describe('readConnected', () => {
     const two = await readConnected(spread, failing);
     expect(two.unread).toBe(4);
     expect(two.problems.map((p) => p.message)).toEqual([
-      "3 Cards sections, 2 on the home page and 1 on /team, couldn't read Kanban. This plan is in the Trash. Open it, or disconnect the sections.",
-      "The Cards section on the home page couldn't read Menu. This sheet isn't there any more. Open it, or disconnect the section.",
+      '3 Cards sections, 2 on the home page and 1 on /team, couldn’t read Kanban. This plan is in the Trash. Open it, or disconnect the sections.',
+      'The Cards section on the home page couldn’t read Menu. This sheet isn’t there any more. Open it, or disconnect the section.',
     ]);
     expect(two.problems[0]).toMatchObject({
       route: null,
