@@ -4,13 +4,7 @@ import { addDays, addMonths } from './dates';
 /** A scale's labels, lowest first: step 1 is the first. */
 export type Scale = readonly string[];
 
-export const DEFAULT_SCALE: Scale = [
-  'Needs support',
-  'Developing',
-  'On track',
-  'Strong',
-  'Outstanding',
-];
+export const DEFAULT_SCALE: Scale = ['Well Below', 'Below', 'On Track', 'Strong', 'Outstanding'];
 export const SCALE_LABEL_MAX = 60;
 
 export function isScale(value: unknown): value is Scale {
@@ -47,17 +41,16 @@ export function reviewStatus(review: ReviewState, to: ReviewStatus, persons: Sca
   return { ok: true, review: { status: to, rating: review.rating, scale } };
 }
 
-export const PERIOD_PRESETS = ['quarterly', 'annual', 'probation', '30-60-90'] as const;
+export const PERIOD_PRESETS = ['quarter', 'half-year', 'year'] as const;
 export type PeriodPreset = (typeof PERIOD_PRESETS)[number];
 export type Period = { start: string; end: string };
 
-const MONTHS = { quarterly: 3, annual: 12, probation: 6 } as const;
+const MONTHS = { quarter: 3, 'half-year': 6, year: 12 } as const;
 
-/** The preset's period ending on `end`, both days in it. */
+/** The preset's period ending on `end`, both days in it. Counted back from the day after, so a period ending on a
+ *  month's last day starts on a month's first. */
 export function periodOf(preset: PeriodPreset, end: string): Period {
-  const start =
-    preset === '30-60-90' ? addDays(end, -89) : addDays(addMonths(end, -MONTHS[preset]), 1);
-  return { start, end };
+  return { start: addMonths(addDays(end, 1), -MONTHS[preset]), end };
 }
 
 /** Every record dated within the period, both ends included, in the order given. */

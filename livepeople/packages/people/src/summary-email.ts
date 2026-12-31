@@ -4,20 +4,22 @@
 
 export type SummaryFacts = {
   date: string;
-  parts: string[];
+  parts: { heading: string; text: string }[];
   actions: { text: string; due: string | null }[];
 };
 
 type CatchupLike = {
   date: string;
-  parts: readonly { text: string; shared: boolean }[];
+  parts: readonly { heading: string; text: string; shared: boolean }[];
   actions: readonly { text: string; due: string | null }[];
 };
 
 export function summaryFacts(catchup: CatchupLike): SummaryFacts {
   return {
     date: catchup.date,
-    parts: catchup.parts.filter((p) => p.shared === true && p.text.trim()).map((p) => p.text),
+    parts: catchup.parts
+      .filter((p) => p.shared === true && p.text.trim())
+      .map(({ heading, text }) => ({ heading, text })),
     actions: catchup.actions.map(({ text, due }) => ({ text, due })),
   };
 }
@@ -56,8 +58,15 @@ export function summaryEmail({ date, parts, actions }: SummaryFacts): SummaryEma
     html.push(`<h2>Actions we agreed</h2><ul>${items}</ul>`);
   }
   if (parts.length) {
-    text.push(`Notes\n${parts.join('\n\n')}`);
-    const notes = parts.map((p) => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`).join('');
+    text.push(
+      `Notes\n${parts.map((p) => [p.heading, p.text].filter(Boolean).join('\n')).join('\n\n')}`,
+    );
+    const notes = parts
+      .map(({ heading, text: note }) => {
+        const title = heading ? `<h3>${escapeHtml(heading)}</h3>` : '';
+        return `${title}<p>${escapeHtml(note).replace(/\n/g, '<br>')}</p>`;
+      })
+      .join('');
     html.push(`<h2>Notes</h2>${notes}`);
   }
   return { subject, text: text.join('\n\n'), html: html.join('') };

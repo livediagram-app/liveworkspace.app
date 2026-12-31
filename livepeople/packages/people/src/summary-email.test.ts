@@ -8,10 +8,13 @@ const catchup = {
   kind: 'catchup',
   date: '2026-05-04',
   sentiment: SECRET,
+  headline: SECRET,
+  time: SECRET,
+  minutes: SECRET,
   parts: [
-    { id: 'a', text: 'We agreed the launch date.', shared: true },
-    { id: 'b', text: SECRET, shared: false },
-    { id: 'c', text: '   ', shared: true },
+    { id: 'a', heading: 'The launch', text: 'We agreed the launch date.', shared: true },
+    { id: 'b', heading: SECRET, text: SECRET, shared: false },
+    { id: 'c', heading: SECRET, text: '   ', shared: true },
   ],
   themes: [SECRET],
   actions: [
@@ -27,7 +30,7 @@ describe('the summary email', () => {
   it('is given the date, the agreed actions and the shared parts, and nothing else', () => {
     expect(summaryFacts(catchup)).toEqual({
       date: '2026-05-04',
-      parts: ['We agreed the launch date.'],
+      parts: [{ heading: 'The launch', text: 'We agreed the launch date.' }],
       actions: [
         { text: 'Book the room', due: '2026-05-11' },
         { text: 'Send the notes', due: null },
@@ -40,6 +43,7 @@ describe('the summary email', () => {
     expect(mail.subject).toBe('Your catchup on 4 May 2026');
     expect(mail.text).toContain('Book the room (by 11 May 2026)');
     expect(mail.text).toContain('Send the notes');
+    expect(mail.html).toContain('<h3>The launch</h3>');
     expect(mail.text).toContain('We agreed the launch date.');
   });
   it('is not written when there is nothing to send', () => {
@@ -51,7 +55,7 @@ describe('the summary email', () => {
     expect(only({ actions: [] })).not.toContain('Actions');
   });
   it('escapes what people wrote', () => {
-    const parts = [{ text: '<img src=x> & "so"', shared: true }];
+    const parts = [{ heading: '', text: '<img src=x> & "so"', shared: true }];
     const { html } = summaryEmail(summaryFacts({ ...catchup, parts }))!;
     expect(html).toContain('&lt;img src=x&gt; &amp; &quot;so&quot;');
     expect(html).not.toContain('<img');

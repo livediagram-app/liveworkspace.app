@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_SCALE, isScale, periodOf, recordsIn, reviewStatus, scaleOf } from './reviews';
 
 describe('a rating scale', () => {
-  it('is 1 to 5 by default', () => expect(DEFAULT_SCALE).toHaveLength(5));
+  it('is 1 to 5 by default', () =>
+    expect(DEFAULT_SCALE).toEqual(['Well Below', 'Below', 'On Track', 'Strong', 'Outstanding']));
   it('has 2 to 10 labelled steps', () => {
     expect(isScale(DEFAULT_SCALE)).toBe(true);
     expect(isScale(['No', 'Yes'])).toBe(true);
@@ -27,12 +28,11 @@ describe('a period', () => {
       at('2026-06-30'),
     ]);
   });
-  it('is worked out from its preset, ending on the day given', () => {
-    const end = '2026-06-30';
-    expect(periodOf('quarterly', end)).toEqual({ start: '2026-03-31', end });
-    expect(periodOf('annual', end)).toEqual({ start: '2025-07-01', end });
-    expect(periodOf('probation', end)).toEqual({ start: '2025-12-31', end });
-    expect(periodOf('30-60-90', end)).toEqual({ start: '2026-04-02', end });
+  it('is worked out from its preset, in whole months where it ends on a month’s last day', () => {
+    expect(periodOf('quarter', '2026-06-30').start).toBe('2026-04-01');
+    expect(periodOf('half-year', '2026-12-31').start).toBe('2026-07-01');
+    expect(periodOf('year', '2026-06-30')).toEqual({ start: '2025-07-01', end: '2026-06-30' });
+    expect(periodOf('quarter', '2026-05-14').start).toBe('2026-02-15');
   });
 });
 

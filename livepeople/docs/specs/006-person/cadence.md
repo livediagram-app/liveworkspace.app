@@ -1,6 +1,6 @@
 # Rhythm
 
-Each person has a rhythm: weekly, fortnightly, monthly or none. New people start on none.
+Each person has a rhythm: weekly, fortnightly, monthly or none. New people start on fortnightly.
 
 - **Next catchup** is the last catchup's date plus the rhythm (a month keeps the day, or takes the month's last).
 - **Overdue** is a day past it. With no catchup yet, it counts from the day the person was added.
