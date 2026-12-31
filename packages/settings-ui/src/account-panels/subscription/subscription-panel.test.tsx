@@ -594,8 +594,8 @@ describe('Settings › Subscription, every other space', () => {
     const notice = within(row).getByRole('status');
     expect(notice.textContent).toContain(`Garden: Pro Ends on ${formatDay(ENDS)}`);
     // Under its own row's words, so it isn't read as the row above's.
-    expect(row.textContent!.indexOf('You’re an admin')).toBeLessThan(
-      row.textContent!.indexOf('Pro Ends on'),
+    expect(row.textContent.indexOf('You’re an admin')).toBeLessThan(
+      row.textContent.indexOf('Pro Ends on'),
     );
     expect(notice.textContent).toContain(
       `Ada Byron’s card paid for it and won’t be charged again. Add a card to keep Pro: nothing is charged today, and the first payment is on ${formatDay(ENDS)}.`,
