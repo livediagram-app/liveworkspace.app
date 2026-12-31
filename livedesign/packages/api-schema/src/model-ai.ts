@@ -51,6 +51,7 @@ export type ModelAiRequest = {
   instruction: string;
   model: ModelAiModel;
   turns?: ModelAiTurn[];
+  // The team the page says it is in. It never picks a key: the api reads the space from the item's own record.
   teamId?: string;
   ai?: 'built-in';
 };

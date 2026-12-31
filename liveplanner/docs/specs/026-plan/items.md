@@ -799,7 +799,8 @@ sets or clears it afterwards.
 - **Rename** turns the title into a field in place (its text selected): Enter or leaving the field saves, Escape
   cancels, an emptied title goes back to the automatic one.
 - **A link** to a card's thread (`#item=<card>&thread=<thread>`: the Inbox, a mention email) opens the card with
-  that thread expanded and scrolled into view (and the Resolved disclosure opened when it is resolved).
+  that thread expanded and scrolled into view (and the Resolved disclosure opened when it is resolved), on the card's
+  tab that holds the thread's Comments field, whichever tab that is.
 - **Keyboard and screen readers**: every control is a button or a field in reading order; Enter or Space opens a
   thread; the ⋯ menu is a menu (arrows, Escape); a new thread, a resolve, a reopen and a delete are announced ("Thread
   started", "Thread resolved"). Every target is at least 32 px on a touch screen, a comment's own buttons 44 px, and

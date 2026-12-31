@@ -9,6 +9,7 @@ import {
   fromBinding,
   handleAiKeyInternal,
 } from './internal.ts';
+import { aiKeySecrets, sealAiKey } from './seal.ts';
 import {
   CLIENT,
   OTHER_CLIENT,
@@ -18,6 +19,7 @@ import {
   k,
   auth,
   useAiKeys,
+  call,
   door,
   addTeam,
   putKey,
@@ -33,11 +35,13 @@ describe('the internal door', () => {
       ['user_bea', 'member'],
     ]);
     addTeam('team_2', [['user_ada', 'admin']]);
-    await putKey('/ai-key', { provider: 'anthropic', key: KEY });
+    await putKey('/teams/my_user_ada/ai-key', { provider: 'anthropic', key: KEY });
     await putKey('/teams/team_1/ai-key', { provider: 'openai', key: TEAM_KEY });
   });
 
-  it("answers the team's key for a member, else the person's own, else none", async () => {
+  const answerOf = async (body: Record<string, unknown>) => (await door(body)).json();
+
+  it("answers the key of the item's space to someone in it, whichever space that is", async () => {
     const team = await door({ token: 'jwt-bea', teamId: 'team_1', want: 'key' });
     expect(team.headers.get('cache-control')).toBe('no-store');
     expect(await team.json()).toEqual({
@@ -46,39 +50,104 @@ describe('the internal door', () => {
       model: 'gpt-6.2-astra',
       key: TEAM_KEY,
     });
-    expect(
-      await (await door({ token: 'jwt-ada', teamId: 'team_2', want: 'key' })).json(),
-    ).toMatchObject({
-      source: 'account',
+    expect(await answerOf({ token: 'jwt-ada', teamId: 'my_user_ada', want: 'key' })).toEqual({
+      source: 'team',
+      provider: 'anthropic',
+      model: 'claude-fable-5-2',
       key: KEY,
     });
-    expect(await (await door({ token: 'jwt-ada', want: 'key' })).json()).toMatchObject({
-      source: 'account',
-    });
-    expect(await (await door({ token: 'jwt-bea', want: 'key' })).json()).toEqual({ source: null });
     // `which` names the key that applies, never the key.
-    expect(
-      await (await door({ token: 'jwt-bea', teamId: 'team_1', want: 'which' })).json(),
-    ).toEqual({
+    expect(await answerOf({ token: 'jwt-bea', teamId: 'team_1', want: 'which' })).toEqual({
       source: 'team',
       provider: 'openai',
       model: 'gpt-6.2-astra',
     });
   });
 
+  // Criterion 8: a key is never used outside its space.
+  it('never carries a key into another space: a space with none has none', async () => {
+    expect(await answerOf({ token: 'jwt-ada', teamId: 'team_2', want: 'key' })).toEqual({
+      source: null,
+    });
+    // An item moved from team_1 to team_2 is asked about by its new space alone.
+    expect(await answerOf({ token: 'jwt-ada', teamId: 'team_2', want: 'which' })).toEqual({
+      source: null,
+    });
+  });
+
+  it('answers no key when no space is named, as an app not deployed yet asks', async () => {
+    for (const token of ['jwt-ada', 'jwt-bea'])
+      for (const teamId of [undefined, null])
+        expect(await answerOf({ token, teamId, want: 'key' })).toEqual({ source: null });
+  });
+
+  it('never answers a row left from a personal key, whatever is asked', async () => {
+    await call('/teams/my_user_ada/ai-key', { method: 'DELETE' });
+    const { sealed } = await sealAiKey(aiKeySecrets(k.env)!, 'account:user_ada', 'anthropic', KEY);
+    k.sql
+      .prepare(
+        `INSERT INTO ai_key (owner_kind, owner_id, provider, model, sealed, key_version, hint, set_by, set_at)
+         VALUES ('account', 'user_ada', 'anthropic', 'claude-fable-5-2', ?, 1, '4f2a', 'user_ada', 1)`,
+      )
+      .run(sealed);
+    for (const teamId of [undefined, 'my_user_ada', 'team_2', 'user_ada', 'account:user_ada'])
+      expect(await answerOf({ token: 'jwt-ada', teamId, want: 'key' })).toEqual({ source: null });
+  });
+
+  it("keeps My Work's key from anyone it is not shared with, a link visitor included", async () => {
+    expect(await answerOf({ token: 'jwt-bea', teamId: 'my_user_ada', want: 'key' })).toEqual({
+      source: null,
+    });
+    // Shared, and Bea joins it: the same key carries on, for her too; removed, she has it no more.
+    addTeam('my_user_ada', [
+      ['user_ada', 'admin'],
+      ['user_bea', 'member'],
+    ]);
+    for (const token of ['jwt-ada', 'jwt-bea'])
+      expect(await answerOf({ token, teamId: 'my_user_ada', want: 'key' })).toMatchObject({
+        key: KEY,
+      });
+    k.sql.prepare(`UPDATE team_member SET status = 'removed' WHERE userId = 'user_bea'`).run();
+    expect(await answerOf({ token: 'jwt-bea', teamId: 'my_user_ada', want: 'key' })).toEqual({
+      source: null,
+    });
+  });
+
+  it("never answers a team's key to an organisation's admin who has not joined it", async () => {
+    k.sql
+      .exec(`INSERT INTO organisation (id, name, createdAt, updatedAt) VALUES ('org_1', 'Org', 1, 1);
+      INSERT INTO organisation_admin (organisationId, userId, createdAt) VALUES ('org_1', 'user_bea', 1);
+      UPDATE team SET organisationId = 'org_1' WHERE id = 'team_1';
+      UPDATE team_member SET status = 'removed' WHERE id = 'team_1-user_bea';`);
+    expect(await answerOf({ token: 'jwt-bea', teamId: 'team_1', want: 'key' })).toEqual({
+      source: null,
+    });
+  });
+
   it("never answers a team's key to someone not joined to it, read now", async () => {
     // Bea leaves team 1: her next call has no team key, whatever her token says.
     k.sql.prepare(`UPDATE team_member SET status = 'removed' WHERE id = 'team_1-user_bea'`).run();
-    expect(await (await door({ token: 'jwt-bea', teamId: 'team_1', want: 'key' })).json()).toEqual({
+    expect(await answerOf({ token: 'jwt-bea', teamId: 'team_1', want: 'key' })).toEqual({
       source: null,
     });
     // A team deleted: nobody gets its key, even before the row goes.
     k.sql.prepare(`UPDATE team SET deletedAt = 2 WHERE id = 'team_1'`).run();
-    expect(
-      await (await door({ token: 'jwt-ada', teamId: 'team_1', want: 'key' })).json(),
-    ).toMatchObject({
-      source: 'account',
+    expect(await answerOf({ token: 'jwt-ada', teamId: 'team_1', want: 'key' })).toEqual({
+      source: null,
     });
+  });
+
+  it('reads the database no more often than before space keys: two reads for My Work, three for a team', async () => {
+    const reads = async (body: Record<string, unknown>) => {
+      const prepare = vi.spyOn(k.env.AUTH_DB, 'prepare');
+      await door(body);
+      const n = prepare.mock.calls.filter(([sql]) => /ai_key|settings|noAi/.test(sql)).length;
+      prepare.mockRestore();
+      return n;
+    };
+    expect(await reads({ token: 'jwt-ada', teamId: 'my_user_ada', want: 'key' })).toBe(2);
+    expect(await reads({ token: 'jwt-ada', teamId: 'team_1', want: 'key' })).toBe(3);
+    expect(await reads({ token: 'jwt-ada', want: 'key' })).toBe(1);
   });
 
   it('refuses anything that came from outside, through a router, or without both proofs', async () => {
@@ -138,8 +207,12 @@ describe('the internal door', () => {
   });
 
   it('answers the other client its own person only', async () => {
-    const response = await door({ token: 'jwt-ada-planner', want: 'which' }, {}, OTHER_CLIENT);
-    expect(await response.json()).toMatchObject({ source: 'account' });
+    const response = await door(
+      { token: 'jwt-ada-planner', teamId: 'my_user_ada', want: 'which' },
+      {},
+      OTHER_CLIENT,
+    );
+    expect(await response.json()).toMatchObject({ source: 'team', provider: 'anthropic' });
   });
 
   // Security review M2: `which` (every page read of AI Settings) and `key` (a model call) are counted apart, so
@@ -179,17 +252,17 @@ describe('the internal door', () => {
 
   it('says a stored key could not be read, and nothing of it, when the secret no longer opens it', async () => {
     k.env = { ...k.env, AI_KEY_SECRET: '1:a-different-secret-of-thirty-two-characters' } as Env;
-    const response = await door({ token: 'jwt-ada', want: 'key' });
+    const response = await door({ token: 'jwt-ada', teamId: 'my_user_ada', want: 'key' });
     expect([response.status, await response.clone().json()]).toEqual([
       409,
-      { error: 'ai_key_unreadable', source: 'account' },
+      { error: 'ai_key_unreadable', source: 'team' },
     ]);
     expect(await everythingThatLeft([response])).not.toContain(KEY);
   });
 
   it('logs nothing of a key or a token', async () => {
     const responses = [
-      await door({ token: 'jwt-ada', want: 'key' }),
+      await door({ token: 'jwt-ada', teamId: 'my_user_ada', want: 'key' }),
       await door({ token: 'jwt-bea', teamId: 'team_1', want: 'key' }),
     ];
     expect(JSON.stringify(k.logged)).not.toMatch(/jwt-|sk-/);

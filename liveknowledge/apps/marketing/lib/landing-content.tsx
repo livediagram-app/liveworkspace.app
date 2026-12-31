@@ -295,7 +295,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
     label: 'Ask',
     title: 'Ask, With Sources',
     description:
-      'Ask a question in plain words and get an answer written from your pages, and from the diagrams, plans and Spaces connected to them, each claim numbered to the passage it came from and to the person who verified it. When the pages do not cover something, Ask says so and offers to start that page: it does not guess. Ask runs on built-in AI, included, or your own Claude or OpenAI key, and search needs no AI at all.',
+      'Ask a question in plain words and get an answer written from your pages, and from the diagrams, plans and Spaces connected to them, each claim numbered to the passage it came from and to the person who verified it. When the pages do not cover something, Ask says so and offers to start that page: it does not guess. Ask runs on built-in AI, included, or a Claude or OpenAI key you add, and search needs no AI at all.',
     points: [
       'A citation on every claim',
       'It says what the pages do not cover',
@@ -303,7 +303,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
     ],
     art: <AskArt />,
     metaDescription:
-      'Ask answers from your pages and connected items with a citation on every claim, Knowledge Gaps, and built-in AI or your own Claude or OpenAI key.',
+      'Ask answers from your pages and connected items with a citation on every claim, Knowledge Gaps, and built-in AI or a Claude or OpenAI key you add.',
     items: [
       {
         title: 'Every Claim Cited',

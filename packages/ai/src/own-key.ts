@@ -56,7 +56,7 @@ export type OwnKey =
 
 /** Accounts could not say whose key applies: the person's words never go to built-in AI on a guess. */
 export const AI_KEY_UNREACHABLE_WORDS =
-  "Your AI key settings couldn't be reached just now. Try again in a moment.";
+  "This space's AI settings couldn't be reached just now. Try again in a moment.";
 
 /** The error code an AI route answers (403) for a person with No AI on (ai-keys.md "No AI"): nothing ran. */
 export const AI_OFF = 'ai_off';

@@ -75,7 +75,7 @@ import {
 import { flushServerEvents, flushServerEventsAfter } from './telemetry.ts';
 import { WORKSPACE_TOKEN_PATH, workspaceToken } from './workspace-token.ts';
 import { AI_KEY_INTERNAL_PATH, handleAiKeyInternal } from './ai-keys/internal.ts';
-import { resealAiKeys } from './ai-keys/store.ts';
+import { moveAccountKeys, resealAiKeys } from './ai-keys/store.ts';
 import { aiKeySecrets } from './ai-keys/seal.ts';
 
 // The workbench store's Durable Object class, bound as WORKBENCH (wrangler.toml).
@@ -399,11 +399,16 @@ const worker = {
       if (purges.sent + purges.failed + purges.dropped > 0)
         console.info('[accounts] index purges', JSON.stringify(purges));
     });
-    // Every run, while a rotation of the AI keys' secret is under way: rows sealed under the previous one are sealed
+    // Every run: a personal AI key left from before keys belonged to spaces becomes its owner's My Work's
+    // (ai-keys/store.ts moveAccountKeys). Then, while a rotation of the AI keys' secret is under way: rows sealed under the previous one are sealed
     // again under the current one (ai-keys/store.ts resealAiKeys).
     await step('ai keys', async () => {
       const secrets = aiKeySecrets(env);
-      if (!secrets?.previous) return;
+      if (!secrets) return;
+      const moved = await moveAccountKeys(env.AUTH_DB, secrets);
+      if (moved.moved + moved.dropped + moved.unreadable > 0)
+        console.info('[ai-keys] moved', JSON.stringify(moved));
+      if (!secrets.previous) return;
       const resealed = await resealAiKeys(env.AUTH_DB, secrets);
       console.info('[ai-keys] resealed', JSON.stringify(resealed));
     });

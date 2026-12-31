@@ -460,7 +460,7 @@ describe('what it shows', () => {
     const note = within(screen.getByRole('note'));
     expect(
       note.getByText(
-        "This server has no built-in AI, so finding pages that disagree needs your team's AI key.",
+        'This server has no built-in AI, so finding pages that disagree needs an AI key.',
       ),
     ).toBeTruthy();
     fireEvent.click(note.getByRole('button', { name: 'Open AI Settings' }));

@@ -1,6 +1,6 @@
 import type { AgentPresence } from '@livesites/api-schema';
 import { usePresenceState as useSharedPresenceState } from '@liveworkspace/workbench/hooks/collab/usePresenceState';
-import { AWAY_AFTER_MS, type Participant } from '@/lib/identity';
+import { AWAY_AFTER_MS, type Participant } from '@liveworkspace/workbench/lib/identity';
 
 export type { PresenceClock } from '@liveworkspace/workbench/hooks/collab/usePresenceState';
 

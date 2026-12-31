@@ -14,9 +14,13 @@ import { TopCenterChrome } from '@/components/chrome/TopCenterChrome';
 // `showIdentityPrompt`, false on the common path (the owner opening their own design); for a visitor the empty
 // canvas underneath has already rendered, so the prompt fades in a frame later rather than blocking the route on its JS.
 import dynamic from 'next/dynamic';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { askNameCard, closeNameCard } from '@liveworkspace/workbench/lib/name-card';
 const IdentityPrompt = dynamic(
-  () => import('@/components/palette/IdentityPrompt').then((m) => m.IdentityPrompt),
+  () =>
+    import('@liveworkspace/workbench/components/palette/IdentityPrompt').then(
+      (m) => m.IdentityPrompt,
+    ),
   { ssr: false },
 );
 // The name tray a guest visitor sees instead of the card (liveworkspace/docs/specs/011-workbench/first-edit.md), loaded
@@ -418,8 +422,10 @@ export function CanvasChrome(props: CanvasChromeProps) {
 
       {showIdentityPrompt ? (
         <IdentityPrompt
+          noun="design"
+          help={<HelpArticleLink article="guestIdentity" variant="header" />}
           participant={selfParticipant}
-          designName={designName}
+          itemName={designName}
           lockedName={identityLockedName}
           canComment={paletteShown}
           onJoin={(name) => {

@@ -67,7 +67,7 @@ describe('asking from an editor', () => {
         {
           error: 'ai_key_failed',
           message: 'Your AI key could not be read.',
-          aiKey: { source: 'account', provider: null, kind: 'unreadable' },
+          aiKey: { source: 'team', provider: null, kind: 'unreadable' },
         },
         { status: 422 },
       ),
@@ -76,7 +76,7 @@ describe('asking from an editor', () => {
       type: 'error',
       kind: 'ai_key_failed',
       message: 'Your AI key could not be read.',
-      aiKey: { source: 'account', provider: null, kind: 'unreadable' },
+      aiKey: { source: 'team', provider: null, kind: 'unreadable' },
     });
     api.fetch.mockResolvedValue(
       Response.json({ error: 'ask_built_in_limit', message: 'Tomorrow.' }, { status: 429 }),

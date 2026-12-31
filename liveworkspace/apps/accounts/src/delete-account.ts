@@ -103,7 +103,7 @@ export async function closeAccount(
   // they go here.
   await deleteSettings(db, userId);
   await deleteProfile(db, userId);
-  // Their own AI key (ai-keys.md "Deletion and export"); a team's stays with its team.
+  // Their My Work's AI key (ai-keys.md "Deletion and export"); one they added to another space went as they left it.
   await deleteAccountAiKey(db, userId);
   const ctx = await config.auth.$context;
   await ctx.internalAdapter.deleteUser(userId);

@@ -5,8 +5,8 @@ import { apiNotifyActionAssigned } from '@/lib/api-client';
 import {
   actionRowsFromElements,
   commentRowsFromElements,
-} from '@/components/panels/CollaboratePanel';
-import { useEditorActions } from '@/hooks/collab/useEditorActions';
+} from '@liveworkspace/workbench/components/panels/CollaboratePanel';
+import { useEditorActions } from '@liveworkspace/workbench/hooks/collab/useEditorActions';
 import { sectionThreadLabels } from '@/components/site/comments/section-thread-rows';
 import { usePresenceRows } from '../usePresenceRows';
 import type { EditorSiteSlice } from './useEditorSite';

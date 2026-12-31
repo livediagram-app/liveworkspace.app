@@ -121,8 +121,7 @@ for a document in the Trash.
 
 ## Which AI writes it, and what it costs
 
-Ask AI's rules ([ask.md](../../../../liveworkspace/docs/specs/020-ask/ask.md) "Which AI answers"): the item's team's key
-or the person's own when one applies, else built-in AI. On built-in AI each ask is one of the day's built-in questions
+Ask AI's rules ([ask.md](../../../../liveworkspace/docs/specs/020-ask/ask.md) "Which AI answers"): the key of the space the document is in when it has one and the person is in that space, else built-in AI. On built-in AI each ask is one of the day's built-in questions
 (`ASK_BUILT_IN_PER_PERSON_PER_DAY`), however many times the model is asked for it (once, and once more for lost links
 or a box overflowed), and with Pro on it costs **1 AI credit** (`AI_CREDIT_COSTS.textAction`), spent only once the new
 words are in hand, so a failure, a refusal or a cancel costs nothing

@@ -32,7 +32,7 @@ export type WorkbenchAiSourceProps = {
   // For the field it describes.
   id?: string;
   // Where the scope does not reach: said here instead.
-  teamId?: string | null;
+  spaceId?: string | null;
   signedIn?: boolean;
   // Told which AI the line shows as it changes, for a dialog whose metering applies to built-in AI alone (Pro's AI
   // credits: a key spends none).
@@ -43,7 +43,7 @@ export function WorkbenchAiSource({
   allowance,
   failure = null,
   id,
-  teamId,
+  spaceId,
   signedIn,
   onKind,
 }: WorkbenchAiSourceProps) {
@@ -51,7 +51,7 @@ export function WorkbenchAiSource({
   const signed = signedIn ?? editor.signedIn;
   const { line, act } = useAiSource({
     request: signed ? accountDoor() : null,
-    teamId: teamId === undefined ? editor.teamId : teamId,
+    spaceId: spaceId === undefined ? editor.spaceId : spaceId,
     failure,
     openSettings: openAiSettings,
     track,

@@ -5,7 +5,7 @@ import type { LaidOutPage, CanvasSurface, Element, ResolveTabWindow, Tab } from 
 import { expandInstances, r2 } from '@livesites/design';
 import { backgroundPatternTile } from './canvas-backgrounds';
 import type { ExportImageMap } from './export-tab-images';
-import type { MotionFrameCache } from './page-motion-canvas';
+import type { MotionFrameCache } from '@liveworkspace/workbench/lib/page-motion-canvas';
 
 /** A tab (or anything with elements) as it is drawn: a stored component instance as a missing one, since a site keeps
  *  no component library; itself when it holds none. */

@@ -175,7 +175,7 @@ beforeEach(() => {
 const credits = async (res: Response) => (await res.json<ReadNotesResponse>()).credits;
 
 describe('with Pro off', () => {
-  it('spends nothing, asks nobody and answers as before, whatever the request says', async () => {
+  it('spends nothing, asks only for the diagram’s space and answers as before, whatever the request says', async () => {
     grant = grantOn('user_reader');
     for (const PRO_ENABLED of [undefined, 'false']) {
       const res = await read(
@@ -187,11 +187,12 @@ describe('with Pro off', () => {
       expect(await res.json()).toEqual({ texts: [{ id: 1, text: '', legible: false }] });
     }
     expect(order).toEqual(['model', 'model']);
-    expect(granted.asked).toEqual([]);
+    // The grant alone, for which space's key reads; never the subscription service.
+    expect(granted.asked).toEqual([DOC, DOC]);
   });
 });
 
-describe('on the reader’s own key', () => {
+describe('on the space’s key', () => {
   // Free's 50 a month and a Pro owner's 300, both used up: the service is asked for nothing on either.
   it.each([50, 300])('spends no credit with a month of %i used up', async (month) => {
     grant = grantOn(OWNER);
@@ -199,7 +200,7 @@ describe('on the reader’s own key', () => {
     used.set('p:user_owner', month);
     keyFor.mockResolvedValue({
       status: 'key',
-      source: 'account',
+      source: 'team',
       provider: 'anthropic',
       model: 'claude-opus-5-5',
       key: 'sk-ant-test',

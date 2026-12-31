@@ -43,7 +43,7 @@ import { drawBoxed } from './export-tab-canvas-draw';
 import { EXPORT_PAPER, pageExportFrame } from './export-page';
 import { pageScreenRect, tabWireframeFrameTheme, tagColoursOf } from '@livesites/design';
 import { exportChartInk } from './export-chart-ink';
-import { paintMotionFrame } from './page-motion-canvas';
+import { paintMotionFrame } from '@liveworkspace/workbench/lib/page-motion-canvas';
 import { embeddedFontFaceCss } from './export-fonts';
 import { expandForExport } from './export-tab-parts';
 import { backgroundPatternDefs, type ImageExportOpts } from './export-tab-parts';
@@ -53,7 +53,7 @@ import {
   inkRasterPad,
   measureInk,
   type InkRect,
-} from './export-ink-bounds';
+} from '@liveworkspace/workbench/lib/export-ink-bounds';
 
 // Rasterise an SVG string to an Image (for drawing the pattern onto the PNG /
 // PDF canvas). Browser-only; the canvas renderer is never reached in non-DOM

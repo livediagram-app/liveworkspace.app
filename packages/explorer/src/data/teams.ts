@@ -325,6 +325,9 @@ export function readTeamLogos(raw: unknown): SpaceLogos {
   return out;
 }
 
+/** Whose AI key a space has, by company. */
+export type SpaceAiKeyCompany = 'Anthropic' | 'OpenAI';
+
 export type TeamsHost = {
   /** The person's teams with their member counts, and the invitations waiting for them. */
   myTeams: (signal?: AbortSignal) => Promise<MyTeams>;
@@ -348,6 +351,9 @@ export type TeamsHost = {
   /** The person accepts that whoever they add to My Work sees and edits everything in it (accounts.md "Sharing My
    *  Work"): until this is sent nobody can be added. A host without it offers no People on My Work. */
   shareMyWork?: () => Promise<TeamResult<SharedMyWork>>;
+  /** The company of the AI key `spaceId` has, or null for none or a space whose keys can't be read: whoever adds people
+   *  there is told they can use it (ai-keys.md "What adding a key says"). Never a key. */
+  spaceAiKey?: (spaceId: string) => Promise<SpaceAiKeyCompany | null>;
   /** Turns the join link on, or makes a new one (the old stops working). */
   resetInviteLink: (teamId: string) => Promise<TeamResult<InviteLink>>;
   clearInviteLink: (teamId: string) => Promise<TeamResult<null>>;
@@ -702,6 +708,13 @@ export function createTeamsHost({
       change(`/teams/${id(teamId)}/members/${id(memberId)}/resend`, 'POST', undefined, none),
     resetInviteLink: (teamId) => change(`/teams/${id(teamId)}/invite-link`, 'POST'),
     shareMyWork: () => change<SharedMyWork>('/my-work/share', 'POST', { accepted: true }),
+    spaceAiKey: async (spaceId) => {
+      type Held = { id: string; key: { provider: string } | null };
+      const state = await read<{ myWork?: Held; teams?: Held[] }>('/ai-key').catch(() => null);
+      const held = [state?.myWork, ...(state?.teams ?? [])].find((space) => space?.id === spaceId);
+      const provider = held?.key?.provider;
+      return provider === 'anthropic' ? 'Anthropic' : provider === 'openai' ? 'OpenAI' : null;
+    },
     clearInviteLink: (teamId) =>
       change(`/teams/${id(teamId)}/invite-link`, 'DELETE', undefined, none),
     answer: (invitationId, accept) =>

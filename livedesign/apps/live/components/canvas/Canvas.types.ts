@@ -325,7 +325,7 @@ export type CanvasProps = {
   // non-empty: the panel exists to list discussion that already
   // exists, so on designs without it the panel stays out of the
   // chrome entirely.
-  commentRows: import('@/components/panels/CollaboratePanel').CommentRow[];
+  commentRows: import('@liveworkspace/workbench/components/panels/CollaboratePanel').CommentRow[];
   commentsPanelPosition: { x: number; y: number } | null;
   onMoveCommentsPanel: (x: number, y: number) => void;
   onResetCommentsPanel: () => void;
@@ -334,7 +334,7 @@ export type CanvasProps = {
   // Floating Actions panel (docs/specs/012-collaboration/assigned-actions.md). Mirrors the Comments panel: only
   // mounted when actionRows is non-empty (at least one OPEN action on
   // the active tab).
-  actionRows: import('@/components/panels/CollaboratePanel').ActionRow[];
+  actionRows: import('@liveworkspace/workbench/components/panels/CollaboratePanel').ActionRow[];
   // Row click: editor selects the element + opens its action popover.
   onOpenActionForElement: (elementId: string) => void;
   // The Collaborate panel row's round check (docs/specs/012-collaboration/assigned-actions.md §5): complete
@@ -490,7 +490,7 @@ export type CanvasProps = {
   // display name is fixed to their account name: IdentityPrompt
   // locks the input.
   identityLockedName?: string | null;
-  selfParticipant: import('@/lib/identity').Participant;
+  selfParticipant: import('@liveworkspace/workbench/lib/identity').Participant;
   // The name prompt's Join (the name typed) and Cancel.
   onConfirmIdentity: (name: string) => void;
   onCancelIdentity: () => void;

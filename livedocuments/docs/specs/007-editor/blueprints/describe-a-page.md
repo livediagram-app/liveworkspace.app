@@ -11,7 +11,7 @@ agents use, and the same apply path as the MCP `change_pages` `layout` op and `w
 - **Who**: a signed-in person with `edit` on the document (`resolveDocumentGrant`, not trashed, a tab-scoped grant only
   for its own tab). A guest gets 403 `page_draft_needs_account`, anyone else without edit 403 `page_draft_forbidden`.
 - **Which AI**: `openAiDraft` from `@liveworkspace/ask/server` (`packages/ask/src/server/ai-draft.ts`), the core the
-  Send to Knowledge Base summary shares: the team's or the person's key first (`personAiKey`), else built-in AI on
+  Send to Knowledge Base summary shares: the space's key first (`personAiKey`), else built-in AI on
   Ask's day (`spendAsk`, 30 a person a day), spent once for the whole draft. With Pro on, built-in AI spends
   `AI_CREDIT_COSTS.pageDraft` (1) after the answer, through `ai.charge`.
 - **The asks** (`apps/api/src/page-drafts/page-draft-asks.ts`):

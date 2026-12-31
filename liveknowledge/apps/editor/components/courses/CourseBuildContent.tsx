@@ -176,7 +176,7 @@ export function Content({
             result.outcome === 'no_ai'
               ? 'No AI can draft here. Add a key in AI Settings, or turn AI on for your team.'
               : result.outcome === 'out_of_credits'
-                ? 'No more drafts today. Try tomorrow, or add your own key.'
+                ? 'No more drafts today. Try tomorrow, or add a key in AI Settings.'
                 : result.outcome === 'too_little'
                   ? `There isn’t enough on ${step.title} to ask about yet. Write more on the page, or write a question yourself.`
                   : 'The AI couldn’t draft questions from this page. Try again.',

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AWAY_AFTER_MS } from '@/lib/identity';
+import { AWAY_AFTER_MS } from '@liveworkspace/workbench/lib/identity';
 import { RELATIVE_TICK_MS } from '@/lib/relative-time';
 import { usePresenceState } from './usePresenceState';
 

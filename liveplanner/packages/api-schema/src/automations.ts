@@ -184,7 +184,7 @@ export const AUTOMATION_ERRORS = [
   'automation_draft_unreadable',
   'automation_ai_capped',
   'automation_ai_unavailable',
-  // Describe a Rule on the person's key, or the plan's team's: refused by the provider or unopenable (422).
+  // Describe a Rule on the key of the space the plan is in: refused by the provider or unopenable (422).
   'ai_key_failed',
   // Describe a Rule with the owner's AI credits for the month used (Pro on only): 429.
   'automation_ai_credits_used',

@@ -7,7 +7,7 @@ labelled blank (two pieces of tape, the photographer's two shoes). Every reader
 got the same crops, cut exactly as `apps/editor/lib/photo-detect.ts` cuts them.
 
 **What shipped** ([Note reader](../../specs/021-event-storming/note-reader.md)): the reader is pluggable. Built-in AI
-(Gemma 4 on Workers AI, [measured below](#built-in-ais-models-measured)) or a person's or team's own key reads the
+(Gemma 4 on Workers AI, [measured below](#built-in-ais-models-measured)) or a space's own key reads the
 crops. With neither, the browser reads them with SmolVLM-256M, which keeps the photo
 import working with no AI service at all. The Google and `AI_BASE_URL` readers in this page's first table were options
 until 2026-12-30 and are kept as measurements. Detection is in-browser either way.

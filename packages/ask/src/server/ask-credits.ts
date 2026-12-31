@@ -21,10 +21,10 @@ import type { AskRefusalCode } from '../wire';
 import { spendAskByOthers, type AskCountNamespace } from './daily-count';
 
 export const ASK_CREDITS_WORDS = {
-  used: "This month's AI credits are used. Your own AI key still answers.",
+  used: "This month's AI credits are used. A space with its own AI key still answers.",
   unchecked: 'AI credits could not be checked. Try again in a moment.',
   byOthers:
-    'Built-in AI here has had its fill for today. Try again tomorrow, or use your own AI key.',
+    'Built-in AI here has had its fill for today. Try again tomorrow, or add an AI key to this space.',
   countFailed: "The built-in AI couldn't answer just now. Try again in a moment.",
   /** With Pro on, the person's day met at its abuse ceiling: no figure, their credits are the limit (019 "Credits
    *  first, ceilings behind"). */

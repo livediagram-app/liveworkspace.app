@@ -55,14 +55,14 @@ elements' images and its picture background).
 ### Site tabs
 
 A site tab has no canvas elements to draw: its picture is **its home page at Desktop** (1440 x 900, the top of the
-page as a visitor first sees it), drawn by the site's own renderer (`renderSitePage`, the one the editor's frames,
-its Export and the published site use) and wrapped in an SVG `foreignObject` (`siteThumbnailSvg`,
-`@livesites/design/site`). The page is drawn as the editor draws it (nothing waiting to reveal), with no connected
-content read. Its uploaded pictures are read from the media service and inlined under the same budget and
-Placement grants as image elements; any other picture draws as the art its slot falls back to. Under the page, in
-plain SVG, sit the theme's background and the site's name, so a reader that drops foreign content (a rasteriser, a
-cleaner) still shows a card in the site's colours rather than nothing. The editor's **This Site** card in the menu
-draws the same picture.
+page as a visitor first sees it), drawn as [A site's picture](../030-site/site-picture.md) describes: plain SVG, its
+letters as outlines in the site's own faces, so it looks the same wherever it is shown. Its uploaded pictures are read
+from the media service and inlined under the same budget and Placement grants as image elements; any other picture is a
+labelled block. No connected content is read. The editor's **This Site** card in the menu draws the same picture.
+
+It was the page's HTML in an SVG `foreignObject` over the theme's background and the site's name. A reader that drops
+foreign content (some browsers for an `<img>`, resvg for the share card) drew only what was under it: a white page
+with a speck of text.
 
 **Section comment hosts are never drawn.** A section's thread lives on a hidden `annotation` element
 (`isSectionThreadHost`, [Section comments](../030-site/section-comments.md)); every drawing of a tab's elements
@@ -85,7 +85,7 @@ media service; `?v=` only keys the browser's cache.
 - The Explorer row fetches **lazily** (IntersectionObserver): only rows scrolled into view fetch, so a long list
   never fires dozens of requests for rows the user never reaches.
 - The live app keeps settled thumbnails in a page-wide, least-recently-used cache of 200 entries keyed by viewer,
-  design, version and share code (`lib/thumbnail-cache.ts`). A remount (a view switch, a folder, coming back to the
+  design, version and share code (`packages/workbench/src/lib/thumbnail-cache.ts`). A remount (a view switch, a folder, coming back to the
   Explorer) paints from it at once, and two thumbnails of one site share one request. The cache owns each blob
   URL and revokes it on eviction.
 - **The sketch is a site's, never a diagram's** (the tester saw livediagram's three nodes on This Site and Live Now):

@@ -4,7 +4,7 @@ import { track, titleCaseType } from '@/lib/telemetry';
 import { getTheme, recolourElementsForTheme } from '@/lib/themes';
 import type { TemplateKind } from '@livedesign/templates';
 import { templateTabName } from '@/lib/template-tab-name';
-import type { Participant } from '@/lib/identity';
+import type { Participant } from '@liveworkspace/workbench/lib/identity';
 import { askForPhotoEditSample } from '@/lib/photo-template/photo-edit-sample-apply';
 import { landTemplateOnTab, tabTakesTemplate, templateFollowerTabs } from './template-tab-set';
 import {

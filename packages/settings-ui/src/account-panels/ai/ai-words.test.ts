@@ -6,7 +6,8 @@ import {
   costNote,
   healthWords,
   keySteps,
-  ownKeyWords,
+  aiOnWords,
+  whoCanUse,
   refusalWords,
   wrongCompany,
 } from './ai-words';
@@ -56,9 +57,18 @@ describe('Settings › AI words', () => {
   it('say credits only with Pro on, and each company’s own steps and costs', () => {
     expect(builtInWords(false).choice).not.toContain('credit');
     expect(builtInWords(true).inUse).toContain('AI credits');
-    expect(ownKeyWords(false)).not.toContain('credit');
+    expect(aiOnWords(false)).not.toContain('credit');
+    expect(aiOnWords(true)).toContain('AI credits');
     expect(keySteps('openai', 'sk-')[1]).toContain('Create New Secret Key');
     expect(keySteps('anthropic', 'sk-ant-')[2]).toContain('sk-ant-');
     expect(costNote('openai').title).toBe('OpenAI bills you for what its models answer');
+  });
+
+  it('say who can use a key, people who join later included, and who pays', () => {
+    expect(whoCanUse('openai', false)).toEqual({
+      title: 'Everyone in this space, and anyone who joins later, can use this key in every app.',
+      body: 'OpenAI bills the key’s owner for everything the key runs.',
+    });
+    expect(whoCanUse('anthropic', true).title).toContain('Anyone you add later can use this key');
   });
 });

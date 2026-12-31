@@ -38,7 +38,7 @@ import { designIsPublic } from '@/lib/community-public';
 import { EmbedChrome } from '@/components/chrome/EmbedChrome';
 import { WorkbenchReconnectLine } from '@/components/chrome/WorkbenchChrome';
 
-import { LandscapeBarsHandle } from '@/components/chrome/LandscapeBars';
+import { LandscapeBarsHandle } from '@liveworkspace/workbench/components/chrome/LandscapeBars';
 import { useLandscapeBars } from '@/hooks/ui/useLandscapeBars';
 import { SplitViewFrame } from '@/components/split/SplitViewFrame';
 import { EditorModals } from '@/components/dialogs/EditorModals';
@@ -171,7 +171,12 @@ export function EditorView() {
   // F6 moves between the header, palette, canvas, controls and tab bar (canvas-accessibility.md).
   useRegionCycle();
   // Which team the item is in, for every AI feature's source line (ai-keys.md "The source line").
-  useAiSourceScope(ctx.designTeamId ?? null, !!ctx.accountUserId);
+  useAiSourceScope({
+    itemId: ctx.designId ?? null,
+    teamId: ctx.designTeamId ?? null,
+    own: !!ctx.isOwner && !isOffline,
+    accountId: ctx.accountUserId ?? null,
+  });
   const {
     activeId,
     activeTab,

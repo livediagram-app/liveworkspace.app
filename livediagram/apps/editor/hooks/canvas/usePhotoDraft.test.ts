@@ -678,7 +678,7 @@ describe('choosing the reader', () => {
     expect(aiKeyApplies).not.toHaveBeenCalled();
   });
 
-  // note-reader.md "On your own key": a signed-in person's own key reads where the deployment has no built-in AI.
+  // note-reader.md "On the space's key": the diagram's space's key reads where the deployment has no built-in AI.
   it('reads on a key where the deployment has no built-in AI', async () => {
     vi.mocked(aiKeyApplies).mockResolvedValueOnce(true);
     const h = harness({ signedIn: true });
@@ -710,12 +710,12 @@ describe('choosing the reader', () => {
 
   it('says a failed key on the review, and keeps the boxes blank', async () => {
     vi.mocked(readCrops).mockRejectedValue(
-      new ReadKeyFailed({ source: 'account', provider: 'anthropic', kind: 'bad-key' }),
+      new ReadKeyFailed({ source: 'team', provider: 'anthropic', kind: 'bad-key' }),
     );
     const h = await reviewed({ signedIn: true, aiEnabled: true });
     expect(h.api().review?.readError).toBe('ai_key_failed');
     expect(h.api().review?.keyFailure).toEqual({
-      source: 'account',
+      source: 'team',
       provider: 'anthropic',
       kind: 'bad-key',
     });

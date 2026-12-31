@@ -21,7 +21,7 @@ import { isDesignDeleted } from '@/lib/design-tombstones';
 import { isDesignTrashedError } from '@/lib/design-trashed';
 import { computeTabSaveDiff } from './editor-page-helpers';
 import { prepareTabSave, relayParticipantChanges, saveTabAndRelay } from './tab-save-flow';
-import type { OwnElementWrites } from './own-element-writes';
+import type { OwnElementWrites } from '@liveworkspace/workbench/lib/own-element-writes';
 import {
   SAVE_RESAVE_GRACE_MS,
   baselineAfterSave,

@@ -8,7 +8,7 @@ import { useToast } from '@/hooks/ui/useToast';
 import { useShortcutsEnabled } from '@/hooks/ui/useShortcutsEnabled';
 import { useEditorComments } from '@/hooks/collab/useEditorComments';
 import { openSiteThread } from '@/components/site/comments/site-thread-route';
-import type { Participant } from '@/lib/identity';
+import type { Participant } from '@liveworkspace/workbench/lib/identity';
 import { useSiteList } from '@/hooks/persistence/useSiteList';
 import { useSiteShareState } from '@/hooks/persistence/useSiteShareState';
 import { useSiteTrashed } from '../useSiteTrashed';

@@ -40,6 +40,7 @@ import {
 import { mcpViewLive, mcpViewTab } from '@livesites/agent-verbs/mcp';
 import { apiJson } from './api';
 import { tabSvg } from './image-result';
+import { siteSvg } from './site-picture';
 import { registerTool } from './tool-annotations';
 import {
   appBase,
@@ -98,6 +99,7 @@ export async function viewTab(
       pageId: null,
       pages: [],
     });
+  if (tab.site) return viewSitePage(env, token, { ...args, tab }, siteItem.tabs, superseded);
   const { page, pages, elements, pictures } = pageView(tab, args.pageId);
   const { svg } = await tabSvg(tab, { env, token, siteId: args.siteId }, page, {
     limits: VIEW_PICTURE_LIMITS,
@@ -117,6 +119,46 @@ export async function viewTab(
     rev: tab.rev,
     ...(superseded ? { superseded } : {}),
   });
+}
+
+// What the text beside a site's drawing says: the view shows it to the person, and only a PNG reaches the assistant.
+export const SEE_SITE_NOTE =
+  'The view is for the person: to see the page yourself, call read_site with image: true (page, ref and breakpoint choose what).';
+
+// One page of a site in the view (docs/specs/030-site/site-picture.md): its pages in the pager, the shown one drawn by
+// the api at Desktop. A site has no elements to click.
+async function viewSitePage(
+  env: Env,
+  token: string,
+  args: { siteId: string; pageId?: string; tab: Tab & { rev: number } },
+  tabs: readonly { id: string; name: string }[],
+  superseded: Awaited<ReturnType<typeof laterStepSince>>,
+): Promise<ToolResult> {
+  const { tab } = args;
+  const pages = tab.site!.pages.map((p) => ({ id: p.id, name: p.title }));
+  const page = pageOrFirst(pages, args.pageId);
+  const drawn = await siteSvg(
+    env,
+    token,
+    { siteId: args.siteId, tabId: tab.id },
+    { ...(page ? { page: page.id } : {}), for: 'view' },
+  );
+  if ('why' in drawn) return errorResult(`No picture: ${drawn.why}`);
+  const result = canvasViewResult({
+    siteId: args.siteId,
+    tabId: tab.id,
+    name: tab.name,
+    tabs: tabs.map((t) => ({ id: t.id, name: t.name })),
+    pageId: page?.id ?? null,
+    pages,
+    svg: drawn.svg,
+    viewBox: viewBoxOf(drawn.svg),
+    elements: [],
+    url: deepLink(env, args.siteId),
+    rev: tab.rev,
+    ...(superseded ? { superseded } : {}),
+  });
+  return { ...result, content: [...result.content, { type: 'text', text: SEE_SITE_NOTE }] };
 }
 
 // view_live: a view-only ticket into the site's room, minted for the token's owner (`?cap=view`), so the view never

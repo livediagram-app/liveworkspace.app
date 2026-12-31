@@ -67,14 +67,14 @@ const BODY = {
   tabName: 'Sprint',
   tab: 'Columns: To Do, Done\n#1 Fix login (To Do)\n#2 Old (To Do)',
   instruction: 'Move #1 to Done and bin #2',
-  teamId: 'team_1',
+  teamId: 'team_9',
 };
 const grantOf = (level: 'edit' | 'participate' | 'view', trashed = false): PlanGrant => ({
   item: 'p1',
   level,
   tab: null,
   sub: 'user_a',
-  team: null,
+  team: 'team_1',
   exp: 9_999_999_999,
   shareCode: null,
   token: 'signed',
@@ -376,7 +376,7 @@ describe('on a key', () => {
   const KEY = 'sk-ant-api03-planted-secret-key-7q7q';
   const MINE: KeyAnswer = {
     status: 'key',
-    source: 'account',
+    source: 'team',
     provider: 'anthropic',
     model: 'claude-opus-5-5',
     key: KEY,
@@ -420,13 +420,13 @@ describe('on a key', () => {
     expect(res.status).toBe(422);
     expect(await res.json()).toMatchObject({
       error: 'ai_key_failed',
-      aiKey: { source: 'account', provider: 'anthropic', kind: 'bad-key' },
+      aiKey: { source: 'team', provider: 'anthropic', kind: 'bad-key' },
     });
     expect(calls).toEqual([]);
   });
 
   it('refuses a key that will not open in words', async () => {
-    keyFor.mockResolvedValue({ status: 'unreadable', source: 'account' });
+    keyFor.mockResolvedValue({ status: 'unreadable', source: 'team' });
     const res = await ask();
     expect(res.status).toBe(422);
     expect((await error(res)).error).toBe('ai_key_failed');

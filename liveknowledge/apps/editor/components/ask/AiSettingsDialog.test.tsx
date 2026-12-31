@@ -129,14 +129,14 @@ describe('the key state', () => {
     await open();
     expect(screen.getByText(/encrypted when it is saved and is never shown again/)).toBeTruthy();
     expect(
-      screen.getByText(/On your own key, your team pays Anthropic for what it uses/),
+      screen.getByText(/whoever's account it is on pays Anthropic for what it uses/),
     ).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/is free|paid tier/i);
   });
 });
 
 describe('which AI', () => {
-  it('offers Built-In AI, Included and chosen with no key, or Your Own Key', async () => {
+  it('offers Built-In AI, Included and chosen with no key, or Its Own Key', async () => {
     api.apiKnowledgeAi.mockResolvedValue(settings({ builtIn: true }));
     await open();
     const group = screen.getByRole('radiogroup', { name: 'Which AI' });
@@ -147,7 +147,7 @@ describe('which AI', () => {
     expect(keyField()).toBeNull();
     expect(screen.queryByRole('radiogroup', { name: 'Provider' })).toBeNull();
     expect(document.querySelector('[data-ai-built-in-note]')).not.toBeNull();
-    fireEvent.click(within(group).getByRole('radio', { name: /^Your Own Key/ }));
+    fireEvent.click(within(group).getByRole('radio', { name: /^Its Own Key/ }));
     expect(keyField()).not.toBeNull();
     expect(screen.getByRole('radiogroup', { name: 'Provider' })).toBeTruthy();
     fireEvent.click(within(group).getByRole('radio', { name: /^Built-In AI/ }));
@@ -173,7 +173,7 @@ describe('which AI', () => {
     await open();
     const group = screen.getByRole('radiogroup', { name: 'Which AI' });
     expect(
-      within(group).getByRole<HTMLInputElement>('radio', { name: /^Your Own Key/ }).checked,
+      within(group).getByRole<HTMLInputElement>('radio', { name: /^Its Own Key/ }).checked,
     ).toBe(true);
     api.apiRemoveKnowledgeAiKey.mockResolvedValue(settings({ builtIn: true }));
     fireEvent.click(within(group).getByRole('radio', { name: /^Built-In AI/ }));
@@ -188,7 +188,7 @@ describe('which AI', () => {
     const group = screen.getByRole('radiogroup', { name: 'Which AI' });
     expect(group.textContent).toContain('Not set up on this server.');
     expect(
-      within(group).getByRole<HTMLInputElement>('radio', { name: /^Your Own Key/ }).checked,
+      within(group).getByRole<HTMLInputElement>('radio', { name: /^Its Own Key/ }).checked,
     ).toBe(true);
   });
 
@@ -227,7 +227,9 @@ describe('the provider', () => {
     expect(screen.getByLabelText('Add an OpenAI Key')).toBe(keyField());
     expect(keyField()!.placeholder).toBe('sk-...');
     expect(screen.getByText(/Make a key in the OpenAI platform/)).toBeTruthy();
-    expect(screen.getByText(/your team pays OpenAI for what it uses/)).toBeTruthy();
+    expect(
+      screen.getByText(/whoever's account it is on pays OpenAI for what it uses/),
+    ).toBeTruthy();
     expect(document.querySelector('[data-ai-model-pending]')!.textContent).toContain(
       "OpenAI's most capable model",
     );
@@ -456,8 +458,7 @@ describe('which key answers you', () => {
       { hasKey: true, keyHint: '4f2a', uses: 'knowledgebase' as const },
       "Uses This Knowledgebase's Key",
     ],
-    [{ uses: 'team' as const, builtIn: true }, "Uses Your Team's Key"],
-    [{ uses: 'personal' as const, builtIn: true }, 'Uses Your Key'],
+    [{ uses: 'team' as const, builtIn: true }, "Uses This Space's Key"],
     [{ uses: 'built-in' as const, builtIn: true }, 'Uses Built-In AI'],
     [{ uses: 'built-in' as const }, 'No AI Here Yet'],
   ])('says it (%o), and links to Settings › AI', async (over, words) => {
@@ -465,7 +466,7 @@ describe('which key answers you', () => {
     const openSettingsOn = vi.fn();
     await open('view', { openSettingsOn });
     expect(document.querySelector('[data-ai-in-use]')?.textContent).toBe(words);
-    fireEvent.click(screen.getByRole('button', { name: 'Your AI Keys' }));
+    fireEvent.click(screen.getByRole('button', { name: 'AI Keys' }));
     expect(openSettingsOn).toHaveBeenCalledWith('ai');
     expect(track).toHaveBeenCalledWith('UI', 'Opened', 'AiKeysSettings');
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'AI Settings' })).toBeNull());

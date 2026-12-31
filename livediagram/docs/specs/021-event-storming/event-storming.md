@@ -824,7 +824,7 @@ low-threshold capture surface can least afford.
   the model and discards them. Whoever is standing in front of the wall, and
   whatever else is in the room, stays in the browser.
 - **Detection needs no key ([Note reader](note-reader.md)).** The stickies are found in the browser, always. Only
-  the handwriting reading uses a server model: built-in AI, or the team's or person's own key
+  the handwriting reading uses a server model: built-in AI, or the space's key
   ([Note reader](note-reader.md#which-ai-reads-the-notes)). Where the deployment has no built-in AI, or the account
   has No AI on, the editor reads the crops in the browser.
 

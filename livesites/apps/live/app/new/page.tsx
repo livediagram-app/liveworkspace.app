@@ -20,7 +20,7 @@ import { offlineCreateSite } from '@/lib/offline/offline-store';
 import { moveThisBrowserItem, readThisBrowserNew } from '@liveworkspace/explorer/this-browser';
 import { isOfflineLocation } from '@/lib/save-locations';
 import { useNewSiteLocation } from './useNewSiteLocation';
-import { randomColor, randomName, type Participant } from '@/lib/identity';
+import { randomColor, randomName, type Participant } from '@liveworkspace/workbench/lib/identity';
 import { titleCaseType, track } from '@/lib/telemetry';
 import { trackDailyReturn } from '@/lib/daily-return';
 import { markNameConfirmed } from '@/lib/local-identity';

@@ -1,7 +1,7 @@
 'use client';
 
-// Step 4, Your AI (liveworkspace/docs/specs/003-accounts/onboarding.md "The flow"; ai-keys.md): built-in AI, the
-// person's own key, or No AI (ai-keys.md "No AI"), saved as the step is left. The key goes out once, in the AI keys flow's own PUT, checked with the provider and sealed there;
+// Step 4, Your AI (liveworkspace/docs/specs/003-accounts/onboarding.md "The flow"; ai-keys.md): built-in AI, a key
+// for their My Work, or No AI (ai-keys.md "No AI"), saved as the step is left. The key goes out once, in the AI keys flow's own PUT, checked with the provider and sealed there;
 // the field is masked text the browser never fills in or offers to keep, and is cleared once sent. Nothing here keeps
 // the key: not the page, the onboarding state, telemetry nor an address.
 import { ONBOARDING_TELEMETRY } from '@/lib/explorer/telemetry';
@@ -9,9 +9,11 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { isComposingKey } from '@liveworkspace/ui/composing-key';
 import type { AiKeysAnswer } from '@liveworkspace/settings-ui/ai-source';
 import {
+  aiKeyPath,
   announceAiKeyChanged,
   KeyHelpLinks,
   PROVIDER_NAMES,
+  whoCanUse,
 } from '@liveworkspace/settings-ui/ai-source';
 import { setAiOff } from '@liveworkspace/settings-ui/ai-enabled';
 import { accountErrorMessage } from '@liveworkspace/settings-ui/welcome';
@@ -84,7 +86,7 @@ function Option({
 }
 
 // The picked choice's panel, tinted in its colour: a badge and name, three points with bold leads, then where to
-// change it later. The key form sits under Your Own Key's points.
+// change it later. The key form sits under My Work’s Key's points.
 const TONES = {
   lime: {
     panel: 'bg-lime-50/80 ring-lime-900/10 dark:bg-lime-400/[0.06] dark:ring-lime-300/15',
@@ -213,16 +215,17 @@ export function AiStep({ request }: { request: SettingsRequest }) {
       if (!live) return;
       if (!result.ok) return setFailed(true);
       setAnswer(result.data);
-      if (result.data.key) setProvider(result.data.key.provider);
+      const held = result.data.myWork?.key;
+      if (held) setProvider(held.provider);
       if (result.data.off) setChoice('off');
-      else if (result.data.key) setChoice('own');
+      else if (held) setChoice('own');
     });
     return () => {
       live = false;
     };
   }, [request]);
 
-  const saved = answer?.key ?? null;
+  const saved = answer?.myWork?.key ?? null;
   useEffect(() => {
     setArt({ ai: { own: choice === 'own', saved: saved !== null, off: choice === 'off' } });
   }, [setArt, choice, saved]);
@@ -240,13 +243,13 @@ export function AiStep({ request }: { request: SettingsRequest }) {
     return run;
   };
   const check = async (): Promise<boolean> => {
-    if (!chosen || !key.trim()) return false;
+    if (!chosen || !key.trim() || !answer?.myWork) return false;
     setBusy(true);
     setError(null);
     const body = { provider: chosen.id, model: chosen.defaultModel, key: key.trim() };
     // Cleared as it goes: the key lives in the request's body and nowhere else.
     setKey('');
-    const result = await request<AiKeysAnswer>('/ai-key', 'PUT', body);
+    const result = await request<AiKeysAnswer>(aiKeyPath(answer.myWork.id), 'PUT', body);
     setBusy(false);
     if (!result.ok) {
       const words = keyRefusal(result.error, providerName);
@@ -294,7 +297,7 @@ export function AiStep({ request }: { request: SettingsRequest }) {
     return ok;
   });
 
-  const unavailable = answer !== null && !answer.available;
+  const unavailable = answer !== null && (!answer.available || !answer.myWork);
 
   const pick = (next: Choice) => {
     setError(null);
@@ -307,7 +310,7 @@ export function AiStep({ request }: { request: SettingsRequest }) {
       pressed: choice === 'built-in',
       run: () => pick('built-in'),
     },
-    own: { label: 'Choose Your Own Key', pressed: choice === 'own', run: () => pick('own') },
+    own: { label: 'Choose My Work’s Key', pressed: choice === 'own', run: () => pick('own') },
     off: { label: 'Choose No AI', pressed: choice === 'off', run: () => pick('off') },
   });
   // Which of the right-hand column's states shows: a change cross-fades it while the dock's height eases.
@@ -348,8 +351,8 @@ export function AiStep({ request }: { request: SettingsRequest }) {
           picked={choice === 'own'}
           onPick={() => pick('own')}
           icon={<KeyIcon size={16} className="text-amber-700 dark:text-amber-300" />}
-          title="Your Own Key"
-          body="Anthropic or OpenAI bills you directly. No daily limit. Only you use it."
+          title="My Work’s Key"
+          body="Anthropic or OpenAI bills you directly. No daily limit. Your other spaces need their own."
         />
         <Option
           picked={choice === 'off'}
@@ -383,7 +386,7 @@ export function AiStep({ request }: { request: SettingsRequest }) {
                 body: 'Nothing to copy, keep or renew.',
               },
             ]}
-            foot="Want no limits? Pick Your Own Key or subscribe to Pro"
+            foot="Want no limits? Pick My Work’s Key or subscribe to Pro"
           >
             {refusalLine}
           </Detail>
@@ -418,8 +421,8 @@ export function AiStep({ request }: { request: SettingsRequest }) {
           <Detail
             tone="amber"
             icon={<KeyIcon size={20} strokeWidth={2.1} />}
-            title="Your Own Key"
-            line="Your provider, your bill."
+            title="My Work’s Key"
+            line="Your provider, your bill, for My Work only."
             points={OWN_POINTS}
           >
             {failed ? (
@@ -505,6 +508,13 @@ export function AiStep({ request }: { request: SettingsRequest }) {
                     {busy ? 'Checking…' : 'Save'}
                   </Pill>
                 </div>
+                {/* Who can use it and who pays, in place before it is saved (ai-keys.md "What adding a key says"). */}
+                {chosen ? (
+                  <p className={`text-[13px] leading-[18px] ${INK}`} data-ai-who-can-use="">
+                    {whoCanUse(chosen.id, answer?.myWork?.shared !== true).title}{' '}
+                    {whoCanUse(chosen.id, answer?.myWork?.shared !== true).body}
+                  </p>
+                ) : null}
                 {error ? (
                   <p
                     ref={refusal}

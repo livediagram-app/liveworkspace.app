@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { Participant } from '@/lib/identity';
+import type { Participant } from '@liveworkspace/workbench/lib/identity';
 import { ParticipantAvatar } from './ParticipantAvatar';
 
 // The status line an agent sets (docs/specs/024-agents/blueprints/agent-presence.md "Presentation and UX",

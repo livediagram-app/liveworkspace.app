@@ -98,6 +98,17 @@ describe('placeSidePopover', () => {
     expect(placeSidePopover(anchor, 440, viewport).left).toBe(608);
   });
 
+  it('lifts until all of its content shows, and never past the window’s top', () => {
+    const anchor = { left: 900, right: 1000, top: 560, bottom: 600 };
+    expect(placeSidePopover(anchor, 440, viewport, null, 300).top).toBe(450);
+    const tall = placeSidePopover(anchor, 440, viewport, null, 700);
+    expect(tall.top).toBe(900 - EDGE - 700);
+    expect(tall.maxHeight).toBe(700);
+    expect(placeSidePopover(anchor, 440, viewport, null, 5000).top).toBe(EDGE);
+    // An anchor already high enough keeps its own top.
+    expect(placeSidePopover({ ...anchor, top: 60 }, 440, viewport, null, 700).top).toBe(60);
+  });
+
   it('stays inside the dialog it was opened from when neither side has room', () => {
     // A full-width foot button in a dialog from 180 to 1260, 34 to 866 (Add Connection).
     const anchor = { left: 190, right: 1250, top: 820, bottom: 858 };

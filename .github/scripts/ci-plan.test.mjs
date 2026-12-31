@@ -1,4 +1,4 @@
-// What a deploy plans (ci-plan.mjs, PLAN_MODE=deploy), run over a small repository with a stand-in
+// What a deploy and a CI run plan (ci-plan.mjs), run over a small repository with a stand-in
 // for turbo that names a workspace changed when one of its files is.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -136,4 +136,66 @@ test('an editor whose tests read the change runs its suite, never its E2E or bui
   const changed = whole({ PLAN_MODE: '', BASE: read, HEAD: commit('three') });
   assert.equal(changed.editors.length, 3);
   assert.deepEqual(changed.e2e, ['livediagram']);
+});
+
+test("the platform's plain suites and its coverage are two Tests jobs, and every other group's are one", (t) => {
+  const { write, commit, whole } = repo(t);
+  const scripts = (path, names) =>
+    write(
+      `${path}/package.json`,
+      JSON.stringify({ scripts: Object.fromEntries(names.map((name) => [name, 'vitest'])) }),
+    );
+  write('turbo.json', JSON.stringify({ tasks: {} }));
+  // A workspace with both scripts runs only its coverage.
+  scripts('liveworkspace/apps/media', ['test', 'test:coverage']);
+  scripts('liveworkspace/apps/drive', ['test']);
+  scripts('livediagram/apps/marketing', ['test', 'test:coverage']);
+  let last = commit('one');
+  const testsAfter = (...paths) => {
+    for (const path of paths) write(`${path}/x.ts`, `${last}\n`);
+    const base = last;
+    last = commit('next');
+    return whole({ PLAN_MODE: '', BASE: base, HEAD: last }).tests;
+  };
+  const plain = {
+    name: 'platform',
+    group: 'platform',
+    plain: '--filter=@liveworkspace/drive',
+    coverage: '',
+  };
+  const coverage = {
+    name: 'platform-coverage',
+    group: 'platform',
+    plain: '',
+    coverage: '--filter=@liveworkspace/media',
+  };
+  const livediagram = {
+    name: 'livediagram',
+    group: 'livediagram',
+    plain: '',
+    coverage: '--filter=@livediagram/marketing',
+  };
+  assert.deepEqual(whole({ PLAN_MODE: '', BASE: '', HEAD: last }).tests, [
+    livediagram,
+    plain,
+    coverage,
+  ]);
+  // One kind reached is one job, never an empty second.
+  assert.deepEqual(testsAfter('liveworkspace/apps/drive'), [plain]);
+  assert.deepEqual(testsAfter('liveworkspace/apps/media'), [coverage]);
+  assert.deepEqual(testsAfter('livediagram/apps/marketing'), [livediagram]);
+  // Neither kind, no job.
+  scripts('liveworkspace/apps/drive', ['build']);
+  assert.deepEqual(testsAfter(), []);
+});
+
+test("ci.yml's Tests jobs take the split plan, each with its own name and cache", () => {
+  const yml = readFileSync(new URL('../workflows/ci.yml', import.meta.url), 'utf8');
+  const job = yml.slice(yml.indexOf('\n  tests:\n'), yml.indexOf('\n  editor-tests:\n'));
+  assert.match(job, /include: \$\{\{ fromJSON\(needs\.plan\.outputs\.tests\) \}\}/);
+  assert.match(job, /name: Tests \(\$\{\{ matrix\.name \}\}\)/);
+  assert.match(job, /name: tests-\$\{\{ matrix\.name \}\}/);
+  // The Codecov flag and the coverage report's artifact keep the group's own name.
+  assert.match(job, /flags: \$\{\{ matrix\.group \}\}/);
+  assert.match(job, /name: coverage-\$\{\{ matrix\.group \}\}-tests/);
 });

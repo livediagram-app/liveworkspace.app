@@ -97,7 +97,7 @@ describe('buildSite', () => {
     );
     expect(menu).toContain('<meta property="og:locale" content="en_GB">');
     expect(menu).toContain(
-      `<meta property="og:image" content="https://harbour-and-hearth.livesites.app/_media/${'a'.repeat(64)}/1440">`,
+      `<meta property="og:image" content="https://harbour-and-hearth.livesites.app/_media/${'a'.repeat(64)}/card">`,
     );
     expect(menu).toContain('<meta name="twitter:card" content="summary_large_image">');
     expect(menu).toContain('<link rel="icon" href="/favicon.svg" type="image/svg+xml">');

@@ -1,7 +1,7 @@
 // AI Settings' hero art (docs/specs/030-knowledgebase/search-and-ask.md "AI Settings"; Work Tracker 1695): the
 // question the dialog opens on, Which AI. Dots fade in from the title's side; in the bottom right, rising off the band's
 // foot, built-in AI's tile (a spark, a small one beside it bobbing twice, motion allowing), a switch between the two,
-// set towards the third, the team's own key on its tag. The title mark is a key with a spark. A module constant in the
+// set towards the third, the knowledgebase's own key on its tag. The title mark is a key with a spark. A module constant in the
 // hero's tokens, so the band paints once and follows the theme and a tab's accent.
 import {
   HERO_MOTION,
@@ -53,7 +53,7 @@ const PIECES = (
       stroke="var(--hero-line)"
     />
     <circle cx="49.5" cy="20.5" r="3.8" fill="var(--hero-accent)" />
-    {/* Your Own Key: a tag holding a key. */}
+    {/* Its Own Key: a tag holding a key. */}
     <rect
       x="60"
       y="8"

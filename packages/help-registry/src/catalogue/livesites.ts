@@ -279,7 +279,7 @@ export const articles: Article[] = [
     description:
       'Publish a site to its free livesites.app address, see each step, publish changes, and unpublish.',
     keywords:
-      'publish publishing go live live site website address livesites.app subdomain free address build unpublish take down online web hosting host',
+      'publish publishing go live live site website address livesites.app subdomain free address build unpublish take down online web hosting host favicon tab icon site icon browser tab bookmark',
     category: 'Publishing',
     categorySlug: 'publishing',
     apps: ['livesites'],
@@ -312,7 +312,7 @@ export const articles: Article[] = [
     description:
       'Page titles, descriptions, a sitemap and social cards, so a published site is found and shared well.',
     keywords:
-      'seo search engine google indexing indexable title description meta sitemap social card open graph og image twitter share preview ranking',
+      'seo search engine google indexing indexable title description meta sitemap social card social picture open graph og image twitter share preview link preview thumbnail ranking',
     category: 'Publishing',
     categorySlug: 'publishing',
     apps: ['livesites'],

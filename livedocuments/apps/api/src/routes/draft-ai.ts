@@ -13,6 +13,7 @@ import {
 } from '@liveworkspace/ask/server';
 import { ASK_MAX_ID_CHARS } from '@liveworkspace/ask';
 import { personAiKey } from '@liveworkspace/auth-client/ai-key';
+import { aiSpaceOf } from '@liveworkspace/auth-client/ai-space';
 import type { PageDraftError } from '@livedocuments/api-schema';
 import type { PageKind } from '@livedocuments/document';
 import { accountCredentials } from '../auth/accounts';
@@ -35,8 +36,8 @@ export const PAGE_DRAFT_WORDS = {
     `That doesn't describe ${NOUN[kind]}. Say what it should be about and what it should say.`,
   unreadable: "The AI's answer couldn't be read. Try again, or say it another way.",
   notSetUp:
-    "Built-in AI isn't set up on this server. Add your own AI key in Settings to describe a page.",
-  limit: "You have used today's built-in AI. Try again tomorrow, or use your own AI key.",
+    "Built-in AI isn't set up on this server. Add an AI key to this space in Settings to describe a page.",
+  limit: "You have used today's built-in AI. Try again tomorrow, or add an AI key to this space.",
   countFailed: "The built-in AI couldn't answer just now. Try again in a moment.",
   used: "This month's AI credits are used. You can still add a page and lay it out yourself.",
 } as const;
@@ -85,7 +86,6 @@ export async function openDraftAi(
     accountId: string;
     documentId: string;
     tabId: string;
-    teamId: string | null;
     builtInChosen: boolean;
     log: string;
   },
@@ -102,7 +102,7 @@ export async function openDraftAi(
     request: ctx.request,
     accountId: where.accountId,
     itemId: where.documentId,
-    aiKey: (teamId: string | null) => personAiKey(accountCredentials(env), ctx, teamId),
+    aiKey: () => personAiKey(accountCredentials(env), ctx, aiSpaceOf(grant)),
     builtIn: env.AI ?? null,
     spend: (who: string, now: number, cap: number) => spendAsk(env.DOCUMENT_ROOM, who, now, cap),
     // Null with Pro off: no grant is read and the subscription service is never asked.
@@ -116,7 +116,6 @@ export async function openDraftAi(
   };
   const ai = await openAiDraft(door, {
     accountId: where.accountId,
-    teamId: where.teamId,
     builtInChosen: where.builtInChosen,
     codes: CODES,
     words: PAGE_DRAFT_WORDS,

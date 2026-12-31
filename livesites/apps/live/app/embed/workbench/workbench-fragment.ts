@@ -1,34 +1,9 @@
-// The workbench page's address (docs/specs/013-workspace/workbench-embeds.md "The handoff", blueprint
-// "The workbench page" step 1, "The workspace frame"): `/embed/workbench?d=<siteId>#ticket=<ticket>` for the
-// design scope, `/embed/workbench/explorer[/folder/<id>]#ticket=<ticket>` for the workspace scope. The ticket is
-// read from the fragment and the fragment cleared before any request, so it never outlives the page load in the
-// address bar, the history or a reload. The page the address names is the scope its session must carry.
-import { WORKBENCH_TICKET_PATTERN, type WorkbenchScope } from '@livesites/api-schema';
-import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
+// The workbench page's address and its ticket (docs/specs/013-workspace/workbench-embeds.md "The handoff"), shared by
+// every editor and bound to this one's site scope.
+import { WORKBENCH_TICKET_PATTERN } from '@livesites/api-schema';
+import { createWorkbenchAddress } from '@liveworkspace/workbench/lib/embed/workbench-address';
 
-type Address = Pick<Location, 'hash' | 'pathname' | 'search'>;
-type AddressHistory = Pick<History, 'replaceState'>;
-
-// What the address asks for: its scope, and the site scope's design (`?d=`).
-type WorkbenchAddress = { scope: WorkbenchScope; siteId: string | null };
-
-const SITE_PAGE = '/embed/workbench';
-
-export function addressOf(location: Pick<Location, 'pathname' | 'search'>): WorkbenchAddress {
-  const siteItemPage = withoutTrailingSlashes(location.pathname) === SITE_PAGE;
-  return siteItemPage
-    ? { scope: 'site', siteId: new URLSearchParams(location.search).get('d') }
-    : { scope: 'workspace', siteId: null };
-}
-
-export function takeTicketFromAddress(
-  location: Address,
-  history: AddressHistory,
-): { ticket: string | null } & WorkbenchAddress {
-  const address = addressOf(location);
-  if (!location.hash) return { ticket: null, ...address };
-  const raw = new URLSearchParams(location.hash.slice(1)).get('ticket');
-  history.replaceState(null, '', `${location.pathname}${location.search}`);
-  const ticket = raw !== null && WORKBENCH_TICKET_PATTERN.test(raw) ? raw : null;
-  return { ticket, ...address };
-}
+export const { addressOf, takeTicketFromAddress } = createWorkbenchAddress({
+  noun: 'site',
+  ticketPattern: WORKBENCH_TICKET_PATTERN,
+});

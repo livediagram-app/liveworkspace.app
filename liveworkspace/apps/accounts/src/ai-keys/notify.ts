@@ -1,7 +1,7 @@
-// What a change of an AI key tells (liveworkspace/docs/specs/003-accounts/ai-keys.md "Changes are deliberate"): a team
-// key's change goes to the team's audit log, in the change's own batch; a key set, replaced or removed is emailed to
-// the account's owner, or to the team's admins, after the answer. Neither holds any part of a key, its hint included:
-// only the provider, what changed, who and when.
+// What a change of a space's AI key tells (liveworkspace/docs/specs/003-accounts/ai-keys.md "Changes are deliberate"): it
+// goes to the space's audit log, in the change's own batch; a key set, replaced or removed is emailed to the space's
+// admins after the answer, and so is one that went with the person who added it (`aiKeyLeavingStep`). None holds any part
+// of a key, its hint included: only the space, the provider, what changed, who and when.
 import { MODEL_PROVIDERS, type KeyProviderId } from '@liveworkspace/ai';
 import { escapeHtml, frame, paragraph, button, workspaceBrand } from '../email-layout.ts';
 import { sendEmail, sendToEach } from '../email.ts';
@@ -9,6 +9,9 @@ import { whenIn } from '../email-when.ts';
 import type { Env } from '../env.ts';
 import { DEFAULT_TIME_ZONE, readerTimeZone } from '../send-window.ts';
 import { teamEvent } from '../teams/shared.ts';
+import type { LeavingStep } from '../teams/leaving.ts';
+import { readSpaceKey } from './store.ts';
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 
 export type AiKeyChange = 'set' | 'replaced' | 'model' | 'removed';
@@ -52,7 +55,34 @@ const WHAT: Record<Exclude<AiKeyChange, 'model'>, string> = {
   removed: 'removed',
 };
 
-/** "Your AI Key Was Changed": what changed, the provider, who, when. No key, no hint. */
+/** Who can use a key and who pays, as every email about a new one says it. */
+const whoCanUse = (provider: KeyProviderId) =>
+  `Everyone in this space, and anyone who joins later, can use this key in every app. ${providerName(provider)} bills the key’s owner for what they use.`;
+
+type Letter = { subject: string; lead: string; advice: string[]; footer: string };
+
+function letter(baseUrl: string, { subject, lead, advice, footer }: Letter) {
+  const link = `${withoutTrailingSlashes(baseUrl)}/explorer?settings=ai`;
+  const text = [
+    lead,
+    '',
+    ...advice.flatMap((line) => [line, '']),
+    `Your AI settings: ${link}`,
+    '',
+    footer,
+  ].join('\n');
+  const html = frame(workspaceBrand({ BASE_URL: baseUrl }), {
+    preheader: escapeHtml(lead),
+    heading: escapeHtml(subject),
+    body: `${paragraph(escapeHtml(lead))}
+        ${advice.map((line) => paragraph(escapeHtml(line), 16)).join('\n        ')}
+        ${button('Open AI settings', escapeHtml(link))}`,
+    footer: escapeHtml(footer),
+  });
+  return { subject, text, html };
+}
+
+/** "<Space>’s AI Key Was Changed": what changed, the provider, who, when. No key, no hint. */
 export function aiKeyChangedEmail(
   baseUrl: string,
   change: {
@@ -60,67 +90,125 @@ export function aiKeyChangedEmail(
     provider: KeyProviderId;
     actorName: string;
     at: number;
-    teamName?: string;
+    // The space as the reader knows it: "My Work" to its owner.
+    space: string;
   },
   timeZone: string = DEFAULT_TIME_ZONE,
 ) {
-  const link = `${withoutTrailingSlashes(baseUrl)}/explorer?settings=ai`;
-  const whose = change.teamName ? `The AI key of your team ${change.teamName}` : 'Your AI key';
   const who = change.actorName.trim() || 'Someone signed in to your account';
   const when = whenIn(change.at, timeZone);
-  const lead = `${whose} for ${providerName(change.provider)} was ${WHAT[change.change]} by ${who} on ${when}.`;
-  const advice =
-    "If this wasn't you, remove the key in Settings, under AI, and revoke it with the provider.";
-  const footer = 'You’re receiving this because an AI key on your liveworkspace account changed.';
-  const subject = change.teamName
-    ? `Your team’s AI key was changed`
-    : 'Your liveworkspace AI key was changed';
-  const text = [lead, '', advice, '', `Your AI settings: ${link}`, '', footer].join('\n');
-  const html = frame(workspaceBrand({ BASE_URL: baseUrl }), {
-    preheader: escapeHtml(lead),
-    heading: change.teamName ? 'Your team’s AI key was changed' : 'Your AI key was changed',
-    body: `${paragraph(escapeHtml(lead))}
-        ${paragraph(escapeHtml(advice), 16)}
-        ${button('Open AI settings', escapeHtml(link))}`,
-    footer,
+  return letter(baseUrl, {
+    subject: `${change.space}’s AI key was changed`,
+    lead: `${change.space}’s AI key for ${providerName(change.provider)} was ${WHAT[change.change]} by ${who} on ${when}.`,
+    advice: [
+      ...(change.change === 'removed' ? [] : [whoCanUse(change.provider)]),
+      "If this wasn't you, or an admin you know, remove the key in Settings, under AI, and revoke it with the provider.",
+    ],
+    footer: 'You’re receiving this because you run a space whose AI key changed.',
   });
-  return { subject, text, html };
 }
 
-/** Who a change is emailed to, each with their time zone: the account's own verified address, or every joined admin's
- *  of the team. */
+/** "<Space> no longer has an AI key": it went with the person who added it. No key, no hint. */
+export function aiKeyGoneEmail(
+  baseUrl: string,
+  gone: { space: string; provider: KeyProviderId; name: string; closed: boolean },
+) {
+  const { space, name } = gone;
+  const company = providerName(gone.provider);
+  return letter(baseUrl, {
+    subject: `${space} no longer has an AI key`,
+    lead: `The ${company} key ${name} added to ${space} was removed, because ${name} ${gone.closed ? 'closed their account' : 'is no longer in it'}. ${company} billed it to them.`,
+    advice: [
+      'AI there now runs on the AI included with liveworkspace. To use a key again, an admin can add one in Settings, under AI.',
+    ],
+    footer: 'You’re receiving this because you run a space whose AI key was removed.',
+  });
+}
+
+type Recipient = { id: string; email: string; timeZone: string | null; space: string };
+
+/** Who hears of a space's key, each with their time zone and the space's name to them: its joined admins with a verified
+ *  address, and a My Work's owner whether or not they have shared it. */
 async function aiKeyRecipients(
   db: D1Database,
-  owner: { kind: 'account' | 'team'; id: string },
-): Promise<{ email: string; timeZone: string | null }[]> {
-  const sql =
-    owner.kind === 'account'
-      ? `SELECT email, timeZone FROM "user" WHERE id = ? AND emailVerified = 1`
-      : `SELECT u.email AS email, u.timeZone AS timeZone FROM team_member m JOIN "user" u ON u.id = m.userId
-         WHERE m.teamId = ? AND m.status = 'joined' AND m.role = 'admin' AND u.emailVerified = 1 LIMIT 50`;
+  spaceId: string,
+  except: string | null = null,
+): Promise<Recipient[]> {
+  const owner = myWorkOwner(spaceId) ?? '';
   const { results } = await db
-    .prepare(sql)
-    .bind(owner.id)
-    .all<{ email: string; timeZone: string | null }>();
-  return results ?? [];
+    .prepare(
+      `SELECT u.id AS id, u.email AS email, u.timeZone AS timeZone, t.name AS space
+       FROM "user" u LEFT JOIN team t ON t.id = ?1
+       WHERE u.emailVerified = 1 AND u.id IS NOT ?3 AND (u.id = ?2 OR (t.deletedAt IS NULL AND EXISTS (
+         SELECT 1 FROM team_member m
+         WHERE m.teamId = t.id AND m.userId = u.id AND m.status = 'joined' AND m.role = 'admin'))) LIMIT 50`,
+    )
+    .bind(spaceId, owner, except)
+    .all<Omit<Recipient, 'space'> & { space: string | null }>();
+  return (results ?? []).map((row) => ({
+    ...row,
+    space: row.id === owner ? 'My Work' : (row.space ?? 'Your space'),
+  }));
 }
 
 /** Emails a change to everyone it concerns. A failed send is logged with no address and no key, and never fails
  *  the change. */
 export async function sendAiKeyChanged(
   env: Env,
-  owner: { kind: 'account' | 'team'; id: string },
-  change: Parameters<typeof aiKeyChangedEmail>[1],
+  spaceId: string,
+  change: Omit<Parameters<typeof aiKeyChangedEmail>[1], 'space'>,
 ): Promise<void> {
   try {
-    const to = await aiKeyRecipients(env.AUTH_DB, owner);
-    await sendToEach(to, async (person) =>
+    const to = await aiKeyRecipients(env.AUTH_DB, spaceId);
+    await sendToEach(to, async ({ email, timeZone, space }) =>
       sendEmail(env, {
-        to: person.email,
-        ...aiKeyChangedEmail(env.BASE_URL, change, readerTimeZone(env, person.timeZone)),
+        to: email,
+        ...aiKeyChangedEmail(env.BASE_URL, { ...change, space }, readerTimeZone(env, timeZone)),
       }),
     );
   } catch {
-    console.error('[ai-keys] change email failed', { kind: owner.kind });
+    console.error('[ai-keys] change email failed');
   }
 }
+
+/** Tells a space's remaining admins that its key went with the person who added it (teams/leaving.ts). What they had
+ *  added is read while they are still here; the batch that ends their place deletes it, and the emails go once they have
+ *  gone, only for a space left with no key. */
+export const aiKeyLeavingStep = (env: Env): LeavingStep => ({
+  refusal: 'ai_keys_unavailable',
+  async stop(leaving) {
+    const db = env.AUTH_DB;
+    const { results } = await db
+      .prepare(
+        `SELECT k.owner_id AS spaceId, k.provider AS provider,
+                (SELECT COALESCE(NULLIF(p.name, ''), NULLIF(u.name, '')) FROM "user" u
+                   LEFT JOIN profile p ON p.owner_id = u.id WHERE u.id = k.set_by) AS name
+         FROM ai_key k WHERE k.owner_kind = 'team' AND k.set_by = ?1
+           AND k.owner_id IN (SELECT value FROM json_each(?2))`,
+      )
+      .bind(leaving.userId, JSON.stringify(leaving.spaces))
+      .all<{ spaceId: string; provider: KeyProviderId; name: string | null }>();
+    if (!results?.length) return null;
+    return async () => {
+      for (const { spaceId, provider, name } of results) {
+        try {
+          if (await readSpaceKey(db, spaceId)) continue;
+          const to = await aiKeyRecipients(db, spaceId, leaving.userId);
+          await sendToEach(to, async ({ email, space }) =>
+            sendEmail(env, {
+              to: email,
+              ...aiKeyGoneEmail(env.BASE_URL, {
+                space,
+                provider,
+                name: name ?? 'Someone',
+                closed: leaving.reason === 'closed',
+              }),
+            }),
+          );
+        } catch {
+          console.error('[ai-keys] removed email failed');
+        }
+      }
+    };
+  },
+});

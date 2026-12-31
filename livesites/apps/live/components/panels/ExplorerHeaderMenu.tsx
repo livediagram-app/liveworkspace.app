@@ -14,7 +14,7 @@ import {
   GithubIcon,
   ScaleIcon,
   SearchGlyph,
-} from '@/components/chrome/tab-bar-icons';
+} from '@liveworkspace/workbench/components/chrome/tab-bar-icons';
 import { REPO_URL, Glyph } from '@livesites/ui';
 import type { ExplorerMenuActions } from './Explorer.types';
 import { assignAppLocation } from '@liveworkspace/workbench/lib/app-location';

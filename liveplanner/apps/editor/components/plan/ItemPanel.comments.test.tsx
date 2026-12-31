@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ITEM_TYPES, type Item, type ItemTypeDef } from '@liveplanner/items';
 import { ItemPanel } from './ItemPanel';
@@ -38,6 +38,7 @@ function panel(
   types: readonly ItemTypeDef[] = ITEM_TYPES,
   withComments = true,
   scoped = false,
+  focused: string | null = null,
 ) {
   const noop = vi.fn();
   const fake = fakeThreads([
@@ -84,7 +85,9 @@ function panel(
   );
   render(
     withComments ? (
-      <CardThreadsProvider value={contextOf(threads)}>{panelTree}</CardThreadsProvider>
+      <CardThreadsProvider value={contextOf({ ...threads, focused })}>
+        {panelTree}
+      </CardThreadsProvider>
     ) : (
       panelTree
     ),
@@ -128,5 +131,37 @@ describe('the Comments heading', () => {
     const comments = screen.getByText('Comments').closest('section')!;
     expect(comments.querySelector('[data-card-activity], [data-activity]')).toBeNull();
     expect(screen.getByRole('tab', { name: 'Activity' })).toBeTruthy();
+  });
+});
+
+// A link to a thread (#item=…&thread=…): it is in view whichever of the card's tabs holds it (Work Tracker 2123).
+describe('a thread a link names', () => {
+  const base = ITEM_TYPES.find((t) => t.id === 'task')!;
+  const tabbed: ItemTypeDef = {
+    ...base,
+    fields: ['title', 'status', 'description', 'comments'],
+    tabs: [
+      { id: 'overview', label: 'Overview', fields: ['description'] },
+      { id: 'talk', label: 'Talk', fields: ['comments'] },
+    ],
+  };
+
+  it('opens the card on the tab holding it', async () => {
+    const scrolled: Element[] = [];
+    Element.prototype.scrollIntoView = function () {
+      scrolled.push(this);
+    };
+    panel(card(), [tabbed], true, false, 'th-a');
+    const talk = await screen.findByRole('tab', { name: /^Talk/ });
+    expect(talk.getAttribute('aria-selected')).toBe('true');
+    const tile = await screen.findByRole('button', { name: /^Sam: First thoughts/ });
+    expect(tile.getAttribute('aria-expanded')).toBe('true');
+    await waitFor(() => expect(scrolled.some((el) => el.contains(tile))).toBe(true));
+  });
+
+  it('opens on its first tab with no thread named', async () => {
+    panel(card(), [tabbed]);
+    const overview = await screen.findByRole('tab', { name: /^Overview/ });
+    expect(overview.getAttribute('aria-selected')).toBe('true');
   });
 });

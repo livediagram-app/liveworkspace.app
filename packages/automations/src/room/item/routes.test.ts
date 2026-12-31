@@ -848,11 +848,11 @@ describe('Describe a Rule', () => {
         'POST',
         '/draft',
         ask,
-        keyed({ status: 'unreadable', source: 'account' }),
+        keyed({ status: 'unreadable', source: 'team' }),
       );
       expect(error(unreadable)).toEqual([422, 'ai_key_failed']);
       expect(unreadable.body['aiKey']).toEqual({
-        source: 'account',
+        source: 'team',
         provider: null,
         kind: 'unreadable',
       });

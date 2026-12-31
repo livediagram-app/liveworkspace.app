@@ -16,7 +16,9 @@ import { accountName } from '../account-api/shared.ts';
 import { error, json, readBody, type WaitUntil } from '../account-api/http.ts';
 import type { Env } from '../env.ts';
 import { rangeOf } from '../rate-limit.ts';
+import { myWorkId, myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { getTeamAuthority } from '../teams.ts';
+import { myWorkOf } from '../teams/my-work.ts';
 import { readAiOff, writeAiOff } from './ai-off.ts';
 import { readMemberTeamAiOff, readTeamsAiOff, setTeamAiOff } from './no-ai-scopes.ts';
 import { sendAiKeyChanged, teamAiKeyEvent, type AiKeyChange } from './notify.ts';
@@ -27,19 +29,15 @@ import {
   isAiKeyShaped,
   openAiKey,
   sealAiKey,
-  type AiKeyOwner,
 } from './seal.ts';
 import {
   aiKeySaved,
-  isAiTeamUse,
-  setAiTeamUseStatement,
-  deleteAiKeyStatement,
-  readAiKey,
-  readTeamAiKeys,
+  deleteSpaceKeyStatement,
+  readSpaceKey,
+  readSpaceKeys,
   saveAiKeyStatement,
   setAiModelStatement,
   stateOf,
-  type AiKeyOwnerKind,
   type AiKeyRow,
 } from './store.ts';
 
@@ -79,23 +77,22 @@ const HEALTH_OF: Partial<Record<ModelFailureKind, KeyHealth>> = {
   'model-unavailable': 'model-unavailable',
 };
 
-const TEAM_ROUTES = new Set(['ai-key', 'ai-off', 'ai-use']);
+const SPACE_ROUTES = new Set(['ai-key', 'ai-off']);
 
-/** Whether `parts` is an AI route (`['ai-key']`, `['ai-off']`, `['ai-key', 'check']`, `['teams', id, 'ai-key']`,
- *  `['teams', id, 'ai-off']`, `['teams', id, 'ai-use']`, `['teams', id, 'ai-key', 'check']`). */
+/** Whether `parts` is an AI route (`['ai-key']`, `['ai-off']`, `['teams', id, 'ai-key']`, `['teams', id, 'ai-off']`,
+ *  `['teams', id, 'ai-key', 'check']`), `id` any space's, a My Work's included. */
 export const isAiKeyPath = (parts: string[]): boolean =>
   (parts.length === 1 && (parts[0] === 'ai-key' || parts[0] === 'ai-off')) ||
-  (parts.length === 2 && parts[0] === 'ai-key' && parts[1] === 'check') ||
-  (parts.length === 3 && parts[0] === 'teams' && TEAM_ROUTES.has(parts[2]!)) ||
+  (parts.length === 3 && parts[0] === 'teams' && SPACE_ROUTES.has(parts[2]!)) ||
   (parts.length === 4 && parts[0] === 'teams' && parts[2] === 'ai-key' && parts[3] === 'check');
-
-type Owner = { kind: AiKeyOwnerKind; id: string; teamName?: string };
 
 async function readState(env: Env, userId: string) {
   const db = env.AUTH_DB;
-  const [own, teams, off, teamsOff] = await Promise.all([
-    readAiKey(db, 'account', userId),
-    readTeamAiKeys(db, userId),
+  const myWork = myWorkId(userId);
+  const [own, shared, spaces, off, teamsOff] = await Promise.all([
+    readSpaceKey(db, myWork),
+    myWorkOf(db, userId),
+    readSpaceKeys(db, userId),
     readAiOff(db, userId),
     readTeamsAiOff(db, userId),
   ]);
@@ -103,11 +100,14 @@ async function readState(env: Env, userId: string) {
     available: aiKeySecrets(env) !== null,
     // No AI: every app hides its AI features for this person, and every AI call for them is refused.
     off,
-    key: own ? stateOf(own) : null,
-    teams: teams.map((team) => {
-      const canManage = team.role === 'admin';
+    // A page from before keys belonged to spaces reads a personal key here: there is none.
+    key: null,
+    // Their own My Work, shared or not: its key is theirs to manage.
+    myWork: { id: myWork, shared: shared !== null, key: own ? stateOf(own) : null },
+    teams: spaces.map((team) => {
+      const { canManage } = team;
       const state = team.key ? stateOf(team.key) : null;
-      // A member uses the team's key and is told it is there; only its admins see its ending.
+      // A member uses the space's key and is told it is there; only its admins see its ending.
       return {
         id: team.id,
         name: team.name,
@@ -117,15 +117,25 @@ async function readState(env: Env, userId: string) {
         // an organisation").
         noAi: teamsOff.get(team.id)?.team ?? false,
         organisationNoAi: teamsOff.get(team.id)?.organisation ?? false,
-        // The person's own choice in the team's work (ai-keys.md "Your choice in a team's work"); theirs alone.
-        use: team.use,
       };
     }),
     providers: AI_PROVIDERS,
   };
 }
 
-/** The AI key routes: `['ai-key']` and `['teams', id, 'ai-key']`. Null for any other path. */
+/** How `actorId` stands in a space, for its key: a team's or a shared My Work's admin or member, the owner of a My Work
+ *  they have not shared (its only admin), or null for anyone else. `teamName` null: no team row, so no audit log. */
+async function keyStanding(
+  db: D1Database,
+  spaceId: string,
+  actorId: string,
+): Promise<{ admin: boolean; teamName: string | null } | null> {
+  const me = await getTeamAuthority(db, spaceId, actorId);
+  if (me) return { admin: me.role === 'admin', teamName: me.teamName };
+  return myWorkOwner(spaceId) === actorId ? { admin: true, teamName: null } : null;
+}
+
+/** The AI key routes: `['ai-key']` (read) and `['teams', id, 'ai-key']`. Null for any other path. */
 export async function aiKeyRoutes(
   request: Request,
   env: Env,
@@ -168,39 +178,21 @@ export async function aiKeyRoutes(
     if (!done.ok) return error(done.status, done.error);
     return json(await readState(env, actor.id));
   }
-  // The person's own choice in a team's work (ai-keys.md "Your choice in a team's work"): any joined member, for
-  // themselves. No key is involved, so no secret and no write limit.
-  if (parts[2] === 'ai-use') {
-    if (request.method !== 'PUT') return error(405, 'method_not_allowed');
-    const { use } = await readBody(request);
-    if (!isAiTeamUse(use)) return error(400, 'invalid_use');
-    const done = await setAiTeamUseStatement(
-      env.AUTH_DB,
-      actor.id,
-      parts[1]!,
-      use,
-      (deps.now ?? Date.now)(),
-    ).run();
-    if (!done.meta.changes) return error(404, 'not_found');
-    console.info('[ai-keys] team-use', { use });
-    return json(await readState(env, actor.id));
-  }
   if (parts.at(-1) === 'check') return checkSavedKey(request, env, actor.id, parts, deps);
-  const personal = parts.length === 1;
-  const team = !personal;
   const { method } = request;
   const db = env.AUTH_DB;
-  if (personal && method === 'GET') return json(await readState(env, actor.id));
+  if (parts.length === 1) {
+    if (method !== 'GET') return error(405, 'method_not_allowed');
+    return json(await readState(env, actor.id));
+  }
   if (method !== 'PUT' && method !== 'PATCH' && method !== 'DELETE')
     return error(405, 'method_not_allowed');
 
-  let owner: Owner = { kind: 'account', id: actor.id };
-  if (team) {
-    const me = await getTeamAuthority(db, parts[1]!, actor.id);
-    if (!me) return error(404, 'not_found');
-    if (me.role !== 'admin') return error(403, 'admin_only');
-    owner = { kind: 'team', id: parts[1]!, teamName: me.teamName };
-  }
+  const spaceId = parts[1]!;
+  const me = await keyStanding(db, spaceId, actor.id);
+  if (!me) return error(404, 'not_found');
+  if (!me.admin) return error(403, 'admin_only');
+  const { teamName } = me;
   const secrets = aiKeySecrets(env);
   if (!secrets) return error(503, 'ai_keys_unavailable');
   // Per account, and per network across accounts, so saving is no way to test a list of stolen keys.
@@ -211,20 +203,20 @@ export async function aiKeyRoutes(
     }
   }
   const now = (deps.now ?? Date.now)();
-  const stored = await readAiKey(db, owner.kind, owner.id);
+  const stored = await readSpaceKey(db, spaceId);
 
   // Who changed it and how, for the audit log and the email; read only for a change that tells.
   const told = async (change: AiKeyChange, provider: KeyProviderId, saved?: AiKeyRow) => {
     const name = await accountName(db, actor.id);
     return {
       event:
-        owner.kind === 'team'
+        teamName !== null
           ? [
               teamAiKeyEvent(
                 db,
                 {
-                  teamId: owner.id,
-                  teamName: owner.teamName!,
+                  teamId: spaceId,
+                  teamName,
                   actor: { id: actor.id, name },
                   change,
                   provider,
@@ -236,15 +228,7 @@ export async function aiKeyRoutes(
           : [],
       email: () => {
         if (change === 'model') return;
-        waitUntil(
-          sendAiKeyChanged(env, owner, {
-            change,
-            provider,
-            actorName: name,
-            at: now,
-            ...(owner.teamName ? { teamName: owner.teamName } : {}),
-          }),
-        );
+        waitUntil(sendAiKeyChanged(env, spaceId, { change, provider, actorName: name, at: now }));
       },
     };
   };
@@ -252,8 +236,8 @@ export async function aiKeyRoutes(
   if (method === 'DELETE') {
     if (!stored) return error(404, 'no_key');
     const tell = await told('removed', stored.provider);
-    await db.batch([deleteAiKeyStatement(db, owner.kind, owner.id), ...tell.event]);
-    console.info('[ai-keys] removed', { kind: owner.kind, provider: stored.provider });
+    await db.batch([deleteSpaceKeyStatement(db, spaceId), ...tell.event]);
+    console.info('[ai-keys] removed', { provider: stored.provider });
     tell.email();
     return json(await readState(env, actor.id));
   }
@@ -267,11 +251,8 @@ export async function aiKeyRoutes(
     if (!stored) return error(404, 'no_key');
     if (!isProviderModel(stored.provider, body.model)) return error(400, 'invalid_model');
     const tell = await told('model', stored.provider);
-    await db.batch([
-      setAiModelStatement(db, owner.kind, owner.id, body.model as string),
-      ...tell.event,
-    ]);
-    console.info('[ai-keys] model', { kind: owner.kind, provider: stored.provider });
+    await db.batch([setAiModelStatement(db, spaceId, body.model as string), ...tell.event]);
+    console.info('[ai-keys] model', { provider: stored.provider });
     return json(await readState(env, actor.id));
   }
 
@@ -292,11 +273,10 @@ export async function aiKeyRoutes(
     const [status, code] = CHECK_REFUSAL[check.kind] ?? [502, 'key_check_failed'];
     return error(status, code);
   }
-  const ownerKey = `${owner.kind}:${owner.id}` as AiKeyOwner;
-  const { sealed, version } = await sealAiKey(secrets, ownerKey, provider, apiKey);
+  const { sealed, version } = await sealAiKey(secrets, `team:${spaceId}`, provider, apiKey);
   const row: AiKeyRow = {
-    ownerKind: owner.kind,
-    ownerId: owner.id,
+    ownerKind: 'team',
+    ownerId: spaceId,
     provider,
     model: model as string,
     sealed,
@@ -308,19 +288,19 @@ export async function aiKeyRoutes(
   const tell = await told(stored ? 'replaced' : 'set', provider, row);
   const [kept] = await db.batch([saveAiKeyStatement(db, row), ...tell.event]);
   if (!kept?.meta.changes) {
-    // The team was deleted, or they stopped running it, while the provider was asked.
-    console.info('[ai-keys] not kept: the owner is gone', { kind: owner.kind, provider });
-    return team && (await getTeamAuthority(db, owner.id, actor.id))
+    // The space was deleted, or they stopped running it, while the provider was asked.
+    console.info('[ai-keys] not kept: the space is gone, or no longer theirs', { provider });
+    return (await getTeamAuthority(db, spaceId, actor.id))
       ? error(403, 'admin_only')
       : error(404, 'not_found');
   }
-  console.info('[ai-keys] saved', { kind: owner.kind, provider });
+  console.info('[ai-keys] saved', { provider });
   tell.email();
   return json(await readState(env, actor.id));
 }
 
 /** Checks a saved key with its provider now (ai-keys.md "Checking a saved key"): the same free call saving makes, the
- *  key opened for it and dropped after, nothing written. A team's only for its admins. */
+ *  key opened for it and dropped after, nothing written. The space's admins only. */
 async function checkSavedKey(
   request: Request,
   env: Env,
@@ -330,13 +310,10 @@ async function checkSavedKey(
 ): Promise<Response> {
   if (request.method !== 'POST') return error(405, 'method_not_allowed');
   const db = env.AUTH_DB;
-  let owner: { kind: AiKeyOwnerKind; id: string } = { kind: 'account', id: actorId };
-  if (parts[0] === 'teams') {
-    const me = await getTeamAuthority(db, parts[1]!, actorId);
-    if (!me) return error(404, 'not_found');
-    if (me.role !== 'admin') return error(403, 'admin_only');
-    owner = { kind: 'team', id: parts[1]! };
-  }
+  const spaceId = parts[1]!;
+  const me = await keyStanding(db, spaceId, actorId);
+  if (!me) return error(404, 'not_found');
+  if (!me.admin) return error(403, 'admin_only');
   const secrets = aiKeySecrets(env);
   if (!secrets) return error(503, 'ai_keys_unavailable');
   // Each check calls the provider, so it is limited as saves are, counted apart from them.
@@ -346,17 +323,12 @@ async function checkSavedKey(
   ) {
     return error(429, 'rate_limited');
   }
-  const stored = await readAiKey(db, owner.kind, owner.id);
+  const stored = await readSpaceKey(db, spaceId);
   if (!stored) return error(404, 'no_key');
   const checkedAt = (deps.now ?? Date.now)();
   let state: KeyHealth;
   try {
-    const apiKey = await openAiKey(
-      secrets,
-      `${owner.kind}:${owner.id}` as AiKeyOwner,
-      stored.provider,
-      stored.sealed,
-    );
+    const apiKey = await openAiKey(secrets, `team:${spaceId}`, stored.provider, stored.sealed);
     const check = await checkProviderKey({
       provider: stored.provider,
       apiKey,
@@ -368,6 +340,6 @@ async function checkSavedKey(
     if (!(cause instanceof AiKeySealError)) throw cause;
     state = 'unreadable';
   }
-  console.info('[ai-keys] checked', { kind: owner.kind, provider: stored.provider, state });
+  console.info('[ai-keys] checked', { provider: stored.provider, state });
   return json({ health: { state, checkedAt } });
 }

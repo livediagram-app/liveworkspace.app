@@ -13,6 +13,7 @@ import {
 import { SITE_FORMAT } from '@livesites/api-schema';
 import { createRun } from '@liveworkspace/cli-kit/app/run';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
+import type { RenderInput } from './commands/render';
 import { exportAll, type ExportInput } from './commands/export';
 import { pullSite, type PullInput } from './commands/pull';
 import { pullFileOf, pullFileView, type ViewInput } from './commands/pull-file-views';
@@ -48,11 +49,7 @@ export const run = createRun<CliIo, never>({
   commands: {
     'tab.render': async ({ io, ctx }, input) => {
       const { renderTab } = await import('./commands/render');
-      return renderTab(
-        io,
-        ctx,
-        input as { site: string; tab?: string; page?: string; png?: string; svg?: string },
-      );
+      return renderTab(io, ctx, input as RenderInput);
     },
     export: ({ io, ctx, profile }, input) => exportAll(io, ctx, profile.host, input as ExportInput),
     pull: ({ io, ctx }, input) => pullSite(io, ctx, input as PullInput),

@@ -37,13 +37,13 @@ describe('rotating the master secret', () => {
     for (let i = 0; i < 3; i++) addUser(k.sql, { id: `user_r${i}`, email: `r${i}@example.com` });
     const old = aiKeySecrets({ AI_KEY_SECRET: SECRET })!;
     for (let i = 0; i < 3; i++) {
-      const { sealed } = await sealAiKey(old, `account:user_r${i}`, 'anthropic', `${KEY}${i}`);
+      const { sealed } = await sealAiKey(old, `team:my_user_r${i}`, 'anthropic', `${KEY}${i}`);
       k.sql
         .prepare(
           `INSERT INTO ai_key (owner_kind, owner_id, provider, model, sealed, key_version, hint, set_by, set_at)
-           VALUES ('account', ?, 'anthropic', 'claude-fable-5-2', ?, 1, '', ?, ?)`,
+           VALUES ('team', ?, 'anthropic', 'claude-fable-5-2', ?, 1, '', ?, ?)`,
         )
-        .run(`user_r${i}`, sealed, `user_r${i}`, i);
+        .run(`my_user_r${i}`, sealed, `user_r${i}`, i);
     }
     // One row no secret opens: counted, left.
     k.sql
@@ -75,7 +75,9 @@ describe('rotating the master secret', () => {
     // With only the new secret, every re-sealed key still answers.
     k.env = { ...k.env, AI_KEY_SECRET: '2:the-new-secret-of-thirty-two-characters-or-more' } as Env;
     TOKENS['jwt-r2'] = { sub: 'user_r2', client_id: 'liveknowledge' };
-    expect(await (await door({ token: 'jwt-r2', want: 'key' })).json()).toMatchObject({
+    expect(
+      await (await door({ token: 'jwt-r2', teamId: 'my_user_r2', want: 'key' })).json(),
+    ).toMatchObject({
       key: `${KEY}2`,
     });
     delete TOKENS['jwt-r2'];
@@ -83,11 +85,11 @@ describe('rotating the master secret', () => {
 
   it('leaves a row replaced while it ran', async () => {
     const old = aiKeySecrets({ AI_KEY_SECRET: SECRET })!;
-    const { sealed } = await sealAiKey(old, 'account:user_ada', 'anthropic', KEY);
+    const { sealed } = await sealAiKey(old, 'team:my_user_ada', 'anthropic', KEY);
     k.sql
       .prepare(
         `INSERT INTO ai_key (owner_kind, owner_id, provider, model, sealed, key_version, hint, set_by, set_at)
-         VALUES ('account', 'user_ada', 'anthropic', 'claude-fable-5-2', ?, 1, '', 'user_ada', 1)`,
+         VALUES ('team', 'my_user_ada', 'anthropic', 'claude-fable-5-2', ?, 1, '', 'user_ada', 1)`,
       )
       .run(sealed);
     const db = k.env.AUTH_DB;
@@ -98,7 +100,7 @@ describe('rotating the master secret', () => {
         return (query: string) => {
           if (query.startsWith('UPDATE ai_key SET sealed')) {
             k.sql
-              .prepare(`UPDATE ai_key SET sealed = 'replaced' WHERE owner_id = 'user_ada'`)
+              .prepare(`UPDATE ai_key SET sealed = 'replaced' WHERE owner_id = 'my_user_ada'`)
               .run();
           }
           return target.prepare(query);

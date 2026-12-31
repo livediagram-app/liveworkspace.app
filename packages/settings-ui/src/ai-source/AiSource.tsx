@@ -23,8 +23,7 @@ export type AiSourceProps = {
 };
 
 const OWNER_WORDS: Readonly<Record<AiSourceOwner, string>> = {
-  you: 'Your Key',
-  team: 'Your Team’s Key',
+  space: 'This Space’s Key',
   item: 'Its Own Key',
 };
 
@@ -72,10 +71,10 @@ export function AiSource({ line, act, allowance, itemKeyName, id }: AiSourceProp
       : line.kind === 'failed'
         ? line.words
         : `${PROVIDER_NAMES[line.provider]} · ${line.model} · No daily limits`;
-  // A member of a team with a key sees it, and who may change it.
+  // A member of a space with a key sees it, and who may change it.
   const note =
-    line.kind !== 'built-in' && line.owner === 'team' && !line.canChange
-      ? 'Only the team’s admins can change it.'
+    line.kind !== 'built-in' && line.owner === 'space' && !line.canChange
+      ? 'Only this space’s admins can change it.'
       : null;
   const action = ACTION_WORDS[line.kind];
   const name = `${action}, in Settings › AI`;

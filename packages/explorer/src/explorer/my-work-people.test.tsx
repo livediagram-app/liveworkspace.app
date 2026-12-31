@@ -34,7 +34,11 @@ const ben: TeamMember = {
 };
 
 /** Accounts, holding My Work's members once it is shared, and refusing to add anyone before. */
-function accounts({ shared = false, members = [ada] as TeamMember[] } = {}) {
+function accounts({
+  shared = false,
+  members = [ada] as TeamMember[],
+  aiKey = null as 'Anthropic' | 'OpenAI' | null,
+} = {}) {
   let open = shared;
   const list = [...members];
   const order: string[] = [];
@@ -85,6 +89,7 @@ function accounts({ shared = false, members = [ada] as TeamMember[] } = {}) {
         value: { url: 'https://lw.test/join?token=a', expiresAt: Date.now() + 86_400_000 },
       };
     }),
+    spaceAiKey: vi.fn(async () => aiKey),
     setRole: vi.fn(async () => ({ ok: true as const, value: null })),
     removeMember: vi.fn(async () => ({
       ok: true as const,
@@ -217,6 +222,32 @@ describe('My Work’s People tab', () => {
     expect(calls.invite).not.toHaveBeenCalled();
     // What was typed is still there.
     expect(screen.getByLabelText<HTMLInputElement>('Invite by Email').value).toBe('cat@x.test');
+  });
+
+  // Criterion 4: before the first other person is added, that they can use the space's key and who pays.
+  it('says who can use My Work’s AI key and who pays, over the invite and in Share My Work?', async () => {
+    const words =
+      'This space has an Anthropic key. Everyone you add, and anyone who joins later, can use it in every app. Anthropic bills the key’s owner for what they use.';
+    const { host } = accounts({ aiKey: 'Anthropic' });
+    open(host);
+    expect(await screen.findByText(words)).toBeTruthy();
+    await invite();
+    const dialog = await screen.findByRole('dialog', { name: 'Share My Work?' });
+    await waitFor(() => expect(dialog.textContent).toContain(words));
+  });
+
+  it('says nothing of a key where there is none, or once someone else is in it', async () => {
+    const none = accounts();
+    open(none.host);
+    await invite();
+    const dialog = await screen.findByRole('dialog', { name: 'Share My Work?' });
+    expect(dialog.textContent).not.toContain('key');
+    cleanup();
+    const { host, calls } = accounts({ shared: true, members: [ada, ben], aiKey: 'OpenAI' });
+    open(host);
+    await screen.findByText('Ben Hart');
+    expect(calls.spaceAiKey).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-space-ai-key]')).toBeNull();
   });
 
   it('shares, then invites, once it is accepted, and never asks again', async () => {

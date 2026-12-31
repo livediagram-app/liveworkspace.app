@@ -158,7 +158,7 @@ export const AUTOMATION_ERRORS = [
   'automation_draft_unreadable',
   'automation_ai_capped',
   'automation_ai_unavailable',
-  // Describe a Rule on the person's key, or their team's: the provider refused it (revoked, out of credit, a model
+  // Describe a Rule on the key of the space the item is in: the provider refused it (revoked, out of credit, a model
   // it can't use) or it will not open (422), with `aiKey`; never sent to built-in AI instead.
   'ai_key_failed',
   // Describe a Rule for a person with No AI on (ai-keys.md "No AI"): 403, and nothing ran.

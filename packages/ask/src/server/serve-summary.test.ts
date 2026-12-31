@@ -207,14 +207,13 @@ describe('the summary refused after the model answered', () => {
 });
 
 describe('the body’s choices', () => {
-  it('asks for the named team’s key, built-in AI when asked, and refuses a body that is not an object', async () => {
+  it('asks for the item’s own key whatever the body names, built-in AI when asked, and refuses a body that is not an object', async () => {
     const aiKey = vi.fn(async () => ({ status: 'none' }) as const);
     await serveSelectionSummary(
       doorOf({ aiKey, request: post({ selection, teamId: 'team_1', focus: 5 }) }),
     );
-    expect(aiKey).toHaveBeenLastCalledWith('team_1');
-    await serveSelectionSummary(doorOf({ aiKey, request: post({ selection, teamId: '' }) }));
-    expect(aiKey).toHaveBeenLastCalledWith(null);
+    // The space is the route's to know: nothing the body says is handed on.
+    expect(aiKey).toHaveBeenLastCalledWith();
     aiKey.mockClear();
     const res = await serveSelectionSummary(
       doorOf({ aiKey, request: post({ selection, ai: 'built-in' }) }),
@@ -246,7 +245,7 @@ describe('the body’s choices', () => {
     const { fetch } = fakeFetch(() => errorResponse(500, 'api_error'));
     const keyed: KeyAnswer = {
       status: 'key',
-      source: 'account',
+      source: 'team',
       provider: 'anthropic',
       model: 'm',
       key: KEY,
@@ -265,7 +264,7 @@ describe('the body’s choices', () => {
 describe('the summary on a key', () => {
   const keyed: KeyAnswer = {
     status: 'key',
-    source: 'account',
+    source: 'team',
     provider: 'anthropic',
     model: 'claude-fable-5-2',
     key: KEY,
@@ -293,7 +292,7 @@ describe('the summary on a key', () => {
   it('says a key it cannot read, and one it cannot reach, without falling back to built-in AI', async () => {
     const builtIn = builtInOf({ response: 'x' });
     const unreadable = await serveSelectionSummary(
-      doorOf({ aiKey: async () => ({ status: 'unreadable', source: 'account' }), builtIn }),
+      doorOf({ aiKey: async () => ({ status: 'unreadable', source: 'team' }), builtIn }),
     );
     expect([unreadable.status, (await read(unreadable)).error]).toEqual([422, 'ai_key_failed']);
     const unavailable = await serveSelectionSummary(

@@ -63,27 +63,27 @@ describe('which AI answers here', () => {
     expect(knowledgeAiLine(ready({ hasKey: true }), false)).toMatchObject({ canChange: false });
   });
 
-  it('is the team’s key for its admins alone, and the person’s own for them, on its own provider', () => {
+  it('is the key of the space it is in, a My Work’s for its owner to change, on its own provider', () => {
     const shared = { usesModel: 'gpt-6.2-astra', usesProvider: 'openai' as const };
     expect(knowledgeAiLine(ready({ uses: 'team', ...shared }), true)).toEqual({
       kind: 'key',
-      owner: 'team',
+      owner: 'space',
       provider: 'openai',
       model: 'gpt-6.2-astra',
       canChange: false,
     });
     expect(
       knowledgeAiLine(
-        ready({ uses: 'personal', ...shared, usesModelLabel: 'GPT-6.2 Astra' }),
+        ready({ uses: 'team', usesOwn: true, ...shared, usesModelLabel: 'GPT-6.2 Astra' }),
         false,
       ),
-    ).toMatchObject({ owner: 'you', model: 'GPT-6.2 Astra', canChange: true });
+    ).toMatchObject({ owner: 'space', model: 'GPT-6.2 Astra', canChange: true });
   });
 
   it('says a key that will not open, with no provider guessed', () => {
-    expect(knowledgeAiLine(ready({ uses: 'personal' }), false)).toMatchObject({
+    expect(knowledgeAiLine(ready({ uses: 'team', usesOwn: true }), false)).toMatchObject({
       kind: 'failed',
-      owner: 'you',
+      owner: 'space',
       provider: null,
       canChange: true,
     });
@@ -91,12 +91,17 @@ describe('which AI answers here', () => {
 });
 
 describe('a key the provider refused on the last call', () => {
-  const mine = ready({ uses: 'personal', usesModel: 'gpt-6.2-astra', usesProvider: 'openai' });
+  const mine = ready({
+    uses: 'team',
+    usesOwn: true,
+    usesModel: 'gpt-6.2-astra',
+    usesProvider: 'openai',
+  });
 
   it('turns the key’s line to Key Needs Attention, named by the provider that refused it', () => {
     expect(knowledgeAiLine(mine, false, { kind: 'bad-key' })).toEqual({
       kind: 'failed',
-      owner: 'you',
+      owner: 'space',
       provider: 'openai',
       words: modelFailureWords('openai', 'bad-key'),
       canChange: true,
@@ -133,11 +138,11 @@ describe('a key the provider refused on the last call', () => {
         failure={failure}
       />,
     );
-    expect(screen.getByText('Your Key Needs Attention')).toBeTruthy();
+    expect(screen.getByText('This Space’s Key Needs Attention')).toBeTruthy();
     expect(screen.getByText(modelFailureWords('openai', 'bad-key'))).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Fix Key, in Settings › AI' })).toBeTruthy();
     await act(async () => announceAiKeyChanged());
-    expect(screen.getByText('Your Key')).toBeTruthy();
+    expect(screen.getByText('This Space’s Key')).toBeTruthy();
     // The next call's failure says so again.
     rerender(
       <KnowledgeAiSource
@@ -148,7 +153,7 @@ describe('a key the provider refused on the last call', () => {
         failure={{ kind: 'no-credit' }}
       />,
     );
-    expect(screen.getByText('Your Key Needs Attention')).toBeTruthy();
+    expect(screen.getByText('This Space’s Key Needs Attention')).toBeTruthy();
   });
 });
 
@@ -158,7 +163,9 @@ describe('the line', () => {
     act(() => screen.getByRole('button', { name: 'Setup Key, in Settings › AI' }).click());
     expect(opened.settings).toHaveBeenCalledWith('ai');
     expect(track).toHaveBeenCalledWith('UI', 'Opened', 'AiSourceSettings');
-    store.get.mockReturnValue(ready({ uses: 'personal', usesModel: 'claude-fable-5-2' }));
+    store.get.mockReturnValue(
+      ready({ uses: 'team', usesOwn: true, usesModel: 'claude-fable-5-2' }),
+    );
     await act(async () => announceAiKeyChanged());
     expect(store.refresh).toHaveBeenCalledWith(WHO, 'd1');
     expect(track).toHaveBeenCalledWith('UI', 'Added', 'AiSourceKey');

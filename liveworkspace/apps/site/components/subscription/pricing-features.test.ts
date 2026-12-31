@@ -26,13 +26,13 @@ describe('the pricing cards’ lists', () => {
       '250 automation runs',
       '1,000 call minutes',
       '100 form responses',
-      '50 AI credits, or bring your own key',
+      '50 AI credits, or add your own key to a space',
     ]);
     expect(words(PRO_FEATURES)).toEqual([
       '2,000 automation runs a month',
       '2,000 call minutes a month',
       '500 form responses a month',
-      '300 AI credits a month, or bring your own key',
+      '300 AI credits a month, or add your own key to a space',
       '5 GB of images',
       'Public roadmaps',
       'Public knowledgebases',

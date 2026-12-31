@@ -1,7 +1,7 @@
 import type { ComponentProps, Dispatch, MouseEvent, SetStateAction } from 'react';
 import { NameEditor } from '@liveworkspace/workbench/components/primitives/NameEditor';
 import type { Tab } from '@livedesign/design';
-import type { Participant } from '@/lib/identity';
+import type { Participant } from '@liveworkspace/workbench/lib/identity';
 import { legibleTabAccent } from '@/lib/tab-accent';
 import { TabLockIcon } from '@liveworkspace/workbench/components/chrome/tab-bar-icons';
 import { SideBySideIcon } from '@livedesign/ui';

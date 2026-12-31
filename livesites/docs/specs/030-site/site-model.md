@@ -243,7 +243,9 @@ note? }[], label? }` (at most 8 rows, a label at most 60 characters and a note 4
 
 `settings`: the site's `name`, a default `description` and `socialImage`, a `favicon`, the `language` (`en-GB` by
 default), **Started From** (`startedFrom`, the livedesign design it was made from) and the `template` it was made
-from.
+from. `favicon` and `socialImage` are picture addresses, as an image's `src` is; absent, the favicon is the site's
+initial and shared links show words only. A page's `seo.image` stands before `socialImage`. Both are set in the Publish
+panel ([Publishing](../040-publishing/publishing.md) "Site Pictures").
 
 ## Rendering
 
