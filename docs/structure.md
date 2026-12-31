@@ -837,6 +837,10 @@ Each step is its own PR, and both products build and pass their tests after ever
      Worker's calls into the room. Bound, not unified: which presence kinds a Viewer's session may send, what the
      ledger keeps (answers, comments or notes), who may free a selection, whether a Viewer's selection holds, and
      whether a workbench opens the item.
+     The item's own store is tested the same way: `item-store-kit` runs the real Worker over one room and one SQLite
+     database per item (`itemStoreKit`, `roomNamespace`), under `item-store-suite`, `item-speed-suite`,
+     `item-internal-suite` and `tab-sharing-suite`. Bound: who may link a tab between two items (the owner of both, or
+     whoever edits both), what the item keeps beside its tabs, and how many calls a push takes.
 
 6. **Avatar mode out of livediagram's editor**, so a second product (livehuddle) can walk the same characters.
    `@liveworkspace/avatar` (`packages/avatar` then) held the parts of Avatar mode that read no element union: the sprite
