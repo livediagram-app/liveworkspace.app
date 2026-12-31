@@ -46,7 +46,13 @@ import { communityOf } from './room-community';
 import { closeAllIfTrashed } from '@liveworkspace/index-app/room/sessions/sockets';
 import type { AccessLevel } from '@livediagram/api-schema';
 import { getParticipant } from '../liveworkspace/profiles';
-import { SOMEONE, hearsEvent, queueEvent, roleOfLevel } from '@liveworkspace/automations/room';
+import {
+  SOMEONE,
+  hearsEvent,
+  queueApprovalGiven,
+  queueEvent,
+  roleOfLevel,
+} from '@liveworkspace/automations/room';
 import type { DocumentRoom } from './document-room';
 import { exportDocumentFile, importDocumentFile, type DocumentFileImport } from './document-file';
 import { exportDocumentComments } from './document-comments';
@@ -363,6 +369,20 @@ export function accessRequested(
     at: Date.now(),
     by: { id: requester.id, name: requester.name?.trim() || SOMEONE.name, color: SOMEONE.color },
   });
+}
+
+// Its approval request closed as approved (the index's `approval_given` notice): Approval Given, for the rules that
+// hear it. One never started has none, and is not started to say so.
+export function approvalGiven(
+  room: DocumentRoom,
+  documentId: string,
+  given: { approvalId: string; approverId: string; approverName: string | null },
+): void {
+  room.bindDocument(documentId);
+  if (!room.hasSchema()) return;
+  room.ensureSchema();
+  const env = room.requireEnv();
+  queueApprovalGiven(env, given);
 }
 
 // An action assigned or a comment's mentions (routes/team-notify-routes.ts checked the people and the canvas): the

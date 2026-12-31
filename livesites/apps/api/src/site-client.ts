@@ -36,6 +36,9 @@ export type CommunityListing = CommunityShareInfo;
 // Whoever asked for access, as the index's notice names them.
 type AccessRequester = { id: string; name: string | null; requestId?: string };
 
+// The approval that closed, and who closed it, as the index's notice names them.
+type ApprovalGiven = { approvalId: string; approverId: string; approverName: string | null };
+
 type SiteRoomClient = {
   // The tabs (no bodies) and what the site knows of itself, for a site read.
   outline(): Promise<SiteItemOutline>;
@@ -86,6 +89,8 @@ type SiteRoomClient = {
   joined(personId: string, level?: AccessLevel): Promise<void>;
   // Someone asked for access to the site (the index's notice): Access Requested, for the rules that hear it.
   accessRequested(requester: AccessRequester): Promise<void>;
+  // Its approval request closed as approved (the index's notice): Approval Given, for the rules that hear it.
+  approvalGiven(given: ApprovalGiven): Promise<void>;
   // Automations' doors (@liveworkspace/automations/room doors.ts): an Incoming Webhook call to one rule, and a
   // rule email's unsubscribe (false for a token the site never made).
   incomingHook(ruleId: string, call: HookCall): Promise<HookAnswer>;
@@ -135,6 +140,7 @@ export function siteRoom(env: Pick<Env, 'SITE_ROOM'>, siteId: string): SiteRoomC
     communityListing: (code) => room.communityListing(siteId, code),
     joined: (personId, level) => room.joined(siteId, personId, level),
     accessRequested: (requester) => room.accessRequested(siteId, requester),
+    approvalGiven: (given) => room.approvalGiven(siteId, given),
     incomingHook: (ruleId, call) => room.incomingHook(siteId, ruleId, call),
     emailOptOut: (token) => room.emailOptOut(siteId, token),
     takeStanding: (standing) => room.takeStanding(siteId, standing),
@@ -175,6 +181,7 @@ type SiteRoomRpc = {
   communityListing(siteId: string, code: string): Promise<CommunityListing | null>;
   joined(siteId: string, personId: string, level?: AccessLevel): Promise<void>;
   accessRequested(siteId: string, requester: AccessRequester): Promise<void>;
+  approvalGiven(siteId: string, given: ApprovalGiven): Promise<void>;
   incomingHook(siteId: string, ruleId: string, call: HookCall): Promise<HookAnswer>;
   emailOptOut(siteId: string, token: string): Promise<boolean>;
   takeStanding(siteId: string, standing: ItemStanding): Promise<void>;

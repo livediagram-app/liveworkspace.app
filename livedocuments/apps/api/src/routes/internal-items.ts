@@ -79,6 +79,8 @@ export function handleInternalItems(
       revoke: (id, codes, reason) => documentRoom(env, id).revokeCodes(codes, reason),
       // An approval request (liveworkspace approvals.md): the approvers' email.
       approvalRequested: (id, notice) => notifyApprovalRequested(env, id, notice),
+      // And one approved by everyone asked: Approval Given, for the rules that hear it.
+      approvalGiven: (id, notice) => documentRoom(env, id).approvalGiven(notice),
       // Request Access (liveworkspace request-access.md "The emails"): a manager's email when someone asks, and the
       // requester's when a manager shares it.
       // And Access Requested, for the document's rules that hear it (docs/specs/013-workspace/automations.md).

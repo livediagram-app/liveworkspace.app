@@ -557,6 +557,14 @@ export class DocumentRoom extends DurableObject<Env> {
     rpc.accessRequested(this, documentId, requester);
   }
 
+  // Its approval request closed as approved (the index's notice): the rules that hear it.
+  async approvalGiven(
+    documentId: string,
+    given: { approvalId: string; approverId: string; approverName: string | null },
+  ): Promise<void> {
+    rpc.approvalGiven(this, documentId, given);
+  }
+
   // ---------- RPC: Automations' doors (@liveworkspace/automations/room doors.ts, standing.ts) --------------------
 
   // A rule's step from another app here (its author's grant checked by the internal door), and what its pickers may
