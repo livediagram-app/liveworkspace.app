@@ -618,6 +618,11 @@ built with the editor's own edits (`@liveplanner/forms`) and started as Start Pl
   first (a wrong one refused with why, nothing sent), then the "Preview: ..." card or row a response makes: through
   `.../form-preview` for a published or sheet form (a published form counts it), else the card through the items
   route. Answers what it made, where, and its number.
+- **`read_form_results`** (read): the form's Summary ([Agents](../030-forms/forms.md#agents)): each question's figures, for
+  the current [round](../030-forms/forms.md#survey-rounds), one named by number or name, or `all`, with its change since the
+  round before in the Summary's own words. Reads the plan's cards (`GET .../items`) or the form's sheet (`GET .../sheets`).
+- **`change_form_rounds`** (write): `start` a new round or `rename` one, through `.../form-rounds`; an Editor's. Answers
+  as `read_form_results` does.
 - `read_project` lists a Form tab as `kind=form` with a line naming `read_form`; its `image` draws the form as
   `read_form` does.
 
@@ -716,11 +721,11 @@ which is how the gap was found.
 Three behaviours cover the tools, and each is a preset in
 `apps/mcp/src/tool-annotations.ts`:
 
-| Behaviour       | `readOnlyHint` | `destructiveHint` | Tools                                                                                                                                                                                                      |
-| --------------- | -------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **read**        | `true`         | (not applicable)  | `find_projects`, `read_project`, `list_templates`, `list_trash`, `list_items`, `list_threads`, `list_rules`, `list_sheets`, `read_sheet`, `read_form`                                                      |
-| **write**       | `false`        | `false`           | `create_project`, `add_tab`, `style_project`, `change_tabs`, `rename_project`, `restore_project`, `unarchive_project`, `add_board`, `import_board`, `add_sheet`, `add_form`, `try_form`, `upload_image`    |
-| **destructive** | `false`        | `true`            | `update_project`, `delete_project`, `archive_project`, `change_items`, `change_threads`, `change_rules`, `change_card_types`, `change_sheet`, `change_form`, `share_project`, `change_board`, `share_form` |
+| Behaviour       | `readOnlyHint` | `destructiveHint` | Tools                                                                                                                                                                                                                         |
+| --------------- | -------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **read**        | `true`         | (not applicable)  | `find_projects`, `read_project`, `list_templates`, `list_trash`, `list_items`, `list_threads`, `list_rules`, `list_sheets`, `read_sheet`, `read_form`, `read_form_results`                                                    |
+| **write**       | `false`        | `false`           | `create_project`, `add_tab`, `style_project`, `change_tabs`, `rename_project`, `restore_project`, `unarchive_project`, `add_board`, `import_board`, `add_sheet`, `add_form`, `try_form`, `change_form_rounds`, `upload_image` |
+| **destructive** | `false`        | `true`            | `update_project`, `delete_project`, `archive_project`, `change_items`, `change_threads`, `change_rules`, `change_card_types`, `change_sheet`, `change_form`, `share_project`, `change_board`, `share_form`                    |
 
 The split mirrors §4.11's read-only-token boundary exactly (what a
 `read_only = 1` token can still reach is what `read` annotates), so the hint a

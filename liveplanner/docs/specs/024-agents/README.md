@@ -17,7 +17,7 @@ and both speak Plan: boards and cards, sheets and forms first, elements only und
   `restore_project` for projects and tabs; `list_items`, `change_items`, `add_board`, `change_board` and
   `change_card_types` for boards and cards ([Plan for agents](../026-plan/plan-agents.md)); `list_sheets`,
   `read_sheet`, `change_sheet` and `add_sheet` for Sheets ([Sheet](../029-sheets/sheet.md)); `add_form`,
-  `change_form`, `read_form`, `share_form` and `try_form` for Forms ([Forms](../030-forms/forms.md#agents));
+  `change_form`, `read_form`, `share_form`, `try_form`, `read_form_results` and `change_form_rounds` for Forms ([Forms](../030-forms/forms.md#agents));
   `list_threads` and `change_threads` for card comment threads; `list_rules` and `change_rules` for Automations
   ([Automations](../026-plan/automations.md#agents-and-the-cli)).
 - **The [CLI](../015-api/cli.md)** (`apps/cli`, the `liveplanner` command): every verb takes a `<project>` argument

@@ -26,6 +26,7 @@ import {
   STARTER_IDS,
   type QuestionType,
   type StarterId,
+  ROUND_NAME_MAX,
 } from '@liveplanner/forms';
 import { PAGE_MOTIONS } from '@liveworkspace/page-background';
 import { FORM_CHANGES_MAX } from '../forms/form-calls';
@@ -657,6 +658,131 @@ export const tryFormOutput = {
   lines: z.array(z.string()).describe('Answers left out because their section did not show.'),
   url: z.string().describe('The plan in the editor.'),
 };
+
+// --- read_form_results, change_form_rounds ----------------------------------------------------------------------
+
+const roundRef = z.union([z.number().int().min(1), z.string()]);
+
+export const readFormResultsShape = {
+  projectId,
+  tab,
+  round: roundRef
+    .optional()
+    .describe(
+      'Which round to read: its number or its name, "current" (the default), or "all" for every response together.',
+    ),
+};
+
+export const changeFormRoundsShape = {
+  projectId,
+  tab,
+  action: z
+    .enum(['start', 'rename'])
+    .describe(
+      'start: a new round; responses from now on join it, and it cannot be taken back. rename: a round’s new name.',
+    ),
+  name: z
+    .string()
+    .max(ROUND_NAME_MAX)
+    .optional()
+    .describe('The round’s name; "Round <number>" when a start leaves it out. Rename needs it.'),
+  round: roundRef.optional().describe('rename: the round, by number or name.'),
+};
+
+export const readFormResultsOutput = {
+  projectId: z.string().describe('The plan.'),
+  tabId: z.string().describe('The Form tab.'),
+  heading: z.string().describe('The form’s heading.'),
+  rounds: z
+    .array(
+      z.object({
+        number: z.number().describe('Its number, 1 the first.'),
+        name: z.string().describe('Its name.'),
+        startedAt: z.string().optional().describe('When it started (ISO).'),
+        endedAt: z.string().optional().describe('When the next one started (ISO).'),
+        responses: z.number().describe('How many responses it holds now.'),
+        current: z.literal(true).optional().describe('The round a response sent now joins.'),
+      }),
+    )
+    .describe('The form’s survey rounds, oldest first; empty when it was never run in rounds.'),
+  round: z
+    .string()
+    .nullable()
+    .describe('The round these figures are of, "all", or null on a form in no rounds.'),
+  comparedWith: z.string().optional().describe('The round before, which each change is since.'),
+  responses: z.number().describe('Responses summed up here.'),
+  unplaced: z
+    .number()
+    .optional()
+    .describe('Sheet rows whose Round cell names no round: only in "all".'),
+  questions: z
+    .array(
+      z.object({
+        id: z.string().describe('The question’s id.'),
+        prompt: z.string().describe('Its wording, as this round asked it.'),
+        type: z.string().describe('Its type.'),
+        answered: z.number().describe('How many answered it.'),
+        nps: z
+          .object({
+            score: z.number().nullable().describe('-100 to 100; null when nobody scored.'),
+            promoters: z.string().describe('The share scoring 9 or 10.'),
+            passives: z.string().describe('The share scoring 7 or 8.'),
+            detractors: z.string().describe('The share scoring 0 to 6.'),
+          })
+          .optional()
+          .describe('An NPS question’s score.'),
+        average: z.number().nullable().optional().describe('A rating’s or a number’s average.'),
+        lowest: z.number().nullable().optional().describe('A number’s lowest.'),
+        highest: z.number().nullable().optional().describe('A number’s highest.'),
+        options: z
+          .array(
+            z.object({
+              option: z.string().describe('The answer.'),
+              count: z.number().describe('How many gave it.'),
+              share: z.string().describe('Their share.'),
+            }),
+          )
+          .optional()
+          .describe(
+            'Each answer on offer: how many gave it, and their share of those who answered.',
+          ),
+        newest: z.array(z.string()).optional().describe('The newest answers in words, 5 at most.'),
+        change: z
+          .object({
+            comparable: z
+              .boolean()
+              .describe('False when the question is new or was reworded: say so, never a change.'),
+            text: z.string().describe('The change in words: "Up 15, from 20 to 35".'),
+            note: z
+              .string()
+              .optional()
+              .describe('How many answered each time, or why it cannot be compared.'),
+            from: z.number().optional().describe('The figure the round before.'),
+            to: z.number().optional().describe('The figure now.'),
+            by: z.number().optional().describe('The difference; a share’s in points.'),
+            answers: z
+              .object({
+                before: z.number().describe('The round before.'),
+                now: z.number().describe('This round.'),
+              })
+              .optional()
+              .describe('Answers each time: a change over few of them means little.'),
+          })
+          .optional()
+          .describe('Its change since comparedWith; absent for the first round and for "all".'),
+        askedOtherwise: z
+          .literal(true)
+          .optional()
+          .describe(
+            '"all": some round asked it differently, so its answers are not all to one question.',
+          ),
+      }),
+    )
+    .describe('Every question of the round, in form order.'),
+  lines: z.array(z.string()).optional().describe('What a change did.'),
+  url: z.string().describe('The plan in the editor.'),
+};
+export const changeFormRoundsOutput = readFormResultsOutput;
 
 export const addFormOutput = readFormOutput;
 export const changeFormOutput = readFormOutput;

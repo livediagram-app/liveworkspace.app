@@ -1,20 +1,25 @@
 // The form tools (docs/specs/030-forms/forms.md "Agents", docs/specs/015-api/mcp-server.md §4.9e): read_form,
-// add_form, change_form, share_form and try_form, over the verbs the CLI shares (@liveplanner/agent-verbs). A refusal is a tool
+// add_form, change_form, share_form, try_form, read_form_results and change_form_rounds, over the verbs the CLI shares (@liveplanner/agent-verbs). A refusal is a tool
 // error that says what is there. A write answers with the form's picture, as the other writing tools do.
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { TabResponse } from '@liveplanner/api-schema';
 import {
   addForm,
   changeForm,
+  changeFormRounds,
   readForm,
+  readFormResults,
   shareForm,
   tryForm,
   type FormCallResult,
+  type FormResultsCall,
 } from '@liveplanner/agent-verbs';
 import {
   mcpAddForm,
   mcpChangeForm,
+  mcpChangeFormRounds,
   mcpReadForm,
+  mcpReadFormResults,
   mcpShareForm,
   mcpTryForm,
 } from '@liveplanner/agent-verbs/mcp';
@@ -97,5 +102,34 @@ export function registerFormTools(server: McpServer, env: Env): void {
     if (!result.ok) return errorResult(result.message);
     const { ok: _ok, ...value } = result;
     return textResult({ ...value, url: deepLink(env, result.projectId) });
+  });
+
+  // A form's results, whether read or after a round was started or renamed.
+  const results = (result: FormResultsCall) => {
+    if (!result.ok) return errorResult(result.message);
+    const { ok: _ok, lines, ...value } = result;
+    return textResult({
+      ...value,
+      ...(lines.length ? { lines } : {}),
+      url: deepLink(env, result.projectId),
+    });
+  };
+
+  registerTool(server, env, mcpReadFormResults, async (args, extra) =>
+    results(
+      await readFormResults(
+        clientFor(env, requireToken(extra)),
+        args.projectId,
+        args.tab,
+        args.round,
+      ),
+    ),
+  );
+
+  registerTool(server, env, mcpChangeFormRounds, async (args, extra) => {
+    const { projectId, tab, ...change } = args;
+    return results(
+      await changeFormRounds(clientFor(env, requireToken(extra)), projectId, tab, change, 'mcp'),
+    );
   });
 }

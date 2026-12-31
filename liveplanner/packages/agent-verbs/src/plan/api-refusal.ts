@@ -85,6 +85,11 @@ const BY_CODE: Readonly<Record<string, string>> = {
   form_already_published: 'the form already has a link: read_form gives it.',
   form_closed:
     'the board, column, card type or sheet its responses go to is gone: read_form lists the problem.',
+  form_not_published: 'the form has no link: publish it with share_form first.',
+  round_changed:
+    'someone else has just started a round: read_form_results lists them. Start another only if you still mean to.',
+  round_name_taken: 'the form already has a round with that name.',
+  rounds_full: 'the form has as many rounds as it can hold.',
   form_full: 'the board or sheet its responses go to is full.',
   form_busy: 'the form is busy: wait a minute, then try again.',
   not_a_form_tab: 'that tab holds no form: add one with add_form.',
