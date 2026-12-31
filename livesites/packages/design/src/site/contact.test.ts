@@ -116,6 +116,15 @@ describe('the published form', () => {
     expect(contactFormCss()).toContain('form:has(>.ls-cx-failed.ls-cx-on){flex-wrap:wrap}');
   });
 
+  it('gives its thanks a box with the form’s own look, no taller than its words and hidden until sent', () => {
+    const { html } = renderSitePage(siteWith(), 'home');
+    const formClass = /<form class="ls-stack ([^" ]+)/.exec(html)![1]!;
+    expect(html).toContain(`<div class="ls-ct-sent ls-stack ${formClass}"><div class="ls-cx-sent"`);
+    const css = contactFormCss();
+    expect(css.slice(css.lastIndexOf('}}') + 2)).toContain('>.ls-ct-sent{display:none}');
+    expect(css).toContain('max-height:max-content');
+  });
+
   it('stays a drawing in the editor', () => {
     const { html } = renderSitePage(siteWith(), 'home', { editor: true });
     expect(html).not.toContain('action="/_contact/');

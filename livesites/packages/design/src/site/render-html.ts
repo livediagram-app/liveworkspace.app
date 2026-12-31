@@ -336,7 +336,7 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
         // The sent message stands in the form's place and the failed one is the form's own last part, under its button
         // whatever the section's layout (section-library.md "Where the answers go"); the wrapper, which the script
         // finds both in (FORM_JS), draws no box of its own.
-        return `<div class="ls-ct"><div class="ls-cx-sent" id="form-sent-${c.sid}" tabindex="-1"><p class="ls-t-lead">Thanks, your message was sent.</p></div><form ${attrs(node, `ls-stack${eq}`)} data-form="${c.sid}" method="post" action="${contactAction(c.sid)}">${contactHidden(c.sid)}${inner}<div class="ls-cx-failed" id="form-error-${c.sid}" role="alert"><p>Your message couldn't be sent. Try again.</p></div></form></div>`;
+        return `<div class="ls-ct"><div class="ls-ct-sent ls-stack ${nodeClass(node.id)}"><div class="ls-cx-sent" id="form-sent-${c.sid}" tabindex="-1"><p class="ls-t-lead">Thanks, your message was sent.</p></div></div><form ${attrs(node, `ls-stack${eq}`)} data-form="${c.sid}" method="post" action="${contactAction(c.sid)}">${contactHidden(c.sid)}${inner}<div class="ls-cx-failed" id="form-error-${c.sid}" role="alert"><p>Your message couldn't be sent. Try again.</p></div></form></div>`;
       }
       const look = `${p.bleed ? ' ls-bleed' : ''}${p.ruled ? ' ls-ruled' : ''}${p.marquee ? ' ls-mq' : ''}${inkGround(p) ? ' ls-band' : ''}`;
       const href = isLinkableItem(ctx.kind, node) ? hrefOf(p.link, ctx) : null;
