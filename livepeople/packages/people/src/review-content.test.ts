@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SCALE } from './reviews';
-import { FREE_REVIEWS, readReview, reviewAllowed, scaleAllowed } from './review-content';
+import { readReview, scaleAllowed } from './review-content';
 
 const full = {
   title: 'Year review',
@@ -54,12 +54,6 @@ describe('what a review holds', () => {
 });
 
 describe('Free and Pro', () => {
-  it('allows two reviews on Free and any number on Pro', () => {
-    expect(FREE_REVIEWS).toBe(2);
-    expect(reviewAllowed(1, false)).toBe(true);
-    expect(reviewAllowed(2, false)).toBe(false);
-    expect(reviewAllowed(200, true)).toBe(true);
-  });
   it('allows a custom scale on Pro, and always the default or the one already in use', () => {
     const own = ['No', 'Yes'];
     expect(scaleAllowed(own, DEFAULT_SCALE, true)).toBe(true);

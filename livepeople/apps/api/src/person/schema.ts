@@ -1,6 +1,8 @@
 // One person's file, in their Durable Object's own SQLite (livepeople/docs/specs/015-api/api.md). `outbox` holds what the
 // index is still owed: keys only, never content. `kept` holds what the object remembers between wakes.
+import { automationSchemaStep, itemAutomationSchemaSteps } from '@liveworkspace/automations/room';
 import { outboxParkingStep, type ItemSql } from '@liveworkspace/index-app';
+import { SNAPSHOT_SCHEMA } from '@liveworkspace/snapshots/server';
 
 type Exec = ItemSql['exec'];
 
@@ -31,6 +33,23 @@ const STEPS: readonly ((exec: Exec) => void)[] = [
       id INTEGER PRIMARY KEY AUTOINCREMENT, person_id TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL DEFAULT ''
     )`);
     outboxParkingStep(exec);
+    // Who has been emailed about what (index-app notify-claims.ts).
+    exec(
+      'CREATE TABLE notify_claims (key TEXT PRIMARY KEY, sender TEXT NOT NULL, at INTEGER NOT NULL)',
+    );
+    exec('CREATE INDEX notify_claims_sender ON notify_claims (sender, at)');
+    exec('CREATE INDEX notify_claims_at ON notify_claims (at)');
+    exec(SNAPSHOT_SCHEMA);
+    // The rules engine watches an item's tabs. A person has none, so these two stay empty.
+    exec(`CREATE TABLE tabs (
+      id TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT '', data TEXT NOT NULL DEFAULT '', rev INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER NOT NULL DEFAULT 0
+    )`);
+    exec('CREATE TABLE person_tabs (person_id TEXT, tab_id TEXT, order_index INTEGER)');
+    const rules = itemAutomationSchemaSteps({ links: 'person_tabs' }).map(({ run }) => run);
+    for (const run of [...rules, automationSchemaStep('wake')])
+      if (typeof run === 'string') exec(run);
+      else run(exec);
   },
 ];
 

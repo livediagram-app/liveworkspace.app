@@ -181,6 +181,31 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     tierWords: { without: 'Last 7 days', with: '180 days' },
   },
   {
+    key: 'personReviews',
+    label: 'Reviews for a Person',
+    group: 'People',
+    apps: ['livepeople'],
+    info: [
+      'Performance reviews in one person’s file.',
+      'Everything else in the file is on every plan.',
+      'On Free, reviews past the limit stay. Nothing is deleted.',
+    ],
+    unit: 'count',
+    atMost: true,
+  },
+  {
+    key: 'ownRatingScale',
+    label: 'Your Own Rating Scale',
+    group: 'People',
+    apps: ['livepeople'],
+    info: [
+      'Rename, add or remove the ratings a review uses.',
+      'Every plan has the 1 to 5 scale.',
+      'On Free, a scale you already use stays.',
+    ],
+    unit: 'included',
+  },
+  {
     key: 'aiCreditsPerMonth',
     label: 'AI Credits',
     group: 'AI',

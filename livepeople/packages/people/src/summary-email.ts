@@ -45,8 +45,11 @@ const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (c) => ESCAPES[c]!
 
 export type SummaryEmail = { subject: string; text: string; html: string };
 
-/** The email, or null when there is nothing to send. */
-export function summaryEmail({ date, parts, actions }: SummaryFacts): SummaryEmail | null {
+/** The email, or null when there is nothing to send. `from` is who keeps the file, so it says whose catchup it was. */
+export function summaryEmail(
+  { date, parts, actions }: SummaryFacts,
+  from: string | null,
+): SummaryEmail | null {
   if (parts.length === 0 && actions.length === 0) return null;
   const subject = `Your catchup on ${longDay(date)}`;
   const agreed = actions.map(({ text, due }) => (due ? `${text} (by ${longDay(due)})` : text));
@@ -68,6 +71,10 @@ export function summaryEmail({ date, parts, actions }: SummaryFacts): SummaryEma
       })
       .join('');
     html.push(`<h2>Notes</h2>${notes}`);
+  }
+  if (from) {
+    text.push(`From ${from}`);
+    html.push(`<p>From ${escapeHtml(from)}</p>`);
   }
   return { subject, text: text.join('\n\n'), html: html.join('') };
 }

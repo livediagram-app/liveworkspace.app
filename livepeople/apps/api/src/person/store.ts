@@ -257,6 +257,53 @@ export class PersonStore {
       files: this.files(),
     };
   }
+  /** Puts the file back to an earlier one of its own, each record keeping whose it is. */
+  restore(file: PersonFile, at: number): void {
+    this.db.transact((sql) => {
+      const authors = sql.exec('SELECT id, added_by FROM records').toArray();
+      for (const table of ['records', 'reviews', 'reminders', 'files'])
+        sql.exec(`DELETE FROM ${table}`);
+      sql.exec(
+        'UPDATE person SET details = ?, version = version + 1',
+        JSON.stringify(file.details),
+      );
+      this.fill(file, at);
+      for (const { id, added_by } of authors)
+        sql.exec('UPDATE records SET added_by = ? WHERE id = ?', added_by, id);
+      // Every catchup owes the Inbox its actions again, one that is gone among them.
+      for (const { id } of authors) this.owe(sql, 'tab', text(id));
+      for (const { id } of file.records) this.owe(sql, 'tab', id);
+    });
+  }
+  /** Takes someone whose account has closed out of the file: what they wrote stays, with no name on it. */
+  anonymise(personId: string, name: string, at: number): number {
+    const mine = this.records().filter(
+      ({ addedById, record }) =>
+        addedById === personId ||
+        (record.kind === 'catchup' && record.actions.some((a) => a.assignee === personId)),
+    );
+    if (mine.length === 0) return 0;
+    this.change(at, (sql) => {
+      sql.exec(
+        "UPDATE records SET added_by = '', added_name = ? WHERE added_by = ?",
+        name,
+        personId,
+      );
+      for (const { id, record } of mine) {
+        if (record.kind !== 'catchup') continue;
+        const actions = record.actions.map((a) =>
+          a.assignee === personId ? { ...a, assignee: null } : a,
+        );
+        sql.exec(
+          'UPDATE records SET data = ? WHERE id = ?',
+          JSON.stringify({ ...record, actions }),
+          id,
+        );
+        this.owe(sql, 'tab', id);
+      }
+    });
+    return mine.length;
+  }
   /** Fills a file just started from an imported one. Its records are nobody's here, so no participant owns them. */
   fill(file: PersonFile, at: number): void {
     this.change(at, (sql) => {

@@ -38,7 +38,7 @@ describe('the summary email', () => {
     });
   });
   it('never holds a private word, in its subject, text or HTML', () => {
-    const mail = summaryEmail(summaryFacts(catchup))!;
+    const mail = summaryEmail(summaryFacts(catchup), null)!;
     expect(JSON.stringify(mail)).not.toContain(SECRET);
     expect(mail.subject).toBe('Your catchup on 4 May 2026');
     expect(mail.text).toContain('Book the room (by 11 May 2026)');
@@ -47,17 +47,22 @@ describe('the summary email', () => {
     expect(mail.text).toContain('We agreed the launch date.');
   });
   it('is not written when there is nothing to send', () => {
-    expect(summaryEmail(summaryFacts({ ...catchup, parts: [], actions: [] }))).toBeNull();
+    expect(summaryEmail(summaryFacts({ ...catchup, parts: [], actions: [] }), null)).toBeNull();
   });
   it('holds one half without the other', () => {
-    const only = (over: object) => summaryEmail(summaryFacts({ ...catchup, ...over }))!.text;
+    const only = (over: object) => summaryEmail(summaryFacts({ ...catchup, ...over }), null)!.text;
     expect(only({ parts: [] })).not.toContain('Notes');
     expect(only({ actions: [] })).not.toContain('Actions');
   });
   it('escapes what people wrote', () => {
     const parts = [{ heading: '', text: '<img src=x> & "so"', shared: true }];
-    const { html } = summaryEmail(summaryFacts({ ...catchup, parts }))!;
+    const { html } = summaryEmail(summaryFacts({ ...catchup, parts }), null)!;
     expect(html).toContain('&lt;img src=x&gt; &amp; &quot;so&quot;');
     expect(html).not.toContain('<img');
+  });
+  it('says who it is from, when that is known', () => {
+    const mail = summaryEmail(summaryFacts(catchup), 'Olive <Owner>')!;
+    expect(mail.text).toContain('From Olive <Owner>');
+    expect(mail.html).toContain('From Olive &lt;Owner&gt;');
   });
 });

@@ -20,7 +20,8 @@ function ask(
   const request: Ask = { method, path: path.split('/').filter(Boolean), body };
   return personRequest(store, request, caller(level, id, agent ?? null), {
     now: NOW,
-    pro,
+    limits: { reviews: pro ? null : 2, ownScale: pro },
+    keeper: 'Olive Owner',
     newId: () =>
       `new${store.count('records') + store.count('reviews') + store.count('reminders') + store.count('files')}`,
   });

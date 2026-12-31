@@ -87,6 +87,9 @@ describe('the comparison', () => {
     expect(cell('githubDiagrams', 'free')).toBe('Not included');
     expect(cell('githubDiagrams', 'pro')).toBe('Included');
     // Work Tracker 1971: every tier has the last 7 days, Pro the longer history.
+    expect(cell('personReviews', 'free')).toBe('Up to 2');
+    expect(cell('personReviews', 'pro')).toBe('Unlimited');
+    expect(cell('ownRatingScale', 'free')).toBe('Not included');
     expect(cell('readerInsights', 'free')).toBe('Last 7 days');
     expect(cell('readerInsights', 'pro')).toBe('180 days');
   });

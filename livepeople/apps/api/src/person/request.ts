@@ -12,9 +12,7 @@ import {
   readReview,
   RECORD_LIMITS,
   REMINDERS_MAX,
-  FREE_REVIEWS,
   REVIEW_STATUSES,
-  reviewAllowed,
   reviewStatus,
   scaleAllowed,
   summaryEmail,
@@ -23,12 +21,19 @@ import {
   type PersonRecord,
   type ReviewStatus,
 } from '@livepeople/people';
+import { limitReached } from '@liveworkspace/subscription';
 import { answer, FORBIDDEN, gate, NOT_FOUND, refuse, type Answer, type Caller } from './caller';
 import { FILE_BYTES_MAX, recordFor, type HeldRecord, type PersonStore, type Table } from './store';
 
 /** `path` is what follows `/api/persons/<id>`. */
 export type Ask = { method: string; path: readonly string[]; body?: unknown };
-export type AskContext = { now: number; pro: boolean; newId: () => string };
+export type AskContext = {
+  now: number;
+  /** What the owner's plan allows. */ limits: { reviews: number | null; ownScale: boolean };
+  newId: () => string;
+  /** Who keeps the file, for the email's own preview. */
+  keeper: string | null;
+};
 
 type Fields = Record<string, unknown>;
 type Asked = {
@@ -84,7 +89,7 @@ const changePerson: Route = ({ store, caller, body, context }) => {
   const read = readDetails(body.details ?? {});
   if (!read.ok) return invalid(read.why);
   const { scale } = read.details;
-  if (scale && !scaleAllowed(scale, head.details.scale, context.pro))
+  if (scale && !scaleAllowed(scale, head.details.scale, context.limits.ownScale))
     return refuse(402, 'scale_limit');
   store.saveHead(name, { ...head.details, ...read.details }, context.now);
   const { version, details } = store.head()!;
@@ -176,7 +181,7 @@ const tickAction: Route = ({ store, caller, id, rest, body, context }) => {
   return answer(200, recordFor(store.record(id)!, caller.id));
 };
 
-const previewSummary: Route = ({ store, caller, id }) => {
+const previewSummary: Route = ({ store, caller, id, context }) => {
   const refused = gate(caller, 'edit');
   if (refused) return refused;
   const record = store.record(id)?.record;
@@ -186,7 +191,7 @@ const previewSummary: Route = ({ store, caller, id }) => {
   if (record.draft) return none('draft');
   const to = store.head()!.details.email;
   if (!to) return none('no_email');
-  const email = summaryEmail(summaryFacts(record));
+  const email = summaryEmail(summaryFacts(record), context.keeper);
   return email
     ? answer(200, { ok: true, to, ...email } satisfies SummaryPreview)
     : none('nothing_to_send');
@@ -203,8 +208,8 @@ const addReview: Route = (asked) => {
   const id = newRowId(asked, 'reviews');
   if (typeof id !== 'string') return id;
   const used = store.count('reviews');
-  if (!reviewAllowed(used, context.pro))
-    return refuse(402, 'reviews_limit', { used, max: FREE_REVIEWS });
+  const max = context.limits.reviews;
+  if (limitReached(used, max)) return refuse(402, 'reviews_limit', { used, max });
   store.addReview(id, read.review, context.now);
   return answer(201, store.review(id));
 };

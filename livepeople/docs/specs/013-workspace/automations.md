@@ -1,7 +1,19 @@
 # Automations
 
-Rules are the platform's (`@liveworkspace/automations`). livepeople adds what starts one: a catchup saved, a performance entry
-added, an action created, an action overdue, a day before a catchup, and a review's period ending.
+Rules are the platform's (`@liveworkspace/automations`). livepeople adds what starts one: a catchup finished, a performance
+entry added, an action created, an action overdue, the day before a catchup, and a review's period ending. It keeps the
+shared ones: a schedule, by hand, an incoming webhook, a version saved, someone joining, and a request for access.
+
+- A step can use the item's name and link, and an action's text and due day. No note, sentiment, rating or theme is ever
+  offered to a rule, and no step sends a record to a model.
+- What falls due is looked at once a day, at 08:00 UTC, and only on a day something does. A day already past when it was
+  written down starts nothing.
+- Nothing starts for a file in the Trash or the archive.
+
+## The nudge
+
+When it has been longer than usual since the last catchup, whoever keeps the file gets one email, once a gap, if they can
+still open it. It can be the day after, a number of days, or off, for each person.
 
 ## The catchup summary email
 
@@ -9,6 +21,8 @@ A rule can email a summary after a catchup. It is **off until set up**, and sett
 
 - It holds the date, the **agreed actions** and the **parts marked to share**. Nothing else exists in the function that
   writes it: it is given those three, never the catchup.
+- It goes to the one address in the file, after a **finished** catchup, once. It ends with who keeps the file and a link
+  to stop these emails.
 - It never holds the sentiment, a performance entry, a theme, a reminder or an unmarked part.
 - With no email for the person it isn't sent, and the rule says so.
 - With no action and no marked part there is nothing to send, and nothing is.

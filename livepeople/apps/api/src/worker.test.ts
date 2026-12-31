@@ -1,0 +1,400 @@
+// The whole Worker, from a request to the person's own object: every kind of caller against every route, with a stand-in
+// for the platform's index and accounts.
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { IndexError } from '@liveworkspace/index-client';
+import { holdRoomState } from '@liveworkspace/automations/testing/room-world';
+import { CATCHUP, OWNER, PAT, roomState } from './person/testing';
+import type { Env } from './types';
+
+type Row = {
+  id: string;
+  ownerId: string;
+  teamId: string | null;
+  title: string;
+  trashedAt: number | null;
+};
+const world = vi.hoisted(() => ({
+  items: new Map<string, Row>(),
+  // `<person> <item>` to a level: what the index would answer.
+  levels: new Map<string, string>(),
+  told: [] as unknown[],
+}));
+const PEOPLE: Record<
+  string,
+  { userId: string; teams: { id: string; name: string; role: string }[] }
+> = {
+  owner: { userId: 'user_owner', teams: [{ id: 'team_1', name: 'Team', role: 'member' }] },
+  pat: { userId: 'user_pat', teams: [] },
+};
+
+vi.mock('./accounts', async (original) => ({
+  ...(await original<typeof import('./accounts')>()),
+  getPersonIdentity: async (_env: Env, request: Request) => {
+    const who = PEOPLE[(request.headers.get('Authorization') ?? '').replace('Bearer ', '')];
+    return who ? { kind: 'account', email: null, ...who } : null;
+  },
+  profileOf: async (_env: Env, id: string) => ({
+    name: id === 'user_owner' ? 'Olive Owner' : 'Pat',
+    color: null,
+  }),
+  canOpen: async () => false,
+  teamPeople: async () => [
+    { id: 'm1', userId: 'user_owner', name: 'Olive Owner', email: null, status: 'joined' },
+  ],
+}));
+vi.mock('@liveworkspace/auth-client/api-tokens', async (original) => ({
+  ...(await original<typeof import('@liveworkspace/auth-client/api-tokens')>()),
+  resolveApiToken: async (_env: Env, secret: string) => ({
+    tokenId: 't1',
+    ownerId: 'user_owner',
+    readOnly: secret.includes('READ'),
+    name: 'Claude',
+    teams: [],
+    expiresAt: 0,
+  }),
+}));
+vi.mock('./index-service', async (original) => {
+  const actual = await original<typeof import('./index-service')>();
+  const whoIs = (caller: { kind: string; token?: string | null; personId?: string }) =>
+    caller.kind === 'delegate' ? caller.personId! : (PEOPLE[caller.token ?? '']?.userId ?? '');
+  const levelOf = (who: string, id: string) => {
+    const item = world.items.get(id);
+    if (!item) return null;
+    return item.ownerId === who ? 'edit' : (world.levels.get(`${who} ${id}`) ?? null);
+  };
+  const itemOf = (row: Row) => ({
+    ...row,
+    folderId: null,
+    createdAt: 1,
+    updatedAt: 2,
+    summary: { records: 1 },
+  });
+  const claims = (who: string, id: string) => {
+    const [level, tab] = (levelOf(who, id) ?? '').split(' ');
+    const row = world.items.get(id)!;
+    return {
+      item: id,
+      level,
+      tab: tab ?? null,
+      sub: who,
+      team: row.teamId,
+      owner: row.ownerId,
+      exp: 9e9,
+      iat: 1,
+    };
+  };
+  const clientFor = (_env: Env, caller: Parameters<typeof whoIs>[0]) => {
+    const who = whoIs(caller);
+    const need = (id: string) => {
+      if (!levelOf(who, id)) throw new IndexError(404, 'not_found');
+      return world.items.get(id)!;
+    };
+    return {
+      createItem: async ({
+        id,
+        title,
+        teamId = null,
+      }: {
+        id: string;
+        title: string;
+        teamId?: string | null;
+      }) => {
+        if (world.items.has(id)) throw new IndexError(409, 'item_exists');
+        const row = { id, title, teamId, ownerId: who, trashedAt: null };
+        world.items.set(id, row);
+        return { item: itemOf(row), grant: { grant: `${who} ${id}` } };
+      },
+      getItem: async (id: string) => ({ item: itemOf(need(id)) }),
+      updateItem: async (id: string, change: { title: string }) =>
+        void Object.assign(need(id), change),
+      deleteItem: async (id: string) => void world.items.delete(need(id).id),
+      listItems: async () => ({
+        items: [...world.items.values()].filter((row) => levelOf(who, row.id)).map(itemOf),
+        nextCursor: null,
+      }),
+      listFolders: async () => ({ folders: [], nextCursor: null }),
+      listTrash: async () => ({ items: [], nextCursor: null }),
+      createShareLink: async (id: string, link: object) => ({
+        link: { itemId: need(id).id, ...link },
+      }),
+    };
+  };
+  return {
+    ...actual,
+    indexService: {
+      ...actual.indexService,
+      clientFor,
+      requestGrant: async (_env: Env, caller: Parameters<typeof whoIs>[0], id: string) => {
+        const who = whoIs(caller);
+        return levelOf(who, id)
+          ? { ok: true, grant: { grant: `${who} ${id}` } }
+          : { ok: false, status: 404, error: 'not_found' };
+      },
+      verifyGrant: async (_env: Env, grant: string, id: string) => {
+        const [who = '', item] = grant.split(' ');
+        return item === id && levelOf(who, id) ? claims(who, id) : null;
+      },
+      forgetGrant: () => {},
+    },
+  };
+});
+
+import worker, { PersonRoom } from './index';
+
+const TOKEN = `lwt_${'x'.repeat(24)}`;
+/** What a reply holds, as these tests read it. */
+type Reply = {
+  id: string;
+  addedBy: { name: string; agent: string | null };
+  record: { parts: { shared: boolean }[] };
+  persons: { name: string }[];
+  actions: { action: { text: string } }[];
+  paths: Record<string, unknown>;
+};
+type Sent = { status: number; body: Reply; headers: Headers };
+let send: (
+  who: string | null,
+  method: string,
+  path: string,
+  body?: unknown,
+  headers?: Record<string, string>,
+) => Promise<Sent>;
+let env: Env;
+
+beforeEach(async () => {
+  vi.restoreAllMocks();
+  for (const level of ['info', 'warn', 'debug', 'error'] as const)
+    vi.spyOn(console, level).mockImplementation(() => {});
+  world.items.clear();
+  world.levels.clear();
+  const rooms = new Map<string, unknown>();
+  env = {
+    INDEX_KEY: 'index-key',
+    DRIVE_KEY: 'drive-key',
+    PERSON_ROOM: {
+      idFromName: (id: string) => id,
+      get: (id: string) => {
+        if (!rooms.has(id)) {
+          const { state } = roomState(id);
+          holdRoomState(state);
+          rooms.set(id, new PersonRoom(state as never, env));
+        }
+        return rooms.get(id);
+      },
+    },
+  } as unknown as Env;
+  send = async (who, method, path, body, headers = {}) => {
+    const response = await worker.fetch(
+      new Request(`https://api.test/api/${path}`, {
+        method,
+        headers: { ...(who ? { Authorization: `Bearer ${who}` } : {}), ...headers },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      }),
+      env,
+      { waitUntil: () => {} } as never,
+    );
+    const text = await response.text();
+    return {
+      status: response.status,
+      headers: response.headers,
+      body: (text ? JSON.parse(text) : null) as Reply,
+    };
+  };
+  await send('owner', 'POST', 'persons', { id: 'p1', name: 'Priya Shah', teamId: 'team_1' });
+  await send('owner', 'POST', 'persons/p1/records', { id: 'r1', record: CATCHUP });
+});
+
+describe('adding a person', () => {
+  it('starts their file, private to whoever added them', async () => {
+    const made = await send('owner', 'POST', 'persons', {
+      name: 'Sam Lee',
+      details: { email: 'sam@example.com' },
+    });
+    expect(made.status).toBe(201);
+    expect(made.body).toMatchObject({
+      name: 'Sam Lee',
+      level: 'owner',
+      ownerId: OWNER,
+      details: { email: 'sam@example.com' },
+    });
+    expect((await send('pat', 'GET', `persons/${made.body.id}`)).status).toBe(404);
+  });
+  it('refuses no name, a wrong detail, an id that is taken and no account', async () => {
+    expect((await send('owner', 'POST', 'persons', { name: ' ' })).status).toBe(400);
+    expect(
+      (await send('owner', 'POST', 'persons', { name: 'A', details: { email: 'no' } })).status,
+    ).toBe(400);
+    expect((await send('pat', 'POST', 'persons', { id: 'p1', name: 'Mine' })).status).toBe(409);
+    expect((await send(null, 'POST', 'persons', { name: 'A' })).status).toBe(401);
+  });
+});
+
+describe('who may do what', () => {
+  // Each route with the answer for an owner's stand-in at every level. 0 is any 2xx.
+  const ROUTES: [method: string, path: string, body: unknown, allowed: Record<string, boolean>][] =
+    [
+      ['GET', 'persons/p1', undefined, { edit: true, participate: true, view: true }],
+      ['PATCH', 'persons/p1', { name: 'New' }, { edit: true, participate: false, view: false }],
+      [
+        'POST',
+        'persons/p1/records',
+        { record: { kind: 'comment', date: '2026-12-01', text: 'Hi' } },
+        { edit: true, participate: true, view: false },
+      ],
+      [
+        'POST',
+        'persons/p1/records',
+        { record: CATCHUP },
+        { edit: true, participate: false, view: false },
+      ],
+      [
+        'PUT',
+        'persons/p1/records/r1/actions/a1',
+        { doneOn: '2026-12-04' },
+        { edit: true, participate: true, view: false },
+      ],
+      [
+        'PUT',
+        'persons/p1/records/r1/actions/a2',
+        { doneOn: '2026-12-04' },
+        { edit: true, participate: false, view: false },
+      ],
+      ['GET', 'persons/p1/summary/r1', undefined, { edit: true, participate: false, view: false }],
+      [
+        'POST',
+        'persons/p1/reviews',
+        { content: { start: '2026-01-01', end: '2026-06-30' } },
+        { edit: true, participate: false, view: false },
+      ],
+      [
+        'POST',
+        'persons/p1/reminders',
+        { text: 'Ask' },
+        { edit: true, participate: false, view: false },
+      ],
+      [
+        'POST',
+        'persons/p1/files',
+        { app: 'liveplanner', itemId: 'x', name: 'Plan' },
+        { edit: true, participate: false, view: false },
+      ],
+      [
+        'POST',
+        'persons/p1/snapshots',
+        { name: 'V' },
+        { edit: true, participate: false, view: false },
+      ],
+      [
+        'DELETE',
+        'persons/p1/records/r1',
+        { version: 1 },
+        { edit: true, participate: false, view: false },
+      ],
+    ];
+  it.each(['edit', 'participate', 'view'])('someone who may %s', async (level) => {
+    world.levels.set(`${PAT} p1`, level);
+    for (const [method, path, body, allowed] of ROUTES) {
+      const { status } = await send('pat', method, path, body);
+      expect([method, path, status < 300]).toEqual([method, path, allowed[level]]);
+      if (!allowed[level]) expect(status).toBeGreaterThanOrEqual(403);
+    }
+  });
+  it('an outsider, nobody signed in, and a link to one tab all find nothing, and are told the same as for no such person', async () => {
+    for (const [method, path, body] of ROUTES) {
+      expect((await send('pat', method, path, body)).status).toBe(404);
+      expect((await send(null, method, path, body)).status).toBe(401);
+    }
+    const gone = await send('pat', 'GET', 'persons/nobody');
+    expect(await send('pat', 'GET', 'persons/p1')).toMatchObject({
+      status: gone.status,
+      body: gone.body,
+    });
+    world.levels.set(`${PAT} p1`, 'view tab1');
+    expect((await send('pat', 'GET', 'persons/p1')).status).toBeGreaterThanOrEqual(403);
+  });
+  it('a grant signed for the owner opens nothing for someone else who sends it', async () => {
+    const sent = { 'X-Index-Grant': `${OWNER} p1` };
+    expect((await send('pat', 'GET', 'persons/p1', undefined, sent)).status).toBe(404);
+    expect((await send('owner', 'GET', 'persons/p1', undefined, sent)).status).toBe(200);
+  });
+});
+
+describe('lists', () => {
+  it('says nothing from inside a file, and leaves out whoever the caller can’t open', async () => {
+    const { body } = await send('owner', 'GET', 'persons');
+    expect(body.persons.map((p) => p.name)).toEqual(['Priya Shah']);
+    expect(JSON.stringify(body)).not.toMatch(/Thinking|tough|Move the launch/);
+    expect((await send('pat', 'GET', 'persons')).body.persons).toEqual([]);
+  });
+  it('gathers everyone’s actions, by person and by status', async () => {
+    await send('owner', 'PUT', 'persons/p1/records/r1/actions/a2', { doneOn: '2026-12-04' });
+    const texts = async (query: string, who = 'owner') =>
+      (await send(who, 'GET', `actions${query}`)).body.actions.map((row) => row.action.text);
+    expect(await texts('')).toEqual(['Move the launch']);
+    expect(await texts('?status=done')).toEqual(['Book leave']);
+    expect(await texts('?status=all&person=p1')).toHaveLength(2);
+    expect(await texts('?person=other')).toEqual([]);
+    expect(await texts('', 'pat')).toEqual([]);
+    expect((await send('owner', 'GET', 'actions?status=odd')).status).toBe(400);
+    expect((await send(null, 'GET', 'actions')).status).toBe(401);
+  });
+});
+
+describe('a token', () => {
+  it('acts as its owner, is named on what it adds, and can’t mark a part to share', async () => {
+    const record = { ...CATCHUP, parts: [{ id: 'n', heading: 'H', text: 'T', shared: true }] };
+    const asked = await send(`${TOKEN}FULL`, 'POST', 'persons/p1/records', { record });
+    expect(asked.body.record.parts[0]?.shared).toBe(false);
+    const made = await send(`${TOKEN}FULL`, 'POST', 'persons/p1/records', {
+      record: { kind: 'comment', date: '2026-12-01', text: 'From Claude' },
+    });
+    expect(made.body.addedBy).toMatchObject({
+      name: 'Olive Owner',
+      agent: expect.stringContaining('Claude'),
+    });
+  });
+  it('that only reads can’t write', async () => {
+    expect((await send(`${TOKEN}READ`, 'GET', 'persons/p1')).status).toBe(200);
+    expect((await send(`${TOKEN}READ`, 'POST', 'persons/p1/reminders', { text: 'x' })).status).toBe(
+      403,
+    );
+  });
+  it('is never told a team’s addresses', async () => {
+    expect((await send('owner', 'GET', 'teams/team_1/members')).status).toBe(200);
+    expect((await send(`${TOKEN}FULL`, 'GET', 'teams/team_1/members')).status).toBe(404);
+    expect((await send('pat', 'GET', 'teams/team_1/members')).status).toBe(404);
+  });
+});
+
+describe('the platform’s doors', () => {
+  const door = (method: string, path: string, key: string, body?: unknown) =>
+    send(null, method, `internal/${path}`, body, { Authorization: `Bearer ${key}` });
+  it('open to their own key alone', async () => {
+    expect(
+      (await door('GET', 'items/p1/export?format=file', 'wrong')).status,
+    ).toBeGreaterThanOrEqual(401);
+    const file = await door('GET', 'items/p1/export?format=file', 'drive-key');
+    expect(file.status).toBe(200);
+    expect(file.body).toMatchObject({ type: 'livepeople.person', name: 'Priya Shah' });
+  });
+  it('never draw a person, nor give their text to search or a knowledgebase', async () => {
+    expect(
+      (await door('GET', 'items/p1/export?format=svg', 'index-key')).status,
+    ).toBeGreaterThanOrEqual(400);
+    for (const key of ['index-key', 'drive-key'])
+      for (const path of ['items/p1/knowledge-text', 'items/p1/text'])
+        expect((await door('GET', path, key)).status).toBeGreaterThanOrEqual(400);
+  });
+  it('drop everything a purged person had', async () => {
+    expect((await door('DELETE', 'items/p1', 'index-key')).status).toBeLessThan(300);
+    expect((await door('GET', 'items/p1/export?format=file', 'drive-key')).status).toBe(404);
+  });
+});
+
+it('says who it is and what it offers without an account, and nothing else', async () => {
+  expect((await send(null, 'GET', 'capabilities')).body).toMatchObject({ personFormat: 1 });
+  const { body } = await send(null, 'GET', 'openapi.json');
+  expect(Object.keys(body.paths).length).toBeGreaterThan(10);
+  for (const path of ['nothing', 'constructor', 'toString'])
+    expect((await send(null, 'GET', path)).status).toBe(404);
+});

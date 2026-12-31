@@ -1,4 +1,5 @@
 // Who is asking, as the person's object is told by the Worker, and the one check every request to it passes.
+import type { ItemAgentVia } from '@liveworkspace/index-client';
 import { can, type Doing, type Level } from '@livepeople/people';
 
 export type Caller = {
@@ -7,6 +8,8 @@ export type Caller = {
   name: string;
   /** The assistant or script acting for them, or null for a person in a browser. */
   agent: string | null;
+  /** The door that assistant or script came in by. */
+  via?: ItemAgentVia;
   /** What the index's grant gives them, or null for someone it gives nothing. */
   level: Level | null;
 };

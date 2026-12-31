@@ -5,9 +5,6 @@ import { RECORD_LIMITS } from './records';
 import { DEFAULT_SCALE, type Scale } from './reviews';
 
 export const PINNED_MAX = 50;
-/** Reviews one person's file can hold on Free. Pro has no limit. */
-export const FREE_REVIEWS = 2;
-
 export type ReviewContent = {
   title: string;
   start: string;
@@ -54,11 +51,8 @@ export function readReview(value: unknown): ReviewRead {
   return read.ok ? { ok: true, review: read.value } : read;
 }
 
-/** Whether a file holding `held` reviews may start another. */
-export const reviewAllowed = (held: number, pro: boolean): boolean => pro || held < FREE_REVIEWS;
-
 const sameScale = (a: Scale, b: Scale) => a.length === b.length && a.every((l, i) => l === b[i]);
 
-/** Whether the scale may be saved. On Free: the default, or the one already in use since before a downgrade. */
-export const scaleAllowed = (next: Scale, now: Scale, pro: boolean): boolean =>
-  pro || sameScale(next, DEFAULT_SCALE) || sameScale(next, now);
+/** Whether the scale may be saved. Without `own` scales (Free): the default, or the one already in use since before a downgrade. */
+export const scaleAllowed = (next: Scale, now: Scale, own: boolean): boolean =>
+  own || sameScale(next, DEFAULT_SCALE) || sameScale(next, now);

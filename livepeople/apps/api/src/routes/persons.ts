@@ -1,0 +1,312 @@
+// `/api/persons` and `/api/actions` (livepeople/docs/specs/015-api/api.md). The index says who may open whom and is asked on
+// every request; the person's own object decides what that lets them do.
+import { actionsOf, isDay, readDetails, readName, type Level } from '@livepeople/people';
+import {
+  AGENT_HEADER,
+  CLIENT_HEADER,
+  type ActionDTO,
+  type PersonDTO,
+  type PersonSummary,
+} from '@livepeople/api-schema';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
+import { purgeAtHeaders } from '@liveworkspace/api-schema/trash';
+import {
+  applyShareSignIn,
+  createItemGrant,
+  dropRefusedCreate,
+  forgetPutAwayGrant,
+  itemAgentOf,
+  listAskedOf,
+  listItemsAsked,
+  putAwayGate,
+  resolveItemGrant,
+  shareAccessOf,
+  shareLinkAskedOf,
+  shareSignInAskedOf,
+  standingOfGrant,
+} from '@liveworkspace/index-app';
+import { linkLevelOffered, type Item } from '@liveworkspace/index-client';
+import { profileOf } from '../accounts';
+import { INDEX_APP, indexService, type ItemGrant } from '../index-service';
+import {
+  badRequest,
+  json,
+  noContent,
+  notFound,
+  PUT_AWAY_ANSWERS,
+  signInRequired,
+} from '../responses';
+import type { Caller } from '../person/caller';
+import { grantCallerOf, roomOf, withIndex, type RouteContext } from './context';
+
+const ID = /^[\w-]{1,200}$/;
+const respond = (body: { error: string }, status: number) => json(body, { status });
+const fieldsOf = async (request: Request) =>
+  ((await request.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+
+export const summaryOf = (item: Item): PersonSummary => ({
+  id: item.id,
+  name: item.title,
+  ownerId: item.ownerId,
+  folderId: item.folderId,
+  teamId: item.teamId,
+  createdAt: item.createdAt,
+  savedAt: item.updatedAt,
+  records: typeof item.summary?.records === 'number' ? item.summary.records : 0,
+});
+
+/** Who is asking, as the person's object is told. A link narrowed to one tab opens nothing: a person has none. */
+async function callerOf(ctx: RouteContext, personId: string, grant: ItemGrant): Promise<Caller> {
+  const agent = itemAgentOf(ctx.request, ctx.token, { client: CLIENT_HEADER, agent: AGENT_HEADER });
+  const level: Level | null =
+    grant.tab !== null ? null : grant.owner === personId ? 'owner' : grant.level;
+  // Asked for a write alone, which it is kept with: a read has no use for it.
+  const name = ctx.request.method === 'GET' ? '' : (await profileOf(ctx.env, personId)).name;
+  return {
+    id: personId,
+    name: name ?? 'Someone',
+    agent: agent?.name ?? null,
+    ...(agent ? { via: agent.via } : {}),
+    level,
+  };
+}
+
+/** One request to a person's object, with `grant` for whoever is asking. */
+async function askRoom(
+  ctx: RouteContext,
+  personId: string,
+  id: string,
+  grant: ItemGrant,
+  request = ctx.request,
+): Promise<Response> {
+  const room = roomOf(ctx.env, id);
+  const away = putAwayGate(await room.takeGrantStanding(standingOfGrant(grant)), PUT_AWAY_ANSWERS);
+  if (away) {
+    forgetPutAwayGrant(indexService, ctx.request, grantCallerOf(ctx), id, away);
+    return away;
+  }
+  const name = await nameFor(ctx, id);
+  return room.route(id, request, {
+    caller: await callerOf(ctx, personId, grant),
+    belongs: { owner: grant.owner ?? '', team: grant.team },
+    name,
+  });
+}
+
+/** What the index calls someone, asked only for a file nobody has opened yet. */
+async function nameFor(ctx: RouteContext, id: string): Promise<string> {
+  if (await roomOf(ctx.env, id).started()) return '';
+  const client = indexService.clientFor(ctx.env, grantCallerOf(ctx));
+  try {
+    const read = await client?.getItem(id, shareAccessOf(ctx.request));
+    return readName(read?.item.title) ?? 'Untitled';
+  } catch {
+    return 'Untitled';
+  }
+}
+
+async function createPerson(ctx: RouteContext, personId: string): Promise<Response> {
+  const { env, request } = ctx;
+  const body = await fieldsOf(request);
+  const name = readName(body.name);
+  if (!name) return badRequest('name');
+  const details = readDetails(body.details ?? {});
+  if (!details.ok) return badRequest(details.why);
+  // The scale is a plan's to allow, so it is set on the person once they exist.
+  const { scale: _scale, ...given } = details.details;
+  const id = body.id ?? crypto.randomUUID();
+  if (typeof id !== 'string' || !ID.test(id)) return badRequest('id');
+  const caller = grantCallerOf(ctx);
+  const title = capStoredName(name, null, 'person') || name;
+  const made = await createItemGrant(
+    indexService,
+    env,
+    request,
+    caller,
+    id,
+    {
+      title,
+      ...(typeof body.folderId === 'string' ? { folderId: body.folderId } : {}),
+      ...(typeof body.teamId === 'string' ? { teamId: body.teamId } : {}),
+      agent:
+        itemAgentOf(request, ctx.token, { client: CLIENT_HEADER, agent: AGENT_HEADER }) ??
+        undefined,
+    },
+    respond,
+  );
+  if (made instanceof Response) return made;
+  // An id that is taken is refused, whoever has it.
+  if (!made?.item) return json({ error: 'exists' }, { status: 409 });
+  const { ownerId, teamId } = made.item;
+  const started = await roomOf(env, id).create(id, {
+    name: title,
+    owner: ownerId,
+    team: teamId,
+    details: given,
+  });
+  if (!started) {
+    await dropRefusedCreate(indexService, env, caller, id, 409);
+    return json({ error: 'exists' }, { status: 409 });
+  }
+  const read = await askRoom(
+    ctx,
+    personId,
+    id,
+    made.grant,
+    new Request(new URL(`/api/persons/${id}`, ctx.url)),
+  );
+  return read.ok ? json(await read.json(), { status: 201 }) : read;
+}
+
+/** Delete, copy and the share link are the index's own. */
+function indexRoute(ctx: RouteContext, id: string): Promise<Response> | null {
+  const { request, segments, url } = ctx;
+  const { method } = request;
+  if (segments.length === 3 && method === 'DELETE')
+    return withIndex(ctx, async (client) => {
+      const permanent = ['1', 'true'].includes(url.searchParams.get('permanent') ?? '');
+      return noContent(
+        purgeAtHeaders(await client.deleteItem(id, { permanent, fromLive: !permanent })),
+      );
+    });
+  if (segments.length !== 4 || method !== 'POST') return null;
+  if (segments[3] === 'copy')
+    return withIndex(ctx, async (client) => {
+      const title = readName((await fieldsOf(request)).name);
+      const { item } = await client.copyItem(id, title ? { title } : {}, shareAccessOf(request));
+      return json(summaryOf(item), { status: 201 });
+    });
+  if (segments[3] === 'share')
+    return withIndex(ctx, async (client) => {
+      const body = await fieldsOf(request);
+      const asked = shareLinkAskedOf(body);
+      if ('error' in asked) return json(asked, { status: 400 });
+      const { level } = asked.link;
+      if (level && !linkLevelOffered(INDEX_APP, level))
+        return json({ error: 'level_not_offered' }, { status: 400 });
+      const rule = shareSignInAskedOf(body);
+      if ('error' in rule) return json(rule, { status: 400 });
+      const signIn = await applyShareSignIn(client, id, rule.rule);
+      const { link } = await client.createShareLink(id, asked.link);
+      return json({ link, ...(signIn ? { signIn } : {}) }, { status: 201 });
+    });
+  return null;
+}
+
+export async function handlePersons(ctx: RouteContext): Promise<Response> {
+  const { request, segments, personId } = ctx;
+  if (!personId) return signInRequired();
+  const [, , id] = segments;
+  if (id === undefined || id === '') {
+    if (request.method === 'POST') return createPerson(ctx, personId);
+    if (request.method !== 'GET') return notFound();
+    const asked = listAskedOf(ctx.url.searchParams);
+    if ('error' in asked) return json(asked, { status: 400 });
+    return withIndex(ctx, async (client) =>
+      json({ persons: (await listItemsAsked(client, INDEX_APP, asked)).map(summaryOf) }),
+    );
+  }
+  if (!ID.test(id)) return notFound();
+  const filed = indexRoute(ctx, id);
+  if (filed) return filed;
+  const grant = await grantFor(ctx, id);
+  if (grant instanceof Response) return grant;
+  const response = await askRoom(ctx, personId, id, grant);
+  if (request.method === 'PATCH' && segments.length === 3 && response.ok) {
+    // The Explorer's name is the index's own copy.
+    const { name } = await response.clone().json<{ name: string }>();
+    const client = indexService.clientFor(ctx.env, grantCallerOf(ctx));
+    ctx.waitUntil(
+      Promise.resolve(client?.updateItem(id, { title: name })).catch((error: unknown) =>
+        console.warn('[persons] name not told to the index', { error: String(error) }),
+      ),
+    );
+  }
+  return response;
+}
+
+async function grantFor(ctx: RouteContext, id: string): Promise<ItemGrant | Response> {
+  const grant = await resolveItemGrant(
+    indexService,
+    ctx.env,
+    ctx.request,
+    grantCallerOf(ctx),
+    id,
+    respond,
+  );
+  if (grant instanceof Response) return grant;
+  // A grant signed for someone else opens nothing for whoever sent it.
+  return grant?.sub === ctx.personId ? grant : notFound();
+}
+
+/** `/api/share/<code>`: whose link it is, for someone signed in. What is in the file is asked for as theirs. */
+export async function handleShare(ctx: RouteContext): Promise<Response> {
+  const { request, segments, personId } = ctx;
+  const code = segments[2];
+  if (!code || segments.length !== 3 || request.method !== 'GET') return notFound();
+  if (!personId) return signInRequired();
+  return withIndex(ctx, async (client) => {
+    const { item, level, tabId } = await client.resolveShare(
+      code,
+      request.headers.get('X-Share-Password'),
+    );
+    return tabId === null ? json({ id: item.id, name: item.title, level }) : notFound();
+  });
+}
+
+const PEOPLE_AT_ONCE = 6;
+const PEOPLE_MOST = 100;
+
+/** One list of every action agreed with everyone the caller can open. Each file is opened as them, so what one won't
+ *  show them isn't in it. `partial` says some were not read. */
+export async function handleActions(ctx: RouteContext): Promise<Response> {
+  const { request, segments, personId, url } = ctx;
+  if (segments.length !== 2 || request.method !== 'GET') return notFound();
+  if (!personId) return signInRequired();
+  const only = url.searchParams.get('person');
+  const status = url.searchParams.get('status') ?? 'open';
+  const today = url.searchParams.get('today') ?? new Date().toISOString().slice(0, 10);
+  if (!['open', 'done', 'all'].includes(status) || !isDay(today))
+    return badRequest('status or today');
+  const asked = listAskedOf(new URLSearchParams());
+  if ('error' in asked) return json(asked, { status: 400 });
+  return withIndex(ctx, async (client) => {
+    const everyone = (await listItemsAsked(client, INDEX_APP, asked)).filter(
+      (item) => (only === null || item.id === only) && summaryOf(item).records > 0,
+    );
+    const read = everyone.slice(0, PEOPLE_MOST);
+    const actions: ActionDTO[] = [];
+    let unread = everyone.length - read.length;
+    const readOne = async (id: string) => {
+      const grant = await grantFor(ctx, id);
+      const response =
+        grant instanceof Response
+          ? grant
+          : await askRoom(
+              ctx,
+              personId,
+              id,
+              grant,
+              new Request(new URL(`/api/persons/${id}`, url)),
+            );
+      if (!response.ok) {
+        unread += 1;
+        return;
+      }
+      const { name, records } = await response.json<PersonDTO>();
+      for (const row of actionsOf(records))
+        if (status === 'all' || (status === 'done') === (row.action.doneOn !== null))
+          actions.push({
+            ...row,
+            personId: id,
+            personName: name,
+            mine: row.action.assignee === personId,
+          });
+    };
+    for (let at = 0; at < read.length; at += PEOPLE_AT_ONCE)
+      await Promise.all(read.slice(at, at + PEOPLE_AT_ONCE).map((item) => readOne(item.id)));
+    const due = (row: ActionDTO) => row.action.due ?? '~';
+    actions.sort((a, b) => (due(a) < due(b) ? -1 : due(a) > due(b) ? 1 : 0));
+    return json({ actions, partial: unread > 0 });
+  });
+}

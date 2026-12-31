@@ -1,7 +1,7 @@
 // Tests only: a person's file on real SQLite, with someone in it.
 import { DatabaseSync } from 'node:sqlite';
 import { ItemDb } from '@liveworkspace/index-app';
-import { nodeItemSql, nodeTransaction } from '@liveworkspace/index-app/testing';
+import { nodeDurableState, nodeItemSql, nodeTransaction } from '@liveworkspace/index-app/testing';
 import { newDetails, readRecord, type Catchup, type Level } from '@livepeople/people';
 import type { Caller } from './caller';
 import { ensureSchema } from './schema';
@@ -63,4 +63,16 @@ export function heldCatchup(over: Partial<Catchup> = {}): HeldRecord & { record:
     version: 1,
     record: read.record as Catchup,
   };
+}
+
+/** A person's object storage. Clearing it takes the SQL too, as Cloudflare's does. */
+export function roomState(id: string) {
+  const { state, db } = nodeDurableState(id);
+  const all =
+    "SELECT type, name FROM sqlite_master WHERE type IN ('trigger', 'table') AND name NOT LIKE 'sqlite_%'";
+  Reflect.set(state.storage, 'deleteAll', async () => {
+    for (const { type, name } of db.prepare(`${all} ORDER BY type DESC`).all())
+      db.exec(`DROP ${String(type)} ${String(name)}`);
+  });
+  return { state, db };
 }

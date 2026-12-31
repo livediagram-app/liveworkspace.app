@@ -12,3 +12,8 @@ export const BUILD_ID_HEADER = 'X-Livepeople-Build';
 
 /** What a file in the Trash answers, only to someone who could have opened it. */
 export const PERSON_TRASHED_ERROR = 'person_trashed';
+
+/** The door a script or an assistant came in by (`mcp` or `cli`), and the assistant's own name: what a record it adds
+ *  is marked with. */
+export const CLIENT_HEADER = 'X-Livepeople-Client';
+export const AGENT_HEADER = 'X-Livepeople-Agent';
