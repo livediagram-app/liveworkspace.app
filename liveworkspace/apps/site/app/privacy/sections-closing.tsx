@@ -22,21 +22,29 @@ export const CLOSING_SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          If you connect Google Drive in Cloud Sync, liveworkspace asks Google for access to{' '}
+          Google Drive sync belongs to a space: My Work, or a team. If you run a space and connect
+          your Google Drive for it, liveworkspace asks Google for access to{' '}
           <strong>only the files it creates, or that you open with it</strong> (the{' '}
           <code>drive.file</code> scope), and to appear in Drive&rsquo;s Open with menu (
           <code>drive.install</code>). It cannot see any other file in your Drive.
         </p>
         <ul>
           <li>
-            Our Drive service keeps a copy of your own work, from every app, in those files, and
-            brings renames, moves and deletions you make in Drive back to your work. It runs on our
-            servers, so it keeps up whether or not you have a tab open.
+            Our Drive service keeps a copy of everything in that space, from every app, in those
+            files. That includes what other people in the space make, so everyone in it can see that
+            the sync is on and whose Google Drive it copies to. It runs on our servers, so it keeps
+            up whether or not you have a tab open.
           </li>
           <li>
-            We store an encrypted refresh token, the Google account you connected, the ids and names
-            of the files and folders liveworkspace created and how they are arranged, a copy of the
-            Explorer listing it mirrors (names and dates), and the state it last wrote to them.
+            The sync stops when you leave the space, are removed from it or delete your account,
+            before your access ends, and we tell the space&rsquo;s other admins. Copies already in
+            your Drive stay there, in your keeping.
+          </li>
+          <li>
+            We store an encrypted refresh token, the Google account you connected, your name as the
+            one who connected it, the ids and names of the files and folders liveworkspace created
+            and how they are arranged, a copy of the Explorer listing it mirrors (names and dates),
+            and the state it last wrote to them.
           </li>
           <li>
             We use Google user data only to provide the sync you asked for. We do not use it for
@@ -44,8 +52,10 @@ export const CLOSING_SECTIONS: LegalSection[] = [
             to for support, it is needed for security, or the law requires it.
           </li>
           <li>
-            Disconnecting, or deleting your account, revokes access at Google and deletes what we
-            stored. Your files stay in your Drive.
+            Any admin of the space can pause or disconnect the sync. Disconnecting deletes what we
+            stored, the token included, and so does leaving the space. Deleting your account also
+            revokes our access at Google; you can do that yourself at any time in your Google
+            Account. Your files stay in your Drive.
           </li>
         </ul>
         <p>

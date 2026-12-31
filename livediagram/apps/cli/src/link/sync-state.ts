@@ -1,12 +1,21 @@
 // Sync states (docs/specs/027-repositories/repository-link.md "Sync states"; blueprint "Sync states"): one tracked
 // mirror file of a document, its recorded tabs, its tabs now and what the api answered, to one state. Pure.
 
-import type { MirrorFile } from './mirror-file';
+import type { MirrorFile } from '@livediagram/repository-link';
 import type { TabHashes } from './mirror-scan';
 import { remoteTabsOf, type EnvelopeFields, type RemoteFact } from './remote';
 
 export type SyncState =
-  'in-step' | 'behind' | 'ahead' | 'diverged' | 'new' | 'local-new' | 'gone' | 'unreadable';
+  | 'in-step'
+  | 'behind'
+  | 'ahead'
+  | 'diverged'
+  | 'new'
+  | 'local-new'
+  | 'gone'
+  | 'unreadable'
+  // The repository is in charge of it (github-diagrams.md "The CLI"): its file is never written, moved or removed.
+  | 'kept';
 
 const sameIds = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((id) => b.includes(id));

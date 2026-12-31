@@ -18,7 +18,8 @@ import {
 import { signInRefusal } from '@liveworkspace/sites/sign-in-refusals';
 import { ProBadge } from '@liveworkspace/subscription-ui';
 import { usePageRestore } from '@liveworkspace/ui';
-import type { CloudSyncHost } from '@liveworkspace/settings-ui';
+import { driveTeamFolderName } from '@liveworkspace/drive';
+import type { WelcomeDrive } from '@/lib/drive/client';
 import type { AccountSignInMethods } from '@liveworkspace/settings-ui';
 import {
   currentSubscription,
@@ -86,7 +87,7 @@ function driveOutcomeOnReturn(): DriveReturnOutcome | null {
 }
 
 export type ConnectProps = {
-  drive: CloudSyncHost | null;
+  drive: WelcomeDrive | null;
   /** The account's address, which Google Sign-In's tile names. */
   email?: string | null;
   signInMethods: () => Promise<AccountSignInMethods | null>;
@@ -178,6 +179,8 @@ export function ConnectStep({
   here = hereNow,
 }: ConnectProps) {
   const { setArt, announce } = useStep();
+  // My Work's id, which Drive's Connect names.
+  const [myWork, setMyWork] = useState<string | null>(null);
   const [driveState, setDriveState] = useState<RowState>(drive ? 'loading' : 'hidden');
   const [google, setGoogle] = useState<RowState>('loading');
   const [pushState, setPush] = useState<RowState>('loading');
@@ -192,7 +195,7 @@ export function ConnectStep({
   const [guide, setGuide] = useState<HomeScreenSteps | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
 
-  // Drive: offered by the deployment, and connected already (or just back from Google with it).
+  // Drive: offered by the deployment, and My Work's sync on already (or just back from Google with it).
   useEffect(() => {
     if (!drive) return;
     let live = true;
@@ -200,11 +203,15 @@ export function ConnectStep({
     void drive.client.config().then(async (result) => {
       if (!live) return;
       if (!result.ok || !result.data.enabled) return setDriveState('hidden');
-      const on = result.data.connected || outcome === 'connected';
-      // Whether My Work's plan has it: asked only while there is something to connect.
-      const plan = on ? null : await drive.client.connection();
+      const space = await drive.myWork();
+      // Its own answer, never the config's: a team of theirs may have a sync while My Work has none.
+      const sync = space ? await drive.client.teamConnection(space) : null;
       if (!live) return;
-      setDriveState(on ? 'on' : plan?.ok && !plan.data.included ? 'pro' : 'off');
+      if (!space) return setDriveState('hidden');
+      setMyWork(space);
+      const answer = sync?.ok && !('view' in sync.data) ? sync.data : null;
+      const on = answer?.connected || outcome === 'connected';
+      setDriveState(on ? 'on' : answer && !answer.included ? 'pro' : 'off');
       if (outcome === 'connected') announce('Google Drive connected.');
       else if (outcome === 'cancelled' || outcome === 'failed') {
         setProblem(DRIVE_RETURN_WORDS[outcome]);
@@ -298,7 +305,13 @@ export function ConnectStep({
     setGuide((g) => g ?? thisBrowserGuide());
     setGuideOpen(true);
   };
-  const driveUrl = drive ? driveConnectUrl(drive.workspaceOrigin, here()) : null;
+  const driveUrl =
+    drive && myWork
+      ? driveConnectUrl(drive.workspaceOrigin, here(), {
+          teamId: myWork,
+          folderName: driveTeamFolderName('My Work'),
+        })
+      : null;
 
   // The picture's satellites: each does what its tile's action does, or says it is done.
   const artItems: ArtItems = {
@@ -380,8 +393,8 @@ export function ConnectStep({
             state={driveState}
             description={
               driveState === 'pro'
-                ? 'Keep a copy of all your work in your Drive. Comes with Pro: connect it in Settings once you have it.'
-                : 'Keep a copy of all your work in your Drive. Any Google account works.'
+                ? 'Keep a copy of everything in My Work in your Drive. Comes with Pro: connect it on My Work’s People tab once you have it.'
+                : 'Keep a copy of everything in My Work in your Drive. Any Google account works.'
             }
             control={
               driveState === 'on' ? (
@@ -471,8 +484,8 @@ export function ConnectStep({
       </ul>
       {driveState === 'hidden' && google === 'hidden' && push === 'hidden' ? (
         <p className={`animate-fade-in text-sm ${MUTED}`}>
-          Nothing to connect in this browser. You can connect Drive and notifications later in
-          Settings.
+          Nothing to connect in this browser. You can turn on notifications later in Settings, and
+          connect Google Drive on a space’s People tab.
         </p>
       ) : driveState !== 'hidden' || google !== 'hidden' ? (
         <p className={`mt-4 px-1 text-[13px] lg:mt-5 ${FAINT}`}>

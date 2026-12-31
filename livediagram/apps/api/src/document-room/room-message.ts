@@ -139,6 +139,14 @@ export function roomMessage(
       key: sender.key,
     });
     if (gate.kind === 'drop') return;
+    // Kept in GitHub (docs/specs/027-repositories/github-diagrams.md "Read only, on the server"): only its holder's
+    // socket changes it; a reaction is part of a comment, so anyone who may comment still makes one.
+    const kept = room.keep.get() !== null && !room.github.holdsSocket(session.personTag);
+    if (kept) {
+      if (gate.kind === 'participant-content') return;
+      if (!gate.presence && !isCommentReaction(msg.op)) return;
+      if (isDragPreview(msg.op)) return;
+    } else if (session.personTag && room.keep.get()) room.github.active();
     if (gate.kind === 'participant-content') {
       void room.participantWrites.applyContentOp(
         {
@@ -157,7 +165,7 @@ export function roomMessage(
     // An Editor's element op the validator refuses goes nowhere; its sender alone hears why
     // (docs/specs/012-collaboration/realtime-conflict-resolution.md "An invalid element").
     if (!gate.presence && refusesElementOp(room, ws, msg)) return;
-    if (gate.participantAnswers) {
+    if (gate.participantAnswers || (kept && !gate.presence)) {
       room.participantWrites.scheduleAnswers(
         session.documentId ?? null,
         (msg.op as { tabId?: unknown }).tabId,
@@ -252,6 +260,11 @@ export function roomMessage(
     }
   }
 }
+
+const kindOf = (op: unknown): unknown => (op as { kind?: unknown } | null)?.kind;
+const isDragPreview = (op: unknown): boolean => kindOf(op) === 'drag-preview';
+const isCommentReaction = (op: unknown): boolean =>
+  kindOf(op) === 'el-delta' && kindOf((op as { delta?: unknown }).delta) === 'comment-react';
 
 // Answer a client's `sync` (docs/specs/012-collaboration/realtime-conflict-resolution.md, Level 1): given the last epoch+seq it
 // applied, either replay the ops it missed or tell it to re-hydrate.

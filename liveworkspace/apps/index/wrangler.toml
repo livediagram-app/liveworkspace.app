@@ -24,8 +24,8 @@ workers_dev = false
 #   GRANT_SIGNING_KEY   the private ES256 JWK (with its kid) grants are signed with; its public half
 #                       is served at /api/index/jwks.
 #   MERGE_KEY           accounts' INDEX_MERGE_KEY: it moves a guest's things to their new account.
-#   INDEX_KEY_DRIVE     the Drive mirror's INDEX_KEY_DRIVE: it acts for a person on their personal items and
-#                       folders, and sets their drive_mirrored flag (liveworkspace/docs/specs/005-drive/drive.md).
+#   INDEX_KEY_DRIVE     the Drive mirror's INDEX_KEY_DRIVE: it reads one space's items and folders,
+#                       and sets the space's flag (liveworkspace/docs/specs/005-drive/drive.md).
 #   DRIVE_KEY_INDEX     the Drive mirror's DRIVE_KEY_INDEX: the index's change signal carries it.
 #   INDEX_KEY_EXPORT    the data export service's INDEX_KEY_EXPORT: it lists a person's personal items, or one
 #                       team's (liveworkspace/docs/specs/003-accounts/data-export.md).

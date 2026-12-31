@@ -122,19 +122,22 @@ describe('DriveOpenPage, Opening', () => {
     expect(control('Go to Explorer')?.getAttribute('href')).toBe(EXPLORER);
   });
 
-  it('marks the read failed, with Try again and Cloud Sync', async () => {
+  it('marks the read failed, with Try again and Go to Explorer', async () => {
     open.mockResolvedValueOnce({ ok: false, status: 502, error: 'failed' });
     await openFile();
     expect(checklist()[0]).toBe('Read the file from Google Drive: fail');
     expect(document.querySelector('h1')?.textContent).toBe('This file couldn’t be opened just now');
     expect(control('Try again')).toBeDefined();
-    expect(control('Cloud Sync')).toBeDefined();
+    expect(control('Go to Explorer')).toBeDefined();
   });
 
-  it('keeps the join pages’ card for a question, Allow access', async () => {
+  it('says when no sync of theirs reaches it, with the way to My Work’s card', async () => {
     open.mockResolvedValueOnce({ ok: false, status: 409, error: 'not_connected' });
     await openFile();
-    expect(screen()?.getAttribute('data-drive-page')).toBe('allow-access');
+    expect(screen()?.getAttribute('data-drive-page')).toBe('no-sync');
+    expect(control('Open Google Drive Sync')?.getAttribute('href')).toBe(
+      'https://lw.test/explorer/people?at=drive',
+    );
   });
 });
 

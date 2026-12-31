@@ -473,7 +473,6 @@ addresses (`/help/google-drive`, `/help/explorer/teams`, `/help/explorer/moving`
 `/help/explorer/signing-in`) redirect to them (`packages/help-registry/src/catalogue/redirects.ts`). In no app the
 Explorer's view Help button opens the article for its view, and Search lists the Explorer articles under **liveworkspace Help**; their
 names and addresses are in `lib/help/platform-help.ts`. On an app's address both keep that app's own help.
-Settings › Profile › Cloud Sync links to the Google Drive article.
 
 ### Licences (`/licences`)
 
@@ -823,7 +822,7 @@ built once here and shown only here: an app's `/explorer/…` redirects here
   On the Explorer, the switcher's rows lead to each site's landing page, as on every other page
   ([site-switcher.md](site-switcher.md#on-an-explorer-page)).
 - **The bottom bar.** As the apps' own Explorers had it: a bar stuck to the foot of the page
-  (`components/explorer/ExplorerBottomBar.tsx`), its controls on the right: **Search**, **Google Drive's sync icon** (only while the person's Drive is connected; [drive.md](../005-drive/drive.md#the-explorers-sync-indicator)), **Settings**, **Notifications** (the bell) and
+  (`components/explorer/ExplorerBottomBar.tsx`), its controls on the right: **Search**, **Google Drive's sync icon** (only for whoever runs a space with a sync; [drive.md](../005-drive/drive.md#the-explorers-sync-indicator)), **Settings**, **Notifications** (the bell) and
   **Appearance** (Light, Dark or the system's, the site's one switch, `SiteAppearanceToggle`; on an app's address it is that app's own setting, [Behaviour](#behaviour)), Search and
   Appearance named beside their icons on a wide screen (`md` up) and icons alone on a narrow one, Settings and the bell icons alone at every width (Settings named in its hover card, Work Tracker 1674), each 4px from the next from `sm` up so the space after
   Settings matches the rest (Work Tracker 1557). Their hover cards open upward, above the bar. Settings shows for a person signed in, and
@@ -1268,10 +1267,10 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   account and every app, in one place". A pushed pane's name takes the title's place on a phone, and the pane opens
   under the shared back bar (`BackBar`, `@liveworkspace/ui`) to the screen that pushed it, the pane's name as its
   chip.
-- **Opened on a section.** Opened on a section (`?settings=…&section=<id>`, as Cloud Sync's way back from Google is), the
+- **Opened on a section.** Opened on a section (`?settings=…&section=<id>`), the
   pane scrolls its heading to the top and moves focus to it, so a screen reader starts there. The
   heading is a focus target only (`tabIndex -1`, never reached by Tab), so it draws no focus ring, light or dark: a
-  ring there read as a stray outline round "CLOUD SYNC" (owner's review of Work Tracker 1780, 2026-12-13).
+  ring there read as a stray outline round the heading (owner's review of Work Tracker 1780, 2026-12-13).
 - **The switch.** Opened for an app, the header has the Explorer's switch: the app's logo and name, and **All** with
   liveworkspace's logo. The two sides are one panel and one set of categories (below): **All** shows every row, and
   the app's side, signed in, shows only the rows that apply to that app (each row's apps, below), and only the
@@ -1409,7 +1408,7 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
     - **Notifications**: In the Editor, Email, Phone. Under Email the emails about your work come first and the
       apps' own after them (Someone Joins My Canvas, Someone Fills In My Form); **Tips and Check-Ins** and
       **Milestones**, the emails from us, close the section (`closesSection`) however many apps add rows.
-    - **Profile**: Name and Colour, Time Zone, Sign-in Methods, Your Account, Cloud Sync, Your Devices (Where You're
+    - **Profile**: Name and Colour, Time Zone, Sign-in Methods, Your Account, Your Devices (Where You're
       Signed In), then an editor's Offline, and the Danger Zone last: Reset All Settings above Delete Account. Both apply to
       every app, so under All they carry liveworkspace's mark (Reset only where it resets the account's settings).
     - **API Tokens**, **Your Data**: an app's own introduction to the panel (what a token lets your
@@ -1483,7 +1482,7 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
 - **The Account section shows once.** Each editor's own Settings has Account, Notifications, API Tokens, Privacy
   and Accessibility categories of its own, and each app's catalogue an Account › Notifications. In All they are
   folded into the account's categories rather than listed again for the app: the app's rows the account's categories
-  doesn't already have (its Cloud Sync, Reset All Settings and Delete Account; its own email switches, such as "Someone Joins My
+  doesn't already have (its Reset All Settings and Delete Account; its own email switches, such as "Someone Joins My
   Canvas"; its own accessibility rows) join the account's category of the same name, each section once
   (`bySection`), each row with its app's logo beside the Account section's own, which carry liveworkspace's, and
   the editor's identity row gives way to the Profile's header. Every category id is unique in the panel,
@@ -1511,10 +1510,9 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
     while the emailed code is the only way in (Google and GitHub both off). **Your Account** holds **Onboarding Screen** ("Go through
     the welcome again, from your profile to your first piece of work."), **Sign Out** and **Delete Account**, each a
     whole-row press with a chevron on its right, no button; there is no Danger Zone. Your Account is one group, its
-    three rows together under one heading; **Cloud Sync** (where the deployment offers Drive) comes right after it,
-    never inside it (Work Tracker 1772, owner 2026-12-13: "Cloud Sync should appear under Your Account not in the
-    middle"), and no section heading shows twice in a category. **Your Devices** (was Where You're
-    Signed In) comes last, below Your Account and Cloud Sync. The profile card's dots run under the whole card, and the Joined chip
+    three rows together under one heading (Work Tracker 1772), and no section heading shows twice in a category. **Your Devices** (was Where You're
+    Signed In) comes last, below Your Account. Google Drive has no setting here: a space's sync is on its People tab
+    ([drive.md](../005-drive/drive.md#the-spaces-card)). The profile card's dots run under the whole card, and the Joined chip
     sits to the right of the name. Brand Kit is no longer a Settings category: it is My Work's **Brand**, in its Assets
     folder ([one-explorer.md](../004-index/one-explorer.md#a-spaces-tabs)). Subscription's Your Teams is left out for
     someone in no team.
@@ -1559,7 +1557,7 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
     On an app's address and in an editor, the same two sections in place, over the app's token; Google's and GitHub's
     **Connect** go to the provider and come back to the app with Settings open.
   - **Your Account**: **Sign Out** where the host can sign out (`AccountHost.onSignOut`), and, in an editor's All, the
-    editor's Trash, Cloud Sync, Reset All Settings and Delete Account, folded in as above. Under it, a **Danger Zone** with
+    editor's Trash, Reset All Settings and Delete Account, folded in as above. Under it, a **Danger Zone** with
     **Delete Account** (Work Tracker 1758), as every app's Settings has: "Permanently deletes your liveworkspace account
     and everything you own in every liveworkspace app.", whose **Delete Account** button (`AccountHost.deleteAccount`)
     opens the dialog every editor opens (`DeleteAccountDialog` in `@liveworkspace/workbench`), its confirmation

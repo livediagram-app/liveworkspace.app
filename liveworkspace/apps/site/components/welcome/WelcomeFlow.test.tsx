@@ -30,8 +30,9 @@ vi.mock('@/lib/explorer/telemetry', () => ({
 // Drive offered but off: its config is counted, so a test can pin that the Connect step reads it once.
 const driveConfig = vi.hoisted(() => ({ calls: 0 }));
 vi.mock('@/lib/drive/client', () => ({
-  cloudSyncHost: () => ({
+  welcomeDrive: () => ({
     workspaceOrigin: 'https://www.liveworkspace.app',
+    myWork: async () => 'my_user_1',
     client: {
       config: async () => {
         driveConfig.calls++;

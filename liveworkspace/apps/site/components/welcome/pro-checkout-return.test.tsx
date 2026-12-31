@@ -23,8 +23,9 @@ vi.mock('@/lib/explorer/telemetry', () => ({
   setExplorerConsent: () => {},
 }));
 vi.mock('@/lib/drive/client', () => ({
-  cloudSyncHost: () => ({
+  welcomeDrive: () => ({
     workspaceOrigin: 'https://www.liveworkspace.app',
+    myWork: async () => 'my_user_1',
     client: {
       config: async () => ({
         ok: true,

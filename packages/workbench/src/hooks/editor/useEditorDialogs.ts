@@ -41,7 +41,7 @@ export function createEditorDialogs<CanvasThemeTab extends string>({
     const [settingsCategory, setSettingsCategory] = useState<string | null>(
       settingsLink?.category ?? null,
     );
-    // Section of it to scroll to and focus (the Drive connect flow returns to Account > Cloud Sync).
+    // Section of it to scroll to and focus (`&section=`).
     const [settingsSection, setSettingsSection] = useState<string | null>(
       settingsLink?.section ?? null,
     );

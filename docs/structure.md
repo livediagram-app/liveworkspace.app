@@ -24,6 +24,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ capture                  a browser's microphone and camera: the constraints, the device list and picker, the level meter, for livehuddle's calls and the walkthroughs
 │  ├─ cli-kit                  a product CLI's shared modules, and the one CLI's identity (suite.ts): the io shape, exit codes and errors, config.toml, XDG paths, debug lines, credentials and the keychain, OAuth sign-in, the api transport, PNG pictures, and the run from argv to an exit code (`app/`); each product binds its names, verbs and handlers
 │  ├─ feedback                 Send Feedback in every footer and landing page (liveworkspace/docs/specs/007-community/feedback.md): the report's contract and webhook body, the window, the capture overlay and the redacted capture
+│  ├─ github-app               what every product's own GitHub App shares: its settings, the App's JWT and installation tokens, the OAuth exchange, a delivery's signature and refused networks, GitHub's hook ranges, the connect state's halves; liveplanner's App reads, livediagram's opens pull requests as the person
 │  ├─ help-registry            the one help centre's catalogue (every app's articles, with the apps each applies to), its scopes, links, search and telemetry ids; each product's @<product>/help-registry is its app's slice
 │  ├─ explorer                 the One Explorer UI over the index, rendered at every app's /explorer
 │  ├─ icons                    the line-art, Technology and sticker catalogues, the vendored Lucide glyphs, and their SVG markup
@@ -90,7 +91,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ apps/cli                 the one CLI, `liveworkspace` on npm: every app's commands (each app's `apps/cli`) in one package, `liveworkspace <app> …` and each app's own command
 │  ├─ apps/extension           liveworkspace for Chrome and Brave: popup, command bar, side panel, Capture, live links, calls and new tab, by the workspace token
 │  ├─ apps/mcp                 mcp.liveworkspace.app: the one MCP server: it runs every app's `apps/mcp` package in process, serves the old `mcp.<app>.app` hosts and holds the one consent
-│  ├─ apps/drive               liveworkspace.app/api/drive: the Google Drive mirror for every app, one Durable Object per person
+│  ├─ apps/drive               liveworkspace.app/api/drive: the Google Drive mirror for every app, one Durable Object per space
 │  ├─ apps/export              Download Your Data's service, behind accounts only: one Durable Object per export, the zip in R2
 │  ├─ apps/redirect            the bare liveworkspace.app: a page load's one 301 to www., everything else to the site
 │  ├─ apps/migrate             the one-off move from the historical livediagram.app, run from a laptop, never deployed
@@ -859,8 +860,8 @@ Each step is its own PR, and both products build and pass their tests after ever
    - To liveworkspace/: `@liveworkspace/platform-kit` (`liveworkspace/packages/platform-kit`, new) takes `index-app`'s
      `worker-http`, `api-kit`'s `csv` and `testing/service-d1` and `testing/unavailable-d1`, and `settings`'
      `onboarding`; the one CLI takes `cli-kit`'s `bin` (`src/bin-runner.ts`) and then its update check; the help
-     centre takes `vitest-config`'s `workspace-manifests` (`lib/testing/`); liveworkspace.app takes the Drive switch's
-     and the Report dialog's hero art.
+     centre takes `vitest-config`'s `workspace-manifests` (`lib/testing/`); liveworkspace.app takes the Report
+     dialog's hero art.
    - Stayed, and why: entry barrels over internals the package's other entries share (`account-menu`'s `menu-parts`,
      `ask`'s `ui`, `explorer`'s `new-team`, `settings-ui`'s `token-list` and `welcome`, `model-core`'s root index);
      modules built on several unexported internals that other modules share (`brand`'s `static`, `vector-export`'s

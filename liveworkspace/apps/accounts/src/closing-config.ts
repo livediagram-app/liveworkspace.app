@@ -9,10 +9,10 @@ import { removePersonalExport } from './data-export/routes.ts';
 import type { DeleteAccountConfig } from './delete-account.ts';
 import { returnTeamsWork } from './deleted-team-work.ts';
 import type { DeletionCodeConfig } from './deletion-code.ts';
-import { disconnectDrive, driveDisconnectConfig } from './drive-disconnect.ts';
 import { sendDeletionCodeEmail } from './email.ts';
 import type { Env } from './env.ts';
 import { indexPurgeConfig } from './index-purge.ts';
+import { leavingSteps, stopBeforeLeaving } from './teams/leaving.ts';
 import { closeAccountWorkbench } from './workbench/revoke.ts';
 
 type WaitUntil = (promise: Promise<unknown>) => void;
@@ -27,8 +27,8 @@ export function deletionCodeConfig(env: Env, auth: Auth = getAuth(env)): Deletio
   };
 }
 
-// The close: the code's per-account limit, the index's purge, then the workbench, Drive and the personal export, the
-// last three after the answer.
+// The close: the code's per-account limit, what stops first, the index's purge, then the workbench and the personal
+// export, the last after the answer.
 export function deleteAccountConfig(
   env: Env,
   waitUntil: WaitUntil,
@@ -40,8 +40,8 @@ export function deleteAccountConfig(
     index: indexPurgeConfig(env),
     returnTeamsWork: (teamIds) => returnTeamsWork(env, teamIds, waitUntil),
     closeWorkbench: (userId) => closeAccountWorkbench(env, userId, waitUntil),
-    // After the answer: Google's revoke never holds the close up.
-    disconnectDrive: (userId) => waitUntil(disconnectDrive(driveDisconnectConfig(env), userId)),
+    // Before anything ends: whatever of theirs runs in a space (a Google Drive sync), confirmed stopped.
+    stopBefore: stopBeforeLeaving(leavingSteps(env)),
     // What they and the teams that closed with them paid for ends, after the answer (billing-poke.ts).
     endBilling: (userId, teams) => pokeBilling(env, waitUntil, { person: userId, teams }),
     // Their Download Your Data zip goes too (data-export/routes.ts), after the answer.

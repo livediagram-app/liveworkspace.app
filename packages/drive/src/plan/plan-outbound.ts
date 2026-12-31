@@ -32,9 +32,9 @@ export type OutboundOp =
       untrash: boolean;
       content: boolean;
     }
-  // Binned here, purged, or no longer the person's own (moved into a team): the file goes to Drive's bin and the row
-  // stays, so a way back restores it. The service can't tell a purge from a move into a team (the index answers
-  // neither), so it never deletes a file: Drive empties its bin after 30 days, and inbound forgets the row then.
+  // Binned here, purged, or moved to another space: the file goes to Drive's bin and the row stays, so a way back
+  // restores it. The service can't tell a purge from a move (the index answers neither), so it never deletes a file:
+  // Drive empties its bin after 30 days, and the row is forgotten then.
   | { op: 'trash-file'; row: DriveRow }
   // Deleted here: the Drive folder goes to the bin (its contents have moved up by now) and the row is dropped.
   | { op: 'bin-folder'; row: DriveRow };
@@ -48,8 +48,7 @@ type OutboundOptions = {
   writeIntervalMs: number;
 };
 
-// Drive's name no longer stands for liveworkspace's: renamed here, a rename in Drive that lost a conflict, or a
-// name emptied in Drive (which keeps the old one, so Drive gets it back).
+// Drive's name no longer stands for liveworkspace's: renamed here, or in Drive, which gets it back.
 const namesDiffer = (localName: string, row: DriveRow) =>
   localName !== row.localName || stripDriveName(row.name) === null;
 
@@ -72,7 +71,7 @@ export function planOutbound(snapshot: MirrorSnapshot, opts: OutboundOptions): O
       ops.push({ op: 'create-folder', folder });
       continue;
     }
-    const parent = expectedFolderParent(snapshot, folder, row);
+    const parent = expectedFolderParent(snapshot, folder);
     const rename = namesDiffer(folder.name, row);
     const move = moves(parent, folder.parentId, row);
     if (rename || move || row.trashed)
@@ -88,7 +87,7 @@ export function planOutbound(snapshot: MirrorSnapshot, opts: OutboundOptions): O
       ops.push({ op: 'create-file', item });
       continue;
     }
-    const parent = expectedItemParent(snapshot, item, row);
+    const parent = expectedItemParent(snapshot, item);
     const rename = namesDiffer(item.name, row);
     const move = moves(parent, item.folderId, row);
     let content = false;

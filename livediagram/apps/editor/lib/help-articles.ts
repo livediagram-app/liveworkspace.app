@@ -58,6 +58,8 @@ export const HELP_ARTICLES = {
   connectAiTool: 'account-and-data/connect-ai-mcp',
   // Tabs / import-export
   exportingDiagrams: 'account-and-data/exporting-diagrams',
+  // Tools > Automate > GitHub, and the panel of a diagram kept there (components/github).
+  diagramsInGithub: 'account-and-data/diagrams-in-github',
   // Tools > Organise > Diagram Check (components/diagram-check).
   diagramCheck: 'canvas/diagram-check',
   apiTokens: 'account-and-data/api-tokens',
@@ -238,6 +240,10 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   connectAiTool: {
     title: 'Learn about connecting AI tools',
     description: 'Drive your canvases from Claude, Cursor, and other AI tools over MCP.',
+  },
+  diagramsInGithub: {
+    title: 'Learn about diagrams kept in GitHub',
+    description: 'Connecting a repository, unlocking, and locking into a pull request.',
   },
   diagramCheck: {
     title: 'Learn about Diagram Check',

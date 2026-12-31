@@ -35,8 +35,12 @@ import { isMyWorkOwner } from './my-work.ts';
 import { memberLimitRefusal, type SpaceLimit, withoutPro } from './space-limit.ts';
 import { newDeclineToken } from './tokens.ts';
 import { deleteTeamRows } from './manage.ts';
-import type { KeyProviderId } from '@liveworkspace/ai';
-import { teamAiKeyEvent } from '../ai-keys/notify.ts';
+import {
+  leavingEveryTeamStatements,
+  leavingStatements,
+  NOTHING_TO_STOP,
+  type StopBefore,
+} from './leaving.ts';
 import { ANONYMISED_PERSON } from '@liveworkspace/index-client';
 import { closeAccountOrganisationStatements } from '../organisations/writes.ts';
 import { domainRefusal } from '../organisations/domains.ts';
@@ -342,13 +346,15 @@ export async function setMemberRole(
 }
 
 // An admin removes a member or withdraws an invitation; anyone may remove themselves (leave). The
-// last admin can't leave while others remain; the last member leaving deletes the team.
+// last admin can't leave while others remain; the last member leaving deletes the team. A member's own things in it stop
+// first (`stopBefore`, leaving.ts): one that can't be stopped now keeps them in it.
 export async function removeMember(
   db: D1Database,
   actor: Actor,
   teamId: string,
   memberId: string,
   now = Date.now(),
+  stopBefore: StopBefore = NOTHING_TO_STOP,
 ): Promise<Result<{ id: string; teamDeleted: boolean; removed: 'self' | 'invite' | 'member' }>> {
   const me = await getTeamAuthority(db, teamId, actor.id);
   if (!me) return fail(404, 'not_found');
@@ -361,6 +367,16 @@ export async function removeMember(
   if (isMyWorkOwner(teamId, target.userId)) return fail(409, 'owner_of_my_work');
   // Who went: the person themselves leaving, an invitation withdrawn, or a member removed.
   const removed = self ? 'self' : target.status === 'joined' ? 'member' : 'invite';
+  // Asked once every check has passed, and once only.
+  let stopping: ReturnType<StopBefore> | null = null;
+  const stop = () =>
+    (stopping ??= stopBefore({
+      userId: target.userId ?? '',
+      spaces: target.status === 'joined' && target.userId ? [teamId] : [],
+      reason: 'left',
+      actorId: actor.id,
+      place: memberId,
+    }));
   if (target.status === 'joined' && target.role === 'admin') {
     const joined = await db
       .prepare(`SELECT COUNT(*) AS n FROM team_member WHERE teamId = ? AND status = 'joined'`)
@@ -369,24 +385,26 @@ export async function removeMember(
     // Only the last member leaving deletes the team. An organisation's admin outside it removing its one admin falls
     // to the last-admin refusal below: a removal never deletes a team (accounts.md "Teams").
     if (self && (joined?.n ?? 0) <= 1) {
+      const stopped = await stop();
+      if (!stopped.ok) return stopped;
       const [, deleted] = await db.batch(deleteTeamRows(db, teamId, now, memberId, actor.id));
       if (deleted?.meta?.changes) return ok({ id: memberId, teamDeleted: true, removed });
       // Someone joined since the count: the team is theirs too, so its only admin can't leave.
     }
     if ((await adminCount(db, teamId)) <= 1) return fail(409, 'last_admin');
   }
-  // A team AI key they set goes with them (ai-keys.md "Deletion and export"): their provider bills it, and once out of
-  // the team they could no longer remove it. Gone only if they went (the guard), and written to the audit log.
-  const theirKey =
-    target.status === 'joined' && target.userId
-      ? await db
-          .prepare(
-            `SELECT provider FROM ai_key WHERE owner_kind = 'team' AND owner_id = ? AND set_by = ?`,
-          )
-          .bind(teamId, target.userId)
-          .first<{ provider: KeyProviderId }>()
-      : null;
+  const stopped = await stop();
+  if (!stopped.ok) return stopped;
   const gone = memberGuard(memberId, 'removed', now);
+  // What of theirs this database holds goes with them, only if they went (leaving.ts).
+  const theirs =
+    target.status === 'joined'
+      ? await leavingStatements(
+          db,
+          { teamId, teamName: me.teamName, userId: target.userId, actor, at: now },
+          gone,
+        )
+      : [];
   const [, updated] = await db.batch([
     db.prepare(BUMP),
     db
@@ -395,32 +413,7 @@ export async function removeMember(
          ${KEEPS_AN_ADMIN}`,
       )
       .bind(teamId, now, memberId, target.status),
-    // Whether or not one was read above: they may have saved it since.
-    db
-      .prepare(
-        `DELETE FROM ai_key WHERE owner_kind = 'team' AND owner_id = ? AND set_by = ? AND ${gone.sql}`,
-      )
-      .bind(teamId, target.userId, ...gone.args),
-    // Their choice in the team's work goes with them (ai-keys.md "Your choice in a team's work").
-    db
-      .prepare(`DELETE FROM ai_team_use WHERE team_id = ? AND user_id = ? AND ${gone.sql}`)
-      .bind(teamId, target.userId, ...gone.args),
-    ...(theirKey
-      ? [
-          teamAiKeyEvent(
-            db,
-            {
-              teamId,
-              teamName: me.teamName,
-              actor,
-              change: 'removed',
-              provider: theirKey.provider,
-              at: now,
-            },
-            gone,
-          ),
-        ]
-      : []),
+    ...theirs,
     // A member removed, or leaving; an invitation withdrawn or a refusal cleared is no news.
     ...(target.status === 'joined'
       ? [
@@ -449,9 +442,11 @@ export async function removeMember(
     // their team AI key and the audit log go with them. A row already gone has nothing left to remove.
     const after = await openMember(db, teamId, memberId);
     if (!after) return fail(404, 'not_found');
-    if (after.status !== target.status) return removeMember(db, actor, teamId, memberId, now);
+    if (after.status !== target.status)
+      return removeMember(db, actor, teamId, memberId, now, stopBefore);
     return fail(409, 'last_admin');
   }
+  await stopped.value();
   return ok({ id: memberId, teamDeleted: false, removed });
 }
 
@@ -608,11 +603,9 @@ export async function leaveAllTeams(
     )
     .bind(userId)
     .all<{ id: string; teamId: string; role: TeamRole; joined: number; admins: number }>();
-  // Every team AI key the account set goes with it, as its own key does (ai-keys.md "Deletion and export").
+  // Every team AI key the account set, and its choice in every team's work, go with it (leaving.ts).
   const statements: D1PreparedStatement[] = [
-    db.prepare(`DELETE FROM ai_key WHERE owner_kind = 'team' AND set_by = ?`).bind(userId),
-    // And their choice in every team's work (ai-keys.md "Your choice in a team's work").
-    db.prepare(`DELETE FROM ai_team_use WHERE user_id = ?`).bind(userId),
+    ...leavingEveryTeamStatements(db, userId),
     // An organisation it was the only admin of passes to someone in it first (organisations.md).
     ...closeAccountOrganisationStatements(db, userId, now),
   ];

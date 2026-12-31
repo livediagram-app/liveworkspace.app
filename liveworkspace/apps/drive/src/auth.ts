@@ -29,14 +29,19 @@ function verifierFor(env: Env): Verify | null {
 const bearerOf = (request: Request): string | null =>
   request.headers.get('Authorization')?.match(/^Bearer\s+(\S+)$/i)?.[1] ?? null;
 
-/** The account id a request's access token names, or null: no token, a guest's, or one that doesn't check out. */
-export async function accountOf(request: Request, env: Env): Promise<string | null> {
+/** Who a request's access token names, with the spaces it says they are in, or null: no token, a guest's, or one that
+ *  doesn't check out. The spaces can be as old as the token: enough to know which to ask about, never who may act. */
+export type Caller = { id: string; spaces: { id: string; admin: boolean }[] };
+
+export async function callerOf(request: Request, env: Env): Promise<Caller | null> {
   const token = bearerOf(request);
   if (!token) return null;
   const verify = verifierFor(env);
   if (!verify) return null;
   const claims = await verify(token);
-  return claims?.kind === 'account' ? claims.userId : null;
+  if (claims?.kind !== 'account') return null;
+  const spaces = (claims.teams ?? []).map((t) => ({ id: t.id, admin: t.role === 'admin' }));
+  return { id: claims.userId, spaces };
 }
 
 /** Whether a request carries the key `name`, or its `_NEXT` while a rotation runs (none set: nobody does). */

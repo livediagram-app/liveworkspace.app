@@ -221,20 +221,33 @@ describe('deleteAccount', () => {
     expect(sql.prepare('SELECT id FROM "user"').all()).toEqual([{ id: 'user_bea' }]);
   });
 
-  it('disconnects the account’s Google Drive mirror once the account is gone', async () => {
-    const disconnected: string[] = [];
+  it('stops what runs in a space before anything ends, every space of theirs named, and tells after it has', async () => {
+    const steps: string[] = [];
+    const here = () => sql.prepare('SELECT id FROM "user" WHERE id = ?').all('user_ada').length > 0;
     const res = await deleteAccount(closeRequest(), db, {
       auth,
       index: config,
-      closeWorkbench: async () => {},
-      disconnectDrive: (userId) => {
-        // The account is already closed when Drive is told.
-        expect(sql.prepare('SELECT id FROM "user" WHERE id = ?').all(userId)).toEqual([]);
-        disconnected.push(userId);
+      stopBefore: async (leaving) => {
+        steps.push(`stop ${here()} ${leaving.reason} ${leaving.spaces.join(',')}`);
+        return { ok: true, value: async () => void steps.push(`tell ${here()}`) };
       },
     });
     expect(res.status).toBe(200);
-    expect(disconnected).toEqual(['user_ada']);
+    expect(steps).toEqual(['stop true closed my_user_ada', 'tell false']);
+  });
+
+  it('keeps the account, and its code, while something can’t be confirmed stopped', async () => {
+    const refused = await deleteAccount(closeRequest(), db, {
+      auth,
+      index: config,
+      stopBefore: async () => ({ ok: false, status: 503, error: 'drive_unavailable' }),
+    });
+    expect(refused.status).toBe(503);
+    expect(await refused.json()).toEqual({ error: 'drive_unavailable' });
+    expect(sent).toEqual([]);
+    expect(sql.prepare('SELECT id FROM "user"').all()).toHaveLength(2);
+    // The same code closes it once it can be.
+    expect((await close()).status).toBe(200);
   });
 
   it('still closes the account when the index is down, and leaves the purge for the cron', async () => {

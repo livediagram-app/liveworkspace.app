@@ -256,7 +256,7 @@ export const sync = defineVerb({
   files: true,
   summary: 'Mirror the link’s documents into the repository',
   description:
-    'Writes the link’s documents into the repository at its mirror level: INDEX.md, and at files a mirror file and an outline file per document. --watch keeps syncing until Ctrl-C.',
+    'Writes the link’s documents into the repository at its mirror level: INDEX.md, and at files a mirror file and an outline file per document. --watch keeps syncing until Ctrl-C. With in_charge in the link file, a diagram kept in GitHub is left as the repository has it.',
   behaviour: 'write',
   local: true,
   input: z.object({

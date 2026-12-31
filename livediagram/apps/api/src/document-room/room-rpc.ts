@@ -22,6 +22,8 @@ import { actionNotices, type NoticeDocument } from '../liveworkspace/action-noti
 import type { ActionNotice, MentionNotice } from '../document-client';
 import { communityCheckDueAt, openCommunityCode, readCommunityPost } from './community-post';
 import { anonymiseDocument } from './document-anonymise';
+import { answerKept } from './github/keep-route';
+import { keepEnvOf } from './github/keep-env';
 import { drawDocument } from '../thumbnail';
 import {
   exportDocumentCopy,
@@ -75,12 +77,8 @@ export async function route(
   }
   const community = await communityOf(room, documentId);
   const writesBefore = room.writes;
-  const response = await answerDocumentRequest(
-    env,
-    request,
-    identity,
-    (p) => room.state.waitUntil(p),
-    community,
+  const response = await answerKept(room, request, identity, (requestEnv) =>
+    answerDocumentRequest(requestEnv, request, identity, (p) => room.state.waitUntil(p), community),
   );
   // A request that wrote is an edit by whoever asked: their History entry and a Most Used day
   // (@liveworkspace/index-app recordItemEditor). Reads, refusals and requests that changed nothing are not, nor is
@@ -168,6 +166,7 @@ export async function addConnectedTab(
   room.bindDocument(documentId);
   if (!room.hasSchema()) return 'not_found';
   const env = room.requireEnv();
+  if (!room.github.mayWrite(null)) return 'not_found';
   const outcome = await addConnectedDocumentTab(env, documentId, write);
   if (typeof outcome === 'object' && outcome.made) {
     const op = await connectedTabArrival(env, documentId);
@@ -186,6 +185,7 @@ export async function removeConnectedTab(
   room.bindDocument(documentId);
   if (!room.hasSchema()) return 'not_found';
   const env = room.requireEnv();
+  if (!room.github.mayWrite(null)) return 'not_found';
   const outcome = await removeConnectedDocumentTab(env, documentId, connectionId);
   if (outcome === 'removed') {
     const op = await connectedTabArrival(env, documentId);
@@ -202,6 +202,7 @@ export async function drawPlanTab(
 ): Promise<PlanTabOutcome> {
   room.bindDocument(documentId);
   if (!room.hasSchema()) return { status: 'not_found' };
+  if (!room.github.mayWrite(null)) return { status: 'not_found' };
   return writePlanTab(room.requireEnv(), documentId, write, (p) => room.state.waitUntil(p));
 }
 
@@ -213,6 +214,7 @@ export async function drawGraphTab(
 ): Promise<GraphTabOutcome> {
   room.bindDocument(documentId);
   if (!room.hasSchema()) return { status: 'not_found' };
+  if (!room.github.mayWrite(null)) return { status: 'not_found' };
   return writeGraphTab(room.requireEnv(), documentId, write, (p) => room.state.waitUntil(p));
 }
 
@@ -415,7 +417,8 @@ export async function anonymise(
     sql.exec('SELECT 1 FROM document WHERE id = ? AND created_at > 0', documentId).toArray()
       .length > 0;
   if (!started) return 0;
-  const changed = await anonymiseDocument(room.requireEnv(), documentId, personId, guestIds);
+  const changed = await anonymiseDocument(keepEnvOf(room), documentId, personId, guestIds);
+  await room.github.personClosed(documentId, personId);
   // The owner may have been the one anonymised: the next grant reads the stored copy again.
   room.head.forget();
   if (changed > 0) console.info('[room] anonymised a closed account', { rows: changed });
@@ -435,6 +438,8 @@ export async function receiveShares(
     return messages.map(() => 'gone');
   }
   room.bindDocument(documentId);
+  // A diagram kept in GitHub shares no tab (docs/specs/027-repositories/github-diagrams.md).
+  if (room.keep.get()) return messages.map(() => 'gone');
   return documentShares.receive(room.requireEnv(), documentId, from, messages);
 }
 

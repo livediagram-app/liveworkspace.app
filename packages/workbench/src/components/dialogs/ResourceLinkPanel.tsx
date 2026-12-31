@@ -18,6 +18,7 @@ import {
 } from '@liveworkspace/ui';
 import { lucideFileText, lucideSearch } from '@liveworkspace/icons/lucide';
 import { matches } from '@liveworkspace/icons';
+import { useSettle } from '../../hooks/ui/useSettle';
 import { indexClient } from '../../lib/index-client';
 import { normaliseUrl, UNUSABLE_ADDRESS } from '../../lib/url-safety';
 import { useRecentFiles } from '../connect/useRecentFiles';
@@ -213,6 +214,15 @@ export function ResourceLinkPanel({
 }) {
   const [typed, setTyped] = useState(current.url ?? '');
   const [refused, setRefused] = useState(false);
+  // An address typed and not saved, when the item is about to shut: set if it can be used, else handed back to copy.
+  useSettle(() => {
+    const address = typed.trim();
+    if (mode !== 'url' || !address || address === current.url) return undefined;
+    const url = normaliseUrl(address);
+    if (!url) return address;
+    onPick({ kind: 'url', url });
+    return undefined;
+  });
   if (mode === 'tab')
     return (
       <PickList

@@ -1,5 +1,6 @@
 'use client';
 
+import { useSettle } from '@liveworkspace/workbench/hooks/ui/useSettle';
 import { useEffect, useId, useRef, useState } from 'react';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { assignActionHeroArt } from '@liveworkspace/ui/dialog-hero-art/assign-action';
@@ -216,6 +217,13 @@ export function AssignActionDialog({
       ...(editing && status !== existing.status ? { status } : {}),
     });
   };
+
+  // Its words alone, to copy: putting it on the element would tell the person it is assigned to.
+  useSettle(() => {
+    const opened = [existing?.name ?? elementLabel ?? '', existing?.description ?? ''];
+    if (name === opened[0] && description === opened[1]) return;
+    return [name, description].filter((w) => w.trim()).join('\n');
+  }, open);
 
   const titleId = useId();
   return (

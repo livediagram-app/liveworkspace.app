@@ -1,24 +1,25 @@
-// The routes no browser calls (liveworkspace/docs/specs/005-drive/drive.md "The service"):
-//   POST   /api/drive/push        Google's change notifications: the channel token names the person
-//   POST   /app/changes           the index's change signal, `{ personId | teamId, at, itemIds?, full? }`, with
-//                                  DRIVE_KEY_INDEX (a team's goes to the team's object, drive.md "A team's mirror")
-//   DELETE /app/people/<id>       accounts' account deletion, with DRIVE_KEY_ACCOUNTS
-// The /app routes are reached over service bindings only; the zone and the routers forward /api/drive alone.
+// The routes no browser calls (liveworkspace/docs/specs/005-drive/drive.md "The service"), reached over service bindings
+// only (the zone and the routers forward /api/drive alone):
+//   POST /app/changes               the index's change signal, `{ teamId, at, itemIds?, full? }`, with DRIVE_KEY_INDEX
+//   POST /app/people/<id>/leaving   accounts, before a person leaves spaces or closes their account: `{ spaces, reason,
+//                                   actorId, leaving? }`, with DRIVE_KEY_ACCOUNTS (drive.md "When it stops")
 
 import { isDriveId } from '@liveworkspace/drive';
 import { carriesKey } from './auth';
-import { channelPerson } from './channel-token';
 import { driveConfigured, type Env } from './env';
-import { fail, noContent, notFound, readObject } from './http';
-import { driveLog, driveWarn, errorKind } from './log';
+import { fail, json, noContent, notFound, readObject } from './http';
+import { driveLog } from './log';
 import type { SignalChange } from './mirror/mirror';
 import { DRIVE_PICTURE_RECHECKS_MAX } from './mirror/picture';
 import type { RouteDeps } from './routes';
-import { teamKey } from './mirror/team';
-import { isTeamId } from './team-routes';
+import { spaceKey } from './mirror/team';
+import { isSpaceId } from './team-routes';
 
 const isPersonId = (value: unknown): value is string =>
   typeof value === 'string' && isDriveId(value) && !value.startsWith('guest_');
+
+// The most spaces one call names (accounts sends more in turn): an object each.
+const LEAVING_SPACES_MAX = 100;
 
 /** What the index's signal says changed: `full`, or the ids it names (ids of another shape ignored). One over the
  *  most a read takes one by one is all the mirror keeps, so no more are read from the body. */
@@ -27,35 +28,6 @@ function signalChange(body: Record<string, unknown>): SignalChange {
   if (!Array.isArray(body.itemIds)) return {};
   const itemIds = body.itemIds.slice(0, DRIVE_PICTURE_RECHECKS_MAX + 1).filter(isDriveId);
   return itemIds.length > 0 ? { itemIds } : {};
-}
-
-/** Google's notification: always 200 at once (Google backs off a slow or failing address), the signal after it. */
-export async function handlePush(request: Request, env: Env, deps: RouteDeps): Promise<Response> {
-  if (request.method !== 'POST') return notFound();
-  await request.body?.cancel();
-  // A channel opened before Drive was switched off still calls: a non-2xx would only make Google retry and back off.
-  if (!driveConfigured(env)) {
-    driveWarn('push-unconfigured', { channel: request.headers.get('X-Goog-Channel-ID') });
-    return new Response(null, { status: 200 });
-  }
-  // `sync` opens every channel: nothing has changed yet.
-  if (request.headers.get('X-Goog-Resource-State') === 'sync')
-    return new Response(null, { status: 200 });
-  const person = await channelPerson(
-    env.DRIVE_TOKEN_KEY!,
-    request.headers.get('X-Goog-Channel-Token'),
-  );
-  if (!person) {
-    driveWarn('push-refused', { channel: request.headers.get('X-Goog-Channel-ID') });
-    return new Response(null, { status: 200 });
-  }
-  deps.waitUntil(
-    deps
-      .mirrors(person)
-      .signal(person)
-      .catch((err: unknown) => driveWarn('push-signal-failed', { person, error: errorKind(err) })),
-  );
-  return new Response(null, { status: 200 });
 }
 
 /** `/app/…`: server to server. */
@@ -70,24 +42,53 @@ export async function handleApp(
     if (!(await carriesKey(request, env, 'DRIVE_KEY_INDEX'))) return fail('unauthorised');
     const body = await readObject(request);
     if (!body) return fail('invalid_request');
-    const key = isPersonId(body.personId)
-      ? body.personId
-      : isTeamId(body.teamId)
-        ? teamKey(body.teamId)
-        : null;
-    if (!key) return fail('invalid_request');
-    await deps.mirrors(key).signal(key, signalChange(body));
+    if (!isSpaceId(body.teamId)) return fail('invalid_request');
+    await deps.mirrors(body.teamId).signal(spaceKey(body.teamId), signalChange(body));
     return noContent();
   }
-  if (segments[1] === 'people' && segments.length === 3 && request.method === 'DELETE') {
+  if (
+    segments[1] === 'people' &&
+    segments[3] === 'leaving' &&
+    segments.length === 4 &&
+    request.method === 'POST'
+  ) {
     if (!driveConfigured(env)) return fail('drive_not_configured');
     if (!(await carriesKey(request, env, 'DRIVE_KEY_ACCOUNTS'))) return fail('unauthorised');
-    const personId = segments[2];
-    if (!isPersonId(personId)) return fail('invalid_request');
-    const had = await deps.mirrors(personId).disconnect(personId);
-    driveLog('account-deleted', { person: personId, connected: had });
-    // 404: they never connected, which accounts takes as done.
-    return had ? noContent() : notFound();
+    return leaving(segments[2], await readObject(request), deps);
   }
   return notFound();
+}
+
+// Every sync of the person's among `spaces` ended, each by its own object, before this answers: accounts ends their
+// access only then. Any that can't be reached fails the whole request (503), and accounts asks again: `leaving`, the same
+// for the same leaving, has those already stopped named again.
+async function leaving(
+  personId: unknown,
+  body: Record<string, unknown> | null,
+  deps: RouteDeps,
+): Promise<Response> {
+  const spaces = body?.spaces;
+  const reason = body?.reason;
+  const actorId = body?.actorId;
+  const id = body?.leaving ?? null;
+  if (
+    !isPersonId(personId) ||
+    !isPersonId(actorId) ||
+    (id !== null && !isDriveId(id)) ||
+    (reason !== 'left' && reason !== 'closed') ||
+    !Array.isArray(spaces) ||
+    spaces.length > LEAVING_SPACES_MAX ||
+    !spaces.every(isSpaceId)
+  )
+    return fail('invalid_request');
+  const ended = await Promise.all(
+    [...new Set(spaces)].map(async (space) => {
+      const mirror = deps.mirrors(space);
+      const folderName = await mirror.leaving(spaceKey(space), personId, reason, actorId, id);
+      return folderName === null ? [] : [{ space, folderName }];
+    }),
+  );
+  const stopped = ended.flat();
+  driveLog('leaving', { person: personId, reason, spaces: spaces.length, stopped: stopped.length });
+  return json({ stopped });
 }

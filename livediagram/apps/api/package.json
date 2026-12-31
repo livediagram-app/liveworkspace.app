@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage && vitest-budgets",
     "gen:openapi": "node scripts/gen-openapi-schemas.mjs",
+    "fake-github": "node scripts/fake-github.ts",
     "ai-draw:record": "AI_DRAW_RECORD=1 vitest run src/ai-draw/eval/record.test.ts",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist .wrangler node_modules .turbo coverage"
@@ -23,6 +24,7 @@
     "@livediagram/document-views": "workspace:*",
     "@livediagram/edit-operations": "workspace:*",
     "@livediagram/templates": "workspace:*",
+    "@livediagram/repository-link": "workspace:*",
     "@liveworkspace/ai": "workspace:*",
     "@liveworkspace/api-core": "workspace:*",
     "@liveworkspace/api-kit": "workspace:*",
@@ -34,6 +36,7 @@
     "@liveworkspace/community": "workspace:^",
     "@liveworkspace/drive": "workspace:*",
     "@liveworkspace/email": "workspace:*",
+    "@liveworkspace/github-app": "workspace:*",
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/index-app": "workspace:*",
     "@liveworkspace/index-client": "workspace:*",

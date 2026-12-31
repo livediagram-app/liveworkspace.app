@@ -154,4 +154,24 @@ describe('useSlideDeck receiveStoredDeck', () => {
     act(() => doc.editor.result.current.receiveStoredDeck(before));
     expect(doc.shownIds()).toEqual([]);
   });
+
+  it('lets go of a deck that was not saved: nothing goes, and the stored one takes its place whole', () => {
+    const doc = documentOpenIn();
+    const before = doc.server.stored;
+    expect(doc.editor.result.current.waitingDeck()).toBeNull();
+    act(() => doc.editor.result.current.renameSlide('mine', 'Typed late'));
+    expect(doc.editor.result.current.waitingDeck()?.presentation).toContain('Typed late');
+    act(() => doc.editor.result.current.dropWaitingDeck());
+    expect(doc.editor.result.current.waitingDeck()).toBeNull();
+    act(() => doc.editor.result.current.receiveStoredDeck(before));
+    doc.flush();
+    expect(doc.saveDeck).not.toHaveBeenCalled();
+    expect(doc.editor.result.current.deck.slides[0]?.name).toBeUndefined();
+  });
+
+  it('says a deck emptied and not saved as none', () => {
+    const doc = documentOpenIn();
+    act(() => doc.editor.result.current.deleteSlide('mine'));
+    expect(doc.editor.result.current.waitingDeck()).toEqual({ presentation: null });
+  });
 });

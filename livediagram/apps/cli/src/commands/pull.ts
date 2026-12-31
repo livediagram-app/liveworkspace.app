@@ -1,21 +1,21 @@
 // `pull <doc> [--to <dir>] [--svg]` (docs/specs/015-api/blueprints/cli.md "Pull and push", CLI27): the document and
 // every tab with its revision, written as a pull file, each tab kept as a read copy; `--svg` adds a drawing per tab.
 
+import {
+  PULL_FILE_SUFFIX,
+  type PullFile,
+  fileSlug,
+  idSlug,
+  parsePullFile,
+  pullFileText,
+  tabHashes,
+} from '@livediagram/repository-link';
 import { resolveDocument, tabPath, type VerbContext } from '@livediagram/agent-verbs';
 import { DOCUMENT_ENVELOPE_KIND, DOCUMENT_SCHEMA_VERSION } from '@livediagram/document';
 import type { CliIo } from '../io';
 import { isLocallyChanged } from '../link/sync-state';
 import { CliError } from '../output/cli-error';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
-import {
-  fileSlug,
-  idSlug,
-  parsePullFile,
-  PULL_FILE_SUFFIX,
-  pullFileText,
-  tabHashes,
-  type PullFile,
-} from '../sync/pull-file';
 import { readDocumentSnapshot } from './snapshot';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 

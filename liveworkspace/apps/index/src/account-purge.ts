@@ -40,6 +40,7 @@ import { isId } from './codec';
 import { PURGE_NOW_MAX } from './config';
 import { hostedPassStatements } from './connection-rows';
 import type { Env } from './env';
+import { myWorkId } from './my-work';
 import { badRequest, json, notFound, readObject, unauthorized } from './http';
 import { drainPersonNotices, recordPersonNotices } from './person-notices';
 import { drainTombstones, drainTombstonesSoon } from './purge';
@@ -325,7 +326,9 @@ function personalStatements(db: Db, person: string): (() => D1PreparedStatement)
         .bind(person, CHUNK),
     // The guests merged into them (person-aliases.ts): with the account gone, no grant names their keys again.
     byPerson('person_aliases'),
-    // Their Drive mirror's flag (liveworkspace/docs/specs/005-drive/drive.md): accounts tells the service itself.
+    // My Work's Drive sync's flag, and the one it had before syncs belonged to spaces
+    // (liveworkspace/docs/specs/005-drive/drive.md): accounts stopped the sync itself before the account closed.
+    () => db.prepare('DELETE FROM drive_teams WHERE team_id = ?').bind(myWorkId(person)),
     byPerson('drive_people'),
     anonymiseAction('assignee'),
     anonymiseAction('assigner'),

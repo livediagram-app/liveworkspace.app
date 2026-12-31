@@ -1,12 +1,7 @@
+import { githubId } from '@liveworkspace/github-app';
 import { describe, expect, it } from 'vitest';
 import { CHECK_RUN_NAME_MAX, MENTION_TEXT_MAX, PULL_REQUEST_TITLE_MAX } from '@liveplanner/items';
-import {
-  githubId,
-  readCheckRun,
-  readCheckSuite,
-  readPullRequest,
-  readReview,
-} from './github-payloads';
+import { readCheckRun, readCheckSuite, readPullRequest, readReview } from './github-payloads';
 import { readDelivery } from './github-delivery';
 import { prPayload, reviewPayload, runPayload, suitePayload } from './test-github-payloads';
 

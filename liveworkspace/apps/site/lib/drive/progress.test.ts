@@ -20,16 +20,11 @@ describe('the wait screens’ steps', () => {
       'Get a secure link to Google',
       'Choose your account and allow access',
       'Save the connection',
-      'Back to Cloud Sync',
+      'Back to the space',
     ]);
     expect(connectSteps(true)[CONNECT_AT.back]).toMatchObject({
       name: 'Back to the welcome',
       leaving: 'Going back to the welcome',
-    });
-    // A team's Connect goes back to the team's page (drive.md "A team's mirror").
-    expect(connectSteps(false, true)[CONNECT_AT.back]).toMatchObject({
-      name: 'Back to the team',
-      leaving: 'Going back to the team',
     });
   });
 

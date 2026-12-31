@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DRIVE_CHANNEL_RENEW_BEFORE_MS,
-  DRIVE_CHANNEL_TTL_MS,
   DRIVE_FALLBACK_CHECK_MS,
-  DRIVE_FALLBACK_CHECK_WATCHED_MS,
   DRIVE_ITEM_MIN_WRITE_INTERVAL_MAX_MS,
   DRIVE_ITEM_MIN_WRITE_INTERVAL_MS,
   DRIVE_PASS_DEBOUNCE_MS,
@@ -56,15 +53,12 @@ describe('the cadence (liveworkspace/docs/specs/005-drive/drive.md "Cadence")', 
     expect(DRIVE_PASS_DEBOUNCE_MS).toBe(30_000);
     expect(DRIVE_ITEM_MIN_WRITE_INTERVAL_MS).toBe(5 * 60_000);
     expect(DRIVE_FALLBACK_CHECK_MS).toBe(30 * 60_000);
-    expect(DRIVE_FALLBACK_CHECK_WATCHED_MS).toBe(6 * 3_600_000);
     expect(DRIVE_STATE_TTL_MS).toBe(10 * 60_000);
-    expect(DRIVE_CHANNEL_TTL_MS).toBe(7 * 24 * 3_600_000);
     expect(DRIVE_THUMBNAIL_PX).toBeGreaterThanOrEqual(220);
   });
 
-  it('keeps each ceiling above its base, and the renewal inside the channel’s life', () => {
+  it('keeps each ceiling above its base, and Google’s timeout in its safe range', () => {
     expect(DRIVE_ITEM_MIN_WRITE_INTERVAL_MAX_MS).toBeGreaterThan(DRIVE_ITEM_MIN_WRITE_INTERVAL_MS);
-    expect(DRIVE_CHANNEL_RENEW_BEFORE_MS).toBeLessThan(DRIVE_CHANNEL_TTL_MS);
     expect(GOOGLE_CALL_TIMEOUT_MS).toBeGreaterThanOrEqual(3_000);
     expect(GOOGLE_CALL_TIMEOUT_MS).toBeLessThanOrEqual(30_000);
   });
@@ -85,10 +79,10 @@ describe('the cadence (liveworkspace/docs/specs/005-drive/drive.md "Cadence")', 
   });
 });
 
-describe('a team’s folder name', () => {
-  it('offers "<team> (liveworkspace)", cutting a long team name and never the suffix', () => {
+describe('a space’s folder name', () => {
+  it('offers "<space> (liveworkspace)", cutting a long name and never the suffix', () => {
     expect(driveTeamFolderName(' Acme ')).toBe('Acme (liveworkspace)');
-    expect(driveTeamFolderName('  ')).toBe('Team (liveworkspace)');
+    expect(driveTeamFolderName('  ')).toBe('Space (liveworkspace)');
     const long = driveTeamFolderName('x'.repeat(200));
     expect(long).toHaveLength(DRIVE_TEAM_FOLDER_NAME_MAX);
     expect(long.endsWith(' (liveworkspace)')).toBe(true);

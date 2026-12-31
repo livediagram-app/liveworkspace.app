@@ -3,12 +3,11 @@
 // commit, else at the other one (an image's bytes never change under its id), as data URLs the renderer inlines; and
 // why each image without them is a placeholder.
 
+import { type ImageSkip, imagesDirOf } from '@livediagram/repository-link';
 import { embedTabImages } from '@livediagram/api-schema';
 import type { Tab } from '@livediagram/document';
 import type { CliIo } from '../io';
-import type { ImageSkip } from '../sync/pull-file';
 import { REVIEW_IMAGE_PIXELS, SYNC_IMAGE_MAX_BYTES } from './constants';
-import { imagesDirOf } from './mirror-paths';
 import type { ReviewFile } from './review-diff';
 import { blobAt, blobSizeAt } from './review-git';
 import { recordedImage } from './sync-images';

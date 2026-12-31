@@ -3,7 +3,7 @@
 
 import { eventStatement } from '../index-events.ts';
 import { deleteClosedOrganisationLogosStatement } from '../space-logos.ts';
-import { cleanTeamName } from '../teams/shared.ts';
+import { type Actor, cleanTeamName, fail, ok, type Result } from '../teams/shared.ts';
 
 // Live teams one organisation holds at most (organisations.md "Limits").
 export const MAX_TEAMS_PER_ORGANISATION = 200;
@@ -194,4 +194,16 @@ export function closeIfEmptyStatements(
       )
       .bind(organisationId, now),
   ];
+}
+
+/** The organisation, when the actor is its admin; else why not (404 for someone outside it, 403 for a member). */
+export async function asAdmin(
+  db: D1Database,
+  organisationId: string,
+  actor: Actor,
+): Promise<Result<{ id: string; name: string }>> {
+  const standing = await organisationStanding(db, organisationId, actor.id);
+  if (!standing?.role) return fail(404, 'not_found');
+  if (standing.role !== 'admin') return fail(403, 'admin_only');
+  return ok({ id: standing.id, name: standing.name });
 }

@@ -3,12 +3,13 @@
 
 import { DRIVE_API_PATH } from '@liveworkspace/drive';
 import { under } from '@liveworkspace/platform-kit/worker-http';
-import { handleApp, handlePush } from './app-routes';
+import { handleApp } from './app-routes';
 import type { Env } from './env';
 import { json } from './http';
 import { guardRequest } from '@liveworkspace/api-kit/request-failure';
 import { createApiRouteLabel } from '@liveworkspace/telemetry/error-tokens';
 import { createIndexApi } from './index-api';
+import { mirrorObjectName } from './mirror/team';
 import { handleBrowser, type MirrorApi, type RouteDeps } from './routes';
 
 function splitPath(path: string): string[] | null {
@@ -19,38 +20,36 @@ function splitPath(path: string): string[] | null {
   }
 }
 
-export function routeDeps(env: Env, ctx: ExecutionContext): RouteDeps {
+export function routeDeps(env: Env): RouteDeps {
   return {
     // The stub's RPC methods are the object's, each answering a promise of what it returns.
-    mirrors: (personId) =>
-      env.DRIVE_MIRROR.get(env.DRIVE_MIRROR.idFromName(personId)) as unknown as MirrorApi,
+    mirrors: (spaceId) =>
+      env.DRIVE_MIRROR.get(
+        env.DRIVE_MIRROR.idFromName(mirrorObjectName(spaceId)),
+      ) as unknown as MirrorApi,
     index: createIndexApi(env),
     now: () => Date.now(),
-    waitUntil: (promise) => ctx.waitUntil(promise),
   };
 }
 
 // The route words a failure is logged under (`Post.Drive.Open`). An app's doors at /app are Drive's too, so they are
-// named under its path (`Post.Drive.App.People.Adopt`); never an id.
+// named under its path (`Post.Drive.App.People.Leaving`); never an id.
 const routeLabel = createApiRouteLabel(
   new Set(['drive']),
   new Set([
     'config',
-    'connection',
     'team-connection',
     'state',
     'connect',
-    'account-switch',
+    'pause',
     'check',
     'marks',
-    'picker-token',
-    'adopt',
     'open',
     'import',
-    'push',
     'app',
     'changes',
     'people',
+    'leaving',
   ]),
 );
 const routeOf = (request: Request): string => {
@@ -75,7 +74,6 @@ async function route(request: Request, env: Env, deps: RouteDeps): Promise<Respo
   if (under(url.pathname, DRIVE_API_PATH)) {
     const segments = splitPath(url.pathname.slice(DRIVE_API_PATH.length));
     if (!segments || segments.length !== 1) return new Response('Not found', { status: 404 });
-    if (segments[0] === 'push') return handlePush(request, env, deps);
     return handleBrowser(request, env, segments[0]!, deps);
   }
   if (under(url.pathname, '/app')) {

@@ -712,9 +712,6 @@ The pages, their layout and their states are in [site.md](../site.md); the share
 | `packages/settings-ui/src/connections/`                          | an item's Connections list and dialog (`@liveworkspace/settings-ui/connections`; `packages/settings-ui/src/webhooks/` keeps the old names as aliases), reached from inside Automations (liveworkspace/docs/specs/004-index/blueprints/webhooks.md)                       |
 | `packages/settings-ui/src/bind.ts`                               |                                                                                                                                                                                                                                                                          |
 | `packages/settings-ui/src/catalogue-model.tsx`                   | One app's settings as plain data (its derived catalogue, @liveworkspace/settings/catalogues/<app>, and its stored scopes) as the Settings view's model, so the Settings pa…                                                                                              |
-| `packages/settings-ui/src/cloud-sync/GoogleDriveRow.tsx`         | Google Drive's row in Settings > Account > Cloud Sync (liveworkspace/docs/specs/005-drive/drive.md "Connecting")                                                                                                                                                         |
-| `packages/settings-ui/src/cloud-sync/cloud-sync-copy.ts`         | The Google Drive row's words in Settings > Account > Cloud Sync (liveworkspace/docs/specs/005-drive/drive.md "Connecting": the statuses, the problem lines, layout stability)                                                                                            |
-| `packages/settings-ui/src/cloud-sync/cloud-sync-host.tsx`        | Settings > Account > Cloud Sync (liveworkspace/docs/specs/005-drive/drive.md "Connecting"): a catalogue of cloud providers, one row each, Google Drive the first                                                                                                         |
 | `packages/settings-ui/src/common-model.ts`                       | The panel's common settings (liveworkspace/docs/specs/010-site/site.md "Settings"): every editor setting two or more apps have, once, each row naming the apps that have it                                                                                              |
 | `packages/settings-ui/src/device-store.ts`                       | A guest's settings for the Settings panel (liveworkspace/docs/specs/010-site/site.md "Settings", "A guest"): the copy the app's editor keeps in this browser on the app's own address, re…                                                                               |
 | `packages/settings-ui/src/fold-account.ts`                       | The account's categories show once: an app's own account rows join them, each section once, marked with the app's logo; one the account lacks becomes a top-level category with its tile                                                                                 |
@@ -849,7 +846,6 @@ in both environments to the sitemap's pages but the build's `--skip` (`/communit
 | `HANDOFF_PARAM`                 | `'handoff'`                                                     | `accounts.ts`               |
 | `APP_COPY`                      | `(object or list, see file)`                                    | `apps.ts`                   |
 | `TOGETHER`                      | `(object or list, see file)`                                    | `together.ts`               |
-| `DRIVE_SETTINGS_PARAM`          | `'profile'`                                                     | `client.ts`                 |
 | `SIGNED_IN_HINTS`               | `(object or list, see file)`                                    | `app-session.ts`            |
 | `LAST_APP_KEY`                  | `'liveworkspace:explorer-app'`                                  | `host.ts`                   |
 | `SETTINGS_PARAM`                | `'settings'`                                                    | `host.ts`                   |
@@ -914,16 +910,6 @@ in both environments to the sitemap's pages but the build's `--skip` (`/communit
 | `SETTINGS_CARD`                 | `'rounded-xl border border-slate-200 bg-white dark:border-sla…` | `SettingsGroup.tsx`         |
 | `SETTINGS_CARD_SLOT`            | `'border-t border-slate-100 first:rounded-t-xl first:border-t…` | `SettingsGroup.tsx`         |
 | `SETTINGS_ROW_BUTTON`           | `'shrink-0 cursor-pointer rounded-lg border border-slate-200 …` | `SettingsRowShell.tsx`      |
-| `DRIVE_ROW_REFRESH_MS`          | `5_000`                                                         | `GoogleDriveRow.tsx`        |
-| `DRIVE_NOT_SYNCED_YET`          | `'Not synced yet'`                                              | `cloud-sync-copy.ts`        |
-| `DRIVE_CONNECT_FAILED`          | `'Couldn’t reach Google. Check your connection and try again.'` | `cloud-sync-copy.ts`        |
-| `DRIVE_CONNECT_CANCELLED`       | `'Connection cancelled. Connect whenever you’re ready.'`        | `cloud-sync-copy.ts`        |
-| `DRIVE_OFFLINE`                 | `'Can’t reach Google Drive. Trying again automatically.'`       | `cloud-sync-copy.ts`        |
-| `DRIVE_NEEDS_RECONNECT`         | `'Google Drive needs reconnecting. Your files are safe.'`       | `cloud-sync-copy.ts`        |
-| `DRIVE_NOTICE_TEXT`             | `'Moved to a Drive folder liveworkspace can’t see.'`            | `cloud-sync-copy.ts`        |
-| `DRIVE_NOT_CONNECTED_TEXT`      | `'Your work from every app, copied to your Google Drive in ma…` | `cloud-sync-copy.ts`        |
-| `DRIVE_SINCE_STEPS_MS`          | `[DRIVE_JUST_NOW_MS, DRIVE_UNDER_A_MINUTE_MS] as const`         | `cloud-sync-copy.ts`        |
-| `CLOUD_SYNC_PROVIDERS`          | `(object or list, see file)`                                    | `cloud-sync-host.tsx`       |
 | `COMMON_GROUP`                  | `'common'`                                                      | `common-model.ts`           |
 | `SETTINGS_DIALOG_SIZE`          | `'3xl' as const`                                                | `frame.ts`                  |
 | `SETTINGS_DIALOG_CLASS`         | `'max-h-[calc(100%-2rem)] sm:h-[min(44rem,calc(100%-6rem))] s…` | `frame.ts`                  |
@@ -1034,7 +1020,6 @@ every test green. `vitest.setup.test.tsx` is the deterministic guard on that wir
 - `liveworkspace/apps/site/package-reach-guard.test.ts`
 - `liveworkspace/apps/site/lib/stylesheet-scan.ts`
 - `liveworkspace/apps/site/components/LazyPageError.test.tsx`
-- `liveworkspace/apps/site/components/drive/drive-switch-dialog.test.tsx`
 - `liveworkspace/apps/site/components/kits/kit-words.test.ts`
 - `liveworkspace/apps/site/components/kits/kits-page.test.tsx`
 - `liveworkspace/apps/site/components/settings/site-settings-dialog.test.tsx`
@@ -1106,8 +1091,6 @@ every test green. `vitest.setup.test.tsx` is the deterministic guard on that wir
 - `packages/settings-ui/src/connections/connections.test.tsx`
 - `packages/settings-ui/src/bind.test.ts`
 - `packages/settings-ui/src/catalogue-model.test.tsx`
-- `packages/settings-ui/src/cloud-sync/GoogleDriveRow.test.tsx`
-- `packages/settings-ui/src/cloud-sync/cloud-sync-copy.test.ts`
 - `packages/settings-ui/src/device-store.test.ts`
 - `packages/settings-ui/src/app-marks.test.tsx`
 - `packages/settings-ui/src/merge-categories.test.tsx`

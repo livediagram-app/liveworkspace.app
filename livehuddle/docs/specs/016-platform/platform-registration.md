@@ -56,8 +56,7 @@ In the order the build makes them (code locations as on `main` today):
    (`DRIVE_KEY_LIVEHUDDLE`, `APP_ORIGIN_LIVEHUDDLE`) and `wrangler.toml` (the origins and livehuddle's API in
    `INDEX_AUDIENCES`). The api's internal door answers the file (`handlers.export`, `format: 'file'`) and the import
    (`handlers.import`), keyed by its `DRIVE_KEY` secret (**owner only**, the service's `DRIVE_KEY_LIVEHUDDLE`). The
-   editor's Explorer marks and Settings' Cloud Sync row come from `@liveworkspace/explorer` and
-   `@liveworkspace/settings-ui`, shown to an account only.
+   Explorer's marks and each space's card come from `@liveworkspace/explorer`, shown to an account only.
 9. **Community.** `packages/community/src` (`COMMUNITY_APPS`, `COMMUNITY_APP_CATEGORIES.livehuddle.app`), the
    Community Worker's `liveworkspace/apps/community/src/env.ts` and `appKey` (`COMMUNITY_KEY_LIVEHUDDLE`, **owner only**), the Share dialog's words
    in `packages/community-ui`, and `communityPath` in `packages/sites`' `AppItems`. In livehuddle, the api's

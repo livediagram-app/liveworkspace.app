@@ -132,7 +132,7 @@ export function auditSentence(event: TeamAuditEvent, teamId: string): AuditSente
       return { who, action: 'added the connection', target: detail.host ?? title };
     case 'webhook_removed':
       return { who, action: 'removed the connection', target: detail.host ?? title };
-    // The team's Google Drive mirror (005-drive/drive.md "A team's mirror"): the row's title is the folder's name.
+    // The space's Google Drive sync (005-drive/drive.md "Audit"): the row's title is the folder's name.
     case 'drive_connected':
       return {
         who,
@@ -142,7 +142,14 @@ export function auditSentence(event: TeamAuditEvent, teamId: string): AuditSente
     case 'drive_disconnected':
       return { who, action: 'disconnected Google Drive from', target: detail.folder ?? title };
     case 'drive_folder_changed':
-      return { who, action: 'renamed the team’s Drive folder to', target: detail.folder ?? title };
+      return { who, action: 'renamed the Google Drive folder to', target: detail.folder ?? title };
+    case 'drive_paused':
+      return { who, action: 'paused Google Drive sync to', target: detail.folder ?? title };
+    case 'drive_resumed':
+      return { who, action: 'resumed Google Drive sync to', target: detail.folder ?? title };
+    // It stopped because of what they did: they left, were removed, or closed their account.
+    case 'drive_stopped':
+      return { who, action: 'ended Google Drive sync to', target: detail.folder ?? title };
   }
 }
 
@@ -297,13 +304,23 @@ export function auditDetail(event: TeamAuditEvent): string | null {
       return isWebhookKind(detail.kind) ? WEBHOOK_KIND_WORDS[detail.kind] : null;
     case 'drive_connected':
     case 'drive_disconnected':
+    case 'drive_paused':
+    case 'drive_resumed':
       return 'Google Drive';
+    case 'drive_stopped':
+      return DRIVE_STOPPED_WORDS[detail.reason ?? ''] ?? 'Google Drive';
     case 'drive_folder_changed':
       return detail.from ? `Was ${detail.from}` : null;
     default:
       return null;
   }
 }
+
+// Why a space's Google Drive sync stopped by itself.
+const DRIVE_STOPPED_WORDS: Record<string, string> = {
+  left: 'The person who connected it left the space',
+  closed: 'The person who connected it closed their account',
+};
 
 // What a billing change was, as the subscription service tells it (subscription.md "Organisations").
 const BILLING_WORDS: Record<string, string> = {
@@ -363,6 +380,9 @@ export function auditPill(type: TeamAuditEventType): AuditPill {
     case 'drive_connected':
     case 'drive_disconnected':
     case 'drive_folder_changed':
+    case 'drive_paused':
+    case 'drive_resumed':
+    case 'drive_stopped':
       return 'Connections';
     case 'moved':
     case 'trashed':
@@ -386,6 +406,9 @@ export function auditGroups(items: string): readonly AuditGroup[] {
         'drive_connected',
         'drive_disconnected',
         'drive_folder_changed',
+        'drive_paused',
+        'drive_resumed',
+        'drive_stopped',
       ],
     },
   ];

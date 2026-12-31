@@ -1,6 +1,7 @@
 // `/api/account/organisations/…` on both doors (liveworkspace/docs/specs/003-accounts/organisations.md "The API"): the
 // session's on liveworkspace.app and an app's bearer, as the team routes are.
 
+import { leavingSteps, stopBeforeLeaving } from '../teams/leaving.ts';
 import { setDomains } from './domains.ts';
 import { sendTeamInviteEmail } from '../email.ts';
 import { signupAppOf } from '../lifecycle.ts';
@@ -109,7 +110,16 @@ export async function organisationRoutes(
       return answer(await addOrganisationAdmin(db, actor, id, (await readBody(request)).userId));
     }
     if (subId && !action && method === 'DELETE') {
-      return answer(await removeOrganisationAdmin(db, actor, id, subId));
+      return answer(
+        await removeOrganisationAdmin(
+          db,
+          actor,
+          id,
+          subId,
+          Date.now(),
+          stopBeforeLeaving(leavingSteps(env)),
+        ),
+      );
     }
     return null;
   }

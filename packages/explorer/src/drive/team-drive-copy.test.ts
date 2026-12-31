@@ -1,16 +1,22 @@
-// A team's Google Drive card's words (liveworkspace/docs/specs/005-drive/drive.md "The team's card"): every phase's
+// A team's Google Drive card's words (liveworkspace/docs/specs/005-drive/drive.md "The space's card"): every phase's
 // status and problem line, who connected it, why it paused, when it reads again, and a refusal's words.
 import { describe, expect, it } from 'vitest';
 import {
   canReconnect,
   connectedByText,
+  memberDriveText,
   pausedText,
+  sharingDriveText,
   teamDriveBusy,
   teamDriveCopy,
+  teamDriveSeen,
   teamDriveError,
   teamDriveNeedsPro,
+  teamDriveRowOf,
   teamDriveSince,
   teamDriveStatusOptions,
+  whoseDrive,
+  TEAM_DRIVE_ADMIN_PAUSED,
   TEAM_DRIVE_CANCELLED,
   TEAM_DRIVE_FAILED,
   TEAM_DRIVE_NEEDS_PRO,
@@ -55,7 +61,8 @@ describe('teamDriveCopy', () => {
     expect(text({ kind: 'checking' }, { ...idle, returned: true })[1]).toBe('Connecting…');
     expect(text({ kind: 'not_connected' }, { ...idle, returned: true })[1]).toBe('Connecting…');
     expect(text({ kind: 'not_connected' }, { ...idle, connecting: true })[1]).toBe('Connecting…');
-    expect(text({ kind: 'unreachable' })).toEqual(['not-connected', 'Offline', TEAM_DRIVE_OFFLINE]);
+    // The card says so in its body, with Try Again: no line under it.
+    expect(text({ kind: 'unreachable' })).toEqual(['not-connected', 'Offline', null]);
     expect(text({ kind: 'not_connected' }, { ...idle, cancelled: true })[2]).toBe(
       TEAM_DRIVE_CANCELLED,
     );
@@ -113,6 +120,64 @@ describe('teamDriveCopy', () => {
   });
 });
 
+// drive.md "Pausing": nothing is wrong, so it is said calmly, with no warning.
+describe('paused by an admin', () => {
+  const paused = row({ reason: 'admin' });
+
+  it('is the paused phase, calm, never a reconnect, and reads nothing more', () => {
+    const copy = teamDriveCopy(paused, idle, NOW);
+    expect(copy.phase).toBe('paused');
+    expect(copy.status).toEqual({ text: 'Paused', warn: false });
+    expect(copy.problem).toEqual({ text: TEAM_DRIVE_ADMIN_PAUSED, failed: false, calm: true });
+    expect(teamDriveNeedsPro(paused)).toBe(false);
+    expect(teamDriveBusy(row({ reason: 'admin', lastSyncedAt: null }), idle)).toBe(false);
+    expect(
+      canReconnect({ ...C, reason: 'admin', connectedBy: { id: 'u', name: 'Me', you: true } }),
+    ).toBe(false);
+  });
+});
+
+describe('the service’s answer', () => {
+  it('keeps an admin’s, with why the last sync stopped', () => {
+    expect(teamDriveRowOf(C)).toEqual({ kind: 'connected', connection: C });
+    expect(teamDriveRowOf({ connected: false, included: true })).toEqual({
+      kind: 'not_connected',
+      included: true,
+    });
+    expect(teamDriveRowOf({ connected: false, included: true, stopped: 'left' })).toEqual({
+      kind: 'not_connected',
+      included: true,
+      stopped: 'left',
+    });
+  });
+
+  it('keeps a member’s as theirs, and none where there is no sync', () => {
+    const member = {
+      view: 'member',
+      connected: true,
+      paused: false,
+      connectedBy: { name: 'Ann', you: false },
+    } as const;
+    expect(teamDriveRowOf(member)).toEqual({ kind: 'member', connection: member });
+    expect(teamDriveRowOf({ view: 'member', connected: false })).toEqual({
+      kind: 'member',
+      connection: null,
+    });
+    expect(memberDriveText(member)).toBe(
+      'Files in this space are copied to \u2068Ann\u2069’s Google Drive.',
+    );
+    expect(memberDriveText({ ...member, paused: true })).toMatch(/Syncing is paused for now\.$/);
+  });
+
+  it('says whose Drive, by name, yours, or nobody’s it can name', () => {
+    expect(whoseDrive({ name: 'Ann', you: true })).toBe('your Google Drive');
+    expect(whoseDrive({ name: '', you: false })).toBe('another person’s Google Drive');
+    expect(sharingDriveText({ name: 'Me', you: true })).toBe(
+      'Google Drive sync is on: everything in My Work, what they add included, is copied to your Google Drive.',
+    );
+  });
+});
+
 describe('who and why', () => {
   it('names who connected it, isolated, or you', () => {
     expect(connectedByText(C)).toBe('Connected by \u2068Ann\u2069');
@@ -128,7 +193,7 @@ describe('who and why', () => {
     const left = { ...C, status: 'needs_reconnect' as const, reason: 'admin_left' as const };
     expect(pausedText(left)).toContain('\u2068Ann\u2069 is no longer an admin');
     expect(pausedText({ ...left, connectedBy: { id: 'u', name: 'Me', you: true } })).toBe(
-      'Syncing is paused. You’re no longer an admin of this team.',
+      'Syncing is paused. You’re no longer an admin of this space.',
     );
     const revoked = { ...left, reason: 'revoked' as const };
     expect(pausedText(revoked)).toContain('needs reconnecting by \u2068Ann\u2069');
@@ -169,5 +234,21 @@ describe('when it reads again, and its widths', () => {
     for (const e of ['offline', 'google_failed', 'team_unavailable'] as const)
       expect(teamDriveError(e)).toBe(TEAM_DRIVE_OFFLINE);
     expect(teamDriveError('failed')).toBe(TEAM_DRIVE_FAILED);
+  });
+});
+
+describe('teamDriveSeen', () => {
+  it('changes with what the pill shows, and is nothing while the row isn’t known', () => {
+    expect(teamDriveSeen({ kind: 'checking' })).toBeNull();
+    expect(teamDriveSeen({ kind: 'unreachable' })).toBeNull();
+    expect(teamDriveSeen({ kind: 'off' })).toBeNull();
+    expect(teamDriveSeen({ kind: 'not_connected' })).toBe('none');
+    expect(teamDriveSeen(row())).not.toBe(teamDriveSeen(row({ reason: 'admin' })));
+    expect(teamDriveSeen(row())).toBe(teamDriveSeen(row({ lastSyncedAt: 1, syncing: true })));
+    const member = { view: 'member', connected: true, connectedBy: { name: 'Ann', you: false } };
+    expect(
+      teamDriveSeen({ kind: 'member', connection: { ...member, paused: false } as never }),
+    ).not.toBe(teamDriveSeen({ kind: 'member', connection: { ...member, paused: true } as never }));
+    expect(teamDriveSeen({ kind: 'member', connection: null })).toBe('none');
   });
 });

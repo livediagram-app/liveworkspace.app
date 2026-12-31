@@ -353,6 +353,16 @@ export const SUPPORT_ARTICLE_ICONS: Record<string, ReactNode> = {
       <path d="M8 12h8M14 10l2 2-2 2M10 16l-2-2 2-2" />
     </Glyph>
   ),
+  // A branch off a line of commits with a padlock at its end: kept in a repository, changed by pull request.
+  'diagrams-in-github': (
+    <Glyph>
+      <circle cx="6" cy="5" r="2" />
+      <circle cx="6" cy="19" r="2" />
+      <path d="M6 7v10M6 12h5a3 3 0 0 0 3-3V8" />
+      <rect x="12" y="14" width="9" height="7" rx="1.5" />
+      <path d="M14 14v-1.5a2.5 2.5 0 0 1 5 0V14" />
+    </Glyph>
+  ),
   // A bin with an arrow rising out of it: the way back. The plain bin is
   // `deleting-your-data`.
   trash: (

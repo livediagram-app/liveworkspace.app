@@ -91,9 +91,10 @@ type BuiltQuery = { sql: string; args: unknown[] };
 const IN_JSON = 'IN (SELECT value FROM json_each(?))';
 
 /** `scopes` with each space's Archive beside it (blueprints/archive.md "Lists"): Search and the Trash read it wherever
- *  they read the space's items; no other list ever does. */
+ *  they read the space's items; no other list ever does, nor a space's Drive sync, which reads the space's own scope
+ *  alone. */
 const withArchived = (person: Person, scopes: readonly string[]): string[] =>
-  withArchives(person.id, scopes);
+  person.driveSpace ? [...scopes] : withArchives(person.id, scopes);
 const DAY_MS = 86_400_000;
 
 /**

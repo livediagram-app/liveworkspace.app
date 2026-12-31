@@ -1,13 +1,14 @@
 'use client';
 
-// The quiet banner while Google refuses the stored grant (liveworkspace/docs/specs/005-drive/drive.md "Tokens"), from its own
-// chunk: it shows only after a Drive read says so.
+// The quiet notice while Google refuses a grant the person gave (liveworkspace/docs/specs/005-drive/drive.md "Tokens"),
+// from its own chunk: it shows only after a Drive read says so, and only to the one who can reconnect it.
 import { useState } from 'react';
 import { ToastCard, ToastNotice } from '@liveworkspace/ui/toast';
-import { driveConnectUrl, withCloudSyncOpen } from '@liveworkspace/drive/client';
 import { useBrowserValue } from '../ui/useChanged';
+import { useExplorer } from '../explorer/context';
+import { driveCardView } from './drive-card-view';
 
-// Closed for this browser tab's session: the connection still needs reconnecting, and Cloud Sync still says so.
+// Closed for this browser tab's session: the sync still needs reconnecting, and the space's card still says so.
 const DISMISS_KEY = 'liveworkspace:drive-reconnect-banner-dismissed';
 
 function readDismissed(): boolean {
@@ -18,16 +19,10 @@ function readDismissed(): boolean {
   }
 }
 
-/** The quiet banner while Google refuses the stored grant (liveworkspace/docs/specs/005-drive/drive.md "Tokens"): bottom-left,
- *  dismissible for the session. Nothing is deleted meanwhile. */
-export function DriveReconnectBanner({
-  workspaceOrigin,
-  settingsParam = 'profile',
-}: {
-  workspaceOrigin: string;
-  // How this page's Settings deep link names Account > Profile, to come back with Cloud Sync open.
-  settingsParam?: string;
-}) {
+/** The notice in the toast stack, bottom centre, where every toast sits (toasts.md "One place for everything that pops
+ *  up"), dismissible for the session. Reconnect opens the space's Google Drive card. Nothing is deleted meanwhile. */
+export function DriveReconnectBanner({ space }: { space: string }) {
+  const { navigate, viewerId } = useExplorer();
   // Read after the first paint, so a prerendered page and the browser agree.
   const stored = useBrowserValue(readDismissed, true);
   const [closed, setDismissed] = useState(false);
@@ -40,8 +35,6 @@ export function DriveReconnectBanner({
     }
     setDismissed(true);
   };
-  // A notice in the toast stack, bottom centre, where every toast sits (toasts.md "One place for everything that pops
-  // up"), not a card of its own in the corner.
   return (
     <ToastNotice hold={false}>
       <ToastCard
@@ -51,11 +44,7 @@ export function DriveReconnectBanner({
         actions={[
           {
             label: 'Reconnect',
-            // Drawn only after the first paint (dismissed until then), so the page's own address is known here.
-            href: driveConnectUrl(
-              workspaceOrigin,
-              withCloudSyncOpen(window.location.href, settingsParam),
-            ),
+            onSelect: () => navigate(driveCardView(space, viewerId)),
             primary: true,
           },
         ]}

@@ -1,7 +1,8 @@
-// A person's mirror state in their Durable Object's SQLite (liveworkspace/docs/specs/005-drive/drive.md "The service"):
-// `drive_connection`, one row (the sealed refresh token, the root, the page token, status, the Google account, a
-// pending switch, the push channel, back-off, pass progress, the plan's pause), and `drive_items`, one row per mirrored item and folder
-// (DriveRow, plus the item's updatedAt last seen, for the Explorer's marks). `drive_failures` holds the items whose
+// A space's sync in its Durable Object's SQLite (liveworkspace/docs/specs/005-drive/drive.md "The service"):
+// `drive_connection`, one row (the sealed refresh token, the folder, the page token, status, the Google account,
+// back-off, pass progress), `drive_team`, one row (the space, who connected it, the folder's chosen name, why it
+// paused), `drive_stopped`, one row while there is no connection (why the last one ended), and `drive_items`, one row
+// per mirrored item and folder (DriveRow, plus the item's updatedAt last seen, for the Explorer's marks). `drive_failures` holds the items whose
 // last write failed. `drive_picture` and `drive_picture_state` keep the last picture read from the index, so most
 // passes read only what changed (picture.ts); `drive_picture_read` and `drive_picture_next` hold a whole read that
 // spans passes, its lists' cursors and the pages read so far; `drive_picture_rechecks` the items the index's signal
@@ -9,21 +10,26 @@
 // tests run it on node:sqlite.
 //
 // A store that never held anything gets no schema from a read: reads check for the schema first, so a signal or a
-// marks request for someone not connected writes nothing.
+// marks request for a space not connected writes nothing.
+//
+// The columns of the sync before it belonged to spaces (a switch of Google account, a push channel, the Picker, notices,
+// a pause) hold something only on an object made then: `takeLeftovers` and `earlierPlanPause` are all that read them
+// (move.ts). New objects still have most of them, for a rollback (store-schema.ts).
 
 import {
   isAppName,
   type Backoff,
-  type DrivePauseReason,
   type DriveRow,
   type DriveRowKind,
   type DriveStatus,
+  type DriveStoppedReason,
   type DriveTeamPauseReason,
   type MirrorFolder,
   type MirrorItem,
   type MirrorTrashed,
 } from '@liveworkspace/drive';
 import { PICTURE_LISTS, type Picture, type PictureList } from '../index-api';
+import { SCHEMA } from './store-schema';
 
 export interface SqlCursor {
   toArray(): Record<string, unknown>[];
@@ -34,7 +40,8 @@ export interface Sql {
 }
 
 export type Connection = {
-  personId: string;
+  // `team:<spaceId>`, or the account's id until a My Work sync is moved (move.ts).
+  key: string;
   sealedRefresh: string;
   googleAccount: string;
   connectedAt: number;
@@ -42,13 +49,6 @@ export type Connection = {
   rootId: string | null;
   rootName: string | null;
   pageToken: string | null;
-  pendingSealed: string | null;
-  pendingAccount: string | null;
-  pendingUntil: number | null;
-  channelId: string | null;
-  channelResource: string | null;
-  channelExpiresAt: number | null;
-  channelFailedAt: number | null;
   backoff: Backoff;
   // When the last pass ended (whatever its outcome), and the last that finished without an error.
   lastPassAt: number | null;
@@ -57,124 +57,19 @@ export type Connection = {
   progress: { done: number; total: number } | null;
   // The next pass writes every changed item now (Check now).
   flushNext: boolean;
-  pickerWindowStart: number | null;
-  pickerCount: number;
-  // A person's mirror paused because My Work is on Free (plan.ts); a team's reason is its drive_team row's.
-  pausedReason: DrivePauseReason | null;
 };
 
 export type StoredRow = DriveRow & { seenUpdatedAt: number | null };
 
-/** A team's mirror (drive.md "A team's mirror"): the team, the admin who connected it and their name then, the
- *  folder's chosen name, and why it paused. A person's object has none. */
-export type TeamConnection = {
+/** What of a sync is the space's: the space, the admin who connected it and their name then, the folder's chosen name,
+ *  and why it paused. */
+export type SpaceConnection = {
   teamId: string;
   connectedBy: string;
   connectedByName: string;
   folderName: string;
   pausedReason: DriveTeamPauseReason | null;
 };
-
-const SCHEMA = `
-CREATE TABLE IF NOT EXISTS drive_connection (
-  id INTEGER PRIMARY KEY CHECK (id = 1),
-  person_id TEXT NOT NULL,
-  sealed_refresh TEXT NOT NULL,
-  google_account TEXT NOT NULL,
-  connected_at INTEGER NOT NULL,
-  status TEXT NOT NULL,
-  root_id TEXT,
-  root_name TEXT,
-  page_token TEXT,
-  pending_sealed TEXT,
-  pending_account TEXT,
-  pending_until INTEGER,
-  channel_id TEXT,
-  channel_resource TEXT,
-  channel_expires_at INTEGER,
-  channel_failed_at INTEGER,
-  backoff_level INTEGER NOT NULL DEFAULT 0,
-  backoff_error_at INTEGER,
-  last_pass_at INTEGER,
-  last_synced_at INTEGER,
-  syncing INTEGER NOT NULL DEFAULT 0,
-  progress_done INTEGER,
-  progress_total INTEGER,
-  flush_next INTEGER NOT NULL DEFAULT 0,
-  picker_window_start INTEGER,
-  picker_count INTEGER NOT NULL DEFAULT 0,
-  paused_reason TEXT
-);
-CREATE TABLE IF NOT EXISTS drive_items (
-  kind TEXT NOT NULL,
-  id TEXT NOT NULL,
-  app TEXT,
-  drive_file_id TEXT NOT NULL UNIQUE,
-  name TEXT NOT NULL,
-  parent_id TEXT,
-  trashed INTEGER NOT NULL,
-  md5 TEXT,
-  head_revision_id TEXT,
-  local_name TEXT NOT NULL,
-  mirrored_updated_at INTEGER,
-  content_written_at INTEGER,
-  notice TEXT,
-  notice_parent_id TEXT,
-  seen_updated_at INTEGER,
-  PRIMARY KEY (kind, id)
-);
-CREATE TABLE IF NOT EXISTS drive_failures (
-  id TEXT PRIMARY KEY,
-  at INTEGER NOT NULL
-);
-CREATE TABLE IF NOT EXISTS drive_picture (
-  id TEXT PRIMARY KEY,
-  app TEXT NOT NULL,
-  name TEXT NOT NULL,
-  folder_id TEXT,
-  updated_at INTEGER NOT NULL,
-  created_at INTEGER NOT NULL,
-  trashed_at INTEGER
-);
-CREATE TABLE IF NOT EXISTS drive_picture_state (
-  id INTEGER PRIMARY KEY CHECK (id = 1),
-  read_at INTEGER NOT NULL,
-  full_at INTEGER NOT NULL
-);
-CREATE TABLE IF NOT EXISTS drive_picture_read (
-  id INTEGER PRIMARY KEY CHECK (id = 1),
-  started_at INTEGER NOT NULL,
-  items_cursor TEXT,
-  items_done INTEGER NOT NULL DEFAULT 0,
-  folders_cursor TEXT,
-  folders_done INTEGER NOT NULL DEFAULT 0,
-  trash_cursor TEXT,
-  trash_done INTEGER NOT NULL DEFAULT 0
-);
-CREATE TABLE IF NOT EXISTS drive_picture_next (
-  list TEXT NOT NULL,
-  id TEXT NOT NULL,
-  row TEXT NOT NULL,
-  PRIMARY KEY (list, id)
-);
-CREATE TABLE IF NOT EXISTS drive_picture_rechecks (
-  id TEXT PRIMARY KEY,
-  at INTEGER NOT NULL
-);
-CREATE TABLE IF NOT EXISTS drive_team (
-  id INTEGER PRIMARY KEY CHECK (id = 1),
-  team_id TEXT NOT NULL,
-  connected_by TEXT NOT NULL,
-  connected_by_name TEXT NOT NULL,
-  folder_name TEXT NOT NULL,
-  paused_reason TEXT
-);
-`;
-
-// Columns an object made before them lacks: CREATE TABLE IF NOT EXISTS leaves the table it finds as it is.
-const ADDED_CONNECTION_COLUMNS: readonly (readonly [name: string, type: string])[] = [
-  ['paused_reason', 'TEXT'],
-];
 
 // How many picture rows one statement writes or drops: one bound JSON array, far inside a value's size limit.
 const PICTURE_ROWS_PER_STATEMENT = 500;
@@ -193,7 +88,7 @@ export type PictureRead = {
 
 // Connection fields and their columns; `backoff` and `progress` span two columns each.
 const COLUMNS = {
-  personId: 'person_id',
+  key: 'person_id',
   sealedRefresh: 'sealed_refresh',
   googleAccount: 'google_account',
   connectedAt: 'connected_at',
@@ -201,23 +96,18 @@ const COLUMNS = {
   rootId: 'root_id',
   rootName: 'root_name',
   pageToken: 'page_token',
-  pendingSealed: 'pending_sealed',
-  pendingAccount: 'pending_account',
-  pendingUntil: 'pending_until',
-  channelId: 'channel_id',
-  channelResource: 'channel_resource',
-  channelExpiresAt: 'channel_expires_at',
-  channelFailedAt: 'channel_failed_at',
   lastPassAt: 'last_pass_at',
   lastSyncedAt: 'last_synced_at',
   syncing: 'syncing',
   flushNext: 'flush_next',
-  pickerWindowStart: 'picker_window_start',
-  pickerCount: 'picker_count',
-  pausedReason: 'paused_reason',
 } as const satisfies Partial<Record<keyof Connection, string>>;
 
 type Value = string | number | null;
+
+const PAUSE_REASONS: readonly DriveTeamPauseReason[] = ['admin_left', 'revoked', 'plan', 'admin'];
+
+/** The push channel a My Work sync made before syncs belonged to spaces may still hold. */
+export type Leftovers = { channelId: string | null; channelResource: string | null };
 
 const num = (v: unknown): number | null =>
   typeof v === 'number' ? v : v === null ? null : Number(v);
@@ -227,7 +117,7 @@ function connectionOf(r: Record<string, unknown>): Connection {
   const done = num(r.progress_done);
   const total = num(r.progress_total);
   return {
-    personId: String(r.person_id),
+    key: String(r.person_id),
     sealedRefresh: String(r.sealed_refresh),
     googleAccount: String(r.google_account),
     connectedAt: num(r.connected_at) ?? 0,
@@ -235,22 +125,12 @@ function connectionOf(r: Record<string, unknown>): Connection {
     rootId: str(r.root_id),
     rootName: str(r.root_name),
     pageToken: str(r.page_token),
-    pendingSealed: str(r.pending_sealed),
-    pendingAccount: str(r.pending_account),
-    pendingUntil: num(r.pending_until),
-    channelId: str(r.channel_id),
-    channelResource: str(r.channel_resource),
-    channelExpiresAt: num(r.channel_expires_at),
-    channelFailedAt: num(r.channel_failed_at),
     backoff: { level: num(r.backoff_level) ?? 0, lastErrorAt: num(r.backoff_error_at) },
     lastPassAt: num(r.last_pass_at),
     lastSyncedAt: num(r.last_synced_at),
     syncing: Boolean(num(r.syncing)),
     progress: done !== null && total !== null ? { done, total } : null,
     flushNext: Boolean(num(r.flush_next)),
-    pickerWindowStart: num(r.picker_window_start),
-    pickerCount: num(r.picker_count) ?? 0,
-    pausedReason: r.paused_reason === 'plan' ? 'plan' : null,
   };
 }
 
@@ -269,8 +149,6 @@ function rowOf(r: Record<string, unknown>): StoredRow {
     localName: String(r.local_name),
     mirroredUpdatedAt: num(r.mirrored_updated_at),
     contentWrittenAt: num(r.content_written_at),
-    notice: r.notice === 'unseen_folder' ? 'unseen_folder' : null,
-    noticeParentId: str(r.notice_parent_id),
     seenUpdatedAt: num(r.seen_updated_at),
   };
 }
@@ -289,15 +167,6 @@ export class MirrorStore {
         .map((s) => s.trim())
         .filter(Boolean))
         this.sql.exec(statement);
-      const have = new Set(
-        this.sql
-          .exec('PRAGMA table_info(drive_connection)')
-          .toArray()
-          .map((c) => String(c.name)),
-      );
-      for (const [name, type] of ADDED_CONNECTION_COLUMNS)
-        if (!have.has(name))
-          this.sql.exec(`ALTER TABLE drive_connection ADD COLUMN ${name} ${type}`);
       this.ready = true;
     }
     return this.sql;
@@ -317,8 +186,40 @@ export class MirrorStore {
     return row ? connectionOf(row) : null;
   }
 
+  // Whether the connection's table has a column of the sync before it belonged to spaces.
+  private hasColumn(name: string): boolean {
+    const columns = this.readable()?.exec('PRAGMA table_info(drive_connection)').toArray() ?? [];
+    return columns.some((c) => c.name === name);
+  }
+
+  /** Whether an earlier My Work sync was paused for its plan, which it kept on the connection (move.ts). */
+  earlierPlanPause(): boolean {
+    if (!this.hasColumn('paused_reason')) return false;
+    const row = this.readable()
+      ?.exec('SELECT paused_reason FROM drive_connection WHERE id = 1')
+      .toArray()[0];
+    return row?.paused_reason === 'plan';
+  }
+
+  /** The push channel an earlier My Work sync left (move.ts), once: read, it is gone, and with it the token of a switch
+   *  of Google account nobody answered. Null when there is neither. */
+  takeLeftovers(): Leftovers | null {
+    if (!this.hasColumn('channel_id')) return null;
+    const row = this.readable()
+      ?.exec(
+        'SELECT channel_id, channel_resource, pending_sealed FROM drive_connection WHERE id = 1',
+      )
+      .toArray()[0];
+    if (!row || (row.channel_id === null && row.pending_sealed === null)) return null;
+    this.readable()?.exec(
+      `UPDATE drive_connection SET channel_id = NULL, channel_resource = NULL, channel_expires_at = NULL,
+         pending_sealed = NULL, pending_account = NULL, pending_until = NULL WHERE id = 1`,
+    );
+    return { channelId: str(row.channel_id), channelResource: str(row.channel_resource) };
+  }
+
   createConnection(input: {
-    personId: string;
+    key: string;
     sealedRefresh: string;
     googleAccount: string;
     connectedAt: number;
@@ -326,7 +227,7 @@ export class MirrorStore {
     this.writable().exec(
       `INSERT INTO drive_connection (id, person_id, sealed_refresh, google_account, connected_at, status)
        VALUES (1, ?, ?, ?, ?, 'ok')`,
-      input.personId,
+      input.key,
       input.sealedRefresh,
       input.googleAccount,
       input.connectedAt,
@@ -369,7 +270,7 @@ export class MirrorStore {
     return found ? rowOf(found) : null;
   }
 
-  /** Record a row. A row still naming the same Drive file (a file re-created, a folder adopted) gives way. */
+  /** Record a row. A row still naming the same Drive file (a file re-created) gives way. */
   putRow(row: DriveRow): void {
     const sql = this.writable();
     sql.exec(
@@ -380,13 +281,12 @@ export class MirrorStore {
     );
     sql.exec(
       `INSERT INTO drive_items (kind, id, app, drive_file_id, name, parent_id, trashed, md5, head_revision_id,
-         local_name, mirrored_updated_at, content_written_at, notice, notice_parent_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         local_name, mirrored_updated_at, content_written_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT (kind, id) DO UPDATE SET app = excluded.app, drive_file_id = excluded.drive_file_id,
          name = excluded.name, parent_id = excluded.parent_id, trashed = excluded.trashed, md5 = excluded.md5,
          head_revision_id = excluded.head_revision_id, local_name = excluded.local_name,
-         mirrored_updated_at = excluded.mirrored_updated_at, content_written_at = excluded.content_written_at,
-         notice = excluded.notice, notice_parent_id = excluded.notice_parent_id`,
+         mirrored_updated_at = excluded.mirrored_updated_at, content_written_at = excluded.content_written_at`,
       row.kind,
       row.id,
       row.app,
@@ -399,8 +299,6 @@ export class MirrorStore {
       row.localName,
       row.mirroredUpdatedAt,
       row.contentWrittenAt,
-      row.notice,
-      row.noticeParentId,
     );
   }
 
@@ -559,7 +457,7 @@ export class MirrorStore {
     );
   }
 
-  /** The mirror changed the index itself: the next picture is read whole, afresh (a read in progress is dropped). */
+  /** The kept picture can't be trusted: the next is read whole, afresh (a read in progress is dropped). */
   stalePicture(): void {
     const sql = this.readable();
     if (!sql) return;
@@ -689,7 +587,7 @@ export class MirrorStore {
     this.endPictureRead(sql);
   }
 
-  /** Forget every row (a switch to another Google account): the connection stays. */
+  /** Forget every row (another Google account, a folder gone in Drive): the connection stays. */
   clearRows(): void {
     const sql = this.readable();
     if (!sql) return;
@@ -698,12 +596,7 @@ export class MirrorStore {
     this.forgetPicture(sql);
   }
 
-  /** After the object's storage was deleted outright: the schema is made again on the next write. */
-  forgetSchema(): void {
-    this.ready = false;
-  }
-
-  /** Forget everything: disconnect and account deletion. */
+  /** Forget everything: it was disconnected, or stopped. */
   clearAll(): void {
     const sql = this.readable();
     if (!sql) return;
@@ -712,25 +605,55 @@ export class MirrorStore {
     this.forgetPicture(sql);
     sql.exec('DELETE FROM drive_connection');
     sql.exec('DELETE FROM drive_team');
+    sql.exec('DELETE FROM drive_stopped');
   }
 
-  /** The team this object mirrors, if it is a team's and connected. */
-  team(): TeamConnection | null {
+  /** Why the last connection ended, when someone left rather than anyone disconnecting it, until the next. */
+  stopped(): DriveStoppedReason | null {
+    const row = this.readable()?.exec('SELECT reason FROM drive_stopped WHERE id = 1').toArray()[0];
+    return row?.reason === 'left' || row?.reason === 'closed' ? row.reason : null;
+  }
+
+  /** Kept when a sync ends by itself: why, and for a person's leaving which one (`leaving`, accounts' id for it, never who)
+   *  and the folder's name, for an answer that was lost. Null forgets it. */
+  setStopped(
+    stopped: { reason: DriveStoppedReason; leaving: string | null; folderName: string } | null,
+  ): void {
+    if (stopped === null) this.readable()?.exec('DELETE FROM drive_stopped');
+    else
+      this.writable().exec(
+        `INSERT INTO drive_stopped (id, reason, leaving, folder_name) VALUES (1, ?, ?, ?)
+         ON CONFLICT (id) DO UPDATE SET reason = excluded.reason, leaving = excluded.leaving,
+           folder_name = excluded.folder_name`,
+        stopped.reason,
+        stopped.leaving,
+        stopped.folderName,
+      );
+  }
+
+  /** The folder's name of the sync that `leaving` stopped, while nothing has been connected since; else null. */
+  stoppedBy(leaving: string): string | null {
+    const row = this.readable()
+      ?.exec('SELECT folder_name FROM drive_stopped WHERE id = 1 AND leaving = ?', leaving)
+      .toArray()[0];
+    return str(row?.folder_name);
+  }
+
+  /** The space's side of the connection, while there is one. */
+  team(): SpaceConnection | null {
     const row = this.readable()?.exec('SELECT * FROM drive_team WHERE id = 1').toArray()[0];
     if (!row) return null;
-    const reason = str(row.paused_reason);
     return {
       teamId: String(row.team_id),
       connectedBy: String(row.connected_by),
       connectedByName: String(row.connected_by_name),
       folderName: String(row.folder_name),
-      pausedReason:
-        reason === 'admin_left' || reason === 'revoked' || reason === 'plan' ? reason : null,
+      pausedReason: PAUSE_REASONS.find((reason) => reason === row.paused_reason) ?? null,
     };
   }
 
-  /** Who connected the team's mirror, and its folder's name; a reconnect writes it again, unpaused. */
-  setTeam(team: Omit<TeamConnection, 'pausedReason'>): void {
+  /** Who connected it, and its folder's name; a reconnect writes it again, unpaused. */
+  setTeam(team: Omit<SpaceConnection, 'pausedReason'>): void {
     this.writable().exec(
       `INSERT INTO drive_team (id, team_id, connected_by, connected_by_name, folder_name, paused_reason)
        VALUES (1, ?, ?, ?, ?, NULL)
@@ -743,9 +666,15 @@ export class MirrorStore {
     );
   }
 
-  updateTeam(patch: { folderName?: string; pausedReason?: DriveTeamPauseReason | null }): void {
+  updateTeam(patch: {
+    connectedByName?: string;
+    folderName?: string;
+    pausedReason?: DriveTeamPauseReason | null;
+  }): void {
     const sql = this.readable();
     if (!sql) return;
+    if (patch.connectedByName !== undefined)
+      sql.exec('UPDATE drive_team SET connected_by_name = ? WHERE id = 1', patch.connectedByName);
     if (patch.folderName !== undefined)
       sql.exec('UPDATE drive_team SET folder_name = ? WHERE id = 1', patch.folderName);
     if (patch.pausedReason !== undefined)

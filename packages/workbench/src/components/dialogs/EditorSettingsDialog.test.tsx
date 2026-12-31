@@ -9,7 +9,6 @@ import type { AccountHost, SettingsCategory } from '@liveworkspace/settings-ui';
 // and the footer.
 
 const panel = vi.hoisted(() => ({ props: null as Record<string, unknown> | null }));
-const cloud = vi.hoisted(() => ({ hostsMade: 0 }));
 vi.mock('@liveworkspace/settings-ui', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@liveworkspace/settings-ui')>()),
   SettingsPanel: (props: Record<string, unknown>) => {
@@ -23,7 +22,6 @@ vi.mock('@liveworkspace/settings-ui', async (importOriginal) => ({
       </div>
     );
   },
-  useCloudSync: (host: unknown) => (host ? { connected: false } : null),
 }));
 const auth = vi.hoisted(() => ({
   user: null as null | Record<string, string | undefined>,
@@ -47,10 +45,6 @@ const binding = {
   kit: {} as never,
   request: vi.fn() as never,
   accountPanels: { renderTokens: () => 'tokens' },
-  cloudSyncHost: () => {
-    cloud.hostsMade += 1;
-    return {} as never;
-  },
   renderLogo: () => null,
   model: vi.fn(
     (
@@ -98,7 +92,6 @@ afterEach(() => {
   cleanup();
   panel.props = null;
   auth.user = null;
-  cloud.hostsMade = 0;
   __resetPreferencesKeptLocally();
 });
 
@@ -118,14 +111,12 @@ describe('EditorSettingsDialog This app or All', () => {
     expect(account().identity).toBeNull();
     expect(account().profile).toBeUndefined();
     expect(account().renderTokens).toBeUndefined();
-    expect(account().cloudSync).toBeNull();
-    expect(cloud.hostsMade).toBe(0);
     expect(
       screen.getByText(/Settings are kept in this browser and apply to every document/),
     ).toBeTruthy();
   });
 
-  it('offers a signed-in account All, its profile, panels and Cloud Sync', () => {
+  it('offers a signed-in account All, its profile and panels', () => {
     auth.user = { fullName: 'Ada Lovelace', email: 'ada@example.com', createdAt: '2026-01-01' };
     open({ accountId: 'user_1' });
     expect(offered()).toBe(true);
@@ -137,7 +128,6 @@ describe('EditorSettingsDialog This app or All', () => {
     });
     expect(account().profile).toBeDefined();
     expect(account().renderTokens).toBeDefined();
-    expect(account().cloudSync).not.toBeNull();
     // No Phone host of its own: the panel adds its Phone section beside API Tokens (EditorSettingsDialog.phone.test).
     expect(account().phone).toBeUndefined();
     expect(account().emails).toBe(true);

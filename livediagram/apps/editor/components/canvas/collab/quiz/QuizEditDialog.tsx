@@ -1,5 +1,6 @@
 'use client';
 
+import { useSettle } from '@liveworkspace/workbench/hooks/ui/useSettle';
 import { useId, useState } from 'react';
 import { Button, CloseIcon, Select } from '@livediagram/ui';
 import {
@@ -73,6 +74,19 @@ export function QuizEditDialog({
     onSave({ question, options: compact.options, correct: compact.correct, seconds });
     onClose();
   };
+  useSettle(() => {
+    const drafted = JSON.stringify([question, rows, correct, seconds]);
+    const opened = [
+      element.label ?? '',
+      seedRows(element),
+      element.quizCorrect ?? 0,
+      clampQuizSeconds(element.quizSeconds),
+    ];
+    if (drafted === JSON.stringify(opened)) return undefined;
+    if (!canSave) return [question, ...rows].filter((w) => w.trim()).join('\n');
+    save();
+    return undefined;
+  }, open);
 
   return (
     <Dialog open={open} onClose={onClose} titleId={titleId} size="md">

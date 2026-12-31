@@ -27,7 +27,7 @@ the tables, configuration, logs and tests. Each feature has its own file:
 | App        | `App`: `livediagram`, `liveplanner`, `livedocuments`, `livedesign`, `livehuddle` | Each makes one `Kind`: `canvas`, `plan`, `document`, `design`, `space`        |
 | Item       | `items` row, id a UUID (or one the client minted)                                | One Canvas, Plan, Document or Design; its content stays in its app            |
 | Scope      | `p:<owner id>` or `t:<team id>`                                                  | The space an item or folder lives in; every list walks an index starting here |
-| Person     | `Person { id, kind, teams, app?, drive? }`                                       | Who a request acts for                                                        |
+| Person     | `Person { id, kind, teams, app?, drive?, driveSpace? }`                          | Who a request acts for                                                        |
 | Access     | `Access { level, tabId, via, code, public? }`                                    | `via`: `owner`, `team` or `link`                                              |
 | Level      | `view` < `participate` < `edit`                                                  | `levelAtLeast(have, need)`                                                    |
 | Grant      | ES256 JWT, 10 minutes                                                            | The index's word that someone may open an item                                |
@@ -41,14 +41,14 @@ the tables, configuration, logs and tests. Each feature has its own file:
 
 1. Outside `/api/index` is a bare `404 Not found`; `INDEX_ENABLED` `false`/`0`/`off` answers `404 not_found`;
    a path segment that won't percent-decode is `404`.
-2. `app/…` goes to `handleApp` (an app's key, or the Drive key for `/app/people/:id/drive`).
+2. `app/…` goes to `handleApp` (an app's key, or the Drive key for `/app/teams/:id/drive` and `/app/drive/spaces`).
 3. `internal/merge`, `internal/events`, `internal/purge-person`, `internal/teams-deleted`, `internal/workbench-close`: accounts' `MERGE_KEY`.
    `GET /jwks` (one segment) is answered here too, before any token is read.
 4. `callerOf`: a delegate header refused is `401`; the Drive mirror naming a guest is `403 forbidden`; no caller is
    `401 unauthorized`.
 5. An app acting for a person: on `items`, `trash`, `shared`, `inbox` (one segment) the query's `app` is
    forced to that app.
-6. The Drive mirror reaches only `items`, `trash` and `folders`, never `items/:id/share*` (`404`).
+6. The Drive service reads only `items`, `trash` and `folders`, never `items/:id/share*` (`404`).
 7. `share/:code…`, `items…`, then the person routes (`folders`, `recent-hidden`, `pins`, `home-layout`, `space-dash`,
    `placement-defaults`, `shared`, `inbox`, `trash`, `offline-pointers`), each `401` without a person.
 8. After the answer, the people whose personal items or folders changed are signalled to Drive (`waitUntil`).
@@ -61,7 +61,7 @@ the tables, configuration, logs and tests. Each feature has its own file:
 | An app for an account          | `Bearer INDEX_KEY_<APP>`, `X-Index-App`, `X-Index-Person`, optional `X-Index-Teams` (≤ 50 ids)                         | `{ id, kind: 'account', teams, app }`; a `:` or bad id is refused                                                                                                 |
 | Accounts for an account        | `Bearer MERGE_KEY`, `X-Index-App`, `X-Index-Person` (a workbench token's)                                              | as an app's                                                                                                                                                       |
 | An app or accounts for a guest | as either above, `X-Index-Person: guest_<uuid>` (`GUEST_ID`), `X-Index-Teams` ignored                                  | `{ id, kind: 'guest', teams: [], app, grantOnly: true }`: `POST /items/:id/grant` alone (live embeds), every other route `404`; a guest id of another shape `401` |
-| The Drive mirror               | `Bearer INDEX_KEY_DRIVE`, `X-Index-App: drive`, `X-Index-Person`                                                       | `{ id, teams: [], drive: true }`; a guest is `403`                                                                                                                |
+| The Drive service              | `Bearer INDEX_KEY_DRIVE`, `X-Index-App: drive`, `X-Index-Person`, `X-Index-Drive-Team`                                 | `{ id, teams: [space], drive: true, driveSpace: space }`; no space or a guest is `403`                                                                            |
 | A link visitor                 | `X-Share-Code` (and `X-Share-Password`), with or without a person                                                      | `share: { code, password, visitor }`                                                                                                                              |
 | An app's server                | `Bearer INDEX_KEY_<APP>` and `X-Index-App` (`callerApp`)                                                               | none                                                                                                                                                              |
 | Accounts                       | `Bearer MERGE_KEY` (`isMergeCaller`)                                                                                   | none                                                                                                                                                              |
@@ -105,15 +105,18 @@ answers `503`. `GET /jwks` answers `{ keys: [publicJwk] }`, `Cache-Control: publ
 
 ### The Drive flag and signal (`drive.ts`)
 
-`touchItem` collects the owner of any personal item or folder a request changed (`DriveTouched`, each owner with
-the ids of the items the request moved or deleted for good while live: `updateItem` on a folder or team change,
+`touchItem` collects the space (its team, or `my_<owner>`) of any item or folder a request changed (`DriveTouched`, each
+with the ids of the items the request moved or deleted for good while live: `updateItem` on a folder or team change,
 `archiveItem`, `deleteItem` with `permanent=true` on a live item). After the answer, one read of
-`drive_people` for those ids (guests skipped), then `POST https://drive/app/changes { personId, at, itemIds? }`
+`drive_teams` for those ids (a guest's My Work skipped), then `POST https://drive/app/changes { teamId, at, itemIds? }`
 (`full: true` and no ids past `DRIVE_SIGNAL_ITEMS_MAX`, 100, ids, and for a merge) with
 `DRIVE_KEY_INDEX` through the `DRIVE` binding, 6 at a time; failures are logged, never thrown. Without the binding
-nothing is read. A summary push signals the owner when `updated_at` moved on. `/app/people/:id/drive` with
-`INDEX_KEY_DRIVE`: `PUT` sets the flag (`ON CONFLICT DO NOTHING`, keeping `since`), `DELETE` clears, `GET` answers `{
-mirrored }`; a guest is `403`, a bad id `400`.
+nothing is read. A summary push signals when `updated_at` moved on. `handleTeamDriveFlag` and `handleDriveSpaces`, with
+`INDEX_KEY_DRIVE`, are the routes in [one-explorer-contracts.md](../one-explorer-contracts.md#google-drive-sync);
+`driveIncluded` reads the payer's `driveSync` (`p:<owner>` for a My Work). For a My Work's owner the `GET` asks
+`accountsAccount` (one `POST /api/account/index/people`, the name in the same answer) in place of `accountsTeamStanding`:
+an account, named or not, is `admin`, one left out is closed and stands nowhere, and any other answer is unknown. A bad id
+is `400`.
 
 ### The crons (`scheduled`)
 
@@ -155,7 +158,8 @@ is `{}`).
 | `/app/community/removed`                                                                                                               | POST                          | [sharing.md](sharing.md)                     |
 | `/app/item-scopes`                                                                                                                     | POST                          | this file (`item-scopes.ts`)                 |
 | `/app/items/:id/embed-scopes`                                                                                                          | POST                          | this file (`embed-scopes.ts`)                |
-| `/app/people/:id/drive`                                                                                                                | GET, PUT, DELETE              | this file                                    |
+| `/app/teams/:id/drive`                                                                                                                 | GET, PUT, PATCH, DELETE       | this file                                    |
+| `/app/drive/spaces`                                                                                                                    | GET                           | this file                                    |
 | `/app/migration/handoff`                                                                                                               | POST                          | [guest-merge.md](guest-merge.md)             |
 | `/internal/merge`                                                                                                                      | POST                          | [guest-merge.md](guest-merge.md)             |
 | `/internal/purge-person`                                                                                                               | POST                          | [trash.md](trash.md)                         |
@@ -193,7 +197,7 @@ the error's name. Doors (`@liveworkspace/index-app` `internal.ts`): `DELETE /ite
 ## Security and trust
 
 - Access is decided here once and handed to the app as a grant; apps check it offline against `/jwks`.
-- Every delegate is narrowed: an app to its own items, the Drive mirror to the person's personal items and folders,
+- Every delegate is narrowed: an app to its own items, the Drive service to reading one space's items and folders,
   never a link or a team.
 - Ids are a fixed charset, so nothing a caller sends reaches a path, a scope or a key unescaped; search patterns
   escape `%`, `_` and `\`.
@@ -296,7 +300,7 @@ a notice queue's two lines are literals in its own file, written by `notice-queu
 | `liveworkspace/apps/index/src/context.ts`                |                                                                                                                                                                                                                                                                                                                                               |
 | `liveworkspace/apps/index/src/deleted-teams.ts`          | A deleted team's work, to whoever made it or whoever deleted the team (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "A deleted team"): `POST /internal/teams-deleted` and the frequent cron's `sweepDeletedTeams`                                                                                                             |
 | `liveworkspace/apps/index/src/default-placement.ts`      | Filing on create: where a new item lands when it is made without a place                                                                                                                                                                                                                                                                      |
-| `liveworkspace/apps/index/src/drive.ts`                  | The Google Drive mirror's side of the index (liveworkspace/docs/specs/005-drive/drive.md "Contracts > The index"): the per-person `drive_mirrored` flag (`/app/people/:id/drive`), and the…                                                                                                                                                   |
+| `liveworkspace/apps/index/src/drive.ts`                  | The Google Drive sync's side of the index: each space's flag and its audit rows, which spaces have one, and the change signal                                                                                                                                                                                                                 |
 | `liveworkspace/apps/index/src/env.ts`                    |                                                                                                                                                                                                                                                                                                                                               |
 | `liveworkspace/apps/index/src/folder-previews.ts`        | What a folder card shows of what is inside (`GET /folders/previews?ids=…`): for each of up to 60 of the person's folders, its newest few items and how many it holds, for …                                                                                                                                                                   |
 | `liveworkspace/apps/index/src/folders.ts`                | Folders (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Folders and defaults"): one tree per person and one per team, holding items from any app                                                                                                                                                                               |
@@ -444,7 +448,7 @@ One D1 database (`INDEX_DB`). Each table's indexes, and what writes and reads it
 it: items, folders, opens and use days in [items.md](items.md); links, passwords and Shared with me in
 [sharing.md](sharing.md); the collab tables in [inbox.md](inbox.md); the event log in [events.md](events.md);
 tombstones, purges and notices in [trash.md](trash.md); placement defaults in [default-folders.md](default-folders.md);
-person merges and aliases in [guest-merge.md](guest-merge.md); pins and Home layouts in [items.md](items.md); `drive_people` above. Foreign keys to `items` cascade, so a purged
+person merges and aliases in [guest-merge.md](guest-merge.md); pins and Home layouts in [items.md](items.md); `drive_teams` above. Foreign keys to `items` cascade, so a purged
 item takes every row about it.
 
 Migrations, in order:
@@ -489,6 +493,8 @@ Migrations, in order:
 - `0038_action_due.sql`
 - `0039_home_dashboard.sql` (Home's pins and layout; only adds tables)
 - `0044_drive_teams.sql` (a team's Google Drive mirror flag, Work Tracker 1781; only adds a table)
+- `0046_drive_spaces.sql` (each My Work sync's flag copied from `drive_people` into `drive_teams` as `my_<accountId>`; only
+  adds rows)
 - `0045_items_livesites.sql` (the third items rebuild, which lets in livesites's Sites: [items.md](items.md#rebuilding-items))
 
 | Table                  | Columns                                                                                                                                                                                                                                                                 | Created in                                       |
@@ -501,7 +507,7 @@ Migrations, in order:
 | `collab_suggestions`   | `app`, `item_id`, `tab_id`, `tab_name`, `suggestion_id`, `owner_id`, `agent`, `reason`, `kind`, `before_text`, `after_text`, `created_at`                                                                                                                               | `0027_collab_suggestions.sql`                    |
 | `collab_thread_people` | `app`, `item_id`, `tab_id`, `element_id`, `person_id`                                                                                                                                                                                                                   | `0001_index.sql`                                 |
 | `collab_threads`       | `app`, `item_id`, `tab_id`, `tab_name`, `element_id`, `element_label`, `resolved`, `comment_count`, `participant_ids`, `mentioned_ids`, `latest_text`, `latest_author_name`, `latest_author_color`, `card`, `first_at`, `latest_at`; `latest_author_id`, `mentioned_by` | `0001_index.sql`, `0020_thread_mentioned_by.sql` |
-| `drive_people`         | `person_id`, `since`                                                                                                                                                                                                                                                    | `0005_drive_people.sql`                          |
+| `drive_people`         | `person_id`, `since` (read by nothing since `0046`; a closed account's row still goes)                                                                                                                                                                                  | `0005_drive_people.sql`                          |
 | `drive_teams`          | `team_id`, `since`                                                                                                                                                                                                                                                      | `0044_drive_teams.sql`                           |
 | `events`               | `id`, `app`, `item_id`, `actor_id`, `actor_name`, `type`, `title`, `detail`, `occurred_at`                                                                                                                                                                              | `0017_events.sql` (from 0001)                    |
 | `folders`              | `id`, `name`, `parent_id`, `owner_id`, `team_id`, `scope`, `created_at`, `updated_at`                                                                                                                                                                                   | `0001_index.sql`                                 |
@@ -690,7 +696,7 @@ statements, 91 branches, 96 functions, 97 lines), then the speed budgets. CI run
 | Test                                                   | Pins                                                                                                                                                            |
 | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `liveworkspace/apps/index/src/delegate.test.ts` (5)    | an app acting for a person: its own items only, refused without the key or for a guest                                                                          |
-| `liveworkspace/apps/index/src/drive.test.ts` (13)      | the Drive mirror's reach, the `drive_mirrored` flag, the change signal and the items it names                                                                   |
+| `liveworkspace/apps/index/src/drive.test.ts`           | the Drive service's reach in a space, the flags and who runs it, the change signal and the items it names                                                       |
 | `liveworkspace/apps/index/src/fresh-teams.test.ts` (4) | a team made or joined since the token was minted; its folders reached for every route                                                                           |
 | `liveworkspace/apps/index/src/workbench.test.ts` (5)   | accounts acting for a workbench token's account; `POST /internal/workbench-close`                                                                               |
 | `liveworkspace/apps/index/src/http.test.ts` (3)        | `readObject`: oversized, cut off, not an object                                                                                                                 |

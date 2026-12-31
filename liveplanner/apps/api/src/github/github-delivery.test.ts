@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOfAsync } from '@liveworkspace/vitest-config/cpu-time';
-import { isDeliveryId, readDelivery } from './github-delivery';
-import { repositoriesOf } from './github-api';
+import {
+  hmacHex,
+  INSTALLATION_REPOSITORIES_LISTED,
+  isDeliveryId,
+  repositoriesOf,
+  webhookSignatureOk,
+} from '@liveworkspace/github-app';
+import { readDelivery } from './github-delivery';
 import { readState } from './webhook-route';
-import { webhookSignatureOk, hmacHex } from './webhook-signature';
-import { INSTALLATION_REPOSITORIES_LISTED } from './github-config';
 import { prPayload, suitePayload } from './test-github-payloads';
 
 // What a plan reads of a verified delivery (blueprint "Part 2" "The worker's doors"), and the pure checks beside it.

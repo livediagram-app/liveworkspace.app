@@ -128,7 +128,9 @@ still holds what this check wrote, else `invalid_code` (two closes can't share o
 
 ### Closing an account (`POST /api/auth/delete-account`), in order
 
-1. The door and the code, above.
+1. The door and the code, above, checked and not yet spent (`spend: false`). Then `stopBeforeLeaving(leavingSteps(env))`
+   for `spacesOf(db, userId)`, `reason: 'closed'`: refused, `503 drive_unavailable` and nothing else runs. Then the code is
+   spent.
 2. `leaveAllTeams` ([teams.md](teams.md)): teams run alone close; a sole admin's role passes to the longest-standing
    member; their address comes off every row, and an invitation still waiting for it is withdrawn (`removed`). In
    its batch: `team_member.invitedBy` and `legacy_guest.claimedBy`
@@ -144,8 +146,7 @@ still holds what this check wrote, else `invalid_code` (two closes can't share o
 6. `purgeFromIndex`: `POST ${INDEX_URL}/internal/purge-person { personId, teamIds, names? }` with `INDEX_MERGE_KEY`, 15 s
    (`names`: `"user".name` and the profile's, read by `closingNames` before step 3; the cron's resends carry none);
    taken clears the row, else `attempts + 1` and the cron retries (logged as an error from the third try).
-7. `closeAccountWorkbench`, then `DELETE https://drive/app/people/<id>` with `DRIVE_KEY_ACCOUNTS` in `waitUntil` (10
-   s; `404` is done; nothing retried).
+7. `closeAccountWorkbench`, then what the leaving steps had to tell (`stopped.value()`), in `waitUntil`.
 8. `200 { deleted: true }`.
 
 The same steps, from liveworkspace.app's Settings (Work Tracker 1758), on the signed-in door (`account-api/signed-in.ts`,
@@ -182,19 +183,19 @@ own Settings (the editors count their own), under the signup app read before the
 
 ## Errors and edge cases
 
-| Case                        | Answer                                                                                                                |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| No secret                   | `503 not_configured` on every route                                                                                   |
-| A body over 2 MB            | `413 payload_too_large` on every route, the rest of it never read                                                     |
-| A write from another origin | `403 cross_origin`                                                                                                    |
-| No session                  | `401 signed_out`                                                                                                      |
-| D1 down reading the session | `503 storage_unavailable`, never `401 signed_out`                                                                     |
-| Anything else that throws   | `500 internal_error`, logged `api error route=<route words>`                                                          |
-| A sign-in page load failing | the page ([sign-in.md](sign-in.md#a-failed-page-load-on-a-sign-in-route-auth-error-pagets)), logged with `ref=<code>` |
-| Wrong client credentials    | `401 invalid_client`                                                                                                  |
-| The index down when closing | the account closes; the purge waits in `pending_purges`                                                               |
-| Drive down when closing     | logged, not retried                                                                                                   |
-| A cron step throws          | logged; later steps run                                                                                               |
+| Case                                | Answer                                                                                                                |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| No secret                           | `503 not_configured` on every route                                                                                   |
+| A body over 2 MB                    | `413 payload_too_large` on every route, the rest of it never read                                                     |
+| A write from another origin         | `403 cross_origin`                                                                                                    |
+| No session                          | `401 signed_out`                                                                                                      |
+| D1 down reading the session         | `503 storage_unavailable`, never `401 signed_out`                                                                     |
+| Anything else that throws           | `500 internal_error`, logged `api error route=<route words>`                                                          |
+| A sign-in page load failing         | the page ([sign-in.md](sign-in.md#a-failed-page-load-on-a-sign-in-route-auth-error-pagets)), logged with `ref=<code>` |
+| Wrong client credentials            | `401 invalid_client`                                                                                                  |
+| The index down when closing         | the account closes; the purge waits in `pending_purges`                                                               |
+| Drive down when closing or removing | `503 drive_unavailable`: the account stays open (its code unspent), the person stays in                               |
+| A cron step throws                  | logged; later steps run                                                                                               |
 
 ## Security and trust
 
@@ -233,8 +234,9 @@ Every log line the service writes, by its fingerprint (the first literal of the 
 | `error` | `Starting the onboarding series failed:`            | `auth-options.ts`                 |
 | `error` | `[accounts] BETTER_AUTH_SECRET unset; refusing to`  | `index.ts`                        |
 | `error` | `[accounts] cron step failed: …`                    | `index.ts`                        |
-| `warn`  | `[accounts] drive disconnect failed`                | `drive-disconnect.ts`             |
-| `warn`  | `[accounts] drive disconnect not taken`             | `drive-disconnect.ts`             |
+| `warn`  | `[accounts] drive leaving failed`                   | `drive-leaving.ts`                |
+| `warn`  | `[accounts] drive leaving not taken`                | `drive-leaving.ts`                |
+| `error` | `[accounts] drive stopped email failed`             | `drive-leaving.ts`                |
 | `warn`  | `[accounts] billing poke failed`                    | `billing-poke.ts`                 |
 | `warn`  | `[accounts] billing poke not taken`                 | `billing-poke.ts`                 |
 | `log`   | `[accounts] index purges`                           | `index.ts`                        |
@@ -308,7 +310,8 @@ Every log line the service writes, by its fingerprint (the first literal of the 
 | `liveworkspace/apps/accounts/src/closing-config.ts`           | The deletion code's and the close's configs, built once for the apps' door (`index.ts`) and liveworkspace.app's (`account-api/signed-in.ts`)                                                                       |
 | `liveworkspace/apps/accounts/src/delete-account.ts`           | Closing a liveworkspace account, asked for by an app's own server with the code emailed to the person                                                                                                              |
 | `liveworkspace/apps/accounts/src/deletion-code.ts`            | The code that confirms closing an account: made, stored hashed in `verification`, emailed, checked and spent                                                                                                       |
-| `liveworkspace/apps/accounts/src/drive-disconnect.ts`         | Closing an account disconnects its Google Drive mirror too (liveworkspace/docs/specs/005-drive/drive.md "Disconnecting and account deletion"): the Drive service revokes the grant and for…                        |
+| `liveworkspace/apps/accounts/src/teams/leaving.ts`            | What stops when a person leaves: `leavingSteps`, `stopBeforeLeaving`, `spacesOf`, `leavingStatements`, `leavingEveryTeamStatements`                                                                                |
+| `liveworkspace/apps/accounts/src/drive-leaving.ts`            | `driveLeavingStep`: the Google Drive syncs a person connected stop before they are out, and the other admins are emailed after                                                                                     |
 | `liveworkspace/apps/accounts/src/billing-poke.ts`             | `pokeBilling`: tells the subscription service who was deleted, so what they paid for is cancelled at once                                                                                                          |
 | `liveworkspace/apps/accounts/src/email-layout.ts`             | The frame every accounts email is drawn in (liveworkspace/docs/specs/003-accounts/accounts.md "Emails"), the same as the apps' own (each product's docs/specs/014-identity/transactional-emai…                     |
 | `liveworkspace/apps/accounts/src/email.ts`                    |                                                                                                                                                                                                                    |
@@ -727,7 +730,7 @@ pin it; these pin the Worker as a whole:
 | `liveworkspace/apps/accounts/src/account-api.test.ts` (43)            | the account API's doors: signed in, by bearer, for the apps                                                                                                                  |
 | `liveworkspace/apps/accounts/src/index-purge.test.ts` (8)             | `purgeFromIndex`, `retryPendingPurges`, `deleteAccount`                                                                                                                      |
 | `liveworkspace/apps/accounts/src/deletion-code.test.ts`               | the deletion code: sent, checked, spent, expired, three tries, concurrent guesses, and closing refused without it                                                            |
-| `liveworkspace/apps/accounts/src/drive-disconnect.test.ts` (4)        | `disconnectDrive`: done, skipped, failed, a `404`                                                                                                                            |
+| `liveworkspace/apps/accounts/src/leaving.test.ts`                     | each way of leaving stops first and ends access after; a refusal changes nothing; who is emailed                                                                             |
 | `liveworkspace/apps/accounts/src/billing-poke.test.ts`                | The poke at each deletion point, and nowhere else; failed, refused, slow and unbound; `owners/gone`                                                                          |
 | `liveworkspace/apps/accounts/src/telemetry.test.ts` (7)               | server events: held, bounded, one batch per app, keys                                                                                                                        |
 | `liveworkspace/apps/accounts/src/index-events.test.ts`                | team events (and no token events); sending to the index; the outbox's bound                                                                                                  |
@@ -741,8 +744,8 @@ pin it; these pin the Worker as a whole:
 
 - `ACC1`: the spec names no cron minute; the hourly run is `17 * * * *` (its daily steps in the 09:17 UTC run) and the
   frequent one `*/15 * * * *`.
-- `ACC2`: closing an account answers `200` once the account is gone, whether or not the index, the workbench or
-  Drive took their part; the index's is retried, Drive's is not.
+- `ACC2`: closing an account answers `200` once the account is gone, whether or not the index or the
+  workbench took their part; the index's is retried. A Google Drive sync that can't be stopped keeps the account open.
 - `ACC3`: a telemetry event with no app (someone who signed up on liveworkspace.app) is not counted.
 - `ACC17`: the spec gives the deletion code the sign-in code's rules; checking and closing share `CODE_IP_LIMITER`'s
   10 a minute, keyed by account rather than address, since the caller is always an app's server.

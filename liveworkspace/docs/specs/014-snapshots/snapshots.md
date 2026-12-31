@@ -46,6 +46,8 @@ tab ("Save points of one part of an item" below).
   name by its time.
 - **When** it was taken and **who** took it (their name and colour as the item shows them; their id is kept only to
   say "You"). One a rule took is by the rule: its name, under the id `automation`, in violet (`#7c3aed`).
+- livediagram also takes the automatic kind when a repository's version replaces a diagram kept in GitHub
+  ([Diagrams kept in GitHub](../../../../livediagram/docs/specs/027-repositories/github-diagrams.md)): those never push out another snapshot.
 - Its **kind**: `manual` (Take Snapshot, a person's or a rule's step) or `before-revert` (the automatic one a revert
   takes first).
 - Its **size** in bytes.
@@ -219,6 +221,20 @@ Share roles as every app applies them (each app's `013-workspace/share-roles.md`
 | A **Participant** or a **Viewer**                                                                        | Nothing: no button, and the routes answer as missing          |
 | An **API token** (agents, MCP, CLI)                                                                      | Refused (403 `snapshots_need_a_person`), an Editor's included |
 | A Community visitor, a workbench frame, an item kept **Offline**                                         | Nothing: no button (an offline item has no Durable Object)    |
+
+### Whose ids a reader sees
+
+A snapshot is stored whole, with the account or guest id of everyone who commented. Only the item's owner is read it
+that way. A snapshot read by anyone else leaves out other people's ids, as the live item's own reads do: on every
+comment the author id and API token id are left out unless the comment is their own, and the names and colours stay.
+The same goes for who took a snapshot, in the list and in a read: a name and a colour, with the id only for the person
+themselves (what "You" is read from) or a rule. A snapshot that can't be checked for ids is answered as unreadable,
+never sent as it is.
+
+Only what is sent changes. The stored snapshot keeps every id, and a revert reads the store, never a reader's copy, so
+each comment comes back under its author, whoever reverts. One rule for every app, told who owns the item by the app's
+door. It holds for every snapshot in the store, whoever or whatever took it, the versions livediagram leaves for a
+diagram kept in GitHub included. Where each app's comments are found is in its own `013-workspace/snapshots.md`.
 
 ## In History
 

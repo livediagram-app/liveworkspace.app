@@ -210,7 +210,11 @@ describe('who may manage a document’s webhooks', () => {
     expect(await body(asApp)).toEqual({ error: 'webhooks_need_account' });
     const drive = await call(`/items/${item.id}/webhooks`, {
       auth: 'drive-key',
-      headers: { 'X-Index-App': 'drive', 'X-Index-Person': 'user_wh7' },
+      headers: {
+        'X-Index-App': 'drive',
+        'X-Index-Person': 'user_wh7',
+        'X-Index-Drive-Team': 'my_user_wh7',
+      },
       env: { ...h.db.env, INDEX_KEY_DRIVE: 'drive-key' },
     });
     expect([403, 404]).toContain(drive.status);

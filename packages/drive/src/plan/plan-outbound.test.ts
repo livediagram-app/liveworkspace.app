@@ -48,8 +48,6 @@ const itemRow = (it: MirrorItem, parentId = 'root', over: Partial<DriveRow> = {}
   headRevisionId: 'r',
   mirroredUpdatedAt: it.updatedAt,
   contentWrittenAt: it.updatedAt,
-  notice: null,
-  noticeParentId: null,
   ...over,
 });
 
@@ -66,8 +64,6 @@ const folderRow = (f: MirrorFolder, parentId = 'root', over: Partial<DriveRow> =
   headRevisionId: null,
   mirroredUpdatedAt: null,
   contentWrittenAt: null,
-  notice: null,
-  noticeParentId: null,
   ...over,
 });
 
@@ -187,12 +183,6 @@ describe('planOutbound: folders', () => {
     expect(ops[1]).toMatchObject({ move: true, rename: false });
   });
 
-  it('leaves a top-level folder where the person put it in an unseen Drive folder', () => {
-    const a = folder('a');
-    const row = folderRow(a, 'hidden', { notice: 'unseen_folder', noticeParentId: 'hidden' });
-    expect(plan({ folders: [a], rows: [row] }).ops).toEqual([]);
-  });
-
   it('bins the Drive folder of a folder deleted here, last', () => {
     const gone = folder('gone');
     const it = item('i');
@@ -275,21 +265,6 @@ describe('planOutbound: items', () => {
     expect(
       plan({ items: [it], folders: [f], rows: [folderRow(f), itemRow(it, 'file-f')] }).ops,
     ).toEqual([expect.objectContaining({ op: 'update-file', move: true })]);
-  });
-
-  it('leaves a top-level item where the person put it in an unseen Drive folder', () => {
-    const it = item('i');
-    const row = itemRow(it, 'hidden', { notice: 'unseen_folder', noticeParentId: 'hidden' });
-    expect(plan({ items: [it], rows: [row] }).ops).toEqual([]);
-  });
-
-  it('moves an item into a folder out of an unseen one', () => {
-    const f = folder('f');
-    const it = item('i', { folderId: 'f' });
-    const row = itemRow(it, 'hidden', { notice: 'unseen_folder', noticeParentId: 'hidden' });
-    expect(plan({ items: [it], folders: [f], rows: [folderRow(f), row] }).ops).toEqual([
-      expect.objectContaining({ op: 'update-file', move: true }),
-    ]);
   });
 
   // Work Tracker 1779: a folder made and an item moved into it, in one pass.

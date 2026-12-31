@@ -8,6 +8,7 @@ import { proOnForTests, withPro } from '@liveworkspace/subscription-ui/testing/w
 import type { TeamDetails, TeamMember, TeamsHost } from '../data/teams';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { explorerPath, viewFromLocation, type ExplorerView } from '../views';
+import type { ExplorerDriveHost } from '../drive/useDriveMarks';
 import { Explorer } from './Explorer';
 import { sharedAlready } from './space-tabs/MyWorkPeople';
 
@@ -97,6 +98,7 @@ function open(
   host: TeamsHost | null,
   view: ExplorerView = { kind: 'people' },
   teams: { id: string; name: string }[] = [],
+  drive: ExplorerDriveHost | null = null,
 ) {
   const onNavigate = vi.fn();
   render(
@@ -112,6 +114,7 @@ function open(
         heroHidden
         teams={teams}
         teamsHost={host}
+        drive={drive}
       />,
       serviceFetch({ me: meResponse() }).fetcher,
     ),
@@ -129,6 +132,12 @@ describe('My Work’s People tab', () => {
   it('has an address of its own', () => {
     expect(explorerPath({ kind: 'people' })).toBe('/explorer/people');
     expect(viewFromLocation('/explorer/people', '')).toEqual({ kind: 'people' });
+    // The Google Drive card it can open at (drive.md "The space's card").
+    expect(explorerPath({ kind: 'people', at: 'drive' })).toBe('/explorer/people?at=drive');
+    expect(viewFromLocation('/explorer/people', '?at=drive')).toEqual({
+      kind: 'people',
+      at: 'drive',
+    });
   });
 
   it('is there for its owner, who alone is in it, asking accounts for no members', async () => {
@@ -139,6 +148,53 @@ describe('My Work’s People tab', () => {
     expect(await screen.findByText('Owner')).toBeTruthy();
     expect(calls.team).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: /Leave/ })).toBeNull();
+  });
+
+  it('says in Share My Work? when a Google Drive sync is on, and whose Drive it is', async () => {
+    const teamConnection = vi.fn(async (_space: string) => ({
+      ok: true as const,
+      data: {
+        connected: true as const,
+        included: true,
+        status: 'ok' as const,
+        reason: null,
+        connectedBy: { id: 'user_ada', name: 'Ada', you: true },
+        rootFolderName: 'liveworkspace',
+        rootFolderUrl: null,
+        connectedAt: 1,
+        lastSyncedAt: 1,
+        syncing: false,
+        progress: null,
+        items: 1,
+      },
+    }));
+    const drive = {
+      client: {
+        config: async () => ({
+          ok: true as const,
+          data: { enabled: true, connected: false, clientId: 'c' },
+        }),
+        marks: async () => ({ ok: true as const, data: { spaces: [] } }),
+      },
+      workspaceOrigin: 'https://lw.test',
+      team: { teamConnection, checkTeam: teamConnection } as never,
+    };
+    open(accounts().host, { kind: 'people' }, [], drive);
+    await invite();
+    const dialog = await screen.findByRole('dialog', { name: 'Share My Work?' });
+    expect(
+      await within(dialog).findByText(
+        'Google Drive sync is on: everything in My Work, what they add included, is copied to your Google Drive.',
+      ),
+    ).toBeTruthy();
+    expect(teamConnection).toHaveBeenCalledWith(OWN);
+  });
+
+  it('says nothing of Google Drive in Share My Work? with no sync', async () => {
+    open(accounts().host);
+    await invite();
+    const dialog = await screen.findByRole('dialog', { name: 'Share My Work?' });
+    expect(dialog.querySelector('[data-share-drive]')).toBeNull();
   });
 
   it('asks Share My Work? before the first invitation, and Cancel adds nobody', async () => {

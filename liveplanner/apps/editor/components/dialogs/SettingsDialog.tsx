@@ -17,7 +17,6 @@ import { SETTINGS_KIT } from '@/components/dialogs/settings/settings-kit';
 import { settingsModel } from '@/components/dialogs/settings/settings-model';
 import {
   ACCOUNT_SETTINGS,
-  cloudSyncHost,
   renderSettingsLogo,
   SETTINGS_APP,
   settingsRequest,
@@ -48,7 +47,6 @@ const BINDING: EditorSettingsBinding<ReturnType<typeof visibleCategories>, UserP
   kit: SETTINGS_KIT,
   request: settingsRequest,
   accountPanels: ACCOUNT_SETTINGS,
-  cloudSyncHost,
   renderLogo: renderSettingsLogo,
   model: settingsModel,
   memoryKey: 'liveplanner:settings-view:v1',

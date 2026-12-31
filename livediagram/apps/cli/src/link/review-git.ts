@@ -2,10 +2,10 @@
 // the range from the merge base, the mirror files git says changed, and a file at one commit. Each runs
 // `git -C <dir> …` without a shell, refs after `--end-of-options` so none is read as an option.
 
+import { PULL_FILE_SUFFIX } from '@livediagram/repository-link';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
 import type { CliIo } from '../io';
 import { CliError } from '../output/cli-error';
-import { PULL_FILE_SUFFIX } from '../sync/pull-file';
 
 type ReviewRange = { base: string; head: string };
 

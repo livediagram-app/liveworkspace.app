@@ -1,12 +1,15 @@
 'use client';
 
-// My Work's Sync Enabled pill (liveworkspace/docs/specs/005-drive/drive.md "My Work's Sync Enabled pill"): beside the plan
-// pill, while the person's Google Drive is connected, Google Drive's own logo and "Sync Enabled", in the plan pill's
-// shape and colours. It opens Settings › Cloud Sync. It reads the Explorer's Drive state (drive-context.tsx), no request
-// of its own.
+// A space's Sync Enabled pill (liveworkspace/docs/specs/005-drive/drive.md "A space's Sync Enabled pill"): beside the plan
+// pill, for everyone in a space whose Google Drive sync is on, Google Drive's own logo and "Sync Enabled", in the plan
+// pill's shape and colours. Its hover card says whose Drive the files are copied to, and it opens the space's Google
+// Drive card. It reads the Explorer's Drive state (drive-context.tsx), no request of its own.
 
+import { HoverCard } from '@liveworkspace/ui';
+import { useExplorer } from '../explorer/context';
+import { driveCardView } from './drive-card-view';
 import { useDriveSync } from './drive-context';
-import { cloudSyncOpener } from './open-cloud-sync';
+import { whoseDrive } from './team-drive-copy';
 
 // Google Drive's product logo, unaltered (Google's brand rules: its own shape and colours, never recoloured or
 // redrawn), on its 87.3 × 78 grid.
@@ -41,25 +44,28 @@ export function GoogleDriveLogo({ className }: { className?: string }) {
   );
 }
 
-export const syncPillName = (paused: boolean) =>
-  `${paused ? 'Sync Paused' : 'Sync Enabled'}: Google Drive. Open Cloud Sync settings`;
-
-/** The pill, for My Work's header only; nothing while Drive isn't connected. */
-export function DriveSyncPill() {
-  const drive = useDriveSync();
-  if (!drive) return null;
-  // On Free (drive.md "Pro"): connected, and nothing goes up until My Work is on Pro.
-  const { paused } = drive.marks;
+/** The pill, for a space's header; nothing while the space has no sync. */
+export function DriveSyncPill({ space }: { space: string }) {
+  const sync = useDriveSync()?.spaces.get(space);
+  const { navigate, viewerId } = useExplorer();
+  if (!sync) return null;
+  const words = sync.paused ? 'Sync Paused' : 'Sync Enabled';
+  // Paused, nothing is being copied: whose Drive it is still says where the copies are.
+  const whose = sync.paused
+    ? `Files here were copied to ${whoseDrive(sync.connectedBy)}`
+    : `Files here are copied to ${whoseDrive(sync.connectedBy)}`;
   return (
-    <button
-      type="button"
-      data-drive-sync-pill=""
-      aria-label={syncPillName(paused)}
-      onClick={cloudSyncOpener(drive.openCloudSync)}
-      className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200 transition-colors hover:bg-slate-200/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:bg-slate-700 dark:text-slate-300 dark:ring-slate-600 dark:hover:bg-slate-600"
-    >
-      <GoogleDriveLogo className="size-3 shrink-0" />
-      <span className="text-optical-line">{paused ? 'Sync Paused' : 'Sync Enabled'}</span>
-    </button>
+    <HoverCard title={words} description={whose}>
+      <button
+        type="button"
+        data-drive-sync-pill=""
+        aria-label={`${words}: Google Drive`}
+        onClick={() => navigate(driveCardView(space, viewerId))}
+        className="relative touch-target-y inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200 transition-colors hover:bg-slate-200/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:bg-slate-700 dark:text-slate-300 dark:ring-slate-600 dark:hover:bg-slate-600"
+      >
+        <GoogleDriveLogo className="size-3 shrink-0" />
+        <span className="text-optical-line">{words}</span>
+      </button>
+    </HoverCard>
   );
 }

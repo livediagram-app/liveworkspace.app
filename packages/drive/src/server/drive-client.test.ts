@@ -378,64 +378,28 @@ describe('createDriveClient', () => {
   });
 });
 
-describe('watchChanges / stopChannel', () => {
-  it('opens a changes channel from a page token, then stops it', async () => {
+describe('stopChannel', () => {
+  it('closes a channel an earlier sync opened, and fails on an unknown one', async () => {
     const { fake, client } = setup();
-    const pageToken = await client.getStartPageToken();
-    const expiration = Date.now() + 3_600_000;
-    const channel = await client.watchChanges({
-      pageToken,
-      channelId: 'chan-1',
-      address: 'https://liveworkspace.test/api/drive/push',
-      token: 'secret-token',
-      expiration,
-    });
-    expect(channel).toEqual({ id: 'chan-1', resourceId: expect.any(String), expiration });
-    expect(fake.channels.get('chan-1')).toMatchObject({
+    fake.channels.set('chan-1', {
+      id: 'chan-1',
       type: 'web_hook',
       address: 'https://liveworkspace.test/api/drive/push',
-      token: 'secret-token',
-      resourceId: channel.resourceId,
+      token: 't',
+      resourceId: 'res-1',
+      expiration: String(Date.now() + 3_600_000),
+      user: 'me',
     });
-    await client.stopChannel({ id: channel.id, resourceId: channel.resourceId });
+    await client.stopChannel({ id: 'chan-1', resourceId: 'res-1' });
     expect(fake.channels.has('chan-1')).toBe(false);
-  });
-
-  it('fails on a bad page token or an unknown channel', async () => {
-    const { client } = setup();
-    await expect(
-      client.watchChanges({
-        pageToken: '999999',
-        channelId: 'c',
-        address: 'https://liveworkspace.test/api/drive/push',
-        token: 't',
-        expiration: 1,
-      }),
-    ).rejects.toMatchObject({ status: 400 });
     await expect(client.stopChannel({ id: 'nope', resourceId: 'r' })).rejects.toMatchObject({
       status: 404,
       isNotFound: true,
     });
   });
+});
 
-  it('keeps the expiration it asked for when Google answers none', async () => {
-    const client = createDriveClient(
-      {
-        fetch: async () =>
-          new Response(JSON.stringify({ id: 'c', resourceId: 'r' }), { status: 200 }),
-      },
-      async () => 't',
-    );
-    const channel = await client.watchChanges({
-      pageToken: '1',
-      channelId: 'c',
-      address: 'https://x',
-      token: 't',
-      expiration: 42,
-    });
-    expect(channel).toEqual({ id: 'c', resourceId: 'r', expiration: 42 });
-  });
-
+describe('download', () => {
   it('stops a download over the cap it is given, whether or not Google says the size first', async () => {
     const { client } = setup();
     const f = await client.createFile({

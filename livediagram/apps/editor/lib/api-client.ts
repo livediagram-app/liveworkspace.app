@@ -43,6 +43,8 @@ export * from '@liveworkspace/workbench/lib/api/preferences';
 export * from './api/ai';
 export * from './api/unfurl';
 export * from './api/community';
+// Diagrams kept in GitHub (docs/specs/027-repositories/github-diagrams.md).
+export * from './api/github';
 // Workbench embeds (docs/specs/013-workspace/workbench-embeds.md).
 export * from './api/workbench';
 export * from './api/team-people';

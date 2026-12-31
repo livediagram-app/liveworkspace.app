@@ -122,7 +122,7 @@ its account control (`account`), and re-exports `SaveStatus`. The account contro
 Account goes (`onOpenAccount`) and, for livedocuments and livedesign, the picture from their own-picture store
 (`picture`); Sign Out is tracked through the `track` binding. The Settings panel's host
 (`components/dialogs/settings/settings-panel-host`'s `createSettingsPanelHost`: the app's id and logos, the bearer
-request over the account API, Cloud Sync's host and the Account section's panels) is bound once by each editor's
+request over the account API and the Account section's panels) is bound once by each editor's
 `components/dialogs/settings/settings-panel-host.ts` with its app name, reading the bearer through `api.currentBearer`. The Settings dialog's host (`components/dialogs/EditorSettingsDialog`)
 frames the shared Settings panel and works out the This app / All switch once for every editor (`settingsAllowAll`:
 signed in, not in a workbench, and preferences not kept only in this browser); each editor's

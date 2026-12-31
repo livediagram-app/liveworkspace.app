@@ -19,7 +19,7 @@ export function useCommentReactionScope(deps: {
   // This session's collab key and the name it shows.
   selfKey: string;
   selfName: string;
-  // Whoever may comment: an Editor or a Participant (`can.takePart`), and never a Community visitor.
+  // Whoever may comment: an Editor or a Participant (`can.comment`), and never a Community visitor.
   canReact: boolean;
 }): CommentReactionScope {
   const { applyElementDelta, selfKey, selfName, canReact } = deps;

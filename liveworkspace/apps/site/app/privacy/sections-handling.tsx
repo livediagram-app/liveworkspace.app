@@ -231,7 +231,8 @@ export const HANDLING_SECTIONS: LegalSection[] = [
           </li>
           <li>
             <strong>Google</strong>: sign-in with Google, if you choose it, showing your Google
-            picture, if you have one, and Google Drive, if you connect it.
+            picture, if you have one, and Google Drive, if you or another admin connects it for a
+            space you are in.
           </li>
           <li>
             <strong>Anthropic or OpenAI</strong>: only if you, your team or a knowledgebase saved a
@@ -310,12 +311,14 @@ export const HANDLING_SECTIONS: LegalSection[] = [
           you sign in with, API tokens, sign-in records, phone notification devices, your own AI key
           and any team AI key you set, your Forum posts and your own connections are deleted,
           starting straight away (a document&rsquo;s app confirms it has gone, and is asked again
-          until it does). We also disconnect your Google Drive and delete any download of your data
-          at the same time; if either fails, the Drive access ends when you remove it in your Google
-          account, and a download is deleted by itself after 3 days. You leave every team (a team
-          you ran alone goes; one you were the only admin of passes to its longest-standing member).
-          Documents that belong to a team stay with the team. If you had added people to your My
-          Work, it closes for them too, with everything in it.
+          until it does). Before any of that, every Google Drive sync you connected stops; if we
+          can&rsquo;t confirm that, nothing is deleted and we ask you to try again. We also remove
+          our access at Google and delete any download of your data at the same time; if either
+          fails, the access ends when you remove it in your Google account, and a download is
+          deleted by itself after 3 days. You leave every team (a team you ran alone goes; one you
+          were the only admin of passes to its longest-standing member). Documents that belong to a
+          team stay with the team. If you had added people to your My Work, it closes for them too,
+          with everything in it.
         </p>
         <p>
           Other things are kept only as long as they are useful: anonymous product events for 60

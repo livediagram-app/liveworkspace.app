@@ -19,7 +19,7 @@ import {
   LIST_LIMIT_MAX,
   ITEM_VIEWS,
 } from '@liveworkspace/index-client';
-import { type Person, personalScope, teamScope, ownScopes, withArchives } from '../auth';
+import { type Person, teamScope, ownScopes, withArchives } from '../auth';
 import { isId, parseLimit, decodeCursor, decodeTrashCursor } from '../codec';
 import { PURGE_NOW_MAX } from '../config';
 import type { PersonContext } from '../context';
@@ -135,10 +135,8 @@ export async function parseListSpec(
   if (app) spec.app = app;
   if (cursor) spec.cursor = cursor;
   if (scopes) spec.scopes = scopes;
-  // The Drive mirror lists the person's personal items only, in every view: nothing shared with them, no team's. A
-  // team's mirror lists that team's alone.
-  if (person.drive)
-    spec.scopes = [person.driveTeam ? teamScope(person.driveTeam) : personalScope(person.id)];
+  // A space's Drive sync lists that space's items only, in every view: nothing shared with whoever connected it.
+  if (person.driveSpace) spec.scopes = [teamScope(person.driveSpace)];
   // The data export lists one scope: the person's personal items, or the one team it named.
   if (person.export) {
     spec.view = 'all';

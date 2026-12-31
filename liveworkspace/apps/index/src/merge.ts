@@ -11,6 +11,7 @@
 import { PINS_MAX } from '@liveworkspace/index-client';
 import { archiveScopeOf, isMergeCaller, privateArchiveScope } from './auth';
 import { sendDriveSignals } from './drive';
+import { myWorkId } from './my-work';
 import { isId } from './codec';
 import type { Env } from './env';
 import { badRequest, json, notFound, readObject, unauthorized } from './http';
@@ -154,10 +155,10 @@ export async function handleMerge(
   ]);
   const items = (results[1] as D1Result).meta.changes ?? 0;
   const folders = (results[2] as D1Result).meta.changes ?? 0;
-  // The account's own tree grew: its Drive mirror, if any, catches up with a whole read (the guest's items moved in
+  // The account's own tree grew: My Work's Drive sync, if any, catches up with a whole read (the guest's items moved in
   // with their updatedAt untouched, too many to name).
   if ((items > 0 || folders > 0) && env.DRIVE)
-    waitUntil(sendDriveSignals(env, [user], Date.now(), { full: true }));
+    waitUntil(sendDriveSignals(env, [myWorkId(user)], Date.now(), { full: true }));
   waitUntil(
     drainPersonMerges(env).catch((err: unknown) => {
       console.warn('[index] person merges failed', { error: String(err) });
