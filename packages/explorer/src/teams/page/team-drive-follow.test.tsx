@@ -131,6 +131,12 @@ function page(drive: ExplorerDriveHost, teams: Partial<TeamsHost>) {
 }
 
 const card = () => document.querySelector<HTMLElement>('[data-team-drive]')!;
+/** The card once it is drawn: its code loads lazily (PeopleTab), so the header's pill can show first. */
+const findCard = () =>
+  waitFor(() => {
+    expect(card()).not.toBeNull();
+    return card();
+  });
 const pill = (name: 'Sync Enabled' | 'Sync Paused') =>
   screen.findByRole('button', { name: new RegExp(`^${name}`) });
 const noPill = () =>
@@ -138,7 +144,7 @@ const noPill = () =>
     expect(screen.queryByRole('button', { name: /^Sync (Enabled|Paused)/ })).toBeNull(),
   );
 const press = async (name: string) =>
-  fireEvent.click(await within(card()).findByRole('button', { name }));
+  fireEvent.click(await within(await findCard()).findByRole('button', { name }));
 
 afterEach(() => {
   vi.useRealTimers();
@@ -238,7 +244,7 @@ describe('the card follows the people beside it', () => {
       }),
     });
     expect(await pill('Sync Enabled')).toBeTruthy();
-    expect(await within(card()).findByRole('button', { name: 'Pause' })).toBeTruthy();
+    expect(await within(await findCard()).findByRole('button', { name: 'Pause' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Ann Lee options' }));
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Remove Member' }));
     fireEvent.click(
