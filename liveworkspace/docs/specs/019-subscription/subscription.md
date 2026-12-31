@@ -674,8 +674,9 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   - **Someone who can't upgrade the space** gets the same link and lands on the same page with the space picked. Its
     row says "Only an admin can subscribe", and the button is **Ask an Admin**. The badge's name for a screen reader
     says so first: "Free Plan: Ask an Admin to Upgrade Garden to Pro", against "Free Plan: Upgrade Garden to Pro".
-  - **No work is lost:** from an app's address or inside a frame it opens in a new tab, always at liveworkspace.app's
-    full address, and a screen reader hears that. On liveworkspace.app itself it opens in the same tab.
+  - **No work is lost:** no editor shows the badge, and the Explorer lives on liveworkspace.app alone, so there it
+    opens in the same tab. Drawn on another site's page or inside a frame, it opens in a new tab, always at
+    liveworkspace.app's full address, and a screen reader hears that.
   - It is one shared badge (`FreePlanBadge`), so a new place gets the link by drawing it. Inside a row or card that is
     itself pressed, a press on the badge opens only the upgrade page. It keeps the pill's size and has a tap area 44px
     tall on a touch screen. A paid space's Pro badge is no link.
