@@ -61,7 +61,7 @@ export const explorerLibrary = appLibraryHosts('livepeople', {
 
 export const trackOrganise: OrganiseTelemetry = (event, type) => {
   const [category, action] = event.split('·') as ['Folder' | 'Trash' | 'Team', 'Created'];
-  track(category, action, category === 'Team' ? 'Person' : (type ?? undefined));
+  track(category, action, type ?? undefined);
 };
 
 export const trackShare: ShareTelemetry = (action, type) => {

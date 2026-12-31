@@ -1,7 +1,6 @@
 'use client';
 
 // Adding someone (livepeople/docs/specs/007-editor/screens.md "New Person").
-import { ctaSourceFromSearch } from '@livepeople/api-schema';
 import { readFile, type PersonDetails, type PersonFile, type Rhythm } from '@livepeople/people';
 import { BLANK_STARTER, startedFrom, STARTERS, starterOf } from '@livepeople/templates';
 import { Spinner } from '@liveworkspace/ui';
@@ -13,6 +12,7 @@ import { useAccountBootstrap } from '@/hooks/persistence/useAccountBootstrap';
 import { ApiError } from '@/lib/api/core';
 import { useTokenTeams } from '@/lib/explorer-host';
 import { createKept, createPerson } from '@/lib/person/client';
+import { useCtaAttribution } from '@/hooks/ui/useCtaAttribution';
 import { track } from '@/lib/telemetry';
 import { LINE_FIELD, Press } from '../person/bits';
 import { RHYTHM_OPTIONS } from '../person/DetailsDialog';
@@ -58,6 +58,7 @@ export default function NewPerson() {
   const [id] = useState(() => crypto.randomUUID());
   const [busy, setBusy] = useState(false);
   const [wrong, setWrong] = useState<string | null>(null);
+  const countCreated = useCtaAttribution();
 
   const starter = starterOf(starterId)!;
   const teamId = asked.get('team');
@@ -91,8 +92,7 @@ export default function NewPerson() {
               ? 'Blank'
               : 'Typed',
       );
-      const source = ctaSourceFromSearch(window.location.search);
-      if (source) track('Cta', 'Created', source);
+      countCreated();
       window.location.replace(`/person/${encodeURIComponent(made)}`);
     } catch (err) {
       setWrong(failedWords(err));

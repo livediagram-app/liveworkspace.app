@@ -27,6 +27,10 @@ import {
   isValidTelemetryEvent as isLiveplannerEvent,
 } from '@liveplanner/api-schema';
 import {
+  isServerEmittedEvent as isLivepeopleServerEvent,
+  isValidTelemetryEvent as isLivepeopleEvent,
+} from '@livepeople/api-schema';
+import {
   isServerEmittedEvent as isLivesitesServerEvent,
   isValidTelemetryEvent as isLivesitesEvent,
 } from '@livesites/api-schema';
@@ -41,6 +45,7 @@ import { CATALOGUE as LIVEDOCUMENTS_SETTINGS } from '@liveworkspace/settings/cat
 import { CATALOGUE as LIVEHUDDLE_SETTINGS } from '@liveworkspace/settings/catalogues/livehuddle';
 import { CATALOGUE as LIVEKNOWLEDGE_SETTINGS } from '@liveworkspace/settings/catalogues/liveknowledge';
 import { CATALOGUE as LIVEPLANNER_SETTINGS } from '@liveworkspace/settings/catalogues/liveplanner';
+import { CATALOGUE as LIVEPEOPLE_SETTINGS } from '@liveworkspace/settings/catalogues/livepeople';
 import { CATALOGUE as LIVESITES_SETTINGS } from '@liveworkspace/settings/catalogues/livesites';
 import {
   isExplorerTelemetryEvent,
@@ -107,6 +112,10 @@ export const VOCABULARIES: Record<TelemetrySender, Vocabulary> = {
     isValid: isLivesitesEvent as Vocabulary['isValid'],
     isServerOnly: isLivesitesServerEvent,
   },
+  'livepeople.app': {
+    isValid: isLivepeopleEvent as Vocabulary['isValid'],
+    isServerOnly: isLivepeopleServerEvent,
+  },
 };
 
 // What liveworkspace.app may report in an app's name besides the Explorer's events: a setting of the app's changed
@@ -123,6 +132,7 @@ const CATALOGUES = [
   LIVEHUDDLE_SETTINGS,
   LIVEKNOWLEDGE_SETTINGS,
   LIVESITES_SETTINGS,
+  LIVEPEOPLE_SETTINGS,
 ];
 const SITE_SETTINGS: Partial<Record<TelemetrySender, Set<string>>> = {
   // A shared switch flipped on the settings page opened for no app: once, in liveworkspace.app's own name.
@@ -134,6 +144,7 @@ const SITE_SETTINGS: Partial<Record<TelemetrySender, Set<string>>> = {
   'livehuddle.app': settingsSet(LIVEHUDDLE_SETTINGS),
   'liveknowledge.app': settingsSet(LIVEKNOWLEDGE_SETTINGS),
   'livesites.app': settingsSet(LIVESITES_SETTINGS),
+  'livepeople.app': settingsSet(LIVEPEOPLE_SETTINGS),
 };
 
 export function isSiteSettingsEvent(app: TelemetrySender, event: TelemetryWireEvent): boolean {

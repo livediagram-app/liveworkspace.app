@@ -55,6 +55,7 @@ export const TELEMETRY_CATEGORIES = [
   'Explorer',
   'Community',
   'Agent',
+  'Snapshot',
   'Timing',
 ] as const;
 export type TelemetryCategory = (typeof TELEMETRY_CATEGORIES)[number];
