@@ -256,7 +256,8 @@ function Open({
   const members = useMembers(who.id, person?.teamId ?? null);
   const name = person?.name;
   useEffect(() => {
-    if (name) document.title = `${name} | livepeople`;
+    // Someone who can no longer be opened isn't named by the tab either.
+    document.title = name ? `${name} | livepeople` : 'livepeople';
   }, [name]);
   // A link to a record opens it once, when the file it is in has been read.
   const [linked, setLinked] = useState<string | null>(null);

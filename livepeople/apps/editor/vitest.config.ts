@@ -2,20 +2,8 @@ import { fileURLToPath } from 'node:url';
 import { configDefaults } from 'vitest/config';
 import { defineProject } from '@liveworkspace/vitest-config';
 
-// Node stays the DEFAULT environment: the ~1,645 tests here are pure logic
-// (canvas geometry, parsers, config tables) and run faster without a DOM.
-// The few that render a hook or component opt in per file with a
-// `// @vitest-environment jsdom` docblock; see
-// docs/specs/003-system-architecture/testing.md. Flipping the whole workspace would tax every other
-// suite to serve a handful of files.
-//
-// resolve.alias mirrors tsconfig.json's `"@/*": ["./*"]` so test files
-// that import a helper from a component file (e.g.
-// commentRowsFromElements out of CommentsPanel.tsx, which itself
-// imports `@/lib/relative-time` for hooks the helper never reaches)
-// can resolve the module-load chain. Without this the test runner
-// fails at import time on any component-co-located pure helper whose
-// host module touches the alias.
+// Node is the default environment. A file that renders opts in with a `// @vitest-environment jsdom` docblock.
+// `@/` is tsconfig.json's own alias.
 export default defineProject({
   // Next compiles JSX with the automatic runtime (no React import in
   // scope), so any .tsx module a test touches (e.g. the template
@@ -28,11 +16,7 @@ export default defineProject({
   test: {
     // Playwright's specs run under Playwright; pure helpers beside them keep unit tests here.
     exclude: [...configDefaults.exclude, 'e2e/**/*.spec.ts'],
-    // Unmount rendered trees after each test. `globals: false` stops React
-    // Testing Library registering its own cleanup, and a tree left mounted
-    // when jsdom is torn down crashes a later file in the same worker with
-    // `window is not defined`. The shared setup file says why in full.
-    // test/no-site-grants.ts keeps the index's grant requests out of every stubbed fetch but their own tests'.
+    // Unmounts rendered trees after each test (the shared setup file says why).
     setupFiles: ['@liveworkspace/vitest-config/react-cleanup'],
     // The editor's source spans app/, components/ and hooks/ beside lib/ and src/: the report counts
     // all of it, so untested components show as such rather than vanishing from the total.
@@ -42,12 +26,7 @@ export default defineProject({
     },
   },
   resolve: {
-    // One React, shared with the workspace packages. `packages/ui` peers
-    // react (correctly) but carries its own copy for its own tests, so a
-    // hook test here that renders a `@livepeople/ui` hook resolved TWO
-    // Reacts (the renderer's and the package's) and every useState threw
-    // "Cannot read properties of null". Next's bundler dedupes for real
-    // builds; the test resolver has to be told.
+    // One React for the app and the packages it renders.
     dedupe: ['react', 'react-dom'],
     alias: {
       '@': fileURLToPath(new URL('./', import.meta.url)),

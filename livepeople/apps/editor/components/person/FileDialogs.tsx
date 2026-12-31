@@ -28,8 +28,9 @@ const connectable = (item: Item) =>
   (CONNECTED_APPS as readonly string[]).includes(item.app) && !item.sharedVia;
 
 /** Every file the search finds, or null while nothing is typed. */
-function useFound(query: string): Item[] | 'failed' | null {
+function useFound(query: string): { found: Item[] | 'failed' | null; retry: () => void } {
   const [found, setFound] = useState<{ query: string; items: Item[] | 'failed' } | null>(null);
+  const [tries, setTries] = useState(0);
   useEffect(() => {
     if (!query) return;
     const stop = new AbortController();
@@ -43,8 +44,14 @@ function useFound(query: string): Item[] | 'failed' | null {
       window.clearTimeout(timer);
       stop.abort();
     };
-  }, [query]);
-  return query && found?.query === query ? found.items : null;
+  }, [query, tries]);
+  return {
+    found: query && found?.query === query ? found.items : null,
+    retry: () => {
+      setFound(null);
+      setTries((n) => n + 1);
+    },
+  };
 }
 
 export function ConnectDialog({ onClose }: { onClose: () => void }) {
@@ -55,7 +62,7 @@ export function ConnectDialog({ onClose }: { onClose: () => void }) {
   const [now] = useState(Date.now);
   const query = typed.trim();
   const recent = useRecentFiles(indexClient, person.id);
-  const found = useFound(query);
+  const { found, retry } = useFound(query);
   const items = query
     ? found
     : recent.state === 'ready'
@@ -98,7 +105,7 @@ export function ConnectDialog({ onClose }: { onClose: () => void }) {
         ) : items === 'failed' ? (
           <div className="flex flex-col items-center gap-3 p-8">
             <Quiet>Your files didn’t load.</Quiet>
-            <Press look="plain" onClick={() => (query ? setTyped(`${query} `) : recent.retry())}>
+            <Press look="plain" onClick={() => (query ? retry() : recent.retry())}>
               Try Again
             </Press>
           </div>

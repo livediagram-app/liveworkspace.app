@@ -57,7 +57,8 @@ export function DetailsDialog({ plan = false, onClose }: { plan?: boolean; onClo
     });
     setBusy(false);
     if (answer.ok) return onClose();
-    if (answer.body.error === 'invalid email') setWrong('That isn’t a whole email address.');
+    if (answer.body.error === 'invalid' && answer.body.field === 'email')
+      setWrong('That isn’t a whole email address.');
     else toast.error(refusalWords(answer));
   };
   const planning = (

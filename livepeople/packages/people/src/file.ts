@@ -36,7 +36,6 @@ export type StoredReview = {
   scale: Scale | null;
   content: ReviewContent;
 };
-/** The name is as it was when connected; what is inside is read with each viewer's own access. */
 /** It has no name: the index gives one to whoever may open that file, and nobody else learns what it is called. */
 export type ConnectedFile = {
   id: string;
