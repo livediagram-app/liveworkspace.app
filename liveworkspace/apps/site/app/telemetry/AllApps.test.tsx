@@ -224,42 +224,82 @@ describe('Apps Compared', () => {
     expect(rowOf(audience, 'Total')!.textContent).toContain('44');
   });
 
-  it('splits sign-ups, sign-ins and new visitors, each adding up to its tile', async () => {
+  const cells = (caption: string, name: string) =>
+    [...rowOf(table(caption), name)!.querySelectorAll('td')].map((td) => td.textContent);
+  const pick = (name: string) =>
+    act(() =>
+      [...host!.querySelectorAll<HTMLButtonElement>('[role="radio"]')]
+        .find((b) => b.getAttribute('aria-label') === name)!
+        .click(),
+    );
+
+  it('counts accounts and sign-ins by method apart from the tiles, and says why they differ', async () => {
     const summary = buildTelemetrySummary(NOW, 'all', TELEMETRY_SENDERS, [
-      row(2, 'livediagram.app', 'Session', 'SignedUp', null, 5),
-      row(0, 'livediagram.app', 'Session', 'SignedUp', null, 3),
-      row(0, 'livediagram.app', 'Session', 'SignedUpWith', 'GitHub', 2),
-      row(0, 'livediagram.app', 'Session', 'SignedUpWith', 'AlreadySignedIn', 1),
+      row(2, 'livediagram.app', 'Session', 'SignedUpWith', 'AlreadySignedIn', 5),
+      row(0, 'livediagram.app', 'Session', 'SignedUp', null, 9),
+      row(0, 'livediagram.app', 'Session', 'AccountCreated', 'GitHub', 2),
+      row(0, 'livediagram.app', 'Session', 'AccountCreated', 'Unknown', 1),
+      row(0, 'liveworkspace.app', 'Session', 'AccountCreated', 'Email', 1),
+      row(0, 'liveworkspace.app', 'Session', 'AccountSignedIn', 'Google', 3),
+    ]);
+    await show(summary, 'today', VISITORS);
+    expect(cells('Sign-Ups by Method', 'GitHub')).toEqual(['2', '67%', '–']);
+    expect(cells('Sign-Ups by Method', 'Email')).toEqual(['1', '33%', '–']);
+    expect(cells('Sign-Ups by Method', 'Not Known')).toEqual(['1', '–', '–']);
+    expect(cells('Sign-Ups by Method', 'Total')).toEqual(['4', '100%', '–']);
+    expect(rowOf(table('Sign-Ins by Method'), 'Not Known')).toBeUndefined();
+    expect(text()).toContain('The totals differ from the Sign-Ups and Sign-Ins tiles');
+    expect(text()).toContain(
+      'Of the totals above, 1 new account and 3 sign-ins were on liveworkspace.app itself',
+    );
+    // The day in the reader's own order.
+    expect(text()).toMatch(/Counted this way since (10 Nov|Nov 10)/);
+    expect(text()).not.toContain('Already Signed In');
+    // One app: the accounts made from it and the sign-ins started there.
+    pick('livediagram');
+    expect(cells('Sign-Ups by Method', 'Total')).toEqual(['3', '100%', '–']);
+    expect(text()).toContain('No sign-ins with a method today.');
+    expect(text()).toContain('Each new liveworkspace account made from livediagram counts once');
+    expect(text()).not.toContain('Of the totals above,');
+    pick('liveplanner');
+    expect(text()).toContain('No new accounts today.');
+  });
+
+  it('compares the methods once the span before was counted, and says one alone in the singular', async () => {
+    const summary = buildTelemetrySummary(NOW, 'all', TELEMETRY_SENDERS, [
+      row(0, 'livediagram.app', 'Session', 'SignedIn', null, 1),
+      row(1, 'livediagram.app', 'Session', 'AccountSignedIn', 'Email', 1),
+      row(0, 'liveworkspace.app', 'Session', 'AccountSignedIn', 'Email', 1),
+    ]);
+    await show(summary, 'today', VISITORS);
+    expect(cells('Sign-Ins by Method', 'Email')[2]).not.toBe('–');
+    expect(cells('Sign-Ins by Method', 'Total')[2]).not.toBe('–');
+    expect(text()).toContain('Of the totals above, 1 sign-in was on liveworkspace.app itself');
+    expect(text()).not.toContain('Counted this way since');
+  });
+
+  it('says so before anything is counted by method', async () => {
+    await show(busy, 'today', VISITORS);
+    expect(text()).toContain('No new accounts today.');
+    expect(text()).toContain('Nothing has been counted this way yet.');
+    expect(text()).not.toContain('Of the totals above,');
+  });
+
+  it('splits new visitors into real and bots, adding up to the tile', async () => {
+    const summary = buildTelemetrySummary(NOW, 'all', TELEMETRY_SENDERS, [
+      row(2, 'liveplanner.app', 'Participant', 'Created', null, 4),
       row(0, 'liveplanner.app', 'Participant', 'Created', null, 4),
       row(0, 'liveplanner.app', 'Participant', 'Judged', 'Real', 3),
       row(0, 'liveplanner.app', 'Participant', 'Judged', 'Bot', 1),
     ]);
     await show(summary, 'today', VISITORS);
-    const cells = (caption: string, name: string) =>
-      [...rowOf(table(caption), name)!.querySelectorAll('td')].map((td) => td.textContent);
-    expect(cells('Sign-Ups by Method', 'GitHub').slice(0, 2)).toEqual(['2', '67%']);
-    expect(cells('Sign-Ups by Method', 'Already Signed In').slice(0, 2)).toEqual(['1', '33%']);
-    expect(cells('Sign-Ups by Method', 'Total').slice(0, 2)).toEqual(['3', '100%']);
-    expect(rowOf(table('Sign-Ups by Method'), 'Not Known')).toBeUndefined();
-    expect(text()).toContain('No sign-ins today.');
-    // The day in the reader's own order.
-    expect(text()).toMatch(/Counted by method since (10 Nov|Nov 10)/);
-    expect(cells('New Visitors, Real or Bot', 'Likely Bots').slice(0, 2)).toEqual(['1', '25%']);
+    const TITLE = 'New Visitors, Real or Bot';
+    expect(cells(TITLE, 'Likely Bots').slice(0, 2)).toEqual(['1', '25%']);
+    expect(rowOf(table(TITLE), 'Not Known')).toBeUndefined();
     expect(text()).toContain('An estimate, not a fact about anyone.');
-    // The app picker narrows them, and the window widens them to days nobody was counted by method.
-    act(() =>
-      [...host!.querySelectorAll<HTMLButtonElement>('[role="radio"]')]
-        .find((b) => b.getAttribute('aria-label') === 'liveplanner')!
-        .click(),
-    );
-    expect(text()).toContain('No sign-ups today.');
+    expect(text()).toMatch(/Counted as real or bot since (10 Nov|Nov 10)/);
     await show(summary, 'last7');
-    act(() =>
-      [...host!.querySelectorAll<HTMLButtonElement>('[role="radio"]')]
-        .find((b) => b.getAttribute('aria-label') === 'All Apps')!
-        .click(),
-    );
-    expect(cells('Sign-Ups by Method', 'Not Known')).toEqual(['5', '63%', '–']);
+    expect(cells(TITLE, 'Not Known')).toEqual(['4', '50%', '–']);
   });
 
   it('gives every chart a table of its days for a screen reader', async () => {

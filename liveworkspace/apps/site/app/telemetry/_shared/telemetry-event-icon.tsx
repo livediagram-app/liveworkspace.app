@@ -158,8 +158,8 @@ const ACTION_GLYPH: Record<string, () => ReactElement> = {
   Zoomed: FitGlyph,
   SignedIn: SignInGlyph,
   SignedUp: PersonAddGlyph,
-  SignedInWith: SignInGlyph,
-  SignedUpWith: PersonAddGlyph,
+  AccountSignedIn: SignInGlyph,
+  AccountCreated: PersonAddGlyph,
   Judged: PersonGlyph,
   SignedOut: SignOutGlyph,
 };

@@ -16,12 +16,10 @@ const METHOD_LINES: readonly KindLine[] = [
   { light: '#047857', dark: '#2fb380', dash: '8 3 2 3' },
 ];
 
-const ALREADY_SIGNED_IN_LINE: KindLine = { light: '#334155', dark: '#cbd5e1', dash: '4 3' };
 export const NOT_KNOWN_LINE: KindLine = { light: '#919191', dark: '#717784', dash: '1 4' };
 
 /** A sign-in method's colour and line, by its token. */
 export function methodLine(token: string): KindLine {
-  if (token === 'AlreadySignedIn') return ALREADY_SIGNED_IN_LINE;
   const i = SIGN_IN_METHODS.findIndex((m) => m.token === token);
   return METHOD_LINES[i] ?? NOT_KNOWN_LINE;
 }

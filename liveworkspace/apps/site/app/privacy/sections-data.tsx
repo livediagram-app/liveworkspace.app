@@ -406,20 +406,19 @@ export const DATA_SECTIONS: LegalSection[] = [
           documents and account, for 60 days. To tell a sign-up from a sign-in, an app&rsquo;s
           server counts each once, when it completes, and liveworkspace.app remembers that an
           account has been seen in that app before (deleted with the account). It counts how you
-          signed in too, by the method&rsquo;s name alone (Email, Google or GitHub):
-          liveworkspace.app keeps that name beside your session for an hour, until the app has
-          counted it, and deletes it within a few days. To estimate how many new visitors are bots,
-          your browser and our server check for signs of automation as the event arrives, and keep
-          only the word &ldquo;Real&rdquo; or &ldquo;Bot&rdquo;, never what they checked. Only the
-          totals are published. The data is never sold or shared: the only place it goes beyond our
-          own use is the public <a href="/telemetry">telemetry dashboard</a>, which shows exactly
-          the totals we see. You can turn off the events your browser sends: signed in, one setting
-          turns them off in every app and on liveworkspace.app; as a guest, in each app&rsquo;s
-          Settings, and on liveworkspace.app your browser&rsquo;s Global Privacy Control or Do Not
-          Track does. A few totals are counted by our servers and can&rsquo;t be turned off:
-          sign-ups and sign-ins, first visits to a share link, multiplayer sessions, changes made by
-          connected AI tools, team and API token changes, automation runs, forms filled in and
-          reported, emails sent and server errors.
+          signed in too, by the method&rsquo;s name alone (Email, Google or GitHub), and keeps
+          nothing about it beside your account or session. To estimate how many new visitors are
+          bots, your browser and our server check for signs of automation as the event arrives, and
+          keep only the word &ldquo;Real&rdquo; or &ldquo;Bot&rdquo;, never what they checked. Only
+          the totals are published. The data is never sold or shared: the only place it goes beyond
+          our own use is the public <a href="/telemetry">telemetry dashboard</a>, which shows
+          exactly the totals we see. You can turn off the events your browser sends: signed in, one
+          setting turns them off in every app and on liveworkspace.app; as a guest, in each
+          app&rsquo;s Settings, and on liveworkspace.app your browser&rsquo;s Global Privacy Control
+          or Do Not Track does. A few totals are counted by our servers and can&rsquo;t be turned
+          off: sign-ups and sign-ins, first visits to a share link, multiplayer sessions, changes
+          made by connected AI tools, team and API token changes, automation runs, forms filled in
+          and reported, emails sent and server errors.
         </p>
         <p>
           To learn which channels bring new people (a launch post, a comparison page, a shared link,

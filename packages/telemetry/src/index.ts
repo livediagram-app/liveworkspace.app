@@ -4,6 +4,7 @@
 // browser's batching emitter is its own entry, `@liveworkspace/telemetry/emitter`, so the Workers
 // never typecheck it.
 
+export * from './account-methods';
 export * from './apps';
 export * from './audience';
 export * from './audience-splits';

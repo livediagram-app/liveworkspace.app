@@ -3,11 +3,17 @@ import {
   buildTelemetrySummary,
   TELEMETRY_SENDERS,
   type TelemetryDailyRow,
-  type TelemetrySplitKey,
   type TelemetryWindowKey,
 } from '@liveworkspace/telemetry';
 import { compareApps, scopeRow, TOTAL, type AudienceScope } from './apps-compared';
-import { countingSince, splitSeries, splitView } from './audience-splits';
+import {
+  methodView,
+  onPlatform,
+  visitorSeries,
+  visitorsSince,
+  visitorView,
+  type MethodSplit,
+} from './audience-splits';
 
 const NOW = Date.UTC(2027, 0, 20, 15);
 const DAY = 86_400_000;
@@ -24,97 +30,117 @@ const row = (
 const summarise = (...rows: TelemetryDailyRow[]) =>
   buildTelemetrySummary(NOW, 'all', TELEMETRY_SENDERS, rows);
 
-// The split as the section reads it: beside its own tile's numbers.
-function view(
+const methods = (
   summary: ReturnType<typeof summarise>,
-  split: TelemetrySplitKey,
+  split: MethodSplit,
   active: TelemetryWindowKey = 'today',
   scope: AudienceScope = TOTAL,
-) {
-  const { now, before } = scopeRow(compareApps(summary, active), scope);
-  return splitView(summary, scope, split, active, { now: now[split], before: before[split] });
+) => methodView(summary, scope, split, active, true);
+// New visitors as the section reads them: beside the tile's own numbers.
+function visitors(summary: ReturnType<typeof summarise>, active: TelemetryWindowKey = 'today') {
+  const { now, before } = scopeRow(compareApps(summary, active), TOTAL);
+  return visitorView(summary, TOTAL, active, { now: now.newVisitors, before: before.newVisitors });
 }
-const figures = (v: ReturnType<typeof view>) => v.rows.map((r) => [r.title, r.now]);
+const figures = (v: ReturnType<typeof visitorView>) => v.rows.map((r) => [r.title, r.now, r.share]);
 
 const busy = summarise(
-  row(0, 'livediagram.app', 'Session·SignedIn', 10),
-  row(0, 'livediagram.app', 'Session·SignedInWith·Email', 4),
-  row(0, 'livediagram.app', 'Session·SignedInWith·GitHub', 1),
-  row(0, 'livediagram.app', 'Session·SignedInWith·AlreadySignedIn', 3),
-  row(0, 'livediagram.app', 'Session·SignedInWith·Unknown', 1),
-  row(0, 'liveplanner.app', 'Session·SignedIn', 2),
-  row(0, 'liveplanner.app', 'Session·SignedInWith·Google', 2),
-  row(3, 'liveplanner.app', 'Session·SignedIn', 5),
+  // The tiles' own events, which the methods take nothing from.
+  row(0, 'livediagram.app', 'Session·SignedIn', 40),
+  row(0, 'livediagram.app', 'Session·AccountSignedIn·Email', 4),
+  row(0, 'livediagram.app', 'Session·AccountSignedIn·GitHub', 1),
+  row(0, 'livediagram.app', 'Session·AccountSignedIn·Unknown', 2),
+  row(0, 'liveplanner.app', 'Session·AccountSignedIn·Google', 2),
+  row(0, 'liveworkspace.app', 'Session·AccountSignedIn·Google', 1),
+  row(3, 'liveplanner.app', 'Session·AccountSignedIn·Email', 5),
+  // Counted the old way: in nothing.
+  row(0, 'liveplanner.app', 'Session·SignedInWith·AlreadySignedIn', 9),
+  row(0, 'liveplanner.app', 'Session·SignedInWith·Google', 9),
 );
 
-describe('a split', () => {
-  it('lists every kind in its order and adds up to the total, with what has no kind Not Known', () => {
-    const all = view(busy, 'signIns');
+describe('the methods', () => {
+  it('have a total of their own, every sender added up, and shares of the known ones alone', () => {
+    const all = methods(busy, 'signIns');
     expect(figures(all)).toEqual([
-      ['Email', 4],
-      ['Google', 2],
-      ['GitHub', 1],
-      ['Already Signed In', 3],
-      // One counted as Unknown, one never counted by method.
-      ['Not Known', 2],
+      ['Email', 4, 4 / 8],
+      ['Google', 3, 3 / 8],
+      ['GitHub', 1, 1 / 8],
+      ['Not Known', 2, null],
     ]);
-    expect(all.rows.reduce((n, r) => n + r.now, 0)).toBe(all.total.now);
-    expect(all.rows[0]!.share).toBeCloseTo(4 / 12);
+    expect(all.total).toEqual({ now: 10, before: 0, share: 1 });
+    expect(onPlatform(busy, 'signIns', 'today')).toBe(1);
+    expect(onPlatform(busy, 'signUps', 'today')).toBe(0);
   });
 
-  it('follows the app and the window, and has no Not Known row when all is known', () => {
-    expect(figures(view(busy, 'signIns', 'today', 'liveplanner.app'))).toEqual([
-      ['Email', 0],
-      ['Google', 2],
-      ['GitHub', 0],
-      ['Already Signed In', 0],
+  it('follow the app and the window, with no Not Known row when all is known', () => {
+    expect(figures(methods(busy, 'signIns', 'today', 'liveplanner.app'))).toEqual([
+      ['Email', 0, 0],
+      ['Google', 2, 1],
+      ['GitHub', 0, 0],
     ]);
-    expect(figures(view(busy, 'signIns', 'last7', 'liveplanner.app')).at(-1)).toEqual([
-      'Not Known',
-      5,
+    expect(methods(busy, 'signIns', 'last7', 'liveplanner.app').total.now).toBe(7);
+  });
+
+  it('have no shares with none known, and are empty with an answer from before the splits', () => {
+    const lost = summarise(row(0, 'livediagram.app', 'Session·AccountCreated·Unknown', 1));
+    expect(methods(lost, 'signUps').total).toEqual({ now: 1, before: 0, share: null });
+    expect(figures(methods(lost, 'signUps')).map(([, , share]) => share)).toEqual([
+      null,
+      null,
+      null,
+      null,
     ]);
+    delete lost.audience!.splits;
+    expect(methods(lost, 'signUps').total.now).toBe(0);
+    expect(onPlatform(lost, 'signUps', 'today')).toBe(0);
+  });
+
+  it('compare neither a method nor the total with a span from before the count', () => {
+    const view = methodView(busy, TOTAL, 'signIns', 'today', false);
+    expect([view.comparable, view.totalComparable]).toEqual([false, false]);
+  });
+});
+
+describe('new visitors, real or bot', () => {
+  it('add up to the tile, all Not Known before counting began and with an older answer', () => {
+    const before = summarise(row(0, 'livediagram.app', 'Participant·Created', 7));
+    expect(figures(visitors(before))).toEqual([
+      ['Likely Real', 0, 0],
+      ['Likely Bots', 0, 0],
+      ['Not Known', 7, 1],
+    ]);
+    delete before.audience!.splits;
+    expect(figures(visitors(before)).at(-1)).toEqual(['Not Known', 7, 1]);
+    expect(visitorSeries(before, TOTAL).at(-1)!.values.at(-1)).toBe(7);
   });
 
   it('has no Not Known row for the span before alone', () => {
     const summary = summarise(
-      row(0, 'livediagram.app', 'Session·SignedUp', 2),
-      row(0, 'livediagram.app', 'Session·SignedUpWith·Email', 2),
-      row(1, 'livediagram.app', 'Session·SignedUp', 3),
+      row(0, 'livediagram.app', 'Participant·Created', 2),
+      row(0, 'livediagram.app', 'Participant·Judged·Real', 2),
+      row(1, 'livediagram.app', 'Participant·Created', 3),
     );
-    expect(figures(view(summary, 'signUps')).map(([title]) => title)).not.toContain('Not Known');
-  });
-
-  it('is all Not Known before counting began, and with an answer from before the splits', () => {
-    const before = summarise(row(0, 'livediagram.app', 'Participant·Created', 7));
-    expect(figures(view(before, 'newVisitors'))).toEqual([
-      ['Likely Real', 0],
-      ['Likely Bots', 0],
-      ['Not Known', 7],
+    expect(figures(visitors(summary)).map(([title]) => title)).toEqual([
+      'Likely Real',
+      'Likely Bots',
     ]);
-    delete before.audience!.splits;
-    expect(figures(view(before, 'newVisitors')).at(-1)).toEqual(['Not Known', 7]);
-    expect(splitSeries(before, TOTAL, 'newVisitors').at(-1)!.values.at(-1)).toBe(7);
   });
 
   it('compares a kind only with a span that was counted by kind', () => {
     const counted = (n: number) =>
-      view(
+      visitors(
         summarise(
-          row(0, 'livediagram.app', 'Session·SignedUp', 4),
-          row(0, 'livediagram.app', 'Session·SignedUpWith·Email', 4),
-          row(1, 'livediagram.app', 'Session·SignedUp', 100),
-          row(1, 'livediagram.app', 'Session·SignedUpWith·Email', n),
+          row(0, 'livediagram.app', 'Participant·Created', 4),
+          row(0, 'livediagram.app', 'Participant·Judged·Real', 4),
+          row(1, 'livediagram.app', 'Participant·Created', 100),
+          row(1, 'livediagram.app', 'Participant·Judged·Real', n),
         ),
-        'signUps',
       ).comparable;
     expect(counted(0)).toBe(false);
     expect(counted(50)).toBe(false);
     expect(counted(98)).toBe(true);
-    expect(view(summarise(), 'signUps').comparable).toBe(true);
+    expect(visitors(summarise()).comparable).toBe(true);
   });
-});
 
-describe('the daily split', () => {
   it('adds up to New Visitors every day', () => {
     const summary = summarise(
       row(2, 'livediagram.app', 'Participant·Created', 6),
@@ -122,35 +148,22 @@ describe('the daily split', () => {
       row(0, 'livediagram.app', 'Participant·Judged·Real', 3),
       row(0, 'livediagram.app', 'Participant·Judged·Bot', 2),
     );
-    const series = splitSeries(summary, TOTAL, 'newVisitors');
-    expect(series.map((s) => [s.title, s.values.at(-3), s.values.at(-1)])).toEqual([
+    expect(
+      visitorSeries(summary, TOTAL).map((s) => [s.title, s.values.at(-3), s.values.at(-1)]),
+    ).toEqual([
       ['Likely Real', 0, 3],
       ['Likely Bots', 0, 2],
       ['Not Known', 6, 0],
     ]);
-    const today = splitSeries(summary, 'liveplanner.app', 'newVisitors');
-    expect(today).toHaveLength(2);
-  });
-});
-
-describe('when counting began', () => {
-  const since = (...rows: TelemetryDailyRow[]) =>
-    countingSince(summarise(...rows), ['signUps', 'signIns']);
-  const old = row(9, 'livediagram.app', 'Session·SignedIn', 3);
-
-  it('is the first counted day, over every app, while the days reach behind it', () => {
-    expect(
-      since(
-        old,
-        row(4, 'livesites.app', 'Session·SignedUpWith·Email', 1),
-        row(2, 'livediagram.app', 'Session·SignedInWith·Email', 1),
-      ),
-    ).toBe(Date.UTC(2027, 0, 16));
+    expect(visitorSeries(summary, 'liveplanner.app')).toHaveLength(2);
   });
 
-  it('says when nothing is counted yet, and nothing once every day is', () => {
-    expect(since(old)).toBe('none');
-    expect(since(old, row(9, 'livediagram.app', 'Session·SignedInWith·Email', 3))).toBeNull();
-    expect(since()).toBeNull();
+  it('say when judging began, while the days reach behind it', () => {
+    const old = row(9, 'livediagram.app', 'Participant·Created', 3);
+    const judged = (back: number) => row(back, 'livesites.app', 'Participant·Judged·Real', 1);
+    expect(visitorsSince(summarise(old, judged(2), judged(4)))).toBe(Date.UTC(2027, 0, 16));
+    expect(visitorsSince(summarise(old))).toBe('none');
+    expect(visitorsSince(summarise(old, judged(9)))).toBeNull();
+    expect(visitorsSince(summarise())).toBeNull();
   });
 });

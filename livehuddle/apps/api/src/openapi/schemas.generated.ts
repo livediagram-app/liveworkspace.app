@@ -6673,8 +6673,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "SignedIn",
       "SignedUp",
       "Attributed",
-      "SignedUpWith",
-      "SignedInWith",
       "Judged",
       "SignedOut",
       "Started",

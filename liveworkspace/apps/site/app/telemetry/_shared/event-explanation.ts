@@ -10,7 +10,8 @@ import { createTimingSentence } from './timing-explanation';
 //  1. an exact sentence for this category·action·type (the app's event-explanations.ts);
 //  2. a pattern, for types that are computed at runtime and so can't all be
 //     listed: a help article, an error code, an element kind, a template;
-//  3. a sentence for the category·action that fits any type;
+//  3. a sentence for the category·action that fits any type (the app's, or the one here for what the accounts Worker
+//     counts in every app's name);
 //  4. a last resort naming the event, which no event the code sends should
 //     reach (each app's event-explanation.test.ts).
 //
@@ -35,6 +36,13 @@ type ExplanationSources = {
   ) => { metric: string; bucket: TimingBucket; scale: TimingScaleKey } | null;
 };
 
+// What the accounts Worker counts in every app's name (@liveworkspace/telemetry ACCOUNT_METHOD_EVENTS), so no app's own
+// table has them.
+const accountSentences = (name: string): Readonly<Record<string, string>> => ({
+  'Session|AccountCreated': `Someone made a liveworkspace account from ${name}, counted once by the method that made it: an emailed code, Google or GitHub.`,
+  'Session|AccountSignedIn': `Someone signed in to their liveworkspace account from ${name} with an emailed code, Google or GitHub. Opening ${name} already signed in isn't counted here.`,
+});
+
 const SIDEBAR_PREFIX = 'Sidebar.';
 const PANEL_PREFIX = 'ExplorerPanel.';
 
@@ -43,6 +51,7 @@ export function createEventExplanation(
 ): (category: string, action: string, type: string | null) => string {
   const { name, noun, exact, byAction, apiOperations, funnel } = sources;
   const timingSentence = createTimingSentence(noun);
+  const accounts = accountSentences(name);
 
   function pattern(category: string, action: string, type: string): string | null {
     // The thing the app makes is its own category (Document, Project, Design).
@@ -148,6 +157,7 @@ export function createEventExplanation(
     exact[`${category}|${action}|${type ?? ''}`] ??
     (type ? pattern(category, action, type) : null) ??
     byAction[`${category}|${action}`] ??
+    accounts[`${category}|${action}`] ??
     `Someone did ${eventLabel({ action, type })} (${category}).`;
 }
 

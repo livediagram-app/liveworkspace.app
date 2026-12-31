@@ -44,6 +44,22 @@ describe('platform emitters', () => {
     ).toBe(true);
   });
 
+  // New accounts and sign-ins by method: in no app's vocabulary, and every app's all the same.
+  it('see the accounts Worker’s counts by method for every app, each method declared', () => {
+    const path = 'liveworkspace/apps/accounts/src/sign-in-report.ts';
+    for (const vocabulary of [isLivediagramEvent, isLiveplannerEvent]) {
+      const counted = platformEmitters(vocabulary).filter((e) => e.path === path);
+      expect([...new Set(counted.map((e) => e.action))].sort()).toEqual([
+        'AccountCreated',
+        'AccountSignedIn',
+      ]);
+      for (const { action } of counted)
+        expect(
+          platformComputedEmitters(vocabulary)[`${path} Session·${String(action)}`]?.values,
+        ).toEqual(['Email', 'Google', 'GitHub', 'Unknown']);
+    }
+  });
+
   // The media Worker counts its own crashes and storage outages in the calling app's name (Work Tracker 2011).
   it('see the media Worker’s failures, a crash and an outage, each declared', () => {
     const media = platformEmitters().filter((e) => e.path === MEDIA_FAILURE_EMITTER);

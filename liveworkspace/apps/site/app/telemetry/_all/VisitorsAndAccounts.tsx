@@ -201,12 +201,14 @@ export function VisitorsAndAccounts({
             the sign-ups.
           </li>
           <li>
-            Sign-Ups by Method and Sign-Ins by Method count each one by how the person signed in
-            that time: an emailed code, Google or GitHub, never another one they have connected.
-            Already Signed In is someone with a liveworkspace session open who opened another app,
-            so no method was used. Not Known is anything whose method wasn’t read, and everything
-            before counting by method began, at the end of December 2026. The rows add up to the
-            sign-ups and the sign-ins.
+            Sign-Ups by Method counts each new liveworkspace account once, by the method that made
+            it: an emailed code, Google or GitHub, from any app or on liveworkspace.app. Sign-Ins by
+            Method counts each time someone signed in with one to an account they already had, never
+            another method they have connected. Opening an app with a session already open uses no
+            method, so it is not counted there. The Sign-Ups and Sign-Ins tiles are per app and do
+            count it, so the two totals differ. One app shows the accounts made from it and the
+            sign-ins started there; All Apps adds those on liveworkspace.app itself. Shares leave
+            out Not Known, a sign-in whose method couldn’t be read.
           </li>
           <li>
             Real or Bot is an estimate. A likely bot is a browser that says it is automated, one
