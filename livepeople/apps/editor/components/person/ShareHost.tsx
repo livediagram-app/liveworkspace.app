@@ -12,13 +12,23 @@ import { firstName, usePersonPage } from './context';
 const WarnIcon = lucideGlyph(lucideTriangleAlert, 18);
 
 /** Everything in a file goes with it, so that is said wherever it can be shared. */
-export function SharedWhole({ name, team }: { name: string; team: boolean }) {
+export function SharedWhole({
+  name,
+  records,
+  team,
+}: {
+  name: string;
+  records: number;
+  team: boolean;
+}) {
   return (
     <div className="flex gap-3 rounded-xl bg-amber-50 p-4 text-sm leading-snug text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">
       <WarnIcon aria-hidden className="mt-0.5 shrink-0" />
       <p>
         <strong className="font-semibold">
-          {`Whoever opens a pass sees everything about ${name}:`}
+          {records > 1
+            ? `Whoever opens a pass sees all ${records.toLocaleString()} records about ${name}:`
+            : `Whoever opens a pass sees everything about ${name}:`}
         </strong>{' '}
         every catchup and how it felt, performance, reviews, meetings and comments, past and future.
         {team ? ' Everyone in this team already can.' : ''} They must sign in first, and nothing
@@ -51,7 +61,13 @@ export function ShareHost({ onClose }: { onClose: () => void }) {
       helpHref={shareHelpHref}
       onTelemetry={trackShare}
       notify={(text, tone) => toast[tone](text)}
-      appSection={<SharedWhole name={firstName(person.name)} team={teamId !== null} />}
+      appSection={
+        <SharedWhole
+          name={firstName(person.name)}
+          records={person.records.length}
+          team={teamId !== null}
+        />
+      }
       onClose={onClose}
     />
   );

@@ -14,6 +14,8 @@ import {
   type PickerTeam,
   type PlacementSpace,
 } from '../dialogs/PlacementBrowser';
+import { PrivateMoveReview } from '../dialogs/PrivateMoveReview';
+import { recordsIn, showsATeam, teamWillSee } from '../dialogs/shows-a-team';
 import { ConfirmDialog } from '@liveworkspace/ui';
 import { folderDefaultEntries, folderDeleteConfirmation } from '../defaults/entries';
 import type { ShareUrl } from '../types';
@@ -141,6 +143,9 @@ export function OpenDialog() {
     return made ? pick(made) : null;
   };
 
+  const teamCalled = (teamId: string | null) =>
+    (teamId && (ctx.teamName(teamId) ?? teams.find((t) => t.id === teamId)?.name)) || 'the team';
+
   if (!dialog) return null;
   switch (dialog.kind) {
     case 'move-local-item':
@@ -176,6 +181,21 @@ export function OpenDialog() {
           currentSpace={archived ? ARCHIVED_PLACEMENT : null}
           onPickSpace={() => void actions.archive(item)}
           onClose={close}
+          reviews={(dest) => showsATeam(item, dest)}
+          reviewFirst={dialog.to}
+          review={({ dest, back }) => (
+            <PrivateMoveReview
+              name={item.title || 'Untitled'}
+              team={teamCalled(dest.teamId)}
+              records={recordsIn(item)}
+              onBack={back}
+              onCancel={close}
+              onMove={() => {
+                close();
+                void actions.move(item, dest);
+              }}
+            />
+          )}
         />
       );
     }
@@ -371,17 +391,20 @@ export function OpenDialog() {
       const sync = thisBrowser?.sync;
       const syncHref = thisBrowser?.syncHref?.(item);
       if (!sync && !syncHref) return null;
+      const shown = showsATeam({ app: ctx.app, teamId: null }, to)
+        ? ` ${teamWillSee(name, teamCalled(to.teamId), null)}`
+        : '';
       return (
         <ConfirmDialog
           open
           title={`Sync ${quoted(name)} to your account?`}
-          message={
+          message={`${
             sync
               ? `It’s kept only in this browser. To go into ${place} it moves to your account first, and then it’s on every device you sign in on.`
               : to.folderId || to.teamId
                 ? `It’s kept only in this browser. To go into ${place} it moves to your account first: it opens in the editor to sync, and it goes into ${place} the next time you’re here.`
                 : `It’s kept only in this browser. It opens in the editor to sync, and goes into ${place} in your account.`
-          }
+          }${shown}`}
           confirmLabel={sync ? 'Sync and Move' : `Sync ${ctx.kind.one}`}
           onCancel={close}
           onConfirm={() => {

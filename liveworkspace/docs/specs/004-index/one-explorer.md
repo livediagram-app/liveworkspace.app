@@ -1881,6 +1881,10 @@ every app's Explorer and on liveworkspace.app.
   Explorer writes the record's `name` and `savedAt` into the app's offline store (`renameThisBrowserRecord`, as the
   editor's own rename writes them; the page shares the app's origin), then its row in the list, the mark kept. Where
   it can't reach the store, a toast says it couldn't rename. Delete deletes it for good, as any Offline item. On liveworkspace.app, which can't read an app's store, Offline's Archive tab and Archived list the archived ones from the pointers each app sends ([Offline on liveworkspace.app](#offline-on-liveworkspaceapp)): Bring Back, Change Folder and Delete go to the app's action page, and Rename isn't offered.
+- **A person going into a team is said first** (livepeople, whose files are private notes about someone): Change Folder
+  says **Continue**, then who will see how many records, and moves only from **Move to the Team**; a drop on a team opens
+  that step, and syncing one kept Offline into a team says the same (`dialogs/shows-a-team.ts`,
+  [sharing.md](../../../../livepeople/docs/specs/013-workspace/sharing.md)).
 - **Move Folder** offers what Change Folder does: "Choose a Space" (My Work and every space the person can add to, New
   Team), then the folders of the one chosen, and New Folder. The folder itself and what is under it are never offered,
   and neither is Archived. It opens on the space the folder is in. A person in no team is shown My Work alone, headed by
