@@ -91,6 +91,15 @@ describe('the walk of older pictures', () => {
     expect(await walkPictures(w.env)).toMatchObject({ moved: 1, done: true });
   });
 
+  it('waits for an index that names owners', async () => {
+    const p = w.picture(MINE, ['t1']);
+    w.items.set('t1', { team: 'team_1' } as never);
+    expect(await walkPictures(w.env)).toMatchObject({ stopped: true, done: false });
+    w.file('t1', 'team_1');
+    expect(await walkPictures(w.env)).toMatchObject({ moved: 1, done: true });
+    expect(w.owner(p)).toBe(TEAM);
+  });
+
   it('walks more than a page, asking at most a hundred items a call', async () => {
     const n = PICTURES_PAGE + 5;
     for (let i = 0; i < n; i += 1) {

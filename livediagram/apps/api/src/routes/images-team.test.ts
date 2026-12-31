@@ -166,4 +166,20 @@ describe("a team's gallery, by role", () => {
     expect((await call('GET', '/api/images/gone', 'user_bob', MEMBER)).status).toBe(404);
     expect((await call('GET', '/api/images/gone?d=d1', 'user_cy', OUTSIDER)).status).toBe(404);
   });
+
+  it("says when an upload went to the owner's gallery of a shared My Work, and nothing more of it", async () => {
+    resolveDocumentGrant.mockResolvedValue({
+      item: 'd1',
+      level: 'edit',
+      team: null,
+      owner: 'user_ada',
+      tab: null,
+    });
+    const res = await upload('/api/images?d=d1', 'user_bob', [
+      { id: 'my_user_ada', name: 'Ada', role: 'member' },
+    ]);
+    expect(await res.json()).toMatchObject({ shared: true, deduped: false });
+    const own = await upload('/api/images', 'user_bob', []);
+    expect(await own.json()).not.toHaveProperty('shared');
+  });
 });

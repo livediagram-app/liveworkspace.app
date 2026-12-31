@@ -78,7 +78,9 @@ export async function placesOf(
     if (!Array.isArray(body?.items)) return null;
     for (const row of body.items as Record<string, unknown>[]) {
       const doc = wanted.get(`${String(row?.app)}\n${String(row?.id)}`);
-      if (!doc || typeof row.owner !== 'string') continue;
+      if (!doc) continue;
+      // An index from before it named owners: no answer, so nothing is settled for good on half of one.
+      if (typeof row.owner !== 'string') return null;
       const team = typeof row.team === 'string' && row.team !== '' ? row.team : null;
       places.set(docKey(doc), { team, owner: row.owner });
     }
