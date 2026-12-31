@@ -13,14 +13,16 @@ organisation in every app, kept by the accounts Worker beside its teams (`migrat
   it is in one; it works as any team does meanwhile.
 - **Nobody is pushed into an organisation.** New Team from the sidebar's Spaces heading has **Add to Organisation**,
   a switch, off by default, under the team's name, with "What's an organisation?" beneath it (every team in one place,
-  admins run it all, one bill for Pro). Left off, the team stands on its own (`onItsOwn`), listed with My Work. On, the
+  admins run it all, one bill for Pro). Left off, the team stands on its own (`onItsOwn`), listed with the person's own space. On, the
   **Organisation Name** field slides in (it slides out again when turned off) and Create Team needs a name in it: the
   team is made in a new organisation by that name, its creator its admin. New Team from an organisation's heading or page makes the team inside
   that organisation (its admins only). The welcome's Team step offers a new organisation named in its
   field, or one the person runs, made with the dialog's own call; its field left empty makes the team on its own,
-  with no organisation (`onItsOwn`), listed with My Work in the sidebar until Change Organisation gives it one
+  with no organisation (`onItsOwn`), listed with the person's own space in the sidebar until Change Organisation gives it one
   (onboarding.md "Team"). A name that is already an
   organisation's never makes a second one ("Organisation names are unique", below).
+- **A person's own space is never in one.** The space made for somebody can't be put in an organisation, or be asked to
+  (`409 made_for_person`, [own-space.md](own-space.md#the-mark)).
 - **Organisation names are unique.** See below: the first to claim a name holds it.
 - **Two roles: Admin and Member.** An organisation's admins are rows of their own (`organisation_admin`). Its members
   are everyone who has joined one of its teams; nobody is a member without a team. An admin need not be in any

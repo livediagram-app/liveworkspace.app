@@ -226,7 +226,7 @@ name an app door under Drive's path (`Delete.Drive.App.People`), never an id.
 | `POST connect`                 | `{ code, state }`                   | `{ outcome: 'connected' \| 'no_refresh_token', returnTo }`; `400 invalid_state`; the refusals of `state`; `502`                                                                                                                                                                                                       |
 | `GET marks`                    |                                     | `{ spaces: DriveSpaceSync[] }`, at most `DRIVE_MARKS_SPACES_MAX` (20): `{ space, connectedBy: { name, you }, paused, admin }`, `admin` (null for a member) with `status`, `reason` and the marks (`{ id, kind, state, uploadedAt }`, `syncing`, `nextPassAt`, `lastSyncedAt`, `pending`, `pendingTotal`, `pendingOf`) |
 | `POST open`                    | `{ fileId, resourceKey? }`          | `DriveOpenAnswer`: `open`, `import` (`copy`, `shared`, `other_environment`), `not_ours`, `allow_access`                                                                                                                                                                                                               |
-| `POST import`                  | `{ fileId, resourceKey? }`          | `{ app, itemId, url }`, made in the person's My Work; `400`, `404`, `413`, `502`                                                                                                                                                                                                                                      |
+| `POST import`                  | `{ fileId, resourceKey? }`          | `{ app, itemId, url }`, made in the person's own space; `400`, `404`, `413`, `502`                                                                                                                                                                                                                                    |
 
 A route but `config` answers `503` when not configured, then `401` without an account token.
 Who runs a space is asked of the index on each of its own routes (`GET /app/teams/:id/drive?person=`). `marks` takes the
@@ -292,7 +292,7 @@ space's key as additional data. The consent `state` is HMAC-SHA256 under an HKDF
 - **Which reason shows** (`pauseReason`): needing a reconnect first, then an admin's pause, then the plan's, read from the
   tier now.
 - **The index's side.** `driveIncluded(env)` (`apps/index/src/drive.ts`): the `confirmedEntitlement`'s `driveSync` of the
-  space's payer (`p:<owner>` for a My Work, else `t:<id>`), `true` with Pro off, `null` when `'unknown'`.
+  space's payer (`p:<owner>` for a My Work not converted yet, else `t:<id>`), `true` with Pro off, `null` when `'unknown'`.
 
 ## Errors and edge cases
 

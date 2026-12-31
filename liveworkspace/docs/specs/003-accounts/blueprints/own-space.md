@@ -81,6 +81,18 @@ keeps `own_spaces (person_id PRIMARY KEY, space_id, converted_at)`.
 
 No change of address: a sync is found by `my_<accountId>`, before and after.
 
+## The apps
+
+- **A file's room keeps the real space**, as the last grant named it. A grant that names none never takes the name off
+  `my_<owner>` again: a grant signed before the conversion must not make someone taken out of that space its owner.
+  Taking the name is no move: no push, count, picture or Community check follows it.
+- **An answer to a person** names no space for a file in their own, its id to anyone else in it, and none to anyone
+  outside `my_<id>`, since that id names a person (`redactItemForReader`). A list of someone's teams leaves their own out.
+- **Who is told of a file** is who accounts says is in its space now. A `my_<id>` accounts has no record of is that person
+  alone. While accounts can't say, nobody is told.
+- **Closing an account** in an app deletes no file there once the claim names an own space: the index does it, as it is
+  told which spaces go.
+
 ## The job
 
 In accounts, on its 15-minute cron, under a lease. One account at a time:

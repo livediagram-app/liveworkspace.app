@@ -216,8 +216,8 @@ Tracker 2141). The rules are the apps' ([media.md](../006-media/media.md#team-ga
 file or the space. "The file" is each app's own item (`documentId`, `designId`, `siteId`).
 
 - **`upload_image`** takes the file the picture is for and files it in that file's space, under the space's Image
-  Storage. A file in someone's shared My Work files it there. With no file, or one the person can't add to, it goes to
-  their My Work. The answer says where it went: `gallery`, a space's name or "My Work", with `teamId` for a space. Images
+  Storage. A file in a space made for somebody else files it there. With no file, or one the person can't add to, it goes to
+  their own space, which the answer calls "My Work". The answer says where it went: `gallery`, a space's name or "My Work", with `teamId` for a space. Images
   a page's Markdown names by URL are filed for that page's file the same way.
 - **`list_images`** takes the file, and lists its space's pictures with the person's own, or `teamId` for one space's
   alone. Each picture says its `gallery`.

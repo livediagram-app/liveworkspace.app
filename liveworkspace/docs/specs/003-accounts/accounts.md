@@ -29,7 +29,7 @@ answered invitations and delete it; anyone can leave. A team always keeps an adm
 can't step down or leave while others remain, and the last member leaving deletes the team. Only leaving does that:
 an organisation's admin who is not in the team can't remove its last joined admin (`409 last_admin`), even when that
 admin is its only member, so a removal never deletes a team; Delete Team is the way.
-Closing an account leaves every team first: a team it ran alone goes, and one where it was the only
+Closing an account leaves every space first, its own included: one it was alone in goes, and one where it was the only
 admin passes to the longest-standing member. Both ways a team goes with its last member check inside the write that
 nobody joined meanwhile: someone who did keeps the team, and its things. Its address then comes off every team row it had (joined, removed, left
 or declined), which reads "Deleted account" instead, in the members lists and the change feed alike, and its id comes
@@ -37,7 +37,9 @@ off every invitation it sent, which then names no inviter. An invitation still w
 (`removed`, the address off it too), so no reminder goes to an address whose account closed.
 
 **How an app and the index know someone's teams.** Neither keeps a copy. Every access token carries the
-person's teams (`teams`, up to 15 minutes old), and so does every API token check. A team made or joined
+person's teams (`teams`, up to 15 minutes old), and so does every API token check. Their own space is among them, first,
+marked `own: true`, once they have one ([own-space.md](own-space.md#which-space-is-someones-own)); it is over and above the
+50 a person may be in. A team made or joined
 since then is usable at once: when a request names a team the claim doesn't hold, the app asks
 `POST /api/account/internal/teams/of {userId}`, and the index asks `POST /api/account/index/teams` (with
 the key it shares with accounts). Each gets the list a token minted now would carry. Only a miss asks,
@@ -174,8 +176,10 @@ holds any number (Thomas, Work Tracker 2069, [subscription.md](../019-subscripti
 
 ### Sharing My Work
 
-My Work is a space like any other (Thomas, Work Tracker 2069): its owner can add people to it. It is private until they
-do, and everything in it was made while it was private, so nothing about it is shared before they agree.
+**A person's own space is an ordinary space** ([own-space.md](own-space.md)), and everything in this file about a space
+is true of it. This section is only about an account **not converted yet** ([Converting the ones from
+before](own-space.md#converting-the-ones-from-before)): its own space is called My Work, and it works as follows until the
+job reaches it. The two are told apart by `team.madeForPerson`, never by the id.
 
 - **Turning it on is one deliberate act.** The first time its owner invites someone or turns on its join link, a warning
   says "Everyone you add can see and edit everything in My Work, including what you made while it was only yours." and
@@ -189,12 +193,12 @@ do, and everything in it was made while it was private, so nothing about it is s
 - **The record** is a row in `team` whose id is made from the account's, `my_<accountId>`, with the owner as its one
   permanent admin. Invitations, the join link, reminders, roles, removal, the audit log and the member limit are a
   team's, by the same code. No item moves and no item's owner changes
-  ([one-explorer-contracts.md](../004-index/one-explorer-contracts.md#a-shared-my-work)).
+  ([one-explorer-contracts.md](../004-index/one-explorer-contracts.md#a-shared-my-work)). Converting the account keeps
+  the row, its id and everyone in it, and marks it.
 - **Its owner can't be removed, demoted or leave** (`409 owner_of_my_work`), by anyone. Any admin may invite, change
   other people's roles and remove them; only the owner pays for it or sees its bills.
 - **It can't be deleted, renamed, given a logo or put in an organisation** (`409 my_work_fixed`). It ends with its
-  owner's account, and never passes to another member as a team does. Its AI key is set as any space's is, shared or not
-  ([ai-keys.md](ai-keys.md#what-a-key-is)).
+  owner's account, and never passes to another member as a team does.
 - **What members see it as:** "<owner's name>'s My Work", as the name is now.
 - **Who it is told to.** `GET /api/account/teams` answers the caller's own as `myWork: { id, members, invited } | null`,
   beside `teams`, and somebody else's among `teams` with `myWorkOf: { id, name }`. A token's `teams` claim holds other
@@ -579,7 +583,8 @@ the key set from D1 on each of the two checks.
 `lw_guest` cookie (Better Auth's `session.create.after` hook), the Worker sends
 `POST ${INDEX_URL}/internal/merge` `{ guestId, userId }` with `Bearer ${INDEX_MERGE_KEY}`, in the
 background with a 5 second timeout, and clears the cookie, so the next guest visit starts a fresh
-guest. A failed merge never fails the sign-in. Without `INDEX_URL` and `INDEX_MERGE_KEY` it does
+guest. What the guest made lands in the account's own space, whoever else is in it, and the guest's space ends
+([own-space.md](own-space.md#guests)). A failed merge never fails the sign-in. Without `INDEX_URL` and `INDEX_MERGE_KEY` it does
 nothing and the cookie stays.
 
 An app's sign-in that finds a liveworkspace session already there, by a click or
@@ -1726,8 +1731,8 @@ daily run (the hourly cron's 09:17 UTC run, `src/guest-sweep.ts`) deletes its se
 batch, writes a purge request for it to `pending_purges` (no teams: a guest runs none): up to 500 guests a run, the
 longest unseen first, checked again in every statement so a guest seen meanwhile keeps everything. The 15-minute cron
 sends the request to the index like a closed account's ([Closing an account](#closing-an-account) step 5), and the
-index deletes every item the guest owns, in every app and the Trash, with its content, for good
-([one-explorer-contracts.md](../004-index/one-explorer-contracts.md#guests)). Nobody could reach those items as their
+index deletes every item in the guest's space, in every app and the Trash, with its content, for good
+([one-explorer-contracts.md](../004-index/one-explorer-contracts.md#guests)). The space's own row goes with them. Nobody could reach those items as their
 owner again, and kept forever they would only grow the storage bill. An item a guest shared goes too, though people
 with its link could still open it: a visit through a link is not the guest being seen. Each app's help says so
 (Guest identity, Deleting your data). Signing in removes the guest's stamp with the rest of the guest, so a guest who
@@ -2028,8 +2033,10 @@ code is still good, so trying again needs no other.
 
 Then:
 
-1. It leaves every team: a team it ran alone is deleted, and one where it was the only admin passes to
-   the longest-standing member. Then every `team_member` row it had (its own by `userId`, and those addressed to it that
+1. It leaves every space: one it was alone in is deleted, its own included, and one where it was the only admin passes to
+   the longest-standing member. Its own space follows the same rule, so one with others in it stays theirs
+   ([own-space.md](own-space.md#closing-an-account)). Only a My Work [not converted yet](#sharing-my-work) closes for everyone
+   in it, with everything in it. Then every `team_member` row it had (its own by `userId`, and those addressed to it that
    were declined or removed) has its `email` replaced by "Deleted account" (`DELETED_MEMBER_EMAIL`), in one update
    that moves them on in the change feed (`rev`), so the apps' copies lose the address too. An invitation still
    waiting for its address is withdrawn in the same update (`removed`, as an admin withdrawing it does, and its
@@ -2039,7 +2046,7 @@ Then:
    (`legacy_guest.claimedBy`), read `deleted` (`ANONYMISED_PERSON` from `@liveworkspace/index-client`, the index's
    word for a closed account), and a claim it held part way (`claimingBy`) is let go. The change feed doesn't carry
    `invitedBy`, so these rows don't move on in it.
-2. Its settings rows, its profile and its My Work's AI key ([ai-keys.md](ai-keys.md#deletion-and-export)) are deleted, and its workbench store is emptied: every pairing ends and the
+2. Its settings rows, its profile and its own space's AI key, where that space went with it ([ai-keys.md](ai-keys.md#deletion-and-export)), are deleted, and its workbench store is emptied: every pairing ends and the
    rooms its sessions had open are closed ([workbench.md](../011-workbench/workbench.md)).
 3. A purge request for the index is in `pending_purges` (`migrations/0004_pending_purges.sql`), naming the teams
    deleted in step 1: it is written in step 1's own batch, and a request already there (an earlier try that stopped
@@ -2048,7 +2055,8 @@ Then:
    tokens, its onboarding series and what each app recorded of it (sign-ups and milestones).
 5. The request is sent to the index (`POST ${INDEX_URL}/internal/purge-person` `{ personId, teamIds, names }`,
    `Bearer ${INDEX_MERGE_KEY}`, the same key and binding as the guest merge; `src/index-purge.ts`), which
-   purges every item the person owns, with its content in each app, and everything else it holds for
+   purges every item in the spaces that closed and every item only the person could see, with its content in each app,
+   leaves what is in any other space to the people in it, and purges everything else it holds for
    them ([one-explorer-contracts.md](../004-index/one-explorer-contracts.md#closing-an-account)). Once the index
    takes it, the row is cleared. `names` is the account's display names (`"user".name` and its profile's name, read
    before step 2 deletes the profile), so the index can take them off what keeps a name with no id beside it (a
@@ -2148,7 +2156,7 @@ go: its `pending_purges` row (cleared once the index takes it, step 5), team eve
 (cleared once the index takes them), and its deletion code in `verification` (spent by the close itself). Every
 other row naming it either has a foreign key that cascades or sets null with the user (sessions and, through them,
 `sign_in_handoff`; linked sign-ins; OAuth tokens, consents and clients; API tokens; push devices; `account_app`;
-`email_lifecycle`; `team_member.userId`, set null), is deleted in step 2 (settings, the profile, its My Work's AI key), or is rewritten in
+`email_lifecycle`; `team_member.userId`, set null), is deleted in step 2 (settings, the profile, its own space's AI key), or is rewritten in
 step 1 (`team_member.email` and `invitedBy`, `legacy_guest.claimedBy` and `claimingBy`).
 
 The account is closed whatever the index answers. A request it doesn't take (an error, a timeout, or
@@ -2215,8 +2223,10 @@ sessions and connects Google, a trade-off accepted on purpose
 
 | Route                                                                                     | Does                                                                                                                                                                                                                  |
 | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/account/teams`                                                                  | their teams (counts and first four members each, one query) and the invitations waiting                                                                                                                               |
+| `GET /api/account/teams`                                                                  | their teams (counts and first four members each, one query), their own space as `own` ([own-space.md](own-space.md)), and the invitations waiting                                                                     |
 | `POST /api/account/teams` `{ name, organisation?, organisationId?, joinOrganisationId? }` | makes a team, with them as admin, in `organisationId` or a new organisation, or on its own asking to join `joinOrganisationId`; `409 organisation_name_taken` for a taken name ([organisations.md](organisations.md)) |
+| `POST /api/account/own-space/name-seen`                                                   | they have read what their own space is called now; bearer too                                                                                                                                                         |
+| `POST /api/account/my-work/share` `{ accepted: true }`                                    | lets people be added to a My Work not converted yet ([above](#sharing-my-work))                                                                                                                                       |
 | `POST /api/account/teams/:id/organisation` `{ name }` or `{ organisationId }`             | Change Organisation: a new one, or a request to an existing one (team admins; [organisations.md](organisations.md#changing-a-teams-organisation))                                                                     |
 | `/api/account/organisations/…`                                                            | organisations: search by name, read, rename, admins, teams, requests, merge, notices ([organisations.md](organisations.md#the-api))                                                                                   |
 | `PATCH` / `DELETE /api/account/teams/:id`                                                 | `{ name? }` / deletes (admins, and its organisation's admins)                                                                                                                                                         |
@@ -2250,7 +2260,7 @@ sessions and connects Google, a trade-off accepted on purpose
 | `GET` / `POST /api/account/push/devices`                                                  | their phone devices and the VAPID public key / registers this browser ([push.md](push.md)); bearer too                                                                                                                |
 | `DELETE /api/account/push/devices/:id`                                                    | removes one of their devices; bearer too                                                                                                                                                                              |
 | `GET /api/account/ai-key`                                                                 | their spaces' AI keys' state, never a key ([ai-keys.md](ai-keys.md)); bearer too                                                                                                                                      |
-| `PUT` / `PATCH` / `DELETE /api/account/teams/:id/ai-key`                                  | a space's AI key, My Work's included (admins; [ai-keys.md](ai-keys.md)); bearer too                                                                                                                                   |
+| `PUT` / `PATCH` / `DELETE /api/account/teams/:id/ai-key`                                  | a space's AI key, their own's included (admins; [ai-keys.md](ai-keys.md)); bearer too                                                                                                                                 |
 
 For an app's server, by its OAuth client credentials (`Authorization: Basic`, checked by the OAuth
 provider's own introspection and remembered per isolate for five minutes):
@@ -2297,5 +2307,8 @@ two times are null for an account that has never set either. The person's own `G
 /api/account/profile` add `googlePicture` (their own picture, whatever the switch says), `showPicture`, and the
 [time zone](#the-send-window): `timeZone` (null with none kept) and `timeZoneAuto` (false while one picked by hand
 stands).
+
+Accounts itself calls each service about a person's own space (`POST …/internal/own-space`), with the key and binding it
+already has there: [blueprints/own-space.md](blueprints/own-space.md#the-one-call).
 
 The app side of these is in `@liveworkspace/auth-client` (`src/account.ts`).

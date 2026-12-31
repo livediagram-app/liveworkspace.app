@@ -68,7 +68,7 @@ brand it came through; every other email takes `workspaceBrand({ BASE_URL })`. T
 | Email               | Heading                                                | Button                  | Sign-off under the rule                                                              |
 | ------------------- | ------------------------------------------------------ | ----------------------- | ------------------------------------------------------------------------------------ |
 | Team invitation     | `You’re invited to <team>` (`A reminder about <team>`) | `Answer the invitation` | the team is the same in every app; an invitation nobody answers closes after 28 days |
-| Invitation response | `Invitation accepted\|declined`                        | `See the team`          | sent as one of the team's admins; `Manage your notifications` to turn these off      |
+| Invitation response | `Invitation accepted\|declined`                        | `See the space`         | sent as one of the space's admins; `Manage your notifications` to turn these off     |
 | Drive sync stopped  | `Google Drive sync stopped`                            | `Connect Google Drive`  | sent as one of the space's admins; can't be turned off                               |
 | Token made          | as its subject, without the account                    | `Check your tokens`     | sent because something new can reach the account                                     |
 | Token expiring      | `Your API token expires soon`                          | `Manage your tokens`    | sent because an API token on the account is nearing its expiry                       |

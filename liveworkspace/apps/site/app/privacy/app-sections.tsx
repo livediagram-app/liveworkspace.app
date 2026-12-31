@@ -11,9 +11,9 @@ export const APP_SECTIONS: LegalSection[] = [
         <p>
           When you import a photo of sticky notes, signed in or not, the notes are found in your
           browser, and crops of them are sent through our API to built-in AI (
-          <strong>Cloudflare</strong> Workers AI) to read the handwriting, or, if your own or your
-          team&rsquo;s AI key applies, to that key&rsquo;s provider. We do not store the crops. If
-          they are read on your device instead (your choice, AI turned off, or the day&rsquo;s limit
+          <strong>Cloudflare</strong> Workers AI) to read the handwriting, or, if an AI key of the
+          space it is in applies, to that key&rsquo;s provider. We do not store the crops. If they
+          are read on your device instead (your choice, AI turned off, or the day&rsquo;s limit
           used), nothing is sent: your browser downloads the reading model once from{' '}
           <strong>Hugging Face</strong>, which sees your IP address.
         </p>
@@ -90,7 +90,7 @@ export const APP_SECTIONS: LegalSection[] = [
           third-party service, and it does not follow you to any other site. Your own visits to a
           document you own or edit are never counted. The owner can turn it off for a document at
           any time, which stops it at once. How long an open is kept follows the plan of the
-          document&rsquo;s owner when you opened it: 7 days on Free and 180 days on Pro, then it is
+          document&rsquo;s space when you opened it: 7 days on Free and 180 days on Pro, then it is
           deleted. Opens are also deleted with their document when it is deleted.
         </p>
       </>

@@ -131,8 +131,8 @@ still holds what this check wrote, else `invalid_code` (two closes can't share o
 1. The door and the code, above, checked and not yet spent (`spend: false`). Then `stopBeforeLeaving(leavingSteps(env))`
    for `spacesOf(db, userId)`, `reason: 'closed'`: refused, `503 drive_unavailable` and nothing else runs. Then the code is
    spent.
-2. `leaveAllTeams` ([teams.md](teams.md)): teams run alone close; a sole admin's role passes to the longest-standing
-   member; their address comes off every row, and an invitation still waiting for it is withdrawn (`removed`). In
+2. `leaveAllTeams` ([teams.md](teams.md)): spaces the account is alone in close, its own included; a sole admin's role passes to the longest-standing
+   member; a My Work not converted yet closes whoever is in it; their address comes off every row, and an invitation still waiting for it is withdrawn (`removed`). In
    its batch: `team_member.invitedBy` and `legacy_guest.claimedBy`
    naming them become `deleted` (`ANONYMISED_PERSON`, `@liveworkspace/index-client`); `claimingBy`/`claimingUntil`
    held by them go null (`legacyGuestCloseStatements`, `legacy-guests.ts`).
