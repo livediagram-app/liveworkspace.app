@@ -70,6 +70,17 @@ describe('openInPlace', () => {
     expect(win.location.reload).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the share code the page was opened with, and drops any other query', () => {
+    const win = fakeWin(new URL('https://liveplanner.app/project/p-1?s=CODE&share=1#t=tab-1'));
+    expect(openInPlace(click(), '/project/p-1#t=tab-2&item=c1&thread=th1', win)).toBe(true);
+    expect(win.history.replaceState).toHaveBeenCalledWith(
+      null,
+      '',
+      'https://liveplanner.app/project/p-1?s=CODE#t=tab-2&item=c1&thread=th1',
+    );
+    expect(win.location.reload).toHaveBeenCalledTimes(1);
+  });
+
   it('leaves another item, another app and a new-tab click to the link', () => {
     for (const [href, over] of [
       ['/document/kb-2#t=tab-2', {}],

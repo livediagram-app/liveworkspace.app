@@ -17,28 +17,19 @@ import type {
 } from '@liveworkspace/explorer';
 import { placeHash } from '@liveworkspace/explorer';
 import { helpArticleHref, type HelpArticleKey } from './help-articles';
-import { APP_SITES } from '@liveworkspace/sites';
+import { APP_ITEMS, APP_SITES } from '@liveworkspace/sites';
 import { currentBearer } from './api/core';
-
-// Where each app opens its own items. liveplanner's open here; another app's open on its own site.
-const ITEM_PATHS: Record<App, string> = {
-  livediagram: '/document/',
-  liveplanner: '/project/',
-  livedocuments: '/document/',
-  livedesign: '/design/',
-  livehuddle: '/document/',
-  liveknowledge: '/document/',
-  livesites: '/design/',
-};
 
 const siteOf = (app: App) => APP_SITES.find((site) => site.id === `${app}.app`)?.url ?? '';
 
+// Where each app opens its own items (@liveworkspace/sites APP_ITEMS). liveplanner's open here; another app's open on
+// its own site.
 export const itemHref: ItemHref = (item, at) => {
   const origin = item.app === 'liveplanner' ? '' : siteOf(item.app);
   const query = item.sharedVia ? `?s=${encodeURIComponent(item.sharedVia)}` : '';
   // The editor's deep link (lib/collab-deep-link.ts), built by the Explorer.
   const pin = placeHash(at);
-  return `${origin}${ITEM_PATHS[item.app]}${encodeURIComponent(item.id)}${query}${pin}`;
+  return `${origin}${APP_ITEMS[item.app].itemPath}${encodeURIComponent(item.id)}${query}${pin}`;
 };
 
 // A link opens the plan on this site as `/project/shared?s=<code>`: the code names the plan, and that address is the

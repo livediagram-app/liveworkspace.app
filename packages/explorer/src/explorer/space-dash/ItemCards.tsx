@@ -3,10 +3,11 @@
 // The editors' panel's cards about the item open there (liveworkspace/docs/specs/004-index/one-explorer.md "The
 // editors' panel: Home's dashboard"): each a space Dashboard's card, with the rows Recently Changed and Waiting on Me
 // draw. They stand above Home's dashboard, never in its layout. Comments Here narrows the Explorer's one Inbox read to
-// the open item; Here Now asks the index for the item's call and reads the every-space Dashboard's past hour of edits.
-// With nothing to show each is one quiet line, so the dashboard under them stays in sight. A chunk of its own.
+// the open item, each row opening its place by the Inbox's own rule (inbox-entry-place.ts) and naming its card; Here
+// Now asks the index for the item's call and reads the every-space Dashboard's past hour of edits. With nothing to show
+// each is one quiet line, so the dashboard under them stays in sight. A chunk of its own.
 
-import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { InboxAction, InboxThread, ItemCall } from '@liveworkspace/index-client';
 import { useNow } from '../../time';
 import { FOCUS_RING, MUTED } from '../../ui/classes';
@@ -15,7 +16,7 @@ import { useExplorer } from '../context';
 import { editorWords } from '../home/live-info';
 import { callWords, Faces } from '../home/HomeItem';
 import { JoinIcon } from '../home/home-icons';
-import { openInPlace } from '../inbox/open-in-place';
+import { actionKind, cardName, entryPlace, threadKind } from '../inbox/inbox-entry-place';
 import { DashCard } from './DashCard';
 import { CardLink } from './DashLink';
 import { agoWords } from './dash-model';
@@ -51,11 +52,6 @@ export function commentsHere(
 export const metaLine = (...parts: readonly (string | null | undefined)[]): string =>
   parts.filter(Boolean).join(' · ');
 
-// A row's place is in the item open in the editor: a plain click loads it in full, as the Inbox's Open does there.
-const openHere = (href: string, e: MouseEvent<HTMLAnchorElement>) => {
-  openInPlace(e, href);
-};
-
 /** Comments Here: the open comment threads and actions on the item open in the editor. */
 export function CommentsHereCard({ itemId }: { itemId: string | null }) {
   const { inbox, viewerId } = useExplorer();
@@ -85,11 +81,11 @@ export function CommentsHereCard({ itemId }: { itemId: string | null }) {
                     key={`t:${r.row.tabId}:${r.row.elementId}`}
                     app={r.row.app}
                     itemId={r.row.itemId}
-                    place={{ tabId: r.row.tabId, elementId: r.row.elementId, open: 'comments' }}
+                    place={entryPlace({ kind: threadKind(r.row), row: r.row })}
                     icon={<CommentIcon />}
                     title={r.row.latestText || 'A comment'}
+                    {...(r.row.card ? { about: cardName(r.row.card) } : {})}
                     line={metaLine(r.row.latestAuthorName || 'Someone', r.row.tabName, when)}
-                    onOpen={openHere}
                   />
                 );
               const mine = r.row.assigneeId !== null && r.row.assigneeId === viewerId;
@@ -103,11 +99,10 @@ export function CommentsHereCard({ itemId }: { itemId: string | null }) {
                   key={`a:${r.row.actionId}`}
                   app={r.row.app}
                   itemId={r.row.itemId}
-                  place={{ tabId: r.row.tabId, elementId: r.row.elementId, open: 'action' }}
+                  place={entryPlace({ kind: actionKind(r.row), row: r.row })}
                   icon={<ActionIcon />}
-                  title={r.row.name || 'An action'}
+                  title={(r.row.card && cardName(r.row.card)) || r.row.name || 'An action'}
                   line={metaLine(forWhom, r.row.tabName, when)}
-                  onOpen={openHere}
                 />
               );
             })}

@@ -7,13 +7,16 @@ import { createItemComments, ownThread } from '@liveworkspace/api-core/comments'
 const comments = createItemComments<Element, Tab>({
   places: ownThread(),
   keepsEmptyProfile: true,
-  // A comment here never carried an agent's marks: every comment route answers 410.
-  agentMarks: false,
   announces: () => true,
   hostsOf: (tab) => commentHosts(buildViewModel(tab)),
 });
 
-export const { rewriteCommentAuthors, redactCommentAuthorIds, redactTabDataAuthors } = comments;
+export const {
+  elementsForReader,
+  rewriteCommentAuthors,
+  redactCommentAuthorIds,
+  redactTabDataAuthors,
+} = comments;
 
 // One tab's threads as the document listing serves them.
 export const threadsOfTab = (

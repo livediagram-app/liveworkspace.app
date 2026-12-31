@@ -75,9 +75,6 @@ export type ItemCommentsBindings<El extends { id: string }, T extends { elements
    * colour it was posted under, as it does in every product for a writer with no profile at all.
    */
   keepsEmptyProfile: boolean;
-  /** Whether comments carry an agent's marks (`ai`, `agent`, `needsResponse`) and an edit time, which only the
-   * comment routes stamp. */
-  agentMarks: boolean;
   /** Whether a new comment there is announced (emails, notices). */
   announces: (place: PlacedThread) => boolean;
   /** A tab's elements that can hold a thread, in its outline's order, with their refs and labels. */
@@ -117,7 +114,6 @@ export function createItemComments<El extends { id: string }, T extends { elemen
 
   // The marks a comment carries that only the comment routes stamp.
   function marksOf(c: StoredComment) {
-    if (!bind.agentMarks) return {};
     return {
       ...(c.ai ? { ai: true as const } : {}),
       ...(c.agent ? { agent: c.agent } : {}),
@@ -128,10 +124,17 @@ export function createItemComments<El extends { id: string }, T extends { elemen
 
   // A comment as a save sent it, without what no save may set: its mentions, its token id and its marks.
   function sentBody(c: StoredComment) {
-    const { mentions: _sent, tokenId: _token, roomCredited: _credited, ...body } = c;
-    if (!bind.agentMarks) return body;
-    const { ai: _ai, agent: _agent, needsResponse: _needs, editedAt: _edited, ...rest } = body;
-    return rest;
+    const {
+      mentions: _sent,
+      tokenId: _token,
+      roomCredited: _credited,
+      ai: _ai,
+      agent: _agent,
+      needsResponse: _needs,
+      editedAt: _edited,
+      ...body
+    } = c;
+    return body;
   }
 
   /**
@@ -286,6 +289,12 @@ export function createItemComments<El extends { id: string }, T extends { elemen
     );
   }
 
+  /** A stored tab's elements as `readerId` is handed them: whole for the item's owner, redacted for anyone else. A save
+   * answers through it as a read does, since its answer is the stored tab. */
+  function elementsForReader(elements: El[], readerId: string | null, ownerId: string): El[] {
+    return readerId === ownerId ? elements : redactCommentAuthorIds(elements, readerId);
+  }
+
   /** A stored tab's data (JSON) redacted the same way, so a copy made by anyone but the owner carries no one else's
    * ids. Data with no author id at all is returned as it is, without a parse. */
   function redactTabDataAuthors(data: string, viewerId: string): string {
@@ -371,6 +380,7 @@ export function createItemComments<El extends { id: string }, T extends { elemen
     removeComment,
     findCommentHost,
     redactCommentAuthorIds,
+    elementsForReader,
     redactTabDataAuthors,
     newCommentsBy,
     threadsOfTab,

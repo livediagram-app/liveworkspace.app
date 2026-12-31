@@ -41,10 +41,10 @@ describe('what this app binds', () => {
     expect(authorOf(guest(null))).toMatchObject({ authorName: 'Priya', authorColor: '#123456' });
   });
 
-  it('leaves an agent’s marks as sent: no comment here carries them, every comment route answering 410', () => {
+  it('drops an agent’s marks a save sends: a person’s comment never passes for one', () => {
     const marked = { ...mkComment('c1', 'P', '#000'), ai: true } as Comment;
     const [el] = rewriteCommentAuthors([mkShape('a', [marked])], [], guest(null)) as ShapeElement[];
-    expect(el!.commentThread!.comments[0]).toMatchObject({ ai: true });
+    expect(el!.commentThread!.comments[0]).not.toHaveProperty('ai');
   });
 });
 

@@ -331,6 +331,65 @@ export function describeTabDelta(
       }
     });
 
+    it("answers a visitor's save without other people's comment author ids, and still takes their deltas", async () => {
+      const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+      type Said = { id: string; authorId?: string };
+      const saidIn = (elements: TestElement[]) =>
+        (elements[0] as unknown as { commentThread: { comments: Said[] } }).commentThread.comments;
+      const said = {
+        id: 'c1',
+        text: 'Mine',
+        createdAt: 1,
+        authorName: 'O',
+        authorColor: '#000000',
+      };
+      const noted = { ...box('a'), commentThread: { comments: [said], resolved: false } };
+      const db = await itemWith([box('a')]);
+      // The comment is the owner's, on whatever this product keeps threads: written to the store as it stands there.
+      const withAuthor = {
+        ...noted,
+        commentThread: { comments: [{ ...said, authorId: OWNER }], resolved: false },
+      };
+      db.sql
+        .prepare(
+          "UPDATE tabs SET data = json_set(data, '$.elements', json(?)), rev = rev + 1 WHERE id = 't1'",
+        )
+        .run(JSON.stringify([withAuthor]));
+      const visitor = { owner: 'guest_v', grant: grantAt('edit') };
+      const whole = await call(db, 'PUT', `/api/${item}s/D/tabs/t1`, {
+        body: { ...TAB, elements: [{ ...noted, label: 'x' }] },
+        visitor,
+      });
+      expect(whole.status).toBe(200);
+      const echo = (await whole.json<{ tab: { rev: number; elements: TestElement[] } }>()).tab;
+      expect(saidIn(echo.elements)[0]!.id).toBe('c1');
+      expect(saidIn(echo.elements)[0]).not.toHaveProperty('authorId');
+      expect(saidIn(stored(db))[0]!.authorId).toBe(OWNER);
+
+      // The answer is their next base copy: a delta over it lands, and leaves them holding what is stored.
+      const next = echo.elements.map((el) => ({ ...el, label: 'y' }));
+      const delta = await call(db, 'POST', PATH, {
+        body: await deltaFor(echo.elements, next, echo.rev),
+        visitor,
+      });
+      expect(await answer(delta)).toEqual({
+        status: 200,
+        body: { rev: echo.rev + 1, digest: await elementsDigest(next) },
+      });
+      expect(info).toHaveBeenCalledWith(
+        '[tab-delta] saved',
+        expect.objectContaining({ matched: true }),
+      );
+      expect(saidIn(stored(db))[0]!.authorId).toBe(OWNER);
+
+      // The owner's own save still answers every id.
+      const own = await call(db, 'PUT', `/api/${item}s/D/tabs/t1`, {
+        body: { ...TAB, elements: next },
+      });
+      const kept = (await own.json<{ tab: { elements: TestElement[] } }>()).tab;
+      expect(saidIn(kept.elements)[0]!.authorId).toBe(OWNER);
+    });
+
     it("refuses a tab-scoped link another tab's delta, as the PUT does", async () => {
       const db = await itemWith([box('a')]);
       const res = await call(db, 'POST', PATH, {

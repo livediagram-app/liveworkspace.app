@@ -183,7 +183,11 @@ each workflow to it.
     (see [One path for markup](#one-path-for-markup)).
   - **Tests:** every affected workspace's suite once. Those with `test:coverage` run that, so their
     per-file thresholds are enforced in CI; the rest run `test`. Coverage goes to Codecov, one flag
-    per group, carried forward when a run doesn't reach that group (`codecov.yml`).
+    per group, carried forward when a run doesn't reach that group (`codecov.yml`). Each group is one job, but
+    the platform, which has the most tests, is two side by side: **Tests (platform)** runs its `test` suites and
+    **Tests (platform-coverage)** its `test:coverage` ones (`splitTests` in `ci-plan.mjs`). A change that reaches
+    only one kind gets only that job. Until 2026-12-31 one job ran both in turn: 13 to 29 of its 30 minutes on
+    most runs that day, once out of time, and a failing `test` suite hid every coverage failure until the next run.
   - **Editor unit tests:** a product's editor, when reached, in three shards under coverage.
   - **Editor coverage floors:** after the shards, each reached editor's merged line and branch coverage
     against its floor, which only rises (see [Editor coverage floors](#editor-coverage-floors)).
