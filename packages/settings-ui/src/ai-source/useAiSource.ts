@@ -12,8 +12,8 @@ export type AiSourceEvent = 'opened' | 'key-added';
 export type UseAiSourceOptions = {
   // The accounts API's account routes (the app's bearer door); null for a guest, who sees no line.
   request: SettingsRequest | null;
-  // The item's team, for its key; null before an item exists, or for one in no team.
-  teamId?: string | null;
+  // The space the item is in, for its key: its team, or its owner's My Work (`itemSpaceId`). Null before an item exists.
+  spaceId?: string | null;
   // A key's failure from the feature's last call (`ai_key_failed`'s `aiKey`), said on the line until the next change.
   failure?: AiKeyFailure | null;
   // Opens the Settings panel on its AI category, over whatever is open.
@@ -32,7 +32,7 @@ export type AiSourceState = {
  *  says it changed something, so closing Settings needs no reload. No poll and no read on a closed line. */
 export function useAiSource({
   request,
-  teamId = null,
+  spaceId = null,
   failure = null,
   openSettings,
   track,
@@ -78,7 +78,7 @@ export function useAiSource({
       ? { kind: 'loading' }
       : answer === 'error'
         ? null
-        : aiSourceOf(answer, teamId, shown);
+        : aiSourceOf(answer, spaceId, shown);
 
   const kind = line?.kind;
   useEffect(() => {

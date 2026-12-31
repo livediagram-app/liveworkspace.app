@@ -34,16 +34,10 @@ import {
 import { imageRefIds } from '@liveworkspace/api-kit/image-refs';
 import { redactTabForCommunity } from '@liveworkspace/community/app';
 import { readComponentsById } from './db/components';
-import { setConceptDrawer, siteThumbnailSvg, type Site } from '@livesites/design/site';
-import { drawConcept } from '@livesites/design/concept-draw';
-import { pictureAddresses } from '@livesites/site-build';
-import { bytesToBase64 } from '@livesites/api-schema';
-import { parsePictureAddress } from '@liveworkspace/media';
+import { HOME_ROUTE, type Site } from '@livesites/design/site';
+import { drawSitePicture } from './site-picture';
 import { mediaClient } from './media';
 import type { SiteEnv } from './types';
-
-// A Concept Graphic section's picture is drawn by the canvas export's renderer (section-library.md "Concept graphics").
-setConceptDrawer(drawConcept);
 
 // Ceiling on the raw image bytes inlined into one drawing. The renderer
 // embeds each referenced image as a base64 data URL (so the SVG is
@@ -53,6 +47,9 @@ setConceptDrawer(drawConcept);
 // store and stream in the Explorer grid; images that would push past the
 // budget fall back to their placeholder instead.
 const IMAGE_EMBED_BUDGET_BYTES = 3 * 1024 * 1024;
+
+// A site's preview: Desktop's width and a first screen's height (docs/specs/006-site/site-snapshots.md "Site tabs").
+const SITE_PREVIEW_HEIGHT = 900;
 
 // The site fields a drawing needs.
 type DrawSubject = { id: string; name: string };
@@ -182,8 +179,7 @@ async function renderTabBodyToSvg(
   if (parsed.site && typeof parsed.site === 'object') {
     const site = parsed.site;
     try {
-      const pictures = await loadSitePictures(env, liveDoc.id, site);
-      return siteThumbnailSvg(site, { resolvePicture: (src) => pictures.get(src) });
+      return await drawSitePreview(env, liveDoc.id, site);
     } catch (error) {
       // A stored site the renderer can't draw is nothing to draw: the Explorer shows the item's icon.
       console.warn('[thumbnail] site unreadable', { siteId: liveDoc.id, error: String(error) });
@@ -231,40 +227,20 @@ async function renderTabBodyToSvg(
   return firstPage ? renderPageToSvg(tab, firstPage, drawWith) : renderElementsToSvg(tab, drawWith);
 }
 
-// A site's own uploaded pictures (`/api/images/<id>` addresses) as data URLs, keyed by address, for its picture: only
-// those the site may serve, in the site's order, under the same budget as image elements. Any other address (the
-// web's) is left out and draws as its art.
-async function loadSitePictures(
-  env: SiteEnv,
-  siteId: string,
-  site: Site,
-): Promise<Map<string, string>> {
-  const out = new Map<string, string>();
-  const media = mediaClient(env);
-  if (!media) return out;
-  let addresses: string[];
-  try {
-    addresses = pictureAddresses(site);
-  } catch {
-    return out;
-  }
-  const own = addresses
-    .filter((a) => a.startsWith('/') && a.includes('/api/images/'))
-    .map((address) => ({ address, id: parsePictureAddress(address)?.imageId ?? null }))
-    .filter((p): p is { address: string; id: string } => !!p.id);
-  if (own.length === 0) return out;
-  const servable = await servableImageIds(env, siteId, [...new Set(own.map((p) => p.id))]);
-  let spent = 0;
-  for (const { address, id } of own) {
-    if (!servable.has(id)) continue;
-    const object = await media.bytes(id).catch(() => null);
-    if (!object?.body) continue;
-    const bytes = new Uint8Array(await new Response(object.body).arrayBuffer());
-    if (spent + bytes.byteLength > IMAGE_EMBED_BUDGET_BYTES) break;
-    spent += bytes.byteLength;
-    out.set(address, `data:${object.contentType};base64,${bytesToBase64(bytes)}`);
-  }
-  return out;
+// A site's home page, the top of it as a visitor first sees it, or null for a site with no pages. Its own uploaded
+// pictures only, under the same budget as image elements; no outside address and no connected section is read.
+async function drawSitePreview(env: SiteEnv, siteId: string, site: Site): Promise<string | null> {
+  const home = site.pages.find((p) => p.route === HOME_ROUTE) ?? site.pages[0];
+  if (!home) return null;
+  const drawn = await drawSitePicture(
+    env,
+    siteId,
+    site,
+    { pageId: home.id, maxHeight: SITE_PREVIEW_HEIGHT, minHeight: SITE_PREVIEW_HEIGHT },
+    { limits: { totalBudgetBytes: IMAGE_EMBED_BUDGET_BYTES } },
+  );
+  // With no section to show there is nothing to draw: the Explorer shows the item's icon.
+  return drawn?.shown.length ? drawn.svg : null;
 }
 
 // Read each image element's bytes from the media service and return them keyed by imageId

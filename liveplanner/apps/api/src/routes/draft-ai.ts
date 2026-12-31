@@ -1,6 +1,6 @@
 // Which AI an AI draft runs on (Describe a Plan, a Form, a Rule; liveworkspace/docs/specs/003-accounts/ai-keys.md
-// "Every AI feature honours the choice"; docs/specs/026-plan/describe-a-plan.md "Which AI drafts it"): the person's own
-// key, or the plan's team's, when one applies, else the AI actions' built-in model. Asked once per draft, after the
+// "Every AI feature honours the choice"; docs/specs/026-plan/describe-a-plan.md "Which AI drafts it"): the key
+// of the space the plan is in when it has one, else the AI actions' built-in model. Asked once per draft, after the
 // request's own checks and before any allowance is spent. The key reaches only the runner it builds.
 import {
   AI_KEY_FAILED,
@@ -12,6 +12,7 @@ import {
   type AiKeySource,
 } from '@liveworkspace/ai';
 import { personAiKey, type AiKeyCaller } from '@liveworkspace/auth-client/ai-key';
+import type { AiSpace } from '@liveworkspace/auth-client/ai-space';
 import { AUTOMATION_KEYED_TIMEOUT_MS, type AskKeyFailure } from '@liveworkspace/automations/room';
 import { accountCredentials } from '../auth/accounts';
 import { json } from '../responses';
@@ -30,14 +31,14 @@ type DraftAi =
 export const keyFailedResponse = (aiKey: AiKeyFailure, message = aiKeyFailureWords(aiKey)) =>
   json({ error: AI_KEY_FAILED, message, aiKey }, { status: 422 });
 
-/** The AI the caller's draft runs on, in `teamId`'s work (none before a plan exists). `unavailable`: the refusal for
+/** The AI the caller's draft runs on, in the plan's space (null before a plan exists: built-in AI). `unavailable`: the refusal for
  *  accounts that could not answer, in the feature's own code. */
 export async function draftAi(
   ctx: { env: Env } & AiKeyCaller,
-  teamId: string | null,
+  spaceId: AiSpace,
   unavailable: (message: string) => Response,
 ): Promise<DraftAi> {
-  const own = ownKeyOf(await personAiKey(accountCredentials(ctx.env), ctx, teamId));
+  const own = ownKeyOf(await personAiKey(accountCredentials(ctx.env), ctx, spaceId));
   if (own.status === 'refused')
     return {
       refused:

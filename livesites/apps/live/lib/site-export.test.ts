@@ -15,7 +15,7 @@ import {
   siteExportAssets,
 } from './site-export';
 
-vi.mock('./export-fonts', () => ({
+vi.mock('@liveworkspace/workbench/lib/export-fonts', () => ({
   embeddedFaceCssFromHref: async () => '@font-face{font-family:X}',
 }));
 vi.mock('@liveworkspace/vector-export/pdf', () => ({

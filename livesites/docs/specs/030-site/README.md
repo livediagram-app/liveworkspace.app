@@ -12,3 +12,4 @@ Theme, and the libraries a site is built from.
 - ./site-templates.md - when adding or changing a site template, its category, or Start a Site's template list: who they are for, every template, the quality bar
 - ./section-comments.md - when working on comments on a site: section threads, their hosts, pins, the section menu, C and comment mode, detached threads, the Inbox link
 - ./site-ai.md - when working on describing with AI: Describe a New One and Start a Site's Describe It, `POST /api/site-ai`
+- ./site-picture.md - when working on a site drawn as a picture: read_site's image, `render.svg` for a site, the Explorer card's preview, its layout step, type, pictures and limits

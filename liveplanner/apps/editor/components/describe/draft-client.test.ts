@@ -23,7 +23,7 @@ afterEach(() => vi.clearAllMocks());
 
 describe('postDraft', () => {
   it('carries a key’s failure on the refusal', async () => {
-    const aiKey = { source: 'account', provider: 'openai', kind: 'no-credit' };
+    const aiKey = { source: 'team', provider: 'openai', kind: 'no-credit' };
     answer(422, { error: 'ai_key_failed', message: 'OpenAI says it is out of credit.', aiKey });
     const refusal = (await post().catch((e: unknown) => e)) as DraftRefusal;
     expect(refusal).toBeInstanceOf(DraftRefusal);

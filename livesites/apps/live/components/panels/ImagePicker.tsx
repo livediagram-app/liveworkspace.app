@@ -15,7 +15,7 @@ import { GalleryEmpty } from '@liveworkspace/workbench/components/panels/Gallery
 import { GalleryLoading } from '@liveworkspace/workbench/components/panels/GalleryLoading';
 import { PickerGallerySections } from '@liveworkspace/workbench/components/panels/PickerGallerySections';
 import { GalleryImageButton } from '@/components/panels/GalleryImageButton';
-import { ImageDropZone } from '@/components/canvas/ImageDropZone';
+import { ImageDropZone } from '@liveworkspace/workbench/components/canvas/ImageDropZone';
 import { ImageSearchPane } from '@/components/panels/ImageSearchPane';
 import { Callout } from '@liveworkspace/ui/callout';
 import { ImageLimitNotice } from '@liveworkspace/subscription-ui';
@@ -57,6 +57,8 @@ type ImagePickerProps = {
   // Pictures the app ships, as a Built In tab after Search (livesites's built-in pictures: site-editor.md "Right
   // panel"). Absent, the picker has no such tab.
   builtIn?: BuiltInSource;
+  // The tab it opens on: Upload, unless it was opened from a list of pictures (the Publish panel's All).
+  initialTab?: 'upload' | 'gallery';
 };
 
 type PickerTab = 'upload' | 'gallery' | 'search' | 'built-in';
@@ -79,9 +81,10 @@ export function ImagePicker({
   onClose,
   uploadOnly = false,
   builtIn,
+  initialTab = 'upload',
 }: ImagePickerProps) {
   const titleId = useId();
-  const [tab, setTab] = useState<PickerTab>('upload');
+  const [tab, setTab] = useState<PickerTab>(uploadOnly ? 'upload' : initialTab);
   const {
     gallery,
     setGallery,
@@ -359,7 +362,7 @@ function GalleryTile({
       <GalleryImageButton
         image={image}
         ownerId={ownerId}
-        siteId={siteId}
+        itemId={siteId}
         onClick={onSelect}
         ariaLabel={`Use ${image.originalName ?? 'image'}`}
       />

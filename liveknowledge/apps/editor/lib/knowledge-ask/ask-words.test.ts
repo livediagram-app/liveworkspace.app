@@ -144,7 +144,6 @@ describe('a failure in words', () => {
     'no-question',
     'ask_unavailable',
     'team-key-unreadable',
-    'personal-key-unreadable',
     'key-settings-unreachable',
     'ai_credits_used',
     'ai_by_others_limit',
@@ -178,9 +177,6 @@ describe('a failure in words', () => {
     });
     expect(refusalKind({ error: 'ask_unavailable', reason: 'team-unreadable' }, 'other')).toBe(
       'team-key-unreadable',
-    );
-    expect(askFailureWords('personal-key-unreadable', { manageAi: true }).text).toBe(
-      'Your AI key could not be read. Replace it in Settings, under AI.',
     );
     // The knowledgebase's own key, or an api that names no reason.
     expect(refusalKind({ error: 'ask_unavailable', reason: 'unreadable' }, 'other')).toBe(

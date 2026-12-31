@@ -1,7 +1,7 @@
 'use client';
 
 // Describe to Set Up (docs/specs/030-knowledgebase/describe-to-set-up.md "The flow"): one centred dialog of steady
-// height in three steps, Describe, Review and Create. It runs on built-in AI with no key, and on the team's own key
+// height in three steps, Describe, Review and Create. It runs on built-in AI with no key, and on the key that applies
 // when one is set (owner, 2026-11-21): step 1 is there at once either way, with one quiet line saying which. Fetched
 // when first opened (SetupHost.tsx).
 import {
@@ -64,7 +64,7 @@ function SetupDialogBody({
 
   // Read only for the line that says which AI answers: nothing waits for it, and the api decides.
   const ready = settings.status === 'ready' ? settings.settings : null;
-  // With Pro on, setting up on built-in AI (no knowledgebase, team or personal key applies) spends one of the owner's AI
+  // With Pro on, setting up on built-in AI (no key of the knowledgebase's or its space's applies) spends one of the owner's AI
   // credits (tiers.md): the source line's allowance says so, and once they are used up the notice says it all.
   const creditLine = useAiCreditsLine(documentId, 'knowledgeSetup');
   const onBuiltIn = ready !== null && aiInUse({ ...ready, builtIn: true }) === 'built-in';

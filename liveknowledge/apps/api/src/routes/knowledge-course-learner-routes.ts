@@ -114,7 +114,7 @@ export async function answerRoute(route: KnowledgeRoute, course: Course): Promis
     course.aiMarking &&
     answer.style === 'short_answer' &&
     (await triesOf(ctx.env, question.id, person)) < COURSE_MARK_TRIES &&
-    !isAiRefusal(await personAi(ctx.env, ctx, document.id, document.teamId, false))
+    !isAiRefusal(await personAi(ctx.env, ctx, document.id, document, false))
   )
     mark =
       (await markShortAnswer(

@@ -1,6 +1,6 @@
 import { apiLoadSelf, apiSaveSelf } from '@/lib/api-client';
 import { ensureGuestIdentity } from '@/lib/guest-identity';
-import { randomColor, randomName, type Participant } from '@/lib/identity';
+import { randomColor, randomName, type Participant } from '@liveworkspace/workbench/lib/identity';
 
 // Who is opening the editor (docs/specs/014-identity/auth-and-guest-access.md), resolved once auth has
 // settled: the account id when signed in, else the guest's SERVER-SIGNED id (minting one on a first

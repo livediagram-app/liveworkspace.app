@@ -35,7 +35,6 @@ export async function handlePageDrafts(ctx: RouteContext): Promise<Response> {
       accountId,
       documentId,
       tabId,
-      teamId: idOf(body['teamId']),
       builtInChosen: body['ai'] === 'built-in',
       log: 'page-draft',
     },

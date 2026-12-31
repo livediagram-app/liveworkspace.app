@@ -4,7 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MAX_SELECTION_IDS } from '@livesites/api-schema';
 import { createSelectionStore } from '@liveworkspace/workbench/lib/selection-store';
 import { WRITE_HOLD_MAX_MS } from '@liveworkspace/workbench/lib/selection-write-hold';
-import { createOwnElementWrites, holdOwnWrites } from './own-element-writes';
+import {
+  createOwnElementWrites,
+  holdOwnWrites,
+} from '@liveworkspace/workbench/lib/own-element-writes';
 import { usePresenceBroadcast } from './usePresenceBroadcast';
 
 // Selection and tab focus reach every server-stored site's room, personal ones included, so
@@ -137,9 +140,7 @@ describe('usePresenceBroadcast', () => {
 
     it('holds it until the save lands, then sends the selection without it', () => {
       const { selection, writing, selects } = holding();
-      const release = holdOwnWrites(writing.writes, 't1', [
-        { kind: 'update', element: box('a') } as never,
-      ]);
+      const release = holdOwnWrites(writing.writes, 't1', [{ kind: 'update', element: box('a') }]);
       act(() => selection.setSelection({ selectedId: null, multiSelectedIds: new Set() }));
       // `a` was moved and its save waits for the room: still held. `b` is as saved: let go.
       expect(selects().at(-1)).toEqual({

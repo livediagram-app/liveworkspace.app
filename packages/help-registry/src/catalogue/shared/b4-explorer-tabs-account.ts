@@ -67,9 +67,9 @@ export const articles: Article[] = [
   },
   {
     slug: 'ai-keys',
-    title: 'Your AI Keys',
+    title: 'AI Keys',
     description:
-      'Use your own Anthropic or OpenAI key, or your team’s, for every app’s AI features instead of built-in AI.',
+      'Add an Anthropic or OpenAI key to a space, for every app’s AI features there instead of built-in AI.',
     keywords:
       'ai key api key anthropic claude openai gpt chatgpt model provider built-in own key team admin billing encrypted remove replace settings',
     category: 'Account and Data',

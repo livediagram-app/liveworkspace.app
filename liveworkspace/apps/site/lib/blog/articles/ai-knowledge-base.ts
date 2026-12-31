@@ -154,7 +154,7 @@ export const aiKnowledgeBase: BlogArticle = {
     {
       question: 'Is it free?',
       answer:
-        'Writing and searching pages is free, and you can start without an account. Ask needs you to be signed in and uses your monthly AI credits, or your own Claude or OpenAI key.',
+        'Writing and searching pages is free, and you can start without an account. Ask needs you to be signed in and uses your monthly AI credits, or a Claude or OpenAI key you add.',
     },
     {
       question: 'What should we keep out of it?',

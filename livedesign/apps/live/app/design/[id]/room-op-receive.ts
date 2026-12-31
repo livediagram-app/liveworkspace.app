@@ -8,7 +8,7 @@ import type { PresenceCoalescer } from '@liveworkspace/workbench/lib/presence-co
 import { applyRoomOpToTabs, remoteRoomOp } from './room-op-apply';
 import { keepUnsavedTabChanges } from './meta-keep-local';
 import { foldRemoteOpIntoBaseline } from './save-baseline';
-import { isSupersededByOwnWrite } from './own-element-writes';
+import { isSupersededByOwnWrite } from '@liveworkspace/workbench/lib/own-element-writes';
 import { closeStartsOnReplacedTabs } from '@liveworkspace/workbench/components/start/replaced-tab-starts';
 import { startClosedKeys } from '@/components/start/start-closed-key';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';

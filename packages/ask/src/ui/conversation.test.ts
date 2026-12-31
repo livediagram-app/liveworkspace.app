@@ -163,7 +163,7 @@ describe('a conversation with Ask AI', () => {
       type: 'error',
       kind: 'ai_key_failed',
       message: 'Claude did not accept the API key.',
-      aiKey: { source: 'account', provider: 'anthropic', kind: 'bad-key' },
+      aiKey: { source: 'team', provider: 'anthropic', kind: 'bad-key' },
     });
     await settle();
     expect(conversation.turns()[0]).toMatchObject({
@@ -172,7 +172,7 @@ describe('a conversation with Ask AI', () => {
       failure: { kind: 'ai_key_failed', message: 'Claude did not accept the API key.' },
     });
     expect(conversation.keyFailure()).toEqual({
-      source: 'account',
+      source: 'team',
       provider: 'anthropic',
       kind: 'bad-key',
     });

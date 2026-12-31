@@ -16,6 +16,7 @@ import {
   serveItemAutomations,
 } from '@liveworkspace/automations/room';
 import { getDesign } from '../db';
+import { itemSpaceId } from '@liveworkspace/api-schema/my-work';
 import { personAiKey } from '@liveworkspace/auth-client/ai-key';
 import { accountCredentials } from '../auth/accounts';
 import { authorOf } from './changesets';
@@ -48,8 +49,8 @@ export async function handleAutomationRoutes(ctx: DesignRouteContext): Promise<R
         // A link to one tab reads no rule: a summary names the item's tabs, the ones it may not see included
         // (docs/specs/013-workspace/automations.md "Share roles").
         reader: grantOn(ctx, id)?.tabScope === null,
-        // Describe a Rule on the caller's own key, or the item's team's (ai-keys.md "In the apps").
-        aiKey: () => personAiKey(accountCredentials(env), ctx, existing.teamId),
+        // Describe a Rule on the key of the space the item is in (ai-keys.md "In the apps").
+        aiKey: () => personAiKey(accountCredentials(env), ctx, itemSpaceId(existing)),
       });
     },
   });

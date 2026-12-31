@@ -2,7 +2,8 @@
 // blueprint's "The internal door" and threat model): the one door that answers a plain key, so the one with every
 // lock. It is on no route of the zone, refuses anything that came from the internet or through a router, and
 // answers only an app's server that proves both itself (its client credentials) and the person it serves (their own
-// access token, minted for that same client, checked here). A team's key only for a joined member, read now. The
+// access token, minted for that same client, checked here). A space's key only for a joined member, read now, and only
+// for the space the app names, the stored item's: with none named there is no key. The
 // answer is never cached anywhere, and nothing here logs a key, a token or a body.
 import type { KeyProviderId } from '@liveworkspace/ai';
 import { verifiedClient, vouchedPerson } from '../account-api/internal.ts';
@@ -11,9 +12,10 @@ import type { Auth } from '../auth.ts';
 import type { Env } from '../env.ts';
 import { USER_ID } from '../ids.ts';
 import { readAiOff } from './ai-off.ts';
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { readMemberTeamAiOff } from './no-ai-scopes.ts';
 import { aiKeySecrets, AiKeySealError, openAiKey } from './seal.ts';
-import { ownerOf, readAiTeamUse, readApplyingKeys, type AiKeyRow } from './store.ts';
+import { ownerOf, readApplyingKey } from './store.ts';
 
 export const AI_KEY_INTERNAL_PATH = '/internal/ai-key';
 
@@ -44,7 +46,8 @@ export const AI_KEY_READERS: ReadonlySet<string> = new Set([
   'livesites.app',
 ]);
 
-type Answer = { source: 'team' | 'account'; provider: KeyProviderId; model: string };
+// `team` is any space's key, a My Work's included: the word every deployed app already reads.
+type Answer = { source: 'team'; provider: KeyProviderId; model: string };
 
 export async function handleAiKeyInternal(
   request: Request,
@@ -76,37 +79,31 @@ export async function handleAiKeyInternal(
       return error(400, 'invalid_team');
     }
   }
-  const [off, keys] = await Promise.all([
+  const spaceId = typeof teamId === 'string' ? teamId : null;
+  const [off, row] = await Promise.all([
     readAiOff(env.AUTH_DB, person),
-    readApplyingKeys(env.AUTH_DB, person, typeof teamId === 'string' ? teamId : null),
+    spaceId ? readApplyingKey(env.AUTH_DB, person, spaceId) : null,
   ]);
   // No AI (ai-keys.md "No AI"): the person turned every AI feature off, so no app runs a model for them, on a key or
   // on built-in AI. Said before the secret's check, so it holds on a deployment that keeps no keys too.
   if (off) return noStore({ error: 'ai_off', by: 'account' }, 403);
-  // The team's work with AI turned off by its admins or its organisation's: refused the same way.
-  if (typeof teamId === 'string') {
-    const by = await readMemberTeamAiOff(env.AUTH_DB, person, teamId);
+  // The space's work with AI turned off by its admins or its organisation's: refused the same way. A My Work has no
+  // such switch.
+  if (spaceId && !myWorkOwner(spaceId)) {
+    const by = await readMemberTeamAiOff(env.AUTH_DB, person, spaceId);
     if (by) return noStore({ error: 'ai_off', by }, 403);
   }
   const secrets = aiKeySecrets(env);
   if (!secrets) return error(503, 'ai_keys_unavailable');
-  // A member who picked built-in AI in this team's work (ai-keys.md "Your choice in a team's work") is not answered
-  // their own key there; the team's key, read first, still wins. Read only when it decides something.
-  const ownSkipped =
-    typeof teamId === 'string' &&
-    !keys.team &&
-    keys.account !== null &&
-    (await readAiTeamUse(env.AUTH_DB, person, teamId)) === 'built-in';
-  const row: AiKeyRow | null = keys.team ?? (ownSkipped ? null : keys.account);
   if (!row) return noStore({ source: null });
-  const answer: Answer = { source: row.ownerKind, provider: row.provider, model: row.model };
+  const answer: Answer = { source: 'team', provider: row.provider, model: row.model };
   if (want === 'which') return noStore(answer);
   try {
     const key = await openAiKey(secrets, ownerOf(row), row.provider, row.sealed);
     return noStore({ ...answer, key });
   } catch (cause) {
     if (!(cause instanceof AiKeySealError)) throw cause;
-    console.warn('[ai-keys] unreadable', { source: row.ownerKind, version: row.keyVersion });
-    return noStore({ error: 'ai_key_unreadable', source: row.ownerKind }, 409);
+    console.warn('[ai-keys] unreadable', { source: 'team', version: row.keyVersion });
+    return noStore({ error: 'ai_key_unreadable', source: 'team' }, 409);
   }
 }

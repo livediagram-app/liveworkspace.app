@@ -4,7 +4,11 @@
 // to the active tab and filtered to live participants) is unit-testable
 // without standing up the room. `now` and the last-seen map are passed in
 // rather than read from Date.now() / a ref, keeping the functions pure.
-import { participantKey, statusFromIdleMs, type Participant } from './identity';
+import {
+  participantKey,
+  statusFromIdleMs,
+  type Participant,
+} from '@liveworkspace/workbench/lib/identity';
 // Row shapes the builders below return. Module-private: only this file's own
 // functions name them, so they carry no `export` (consumers get the inferred
 // return types).

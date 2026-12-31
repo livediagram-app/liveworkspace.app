@@ -3,8 +3,8 @@
 import type { KeyProviderId, ModelFailureKind } from './model-failure';
 import { modelFailureWords } from './model-failure';
 
-/** Whose key applies: the item's own (a liveknowledge knowledgebase's), the item's team's, or the person's own. */
-export type AiKeySource = 'item' | 'team' | 'account';
+/** Whose key applies: the item's own (a liveknowledge knowledgebase's), or its space's (`team`, a My Work's included). */
+export type AiKeySource = 'item' | 'team';
 
 /** The failures of a key a person fixes in Settings, and one that will not open. */
 export type AiKeyFailureKind =
@@ -23,8 +23,7 @@ export const AI_KEY_FAILED = 'ai_key_failed';
 
 const UNREADABLE_WORDS: Readonly<Record<AiKeySource, string>> = {
   item: 'Its own stored AI key could not be read. An Editor can replace it in its AI Settings.',
-  team: "Your team's AI key could not be read. An admin can replace it in Settings, under AI.",
-  account: 'Your AI key could not be read. Replace it in Settings, under AI.',
+  team: "This space's AI key could not be read. One of its admins can replace it in Settings, under AI.",
 };
 
 /** What a person is told for a key's failure: the provider's kind in fixed words, or that it would not open. */
@@ -51,7 +50,7 @@ export function readAiKeyFailure(body: unknown): AiKeyFailure | null {
       : undefined;
   if (!raw || typeof raw !== 'object') return null;
   const { source, provider, kind } = raw as Record<string, unknown>;
-  if (source !== 'item' && source !== 'team' && source !== 'account') return null;
+  if (source !== 'item' && source !== 'team') return null;
   if (provider !== null && provider !== 'anthropic' && provider !== 'openai') return null;
   if (!isKeyFailureKind(kind)) return null;
   return { source, provider, kind };

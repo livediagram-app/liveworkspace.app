@@ -17,7 +17,7 @@ export const HELP = {
   aiInTeams: `${ORGANISATIONS}#ai-in-teams`,
   importPeople: '/help/collaboration/teams/import-people/',
   auditLog: '/help/collaboration/teams/audit-log/',
-  teamKey: '/help/account-and-data/ai-keys/#a-team-s-key',
+  teamKey: '/help/account-and-data/ai-keys/#add-a-key-to-a-space',
   teamData: '/help/account-and-data/download-your-data/#a-team-s-data',
   openSource: '/help/about/what-is-open-source/',
 } as const;
@@ -97,11 +97,11 @@ export const CAPABILITIES: readonly Capability[] = [
     key: 'ai',
     eyebrow: 'AI',
     title: 'AI on, or off, across every team.',
-    text: 'AI in Teams turns every AI feature off in all of the organisation’s teams at once, and no model runs in their work, for anyone. A team that joins later takes it on. Where AI stays on, a team’s admins can give it its own Anthropic or OpenAI key.',
+    text: 'AI in Teams turns every AI feature off in all of the organisation’s teams at once, and no model runs in their work, for anyone. A team that joins later takes it on. Where AI stays on, a space’s admins can give it its own Anthropic or OpenAI key.',
     points: [
       { text: 'One switch for the whole organisation', href: HELP.aiInTeams },
       { text: 'A team can turn AI off, never back on', href: HELP.aiInTeams },
-      { text: 'A team’s own key, billed by its provider', href: HELP.teamKey },
+      { text: 'A space’s own key, billed by its provider', href: HELP.teamKey },
     ],
     link: { label: 'AI in Teams', href: HELP.aiInTeams },
     capture: 'ai',

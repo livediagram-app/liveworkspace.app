@@ -6,7 +6,7 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SiteThumbnail } from './SiteThumbnail';
-import { resetThumbnailCache } from '@/lib/thumbnail-cache';
+import { resetThumbnailCache } from '@liveworkspace/workbench/lib/thumbnail-cache';
 
 type Result = { url: string; backgroundColor: string | null } | null;
 const pending: ((r: Result) => void)[] = [];

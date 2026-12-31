@@ -9,7 +9,7 @@
 // and an overview zoom is for shape, not affordances. Resize handles are
 // deliberately NOT treated this way (element-parts.tsx): interaction
 // grips need a constant hit size.
-import { initialsOf } from '@/lib/identity';
+import { initialsOf } from '@liveworkspace/workbench/lib/identity';
 import { HoverCard, PictureDisc, IDENTITY_FILL, identityVars } from '@livedesign/ui';
 import { useCanvasZoom } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
 import type { RemoteSelector } from '@/lib/presence-rows';

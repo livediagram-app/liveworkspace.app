@@ -282,7 +282,8 @@ export function accountCategories(section: AccountSection): SettingsCategory[] {
           kind: 'custom',
           key: 'aiKey',
           label: 'AI',
-          description: 'Your own AI key, and your teams’, used by every app’s AI features.',
+          description:
+            'Each space’s AI key, used by every app’s AI features, and turning AI off for yourself.',
           keywords: AI_KEYWORDS,
           section: 'AI',
           render: renderAi,

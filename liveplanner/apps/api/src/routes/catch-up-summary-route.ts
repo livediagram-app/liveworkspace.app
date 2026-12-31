@@ -12,6 +12,7 @@ import {
   type AiDraftSharedCode,
 } from '@liveworkspace/ask/server';
 import { fenced, type ModelRequest } from '@liveworkspace/ai';
+import { itemSpaceId } from '@liveworkspace/api-schema/my-work';
 import { personAiKey } from '@liveworkspace/auth-client/ai-key';
 import { AI_CREDIT_COSTS } from '@liveworkspace/subscription';
 import {
@@ -33,8 +34,8 @@ export const CATCH_UP_WORDS = {
   needsAccount: 'Sign in to summarise with AI.',
   invalid: "This catch up couldn't be read. Open Catch Up again and try once more.",
   notSetUp:
-    "Built-in AI isn't set up on this server. Add your own AI key in Settings to summarise with AI.",
-  limit: "You have used today's built-in AI. Try again tomorrow, or use your own AI key.",
+    "Built-in AI isn't set up on this server. Add an AI key to this space in Settings to summarise with AI.",
+  limit: "You have used today's built-in AI. Try again tomorrow, or add an AI key to this space.",
   countFailed: "The built-in AI couldn't answer just now. Try again in a moment.",
   failed: "The AI couldn't summarise this. Try again in a moment.",
   used: "This month's AI credits are used. The changes are all listed below.",
@@ -139,7 +140,7 @@ export async function catchUpSummary(ctx: PlanRouteContext, projectId: string): 
     request: ctx.request,
     accountId,
     itemId: projectId,
-    aiKey: (teamId: string | null) => personAiKey(accountCredentials(env), ctx, teamId),
+    aiKey: () => personAiKey(accountCredentials(env), ctx, itemSpaceId(caller.doc ?? {})),
     builtIn: env.AI ?? null,
     spend: (who: string, now: number, cap: number) => spendAsk(env.PLAN_ROOM, who, now, cap),
     // Null with Pro off: no grant is read and the subscription service is never asked.
@@ -153,7 +154,6 @@ export async function catchUpSummary(ctx: PlanRouteContext, projectId: string): 
   };
   const ai = await openAiDraft(door, {
     accountId,
-    teamId: request.teamId ?? null,
     builtInChosen: request.ai === 'built-in',
     codes: CODES,
     words: CATCH_UP_WORDS,

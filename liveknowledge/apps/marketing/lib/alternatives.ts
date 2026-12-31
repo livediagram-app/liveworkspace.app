@@ -183,7 +183,7 @@ const LIST: Alternative[] = [
       'You want a polished, focused product with native apps and a company’s support behind it.',
     ],
     usBest: [
-      'Ask runs on built-in AI, included, or on your own Claude or OpenAI key with the model you choose.',
+      'Ask runs on built-in AI, included, or on a Claude or OpenAI key you add, with the model you choose.',
       'Agents are first-class readers, through an MCP server and a CLI with trust fields on every passage.',
       'Insights shows which agents read what, and the questions nobody could answer.',
       'MIT-licensed and free to start.',

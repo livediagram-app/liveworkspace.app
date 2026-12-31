@@ -74,7 +74,7 @@ export function creditsUsedSentence(
     proCredits === null
       ? ''
       : `, or Pro gives ${proCredits.toLocaleString('en-US')} a member a month`;
-  return `This month's AI credits are used. They start again on ${creditsResetWords(now)}. Add your own Claude key to ${doing} now${pro}.`;
+  return `This month's AI credits are used. They start again on ${creditsResetWords(now)}. Add an AI key to ${doing} now${pro}.`;
 }
 
 /** Tests only. */

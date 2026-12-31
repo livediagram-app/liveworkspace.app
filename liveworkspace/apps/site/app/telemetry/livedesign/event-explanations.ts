@@ -188,7 +188,7 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Opened|AskAiSource': 'Someone went from an Ask AI source to its place in the design.',
   'UI|Used|AskAiCopy': 'Someone copied an Ask AI answer.',
   'UI|Changed|AskAiBuiltIn': 'Someone switched Ask AI to built-in AI.',
-  'UI|Changed|AskAiKey': 'Someone switched Ask AI to their own AI key.',
+  'UI|Changed|AskAiKey': 'Someone switched Ask AI to the space’s own AI key.',
   'UI|Opened|ModelAi':
     'Someone opened Edit with AI in Tools on a 3D model tab, from its icon or its pinned button.',
   'UI|Used|ModelAi':

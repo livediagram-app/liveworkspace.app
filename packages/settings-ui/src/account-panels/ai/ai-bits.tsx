@@ -2,7 +2,7 @@
 
 // The small pieces Settings › AI is built from (liveworkspace/docs/specs/003-accounts/ai-keys.md "Settings"): its status
 // pills, its callouts, the radio cards the choices are drawn as, and a saved key's health, read through the check
-// route. Shared by the person's own key and each team's.
+// route. Shared by every space's key.
 
 import {
   useCallback,
@@ -99,8 +99,10 @@ export function Callout({
 }
 
 /** A quiet text button, for Check Now and Change. */
+// `relative`: `touch-target-y` pads through an absolute ::before, which otherwise covers the nearest positioned
+// ancestor and takes every tap on it.
 export const LINK_BUTTON =
-  'inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-md px-1.5 text-sm font-semibold text-brand-700 transition-colors duration-micro hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50 touch-target-y dark:text-brand-200 dark:hover:bg-brand-500/15 dark:hover:text-brand-100';
+  'relative inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-md px-1.5 text-sm font-semibold text-brand-700 transition-colors duration-micro hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50 touch-target-y dark:text-brand-200 dark:hover:bg-brand-500/15 dark:hover:text-brand-100';
 
 /** A link styled as the secondary button, for a company's console in a new tab. */
 export const LINK_AS_BUTTON =
@@ -238,7 +240,7 @@ const stampOf = (key: AiKeyState | null) => (key ? `${key.setAt}:${key.model}` :
 
 /** A saved key's health (ai-keys.md "Checking a saved key"): checked once as it is shown (`auto`), again with
  *  `check`, and set at once by a save, which proved the key itself. */
-export function useKeyHealth(teamId: string | null, key: AiKeyState | null, auto: boolean) {
+export function useKeyHealth(spaceId: string, key: AiKeyState | null, auto: boolean) {
   const { request } = useAccountPanelsHost();
   const [read, setRead] = useState<{ stamp: string | null; value: HealthRead }>({
     stamp: null,
@@ -250,7 +252,7 @@ export function useKeyHealth(teamId: string | null, key: AiKeyState | null, auto
   const ask = useCallback(
     async (at: string) => {
       const mine = ++latest.current;
-      const result = await request<{ health: AiKeyHealth }>(aiKeyCheckPath(teamId), 'POST');
+      const result = await request<{ health: AiKeyHealth }>(aiKeyCheckPath(spaceId), 'POST');
       if (mine !== latest.current) return;
       setRead({
         stamp: at,
@@ -259,7 +261,7 @@ export function useKeyHealth(teamId: string | null, key: AiKeyState | null, auto
           : { kind: 'error', error: result.error },
       });
     },
-    [request, teamId],
+    [request, spaceId],
   );
   const check = useCallback(() => {
     if (!stamp) return;

@@ -49,10 +49,9 @@ const ALLOWED: Readonly<Record<string, string>> = {
   'livediagram/apps/editor/components/chrome/SignInPrompt.tsx': 'sign-in, its own family',
   'liveplanner/apps/editor/components/chrome/SignInPrompt.tsx': 'sign-in, its own family',
   'livedocuments/apps/editor/components/chrome/SignInPrompt.tsx': 'sign-in, its own family',
-  'livedesign/apps/live/components/chrome/SignInPrompt.tsx': 'sign-in, its own family',
   'livehuddle/apps/editor/components/chrome/SignInPrompt.tsx': 'sign-in, its own family',
   'liveknowledge/apps/editor/components/chrome/SignInPrompt.tsx': 'sign-in, its own family',
-  'livesites/apps/live/components/chrome/SignInPrompt.tsx': 'sign-in, its own family',
+  'packages/workbench/src/components/chrome/SignInPrompt.tsx': 'sign-in, its own family',
   'livesites/apps/live/components/publish/PublishProgress.tsx':
     "a publish's result card, Live or failed, with its links and problems",
   'liveknowledge/apps/editor/components/courses/CourseLearn.tsx':

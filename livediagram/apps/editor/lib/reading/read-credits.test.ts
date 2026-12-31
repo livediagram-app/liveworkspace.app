@@ -87,20 +87,21 @@ afterEach(() => {
 });
 
 describe('with Pro off', () => {
-  it('sends the crops alone, two batches at a time, and keeps nothing', async () => {
+  it('sends the crops and the diagram they are for, two batches at a time, and keeps nothing', async () => {
     setReadTarget({ documentId: 'doc1', shareCode: 'LINK' });
     const sent = api();
     await apiAiReadNotes('owner-1', crops(20));
     expect(sent.map((s) => Object.keys(s.body))).toEqual([
-      ['crops'],
-      ['crops'],
-      ['crops'],
-      ['crops'],
+      ['crops', 'documentId'],
+      ['crops', 'documentId'],
+      ['crops', 'documentId'],
+      ['crops', 'documentId'],
     ]);
     expect(sent.map((s) => s.inFlight)).toEqual([1, 2, 1, 2]);
-    expect(sent.every((s) => s.share === null)).toBe(true);
+    // The link it was opened by, so the server can find the space whose key answers.
+    expect(sent.every((s) => s.share === 'LINK')).toBe(true);
     expect(readCredits()).toEqual({ owner: null, cost: null, count: null, spent: null });
-    // Nothing new is sent with Pro off, a note count included.
+    // Nothing a read is counted by is sent with Pro off.
     expect(sent.every((s) => !('notes' in s.body))).toBe(true);
   });
 });

@@ -163,6 +163,24 @@ describe('siteView pages and sections', () => {
     expect(text).toMatch(/\(route problem: /);
   });
 
+  it('names the favicon and social pictures once there is one, and a page with its own', () => {
+    const site = bakery();
+    const { favicon: _f, socialImage: _s, ...settings } = site.settings;
+    expect(viewText({ ...site, settings })).not.toContain('site pictures');
+    const icon = { ...site, settings: { ...settings, favicon: '/api/images/i?d=s' } };
+    expect(viewText(icon)).toContain(
+      'site pictures: favicon /api/images/i?d=s, social picture none\n',
+    );
+    const social = { ...site, settings: { ...settings, socialImage: 'https://x.example/c.jpg' } };
+    expect(viewText(social)).toContain(
+      'site pictures: favicon automatic, social picture https://x.example/c.jpg\n',
+    );
+    const own = withPages(site, (p, i) =>
+      i === 1 ? { ...p, seo: { image: '/api/images/o' } } : p,
+    );
+    expect(viewText(own)).toContain('(own social picture /api/images/o)');
+  });
+
   it('names a section’s items, component, connection and overrides', () => {
     const site = bakery();
     const home = sectionsOf(site, site.pages[0]!.id);

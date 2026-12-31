@@ -1,3 +1,4 @@
+import { sayItemOwner } from '@liveworkspace/workbench/components/ai/ai-source-scope';
 import { setCommunityState } from '@/lib/community-state-store';
 import type {
   LastSeenCopy,
@@ -85,6 +86,7 @@ function showSite(
   setLoadedExistingSite(true);
   setSiteShareable(fetched.shareable);
   setCommunityState(fetched.id, fetched.communityState ?? null);
+  sayItemOwner(fetched.id, fetched.ownerId);
   setSiteTeamId(fetched.teamId ?? null);
   setSiteShareCode(fetched.shareCode);
   setSiteOwnerName(fetched.ownerName ?? null);

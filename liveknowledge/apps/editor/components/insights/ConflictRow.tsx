@@ -168,8 +168,7 @@ export function ConflictKeyNote({
       className={`mb-3 flex flex-wrap items-center gap-x-2 text-xs leading-5 ${INSIGHTS_MUTED}`}
     >
       <span>
-        This server has no built-in AI, so finding pages that disagree needs your team&apos;s AI
-        key.
+        This server has no built-in AI, so finding pages that disagree needs an AI key.
         {canManageAi ? '' : ' Ask an Editor to add one.'}
       </span>
       {canManageAi ? (

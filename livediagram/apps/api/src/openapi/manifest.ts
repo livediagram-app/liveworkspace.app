@@ -598,7 +598,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Changesets',
     summary:
-      'Draw with AI, plan: a prompt (up to 1,000 characters), the selection (element ids) and the last few turns, answered with a draft the quality gate passed (its operations, base, preview tab, touched ids and Changes lines, and for a new drawing a short title the editor names a still-untitled canvas and tab with) or the AI’s words when there was nothing to change. Writes nothing. Runs on the caller’s own AI key, or their team’s, else on built-in AI, as Ask AI does; with Pro on and built-in AI a draft spends 2 AI credits. An Editor signed in only; an API token is refused.',
+      'Draw with AI, plan: a prompt (up to 1,000 characters), the selection (element ids) and the last few turns, answered with a draft the quality gate passed (its operations, base, preview tab, touched ids and Changes lines, and for a new drawing a short title the editor names a still-untitled canvas and tab with) or the AI’s words when there was nothing to change. Writes nothing. Runs on the AI key of the space the item is in, for someone in that space, else on built-in AI, as Ask AI does; with Pro on and built-in AI a draft spends 2 AI credits. An Editor signed in only; an API token is refused.',
     auth: 'clerk',
     requestSchema: { type: 'object' },
     responseSchema: { type: 'object' },
@@ -622,7 +622,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Documents',
     summary:
-      'Diagram Check, Write with AI: one or two sentences of alt text for a picture (sent as a JPEG data URL, at most 768 px and 512 KB) or for the tab (read from its stored outline). Writes nothing: the editor fills its field for the person to save. Runs on the caller’s own AI key, or their team’s, else on built-in AI, as Ask AI does; with Pro on and built-in AI it spends 1 AI credit. An Editor signed in only; an API token is refused.',
+      'Diagram Check, Write with AI: one or two sentences of alt text for a picture (sent as a JPEG data URL, at most 768 px and 512 KB) or for the tab (read from its stored outline). Writes nothing: the editor fills its field for the person to save. Runs on the AI key of the space the item is in, for someone in that space, else on built-in AI, as Ask AI does; with Pro on and built-in AI it spends 1 AI credit. An Editor signed in only; an API token is refused.',
     auth: 'clerk',
     requestSchema: { type: 'object' },
     responseSchema: { type: 'object' },
@@ -783,7 +783,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Documents',
     summary:
-      'Send to Knowledge Base: a short Markdown section describing the selected items (up to 80 items and 120 arrows, from their labels, notes, frames and arrows alone), with an optional focus (up to 300 characters). Read-gated like the tab. Runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI, counted with Ask AI’s questions; with Pro on, 1 AI credit spent only once the summary is written. Nothing is saved. Signed in only.',
+      'Send to Knowledge Base: a short Markdown section describing the selected items (up to 80 items and 120 arrows, from their labels, notes, frames and arrows alone), with an optional focus (up to 300 characters). Read-gated like the tab. Runs on the AI key of the space the item is in, for someone in that space, else on built-in AI, counted with Ask AI’s questions; with Pro on, 1 AI credit spent only once the summary is written. Nothing is saved. Signed in only.',
     auth: 'clerk',
     requestSchema: {
       type: 'object',
@@ -1687,7 +1687,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'ask',
     tag: 'Documents',
     summary:
-      'Ask AI: a question (up to 1,000 characters) answered from the passages of an open canvas that are sent with it (up to 200, 24,000 characters), streamed as server-sent events: `delta` pieces of the answer, then `done` with the passages it cites, or `error`. Runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI. Nothing is saved. Signed in only (a guest is refused); an account asks up to 30 questions a day on built-in AI. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000.',
+      'Ask AI: a question (up to 1,000 characters) answered from the passages of an open canvas that are sent with it (up to 200, 24,000 characters), streamed as server-sent events: `delta` pieces of the answer, then `done` with the passages it cites, or `error`. Runs on the AI key of the space the item is in, for someone in that space, else on built-in AI. Nothing is saved. Signed in only (a guest is refused); an account asks up to 30 questions a day on built-in AI. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000.',
     auth: 'clerk',
     statuses: [200, 400, 401, 403, 405, 422, 429, 503],
   },

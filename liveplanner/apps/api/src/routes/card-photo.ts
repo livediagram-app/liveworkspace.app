@@ -14,6 +14,7 @@ import {
   type AiKeySource,
 } from '@liveworkspace/ai';
 import { personAiKey } from '@liveworkspace/auth-client/ai-key';
+import { aiSpaceOf } from '@liveworkspace/auth-client/ai-space';
 import {
   ASK_WORDS,
   askCreditsOf,
@@ -109,11 +110,10 @@ async function readPhoto(ctx: RouteContext): Promise<Response> {
   if (grant.level !== 'edit' && grant.level !== 'participate')
     return refuse(403, 'card_photo_not_allowed', CARD_PHOTO_WORDS.viewer);
 
-  // Which AI reads it (Ask's rule, as Plan AI's): built-in AI when the person picked it, else the key that applies in
-  // the plan's team, else built-in AI. Accounts is asked even when built-in AI is picked: No AI refuses either way.
+  // Which AI reads it (Ask's rule, as Plan AI's): built-in AI when the person picked it, else the key of the
+  // space the plan is in, else built-in AI. Accounts is asked even when built-in AI is picked: No AI refuses either way.
   const env = ctx.env;
-  const teamId = idOf(body['teamId']);
-  const applies = ownKeyOf(await personAiKey(accountCredentials(env), ctx, teamId));
+  const applies = ownKeyOf(await personAiKey(accountCredentials(env), ctx, aiSpaceOf(grant)));
   const own = body['ai'] === 'built-in' ? builtInUnlessOff(applies) : applies;
   if (own.status === 'refused')
     return own.reason === 'unreadable'

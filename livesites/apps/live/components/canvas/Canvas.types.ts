@@ -40,9 +40,9 @@ export type CanvasProps = {
   settings: UserPreferences;
   activeTabId?: string;
   // The Collaborate panel's rows (docs/specs/012-collaboration/assigned-actions.md §5).
-  commentRows: import('@/components/panels/CollaboratePanel').CommentRow[];
+  commentRows: import('@liveworkspace/workbench/components/panels/CollaboratePanel').CommentRow[];
   onOpenCommentsForElement: (elementId: string) => void;
-  actionRows: import('@/components/panels/CollaboratePanel').ActionRow[];
+  actionRows: import('@liveworkspace/workbench/components/panels/CollaboratePanel').ActionRow[];
   onOpenActionForElement: (elementId: string) => void;
   // Absent for a view-only session.
   onToggleActionDone?: (elementId: string, done: boolean, actionId: string) => void;
@@ -58,7 +58,7 @@ export type CanvasProps = {
   showIdentityPrompt: boolean;
   showIdentityTray?: boolean;
   identityLockedName?: string | null;
-  selfParticipant: import('@/lib/identity').Participant;
+  selfParticipant: import('@liveworkspace/workbench/lib/identity').Participant;
   onConfirmIdentity: (name: string) => void;
   onCancelIdentity: () => void;
   // The tab's load (docs/specs/006-site/per-tab-storage.md): anything but 'ready' covers the canvas.

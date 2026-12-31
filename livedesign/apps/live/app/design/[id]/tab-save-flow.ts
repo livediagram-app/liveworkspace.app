@@ -4,7 +4,10 @@ import { openRoom, relayInSteps } from '@liveworkspace/workbench/lib/participant
 import { announceTabSave, opsWithinRelay } from '@liveworkspace/workbench/lib/api/tab-saved';
 import { placedImageIds } from '@liveworkspace/media';
 import { tabBroadcastOps } from './tab-broadcast-ops';
-import { holdOwnWrites, type OwnElementWrites } from './own-element-writes';
+import {
+  holdOwnWrites,
+  type OwnElementWrites,
+} from '@liveworkspace/workbench/lib/own-element-writes';
 
 // What one tab's save needs of the realtime room: read when it is used, since a reconnect replaces it.
 // `sequence` sends an op and resolves true once the room has sequenced it, false when it can't say.

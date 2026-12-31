@@ -168,15 +168,9 @@ dialog's own words have.
 
 The platform's rule ([ai-keys.md "In the apps"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#in-the-apps)):
 
-- The draft runs on the person's own key when they have one (Settings › AI), else on built-in AI. No plan exists
-  yet, so no team key applies. An API token or a workbench session drafts on built-in AI.
-- The source line under the box (`AiSource`) says which: **Built-in AI** with "Plans and forms share 10 drafts a
-  day", or **Your Key** with the provider and model and "No daily limits". **Setup Key** (on built-in AI) or
-  **Change** (on a key) opens Settings on its AI category over the dialog, which stays open with what was typed; on
-  closing Settings the line, and the next Draft Plan, follow what was chosen, with no reload.
-- On a key, a draft counts toward none of the 10 a day. A key the provider refuses (revoked, out of credit, a model it
-  can't use) is said on the line with **Fix Key** and in the refusal under the box, in fixed words; the draft never
-  goes to built-in AI instead.
+- The draft runs on built-in AI. No plan exists yet, so it is in no space and no space's key applies. An API token or a workbench session drafts on built-in AI.
+- The source line under the box (`AiSource`) says **Built-in AI** with "Plans and forms share 10 drafts a day". It has no
+  action: no key would change which AI drafts a plan.
 
 ## No AI
 

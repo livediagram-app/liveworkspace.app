@@ -106,7 +106,7 @@ the Pages sidebar, the rail and the phone's Pages sheet (a link's Add Page keeps
 - Built-in AI is waited on for 30 seconds for a section, 45 for a page and 60 for a site, whose every word is written;
   the reply is capped at 1,500, 4,000 and 8,000 tokens. A site's reply is kept small by the prompt: at most four pages, the
   sections that fit, three or four items each.
-- Which AI answers is Ask's rule (`openAiDraft`): the person's or the team's own key unless built-in AI is chosen,
+- Which AI answers is Ask's rule (`openAiDraft`): the space's key unless built-in AI is chosen,
   else built-in AI on Ask's daily count and, with Pro on, one AI credit once a reply that reads is in hand.
 - Every refusal is fixed words. The words and the replies are never logged; the log line holds the purpose, the
   answer, the asks and the time.

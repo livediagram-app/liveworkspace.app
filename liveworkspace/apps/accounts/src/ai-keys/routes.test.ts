@@ -1,10 +1,10 @@
-// The AI key routes (liveworkspace/docs/specs/003-accounts/ai-keys.md), end to end over an in-memory D1: a person's own key,
+// The AI key routes (liveworkspace/docs/specs/003-accounts/ai-keys.md), end to end over an in-memory D1: My Work's key,
 // No AI for a person, a team or an organisation, and the routes through an app by bearer. What is ever answered, and a
 // planted key looked for in everything that leaves.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { __setBearerVerifier } from '../bearer.ts';
 import type { Env } from '../env.ts';
-import { readAiKey } from './store.ts';
+import { readSpaceKey } from './store.ts';
 import {
   KEY,
   TEAM_KEY,
@@ -22,24 +22,32 @@ import {
 
 useAiKeys();
 
-describe('a person’s own key', () => {
+const MY_WORK_KEY = '/teams/my_user_ada/ai-key';
+
+describe('My Work’s key', () => {
   it('is checked with the provider, sealed, and only ever answered as its state', async () => {
     const empty = await call('/ai-key');
-    expect(await empty.clone().json()).toMatchObject({ available: true, key: null, teams: [] });
+    expect(await empty.clone().json()).toMatchObject({
+      available: true,
+      key: null,
+      myWork: { id: 'my_user_ada', shared: false, key: null },
+      teams: [],
+    });
 
-    const saved = await putKey('/ai-key', {
+    const saved = await putKey(MY_WORK_KEY, {
       provider: 'anthropic',
       model: 'claude-fable-5-2',
       key: ` ${KEY} `,
     });
     expect(saved.status).toBe(200);
     expect(await saved.clone().json()).toMatchObject({
-      key: { provider: 'anthropic', model: 'claude-fable-5-2', hint: '4f2a' },
+      key: null,
+      myWork: { key: { provider: 'anthropic', model: 'claude-fable-5-2', hint: '4f2a' } },
     });
     expect(k.providerCalls).toEqual([
       expect.objectContaining({ url: 'https://api.anthropic.com/v1/models/claude-fable-5-2' }),
     ]);
-    const row = await readAiKey(k.env.AUTH_DB, 'account', 'user_ada');
+    const row = await readSpaceKey(k.env.AUTH_DB, 'my_user_ada');
     expect(row).toMatchObject({
       provider: 'anthropic',
       keyVersion: 1,
@@ -50,7 +58,7 @@ describe('a person’s own key', () => {
 
     await settled();
     expect(k.sent.map((m) => [m.to, m.subject])).toEqual([
-      ['ada@example.com', 'Your liveworkspace AI key was changed'],
+      ['ada@example.com', 'My Work’s AI key was changed'],
     ]);
     expect(k.sent[0]!.text).toContain('Anthropic');
     expect(k.sent[0]!.text).toContain('added');
@@ -62,24 +70,26 @@ describe('a person’s own key', () => {
 
   it('uses the provider’s default model when none is named, changes model, and is removed at once', async () => {
     k.sql.prepare(`UPDATE "user" SET timeZone = 'Asia/Tokyo' WHERE id = 'user_ada'`).run();
-    await putKey('/ai-key', { provider: 'openai', key: TEAM_KEY });
-    expect((await readAiKey(k.env.AUTH_DB, 'account', 'user_ada'))!.model).toBe('gpt-6.2-astra');
-    const patched = await call('/ai-key', { method: 'PATCH', body: { model: 'gpt-6-luna' } });
-    expect(await patched.json()).toMatchObject({ key: { model: 'gpt-6-luna' } });
+    await putKey(MY_WORK_KEY, { provider: 'openai', key: TEAM_KEY });
+    expect((await readSpaceKey(k.env.AUTH_DB, 'my_user_ada'))!.model).toBe('gpt-6.2-astra');
+    const patched = await call(MY_WORK_KEY, { method: 'PATCH', body: { model: 'gpt-6-luna' } });
+    expect(await patched.json()).toMatchObject({ myWork: { key: { model: 'gpt-6-luna' } } });
     // A model of the other provider is no model of this key.
     expect(
-      (await call('/ai-key', { method: 'PATCH', body: { model: 'claude-fable-5-2' } })).status,
+      (await call(MY_WORK_KEY, { method: 'PATCH', body: { model: 'claude-fable-5-2' } })).status,
     ).toBe(400);
-    expect((await door({ token: 'jwt-ada', want: 'key' })).status).toBe(200);
+    expect((await door({ token: 'jwt-ada', teamId: 'my_user_ada', want: 'key' })).status).toBe(200);
 
-    const removed = await call('/ai-key', { method: 'DELETE' });
-    expect(await removed.json()).toMatchObject({ key: null });
+    const removed = await call(MY_WORK_KEY, { method: 'DELETE' });
+    expect(await removed.json()).toMatchObject({ myWork: { key: null } });
     // The next call finds nothing: no cache stands between.
-    expect(await (await door({ token: 'jwt-ada', want: 'key' })).json()).toEqual({ source: null });
-    expect((await call('/ai-key', { method: 'DELETE' })).status).toBe(404);
-    expect((await call('/ai-key', { method: 'PATCH', body: { model: 'gpt-6-luna' } })).status).toBe(
-      404,
-    );
+    expect(
+      await (await door({ token: 'jwt-ada', teamId: 'my_user_ada', want: 'key' })).json(),
+    ).toEqual({ source: null });
+    expect((await call(MY_WORK_KEY, { method: 'DELETE' })).status).toBe(404);
+    expect(
+      (await call(MY_WORK_KEY, { method: 'PATCH', body: { model: 'gpt-6-luna' } })).status,
+    ).toBe(404);
     await settled();
     // Set and removed are emailed; a model change is not.
     expect(k.sent.map((m) => m.text!.match(/was (\w+)/)![1])).toEqual(['added', 'removed']);
@@ -92,8 +102,8 @@ describe('a person’s own key', () => {
       k.sql.prepare(`DELETE FROM "user" WHERE id = 'user_ada'`).run();
       return new Response('{}', { status: 200 });
     };
-    expect((await putKey('/ai-key', { provider: 'anthropic', key: KEY })).status).toBe(404);
-    expect(await readAiKey(k.env.AUTH_DB, 'account', 'user_ada')).toBeNull();
+    expect((await putKey(MY_WORK_KEY, { provider: 'anthropic', key: KEY })).status).toBe(404);
+    expect(await readSpaceKey(k.env.AUTH_DB, 'my_user_ada')).toBeNull();
   });
 
   it('refuses what is no provider, no model or no key, before any provider call', async () => {
@@ -106,11 +116,11 @@ describe('a person’s own key', () => {
       [{ provider: 'anthropic', key: 42 }, 'invalid_key'],
     ];
     for (const [body, code] of refusals) {
-      const response = await putKey('/ai-key', body);
+      const response = await putKey(MY_WORK_KEY, body);
       expect([response.status, await response.json()]).toEqual([400, { error: code }]);
     }
     expect(k.providerCalls).toEqual([]);
-    expect((await call('/ai-key', { method: 'POST', body: {} })).status).toBe(405);
+    expect((await call(MY_WORK_KEY, { method: 'POST', body: {} })).status).toBe(405);
   });
 
   it('keeps nothing the provider refuses, and never repeats the provider’s words', async () => {
@@ -144,27 +154,27 @@ describe('a person’s own key', () => {
     const responses: Response[] = [];
     for (const [answer, status, code] of answers) {
       k.providerAnswer = () => answer;
-      const response = await putKey('/ai-key', { provider: 'anthropic', key: KEY });
+      const response = await putKey(MY_WORK_KEY, { provider: 'anthropic', key: KEY });
       responses.push(response);
       expect([response.status, await response.clone().json()]).toEqual([status, { error: code }]);
     }
-    expect(await readAiKey(k.env.AUTH_DB, 'account', 'user_ada')).toBeNull();
+    expect(await readSpaceKey(k.env.AUTH_DB, 'my_user_ada')).toBeNull();
     expect(await everythingThatLeft(responses)).not.toContain(KEY);
   });
 
   it('fails closed without the master secret: nothing is kept or answered', async () => {
     k.env = { ...k.env, AI_KEY_SECRET: undefined } as Env;
     expect(await (await call('/ai-key')).json()).toMatchObject({ available: false });
-    const refused = await putKey('/ai-key', { provider: 'anthropic', key: KEY });
+    const refused = await putKey(MY_WORK_KEY, { provider: 'anthropic', key: KEY });
     expect([refused.status, await refused.json()]).toEqual([503, { error: 'ai_keys_unavailable' }]);
     expect(k.providerCalls).toEqual([]);
-    expect((await door({ token: 'jwt-ada', want: 'key' })).status).toBe(503);
+    expect((await door({ token: 'jwt-ada', teamId: 'my_user_ada', want: 'key' })).status).toBe(503);
   });
 
   it('limits writes per account', async () => {
     const limit = vi.fn(async () => ({ success: false }));
     k.env = { ...k.env, AI_KEY_WRITE_LIMITER: { limit } } as unknown as Env;
-    const refused = await putKey('/ai-key', { provider: 'anthropic', key: KEY });
+    const refused = await putKey(MY_WORK_KEY, { provider: 'anthropic', key: KEY });
     expect([refused.status, await refused.json()]).toEqual([429, { error: 'rate_limited' }]);
     expect(limit).toHaveBeenCalledWith({ key: 'write:user_ada' });
     expect(k.providerCalls).toEqual([]);
@@ -184,7 +194,7 @@ describe('a person’s own key', () => {
       k.signedIn = i % 2 ? BEA : ADA;
       statuses.push(
         (
-          await call('/ai-key', {
+          await call(`/teams/my_${k.signedIn.id}/ai-key`, {
             method: 'PUT',
             body: { provider: 'anthropic', key: KEY },
             headers: from,
@@ -200,30 +210,30 @@ describe('a person’s own key', () => {
 
   // Security review L8: a body too big for any key is refused before it is read.
   it('refuses a body too big for a key, unread', async () => {
-    const refused = await call('/ai-key', {
+    const refused = await call(MY_WORK_KEY, {
       method: 'PUT',
       body: { provider: 'anthropic', key: KEY, padding: 'x'.repeat(5000) },
       headers: { 'content-length': '5100' },
     });
     expect([refused.status, await refused.json()]).toEqual([413, { error: 'too_large' }]);
     expect(k.providerCalls).toEqual([]);
-    expect(await readAiKey(k.env.AUTH_DB, 'account', 'user_ada')).toBeNull();
+    expect(await readSpaceKey(k.env.AUTH_DB, 'my_user_ada')).toBeNull();
   });
 
   it('needs a signed-in person: no one signed out, no cross-origin write', async () => {
-    expect((await putKey('/ai-key', { provider: 'anthropic', key: KEY, headers: {} })).status).toBe(
-      200,
-    );
+    expect(
+      (await putKey(MY_WORK_KEY, { provider: 'anthropic', key: KEY, headers: {} })).status,
+    ).toBe(200);
     k.signedIn = null;
     expect((await call('/ai-key')).status).toBe(401);
-    expect((await putKey('/ai-key', { provider: 'anthropic', key: KEY })).status).toBe(401);
+    expect((await putKey(MY_WORK_KEY, { provider: 'anthropic', key: KEY })).status).toBe(401);
     k.signedIn = ADA;
-    const foreign = await call('/ai-key', {
+    const foreign = await call(MY_WORK_KEY, {
       method: 'DELETE',
       headers: { origin: 'https://evil.example' },
     });
     expect(foreign.status).toBe(403);
-    expect(await readAiKey(k.env.AUTH_DB, 'account', 'user_ada')).not.toBeNull();
+    expect(await readSpaceKey(k.env.AUTH_DB, 'my_user_ada')).not.toBeNull();
   });
 });
 
@@ -269,10 +279,10 @@ describe('No AI', () => {
   });
 
   it('makes the internal door refuse every model call, key or built-in, even with no secret', async () => {
-    await putKey('/ai-key', { provider: 'anthropic', key: KEY });
+    await putKey(MY_WORK_KEY, { provider: 'anthropic', key: KEY });
     await call('/ai-off', { method: 'PUT', body: { off: true } });
     for (const want of ['key', 'which']) {
-      const refused = await door({ token: 'jwt-ada', want });
+      const refused = await door({ token: 'jwt-ada', teamId: 'my_user_ada', want });
       expect([refused.status, await refused.json()]).toEqual([
         403,
         { error: 'ai_off', by: 'account' },
@@ -281,7 +291,7 @@ describe('No AI', () => {
     // Bea chose nothing: one person's No AI is theirs alone.
     expect(await (await door({ token: 'jwt-bea', want: 'key' })).json()).toEqual({ source: null });
     k.env = { ...k.env, AI_KEY_SECRET: undefined } as unknown as Env;
-    expect((await door({ token: 'jwt-ada', want: 'key' })).status).toBe(403);
+    expect((await door({ token: 'jwt-ada', teamId: 'my_user_ada', want: 'key' })).status).toBe(403);
     expect((await door({ token: 'jwt-bea', want: 'key' })).status).toBe(503);
     expect(JSON.stringify(k.logged)).not.toContain(KEY);
   });
@@ -371,30 +381,33 @@ describe('through an app, by bearer', () => {
     },
   });
 
-  it('lets the account set and read their key, and refuses a guest, an API token and a forged token', async () => {
+  it("lets the account set and read its My Work's key, and refuses a guest, an API token and a forged token", async () => {
     const saved = await call(
-      '/ai-key',
+      MY_WORK_KEY,
       bearer(ADA_TOKEN, { method: 'PUT', body: { provider: 'anthropic', key: KEY } }),
     );
     expect(saved.status).toBe(200);
     expect(await (await call('/ai-key', bearer(ADA_TOKEN))).json()).toMatchObject({
-      key: { hint: '4f2a' },
+      myWork: { key: { hint: '4f2a' } },
     });
     for (const token of ['tok-guest', 'lwt_0123456789abcdef0123456789abcdef', 'forged']) {
       const read = await call('/ai-key', bearer(token));
       expect(read.status).toBeGreaterThanOrEqual(401);
       expect(read.status).toBeLessThan(404);
-      const write = await call('/ai-key', bearer(token, { method: 'DELETE' }));
+      const write = await call(MY_WORK_KEY, bearer(token, { method: 'DELETE' }));
       expect(write.status).toBeGreaterThanOrEqual(401);
       expect(write.status).toBeLessThan(404);
     }
-    expect(await readAiKey(k.env.AUTH_DB, 'account', 'user_ada')).not.toBeNull();
+    expect(await readSpaceKey(k.env.AUTH_DB, 'my_user_ada')).not.toBeNull();
   });
 
   // Security review M1: an access token outlives Sign out by up to 15 minutes; a change to a key does not.
   it("refuses a change once the token's session has ended, expired, or when it names none", async () => {
     const put = (token: string) =>
-      call('/ai-key', bearer(token, { method: 'PUT', body: { provider: 'anthropic', key: KEY } }));
+      call(
+        MY_WORK_KEY,
+        bearer(token, { method: 'PUT', body: { provider: 'anthropic', key: KEY } }),
+      );
     addSession('sess_old', 'user_ada', '2001-01-01T00:00:00Z');
     addSession('sess_bea', 'user_bea', '2999-01-01T00:00:00Z');
     for (const token of [
@@ -405,16 +418,16 @@ describe('through an app, by bearer', () => {
     ]) {
       const refused = await put(token);
       expect([refused.status, await refused.json()]).toEqual([401, { error: 'signed_out' }]);
-      const removed = await call('/ai-key', bearer(token, { method: 'DELETE' }));
+      const removed = await call(MY_WORK_KEY, bearer(token, { method: 'DELETE' }));
       expect(removed.status).toBe(401);
     }
-    expect(await readAiKey(k.env.AUTH_DB, 'account', 'user_ada')).toBeNull();
+    expect(await readSpaceKey(k.env.AUTH_DB, 'my_user_ada')).toBeNull();
     expect(k.providerCalls).toEqual([]);
     // Signed out: the session row goes, and with it the token's right to change the key.
     expect((await put(ADA_TOKEN)).status).toBe(200);
     k.sql.prepare(`DELETE FROM session WHERE id = 'sess_ada'`).run();
-    expect((await call('/ai-key', bearer(ADA_TOKEN, { method: 'DELETE' }))).status).toBe(401);
-    expect(await readAiKey(k.env.AUTH_DB, 'account', 'user_ada')).not.toBeNull();
+    expect((await call(MY_WORK_KEY, bearer(ADA_TOKEN, { method: 'DELETE' }))).status).toBe(401);
+    expect(await readSpaceKey(k.env.AUTH_DB, 'my_user_ada')).not.toBeNull();
     // Reading which key is kept still works for the token's life: it shows nothing of a key.
     expect((await call('/ai-key', bearer(ADA_TOKEN))).status).toBe(200);
   });

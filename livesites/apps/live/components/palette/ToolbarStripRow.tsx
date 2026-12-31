@@ -2,7 +2,7 @@
 // "On a phone").
 import type { ReactNode, RefObject } from 'react';
 import { atLeastInset, safeInlinePadding } from '@livesites/ui';
-import { LANDSCAPE_HANDLE_ROOM } from '@/components/chrome/LandscapeBars';
+import { LANDSCAPE_HANDLE_ROOM } from '@liveworkspace/workbench/components/chrome/LandscapeBars';
 import { STRIP_DIVIDER_ATTR } from '@liveworkspace/workbench/components/palette/useEdgeDividers';
 import {
   PACKED_TOOLBAR_ITEMS,

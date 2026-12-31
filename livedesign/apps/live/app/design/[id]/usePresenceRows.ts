@@ -11,7 +11,7 @@ import {
   useRemoteBesideTabs,
 } from '@liveworkspace/workbench/lib/split-presence';
 import type { Tab } from '@livedesign/design';
-import type { Participant } from '@/lib/identity';
+import type { Participant } from '@liveworkspace/workbench/lib/identity';
 import { useOwnPicture } from '@/lib/own-picture';
 import type { PresenceClock } from './usePresenceState';
 import type { LaserPoint } from '@liveworkspace/workbench/lib/laser-buffer';

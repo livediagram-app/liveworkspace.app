@@ -35,7 +35,7 @@ import { runE2EStack } from '../../scripts/e2e-stack/stack.mjs';
 import {
   isWorkspaceFramePath,
   WORKSPACE_FRAME_PAGE,
-} from '../apps/live/lib/workbench/workbench-frame-path.ts';
+} from '../../packages/workbench/src/lib/workbench/workbench-frame-path.ts';
 // Every page enforces Trusted Types in production (docs/specs/016-platform/trusted-types.md), so the suite runs
 // against the same header: a violation throws in the page, and the pageErrors fixture fails the spec on it.
 import { TRUSTED_TYPES_CSP } from '../packages/ui/src/trusted-types-csp.ts';
@@ -66,7 +66,10 @@ runE2EStack({
   clientId: 'livesites-e2e',
   accountsRecords: false,
   placeholders: ['/site', '/form'],
-  workspaceFrame: { isPath: isWorkspaceFramePath, page: WORKSPACE_FRAME_PAGE },
+  workspaceFrame: {
+    isPath: (path) => isWorkspaceFramePath(path, 'site'),
+    page: WORKSPACE_FRAME_PAGE,
+  },
   workspace: { paths: ['/explorer'] },
   editorOnly: process.env.E2E_LIVE_ONLY === '1',
   workbench: true,

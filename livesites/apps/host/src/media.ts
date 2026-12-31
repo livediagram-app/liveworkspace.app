@@ -2,6 +2,7 @@
 // pages name, resized and re-encoded by the Images binding when bound (AVIF or WebP by `Accept`, quality 80), else
 // the original; the shared font files as they are. Both immutable and cached at the edge.
 
+import { PICTURE_SHAPES, type PictureShape } from '@livesites/api-schema/publish';
 import type { ImagesBinding } from './env';
 import { answer, cacheKey, edgeCache, IMMUTABLE } from './serve';
 import { serveVideo } from './video';
@@ -26,7 +27,8 @@ export async function serveMedia(
   images: ImagesBinding | undefined,
   siteId: string,
   sha: string,
-  width: number | null,
+  /** A width a build names, a shape (`icon`, `card`), or null for the original. */
+  width: number | PictureShape | null,
   security: Headers,
   waitUntil: (p: Promise<unknown>) => void,
 ): Promise<Response | null> {
@@ -40,9 +42,14 @@ export async function serveMedia(
       ? serveVideo(request, bucket, key, sha, original, head.size, security)
       : null;
   const originalWidth = Number(head.customMetadata?.width) || null;
-  if (width !== null && !PICTURE_WIDTHS.includes(width) && width !== originalWidth) return null;
+  const shape = typeof width === 'string' ? PICTURE_SHAPES[width] : null;
+  if (typeof width === 'number' && !PICTURE_WIDTHS.includes(width) && width !== originalWidth)
+    return null;
+  // A shape has one format whoever asks: a browser's tab and every crawler read PNG and JPEG.
   const format =
-    width !== null && images ? formatFor(request.headers.get('accept'), original) : null;
+    width === null || !images
+      ? null
+      : (shape?.format ?? formatFor(request.headers.get('accept'), original));
   const variant = format ? `${width}.${format.slice(6)}` : 'original';
   const cache = edgeCache();
   const ck = cacheKey(siteId, 'media', sha, variant);
@@ -75,7 +82,14 @@ export async function serveMedia(
     try {
       const out = await images
         .input(object.body)
-        .transform({ width: Math.min(width, originalWidth ?? width), fit: 'scale-down' })
+        .transform(
+          shape
+            ? { width: shape.width, height: shape.height, fit: 'cover', ...shape.ground }
+            : {
+                width: Math.min(Number(width), originalWidth ?? Number(width)),
+                fit: 'scale-down',
+              },
+        )
         .output({ format, quality: PICTURE_QUALITY });
       const res = out.response();
       body = res.body!;

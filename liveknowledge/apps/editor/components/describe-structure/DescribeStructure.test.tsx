@@ -285,7 +285,7 @@ describe('the dialog', () => {
       <DescribeStructureDialog tabId="p1" onClose={vi.fn()} />,
       chrome(EMPTY(), { editing: true }).value,
     );
-    await waitFor(() => expect(screen.getByText('Your Team’s Key')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('This Space’s Key')).toBeTruthy());
     // The team's key is its admins' to change: the line names its provider and model, with no action.
     expect(screen.getByText(/OpenAI · GPT-6.2 Astra · No daily limits/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: /in Settings › AI/ })).toBeNull();
@@ -307,7 +307,7 @@ describe('the dialog', () => {
 
   it('says a key the provider refused on the line, with Fix Key, its words heard once', async () => {
     api.apiKnowledgeAi.mockResolvedValue(
-      settings({ uses: 'personal', usesModel: 'gpt-6.2-astra', usesProvider: 'openai' }),
+      settings({ uses: 'team', usesOwn: true, usesModel: 'gpt-6.2-astra', usesProvider: 'openai' }),
     );
     structureApi.apiDescribeStructure.mockResolvedValue({
       ok: false,
@@ -318,9 +318,9 @@ describe('the dialog', () => {
       <DescribeStructureDialog tabId="p1" onClose={vi.fn()} />,
       chrome(EMPTY(), { editing: true }).value,
     );
-    await waitFor(() => expect(screen.getByText('Your Key')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('This Space’s Key')).toBeTruthy());
     fireEvent.click(screen.getByRole('button', { name: 'Describe' }));
-    expect(await screen.findByText('Your Key Needs Attention')).toBeTruthy();
+    expect(await screen.findByText('This Space’s Key Needs Attention')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Fix Key, in Settings › AI' })).toBeTruthy();
     // The dialog's own callout is read out, not drawn beside the line.
     const alert = screen.getByRole('alert');

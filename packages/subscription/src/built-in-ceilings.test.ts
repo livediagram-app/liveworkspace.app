@@ -30,7 +30,7 @@ describe('built-in AI ceilings (019 "Credits first, ceilings behind")', () => {
 
   it('says a ceiling with no figure', () => {
     expect(builtInCeilingWords()).toBe(
-      'Built-in AI has done all it can for you today. Try again tomorrow, or use your own AI key.',
+      'Built-in AI has done all it can for you today. Try again tomorrow, or add an AI key to this space.',
     );
     expect(builtInCeilingWords('build the rule yourself')).toMatch(/or build the rule yourself\.$/);
     expect(builtInCeilingWords()).not.toMatch(/\d/);

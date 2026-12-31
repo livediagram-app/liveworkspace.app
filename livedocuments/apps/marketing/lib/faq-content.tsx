@@ -409,14 +409,14 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
             Yes. Once you sign in, open Ask AI in Tools and ask in plain words, for the key points
             or what is still to be decided. It answers from the document’s own words and names where
             each answer came from, one press away. It runs on built-in AI within{' '}
-            {AI_CREDITS_ALLOWANCE}, or on your own AI key. See{' '}
+            {AI_CREDITS_ALLOWANCE}, or on a space’s own AI key. See{' '}
             <a href="/help/privacy-and-security/data-privacy/#ai-features">AI features</a>.
           </>
         ),
         aText:
           'Yes. Once you sign in, open Ask AI in Tools and ask in plain words, for the key points or what is still to be decided. It answers from the document’s own words and names where each answer came from, one press away. It runs on built-in AI within ' +
           AI_CREDITS_ALLOWANCE +
-          ', or on your own AI key. See AI features.',
+          ', or on a space’s own AI key. See AI features.',
       },
       {
         q: 'Is there an API?',

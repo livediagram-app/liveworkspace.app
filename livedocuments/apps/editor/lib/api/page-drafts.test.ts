@@ -46,7 +46,7 @@ describe('draftPage', () => {
     answer(422, {
       error: 'ai_key_failed',
       message: 'Claude did not accept the API key.',
-      aiKey: { source: 'account', provider: 'anthropic', kind: 'bad-key' },
+      aiKey: { source: 'team', provider: 'anthropic', kind: 'bad-key' },
     });
     const refused = await draftPage('guest_1', request, new AbortController().signal).catch(
       (e: unknown) => e,

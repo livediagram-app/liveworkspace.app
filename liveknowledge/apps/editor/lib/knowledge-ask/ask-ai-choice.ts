@@ -62,12 +62,11 @@ export function useAskAiChoice(who: KnowledgeCaller, documentId: string): AskAiC
   );
 }
 
-/** Whether there is a choice to make: a key answers (the knowledgebase's, the team's or the person's) and this
+/** Whether there is a choice to make: a key answers (the knowledgebase's, or its space's) and this
  *  server has built-in AI too. */
 export const offersAiChoice = (
   settings: Pick<KnowledgeAiSettings, 'hasKey' | 'builtIn' | 'uses'>,
-): boolean =>
-  settings.builtIn && (settings.hasKey || settings.uses === 'team' || settings.uses === 'personal');
+): boolean => settings.builtIn && (settings.hasKey || settings.uses === 'team');
 
 /** The AI a question asks for: the person's choice, but the key wherever this server has no built-in AI (the menu
  *  then holds the key alone), so a choice kept from before is never sent to a server that would refuse it. Until

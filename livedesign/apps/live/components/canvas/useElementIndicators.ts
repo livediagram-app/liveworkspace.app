@@ -13,7 +13,7 @@ import {
   type TextSize,
 } from '@livedesign/design';
 import { describeLink } from '@/lib/link-label';
-import { initialsOf } from '@/lib/identity';
+import { initialsOf } from '@liveworkspace/workbench/lib/identity';
 import { presenceColourOf } from '@liveworkspace/settings/presence';
 import { useCommentBadges } from '@liveworkspace/workbench/components/canvas/CommentBadgesContext';
 import { inlineIconGap, inlineIconMetrics } from '@/components/canvas/shape-inline-icon-layout';

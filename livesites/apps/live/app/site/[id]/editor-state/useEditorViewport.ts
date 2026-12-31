@@ -5,7 +5,7 @@ import { useFollowMe } from '@liveworkspace/workbench/hooks/collab/useFollowMe';
 import { useShowFollowersMyView } from '@liveworkspace/workbench/hooks/collab/useShowFollowersMyView';
 import { useEditorViewport as useViewportState } from '@/hooks/canvas/useEditorViewport';
 import { siteFitRef } from '@/components/site/site-view';
-import { useCanvasPinchZoom } from '@/hooks/canvas/useCanvasPinchZoom';
+import { useCanvasPinchZoom } from '@liveworkspace/workbench/hooks/canvas/useCanvasPinchZoom';
 import { useCapabilities } from '@/hooks/persistence/useCapabilities';
 import { useTabEntryEffects } from '../useTabEntryEffects';
 import { useCollabDeepLinkCapture } from '../useCollabDeepLink';
@@ -176,7 +176,6 @@ export function useEditorViewport({
     fitToScreen: fitView,
     scrollIntoView,
     followMe,
-    skipTabFitRef,
     emailEnabled,
     isPinchingRef,
     collabDeepLink,

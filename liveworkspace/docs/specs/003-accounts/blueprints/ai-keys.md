@@ -12,7 +12,7 @@ Scope, by file:
 | `liveworkspace/apps/accounts/src/ai-keys/store.ts`        | The rows: read, save, model, remove, the team and account deletes, the reseal sweep            |
 | `liveworkspace/apps/accounts/src/ai-keys/routes.ts`       | The account API's `ai-key` routes on both doors                                                |
 | `liveworkspace/apps/accounts/src/ai-keys/internal.ts`     | `POST /internal/ai-key`: the binding-only door                                                 |
-| `liveworkspace/apps/accounts/src/ai-keys/notify.ts`       | The audit event and the "Your AI Key Was Changed" email                                        |
+| `liveworkspace/apps/accounts/src/ai-keys/notify.ts`       | The audit event, the change email and `aiKeyLeavingStep`                                       |
 | `packages/ai`                                             | `@liveworkspace/ai`: providers, models, `callModel`, `checkProviderKey`, `providerFetch`       |
 | `packages/auth-client/src/ai-key.ts`                      | `aiKeyFor`: an app's server asking over its binding                                            |
 | `packages/settings-ui/src/account-panels/ai/`             | The Settings panel's AI category                                                               |
@@ -22,14 +22,14 @@ Scope, by file:
 
 ## Domain and naming
 
-| Term          | Identifier                                      | Meaning                                                                      |
-| ------------- | ----------------------------------------------- | ---------------------------------------------------------------------------- |
-| Owner         | `account:<user id>`, `team:<team id>`           | Whose key a row is; one row per owner                                        |
-| Master secret | `AI_KEY_SECRET` = `<version>:<secret>`          | A bare secret is version 1; the secret is any string, `openssl rand -hex 32` |
-| Previous      | `AI_KEY_SECRET_PREVIOUS`                        | The secret before the current one, while a rotation runs                     |
-| Envelope      | `<version>.<salt>.<iv>.<ciphertext>`, base64url | What `ai_key.sealed` holds                                                   |
-| Hint          | the key's last 4 characters, `''` under 12      | `ai_key.hint`                                                                |
-| Source        | `team`, `account`                               | Which key the internal door answered                                         |
+| Term          | Identifier                                      | Meaning                                                                                                                       |
+| ------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Owner         | `account:<user id>`, `team:<team id>`           | Whose key a row is. `team:<space id>` for every space, `team:my_<user id>` for a My Work. `account:` rows are only ever moved |
+| Master secret | `AI_KEY_SECRET` = `<version>:<secret>`          | A bare secret is version 1; the secret is any string, `openssl rand -hex 32`                                                  |
+| Previous      | `AI_KEY_SECRET_PREVIOUS`                        | The secret before the current one, while a rotation runs                                                                      |
+| Envelope      | `<version>.<salt>.<iv>.<ciphertext>`, base64url | What `ai_key.sealed` holds                                                                                                    |
+| Hint          | the key's last 4 characters, `''` under 12      | `ai_key.hint`                                                                                                                 |
+| Source        | `team`                                          | The one source the internal door answers                                                                                      |
 
 ## Data and persistence
 
@@ -61,11 +61,12 @@ CREATE TABLE ai_team_use (
 CREATE INDEX ai_team_use_team ON ai_team_use (team_id);
 ```
 
-No row is `'own'`. Written only by `setAiTeamUseStatement` (an upsert that writes only while the person is a joined
+Nothing reads or writes `ai_team_use` since personal keys went (2026-12-31): the empty table waits for a tidy-up
+migration. It was written only by `setAiTeamUseStatement` (an upsert that writes only while the person is a joined
 member of the undeleted team); deleted with the member (`removeMember`'s batch, `leaveAllTeams`), the team
 (`deleteTeamRows`, `deleteTeamAiUseStatement`) and the account (`deleteAccountAiKey`).
 
-No foreign key: an account's row is deleted explicitly with its settings (`deleteAccountAiKey`), a team's in
+No foreign key: a My Work's row is deleted explicitly with its account's settings (`deleteAccountAiKey`), a team's in
 `deleteTeamRows`' batch (`deleteTeamAiKeyStatement`). `set_by` is an account id kept as text; the read names it with
 `"user".name`, "Deleted account" for none.
 
@@ -91,23 +92,19 @@ No foreign key: an account's row is deleted explicitly with its settings (`delet
 (`handleSignedIn`, `handleBearer`, after their account checks; the session's writes already passed the same-origin
 check). Null for any other path.
 
-- `GET ai-key`: two reads, `readAccountKey` (primary key) and `readTeamKeys` (the person's joined, undeleted teams left
-  joined to their `ai_key` rows, one query, at most 50 teams).
+- `GET ai-key`: `readAiKey` of the person's My Work (primary key), whether it is shared, and `readSpaceKeys` (the
+  person's other joined, undeleted spaces left joined to their `ai_key` rows, one query, at most 50).
 - `PUT`: secrets (else `503`), the write limiter (`write:<user id>`, else `429`), body checks, the provider check
   (`checkProviderKey`, 8 s, through `providerFetch`), then `saveAiKeyStatement` (an upsert that writes only
-  while `mayHoldKey` holds: the account exists, or the person may still manage the undeleted team) and, for a team, the
-  audit event in the same batch, written only if the key was. Unsaved: `404 not_found` or `403 admin_only`, no email.
+  while `mayHoldKey` holds: the person may still manage the undeleted space, or it is their own My Work) and, with a team
+  row, the audit event in the same batch, written only if the key was. Unsaved: `404 not_found` or `403 admin_only`, no email.
   Then the email, after the answer (`waitUntil`).
 - `PATCH { model }`: `isProviderModel(stored provider, model)` else `400 invalid_model`; no provider call; a team's
   audit event `model`.
 - `DELETE`: the row goes (`404 no_key` with none), the audit event and the email.
-- `GET ai-key` also reads each team's `use` in `readTeamAiKeys`' one query (a `LEFT JOIN` on `ai_team_use`).
-- `POST ai-key/check` and `POST teams/:id/ai-key/check`: secrets (else `503`), the team's admins only, the write
+- `POST teams/:id/ai-key/check`: secrets (else `503`), the space's admins only, the write
   limiter on `check:<user id>` (else `429`), the stored row (else `404 no_key`), `openAiKey` (an `AiKeySealError` is
   `unreadable`), then `checkProviderKey` through `providerFetch`. `{ health: { state, checkedAt } }`; nothing written.
-- `PUT teams/:id/ai-use { use }`: `'own'` or `'built-in'` else `400 invalid_use`; `setAiTeamUseStatement`, whose
-  guard makes a non-member's write change nothing (`404 not_found`); no secret, limiter, email or audit event (it is
-  the person's own preference). Logged `[ai-keys] team-use { use }`.
 - `GET ai-off`: `readAiOff` (`ai-off.ts`), one read of the `all` settings row by its primary key
   (`json_extract(prefs, '$.noAi')`). `PUT ai-off { off }`: `writeAiOff`, `writeSettings(…, reserved = true)` with
   `{ noAi: true }` or `{ noAi: null }`; no secret and no write limiter (no provider is called); answers the `GET
@@ -135,12 +132,12 @@ invalid_client`.
 5. `AI_KEY_LIMITER` on `use:<user id>`, else `429`.
 6. `teamId`, when sent, must be a string of 1 to 100 characters, else `400 invalid_team`; `want` `key` or `which`,
    else `400 invalid_want`.
-7. `readAiOff` and `readApplyingKeys` together: No AI on answers `403 { error: 'ai_off' }`. Only then
+7. `readAiOff` and `readApplyingKey` together: No AI on answers `403 { error: 'ai_off' }`. Only then
    `aiKeySecrets(env)`, else `503 ai_keys_unavailable`, so No AI holds where no keys are kept.
-8. The read (`readApplyingKeys`): the person's row and, with a team, the team's row if the person is a joined member
-   of that undeleted team (a `JOIN` on `team_member` and `team`). The team's wins.
-   With a team but no team row and a personal row, `readAiTeamUse` (one primary-key read): `'built-in'` answers
-   `{ source: null }`.
+8. The read (`readApplyingKey`), one query: the space's row, if the person is a joined member of that undeleted team
+   (`EXISTS` on `team_member` and `team`), or the space is `my_<their own id>`. With no `teamId` nothing is read and the
+   answer is `{ source: null }`. An `account` row is never read. A My Work's No AI is not looked for (it has no switch),
+   so no request makes more reads than before space keys.
 9. `want: 'key'`: open it; `AiKeySealError` answers `409 ai_key_unreadable` `{ source }`, logged as
    `[ai-keys] unreadable { source, version }`.
 
@@ -161,29 +158,32 @@ one read (a key replaced meanwhile is left as it is). Logs `{ resealed, unreadab
 
 ## Security and trust: the threat model
 
-| Threat                                                       | What stops it                                                                                                                                                                             |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Someone on the internet calls the internal door              | Not on any zone route; `CF-Connecting-IP` refused; client credentials; the person's own token                                                                                             |
-| A router forwards a crafted public request to it             | Routers forward only `/api/auth` and `/api/account` targets to accounts; a forwarded request carries the visitor's headers and the proxy's, refused                                       |
-| An app (or a compromised app's secret) asks for anyone's key | Needs a live access token minted for that same client, for that person: only a person signed in to that app now, while their token lasts (15 min)                                         |
-| An app asks for a team's key for a non-member                | Membership read in accounts on each call; the token's team claim is never trusted                                                                                                         |
-| A stolen access token, used on the account API               | Reads only the hint and state; a change needs the token's session live (no use after Sign out), emails the owner (or admins), lands in the audit log for a team, and needs a working key  |
-| A stolen API token or an agent                               | Not a bearer: refused on every key route; the internal door takes only an access token minted for the calling client                                                                      |
-| The database is read (a backup, a D1 query log, an export)   | Keys are sealed under a secret D1 never holds; the hint is four characters; no route or export reads `sealed` out                                                                         |
-| A sealed key is moved to another row                         | Owner, provider and version are AES-GCM additional data and HKDF info: it does not open                                                                                                   |
-| The master secret leaks                                      | Rotation (spec "Rotating the master secret") re-seals every row; a leak of D1 and the secret together is a breach of every key, so both stay apart                                        |
-| A key ends up in logs, telemetry, errors or emails           | Bodies with keys are never logged; provider bodies are never passed on (`ModelCallError` kinds); emails name the provider only; tests plant a key                                         |
-| Server-side request forgery through the key check            | The provider's host is fixed in `@liveworkspace/ai`; `providerFetch` refuses any other URL; no caller-supplied URL exists                                                                 |
-| A key outlives its removal                                   | No cache anywhere: every call reads the row; apps hold the plain key in one request's memory only                                                                                         |
-| Someone floods the doors                                     | `AI_KEY_LIMITER` 120 a minute per account for `key` and for `which` apart; `AI_KEY_WRITE_LIMITER` 10 a minute per account and per network range; a write body over 4 KB is refused unread |
-| Saving used to test stolen keys                              | The write limit per network range across accounts, besides the one per account                                                                                                            |
-| An app that calls no model reads a key                       | `AI_KEY_READERS`: only liveknowledge is answered `want: 'key'`; every other client `403 not_a_key_reader`                                                                                 |
-| Accounts can't answer, and the words go to built-in AI       | The app refuses the call for a signed-in asker (`shared-unavailable`), never guessing built-in AI                                                                                         |
-| A former admin's key keeps billing them                      | A team key goes with the member who set it, when they leave, are removed or close the account, written to the audit log                                                                   |
-| The browser saves the key as a password                      | No `<form>` and no password field: masked text (`-webkit-text-security`), sent by the button or Enter                                                                                     |
-| A weak or misrotated master secret                           | Under 32 characters refused (fail closed); a previous secret of the current version ignored; each said once in the log, never the secret                                                  |
-| Someone changes a team's key without being its admin         | `getMembership` role check inside the route; the audit log and the admins' email                                                                                                          |
-| A guest or a closed account keeps a key                      | Guests have no key routes; closing deletes the personal key; a deleted team's key goes in the same batch                                                                                  |
+| Threat                                                             | What stops it                                                                                                                                                                                |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Someone on the internet calls the internal door                    | Not on any zone route; `CF-Connecting-IP` refused; client credentials; the person's own token                                                                                                |
+| A router forwards a crafted public request to it                   | Routers forward only `/api/auth` and `/api/account` targets to accounts; a forwarded request carries the visitor's headers and the proxy's, refused                                          |
+| An app (or a compromised app's secret) asks for anyone's key       | Needs a live access token minted for that same client, for that person: only a person signed in to that app now, while their token lasts (15 min)                                            |
+| An app asks for a space's key for a non-member                     | Membership read in accounts on each call; the token's team claim is never trusted                                                                                                            |
+| A stolen access token, used on the account API                     | Reads only the hint and state; a change needs the token's session live (no use after Sign out), emails the owner (or admins), lands in the audit log for a team, and needs a working key     |
+| A stolen API token or an agent                                     | Not a bearer: refused on every key route; the internal door takes only an access token minted for the calling client                                                                         |
+| The database is read (a backup, a D1 query log, an export)         | Keys are sealed under a secret D1 never holds; the hint is four characters; no route or export reads `sealed` out                                                                            |
+| A sealed key is moved to another row                               | Owner, provider and version are AES-GCM additional data and HKDF info: it does not open                                                                                                      |
+| The master secret leaks                                            | Rotation (spec "Rotating the master secret") re-seals every row; a leak of D1 and the secret together is a breach of every key, so both stay apart                                           |
+| A key ends up in logs, telemetry, errors or emails                 | Bodies with keys are never logged; provider bodies are never passed on (`ModelCallError` kinds); emails name the provider only; tests plant a key                                            |
+| Server-side request forgery through the key check                  | The provider's host is fixed in `@liveworkspace/ai`; `providerFetch` refuses any other URL; no caller-supplied URL exists                                                                    |
+| A key is used outside its space                                    | The app's server names the stored item's space from the index's grant or the item's own row, never the request's body; accounts answers only a joined member of that space; no space, no key |
+| Someone in a space spends on a key its owner didn't expect them to | Said in place before a key is saved, and before the first other person is added                                                                                                              |
+| A moved personal key lands in the wrong space                      | `moveAccountKeys` names the space from the row's own owner id, reseals under it, and writes only while the row is unchanged; an `account` row is never answered                              |
+| A key outlives its removal                                         | No cache anywhere: every call reads the row; apps hold the plain key in one request's memory only                                                                                            |
+| Someone floods the doors                                           | `AI_KEY_LIMITER` 120 a minute per account for `key` and for `which` apart; `AI_KEY_WRITE_LIMITER` 10 a minute per account and per network range; a write body over 4 KB is refused unread    |
+| Saving used to test stolen keys                                    | The write limit per network range across accounts, besides the one per account                                                                                                               |
+| An app that calls no model reads a key                             | `AI_KEY_READERS`: only liveknowledge is answered `want: 'key'`; every other client `403 not_a_key_reader`                                                                                    |
+| Accounts can't answer, and the words go to built-in AI             | The app refuses the call for a signed-in asker (`shared-unavailable`), never guessing built-in AI                                                                                            |
+| A former admin's key keeps billing them                            | A key goes with whoever added it, when they leave, are removed or close the account; audited, and the remaining admins emailed once                                                          |
+| The browser saves the key as a password                            | No `<form>` and no password field: masked text (`-webkit-text-security`), sent by the button or Enter                                                                                        |
+| A weak or misrotated master secret                                 | Under 32 characters refused (fail closed); a previous secret of the current version ignored; each said once in the log, never the secret                                                     |
+| Someone changes a team's key without being its admin               | `getMembership` role check inside the route; the audit log and the admins' email                                                                                                             |
+| A guest or a closed account keeps a key                            | Guests have no key routes; closing deletes My Work's key and every key they added; a deleted team's key goes in the same batch                                                               |
 
 What is accepted, after the security review (2026-11-21):
 
@@ -195,8 +195,8 @@ What is accepted, after the security review (2026-11-21):
   for that token's 15 minutes, as it could any bearer setting; the change is emailed and, for a team, audited.
 - Firefox shows the key as typed (it has no `-webkit-text-security`); it is still never saved, kept or sent back.
 
-And: an app's server that holds its client secret and a person's live access token can read that
-person's key (and their team's, while they are a member), for as long as the token lasts. That is what the feature
+And: an app's server that holds its client secret and a person's live access token can read the
+key of each space that person is in, for as long as the token lasts. That is what the feature
 is: the app calls the model for that person.
 
 ## Performance and limits
@@ -230,7 +230,8 @@ body. `[ai-keys] saved|removed|model { kind, provider }`, `[ai-keys] check faile
   `which` for the person alone, with and without the secret. `account-api.test.ts`: the internal `ai-off` read.
   `settings-ui` `ai-enabled.test.tsx`: hide and return on the page, on focus, the kept answer, a guest. Each app has a
   test that its AI entry points hide and return.
-- `internal.test.ts`: every refusal in order; team precedence; a non-member; a removed key stops at once; the
+- `internal-door.test.ts`: every refusal in order; another space's item, a moved item, a link to someone's My Work, a
+  removed member, a guest, no space; a removed key stops at once; the
   planted key in no log line; the costs.
 - `@liveworkspace/ai`: 100% coverage.
 
@@ -269,7 +270,10 @@ Spec: [ai-keys.md "In the apps"](../ai-keys.md#in-the-apps).
   `localStorage` (`liveworkspace:ai-off`, `'1'` or absent) and notifies. `useAiSourceScope` starts it per editor,
   with `accountDoor()` for a signed-in person and null otherwise; `AiKeyPanel` and the welcome's Your AI step call
   `setAiOff` with each answer that carries `off`.
+- **The space.** `itemSpaceId({ ownerId, teamId })` names the stored item's: its team, `my_<owner>` for an account's, null for a
+  guest's. Item routes read it from the grant or row they already hold; Ask resolves the grant for the `itemId` it was
+  sent (verified offline when the editor sent it, else kept until it lapses). `aiSpaceOf` refuses a request whose page named
+  a team while no grant came back.
 - **The page.** `useAiSource` reads `GET /api/account/ai-key` once per mount (no poll), and again on each
   `liveworkspace:ai-key-changed` window event, which `AiKeyPanel` dispatches after every change it makes, with no
-  payload. `aiSourceOf(answer, teamId)` is pure: the team's key for a team the person has joined, else their own, else
-  built-in AI.
+  payload. `aiSourceOf(answer, spaceId)` is pure: the space's key for a space the person is in, else built-in AI.

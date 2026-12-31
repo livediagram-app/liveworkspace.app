@@ -15,7 +15,8 @@ export type HeadInput = {
   /** The social card: an absolute address and its size, or null. */
   image: { url: string; width: number; height: number; alt: string } | null;
   themeColour: string;
-  favicon: { href: string; type: string };
+  /** `touch`: also the icon of a page kept on a phone's home screen (never an SVG, which none reads). */
+  favicon: { href: string; type: string; touch?: true };
   preloads: string[];
   /** The site sheet, then the page's own when it has one. */
   stylesheets: string[];
@@ -62,6 +63,7 @@ export function headHtml(h: HeadInput): string {
     h.image ? meta('name', 'twitter:image', h.image.url) : '',
     meta('name', 'theme-color', h.themeColour),
     `<link rel="icon" href="${esc(h.favicon.href)}" type="${esc(h.favicon.type)}">`,
+    h.favicon.touch ? `<link rel="apple-touch-icon" href="${esc(h.favicon.href)}">` : '',
     ...h.preloads,
     ...h.stylesheets.map((href) => `<link rel="stylesheet" href="${esc(href)}">`),
     h.feed

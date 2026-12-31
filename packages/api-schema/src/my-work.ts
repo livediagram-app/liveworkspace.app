@@ -13,3 +13,13 @@ export function myWorkOwner(spaceId: string | null | undefined): string | null {
     ? spaceId.slice(PREFIX.length)
     : null;
 }
+
+/** The space a stored item is in: its team, or its owner's My Work when it has none. Null for a guest's item, or one whose
+ *  owner isn't known: it is in no space, and nobody's My Work stands in for it. */
+export function itemSpaceId(item: {
+  ownerId?: string | null;
+  teamId?: string | null;
+}): string | null {
+  if (item.teamId) return item.teamId;
+  return item.ownerId?.startsWith('user_') ? myWorkId(item.ownerId) : null;
+}

@@ -118,7 +118,7 @@ Offline can be asked about for the same reason.
 ## The route
 
 `POST /api/ask` on each app's api, the same in every app (`serveAsk`): `{ question, passages, turns?, teamId?, ai?,
-itemId?, purpose? }`. `itemId` is the open item, read only to learn who pays AI credits with Pro on ("AI credits").
+itemId?, purpose? }`. `itemId` is the open item: the index's grant on it says which space it is in, whose key answers ([ai-keys.md](../003-accounts/ai-keys.md#which-space-the-items-never-the-callers)), and with Pro on who pays AI credits ("AI credits"). `teamId` is the team the page says it is in: it never picks a key, and a question naming a team whose item the index can't confirm is refused (`503 ask_unavailable`).
 `purpose: 'find'` is a question from Search ("Ask from Search"): the finder's instructions, and no earlier turns.
 
 - **For a signed-in account only** (`403 ask_needs_account` otherwise): a guest or a link visitor would spend built-in
@@ -136,19 +136,17 @@ itemId?, purpose? }`. `itemId` is the open item, read only to learn who pays AI 
 
 ## Choosing which AI answers
 
-Ask AI follows [AI keys](../003-accounts/ai-keys.md) "Every AI feature honours the choice": the item's team's key for
-a joined member, else the person's own, else built-in AI. Its source line is the **AI pill** in the field rather than
+Ask AI follows [AI keys](../003-accounts/ai-keys.md) "Every AI feature honours the choice": the key of the space the item is in, for someone in it, else built-in AI. Its source line is the **AI pill** in the field rather than
 the row under it, since the tool is narrow.
 
 - **The pill says which AI the next question runs on**: a sparkle and **Built-In AI**, or a key mark and the model
-  with whose key it is ("Claude Fable 5.2 (Your Key)", "(Your Team's Key)"). A key that failed on the last question
+  with whose key it is ("Claude Fable 5.2 (Your Key)", "(This Space's Key)"). A key that failed on the last question
   turns it amber, **Key Needs Attention**.
 - **It opens Answer With**, a small menu over the field: **Built-In AI** ("Included with livediagram, with daily
   limits") and, where a key applies, the key ("Anthropic · Claude Fable 5.2 · No daily limits"). The one in use is
   ticked; picking the other switches, and applies to the next question, mid-chat too.
 - **Its foot offers the way to a key**: **Setup Key** with none saved, **Manage Keys** with one, **Fix Key**
-  after a failure. Each opens the Settings panel on its AI category over Tools. A member of a team with a key sees no
-  such action for the team's key.
+  after a failure. Each opens the Settings panel on its AI category over Tools. Only the space's admins see such an action.
 - **The choice is the person's**, kept in this browser for the app (`liveworkspace:ask-ai:v1`); the key until they
   pick otherwise. Choosing built-in AI sends `ai: 'built-in'`.
 - **A key that fails says so** and never falls back to built-in AI: the answer's callout has the provider's fixed
@@ -175,7 +173,7 @@ made small in the browser first and is never stored or logged on the way.
 
 Built-in AI is the app's Workers AI binding, which the deployment pays for: **30 questions a person a UTC day, in each
 app**, counted before the model is called. A question on a key counts toward none of it. At the cap the question is
-refused with "You have used today's 30 built-in questions. Try again tomorrow, or use your own AI key." A count that
+refused with "You have used today's 30 built-in questions. Try again tomorrow, or add an AI key to this space." A count that
 cannot be reached refuses the question rather than lifting the cap; a server with no `AI` binding says built-in AI is
 not set up and points to a key.
 
@@ -186,7 +184,7 @@ That is Pro off. **With Pro on** (Work Tracker 1588; [subscription](../019-subsc
 first, ceilings behind"), a question that spends someone's AI credits meets the month's credits, not the 30: the same
 count holds an abuse ceiling of **1,500 a person a day** (`BUILT_IN_CEILING_PER_PERSON_PER_DAY`), a whole Pro month for a space of five,
 which no one meets in normal use. At it the question is refused, `429 ask_built_in_limit`, with no figure: "Built-in
-AI has done all it can for you today. Try again tomorrow, or use your own AI key." A question on a guest's item, which
+AI has done all it can for you today. Try again tomorrow, or add an AI key to this space." A question on a guest's item, which
 spends nobody's credits, keeps the 30. Every operation that asks on Ask's rules (Send to Knowledge Base's summary,
 livedocuments' Describe a Page, livedesign's model AI, liveplanner's Plan AI and Add from Photo) counts the same way.
 
@@ -206,11 +204,11 @@ AI also spends **1 AI credit** (`AI_CREDIT_COSTS.ask`), as liveknowledge's Ask d
 - **A share link is never a way to spend the owner's month unbounded**: people who are not the owner (or the owning
   team's members) charge at most **20 questions a day** to one item, counted in the room instance
   `~ask-ai-others:<item>`. Past it: `429 ask_by_others_limit`, "Built-in AI here has had its fill for today. Try
-  again tomorrow, or use your own AI key."
+  again tomorrow, or add an AI key to this space."
 - **The order**: who pays (the index's grant, read first, since it sets the day's bound), the person's day (the 30,
   or the ceiling when credits are spent), then the item's 20 by others, then the credit, then the model. A refused
   credit is not spent; the places taken in the day's counts are not given back (they only err safe).
-- **Credits used**: `429 ai_credits_used`, "This month's AI credits are used. Your own AI key still answers.", with `limit: 'aiCreditsPerMonth'`,
+- **Credits used**: `429 ai_credits_used`, "This month's AI credits are used. A space with its own AI key still answers.", with `limit: 'aiCreditsPerMonth'`,
   the payer's `owner` scope (the asker is signed in, and asks which action they may take) and the owner's `used` and
   `max` only for the owner or the owning team. The answer's callout is the kit's limit notice: the owner, or a
   team's admin, is offered the upgrade; a team's member is pointed at an admin (**Ask an Admin**); anyone else reads

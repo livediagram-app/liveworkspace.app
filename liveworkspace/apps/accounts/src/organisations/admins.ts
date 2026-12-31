@@ -1,7 +1,7 @@
 // An organisation's admins (liveworkspace/docs/specs/003-accounts/organisations.md): making someone in it one, and taking
 // the role away, never the last one's. Every check is the database's word now.
 
-import { NOTHING_TO_STOP, type StopBefore } from '../teams/leaving.ts';
+import { leavingStatements, NOTHING_TO_STOP, type StopBefore } from '../teams/leaving.ts';
 import { type Actor, fail, ok, type Result } from '../teams/shared.ts';
 import { asAdmin, organisationEvent, organisationStanding } from './shared.ts';
 
@@ -65,11 +65,12 @@ export async function removeOrganisationAdmin(
   if (held.admins <= 1) return fail(409, 'last_admin');
   const { results: teams } = await db
     .prepare(
-      `SELECT t.id FROM team t WHERE t.organisationId = ?1 AND t.deletedAt IS NULL AND NOT EXISTS
+      `SELECT t.id, t.name, EXISTS (SELECT 1 FROM ai_key k WHERE k.owner_kind = 'team' AND k.owner_id = t.id
+         AND k.set_by = ?2) AS keyed FROM team t WHERE t.organisationId = ?1 AND t.deletedAt IS NULL AND NOT EXISTS
          (SELECT 1 FROM team_member m WHERE m.teamId = t.id AND m.userId = ?2 AND m.status = 'joined')`,
     )
     .bind(organisationId, userId)
-    .all<{ id: string }>();
+    .all<{ id: string; name: string; keyed: number }>();
   const stopped = await stopBefore({
     userId,
     spaces: teams.map((team) => team.id),
@@ -79,6 +80,20 @@ export async function removeOrganisationAdmin(
   });
   if (!stopped.ok) return stopped;
   const name = await personName(db, userId);
+  const gone = {
+    sql: 'NOT EXISTS (SELECT 1 FROM organisation_admin WHERE organisationId = ? AND userId = ?)',
+    args: [organisationId, userId],
+  };
+  // An AI key they added to a team they never joined goes with the role (teams/leaving.ts).
+  const theirs: D1PreparedStatement[] = [];
+  for (const team of teams.filter(({ keyed }) => keyed))
+    theirs.push(
+      ...(await leavingStatements(
+        db,
+        { teamId: team.id, teamName: team.name, userId, actor, at: now },
+        gone,
+      )),
+    );
   const [removed] = await db.batch([
     db
       .prepare(
@@ -96,11 +111,9 @@ export async function removeOrganisationAdmin(
         at: now,
         detail: { personId: userId, memberName: name },
       },
-      {
-        sql: 'NOT EXISTS (SELECT 1 FROM organisation_admin WHERE organisationId = ? AND userId = ?)',
-        args: [organisationId, userId],
-      },
+      gone,
     ),
+    ...theirs,
   ]);
   if (!removed?.meta.changes) return fail(409, 'last_admin');
   await stopped.value();
