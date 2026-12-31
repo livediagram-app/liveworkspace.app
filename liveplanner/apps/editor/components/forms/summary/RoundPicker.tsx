@@ -44,7 +44,7 @@ export function RoundPicker({
   const id = useId();
   const [renaming, setRenaming] = useState<number | null>(null);
   return (
-    <div className="flex min-w-0 items-center gap-1.5">
+    <div className="flex min-w-0 flex-1 basis-72 items-center gap-1.5">
       <label
         htmlFor={id}
         className="shrink-0 pr-1 text-[13px] font-medium text-slate-600 dark:text-slate-300"
@@ -53,8 +53,9 @@ export function RoundPicker({
       </label>
       <Select
         id={id}
-        className="min-w-0 max-w-md flex-1"
-        selectClassName="min-h-9 truncate font-medium pointer-coarse:min-h-11"
+        className="min-w-0 flex-1"
+        // 16px on a touch screen, or a phone zooms the page as it opens.
+        selectClassName="min-h-9 truncate text-[14px]! font-medium pointer-coarse:min-h-11 pointer-coarse:text-[16px]!"
         value={String(pick)}
         onChange={(e) => onPick(e.target.value === 'all' ? 'all' : Number(e.target.value))}
       >

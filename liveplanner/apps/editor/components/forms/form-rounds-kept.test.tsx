@@ -78,7 +78,7 @@ describe('the round on a response’s card', () => {
       createdAt: 5,
       updatedAt: 5,
       fields: { title: 'x', fromForm: 'f:14', ...(formRound ? { formRound } : {}) },
-    }) as Item;
+    }) as unknown as Item;
 
   it('is the form’s name for it, none being the first, and its number when the form is not here', () => {
     expect(responseRoundName(card(2), [tab(TWO)])).toBe('March');

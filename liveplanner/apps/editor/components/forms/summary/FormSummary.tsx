@@ -161,19 +161,28 @@ function SummaryView({
     pick !== 'all' && rounds ? roundDates(rounds, pick) : '',
     before !== null ? `Compared with ${name(before)}` : '',
   ].filter(Boolean);
+  // Beside the picker once there are rounds to pick, and beside Open until then.
+  const startButton = actions ? (
+    <Button variant="secondary" size="sm" onClick={() => setStarting(true)}>
+      Start New Round
+    </Button>
+  ) : null;
   return (
     <div className="flex flex-col gap-3">
       <div className={`${SUMMARY_CARD} flex flex-col gap-4`}>
         {rounds ? (
-          <RoundPicker
-            form={form}
-            rounds={rounds}
-            counts={summary.counts}
-            total={responses.length}
-            pick={pick}
-            onPick={(p) => setPicked(p === current ? null : p)}
-            actions={actions}
-          />
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            <RoundPicker
+              form={form}
+              rounds={rounds}
+              counts={summary.counts}
+              total={responses.length}
+              pick={pick}
+              onPick={(p) => setPicked(p === current ? null : p)}
+              actions={actions}
+            />
+            {startButton}
+          </div>
         ) : null}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <div className="min-w-0 flex-1 basis-56" aria-live={rounds ? 'polite' : undefined}>
@@ -197,11 +206,7 @@ function SummaryView({
             ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {actions ? (
-              <Button variant="secondary" size="sm" onClick={() => setStarting(true)}>
-                Start New Round
-              </Button>
-            ) : null}
+            {rounds ? null : startButton}
             <Button variant="secondary" size="sm" onClick={onOpenResponses}>
               {`Open ${destinationName}`}
             </Button>

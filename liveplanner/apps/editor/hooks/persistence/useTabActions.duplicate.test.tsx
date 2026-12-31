@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { startRound } from '@liveplanner/forms';
 import { NAME_MAX_LENGTH, type Element, type Tab } from '@liveplanner/project';
 import { useTabActions } from './useTabActions';
 
@@ -46,6 +47,15 @@ describe('duplicating a tab', () => {
     expect(el.planBoard.title).toBe('Bugs copy');
     // The original is untouched.
     expect((board as unknown as { planBoard: { title: string } }).planBoard.title).toBe('Bugs');
+  });
+
+  it('starts a Form tab copy in no rounds, headed as the copy, and leaves the original’s', () => {
+    const form = startRound({ v: 1, heading: 'Pulse', sections: [] }, { now: 5, received: 1 });
+    const src: Tab = { id: 'f1', name: 'Pulse', kind: 'form', elements: [], form };
+    const copy = duplicate(src);
+    expect(copy.form).toMatchObject({ heading: 'Pulse copy' });
+    expect(copy.form).not.toHaveProperty('rounds');
+    expect(src.form!.rounds).toHaveLength(2);
   });
 
   it("titles a Visualisation tab copy's chart as the copy", () => {
