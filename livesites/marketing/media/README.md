@@ -35,11 +35,11 @@ also into `apps/marketing/public/`), rasterised by Playwright's Chromium. A test
 
 ## Guidance
 
-- **Brand color** is rose `#f43f5e` ("livesites rose"); the logo has its own rose-to-pink prism palette. Page background
-  `#F8FAFC`, canvas white. Full palette in [Theme](../../docs/specs/004-interface-design/color-scheme.md).
-- **Show, don't tell.** Screenshots should feature a real logo, wireframe or
-  photo page with visible multiplayer cursors, since "no sign-in, real-time" is
-  the pitch.
+- **Brand color** is cyan `#06b6d4`, the `brand-*` ramp in `packages/tailwind-config/theme.css`; the logo has its own
+  cyan prism palette. Page background `#F8FAFC`, canvas white.
+- **Show, don't tell.** Screenshots should feature a real site being built, its
+  pages and sections, with visible multiplayer cursors, since "no sign-in,
+  real-time" is the pitch.
 - **Keep claims current.** When the UI changes, retake the affected screenshot:
   a stale shot that shows a removed control is worse than none.
 - **Keep large binaries out of git where practical.** Prefer SVG for logos and
