@@ -25,7 +25,7 @@ Derived from [Stale builds](../stale-builds.md).
 | `apps/api/src/server-release-header.ts`                                  | `withServerRelease(response, env.BUILD_ID)`                                                                                                               |
 | `apps/api/src/site-room/site-room.ts`                                    | The room's `format` message carries `build`                                                                                                               |
 | root `.github/scripts/deploy-group.mjs`                                  | One commit id to `NEXT_PUBLIC_BUILD_ID` and the api's `BUILD_ID`                                                                                          |
-| `apps/live/lib/server-release.ts`                                        | The server release store: format and build, `runningStaleBuild`                                                                                           |
+| `../packages/workbench/src/lib/server-release.ts`                        | The server release store: format and build, `runningStaleBuild`                                                                                           |
 | `../packages/workbench/src/lib/stale-chunks.ts`                          | Pure core: detection, loop guard, intents, recovery                                                                                                       |
 | `../packages/workbench/src/lib/stale-build-navigation.ts`                | Browser wiring: clicks, back and forward, chunk failures, `navigateTo`                                                                                    |
 | `../packages/workbench/src/lib/unsaved-work.ts`                          | The unsaved work registry                                                                                                                                 |
@@ -49,7 +49,7 @@ Derived from [Stale builds](../stale-builds.md).
 export const BUILD_ID_HEADER = 'X-Livesites-Build';
 export function parseBuildId(value: unknown): string | null; // /^[A-Za-z0-9._-]{1,64}$/
 
-// apps/live/lib/server-release.ts (beside the format number)
+// ../packages/workbench/src/lib/server-release.ts (beside the format number)
 export const EDITOR_BUILD_ID: string | null;
 export function noteServerBuild(value: unknown): void; // notifies on change
 export function serverBuild(): string | null;
@@ -190,7 +190,7 @@ The build id grants nothing; a forged value can only make navigations full page 
 | Build id parsing                                                                  | `packages/api-schema/src/build-id.test.ts`                                                                                                                     |
 | Build header on responses, CORS                                                   | `apps/api/src/server-release-header.test.ts`                                                                                                                   |
 | Room format message carries the build                                             | `apps/api/src/site-room.test.ts`                                                                                                                               |
-| Store: build kept, stale only when both known and differ                          | `apps/live/lib/server-release.test.ts`                                                                                                                         |
+| Store: build kept, stale only when both known and differ                          | `../packages/workbench/src/lib/server-release.test.ts`                                                                                                         |
 | `apiFetch` and the room client note the build                                     | `apps/live/lib/api/core.test.ts`, `apps/live/lib/api/room.test.ts`                                                                                             |
 | Detection, loop guard, intents, recovery, unsaved                                 | `../packages/workbench/src/lib/stale-chunks.test.ts`                                                                                                           |
 | Links, back and forward, programmatic, window failures                            | `../packages/workbench/src/lib/stale-build-navigation.test.ts`                                                                                                 |

@@ -9,7 +9,7 @@ import {
 import { TabStrip } from '@liveworkspace/workbench/components/chrome/TabStrip';
 import { tabFolderSummaries, groupTabsIntoRuns, tabFolderName, type Tab } from '@livedesign/design';
 import { useAppearance } from '@/hooks/ui/useAppearance';
-import type { Participant } from '@/lib/identity';
+import type { Participant } from '@liveworkspace/workbench/lib/identity';
 import { safeInlinePadding, safeInset } from '@livedesign/ui';
 import { TabPresenceStack } from '@/components/chrome/TabPresenceStack';
 import { NameEditor } from '@liveworkspace/workbench/components/primitives/NameEditor';

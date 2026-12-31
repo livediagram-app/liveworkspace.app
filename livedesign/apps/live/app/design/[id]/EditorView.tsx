@@ -38,7 +38,7 @@ import { designIsPublic } from '@/lib/community-public';
 import { EmbedChrome } from '@/components/chrome/EmbedChrome';
 import { WorkbenchReconnectLine } from '@/components/chrome/WorkbenchChrome';
 
-import { LandscapeBarsHandle } from '@/components/chrome/LandscapeBars';
+import { LandscapeBarsHandle } from '@liveworkspace/workbench/components/chrome/LandscapeBars';
 import { useLandscapeBars } from '@/hooks/ui/useLandscapeBars';
 import { SplitViewFrame } from '@/components/split/SplitViewFrame';
 import { EditorModals } from '@/components/dialogs/EditorModals';

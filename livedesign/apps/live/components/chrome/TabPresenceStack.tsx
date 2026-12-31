@@ -1,5 +1,5 @@
 import { createTabPresenceStack } from '@liveworkspace/workbench/components/chrome/TabPresenceStack';
-import type { Participant } from '@/lib/identity';
+import type { Participant } from '@liveworkspace/workbench/lib/identity';
 import { ParticipantAvatar } from '@/components/primitives/ParticipantAvatar';
 import { participantBadges } from '@liveworkspace/workbench/lib/collaborator-roster';
 

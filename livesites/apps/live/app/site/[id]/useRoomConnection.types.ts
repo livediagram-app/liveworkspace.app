@@ -3,11 +3,11 @@ import type { PreRoomOutbox } from '@liveworkspace/workbench/lib/pre-room-outbox
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import type { Tab } from '@livesites/design';
 import type { AgentPresence, ChangesetRoomOp } from '@livesites/api-schema';
-import type { Participant } from '@/lib/identity';
+import type { Participant } from '@liveworkspace/workbench/lib/identity';
 import type { connectRoom } from '@/lib/api-client';
 import type { CursorPos } from '@liveworkspace/workbench/lib/presence-coalescer';
 import type { SaveBaselineRefs } from './save-baseline';
-import type { OwnElementWrites } from './own-element-writes';
+import type { OwnElementWrites } from '@liveworkspace/workbench/lib/own-element-writes';
 import type { RemoteViewport } from '@liveworkspace/workbench/hooks/collab/useFollowMe';
 
 // What useRoomConnection takes, split out of useRoomConnection.ts: the site and who we are, the page's state

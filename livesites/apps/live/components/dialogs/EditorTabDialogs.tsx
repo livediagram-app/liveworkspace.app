@@ -10,7 +10,7 @@ import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { apiTeamMembers } from '@/lib/api-client';
 import { shareUrl } from '@/lib/explorer-host';
 import { siteHandOver, shareHelpHref, trackShare } from '@/lib/explorer-share-host';
-import { randomName } from '@/lib/identity';
+import { randomName } from '@liveworkspace/workbench/lib/identity';
 import { firstPageLooksEmpty } from '@/lib/community-first-page';
 import { useToast } from '@/hooks/ui/useToast';
 

@@ -8,7 +8,10 @@ import {
   saveTabAndRelay,
   type SaveRoom,
 } from './tab-save-flow';
-import { createOwnElementWrites, isSupersededByOwnWrite } from './own-element-writes';
+import {
+  createOwnElementWrites,
+  isSupersededByOwnWrite,
+} from '@liveworkspace/workbench/lib/own-element-writes';
 
 const shapeTab = (): Tab =>
   ({

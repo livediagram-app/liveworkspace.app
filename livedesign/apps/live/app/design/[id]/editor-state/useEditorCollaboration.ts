@@ -15,7 +15,7 @@ import { useReleaseSelectionLock } from '@/hooks/collab/useReleaseSelectionLock'
 import { useComponentLibrary } from '../useComponentLibrary';
 import { useEditorBroadcast } from '@/hooks/collab/useEditorBroadcast';
 import { useCommentReactionScope } from '@/hooks/collab/useCommentReactionScope';
-import { participantKey } from '@/lib/identity';
+import { participantKey } from '@liveworkspace/workbench/lib/identity';
 import { ROOM_FULL_NOTICE } from '@/lib/api/room';
 import { useTokenTeams } from '@/lib/explorer-host';
 import { usePerTabLoad } from '../usePerTabLoad';
