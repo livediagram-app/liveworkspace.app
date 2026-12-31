@@ -948,6 +948,16 @@ level, tabId, expiry, expiresAt, createdAt, public}`. Managing them needs the ow
   removes it with the post. Restoring an item from the Trash deletes it in the restore's own batch, and tells the app
   (`/revoke`): the item's other links come back with it, a post never does
   ([community.md](../007-community/community.md#what-lives-where)).
+- **A site's link** (`POST /items/:id/share {siteId}`, Work Tracker 2110): the link a livesites site
+  embeds a file by ([Video and embeds](../../../../livesites/docs/specs/030-site/video-and-embeds.md) "Our own files").
+  It is always `view`, never expires, and belongs to that one site (`share_links.site_id`). Making one needs what making
+  any link does. The site named isn't checked here: a publish refuses a link that isn't its own site's, so naming another
+  gains nothing. It opens as a public link does: content alone, for
+  everyone the same, whoever they are; no Shared entry, no notice and no visit in the History; closed while the item has
+  a share password or a sign-in rule. Its grant carries `site: true`, which the item's app reads as it reads a Community
+  post's: comments, their authors and the people on actions leave on the server, the realtime room refuses it, and it
+  copies nothing. `GET /share/:code` answers its `siteId`, so a publish can tell the site's own link from any other. The
+  Share dialog lists it as **On a Website**, with Revoke, which takes the file off the site at once.
 - `GET /items/:id/community`: where the item and the caller stand for the Community, for the item's app to decide by
   ([community.md](../007-community/community.md#who-may-publish-edit-and-remove)): `{joined, admin, space, spaceName,
 organisation, organisationName, publishing, putAway}`, as accounts says now. Only for its owner or a member: a link's

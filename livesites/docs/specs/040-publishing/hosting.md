@@ -112,8 +112,10 @@ Every answer carries:
 - `Content-Security-Policy: default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'self'; font-src 'self'; script-src
 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none';
 upgrade-insecure-requests`. No `unsafe-inline` and no third-party origin: a published page carries no inline style
-  or script ([Publishing](publishing.md) "Pages"). A section that embeds another app's content (connected content)
-  widens `frame-src` to that app's origin only, from the build's manifest. On a custom domain `form-action` also
+  or script ([Publishing](publishing.md) "Pages"). A page with a
+  video or an embed ([Video and embeds](../030-site/video-and-embeds.md) "Containment") also has a `frame-src` of the
+  origins that very page uses: kept with its file (`frames` in the object's metadata), and let through only where the
+  site's record (`frameOrigins`) lists it too. No other page has one, and no page on a free address. On a custom domain `form-action` also
   names the app's own origin (`https://www.livesites.app`, staging `https://staging.livesites.app`), since a form's
   post is sent on there for the person check ("The person check" below) and the browser holds a form's redirect to
   `form-action` too. No site page loads anything from Cloudflare.
@@ -162,6 +164,8 @@ picture, once per site at `sites/<siteId>/media/<sha>`, and served as `/_media/<
 own type (`video/mp4` or `video/webm`), never resized. The host answers a `Range` request with `206` and that byte
 range (`Accept-Ranges: bytes`, `Content-Range`), since a browser asks for a video in parts and Safari plays none
 without; a range it cannot serve is `416`. The policy's `media-src 'self'` lets only the site's own copy play.
+A video a visitor plays from a file link is the same copy, and its captions are kept and served the same way
+(`text/vtt`), readable from a free address's sandboxed page as its fonts are.
 
 ## Fonts
 

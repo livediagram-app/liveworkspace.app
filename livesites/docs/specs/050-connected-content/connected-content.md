@@ -2,7 +2,8 @@
 
 A **connected section** shows work from another liveworkspace app, read from that app at the time it is shown: in the
 editor, as the person editing can read it; on the published site, as it was when the site was last published. The
-site never holds a second copy to edit. Eight kinds, the Section Library's **Connected** group
+site never holds a second copy to edit. To show the file itself, live and in its own look, embed it instead
+([Video and embeds](../030-site/video-and-embeds.md) "Embed or connected section"). Eight kinds, the Section Library's **Connected** group
 ([The Section Library](../030-site/section-library.md)):
 
 | Kind             | From                                | Shows on the site                                                                      |

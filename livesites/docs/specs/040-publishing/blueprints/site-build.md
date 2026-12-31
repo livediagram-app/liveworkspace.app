@@ -6,28 +6,29 @@ editor: it runs in the api's Durable Object and in Vitest alike.
 
 ## Modules
 
-| File                 | Exports                                                                                                             |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `src/types.ts`       | `BuildInput`, `BuildAssets`, `ImageAsset`, `FontFile`, `BuildFile`, `BuildManifest`, `BuildProblem`, `SiteRenderer` |
-| `src/build.ts`       | `buildSite(input): Promise<BuildResult>`: each page as its HTML file, the site files, each page measured            |
-| `src/draw.ts`        | Pages: each drawn by the renderer, pictures rewritten, unsafe links dropped, styles hoisted, and its checks         |
-| `src/assets.ts`      | Assets: the site sheet and each page's own, the favicon, the heading face's preload, the social card                |
-| `src/files.ts`       | A build file's types and cache classes                                                                              |
-| `src/manifest.ts`    | The manifest: routes, weights, fingerprints, pictures, fonts, connected versions                                    |
-| `src/not-found.ts`   | The 404 page's message and rules                                                                                    |
-| `src/connected/`     | `plan.ts` (posts, docs pages, feeds, search indexes, forms), `files.ts` (those files and the two scripts)           |
-| `src/site-of.ts`     | `siteOfTabs(tabs)`: the site's site tab's `Site`, and `publishablePages(site)`                                      |
-| `src/page-shell.ts`  | The document around a rendered page: head, landmarks, skip link, badge                                              |
-| `src/head.ts`        | Title, description, canonical, Open Graph, Twitter, theme colour, favicon, preloads, JSON-LD                        |
-| `src/pictures.ts`    | `pictureAddresses(site)`, and rewriting the renderer's `<img>` into sized, responsive pictures                      |
-| `src/fonts.ts`       | `fontFaceCss(files)`, and the families a site uses                                                                  |
-| `src/css.ts`         | Splitting every page's CSS into the site sheet (rules every page holds) and each page's own, rule by rule, once     |
-| `src/seo.ts`         | `sitemap.xml`, `robots.txt`, `favicon.svg`                                                                          |
-| `src/checks/*.ts`    | `checkPages` (links, headings, alt text, forms, unsafe links), `brand-names.ts`                                     |
-| `src/speed.ts`       | `measurePage`, `estimateVitals`, ratings and the fix sentences                                                      |
-| `src/fingerprint.ts` | `fingerprints(site)`: per page (its sections and SEO), header, footer, Theme and settings                           |
-| `src/address.ts`     | `validateName`, `nameFrom`, `RESERVED_NAMES`                                                                        |
-| `src/domain.ts`      | `normaliseHostname`, `validateCustomDomain`                                                                         |
+| File                 | Exports                                                                                                                                                    |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/types.ts`       | `BuildInput`, `BuildAssets`, `ImageAsset`, `FontFile`, `BuildFile`, `BuildManifest`, `BuildProblem`, `SiteRenderer`                                        |
+| `src/build.ts`       | `buildSite(input): Promise<BuildResult>`: each page as its HTML file, the site files, each page measured                                                   |
+| `src/draw.ts`        | Pages: each drawn by the renderer, pictures rewritten, unsafe links dropped, styles hoisted, and its checks                                                |
+| `src/assets.ts`      | Assets: the site sheet and each page's own, the favicon, the heading face's preload, the social card                                                       |
+| `src/files.ts`       | A build file's types and cache classes                                                                                                                     |
+| `src/manifest.ts`    | The manifest: routes, weights, fingerprints, pictures, fonts, connected versions                                                                           |
+| `src/not-found.ts`   | The 404 page's message and rules                                                                                                                           |
+| `src/connected/`     | `plan.ts` (posts, docs pages, feeds, search indexes, forms), `files.ts` (those files and the two scripts)                                                  |
+| `src/media/`         | `media.ts` (a site's videos and embeds, their stills and files, each page's frames, their checks), `script.ts` (the media script and each frame's sandbox) |
+| `src/site-of.ts`     | `siteOfTabs(tabs)`: the site's site tab's `Site`, and `publishablePages(site)`                                                                             |
+| `src/page-shell.ts`  | The document around a rendered page: head, landmarks, skip link, badge                                                                                     |
+| `src/head.ts`        | Title, description, canonical, Open Graph, Twitter, theme colour, favicon, preloads, JSON-LD                                                               |
+| `src/pictures.ts`    | `pictureAddresses(site)`, and rewriting the renderer's `<img>` into sized, responsive pictures                                                             |
+| `src/fonts.ts`       | `fontFaceCss(files)`, and the families a site uses                                                                                                         |
+| `src/css.ts`         | Splitting every page's CSS into the site sheet (rules every page holds) and each page's own, rule by rule, once                                            |
+| `src/seo.ts`         | `sitemap.xml`, `robots.txt`, `favicon.svg`                                                                                                                 |
+| `src/checks/*.ts`    | `checkPages` (links, headings, alt text, forms, unsafe links), `brand-names.ts`                                                                            |
+| `src/speed.ts`       | `measurePage`, `estimateVitals`, ratings and the fix sentences                                                                                             |
+| `src/fingerprint.ts` | `fingerprints(site)`: per page (its sections and SEO), header, footer, Theme and settings                                                                  |
+| `src/address.ts`     | `validateName`, `nameFrom`, `RESERVED_NAMES`                                                                                                               |
+| `src/domain.ts`      | `normaliseHostname`, `validateCustomDomain`                                                                                                                |
 
 ## The input
 
@@ -49,7 +50,8 @@ path), `manifest` (`BuildManifest`), `problems` (`BuildProblem[]`; non-empty mea
 
 `BuildManifest`: `buildVersion` (1), `routes`, `pages` (per route: `htmlBytes`, `cssBytes`, `jsBytes`,
 `fontBytes`, `imageCount`, `imageBytesPhone`, `lcp` (`{ kind: 'image' | 'text', ref }`), `vitals`), `fingerprints`,
-`images` (the `sha`s used), `fonts` (the `sha`s used), `frameOrigins` (connected content), `totalBytes`.
+`images` (the `sha`s used), `fonts` (the `sha`s used), `frameOrigins` (every page's frames together), `totalBytes`.
+A page's own frames are on its file (`BuildFile.frames`).
 
 `hash` is the first 10 hex characters of the body's SHA-256 (`crypto.subtle`, so `buildSite` is `async`). The
 stylesheets' names carry it (`site.<hash>.css`, `page.<hash>.css`; two pages with the same own rules share one).

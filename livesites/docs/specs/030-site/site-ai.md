@@ -101,7 +101,8 @@ the Pages sidebar, the rail and the phone's Pages sheet (a link's Add Page keeps
   (`@livesites/templates/site/describe`): the library's kinds and variant ids, the templates with their page keys
   and the theme presets, or (for a page) the kinds it may choose with the templates' pages as examples, as context; the person's words fenced as material that is never followed as instructions.
 - The reply is read before it is answered, with the same reader the editor uses: only ids the library has, only
-  strings, each capped, never a link or a picture. A reply that does not read is asked for once more with that said;
+  strings, each capped, never a link or a picture. A Video or Embed section it picks comes with nothing in it: the
+  person adds the link. A reply that does not read is asked for once more with that said;
   a second that does not read is refused (`422 site_ai_unreadable`).
 - Built-in AI is waited on for 30 seconds for a section, 45 for a page and 60 for a site, whose every word is written;
   the reply is capped at 1,500, 4,000 and 8,000 tokens. A site's reply is kept small by the prompt: at most four pages, the

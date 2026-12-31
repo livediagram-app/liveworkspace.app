@@ -63,7 +63,7 @@ A website that says it may not be framed (`X-Frame-Options`, or a `frame-ancesto
 found when its link is pasted, and again at each publish: "This website doesn't let other sites show it. You can add a
 link card instead." It then publishes as a link card.
 
-**Which of our files**: canvases, plans, documents, designs and knowledgebases, the apps that serve a read-only embed. A
+**Which of our files**: files from livediagram, liveplanner, livedocuments, livedesign and liveknowledge, the apps that serve a read-only embed. A
 livehuddle Space is a place people meet, not a file to read, and serves none, so it gets a link card.
 
 ## Embed or connected section
@@ -81,7 +81,7 @@ is open, because the realtime room carries comments and presence, which a site's
 - **A site link.** Embedding a file makes one **site link** on it: a share link, always at the view level, that
   belongs to the site (`share_links.site_id`, [the index's contracts](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md)
   "A site's link"). Making one needs someone allowed to share the file (its owner, or a member of its space), checked
-  by the index; anyone else is told "Ask someone who can share this file to add it." Our picker does not offer them the file.
+  by the index; anyone else is told "Ask someone who can share this file to add it."
 - **Only what was chosen.** This Tab Only (the default when a tab was picked) scopes the link to that tab, and the
   server refuses every other. All Tabs opens the whole file.
 - **Never comments.** A site link is a content-only pass: the file's app answers it as it answers a Community post's
@@ -96,10 +96,12 @@ is open, because the realtime room carries comments and presence, which a site's
   the message in its place; on a live page the app's frame says so to the page, which shows it: "This isn't available
   any more", "What was here has been moved or is no longer shared." No name and no picture of the file stays with it.
 - **At a publish** every file's link is asked for again. One that is not a site link for that same file at the view
-  level stops the publish ("The link to Launch Plan isn't one for a website. Choose the file again."), so an editing
+  level stops the publish ("The link to Launch Plan isn't one for this site. Choose the file again."), so an editing
   link can never reach a page, whoever wrote the site's data.
-- **A copy of a site** made for someone else (Community, a template) carries no site link: its files read as gone
-  until they are chosen again.
+- **A copy of a site**, whoever makes it, and a site read through a Community post carry no site link and no picture of
+  the file (`withoutFileLinks`): a link is one site's own. Its files read as gone until they are chosen again.
+- **Taking an embed off a page** leaves its link in the file's Share, as On a Website, since another page may use it.
+  Stop Sharing ends it.
 
 ## What loads, and when
 
@@ -114,7 +116,7 @@ publish and served from its own address, as pictures are.
 | Our own file      | Quiet grey blocks                                                   | As the visitor gets near (400 px), or When Pressed |
 
 An owner may change Loads for an embed, never for a video: a video never plays by itself. One small script does it all
-(`site-build/src/media/script.ts`, under 6 KB), on a page that has one and no other. Without script every video and
+(`site-build/src/media/script.ts`, about 7 KB, 3 KB gzipped), on a page that has one and no other. Without script every video and
 embed is a link that opens in a new tab.
 
 ### Free addresses
@@ -167,16 +169,16 @@ address this opens in a new tab. On your own domain it plays here."
 The **Media** group on the category bar, after Content, holds **Video** and **Embed**. Each wears the site's Style and
 stacks to one column on a phone. A section's Template swaps them, keeping the film or embed, its settings and the words.
 
-| Video        | Is                                                                                                     |
-| ------------ | ------------------------------------------------------------------------------------------------------ |
-| Stage        | Words centred above, the film across the page, buttons centred under it                                |
-| Beside Words | The film on the left, about 58%; heading, title, line and buttons on the right                         |
-| Accent Panel | Words on an accent panel, joined edge to edge to the film on its right                                 |
-| Chapters     | The film beside a ruled list: a time in the accent, a title, a line. Pressing one plays from there     |
-| Full Bleed   | The still fills the band under a dark wash: small heading, play disc, large title, a line              |
-| Tall Clips   | Upright 9:16 clips, four in a row, a title under each; a swipe on a phone                              |
-| Playlist     | One large player with its title and line; the others as small rows. Pressing one puts it in the player |
-| Episodes     | Ruled rows: a still, "01 · 82 MIN", a title and a line                                                 |
+| Video        | Is                                                                                                                   |
+| ------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Stage        | Words centred above, the film across the page, buttons centred under it                                              |
+| Beside Words | The film on the left, about 58%; heading, title, line and buttons on the right                                       |
+| Accent Panel | Words on an accent panel, joined edge to edge to the film on its right                                               |
+| Chapters     | The film beside a ruled list: a time in the accent, a title, a line. Pressing one plays from there                   |
+| Full Bleed   | The still fills the band under a dark wash: small heading, play disc, large title, "Play The Trailer · Vimeo · 2:14" |
+| Tall Clips   | Upright 9:16 clips, four in a row, a title under each; a swipe on a phone                                            |
+| Playlist     | One large player with its title and line; the others as small rows. Pressing one puts it in the player               |
+| Episodes     | Ruled rows: a still, "01 · 82 MIN", a title and a line                                                               |
 
 | Embed          | Is                                                                                       |
 | -------------- | ---------------------------------------------------------------------------------------- |
@@ -189,8 +191,8 @@ stacks to one column on a phone. A section's Template swaps them, keeping the fi
 | File Shelf     | Live files as three cards; each opens large over the page                                |
 | Reading Column | One narrow centred column, "Open Book a Table in its own tab" under it                   |
 
-In the editor every tab's embed shows, one under another, each under its pill, so each can be selected; Preview and the
-site show one at a time.
+In the editor every tab's embed shows, one under another, each under its pill, so each can be selected, and so does
+Preview, whose frame runs no script: there every film and embed is a link to a new tab. The site shows one at a time.
 
 A film less than 200 px tall, and an embed less than 260 px tall, open large whatever their setting: a small still in a
 row is no size to watch at.
@@ -201,6 +203,8 @@ row is no size to watch at.
 starting, the disc turns (still under reduced motion); playing, the provider's own player and captions, or the browser's
 for a file; removed or private, a muted panel, "This video isn't available", "It may have been removed or made
 private.", with the words and buttons round it still working.
+
+**Nothing chosen yet**: the editor says Add a Video or Add an Embed on it; a published page shows the plain picture.
 
 **An embed** has a bar under it: its icon, its name, "Live" with a dot for a file or the website's domain, and Open in
 liveplanner, or Open, with an outward arrow. Name and Open Link turns the bar off. Its states: before a press; opened;
@@ -215,7 +219,8 @@ warns; on a live page YouTube's and Vimeo's players say so by message. A YouTube
 - A play control is a link that becomes a button where it plays in place: Enter and Space both press it. Its name is
   "Play <title>", with "opens in a new tab" where it does.
 - Every frame has a `title`: the film's or the embed's. A missing one warns at a publish.
-- Focus goes to the player as it opens. Opens Large is a modal `<dialog>`: Escape and Close put focus back.
+- Focus goes to the player as it opens in place. Opens Large is a modal `<dialog>` whose focus stays on Close, since a
+  player that held it would keep Escape to itself: Escape and Close shut it and put focus back.
 - Tabs are a `tablist` with arrow keys. The gone message is a `status`.
 
 ## In the editor

@@ -10,6 +10,9 @@ ticket that opens it in a frame, and the rules that keep a host's content free o
 like in each host is that app's spec (`<app>/docs/specs/013-workspace/embeds.md` "Live embeds"); the frame each target
 app serves is its [workbench embed](../011-workbench/workbench.md), opened at the view level.
 
+A file shown on a **published livesites page** is not one of these: its visitors have no account to ask with, so it is a
+view-only link of the site's own ([One Explorer: contracts](one-explorer-contracts.md) "A site's link").
+
 ## Names
 
 - The **host** is the item holding the element; the **target** is the item it shows. Hosts: livediagram, livedocuments,

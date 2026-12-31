@@ -47,6 +47,8 @@ has one. Free addresses arrive from the router's `HOST` binding. `workers_dev = 
   paths. A form post with no token is kept and answered `303` to `<APP_ORIGIN>/live/_check/<id>`; the check page's
   post takes the entry (read, then deleted), checks the site is live and the kept return address's host maps to the
   same site in KV, delivers, and answers `303` to it at `#form-sent-<id>` or `#form-error-<id>`.
+- A page file's `frames` metadata becomes its `frame-src` (`withFrames`): each origin that is well formed and in the site
+  record's `frameOrigins`, none on a free address.
 - On a custom domain the CSP's `form-action` is `'self' <APP_ORIGIN>`.
 - A free address: Host equal to `APP_HOST` (any host with `LOCAL_HOSTS` on) and a path `parseFreeAddressPath` reads
   (`/live/<name>[/...]`, the name by `FREE_NAME`). `/live/<name>` alone is a `301` to `/live/<name>/`, query kept.

@@ -621,7 +621,7 @@ Publish, as [Sites for agents](../024-agents/site-for-agents.md) defines it, ove
 - **`change_site`** (destructive, as it removes pages and sections): `{ siteId, tabId?, changes }`, up to 50 site
   changes in order as one edit (`start`, `add_page`, `set_page`, `move_page`, `duplicate_page`, `remove_page`,
   `add_section`, `move_section`, `duplicate_section`, `remove_section`, `swap_section`, `fill_section`, `add_item`,
-  `duplicate_item`, `remove_item`, `move_item`, `set_node`, `reset_node`, `theme`, `settings`, `connect`, `disconnect`), through `POST /api/sites/:id/tabs/:tabId/site`.
+  `duplicate_item`, `remove_item`, `move_item`, `set_node`, `reset_node`, `set_media`, `theme`, `settings`, `connect`, `disconnect`), through `POST /api/sites/:id/tabs/:tabId/site`.
   `add_section`'s
   `page` is needed only on a site of several pages, and the `op`'s description says so.
   Answers `{ siteId, tabId, rev, lines, pages, checks, url }`. A refusal names the change and writes nothing.

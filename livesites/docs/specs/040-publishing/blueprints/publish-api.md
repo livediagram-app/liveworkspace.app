@@ -132,14 +132,17 @@ All under `/api/sites/<id>/publish`, answered inside the site's Durable Object a
 3. Connected content: every connected section's source is read as the publisher
    ([Connected content blueprint](../../050-connected-content/blueprints/reads-and-publish.md) "Publishing"); a
    source that can't be read answers `422 checks_failed`.
+   Then its videos and embeds (`publish/media.ts` `readMedia`): what has gone, what refuses to be framed, and that each of
+   our own files' links is a view-only link of this very site to that file, asked of the index as a visitor; one that
+   isn't answers `422 checks_failed` (`embed_not_shared`).
 4. Pictures: for each `imageId` used, `publish_pictures` or, the first time, the media service's `get` and `bytes`,
    hashed and written to `sites/<siteId>/media/<sha>` (`httpMetadata.contentType`). Fonts: `ensureFonts` reads the
    Google Fonts CSS for the Theme's faces with a WOFF2-capable user agent, keeps the `latin` and `latin-ext` faces,
    writes each `fonts/<sha>.woff2` once (a `head` first).
 5. `buildSite`; any blocking problem answers `422 checks_failed`.
 6. Upload every file to `sites/<siteId>/<buildId>/<path>` (`Promise.all` in batches of 8), with its content type and
-   `Cache-Control` in `httpMetadata`.
-7. `registry.goLive({ siteId, buildId, owner, name, … })`: refuses a taken-down site; claims the name on a first
+   `Cache-Control` in `httpMetadata`, and a page's frames in `customMetadata.frames`.
+7. `registry.goLive({ siteId, buildId, owner, name, frameOrigins, … })`: refuses a taken-down site; claims the name on a first
    publish; writes `site:<siteId>` (and `host:<name>.<SITES_DOMAIN>` on a claim). Only after it answers is the build
    recorded as live in `publish_builds` and `publish_meta.live_build`.
 8. Prune: builds past the newest 10 lose their files (`list` by prefix, `delete` in batches of 1000), `kept = 0`.

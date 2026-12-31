@@ -53,6 +53,9 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
 - A **Concept Graphic** section (`kind: 'concept'`) also carries its graphic's rows, `concept: { rows: { label,
 note? }[], label? }` (at most 8 rows, a label at most 60 characters and a note 40, as on the canvas), which the
   renderer draws after its tree as a picture ([The Section Library](section-library.md) "Concept graphics").
+- An `image` may be a **video** or an **embed** instead of a picture (`media`, with `video` or `embed`), in the same
+  place and shape: [Video and embeds](video-and-embeds.md). It is a mode, not a node type, so an older editor reads it
+  as the picture it stands in.
 - **Layout and look controls** a node may carry beside its type's own (`NodeProps`):
   - its **Opacity** (`opacity`, 0 to 100 per cent, absent 100), any node's, a section's included (the whole of it,
     its background with it): how much of it shows over what is behind it (Thomas, 2026-12-29: "On images and other
