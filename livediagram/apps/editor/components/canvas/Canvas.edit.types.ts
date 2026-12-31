@@ -49,9 +49,9 @@ export type CanvasEditProps = {
   // Mind map (docs/specs/009-elements/mind-node.md): grows the next node from the label editor.
   // `edit` opens the new node's label editor: a ghost tapped on a touch screen.
   onGrowMindNode: (id: string, kind: 'child' | 'sibling', opts?: { edit?: boolean }) => void;
-  // Whether this session may grow the mind map from `id` (mind-node.md "Ghost child and sibling"):
-  // what puts the ghosts on a selected node. Absent while presenting, so no ghost is ever presented.
-  canGrowMindNode?: (id: string) => boolean;
+  // The next-item ghosts (docs/specs/008-canvas/next-item-ghosts.md): who may add from the selected element, and the
+  // add itself. Absent while presenting, so no ghost is ever presented.
+  ghosts?: import('@/lib/ghost-actions').GhostActions;
   // Flowchart (docs/specs/009-elements/flowchart.md): a step's type and lane from its toolbar. An
   // Editor's only, so absent for anyone else (who still grows a chart through onGrowMindNode).
   flowchartActions?: import('@/hooks/canvas/useFlowchartSetters').FlowchartActions;
@@ -73,7 +73,7 @@ export type CanvasEditProps = {
     tipAbs: { x: number; y: number },
     phase?: 'preview' | 'commit' | 'cancel',
   ) => { x: number; y: number } | null | void;
-  onAppendWebRow?: (elementId: string) => void;
+  onAppendWebRow?: (elementId: string, opts?: { grow?: boolean }) => void;
   onSetHeroCaptionLine?: (
     elementId: string,
     field: keyof import('@livediagram/document').HeroCaption,

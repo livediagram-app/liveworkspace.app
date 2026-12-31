@@ -146,8 +146,9 @@ tour.
    Escape puts back.
 3. **Side Notes** (only while a layer has a note): rings the first note. A note sits beside its layer, joined by a
    rule; with no notes the bands take the full width.
-4. **Add a Layer**: opens the first "+" on screen (below, else right, above, left) and rings its **Add Layer**; up to
-   eight. The ring closes again on leaving the step.
+4. **Add a Layer**: rings the stack's **Add Layer** ghost ([Next-item ghosts](../008-canvas/next-item-ghosts.md)), up to
+   eight. A graphic with no ghost opens the first "+" on screen (below, else right, above, left) and rings its add
+   there; the ring closes again on leaving the step. Every concept graphic's tour does the same.
 5. **Reorder in the Menu** (only while More shows): rings More. The Rows section (Tools) renames, notes, moves and
    removes layers, two at least.
 6. **One Colour, a Whole Ramp**: rings the bottom layer. The top takes the accent and each below steps toward the
@@ -165,7 +166,7 @@ the variant: an Inverted pyramid's first tier is the widest, along the top, and 
 1. **Tiers Cut From One Triangle**: rings the pyramid. The first tier is the apex (Inverted: the widest, along the
    top); every tier is cut from one triangle, so the edges line up as one silhouette.
 2. **Type Over a Tier**: rings the first tier's name. A name too long for its tier is shortened, never spilling out.
-3. **Add a Tier**: the "+" ring open on **Add Tier**; a new tier at the base (Inverted: the point), up to six.
+3. **Add a Tier**: **Add Tier**, on its ghost or its "+" ring; a new tier at the base (Inverted: the point), up to six.
 4. **Pyramid, Inverted or Funnel** (only while More shows): rings More. Shape switches between the three, keeping every
    tier; Rows reorders them.
 5. **From the Accent Down**: rings the last tier. The apex (Inverted: the top) takes the accent, each tier after it
@@ -183,7 +184,7 @@ On the selected Funnel (a Pyramid in its Funnel variant), from `funnel-tour-step
 2. **Type Over a Stage**: rings the first band's name.
 3. **A Number on Each Band** (only while a band has a value): rings the first value. Each band can carry its number
    beside its name; cleared, the name takes the whole band.
-4. **Add a Stage**: the "+" ring open on **Add Tier**; a new band at the bottom, up to six.
+4. **Add a Stage**: **Add Tier**, on its ghost or its "+" ring; a new band at the bottom, up to six.
 5. **Funnel, Pyramid or Inverted** (only while More shows): rings More. Shape switches between the three, keeping
    every band.
 6. **From the Accent Down**: rings the last band; the widest takes the accent.
@@ -199,7 +200,7 @@ On the selected Cycle, from `cycle-tour-steps.ts`.
 2. **Where It Starts**: rings the first step, solid in the accent; click (tap) a step's name to type over it.
 3. **Name the Loop**: rings the words in the middle (`data-tour-part="concept-centre"`, as on a Hub's hub);
    double-click (double-tap) to edit them.
-4. **Add a Step**: the "+" ring open on **Add Step**; a new step at the end, up to eight, spaced evenly again.
+4. **Add a Step**: **Add Step**, on its ghost or its "+" ring; a new step at the end, up to eight, spaced evenly again.
 5. **Reorder in the Menu** (only while More shows): rings More; Rows renames, moves and removes steps, three at least.
 6. **Set It Turning**: plays **Flow**, the cycle's own loop, round its arrows as a preview while the step is up (a
    previewed loop keeps going; a previewed Build plays once).
@@ -213,7 +214,7 @@ On the selected Hub and spoke, from `hub-tour-steps.ts`.
    Double-click (double-tap) to name it.
 2. **Round It, Clockwise**: rings the graphic, counting its satellites, evenly round the hub from twelve o'clock.
 3. **Type Over a Satellite**: rings the first satellite's name.
-4. **Add a Satellite**: the "+" ring open on **Add Satellite**; up to eight, spread evenly again.
+4. **Add a Satellite**: **Add Satellite**, on its ghost or its "+" ring; up to eight, spread evenly again.
 5. **Spokes or None** (only while More shows): rings More. Spokes turns the lines off, leaving the satellites
    floating; Rows reorders them.
 6. **Light Them Up**: plays **Pulse** round the satellites as a preview while the step is up.
@@ -228,7 +229,7 @@ On the selected Onion, from `onion-tour-steps.ts`.
 2. **The Core**: rings the core's name, in the middle and solid in the accent; click (tap) to type over it.
 3. **Outward From There**: rings the outermost ring's name; each ring after the core sits further out, its name along
    the top of its band.
-4. **Add a Ring**: the "+" ring open on **Add Ring**; a new ring round the outside, up to six.
+4. **Add a Ring**: **Add Ring**, on its ghost or its "+" ring; a new ring round the outside, up to six.
 5. **Reorder in the Menu** (only while More shows): rings More; Rows from the core out, two at least.
 6. **Ripple Outward**: plays **Pulse** from the core outward as a preview while the step is up.
 7. **That Is an Onion**: the closing card.
@@ -241,7 +242,7 @@ On the selected Timeline, from `timeline-tour-steps.ts`.
    turns above and below.
 2. **What Happens**: rings the first milestone's name; click (tap) to type over it.
 3. **And When**: rings the first milestone's when; click (tap) to change it.
-4. **Add a Milestone**: the "+" ring open on **Add Milestone**; one at the end, up to eight.
+4. **Add a Milestone**: **Add Milestone**, on its ghost or its "+" ring; one at the end, up to eight.
 5. **Reorder in the Menu** (only while More shows): rings More; the row named for the graphic, which opens its dialog.
 6. **Play It in Order**: plays **Build**, left to right, as a preview while the step is up.
 7. **That Is a Timeline**: the closing card.
@@ -259,7 +260,7 @@ the canvas, not in a Rows section.
    (zoomed out, a narrow phone) draws none, so the step rings the stage instead of waiting for it. The bar closes
    again on leaving the step.
 4. **A Note Under Each** (only while a stage has a note): rings the first note.
-5. **Add a Stage**: the "+" ring open on **Add Stage**; up to eight.
+5. **Add a Stage**: **Add Stage**, on its ghost or its "+" ring; up to eight.
 6. **Run the Pipeline**: plays **Pulse** along the stages as a preview while the step is up.
 7. **That Is a Chevron Process**: the closing card.
 

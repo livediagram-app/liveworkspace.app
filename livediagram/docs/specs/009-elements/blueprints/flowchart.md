@@ -27,6 +27,7 @@ Scope, by file:
 | `apps/editor/components/palette/tile-defs/tool-tiles.tsx`    | `tools:flowchart` tile (component action `flowchart`)                                                                          |
 | `apps/editor/components/canvas/SelectionPopover.tsx`         | Add Step, Add Branch, Step Type, Lane                                                                                          |
 | `apps/editor/components/canvas/quick-connect-options.tsx`    | The ring's Add Step and Add Branch                                                                                             |
+| `apps/editor/lib/flowchart-ghosts.ts`                        | A selected step's ghosts ([Next-item ghosts](../../008-canvas/blueprints/next-item-ghosts.md))                                 |
 | `apps/editor/components/flowchart/FlowchartMenuSections.tsx` | The Flowchart flyout row: Chart, Step Type and Direction categories                                                            |
 | `packages/templates/src/template-builders-flowchart.ts`      | Live Flowchart template                                                                                                        |
 | `packages/templates/src/template-builders-decision-tree.ts`  | Live Decision tree template                                                                                                    |

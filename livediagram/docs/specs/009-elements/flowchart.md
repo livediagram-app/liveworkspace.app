@@ -15,7 +15,9 @@ its card shows"). From a selected step:
 - **Enter** adds a **parallel step**: another step from the same step the selected one came from.
 
 The same two actions are one click away: **Add Step** and **Add Branch** on the step's selection
-toolbar, and on its quick-connect "+" ring. Each new step is a **Process**, selected and ready to
+toolbar, and on its quick-connect "+" ring. A selected step also shows **ghosts** of its two likeliest next steps
+([Next-item ghosts](../008-canvas/next-item-ghosts.md#the-flowcharts-ghosts)): one tap adds that step, of that type.
+While they show, the ring leaves Add Step to them. Added any other way, each new step is a **Process**, selected and ready to
 type into, exactly as a mind node is ([The mind node](mind-node.md): selection stays on the canvas,
 typing opens the label editor with that first character, typing ahead is captured for the new step,
 and Escape on the empty step a Tab made one time too many removes it).
@@ -51,7 +53,7 @@ kind and sets the type's size, keeping the label, colours and links, and the cha
 again.
 
 The palette's starter begins with a **Start / End** labelled "Start", then the Decision and its two
-exits. Every step added after it is a **Process** until its type is changed.
+exits. Every step added after it is a **Process** until its type is changed, unless a ghost of another type added it.
 
 ## A new step looks like its type
 
@@ -98,7 +100,8 @@ what they have, and laying the chart out again never changes it.
 **Decisions label their exits.** A connector leaving a Decision is labelled **"Yes"** if no exit of
 that Decision says Yes yet, else **"No"** if none says No; a third exit is unlabelled. The labels
 are ordinary arrow labels: edit them to anything. The rule applies however the exit was made: Tab,
-Add Step, the ring, or drawing an arrow from the Decision to another step of the chart.
+Add Step, the ring, or drawing an arrow from the Decision to another step of the chart. A ghost says which exit it
+takes, so its connector carries that label whichever is tapped first.
 
 **A Decision's exits leave by its corners.** An exit that carries straight on along the flow leaves by
 the flow's face; one whose step lies beyond a side corner leaves by that corner (left or right flowing

@@ -164,7 +164,7 @@ for what it holds (**Edit Stats**, **Edit Steps**, **Edit Links**, **Edit Tags**
 Stack** ...); a table has **Add Row** and **Add Column** before it, the quick-connect ring's adds as buttons. The same
 button shows in the Quick Style panel's Tools row, for whoever may open the dialog, on an unlocked element. Each names
 itself in a hover card; a verb closes the menu as it runs, and a dropdown closes it on its pick. An element with none
-has no bar. Tab and Enter still grow a mind map, and so do its ghost child and sibling on the canvas ([The mind node](../009-elements/mind-node.md) "Ghost child and sibling").
+has no bar. Tab and Enter still grow a mind map, and so do its ghosts on the canvas, as a flowchart step's and a concept graphic's do ([Next-item ghosts](next-item-ghosts.md)).
 
 The bar sits above the menu's rows in the stacking order, so a dropdown it opens (Step Type, Lane, cardinality) draws
 over the categories below it rather than under them.

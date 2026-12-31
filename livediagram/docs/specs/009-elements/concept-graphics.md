@@ -69,8 +69,11 @@ two stages). The bar stays a moment after the pointer leaves the stage, so it ca
 on the stage's name; on a phone or any other touch screen (a tablet is wide but has no hover), every stage shows its
 bar. A bar keeps clear of its stage's name and its neighbours, never wider than the stage's words, which sit inside
 its body: zoomed out, it shrinks to fit the band above the name, and once that would make it too small to press (under three quarters of its size) it is
-not drawn until the view is zoomed in again. While the element is selected, the ring offers **Add Layer**, **Add Tier**,
-**Add Step**, **Add Satellite**, **Add Ring**, **Add Stage** or **Add Milestone**. A milestone's when shows the
+not drawn until the view is zoomed in again. While the element is selected, a **ghost** of its next row
+shows where it would land ([Next-item ghosts](../008-canvas/next-item-ghosts.md#a-concept-graphics-ghosts)); where it has
+none, the ring offers **Add Layer**, **Add Tier**, **Add Step**, **Add Satellite**, **Add Ring**, **Add Stage** or
+**Add Milestone**. A tapped ghost grows the graphic by the row; the ring, the toolbar and the Rows section fit the row
+inside its box. A milestone's when shows the
 placeholder "When" until it is written.
 
 **Pyramid variant** (`pyramidVariant: 'pyramid' | 'inverted' | 'funnel'`, Pyramid by default) is three tiles in the
