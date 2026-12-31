@@ -1,5 +1,6 @@
 'use client';
 
+import { commentAgentOf } from '@liveworkspace/model-core/comment-ai';
 import { useState } from 'react';
 import {
   elementActions,
@@ -56,6 +57,8 @@ export type CommentRow = {
   // so the panel renders without joining the participant list).
   latestAuthorName: string;
   latestAuthorColor: string;
+  // The assistant, when an AI wrote it: it signs the row, never the person whose token it used.
+  latestAgent: string | null;
   // Newest comment's text + ts for the row preview + timestamp.
   latestText: string;
   latestAt: number;
@@ -230,6 +233,7 @@ export function commentRowsFromElements(
       count: thread.comments.length,
       latestAuthorName: latest.authorName,
       latestAuthorColor: latest.authorColor,
+      latestAgent: commentAgentOf(latest),
       latestText: latest.text,
       latestAt: latest.createdAt,
       resolved: thread.resolved,
