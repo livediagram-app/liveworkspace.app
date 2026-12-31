@@ -151,12 +151,13 @@ const GALLERY_WORDS: Record<PagesDoor, { list: string; remove: string }> = {
 };
 
 /**
- * The Markdown with each picture's https URL fetched into the caller's gallery and named by its id (pages-for-agents.md
+ * The Markdown with each picture's https URL fetched into the document's space's gallery and named by its id (pages-for-agents.md
  * "Pictures in an article's Markdown"), or why a URL was not placed. Run once before write_article or `article set`
  * sends its request, so a retried write fetches nothing again.
  */
 export async function withArticlePictures(
   api: ApiClient,
+  documentId: string,
   markdown: string,
   door: PagesDoor,
 ): Promise<{ ok: true; markdown: string } | PagesRefused> {
@@ -166,6 +167,7 @@ export async function withArticlePictures(
       markdown: await withPictureUrlsUploaded(api, markdown, {
         source: door,
         words: GALLERY_WORDS[door],
+        file: documentId,
       }),
     };
   } catch (err) {

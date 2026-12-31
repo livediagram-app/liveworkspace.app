@@ -46,8 +46,8 @@ export function imageSummary({ app: _app, ...image }: MediaImage): ImageSummary 
 }
 
 // Whose image `id` is, as the service names owners ('' for an id it does not know). Remembered per isolate
-// (an image's owner changes only when a guest signs up, and then to the account their own id already maps to), at
-// most OWNERS_MAX images, oldest dropped first: a gallery's owner reading their own images asks the service once
+// (an image's owner changes when a guest signs up, to the account their own id already maps to, or when it follows its
+// file, asked again before a refusal), at most OWNERS_MAX images, oldest dropped first: a gallery's owner reading their own images asks the service once
 // each.
 const OWNERS_MAX = 2_000;
 const owners = new Map<string, string>();
@@ -56,11 +56,18 @@ export function clearMediaOwnersForTests(): void {
   owners.clear();
 }
 
-export async function mediaImageOwner(client: MediaClient, id: string): Promise<string> {
-  const known = owners.get(id);
+export async function mediaImageOwner(
+  client: MediaClient,
+  id: string,
+  document: string | null = null,
+): Promise<string> {
+  // A document may hold its space's own copy in its place, so it is remembered apart (media.md "Pictures follow their
+  // file").
+  const key = document ? `${id} ${document}` : id;
+  const known = owners.get(key);
   if (known !== undefined) return known;
-  const owner = (await client.get(id))?.owner ?? '';
-  owners.set(id, owner);
+  const owner = (await client.get(id, document))?.owner ?? '';
+  owners.set(key, owner);
   while (owners.size > OWNERS_MAX) {
     const oldest = owners.keys().next().value;
     if (oldest === undefined) break;

@@ -43,6 +43,7 @@ import { handleSpaceDash } from './space-dash';
 import { handleSpaceCourses } from './space-courses';
 import { sweep } from './purge';
 import { handleItemTeams } from './item-teams';
+import { handleItemMoves, tellPictures } from './picture-moves';
 import { handleEmbedItems } from './embed-scopes';
 import { handleWorkbenchClose } from './workbench-close';
 import { handleAccountEvents } from './event-push';
@@ -326,7 +327,10 @@ async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (segments[0] === 'internal' && segments[1] === 'assistant-revoked' && segments.length === 2) {
     return handleAssistantRevoked(request, env, waitUntil);
   }
-  // The media service's one-off move of pictures from before team galleries (item-teams.ts).
+  // The media service, so pictures follow their file: which moved (picture-moves.ts), and where each is (item-teams.ts).
+  if (segments[0] === 'internal' && segments[1] === 'item-moves' && segments.length === 2) {
+    return handleItemMoves(request, env);
+  }
   if (segments[0] === 'internal' && segments[1] === 'item-teams' && segments.length === 2) {
     return handleItemTeams(request, env);
   }
@@ -409,6 +413,8 @@ const worker = {
       await step('deleted teams', async () => {
         console.info('[index] deleted teams', JSON.stringify(await sweepDeletedTeams(env)));
       });
+      // Moves the media service was not told of, those just above among them (picture-moves.ts).
+      await step('pictures', () => tellPictures(env));
       // Connected tabs whose tab never reached their host (connection-doors.ts).
       await step('connections', async () => {
         console.info(

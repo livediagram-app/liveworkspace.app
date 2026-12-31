@@ -3,7 +3,6 @@
 // grant's: a Participant reads the panel, an Editor publishes and rolls back, and only the owner (a grant without a
 // share code: the owner, or a team member through the team) changes the address, unpublishes or adds a domain.
 
-import { readCappedBody } from '@liveworkspace/api-kit/request-body';
 import { personScope, subscriptionClientOf, teamScope } from '@liveworkspace/subscription';
 import {
   DOMAIN_REFUSAL_TEXT,
@@ -37,7 +36,8 @@ import {
   type CustomHostname,
   type SaasConfig,
 } from './cloudflare-saas';
-import { DOMAIN_CHECK_FLOOR_MS, PICTURE_MAX_BYTES } from './constants';
+import { mediaPictures } from './pictures';
+import { DOMAIN_CHECK_FLOOR_MS } from './constants';
 import { appBaseUrl } from '../email/client';
 import { readerFor } from '../connected/reader-env';
 import {
@@ -147,16 +147,7 @@ function contextOf(
     now: Date.now,
     fetch: (input, init) => fetch(input, init),
     pictures: {
-      media: async (id) => {
-        if (!media) return null;
-        const got = await media.bytes(id);
-        if (!got?.body) return null;
-        const bytes = await readCappedBody(
-          got.body as ReadableStream<Uint8Array>,
-          PICTURE_MAX_BYTES,
-        );
-        return bytes ? { owner: got.owner, bytes } : null;
-      },
+      media: mediaPictures(media, siteId),
       owners,
       placed,
     },

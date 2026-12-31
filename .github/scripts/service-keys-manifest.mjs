@@ -220,8 +220,8 @@ const platform = [
     h('liveplanner-api', 'LIVEPLANNER_KEY_LIVESITES', false, true),
   ]),
   pair('media-to-index', [
-    h('media', 'INDEX_KEY_MEDIA', true, false),
-    h('index', 'INDEX_KEY_MEDIA', false, true),
+    h('media', 'INDEX_KEY_MEDIA', true, true),
+    h('index', 'INDEX_KEY_MEDIA', true, true),
   ]),
   pair('subscription-liveworkspace', [
     h('subscription', 'SUBSCRIPTION_KEY_LIVEWORKSPACE', true, true),

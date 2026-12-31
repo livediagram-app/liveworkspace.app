@@ -1,6 +1,6 @@
 // The account API's door for the media service (account-api.ts): which of the teams it holds a Library or a gallery
 // for are deleted, so its daily run deletes those (liveworkspace/docs/specs/006-media/libraries.md "Account and guest
-// lifecycle"), and which uploaders are a team's joined members, for its one-off move of pictures from before team
+// lifecycle"), and which uploaders are a team's joined members, so pictures follow their file and for those from before team
 // galleries (liveworkspace/docs/specs/006-media/media.md "Team galleries").
 
 import { matchesServiceKey, serviceKeys } from '@liveworkspace/api-kit/service-keys';

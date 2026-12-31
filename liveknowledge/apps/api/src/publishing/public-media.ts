@@ -52,12 +52,12 @@ function notChanged(request: Request, etag: string): Response | null {
 }
 
 // The answer for a picture the snapshot says may be served, read now.
-async function picture(env: Env, imageId: string): Promise<Response> {
+async function picture(env: Env, documentId: string, imageId: string): Promise<Response> {
   const media = mediaClient(env);
   if (!media) return nothing('no-store');
   let object: Awaited<ReturnType<typeof media.bytes>>;
   try {
-    object = await media.bytes(imageId);
+    object = await media.bytes(imageId, documentId);
   } catch (error) {
     // Not kept by the edge: the next fetch tries again.
     console.warn('[publishing] media_unreadable', { error: String(error) });
@@ -151,5 +151,5 @@ export async function handlePublicMedia(
   if (placed.status !== 'media') return keep(nothing());
   const unchanged = notChanged(request, etag);
   if (unchanged) return unchanged;
-  return keep(await picture(env, imageId));
+  return keep(await picture(env, holder.documentId, imageId));
 }

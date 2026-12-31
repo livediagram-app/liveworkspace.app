@@ -393,7 +393,12 @@ export async function publishSite(
       pc.bucket,
       pc.siteId,
       addresses,
-      { ...pc.pictures, placed, web: (url) => fetchWebPicture(url, { fetch: (r) => pc.fetch(r) }) },
+      {
+        ...pc.pictures,
+        placed,
+        connected: new Set(sources.pictures),
+        web: (url) => fetchWebPicture(url, { fetch: (r) => pc.fetch(r) }),
+      },
       pc.ownOrigins,
     ),
     ensureFonts(pc.db, pc.bucket, googleFontsHref(themeFonts(site.theme)), pc.fetch),

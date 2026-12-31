@@ -26,6 +26,7 @@ import {
 } from '@liveworkspace/media';
 import { VerbRefusal } from '../define';
 import { imageName, sizeText, type GalleryImage, type GalleryUpload } from './gallery';
+import { galleryQuery, uploadedTo, type GalleryOf } from './spaces';
 
 // What the refusals name, so the MCP and the CLI each say their own words for the same steps.
 export type UploadWords = {
@@ -308,7 +309,12 @@ export async function uploadToGallery(
     'X-Image-Source': source,
   };
   if (image.name) headers['X-Image-Original-Name'] = encodeURIComponent(image.name);
-  let answer: { image: GalleryUpload; deduped: boolean };
+  let answer: {
+    image: GalleryUpload;
+    deduped: boolean;
+    team?: { id: string; name?: string };
+    shared?: boolean;
+  };
   try {
     answer = await api.json(path, {
       method: 'POST',
@@ -352,6 +358,7 @@ export async function uploadToGallery(
     height: stored.height,
     size: stored.byteSize,
     uploadedAt: new Date(stored.createdAt).toISOString(),
+    ...uploadedTo(answer),
     deduped,
   };
 }
@@ -365,7 +372,8 @@ export type ImageFrom =
 // The User-Agent a URL fetch names itself by.
 export const IMAGE_FETCH_USER_AGENT = 'liveworkspace-images/1.0 (+https://www.liveworkspace.app)';
 
-// Add one picture to the caller's gallery, from wherever it comes: upload_image and `image add`.
+// Add one picture to the caller's gallery, or its file's space's (`file`), from wherever it comes: upload_image and
+// `image add`.
 export async function addImage(
   api: ApiClient,
   from: ImageFrom,
@@ -373,11 +381,14 @@ export async function addImage(
     source,
     words,
     fetch: fetchOptions = {},
-    path = GALLERY_UPLOAD_PATH,
+    file,
+    path = `${GALLERY_UPLOAD_PATH}${galleryQuery({ file })}`,
   }: {
     source: ImageSource;
     words: UploadWords;
     fetch?: Omit<PublicFetchOptions, 'maxBytes'>;
+    // The file the picture is for: the api files it in that file's space (./spaces.ts).
+    file?: GalleryOf['file'];
     // The upload route, when not the gallery's own (GALLERY_UPLOAD_PATH).
     path?: string;
   },

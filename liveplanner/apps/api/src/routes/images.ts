@@ -26,6 +26,7 @@ import {
   type GalleryTeamsReader,
   type MediaClient,
   notPictureHeaders,
+  ownerSinceMoved,
 } from '@liveworkspace/media';
 import {
   galleryDeleteAnswer,
@@ -341,6 +342,9 @@ async function read(ctx: RouteContext, media: MediaClient, imageId: string): Pro
     // `team:` owner asks for the caller's teams.
     if (!allowed && ctx.accountUserId) {
       allowed = await readsTeamPicture(imageOwner, teamsOf(ctx, caller));
+      // One that followed its file to a space since it was remembered (media.md "Pictures follow their file").
+      const now = allowed ? null : await ownerSinceMoved(media, imageId, null, imageOwner);
+      allowed ||= now !== null && (await readsTeamPicture(now, teamsOf(ctx, caller)));
     }
   }
   const planId = ctx.url.searchParams.get('p');
