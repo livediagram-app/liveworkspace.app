@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createTokenBearer, createWorkbenchBearer } from './bearer-credentials';
+import { asksAfresh, createTokenBearer, createWorkbenchBearer } from './bearer-credentials';
 
 class Unavailable extends Error {}
 
@@ -68,6 +68,52 @@ describe('createTokenBearer', () => {
     const read = await readToken({ ...env, down: true }, 'lwt_good', '/api');
     expect(read.ok ? null : read.response.status).toBe(503);
     await expect(readToken({ ...env, boom: true }, 'lwt_good', '/api')).rejects.toThrow('boom');
+  });
+
+  it('answers 503 sign_in_not_configured where no accounts client is set, never 401', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const read = createTokenBearer({
+      ...responses,
+      hasTokenPrefix: () => true,
+      isTokenFormat: () => true,
+      resolve: async () => {
+        throw Object.assign(new Unavailable(), { code: 'sign_in_not_configured' });
+      },
+    });
+    const refused = await read(env, 'lwt_good', '/api/x');
+    if (refused.ok) throw new Error('expected a refusal');
+    expect(refused.response.status).toBe(503);
+    expect(await refused.response.json()).toEqual({ error: 'sign_in_not_configured' });
+    expect(error).toHaveBeenCalledWith('[tokens] no accounts client is set', { path: '/api/x' });
+  });
+
+  it('tells the lookup to ask afresh only when asked to', async () => {
+    const resolve = vi.fn(async () => ({ id: 't1' }));
+    const read = createTokenBearer({
+      ...responses,
+      hasTokenPrefix: () => true,
+      isTokenFormat: () => true,
+      resolve,
+    });
+    await read(env, 'lwt_good', '/api');
+    await read(env, 'lwt_good', '/api', true);
+    expect(resolve.mock.calls).toEqual([
+      [env, 'lwt_good'],
+      [env, 'lwt_good', { fresh: true }],
+    ]);
+  });
+});
+
+describe('asksAfresh', () => {
+  const at = (path: string, init: RequestInit = {}) =>
+    asksAfresh(new Request(`https://api.example${path}`, init));
+  const headers = { 'Cache-Control': 'no-cache' };
+
+  it('is the token’s own read sent with no-cache, and nothing else', () => {
+    expect(at('/api/tokens/current', { headers })).toBe(true);
+    expect(at('/api/tokens/current')).toBe(false);
+    expect(at('/api/tokens/current', { method: 'DELETE', headers })).toBe(false);
+    expect(at('/api/documents', { headers })).toBe(false);
   });
 });
 

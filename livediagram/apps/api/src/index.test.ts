@@ -501,6 +501,13 @@ describe('carried-over lvd_ API tokens', () => {
     expect(resolveApiTokenMock).toHaveBeenCalledWith(expect.anything(), token);
   });
 
+  it('asks past the kept answer for the token’s own read sent with no-cache, as the one MCP does', async () => {
+    const token = `lwt_${'c'.repeat(43)}`;
+    const headers = { Authorization: `Bearer ${token}`, 'Cache-Control': 'no-cache' };
+    await worker.fetch(get('/api/tokens/current', headers), env());
+    expect(resolveApiTokenMock).toHaveBeenCalledWith(expect.anything(), token, { fresh: true });
+  });
+
   it('refuses a cut-short lvd_ bearer as a token, never reading it as anyone else', async () => {
     const res = await worker.fetch(
       get('/api/documents', { Authorization: 'Bearer lvd_short' }),
