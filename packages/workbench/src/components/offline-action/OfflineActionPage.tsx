@@ -127,7 +127,7 @@ export function OfflineActionPage({
   // The pointers go as whoever is here (lib/offline-pointers.ts). Before the account has answered, a signed-in person's
   // Bearer isn't in place yet, and the list would be sent as nobody and skipped: so the send waits for it, a little.
   const [known] = useState(() => {
-    let settle = () => {};
+    let settle!: () => void;
     const promise = new Promise<void>((resolve) => (settle = resolve));
     return { promise, settle };
   });

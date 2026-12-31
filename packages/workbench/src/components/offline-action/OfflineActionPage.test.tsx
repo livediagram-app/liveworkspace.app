@@ -10,7 +10,11 @@ import {
   type ThisBrowserItem,
 } from '@liveworkspace/explorer/this-browser';
 import { resetWorkbenchForTests } from '../../bindings';
-import { OfflineActionPage, type OfflineActionPageProps } from './OfflineActionPage';
+import {
+  IDENTITY_WAIT_MS,
+  OfflineActionPage,
+  type OfflineActionPageProps,
+} from './OfflineActionPage';
 
 // liveworkspace/docs/specs/004-index/one-explorer.md "Offline on liveworkspace.app": the app's action page, which the
 // Explorer on liveworkspace.app sends Sync, Delete, Move and Archive to.
@@ -244,6 +248,25 @@ describe('the pointers', () => {
     await settle();
     expect(props.resend).toHaveBeenCalledWith(APP);
     expect(replace).toHaveBeenCalledWith(RETURN);
+  });
+
+  it('go without the person when nobody answers in time, and the page still goes back', async () => {
+    vi.useFakeTimers();
+    try {
+      keep([item('d1')]);
+      const { props, replace } = mount(
+        { do: 'archive', id: 'd1', return: RETURN },
+        { identity: null },
+      );
+      await act(() => vi.advanceTimersByTimeAsync(IDENTITY_WAIT_MS - 1));
+      expect(props.resend).not.toHaveBeenCalled();
+      expect(replace).not.toHaveBeenCalled();
+      await act(() => vi.advanceTimersByTimeAsync(1));
+      expect(props.resend).toHaveBeenCalledWith(APP);
+      expect(replace).toHaveBeenCalledWith(RETURN);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
