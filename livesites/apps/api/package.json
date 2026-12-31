@@ -18,10 +18,11 @@
   "dependencies": {
     "@livesites/api-schema": "workspace:*",
     "@livesites/design": "workspace:*",
-    "@livesites/site-views": "workspace:*",
     "@livesites/edit-operations": "workspace:*",
     "@livesites/site-build": "workspace:*",
+    "@livesites/site-views": "workspace:*",
     "@livesites/templates": "workspace:*",
+    "@liveworkspace/api-core": "workspace:*",
     "@liveworkspace/api-kit": "workspace:*",
     "@liveworkspace/api-schema": "workspace:*",
     "@liveworkspace/ask": "workspace:^",

@@ -802,8 +802,10 @@ sets or clears it afterwards.
   that thread expanded and scrolled into view (and the Resolved disclosure opened when it is resolved).
 - **Keyboard and screen readers**: every control is a button or a field in reading order; Enter or Space opens a
   thread; the ⋯ menu is a menu (arrows, Escape); a new thread, a resolve, a reopen and a delete are announced ("Thread
-  started", "Thread resolved"). Every target is at least 32 px on a touch screen, and the ⋯ menu and Edit and Delete
-  are always visible there (on hover with a mouse).
+  started", "Thread resolved"). Every target is at least 32 px on a touch screen, a comment's own buttons 44 px, and
+  the ⋯ menu and Edit and Delete are always visible there (on hover with a mouse). There a comment's buttons sit on
+  its name's line and its text has the full width under them ([Comment
+  Reactions](../012-collaboration/comment-reactions.md) "On a touch screen").
 
 **Add Thread to Card** opens a dialog, **Add Thread to Card**, naming the thread:
 

@@ -29,8 +29,8 @@ import { CONTACT_VARIANTS } from './variants/contact';
 import { CTA_VARIANTS } from './variants/cta';
 import { LOGOS_VARIANTS } from './variants/logos';
 import { STATS_VARIANTS } from './variants/stats';
-import { slotsForShow } from '@liveworkspace/connected-content';
-import { CONNECTED_VARIANTS, connectedShowOf } from './variants/connected';
+import { shownAs, slotsForShow, takesShow } from '@liveworkspace/connected-content';
+import { CONNECTED_VARIANTS, connectedShowOf, connectedVariantOf } from './variants/connected';
 import { CONCEPT_VARIANTS } from './variants/concept';
 import { withMore } from './section-more';
 import { SECTION_SAMPLES } from './section-samples';
@@ -235,6 +235,27 @@ export function variantsOf(kind: SectionKind): SectionVariant[] {
   return SECTION_VARIANTS.filter((v) => v.kind === kind);
 }
 
+/** The layouts a section may take: its kind's, but for a look its source can't fill (a sheet has no Reminders:
+ *  connected-content.md "Cards"). What the Template tiles, Swap Layout and Shuffle choose from. */
+export function layoutsOf(section: Pick<SiteSection, 'kind' | 'source'>): SectionVariant[] {
+  const { source } = section;
+  const all = variantsOf(section.kind);
+  if (source?.kind !== 'cards') return all;
+  return all.filter((v) => takesShow(source, connectedShowOf(v.id) ?? 'grid'));
+}
+
+/** The layout a section is drawn in: its own, or the one it is shown as when its source can't take that. */
+export function shownVariant(
+  section: Pick<SiteSection, 'kind' | 'variant' | 'source'>,
+): string | undefined {
+  const { source, variant } = section;
+  if (source?.kind !== 'cards' || layoutsOf(section).some((v) => v.id === variant)) return variant;
+  const show = connectedShowOf(variant);
+  return show
+    ? connectedVariantOf('cards', shownAs({ ...source, show: show as typeof source.show }))
+    : variant;
+}
+
 export function kindLabel(kind: SectionKind): string {
   return (
     LIBRARY_KINDS.find((k) => k.kind === kind)?.label ??
@@ -303,13 +324,17 @@ const sourceWithShow = (source: SectionSource, show: string): SectionSource =>
   }) as SectionSource;
 
 /** The section laid out as another variant of its kind (the next, or `variantId`), keeping its words and pictures.
- *  The section keeps its id and page. Null for a section with no other variant. */
+ *  The section keeps its id and page. Null for a section with no other variant, or a variant it can't take
+ *  (layoutsOf). */
 export function swapLayout(section: SiteSection, variantId?: string): SiteSection | null {
-  const options = variantsOf(section.kind);
+  const options = layoutsOf(section);
   if (options.length < 2 && !variantId) return null;
-  const at = options.findIndex((v) => v.id === section.variant);
-  const next = variantId ? BY_ID.get(variantId) : options[(at + 1) % options.length];
-  if (!next || next.kind !== section.kind) return null;
+  const shown = shownVariant(section);
+  const at = options.findIndex((v) => v.id === shown);
+  const next = variantId
+    ? options.find((v) => v.id === variantId)
+    : options[(at + 1) % options.length];
+  if (!next) return null;
   // A layout over a picture holds its picture as its background; the background goes with the section
   // (./section-backdrop.ts).
   const current = section.variant ? BY_ID.get(section.variant) : undefined;
@@ -340,7 +365,8 @@ export function swapLayout(section: SiteSection, variantId?: string): SiteSectio
 /** A random other variant of the section's kind, by its id, for Shuffle with Layout unkept; none when the kind has
  *  no other. */
 export function pickLayout(section: SiteSection, rand: () => number): string | undefined {
-  const options = variantsOf(section.kind).filter((v) => v.id !== section.variant);
+  const shown = shownVariant(section);
+  const options = layoutsOf(section).filter((v) => v.id !== shown);
   if (!options.length) return undefined;
   return options[Math.floor(rand() * options.length)]!.id;
 }

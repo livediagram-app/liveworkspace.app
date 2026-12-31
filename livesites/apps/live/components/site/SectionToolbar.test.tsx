@@ -93,6 +93,26 @@ describe('an Editor’s toolbar on a page’s section', () => {
     expect(container.querySelector('.bg-cyan-700')).toBeNull();
   });
 
+  it('names the layout a section is drawn in: a sheet stored as Reminders is a List', () => {
+    const { section, pageId } = setup({
+      ...buildSection('cards.checklist'),
+      source: {
+        kind: 'cards',
+        app: 'liveplanner',
+        itemId: 'plan1',
+        name: 'Prices',
+        sheet: 's1',
+        sort: 'board',
+        count: 12,
+        show: 'checklist',
+        slots: { title: 'c1' },
+      },
+    });
+    const { container } = draw(section.id, pageId);
+    expect(container.textContent).toContain('· List');
+    expect(container.textContent).not.toContain('Reminders');
+  });
+
   it('draws nothing for a section that is gone, while words are typed, or without a site', () => {
     const { section, pageId } = setup();
     const gone = draw('nope', pageId);

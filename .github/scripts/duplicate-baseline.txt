@@ -67,7 +67,6 @@ livedocuments/apps/api/src/routes/document-shared-tabs-route.ts	liveknowledge/ap
 livedocuments/apps/api/src/routes/email-optout-route.ts	liveknowledge/apps/api/src/routes/email-optout-route.ts
 livedocuments/apps/api/src/routes/preferences.ts	liveknowledge/apps/api/src/routes/preferences.ts
 livedocuments/apps/api/src/routes/share.ts	liveknowledge/apps/api/src/routes/share.ts
-livedocuments/apps/api/src/routes/tab-link-route.ts	liveknowledge/apps/api/src/routes/tab-link-route.ts
 livedocuments/apps/api/src/test-profiles.ts	liveknowledge/apps/api/src/test-profiles.ts
 livedocuments/apps/api/src/versions/telemetry.ts	liveknowledge/apps/api/src/versions/telemetry.ts
 livedocuments/apps/api/test/workerd-automations/worker.ts	liveknowledge/apps/api/test/workerd-automations/worker.ts

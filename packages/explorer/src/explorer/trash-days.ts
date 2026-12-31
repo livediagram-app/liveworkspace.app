@@ -8,6 +8,7 @@
 import type { ShownItem } from '../data/overlay';
 import { DAY_MONTH } from '@liveworkspace/ui/date-format';
 import {
+  isTrashExpired,
   TRASH_DAYS_FREE,
   TRASH_DAYS_MAX,
   trashDaysLeft,
@@ -45,9 +46,12 @@ export function daysLeft(trashedAt: number, now: number, purgeAt?: number | null
   return trashDaysLeft(trashedAt, now, purgeAt);
 }
 
+/** What an item whose date has come says, wherever the Trash is drawn. */
+export const NEXT_CLEAN_UP = 'Removed at the next clean-up';
+
 export function daysLeftLabel(trashedAt: number, now: number, purgeAt?: number | null): string {
+  if (isTrashExpired(trashedAt, now, purgeAt)) return NEXT_CLEAN_UP;
   const days = daysLeft(trashedAt, now, purgeAt);
-  if (days === 0) return 'Removed at the next clean-up';
   return days === 1 ? '1 day left' : `${days} days left`;
 }
 

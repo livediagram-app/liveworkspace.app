@@ -74,8 +74,13 @@ export const SHOW_SLOTS: Readonly<Record<string, readonly CardSlot[]>> = {
 };
 /** The Shows that draw the cards in groups: the only ones that read the columns' names. */
 export const GROUPED_SHOWS: readonly string[] = ['menu', 'board', 'checklist'];
-/** The Shows a sheet's rows may take: every one but Reminders, as a row is never done. */
-export const showsRows = (show: string): boolean => show !== 'checklist';
+/** Whether a Cards link may take a Show: a sheet's rows are never done, so have no Reminders. The one rule the Show
+ *  control, the Template tiles, Swap Layout, Shuffle, the reads and the renderer all ask. */
+export const takesShow = (source: { sheet?: string }, show: string): boolean =>
+  !source.sheet || show !== 'checklist';
+/** The Show a Cards link is drawn in: its own, or List for one it can't take (a sheet stored as Reminders). */
+export const shownAs = <T extends string>(source: { sheet?: string; show: T }): T | 'list' =>
+  takesShow(source, source.show) ? source.show : 'list';
 export const slotsOfShow = (show: string | undefined): readonly CardSlot[] =>
   SHOW_SLOTS[show ?? 'grid'] ?? SHOW_SLOTS.grid!;
 

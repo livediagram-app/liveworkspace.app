@@ -5,9 +5,10 @@ import {
   ROOM_FRAME_MAX_BYTES,
   isRoomOpRef,
   parseBuildId,
+  MAX_SELECTION_IDS,
 } from '@liveplanner/api-schema';
 import { opForTheWire, stampCommentAuthor } from '@liveplanner/project';
-import { selectionFromOp } from '../room-selections';
+import { selectionFromOp } from '@liveworkspace/api-core/room-selections';
 import type { ClientMessage, ServerMessage } from '../types';
 import { MAX_TAB_ID_LEN, admitFrame, helloPresence, resolveCatchup } from '../project-room-rules';
 import { gateClientOp } from '../room-op-gate';
@@ -247,7 +248,9 @@ function relayClientOp(
   // (docs/specs/024-agents/agent-changesets.md "Held elements"). The DO's output gate holds
   // what follows until the write lands.
   if (opKind === 'select') {
-    void room.selections.note(sender.id, selectionFromOp(msg.op)).catch(() => {});
+    void room.selections
+      .note(sender.id, selectionFromOp(msg.op, MAX_SELECTION_IDS))
+      .catch(() => {});
   }
   if (opKind === 'tab-focus') {
     const { tabId, besideTabId } = msg.op as { tabId?: unknown; besideTabId?: unknown };

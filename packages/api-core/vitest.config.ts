@@ -1,0 +1,19 @@
+import { defineProject } from '@liveworkspace/vitest-config';
+
+const WHOLE = { statements: 100, branches: 100, functions: 100, lines: 100 };
+
+// What decides who a caller is, or what they may do, is held at 100%, as each product's api holds its own GATE_KEEPERS.
+export default defineProject({
+  test: {
+    coverage: {
+      thresholds: {
+        // A gap here hands a request somebody else's identity.
+        'src/person-identity.ts': WHOLE,
+        // A gap here lets a caller graft in a tab they cannot edit, or put one into an item they cannot.
+        'src/routes/tab-link.ts': WHOLE,
+        // A gap here shows a stranger's agent to the room, or shows one at a level it does not hold.
+        'src/routes/agent-presence.ts': WHOLE,
+      },
+    },
+  },
+});

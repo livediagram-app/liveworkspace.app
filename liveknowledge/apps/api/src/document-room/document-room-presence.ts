@@ -3,7 +3,7 @@
 // (room/sessions/presence.ts); this binds it to the document's room.
 import { levelAtLeast, parseStoredLevel } from '@liveknowledge/api-schema';
 import * as presence from '@liveworkspace/index-app/room/sessions/presence';
-import { type LiveSession } from '../room-selections';
+import { type LiveSession } from '@liveworkspace/api-core/room-selections';
 import { reportServerEvent } from '../server-telemetry';
 import type { DocumentRoom } from './document-room';
 

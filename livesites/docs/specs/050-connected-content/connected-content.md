@@ -95,7 +95,9 @@ connected section's **Change Source**.
     ticked. Diagrams "Diagrams" below.
   - **Cards**: **Show From** (Every Board, one of the plan's boards, or one of its sheets, in two groups), then Show
     (**Grid**, **List**, **Menu**, **Table**, **Board**, **Reminders**, **Agenda**; a sheet has no Reminders, as a row
-    is never done).
+    is never done). One rule says so (`takesShow`), read by Show, the Template tiles, Swap Layout, Shuffle, agents'
+    `swap_section` and the renderer. A sheet's section already stored as Reminders is read and drawn as a List
+    (`shownAs`), its List tile the one pressed; what is stored is left as it is until a person changes it.
     - From cards, **Which Cards**: the column (Every Column, or one of that board's), the card type (Every Type, or
       one), **Hide Done Cards**, the sort (**Board Order**, **Title**, **Date**, **Newest**, **Recently Changed**) and
       how many (6, 12, 24, 48, All).

@@ -161,7 +161,13 @@ export function newInternalRoom(room: DocumentRoom): InternalRoom {
     purge: () => room.purge(),
     handleAgentPresence: (req, u) => handleAgentPresence(room, req, u),
     sequenceMutation: (from, op) => room.sequenceMutation(from, op),
-    readSelections: (tabId, person) => room.selections.read(tabId, liveSessions(room), person),
+    // Whatever their role, a person holds what they select (docs/specs/024-agents/agent-changesets.md "Held elements").
+    readSelections: (tabId, person) =>
+      room.selections.read(
+        tabId,
+        liveSessions(room, () => ({ holds: true })),
+        person,
+      ),
     readLedger: (tabId, since) => room.ledger.read(tabId, since),
     epoch: () => room.epoch,
     renamePerson: (personTag, name) => renamePerson(room, personTag, name),

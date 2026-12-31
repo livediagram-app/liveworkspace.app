@@ -51,6 +51,7 @@ import {
   groupItems,
   itemLimits,
   itemNoun,
+  layoutsOf,
   keepLeftovers,
   moveSectionItem,
   removeSectionItem,
@@ -66,7 +67,8 @@ import {
 } from '@livesites/templates/site';
 import { parseDescribedSite, siteFromDescription } from '@livesites/templates/site/describe';
 import type { SiteChange, SiteRefusal } from '@livesites/api-schema';
-import { contentOf, itemOf, propsOf } from './content';
+import { contentOf, fieldContent, itemOf, propsOf } from './content';
+import { linkNotDrawn, notDrawn } from './not-drawn';
 import { conceptPatchOf, newConcept, withConcept } from './concept';
 import {
   counted,
@@ -134,6 +136,11 @@ function variantOf(id: unknown) {
   );
 }
 
+const layoutIds = (section: SiteSection) =>
+  layoutsOf(section)
+    .map((x) => x.id)
+    .join(', ');
+
 const where = (site: Site, pageId: string) =>
   pageId === SITE_HEADER
     ? 'the header'
@@ -155,6 +162,12 @@ function newSection(
   const concept = newConcept(v.kind, v.id, conceptPatchOf(input.content));
   return buildSection(v.id, concept ? { ...content, concept } : content);
 }
+
+/** What a new section's line ends with: what it was given that its layout can't draw (./not-drawn.ts). */
+const undrawn = (site: Site, input: { variant: unknown; content?: unknown }, added: Added) =>
+  isRecord(input.content)
+    ? notDrawn(variantOf(input.variant), contentOf(site, input.content, added))
+    : '';
 
 function needsRoom(site: Site, sections: number) {
   if (site.sections.length + sections > SITE_LIMITS.sections)
@@ -183,30 +196,6 @@ function filled(site: Site, section: SiteSection, content: SectionContent): Site
     );
     return { ...kept, props: { ...kept.props, ...look } };
   });
-}
-
-/** A new field's words: its label and kind. */
-function fieldContent(v: unknown): { title?: string; meta?: string } {
-  if (!isRecord(v))
-    throw new SiteRefused('invalid_change', 'A field’s content is { title, meta }.');
-  const out: { title?: string; meta?: string } = {};
-  if (v.title !== undefined) {
-    if (typeof v.title !== 'string' || !v.title.trim() || v.title.length > 120)
-      throw new SiteRefused(
-        'invalid_change',
-        'content.title is the field’s label, 1 to 120 characters.',
-      );
-    out.title = v.title.trim();
-  }
-  if (v.meta !== undefined) {
-    if (v.meta !== 'text' && v.meta !== 'email' && v.meta !== 'textarea' && v.meta !== 'select')
-      throw new SiteRefused(
-        'invalid_change',
-        'content.meta is the field’s kind: text, email, textarea or select.',
-      );
-    out.meta = v.meta;
-  }
-  return out;
 }
 
 function sourceOf(section: SiteSection, input: unknown): SectionSource {
@@ -342,6 +331,7 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
           );
         return sec;
       });
+      const left = inputs.map((s) => undrawn(site, s, added)).join('');
       for (const sec of built) site = insertSection(site, id, sec);
       if (c.nav === false) site = updatePage(site, id, { nav: false });
       if (c.at !== undefined) site = movePage(site, id, placeOf(c.at, 'at', site.pages.length) - 1);
@@ -351,7 +341,7 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
         `+ page ${pageWords(
           site.pages.find((p) => p.id === id)!,
           built.length,
-        )}`,
+        )}${left}`,
       );
       return;
     }
@@ -451,6 +441,7 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       const site = siteOf(state);
       needsRoom(site, 1);
       const section = newSection(site, c, added);
+      const left = undrawn(site, c, added);
       const chrome =
         section.kind === 'header' ? SITE_HEADER : section.kind === 'footer' ? SITE_FOOTER : null;
       const pageId = chrome ?? pageToAddOn(site, c.page, added).id;
@@ -460,7 +451,7 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       state.site = insertSection(site, pageId, section, index);
       added.section = section.id;
       lines.push(
-        `+ section ${section.id} ${section.variant} ${chrome ? (replaced ? `as ${where(site, chrome)}, its words kept` : `as ${where(site, chrome)}`) : `on ${where(site, pageId)}`}`,
+        `+ section ${section.id} ${section.variant} ${chrome ? (replaced ? `as ${where(site, chrome)}, its words kept` : `as ${where(site, chrome)}`) : `on ${where(site, pageId)}`}${left}`,
       );
       return;
     }
@@ -513,11 +504,12 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
         if (v.kind !== section.kind)
           throw new SiteRefused(
             'variant_unknown',
-            `${v.id} is a ${v.kind} layout; section ${section.id} is ${section.kind}: ${variantsOf(
-              section.kind,
-            )
-              .map((x) => x.id)
-              .join(', ')}.`,
+            `${v.id} is a ${v.kind} layout; section ${section.id} is ${section.kind}: ${layoutIds(section)}.`,
+          );
+        if (!layoutsOf(section).includes(v))
+          throw new SiteRefused(
+            'not_allowed',
+            `${v.id} can't show a sheet, whose rows have nothing to tick: ${layoutIds(section)}.`,
           );
       }
       const next = swapSectionLayout(site, section.id, c.variant);
@@ -541,7 +533,7 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       const next = concept ? withConcept(site, section, concept) : site;
       state.site = words.length || !concept ? filled(next, section, content) : next;
       lines.push(
-        `~ section ${section.id} ${section.variant}: ${[...words, ...(concept ? ['concept'] : [])].join(', ') || 'nothing new'}`,
+        `~ section ${section.id} ${section.variant}: ${[...words, ...(concept ? ['concept'] : [])].join(', ') || 'nothing new'}${notDrawn(sectionVariant(section.variant), content)}`,
       );
       return;
     }
@@ -581,7 +573,11 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       state.site = out.site;
       added.item = out.id;
       const place = (after ? after.index + 1 : count) + 1;
-      lines.push(`+ item ${out.id} in ${section.id} (${one} ${place} of ${count + 1})`);
+      const left =
+        content && group === 'items'
+          ? notDrawn(sectionVariant(section.variant), { items: [content] })
+          : '';
+      lines.push(`+ item ${out.id} in ${section.id} (${one} ${place} of ${count + 1})${left}`);
       return;
     }
     case 'duplicate_item': {
@@ -645,7 +641,7 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       state.site = setNodeProps(site, section.id, node.id, at, patch);
       if (motion) state.site = setNodeProps(state.site, section.id, node.id, 'desktop', motion);
       lines.push(
-        `~ node ${node.id} in ${section.id}${at === 'desktop' ? '' : ` at ${at}`}: ${keys.join(', ')}`,
+        `~ node ${node.id} in ${section.id}${at === 'desktop' ? '' : ` at ${at}`}: ${keys.join(', ')}${patch.link ? linkNotDrawn(section.kind, sectionRoot(site, section), node) : ''}`,
       );
       return;
     }

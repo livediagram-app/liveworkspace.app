@@ -23,6 +23,15 @@ import {
   ScopedCommentReactions,
 } from '@liveworkspace/workbench/components/comments/CommentReactionsContext';
 import {
+  COMMENT_ROW,
+  COMMENT_ROW_ACTION,
+  COMMENT_ROW_BODY,
+  COMMENT_ROW_CONTENT,
+  COMMENT_ROW_DISC,
+  commentRowActions,
+  commentRowHead,
+} from '@liveworkspace/workbench/components/comments/comment-row-layout';
+import {
   Button,
   CheckIcon,
   GlyphDisc,
@@ -305,9 +314,9 @@ function CommentRow({
   });
   return (
     <li
-      className={`group flex ${comfortable ? 'gap-2.5 py-2.5' : 'gap-2 py-2'} ${resolved ? 'opacity-60' : ''}`}
+      className={`group flex ${COMMENT_ROW} ${comfortable ? 'gap-2.5 py-2.5' : 'gap-2 py-2'} ${resolved ? 'opacity-60' : ''}`}
     >
-      <span className="mt-0.5 inline-flex">
+      <span className={`mt-0.5 inline-flex ${COMMENT_ROW_DISC}`}>
         <GlyphDisc
           size={comfortable ? 28 : 24}
           as="div"
@@ -318,9 +327,9 @@ function CommentRow({
           {initialsOf(comment.agent ?? comment.authorName)}
         </GlyphDisc>
       </span>
-      <div className="min-w-0 flex-1">
+      <div className={COMMENT_ROW_BODY}>
         <div
-          className={`flex items-baseline gap-1.5 ${comment.agent ? 'flex-wrap gap-y-0.5' : ''} ${comfortable ? 'text-[13px]' : 'text-[11px]'}`}
+          className={`flex items-baseline gap-1.5 ${commentRowHead(density)} ${comment.agent ? 'flex-wrap gap-y-0.5' : ''} ${comfortable ? 'text-[13px]' : 'text-[11px]'}`}
         >
           <span className="truncate font-medium text-slate-900 dark:text-slate-50">
             {comment.agent ?? comment.authorName}
@@ -340,40 +349,44 @@ function CommentRow({
           </Tooltip>
           {comment.editedAt ? <EditedCommentMark /> : null}
         </div>
-        {/* An agent's comment says so (docs/specs/024-agents/agent-presence.md "Comments"). */}
-        {comment.ai && !comment.agent ? <AiCommentMark /> : null}
-        <p
-          className={`mt-0.5 whitespace-pre-wrap break-words text-slate-700 dark:text-slate-200 ${
-            comfortable ? 'text-[13px] leading-relaxed' : 'text-xs'
-          }`}
-        >
-          <MentionText
-            text={comment.text}
-            mentions={comment.mentions}
-            chipClassName="bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300"
-          />
-        </p>
-        <ScopedCommentReactions
-          commentId={comment.id}
-          reactions={comment.reactions}
-          tray={tray}
-          density={density}
-          closed={resolved}
-        />
-      </div>
-      <ScopedAddReactionButton tray={tray} density={density} closed={resolved} />
-      {!resolved && onDelete ? (
-        <Tooltip label="Delete comment">
-          <button
-            type="button"
-            aria-label="Delete comment"
-            onClick={onDelete}
-            className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center self-start rounded-md text-slate-400 opacity-0 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:opacity-100 group-hover:opacity-100 motion-reduce:transition-none dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white [@media(hover:none)]:opacity-100"
+        <div data-comment-content="" className={COMMENT_ROW_CONTENT}>
+          {/* An agent's comment says so (docs/specs/024-agents/agent-presence.md "Comments"). */}
+          {comment.ai && !comment.agent ? <AiCommentMark /> : null}
+          <p
+            className={`mt-0.5 whitespace-pre-wrap break-words text-slate-700 dark:text-slate-200 ${
+              comfortable ? 'text-[13px] leading-relaxed' : 'text-xs'
+            }`}
           >
-            <TrashIcon size={12} />
-          </button>
-        </Tooltip>
-      ) : null}
+            <MentionText
+              text={comment.text}
+              mentions={comment.mentions}
+              chipClassName="bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300"
+            />
+          </p>
+          <ScopedCommentReactions
+            commentId={comment.id}
+            reactions={comment.reactions}
+            tray={tray}
+            density={density}
+            closed={resolved}
+          />
+        </div>
+      </div>
+      <div data-comment-actions="" className={commentRowActions(density)}>
+        <ScopedAddReactionButton tray={tray} density={density} closed={resolved} />
+        {!resolved && onDelete ? (
+          <Tooltip label="Delete comment">
+            <button
+              type="button"
+              aria-label="Delete comment"
+              onClick={onDelete}
+              className={`${COMMENT_ROW_ACTION} flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center self-start rounded-md text-slate-400 opacity-0 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:opacity-100 group-hover:opacity-100 motion-reduce:transition-none dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white [@media(hover:none)]:opacity-100`}
+            >
+              <TrashIcon size={12} />
+            </button>
+          </Tooltip>
+        ) : null}
+      </div>
     </li>
   );
 }

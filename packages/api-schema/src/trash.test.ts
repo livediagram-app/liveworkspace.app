@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  compareTrashDue,
   daysUntilPurge,
   isTrashExpired,
   purgeAtFromHeader,
@@ -125,5 +126,34 @@ describe('leaving soon', () => {
     expect(trashLeavingSoon(T0, T0 + 4 * DAY, free)).toBe(false);
     expect(trashLeavingSoon(T0, T0 + 5 * DAY, free)).toBe(true);
     expect(trashLeavingSoon(T0, T0 + 9 * DAY, free)).toBe(true);
+  });
+});
+
+describe('compareTrashDue', () => {
+  it('puts what goes soonest first by each one’s own date, then by name whatever its case, then by id', () => {
+    const row = (id: string, ago: number, days: number | null, title: string | null = id) => ({
+      id,
+      title,
+      trashedAt: T0 - ago * DAY,
+      purgeAt: days === null ? null : T0 - ago * DAY + days * DAY,
+    });
+    const rows = [
+      row('pro-new', 1, 30),
+      row('free-new', 0, 7, 'beta'),
+      row('free-tie', 0, 7, 'Alpha'),
+      row('b', 0, 7, 'alpha'),
+      row('unnamed', 0, 7, null),
+      row('undated', 28, null),
+      row('free-old', 6, 7),
+    ];
+    expect([...rows].sort(compareTrashDue).map((r) => r.id)).toEqual([
+      'free-old',
+      'undated',
+      'unnamed',
+      'b',
+      'free-tie',
+      'free-new',
+      'pro-new',
+    ]);
   });
 });

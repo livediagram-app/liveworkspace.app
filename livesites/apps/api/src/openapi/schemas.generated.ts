@@ -8205,6 +8205,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "image": {
         "$ref": "#/components/schemas/SitePictureInput"
       },
+      "link": {
+        "$ref": "#/components/schemas/SiteLinkInput"
+      },
       "meta": {
         "type": "string"
       },
@@ -8302,6 +8305,22 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     ],
     "description": "Where a button or link goes."
+  },
+  "SiteLinkInput": {
+    "additionalProperties": false,
+    "description": "Where a project in a Work section goes: a page by its ref, an address or an email.",
+    "properties": {
+      "email": {
+        "type": "string"
+      },
+      "page": {
+        "$ref": "#/components/schemas/SitePageRef"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "type": "object"
   },
   "SiteNode": {
     "additionalProperties": false,

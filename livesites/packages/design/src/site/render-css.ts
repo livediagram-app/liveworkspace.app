@@ -14,6 +14,7 @@ import {
   boxesWithGround,
   hasBackdrop,
 } from './render-backdrop';
+import { itemLinkRules } from './item-link';
 import { logoBaseRules, logoLookDecls, marqueeDecls } from './render-logo';
 import {
   BREAKPOINT_MAX_WIDTH,
@@ -454,7 +455,12 @@ export function textStylesCss(theme: SiteTheme): string {
 /** The rules every site shares: the root, sections, stacks and leaves, buttons, the nav and its phone menu, fields,
  *  pictures, and motion (only where motion is wanted and allowed). A reveal follows the page's scroll; on the editor's
  *  canvas, zoomed and panned rather than scrolled, its observer plays it as an entrance (animation.md). */
-export function baseCss(options: { motion: boolean; logos?: boolean; editor?: boolean }): string {
+export function baseCss(options: {
+  motion: boolean;
+  logos?: boolean;
+  itemLinks?: boolean;
+  editor?: boolean;
+}): string {
   const R = `.${ROOT_CLASS}`;
   const rules = [
     `${R}{--ls-at:var(--ls-accent);container:${CONTAINER_NAME}/inline-size;background:var(--ls-background);color:var(--ls-text);font-family:var(--ls-body-font);font-size:var(--ls-body-size,17px);line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-wrap:break-word;hyphenate-limit-chars:7 3 3}`,
@@ -541,6 +547,8 @@ export function baseCss(options: { motion: boolean; logos?: boolean; editor?: bo
     ...(options.logos
       ? logoBaseRules(R, CONTAINER_NAME, BREAKPOINT_MAX_WIDTH.phone, options.motion)
       : []),
+    // A Work project's link, only on a page that draws one (item-link.ts).
+    ...(options.itemLinks ? itemLinkRules(R, options.motion) : []),
   ];
   rules.push(...patternBaseRules(R));
   if (options.motion) rules.push(...fillBaseRules(R));

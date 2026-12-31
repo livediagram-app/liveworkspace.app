@@ -18,7 +18,8 @@ use the `livedesign` skill for that.
 
 - **Know what it is for.** Who visits, and the one thing they should do (book, buy, sign up, get in touch). Ask when
   the request does not say and it changes the pages.
-- `create_site` starts it from a template, blank or from a description. `list_site_templates` shows the templates:
+- `create_site` starts it from a template, blank or from a description; a name alone is enough, and leaves it with no
+  pages until `change_site` starts it. `list_site_templates` shows the templates:
   start from one when it is close, and change its theme and words, rather than from nothing.
 - Few pages, each with a job: Home, what is on offer, about, contact. Put the main action in the header and again at
   the end of each page.
