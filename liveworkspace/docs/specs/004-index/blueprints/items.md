@@ -106,6 +106,9 @@ lists are its personal scope only.
 | `recent`   | `opens o JOIN items i`                                                                                                        | the person, `hidden = 0`, live, reachable                     | `last_opened_at DESC`      |
 | `shared`   | `shared_with` and live `share_links`                                                                                          | the person, live, not in their own scopes                     | `updated_at DESC`          |
 
+Each `a:<me>` above is the Archive of every space the list reads, and what is the person's alone beside their own
+(`withArchives`, `archivesOf`, [archive.md](archive.md) "Which Archive").
+
 Filters (`filterClauses`): each search word (≤ 16 words, ≤ 200 chars) in the title or the name of one of the
 person's folders (`instr(lower(…), ?) > 0` per spelling of the word, `titleSpellings` in `title-match.ts`: SQLite's
 `lower` folds ASCII alone, so a word with other cased letters is also looked for in capitals and with a capital first
@@ -137,7 +140,7 @@ reached through a live link they opened.
 person's own and each joined team's, or the `team` filter's), a walk of `items_new_app (scope, app, created_at DESC,
 id DESC) WHERE trashed_at IS NULL` (`items_new` without `app`) that stops at N, then the newest N of those by
 `created_at DESC, id DESC`. Three bound parameters whatever the number of teams (the scopes as one JSON array, no
-`UNION`), and a cost of N rows a scope. Archived items are in `a:<owner>`, a scope no person lists, and link-reached
+`UNION`), and a cost of N rows a scope. Archived items are in their space's archive scope, which no live list reads, and link-reached
 items in other people's scopes, so neither is there.
 
 The scope lists (`all`, `unsorted` and `trash` without a folder, and `search`'s scopes and `any`'s) name their index
@@ -339,5 +342,5 @@ in 51 scopes and 30,000 events: about 20 ms CPU locally, `home-dash.test.ts`). A
 
 `my-work.ts`: `placeOf(personId, teamId)` turns a wire id into what a row stores (`my_<owner>` into `owner_id` the owner,
 `team_id` null, scope `p:<owner>`). `teamScope('my_<owner>')` is `p:<owner>`. `directAccess` lets a person whose teams hold
-`my_<row.owner_id>` edit a row whose `team_id` and `archived_at` are both null, `via: 'team'`, and `toItem` then answers
+`my_<row.owner_id>` edit a row whose `team_id` is null and that is not its owner's alone (`isOwnersAlone`, [archive.md](archive.md)), `via: 'team'`, and `toItem` then answers
 `teamId: my_<owner>`.

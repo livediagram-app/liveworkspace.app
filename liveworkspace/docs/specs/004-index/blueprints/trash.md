@@ -53,8 +53,8 @@ Scope, by file:
 | trashed   | listed, or due, in a space whose tier keeps longer        | trashed | `purge_at` moved out to `trashed_at` + the tier's days                                               |
 
 Delete and restore need `edit` and `manage` (owner or team, never a link). An archived item keeps `archived_at` and
-its `a:<owner>` scope in the Trash, so a restore puts it back in Archived; the Trash's list and Empty Trash read the
-person's `a:` scope with their own, and `sweepEmpty` passes archived items by ([archive.md](archive.md)).
+its archive scope in the Trash, so a restore puts it back in its Archive; a space's Trash list and Empty Trash read the
+space's archive scope with its own (`withArchives`), and `sweepEmpty` passes archived items by ([archive.md](archive.md)).
 
 A `DELETE` that moves a live item to the Trash, and a restore of a trashed one, tell its app where it stands after
 the batch (`POST <app>/api/internal/items/:id/standing {archived, trashed, at}`, `waitUntil`, `standing.ts`; `afterTrashed`

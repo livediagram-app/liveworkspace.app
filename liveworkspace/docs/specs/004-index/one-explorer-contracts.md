@@ -181,7 +181,7 @@ type Item = {
   updatedAt: number; // last content or title change
   trashedAt: number | null;
   trashReason: 'deleted' | 'empty' | null;
-  archivedAt: number | null; // in its owner's Archived since (below)
+  archivedAt: number | null; // in its space's Archive since (below)
   summary: ItemSummary; // pushed by the item, see below
   // For the person asking:
   access: Level; // what they may do
@@ -273,7 +273,7 @@ as malformed. The parts of an item an app names (a tab, the cards' `~cards`, an 
 |                                |                     | asked of a person who sent no code names the link: `401 {error: "password_required",                                                                                                                                                                                                                                                                      |
 |                                |                     | link}` (only the code, which that person opened it by; "Reopened without the code").                                                                                                                                                                                                                                                                      |
 |                                |                     | Every other refusal names no link ("Opened by its editor address").                                                                                                                                                                                                                                                                                       |
-| `POST /items/:id/archive`      | owner               | To its owner's Archived (below) → `{item}`.                                                                                                                                                                                                                                                                                                               |
+| `POST /items/:id/archive`      | owner or team       | To its space's Archive (below) → `{item}`.                                                                                                                                                                                                                                                                                                                |
 | `GET /trash` / `DELETE /trash` | person              | List, empty (`?team=`; `?app=` empties that app's items only).                                                                                                                                                                                                                                                                                            |
 
 **The lens's filters**, on `GET /items` and `GET /shared` (the Explorer's filter field and chips): `q`, words
@@ -383,45 +383,58 @@ A design's or a plan's `hasContent: false` counts only with `contentRule` 2 (ind
 photos, models, Dashboards and sessions did not count, so an item judged without it is passed over, and one already
 moved for being empty is kept in the Trash until a person deletes or restores it.
 
-**Archived.** A document its owner has put away: out of every list but its owner's Archived view and Search, and
-closed to opening and editing until it is moved out ([blueprints/archive.md](blueprints/archive.md)).
+**Archived.** Each space has an Archive, as each has a Trash: a file somebody in the space has put away stays in the
+space, out of its lists, and closed to opening and editing until it is brought back
+([blueprints/archive.md](blueprints/archive.md)).
 
-- `POST /items/:id/archive` is the owner's alone: a personal item's owner, or a team item's maker while they are in
-  the team (another teammate is `403 not_owner`, a link `403 forbidden`). An item in the Trash is `409 trashed`; one
-  already archived answers `{item}` unchanged. Folders are never archived, and Archived holds no folders.
-- In one batch the item takes `archivedAt`, leaves its folder and its team (`teamId` null), and moves to its owner's
-  archive scope (`a:<owner>`). Its share links and share password are deleted for good, with every Shared with me
-  row they made; its opens (Hide from Recent's too) and use days are deleted for everyone; its Inbox rows
-  (threads, the people in them, actions, forms and everyone's form reads but its owner's) are deleted. A form's code goes with
-  its row, so its public link answers as missing. Its History stays its owner's,
-  and a `moved` event with `{archived: true}` is recorded (in its team's audit log when it left one). The app is told to end the
-  sessions its links admitted (`POST <app>/api/internal/items/:id/revoke`); an owner's or teammate's open session
-  ends when its grant is next renewed.
-- `view=archived` lists the person's archived items that are not in the Trash, newest change first, with `app` and
-  the lens. `view=search` includes them whenever it searches the person's own space (no `team`, `team=personal`, or
-  `space` naming `mine`). Every other list leaves them out: their scope is in nobody's, and their open,
-  use-day, link and Inbox rows are gone.
-- `POST /items/:id/grant`, `POST /items/:id/open`, `POST /items/:id/copy`,
-  `PUT /recent-hidden/:id`, `POST /items/:id/share` and `PUT /items/:id/share-password` answer `409 archived` to the
-  owner (the only person who still reaches it); everyone else gets `404`. `GET /items/:id` answers as before, so the
-  owner's preview (`006-media/previews.md`) still draws.
-- `PATCH /items/:id` with only `title` renames it in place. Naming `folderId` or `teamId` moves it out: `archivedAt`
-  is cleared and it lands in My Work (its root or a folder) or in a team the owner has joined, its scope following.
-  It starts fresh there: no Recent, no links, nobody else's access. What the item itself holds is its app's to send again as
+- **Who.** One rule each (`@liveworkspace/api-schema` `archive-rules.ts`), read by the index, the Explorer's menus and
+  the words of the MCP and CLI: **anyone in the space who may edit the file archives it, and brings it back**; anyone in
+  the space sees it there. A share link never does (`403 forbidden`), at any level. Someone removed from a space loses its
+  Archive with the rest of it; someone who leaves takes nothing out of it.
+- `POST /items/:id/archive`: an item in the Trash is `409 trashed`; one already archived answers `{item}` unchanged.
+  Folders are never archived, and an Archive holds no folders.
+- In one batch the item takes `archivedAt`, leaves its folder and moves to its space's archive scope (`a:` before the
+  space's own: `a:t:<team>`, `a:p:<owner>`). Its team, its owner and `teamId` stay as they were. Its share links and
+  share password are deleted for good, with every Shared with me row they made; its opens (Hide from Recent's too) and use
+  days are deleted for everyone; its Inbox rows (threads, the people in them, actions and forms) are deleted, but how far
+  each person has read a form is kept. A form's code goes with its row, so its public link answers as missing. A `moved`
+  event with `{archived: '1'}` is recorded, in its team's audit log too. The app is told to end the sessions its links
+  admitted (`POST <app>/api/internal/items/:id/revoke`).
+- **A file only its maker sees there.** What was archived before each space had an Archive had been taken to its
+  maker's own Archived, whichever space it came from. It is in the Archive of that person's My Work, and stays **theirs
+  alone**, whoever else is in that My Work, until they bring it back. It is told apart by its scope, `a:<owner>` with no
+  `p:` or `t:` in it, and by `archivedAlone: true` on the item. Nobody who was not already its maker is ever answered for
+  one: every door is `404`, and no list, search, count or Trash of theirs holds it. What a deleted team's Archive gives back
+  is kept the same way ("A deleted team"). Nothing new is put there otherwise.
+- `view=archived` lists what is archived in every space the person is in, or in the `team` filter's alone (`personal`
+  for their My Work, with what is theirs alone there), newest change first, with `app` and the lens. `view=search`
+  includes the Archive of each space it searches. Every other list leaves archived items out: their scope is in none, and
+  their open, use-day, link and Inbox rows are gone. `GET /space-dash` answers `archived`, how many the space's Archive
+  holds up to 20 (`SPACE_DASH_ARCHIVED_CAP`), which the Archive tab shows by.
+- `POST /items/:id/grant`, `POST /items/:id/open`, `POST /items/:id/copy`, `PUT /recent-hidden/:id`,
+  `POST /items/:id/share` and `PUT /items/:id/share-password` answer `409 archived` to anyone who reaches the item;
+  everyone else gets `404`. `GET /items/:id` answers as before, so its preview (`006-media/previews.md`) still draws. The
+  Drive mirror alone is answered `404`: an archived item leaves the mirror.
+- `PATCH /items/:id` with only `title` renames it in place. Naming `folderId` or `teamId` brings it back: `archivedAt`
+  is cleared and it lands at the top of its own space (`{folderId: null}`), in a folder there, or in another space the
+  person may move a file to, by the rules any move follows. A `moved` event with `{unarchived: '1'}` is recorded, in its
+  team's audit log too. It starts fresh there: no Recent, no links. What the item itself holds is its app's to send again as
   it comes back, with nobody editing it: a plan its cards, comments and form links (Work Tracker 2091), and every other
-  app but livehuddle, which has no Inbox, each tab's comments, actions and suggested edits (Work Tracker 2093). So its
-  owner's Inbox and its published forms work as before. The rows name whoever they named, but list only for people who
-  reach the item, so nobody who lost it to the archive gets one back, and nothing sent again is a new event. An app's unarchive door (`POST /api/<collection>/:id/unarchive`, the
-  MCP's `unarchive_<noun>` and the CLI's `unarchive`) asks with `?from=archived`: an item that is not archived is
-  `409 not_archived` and nothing moves, so a live item is never taken out of its team and folder under the word
-  "unarchived".
-  The CLI's `--team` takes a team's id or its name, case ignored; two teams of one name are listed with their ids, never picked
-  between.
-- `DELETE /items/:id` sends it to the Trash as any item, keeping `archivedAt`; the Trash lists and empties the
-  person's archive scope with their own, and a restore puts it back in Archived. The empty clean-up passes archived
-  items by. A collab or form push for one is accepted and dropped (`204`), so its Inbox stays empty and its form links
-  missing; a summary push is kept,
-  so its preview stays current.
+  app but livehuddle, which has no Inbox, each tab's comments, actions and suggested edits (Work Tracker 2093). A move
+  sent for a live item that somebody archives at that moment is `409 archived`, never taken for bringing it back. The rows
+  name whoever they named, but list only for people who reach the item, and nothing sent again is a new event.
+- An app's unarchive door (`POST /api/<collection>/:id/unarchive`, the MCP's `unarchive_<noun>` and the CLI's
+  `unarchive`) asks with `?from=archived`: an item that is not archived is `409 not_archived` and nothing moves. There
+  `teamId: null` (or none) is **the item's own space**, since every CLI and MCP from before each space had an Archive
+  sends it when nobody named one; beside a folder of the caller's My Work it is their My Work, as those meant it; and
+  `teamId: 'personal'` is their My Work outright. The CLI's `--team` takes a team's id or its name, case ignored, or
+  `personal`; two teams of one name are listed with their ids, never picked between.
+- `GET /api/<collection>?archived=1` lists what is archived in every space, or in `team=<id>` or `team=personal` alone;
+  each item carries its `teamId`.
+- `DELETE /items/:id` sends it to its space's Trash as any item, keeping `archivedAt`; a restore puts it back in the
+  Archive. The empty clean-up passes archived items by. A collab or form push for one is accepted and dropped (`204`), so
+  its Inbox stays empty and its form links missing; a summary push is kept, so its preview stays current.
+- **There is no time limit**: an archived item stays until somebody brings it back or deletes it.
 
 **Where an item stands.** The index tells an item's app each time the item is put away or comes back, so work the
 app does on its own clock for the item (liveplanner's time rules, Waits and repeating cards) stops while it is
@@ -430,7 +443,7 @@ costs the index nothing while it runs). A room that is put away asks as it wakes
 upkeep whether it still is (`POST /app/item-scopes`, `away`; never more than once an hour), so a move out or restore lost
 twice mends with nobody opening it. Every app's room asks but livehuddle's, which mends when it is next opened.
 
-- After the batch that archives the item, moves it out of Archived, sends it to the Trash or restores it, the index
+- After the batch that archives the item, brings it back, sends it to the Trash or restores it, the index
   calls `POST <app>/api/internal/items/:id/standing` with the app's key, off its request's path (`waitUntil`):
   `{archived, trashed, at}`, both flags as the item stands after the change and `at` the moment it was written
   (epoch ms). An item already where the call would put it (archived again, trashed again) is not told twice. The
@@ -469,7 +482,7 @@ twice mends with nobody opening it. Every app's room asks but livehuddle's, whic
   not trashed) it closes each with **4010** (`ITEM_ARCHIVED_CLOSE`, reason `item-archived`) through the room's
   `/close-sessions` door (`{match: 'archived'}`, `closeArchivedSessions` in `@liveworkspace/api-kit/room-access-client`),
   telling nobody anything else (one-explorer.md "Archived from elsewhere while open"). A standing with neither flag (a
-  move out of Archived, a restore) closes nothing. liveplanner's room closes only on a standing newer than the one it
+  bring back, a restore) closes nothing. liveplanner's room closes only on a standing newer than the one it
   kept; the other apps keep no standing, so a late archive that crosses a quick move back can close sessions once, and
   their next open is admitted by its grant as usual.
   A malformed body is `400`; a handler that throws is `503`, which the index logs as not delivered.
@@ -528,7 +541,7 @@ shapes and limits are `@liveworkspace/index-client`'s `home-dash.ts`.
 - **`GET /pins`** → `{pins}`, as `dash.pins`: for an item's menu away from Home.
 - **`PUT /pins/:itemId`** `{replace?}` → 204: pins the item last. Already pinned: 204, nothing changes. 404 for an
   item the person doesn't reach or one in the Trash (the same answer as a missing one), 409 `archived` for one in
-  their Archived. With six pinned already and no `replace`: the stored pins the person can no longer open (a team
+  an Archive. With six pinned already and no `replace`: the stored pins the person can no longer open (a team
   left, a lapsed link, the Trash, Archived; a team the token does not list is asked of accounts) are dropped first, and only if all six still open is it 409 `pins_full`
   (`{error, pins: [ids]}`), so hidden pins never block a new one. `replace` (an item pinned now) unpins that one and
   puts this one in its place, both in one batch; a `replace` not pinned is appended when there is room, and 409
@@ -572,7 +585,7 @@ trash, links}`.
     `events_item`, of the types every member may read (`SPACE_ACTIVITY_TYPES`: never a visitor's open or copy, which
     are the owner's History alone, nor a team's account events). `editor` is `{id, name, agent?}` as Live Now's.
   - `trash` (Work Tracker 1687): `{count, soon, soonBy, nextAt, items}` over the space's Trash as `GET /trash` lists
-    it (a person's own scope and their Archived scope; a team's scope), each item due at its stored purge date
+    it (the space's own scope and its Archive's), each item due at its stored purge date
     (`PURGE_DUE_SQL`, trash-retention.ts: `COALESCE(purge_at, trashed_at + 30 days)`). `count` as the counts above
     (through `items_trash`, up to the cap); `items`: up to `SPACE_DASH_TRASH_MAX` (4) full `Item`s, the soonest due
     first; `nextAt`: the soonest due date, or null; `soon`: how many are leaving soon (in the last quarter of their
@@ -723,6 +736,9 @@ whoever deleted the team** (owner, 2026-12-25).
   owner's tier, its version history included, as anything in their My Work does. It keeps
   showing the pictures it places from the team's gallery, for as long as it places them
   ([../006-media/media.md](../006-media/media.md#team-galleries) "Leaving a team"); the team's Library goes.
+- **What was in its Archive** goes to whoever made it the same way, in My Work's Archive: still archived, and theirs alone
+  there whoever else is in their My Work ("Archived", "A file only its maker sees there"), since nobody chose to show it to
+  them. A team left holding only an Archive is found by the cron as any other.
 - **Folders**: the team's folders go once it holds no item. A folder is the team's, filled by several people, so no one
   person's My Work takes it; an item leaving a team lands in no folder for the same reason.
 - **Who deleted it**: whoever pressed Delete Team, an organisation's admin from outside the team included, or the last
@@ -869,8 +885,8 @@ stay exactly as they were: `owner_id` the owner, `team_id` null, scope `p:<owner
 - **Its id on the wire** is `my_<ownerId>` (`myWorkId` and `myWorkOwner` in `@liveworkspace/api-schema`), the only id a
   `teams` claim, an `X-Index-Teams` or a `team=` ever names it by. It is never stored on a row here.
 - **Access.** A person whose teams hold `my_<ownerId>` edits every item and folder of that owner's whose `team_id` is
-  null, as a joined member edits a team's. Nothing else of the owner's: not what is in their **Archived** (scope
-  `a:<owner>`), not another space's, not an item shared with them, and none of what is a person's rather than a space's
+  null, as a joined member edits a team's. Nothing else of the owner's: not what they archived before each space had an
+  Archive (theirs alone, scope `a:<owner>`), not another space's, not an item shared with them, and none of what is a person's rather than a space's
   (their Inbox, history, settings, kits, AI keys, picture gallery and Drive connection).
 - **As its scope.** `my_<ownerId>` reads as the scope `p:<ownerId>` in every list, search, dashboard, Trash and folder
   tree, so a member finds it wherever they find a team.
@@ -1127,8 +1143,8 @@ It holds keys, never guest ids, so it gives no id away. An app's room upgrade fo
 key, so the person's entries from before they signed in read as theirs ([Becoming an account](#guests)). A grant
 signed before an alias was recorded lacks it until its next renewal, ten minutes at most.
 
-An archived item is never granted: `POST /items/:id/grant` answers its owner `409 archived` (everyone else `404`,
-as for any item they don't reach), and the held grants remember it as the refusal (`refusal(id) === 'archived'`).
+An archived item is never granted: `POST /items/:id/grant` answers anyone in its space `409 archived` (everyone else
+`404`, as for any item they don't reach), and the held grants remember it as the refusal (`refusal(id) === 'archived'`).
 Every editor reads that refusal where it would show its not-found card and shows the archived card instead: the
 item is archived and can't be opened or edited, with **Change Folder** (to
 `/explorer/archived?move=<id>`, which opens the Explorer's Change Folder on it; `/explorer/offline?move=<id>` on the app's own address for one archived in
@@ -1529,7 +1545,7 @@ The index's half of [drive.md](../005-drive/drive.md) "Contracts > The index" (`
 - **The change signal.** After any request that changed a flagged person's personal item or folder, the index
   calls its `DRIVE` service binding after the response (`waitUntil`): `POST https://drive/app/changes`
   `{ personId, at, itemIds?, full? }` with `Authorization: Bearer <DRIVE_KEY_INDEX>`, once per person per request.
-  `itemIds` names the items the request moved (between folders, into or out of a team, into Archived) or deleted
+  `itemIds` names the items the request moved (between folders, into or out of a team, into an Archive) or deleted
   for good while live: a move leaves `updatedAt` alone, so the mirror reads each on its own; `full: true` asks it
   for a whole read instead (a guest's work merged in, or more than `DRIVE_SIGNAL_ITEMS_MAX`, 100, ids). What counts: an
   item made, renamed, moved (between folders, or into or out of a team, which signals its personal owner),

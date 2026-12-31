@@ -575,21 +575,22 @@ and every team Trash they have joined.
 
 ### 4.9b `archive_document` and `unarchive_document`
 
-The owner's Archived ([One Explorer contracts "Archived"](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md)), with exactly the
+Each space's Archive ([One Explorer contracts "Archived"](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md)), with exactly the
 REST doors' authority (`POST /api/documents/<id>/archive` and `POST /api/documents/<id>/unarchive`, which pass to the
 index as the caller; `@liveworkspace/index-app` `archive-doors.ts`). Both are declared once for every product
 (`@liveworkspace/agent-verbs/mcp/archive-tools`) in this product's words.
 
-- **`archive_document`**: `{ documentId }`. Destructive. Moves a document the user owns to their Archived: it leaves
+- **`archive_document`**: `{ documentId }`. Destructive. Moves a document to its space's Archive: it leaves
   every list, its share links end, and its Recent and Most Used rows and Inbox threads are deleted for
-  everyone, so moving it out starts fresh. Returns `{ archived, id, name }`. Only its owner archives it (a
-  teammate is refused 403 `not_owner`), a document in the Trash is refused 409 `trashed` (pointing at
+  everyone, so moving it out starts fresh. Returns `{ archived, id, name }`. Anyone in its space who can
+  edit it archives it, and still finds it there; a document in the Trash is refused 409 `trashed` (pointing at
   `restore_document`), and one already archived answers as it is. Each refusal is a model-correctable error.
-- **`unarchive_document`**: `{ documentId, folderId?, teamId? }`. Write. Moves it out: to the top of the personal
-  library by default, or into the folder named (a team's folder with that `teamId`), or the top of the team named.
-  Returns `{ unarchived, id, name, library, url }`, `library` as `find_documents` names it. A knowledgebase that is not archived is refused 409
+- **`unarchive_document`**: `{ documentId, folderId?, teamId? }`. Write. Brings it back: to the top of the space
+  it is archived in by default, or into the folder named (a team's folder with that `teamId`), or the top of the space named (a
+  team, or `teamId: 'personal'`). Returns `{ unarchived, id, name, library, url }`, `library` as `find_documents` names it. A knowledgebase that is not archived is refused 409
   `not_archived` and stays where it is.
-- **`find_documents` with `archived: true`** lists only the user's archived documents (`GET /api/documents?team=all&archived=1`,
+- **`find_documents` with `archived: true`** lists only the archived documents of every space the user is in, `library` naming each
+  one's; **`archivedIn`** (`personal`, or a team's id or name) those of one space (`&team=<id>` in place of `team=all`; `GET /api/documents?team=all&archived=1`,
   the index's `view=archived`), each marked `archived: true`. Without it, an archived document is never listed.
 - While archived, every tool that opens or changes the document (`read_document`, `update_document` and the rest) is
   refused 409 `archived`, in words that name `unarchive_document` (`@liveworkspace/agent-verbs/api-refusal`). So is `delete_document`, whether it deletes the document or one of its page: a refusal the api names by code (`archived`, `trashed`, `not_owner`,
