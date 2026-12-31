@@ -196,6 +196,15 @@ describe('an embed on a page', () => {
     expect(draw({ media: 'embed', embed: { ...file, bar: false } })).not.toContain('ls-emb-bar');
   });
 
+  it('keeps the cover of a file that opens large, which nothing loads before a press', () => {
+    for (const props of [{ embed: file, mediaLook: 'card' }, { embed: { ...file, large: true } }]) {
+      const html = draw({ media: 'embed', ...props } as NodeProps);
+      expect(html).not.toContain('data-soon');
+      expect(html).not.toContain('ls-emb-wait"');
+      expect(html).toContain('data-big');
+    }
+  });
+
   it('says nothing of a file that has gone', () => {
     for (const html of [
       draw(

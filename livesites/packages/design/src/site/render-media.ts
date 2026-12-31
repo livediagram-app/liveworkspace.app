@@ -207,7 +207,8 @@ function embedHtml(node: SiteNode, e: SiteEmbed | undefined, ctx: MediaCtx): str
     return `<div ${ctx.attrs(cls)}><div class="ls-emb-box">${goneHtml(EMBED_GONE)}</div></div>`;
   const name = embedName(e);
   const file = e.kind === 'file';
-  const near = file && embedLoads(e) === 'near';
+  // Only one that loads in its place waits: one that opens large keeps its cover until the press.
+  const near = file && embedLoads(e) === 'near' && look !== 'card' && !e.large;
   const domain = file ? '' : domainOf(e.url);
   const go = embedGo(e, ctx, { big: look === 'card' });
   const open = file ? `Open in ${e.app}` : 'Open';
