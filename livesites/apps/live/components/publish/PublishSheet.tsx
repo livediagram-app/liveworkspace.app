@@ -3,9 +3,9 @@
 // The Publish sheet (docs/specs/040-publishing/publishing.md "The Publish panel"): from the right, 460 pixels wide,
 // on a desktop and tablet; the phone drawer every editor's panels use on a phone. Titled "Publish <site name>", it
 // reads top to bottom as one story: the overview (the home page's picture and the site's state) with a run's
-// progress under it, the free address, the custom domain, what gets published, speed, history and the badge, with the
-// primary button and Unpublish pinned in the foot. It is a modal dialog: focus moves to its title, stays inside, and
-// goes back to what opened it.
+// progress under it, the free address, the custom domain, the site's pictures, what gets published, speed, history and
+// the badge, with the primary button and Unpublish pinned in the foot. It is a modal dialog: focus moves to its title,
+// stays inside, and goes back to what opened it.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { HeaderCloseWell } from '@liveworkspace/ui';
 import { Button, Portal, useFocusTrap } from '@livesites/ui';
@@ -36,6 +36,7 @@ import { PublishOverview } from './PublishOverview';
 import { PublishProgress } from './PublishProgress';
 import { PublishSpeed } from './PublishSpeed';
 import { PanelHeading, Reveal } from './publish-ui';
+import { SitePictures } from './pictures/SitePictures';
 import { useShowProblem } from './useShowProblem';
 
 const TITLE_ID = 'publish-sheet-title';
@@ -109,6 +110,8 @@ function SideSheet({
       const focus = document.activeElement;
       // A menu or dialog opened over the sheet takes its own Escape.
       if (el && focus && focus !== document.body && !el.contains(focus)) return;
+      // So does a window beside it (Site Pictures), wherever the focus is: a press on its blank part leaves it nowhere.
+      if (document.querySelector('[data-picture-window]')) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       closePublish();
@@ -227,6 +230,7 @@ function PublishPanel({
         )}
       </Reveal>
       <CustomDomainSection status={status} onUpgrade={onUpgrade} />
+      <SitePictures status={status} />
       {status.can.publish ? <PublishContents showMe={showMe} /> : null}
       {status.state !== 'never' ? <ChangedSourcesToPublish /> : null}
       {status.liveBuild && status.state !== 'never' ? (

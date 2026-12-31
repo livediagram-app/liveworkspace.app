@@ -1,11 +1,26 @@
 // Where an Inbox row leads (one-explorer-contracts.md "Inbox"): the place it opens in its app, the target the host's
-// verbs find it by, and the verbs the reading pane offers for it. Re-exported from InboxReader.
+// verbs find it by, and the verbs the reading pane offers for it. The one rule for a row's place: the dashboards' rows
+// (space-dash/, home/MyCardsWidget) take theirs from it too. Re-exported from InboxReader.
+import { cardNumber, type InboxAction, type InboxThread } from '@liveworkspace/index-client';
 import type { InboxTarget, InboxVerb, ItemPlace } from '../../types';
 import type { InboxEntry } from './sections';
 
+// A row with its kind, all its place is worked out from: an entry, or an Inbox row a dashboard lists.
+type KindAndRow<E> = E extends InboxEntry ? Pick<E, 'kind' | 'row'> : never;
+
+/** An action's kind: a card assigned to someone, or an element's action. */
+export const actionKind = (r: Pick<InboxAction, 'card'>) => (r.card ? 'Card' : 'Action');
+
+/** A thread's kind: one of a card's, or an element's. */
+export const threadKind = (r: Pick<InboxThread, 'card'>) => (r.card ? 'CardThread' : 'Thread');
+
+/** A card as a line of text names it: "WI-12 Fix login", its title alone with no number. */
+export const cardName = (card: NonNullable<InboxThread['card']>): string =>
+  [cardNumber(card), card.title].filter(Boolean).join(' ');
+
 /** Where a row opens in its app: an action's popover, a thread's comments, a card on the board that shows it (or by
  *  itself), a form's responses on their board (else the form). */
-export function entryPlace(e: InboxEntry): ItemPlace {
+export function entryPlace(e: KindAndRow<InboxEntry>): ItemPlace {
   switch (e.kind) {
     case 'Card':
     case 'CardThread': {

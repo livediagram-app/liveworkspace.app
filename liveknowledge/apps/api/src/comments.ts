@@ -26,13 +26,13 @@ export function commentThreadOf(el: Element): CommentThread | undefined {
 const comments = createItemComments<Element, Tab>({
   places: ownThread(),
   keepsEmptyProfile: false,
-  agentMarks: true,
   announces: () => true,
   hostsOf: (tab) => commentHosts(buildViewModel(tab)),
 });
 
 export const rewriteCommentAuthors = comments.rewriteCommentAuthors;
 export const redactCommentAuthorIds = comments.redactCommentAuthorIds;
+export const elementsForReader = comments.elementsForReader;
 export const redactTabDataAuthors = comments.redactTabDataAuthors;
 export const removeComment = comments.removeComment;
 export const findCommentHost = comments.findCommentHost;

@@ -101,18 +101,18 @@ function CardThreadsOf({ item, type, field = COMMENTS_FIELD, heading }: CardThre
   useEffect(() => {
     if (!focusedThread || !ctx) return;
     // A one-shot request from outside the panel (the link), taken once and let go: keeping the thread open past it
-    // is this panel's own state.
+    // is this panel's own state. Let go in the frame that scrolls: sooner, the render it causes would cancel the frame.
     // oxlint-disable-next-line react/set-state-in-effect -- a one-shot request from outside the panel, taken once
     setExpanded((prev) => new Set([...prev, focusedThread.id]));
     if (focusedThread.resolved) setShowResolved(true);
     const id = focusedThread.id;
-    const frame = requestAnimationFrame(() =>
+    const frame = requestAnimationFrame(() => {
       tiles.current.get(id)?.scrollIntoView({
         block: 'nearest',
         behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-      }),
-    );
-    ctx.threads.focus(null);
+      });
+      ctx.threads.focus(null);
+    });
     return () => cancelAnimationFrame(frame);
   }, [focusedThread, ctx]);
 

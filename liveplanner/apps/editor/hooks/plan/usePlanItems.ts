@@ -91,6 +91,8 @@ export type PlanItems = {
   store: ItemStoreState;
   items: ReadonlyMap<string, Item>;
   status: PlanItemsStatus;
+  // The items shown are a load's: false for the warm open's, and until a big plan's cards are drawn after `status`.
+  isRead: boolean;
   // This person as items name them: the hashed id, their name and colour (null until hashed).
   self: ItemPerson | null;
   // Applies a write now, sends it, and settles on the answer; every write but a vote is undoable.
@@ -212,6 +214,7 @@ export function usePlanItems(opts: {
   });
   const [store, setStore] = useState<ItemStoreState>(EMPTY_ITEM_STORE);
   const [status, setStatus] = useState<PlanItemsStatus>('loading');
+  const [isRead, setIsRead] = useState(false);
   const [personId, setPersonId] = useState<string | null>(null);
   // The warm cards on screen (adjusted while rendering, so they show in the paint's own frame), and gone when the warm
   // paint leaves before a project id arrives (someone else's copy).
@@ -235,11 +238,15 @@ export function usePlanItems(opts: {
     storeRef.current = warmShown ?? EMPTY_ITEM_STORE;
   }, [warmShown]);
   const changeStore = useCallback(
-    (change: (prev: ItemStoreState) => ItemStoreState, count: number) => {
+    (change: (prev: ItemStoreState) => ItemStoreState, count: number, read = false) => {
       const next = change(storeRef.current);
-      if (next === storeRef.current) return;
+      if (next === storeRef.current && !read) return;
       storeRef.current = next;
-      bigStoreChange(setStore, next, count);
+      const show = (to: ItemStoreState) => {
+        setStore(to);
+        if (read) setIsRead(true);
+      };
+      bigStoreChange(show, next, count);
     },
     [],
   );
@@ -339,6 +346,7 @@ export function usePlanItems(opts: {
             practiceRef.current,
           ),
         fetched.items.length,
+        true,
       );
       setStatus('ready');
       callbacks.current.onRead?.(fetched.pullRequests);
@@ -764,6 +772,7 @@ export function usePlanItems(opts: {
     store,
     items,
     status,
+    isRead,
     self,
     write,
     writeQuiet,

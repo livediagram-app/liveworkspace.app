@@ -17,4 +17,6 @@ One row per default applied where a spec is silent or qualitative.
 | P11 | custom-domains | Certificate validation method             | HTTP DCV, `min_tls_version` 1.2                                                                        |
 | P12 | custom-domains | How often an open panel rechecks a domain | Every 30 s while not Live, Check Again at most every 10 s                                              |
 | P13 | abuse          | Report rate per network                   | 5 an hour                                                                                              |
+| P15 | publish-panel  | How far off its shape a picture may be    | 2% of the ratio, under a pixel at favicon size; past it the crop is offered                            |
+| P16 | publish-panel  | The size a crop is kept at                | A favicon up to 512 by 512 (PNG), a social picture up to 1200 by 630 (JPEG), never enlarged            |
 | P14 | publish-panel  | When the changes count refreshes          | On open, after a publish, and 3 s after the editor's last save                                         |

@@ -39,6 +39,7 @@ export {
   type InboxReason,
   type InboxSections,
 } from './inbox-count';
+import { actionKind, threadKind } from './inbox-entry-place';
 import { ownLatestComment, type InboxReason, type InboxSections } from './inbox-count';
 
 // ---------- Why a row is here ----------------------------------------------------------------------------------
@@ -356,7 +357,7 @@ export function inboxEntries(s: InboxSections): InboxEntry[] {
   const action = (r: Located<InboxAction>, forMe: boolean) =>
     out.push({
       key: actionKey(r),
-      kind: r.card ? 'Card' : 'Action',
+      kind: actionKind(r),
       forMe,
       row: r,
       at: r.updatedAt,
@@ -385,7 +386,7 @@ export function inboxEntries(s: InboxSections): InboxEntry[] {
     }
     out.push({
       key: threadKey(r),
-      kind: r.card ? 'CardThread' : 'Thread',
+      kind: threadKind(r),
       forMe: false,
       row: r,
       at: r.latestAt,

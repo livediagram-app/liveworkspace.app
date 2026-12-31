@@ -17,6 +17,7 @@
     "clean": "rm -rf node_modules .turbo coverage"
   },
   "dependencies": {
+    "@livesites/api-schema": "workspace:^",
     "@livesites/design": "workspace:*",
     "@liveworkspace/connected-content": "workspace:^"
   },

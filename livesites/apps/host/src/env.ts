@@ -3,7 +3,12 @@
 /** The slice of the Images binding the host uses (hosting.md "Pictures"). */
 export type ImagesBinding = {
   input(stream: ReadableStream): {
-    transform(options: { width?: number; fit?: 'scale-down' }): {
+    transform(options: {
+      width?: number;
+      height?: number;
+      fit?: 'scale-down' | 'cover';
+      background?: string;
+    }): {
       output(options: { format: string; quality?: number }): Promise<{
         response(): Response;
         contentType(): string;

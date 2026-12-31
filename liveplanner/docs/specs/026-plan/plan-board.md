@@ -786,9 +786,12 @@ In Plan mode:
     `#t=<tab>&item=<card id>` (the same fragment an Inbox row opens a card with,
     [Inbox](../013-workspace/inbox.md) §1), and closing it takes the card back off. Opening that address opens the
     plan on that tab with the card's panel open, as the person's role draws it (a Viewer reads it, a Participant
-    edits what a Participant may). A card that no longer exists, or that the link's share does not show, opens
-    nothing and says nothing: the plan opens on the tab, and the address drops the card. A tab that is gone, or out
-    of the share's scope, gives way to the plan's first tab, and the card still opens.
+    edits what a Participant may). A card that can't be opened says so in a toast over the plan, and the
+    address drops the card (Work Tracker 2123): "This card was deleted" when it no longer exists, "This card was deleted.
+    It’s in the plan’s Trash." when it is there, "You can’t open this card from this link" when the link shares one tab
+    and does not show it, and "Couldn’t load this card. Reload the page to try again." when the plan's cards could not
+    be read. It is said once the plan's cards are read afresh, never from a kept copy. A tab that is gone, out of the
+    share's scope, or that fails to load, gives way, and the card still opens.
     - **A panel that fails to draw closes.** Should the card's panel (or the type editor, or the required fields
       asked for a new card) fail to draw, it closes, the address drops the card, and a toast says so: "Couldn't open
       that card. Reload the page to open cards again." when its code could not load (a release made while the plan
