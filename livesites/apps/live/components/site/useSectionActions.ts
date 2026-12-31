@@ -30,6 +30,7 @@ import { useToast } from '@/hooks/ui/useToast';
 import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { setSiteEditor, siteEditorState } from './site-editor-store';
 import { useSite } from './useSite';
+import { waitingIn } from './media/media-edits';
 import { useGlideToSection } from './useGlideToSection';
 
 export function useSectionActions() {
@@ -46,6 +47,8 @@ export function useSectionActions() {
       /** A library variant (with content, or its kind's sample) at a page's index, selected once it lands. */
       insert(variantId: string, pageId: string, index?: number, content?: SectionContent) {
         const section = buildSection(variantId, content);
+        const waiting =
+          section.kind === 'video' || section.kind === 'embed' ? waitingIn(section.root) : null;
         commit((s) => insertSection(s, pageId, section, index));
         setSiteEditor({
           selection: { sectionId: section.id },
@@ -55,6 +58,8 @@ export function useSectionActions() {
           ...(isConnectedKind(section.kind)
             ? { panel: 'connect' as const, connectFor: section.id }
             : {}),
+          // A Media section opens Add a Video or Add an Embed for its first, unless it came with one.
+          mediaFor: waiting ? { sectionId: section.id, ...waiting } : null,
         });
         // Glided into view, however it was added (Thomas, 2026-12-28: "when I add a section to a page, always smooth
         // scroll to it").
