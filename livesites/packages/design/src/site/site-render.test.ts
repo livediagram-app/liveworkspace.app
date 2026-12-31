@@ -368,6 +368,7 @@ describe('a band in the text colour', () => {
     ).toEqual({
       '--ls-band-accent': '#ffffff',
       '--ls-band-accent-ink': '#141414',
+      '--ls-band-at': '#ffffff',
     });
     const band: SiteNode = { id: 'b', type: 'stack', props: { background: { token: 'text' } } };
     expect(nodeDecls(band, 'desktop')['--ls-accent']).toBe('var(--ls-band-accent)');

@@ -2,7 +2,8 @@
 // person keeps (the palette's locked roles, and the Keep While Shuffling chips: Type, Colours, Shape), every draw
 // passing the contrast check. Deterministic for a seed, so a test, an undo and a peer all see the same draw.
 import { hexToOklch, contrastRatio, oklchToHex } from './colour';
-import { fixPalette } from './contrast';
+import { readablePalette } from './contrast';
+import { withReadableDark } from './theme';
 import { THEME_PRESETS } from './presets';
 import {
   THEME_SHAPES,
@@ -190,7 +191,7 @@ export function shuffleTheme(theme: SiteTheme, keep: ShuffleKeep, seed: number):
       : undefined;
     palette = preset ? { ...preset.theme.palette } : generatePalette(r, base);
     dark = preset?.theme.dark;
-    palette = fixPalette(palette, locks);
+    palette = readablePalette(palette, locks);
   }
   let shape = theme.shape;
   let motion: ThemeMotion = theme.motion;
@@ -209,7 +210,7 @@ export function shuffleTheme(theme: SiteTheme, keep: ShuffleKeep, seed: number):
   if (theme.transition) out.transition = theme.transition;
   if (theme.transitionSpeed) out.transitionSpeed = theme.transitionSpeed;
   if (dark) out.dark = dark;
-  return out;
+  return keep.colours ? out : withReadableDark(out);
 }
 
 /** Remix: `count` fresh takes on the current theme, each different from the one before, for the carousel. */

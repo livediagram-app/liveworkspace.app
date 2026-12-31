@@ -81,6 +81,7 @@ export function fillDecls(b: SiteBackground | undefined, out: Record<string, str
     out.background = `var(${designVar(b)},none) center/cover no-repeat,${v('background')}`;
     // Accent words on it read in a colour that shows there (designAccent); buttons keep the accent.
     out['--ls-at'] = 'var(--ls-design-accent,var(--ls-accent))';
+    out['--ls-atl'] = 'initial';
   } else {
     // The ground is the box's background; the ink a layer behind the content, cut to the tile (fillBaseRules).
     const tile = PATTERN_TILES[b.pattern];

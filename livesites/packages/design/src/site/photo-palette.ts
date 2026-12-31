@@ -2,7 +2,7 @@
 // editor draws the picture small and hands its pixels here; the picture's main colours are found by k-means in OKLab,
 // then given roles (the background from the lightest calm colour or the darkest for a dark picture, the accent from
 // the most vivid one with real presence), and the result is passed through the contrast check, locked roles kept.
-import { fixPalette } from './contrast';
+import { readablePalette } from './contrast';
 import { contrastRatio, oklchToHex, rgbToOklch, type Oklch } from './colour';
 import type { PaletteRole, ThemePalette } from './types';
 
@@ -113,5 +113,5 @@ export function paletteFromPixels(
       contrastRatio(whiteInk, accent) >= contrastRatio(blackInk, accent) ? whiteInk : blackInk,
   };
   for (const role of locks) proposal[role] = current[role];
-  return fixPalette(proposal, locks);
+  return readablePalette(proposal, locks);
 }

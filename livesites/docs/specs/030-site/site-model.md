@@ -233,11 +233,42 @@ note? }[], label? }` (at most 8 rows, a label at most 60 characters and a note 4
   CSS alone; under `prefers-reduced-motion` pages change at once ([Theme Studio](theme-studio.md) "Page Transitions").
 - **Tokens**: nodes name palette roles (`{ token: 'accent' }`) and text styles rather than raw values wherever they
   can, so applying a theme restyles every page by itself; a raw `{ hex }` stays as it is.
-- **Contrast check** (`site/contrast.ts`): the pairs a site draws (text, muted on background and surface; accent-ink
-  on accent; accent on background) are checked against WCAG 2.2 AA, 4.5:1 for body text and 3:1 for the accent on
-  the background. A failing pair offers the nearest passing colour (`fixContrast`), which moves the colour that is
-  not locked in lightness only.
+- **Contrast check**: see "Contrast check" below.
 - Theme presets, Shuffle and Remix are [Theme Studio](theme-studio.md)'s.
+
+## Contrast check
+
+One check, `siteContrast` (`site/site-contrast.ts`), says which words and icons of a site are hard to read. `read_site`'s
+contrast line, `change_site`'s checks and Style's Colours all read it, so they never disagree.
+
+- **It reads the site as it is drawn** (`site/drawn-text.ts`): each section's tree is walked at Desktop, Tablet and
+  Phone with the declarations the page itself is drawn from, so a colour, a background or a hidden part changed for one
+  device is judged there. Each text, button, link, icon, page link and form field is judged in its colour against the
+  nearest painted background behind it, its own or one it sits in. See-through words and boxes are judged at the colour
+  they come to. A component is read once, however many pages show it.
+- **How much is enough** (WCAG 2.2 AA): 4.5 to 1 for words; 3 to 1 for large words (24px, or 18.66px and bold, at the
+  width the device is drawn at) and for an icon.
+- **The palettes visitors see**: the light one, and with Dark Mode for Visitors on Follow System the dark one too; with
+  Always, the dark one alone. A band in the text colour is judged in the colours it swaps to in the dark.
+- **Left out, never guessed**: what sits straight on a picture, a video, a gradient or a design has no one colour behind
+  it. A card with a colour of its own on one of them is judged, except accent words inside a design, whose accent is
+  picked for that design. A pattern is thin over one colour, and that colour is its ground. A logo, a rule, a border,
+  the shape of a button, a form box's example words, a Concept Graphic's picture and what a connected section reads
+  from its source are not judged; the words round them are.
+- **The palette's own pairs** (`CONTRAST_PAIRS`: text and muted on the background and surfaces, button text on the
+  accent, the accent on the background) are judged too, since a new section would draw them.
+- **What it says**: failures that share two colours are one finding, worst first: the section, the words, the ratio and
+  what it needs, and how many more are like it. A finding of the palette leads with the pair's name. An answer names
+  the worst three, then counts the rest.
+- **Fixing** (`fixSiteContrast`): a palette colour that is not locked moves in lightness to the nearest that passes, but
+  only where every pair that passed still passes, in every palette visitors see. Otherwise the failing words take a
+  colour of their own in that section, the ink made for their background first, on the devices that need it. A colour is
+  never changed until someone asks. What nothing fixes (both colours locked, say) is named, never passed over.
+- **It warns and never blocks**: a site that fails still publishes, and no saved site is rewritten.
+- **Accent words on a band**: on a background in the text colour, small words in the accent (an eyebrow, a link) are
+  drawn in the accent only where it reads there at 4.5 to 1, else in the band's own words' colour. Buttons, icons and
+  headings keep the accent from 3 to 1. This is decided as the page is drawn (`accentOnBand`), so a saved site whose
+  eyebrow was too faint reads without being changed.
 
 ## Settings
 

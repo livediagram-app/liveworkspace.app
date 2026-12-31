@@ -125,6 +125,7 @@ export function backdropInkDecls(p: NodeProps): Decls | null {
     // the words' own ink, which holds 4.5:1 wherever the words do (section-backdrop.test.ts); any share of the accent
     // falls under it in some preset. On an Accent or a dark custom overlay the accent is the words' ink already.
     '--ls-at': ink === 'inverse' ? on : accent,
+    '--ls-atl': 'initial',
     '--ls-accent-ink':
       ink === 'accent'
         ? 'var(--ls-accent)'
@@ -137,7 +138,7 @@ export function backdropInkDecls(p: NodeProps): Decls | null {
 }
 
 /** The palette roles the ink changes, saved on the host so a box with its own ground inside reads them again. */
-const INKED = ['text', 'muted', 'border', 'surface', 'accent', 'accent-ink', 'at'] as const;
+const INKED = ['text', 'muted', 'border', 'surface', 'accent', 'accent-ink', 'at', 'atl'] as const;
 
 /** The host's saved palette (`--ls-o-*`), set beside its other declarations when a box inside has its own ground. */
 export function backdropSavedDecls(out: Decls): void {
