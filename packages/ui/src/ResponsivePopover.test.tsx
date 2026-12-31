@@ -21,7 +21,15 @@ function matchMediaAs(wide: boolean) {
   );
 }
 
-function Host({ onClose = () => {}, start = true }: { onClose?: () => void; start?: boolean }) {
+function Host({
+  onClose = () => {},
+  start = true,
+  auto = false,
+}: {
+  onClose?: () => void;
+  start?: boolean;
+  auto?: boolean;
+}) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [open, setOpen] = useState(start);
   return (
@@ -40,7 +48,7 @@ function Host({ onClose = () => {}, start = true }: { onClose?: () => void; star
         titleId="t"
       >
         <h2 id="t">New Post</h2>
-        <input aria-label="Title" />
+        <input aria-label="Title" autoFocus={auto} />
       </ResponsivePopover>
     </>
   );
@@ -158,6 +166,17 @@ describe('ResponsivePopover', () => {
     fireEvent.click(opener);
     const panel = screen.getByRole('dialog', { name: 'New Post' });
     expect(panel.contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('hands the focus back to its opener when a field in it asked for it', () => {
+    matchMediaAs(true);
+    render(<Host start={false} auto />);
+    const opener = screen.getByRole('button', { name: 'New Post' });
+    opener.focus();
+    fireEvent.click(opener);
+    expect(document.activeElement).toBe(screen.getByLabelText('Title'));
     fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
     expect(document.activeElement).toBe(opener);
   });

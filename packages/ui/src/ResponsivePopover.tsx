@@ -179,8 +179,9 @@ function AnchoredPanel({
     };
   }, [anchor, width, align, placement]);
 
-  // Once placed: its anchor may land a render after it, and until then it is hidden and nothing in it takes the focus.
-  useFocusTrap(ref, place !== null);
+  // From the render its anchor is in (it may land one after the panel), and no later: the trap reads what had the focus
+  // there, before a field with `autoFocus` takes it, to hand it back on closing.
+  useFocusTrap(ref, anchor !== null);
   const { withinAbove } = usePopoverLayer(ref, (e) => {
     if (e.key !== 'Escape') return;
     e.preventDefault();
