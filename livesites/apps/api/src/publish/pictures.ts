@@ -22,9 +22,10 @@ export type PictureSource = {
 
 export type PicturesResult = { images: Record<string, ImageAsset>; failed: string[] };
 
-/** An https picture, refused past 25 MB, after 15 s, or when it isn't one. */
+/** An https picture, refused past 25 MB, after 15 s, or when it isn't one. AVIF isn't asked for: it can't be kept,
+ *  and a CDN that offers it (Vimeo's stills) would answer with it. */
 export const fetchWebPicture = (url: string, options?: Partial<PublicFetchOptions>) =>
-  fetchWebFile(url, 'image/avif,image/webp,image/png,image/jpeg,image/gif;q=0.8', options);
+  fetchWebFile(url, 'image/webp,image/png,image/jpeg,image/gif;q=0.8', options);
 
 /** The picture id a site-relative or livesites address names, or null for one from elsewhere. */
 export function mediaIdOf(address: string, ownOrigins: readonly string[]): string | null {
