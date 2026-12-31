@@ -305,7 +305,7 @@ function KeepInView({
                 aria-label={FOCUS_LABEL[f]}
                 tabIndex={f === value ? 0 : -1}
                 onClick={() => onChange(f)}
-                className="group/dot grid cursor-pointer place-items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+                className="group/dot grid cursor-pointer place-items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-slate-900 focus-visible:outline-solid"
               >
                 <span
                   className={`rounded-full ring-1 ring-slate-900/30 transition-transform duration-micro group-active/dot:scale-90 motion-reduce:transition-none ${
