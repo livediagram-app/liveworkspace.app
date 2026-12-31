@@ -31,6 +31,7 @@ export function PasswordSection({
   busy,
   helpHref,
   lockedReason = null,
+  embeds = true,
   onSet,
 }: {
   passwordSet: boolean;
@@ -38,6 +39,8 @@ export function PasswordSection({
   helpHref?: ShareHelpHref;
   // Why it cannot be switched on now; a password already set can still be removed.
   lockedReason?: string | null;
+  // Whether the app serves embeds at all (livepeople never does), so the words don't promise a guard on none.
+  embeds?: boolean;
   // Resolves true once the index took it; false when it refused (the dialog has said so).
   onSet: (password: string | null) => Promise<boolean>;
 }) {
@@ -114,7 +117,7 @@ export function PasswordSection({
                 <HelpLink
                   href={helpHref?.('sharePasswords')}
                   label="How share passwords work"
-                  description="One password guards every pass at once, embeds included. Everyone enters it before a pass opens. Only a hash is kept, so a saved password can be replaced or removed, never shown again."
+                  description={`One password guards every pass at once${embeds ? ', embeds included' : ''}. Everyone enters it before a pass opens. Only a hash is kept, so a saved password can be replaced or removed, never shown again.`}
                 />
               </span>
             </div>
@@ -122,7 +125,7 @@ export function PasswordSection({
               id="share-password-description"
               className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400"
             >
-              Everyone opening a pass must enter it first, embeds included.
+              {`Everyone opening a pass must enter it first${embeds ? ', embeds included' : ''}.`}
             </p>
           </div>
           <Switch

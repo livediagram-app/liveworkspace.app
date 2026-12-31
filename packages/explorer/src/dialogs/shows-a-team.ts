@@ -11,17 +11,27 @@ export const showsATeam = (item: Pick<Item, 'app' | 'teamId'>, to: Place): boole
   item.app === 'livepeople' && to.teamId !== null && to.teamId !== item.teamId;
 
 /** How many records the index says are in the file, or null where it doesn't know. */
-export const recordsIn = (item: Pick<Item, 'summary'>): number | null => {
+export const recordsIn = (item: { summary?: Item['summary'] }): number | null => {
   const records = item.summary?.records;
   return typeof records === 'number' && records > 0 ? records : null;
 };
 
+const howMuch = (records: number | null) =>
+  records === null
+    ? 'everything'
+    : records === 1
+      ? 'the 1 record'
+      : `all ${records.toLocaleString()} records`;
+
+const WHOLE_FILE =
+  'every catchup and how it felt, private notes, performance, reviews, meetings and comments, past and future.';
+
+/** What a pass to a person's file opens, said above the button that makes one. */
+export const passShows = (name: string, records: number | null) => ({
+  lead: `Whoever opens a pass sees ${howMuch(records)} about ${isolated(name)}:`,
+  rest: `${WHOLE_FILE} They must sign in first, and nothing tells ${isolated(name)}.`,
+});
+
 /** The one sentence said wherever a person is about to go into a team. */
 export const teamWillSee = (name: string, team: string, records: number | null) =>
-  `Everyone in ${isolated(team)}, now and in future, will see ${
-    records === null
-      ? 'everything'
-      : records === 1
-        ? 'the 1 record'
-        : `all ${records.toLocaleString()} records`
-  } about ${isolated(name)}: every catchup and how it felt, private notes, performance, reviews, meetings and comments, past and future.`;
+  `Everyone in ${isolated(team)}, now and in future, will see ${howMuch(records)} about ${isolated(name)}: ${WHOLE_FILE}`;

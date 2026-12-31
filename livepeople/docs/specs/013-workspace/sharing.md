@@ -14,4 +14,6 @@ As in every app. A person in your own space is only yours. One in a team's space
 - Only an owner or editor sees the summary email's preview.
 - **Links need sign-in.** A person has no link that opens for anyone, and no Community post.
 - **Before sharing or moving to a team** the dialog says plainly that every record becomes visible, how many there are, and to
-  whom.
+  whom. The platform says it, so it is the same in every Explorer: the Share dialog above Create Pass, and a step before
+  a move or a drop onto a team (`packages/explorer/src/dialogs/shows-a-team.ts`).
+- The Share dialog's Require Sign In reads on and is held, and its words never mention embeds or guests: there are none.

@@ -44,6 +44,7 @@ export function SignInSection({
   busy,
   helpHref,
   lockedReason = null,
+  always = false,
   onSet,
 }: {
   signIn: ShareSignInRule;
@@ -53,6 +54,8 @@ export function SignInSection({
   helpHref?: ShareHelpHref;
   // Why it cannot be switched on now (a listed Community post); a rule already in force can still be turned off.
   lockedReason?: string | null;
+  // The app never opens an item to a guest (livepeople), whatever is saved: the first switch reads on and is held.
+  always?: boolean;
   // Resolves true once the index took it; false when it refused (the dialog has said so).
   onSet: (rule: ShareSignInRule) => Promise<boolean>;
 }) {
@@ -81,8 +84,9 @@ export function SignInSection({
     setEditing(true);
     focusField();
   };
+  const held = hasDomains || always;
   const toggleRequire = () => {
-    if (hasDomains) return;
+    if (held) return;
     void onSet({ requireAccount: !signIn.requireAccount, domains: [] });
   };
   const toggleDomains = () => {
@@ -116,7 +120,7 @@ export function SignInSection({
     >
       <div className="rounded-b-[inherit]">
         {/* Require Sign In: the Settings dialog's row, its switch covering the row. */}
-        <div className={`${ROW} ${lockRequire || hasDomains ? '' : ROW_HOVER}`}>
+        <div className={`${ROW} ${lockRequire || held ? '' : ROW_HOVER}`}>
           <span aria-hidden className={SETTING_ICON_TILE}>
             <UserIcon size={15} />
           </span>
@@ -132,17 +136,19 @@ export function SignInSection({
               </span>
             </div>
             <p id="share-sign-in-description" className={HINT}>
-              {hasDomains
-                ? 'On while email domains are set: only accounts can be at a domain.'
-                : 'Only people signed in to a liveworkspace account can open a pass. No guests.'}
+              {always
+                ? 'Always on for a person. Their file never opens to a guest.'
+                : hasDomains
+                  ? 'On while email domains are set: only accounts can be at a domain.'
+                  : 'Only people signed in to a liveworkspace account can open a pass. No guests.'}
             </p>
           </div>
           <Switch
             size="sm"
-            checked={signIn.requireAccount}
+            checked={always || signIn.requireAccount}
             labelledBy="share-sign-in-label"
             describedBy="share-sign-in-description"
-            disabled={lockRequire || hasDomains}
+            disabled={lockRequire || held}
             busy={busy}
             onChange={toggleRequire}
             coversRow

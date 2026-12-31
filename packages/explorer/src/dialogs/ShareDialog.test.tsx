@@ -82,6 +82,24 @@ const passwordSwitch = () =>
     return found;
   });
 
+describe('a person’s file', () => {
+  const priya = { id: 'p1', app: 'livepeople', kind: 'person', sharedVia: null } as const;
+
+  it('says what a pass opens before one is made, and never offers a guest a way in', async () => {
+    renderDialog({ item: { ...priya, title: 'Priya Nair', summary: { records: 46 } } });
+    expect(screen.getByText(/sees all 46 records about/)).toBeTruthy();
+    const signIn = await screen.findByRole('switch', { name: /^Require Sign In/ });
+    expect(signIn.getAttribute('aria-checked')).toBe('true');
+    expect(signIn).toHaveProperty('disabled', true);
+    expect(screen.queryByText(/embeds included/)).toBeNull();
+  });
+
+  it('says everything where the count isn’t known', () => {
+    renderDialog({ item: { ...priya, title: 'Priya Nair' } });
+    expect(screen.getByText(/sees everything about/)).toBeTruthy();
+  });
+});
+
 let writeText: ReturnType<typeof vi.fn>;
 beforeEach(() => {
   writeText = vi.fn(async () => {});
