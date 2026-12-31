@@ -190,6 +190,10 @@ not settled from the index (`POST /api/index/internal/item-moves`), asks where e
 at a time; a move that lands during one is picked up by it. The index calls again every 15 minutes and
 the daily run reads the same list, so a call that never came costs little.
 
+**How long.** Usually a few seconds. A document reports its pictures at most once a minute ([References](#references)),
+so one placed in the minute before the move may not be known yet: the index's next 15-minute call settles it, and until
+then the file keeps showing it from the gallery it left.
+
 **Safe to repeat and to stop halfway.** The order is always: store the copy, point the file at it, then let the old one
 go. A run cut short leaves at most a copy nothing uses yet, which the next run finds by its bytes and uses. The place in
 the list moves on only after a page is settled. A picture that keeps failing holds nothing else up: it is tried again for

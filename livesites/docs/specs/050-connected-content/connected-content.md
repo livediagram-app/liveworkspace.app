@@ -274,6 +274,10 @@ name.
     warning). The shape the article shows it in (a crop to its box) is kept. A zone holding anything but pictures
     (a chart, a drawing, shapes) is left out, as is a picture of no gallery.
   - A docs page's pictures are drawn the same way.
+  - **Read for the item it is from.** A publish and the site's drawing (`render.svg`, an assistant's picture of it)
+    name the article or knowledgebase when they read its picture, as the editor does, so a moved one still shows where
+    it holds its space's own copy ([media.md](../../../../liveworkspace/docs/specs/006-media/media.md#pictures-follow-their-file)).
+    Only an address the connected read itself gave names an item: one typed into the site is read for the site.
 - **The slug** is made from the title (`Spring Menu Notes` -> `spring-menu-notes`), unique among the section's
   posts (`-2`, `-3`); it changes when the title does.
 - **Date** is when the article was first made; **author** is its owner's name as the platform shows it;

@@ -3,15 +3,27 @@
 // address), sized from its header, and stored once per site at `sites/<siteId>/media/<sha>`. Remembered in
 // `publish_pictures`, so a publish after the first reads nothing again.
 
-import { imageDimensions, parsePictureAddress, sniffImageType } from '@liveworkspace/media';
+import {
+  imageDimensions,
+  parsePictureAddress,
+  sniffImageType,
+  type MediaClient,
+} from '@liveworkspace/media';
+import { readCappedBody } from '@liveworkspace/api-kit/request-body';
 import type { PublicFetchOptions } from '@liveworkspace/api-kit/public-fetch';
 import type { ImageAsset } from '@livesites/site-build';
-import { PICTURES_MAX } from './constants';
+import { PICTURE_MAX_BYTES, PICTURES_MAX } from './constants';
 import { fetchWebFile, keepSiteFile } from './site-files';
 
 export type PictureSource = {
-  /** A picture of the media service by id, with its owner as the service knows them; null when it isn't there. */
-  media: (imageId: string) => Promise<{ owner: string; bytes: Uint8Array } | null>;
+  /** A picture of the media service by id, with its owner as the service knows them; null when it isn't there.
+   *  `source`: the connected item it is read for, else it is the site's. */
+  media: (
+    imageId: string,
+    source?: string | null,
+  ) => Promise<{ owner: string; bytes: Uint8Array } | null>;
+  /** The addresses connected content gave this publish: each names the item it is from. */
+  connected?: ReadonlySet<string>;
   /** The media owners whose pictures this site may publish (its owner's). */
   owners: ReadonlySet<string>;
   /** Picture ids the site places (its reference index), which it may publish whoever uploaded them. */
@@ -19,6 +31,23 @@ export type PictureSource = {
   /** An https picture from elsewhere. */
   web: (url: string) => Promise<Uint8Array | null>;
 };
+
+/** The item a picture from connected content is read for: the one its address names (`?d=`), which may hold its
+ *  space's own copy (media.md "Pictures follow their file"). Null for any other address, which the site typed and so
+ *  never chooses the item: it is read for the site. */
+export const sourceOfPicture = (address: string, connected: ReadonlySet<string>): string | null =>
+  connected.has(address) ? (parsePictureAddress(address)?.itemId ?? null) : null;
+
+/** The media service's pictures for a publish of `siteId`, read by id and named for their source, else the site. */
+export const mediaPictures =
+  (media: MediaClient | null, siteId: string): PictureSource['media'] =>
+  async (id, source) => {
+    if (!media) return null;
+    const got = await media.bytes(id, source ?? siteId);
+    if (!got?.body) return null;
+    const bytes = await readCappedBody(got.body as ReadableStream<Uint8Array>, PICTURE_MAX_BYTES);
+    return bytes ? { owner: got.owner, bytes } : null;
+  };
 
 export type PicturesResult = { images: Record<string, ImageAsset>; failed: string[] };
 
@@ -80,7 +109,7 @@ export async function ensurePictures(
     let bytes: Uint8Array | null = null;
     const id = mediaIdOf(address, ownOrigins);
     if (id) {
-      const got = await source.media(id);
+      const got = await source.media(id, sourceOfPicture(address, source.connected ?? new Set()));
       // Only the site owner's pictures, or ones the site places: an address can't publish someone else's.
       if (got && (source.owners.has(got.owner) || source.placed.has(id))) bytes = got.bytes;
     } else if (/^https:\/\//i.test(address)) {
