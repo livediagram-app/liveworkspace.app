@@ -82,6 +82,9 @@ export type SpaceDashEvent = {
 /** The space's Trash, as its Trash tab lists it (Work Tracker 1687). */
 export type SpaceDashTrash = {
   count: SpaceDashCount;
+  /** How many go at the next clean-up (`isTrashExpired`), counted over the whole Trash, `more` past the most the index
+   *  walks (Work Tracker 2090). Absent from an older index. */
+  due?: SpaceDashCount;
   /** How many are leaving soon (the Trash's amber rule), and when the last of those is due (epoch ms). */
   soon: number;
   soonBy: number | null;

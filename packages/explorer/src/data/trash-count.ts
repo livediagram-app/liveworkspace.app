@@ -12,14 +12,21 @@ export type TrashKey = string;
 
 type Move = { by: number; at: number };
 type Known = { base: number | null; at: number; moves: Move[] };
-type Store = { spaces: Map<TrashKey, Known>; listeners: Set<() => void>; clock: number };
+/** A due item (one that goes at the next clean-up) taken out of a space's Trash on this page, and when. */
+type Taken = { key: TrashKey; app: string; at: number };
+type Store = {
+  spaces: Map<TrashKey, Known>;
+  listeners: Set<() => void>;
+  clock: number;
+  taken: Taken[];
+};
 
 const stores = new WeakMap<object, Store>();
 
 function storeOf(client: object): Store {
   let store = stores.get(client);
   if (!store) {
-    store = { spaces: new Map(), listeners: new Set(), clock: 0 };
+    store = { spaces: new Map(), listeners: new Set(), clock: 0, taken: [] };
     stores.set(client, store);
   }
   return store;
@@ -61,14 +68,25 @@ export function noteTrashCount(
 }
 
 /** The Explorer moved `by` items in (+) or out (-) of the space's Trash; answers a function that takes it back (the
- *  index refused). */
-export function moveTrashCount(client: object, key: TrashKey, by: number): () => void {
+ *  index refused). `due` names the app of one that was to go at the next clean-up, for `trashDueTaken`. */
+export function moveTrashCount(
+  client: object,
+  key: TrashKey,
+  by: number,
+  due?: { app: string },
+): () => void {
   const store = storeOf(client);
   const known = knownOf(store, key);
   const move: Move = { by, at: ++store.clock };
   known.moves = [...known.moves, move];
+  const taken: Taken | null = due && by < 0 ? { key, app: due.app, at: move.at } : null;
+  if (taken) store.taken.push(taken);
   changed(store);
   return () => {
+    if (taken && store.taken.includes(taken)) {
+      store.taken = store.taken.filter((t) => t !== taken);
+      changed(store);
+    }
     const now = store.spaces.get(key);
     if (!now || !now.moves.includes(move)) return;
     now.moves = now.moves.filter((m) => m !== move);
@@ -85,9 +103,27 @@ export function trashCountOf(client: object, key: TrashKey): number | null {
   return Math.max(0, known.base + moved);
 }
 
-/** The space's Trash count (trashCountOf), heard as it changes. `key` null: none (Offline keeps its own). */
-export function useTrashCount(client: object, key: TrashKey | null): number | null {
-  const subscribe = useCallback(
+/** How many due items this page has taken out of the space's Trash (of one app, when named) since `since` (trashStamp):
+ *  what a Dashboard answer asked for then still counts among those going at the next clean-up (Work Tracker 2090). */
+export function trashDueTaken(client: object, key: TrashKey, since: number, app?: string): number {
+  return storeOf(client).taken.filter(
+    (t) => t.key === key && t.at > since && (app === undefined || t.app === app),
+  ).length;
+}
+
+/** `trashDueTaken`, heard as it changes. */
+export function useTrashDueTaken(
+  client: object,
+  key: TrashKey,
+  since: number,
+  app?: string,
+): number {
+  const read = () => trashDueTaken(client, key, since, app);
+  return useSyncExternalStore(useTrashChanges(client), read, read);
+}
+
+function useTrashChanges(client: object) {
+  return useCallback(
     (onChange: () => void) => {
       const store = storeOf(client);
       store.listeners.add(onChange);
@@ -95,8 +131,12 @@ export function useTrashCount(client: object, key: TrashKey | null): number | nu
     },
     [client],
   );
+}
+
+/** The space's Trash count (trashCountOf), heard as it changes. `key` null: none (Offline keeps its own). */
+export function useTrashCount(client: object, key: TrashKey | null): number | null {
   const read = () => (key === null ? null : trashCountOf(client, key));
-  return useSyncExternalStore(subscribe, read, read);
+  return useSyncExternalStore(useTrashChanges(client), read, read);
 }
 
 /** Whose Trash an item goes to: its team's, else the person's own. */

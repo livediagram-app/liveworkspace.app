@@ -3,6 +3,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { isInMenuSurface } from '@liveworkspace/ui';
 import { commentFieldKey, keepRefusedComment } from '@liveworkspace/workbench/lib/refused-comments';
+import { CommentReactionsProvider } from '@liveworkspace/workbench/components/comments/CommentReactionsContext';
+import {
+  COMMENT_ROW,
+  COMMENT_ROW_ACTION,
+  COMMENT_ROW_CONTENT,
+} from '@liveworkspace/workbench/components/comments/comment-row-layout';
 import { CommentThreadPopover, commentPopoverBox } from './CommentThreadPopover';
 
 // The comment thread popover (docs/specs/007-editor/article-pages.md "Comments and actions"): the
@@ -254,6 +260,56 @@ describe('CommentThreadPopover placement', () => {
       expect(top + 200).toBeLessThanOrEqual(window.innerHeight);
     } finally {
       if (height) Object.defineProperty(HTMLElement.prototype, 'offsetHeight', height);
+    }
+  });
+});
+
+// docs/specs/012-collaboration/comment-reactions.md "On a touch screen": jsdom lays nothing out, so this holds what
+// the layout stands on: the text and the reactions are the row's content, and every button is in its actions.
+describe('CommentThreadPopover rows on a touch screen', () => {
+  it('keeps the buttons out of the text, a reply, an AI comment and a long address alike', () => {
+    addAnchor('a');
+    const base = { authorName: 'Ada Byron', authorColor: '#7c3aed', authorId: 'me', createdAt: 1 };
+    render(
+      <CommentReactionsProvider value={{ selfKey: 'k', canReact: true, toggle: noop }}>
+        <CommentThreadPopover
+          elementId="a"
+          thread={{
+            resolved: false,
+            comments: [
+              { ...base, id: '1', text: 'first' },
+              { ...base, id: '2', text: 'reply' },
+              { ...base, id: '3', text: 'from an assistant', ai: true, agent: 'Verifier Agent' },
+              { ...base, id: '4', text: `https://example.com/${'long'.repeat(40)}` },
+            ],
+          }}
+          onAddComment={noop}
+          onDeleteComment={noop}
+          onResolve={noop}
+          onUnresolve={noop}
+          onClose={noop}
+          selfId="me"
+        />
+      </CommentReactionsProvider>,
+    );
+    const rows = screen.getAllByRole('listitem');
+    expect(rows).toHaveLength(4);
+    for (const row of rows) {
+      const content = row.querySelector('[data-comment-content]')!;
+      const actions = row.querySelector('[data-comment-actions]')!;
+      expect(row.className).toContain(COMMENT_ROW);
+      expect(content.className).toBe(COMMENT_ROW_CONTENT);
+      expect(content.querySelector('p.whitespace-pre-wrap')).not.toBeNull();
+      expect(content.querySelector('button')).toBeNull();
+      const buttons = [...row.querySelectorAll('button')];
+      expect(buttons.map((b) => b.getAttribute('aria-label')?.toLowerCase())).toEqual([
+        'add reaction',
+        'delete comment',
+      ]);
+      for (const button of buttons) {
+        expect(actions.contains(button)).toBe(true);
+        expect(button.className).toContain(COMMENT_ROW_ACTION);
+      }
     }
   });
 });

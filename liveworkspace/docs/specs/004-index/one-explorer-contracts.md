@@ -347,6 +347,23 @@ owner keeps 30. With `PRO_ENABLED` off there are no tiers and every Trash keeps 
   `delete_<noun>` and the CLI's `rm` turn into the days they report.
 - **Offline (This Browser)** keeps its own Trash in the browser for 30 days, on every tier: nothing there knows a
   tier, and nothing in it is the index's to purge.
+- **Listed soonest gone first** (Thomas, 2026-12-30, Work Tracker 2089: "I'd like it ordered that way, so that the
+  things that are going to be trashed soonest are at the top"). `GET /trash` (and `view=trash`) answers a Trash by each
+  item's own purge date, the soonest first, never by when it went in: a space that went from Pro to Free holds 30 day
+  and 7 day items side by side. Items due at the same moment go by name (ignoring the case of A to Z, by the first
+  60 characters), then by id. The order is the index's, so it holds across every page. Every Trash follows it: each
+  space's, Offline's, the Dashboard's Trash card and each app's `GET /api/trash`. The index's Trash holds items only
+  (deleting a folder moves its items up a level), so a folder never stands in it.
+  - **By the date the item is shown with.** Where a space's tier now keeps longer than a stored date, the item is
+    ordered by the later date its row shows, on every page, whether or not that page has stored it yet.
+  - **The cursor** carries the last item's purge date, name and id. **An old cursor** (from a page read before this
+    order: the last change and the id) goes on in the order it began, the last changed first, page after page to its
+    end, so a tab opened before the deploy skips nothing, repeats nothing and never fails; its next first page is in the
+    new order. A Trash cursor on any other list is 400 `invalid_cursor`.
+  - A tier that changes between two pages can move items between them, as any change made while paging can; opening
+    the Trash again lists them all.
+- **"Goes at the next clean-up"** is one rule, `isTrashExpired` in `@liveworkspace/api-schema/trash`: the purge date has
+  come. The Trash's own "Removed at the next clean-up" and the Dashboard's count both ask it (Work Tracker 2090).
 
 - [x] TR1: with Pro on, an item deleted from a Free owner's space gets `purgeAt` = `trashedAt` + 7 days, and from a
       Pro space + 30 days; a team's item follows the team's tier, never the deleter's.
@@ -355,6 +372,8 @@ owner keeps 30. With `PRO_ENABLED` off there are no tiers and every Trash keeps 
 - [x] TR4: an owner who upgrades sees every item in their Trash at `trashedAt` + 30 days; after a downgrade those
       dates stay.
 - [x] TR5: a tier that cannot be learnt never shortens a date and never lets the daily sweep purge before 30 days.
+- [x] TR6: a Trash of more than one page lists every item once, by its own purge date, ties by name.
+- [x] TR7: a cursor from before that order pages on in the last changed order to its end.
 
 **Purging.** A permanent delete, the daily sweep of items whose purge date has passed, or closing an account
 (below) removes the index rows and asks the app to drop the content (`DELETE <app>/api/internal/items/:id`,
@@ -584,15 +603,19 @@ trash, links}`.
     `SPACE_DASH_ACTIVITY_ITEMS` (16) items changed last, at most `SPACE_DASH_EVENTS_PER_ITEM` (3) each through
     `events_item`, of the types every member may read (`SPACE_ACTIVITY_TYPES`: never a visitor's open or copy, which
     are the owner's History alone, nor a team's account events). `editor` is `{id, name, agent?}` as Live Now's.
-  - `trash` (Work Tracker 1687): `{count, soon, soonBy, nextAt, items}` over the space's Trash as `GET /trash` lists
+  - `trash` (Work Tracker 1687): `{count, due, soon, soonBy, nextAt, items}` over the space's Trash as `GET /trash` lists
     it (the space's own scope and its Archive's), each item due at its stored purge date
-    (`PURGE_DUE_SQL`, trash-retention.ts: `COALESCE(purge_at, trashed_at + 30 days)`). `count` as the counts above
+    (`PURGE_DUE_SQL`, trash-retention.ts: `COALESCE(purge_at, trashed_at + 30 days)`), or at the later one its space's tier
+    now keeps, as the Trash shows it (read here, stored only by the Trash's list and the sweep). `count` as the counts above
     (through `items_trash`, up to the cap); `items`: up to `SPACE_DASH_TRASH_MAX` (4) full `Item`s, the soonest due
-    first; `nextAt`: the soonest due date, or null; `soon`: how many are leaving soon (in the last quarter of their
+    first, in the Trash's own order; `nextAt`: the soonest due date, or null; `due` (Work Tracker 2090): `{count, more}`, how
+    many go at the next clean-up (`isTrashExpired`), counted over the whole Trash rather than `items`, `more` when the
+    Trash holds more than the walk below reads; an index older than it sends none, and the Explorer then says only
+    what `items` proves; `soon`: how many are leaving soon (in the last quarter of their
     stay, at most seven days, `trashLeavingSoon` in `@liveworkspace/api-schema/trash`, the Trash's own amber rule) and
     `soonBy` the date the last of those is due (null when none). The due order and `soon` walk at most
     `SPACE_DASH_TRASH_SCAN` (2,000) of each of its scopes' trashed items, the least recently changed first (`items_trash`), so
-    a vast Trash costs the same; within one space every item keeps to one tier, so those are the soonest due.
+    a vast Trash costs the same, and read one more to know whether there are more.
   - `links` (Work Tracker 1687): `{files, edit, participate, view, public, items}`, the live share links (never an
     expired one) of the space's live items, walking at most `SPACE_DASH_LINK_SCAN` (5,000) of its last changed items
     through `items_live` and `share_links_item`. Each item counts once, by its most open link: `public` when any is a

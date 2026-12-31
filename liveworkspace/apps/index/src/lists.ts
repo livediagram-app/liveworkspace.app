@@ -17,7 +17,7 @@ import {
   type MineCount,
 } from '@liveworkspace/index-client';
 import { archivesOf, personalScope, scopesOf, teamScope, withArchives, type Person } from './auth';
-import { encodeCursor, type Cursor } from './codec';
+import { encodeCursor, type Cursor, type TrashCursor } from './codec';
 import type { Env } from './env';
 import {
   buildLayoutQuery,
@@ -30,6 +30,13 @@ import {
 import { itemMarksOf, type ItemMarks } from './item-marks';
 import { decorate, ITEM_COLUMNS, LIVE_LINK, type ItemRow } from './rows';
 import { holdsWord } from './title-match';
+import {
+  buildShortStayQuery,
+  buildTrashQuery,
+  longerStays,
+  type ShortStay,
+  type TrashStays,
+} from './trash-list';
 
 // The Explorer's filters (its lens), checked by the route. Values of one combine with or.
 export type ListFilters = {
@@ -58,7 +65,10 @@ export type ListSpec = ListFilters & {
   // Only these scopes (the `team` filter), or every scope the person has.
   scopes?: string[];
   limit: number;
-  cursor?: Cursor;
+  // The Trash's own (`name` in it), or in the Trash one from before its order, which pages on in the last changed one.
+  cursor?: Cursor | TrashCursor;
+  // The Trash only: the scopes whose tier now keeps longer than a stored date (trash-list.ts).
+  stays?: TrashStays;
   // Recent's first page only: also this many Most Used items, from the same request (Home's Most Used and Recent).
   used?: number;
   // A first page only: also how many live items are in every space the person is in (My Work and each of their
@@ -236,7 +246,35 @@ function scopeIndex(
   return app ? 'items_live_app' : 'items_live';
 }
 
+/** Whether a list is the Trash in the order it goes: every Trash but one paging on from an old cursor. */
+const inPurgeOrder = (spec: ListSpec) =>
+  spec.view === 'trash' && (!spec.cursor || 'name' in spec.cursor);
+
+/** The scopes a Trash reads: those asked, with the person's Archived beside their own. */
+const trashScopes = (person: Person, spec: ListSpec) =>
+  withArchived(person, spec.scopes ?? scopesOf(person));
+
+function buildTrashListQuery(person: Person, spec: ListSpec): BuiltQuery {
+  const { cursor, ...whole } = spec;
+  const where: string[] = [];
+  const args: unknown[] = [];
+  if (spec.folder) {
+    where.push(spec.deep ? `i.folder_id ${SUBTREE}` : 'i.folder_id = ?');
+    args.push(spec.folder);
+  }
+  const tail = tailClauses(person, whole, '', '');
+  return buildTrashQuery({
+    scopes: trashScopes(person, spec),
+    stays: spec.stays,
+    where: [...where, ...tail.where],
+    args: [...args, ...tail.args],
+    cursor: cursor && 'name' in cursor ? cursor : undefined,
+    limit: spec.limit + 1,
+  });
+}
+
 export function buildListQuery(person: Person, spec: ListSpec, now = Date.now()): BuiltQuery {
+  if (inPurgeOrder(spec)) return buildTrashListQuery(person, spec);
   const allScopes = JSON.stringify(scopesOf(person));
   const scopes = spec.scopes ? JSON.stringify(spec.scopes) : allScopes;
   const scopeList = spec.scopes ?? scopesOf(person);
@@ -271,7 +309,7 @@ export function buildListQuery(person: Person, spec: ListSpec, now = Date.now())
         from = `items i INDEXED BY ${scopeIndex(spec.view, spec.app)}`;
         where.push(`i.scope ${IN_JSON}`);
         // The Trash holds the person's archived items too; My Work and the teams never do (their scopes).
-        args.push(spec.view === 'trash' ? JSON.stringify(withArchived(person, scopeList)) : scopes);
+        args.push(spec.view === 'trash' ? JSON.stringify(trashScopes(person, spec)) : scopes);
       }
       where.push(spec.view === 'trash' ? 'i.trashed_at IS NOT NULL' : 'i.trashed_at IS NULL');
       if (spec.view === 'unsorted') where.push('i.folder_id IS NULL');
@@ -435,9 +473,26 @@ export async function listItems(env: Env, person: Person, spec: ListSpec): Promi
     const counts = buildListCountsQuery(person, spec, now);
     for (const q of [counts.total, counts.apps]) statements.push(db.prepare(q.sql).bind(...q.args));
   }
+  // The Trash: whether any stored date could be later by its space's tier now, which its order must follow.
+  const staysAt = statements.length;
+  const byPurgeDate = inPurgeOrder(spec);
+  if (byPurgeDate) {
+    const short = buildShortStayQuery(trashScopes(person, spec));
+    statements.push(db.prepare(short.sql).bind(...short.args));
+  }
   const answers = await db.batch(statements);
+  if (byPurgeDate) {
+    const stays = await longerStays(env, (answers[staysAt] as D1Result<ShortStay>).results);
+    if (stays) {
+      const later = buildListQuery(person, { ...spec, stays }, now);
+      answers[0] = await db
+        .prepare(later.sql)
+        .bind(...later.args)
+        .all();
+    }
+  }
   const [listed, usedRows] = [answers[0], withUsed ? answers[1] : undefined] as [
-    D1Result<ItemRow & { sort_at: number }>,
+    D1Result<ItemRow & { sort_at: number; sort_name?: string }>,
     (
       | D1Result<ItemRow & { use_days: number; use_opens: number; use_history: string | null }>
       | undefined
@@ -477,7 +532,14 @@ export async function listItems(env: Env, person: Person, spec: ListSpec): Promi
   const items = page.flatMap((r) => byId.get(r.id) ?? []);
   const out: ListAnswer = {
     items,
-    nextCursor: more && last ? encodeCursor({ at: last.sort_at, id: last.id }) : null,
+    nextCursor:
+      more && last
+        ? encodeCursor({
+            at: last.sort_at,
+            id: last.id,
+            ...(last.sort_name === undefined ? {} : { name: last.sort_name }),
+          })
+        : null,
   };
   if (withUsed) {
     out.mostUsed = usedList.flatMap((r) => {

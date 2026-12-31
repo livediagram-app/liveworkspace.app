@@ -206,7 +206,11 @@ describe('the Trash stat’s line (Work Tracker 1687)', () => {
     expect(trashLine(due, null, T, 30)).toEqual({ words: '2 go at the next clean-up', soon: true });
     expect(
       trashLine(
-        trash({ nextAt: T - 1, items: [{ trashedAt: T - 30 * D, purgeAt: T - 1 }] }),
+        trash({
+          count: { count: 1, more: false },
+          nextAt: T - 1,
+          items: [{ trashedAt: T - 30 * D, purgeAt: T - 1 }],
+        }),
         null,
         T,
         30,
@@ -219,6 +223,71 @@ describe('the Trash stat’s line (Work Tracker 1687)', () => {
     expect(trashLine(trash(), null, T, 30)).toEqual({
       words: `Next goes on ${DAY_MONTH.format(T + 5 * D)}`,
       soon: false,
+    });
+  });
+
+  // Work Tracker 2090: the index's own count, never how many of the card's four are due.
+  describe('how many go at the next clean-up', () => {
+    const four = Array.from({ length: 4 }, () => ({ trashedAt: T - 8 * D, purgeAt: T - D }));
+    const of = (over: Parameters<typeof trash>[0], count: number | null = null, taken = 0) =>
+      trashLine(
+        trash({ count: { count: 101, more: false }, nextAt: T - D, items: four, ...over }),
+        count,
+        T,
+        7,
+        taken,
+      );
+
+    it('says what the index counted', () => {
+      expect(of({ due: { count: 20, more: false } })).toEqual({
+        words: '20 go at the next clean-up',
+        soon: true,
+      });
+    });
+
+    it('says "or more" past the most the index counts', () => {
+      expect(of({ due: { count: 2000, more: true } }).words).toBe(
+        `${(2000).toLocaleString()} or more go at the next clean-up`,
+      );
+      expect(
+        of({ due: { count: 0, more: true }, nextAt: T + D, items: [], soon: 5, soonBy: T + D })
+          .words,
+      ).toBe(`5 or more leaving by ${DAY_MONTH.format(T + D)}`);
+    });
+
+    it('drops with what this page restored or deleted, to the next date once none is left', () => {
+      expect(of({ due: { count: 20, more: false } }, 99, 2).words).toBe(
+        '18 go at the next clean-up',
+      );
+      expect(of({ due: { count: 2, more: false } }, 100, 1).words).toBe(
+        '1 goes at the next clean-up',
+      );
+      const later = [{ trashedAt: T - D, purgeAt: T + 6 * D }];
+      expect(of({ due: { count: 2, more: false }, items: later, soon: 2 }, 99, 2)).toEqual({
+        words: `Next goes on ${DAY_MONTH.format(T + 6 * D)}`,
+        soon: false,
+      });
+      // The next one not known until the read made after it lands: how long the Trash keeps things.
+      expect(of({ due: { count: 4, more: false }, items: [] }, 97, 4).words).toBe(
+        'Kept for 7 days',
+      );
+    });
+
+    it('says only what the card proves from an index that sends no count', () => {
+      expect(of({}).words).toBe('4 or more go at the next clean-up');
+      // One restored here: the other three are due, and more may be.
+      expect(of({ items: four.slice(1) }, 100).words).toBe('3 or more go at the next clean-up');
+      // All of the Trash is on the card, or one on it is not due: the count is exact.
+      expect(of({ count: { count: 4, more: false } }).words).toBe('4 go at the next clean-up');
+      expect(of({ items: [four[0]!, { trashedAt: T, purgeAt: T + 7 * D }] }).words).toBe(
+        '1 goes at the next clean-up',
+      );
+    });
+
+    it('counts from the card when its dates came after the index counted none', () => {
+      expect(of({ due: { count: 0, more: false } }).words).toBe(
+        '4 or more go at the next clean-up',
+      );
     });
   });
 });

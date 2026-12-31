@@ -284,7 +284,9 @@ describe('GET /space-dash: the Trash (Work Tracker 1687)', () => {
     // Free: 7 days, due in 2.
     trashAt(made[1]!.id, now - 5 * DAY, now + 2 * DAY);
     const live = await makeItem(ada.auth, { title: 'Live' });
-    const got = await read(ada.auth);
+    // With Pro on and no tier to learn, so each stored date stands (Pro off keeps everything 30 days).
+    const env = { ...h.db.env, PRO_ENABLED: 'true' };
+    const got = await body<SpaceDash>(await call('/space-dash', { auth: ada.auth, env }));
     expect(got.items.count).toBe(1);
     expect(got.recent.map((r) => r.item.title)).toEqual([live.title]);
     expect(got.trash!.count).toEqual({ count: 5, more: false });
@@ -320,6 +322,7 @@ describe('GET /space-dash: the Trash (Work Tracker 1687)', () => {
     const got = await read(ada.auth);
     expect(got.trash).toEqual({
       count: { count: 0, more: false },
+      due: { count: 0, more: false },
       soon: 0,
       soonBy: null,
       nextAt: null,

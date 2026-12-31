@@ -6,6 +6,7 @@
 // A date is only ever moved later. Tiers are read once a space (`trashDaysForHeads`, on the subscription client's
 // minute cache), never once an item, and a tier that cannot be learnt never deletes sooner.
 
+import type { Env } from './env';
 import { myWorkOwner } from './my-work';
 import { TRASH_DAYS_MAX, TRASH_RETENTION_MS } from '@liveworkspace/api-schema/trash';
 import { DAY_MS } from '@liveworkspace/api-schema/within-reach';
@@ -16,7 +17,6 @@ import {
   trashKeyOf,
   type TrashDays,
 } from '@liveworkspace/subscription';
-import type { Env } from './env';
 
 /** Who an item's space belongs to, as its row names it. */
 export type TrashHead = { owner_id: string; team_id: string | null };
@@ -37,6 +37,27 @@ export function trashDaysOfHeads(
 
 const daysOf = (days: Map<string, TrashDays>, row: TrashHead): TrashDays =>
   days.get(trashKeyOf(headOf(row))) ?? 'unknown';
+
+/** What each scope's owner's tier keeps, in ms, by scope (`t:<team>`; `p:<person>` and `a:<person>`, both that
+ *  person's; `a:` before a space's, that space's): one read a space, none for a tier that cannot be learnt. */
+export async function trashDaysOfScopes(
+  env: Env,
+  scopes: readonly string[],
+): Promise<Map<string, number>> {
+  const heads = scopes.map((scope): TrashHead => {
+    // An Archive's is its space's (auth.ts `archiveScopeOf`), or, with no space in it, its owner's.
+    const space = scope.replace(/^a:(?=[pt]:)/, '');
+    const id = space.slice(2);
+    return space.startsWith('t:') ? { owner_id: '', team_id: id } : { owner_id: id, team_id: null };
+  });
+  const days = await trashDaysOfHeads(env, heads);
+  return new Map(
+    scopes.flatMap((scope, i) => {
+      const d = daysOf(days, heads[i]!);
+      return d === 'unknown' ? [] : [[scope, d * DAY_MS] as const];
+    }),
+  );
+}
 
 /** The days one item going into the Trash gets: its space's, or the longest while its tier is not known. */
 export async function trashDaysFor(env: Env, row: TrashHead): Promise<number> {

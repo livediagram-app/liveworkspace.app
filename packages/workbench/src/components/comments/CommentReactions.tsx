@@ -27,6 +27,7 @@ import {
   type ReactionGroup,
   type CommentReactionId,
 } from '@liveworkspace/model-core/comment-reactions';
+import { COMMENT_ROW_ACTION } from './comment-row-layout';
 
 export type ReactionDensity = 'compact' | 'comfortable';
 
@@ -63,7 +64,7 @@ export function AddReactionButton({
         aria-label="Add Reaction"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className={`flex ${box} shrink-0 cursor-pointer items-center justify-center self-start rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white [@media(hover:none)]:opacity-100 ${
+        className={`${COMMENT_ROW_ACTION} flex ${box} shrink-0 cursor-pointer items-center justify-center self-start rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white [@media(hover:none)]:opacity-100 ${
           open
             ? 'bg-slate-100 text-slate-900 opacity-100 dark:bg-slate-800 dark:text-white'
             : 'opacity-0'
@@ -106,7 +107,9 @@ export function CommentReactions({
   };
   return (
     <div
-      className={`flex flex-wrap items-center gap-1 ${density === 'comfortable' ? 'mt-1.5' : 'mt-1'}`}
+      // On a touch screen the 8px above, and the 16px between wrapped lines, hold the chips' 44px tap areas clear of
+      // the text and of each other; the tray reads this box's width.
+      className={`flex flex-wrap items-center gap-1 pointer-coarse:@container pointer-coarse:mt-2 pointer-coarse:gap-y-4 ${density === 'comfortable' ? 'mt-1.5' : 'mt-1'}`}
       data-comment-reactions=""
     >
       {groups.map((group) => (
@@ -171,7 +174,7 @@ function ReactionChip({
         aria-pressed={canReact ? group.mine : undefined}
         aria-disabled={canReact ? undefined : true}
         onClick={canReact ? onPress : undefined}
-        className={`inline-flex select-none items-center gap-1 rounded-full border font-medium tabular-nums transition active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 [-webkit-touch-callout:none] ${
+        className={`pointer-coarse:relative touch-target-y inline-flex select-none items-center gap-1 rounded-full border font-medium tabular-nums transition active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 [-webkit-touch-callout:none] pointer-coarse:h-7 pointer-coarse:min-w-11 pointer-coarse:justify-center ${
           comfortable ? 'h-7 px-2.5 text-[12px]' : 'h-6 px-2 text-[11px]'
         } ${tone} ${press}`}
       >
@@ -195,7 +198,8 @@ function ReactionChip({
 
 // The tray: the six, in a pill that opens in place in the reactions row. Yours are marked; a pick toggles and
 // closes. Arrow keys move along it, Escape closes it and hands focus back to the trigger, and a press anywhere else
-// closes it.
+// closes it. On a touch screen it is the row's full width and each of the six is 44px tall: one line of six where they
+// are 44px wide too (264px, and 6px of edge), else two lines of three.
 function ReactionPicker({
   reactions,
   selfKey,
@@ -250,7 +254,7 @@ function ReactionPicker({
       role="group"
       aria-label="Reactions"
       onKeyDown={onKeyDown}
-      className="inline-flex origin-left animate-reaction-tray items-center gap-0.5 rounded-full border border-slate-200 bg-white p-0.5 shadow-md shadow-slate-900/10 motion-reduce:animate-none dark:border-slate-700 dark:bg-slate-800 dark:shadow-slate-950/40"
+      className="inline-flex origin-left animate-reaction-tray items-center gap-0.5 rounded-full border border-slate-200 bg-white p-0.5 pointer-coarse:grid pointer-coarse:w-full pointer-coarse:grid-cols-3 pointer-coarse:gap-0 pointer-coarse:rounded-3xl pointer-coarse:@min-[270px]:grid-cols-6 shadow-md shadow-slate-900/10 motion-reduce:animate-none dark:border-slate-700 dark:bg-slate-800 dark:shadow-slate-950/40"
     >
       {COMMENT_REACTIONS.map((def) => {
         const mine = hasReacted(reactions, def.id, selfKey);
@@ -261,7 +265,7 @@ function ReactionPicker({
               aria-label={def.name}
               aria-pressed={mine}
               onClick={() => onPick(def.id)}
-              className={`flex cursor-pointer items-center justify-center rounded-full leading-none transition hover:scale-125 hover:bg-slate-100 focus-visible:scale-125 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:focus-visible:scale-100 dark:hover:bg-slate-700 ${
+              className={`flex cursor-pointer items-center justify-center rounded-full leading-none pointer-coarse:h-11 pointer-coarse:w-full transition hover:scale-125 hover:bg-slate-100 focus-visible:scale-125 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:focus-visible:scale-100 dark:hover:bg-slate-700 ${
                 comfortable ? 'h-8 w-8 text-[18px]' : 'h-7 w-7 text-[16px]'
               } ${mine ? 'bg-brand-50 ring-1 ring-brand-300 dark:bg-brand-500/20 dark:ring-brand-400/50' : ''}`}
             >

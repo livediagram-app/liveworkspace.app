@@ -6,12 +6,13 @@
 // the days it has left (amber near its end), Restore, and Delete Forever. In Card view each is the file card, greyed,
 // saying when it goes, with Restore, its menu holding Delete Forever (one-explorer.md "The file card: a dog-ear sheet"). How long is its space's owner's tier's
 // (Work Tracker 1582): 7 days on Free, with the quiet Pro line under the band, 30 on Pro. The list is the Trash view's own paged
-// list, so nothing more is fetched. Offline's Trash lists what this browser keeps in the app's Trash.
+// list, in the index's order (what goes soonest first, Work Tracker 2089), so nothing more is fetched. Offline's Trash lists what this browser keeps in the app's Trash.
 
 import { memo, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { rowKeys, useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
 import { firstControl, useFocusHandOver } from '../ui/useFocusHandOver';
 import type { ShownItem } from '../data/overlay';
+import { compareTrashDue } from '@liveworkspace/api-schema/trash';
 import { Button, Tooltip } from '@liveworkspace/ui';
 import { ConfirmDialog } from './lazy-dialogs';
 import { DAY_MONTH } from '@liveworkspace/ui/date-format';
@@ -366,7 +367,11 @@ export function OfflineTrashPane() {
   const { words } = useExplorer();
   const { thisBrowser } = useHostExtras();
   const [now] = useState(() => Date.now());
-  const trashed = useMemo(() => thisBrowser?.items.filter(localTrashed) ?? [], [thisBrowser]);
+  // In the order they go, as the index lists an account's (one-explorer.md "The Trash").
+  const trashed = useMemo(
+    () => thisBrowser?.items.filter(localTrashed).sort(compareTrashDue) ?? [],
+    [thisBrowser],
+  );
   return (
     <div data-explorer-view="trash" data-space="offline">
       {/* Offline's Trash tab: the space's page around it names Offline (one-explorer.md "A space's tabs"). */}

@@ -1540,7 +1540,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'trash',
     tag: 'Trash',
     summary:
-      'The designs the caller may restore: their personal Trash and every joined team Trash, newest first.',
+      'The designs the caller may restore: their personal Trash and every joined team Trash, the soonest to be removed for good first.',
     auth: 'guest-or-account',
     tokenUsable: true,
     responseSchema: listOf('trash', 'TrashedDesign'),

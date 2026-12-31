@@ -1036,7 +1036,7 @@ what differs), and the frost's budget.
   does. Dragged onto a folder, its place in the grid holds as an empty dashed slot saying "<title> was here" while
   the folder answers ("Move into <name>"). Under reduced motion nothing moves.
 - **In the Trash.** The sheet and its preview are greyed, the line says "Deletes in 12 days" ("Deletes today" on its
-  last day), and Restore sits at the end of the coin row; its menu holds Delete Forever. A space's Trash keeps its own
+  last day, "Removed at the next clean-up" once its date has come), and Restore sits at the end of the coin row; its menu holds Delete Forever. A space's Trash keeps its own
   page (the band, the space's header, Empty Trash) and offers Card and List (Details reads as List there): in Card
   view its items are these cards; in List view each row has the greyed dog-ear thumbnail, the same "Deletes in 12
   days" with its meter (amber near the end), when it was deleted, Restore and Delete Forever.
@@ -1461,8 +1461,11 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
   repeated the Image Storage card, so the Trash took its place). Trash counts what the space's Trash holds and says
   when the next go, by the real rule (each item's own purge date, its space's owner's tier: 7 days on Free, 30 on
   Pro, [The Trash](#the-trash)): "3 leaving by 14 Dec" in amber while any are leaving soon (in the last quarter of
-  their stay, at most a week, as the Trash's meters turn amber; the date the last of those goes), "1 goes at the
-  next clean-up" when the first is due today, else "Next goes on 2 Jan", and, empty, "Kept for 30 days" (7 on Free).
+  their stay, at most a week, as the Trash's meters turn amber; the date the last of those goes), "20 go at the
+  next clean-up" when any are due, as many as the Trash marks "Removed at the next clean-up", counted by the index over
+  the whole Trash (Work Tracker 2090; "2,000 or more go at the next clean-up" past the most it counts, and "4 or more"
+  from an index too old to count them, when the four on the card are all due and the Trash holds others), moving at
+  once with a Restore or Delete Forever, else "Next goes on 2 Jan", and, empty, "Kept for 30 days" (7 on Free).
   A count stops at 999 and reads "999+". Numbers are tabular. Each card is
   a link to its tab: Files to Files, Changed This Week to Files narrowed to Edited in the past 7 days
   (`edited:7d`), People to People, Trash to the Trash while it holds something (an empty Trash's tab is hidden, so its
@@ -1715,6 +1718,11 @@ redrawn):
   alone. Offline's Trash lists what the app's own Trash holds in this browser; each opens in its app, which restores
   or deletes it. Deleting an item anywhere puts it in its own space's Trash, and restoring it puts it back where it
   was, as before.
+- **In the order they go** (Work Tracker 2089): the item deleted for good soonest is at the top and the last at the
+  bottom, by each item's own date, ties by name, across the whole list however many pages it has
+  ([one-explorer-contracts.md](one-explorer-contracts.md) "How long the Trash keeps an item"), in List and Card view and
+  in Offline's Trash. Restoring or deleting one takes out its row alone: the rest keep their order and the page its
+  scroll position.
 - **Rows**: the item's picture (dimmed until the row is pointed at; the item glyph without one), the app's mark under
   All, the name, "Deleted 3 Oct" (or why an empty one was tidied away) and **a meter of the days it has left**, a
   short bar with its words ("24 days left", "Removed at the next clean-up"), counted to the item's own `purgeAt` and

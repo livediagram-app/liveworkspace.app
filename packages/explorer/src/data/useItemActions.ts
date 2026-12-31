@@ -12,7 +12,7 @@ import { failureText } from './errors';
 import type { ToastApi } from '../ui/Toasts';
 import type { OrganiseTelemetry } from '../types';
 import { isolated, quoted } from '../quoted';
-import { daysUntilPurge, trashDaysWords } from '@liveworkspace/api-schema/trash';
+import { daysUntilPurge, isTrashExpired, trashDaysWords } from '@liveworkspace/api-schema/trash';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
 import { moveTrashCount, noteTrashCount, trashKeyOfItem } from './trash-count';
 import { moveArchiveCount } from './archive-count';
@@ -103,7 +103,12 @@ export function createItemActions({
     trash = 0,
     files = 0,
   ): Promise<boolean> {
-    const unmove = trash ? moveTrashCount(client, trashKeyOfItem(item), trash) : null;
+    // One that was to go at the next clean-up leaves the Dashboard's count of those too.
+    const due =
+      item.trashedAt !== null && isTrashExpired(item.trashedAt, Date.now(), item.purgeAt)
+        ? { app: item.app }
+        : undefined;
+    const unmove = trash ? moveTrashCount(client, trashKeyOfItem(item), trash, due) : null;
     // And its Files count the other way (space.ts `moveFilesCount`), so the Files tab's number never goes stale.
     const unfile = moveFilesCount(client, item, files);
     // And its Archive's, for an archived one that goes to the Trash, comes back from it, or leaves for good.
