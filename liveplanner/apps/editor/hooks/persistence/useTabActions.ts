@@ -17,6 +17,7 @@
 
 import { defaultTabName, isDefaultTabName } from '@liveplanner/project';
 import { boardsRenamedWithTab, planTitledWithTab, sheetIdsOn } from '@/lib/tab-named-plan';
+import { withoutRounds } from '@liveplanner/forms';
 import { withFormHeading } from '@/lib/form-tab';
 import type { ImportedPlanItems } from '@/lib/import-tab';
 import type { PlanTabImportResult } from '@/hooks/plan/usePlanTabImport';
@@ -236,7 +237,11 @@ export function useTabActions(deps: TabActionsDeps) {
     // the copy's are titled as the copy is, so neither takes the original's name back later.
     const copy: Tab = {
       // A copied Form tab is never published (its link lives on the server) and is headed as the copy is named.
-      ...withFormHeading(reminted, name),
+      // It starts in no rounds: they are the original's, with its responses.
+      ...withFormHeading(
+        reminted.form ? { ...reminted, form: withoutRounds(reminted.form) } : reminted,
+        name,
+      ),
       elements: planTitledWithTab(reminted, name) ?? reminted.elements,
       id: crypto.randomUUID(),
       name,

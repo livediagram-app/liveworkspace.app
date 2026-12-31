@@ -49,7 +49,10 @@ export async function writeResponseRow(
   input: {
     projectId: string;
     sheet: FormSheetDestination;
-    form: Pick<FormDefinition, 'sections' | 'sheet'>;
+    form: Pick<FormDefinition, 'sections' | 'sheet' | 'rounds'>;
+    // The form in its round as the plan holds it now, read again at each try, so the round is the one the row lands
+    // in (forms.md "Which round a response is in"); absent for a preview nothing counts.
+    formNow?: (() => Promise<Pick<FormDefinition, 'sections' | 'sheet' | 'rounds'>>) | undefined;
     answers: ReadonlyMap<string, AnswerValue>;
     number: number | null;
     preview: boolean;
@@ -75,9 +78,10 @@ export async function writeResponseRow(
       head.layout.rows.slice(0, HEADER_SCAN_ROWS),
     );
     // Only the last row holding a value places the response (responseRowWrite), unless it is a table's total.
+    const form = input.formNow ? await input.formNow() : input.form;
     const usedRows = await lastUsedSheetRow(env, projectId, sheet.sheetId, head.layout.rows);
     const write = responseRowWrite({
-      form: input.form,
+      form,
       answers: input.answers,
       number: input.number,
       preview: input.preview,
@@ -87,10 +91,10 @@ export async function writeResponseRow(
       usedRows,
       table: await tableOf(env, projectId, sheet.sheetId, {
         rows: head.layout.rows,
-        head: headerRowIndex(input.form, head.layout.rows, rowTexts),
+        head: headerRowIndex(form, head.layout.rows, rowTexts),
         last: [...usedRows][0],
       }),
-      columns: sheet.columns,
+      columns: form.sheet?.columns,
     });
     const res = await storeSheetWrite(
       ctx,

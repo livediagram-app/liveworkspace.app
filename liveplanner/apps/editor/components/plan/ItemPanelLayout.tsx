@@ -162,7 +162,17 @@ export function ItemDetailsRow({
 // flex column; docs/specs/026-plan/plan-board.md "Look", items.md "Created and Last Edited"), each row left out when
 // the card holds no one for it, never a guess. A GitHub-triggered rule's stamp (`via: 'github'`) names GitHub and the
 // rule with GitHub's mark, read from the card itself, so never the bolt first (automations.md "On cards").
-export function ItemMeta({ item, now }: { item: Item; now: number }) {
+// `round`: the survey round a form's response is in, on a form run in rounds (docs/specs/030-forms/forms.md "Which round
+// a response is in").
+export function ItemMeta({
+  item,
+  now,
+  round,
+}: {
+  item: Item;
+  now: number;
+  round?: string | undefined;
+}) {
   const response = readFromForm(item.fields[FROM_FORM_FIELD]);
   const fromEmail = readFromEmail(item.fields[FROM_EMAIL_FIELD]);
   const sentFrom = readSentFrom(item.fields[SENT_FROM_FIELD]);
@@ -212,6 +222,7 @@ export function ItemMeta({ item, now }: { item: Item; now: number }) {
             when={made !== undefined ? stampDayLabel(made) : ''}
           >
             Form response <span className={META_NAME}>#{response.number}</span>
+            {round ? <> · {round}</> : null}
           </MetaRow>
         ) : null}
         {fromEmail ? (

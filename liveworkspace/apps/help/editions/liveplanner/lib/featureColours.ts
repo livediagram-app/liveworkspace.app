@@ -44,6 +44,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'plan-tour': '#0284c7',
   dashboards: '#0ea5e9',
   forms: '#7c3aed',
+  'form-rounds': '#0d9488',
   sheets: '#16a34a',
   'sheet-functions': '#059669',
   'diagram-links': '#0284c7',

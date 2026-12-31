@@ -111,6 +111,9 @@ liveplanner form get "Summer Party"                         # its questions, whe
 liveplanner form change "Summer Party" changes.json         # up to 50 changes, all or nothing
 liveplanner form share "Summer Party" publish               # or close, or delete_link
 liveplanner form try "Summer Party" answers.json            # one test response, as the builder's Preview sends
+liveplanner form results "Team Pulse"                       # the answers summed up, and what changed since the last round
+liveplanner form results "Team Pulse" --round all           # every round together, or one by its number or name
+liveplanner form round "Team Pulse" start --name March      # run the survey again at the same link (rename: --round 1 --name February)
 ```
 
 A test response makes a card (or sheet row) titled **Preview:**, so you can see each answer land where you expect, then delete it.

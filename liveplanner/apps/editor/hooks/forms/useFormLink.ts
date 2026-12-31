@@ -23,7 +23,7 @@ const FORM_LINK_POLL_MS = 30_000;
 export const PUBLISH_SAVE_WAIT_MS = 5_000;
 const PUBLISH_SAVE_POLL_MS = 100;
 
-async function untilSaved(): Promise<void> {
+export async function untilSaved(): Promise<void> {
   const deadline = Date.now() + PUBLISH_SAVE_WAIT_MS;
   while (hasUnsavedWork() && Date.now() < deadline) {
     await new Promise((r) => setTimeout(r, PUBLISH_SAVE_POLL_MS));

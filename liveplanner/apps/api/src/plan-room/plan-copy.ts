@@ -3,6 +3,7 @@
 import { tabFolderColourOf } from '@liveworkspace/api-schema/tab-folder-colour';
 import { itemIdsShownOnTab, readItemTypeCatalogue, typesOf } from '@liveplanner/items';
 import type { TabItemElement } from '@liveplanner/items';
+import { withoutRounds } from '@liveplanner/forms';
 import { remapTabLinks, type Element } from '@liveplanner/project';
 import {
   copyDataWithoutPeople,
@@ -178,7 +179,7 @@ export async function exportPlanCopy(
   // Every fresh tab id minted up front, so a tab or element link on one tab can be re-pointed at its sibling's copy.
   const tabIdMap = new Map(rows.map((row) => [row.id, crypto.randomUUID()]));
   const tabs = rows.map((row) => {
-    const remapped = remapTabDataLinks(row.data, tabIdMap);
+    const remapped = withoutRoundsData(remapTabDataLinks(row.data, tabIdMap));
     return {
       id: tabIdMap.get(row.id)!,
       name: row.name,
@@ -284,6 +285,19 @@ async function copiedItemIds(
     }
   });
   return [...itemIdsShownOnTab(elements, await listItems(env, planId))];
+}
+
+// A copied form starts in no rounds, as it starts with no link and no responses of its own (docs/specs/030-forms/forms.md
+// "What else meets rounds"). Only data that names rounds is parsed.
+export function withoutRoundsData(data: string): string {
+  if (!data.includes('"rounds"') && !data.includes('"reworded"')) return data;
+  try {
+    const parsed = JSON.parse(data) as { form?: unknown };
+    if (!parsed.form || typeof parsed.form !== 'object') return data;
+    return JSON.stringify({ ...parsed, form: withoutRounds(parsed.form) });
+  } catch {
+    return data;
+  }
 }
 
 // Re-point the tab / element links inside one tab's stored `data` JSON at the copy's tab ids. The data is only

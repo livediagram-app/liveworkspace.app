@@ -619,6 +619,11 @@ built with the editor's own edits (`@liveplanner/forms`) and started as Start Pl
   first (a wrong one refused with why, nothing sent), then the "Preview: ..." card or row a response makes: through
   `.../form-preview` for a published or sheet form (a published form counts it), else the card through the items
   route. Answers what it made, where, and its number.
+- **`read_form_results`** (read): the form's Summary ([Agents](../030-forms/forms.md#agents)): each question's figures, for
+  the current [round](../030-forms/forms.md#survey-rounds), one named by number or name, or `all`, with its change since the
+  round before in the Summary's own words. Reads the plan's cards (`GET .../items`) or the form's sheet (`GET .../sheets`).
+- **`change_form_rounds`** (write): `start` a new round or `rename` one, through `.../form-rounds`; an Editor's. Answers
+  the rounds as `read_form_results` lists them.
 - `read_project` lists a Form tab as `kind=form` with a line naming `read_form`; its `image` draws the form as
   `read_form` does.
 
@@ -717,11 +722,11 @@ which is how the gap was found.
 Three behaviours cover the tools, and each is a preset in
 `apps/mcp/src/tool-annotations.ts`:
 
-| Behaviour       | `readOnlyHint` | `destructiveHint` | Tools                                                                                                                                                                                                      |
-| --------------- | -------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **read**        | `true`         | (not applicable)  | `find_projects`, `read_project`, `list_templates`, `list_trash`, `list_items`, `list_threads`, `list_rules`, `list_sheets`, `read_sheet`, `read_form`                                                      |
-| **write**       | `false`        | `false`           | `create_project`, `add_tab`, `style_project`, `change_tabs`, `rename_project`, `restore_project`, `unarchive_project`, `add_board`, `import_board`, `add_sheet`, `add_form`, `try_form`, `upload_image`    |
-| **destructive** | `false`        | `true`            | `update_project`, `delete_project`, `archive_project`, `change_items`, `change_threads`, `change_rules`, `change_card_types`, `change_sheet`, `change_form`, `share_project`, `change_board`, `share_form` |
+| Behaviour       | `readOnlyHint` | `destructiveHint` | Tools                                                                                                                                                                                                                         |
+| --------------- | -------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **read**        | `true`         | (not applicable)  | `find_projects`, `read_project`, `list_templates`, `list_trash`, `list_items`, `list_threads`, `list_rules`, `list_sheets`, `read_sheet`, `read_form`, `read_form_results`                                                    |
+| **write**       | `false`        | `false`           | `create_project`, `add_tab`, `style_project`, `change_tabs`, `rename_project`, `restore_project`, `unarchive_project`, `add_board`, `import_board`, `add_sheet`, `add_form`, `try_form`, `change_form_rounds`, `upload_image` |
+| **destructive** | `false`        | `true`            | `update_project`, `delete_project`, `archive_project`, `change_items`, `change_threads`, `change_rules`, `change_card_types`, `change_sheet`, `change_form`, `share_project`, `change_board`, `share_form`                    |
 
 The split mirrors §4.11's read-only-token boundary exactly (what a
 `read_only = 1` token can still reach is what `read` annotates), so the hint a
@@ -919,7 +924,7 @@ as they can be without saying less.
   still matches) and none we know shows one to a model, so the nested detail was bytes every session paid for and
   nobody read: a form's whole question format, about 6.7 KB, was listed again under each of four tools.
 - **A byte budget.** `apps/mcp/src/tool-list-budget.test.ts` lists the tools through a real MCP client, compacts the
-  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (218,000; 216,000 until a board's Rows layout, Work Tracker 2014; 215,000 until a Dashboard's `fields`, Work Tracker 1995); a tool that grows past it fails CI,
+  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (223,000; 218,000 until survey rounds, Work Tracker 2065; 216,000 until a board's Rows layout, Work Tracker 2014; 215,000 until a Dashboard's `fields`, Work Tracker 1995); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose. Measured on the compacted answer, in characters of its JSON: 250,833 before
   the element format moved and output schemas went shallow (2026-11-21), 202,468 after.
 - **A tab by its name.** Where a tool reads a tab (`read_project`, `update_project`, the tools that load a tab the same way,

@@ -30,6 +30,8 @@ project.
 | **response**        | One submitted set of answers; it is made into one card                                        | submission, entry, reply      |
 | **response number** | The form's own running count, 1, 2, 3, never reused (`Bug Report #14`)                        | key (that is the card's)      |
 | **response count**  | How many of the form's responses the plan still holds (its cards and rows not deleted)        | total, tally                  |
+| **round**           | One run of a form asked again: the responses that came between its start and the next one's   | wave, cycle, edition          |
+| **current round**   | The form's last round, the one a response sent now joins                                      | active round, live round      |
 
 A Form tab is a tab **Kind** ([Domain language](../003-system-architecture/domain-language.md)), as a Board tab is:
 it is what the tab is and it brings its own behaviour. It is always in Plan mode.
@@ -1082,7 +1084,8 @@ On submit the api, in one write:
 4. makes **one card** in the destination: the card type, the status (a new card is never refused a status its type
    leaves out), at the bottom of that column; its Title, Description and custom fields from the mappings; its
    creator the form itself (`createdBy`: the name "<Form> form", the form's colour), so its panel says "Created by
-   Bug Report form"; and `fromForm` (`<form tab id>:<response number>`), a plain field no card face draws;
+   Bug Report form"; and `fromForm` (`<form tab id>:<response number>`), a plain field no card face draws, with `formRound` once the
+   form [has rounds](#survey-rounds);
 5. relays the new card to the project's room, so everyone with the board open sees it arrive.
 
 - The card's panel says so at the foot of Details, under Created by: "Form response #14, 15 Oct 2026, 14:02".
@@ -1330,6 +1333,115 @@ Dashboard.
 - Loaded only when first opened (its own chunk), and worked out in the browser from what the project already holds:
   no request of its own for a board form.
 
+## Survey rounds
+
+A form asked again and again (a monthly team pulse) runs in **rounds**: the same questions at the same form link, each
+round's responses kept apart, so the Summary can say whether things are getting better or worse (Work Tracker 2065). An
+Editor starts each round by hand. A form is not in rounds until someone starts one, and until then nothing about it
+changes: it stores nothing about rounds, its sheet has no Round column and its Summary reads as it always has, with
+**Start New Round** beside Open for an Editor.
+
+### Starting and naming a round
+
+- **Start New Round**, in the Summary's head, an Editor's, once the form has a form link (closed or paused too, so its
+  questions can be put right first). It asks first, as it cannot be undone: "Start a New Round?", "New responses join this
+  round from now on. The form link and its questions stay the same, and the 14 responses in Round 1 stay as they are.
+  A round can't be taken back once it starts.", a **Round Name** box holding the name it would take ("Round 2"), **Start
+  Round** and **Cancel**. When the current round has no responses it says so ("Round 2 has no responses yet."), and still
+  lets the Editor go on.
+- The first start makes **two** rounds: everything so far is **Round 1**, and the new one is **Round 2**.
+- **A name** is 1 to 60 characters, "Round <number>" until changed, and no two rounds of a form share one (case aside:
+  "This form already has a round called March."). **Rename Round**, a pencil beside the picker for an Editor, changes
+  the picked round's name; the first round's too. A form holds at most 120 rounds (ten years of monthly ones); past them
+  Start New Round is refused with "This form has as many rounds as it can hold."
+- **Its dates**: when it started and when the next one did ("1 Dec 2026 to 4 Jan 2027"; "Since 4 Jan 2027" for the
+  current round). The first round started when the form's link was made; with no telling, "Until 1 Dec 2026".
+- An Editor on a [link to one tab](../013-workspace/tab-scoped-share-links.md) can neither start nor rename one: the link
+  does not reach the responses, so it has no Summary either.
+- Two Editors who press Start Round at once start one round: a start names the round it follows, and the second is told
+  "Someone else has just started a round." and shown it.
+- The form link, its code, whether it is open, the response number, the Response Limit (counted over every round) and the
+  month's count are untouched. A respondent is never told of rounds.
+
+### Which round a response is in
+
+- **The server decides**, never the browser: as it stores a response it reads the form as the plan holds it then, and
+  the response joins that form's current round. A person who opened the form in one round and sends it in the next is in
+  the next, in one round only. A response sent again joins no second round: it is the one already taken. A counted Preview
+  is in the current round as any response is.
+- **It is kept with the response**: a board form's card carries its round's number in `formRound`, a plain field no
+  card face draws, beside `fromForm`; a sheet form's row has it in a **Round** column. A number and not the name, so
+  renaming a round rewrites no card and no row.
+- **None is Round 1.** Responses from before the form had rounds carry nothing and are never rewritten.
+- **On a card**: the foot of Details reads "Form response #14 · March", by the round's name, on a form that has rounds.
+- **In a sheet**: starting a round gives the sheet its Round column, after its last header (bold), always a column of its
+  own: one a person already called Round is left alone. Earlier rows keep it empty. A cell someone changes moves its row,
+  as any cell changes what the Summary reads: a round's number or its name reads as that round, an empty cell as
+  Round 1, and anything else as no round, counted under All Rounds alone and said so ("2 responses name no round, so
+  they are only in All Rounds."). A Round column someone deletes takes what it said with it: its rows read as Round 1, and
+  the next response makes the column again.
+- Editing a response's card, moving it to another board or column, or changing its card type never changes its round. A
+  copy of the card is no response and has none. A deleted response leaves its round's numbers, and comes back to them
+  when it is restored from the Trash.
+
+### What a round asked
+
+Answers can only be compared when the same thing was asked. The form keeps what each past round asked, so this can always
+be told later.
+
+- **A changed question** is one whose type, wording or answers on offer are not what they were: its prompt, its options
+  (one added, removed or renamed, or Other; their order alone is no change), a Rating's scale, the words at the ends of
+  a scale or beside a Checkbox, a Number's bounds and Whole Numbers Only, or how many picks a Multiple Choice takes. Its
+  help text, placeholder, look, place in the form, Required and where its answer goes are no change.
+- **When it was changed is told apart**: a question reworded after a round's answers came in and before the next round
+  starts was asked the old way in that round. One changed part way, with answers on both sides, was asked two ways, and
+  that round compares with neither the round before nor the one after for it.
+- **A question compares** when both rounds asked it, the same way throughout. Otherwise it reads **Can't Be Compared**
+  and why: "New in March.", "Changed since February.", or "Changed while a round was running."
+- An earlier round is read **as it asked**: its own wording and options, and questions since deleted after the ones the
+  form still has. A question the round never asked is not shown in it.
+
+### The Summary in rounds
+
+- **The head** holds the **Round** picker: every round, newest first, each with its dates and "Current" on the last, then
+  **All Rounds**. The picked one reads shorter, so dates and counts never cut it off: its name alone (and "Current"), or
+  "All Rounds". It opens on the current round. Under it, the round's dates and how many responses it has, and what it is
+  compared with ("Compared with February"). **Rename Round** and **Start New Round** are an Editor's.
+- **Each question's change since the round before**, on a line under its figures: an arrow and the change in words, then
+  how many answered in each round, always, so a small round never passes for a big one:
+  - **NPS**: "Up 15, from 20 to 35". **Rating** and **Number**: the average's ("Down 0.4, from 4.2 to 3.8").
+  - **Agree or Disagree**: the share who agree or strongly agree. **Checkbox**: the share who ticked it. In points: "Agree or
+    Strongly Agree: up 12 points, from 48% to 60%".
+  - **Single Choice** and **Multiple Choice**: the option that moved most, in the same words, and each option's own change
+    beside its share ("+12 pts", "−3 pts", "0 pts"). An Agree or Disagree's and a Checkbox's rows have theirs too.
+  - **Every other type** has no figure to compare, so it says how many answered: "4 more answers, from 27 to 31".
+  - No change reads "No change", with the figure. A change is worked out from the figures as shown, so it always agrees
+    with them.
+  - "12 answers in February, 14 in March." Under 10 in either adds "With so few, one answer can move this a lot."
+  - Nobody having answered it in one of them: "Nobody answered this in February, so there is nothing to compare."
+- **Colour only repeats the words**: green for up and red for down on an NPS and a Rating, where up is better; every
+  other change in ink, as more of an answer is neither good nor bad by itself.
+- **The first round** has nothing before it and shows no changes.
+- **All Rounds** sums every response together, each read as its own round asked it, with no changes. A question asked
+  differently in some round says "Asked differently in some rounds, so its answers aren't all to the same question."; the
+  answers of a round that asked it as another type are left out of it.
+- **An empty round** says "No Responses in March Yet" with the picker still there, never the form's own empty state.
+- **How it is read**: one pass over the responses sorts them by round, and only the picked round and the one before are
+  read answer by answer.
+
+### What else meets rounds
+
+| What                                                                    | With rounds                                                                                                                                                                                                                                                                       |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Undo and Redo**                                                       | Starting and renaming a round are no undo step, undoing any other edit to the form keeps its rounds, and an edit made before a round started or was renamed can still be undone.                                                                                                  |
+| **Restoring a snapshot**                                                | The form's rounds go back with its responses: both are the plan's as it was then.                                                                                                                                                                                                 |
+| **An older tab, CLI or script**                                         | It may not know of rounds, and what it saves cannot drop them: the server keeps a form's rounds through every save, and only starting or renaming one changes them.                                                                                                               |
+| **Duplicating the form or the plan, a Community copy, a file imported** | The copy starts with no rounds, as it starts unpublished with no link. A copied sheet keeps its old Round column as plain cells, read by nothing.                                                                                                                                 |
+| **Templates**                                                           | A form made from one has no rounds.                                                                                                                                                                                                                                               |
+| **Export**                                                              | A plan's file carries the form's rounds and each response's, for restoring it. A sheet's CSV has its Round column. A board's CSV has no Round, as it has no response number.                                                                                                      |
+| **Search and filters**                                                  | Unchanged: a round is no card field, so a board cannot filter by it. A sheet can, by its Round column.                                                                                                                                                                            |
+| **Offline**                                                             | A plan kept only in this browser has no form link, so it cannot start a round; one taken offline keeps the rounds it had, and still has them once synced. With the connection lost, Start Round says "That didn’t work. Check your connection and try again." and starts nothing. |
+
 ## Who may do what
 
 | Action                                                   | Editor                                 | Participant | Viewer |
@@ -1342,6 +1454,8 @@ Dashboard.
 | See the response count, which opens the destination      | ✓                                      | ✓           | ✓      |
 | Open the Summary (not through a link to one Form tab)    | ✓                                      | ✓           | ✓      |
 | See Not Taking Responses, which opens its fix            | ✓                                      |             |        |
+| Start a round, rename one (API, MCP and CLI too)         | ✓                                      |             |        |
+| Pick a round in the Summary, and see what changed        | ✓                                      | ✓           | ✓      |
 | Sync a project kept Offline from Share Form              | ✓                                      |             |        |
 | More Ways to Share: QR code, embed code, pre-filled link | ✓                                      |             |        |
 | Fill in the form through its link                        | anyone with the link, signed in or not |             |        |
@@ -1412,7 +1526,7 @@ never the respondent's or a collaborator's.
 
 ## Agents
 
-An agent builds, reads, tries and publishes a form as an Editor does, through five MCP tools
+An agent builds, reads, tries and publishes a form as an Editor does, and runs it in rounds, through seven MCP tools
 ([MCP server](../015-api/mcp-server.md) §4.9e) and the CLI's `form` commands, one engine for both
 (`packages/agent-verbs/src/forms/`). A form's responses stay what they are everywhere: cards (`list_items`,
 `change_items`, `fromForm` among their fields) or rows (`read_sheet`). `read_project` shows a Form tab as `kind=form`
@@ -1516,6 +1630,16 @@ showIf? }` (`showIf: null` is Always), `delete_section` (its questions join the 
   form whose responses go nowhere, or an unpublished one whose board is gone, is refused
   (`form_destination_missing`). It answers what it made (a card or a row), where (the board and column, or the
   sheet), the response number or none, the card's title, and the card's id when it made the card itself.
+- **`read_form_results`** (read): the [Summary](#the-summary) for an agent. `round` is a round's number or name, `current`
+  (the default) or `all`. It answers the form's **rounds** (number, name, `startedAt`, `endedAt`, how many responses, which
+  is current), the **round** read and the one it is **comparedWith**, and each **question** with how many answered, its
+  figures (an NPS's score and groups, an average, each option's count and share, the newest text answers) and, with a round before,
+  its **change**: the Summary's own words (`text`), `from`, `to` and `by`, both rounds' answers, and `comparable: false`
+  with why where it cannot be compared. A form in no rounds answers its one pile, with an empty `rounds`. Anyone who may
+  read the plan may call it.
+- **`change_form_rounds`** (write): `start` (with `name`, else "Round <number>") or `rename` (`round`, `name`), an
+  Editor's. A start is refused with no form link (`form_not_published`). It answers the rounds as `read_form_results` lists
+  them.
 - **A live form is locked for agents too**: while it takes responses, `change_form` refuses every change but
   `settings`, saying to close it with `share_form` first (its link stays); the api refuses a changeset that changes
   anything else about it (`form_locked`), whoever sends it.
@@ -1530,8 +1654,8 @@ showIf? }` (`showIf: null` is Always), `delete_section` (its questions join the 
   makes a Board or Sheet tab (`replace` of elements with `kind`), its sheet made under the id the form names. Every
   check is made before anything is written, so a refusal leaves the project as it was.
 - **The CLI**: `form get`, `form add` (`--starter`, or `--from` a JSON file of `add_form` input), `form change` (a
-  JSON file of changes, or stdin), `form share` (`publish`, `close`, `delete_link`) and `form try` (a JSON file of
-  answers, or stdin).
+  JSON file of changes, or stdin), `form share` (`publish`, `close`, `delete_link`), `form try` (a JSON file of
+  answers, or stdin), `form results` (`--round`) and `form round` (`start` or `rename`, with `--name` and `--round`).
 - An empty list of changes is a read: nothing is written.
 
 ## Telemetry
@@ -1551,6 +1675,8 @@ showIf? }` (`showIf: null` is Always), `delete_section` (its questions join the 
 | Form     | Toggled  | `Open` / `Closed`                                                        | Accepting Responses flipped (before the change lands) |
 | Form     | Opened   | `NotTaking` + the reason (`NotTakingSwitchedOff`, ...)                   | Not Taking Responses pressed                          |
 | Form     | Opened   | `Summary`                                                                | The Summary opened from the status bar                |
+| Form     | Started  | `Round`                                                                  | Start Round                                           |
+| Form     | Renamed  | `Round`                                                                  | Rename Round saved                                    |
 | Form     | Moved    | `SyncedToShare`                                                          | Sync Project pressed in Share Form                    |
 | Form     | Sent     | `Response` / `Dropped` (hidden field)                                    | The api accepts or drops a response (server-side)     |
 | Form     | Sent     | `Preview`                                                                | An Editor's Preview makes its card                    |
@@ -1565,8 +1691,10 @@ Every chart is on the public dashboard's **Forms** stack.
 
 - Signing in to respond, one response per person, editing a response after submitting.
 - File uploads, logic that skips sections by an answer, quizzes and scores.
-- Charts of answers over time, filtering the Summary, or exporting it (a Dashboard over the board, or the sheet,
-  covers them).
+- Charts of answers over time, filtering the Summary by anything but its [round](#survey-rounds), or exporting it (a
+  Dashboard over the board, or the sheet, covers them).
+- Starting rounds on a schedule, telling respondents a round has started, following one respondent from round to round,
+  comparing any two rounds (each is compared with the one before it), and deleting or joining rounds.
 - Importing questions from another form (a list of wordings can be pasted in).
 - Pictures on a form's questions (a choice with pictures): content blocks and the cover hold them for now.
 - Respondents uploading pictures or files (an abuse door; see the field kinds left out under

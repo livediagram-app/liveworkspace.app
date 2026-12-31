@@ -4183,6 +4183,66 @@
     "annotations": { "readOnlyHint": false, "destructiveHint": false, "openWorldHint": false }
   },
   {
+    "name": "read_form_results",
+    "title": "Read a form’s results",
+    "description": "Read a form’s responses summed up question by question, as its Summary shows them: an NPS score, averages, each option’s count and share, the newest words. On a form run in survey rounds it reads the current round (or the one named, or all together) and says what changed since the round before, with how many answered each time. A question that is new or was reworded cannot be compared, and says so.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "description": "The plan (from find_projects)." },
+        "tab": {
+          "description": "The Form tab, by id or name. Absent: the plan’s first Form tab.",
+          "type": "string"
+        },
+        "round": {
+          "description": "Which round to read: its number or its name, \"current\" (the default), or \"all\" for every response together.",
+          "anyOf": [
+            { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+            { "type": "string" }
+          ]
+        }
+      },
+      "required": ["projectId"],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": { "readOnlyHint": true, "openWorldHint": false }
+  },
+  {
+    "name": "change_form_rounds",
+    "title": "Start or rename a survey round",
+    "description": "Run a published form again as a repeat survey: start a new round (the form link and questions stay the same, earlier responses stay in their round, and it cannot be taken back, so start one only when asked), or rename a round. Answers the rounds.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "description": "The plan (from find_projects)." },
+        "tab": {
+          "description": "The Form tab, by id or name. Absent: the plan’s first Form tab.",
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "enum": ["start", "rename"],
+          "description": "start: a new round; responses from now on join it, and it cannot be taken back. rename: a round’s new name."
+        },
+        "name": {
+          "description": "The round’s name; \"Round <number>\" when a start leaves it out. Rename needs it.",
+          "type": "string",
+          "maxLength": 60
+        },
+        "round": {
+          "description": "rename: the round, by number or name.",
+          "anyOf": [
+            { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+            { "type": "string" }
+          ]
+        }
+      },
+      "required": ["projectId", "action"],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": { "readOnlyHint": false, "destructiveHint": false, "openWorldHint": false }
+  },
+  {
     "name": "find_projects",
     "title": "Find plans",
     "description": "Search the user’s plans by name — their personal library AND the shared libraries of every team they belong to. Returns a compact list (id, name, updated time, which library it lives in, and a link to open it). Lightweight and image-free so you can scan many results, then read_project the one you want.",

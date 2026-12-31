@@ -14,8 +14,12 @@ import {
   addFormOutput,
   addFormShape,
   changeFormOutput,
+  changeFormRoundsOutput,
+  changeFormRoundsShape,
   changeFormShape,
   readFormOutput,
+  readFormResultsOutput,
+  readFormResultsShape,
   readFormShape,
   shareFormOutput,
   shareFormShape,
@@ -544,6 +548,29 @@ export const mcpTryForm = mcpTool('try_form', {
   outputSchema: tryFormOutput,
 });
 
+export const mcpReadFormResults = mcpTool('read_form_results', {
+  behaviour: 'read',
+  title: 'Read a form’s results',
+  description:
+    'Read a form’s responses summed up question by question, as its Summary shows them: an NPS score, averages, ' +
+    'each option’s count and share, the newest words. On a form run in survey rounds it reads the current round (or ' +
+    'the one named, or all together) and says what changed since the round before, with how many answered each time. ' +
+    'A question that is new or was reworded cannot be compared, and says so.',
+  inputSchema: readFormResultsShape,
+  outputSchema: readFormResultsOutput,
+});
+
+export const mcpChangeFormRounds = mcpTool('change_form_rounds', {
+  behaviour: 'write',
+  title: 'Start or rename a survey round',
+  description:
+    'Run a published form again as a repeat survey: start a new round (the form link and questions stay the same, ' +
+    'earlier responses stay in their round, and it cannot be taken back, so start one only when asked), or rename a ' +
+    'round. Answers the rounds.',
+  inputSchema: changeFormRoundsShape,
+  outputSchema: changeFormRoundsOutput,
+});
+
 // Every tool, in the order the server registers them.
 export const MCP_TOOL_VERBS: readonly McpToolVerb[] = [
   mcpListItems,
@@ -566,6 +593,8 @@ export const MCP_TOOL_VERBS: readonly McpToolVerb[] = [
   mcpChangeForm,
   mcpShareForm,
   mcpTryForm,
+  mcpReadFormResults,
+  mcpChangeFormRounds,
   mcpFindProjects,
   mcpReadProject,
   mcpListTemplates,

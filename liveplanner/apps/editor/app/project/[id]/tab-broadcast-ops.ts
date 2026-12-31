@@ -7,6 +7,7 @@ import {
   planBoardPatch,
   type Tab,
 } from '@liveplanner/project';
+import { takeRounds } from '@liveplanner/forms';
 import type { RoomOp } from '@liveplanner/api-schema';
 
 // Turn the before/after of an autosaved tab into the realtime ops to
@@ -220,5 +221,7 @@ export function mergeRemoteTab(
     folderColor: local.folderColor,
     ...(vote !== undefined ? { vote } : {}),
     ...(keepLayout ? { dashboard: local.dashboard } : {}),
+    // A form never goes back to fewer rounds (docs/specs/030-forms/forms.md "What else meets rounds").
+    ...(incoming.form ? { form: takeRounds(local.form, incoming.form) } : {}),
   };
 }

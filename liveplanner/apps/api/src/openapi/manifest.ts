@@ -1943,6 +1943,32 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
   },
   {
     method: 'POST',
+    path: '/projects/{id}/tabs/{tabId}/form-rounds',
+    segment: 'projects',
+    tag: 'Plans',
+    summary:
+      'Start a new survey round on the published form: responses sent from now on join it, at the same link. `after` is the round you see as current (1 when the form has never been run in rounds), so two starts at once make one. Edit access to the whole plan. 409 form_not_published, 409 round_changed (with the current `round`), 409 round_name_taken, 409 rounds_full, 409 tab_locked.',
+    auth: 'guest-or-clerk',
+    tokenUsable: true,
+    requestSchema: ref('FormRoundStart'),
+    responseSchema: ref('FormRoundResponse'),
+    statuses: [201, 400, 403, 404, 409, 413],
+  },
+  {
+    method: 'PUT',
+    path: '/projects/{id}/tabs/{tabId}/form-rounds',
+    segment: 'projects',
+    tag: 'Plans',
+    summary:
+      'Rename one of the form’s survey rounds, by its number. Edit access to the whole plan. 404 round_not_found, 409 round_name_taken.',
+    auth: 'guest-or-clerk',
+    tokenUsable: true,
+    requestSchema: ref('FormRoundRename'),
+    responseSchema: ref('FormRoundResponse'),
+    statuses: [200, 400, 403, 404, 409],
+  },
+  {
+    method: 'POST',
     path: '/projects/{id}/tabs/{tabId}/form-preview',
     segment: 'projects',
     tag: 'Plans',
