@@ -39,7 +39,7 @@ CREATE TABLE own_space_job (
   person_id   TEXT    NOT NULL PRIMARY KEY,
   action      TEXT    NOT NULL DEFAULT 'convert' CHECK (action IN ('convert', 'dry_run', 'put_back')),
   state       TEXT    NOT NULL DEFAULT 'queued'
-                CHECK (state IN ('queued', 'waiting', 'converting', 'done', 'counted', 'put_back', 'failed')),
+                CHECK (state IN ('queued', 'waiting', 'converting', 'done', 'counted', 'put_back', 'failed', 'cleared')),
   queued_at   INTEGER NOT NULL,
   -- When its space was made, which the wait for older tokens runs from.
   made_at     INTEGER,

@@ -9,7 +9,7 @@
 //   node scripts/own-spaces.ts convert <id>... | convert --next 100 [--guests]
 //   node scripts/own-spaces.ts show <id>
 //   node scripts/own-spaces.ts put-back <id>...
-//   node scripts/own-spaces.ts clear        # forget what was asked for and hasn't started moving
+//   node scripts/own-spaces.ts clear        # take back what was asked for and hasn't started moving
 //   node scripts/own-spaces.ts retry        # try again what gave up
 //
 // Which database is always named: --local, --staging or --production.
@@ -17,6 +17,7 @@
 import { spawnSync } from 'node:child_process';
 import {
   type Action,
+  askedFor,
   askNextSql,
   askSql,
   CLEAR_SQL,
@@ -53,7 +54,7 @@ function ask(sql: string): Record<string, unknown>[] {
       '--command',
       sql.replace(/\s+/g, ' ').trim(),
     ],
-    { encoding: 'utf8', stdio: ['inherit', 'pipe', 'inherit'] },
+    { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['inherit', 'pipe', 'inherit'] },
   );
   if (run.error) throw run.error;
   if (run.status !== 0) stop(run.stdout);
@@ -63,12 +64,12 @@ function ask(sql: string): Record<string, unknown>[] {
 
 function asks(action: Action): void {
   const now = Date.now();
-  ask(
-    nextAt < 0
-      ? askSql(rest, action, now)
-      : askNextSql(Number(args[nextAt + 1]), flags.has('--guests'), action, now),
+  const next = Number(args[nextAt + 1]);
+  const asked = ask(
+    nextAt < 0 ? askSql(rest, action, now) : askNextSql(next, flags.has('--guests'), action, now),
   );
-  console.log('Asked for. The cron takes it up within 15 minutes while the job is on.');
+  console.log(askedFor(asked, nextAt < 0 ? rest : next));
+  console.log('The cron takes it up within 15 minutes while the job is on.');
   console.table(ask(STATUS_SQL.job));
 }
 
@@ -85,14 +86,17 @@ const COMMANDS: Record<string, () => void> = {
   convert: () => asks('convert'),
   'put-back': () => asks('put_back'),
   show() {
-    for (const row of ask(showSql(rest[0] ?? ''))) console.log(JSON.stringify(row, null, 2));
+    const rows = ask(showSql(rest[0] ?? ''));
+    if (rows.length === 0) console.log('Nothing was asked for that account.');
+    for (const row of rows) console.log(JSON.stringify(row, null, 2));
   },
   clear() {
-    ask(CLEAR_SQL);
+    const cleared = CLEAR_SQL.flatMap((sql) => ask(sql));
+    console.log(`Took back ${cleared.length}.`);
     console.table(ask(STATUS_SQL.job));
   },
   retry() {
-    ask(RETRY_SQL);
+    console.log(`Trying ${ask(RETRY_SQL).length} again.`);
     console.table(ask(STATUS_SQL.job));
   },
 };

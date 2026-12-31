@@ -2,6 +2,8 @@
 // starting and stopping need no deploy, no route and no new key (own-space-runbook.md). Built here to be tested against
 // the real tables.
 
+import { MAX_TRIES } from './job-row.ts';
+
 const PERSON = /^(user|guest)_[A-Za-z0-9_-]{1,120}$/;
 const SWITCHES = ['signups', 'guests', 'job'] as const;
 export type Switch = (typeof SWITCHES)[number];
@@ -25,15 +27,23 @@ export function switchSql(name: string, on: boolean, now: number): string {
 
 export type Action = 'convert' | 'dry_run' | 'put_back';
 
-/** Asks for these accounts by id. One part way through is left to finish. */
+/** Asks for these accounts by id, and answers those it did. One part way through is left to finish; once its tries are used
+ *  up nothing is running it, and it may be put back. */
 export const askSql = (ids: readonly string[], action: Action, now: number): string =>
   `INSERT INTO own_space_job (person_id, action, queued_at)
    SELECT column1, '${action}', ${now} FROM (VALUES ${people(ids)}) WHERE true
    ON CONFLICT (person_id) DO UPDATE SET action = excluded.action, state = 'queued', queued_at = excluded.queued_at,
      finished_at = NULL, tries = 0, error = NULL
-   WHERE own_space_job.state <> 'converting'`;
+   WHERE own_space_job.state <> 'converting' OR (excluded.action = 'put_back' AND own_space_job.tries >= ${MAX_TRIES})
+   RETURNING person_id`;
 
-/** Asks for the next `count` accounts (or guests) that have nothing asked for them yet, the oldest first. */
+// Someone's space was made for the job and nothing is under way to move what is theirs into it: taken back while it
+// waited (`cleared`), only counted since, or with no row left to say.
+const STRANDED = `o.ready_at IS NULL AND NOT EXISTS (SELECT 1 FROM own_space_job s WHERE s.person_id = o.person_id
+    AND s.state NOT IN ('cleared', 'counted'))`;
+
+/** Asks for the next `count` accounts (or guests) that have nothing asked for them yet, the oldest first, and answers
+ *  them. One whose space was made and then left waiting is among them; one put back is asked for only by its id. */
 export function askNextSql(count: number, guests: boolean, action: Action, now: number): string {
   if (!Number.isInteger(count) || count < 1 || count > BATCH_MAX)
     throw new Error(`A batch is 1 to ${BATCH_MAX}.`);
@@ -42,19 +52,50 @@ export function askNextSql(count: number, guests: boolean, action: Action, now: 
     : `SELECT id, createdAt AS at FROM "user" WHERE email NOT LIKE '%.invalid'`;
   return `INSERT INTO own_space_job (person_id, action, queued_at)
     SELECT id, '${action}', ${now} FROM (${from}) p
-    WHERE NOT EXISTS (SELECT 1 FROM own_space o WHERE o.person_id = p.id)
-      AND NOT EXISTS (SELECT 1 FROM own_space_job j WHERE j.person_id = p.id AND (j.state <> 'counted' OR '${action}' = 'dry_run'))
+    WHERE NOT EXISTS (SELECT 1 FROM own_space o WHERE o.person_id = p.id AND NOT (${STRANDED}))
+      AND NOT EXISTS (SELECT 1 FROM own_space_job j WHERE j.person_id = p.id
+        AND (j.state NOT IN ('counted', 'cleared') OR '${action}' = 'dry_run'))
     ORDER BY at, id LIMIT ${count}
     ON CONFLICT (person_id) DO UPDATE SET action = excluded.action, state = 'queued', queued_at = excluded.queued_at,
-      finished_at = NULL, tries = 0, error = NULL`;
+      finished_at = NULL, tries = 0, error = NULL
+    RETURNING person_id`;
 }
 
-/** Takes back what was asked for and hasn't started moving. */
-export const CLEAR_SQL = `DELETE FROM own_space_job WHERE state IN ('queued', 'waiting')`;
+/** Takes back what was asked for and hasn't started moving, each statement answering whose. An account the job made a space
+ *  for keeps its row, which holds the name its My Work had: back to what it last was, or `cleared` when it never got
+ *  further, which `next` asks for again. */
+export const CLEAR_SQL = [
+  `UPDATE own_space_job SET state = CASE
+       WHEN (SELECT ready_at FROM own_space o WHERE o.person_id = own_space_job.person_id) IS NOT NULL THEN 'done'
+       WHEN state = 'queued' AND after IS NOT NULL THEN 'put_back'
+       WHEN state = 'queued' AND action = 'put_back' AND before IS NOT NULL THEN 'converting'
+       ELSE 'cleared' END,
+     action = CASE WHEN state = 'queued' AND after IS NOT NULL
+       AND (SELECT ready_at FROM own_space o WHERE o.person_id = own_space_job.person_id) IS NULL THEN 'put_back' ELSE 'convert' END,
+     tries = CASE WHEN state = 'queued' AND action = 'put_back' AND before IS NOT NULL AND after IS NULL THEN ${MAX_TRIES} ELSE 0 END
+   WHERE state = 'waiting' OR (state = 'queued' AND made_at IS NOT NULL)
+   RETURNING person_id`,
+  `DELETE FROM own_space_job WHERE state = 'queued' AND made_at IS NULL RETURNING person_id`,
+] as const;
+
+/** What a command did, in words: how many of the accounts named it asked for, and which it didn't. */
+export function askedFor(
+  asked: readonly { person_id?: unknown }[],
+  named: readonly string[] | number,
+): string {
+  if (typeof named === 'number') return `Asked for ${asked.length} of the ${named} it may.`;
+  const got = new Set(asked.map((row) => row.person_id));
+  const all = [...new Set(named)];
+  const not = all.filter((id) => !got.has(id));
+  const said = `Asked for ${all.length - not.length} of the ${all.length} named.`;
+  return not.length === 0
+    ? said
+    : `${said} Not asked for, as each is part way through (\`retry\` goes on with one that gave up): ${not.join(', ')}`;
+}
 
 /** Tries again what stopped after its last try. */
 export const RETRY_SQL = `UPDATE own_space_job SET tries = 0, error = NULL
-  WHERE tries > 0 AND state IN ('waiting', 'converting', 'queued')`;
+  WHERE tries > 0 AND state IN ('waiting', 'converting', 'queued') RETURNING person_id`;
 
 /** How it stands: the switches, the job by state with how long an account takes, who is left, and what went wrong. */
 export const STATUS_SQL = {
@@ -68,6 +109,7 @@ export const STATUS_SQL = {
         AND NOT EXISTS (SELECT 1 FROM own_space o WHERE o.person_id = u.id)) AS accounts_not_started,
       (SELECT COUNT(*) FROM guest_seen g WHERE NOT EXISTS (SELECT 1 FROM own_space o WHERE o.person_id = g.guest_id))
         AS guests_not_started,
+      (SELECT COUNT(*) FROM own_space o WHERE ${STRANDED}) AS space_made_and_nothing_asked,
       (SELECT COUNT(*) FROM own_space WHERE told_at IS NULL AND ready_at IS NOT NULL) AS services_to_tell`,
   // What only its owner sees, which the job leaves where it is: listed for the owner to decide on.
   alone: `SELECT person_id, json_extract(COALESCE(after, before), '$.index.alone') AS files FROM own_space_job
