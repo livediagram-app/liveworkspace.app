@@ -259,7 +259,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Documents',
     summary:
-      "List the caller's documents (metadata only, no tab contents); archived=1 lists their Archived instead.",
+      "List the caller's documents (metadata only, no tab contents); archived=1 lists what is archived instead, in every space they are in, or with team=<id> or team=personal in that one alone.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
     responseSchema: {
@@ -461,7 +461,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Documents',
     summary:
-      'Move a document the caller owns to their Archived: out of every list, its share links ended, its Recent and Inbox entries removed for everyone.',
+      "Move a document to its space's Archive: out of every list, its share links ended, its Recent and Inbox entries removed for everyone. Anyone in the space who can edit it can.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
     responseSchema: wrap('document', 'DocumentSummary'),
@@ -473,7 +473,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Documents',
     summary:
-      'Move an archived document out of Archived: to the top of My Work, or the folder (folderId) or team (teamId) named.',
+      'Bring an archived document back: to the top of the space it is archived in, or the folder (folderId) or space (teamId: a team, or personal for My Work) named.',
     auth: 'guest-or-clerk',
     tokenUsable: true,
     requestSchema: {

@@ -108,11 +108,11 @@ describe('leaving an archived open file for the Explorer', () => {
     expect(takeArchivedHandoff('livediagram', 2_000)).toEqual({ id: 'd1', title: 'Roadmap' });
   });
 
-  it('takes anyone else to the Explorer saying its owner archived it, naming nothing', () => {
+  it('takes anyone else to the Explorer saying it was archived, naming nothing', () => {
     const leave = vi.fn();
     leaveArchivedElsewhere('liveplanner', { id: 'p1', title: 'Secret plan' }, false, leave, 1_000);
     expect(leave).toHaveBeenCalledWith('/explorer?ended=archived');
-    // No handoff: Archived is the owner's alone.
+    // No handoff: the Archive is its space's alone.
     expect(takeArchivedHandoff('liveplanner', 2_000)).toBeNull();
     const assign = vi.fn();
     vi.spyOn(window, 'location', 'get').mockReturnValue({ assign } as unknown as Location);
