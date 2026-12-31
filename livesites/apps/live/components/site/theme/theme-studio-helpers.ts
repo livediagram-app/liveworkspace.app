@@ -4,7 +4,8 @@ import {
   SCALE_MAX,
   SCALE_MIN,
   BODY_FONTS,
-  SITE_FONTS,
+  HEADING_FONTS,
+  textStyleSpec,
   THEME_PRESETS,
   type SiteFont,
   type SiteFontCategory,
@@ -19,6 +20,7 @@ export {
   ratioWords as ratioText,
   setCapitals,
   setDarkMode,
+  setPosterHeadings,
   toggleLock,
 } from '@livesites/design/site';
 
@@ -27,32 +29,36 @@ export function presetInUse(theme: SiteTheme): string | null {
   return theme.preset && THEME_PRESETS.some((p) => p.id === theme.preset) ? theme.preset : null;
 }
 
-export type ScaleWord = 'Gentle' | 'Balanced' | 'Bold' | 'Dramatic';
+export type ScaleWord = 'Gentle' | 'Balanced' | 'Bold';
 
-/** The contrast scale as a word: the slider's range in quarters. */
+/** The heading sizes as a word: the slider's range in thirds. */
 export function scaleWord(scale: number): ScaleWord {
   const t = (scale - SCALE_MIN) / (SCALE_MAX - SCALE_MIN);
-  if (t < 0.25) return 'Gentle';
-  if (t < 0.5) return 'Balanced';
-  if (t < 0.75) return 'Bold';
-  return 'Dramatic';
+  if (t < 1 / 3) return 'Gentle';
+  if (t < 2 / 3) return 'Balanced';
+  return 'Bold';
+}
+
+/** What a theme's biggest heading comes to, in words. */
+export function biggestHeading(theme: SiteTheme): string {
+  const s = textStyleSpec(theme, 'display');
+  return `Biggest heading: ${Math.round(s.desktop)} px on a desktop, ${Math.round(s.phone)} px on a phone.`;
 }
 
 export const FONT_CATEGORY_LABELS: Readonly<Record<SiteFontCategory, string>> = {
   serif: 'Serif',
   sans: 'Sans',
-  display: 'Display',
+  condensed: 'Condensed',
+  display: 'Rounded and Display',
   mono: 'Mono',
 };
 
-/** The faces grouped for the picker, in the order Serif, Sans, Display, Mono, the empty groups left out. The Body
- *  picker offers the text faces alone (theme-studio.md "Readable type"). */
-export function fontsByCategory(slot: 'heading' | 'body' = 'heading'): {
-  category: SiteFontCategory;
-  label: string;
-  fonts: SiteFont[];
-}[] {
-  const faces = slot === 'body' ? BODY_FONTS : SITE_FONTS;
+type FontGroup = { category: SiteFontCategory; label: string; fonts: SiteFont[] };
+
+/** The faces on offer grouped for the picker, in the order above, the empty groups left out. The Body picker offers
+ *  the text faces alone (theme-studio.md "Readable type"). */
+export function fontsByCategory(slot: 'heading' | 'body' = 'heading'): FontGroup[] {
+  const faces = slot === 'body' ? BODY_FONTS : HEADING_FONTS;
   return (Object.keys(FONT_CATEGORY_LABELS) as SiteFontCategory[])
     .map((category) => ({
       category,
@@ -60,6 +66,12 @@ export function fontsByCategory(slot: 'heading' | 'body' = 'heading'): {
       fonts: faces.filter((f) => f.category === category),
     }))
     .filter((g) => g.fonts.length > 0);
+}
+
+/** The groups in the picker's columns: Serif, Sans, then the smaller kinds together. */
+export function fontColumns(slot: 'heading' | 'body'): FontGroup[][] {
+  const groups = fontsByCategory(slot);
+  return [groups.slice(0, 1), groups.slice(1, 2), groups.slice(2)].filter((c) => c.length);
 }
 
 /** A remix take's name: its preset's label when it is one, else "Take 3". */
