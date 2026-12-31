@@ -164,15 +164,46 @@ describe('Comments Here', () => {
     ]);
   });
 
-  it('cuts a long card name before who wrote and when', async () => {
+  it('cuts a long card name before who wrote, and never when', async () => {
     const index = createFakeIndex({ items: [makeItem(1)] });
     const long = 'A very long card name '.repeat(8).trim();
     index.inbox.threads = [cardThread('card-7', { name: 'Doing', done: false }, long)];
     panel(index);
     const about = await screen.findByText(`WI-12 ${long}`);
     expect(about.className).toContain('truncate');
-    expect(about.parentElement!.lastElementChild!.textContent).toMatch(/^Priya · /);
-    expect(about.parentElement!.lastElementChild!.className).toContain('shrink-0');
+    expect(about.className).toContain('shrink-[999]');
+    const line = about.closest('[data-row-line]')!;
+    expect(within(line as HTMLElement).getByText('Priya').className).toContain('truncate');
+    expect(line.lastElementChild!.textContent).toBe('just now');
+    expect(line.lastElementChild!.className).toContain('shrink-0');
+    expect(line.lastElementChild!.className).not.toContain('truncate');
+  });
+
+  // Work Tracker 2144: it was signed with the name of the person whose token the assistant used.
+  it('signs an assistant’s comment with the assistant, and the reader’s own with You', async () => {
+    const index = createFakeIndex({ items: [makeItem(1)] });
+    index.inbox.threads = [
+      thread({ latestAgent: 'Claude Code', latestText: 'Totals are off' }),
+      thread({ elementId: 'e5', latestAuthorId: 'user_me', latestText: 'On it' }),
+    ];
+    panel(index);
+    const ai = await screen.findByRole('link', { name: /^Totals are off/ });
+    expect(ai.getAttribute('aria-label')).toBe('Totals are off, Claude Code · Board · just now');
+    expect(ai.textContent).not.toContain('Priya');
+    expect(screen.getByRole('link', { name: /^On it, You · Board/ })).toBeTruthy();
+  });
+
+  it('shows the whole line on hover once it is cut', async () => {
+    const index = createFakeIndex({ items: [makeItem(1)] });
+    index.inbox.threads = [cardThread('card-7', { name: 'Doing', done: false }, 'Fix login')];
+    panel(index);
+    const link = await screen.findByRole('link', { name: /^Question on card-7/ });
+    const line = link.querySelector<HTMLElement>('[data-row-line]')!;
+    Object.defineProperty(line, 'clientWidth', { value: 100 });
+    Object.defineProperty(line, 'scrollWidth', { value: 200 });
+    fireEvent.pointerEnter(line, { pointerType: 'mouse' });
+    const tip = await screen.findByRole('tooltip', {}, { timeout: 2000 });
+    expect(tip.textContent).toBe('WI-12 Fix login · Priya · just now');
   });
 
   it('titles a card’s action by the card, and opens the card', async () => {
@@ -346,7 +377,9 @@ describe('the dashboard’s rows about the open item', () => {
     ];
     index.inbox.actions.push(action({ elementId: 'card-7', actionId: 'card-7', card }));
     panel(index);
-    const waiting = await screen.findByRole('link', { name: /^Is it\?, Priya mentioned you/ });
+    const waiting = await screen.findByRole('link', {
+      name: /^Is it\?, #12 Fix login, Priya mentioned you/,
+    });
     expect(waiting.getAttribute('href')).toBe(
       '/p/item-1#t=tab-b&el=board-1&item=card-7&thread=th-1',
     );
@@ -357,5 +390,109 @@ describe('the dashboard’s rows about the open item', () => {
       '/p/item-1#t=tab-b&el=board-1&item=card-7&thread=th-1',
       '/p/item-1#t=tab-b&el=board-1&item=card-7',
     ]);
+  });
+});
+
+describe('Waiting on Me', () => {
+  const card = {
+    id: 'card-7',
+    key: 12,
+    ref: 'WI-12',
+    type: 'task',
+    typeLabel: 'Task',
+    title: 'Fix login',
+    board: null,
+  };
+  const waiting = async (threads: InboxThread[], actions: InboxAction[] = []) => {
+    const index = createFakeIndex({
+      items: [makeItem(1)],
+      layout: { main: ['waiting'], side: [] },
+    });
+    index.inbox.threads = threads;
+    index.inbox.actions.push(...actions);
+    panel(index);
+    const region = await screen.findByRole('region', { name: 'Waiting on Me' });
+    await within(region).findAllByRole('listitem');
+    return within(region)
+      .getAllByRole('link')
+      .map((l) => l.getAttribute('aria-label'))
+      .filter((l) => l?.includes(' · '));
+  };
+
+  it('names the card, else the file, and who mentioned the reader or asks', async () => {
+    const quinn = { id: 'user_q', name: 'Quinn' };
+    const said = await waiting(
+      [
+        thread({ elementId: 'a', card, mentionsYou: true, latestText: 'One', latestAt: NOW - 1 }),
+        thread({
+          elementId: 'b',
+          mentionsYou: true,
+          mentionedBy: quinn,
+          latestAgent: 'Claude Code',
+          commentCount: 2,
+          latestText: 'Two',
+          latestAt: NOW - 2,
+        }),
+        thread({
+          elementId: 'c',
+          card,
+          mentionsYou: true,
+          mentionedBy: { ...quinn, agent: 'Claude Code' },
+          latestText: 'Three',
+          latestAt: NOW - 3,
+        }),
+        thread({
+          elementId: 'd',
+          card,
+          asks: true,
+          latestAgent: 'Claude Code',
+          latestText: 'Four',
+          latestAt: NOW - 4,
+        }),
+      ],
+      [action({ updatedAt: NOW - 5 })],
+    );
+    expect(said).toEqual([
+      'One, WI-12 Fix login, Priya mentioned you · just now',
+      'Two, Item 1, Quinn mentioned you · just now',
+      'Three, WI-12 Fix login, Claude Code mentioned you · just now',
+      'Four, WI-12 Fix login, Claude Code asks · just now',
+      'Book the room, Item 1, Action for you · just now',
+    ]);
+  });
+});
+
+describe('the other rows that open a place', () => {
+  it('say when apart from the names, so it is never cut', async () => {
+    const index = createFakeIndex({
+      items: [makeItem(1)],
+      layout: { main: ['waiting', 'forms', 'automations', 'calls'], side: [] },
+    });
+    const on = { app: 'liveplanner', itemId: 'item-1', itemTitle: 'Launch', itemTeamId: null };
+    Object.assign(index.inbox, {
+      forms: [
+        { ...on, tabId: 't1', heading: 'Survey', boardTabId: null, unseen: 2, latestAt: NOW },
+      ],
+      suggestions: [
+        { ...on, tabId: 't1', suggestionId: 's1', agent: 'Claude', reason: 'Typo', createdAt: NOW },
+      ],
+      accessRequests: [
+        { ...on, id: 'r1', requesterId: 'user_b', requesterName: 'Bo', note: '', askedAt: NOW - 1 },
+      ],
+      notices: [{ ...on, id: 'n1', rule: 'Weekly', text: 'All done', at: NOW }],
+      calls: [{ ...on, id: 'c1', byName: 'Ana', live: true, at: NOW }],
+    });
+    panel(index);
+    for (const name of [
+      'Typo, Launch, Claude suggests an edit · just now',
+      'Bo asks for access, Launch, just now',
+      'Survey, 2 new responses · Launch · just now',
+      'All done, Weekly · Launch · just now',
+      'Launch, Live now · Ana invited you · just now',
+    ]) {
+      const line = (await screen.findByRole('link', { name })).querySelector('[data-row-line]')!;
+      expect(line.lastElementChild!.textContent).toBe('just now');
+      expect(line.lastElementChild!.className).not.toContain('truncate');
+    }
   });
 });

@@ -4,12 +4,7 @@
 // latest comment is theirs (their assistant's ask aside, which asks them), work they assigned, a self-assignment. Every row comes from the reader's own Inbox read, which lists only items they
 // reach, so a notice says nothing the Inbox row does not.
 
-import {
-  cardNumber,
-  type App,
-  type InboxResponse,
-  type InboxThread,
-} from '@liveworkspace/index-client';
+import { type App, type InboxResponse, type InboxThread } from '@liveworkspace/index-client';
 import { mentionHandle } from '@liveworkspace/model-core/comment-mentions';
 import { APP_ITEMS, siteOfApp, siteUrlHere, workspaceOriginFor } from '@liveworkspace/sites';
 import { cutText } from '@liveworkspace/model-core/text-cut';
@@ -25,6 +20,7 @@ import {
   noticeKey,
   signOffKey,
 } from '../explorer/inbox/sections';
+import { cardOn, threadMentioner, threadSigner } from '../explorer/inbox/comment-rules';
 import { withQuery } from '../place';
 import type { SeenStore } from './seen';
 
@@ -113,11 +109,6 @@ export function itemHref(rowApp: App, itemId: string, here: App): string {
   return `${origin}${APP_ITEMS[rowApp].itemPath}${encodeURIComponent(itemId)}`;
 }
 
-// A card as a notice names it: "WI-100 Fix login", "#100 Fix login" from a push before prefixes, the title alone
-// for a card of no number.
-const cardLine = (card: NonNullable<InboxThread['card']>): string =>
-  [cardNumber(card), card.title].filter(Boolean).join(' ');
-
 function threadRow(
   t: InboxThread,
   viewerId: string,
@@ -131,12 +122,12 @@ function threadRow(
   if (t.latestAuthorId === viewerId && !ownAsk) return null;
   let kind: NoticeKind;
   let verb: string;
-  let who = t.latestAuthorName || SOMEONE;
+  // An assistant's comment is named by the assistant, never as the person whose token it wrote with.
+  let who = threadSigner(t, viewerId, SOMEONE);
   if (t.mentionsYou && !ownAsk) {
     kind = 'mention';
     verb = 'mentioned you';
-    // Who mentioned the reader, unless that was the reader (a mention of themselves).
-    if (t.mentionedBy?.name && t.mentionedBy.id !== viewerId) who = t.mentionedBy.name;
+    who = threadMentioner(t, viewerId, SOMEONE);
   } else if (t.asks) {
     // An assistant asks the people its thread reaches (inbox-reading.md "AI comments").
     kind = 'comment';
@@ -151,15 +142,13 @@ function threadRow(
     // Reached only through the reader's agent: theirs, so not news.
     return null;
   }
-  // An assistant's comment is named by the assistant, never as the person whose token it wrote with.
-  if (t.latestAgent && (!t.mentionsYou || ownAsk)) who = t.latestAgent;
   const key = threadKey(t);
   // Where in the item, as the Inbox row says it: the card, else the tab and the element, so rows on one canvas
   // differ. A part that only repeats the item's name ("Launch plan › Launch plan") is left out.
-  const label = t.card
-    ? cardLine(t.card)
-    : [t.tabName, t.elementLabel].filter((part) => part && part !== t.itemTitle).join(' › ') ||
-      null;
+  const label =
+    cardOn(t) ??
+    ([t.tabName, t.elementLabel].filter((part) => part && part !== t.itemTitle).join(' › ') ||
+      null);
   return {
     key,
     at: t.latestAt,
@@ -213,7 +202,7 @@ export function noticeRows(
       verb: a.card ? 'assigned you a card' : 'assigned you an action',
       quote: null,
       place: a.itemTitle,
-      detail: a.card ? cardLine(a.card) : a.name || null,
+      detail: cardOn(a) ?? (a.name || null),
       href: inboxRowHref(a.app, key, here),
     });
   }

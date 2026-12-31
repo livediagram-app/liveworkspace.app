@@ -13,6 +13,7 @@ import { kindWords, siteOf } from '../../words';
 import { CardStatusChip } from '../badges';
 import { CallInviteBody } from './CallInvitePane';
 import { AiChip, CardGlyph, Lead, reasonIcon, reasonTone, type EntryFacts } from './InboxRows';
+import { commentSigner } from '@liveworkspace/model-core/comment-ai';
 import { AsksForResponse } from '@liveworkspace/ui/ai-comment-marks';
 import { LinkedText } from '@liveworkspace/ui/linked-text';
 import { asKept } from '../../kept-text';
@@ -368,7 +369,10 @@ export function sentMissingFrom(
 function Comment({ c }: { c: InboxComment }) {
   const now = useNow();
   // An agent's comment is its assistant's, marked AI, never its person's (inbox-reading.md "AI comments").
-  const name = c.ai ? c.agent || 'AI' : c.mine ? 'You' : (c.authorName ?? 'A teammate');
+  const name = commentSigner(
+    { agent: c.ai ? c.agent || 'AI' : null, mine: c.mine, name: c.authorName },
+    'A teammate',
+  );
   return (
     <li className="flex gap-3" data-inbox-comment={c.ai ? 'ai' : 'person'}>
       <Lead

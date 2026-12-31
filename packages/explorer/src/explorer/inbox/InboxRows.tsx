@@ -17,7 +17,7 @@
 
 import { AiChip as SharedAiChip } from '@liveworkspace/ui/ai-comment-marks';
 import { memo, type ReactNode } from 'react';
-import { cardNumber, type CardColumn, type InboxThread } from '@liveworkspace/index-client';
+import { cardNumber, type CardColumn } from '@liveworkspace/index-client';
 import { actionDueWords } from '@liveworkspace/index-client/action-due';
 import { PictureDisc, Tooltip } from '@liveworkspace/ui';
 import { DAY_MONTH, MEDIUM_DATE_TIME } from '@liveworkspace/ui/date-format';
@@ -48,6 +48,7 @@ import { SIDEBAR_LABELS } from '../../views';
 import { siteOf } from '../../words';
 import { ThisBrowserPill } from '../ThisBrowser';
 import { CourseTags, DueTag, courseWords } from './InboxRowTags';
+import { latestIsMine, mentioningPerson, nameOf, threadSigner } from './comment-rules';
 import { cardName } from './inbox-entry-place';
 import { useExplorer } from '../context';
 import { useExtras } from '../extras';
@@ -105,8 +106,6 @@ export type EntryFacts = {
   ai?: { agent: string; forYou: boolean } | null;
 };
 
-const nameOf = (name: string | null | undefined) => name?.trim() || null;
-
 export function entryFacts(e: InboxEntry, viewerId: string | null): EntryFacts {
   const local = 'local' in e.row && e.row.local === true;
   const item = e.row.itemTitle || 'Untitled';
@@ -142,7 +141,7 @@ export function entryFacts(e: InboxEntry, viewerId: string | null): EntryFacts {
     case 'CardThread': {
       const r = e.row;
       const card = r.card;
-      const mine = Boolean(viewerId && r.latestAuthorId === viewerId);
+      const mine = latestIsMine(r, viewerId);
       const author = nameOf(r.latestAuthorName);
       const reason = threadReason(r, viewerId);
       const latest: Person = {
@@ -152,19 +151,16 @@ export function entryFacts(e: InboxEntry, viewerId: string | null): EntryFacts {
       };
       // Who is behind it: on a mention, whoever mentioned the reader, never the reader (a reply after the mention,
       // theirs or anyone's, changes nothing); otherwise whoever wrote last.
-      const by = reason.kind === 'mention' ? mentioner(r, viewerId, mine, latest) : null;
+      const by = reason.kind === 'mention' ? mentioningPerson(r, viewerId) : null;
       // An agent wrote last: the assistant is who, with an AI mark, never its person (inbox-reading.md "AI comments").
       const agentName = reason.kind === 'mention' ? null : nameOf(r.latestAgent);
       const ai = agentName ? { agent: agentName, forYou: mine } : null;
       return {
         person: ai ? null : reason.kind === 'mention' ? (by ?? { id: null, name: null }) : latest,
-        who: ai
-          ? ai.agent
-          : reason.kind === 'mention'
+        who:
+          reason.kind === 'mention'
             ? (by?.name ?? 'A teammate')
-            : mine
-              ? 'You'
-              : (author ?? 'A teammate'),
+            : threadSigner(r, viewerId, 'A teammate'),
         needsYou: threadNeedsYou(reason),
         // One of a card's threads (card.id set) is titled by the thread, and placed on its card; a row from before
         // threads was the card's one conversation, titled by the card.
@@ -367,23 +363,6 @@ export function entryFacts(e: InboxEntry, viewerId: string | null): EntryFacts {
       };
     }
   }
-}
-
-/** Who mentioned the reader: as the app said (`mentionedBy`), else, for a row pushed before it said, the thread's
- *  latest author unless that is the reader; null when neither names someone else. */
-function mentioner(
-  r: Pick<InboxThread, 'mentionedBy'>,
-  viewerId: string | null,
-  latestMine: boolean,
-  latest: Person,
-): Person | null {
-  const by = r.mentionedBy;
-  if (by && !(viewerId && by.id === viewerId)) {
-    const name = nameOf(by.name);
-    return name ? { id: by.id, name, color: by.color || undefined } : null;
-  }
-  if (by || latestMine || !latest.name) return null;
-  return latest;
 }
 
 export function reasonIcon(kind: InboxReason['kind'], size = 12): ReactNode {
