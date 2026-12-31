@@ -368,6 +368,37 @@ describe('the emails', () => {
     expect(mails[0]!.text).toContain(`/explorer/organisation?id=${organisationId}&tab=billing`);
   });
 
+  // Someone who paid as the organisation's admin and never joined is not told they left, nor are the admins.
+  it('says of one who never had a place that they no longer run it, never that they left', async () => {
+    const { id, organisationId } = await garden();
+    await as('ada', 'DELETE', `/teams/${id}/members/${await memberId(id, 'bea')}`);
+    sql.prepare('DELETE FROM team_member WHERE userId = ?').run('user_bea');
+    // An invitation they never accepted is no place in it.
+    await as('ada', 'POST', `/teams/${id}/members`, { email: PEOPLE.bea.email });
+    sql
+      .prepare('DELETE FROM organisation_admin WHERE organisationId = ? AND userId = ?')
+      .run(organisationId, 'user_bea');
+    mails.length = 0;
+    await ask('stopped', `t:${id}`);
+    await ask('card_needed', `t:${id}`);
+    const [theirs, admins] = mails;
+    expect(theirs!.text).toContain(
+      'Your card paid for Pro in Garden, and you no longer run it as an organisation admin.',
+    );
+    expect(admins!.text).toContain(
+      'Bea Lee paid for Pro in Garden and no longer runs it as an organisation admin, so their card',
+    );
+    for (const { text } of mails) expect(text).not.toMatch(/no longer in it|has left/);
+  });
+
+  it('says a payer with no account left has closed it', async () => {
+    const { id } = await garden();
+    await ask('card_needed', `t:${id}`, 'user_closed');
+    expect(mails[0]!.text).toContain(
+      'The person who paid for Pro in Garden has closed their account, so their card',
+    );
+  });
+
   it('says the day by the reader’s own clock, and escapes a name', () => {
     const paid = { id: 't', name: '<b>R&D</b>', organisation: false };
     expect(cardStoppedEmail(BASE, paid, 'x').html).not.toContain('<b>R&D');

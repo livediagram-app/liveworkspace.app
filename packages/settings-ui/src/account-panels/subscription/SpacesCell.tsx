@@ -24,11 +24,14 @@ export function SubscriptionSpacesCell() {
   const billing = useBilling();
   if (load.status !== 'ready')
     return <CellFallback load={load} lead skeleton={<CellSkeleton rows={3} />} />;
+  const spaces = spacesOf(load.me);
+  // A refusal under the list says whose it was.
+  const refused = spaces.find((space) => space.owner === portal.failed)?.name;
 
   return (
     <div className="flex flex-col">
       <ul className="flex flex-col">
-        {spacesOf(load.me).map((space) => (
+        {spaces.map((space) => (
           <SpaceRow
             key={space.owner}
             space={space}
@@ -49,7 +52,7 @@ export function SubscriptionSpacesCell() {
       </ul>
       {portal.error ? (
         <div className="px-4 pb-4">
-          <ErrorNote>{portal.error}</ErrorNote>
+          <ErrorNote>{refused ? `${refused}: ${portal.error}` : portal.error}</ErrorNote>
         </div>
       ) : null}
     </div>

@@ -66,13 +66,20 @@ export function payerNotice(
   }
   if (state !== 'cancelling') return null;
   const day = periodEnd !== null ? formatDay(periodEnd) : null;
-  const left = organisation ? 'is no longer one of its admins' : 'has left';
+  // A space's payer may have left it, or paid from outside as its organisation's admin and never joined: nothing here
+  // says which, so the words say only what is true of both.
   const why = returned
-    ? `You paid for it and ${organisation ? 'stopped being one of its admins' : 'left'}, so your card won’t be charged again.`
+    ? organisation
+      ? 'You paid for it and stopped being one of its admins, so your card won’t be charged again.'
+      : 'Your card paid for it and won’t be charged again.'
     : payer.left
-      ? payer.name
-        ? `${who} paid for it and ${left}, so their card won’t be charged again.`
-        : `${who} ${left}, so their card won’t be charged again.`
+      ? organisation
+        ? payer.name
+          ? `${who} paid for it and is no longer one of its admins, so their card won’t be charged again.`
+          : `${who} is no longer one of its admins, so their card won’t be charged again.`
+        : payer.name
+          ? `${payer.name}’s card paid for it and won’t be charged again.`
+          : 'The card that paid for it won’t be charged again.'
       : `${who} cancelled it, so it won’t renew.`;
   if (payer.takenOn)
     return {

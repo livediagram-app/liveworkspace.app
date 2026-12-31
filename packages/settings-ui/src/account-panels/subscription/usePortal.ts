@@ -17,10 +17,13 @@ export function usePortal(): {
   addCard: (owner: OwnerScope) => void;
   opening: OwnerScope | null;
   error: string | null;
+  /** Whose button was refused. */
+  failed: OwnerScope | null;
 } {
   const billing = useBilling();
   const [opening, setOpening] = useState<OwnerScope | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [failed, setFailed] = useState<OwnerScope | null>(null);
   usePageRestore(() => setOpening(null));
   const leave = useCallback(
     (owner: OwnerScope, how: 'portal' | 'checkout') => {
@@ -30,11 +33,12 @@ export function usePortal(): {
       billing[how](owner).catch((failure: unknown) => {
         setOpening(null);
         setError(billingErrorMessage(failure));
+        setFailed(owner);
       });
     },
     [billing],
   );
   const open = useCallback((owner: OwnerScope) => leave(owner, 'portal'), [leave]);
   const addCard = useCallback((owner: OwnerScope) => leave(owner, 'checkout'), [leave]);
-  return { open, addCard, opening, error };
+  return { open, addCard, opening, error, failed };
 }
