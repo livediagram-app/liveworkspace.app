@@ -26,6 +26,7 @@ import { deleteAccountConfig, deletionCodeConfig } from '../closing-config.ts';
 import { closeAccount } from '../delete-account.ts';
 import { sendDeletionCodeTo } from '../deletion-code.ts';
 import { sendAccountClosedEmail } from '../email.ts';
+import { cookieSessionRoutes } from './session-routes.ts';
 import { overLinkLimit, patchSharedSettings, peopleNames, tellAdmins } from './shared.ts';
 import {
   appSettings,
@@ -133,6 +134,8 @@ export async function handleSignedIn(
   if (method !== 'GET' && !sameOrigin(request, env)) return error(403, 'cross_origin');
   const open = await handleOpen(request, env, auth, parts);
   if (open) return open;
+  // Where You're Signed In reads the session itself, not only whose it is (session-routes.ts).
+  if (parts[0] === 'sessions') return cookieSessionRoutes(request, env.AUTH_DB, auth, parts);
   const actor = await sessionActor(request, auth);
   if (!actor) return error(401, 'signed_out');
   const db = env.AUTH_DB;

@@ -1,35 +1,16 @@
 'use client';
 
-import type {
-  AccountSecurity,
-  AccountSession,
-  SignInMethodState,
-} from '@liveworkspace/settings-ui';
+import type { AccountSecurity, SignInMethodState } from '@liveworkspace/settings-ui';
+import { sessionDoor } from '@liveworkspace/settings-ui/session-door';
+import { accountApi } from './account-api';
 import { call } from './accounts';
 
 // How the Explorer's `?settings=` names Account > Profile (lib/explorer/host.ts settingsOpening).
 const PROFILE_SETTINGS = 'profile';
 
 // Settings › Profile › Sign-in and Security on liveworkspace.app (liveworkspace/docs/specs/010-site/site.md "Settings", "Profile"):
-// Better Auth's own session endpoints on this origin, with the session cookie. Each is asked only when its rows are
-// first shown.
-
-const text = (value: unknown) => (typeof value === 'string' ? value : '');
-
-async function sessions(): Promise<AccountSession[] | null> {
-  const [listed, mine] = await Promise.all([call('/list-sessions'), call('/get-session')]);
-  if (!listed.ok || !Array.isArray(listed.data)) return null;
-  const session = mine.data.session as Record<string, unknown> | undefined;
-  const currentId = text(session?.id);
-  return (listed.data as Record<string, unknown>[]).map((s) => ({
-    id: text(s.id),
-    token: text(s.token),
-    current: text(s.id) === currentId,
-    userAgent: typeof s.userAgent === 'string' ? s.userAgent : null,
-    createdAt: text(s.createdAt),
-    updatedAt: text(s.updatedAt) || text(s.createdAt),
-  }));
-}
+// the sessions from the account API and the sign-in methods from Better Auth's own endpoints, both on this origin with
+// the session cookie. Each is asked only when its rows are first shown.
 
 const pathOf = (url: URL) => `${url.pathname}${url.search}${url.hash}`;
 
@@ -85,9 +66,7 @@ export async function linkSignInMethod(
 export const connectGoogleToWelcome = () => linkSignInMethod(withoutRefusal(window.location.href));
 
 export const accountSecurity: AccountSecurity = {
-  sessions,
-  revokeSession: async (token) => (await call('/revoke-session', { token })).ok,
-  revokeOtherSessions: async () => (await call('/revoke-other-sessions', {})).ok,
+  ...sessionDoor(accountApi),
   signInMethods: async () => {
     const [accounts, options] = await Promise.all([
       call('/list-accounts'),

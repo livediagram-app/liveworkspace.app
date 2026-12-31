@@ -133,6 +133,8 @@ const routeLabel = createApiRouteLabel(
     'settings',
     'people',
     'workbench',
+    'sessions',
+    'revoke-others',
     'index',
     'legacy-guests',
     'teams-deleted',
