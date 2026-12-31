@@ -872,7 +872,8 @@ describe('Connect', () => {
     expect(tiles).toHaveLength(3);
     const note = screen.getByText(/open Google, then bring you back/);
     expect(note.closest('[data-connect-tile]')).toBeNull();
-    expect(ctx.items?.drive?.label).toBe('Connect Google Drive');
+    // The step hands its items up in an effect, after its tiles are drawn.
+    await waitFor(() => expect(ctx.items?.drive?.label).toBe('Connect Google Drive'));
     expect(ctx.items?.google?.label).toBe('Connect Google Sign-In');
     expect(ctx.items?.push?.label).toBe('Turn On Notifications');
     await act(async () => ctx.items!.google!.run());
@@ -893,8 +894,13 @@ describe('Connect', () => {
     );
     expect(await screen.findByText('Syncing')).toBeTruthy();
     expect(await screen.findByText('Connected')).toBeTruthy();
-    expect(ctx.items?.drive).toMatchObject({ label: 'Google Drive is syncing', disabled: true });
-    expect(ctx.items?.google).toMatchObject({ label: 'Google Sign-In connected', disabled: true });
+    await waitFor(() => {
+      expect(ctx.items?.drive).toMatchObject({ label: 'Google Drive is syncing', disabled: true });
+      expect(ctx.items?.google).toMatchObject({
+        label: 'Google Sign-In connected',
+        disabled: true,
+      });
+    });
     cleanup();
     inStep(
       <ConnectStep

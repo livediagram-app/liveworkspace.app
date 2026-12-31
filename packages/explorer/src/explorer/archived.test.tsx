@@ -117,7 +117,8 @@ describe('the sidebar', () => {
       kind: 'trash',
     });
     await waitFor(() => expect(row('My Work').getAttribute('aria-current')).toBe('page'));
-    expect(row('My Work').getAttribute('aria-expanded')).toBe('false');
+    // It can be opened once its folders are read.
+    await waitFor(() => expect(row('My Work').getAttribute('aria-expanded')).toBe('false'));
     fireEvent.click(within(row('My Work')).getByRole('button', { name: 'Expand My Work' }));
     rerender({ kind: 'trash' });
     expect(row('My Work').getAttribute('aria-current')).toBe('page');

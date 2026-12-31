@@ -3,6 +3,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeIndex, makeItem } from '../../test/fakeClient';
+import { pressWhenReady } from '../../test/press-when-ready';
 import { Explorer, type ExplorerProps } from '../Explorer';
 
 // The pane's width decides the layout; jsdom has none, so every box answers a laptop's.
@@ -113,7 +114,7 @@ describe('the pane’s width', () => {
         heroHidden
       />,
     );
-    fireEvent.click(await screen.findByRole('button', { name: 'Edit Layout' }));
+    await pressWhenReady('Edit Layout');
     const at = (type: string) =>
       new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: 5, clientY: 5 });
     fireEvent(await screen.findByRole('button', { name: 'Drag Inbox' }), at('pointerdown'));
