@@ -123,6 +123,15 @@ describe('read_site image: true on a site made of sections', () => {
     expect(inkOf(image!)).toBeGreaterThan(0.05);
   });
 
+  it('gives no picture, and says so, for a tab with nothing on it', async () => {
+    // A site created by name alone: one tab, no site yet, no elements.
+    const env = api(undefined as unknown as Site);
+    const { image, words } = await read({}, env);
+    expect(image).toBeNull();
+    expect(words).toContain('No picture: this tab has no site yet.');
+    expect(asked.some((u) => u.pathname.endsWith('/render.svg'))).toBe(false);
+  });
+
   it('draws the page `page` or `ref` names, the home page without either', async () => {
     const menu = site.pages.find((p) => p.route === '/menu')!;
     await read({});

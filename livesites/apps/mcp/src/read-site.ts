@@ -157,7 +157,11 @@ function pictureOf(
     return () => sitePicture(auth.env, auth.token, { siteId: auth.siteId, tabId: tab.id }, asked);
   }
   const page = pageAsked(tab, args.page);
-  return typeof page === 'string' ? page : () => tabPreview(tab, auth, page);
+  if (typeof page === 'string') return page;
+  // No site and nothing drawn (a site made by name alone): the canvas renderer would answer a blank board.
+  if (tab.elements.length === 0)
+    return async () => [{ type: 'text', text: 'No picture: this tab has no site yet.' }];
+  return () => tabPreview(tab, auth, page);
 }
 
 // The page `page` names on the tab, laid out; undefined when none is asked for; a refusal in words when the
