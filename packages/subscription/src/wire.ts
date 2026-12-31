@@ -155,7 +155,8 @@ export const SPEND_AMOUNT_MAX = 1000;
  * A name and nothing more: never the card, its digits or an address.
  */
 export type SpacePayer = {
-  /** `unknown`: from before it was kept, and not worked out. Any admin manages the billing of such a one, as before. */
+  /** `you`: the reader, even once they have left and come back (`left`). `unknown`: from before it was kept, and not
+   *  worked out. Any admin manages the billing of such a one, as before. */
   who: 'you' | 'other' | 'unknown';
   /** The other person's name, or null when accounts has none (a closed account). Always null for `you` and `unknown`. */
   name: string | null;

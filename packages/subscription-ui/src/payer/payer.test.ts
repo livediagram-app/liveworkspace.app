@@ -69,6 +69,12 @@ describe('the notice', () => {
     );
   });
 
+  it('speaks to a payer who left and came back as the one who paid', () => {
+    expect(ending({ who: 'you', name: null, left: true })!.body).toBe(
+      'You paid for it and left, so your card won’t be charged again.',
+    );
+  });
+
   it('says it was cancelled by one who stays, and when an organisation takes over', () => {
     expect(ending({})!.body).toBe('Ada Byron cancelled it, so it won’t renew.');
     expect(ending({ takenOn: true })).toMatchObject({ title: 'Its Organisation Pays Next' });

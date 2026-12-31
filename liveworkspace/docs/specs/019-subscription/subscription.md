@@ -590,7 +590,8 @@ admin. An organisation's own payer leaves when they stop being one of its admins
 - **Nothing is left that could bill the old card:** no renewal, no proration, no retry, no draft or open invoice.
 - **It holds.** The service checks each such subscription again daily until Stripe says it is over. One found renewing (a
   billing page left open, a change made by hand) is stopped again.
-- **Coming back does not start it again.** Someone who returns pays only by adding a card, as any admin does.
+- **Coming back does not start it again.** Someone who returns pays only by adding a card, as any admin does. As an
+  admin they read that they paid and left, so their card won't be charged again.
 
 | The subscription when the payer leaves             | At Stripe                                                                              | Pro                                       |
 | -------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------- |

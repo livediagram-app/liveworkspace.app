@@ -54,8 +54,11 @@ export function payerShown(
   if (!admin && !mine) return undefined;
   const addCard = admin && mayAddCard(row, payer, account, now);
   return {
-    who: payer.account === null ? 'unknown' : mine ? 'you' : 'other',
-    name: mine || !payer.account ? null : (names.get(payer.account) ?? null),
+    who: payer.account === null ? 'unknown' : payer.account === account ? 'you' : 'other',
+    name:
+      payer.account === null || payer.account === account
+        ? null
+        : (names.get(payer.account) ?? null),
     left: payer.left_at !== null,
     manage: mayManage(payer, account, admin),
     addCard,

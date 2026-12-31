@@ -41,10 +41,14 @@ export function askPayer(payer: SpacePayer, space: string): string {
 
 export type PayerNoticeWords = { title: string; body: string; tone: 'info' | 'warning' };
 
-/** The notice for an admin who doesn't pay, while what is paid for is ending or its payment failed; null otherwise. */
+/** The notice for an admin who doesn't pay, one who paid until they left among them, while what is paid for is ending
+ *  or its payment failed; null otherwise. */
 export function payerNotice(paid: Paid, graceEnds?: number | null): PayerNoticeWords | null {
   const { payer, state, periodEnd } = paid;
-  if (!payer || payer.who !== 'other') return null;
+  if (!payer) return null;
+  // Someone who paid, left and came back reads it as theirs.
+  const returned = payer.who === 'you' && payer.left;
+  if (payer.who !== 'other' && !returned) return null;
   const pro = TIER_NAMES[paid.tier];
   const who = payer.name ?? 'The person who paid';
   if (state === 'past_due') {
@@ -57,11 +61,13 @@ export function payerNotice(paid: Paid, graceEnds?: number | null): PayerNoticeW
   }
   if (state !== 'cancelling') return null;
   const day = periodEnd !== null ? formatDay(periodEnd) : null;
-  const why = payer.left
-    ? payer.name
-      ? `${who} paid for it and has left, so their card won’t be charged again.`
-      : `${who} has left, so their card won’t be charged again.`
-    : `${who} cancelled it, so it won’t renew.`;
+  const why = returned
+    ? 'You paid for it and left, so your card won’t be charged again.'
+    : payer.left
+      ? payer.name
+        ? `${who} paid for it and has left, so their card won’t be charged again.`
+        : `${who} has left, so their card won’t be charged again.`
+      : `${who} cancelled it, so it won’t renew.`;
   if (payer.takenOn)
     return {
       tone: 'info',

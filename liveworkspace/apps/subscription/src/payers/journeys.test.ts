@@ -265,7 +265,12 @@ describe('someone pays, leaves, and nobody takes over', () => {
     join('user_ada', 'admin');
     await on(START + 2 * DAY);
     expect((await row())?.state).toBe('cancelling');
-    expect(await shown('user_ada')).toMatchObject({ who: 'other', manage: false, addCard: true });
+    expect(await shown('user_ada')).toMatchObject({
+      who: 'you',
+      left: true,
+      manage: false,
+      addCard: true,
+    });
     expect((await post('user_ada', '/portal')).status).toBe(403);
     // Resumed at Stripe all the same: stopped again as soon as Stripe says so, and by the sweep if it never does.
     for (const heard of [true, false]) {
