@@ -17,7 +17,8 @@
 // drew elements went (update_site, change_pages, change_components and create_site's elements; §4.3a), 58,722 after.
 // Raised to 59,700 when upload_image took an SVG and the size to draw it at (Work Tracker 2139: 59,598).
 // Kept at 59,700 for list_site_layouts (Work Tracker 2137): create_site's, share_site's and read_site's descriptions said
-// their rules twice, and give it the room.
+// their rules twice, and give it the room. Raised to 61,100 for the heading fonts by id, which scale suits a site,
+// poster headings, set_header, and a section's pictures and details (Work Trackers 2130 to 2134): 61,014.
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({
@@ -28,7 +29,7 @@ vi.mock('./image-result', () => ({
 import { compactToolList } from '@liveworkspace/mcp-kit/tool-list-compact';
 import { connectTestClient } from './mcp-test-client';
 
-export const TOOL_LIST_BUDGET_BYTES = 59_700;
+export const TOOL_LIST_BUDGET_BYTES = 61_100;
 
 type Listed = {
   name: string;

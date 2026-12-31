@@ -58,8 +58,8 @@ Send a JSON list of up to 50 changes, applied in order as one edit (all or nothi
 
 Changes: start, add_page, set_page, move_page, duplicate_page, remove_page, add_section,
 move_section, duplicate_section, remove_section, swap_section, fill_section, add_item,
-duplicate_item, remove_item, move_item, set_node, reset_node, set_media, theme, settings,
-connect, disconnect. A section is its id, header, footer, or @new (the one added last); a page its id,
+duplicate_item, remove_item, move_item, set_node, reset_node, set_media, set_header, theme,
+settings, connect, disconnect. A section is its id, header, footer, or @new (the one added last); a page its id,
 route, place or title, which add_section may leave out on a site of one page. The end of the outline
 lists every section variant; livesites site layouts <kind> says what each one holds.
 

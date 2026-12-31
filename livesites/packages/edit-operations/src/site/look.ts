@@ -34,7 +34,8 @@ const SIZE_NAMES: Readonly<Record<string, WorkPictureSize>> = {
 
 function sizeOf(v: unknown): WorkPictureSize | undefined {
   if (v === undefined || v === null) return undefined;
-  const named = SIZE_NAMES[String(v)] ?? Object.values(SIZE_NAMES).find((s) => s === v);
+  const named =
+    typeof v === 'string' ? SIZE_NAMES[v] : Object.values(SIZE_NAMES).find((s) => s === v);
   if (named) return named;
   throw refuse('content.pictures.size takes small (480 px), medium (720), large (960) or full.');
 }

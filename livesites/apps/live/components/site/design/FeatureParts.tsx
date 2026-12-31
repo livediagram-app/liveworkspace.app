@@ -5,7 +5,7 @@
 // item has a part others lack, Add to All gives it to them. Details Sit appears once an item has a detail.
 import { useEffect, useRef } from 'react';
 import { lucidePlus } from '@liveworkspace/icons/lucide';
-import { lucideGlyph } from '@livesites/ui';
+import { Tooltip, lucideGlyph } from '@livesites/ui';
 import {
   findNode,
   sectionRoot,
@@ -122,18 +122,22 @@ export function FeatureParts({ site, section, itemId, whole, editorFor, commit }
           {missing.map(({ part, label }) => {
             const hidden = part === 'meta' ? own.hiddenMeta : undefined;
             return (
-              <button
+              <Tooltip
                 key={part}
-                type="button"
-                title={hidden}
-                onClick={() => add(part, label, itemId)}
-                className={QUIET}
+                label={hidden && brief(hidden) !== hidden ? `Show ${hidden}` : ''}
               >
-                {hidden ? null : <Plus className="shrink-0" />}
-                <span className="min-w-0 truncate">
-                  {hidden ? `Show ${brief(hidden)}` : `Add ${label}`}
-                </span>
-              </button>
+                <button
+                  type="button"
+                  aria-label={hidden ? `Show ${hidden}` : undefined}
+                  onClick={() => add(part, label, itemId)}
+                  className={QUIET}
+                >
+                  {hidden ? null : <Plus className="shrink-0" />}
+                  <span className="min-w-0 truncate">
+                    {hidden ? `Show ${brief(hidden)}` : `Add ${label}`}
+                  </span>
+                </button>
+              </Tooltip>
             );
           })}
         </div>

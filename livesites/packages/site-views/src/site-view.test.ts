@@ -8,7 +8,12 @@ import {
   type Site,
   type SiteNode,
 } from '@livesites/design/site';
-import { SITE_TEMPLATES, buildSection, buildSiteFromTemplate } from '@livesites/templates/site';
+import {
+  SITE_TEMPLATES,
+  buildSection,
+  buildSiteFromTemplate,
+  type SectionContent,
+} from '@livesites/templates/site';
 import { estimateTokens } from './budget';
 import { noSiteView, siteView } from './site-view';
 
@@ -285,7 +290,35 @@ describe('siteView pages and sections', () => {
       ),
     });
     expect(viewText(bare('First words here'))).toMatch(/^header \S+ \S+ "First words here"/m);
-    expect(viewText(bare(undefined))).toMatch(/^header \S+ \S+$/m);
+    expect(viewText(bare(undefined))).toMatch(/^header \S+ \S+, stays in view$/m);
+  });
+
+  it('prints a section’s own look, and a picture’s own choice in its section', () => {
+    const site = bakery();
+    const page = site.pages[0]!.id;
+    const add = (variant: string, content: SectionContent) => ({
+      ...buildSection(variant, content, { sample: false }),
+      pageId: page,
+    });
+    const src = 'https://pictures.example/ferry.png';
+    const work = add('work.showcase', {
+      items: [{ title: 'Ferry', image: { src, show: 'fill', focus: 'left', shape: '1/1' } }],
+      look: { pictures: { show: 'whole', shape: '4/3', size: 960 } },
+    });
+    const plain = add('work.grid', { items: [{ title: 'Ferry', image: { src } }] });
+    const jobs = add('features.list', {
+      items: [{ title: 'Designer', subtitle: 'Fernway', meta: '2018 to 2022' }],
+      look: { details: 'column' },
+    });
+    const text = viewText({ ...site, sections: [...site.sections, work, plain, jobs] });
+    expect(text).toContain(', pictures whole shape 4/3 size 960');
+    expect(text).toMatch(new RegExp(`${plain.id} .*, pictures whole(?:,|$)`, 'm'));
+    expect(text).toContain(', details column');
+    const one = siteView(
+      { ...site, sections: [...site.sections, work] },
+      { budget: 8000, ref: work.id },
+    );
+    expect('text' in one && one.text).toMatch(/show fill.*shape 1\/1.*focus left/);
   });
 });
 

@@ -22,10 +22,13 @@ afterEach(() => {
   document.documentElement.removeAttribute('style');
 });
 
+/** The published script, run as a page runs it. */
+const runPublished = (): void => {
+  (0, eval)(HEADER_JS);
+};
 const RUNS: [string, () => void][] = [
-  // oxlint-disable-next-line no-eval -- the published script, run as a page runs it
-  ['the published page', () => (0, eval)(HEADER_JS)],
-  ['Preview', () => startHeader(document as unknown as Parameters<typeof startHeader>[0])],
+  ['the published page', runPublished],
+  ['Preview', () => startHeader(document)],
 ];
 
 describe.each(RUNS)('%s', (_name, run) => {
@@ -65,8 +68,7 @@ describe.each(RUNS)('%s', (_name, run) => {
 
 it('closes the published page’s menu on a link within the page', () => {
   page();
-  // oxlint-disable-next-line no-eval -- the published script, run as a page runs it
-  (0, eval)(HEADER_JS);
+  runPublished();
   menu().querySelector<HTMLElement>('a[href="#s-one"]')!.click();
   expect(menu().open).toBe(false);
 });

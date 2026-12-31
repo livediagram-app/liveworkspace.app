@@ -5,7 +5,7 @@
 // the Section's Choice. All of it is Desktop's base, the same at every size.
 import { useState } from 'react';
 import { lucideCrop, lucideX } from '@liveworkspace/icons/lucide';
-import { Button, lucideGlyph } from '@livesites/ui';
+import { Button, Tooltip, lucideGlyph } from '@livesites/ui';
 import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import {
   BG_FOCI,
@@ -78,7 +78,7 @@ const SHAPES = [
   {
     value: AUTO,
     label: 'Auto',
-    picture: <span className="text-[11px] font-medium leading-none">Auto</span>,
+    picture: <span className="text-[10px] font-medium leading-none tracking-tight">Auto</span>,
   },
   ...PICTURE_SHAPES_OFFERED.map((s) => ({
     value: s as string,
@@ -304,25 +304,25 @@ function KeepInView({
           className="absolute inset-0 grid grid-cols-3 grid-rows-3"
         >
           {BG_FOCI.map((f) => (
-            <button
-              key={f}
-              type="button"
-              role="radio"
-              aria-checked={f === value}
-              aria-label={FOCUS_LABEL[f]}
-              title={FOCUS_LABEL[f]}
-              tabIndex={f === value ? 0 : -1}
-              onClick={() => onChange(f)}
-              className="group/dot grid cursor-pointer place-items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
-            >
-              <span
-                className={`rounded-full ring-1 ring-slate-900/30 transition-transform duration-micro group-active/dot:scale-90 motion-reduce:transition-none ${
-                  f === value
-                    ? 'size-3.5 border-2 border-white bg-brand-600'
-                    : 'size-2.5 bg-white group-hover/dot:scale-140'
-                }`}
-              />
-            </button>
+            <Tooltip key={f} label={FOCUS_LABEL[f]}>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={f === value}
+                aria-label={FOCUS_LABEL[f]}
+                tabIndex={f === value ? 0 : -1}
+                onClick={() => onChange(f)}
+                className="group/dot grid cursor-pointer place-items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+              >
+                <span
+                  className={`rounded-full ring-1 ring-slate-900/30 transition-transform duration-micro group-active/dot:scale-90 motion-reduce:transition-none ${
+                    f === value
+                      ? 'size-3.5 border-2 border-white bg-brand-600 dark:bg-brand-400'
+                      : 'size-2.5 bg-white group-hover/dot:scale-140'
+                  }`}
+                />
+              </button>
+            </Tooltip>
           ))}
         </div>
       </div>

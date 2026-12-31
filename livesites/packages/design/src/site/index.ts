@@ -28,6 +28,7 @@ export * from './page-transition';
 export * from './site-steps';
 export * from './site-pictures';
 export * from './pictures';
+export * from './feature-details';
 export * from './render-art';
 export * from './render-css';
 export * from './render-backdrop';

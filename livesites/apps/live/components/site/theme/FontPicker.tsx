@@ -19,8 +19,9 @@ const Chevron = lucideGlyph(lucideChevronDown, 14);
 const Tick = lucideGlyph(lucideCheck, 14);
 
 const COLUMNS = { heading: fontColumns('heading'), body: fontColumns('body') };
-/** The weight each name is drawn in, or the face's nearest: strong enough to show its character at 15 px. */
-const NAME_WEIGHT = 600;
+/** The weight each name is drawn in, or the face's nearest: strong enough to show its character at 15 px,
+ *  and a little over Semibold so a face with only the weights each side of it takes the stronger. */
+const NAME_WEIGHT = 620;
 const nameWeight = (f: SiteFont) => snapWeight(f.id, NAME_WEIGHT);
 
 /** The one weight of each face its name needs, so opening the list loads no more than that. */

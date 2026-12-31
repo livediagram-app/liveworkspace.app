@@ -8,6 +8,7 @@
 
 import type { SiteConcept } from './concept-graphic';
 import type { CardSlot } from '@liveworkspace/connected-content/cards-slots';
+import type { FeatureDetails } from './feature-details';
 import type { PicturesLook, PictureShow } from './pictures';
 import type { MediaLook, MediaMode, SiteEmbed, SiteVideo } from './media';
 
@@ -120,8 +121,7 @@ export type ThemeType = {
   posterHeadings?: true;
   /** Heading letter spacing, in em (-0.06 to 0.1). */
   headingTracking: number;
-  /** How far each text style steps up from the body (1.125 to 1.4). A site saved before 2026-12-31 may hold up to
-   *  1.75, which is kept and drawn as 1.4. */
+  /** How far each text style steps up from the body (1.125 to 1.4; an older site's, up to 1.75, is drawn as 1.4). */
   scale: number;
   /** The body size at Desktop, px (15 to 20). */
   baseSize: number;
@@ -310,10 +310,6 @@ export type SiteFill =
 /** A box's background: one colour, or a fill. A picture or video lies over it (`bgMedia`). */
 export type SiteBackground = ColourRef | SiteFill;
 
-/** Where a Features item's detail sits: over its title, at the end of the title's line, or in a column of its own. */
-export const FEATURE_DETAILS = ['above', 'beside', 'column'] as const;
-export type FeatureDetails = (typeof FEATURE_DETAILS)[number];
-
 /** What a section or group draws behind its content (site-model.md "Sections and nodes"). Absent is none. */
 export const BG_MEDIA = ['picture', 'video'] as const;
 export type BgMedia = (typeof BG_MEDIA)[number];
@@ -371,8 +367,7 @@ export type NodeProps = {
   tall?: boolean;
   /** How the section's pictures sit in their frames (pictures.ts), at every size. Absent is as the layout draws them. */
   pictures?: PicturesLook;
-  /** Where a Features section's items show their detail (a date, a price): on the section's root, for the layouts
-   *  that build from it. Absent is `above`. */
+  /** Where a Features section's items show their detail (feature-details.ts), on its root. Absent is `above`. */
   details?: FeatureDetails;
   /** A header that stays in view as visitors scroll (sticky-header.ts), at every size. Absent scrolls away. */
   sticky?: boolean;
@@ -429,8 +424,7 @@ export type NodeProps = {
   aspect?: string;
   /** `cover` fills the frame, cropping the picture (Fill); `contain` shows all of it (Fit). Absent is cover. */
   fit?: 'cover' | 'contain';
-  /** This picture's own choice in a section that has one for all of them: whole in its frame, a frame of its own shape,
-   *  or filling it. Absent follows the section's, else `fit`. */
+  /** This picture's own choice in a section that has one for all of them. Absent follows it, else `fit`. */
   show?: PictureShow;
   /** The frame's shape chosen for this picture, whatever its layout's (`aspect`); absent is the layout's. */
   shape?: string;

@@ -7,6 +7,7 @@ import { parseStoredSendTo } from './contact';
 import { parseConcept } from './concept-graphic';
 import { parseAnim, parseHover } from './animation';
 import { MEDIA_LIMITS, MEDIA_LOOKS, MEDIA_MODES, parseEmbed, parseVideo } from './media';
+import { FEATURE_DETAILS } from './feature-details';
 import { footerLines } from './footer-lines';
 import { isRecord } from './is-record';
 import { isWorkPictureSize, PICTURE_SHOWS, type PicturesLook } from './pictures';
@@ -20,7 +21,6 @@ import {
   BG_MEDIA,
   CONTENT_WIDTHS,
   DARK_MODES,
-  FEATURE_DETAILS,
   PAGE_TRANSITIONS,
   TRANSITION_SPEEDS,
   NODE_TYPES,
