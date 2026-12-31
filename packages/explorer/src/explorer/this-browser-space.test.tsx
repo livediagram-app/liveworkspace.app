@@ -596,7 +596,7 @@ describe('Sync keeps its place', () => {
   describe('pressed before the account’s folders are in', () => {
     type Listed = Awaited<ReturnType<FakeIndex['client']['listFolders']>>;
     /** The Explorer with the folders' answer in the test's hands, and Sync pressed on the item in Trips. */
-    async function pressedEarly(sync = vi.fn(async () => {})) {
+    async function pressedEarly(sync = vi.fn(async () => {}), bits: HostBits = { sync }) {
       writeThisBrowserStore(APP, {
         items: [local(1, { folderId: 'a' })],
         folders: [lf('a', 'Trips')],
@@ -605,7 +605,7 @@ describe('Sync keeps its place', () => {
       const answers: { resolve: (l: Listed) => void; reject: (e: Error) => void }[] = [];
       index.client.listFolders = () =>
         new Promise<Listed>((resolve, reject) => void answers.push({ resolve, reject }));
-      page({ kind: 'offline', folder: 'a' }, { index, bits: { sync } });
+      page({ kind: 'offline', folder: 'a' }, { index, bits });
       fireEvent.click(await screen.findByRole('button', { name: 'Sync Plan: Local 1' }));
       const ask = await screen.findByRole('dialog', { name: /Sync/ });
       return {
@@ -672,6 +672,16 @@ describe('Sync keeps its place', () => {
       } finally {
         vi.useRealTimers();
       }
+    });
+
+    it('on the page, where the editor syncs it, says the same', async () => {
+      const { ask, fail } = await pressedEarly(undefined, {
+        syncHref: (item) => `/project/${item.id}?convert=sync`,
+      });
+      await fail();
+      expect(await ask.findByText(/Your folders couldn’t be loaded/)).toBeTruthy();
+      expect(ask.getByText(/opens in the editor to sync, and goes into My Work/)).toBeTruthy();
+      expect(ask.getByRole('button', { name: 'Choose Folder' })).toBeTruthy();
     });
 
     it('can be cancelled while it waits', async () => {
