@@ -138,6 +138,11 @@ export default function NewPerson() {
             </h1>
           </header>
           <div className="flex min-h-0 flex-1 flex-col gap-[18px] overflow-y-auto px-[30px] py-6 max-sm:px-5">
+            {teamId && !here ? (
+              <p className="rounded-xl bg-okay px-4 py-3 text-sm leading-snug text-okay-ink">
+                {`Everyone in ${team?.name ?? 'the team'} will see everything about them: every catchup and how it felt, performance, reviews and comments.`}
+              </p>
+            ) : null}
             <Field label="Name">
               {(fieldId) => (
                 <NameField
@@ -222,11 +227,6 @@ export default function NewPerson() {
             {wrong ? (
               <p role="alert" className="text-sm font-medium text-bad-ink">
                 {wrong}
-              </p>
-            ) : null}
-            {teamId && !here ? (
-              <p className="rounded-xl bg-okay px-4 py-3 text-sm leading-snug text-okay-ink">
-                {`Everyone in ${team?.name ?? 'the team'} will see everything about them: every catchup and how it felt, performance, reviews and comments.`}
               </p>
             ) : null}
           </div>
