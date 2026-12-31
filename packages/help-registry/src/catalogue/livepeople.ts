@@ -507,6 +507,17 @@ export const articles: Article[] = [
     apps: ['livepeople'],
   },
   {
+    slug: 'livepeople-commands',
+    title: 'livepeople CLI Commands',
+    description: 'People, their records, actions, reminders and reviews, from a terminal.',
+    keywords:
+      'cli terminal command line person record catchup action overdue reminder review export backup script',
+    category: 'Developers',
+    categorySlug: 'developers/cli',
+    parentSlug: 'cli',
+    apps: ['livepeople'],
+  },
+  {
     slug: 'person-layout',
     title: 'Finding Your Way Around a Person’s File',
     description:

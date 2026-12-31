@@ -88,6 +88,7 @@ export const ORDER: readonly string[] = [
   'privacy-and-security/open-source-trust',
   'developers/people-assistants',
   'developers/cli',
+  'developers/cli/livepeople-commands',
   'developers/cli/scripting',
   'developers/cli/sign-in-profiles-and-privacy',
   'developers/cli/troubleshooting',

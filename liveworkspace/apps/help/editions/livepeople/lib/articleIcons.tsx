@@ -54,6 +54,13 @@ export const SUPPORT_ARTICLE_ICONS: Record<string, ReactNode> = {
       <path d="M4 8h16v12H4zM12 8V4M9 13h.01M15 13h.01M9.5 17h5" />
     </Glyph>
   ),
+  // A terminal with a person in it: livepeople's own commands.
+  'livepeople-commands': (
+    <Glyph>
+      <rect x="2.5" y="4" width="19" height="16" rx="2" />
+      <path d="M6 9l2.5 2L6 13M15 11.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM11.5 16.5a3.5 3.5 0 0 1 7 0" />
+    </Glyph>
+  ),
   // A person with a cross: a file that will not open.
   'person-will-not-open': (
     <Glyph>

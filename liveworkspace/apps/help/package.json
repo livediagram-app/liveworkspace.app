@@ -76,6 +76,7 @@
     "@livepeople/help-registry": "workspace:*",
     "@livepeople/people": "workspace:*",
     "@livepeople/tailwind-config": "workspace:*",
+    "@livepeople/agent-verbs": "workspace:*",
     "@liveplanner/agent-verbs": "workspace:*",
     "@liveplanner/help-registry": "workspace:*",
     "@liveplanner/tailwind-config": "workspace:*",
