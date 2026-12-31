@@ -434,7 +434,10 @@ livesites's key alone (`LIVEPLANNER_KEY_LIVESITES`; a wrong key is 401). Body `{
 description, replyTo?, siteId, siteName }`. `owner` is the person who chose the plan for the form (livesites's
 `sendTo.chosenBy`, else the site's owner; livesites's section library, "Who chose the plan"), who must still edit the
 whole plan (the index's delegate grant for them: edit, no tab, not in the Trash), else 403 `not_editor`, and livesites
-emails the message to the site's owner instead. With `check: true` the door stops there: 200 `{ reachable: true }` and
+emails the message to the site's owner instead. The grant is asked with the teams accounts has them in at that moment
+(someone else's My Work they were added to among them), on every message and with nothing remembered: a plan in a
+team's space takes cards while its chooser is in that space, and none from the next message after they leave or are
+removed. When accounts or the index can't say, the answer is 503 `unavailable`, never 403. With `check: true` the door stops there: 200 `{ reachable: true }` and
 no card, the editor's reach check; the type and status must still be on a board of the
 plan, as an Email to Board address's are, else 409 `gone`. Then the plan's object makes one card at the foot of that
 column (title on one line, the answers as its description, `replyTo` as its From email, and each of `answers?`
