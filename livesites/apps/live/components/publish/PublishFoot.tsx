@@ -129,6 +129,8 @@ export function PublishFoot({
               <Button
                 size="md"
                 variant="ghost"
+                // Its words sit on the foot's edge while the arrow takes room, so the primary button keeps one line.
+                className={rules ? '-ml-4' : ''}
                 disabled={running}
                 onClick={() => setConfirming(true)}
               >
@@ -141,7 +143,7 @@ export function PublishFoot({
             <span className={`flex ${rules ? 'max-sm:w-full' : ''}`}>
               <Button
                 size="md"
-                className={`min-w-28 ${rules ? 'rounded-r-none max-sm:flex-1' : ''}`}
+                className={`min-w-28 whitespace-nowrap ${rules ? 'rounded-r-none max-sm:flex-1' : ''}`}
                 variant={upToDate ? 'secondary' : 'primary'}
                 busy={running}
                 disabled={disabled && !running}
