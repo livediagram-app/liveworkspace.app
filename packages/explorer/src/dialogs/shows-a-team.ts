@@ -39,3 +39,6 @@ export const teamWillSee = (name: string, team: string, records: number | null) 
 /** The same, for a folder holding some. */
 export const folderWillShow = (people: number, team: string) =>
   `${people === 1 ? '1 person goes' : `${people.toLocaleString()} people go`} with it. Everyone in ${isolated(team)}, now and in future, will see everything about ${people === 1 ? 'them' : 'each of them'}: ${WHOLE_FILE}`;
+
+/** The same, for a My Work holding some, before anyone is added to it. */
+export const MY_WORK_WILL_SHOW = `It holds people. Whoever you add sees everything about each of them: ${WHOLE_FILE}`;

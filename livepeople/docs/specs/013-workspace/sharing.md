@@ -1,6 +1,7 @@
 # Sharing
 
-As in every app. A person in your own space is only yours. One in a team's space is open to everyone in that team.
+As in every app. A person in your own space is only yours, and whoever you have added to your My Work. One in a
+team's space is open to everyone in that team.
 
 | Role        | Reads everything | Adds a comment | Ticks their own action | Changes records, reviews, Style | Shares, moves, deletes |
 | ----------- | ---------------- | -------------- | ---------------------- | ------------------------------- | ---------------------- |
@@ -16,7 +17,8 @@ As in every app. A person in your own space is only yours. One in a team's space
   every person, with no rule to set or turn off, so a link names nobody to a visitor who is signed out.
 - **Before sharing or moving to a team** the dialog says plainly that every record becomes visible, how many there are, and to
   whom. The platform says it, so it is the same in every Explorer: the Share dialog above Create Pass, and a step before
-  a move or a drop onto a team (`packages/explorer/src/dialogs/shows-a-team.ts`).
+  a move or a drop onto a team (`packages/explorer/src/dialogs/shows-a-team.ts`). A folder's move and Share My Work? say it
+  too when people are in them.
 - The Share dialog's Require Sign In reads on and is held, and its words never mention embeds or guests: there are none.
 
 ## Kept private everywhere

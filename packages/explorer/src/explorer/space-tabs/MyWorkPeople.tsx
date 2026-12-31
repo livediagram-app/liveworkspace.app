@@ -20,6 +20,7 @@ import { placesTaken, useSpacePlaces } from '../../teams/page/SpacePlaces';
 import { useTeamDetails } from '../../teams/team-details';
 import { useTeamActions } from '../../teams/useTeamActions';
 import { useToast } from '../../ui/Toasts';
+import { MY_WORK_WILL_SHOW } from '../../dialogs/shows-a-team';
 import { SIDEBAR_LABELS } from '../../views';
 import { useExplorer } from '../context';
 import { SkeletonRows } from '../EmptyPane';
@@ -180,6 +181,23 @@ function useCopiedTo(space: string): { name: string; you: boolean } | null {
   return asked ?? marked;
 }
 
+/** Whether My Work holds files about people (livepeople), which whoever is added will read. */
+function useHoldsPeople(client: ReturnType<typeof useExplorer>['client']): boolean {
+  const [holds, setHolds] = useState(false);
+  useEffect(() => {
+    const abort = new AbortController();
+    client
+      .listItems(
+        { view: 'all', team: 'personal', app: 'livepeople', limit: 1 },
+        { signal: abort.signal },
+      )
+      .then((page) => setHolds(page.items.length > 0))
+      .catch(() => {});
+    return () => abort.abort();
+  }, [client]);
+  return holds;
+}
+
 /** Share My Work? (accounts.md "Sharing My Work"): everything in it was made while it was private, so its owner is told
  *  what sharing it means before anyone can be added. */
 function ShareMyWork({
@@ -202,6 +220,7 @@ function ShareMyWork({
   const items = remembered(client, '')?.items ?? null;
   const places = useSpacePlaces(null);
   const copiedTo = useCopiedTo(space);
+  const people = useHoldsPeople(client);
   const aiKey = useSpaceAiKey(space);
   return (
     // Cancel is the first control, so it holds the focus: an Enter carried over from the address field never agrees.
@@ -212,6 +231,11 @@ function ShareMyWork({
           Everyone you add can see and edit everything in My Work, including what you made while it
           was only yours.{sharedAlready(items)}
         </p>
+        {people ? (
+          <Callout tone="warning" size="md">
+            {MY_WORK_WILL_SHOW}
+          </Callout>
+        ) : null}
         <p className="m-0">To share only some of it, cancel and put that in a space of its own.</p>
         {copiedTo ? (
           <p className="m-0" data-share-drive="">
