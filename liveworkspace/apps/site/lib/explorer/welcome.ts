@@ -4,7 +4,7 @@
 // item there.
 
 import type { WelcomeManifest, WelcomeStart } from '@liveworkspace/explorer';
-import { LISTED_APP_NAMES, PLATFORM_SITE, siteOfApp, type AppName } from '@liveworkspace/sites';
+import { listedAppNames, PLATFORM_SITE, siteOfApp, type AppName } from '@liveworkspace/sites';
 import { appOrigin } from './page-app';
 
 /** A manifest as the templates package writes it: addresses relative to the app. */
@@ -113,7 +113,7 @@ let platform: Promise<WelcomeManifest | null> | null = null;
 /** liveworkspace.app's welcome in no app, every app's manifest loaded once per page (each its own chunk). */
 export function loadPlatformWelcome(home: AppName): Promise<WelcomeManifest | null> {
   platform ??= Promise.all(
-    LISTED_APP_NAMES.map((app) =>
+    listedAppNames('elsewhere').map((app) =>
       loadWelcome(app).then((manifest) => (manifest ? { app, manifest } : null)),
     ),
   ).then((all) => {

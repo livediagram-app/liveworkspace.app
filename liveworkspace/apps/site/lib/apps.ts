@@ -2,7 +2,7 @@
 // says beyond the shared name and pitch in @liveworkspace/sites. Keyed by site, and a test requires a
 // row for every app, so a new app can't ship with an empty card.
 
-import { LISTED_APP_SITES, type Site, type SiteId } from '@liveworkspace/sites';
+import { listedAppSites, type ListPlace, type Site, type SiteId } from '@liveworkspace/sites';
 
 export type AppCopy = {
   // One sentence for the card, longer than the pitch.
@@ -103,10 +103,10 @@ export const APP_COPY: Partial<Record<SiteId, AppCopy>> = {
 
 export type ListedApp = Site & AppCopy;
 
-// Every app the page lists, in the shared order, with its copy: the listed ones (LISTED_APP_SITES), so an app held in
-// this build's environment shows nowhere on the site.
-export function listedApps(): ListedApp[] {
-  return LISTED_APP_SITES.flatMap((site) => {
+// Every app the list at `place` shows, in the shared order, with its copy (@liveworkspace/sites `listedAppSites`): the
+// header and the footer say which they are, and every other list on the site is `elsewhere`.
+export function listedApps(place: ListPlace): ListedApp[] {
+  return listedAppSites(place).flatMap((site) => {
     const copy = APP_COPY[site.id];
     return copy ? [{ ...site, ...copy }] : [];
   });

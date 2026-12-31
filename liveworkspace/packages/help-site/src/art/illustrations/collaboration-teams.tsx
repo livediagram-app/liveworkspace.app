@@ -162,6 +162,7 @@ const APP_OF_NOUN: Record<string, string> = {
   plan: 'liveplanner',
   space: 'livehuddle',
   knowledgebase: 'liveknowledge',
+  site: 'livesites',
 };
 
 /** A kind chip on a team's Library toolbar (explorer KindChips): the app's mark, its name and how many. */

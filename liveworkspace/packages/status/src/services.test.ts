@@ -120,20 +120,50 @@ describe('the status page’s services', () => {
     );
   });
 
-  it('keeps one round small: 30 probes, under a Worker’s 50 subrequests with room to spare', () => {
-    expect(probedServices(groups)).toHaveLength(30);
+  it('keeps one round small: 31 probes, under a Worker’s 50 subrequests with room to spare', () => {
+    expect(probedServices(groups)).toHaveLength(31);
     expect(probedServices(groups).length).toBeLessThan(40);
-    expect(allServices(groups).filter((s) => s.check.mode !== 'skipped')).toHaveLength(44);
+    expect(allServices(groups).filter((s) => s.check.mode !== 'skipped')).toHaveLength(45);
   });
 });
 
 describe('the page’s groups', () => {
-  it('leave out an unlisted app on staging and in production', () => {
-    const ids = (env: 'production' | 'staging') => shownStatusGroups(env).map((g) => g.id);
-    expect(ids('production')[0]).toBe('liveworkspace');
-    expect(ids('production')).not.toContain('livesites');
-    expect(ids('staging')).not.toContain('livesites');
-    // The service still checks the held app.
-    expect(statusGroups('production').map((g) => g.id)).toContain('livesites');
+  it('show livesites on staging and in production, last, as every other app is', () => {
+    for (const env of ['production', 'staging', 'development'] as const) {
+      expect(shownStatusGroups(env)).toEqual(statusGroups(env));
+      expect(shownStatusGroups(env).at(-1)!.id).toBe('livesites');
+    }
   });
 });
+
+describe('livesites’s group', () => {
+  const group = groups('livesites');
+  const other = groups('livedesign');
+
+  it('has every check the other apps have, and its published sites', () => {
+    const kinds = (g: typeof group) => g.services.map((s) => s.id.split(':')[1]);
+    expect(kinds(group)).toEqual([...kinds(other).slice(0, -1), 'published-sites', 'router']);
+  });
+
+  it('checks published sites where they are served, at an address that needs no site, storage or setting', () => {
+    const check = (env: 'production' | 'staging' | 'development') =>
+      groups('livesites', env).services.find((s) => s.id === 'livesites:published-sites')!.check;
+    const at = (origin: string) => ({
+      mode: 'probe',
+      probe: { kind: 'reach', method: 'HEAD', url: `${origin}/live/status/_host/host.css` },
+    });
+    expect(check('production')).toEqual(at('https://www.livesites.app'));
+    expect(check('staging')).toEqual(at('https://staging.livesites.app'));
+    expect(check('development')).toEqual(at('http://localhost:3700'));
+  });
+
+  it('counts a published site’s answer towards the router, which it passes through', () => {
+    const router = group.services.at(-1)!.check;
+    expect(router).toMatchObject({ mode: 'derived', rule: 'any' });
+    expect(router.mode === 'derived' && router.from).toContain('livesites:published-sites');
+  });
+});
+
+function groups(id: string, env: 'production' | 'staging' | 'development' = 'production') {
+  return statusGroups(env).find((g) => g.id === id)!;
+}

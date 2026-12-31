@@ -18,7 +18,7 @@ export function AppBrand({ app, size = 'sm' }: { app: string; size?: 'xs' | 'sm'
       </span>
     );
   // An app whose UI package isn't in this repo yet: the shared prism in its accent.
-  const listed = listedApps().find((a) => a.id === app);
+  const listed = listedApps('elsewhere').find((a) => a.id === app);
   return listed ? <AppLogo app={listed} size={size} /> : <>{app}</>;
 }
 

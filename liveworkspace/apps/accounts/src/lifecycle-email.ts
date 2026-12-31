@@ -3,7 +3,7 @@
 // for someone who has been away. One series per account, from liveworkspace, whichever apps the person
 // uses. The same timings and the same tips as each app's series had, worded for every app. Plain,
 // inline-styled HTML that email clients keep; nothing a person wrote is ever in one.
-import { APP_SITES, listedAppSitesIn, type SiteId } from '@liveworkspace/sites';
+import { APP_SITES, listedAppSites, type SiteId } from '@liveworkspace/sites';
 import { settingsUrl } from './email.ts';
 import { appUrl, button, emailBrand, frame, list, paragraph } from './email-layout.ts';
 import type { Env } from './env.ts';
@@ -69,8 +69,8 @@ function homeOf(env: Pick<Env, 'ENVIRONMENT' | 'BASE_URL'>, recipient: Recipient
 
 // The apps, each a line with a link: what one account opens.
 function appLines(env: Pick<Env, 'ENVIRONMENT'>): { html: string[]; text: string[] } {
-  // The listed apps in this environment: an unlisted one (UNLISTED_APPS) is named only in a local stack.
-  const listed = listedAppSitesIn(env.ENVIRONMENT);
+  // The apps a list outside the headers, switchers and footers shows (@liveworkspace/sites).
+  const listed = listedAppSites('elsewhere', env.ENVIRONMENT);
   const html = listed.map(
     (site) =>
       `<strong><a href="${appUrl(env, site.id)}" style="color:${SLATE}">${site.name}</a></strong>: ${site.pitch.toLowerCase()}.`,
@@ -154,7 +154,7 @@ export function lifecycleEmail(
       return render(env, {
         subject: 'Welcome to liveworkspace',
         heading: 'Welcome, let’s make something',
-        intro: `Your liveworkspace account signs you in to ${appCountWord(listedAppSitesIn(env.ENVIRONMENT).length)} apps for working together in real time. Everything you make in one shows in all of them:`,
+        intro: `Your liveworkspace account signs you in to ${appCountWord(listedAppSites('elsewhere', env.ENVIRONMENT).length)} apps for working together in real time. Everything you make in one shows in all of them:`,
         points: appLines(env),
         outro:
           'Each starts from a blank page or a template, and saves as you go, so you can just start and come back later.',
@@ -208,7 +208,7 @@ export function lifecycleEmail(
         intro:
           'You haven’t worked in liveworkspace for a few weeks, and everything is right where you left it. A few things you can pick back up:',
         points: both([
-          `Start something new in seconds from a template, in any of the ${appCountWord(listedAppSitesIn(env.ENVIRONMENT).length)} apps.`,
+          `Start something new in seconds from a template, in any of the ${appCountWord(listedAppSites('elsewhere', env.ENVIRONMENT).length)} apps.`,
           'Share your work with a live link, or bring a team into it.',
           'Find everything from every app in the Explorer.',
         ]),

@@ -1,6 +1,7 @@
 // Project kits over HTTP (liveworkspace/docs/specs/004-index/kits.md): who may start one, a run's folder, parts and
 // connections both ways, the role the passes take, a partial failure and its Retry, and Remove Files.
 import { kitById, type KitRun } from '@liveworkspace/index-client';
+import { HIDDEN_PLACES, LIST_PLACES } from '@liveworkspace/sites';
 import { describe, expect, it } from 'vitest';
 import { body, call, h, makeItem, person, settle, useHarness, type AppCall } from './test-support';
 
@@ -225,10 +226,26 @@ describe('the pieces', () => {
     expect(site.body).not.toHaveProperty('connect');
   });
 
-  it('leaves out a part held in this environment, and refuses it as a piece', async () => {
+  it('makes a livesites part in production, as every other app’s', async () => {
+    const ada = await person('user_live');
+    answerDoors(ada.auth);
+    h.db.env.ENVIRONMENT = 'production';
+    try {
+      const launch = { kit: 'product-launch', level: 'edit', name: 'Halo' };
+      const run = await body<KitRun>(await start(ada.auth, launch));
+      expect(run.complete).toBe(true);
+      expect(run.parts.map((p) => p.app)).toContain('livesites');
+    } finally {
+      h.db.env.ENVIRONMENT = 'development';
+    }
+  });
+
+  it('leaves out a part in an app hidden here, and refuses it as a piece', async () => {
     const ada = await person('user_held');
     answerDoors(ada.auth);
     h.db.env.ENVIRONMENT = 'production';
+    const today = HIDDEN_PLACES['livesites.app'];
+    HIDDEN_PLACES['livesites.app'] = LIST_PLACES;
     try {
       const launch = { kit: 'product-launch', level: 'edit', name: 'Halo' };
       const run = await body<KitRun>(await start(ada.auth, launch));
@@ -239,6 +256,7 @@ describe('the pieces', () => {
       expect(res.status).toBe(400);
       expect(await body(res)).toEqual({ error: 'piece_unavailable' });
     } finally {
+      HIDDEN_PLACES['livesites.app'] = today;
       h.db.env.ENVIRONMENT = 'development';
     }
   });

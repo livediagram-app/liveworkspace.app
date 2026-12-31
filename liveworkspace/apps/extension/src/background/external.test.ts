@@ -83,7 +83,7 @@ describe('serveExternal: hello', () => {
     const local = trustedOrigins('development');
     expect(local.has('http://localhost:3000')).toBe(true);
     expect(local.has('https://www.liveworkspace.app')).toBe(false);
-    expect(trustedOrigins('production').size).toBe(7);
+    expect(trustedOrigins('production').size).toBe(8);
   });
 
   it('trusts this build’s sites by default', () => {

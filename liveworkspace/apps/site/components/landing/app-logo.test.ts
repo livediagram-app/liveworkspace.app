@@ -20,7 +20,7 @@ const SLATE_800 = '#1e293b';
 
 describe('AppLogo', () => {
   it('inks "live" at AA on a dark card for every app', () => {
-    const apps = listedApps();
+    const apps = listedApps('elsewhere');
     expect(apps.length).toBeGreaterThan(0);
     for (const app of apps) {
       const brand = brandAppOf(app.id);

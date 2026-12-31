@@ -35,23 +35,23 @@ describe('the blog’s lookups', () => {
     expect(isBlogApp('liveworkspace')).toBe(false);
   });
 
-  it('lists an app held until launch only in a local stack', () => {
-    const six = [
+  it('lists every app in every environment, livesites too', () => {
+    const all = [
       'livediagram',
       'liveplanner',
       'livedocuments',
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesites',
     ];
-    expect(blogAppsIn('production')).toEqual(six);
-    expect(blogAppsIn('staging')).toEqual(six);
-    expect(blogAppsIn('development')).toEqual([...six, 'livesites']);
+    for (const env of ['production', 'staging', 'development'])
+      expect(blogAppsIn(env), env).toEqual(all);
   });
 
-  it('files every guide under a topic, and every topic and launched app has a guide', () => {
-    // An app held until launch (livesites) has no guides yet, and no filter page where it is held.
-    for (const app of blogAppsIn('production'))
+  it('files every guide under a topic, and every topic and every app but livesites has a guide', () => {
+    // livesites has no guides yet, so its filter page says they are on their way (site.md "The Blog").
+    for (const app of blogAppsIn('production').filter((a) => a !== 'livesites'))
       expect(articlesForApp(app).length, app).toBeGreaterThan(0);
     for (const topic of BLOG_TOPICS) expect(articlesForTopic(topic.id).length).toBeGreaterThan(0);
   });

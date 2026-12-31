@@ -416,6 +416,40 @@ function KnowledgeScene() {
   );
 }
 
+// livesites: one website at its three widths, Desktop, Tablet and Phone, a rule tying each to the next.
+function SitesScene() {
+  return (
+    <>
+      <Card x={168} y={8} w={206} h={98} r={8} />
+      <path d="M168 24h206" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="179" cy="16" r="2.5" className={ROSE} />
+      <circle cx="188" cy="16" r="2.5" className={STICKY_LINE} />
+      <circle cx="197" cy="16" r="2.5" className={MINT} />
+      <Line x={182} y={36} w={84} o={0.85} />
+      <Line x={182} y={46} w={66} o={0.4} />
+      <rect x="182" y="57" width="42" height="12" rx="6" fill="currentColor" opacity="0.7" />
+      <rect x="284" y="33" width="76" height="38" rx="4" className={SKY} />
+      <rect x="182" y="80" width="54" height="18" rx="4" className={LANE} />
+      <rect x="244" y="80" width="54" height="18" rx="4" className={STICKY} />
+      <rect x="306" y="80" width="54" height="18" rx="4" className={LANE} />
+      <Dashed d="M374 56h40" />
+      <Card x={414} y={14} w={104} h={86} r={8} />
+      <Line x={426} y={28} w={58} o={0.85} />
+      <Line x={426} y={38} w={44} o={0.4} />
+      <rect x="426" y="49" width="80" height="24" rx="4" className={SKY} />
+      <rect x="426" y="80" width="37" height="12" rx="3" className={LANE} />
+      <rect x="469" y="80" width="37" height="12" rx="3" className={STICKY} />
+      <Dashed d="M518 56h40" />
+      <Card x={558} y={12} w={52} h={90} r={9} />
+      <Line x={567} y={24} w={30} o={0.85} />
+      <Line x={567} y={33} w={22} o={0.4} />
+      <rect x="567" y="43" width="34" height="20" rx="3" className={SKY} />
+      <rect x="567" y="69" width="34" height="9" rx="3" className={STICKY} />
+      <rect x="567" y="84" width="34" height="9" rx="4.5" fill="currentColor" opacity="0.7" />
+    </>
+  );
+}
+
 // liveworkspace.app, opened from no app: a desk of the apps' items side by side, a flow, a board, a page and shapes.
 function WorkspaceScene() {
   const tile = (x: number, tilt: number, body: ReactNode) => (
@@ -526,6 +560,7 @@ const SCENES: Record<string, () => ReactNode> = {
   'livedesign.app': DesignScene,
   'livehuddle.app': HuddleScene,
   'liveknowledge.app': KnowledgeScene,
+  'livesites.app': SitesScene,
 };
 
 /** The scene for `app`'s Profile banner; liveworkspace.app's (no app, or one without its own) otherwise. */

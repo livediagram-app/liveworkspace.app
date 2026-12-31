@@ -194,7 +194,9 @@ async function startKit(ctx: PersonContext): Promise<Response> {
   const input = readKitStartInput(await readObject(ctx.request));
   if (!input) return badRequest();
   // The kit as this environment offers it (kits.md "Held apps"), narrowed to the pieces chosen.
-  const offered = kitOffered(kitById(input.kit), (app) => isListedApp(app, env.ENVIRONMENT));
+  const offered = kitOffered(kitById(input.kit), (app) =>
+    isListedApp(app, 'elsewhere', env.ENVIRONMENT),
+  );
   if (input.pieces?.some((slot) => !offered.parts.some((p) => p.slot === slot)))
     return badRequest('piece_unavailable');
   const kit: Kit = { ...offered, parts: kitPieces(offered, input.pieces) };

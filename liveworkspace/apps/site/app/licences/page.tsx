@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   },
 };
 
-const apps = listedApps();
+const apps = listedApps('elsewhere');
 
 // Third-party licences (liveworkspace/docs/specs/010-site/site.md "Licences"): every product's page body, from
 // @liveworkspace/marketing-site, for the platform's own website and services.

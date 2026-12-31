@@ -18,6 +18,11 @@ describe('sent-from', () => {
     expect(readSentFrom(value)).toEqual(FROM);
   });
 
+  it('takes a card from every app that sends one, a livesites site too', () => {
+    const value = sentFromValue({ ...FROM, app: 'livesites', kind: 'text' });
+    expect(readSentFrom(value)).toMatchObject({ app: 'livesites', kind: 'text' });
+  });
+
   it('refuses anything that is not one', () => {
     for (const bad of [
       null,

@@ -88,8 +88,8 @@ A Retry that makes the Site again links it to every part the run has by then.
 ### Held apps
 
 A part in an app held in this environment
-([unlisted until launch](../002-architecture/integrating-an-app.md#unlisted-until-launch), `@liveworkspace/sites` `isListedApp`:
-livesites, in staging and production, until its launch) is not part of any kit there: the page never shows it or
+([hidden in some places](../002-architecture/integrating-an-app.md#hidden-in-some-places), `@liveworkspace/sites`
+`isListedApp(app, 'elsewhere')`: none today, so livesites's parts show everywhere) is not part of any kit there: the page never shows it or
 names its app, and the index never makes it. A kit's other parts stand as the kit. Locally every part shows.
 
 ## Starting a kit

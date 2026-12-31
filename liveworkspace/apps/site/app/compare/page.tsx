@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 
 // Every listed app with comparisons, with its tools, in the shared order.
 function comparingApps() {
-  return listedApps().flatMap((app) => {
+  return listedApps('elsewhere').flatMap((app) => {
     const brand = brandAppOf(app.id);
     const tools = brand ? comparedTools(brand) : null;
     return tools?.length ? [{ app, tools }] : [];

@@ -135,7 +135,7 @@ export function RecentIncidents({
 }
 
 function GroupMark({ group }: { group: ServiceGroup }) {
-  const app = listedApps().find((a) => a.id === group.site.id);
+  const app = listedApps('elsewhere').find((a) => a.id === group.site.id);
   return app ? (
     <AppMark app={app} className="size-4" />
   ) : (

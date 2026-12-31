@@ -16,7 +16,7 @@ import { GuideArt } from './GuideArt';
 // an app's name in its own colours, and a guide's card in its three sizes (lead, grid, Read Next).
 
 export function listedApp(app: BrandApp): ListedApp | undefined {
-  return listedApps().find((listed) => brandAppOf(listed.id) === app);
+  return listedApps('elsewhere').find((listed) => brandAppOf(listed.id) === app);
 }
 
 /** The apps a guide uses, each its logo and name. */

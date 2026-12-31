@@ -4,7 +4,7 @@
 
 export {
   APP_ORDER,
-  LISTED_APP_ORDER,
+  listedAppOrder,
   appList,
   HELP_SCOPES,
   inAppOrder,

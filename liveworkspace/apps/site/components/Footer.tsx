@@ -25,7 +25,7 @@ export function Footer({ base = '' }: { base?: string }) {
           </p>
         </div>
         <FooterColumn title="Our Apps">
-          {listedApps().map((app) => (
+          {listedApps('footer').map((app) => (
             <a
               key={app.id}
               href={app.url}
