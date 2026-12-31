@@ -19,6 +19,18 @@ export const EMBEDDED_WORKS: readonly EmbeddedWork[] = [
     trigger: { assets: /(^|-)Inter-(Regular\.ttf|Bold\.otf)$/ },
     texts: text('inter-3.19-LICENSE.txt'),
   },
+  // The MCP's WebP decoder (packages/agent-pictures): libwebp at the commit @jsquash/webp 1.5.0's Makefile builds,
+  // compiled to WebAssembly; the package ships libwebp's licence beside it.
+  {
+    id: 'libwebp',
+    name: 'libwebp',
+    version: 'd2e245ea',
+    licence: 'BSD-3-Clause',
+    carrier: '@jsquash/webp (WebAssembly)',
+    homepage: 'https://github.com/webmproject/libwebp',
+    trigger: { assets: /(^|[-/])webp_dec\.wasm$/ },
+    texts: [{ label: 'LICENSE', package: '@jsquash/webp', path: 'codec/LICENSE.codec.md' }],
+  },
   // The site draws the apps' icons from packages/icons, whose Lucide geometry is vendored source.
   LUCIDE_WORK,
 ];
