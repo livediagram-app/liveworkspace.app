@@ -3,6 +3,7 @@
 import {
   DESCRIPTION_RICH_FIELD,
   FROM_FORM_FIELD,
+  ROUND_FIELD,
   ITEM_CHECKLIST_TEXT_MAX,
   ITEM_DESCRIPTION_MAX,
   ITEM_LABELS_MAX,
@@ -227,6 +228,10 @@ export function responseCard(
   for (const [id, v] of Object.entries(set)) if (!chosen || !(id in fields)) fields[id] = v;
   if (chosen) fields['status'] = chosen.status;
   else if (form.destination) fields['status'] = form.destination.status;
-  if (number !== null) fields[FROM_FORM_FIELD] = fromFormValue(tabId, number);
+  if (number !== null) {
+    fields[FROM_FORM_FIELD] = fromFormValue(tabId, number);
+    // The round it is in (rounds.ts); none on a form in no rounds.
+    if (form.rounds) fields[ROUND_FIELD] = form.rounds.length;
+  }
   return { type: type.id, fields };
 }

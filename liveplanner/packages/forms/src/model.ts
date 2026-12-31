@@ -225,6 +225,26 @@ export const STARTER_IDS = [
 ] as const;
 export type StarterId = (typeof STARTER_IDS)[number];
 
+// A question as a round asked it (forms.md "What a round asked"): what its answers mean, and where they went. `col`: its
+// column in the form's sheet then. `mixed`: asked two ways within the round, with answers on both sides.
+export type AskedQuestion = Omit<FormQuestion, 'help' | 'placeholder' | 'fallback' | 'dropdown'> & {
+  col?: string;
+  mixed?: true;
+};
+
+// One round of a form (forms.md "Survey rounds"): its number is its place in `form.rounds`, from 1, and the last is the
+// current one. `asked`: what a past round asked (round-asked.ts), whole on the last past round, and on an earlier one
+// only what differs from the round after it (null: not asked).
+export interface FormRound {
+  name: string;
+  startedAt?: number;
+  asked?: Record<string, AskedQuestion | null>;
+}
+
+// A question changed after the current round's first answers: as they saw it, and the form's response number then.
+// `words`: what it asks changed; absent, only where its answers go did.
+export type RewordedQuestion = { q: AskedQuestion; at: number; words?: true };
+
 export interface FormDefinition {
   v: 1;
   heading: string;
@@ -241,6 +261,11 @@ export interface FormDefinition {
   starter?: StarterId;
   // Absent: Narrow.
   width?: 'wide';
+  // The form's rounds, absent on one never run in rounds and at least two otherwise. The api's alone to change
+  // (keepRounds): what any save says about them is put back as stored.
+  rounds?: FormRound[];
+  // Questions changed since the current round's first answers came in. The api's alone too.
+  reworded?: Record<string, RewordedQuestion>;
 }
 
 export const FORM_VERSION = 1;

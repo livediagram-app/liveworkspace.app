@@ -11,6 +11,9 @@ import { REPEAT_FIELD } from './repeat';
 /** The field a form response's card carries, naming its form and number (@liveplanner/forms `fromFormValue`). */
 export const FROM_FORM_FIELD = 'fromForm';
 
+/** The survey round that response is in (@liveplanner/forms rounds.ts): a number, absent for the first round. */
+export const ROUND_FIELD = 'formRound';
+
 // The repeat rule (only the source repeats), the source's own state, that it is an example card or a form's response
 // (each response is one card), and what people gave it.
 const LEFT_BEHIND = [
@@ -19,6 +22,7 @@ const LEFT_BEHIND = [
   TRASHED_FROM_FIELD,
   EXAMPLE_FIELD,
   FROM_FORM_FIELD,
+  ROUND_FIELD,
   'votes',
   'comments',
 ];
