@@ -39,6 +39,11 @@ import {
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { useArticleIntake } from './useArticleIntake';
 import {
+  useZonePaste,
+  type ZonePasteView,
+} from '@liveworkspace/document-editor/hooks/article/useZonePaste';
+import { ZONE_MODEL } from '@/lib/article/article-zone-model';
+import {
   articleHandleOf,
   markZoneReleased,
   type ZoneMoveTo,
@@ -92,6 +97,9 @@ export type ArticlesView = {
   // A zone dragged to the block boundary nearest a canvas point, or stepped a block up or down
   // (the grip's arrow keys), its elements with it.
   moveZone: (flow: string, zoneId: string, near: ZoneMoveTo) => void;
+  // Drawings and objects on the clipboard with the writing (docs/specs/007-editor/article-pages.md "Drawings on the
+  // clipboard").
+  zonePaste: ZonePasteView;
   // An article's style changed (the Style tab): a look, or one field.
   setStyle: (flow: string, change: ArticleStyleChange) => void;
   // A style shown on an article while a Style tab choice is hovered.
@@ -348,6 +356,17 @@ export function useArticles(deps: {
     articleTextBox(layOutPages(pagesOf(t)), flow, articlesOf(t)[flow]?.style);
   const textWidth = (t: Tab, flow: string) => textBox(t, flow).width;
 
+  const zonePaste = useZonePaste({
+    activeTab,
+    reshape,
+    commitTabs: deps.commitTabs,
+    model: ZONE_MODEL,
+    textBox,
+    markZoneReleased,
+    track: (zone) =>
+      track('Element', 'Added', zone === 'drawing' ? 'ArticleDrawing' : 'ArticleObject'),
+  });
+
   const insertObject = useCallback(
     (flow: string, what: ArticleInsert) => {
       const d = latest.current;
@@ -552,6 +571,7 @@ export function useArticles(deps: {
     addNote,
     openNote,
     moveZone,
+    zonePaste,
     setStyle,
     stylePreview,
     setStylePreview,

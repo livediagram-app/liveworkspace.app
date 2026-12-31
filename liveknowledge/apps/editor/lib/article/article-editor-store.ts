@@ -69,6 +69,12 @@ export type ArticleEditorHandle = {
     // How much further down the writing's last line ends than before the insert, canvas px.
     grown: number;
   } | null;
+  // The writing as it stands, taken as written (takeBlocks), and where every zone of it lies: its page by index
+  // among the article's pages, and its spot from that page's corner. For an edit made of what a paste put in.
+  placedZones: () => {
+    blocks: import('@liveknowledge/document').ArticleBlock[];
+    places: { id: string; index: number; x: number; y: number }[];
+  };
   // Each of the article's pages' block ids, in order, as laid out now (a block starting on a page
   // is that page's).
   blocksByPage: () => string[][];

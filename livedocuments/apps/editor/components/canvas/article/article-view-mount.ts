@@ -46,6 +46,8 @@ import { SLASH_MENU_ID, slashOptionId } from './SlashMenu';
 import { createArticleHandle, writingScale } from './article-editor-handle';
 import { articlePasteIsCanvas } from '@/lib/clipboard-payload';
 import { articlePasteProps } from '@/lib/article/article-paste';
+import { tookZone } from '@liveworkspace/article/article-zone-clipboard';
+import { articleZoneClipboard } from '@/lib/article/article-zone-clipboard';
 import { cardPasteSlice } from '@/lib/article/article-card-paste';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { track } from '@/lib/telemetry';
@@ -66,7 +68,6 @@ import {
   removeFootnoteTr,
 } from '@liveworkspace/article/article-footnote-editor';
 import { FootnoteNotes } from '@liveworkspace/document-editor/lib/article/article-footnote-notes';
-import { articleClipboardSerializer } from '@/lib/article/article-clipboard-lists';
 import { commitWritingOnLeave } from '@liveworkspace/workbench/lib/article/article-open-edit';
 import type { ArticleEditorProps, SlashState } from './article-editor-types';
 
@@ -227,6 +228,14 @@ export function mountArticleView({
       gapCursor(),
     ],
   });
+  // Drawings and objects go on the clipboard with what is in them, and a paste brings it back.
+  const zones = articleZoneClipboard(pasteProps, () => latest.current, flush);
+  const landPastedZones = (v: EditorView) => {
+    const pasted = zones.take(v);
+    const placed = pasted?.length ? handleRef.current?.placedZones() : undefined;
+    if (!pasted || !placed) return;
+    latest.current.zonePaste.land(latest.current.flow, pasted, placed);
+  };
   const view = new EditorView(mount, {
     state,
     editable: isEditable,
@@ -278,13 +287,11 @@ export function mountArticleView({
     },
     // The canvas is not a scrolling page: ProseMirror must never scroll its ancestors.
     handleScrollToSelection: () => true,
-    ...pasteProps,
-    // Copied list items keep their <ul> or <ol>, so a rich editor pastes them as a list.
-    clipboardSerializer: articleClipboardSerializer,
+    ...zones.props,
     // A card holds text only: a pasted table comes as a list, a page break or a zone not at all
     // (docs/specs/007-editor/flashcards.md "Text only").
     transformPasted: (slice, view, plain) => {
-      if (!latest.current.card) return pasteProps.transformPasted!(slice, view, plain);
+      if (!latest.current.card) return zones.props.transformPasted!(slice, view, plain);
       const onCard = cardPasteSlice(slice);
       if (onCard.cut) announceTextOnly();
       return onCard.slice;
@@ -325,6 +332,10 @@ export function mountArticleView({
       }
       if ((tr.docChanged || tr.selectionSet) && !tr.getMeta('article-remote')) scheduleReveal();
       publish(v);
+      if (!tr.docChanged) return;
+      // Written at once, so its elements have gone, as one step to undo, before anything is pasted.
+      if (tr.getMeta('uiEvent') === 'cut' && tookZone(before.doc, v.state.doc)) flush();
+      landPastedZones(v);
     },
     handleDOMEvents: {
       // An image, or elements copied from a canvas: not the writing's to take. Left alone (no
