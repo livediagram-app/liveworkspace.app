@@ -50,20 +50,21 @@ export function mentioningPerson(
   return { id: t.latestAuthorId ?? null, name, color: t.latestAuthorColor || undefined };
 }
 
+/** The assistant that mentioned the reader; null when a person did, or nobody says. */
+export function mentioningAgent(t: Mentioned, viewerId: string | null): string | null {
+  const by = saidMentioner(t, viewerId);
+  if (!by) return nameOf(t.latestAgent);
+  // A row pushed before a mention said its assistant: sure only when the thread's one comment is the mention.
+  const only = t.commentCount === 1 && by.id === (t.latestAuthorId ?? null);
+  return nameOf(by.agent ?? (only ? t.latestAgent : null));
+}
+
 /** Who mentioned the reader, by name: the assistant when an AI's comment did, else the person, whatever was written
  *  after it; with neither said, whoever wrote last (never the reader), else `fallback`. */
 export function threadMentioner(t: Mentioned, viewerId: string | null, fallback?: string): string {
-  const by = saidMentioner(t, viewerId);
-  if (!by) {
-    const name = latestIsMine(t, viewerId) ? null : t.latestAuthorName;
-    return commentSigner({ agent: t.latestAgent, name }, fallback);
-  }
-  // A row pushed before a mention said its assistant: sure only when the thread's one comment is the mention.
-  const only = t.commentCount === 1 && by.id === (t.latestAuthorId ?? null);
-  return commentSigner(
-    { agent: by.agent ?? (only ? t.latestAgent : null), name: by.name },
-    fallback,
-  );
+  const name =
+    saidMentioner(t, viewerId)?.name ?? (latestIsMine(t, viewerId) ? null : t.latestAuthorName);
+  return commentSigner({ agent: mentioningAgent(t, viewerId), name }, fallback);
 }
 
 type OnCard = Pick<InboxThread | InboxAction, 'card'>;

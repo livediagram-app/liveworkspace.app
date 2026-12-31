@@ -169,7 +169,7 @@ export function Body({
       const shown: InboxComment[] = read ?? [
         {
           id: 'latest',
-          ...(f.ai ? { ai: true, agent: f.ai.agent } : {}),
+          ...(r.latestAgent ? { ai: true, agent: r.latestAgent } : {}),
           authorName: latest?.mine ? null : (latest?.person.name ?? null),
           authorColor: r.latestAuthorColor || undefined,
           authorId: latest?.mine ? null : (latest?.person.id ?? null),

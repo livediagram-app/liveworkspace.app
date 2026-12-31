@@ -48,7 +48,13 @@ import { SIDEBAR_LABELS } from '../../views';
 import { siteOf } from '../../words';
 import { ThisBrowserPill } from '../ThisBrowser';
 import { CourseTags, DueTag, courseWords } from './InboxRowTags';
-import { latestIsMine, mentioningPerson, nameOf, threadSigner } from './comment-rules';
+import {
+  latestIsMine,
+  mentioningAgent,
+  mentioningPerson,
+  nameOf,
+  threadSigner,
+} from './comment-rules';
 import { cardName } from './inbox-entry-place';
 import { useExplorer } from '../context';
 import { useExtras } from '../extras';
@@ -152,14 +158,16 @@ export function entryFacts(e: InboxEntry, viewerId: string | null): EntryFacts {
       // Who is behind it: on a mention, whoever mentioned the reader, never the reader (a reply after the mention,
       // theirs or anyone's, changes nothing); otherwise whoever wrote last.
       const by = reason.kind === 'mention' ? mentioningPerson(r, viewerId) : null;
-      // An agent wrote last: the assistant is who, with an AI mark, never its person (inbox-reading.md "AI comments").
-      const agentName = reason.kind === 'mention' ? null : nameOf(r.latestAgent);
-      const ai = agentName ? { agent: agentName, forYou: mine } : null;
+      // An agent wrote it (the mention, on a mention; else the latest comment): the assistant is who, with an AI mark,
+      // never its person (inbox-reading.md "AI comments"). A named mentioner is never the reader.
+      const agentName =
+        reason.kind === 'mention' ? mentioningAgent(r, viewerId) : nameOf(r.latestAgent);
+      const ai = agentName ? { agent: agentName, forYou: mine && !by } : null;
       return {
         person: ai ? null : reason.kind === 'mention' ? (by ?? { id: null, name: null }) : latest,
         who:
           reason.kind === 'mention'
-            ? (by?.name ?? 'A teammate')
+            ? (agentName ?? by?.name ?? 'A teammate')
             : threadSigner(r, viewerId, 'A teammate'),
         needsYou: threadNeedsYou(reason),
         // One of a card's threads (card.id set) is titled by the thread, and placed on its card; a row from before
