@@ -4,6 +4,7 @@
 // reads the account's keys over the app's bearer door, only for a signed-in person, names the item's team's key, opens
 // Settings on its AI category, follows a key added there with no reload, and counts both events. Never the key.
 import { act, cleanup, render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { announceAiKeyChanged } from '@liveworkspace/settings-ui/ai-source';
 import { aiEnabledNow, setAiOff } from '@liveworkspace/settings-ui/ai-enabled';
@@ -25,15 +26,17 @@ function Editor({
   teamId,
   ownerId = 'user_ada',
   signedIn,
+  itemId = 'item_1',
   children,
 }: {
+  itemId?: string;
   teamId: string | null;
   ownerId?: string;
   signedIn: boolean;
   children: React.ReactNode;
 }) {
   useAiSourceScope({
-    itemId: 'item_1',
+    itemId,
     teamId,
     own: ownerId === 'user_ada',
     accountId: signedIn ? 'user_ada' : null,
@@ -135,6 +138,19 @@ describe('WorkbenchAiSource', () => {
     expect(kinds.at(-1)).toBe('key');
   });
 
+  it('renders nothing on the server, even for an item whose owner was said', () => {
+    // Its own item: what a fetch said stays said for the page, which the tests below share.
+    act(() => sayItemOwner('item_server', 'user_bea'));
+    const html = renderToString(
+      <Editor itemId="item_server" teamId={null} ownerId="user_bea" signedIn>
+        <WorkbenchAiSource />
+      </Editor>,
+    );
+    // The scope is said by an effect, so a server render draws no line.
+    expect(html).toBe('');
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
   it('names the key of the item’s space from the scope, or the space a dialog says', async () => {
     held = {
       ...held,
@@ -195,6 +211,28 @@ describe('aiKeyApplies', () => {
     act(() => sayItemOwner('item_1', 'user_bea'));
     expect(await aiKeyApplies()).toBe(true);
     act(() => sayItemOwner('item_1', 'user_cy'));
+    expect(await aiKeyApplies()).toBe(false);
+  });
+
+  it('keeps the owner’s space when a fetch says the same owner again', async () => {
+    held = {
+      ...held,
+      teams: [{ id: 'my_user_bea', name: 'Bea’s My Work', canManage: false, key: KEY }],
+    };
+    open(null, 'user_bea');
+    act(() => sayItemOwner('item_1', 'user_bea'));
+    act(() => sayItemOwner('item_1', 'user_bea'));
+    expect(await aiKeyApplies()).toBe(true);
+  });
+
+  it('is no team and no key for a guest, even on a team’s item', async () => {
+    held = { ...held, teams: [{ id: 'team_1', name: 'Payments', canManage: false, key: KEY }] };
+    render(
+      <Editor teamId="team_1" signedIn={false}>
+        <p />
+      </Editor>,
+    );
+    expect(editorAiTeamId()).toBeNull();
     expect(await aiKeyApplies()).toBe(false);
   });
 
