@@ -71,7 +71,7 @@ export async function handleSiteContact(request: Request, env: Env): Promise<Res
   // Whether the person who chose the plan edits the whole of it now. Nobody could say is never a no: livesites would
   // tell the editor they can't. It is `not_checked`, which says no card was made, so livesites emails the message:
   // answer it only here, before the plan's room is asked.
-  const grant = await grantNow(env, planId, owner, 'site-contact');
+  const grant = await grantNow(env, planId, owner, 'site-contact', editsWholePlan);
   if (grant === 'unavailable') return refuse(503, 'not_checked');
   if (grant === 'refused' || !editsWholePlan(grant)) return refuse(403, 'not_editor');
   // A reach check (livesites's editor asking whether the form's chooser still edits the plan): no card.

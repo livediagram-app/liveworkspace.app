@@ -439,7 +439,9 @@ emails the message to the site's owner instead. The grant is asked with the team
 team's space takes cards while its chooser is in that space, and none from the next message after they leave or are
 removed. When accounts or the index can't say, no card is made and the answer is 503 `not_checked`, never 403: livesites
 emails the message instead, so `not_checked` is only ever answered before the plan's object is asked, and no other
-failure uses it. With `check: true` the door stops there: 200 `{ reachable: true }` and
+failure uses it. Accounts out of reach alone doesn't stop a plan the person edits without any team (their own, say):
+the index is then asked with no teams, and a grant that edits the whole plan stands, since teams only widen what
+someone reaches; any other answer is `not_checked`. With `check: true` the door stops there: 200 `{ reachable: true }` and
 no card, the editor's reach check; the type and status must still be on a board of the
 plan, as an Email to Board address's are, else 409 `gone`. Then the plan's object makes one card at the foot of that
 column (title on one line, the answers as its description, `replyTo` as its From email, and each of `answers?`

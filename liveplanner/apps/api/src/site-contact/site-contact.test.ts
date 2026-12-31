@@ -45,7 +45,7 @@ describe('POST /api/internal/site-contact', () => {
   it("makes the card when the site's owner edits the whole plan", async () => {
     const res = await post();
     expect(res.status).toBe(201);
-    expect(grantNow).toHaveBeenCalledWith(env, 'p1', 'u1', 'site-contact');
+    expect(grantNow).toHaveBeenCalledWith(env, 'p1', 'u1', 'site-contact', expect.any(Function));
     expect(siteContact).toHaveBeenCalledWith({
       siteId: 's1',
       siteName: 'Bakery',
@@ -89,7 +89,7 @@ describe('POST /api/internal/site-contact', () => {
     const res = await post({ ...BODY, owner: 'u2', check: true });
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ reachable: true });
-    expect(grantNow).toHaveBeenCalledWith(env, 'p1', 'u2', 'site-contact');
+    expect(grantNow).toHaveBeenCalledWith(env, 'p1', 'u2', 'site-contact', expect.any(Function));
     expect(siteContact).not.toHaveBeenCalled();
     grantNow.mockResolvedValueOnce({ level: 'view', tabId: null });
     expect((await post({ ...BODY, check: true })).status).toBe(403);

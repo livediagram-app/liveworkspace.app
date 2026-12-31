@@ -137,6 +137,16 @@ describe("a Contact form's plan, through the real index", () => {
     expect(siteContact).not.toHaveBeenCalled();
   });
 
+  it('still takes a card on a plan they edit without any team while accounts is out of reach', async () => {
+    const planId = await planIn(ADA);
+    accounts.failWith = 500;
+    expect((await send(ADA, planId)).status).toBe(201);
+    // Someone else may only reach it through a team accounts can't name just now: never a no.
+    const other = await send(BEA, planId);
+    expect([other.status, await other.json()]).toEqual([503, { error: 'not_checked' }]);
+    expect(siteContact).toHaveBeenCalledTimes(1);
+  });
+
   it('takes no card for a member once the plan is in the Trash', async () => {
     accounts.teams.set('team_1', [joined(ADA)]);
     const planId = await planIn(ADA, 'team_1');
