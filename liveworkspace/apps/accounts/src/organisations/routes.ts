@@ -8,6 +8,7 @@ import { signupAppOf } from '../lifecycle.ts';
 import { takeInviteEmails } from '../teams/invite-day.ts';
 import { importPeople, readImportOptions, type ImportedInvitation } from './import.ts';
 import { setOrganisationAiOff } from '../ai-keys/no-ai-scopes.ts';
+import { nudgeCommunity, setOrganisationCommunityOff } from '../community-publishing.ts';
 import type { Env } from '../env.ts';
 import { newSpaceLimitOf, spaceLimitOf, type Actor } from '../teams.ts';
 import { answer, error, json, readBody } from '../account-api/http.ts';
@@ -91,6 +92,12 @@ export async function organisationRoutes(
   // AI in Teams: AI off in every one of its teams' work, its admins only (organisations.md "AI in Teams").
   if (sub === 'ai-off' && !subId && method === 'PUT') {
     return answer(await setOrganisationAiOff(db, actor, id, (await readBody(request)).off));
+  }
+  // Community Publishing: off in every one of its teams, its admins only (organisations.md "Community publishing").
+  if (sub === 'community' && !subId && method === 'PUT') {
+    const set = await setOrganisationCommunityOff(db, actor, id, (await readBody(request)).off);
+    if (set.ok) await nudgeCommunity(env, id);
+    return answer(set);
   }
   // The organisation's square logo, its admins only (organisations.md "The organisation's logo").
   if (sub === 'logo' && !subId && (method === 'PUT' || method === 'DELETE')) {

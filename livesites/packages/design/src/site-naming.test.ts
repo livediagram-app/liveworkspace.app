@@ -43,13 +43,12 @@ const CONTRACT: Record<string, ReadonlySet<string>> = {
   'apps/api/src/openapi/schemas.generated.ts': new Set(['documentId']),
   'apps/api/src/routes/community-routes.test.ts': new Set([
     'empty_document',
-    'team_document',
     'documentId',
     'document_state',
   ]),
   'apps/api/src/site-room/community-post.ts': new Set(['documentId']),
   'apps/api/src/routes/community-owner-routes.ts': new Set(['documentId']),
-  'docs/specs/025-community/blueprints/community.md': new Set(['empty_document', 'team_document']),
+  'docs/specs/025-community/blueprints/community.md': new Set(['empty_document']),
   'apps/live/lib/community-share-host.tsx': new Set(['documentName']),
   'apps/live/lib/explorer-community-host.test.ts': new Set(['documentName']),
 };

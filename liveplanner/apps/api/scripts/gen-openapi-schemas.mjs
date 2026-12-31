@@ -104,6 +104,7 @@ export const ROOT_TYPES = [
   'ShareLinkExpiry',
   'ShareRole',
   'CommunityOwnPost',
+  'CommunityOwnPostResponse',
   'CommunityPostInput',
   'CommunityMineResponse',
   'CommunityShareInfo',

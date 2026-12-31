@@ -21,7 +21,7 @@ import {
 import { linkAccess, loadItem, ownAccess } from './access';
 import { archivedRefusal, isArchived } from './archive';
 import { callApp } from './app-calls';
-import { scopesOf } from './auth';
+import { scopesOf, type Person } from './auth';
 import {
   decodeCursor,
   encodeCursor,
@@ -33,9 +33,19 @@ import {
 } from './codec';
 import type { PersonContext, RouteContext } from './context';
 import type { Env } from './env';
-import { badRequest, conflict, json, noContent, notFound, readObject, unauthorized } from './http';
+import {
+  badRequest,
+  conflict,
+  fail,
+  json,
+  noContent,
+  notFound,
+  readObject,
+  unauthorized,
+} from './http';
 import { parseListFilters, sharedWithUpsert } from './items';
 import { filterClauses } from './lists';
+import { myWorkId } from './my-work';
 import { firstVisitStatement, tellApp, wasFirstVisit } from './notices';
 import { hashSharePassword, verifySharePassword } from './password-hash';
 import { codeVisitorOf, guessVisitorOf, shareCodeGuard } from './share-guesses';
@@ -107,8 +117,8 @@ function readTab(value: unknown): string | null | undefined | typeof INVALID {
 
 // The app ends the sessions a link admitted: at once when it is revoked, and when it is rescoped (another level or
 // tab), so its visitors reload into what the link now opens rather than keep the old reach until their grant lapses.
-function tellRevoked(
-  ctx: RouteContext,
+export function tellRevoked(
+  ctx: Pick<RouteContext, 'env' | 'waitUntil'>,
   row: ItemRow,
   codes: string[],
   reason: 'revoked' | 'rescoped' = 'revoked',
@@ -129,6 +139,23 @@ async function getLink(env: Env, code: string): Promise<LinkRow | null> {
     .bind(code)
     .first<LinkRow>();
 }
+
+// A Community post's link in a shared space (a team, or somebody else's My Work) goes with its post, which only the
+// person who published it and the space's admins may remove (liveworkspace/docs/specs/007-community/community.md "Who may
+// publish, edit and remove"): never by hand, for any member. The item's app, which holds that rule, takes it away.
+const postIsSpaces = (row: ItemRow, person: Person | null): boolean =>
+  !person?.app && (row.team_id !== null || row.owner_id !== person?.id);
+
+// Whose audit log a post's link is in: its team's, or a shared My Work's.
+export const postAuditTeams = (
+  row: ItemRow,
+  person: Pick<Person, 'id' | 'teams'> | null,
+): (string | null)[] => [
+  row.team_id ??
+    (person && (row.owner_id !== person.id || person.teams.includes(myWorkId(person.id)))
+      ? myWorkId(row.owner_id)
+      : null),
+];
 
 // /items/:id/share and /items/:id/share-password.
 export async function handleItemShare(ctx: RouteContext, id: string): Promise<Response> {
@@ -287,6 +314,7 @@ export async function handleItemShare(ctx: RouteContext, id: string): Promise<Re
         actorId: caller.person?.id ?? null,
         // A public link (a Community post's) says so, for the team audit log.
         detail: link.public ? { level: link.level, public: 'true' } : { level: link.level },
+        ...(link.public ? { auditTeams: postAuditTeams(row, caller.person) } : {}),
         at: now,
         when: { sql: 'EXISTS (SELECT 1 FROM share_links WHERE code = ?)', args: [link.code] },
       }),
@@ -300,12 +328,14 @@ export async function handleItemShare(ctx: RouteContext, id: string): Promise<Re
   }
 
   if (method === 'DELETE') {
+    // In a shared space a Community post's link goes with its post alone (below).
+    const passes = postIsSpaces(row, caller.person) ? ' AND public = 0' : '';
     const { results } = await db
-      .prepare('SELECT code FROM share_links WHERE item_id = ? LIMIT ?')
+      .prepare(`SELECT code FROM share_links WHERE item_id = ?${passes} LIMIT ?`)
       .bind(id, SHARE_LINKS_PER_ITEM)
       .all<{ code: string }>();
     await db.batch([
-      db.prepare('DELETE FROM share_links WHERE item_id = ?').bind(id),
+      db.prepare(`DELETE FROM share_links WHERE item_id = ?${passes}`).bind(id),
       db.prepare('DELETE FROM shared_with WHERE item_id = ?').bind(id),
       ...(results.length > 0
         ? eventStatements(db, {
@@ -383,17 +413,28 @@ export async function handleShareCode(ctx: RouteContext): Promise<Response> {
     return json({ link: toLink(next) });
   }
   if (segments.length === 2 && method === 'DELETE') {
+    if (link.public && postIsSpaces(loaded.row, caller.person)) return fail(403, 'community_link');
+    // Its app taking away what its post left behind did it for nobody.
+    const byApp = !!caller.person.app && ctx.url.searchParams.get('by') === 'app';
+    // Recorded before the delete and only while the link is there, so of two removals at one moment one is said.
     await db.batch([
+      ...eventStatements(db, {
+        itemId: link.item_id,
+        type: 'unshared',
+        actorId: byApp ? null : caller.person.id,
+        ...(link.public
+          ? {
+              detail: { public: 'true' },
+              auditTeams: postAuditTeams(loaded.row, caller.person),
+            }
+          : {}),
+        at: Date.now(),
+        when: { sql: 'EXISTS (SELECT 1 FROM share_links WHERE code = ?)', args: [link.code] },
+      }),
       db.prepare('DELETE FROM share_links WHERE code = ?').bind(link.code),
       db
         .prepare('DELETE FROM shared_with WHERE item_id = ? AND share_code = ?')
         .bind(link.item_id, link.code),
-      ...eventStatements(db, {
-        itemId: link.item_id,
-        type: 'unshared',
-        actorId: caller.person?.id ?? null,
-        at: Date.now(),
-      }),
     ]);
     tellRevoked(ctx, loaded.row, [link.code]);
     return noContent();
@@ -446,7 +487,7 @@ async function resolveShare(ctx: RouteContext, code: string): Promise<Response> 
     const password = ctx.request.headers.get(SHARE_PASSWORD_HEADER) || null;
     access = await linkAccess(
       env,
-      row.id,
+      row,
       link,
       password,
       guessVisitorOf(ctx.request, env),

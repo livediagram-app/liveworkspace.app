@@ -1,4 +1,4 @@
-// The owner's side of a document's Community post over plain fetch (liveworkspace/docs/specs/007-community/
+// A document's Community post for somebody in its space, over plain fetch (liveworkspace/docs/specs/007-community/
 // community.md "The Share dialog's Community tab"), for a host that reaches the document's app from another site (the
 // Explorer on liveworkspace.app). An app's own editor keeps its own client, on its api transport.
 
@@ -73,8 +73,8 @@ export function communityOwnerClient(opts: {
     get: async () => {
       const res = await call('GET');
       if (!res.ok) throw await refusal(res);
-      const { post } = (await res.json()) as CommunityOwnPostResponse;
-      return post ?? null;
+      const answer = (await res.json()) as Partial<CommunityOwnPostResponse>;
+      return { ...answer, post: answer.post ?? null };
     },
     publish: async (input: CommunityPostInput) => {
       const res = await call('PUT', input);

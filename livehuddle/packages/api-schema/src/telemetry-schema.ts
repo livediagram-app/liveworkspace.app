@@ -284,6 +284,9 @@ export const TELEMETRY_ACTIONS = [
   // Community (docs/specs/025-community/community.md): a post liked or unliked, and a post reported (typed by reason).
   'Liked',
   'Unliked',
+  // Community: a first publish, by where the file was: 'MyWork' (the person's own) or 'SharedSpace' (a team, or
+  // somebody else's My Work). Sent beside 'Shared', which carries the category.
+  'Published',
   'Reported',
   // Timing (docs/specs/017-telemetry/timing-telemetry.md): a key moment was timed. Only ever paired with the
   // 'Timing' category.

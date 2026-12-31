@@ -7,6 +7,10 @@
 // route logic with @liveworkspace/community/app; the index's share links, passwords and Trash are faked here over
 // `test_share_links`.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  communitySpaces,
+  communitySpacesSuite,
+} from '@liveworkspace/api-core/testing/community-spaces-suite';
 import { IndexError, type IndexClient } from '@liveworkspace/index-client';
 import { startThread } from '@liveplanner/project';
 import { insertThread } from '../plan-room/card-thread-store';
@@ -75,6 +79,7 @@ vi.mock('../index-service', async (importOriginal) => {
     ...original,
     indexService: { ...original.indexService, requestGrant, verifyGrant },
     indexFor: (env: unknown, caller: GrantCaller) => indexDoors(env, caller),
+    indexAppClient: () => spaces.appClient,
     requestGrant,
   };
 });
@@ -91,6 +96,17 @@ import { handleProjects } from './projects';
 
 const AUTHOR = 'user_author';
 const ADA = { id: 'p-ada', name: 'Ada', color: '#f97316' };
+
+// Who is asking: in production the index reads it from the request's own bearer.
+let asking: string | null = null;
+// Where each plan and person stand for the Community, as the index answers it.
+const spaces = communitySpaces({
+  sql: () => db.sql,
+  table: 'plan',
+  linkColumn: 'project_id',
+  away: index.trashed,
+  password: index.password,
+});
 
 let accounts: FakeAccounts;
 let db: SqliteD1;
@@ -115,6 +131,8 @@ function indexDoors(env: unknown, caller: GrantCaller): IndexClient | null {
     };
   };
   const doors: Partial<IndexClient> = {
+    communityStanding: (id) =>
+      spaces.standing(id, caller.kind === 'delegate' ? caller.personId : asking),
     getItem: async (id) => ({ item: item(id) as never }),
     listShareLinks: async (id) => ({
       links: (
@@ -177,6 +195,7 @@ const body = {
 
 function owner(method: string, path: string, opts: { body?: unknown; clerk?: string | null } = {}) {
   const clerk = opts.clerk === undefined ? AUTHOR : opts.clerk;
+  asking = clerk ?? 'guest-1';
   return makeTestRouteContext(method, path, {
     env,
     owner: clerk ?? 'guest-1',
@@ -357,7 +376,7 @@ describe('owner routes', () => {
     expect(db.sql.prepare('SELECT title FROM community_post').get()).toEqual({ title: 'Renamed' });
 
     expect((await community('DELETE')).status).toBe(204);
-    expect(await (await community('GET')).json()).toEqual({ post: null });
+    expect(await (await community('GET')).json()).toMatchObject({ post: null });
     expect((await community('DELETE')).status).toBe(404);
     expect(await gallery()).toEqual([]);
     expect(count('SELECT COUNT(*) AS n FROM test_share_links')).toBe(0);
@@ -392,20 +411,6 @@ describe('owner routes', () => {
     expect((await community('PUT', { body })).status).toBe(409);
     db.sql.prepare("DELETE FROM plan_tabs WHERE plan_id = 'p1'").run();
     expect((await community('PUT', { body })).status).toBe(409);
-  });
-
-  it('refuses a team plan', async () => {
-    db.sql.prepare("UPDATE plan SET team_id = 'team-1' WHERE id = 'p1'").run();
-    const res = await handleProjects(
-      makeTestRouteContext('PUT', '/api/projects/p1/community', {
-        env,
-        owner: AUTHOR,
-        accountUserId: AUTHOR,
-        teams: [{ id: 'team-1', name: 'Team', role: 'admin' }] as never,
-        body,
-      }),
-    );
-    expect([res.status, await res.json()]).toEqual([409, { error: 'team_document' }]);
   });
 
   // Someone without the plan's grant learns nothing of it, a post included.
@@ -539,14 +544,8 @@ describe('keeping in step', () => {
     expect(await gallery()).toEqual([]);
   });
 
-  it('closes a post whose plan moved into a team library, and deletes one whose link is gone', async () => {
+  it('deletes the post of a plan whose link is gone', async () => {
     await publish();
-    db.sql.prepare("UPDATE plan SET team_id = 'team-1' WHERE id = 'p1'").run();
-    await check();
-    expect(service.sql.prepare('SELECT document_state FROM posts').get()).toEqual({
-      document_state: 'closed',
-    });
-    db.sql.prepare('UPDATE plan SET team_id = NULL').run();
     db.sql.prepare('DELETE FROM test_share_links').run();
     await check();
     expect(service.sql.prepare('SELECT COUNT(*) AS n FROM posts').get()).toEqual({ n: 0 });
@@ -717,20 +716,47 @@ describe('switched off', () => {
   });
 });
 
-describe('a plan that changes hands', () => {
-  it("closes its previous owner's post, and lets the new owner publish their own", async () => {
-    const post = await publish();
-    accounts.profiles.set('user_bob', profileOf('user_bob', 'Bob', '#000000'));
-    db.sql.prepare("UPDATE plan SET owner_id = 'user_bob' WHERE id = 'p1'").run();
-    await check();
-    expect((await share(post.shareCode)).status).toBe(404);
-    expect(await gallery()).toEqual([]);
-
-    const bob = (method: string, opts: { body?: unknown } = {}) =>
-      community(method, { ...opts, clerk: 'user_bob' });
-    expect(await (await bob('GET')).json()).toEqual({ post: null });
-    expect((await bob('PUT', { body })).status).toBe(201);
-    expect(service.sql.prepare('SELECT owner FROM posts').all()).toEqual([{ owner: 'user_bob' }]);
-    expect(count('SELECT COUNT(*) AS n FROM test_share_links')).toBe(1);
-  });
+communitySpacesSuite({
+  noun: 'plan',
+  owner: AUTHOR,
+  itemId: 'p1',
+  spaces,
+  away: index.trashed,
+  sql: () => db.sql,
+  service: () => service.sql,
+  table: 'plan',
+  input: body,
+  ask: (method, who, input) => {
+    asking = who.id;
+    return handleProjects(
+      makeTestRouteContext(method, '/api/projects/p1/community', {
+        env,
+        owner: who.id,
+        accountUserId: who.account === false ? null : who.id,
+        teams: (who.teams ?? []).map((id) => ({ id, name: id, role: 'member' as const })),
+        headers: who.code ? { 'X-Share-Code': who.code } : {},
+        body: method === 'PUT' ? input : undefined,
+      }),
+    );
+  },
+  removeMine: (who, postId, sent = {}) =>
+    handleCommunity(
+      makeTestRouteContext('DELETE', `/api/community/mine/${postId}${sent.query ?? ''}`, {
+        env,
+        owner: who.id,
+        accountUserId: who.account === false ? null : who.id,
+        headers: sent.headers,
+      }),
+    ),
+  check,
+  gallery,
+  open: async (code) =>
+    (
+      await handleShare(
+        makeTestRouteContext('GET', `/api/share/${code}`, {
+          env: worker(),
+          owner: 'guest-visitor',
+        }),
+      )
+    ).status,
 });

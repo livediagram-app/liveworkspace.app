@@ -1,7 +1,7 @@
-// /api/documents/<id>/community: the owner's side of Community (docs/specs/025-community/community.md
+// /api/documents/<id>/community: the Community post, for its space (docs/specs/025-community/community.md
 // "Publishing"). GET reads the document's post, PUT publishes it or saves an Edit Listing, DELETE removes it from
 // Community. Every app answers it the same way (@liveworkspace/community/app owner-route.ts); this finds the
-// document, checks the caller owns it, and gives the shared route what only liveknowledge knows: its index, its
+// document, checks the caller is in its space, and gives the shared route what only liveknowledge knows: its index, its
 // participants, and whether the first tab's first page has something to show (the post's card picture).
 
 import {
@@ -11,11 +11,12 @@ import {
 } from '@liveworkspace/community/app';
 import { communityOn, communityService } from '../community-service';
 import { readDocumentMeta } from '../document-room/document-content';
+import { communityIndexAs } from '../document-room/community-post';
 import { indexFor } from '../index-service';
 import { getParticipant } from '../person/profiles';
 import { conflict, json, noContent, notFound, signInRequired } from '../responses';
 import { firstPageHasElements } from '../thumbnail';
-import { grantCallerOf, ownsDocument, type DocumentRouteContext } from './context';
+import { grantCallerOf, isMemberOfDocumentSpace, type DocumentRouteContext } from './context';
 
 const responses = { json, notFound, noContent, conflict, signInRequired };
 
@@ -30,9 +31,11 @@ export async function handleCommunityOwnerRoutes(
   // Switched off, or with no service to publish to, a document has no Community post to read, publish or remove.
   if (!communityOn(env)) return notFound();
 
-  // The document's owner alone, holding its grant (the index's word that it is theirs to manage).
+  // The document's own space alone, holding its grant: never a share link's visitor. What each of them may do is the shared
+  // route's to decide.
   const doc = await readDocumentMeta(env, id);
-  if (!doc || !(await ownsDocument(ctx, { id, ownerId: doc.ownerId }))) return notFound();
+  const callerId = ctx.resolveOwner();
+  if (!doc || callerId === null || !isMemberOfDocumentSpace(ctx, id)) return notFound();
   return answerCommunityOwner({
     request,
     documentId: id,
@@ -40,9 +43,11 @@ export async function handleCommunityOwnerRoutes(
     service: communityService,
     db: env.DOCUMENT_DB,
     doc,
+    callerId,
     accountUserId: ctx.accountUserId ?? null,
     index: indexFor(env, grantCallerOf(ctx)),
-    author: async (ownerId) => communityAuthorOf(await getParticipant(env, ownerId)),
+    indexAs: communityIndexAs(env),
+    author: async (personId) => communityAuthorOf(await getParticipant(env, personId)),
     hasSomethingToShow: () => firstPageHasElements(env, id),
     responses,
   });

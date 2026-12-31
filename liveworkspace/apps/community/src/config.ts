@@ -49,3 +49,7 @@ export const FORUM_CHECK_TALLY_KEEP_DAYS = 90;
 // Reports older than this are pruned by the cron (community.md "The check", Reports). A post three reports hid stays
 // hidden: the state is on the post, not counted again from its reports.
 export const FORUM_REPORTS_KEEP_MS = 90 * 24 * 60 * 60 * 1000;
+
+// How long accounts has to say whether organisations have Community publishing off (organisations.ts): its nudge waits on
+// it, and an admin on the nudge.
+export const ORGANISATIONS_TIMEOUT_MS = 2_000;

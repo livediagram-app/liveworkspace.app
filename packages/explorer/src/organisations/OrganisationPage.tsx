@@ -38,6 +38,7 @@ import { TeamFormDialog } from '../teams/TeamFormDialog';
 import { RowMenu } from '../teams/page/PeopleList';
 import { MUTED, SKELETON } from '../ui/classes';
 import {
+  GlobeIcon,
   ImageIcon,
   OrganisationIcon,
   PencilIcon,
@@ -63,6 +64,7 @@ import { MergeDialog } from './MergeDialog';
 import { PeopleTab } from './PeopleTab';
 import { RestrictMembersDialog } from './RestrictMembersDialog';
 import { AiInTeamsDialog } from './AiInTeamsDialog';
+import { CommunityPublishingDialog } from './CommunityPublishingDialog';
 import { ADMIN_PILL, PILL, PRIMARY_BUTTON, SECONDARY_BUTTON, TAB, TAB_OFF, TAB_ON } from './styles';
 import { TeamsTab } from './TeamsTab';
 
@@ -221,6 +223,7 @@ type Asking =
   | { kind: 'logo' }
   | { kind: 'restrict' }
   | { kind: 'ai' }
+  | { kind: 'community' }
   | { kind: 'add-team' }
   | { kind: 'merge' }
   | { kind: 'delete-organisation' }
@@ -285,6 +288,20 @@ function OrganisationView({
     org.reload();
     teams.teamsChanged();
   };
+  // Community Publishing: its admins change it, everyone else in it sees how it is. An older accounts has no switch.
+  const communityRow =
+    organisation.communityOff === undefined
+      ? []
+      : [
+          {
+            label: organisation.communityOff
+              ? 'Community Publishing · Off'
+              : 'Community Publishing',
+            icon: <GlobeIcon />,
+            run: () => setAsking({ kind: 'community' }),
+          },
+        ];
+  const bringsIn = teamsToBringIn(teams.myTeams, organisation.id, page).length > 0;
   const fail = (error: string) => toast.error(`${organisation.name}: ${teamErrorMessage(error)}`);
   const deleteOrganisation = async () => {
     setAsking(null);
@@ -385,6 +402,7 @@ function OrganisationView({
                   icon: <SparkleIcon />,
                   run: () => setAsking({ kind: 'ai' }),
                 },
+                ...communityRow,
                 {
                   label: 'Add a Team',
                   icon: <TeamIcon />,
@@ -420,16 +438,21 @@ function OrganisationView({
               ]}
             />
           </div>
-        ) : teamsToBringIn(teams.myTeams, organisation.id, page).length > 0 ? (
+        ) : bringsIn || communityRow.length > 0 ? (
           <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              className={`${SECONDARY_BUTTON} max-sm:flex-1`}
-              onClick={() => setAsking({ kind: 'add-team' })}
-            >
-              <PlusIcon />
-              Add a Team
-            </button>
+            {bringsIn ? (
+              <button
+                type="button"
+                className={`${SECONDARY_BUTTON} max-sm:flex-1`}
+                onClick={() => setAsking({ kind: 'add-team' })}
+              >
+                <PlusIcon />
+                Add a Team
+              </button>
+            ) : null}
+            {communityRow.length > 0 ? (
+              <RowMenu label={`${organisation.name} options`} rows={communityRow} />
+            ) : null}
           </div>
         ) : null}
       </header>
@@ -647,6 +670,13 @@ function OrganisationView({
       ) : asking?.kind === 'ai' ? (
         <AiInTeamsDialog
           organisation={organisation}
+          onClose={() => setAsking(null)}
+          onDone={changed}
+        />
+      ) : asking?.kind === 'community' ? (
+        <CommunityPublishingDialog
+          organisation={organisation}
+          admin={admin}
           onClose={() => setAsking(null)}
           onDone={changed}
         />

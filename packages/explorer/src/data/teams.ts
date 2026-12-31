@@ -197,6 +197,9 @@ export type OrganisationPage = {
     domains?: string[];
     /** AI in Teams turned off: no AI in any of its teams' work (organisations.md "AI in Teams"). */
     noAi?: boolean;
+    /** Community publishing turned off: no file in its teams can be in the Community (organisations.md "Community
+     *  publishing"). Absent from an older accounts, which has no switch. */
+    communityOff?: boolean;
     /** Its square logo (organisations.md "The organisation's logo"), or null; absent from an older accounts. */
     logo?: string | null;
   };
@@ -428,6 +431,11 @@ export type TeamsHost = {
     organisationId: string,
     off: boolean,
   ) => Promise<TeamResult<{ off: boolean }>>;
+  /** Community Publishing: its teams' files kept out of the Community, or let back in (its admins only). */
+  setOrganisationCommunityOff?: (
+    organisationId: string,
+    off: boolean,
+  ) => Promise<TeamResult<{ off: boolean }>>;
   /** Remove From Organisation: the team on its own; `deleted` when that organisation had no other team and closed. */
   removeFromOrganisation?: (
     teamId: string,
@@ -628,6 +636,8 @@ export function createTeamsHost({
       }),
     setOrganisationAiOff: (organisationId, off) =>
       change<{ off: boolean }>(`/organisations/${id(organisationId)}/ai-off`, 'PUT', { off }),
+    setOrganisationCommunityOff: (organisationId, off) =>
+      change<{ off: boolean }>(`/organisations/${id(organisationId)}/community`, 'PUT', { off }),
     removeFromOrganisation: (teamId) =>
       change(`/teams/${id(teamId)}/organisation`, 'DELETE', undefined, (raw) => {
         const r = raw as { organisationId?: unknown; deleted?: unknown } | null;

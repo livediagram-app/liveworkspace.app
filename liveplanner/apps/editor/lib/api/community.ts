@@ -1,5 +1,5 @@
 // Community calls from the editor (docs/specs/025-community/community.md; blueprint
-// docs/specs/025-community/community.md): the owner's post on a plan (read,
+// docs/specs/025-community/community.md): a space's post on a plan (read,
 // publish / Edit Listing, remove). The public gallery reads live in
 // liveworkspace.app's Community page; nothing here is called without an owner identity.
 import {
@@ -15,21 +15,22 @@ function projectCommunityUrl(projectId: string): string {
   return `${API_BASE}/projects/${encodeURIComponent(projectId)}/community`;
 }
 
-// The owner's post on this plan, or null when it isn't published. Throws ApiError on a 403 / 404
-// (not the owner, no such plan), which the Share dialog shows as an unavailable section.
+// The post on this plan, or null when it isn't published, and what the person may do there (the api's word, @liveworkspace/
+// community rights.ts). Throws ApiError on a 403 / 404 (not in its space, no such plan), which the Share dialog shows as an
+// unavailable section.
 export async function apiGetCommunityPost(
   ownerId: string,
   projectId: string,
-): Promise<CommunityOwnPost | null> {
+): Promise<CommunityOwnPostResponse> {
   const res = await apiFetch(projectCommunityUrl(projectId), {
     headers: await apiHeaders(ownerId),
   });
-  const { post } = await expectOk<CommunityOwnPostResponse>(res, 'load community post');
-  return post ?? null;
+  const answer = await expectOk<CommunityOwnPostResponse>(res, 'load community post');
+  return { ...answer, post: answer.post ?? null };
 }
 
 // Publish the plan, or update its listing when it is already published (Edit Listing: the same
-// PUT). A refusal throws ApiError carrying the worker's code (`sign_in_required`, `team_document`,
+// PUT). A refusal throws ApiError carrying the worker's code (`sign_in_required`, `organisation_off`,
 // `share_password_set`, `empty_document`, `post_limit`, `invalid_<field>`); see
 // communityErrorMessage for the words each one shows.
 export async function apiPublishCommunityPost(

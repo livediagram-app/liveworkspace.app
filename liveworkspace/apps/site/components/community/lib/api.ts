@@ -55,6 +55,8 @@ export type CommunityApi = {
     token: string,
     signal?: AbortSignal,
   ) => Promise<CommunityMineResponse>;
+  /** My Shares' Remove: one of the signed-in author's own posts, whatever space its document is in now. */
+  removeMine: (id: string, token: string) => Promise<void>;
   fetchFacets: (signal?: AbortSignal) => Promise<CommunityFacetsResponse>;
   /** One of the page's app's posts. A missing, hidden or trashed post answers null, which the post page shows as
    *  not-found; so does any post on liveworkspace.app, where no app's post page is. */
@@ -112,6 +114,12 @@ export function createCommunityApi(site: CommunityApiSite): CommunityApi {
       const search = communityQueryParams(query).toString();
       return json(`${APP_API}/community/mine${search ? `?${search}` : ''}`, {
         signal,
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    },
+    removeMine: async (id, token) => {
+      await request(`${APP_API}/community/mine/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
     },

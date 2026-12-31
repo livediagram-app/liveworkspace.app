@@ -11,7 +11,7 @@ import {
   gateParticipate,
   gateRead,
   grantCallerOf,
-  ownsProject,
+  isMemberOfProjectSpace,
   requireOwner,
   shareAccessOf,
 } from './context';
@@ -173,15 +173,13 @@ describe('the refusals', () => {
   });
 });
 
-describe('ownsProject', () => {
-  it('is the plan’s owner holding a grant on it', async () => {
-    expect(await ownsProject(makeCtx(), { id: 'd1', ownerId: 'user_a' })).toBe(true);
-    expect(await ownsProject(makeCtx({ owner: 'user_b' }), { id: 'd1', ownerId: 'user_a' })).toBe(
-      false,
-    );
-    expect(await ownsProject(makeCtx({ grant: null }), { id: 'd1', ownerId: 'user_a' })).toBe(
-      false,
-    );
+describe('isMemberOfProjectSpace', () => {
+  it('is its owner and its space’s members, each by their own grant, never a link’s visitor', () => {
+    expect(isMemberOfProjectSpace(makeCtx(), 'd1')).toBe(true);
+    expect(isMemberOfProjectSpace(makeCtx({ owner: 'user_b' }), 'd1')).toBe(true);
+    expect(isMemberOfProjectSpace(makeCtx({ grant: null }), 'd1')).toBe(false);
+    const visitor = grant({ sub: 'link:CODE', shareCode: 'CODE', level: 'edit' });
+    expect(isMemberOfProjectSpace(makeCtx({ grant: visitor }), 'd1')).toBe(false);
   });
 });
 

@@ -2,8 +2,8 @@
 // own Worker may do, for the people it has signed in and the documents it holds. Publishing, Edit
 // Listing and removing a post; keeping each post's document state in step; My Shares; and counting
 // copies. Each request names its app (X-Community-App) and carries that app's key as a bearer token.
-// The app has already checked what only it can: that the caller owns the document, that the document
-// may be published (not empty, not a team library's, no share password).
+// The app has already checked what only it can: that the caller may publish the document from the space it is in, or
+// remove its post (community.md "Who may publish, edit and remove"), and that it is not empty nor behind a password.
 
 import { matchesServiceKey } from '@liveworkspace/api-kit/service-keys';
 import {
@@ -19,6 +19,7 @@ import {
   type CommunityApp,
   type CommunityAppPost,
   type CommunityAppPublish,
+  type CommunityAppRemoved,
   type CommunityAppSync,
   type CommunityAuthor,
   type CommunityMinePost,
@@ -30,11 +31,13 @@ import { appKeys, type Env } from './env';
 import { forgetForumAuthor } from './forum/store';
 import { badRequest, conflict, json, noContent, notFound } from './http';
 import { networkHash } from './network';
+import { organisationOff } from './organisations';
 import {
   countPostsByOwner,
   createPost,
   deleteOwnerPosts,
   deletePost,
+  getOwnPost,
   getPostForDocument,
   listHiddenSince,
   listPosts,
@@ -43,12 +46,14 @@ import {
   updatePost,
 } from './posts';
 import { withLikes } from './public-routes';
-import { rowState, rowToPost, type PostRow } from './rows';
+import { rowState, rowToPost, underSpacesRule, type PostRow } from './rows';
 
 // Ids from an app (documents, owners, copier hashes, share codes): opaque, but bounded.
 const ID_MAX = 200;
 const isId = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= ID_MAX;
+const isOrganisation = (value: unknown): value is string | null | undefined =>
+  value === undefined || value === null || isId(value);
 
 // The app this request speaks for, or null when it doesn't carry that app's key.
 async function callerApp(request: Request, env: Env): Promise<CommunityApp | null> {
@@ -59,7 +64,12 @@ async function callerApp(request: Request, env: Env): Promise<CommunityApp | nul
 }
 
 function appPost(row: PostRow, owner: string): CommunityAppPost {
-  return { ...rowToPost(row, false), state: rowState(row), own: row.owner === owner };
+  return {
+    ...rowToPost(row, false),
+    state: rowState(row),
+    own: row.owner === owner,
+    spaces: underSpacesRule(row),
+  };
 }
 
 export async function handleApp(
@@ -80,16 +90,30 @@ export async function handleApp(
       const owner = url.searchParams.get('owner');
       if (!isId(owner)) return badRequest('invalid_owner');
       const found = await getPostForDocument(env, app, document);
-      if (method === 'GET') return json({ post: found ? appPost(found, owner) : null });
-      // Only its author removes a post, and never one hidden after reports: removing it would clear its
-      // reports and let the same document be published again.
-      if (!found || found.owner !== owner) return notFound();
+      if (method === 'GET')
+        return json({ post: found ? appPost(found, owner) : null, spaces: true });
+      // Its publisher removes a post, or (`admin`, as the app has checked) somebody who runs the space it is in; never
+      // one hidden after reports: removing it would clear its reports and let the same document be published again.
+      const admin = url.searchParams.get('admin') === '1';
+      if (!found || (found.owner !== owner && !admin)) return notFound();
       if (rowState(found) === 'hidden') return conflict('post_hidden');
       await deletePost(env, found.id);
-      console.info('[community] removed', { app, postId: found.id });
+      console.info('[community] removed', { app, postId: found.id, admin });
       return noContent();
     }
     if (method === 'PUT') return publish(request, env, app, document);
+  }
+
+  // /app/posts/<post>?owner=: My Shares' Remove, the person's own post wherever its document is now.
+  if (segments[0] === 'posts' && segments.length === 2 && method === 'DELETE') {
+    const owner = url.searchParams.get('owner');
+    if (!isId(owner)) return badRequest('invalid_owner');
+    const found = await getOwnPost(env, app, segments[1]!, owner);
+    if (!found) return notFound();
+    if (rowState(found) === 'hidden') return conflict('post_hidden');
+    await deletePost(env, found.id);
+    console.info('[community] removed by its publisher', { app, postId: found.id });
+    return json({ shareCode: found.share_code } satisfies CommunityAppRemoved);
   }
 
   if (segments.length === 1 && method === 'POST' && segments[0] === 'sync') {
@@ -181,7 +205,8 @@ async function publish(
     !isId(body.owner) ||
     !isId(body.shareCode) ||
     !isCommunityDocumentState(body.documentState) ||
-    !author
+    !author ||
+    !isOrganisation(body.organisation)
   ) {
     return badRequest('invalid_body');
   }
@@ -191,7 +216,11 @@ async function publish(
     documentState: body.documentState,
     author,
     input: parsed.value,
+    ...(body.spaces === true ? { spaces: true, organisation: body.organisation ?? null } : {}),
   };
+  // Its organisation turned publishing off (organisations.ts). The app asked accounts too; this holds should the two
+  // cross.
+  if (await organisationOff(env, input.organisation ?? null)) return conflict('organisation_off');
 
   const found = await getPostForDocument(env, app, document);
   // Hidden after reports is final: nobody reviews it, so its author can't edit it, and the document's next owner
@@ -205,11 +234,15 @@ async function publish(
     return json({ post: appPost(row!, input.owner) });
   }
 
+  // Another member's post under the spaces' rule is theirs. Only one closed since before it gives way, or, for an app
+  // older than the rule, one a previous owner of the document made.
+  if (found && (input.spaces ? underSpacesRule(found) : found.space_rule === 1))
+    return conflict('already_published');
+
   if ((await countPostsByOwner(env, app, input.owner)) >= COMMUNITY_POSTS_PER_AUTHOR) {
     return conflict('post_limit');
   }
-  // A post its document's previous owner made (the document left a team library for another
-  // member's) is not this owner's: publishing replaces it, in the insert's own batch, so it stays should that fail.
+  // Publishing replaces a post left from before, in the insert's own batch, so it stays should that fail.
   let postId: string | null;
   try {
     postId = await createPost(env, app, document, input, Date.now(), found?.id);
@@ -220,7 +253,7 @@ async function publish(
   }
   // Refused at the cap inside the insert: another publish took the last place since the count above.
   if (postId === null) return conflict('post_limit');
-  if (found) console.info('[community] replaced a previous owner post', { app, postId: found.id });
+  if (found) console.info('[community] replaced a post from before', { app, postId: found.id });
   console.info('[community] published', { app, postId, category: input.input.category });
   const row = await getPostForDocument(env, app, document);
   return json({ post: appPost(row!, input.owner) }, { status: 201 });
@@ -260,9 +293,14 @@ function parseSync(value: unknown): CommunityAppSync | null {
   if (!body || !Array.isArray(body.documents) || !Array.isArray(body.gone)) return null;
   if (body.documents.length + body.gone.length > COMMUNITY_SYNC_MAX) return null;
   for (const entry of body.documents as unknown[]) {
-    const e = entry as { document?: unknown; state?: unknown } | null;
+    const e = entry as { document?: unknown; state?: unknown; organisation?: unknown } | null;
     if (!e || !isId(e.document) || !isCommunityDocumentState(e.state)) return null;
+    if (!isOrganisation(e.organisation)) return null;
   }
   if (!(body.gone as unknown[]).every(isId)) return null;
-  return { documents: body.documents, gone: body.gone };
+  return {
+    documents: body.documents,
+    gone: body.gone,
+    ...(body.spaces === true ? { spaces: true } : {}),
+  };
 }

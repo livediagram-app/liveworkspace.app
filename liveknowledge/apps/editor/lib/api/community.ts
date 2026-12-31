@@ -1,5 +1,5 @@
 // Community calls from the editor (docs/specs/025-community/community.md; blueprint
-// docs/specs/025-community/blueprints/community.md §4): the owner's post on a document (read,
+// docs/specs/025-community/blueprints/community.md §4): a space's post on a document (read,
 // publish / Edit Listing, remove). The public gallery reads live in
 // liveworkspace.app's Community page; nothing here is called without an owner identity.
 import {
@@ -15,21 +15,22 @@ function documentCommunityUrl(documentId: string): string {
   return `${API_BASE}/documents/${encodeURIComponent(documentId)}/community`;
 }
 
-// The owner's post on this document, or null when it isn't published. Throws ApiError on a 403 / 404
-// (not the owner, no such document), which the Share dialog shows as an unavailable section.
+// The post on this document, or null when it isn't published, and what the person may do there (the api's word, @liveworkspace/
+// community rights.ts). Throws ApiError on a 403 / 404 (not in its space, no such document), which the Share dialog shows as an
+// unavailable section.
 export async function apiGetCommunityPost(
   ownerId: string,
   documentId: string,
-): Promise<CommunityOwnPost | null> {
+): Promise<CommunityOwnPostResponse> {
   const res = await apiFetch(documentCommunityUrl(documentId), {
     headers: await apiHeaders(ownerId),
   });
-  const { post } = await expectOk<CommunityOwnPostResponse>(res, 'load community post');
-  return post ?? null;
+  const answer = await expectOk<CommunityOwnPostResponse>(res, 'load community post');
+  return { ...answer, post: answer.post ?? null };
 }
 
 // Publish the document, or update its listing when it is already published (Edit Listing: the same
-// PUT). A refusal throws ApiError carrying the worker's code (`sign_in_required`, `team_document`,
+// PUT). A refusal throws ApiError carrying the worker's code (`sign_in_required`, `organisation_off`,
 // `share_password_set`, `empty_document`, `post_limit`, `invalid_<field>`); see
 // communityErrorMessage for the words each one shows.
 export async function apiPublishCommunityPost(

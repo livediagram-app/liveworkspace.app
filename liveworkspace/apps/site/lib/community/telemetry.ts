@@ -25,6 +25,8 @@ export type CommunitySiteTelemetry = {
   likedPost: () => void;
   unlikedPost: () => void;
   copiedPost: () => void;
+  /** One of the author's own posts taken down from My Shares, as the Share dialog's Remove sends. */
+  removedPost: () => void;
   reported: (reason: CommunityReportReason) => void;
   searched: () => void;
   selected: (what: CommunitySelection) => void;
@@ -112,6 +114,7 @@ export const communityTelemetry: CommunitySiteTelemetry = {
   openedPost: () => siteTrack('Community', 'Opened', 'Post'),
   likedPost: () => siteTrack('Community', 'Liked', 'Post'),
   unlikedPost: () => siteTrack('Community', 'Unliked', 'Post'),
+  removedPost: () => siteTrack('Community', 'Removed', 'Post'),
   copiedPost: () => siteTrack('Community', 'Copied', 'Post'),
   reported,
   searched: () => siteTrack('Community', 'Searched', 'Query'),

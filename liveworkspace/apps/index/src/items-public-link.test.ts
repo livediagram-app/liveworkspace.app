@@ -4,8 +4,8 @@ import { call, h, makeItem, person, useHarness } from './test-support';
 
 useHarness();
 
-describe('a public link and its author', () => {
-  it('drops a public link once the item is someone else’s, and keeps every other link', async () => {
+describe('a public link and its file', () => {
+  it('goes with the file to whoever’s space it is in, as every other link does', async () => {
     const ada = await person('user_a', { teams: [{ id: 'team1' }] });
     const bob = await person('user_b', { teams: [{ id: 'team1' }] });
     const item = await makeItem(ada.auth);
@@ -24,12 +24,13 @@ describe('a public link and its author', () => {
     }
     const move = (auth: typeof ada.auth, teamId: string | null) =>
       call(`/items/${item.id}`, { method: 'PATCH', auth, body: { teamId } });
-    // Into a team and back out by its author: still theirs.
+    // Into a team and back out by its author.
     expect((await move(ada.auth, 'team1')).status).toBe(200);
     expect((await move(ada.auth, null)).status).toBe(200);
     expect(links()).toEqual([0, 1]);
     expect((await move(ada.auth, 'team1')).status).toBe(200);
     expect((await move(bob.auth, null)).status).toBe(200);
-    expect(links()).toEqual([0]);
+    // Out of it into somebody else's My Work: the post follows its file (007-community/community.md).
+    expect(links()).toEqual([0, 1]);
   });
 });

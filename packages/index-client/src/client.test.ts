@@ -551,6 +551,22 @@ describe('createIndexAppClient', () => {
     await expect(other.communityStates(posts)).rejects.toMatchObject({ status: 401 });
   });
 
+  it("says who took a Community post down, with the app's key, and throws a refusal", async () => {
+    const { seen, doFetch } = fakeFetch(() => Response.json({ removed: true }));
+    const app = createIndexAppClient({ app: 'livediagram', key: 'k', fetch: doFetch });
+    expect(await app.communityPostRemoved('ABC', 'user_a')).toBe(true);
+    expect(seen[0]).toMatchObject({
+      method: 'POST',
+      url: 'https://www.liveworkspace.app/api/index/app/community/removed',
+      body: { code: 'ABC', by: 'user_a' },
+    });
+    const older = fakeFetch(() => Response.json({ error: 'not_found' }, { status: 404 }));
+    const other = createIndexAppClient({ app: 'livediagram', key: 'k', fetch: older.doFetch });
+    await expect(other.communityPostRemoved('ABC', 'user_a')).rejects.toMatchObject({
+      status: 404,
+    });
+  });
+
   it("asks which items stand in a host's scope, with the app's key, and throws a refusal", async () => {
     const { seen, doFetch } = fakeFetch(() =>
       Response.json({ items: [{ id: 'd1', updatedAt: 7 }] }),

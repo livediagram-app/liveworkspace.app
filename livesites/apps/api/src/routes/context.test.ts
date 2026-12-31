@@ -10,7 +10,7 @@ import {
   gateParticipate,
   gateRead,
   grantCallerOf,
-  ownsSite,
+  isMemberOfSiteSpace,
   requireOwner,
   shareAccessOf,
 } from './context';
@@ -121,13 +121,13 @@ describe('the refusals', () => {
   });
 });
 
-describe('ownsSite', () => {
-  it('is the site’s owner holding a grant on it', async () => {
-    expect(await ownsSite(makeCtx(), { id: 'd1', ownerId: 'user_a' })).toBe(true);
-    expect(await ownsSite(makeCtx({ owner: 'user_b' }), { id: 'd1', ownerId: 'user_a' })).toBe(
-      false,
-    );
-    expect(await ownsSite(makeCtx({ grant: null }), { id: 'd1', ownerId: 'user_a' })).toBe(false);
+describe('isMemberOfSiteSpace', () => {
+  it('is its owner and its space’s members, each by their own grant, never a link’s visitor', () => {
+    expect(isMemberOfSiteSpace(makeCtx(), 'd1')).toBe(true);
+    expect(isMemberOfSiteSpace(makeCtx({ owner: 'user_b' }), 'd1')).toBe(true);
+    expect(isMemberOfSiteSpace(makeCtx({ grant: null }), 'd1')).toBe(false);
+    const visitor = grant({ sub: 'link:CODE', shareCode: 'CODE', level: 'edit' });
+    expect(isMemberOfSiteSpace(makeCtx({ grant: visitor }), 'd1')).toBe(false);
   });
 });
 

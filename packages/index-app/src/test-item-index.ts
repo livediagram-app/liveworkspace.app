@@ -7,6 +7,7 @@
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { DatabaseSync } from 'node:sqlite';
+import { myWorkId } from '@liveworkspace/api-schema/my-work';
 import { IndexError, type IndexClient, type ShareAccess } from '@liveworkspace/index-client';
 
 const identifier = (name: string): string => {
@@ -85,7 +86,8 @@ export function testItemGrant(
   if (!item || !item.created_at)
     return who.create && who.person ? grant('edit', null, who.person, null) : null;
   if (who.person && who.person === item.owner_id) return grant('edit', null, who.person, null);
-  if (who.person && item.team_id && who.teams.includes(item.team_id))
+  // In its team, or in its owner's My Work.
+  if (who.person && who.teams.includes(item.team_id ?? myWorkId(item.owner_id)))
     return grant('edit', null, who.person, null);
   if (who.code && !trashed) {
     const link = sql

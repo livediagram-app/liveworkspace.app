@@ -87,6 +87,8 @@ export type WorkspaceTelemetryType =
   | 'Organisation.Restricted'
   | 'Organisation.AiOff'
   | 'Organisation.AiOn'
+  | 'Organisation.CommunityOff'
+  | 'Organisation.CommunityOn'
   | 'Organisation.Unrestricted'
   | 'Organisation.TeamRemoved'
   | 'Organisation.UpgradeTeam'

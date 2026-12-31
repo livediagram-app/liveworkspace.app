@@ -2,6 +2,7 @@ import {
   dashboardPatch,
   diffToElementOps,
   elementChangeIsDeltaOnly,
+  formPatch,
   mergeIncomingElement,
   mergeIncomingVote,
   planBoardPatch,
@@ -159,10 +160,14 @@ export function tabBroadcastOps(before: Tab | undefined, after: Tab): RoomOp[] {
     // on every receiver, wiping their unsaved presses.
     const clear = patchKeys.filter((k) => patch[k] === undefined);
     for (const k of clear) delete patch[k];
+    // A form goes whole for an older editor, with what changed in it, which is all a newer one takes
+    // (docs/specs/012-collaboration/collab-race-hardening.md "A form's changes travel with what changed").
+    const inForm = patch['form'] ? formPatch(before.form, after.form) : null;
     ops.push({
       kind: 'tab-meta',
       tabId: after.id,
       patch: patch,
+      ...(inForm ? { formPatch: inForm } : {}),
       ...(clear.length ? { clear } : {}),
     });
   }

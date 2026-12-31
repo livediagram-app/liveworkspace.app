@@ -17,6 +17,7 @@ export const quietCommunityTelemetry: CommunitySiteTelemetry = {
   openedPost: noop,
   likedPost: noop,
   unlikedPost: noop,
+  removedPost: noop,
   copiedPost: noop,
   reported: noop,
   searched: noop,

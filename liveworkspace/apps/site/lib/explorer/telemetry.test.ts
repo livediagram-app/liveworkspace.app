@@ -79,6 +79,18 @@ describe("the Explorer's telemetry on liveworkspace.app", () => {
     ]);
   });
 
+  it('counts a first publish by where the item was, in its own app’s name', () => {
+    t.setExplorerConsent(true);
+    t.setExplorerSender(null);
+    t.trackPublished('liveplanner', 'MyWork');
+    t.trackPublished('livesites', 'SharedSpace');
+    vi.advanceTimersByTime(TELEMETRY_FLUSH_DELAY_MS);
+    expect(batches().map((b) => [b.app, b.events])).toEqual([
+      ['liveplanner.app', [{ category: 'Community', action: 'Published', type: 'MyWork' }]],
+      ['livesites.app', [{ category: 'Community', action: 'Published', type: 'SharedSpace' }]],
+    ]);
+  });
+
   it('sends the Inbox’s visit as Activity·Opened, even when it opens before the setting is read', () => {
     t.setExplorerSender('liveplanner');
     // Landing on /explorer/inbox: the Inbox reports its visit before the person's setting comes back.

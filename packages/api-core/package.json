@@ -20,6 +20,7 @@
     "@liveworkspace/ask": "workspace:*",
     "@liveworkspace/auth-client": "workspace:*",
     "@liveworkspace/automations": "workspace:*",
+    "@liveworkspace/community": "workspace:*",
     "@liveworkspace/element-model": "workspace:*",
     "@liveworkspace/index-app": "workspace:*",
     "@liveworkspace/index-client": "workspace:*",

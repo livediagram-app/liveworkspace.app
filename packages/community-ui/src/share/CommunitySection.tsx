@@ -1,11 +1,20 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { communityCategoryLabel, type CommunityOwnPost } from '@liveworkspace/community';
+import {
+  communityCategoryLabel,
+  type CommunityOwnPost,
+  type CommunityRefusal,
+  type CommunityRights,
+} from '@liveworkspace/community';
 import { Button, buttonClassName, lucideGlyph } from '@liveworkspace/ui';
 import { lucideExternalLink, lucideGlobe } from '@liveworkspace/icons/lucide';
 import { communityPlural } from '../tile/CommunityCounts';
-import { communityCodeMessage, communityErrorMessage } from './community-errors';
+import {
+  communityCodeMessage,
+  communityErrorMessage,
+  communityRefusalMessage,
+} from './community-errors';
 import { communitySectionState } from './community-section-state';
 import { COMMUNITY_PUBLIC_BADGE, COMMUNITY_PUBLIC_LABEL } from './badge';
 import { useCommunityShareHost } from './host';
@@ -22,11 +31,13 @@ const NOTE = 'text-xs leading-relaxed text-slate-600 dark:text-slate-300';
 export function CommunitySection({
   signedIn,
   signInHref,
-  teamDocument,
   sharePasswordSet,
   shareSignInSet = false,
   firstTabEmpty = false,
   post,
+  can,
+  refusal = null,
+  organisation = null,
   loading,
   error,
   onPublish,
@@ -36,7 +47,6 @@ export function CommunitySection({
   signedIn: boolean;
   // Sign in, coming back to this document afterwards.
   signInHref: string;
-  teamDocument: boolean;
   // A share password and a post exclude each other: with one set, Share to Community is disabled.
   sharePasswordSet: boolean;
   // The Share dialog's Sign In holds its links (accounts or domains only): a public post can't sit behind it.
@@ -45,6 +55,11 @@ export function CommunitySection({
   // such a post, so the button says why up front instead of after the whole form is filled in.
   firstTabEmpty?: boolean;
   post: CommunityOwnPost | null;
+  // What they may do with it, and why nothing may be published from here (null: it may), as the document's app says; the
+  // organisation by name.
+  can: CommunityRights;
+  refusal?: CommunityRefusal | null;
+  organisation?: string | null;
   loading: boolean;
   error: string | null;
   onPublish: () => void;
@@ -72,7 +87,9 @@ export function CommunitySection({
     focusNext.current = then;
     setConfirming(next);
   };
-  const state = communitySectionState({ signedIn, teamDocument, loading, error, post });
+  // Up, but out of the Community while its organisation has publishing off.
+  const held = refusal === 'organisation_off';
+  const state = communitySectionState({ signedIn, loading, error, post, refusal });
 
   const remove = async () => {
     setRemoving(true);
@@ -116,8 +133,11 @@ export function CommunitySection({
         </div>
       ) : null}
 
-      {state === 'team' ? (
-        <p className={NOTE}>Team library {words.nouns} can&rsquo;t be shared to the Community.</p>
+      {state === 'refused' && refusal ? (
+        <p className={NOTE} data-community-refusal={refusal}>
+          {communityRefusalMessage(refusal, organisation, words)}
+          {refusal === 'organisation_off' ? ' Its admins can turn it back on.' : ''}
+        </p>
       ) : null}
 
       {state === 'loading' ? (
@@ -180,11 +200,17 @@ export function CommunitySection({
             {state === 'hidden' ? (
               <p className="mt-1 text-xs text-amber-800 dark:text-amber-200">
                 <span className="font-medium">Hidden after reports.</span> Several people reported
-                it, so it was taken out of the Community for good. Only you can see it, and it can
-                no longer be changed or removed.
+                it, so it was taken out of the Community for good. It can no longer be changed or
+                removed.
               </p>
             ) : null}
           </div>
+          {state === 'published' && held ? (
+            <p className={NOTE} data-community-refusal={refusal}>
+              {communityRefusalMessage('organisation_off', organisation, words)} This post
+              isn&rsquo;t shown there until it is turned back on.
+            </p>
+          ) : null}
           {confirming ? (
             <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2 dark:border-slate-800">
               <p className="flex-1 text-xs text-slate-600 dark:text-slate-300">
@@ -206,26 +232,34 @@ export function CommunitySection({
             </div>
           ) : state === 'hidden' ? null : (
             <div className="flex flex-wrap items-center gap-2">
-              <a
-                href={host.postHref(post.id)}
-                target="_blank"
-                rel="noopener"
-                className={buttonClassName({ variant: 'secondary', size: 'xs' })}
-              >
-                <OpenIcon />
-                View Post
-              </a>
-              <Button variant="secondary" size="xs" onClick={onEdit}>
-                Edit Listing
-              </Button>
-              <Button
-                variant="secondary"
-                size="xs"
-                data-focus="actions"
-                onClick={() => ask(true, 'confirm')}
-              >
-                Remove From Community
-              </Button>
+              {held ? null : (
+                <a
+                  href={host.postHref(post.id)}
+                  target="_blank"
+                  rel="noopener"
+                  className={buttonClassName({ variant: 'secondary', size: 'xs' })}
+                >
+                  <OpenIcon />
+                  View Post
+                </a>
+              )}
+              {can.edit ? (
+                <Button variant="secondary" size="xs" onClick={onEdit}>
+                  Edit Listing
+                </Button>
+              ) : null}
+              {can.remove ? (
+                <Button
+                  variant="secondary"
+                  size="xs"
+                  data-focus="actions"
+                  onClick={() => ask(true, 'confirm')}
+                >
+                  Remove From Community
+                </Button>
+              ) : (
+                <p className={NOTE}>{communityCodeMessage('not_yours', words)}</p>
+              )}
             </div>
           )}
         </div>

@@ -1,7 +1,12 @@
 'use client';
 
 import { createContext, useContext, useMemo, type ComponentType, type ReactNode } from 'react';
-import type { CommunityApp, CommunityPostInput, CommunityOwnPost } from '@liveworkspace/community';
+import type {
+  CommunityApp,
+  CommunityOwnPost,
+  CommunityOwnPostResponse,
+  CommunityPostInput,
+} from '@liveworkspace/community';
 import { Dialog as DialogShell, type DialogProps } from '@liveworkspace/ui';
 
 // What the Share dialog's Community tab needs from where it opens (liveworkspace/docs/specs/007-community/community.md
@@ -23,10 +28,11 @@ export type CommunityWords = {
   cover?: string;
 };
 
-/** The owner's side of a document's post, through the document's own app (`/api/<items>/<id>/community`). Each call
- *  throws on a refusal; an error carrying `status` and `code` (the app's ApiError) is worded by its code. */
+/** A document's post, through the document's own app (`/api/<items>/<id>/community`), for somebody in its space. `get`
+ *  answers what they may do there beside it. Each call throws on a refusal; an error carrying `status` and `code` (the
+ *  app's ApiError) is worded by its code. */
 export type CommunityOwnerClient = {
-  get: () => Promise<CommunityOwnPost | null>;
+  get: () => Promise<CommunityOwnPostResponse>;
   publish: (input: CommunityPostInput) => Promise<CommunityOwnPost>;
   remove: () => Promise<void>;
   // The most used tags in the app's Community, offered while tagging; any failure is no suggestions.
@@ -35,13 +41,17 @@ export type CommunityOwnerClient = {
 
 export type CommunityNotify = (text: string, tone: 'success' | 'error' | 'info') => void;
 
-/** The tab's telemetry (`Community·Shared|Changed·<Category>`, `Community·Removed·Post`). */
-export type CommunityTrack = (action: 'Shared' | 'Changed' | 'Removed', type: string) => void;
+/** The tab's telemetry (`Community·Shared|Changed·<Category>`, `Community·Removed·Post`), and where a first publish came
+ *  from: the person's own My Work, or a space they share (a team, or somebody else's My Work). */
+export type CommunityTrack = (
+  action: 'Shared' | 'Changed' | 'Removed' | 'Published',
+  type: string,
+) => void;
 
 export type CommunityShareHost = {
   app: CommunityApp;
   words: CommunityWords;
-  // The owner's side of the document's post, through its own app.
+  // The document's post, through its own app.
   client: CommunityOwnerClient;
   // A post's page in the app's gallery (`/community/post?id=`), absolute where the host is another site.
   postHref: (postId: string) => string;

@@ -1635,6 +1635,7 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
   host's `onWorkspace`, by control only: `Apps.One`, `Apps.Several`, `Apps.All` (Which Apps); `Dashboard.Edited`,
   `Widget.Added`, `Widget.Removed` (Home's or a space's dashboard); `Pro.Upgrade` (the Pro card), `Pro.Badge` (a Free Plan badge); `Invitation.Joined`,
   `Invitation.Declined` (the Inbox's Space Invitations); `Organisation.Restricted`, `Organisation.Unrestricted`,
+  `Organisation.AiOff`, `Organisation.AiOn`, `Organisation.CommunityOff`, `Organisation.CommunityOn` (its two switches),
   `Organisation.TeamRemoved`, `Organisation.UpgradeTeam`; `Courses.Opened`, `Courses.Results`, `Courses.Unread`,
   `Courses.Retry` (a space's Courses tab's Start, Continue, Look Back or Open; Results; its read failing; Try Again). Never a team, a domain or a person. The All Apps
   dashboard's **Explorer Controls** tab counts each, against the span before.
@@ -1850,7 +1851,7 @@ liveworkspace.app.
     Here and the dialog turns to its second step, in the same frame, before anything moves. It says what goes and where
     (the folder, "412 files and 18 subfolders", from one space to the other), **Gains access** and **Loses access** with
     how many people and the first few names ("Nobody" when there is nobody), and only when they apply: share links keep
-    working, Community posts come down (the file becomes someone else's), what is in the Trash stays in the space's
+    working, Community posts stop showing (only into a team whose organisation has publishing off), what is in the Trash stays in the space's
     Trash. **Back** returns to the places; **Move Folder** moves it.
   - **What it says while it can't.** Reading: the step's shape, still, with "Checking what will move…". Files the person
     may not move: how many, each file by name and why, no Move Folder; nothing moves. No longer in one of the spaces:
@@ -1861,8 +1862,7 @@ liveworkspace.app.
     whole or not at all, so there is never a half folder: a failure says nothing moved, with **Try Again**. An answer
     lost on the way is looked up before anything is said.
   - **Then** "Moved “<folder>” to <place>." with an **Undo** that puts the folder and everything in it back. Undo is
-    refused, with why, once somebody has added a file to it there. Community posts that came down stay down, as when one
-    file moves.
+    refused, with why, once somebody has added a file to it there. Community posts show again with it.
   - Who may, what each file becomes and what is logged: [one-explorer-contracts.md "Moving a folder to another
     space"](one-explorer-contracts.md#moving-a-folder-to-another-space). Offline's folders keep to Offline ("Offline",
     above), and Archived holds no folders.

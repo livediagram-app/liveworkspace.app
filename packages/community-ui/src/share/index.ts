@@ -21,3 +21,5 @@ export {
   type CommunityShareTab,
   type CommunityShareTabInput,
 } from './useCommunityShareTab';
+// Where an Explorer offers the tab, for its host's binding: the Community's own rule.
+export { communityOfferedOn } from '@liveworkspace/community';

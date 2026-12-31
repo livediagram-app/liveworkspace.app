@@ -57,7 +57,7 @@ const INPUT = {
 describe('community api client', () => {
   it('reads the owner post, null when unpublished', async () => {
     const seen = stubFetch(() => Response.json({ post: null }));
-    expect(await apiGetCommunityPost('guest-1', 'doc 1')).toBeNull();
+    expect(await apiGetCommunityPost('guest-1', 'doc 1')).toEqual({ post: null });
     expect(seen[0]!.url).toBe('/api/documents/doc%201/community');
     expect(seen[0]!.headers.get('Authorization')).toBe('Bearer guest-jwt');
   });

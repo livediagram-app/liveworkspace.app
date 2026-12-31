@@ -50,18 +50,9 @@ export function placedAfterMove(
 /** A file's move, as what follows it reads it. */
 export type MovedItem = { id: string; fromOwnerId: string; ownerId: string };
 
-// These items' public links (a Community post's), where each is its new owner's now.
-const dropPublicLinks = (db: D1Database, moved: readonly MovedItem[]): D1PreparedStatement =>
-  db
-    .prepare(
-      `DELETE FROM share_links WHERE public = 1 AND item_id IN (
-         SELECT i.id FROM json_each(?) m JOIN items i ON i.id = json_extract(m.value, '$[0]')
-          WHERE i.owner_id = json_extract(m.value, '$[1]'))`,
-    )
-    .bind(JSON.stringify(moved.map((m) => [m.id, m.ownerId])));
-
 /** The statements that go in the batch moving these items from the team `fromTeamId` to `toTeamId` (null: no team),
- *  after their rows. `archived`: they come out of Archived. */
+ *  after their rows. `archived`: they come out of Archived. A Community post's public link stays: the post follows its
+ *  file, by the rule of the space it is in now (007-community/community.md "Where the file is now"). */
 export function movedItemStatements(
   db: D1Database,
   moved: readonly MovedItem[],
@@ -70,7 +61,6 @@ export function movedItemStatements(
   archived = false,
 ): D1PreparedStatement[] {
   const ids = moved.map((m) => m.id);
-  const handed = moved.filter((m) => m.ownerId !== m.fromOwnerId);
   return [
     // Into another team: their courses are asked of that team now, never of the one they left.
     ...(toTeamId && toTeamId !== fromTeamId ? movedCourseStatements(db, ids, toTeamId) : []),
@@ -78,9 +68,6 @@ export function movedItemStatements(
     ...(!toTeamId && (fromTeamId || archived)
       ? [personalCourseStatement(db, JSON.stringify(ids))]
       : []),
-    // Now someone else's: a Community post was its author's to make, so its public link goes with them
-    // (007-community/community.md "Keeping in step"). Only once the move has landed.
-    ...(handed.length > 0 ? [dropPublicLinks(db, handed)] : []),
     // Moved: a Space made by Call is its owner's own now, kept when its call ends (item-calls.md).
     keepMadeSpaces(db, ids),
   ];

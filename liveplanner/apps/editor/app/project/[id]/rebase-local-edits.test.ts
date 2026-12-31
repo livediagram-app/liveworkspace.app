@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Element, Tab } from '@liveplanner/project';
 import { presetSetup, type PlanBoardSetup } from '@liveplanner/items';
-import { rebaseLocalEdits } from './rebase-local-edits';
+import type { FormDefinition } from '@liveplanner/forms';
+import { rebaseLocalEdits, rebaseSnapshot } from './rebase-local-edits';
 
 // docs/specs/012-collaboration/resync-without-reload.md "Fault 2": a resync keeps what was not saved yet.
 const el = (id: string, x = 0): Element => ({
@@ -130,5 +131,53 @@ describe("the tab's vote", () => {
       a: ['pat', 'sam', 'me'],
     });
     expect(rebaseLocalEdits(tab([el('a')]), screen, baseline).vote).toBeUndefined();
+  });
+});
+
+// docs/specs/012-collaboration/collab-race-hardening.md "A form's changes travel with what changed": a resync.
+describe('a form read back', () => {
+  const form = (a: string, b: string, rounds?: number): Tab => ({
+    ...tab([]),
+    kind: 'form',
+    form: {
+      v: 1,
+      heading: 'F',
+      sections: [
+        {
+          id: 's',
+          title: '',
+          questions: [
+            { id: 'a', type: 'short', prompt: a },
+            { id: 'b', type: 'short', prompt: b },
+          ],
+        },
+      ],
+      ...(rounds ? { rounds: Array.from({ length: rounds }, (_, i) => ({ name: `R${i}` })) } : {}),
+    } satisfies FormDefinition,
+  });
+  const words = (t: Tab) => t.form!.sections[0]!.questions.map((q) => q.prompt);
+
+  it('takes what was edited here on top, field by field', () => {
+    const out = rebaseLocalEdits(form('a', 'theirs', 2), form('mine', 'b'), form('a', 'b'));
+    expect(words(out)).toEqual(['mine', 'theirs']);
+    expect(out.form!.rounds).toHaveLength(2);
+    // The same field: what was typed here and not saved wins, as before.
+    expect(words(rebaseLocalEdits(form('theirs', 'b'), form('mine', 'b'), form('a', 'b')))).toEqual(
+      ['mine', 'b'],
+    );
+    // One it cannot match by id goes on whole, as before.
+    const odd = { ...form('mine', 'b') };
+    odd.form = { ...odd.form!, sections: [...odd.form!.sections, ...odd.form!.sections] };
+    expect(rebaseLocalEdits(form('a', 'theirs'), odd, form('a', 'b')).form).toEqual(odd.form);
+  });
+
+  it('gives an undo snapshot others’ changes, theirs winning', () => {
+    // Saved as 'mine' from 'old', then changed by someone else while this editor was away.
+    const out = rebaseSnapshot(form('theirs', 'b', 2), form('old', 'was'), form('mine', 'b'));
+    expect(words(out)).toEqual(['theirs', 'was']);
+    expect(out.form!.rounds).toHaveLength(2);
+    expect(words(rebaseSnapshot(form('a', 'b'), form('a', 'b'), undefined))).toEqual(['a', 'b']);
+    const plain = tab([], { name: 'N' });
+    expect(rebaseSnapshot(plain, tab([]), tab([])).name).toBe('N');
   });
 });

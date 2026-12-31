@@ -3,6 +3,7 @@ import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import {
   HEADER_SCAN_ROWS,
   headerRowIndex,
+  keepSheetColumns,
   sameSheetColumns,
   sheetColumnPlan,
   sheetHeadersWrite,
@@ -366,5 +367,28 @@ describe('a remembered column holding no answer', () => {
   it('only looks below the header row', () => {
     const plan = loose({ hasValue: (r) => r === 'r1' });
     expect(plan.columns['q-0']).toBe('ca');
+  });
+});
+
+describe('keepSheetColumns', () => {
+  const at = (columns?: Record<string, string>, sheetId = 'sh'): FormDefinition => ({
+    v: 1,
+    heading: 'F',
+    sections: [],
+    sheet: { tabId: 't', sheetId, ...(columns ? { columns } : {}) },
+  });
+
+  it('keeps the columns known now, and those only the restored form knows', () => {
+    const out = keepSheetColumns(at({ a: 'C', b: 'D' }), at({ a: 'X', z: 'Z' }));
+    expect(out.sheet!.columns).toEqual({ a: 'C', b: 'D', z: 'Z' });
+  });
+
+  it('changes nothing on another sheet, with none to keep, or with none missing', () => {
+    const to = at({ a: 'C' });
+    expect(keepSheetColumns(at({ b: 'D' }, 'other'), to)).toBe(to);
+    expect(keepSheetColumns(at(), to)).toBe(to);
+    expect(keepSheetColumns(at({ a: 'C' }), to)).toBe(to);
+    const board = { ...to, sheet: undefined } as unknown as FormDefinition;
+    expect(keepSheetColumns(to, board)).toBe(board);
   });
 });

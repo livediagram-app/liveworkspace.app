@@ -68,6 +68,36 @@ describe('structureFirst', () => {
     );
   });
 
+  // docs/specs/012-collaboration/collab-race-hardening.md "A form's changes travel with what changed": a receiver
+  // applies `formPatch`, not the form beside it, so an op cannot say one thing there and another here.
+  it('judges what a form’s change says as it judges the whole form', () => {
+    const own = { heading: 'Bugs', sections: [], sheet: { tabId: 't1', sheetId: 's' } };
+    const meta = (formPatch: object) => ({
+      kind: 'tab-meta',
+      tabId: 't1',
+      patch: { form: own },
+      formPatch,
+    });
+    const elsewhere = meta({ set: { sheet: { tabId: 't2', sheetId: 'z' } } });
+    const columns = meta({ sheetId: 's', set: { 'sheet.columns.q1': 'C' } });
+    const wording = meta({ questions: { q1: { set: { prompt: 'New' } } } });
+    expect(structureFirst(wording, 't1')).toBe('relay');
+    expect(structureFirst(meta({ set: { 'destination.status': 'done' } }), 't1')).toBe('drop');
+    expect(structureFirst(meta({ set: { destination: { typeId: 'x' } } }), 't1')).toBe('drop');
+    const rules = { 'destination.typeRules': { was: [], now: [1] } };
+    expect(structureFirst(meta({ lists: rules }), 't1')).toBe('drop');
+    const stored = { form: own } as never;
+    for (const op of [elsewhere, columns]) expect(structureFirst(op, 't1')).toBe('stored');
+    expect(structureAgainst(elsewhere, stored, 't1')).toBe(false);
+    expect(structureAgainst(columns, stored, 't1')).toBe(true);
+    expect(structureAgainst(columns, null, 't1')).toBe(false);
+    // An op whose form beside it moves the target is still judged by that.
+    const both = { ...columns, patch: { form: { ...own, sheet: { tabId: 't2', sheetId: 'z' } } } };
+    expect(structureAgainst(both, stored, 't1')).toBe(false);
+    // Malformed, it is nothing a receiver applies.
+    expect(structureFirst(meta({ set: 4 }), 't1')).toBe('relay');
+  });
+
   it('asks the store about an update, a remove and a whole tab; relays the rest', () => {
     expect(structureFirst(el({ kind: 'update', element: sticky }), 't1')).toBe('stored');
     expect(structureFirst(el({ kind: 'remove', id: 's1' }), 't1')).toBe('stored');

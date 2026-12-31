@@ -304,7 +304,8 @@ So the layout moves the way a board's set-up does:
     added.
 - **Applying one** (`applyDashboardPatch`), in this order:
   1. **A removal wins.** Removed rows and slots go first, and a change to a row or slot someone removed is dropped;
-     a slot moved or added into a row someone removed goes with that row.
+     a slot moved or added into a row someone removed goes with that row. A slot moved out of a row that went with
+     it (its only slot, dragged to another row) is kept, where it went.
   2. **Placement.** A row's slot list puts the slots it names in that order, taking a slot out of whichever row it
      was in; a slot the list does not name but the row holds (one added there meanwhile by somebody else) stays
      beside the slot it followed. An added row arrives whole; an added slot joins its row where the row's list puts
@@ -362,6 +363,72 @@ Residual, stated plainly: two people restructuring the SAME row at the same inst
 its slots) never lose or duplicate a slot, but in a rare interleaving the left-to-right order can differ between
 their two screens until either changes that row again; the store keeps the room's order. A content field edited in
 a slot whose content another person replaced whole at that instant can show on the first editor's screen only.
+
+## A form's changes travel with what changed
+
+A [Form tab](../030-forms/forms.md) keeps its whole form (heading, sections, questions, settings) in one tab field,
+`form`. Every change to it travelled as the whole form in the `tab-meta` patch, and each receiver put that form on
+screen and into every undo and redo snapshot. So after one person's change, each of the other's snapshots held the
+same form as the screen: their Undo took the press and changed nothing. An agent's form write was sent the same way.
+(Work Tracker 2119.)
+
+A form follows the [Dashboard's layout](#a-dashboards-layout-travels-as-deltas), with one difference: the change rides
+**beside** the whole form, not instead of it, so an editor from before still gets a form it can use.
+
+- **The op.** `{ kind: 'tab-meta', tabId, patch: { form }, formPatch }`. `patch.form` is the sender's whole form, for
+  an older editor. `formPatch` (`formPatch(before, after)`, `packages/project/src/form-patch.ts`) names only what
+  changed, and a receiver that has a form applies that alone, to the screen, the save baseline and each snapshot. A
+  form appearing or going has no `formPatch` and is taken whole.
+- **What it names**, questions and sections always by id, never by place:
+  - each setting of the form set or cleared (`heading`, `description`, `cover`, `closesAt`, `limit`, `width` and the
+    rest), one value each;
+  - where responses go, part by part while it is the same sheet or both are a board target (`sheet.columns.<key>`,
+    `destination.status`, `destination.fixed.<field>`), else whole. A change to a sheet's columns names the sheet and
+    is left out where the form sends to another;
+  - each section's and each question's changed fields. A question whose type changed sends the fields the new type
+    brought and those it dropped;
+  - questions and sections added (whole) and removed (by id);
+  - the order, as the list the sender had and which ids in it moved or were added: a receiver places only those, each
+    after the one it follows in the list, and leaves the rest where they are.
+- **Lists of values with no ids** (a question's options, the extra columns, the card type rules) carry the list before
+  and after. A receiver merges the two into its own: an entry the sender changed, removed or added is changed there,
+  and one only the receiver changed is kept.
+- **A removal wins, but never takes a question with it.** A change to a question someone removed is dropped. A question
+  in a section that is gone here (someone removed the section as it was added) goes to the last section.
+- **The same field: the last writer wins, on every screen**, as for a layout: the fields a save sets are held from its
+  snapshot until the room confirms the op, and a peer's change to a held field is left out. Lists and order are merged,
+  never held.
+- **Undo and Redo take back and bring back only your own change.** A snapshot takes each peer's change by the same
+  apply, so where someone changed the same field after you, your undo keeps theirs. What an undo sends is the
+  difference between the screen and the save baseline: the undone part alone.
+- **What no undo takes back.** A form's survey rounds, and the sheet columns it remembers (while it sends to the same
+  sheet), are kept from the screen when a snapshot is restored: neither is a step anyone took. A change never leaves a
+  form with fewer rounds than it has.
+- **An agent or the API** sends `formPatch` too, made from the stored form it wrote over, so it lands as a person's
+  does. A round started or renamed is one more such change; it still says `formRounds: true` for an editor that knows
+  only that.
+- **An older sender.** A whole form with no `formPatch` (an editor or api from before) is read as the difference from
+  the save baseline, which is what everyone had, so it too changes only what its sender changed. A form that cannot
+  be compared (no ids, or an id twice) is taken whole, as before.
+- **A resync** puts what was edited here and not saved on top of the form read back, field by field. An undo snapshot
+  takes from it what others changed, and theirs wins there, as if their ops had arrived.
+- **Who may.** An Editor alone, as every `tab-meta`. A link to one tab may not move where the form's responses go: the
+  room judges `formPatch` as it judges `patch.form`.
+
+What each mix of old and new does while a version ships:
+
+| Sender            | Receiver   | What happens                                                             |
+| ----------------- | ---------- | ------------------------------------------------------------------------ |
+| New editor or api | New editor | Only the change is applied, on screen and in undo                        |
+| New editor or api | Old editor | The whole form is taken, as before; its own Undo still has the old fault |
+| Old editor or api | New editor | The difference from the save baseline is applied, on screen and in undo  |
+| Any               | CLI        | `watch` says the tab changed, as before: it reads the op's kind alone    |
+
+An old room relays `formPatch` unread, and a new room treats an op without one as before.
+
+Residual: two people changing the same option of a question at the same instant can each see the other's wording until
+either changes it again, and an older sender whose form left before your last change reached it still puts its older
+copy of that change back, as it always did.
 
 ## Saves
 

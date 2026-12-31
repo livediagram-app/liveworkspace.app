@@ -1928,14 +1928,11 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/documents/{id}/community',
     segment: 'documents',
     tag: 'Community',
-    summary: "The document's Community post, in any state, or null (owner only).",
+    summary:
+      "The document's Community post, in any state, or null, with what the caller may do with it (members of its space).",
     auth: 'guest-or-clerk',
-    responseSchema: {
-      type: 'object',
-      properties: { post: { anyOf: [ref('CommunityOwnPost'), { type: 'null' }] } },
-      required: ['post'],
-    },
-    statuses: [200, 400, 401, 403, 404, 410, 502],
+    responseSchema: ref('CommunityOwnPostResponse'),
+    statuses: [200, 400, 401, 403, 404, 410, 502, 503],
   },
   {
     method: 'PUT',
@@ -1943,20 +1940,20 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Community',
     summary:
-      'Publish the document to Community, or save its listing (signed-in owner; not a team document, not password protected).',
+      'Publish the document to Community, or save its listing (any signed-in member of its space, unless its organisation has publishing off; only the publisher edits; not password protected).',
     auth: 'clerk',
     requestSchema: ref('CommunityPostInput'),
     responseSchema: wrap('post', 'CommunityOwnPost'),
-    statuses: [200, 201, 400, 401, 403, 404, 409, 410, 502],
+    statuses: [200, 201, 400, 401, 403, 404, 409, 410, 502, 503],
   },
   {
     method: 'DELETE',
     path: '/documents/{id}/community',
     segment: 'documents',
     tag: 'Community',
-    summary: 'Remove the document from Community (owner only).',
-    auth: 'guest-or-clerk',
-    statuses: [204, 400, 401, 403, 404, 409, 410, 502],
+    summary: 'Remove the document from Community (its publisher, or an admin of its space).',
+    auth: 'clerk',
+    statuses: [204, 400, 401, 403, 404, 409, 410, 502, 503],
   },
   {
     method: 'POST',
@@ -2234,6 +2231,16 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     query: [...COMMUNITY_QUERY],
     responseSchema: ref('CommunityMineResponse'),
     statuses: [200, 400, 401, 404, 502],
+  },
+  {
+    method: 'DELETE',
+    path: '/community/mine/{postId}',
+    segment: 'community',
+    tag: 'Community',
+    summary:
+      "Remove one of the signed-in author's own posts, wherever its document is now (not one hidden after reports).",
+    auth: 'clerk',
+    statuses: [204, 401, 404, 409, 502],
   },
 
   // ---- Shared with you ----

@@ -31,7 +31,7 @@ import {
   redactProjectForScope,
 } from '../redact-project';
 import { handleCommunityOwnerRoutes } from './community-owner-routes';
-import { readOwnerCommunityState } from '../plan-room/community-post';
+import { readSpaceCommunityState } from '../plan-room/community-post';
 import { answerOverview, parseViewQuery } from './project-views-route';
 import { handleProjectSharedTabs } from './project-shared-tabs-route';
 import { relayProjectRename } from '../room-client';
@@ -283,15 +283,15 @@ export async function handlePlanRequest(ctx: PlanRouteContext): Promise<Response
       // Redacted for every non-owner (redact-project.ts); a Community visitor sees the post's redactions
       // (docs/specs/025-community/community.md "Viewing a post's plan"); a tab-scoped visitor
       // (docs/specs/013-workspace/tab-scoped-share-links.md) sees the other tabs locked.
-      // The owner's read carries their post's state, for the header's Public badge after a reload.
       const caller = ctx.resolveOwner();
-      const own =
-        caller !== null && caller === d.ownerId
-          ? { ...d, communityState: await readOwnerCommunityState(ctx.env) }
-          : d;
-      const reader = redactProjectForReader(own, caller);
+      const reader = redactProjectForReader(d, caller);
+      // Its space's own read carries the post's state, for the header's Public badge after a reload.
+      const seen =
+        caller !== null && grant.shareCode === null
+          ? { ...reader, communityState: await readSpaceCommunityState(ctx.env) }
+          : reader;
       const liveDoc = redactProjectForScope(
-        grant.community ? redactProjectForCommunity(reader) : reader,
+        grant.community ? redactProjectForCommunity(reader) : seen,
         grant.tabScope,
       );
       // The overview view (docs/specs/024-agents/project-views.md), after the same gate and scope.

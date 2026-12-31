@@ -135,8 +135,8 @@ const SECTIONS: LegalSection[] = [
           </li>
           <li>
             <strong>You give us permission to show it publicly</strong> in the Community and in
-            places that point to it, for as long as it is shared. You still own it, and you can
-            remove it at any time, unless it has been hidden after reports.
+            places that point to it, for as long as it is shared. Sharing it doesn&rsquo;t change
+            who owns it, and you can remove it at any time, unless it has been hidden after reports.
           </li>
           <li>
             <strong>Only share what is yours to share.</strong> It must not contain anyone&rsquo;s

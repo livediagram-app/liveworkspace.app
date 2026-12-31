@@ -21,8 +21,8 @@ function client(fetchImpl: typeof fetch, token: string | null = 'tok') {
 
 describe('communityOwnerClient', () => {
   it('reads the post with the bearer token and no cookies', async () => {
-    const doFetch = vi.fn(async () => json({ post: { id: 'p1' } }));
-    expect(await client(doFetch).get()).toEqual({ id: 'p1' });
+    const doFetch = vi.fn(async () => json({ post: { id: 'p1' }, mine: true }));
+    expect(await client(doFetch).get()).toEqual({ post: { id: 'p1' }, mine: true });
     const [url, init] = doFetch.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe(URL_);
     expect(init.method).toBe('GET');
@@ -32,7 +32,7 @@ describe('communityOwnerClient', () => {
 
   it('reads none as null, and sends no Authorization without a token', async () => {
     const doFetch = vi.fn(async () => json({}));
-    expect(await client(doFetch, null).get()).toBeNull();
+    expect(await client(doFetch, null).get()).toEqual({ post: null });
     const [, init] = doFetch.mock.calls[0] as unknown as [string, RequestInit];
     expect(new Headers(init.headers).has('Authorization')).toBe(false);
   });

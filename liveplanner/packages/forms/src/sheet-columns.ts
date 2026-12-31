@@ -285,3 +285,12 @@ export function sameSheetColumns(
   if (ka.length !== Object.keys(b ?? {}).length) return false;
   return ka.every((k) => a![k] === b?.[k]);
 }
+
+/** `to` with the columns `from` remembers, while both send to one sheet: an undo restores the form, never the columns it
+ *  knew then (docs/specs/030-forms/forms.md "Two people on one form"). `to` itself when it has them all. */
+export function keepSheetColumns(from: FormDefinition, to: FormDefinition): FormDefinition {
+  const [a, b] = [from.sheet, to.sheet];
+  if (!a?.columns || !b || a.sheetId !== b.sheetId || a.tabId !== b.tabId) return to;
+  const columns = { ...b.columns, ...a.columns };
+  return sameSheetColumns(columns, b.columns) ? to : { ...to, sheet: { ...b, columns } };
+}

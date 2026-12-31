@@ -142,6 +142,9 @@ const routeLabel = createApiRouteLabel(
     'ready',
     'ai-key',
     'ai-off',
+    'community',
+    'community-spaces',
+    'organisations',
     'error',
   ]),
 );

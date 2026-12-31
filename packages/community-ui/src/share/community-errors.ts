@@ -7,6 +7,7 @@ import {
   COMMUNITY_TAGS_MAX,
   COMMUNITY_TITLE_MAX,
   COMMUNITY_TITLE_MIN,
+  type CommunityRefusal,
 } from '@liveworkspace/community';
 import type { CommunityWords } from './host';
 
@@ -18,7 +19,11 @@ function messages(words: CommunityWords): Record<string, string> {
   const { noun, nouns, cover = 'first tab' } = words;
   return {
     sign_in_required: `Sign in to share your ${noun} with the Community.`,
-    team_document: `Team library ${nouns} can't be shared to the Community.`,
+    organisation_off: 'This organisation has turned off sharing to the Community.',
+    not_in_space: `Only people in the space this ${noun} is in can share it to the Community.`,
+    not_yours:
+      'Only the person who shared it, and the admins of the space it is in, can remove it.',
+    put_away: `This ${noun} is in the Trash or Archived. Take it out to share it to the Community.`,
     share_password_set: `This ${noun} has a share password. Remove the password to share it to the Community.`,
     share_sign_in_set: `This ${noun}'s links ask people to sign in. Turn off Require Sign In to share it to the Community.`,
     empty_document: `Add something to your ${cover} before sharing: it is the picture on your Community card.`,
@@ -31,6 +36,17 @@ function messages(words: CommunityWords): Record<string, string> {
     invalid_tags: `Tags are ${COMMUNITY_TAG_MIN} to ${COMMUNITY_TAG_MAX} letters, numbers or hyphens, up to ${COMMUNITY_TAGS_MAX} of them.`,
     community_published: 'Remove it from the Community to set a password.',
   };
+}
+
+/** Why nothing can be shared from where the document is, in full: an organisation is named where its name is known. */
+export function communityRefusalMessage(
+  refusal: CommunityRefusal,
+  organisation: string | null,
+  words: CommunityWords,
+): string {
+  if (refusal === 'organisation_off' && organisation)
+    return `${organisation} has turned off sharing to the Community.`;
+  return communityCodeMessage(refusal, words);
 }
 
 const RATE_LIMITED = 'That was a lot at once. Try again in a minute.';

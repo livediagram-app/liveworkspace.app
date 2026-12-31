@@ -10,6 +10,7 @@ export function PostGrid({
   posts,
   skeletons = 0,
   priorityCount = 0,
+  onRemove,
 }: {
   posts: readonly GalleryPost[];
   // How many leading cards load their image at once and first: the grid's top row when it opens the
@@ -17,6 +18,8 @@ export function PostGrid({
   priorityCount?: number;
   // Placeholder cards after the posts (the first load, or the next page loading).
   skeletons?: number;
+  // My Shares: takes a post out of the Community (asked for first).
+  onRemove?: (post: GalleryPost) => void;
 }) {
   // One clock reading for the whole grid, so every card's "2 days ago" agrees.
   const [now] = useState(Date.now);
@@ -27,7 +30,7 @@ export function PostGrid({
     <ul className={`${POST_GRID} lvd-cascade`} aria-busy={skeletons > 0 || undefined}>
       {posts.map((post, i) => (
         <li key={post.id} className="flex flex-col">
-          <PostCard post={post} now={now} priority={i < priorityCount} />
+          <PostCard post={post} now={now} priority={i < priorityCount} onRemove={onRemove} />
         </li>
       ))}
       {Array.from({ length: skeletons }, (_, i) => (

@@ -9,7 +9,9 @@ import {
   COMMENTS_MAX,
   LIVE_ELEMENT_FIELDS,
   RESPONSES_MAX,
+  applyFormPatch,
   applyPlanBoardPatch,
+  formPatch,
   planBoardPatch,
   type Element,
   type Tab,
@@ -76,9 +78,12 @@ export function rebaseLocalEdits(fetched: Tab, screen: Tab, baseline: Tab | unde
       else cleared.push(key);
       continue;
     }
-    // A form's rounds are the server's: an edit made here before one started is put on top of it.
+    // A form takes what changed here, field by field, and its rounds are the server's: an edit made here before one
+    // started is put on top of it.
     if (key === 'form' && screen.form && fetched.form) {
-      fields.form = keepRounds(fetched.form, screen.form);
+      const mine = formPatch(baseline.form, screen.form);
+      const form = (mine && applyFormPatch(fetched.form, mine)) ?? screen.form;
+      fields.form = keepRounds(fetched.form, form);
       continue;
     }
     if (key in screen) Object.assign(fields, { [key]: screen[key] });
@@ -105,6 +110,17 @@ export function rebaseLocalEdits(fetched: Tab, screen: Tab, baseline: Tab | unde
   const out: Tab = { ...fetched, ...fields, elements };
   for (const key of cleared) delete out[key];
   return out;
+}
+
+/** An undo or redo snapshot with a tab read back in a resync: as rebaseLocalEdits, but a form takes what others changed in
+ *  it as if their ops had arrived (docs/specs/012-collaboration/collab-race-hardening.md "A form's changes travel with
+ *  what changed"), so an undo never puts this snapshot's older copy over theirs. */
+export function rebaseSnapshot(fetched: Tab, snapshot: Tab, baseline: Tab | undefined): Tab {
+  const out = rebaseLocalEdits(fetched, snapshot, baseline);
+  if (!fetched.form || !snapshot.form) return out;
+  const theirs = formPatch(baseline?.form, fetched.form);
+  const form = theirs && applyFormPatch(snapshot.form, theirs);
+  return form ? { ...out, form: keepRounds(fetched.form, form) } : out;
 }
 
 /** A peer's whole-tab op on screen: `applied` is `prev` with the op, and `savedBefore` the save baseline from before it.

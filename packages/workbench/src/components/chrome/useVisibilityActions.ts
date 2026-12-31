@@ -52,8 +52,8 @@ export function useVisibilityActions({
     return {
       private: toPrivate,
       team: requestMoveCurrent,
-      // A team's item is the team's, never one person's to post (the Community tab isn't offered there).
-      ...(hasCommunity && !team ? { community: toCommunity } : {}),
+      // From any space they are in; the Community tab says where its organisation has turned that off.
+      ...(hasCommunity ? { community: toCommunity } : {}),
     };
-  }, [manage, offline, hasSync, hasCommunity, team, toPrivate, toCommunity]);
+  }, [manage, offline, hasSync, hasCommunity, toPrivate, toCommunity]);
 }

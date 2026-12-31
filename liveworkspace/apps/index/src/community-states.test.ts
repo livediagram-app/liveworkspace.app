@@ -42,13 +42,13 @@ describe('POST /app/community/states', () => {
     expect(await stateOf(id, code.toLowerCase(), 'user_a')).toBe('public');
   });
 
-  it('answers away in the Trash, and public again once restored', async () => {
+  it('answers away in the Trash, and still once restored (its link went as it came back)', async () => {
     const { ada, id, code } = await published();
     await call(`/items/${id}`, { method: 'DELETE', auth: ada.auth });
     expect(await stateOf(id, code, 'user_a')).toBe('away');
-    // The index keeps the link through the Trash; whether the post comes back is the Community's (it does not).
+    // The link waits in the Trash and goes as the item comes back, so its post never does (community-links.ts).
     await call(`/items/${id}/restore`, { method: 'POST', auth: ada.auth });
-    expect(await stateOf(id, code, 'user_a')).toBe('public');
+    expect(await stateOf(id, code, 'user_a')).toBe('away');
   });
 
   it('answers away for an item now someone else’s, but not for a migrated guest’s post now its account’s', async () => {

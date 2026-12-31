@@ -72,8 +72,9 @@ export type OnboardingTelemetryPick = (typeof ONBOARDING_TELEMETRY_PICKS)[number
 
 // The one Explorer's newer controls on liveworkspace.app (liveworkspace/docs/specs/004-index/one-explorer.md
 // "Telemetry"): the Which Apps picker (one app, several or all), a space dashboard edited and its widgets, the Pro card
-// or a Free Plan badge pressed, the Inbox's team invitations answered, and an organisation's Restrict Members, Remove From Organisation and
-// Upgrade Space to Pro. By control only: never a team, a domain or a person.
+// or a Free Plan badge pressed, the Inbox's team invitations answered, and an organisation's Restrict Members, AI in
+// Teams, Community Publishing, Remove From Organisation and Upgrade Space to Pro. By control only: never a
+// team, a domain or a person.
 export const WORKSPACE_TELEMETRY_PICKS = [
   'Apps.One',
   'Apps.Several',
@@ -88,6 +89,8 @@ export const WORKSPACE_TELEMETRY_PICKS = [
   'Organisation.Restricted',
   'Organisation.AiOff',
   'Organisation.AiOn',
+  'Organisation.CommunityOff',
+  'Organisation.CommunityOn',
   'Organisation.Unrestricted',
   'Organisation.TeamRemoved',
   'Organisation.UpgradeTeam',

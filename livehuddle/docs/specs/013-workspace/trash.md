@@ -74,7 +74,8 @@ someone the index lets restore it (its owner, or a member of the team that owns 
 a share-link visitor. The same question settles a room that closes.
 
 On restore the same share links work again, subject to their own expiry
-([Share-link expiry](share-link-expiry.md)).
+([Share-link expiry](share-link-expiry.md)), but for a Community post's, which goes with its post
+([Community](../025-community/community.md)).
 
 ## Tabs shared with other canvases
 

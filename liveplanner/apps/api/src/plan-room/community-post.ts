@@ -7,14 +7,14 @@ import {
   checkCommunityPost as checkPost,
   communityPostAuthor as postAuthor,
   leaveCommunity as leavePost,
-  ownerCommunityState,
+  spaceCommunityState,
   readCommunityPost as readPost,
   type CommunityIndex,
   type CommunityPost,
 } from '@liveworkspace/community/app';
 import type { CommunityAuthor } from '@liveplanner/api-schema';
 import { communityService } from '../community-service';
-import { indexFor } from '../index-service';
+import { indexAppClient, indexFor } from '../index-service';
 import { getParticipant } from '../person/profiles';
 import type { Env, PlanEnv } from '../types';
 import type { PlanMeta } from './plan-content';
@@ -28,18 +28,18 @@ export {
 
 export const readCommunityPost = (env: PlanEnv) => readPost(env.PLAN_DB);
 
-// The post's state for the owner's read of the plan (the header badge), null with no post.
-export const readOwnerCommunityState = (env: PlanEnv) => ownerCommunityState(env.PLAN_DB);
+// The post's state for its space's own read of the plan (the header badge), null with none in the Community.
+export const readSpaceCommunityState = (env: PlanEnv) => spaceCommunityState(env.PLAN_DB);
 
 // Who a post shows on its link's doors: "Anonymous" when the author chose it, else their display identity.
 export const communityPostAuthor = (env: Env, post: CommunityPost): Promise<CommunityAuthor> =>
   postAuthor(post, (personId) => getParticipant(env, personId));
 
-// The index as the post's author, in the plan's team when it has one.
-const communityIndexAs =
+// The index as the app acting for somebody, in the plan's space: what takes a post's link away.
+export const communityIndexAs =
   (env: Env) =>
-  (authorId: string, teamId: string | null): CommunityIndex | null =>
-    indexFor(env, { kind: 'delegate', personId: authorId, teams: teamId ? [teamId] : [] });
+  (personId: string, teamId: string | null): CommunityIndex | null =>
+    indexFor(env, { kind: 'delegate', personId, teams: teamId ? [teamId] : [] });
 
 // Ask the index where the post's plan stands and the service whether it hid the post; send the service what
 // changed. Answers the post as it now is (null once it is gone). Throws when either cannot be reached.
@@ -48,16 +48,19 @@ export const checkCommunityPost = (
   planId: string,
   meta: PlanMeta | null,
   now: number,
-): Promise<CommunityPost | null> =>
-  checkPost({
+): Promise<CommunityPost | null> => {
+  const app = indexAppClient(env);
+  return checkPost({
     env,
     db: env.PLAN_DB,
     service: communityService,
     documentId: planId,
     meta,
+    states: app && ((posts) => app.communityStates(posts)),
     indexAs: communityIndexAs(env),
     now,
   });
+};
 
 // The sheets the plan's forms send their responses to (a Form tab's `form.sheet.sheetId`), read from the tabs' stored
 // bodies by SQLite's JSON functions, so no body is parsed here. A Community visitor sees a response sheet's heading

@@ -30,6 +30,7 @@ export type OrganisationChange =
   | 'billing_changed'
   | 'domains_changed'
   | 'ai_off_changed'
+  | 'community_off_changed'
   | 'logo_changed'
   | 'people_imported';
 

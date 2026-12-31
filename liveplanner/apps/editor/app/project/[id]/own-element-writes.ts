@@ -1,7 +1,10 @@
 import {
   dashboardPatchFields,
+  formPatchFields,
   withoutDashboardFields,
+  withoutFormFields,
   type DashboardPatch,
+  type FormPatch,
   type RoomElementOp,
 } from '@liveplanner/project';
 import type { RoomOp } from '@liveplanner/api-schema';
@@ -64,6 +67,30 @@ export function holdOwnDashboardWrites(
 ): () => void {
   const keys = dashboardPatchFields(patch).map((field) => dashboardKeyOf(tabId, field));
   return holdOwnWriteKeys(writes, keys);
+}
+
+// And a form's fields ("A form's changes travel with what changed"), for the save's `tab-meta`.
+const formKeyOf = (tabId: string, field: string) => `${tabId}␟form␟${field}`;
+
+/** Holds the form fields `patch` writes on `tabId`; the returned function releases them, once. */
+export function holdOwnFormWrites(
+  writes: OwnElementWrites,
+  tabId: string,
+  patch: FormPatch,
+): () => void {
+  return holdOwnWriteKeys(
+    writes,
+    formPatchFields(patch).map((field) => formKeyOf(tabId, field)),
+  );
+}
+
+/** A peer's op without the form fields this editor is writing, as withoutOwnDashboardWrites. Its other tab fields stay. */
+export function withoutOwnFormWrites(writes: OwnElementWrites, op: RoomOp): RoomOp {
+  if (op.kind !== 'tab-meta' || !op.formPatch || writes.held.size === 0) return op;
+  const patch = withoutFormFields(op.formPatch, (field) =>
+    writes.held.has(formKeyOf(op.tabId, field)),
+  );
+  return patch === op.formPatch ? op : { ...op, formPatch: patch };
 }
 
 /** A peer's op without the layout fields this editor is writing (ordered before our write, so ours wins); null

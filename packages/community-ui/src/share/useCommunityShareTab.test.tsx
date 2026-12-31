@@ -5,19 +5,30 @@ import type { CommunityOwnPost } from '@liveworkspace/community';
 import { testHost } from '../test/host';
 
 // The Share dialog's Community tab (liveworkspace/docs/specs/007-community/community.md "The Share dialog's Community
-// tab"): offered on any personal document, a guest's included, the post read only when signed in, the password
+// tab"): offered in every space, a guest's own documents included, the post read only when signed in, the password
 // lock only while listed, the publish dialog in place of the Share dialog, and nothing at all while the Community is
 // switched off.
 
 const h = vi.hoisted(() => ({
   post: null as CommunityOwnPost | null,
+  more: {} as Record<string, unknown>,
   useCommunityPost: vi.fn(),
 }));
 
 vi.mock('./useCommunityPost', () => ({
   useCommunityPost: (opts: unknown) => {
     h.useCommunityPost(opts);
-    return { post: h.post, loading: false, error: null, publish: vi.fn(), remove: vi.fn() };
+    return {
+      post: h.post,
+      can: { publish: true, edit: false, remove: false },
+      refusal: null,
+      space: null,
+      loading: false,
+      error: null,
+      publish: vi.fn(),
+      remove: vi.fn(),
+      ...h.more,
+    };
   },
 }));
 vi.mock('./CommunityGuide', () => ({ CommunityGuide: () => <p>Guide</p> }));
@@ -44,8 +55,8 @@ vi.mock('./CommunitySection', () => ({
   ),
 }));
 vi.mock('./CommunityPublishDialog', () => ({
-  CommunityPublishDialog: (p: { onClose: () => void }) => (
-    <button type="button" onClick={p.onClose}>
+  CommunityPublishDialog: (p: { onClose: () => void; sharedFrom?: string | null }) => (
+    <button type="button" data-from={p.sharedFrom ?? ''} onClick={p.onClose}>
       Publish dialog
     </button>
   ),
@@ -63,7 +74,6 @@ function Share(over: Partial<CommunityShareTabInput>) {
     documentId: 'd1',
     documentName: 'Doc',
     signedIn: true,
-    teamDocument: false,
     communityOn: true,
     signInHref: '/sign-in/',
     author: { name: 'Ada', color: '#f97316' },
@@ -93,18 +103,15 @@ const post = (state: CommunityOwnPost['state']) => ({ state }) as CommunityOwnPo
 
 beforeEach(() => {
   h.post = null;
+  h.more = {};
   h.useCommunityPost.mockReset();
 });
 afterEach(cleanup);
 
 describe('useCommunityShareTab', () => {
-  it('reads the post only for a signed-in owner of a personal document', () => {
+  it('reads the post only for somebody signed in', () => {
     render(<Share />);
     expect(h.useCommunityPost).toHaveBeenLastCalledWith(expect.objectContaining({ open: true }));
-    cleanup();
-    render(<Share teamDocument />);
-    expect(h.useCommunityPost).toHaveBeenLastCalledWith(expect.objectContaining({ open: false }));
-    expect(screen.getByTestId('share').dataset.tab).toBe('');
   });
 
   it('offers a guest the tab, to sign in from, without reading a post', () => {
@@ -184,6 +191,31 @@ describe('useCommunityShareTab', () => {
     expect(
       screen.getByRole<HTMLButtonElement>('button', { name: 'Share to Community' }).disabled,
     ).toBe(false);
+  });
+
+  it('names the shared space the document belongs to in the publish dialog, and nothing for their own', () => {
+    for (const [space, from] of [
+      [{ kind: 'team', name: 'Design', organisation: null }, 'Design'],
+      [{ kind: 'my_work', name: 'Bea’s My Work', organisation: null }, 'Bea’s My Work'],
+      [{ kind: 'mine', name: null, organisation: null }, ''],
+      [null, ''],
+    ] as const) {
+      h.more = { space };
+      render(<Share />);
+      fireEvent.click(screen.getByRole('button', { name: 'Share to Community' }));
+      expect(screen.getByRole('button', { name: 'Publish dialog' }).dataset.from).toBe(from);
+      cleanup();
+    }
+  });
+
+  it('says a post is public only while its organisation lets it show', () => {
+    h.post = post('listed');
+    h.more = { refusal: 'organisation_off' };
+    render(<Share />);
+    expect(screen.getByTestId('share').dataset.public).toBe('');
+    expect(screen.getByTestId('badge').textContent).toBe('');
+    // The post is still there, so a password still has to wait for it.
+    expect(screen.getByTestId('share').dataset.locked).not.toBe('');
   });
 
   it('offers nothing while the Community is switched off', () => {

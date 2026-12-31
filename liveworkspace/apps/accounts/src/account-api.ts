@@ -22,6 +22,8 @@ import type { WaitUntil } from './account-api/http.ts';
 import { handleSignedIn, sessionActor } from './account-api/signed-in.ts';
 import { handleInternal } from './account-api/internal.ts';
 import {
+  handleCommunityOrganisations,
+  handleIndexCommunitySpaces,
   handleIndexOrganisationTeams,
   handleIndexSpaceMembers,
   handleIndexPeople,
@@ -80,6 +82,12 @@ export async function handleAccountApi(
   }
   if (parts[0] === 'index' && parts[1] === 'space-members' && parts.length === 2) {
     return handleIndexSpaceMembers(request, env);
+  }
+  if (parts[0] === 'index' && parts[1] === 'community-spaces' && parts.length === 2) {
+    return handleIndexCommunitySpaces(request, env);
+  }
+  if (parts[0] === 'community' && parts[1] === 'organisations' && parts.length === 2) {
+    return handleCommunityOrganisations(request, env);
   }
   if (parts[0] === 'media' && parts[1] === 'teams-deleted' && parts.length === 2) {
     return handleMediaTeamsDeleted(request, env);

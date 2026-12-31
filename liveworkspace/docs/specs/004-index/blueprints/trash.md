@@ -39,19 +39,19 @@ Scope, by file:
 
 ### An item's Trash state
 
-| From      | Event                                                     | To      | Effect                                                                                               |
-| --------- | --------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------- |
-| live      | `DELETE /items/:id`                                       | trashed | `trashed_at = now`, `trash_reason 'deleted'`, `purge_at` by tier; `trashed` event; `200 { purgeAt }` |
-| live      | `DELETE ?reason=empty`                                    | trashed | reason `empty`; no event                                                                             |
-| live      | daily empty clean-up                                      | trashed | reason `empty`, `empty_swept_for = updated_at`; no event                                             |
-| trashed   | `POST /items/:id/restore`                                 | live    | all three cleared; `restored` event; `{ item }`                                                      |
-| any       | `DELETE ?permanent=true`                                  | purged  | tombstone; the app told at once; `204`                                                               |
-| live      | `restore` or `DELETE ?permanent=true`, `&from=trash`      | live    | `409 not_trashed`; nothing changes (an app's Trash door)                                             |
-| trashed   | `DELETE ?from=live` (an app's delete door)                | trashed | `410 trashed`; `trashed_at` kept                                                                     |
-| team item | a teammate's `DELETE ?reason=offline&permanent=true`      | trashed | the team's copy to its Trash (not purged); no event                                                  |
-| own item  | `DELETE ?reason=offline&permanent=true`                   | purged  | no event (the item and its History go)                                                               |
-| trashed   | `purge_at` (or `trashed_at` + 30 d) passed, tier confirms | purged  | daily sweep                                                                                          |
-| trashed   | listed, or due, in a space whose tier keeps longer        | trashed | `purge_at` moved out to `trashed_at` + the tier's days                                               |
+| From      | Event                                                     | To      | Effect                                                                                                                        |
+| --------- | --------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| live      | `DELETE /items/:id`                                       | trashed | `trashed_at = now`, `trash_reason 'deleted'`, `purge_at` by tier; `trashed` event; `200 { purgeAt }`                          |
+| live      | `DELETE ?reason=empty`                                    | trashed | reason `empty`; no event                                                                                                      |
+| live      | daily empty clean-up                                      | trashed | reason `empty`, `empty_swept_for = updated_at`; no event                                                                      |
+| trashed   | `POST /items/:id/restore`                                 | live    | all three cleared; `restored` event; a Community post's link deleted, `unshared` by nobody (`community-links.ts`); `{ item }` |
+| any       | `DELETE ?permanent=true`                                  | purged  | tombstone; the app told at once; `204`                                                                                        |
+| live      | `restore` or `DELETE ?permanent=true`, `&from=trash`      | live    | `409 not_trashed`; nothing changes (an app's Trash door)                                                                      |
+| trashed   | `DELETE ?from=live` (an app's delete door)                | trashed | `410 trashed`; `trashed_at` kept                                                                                              |
+| team item | a teammate's `DELETE ?reason=offline&permanent=true`      | trashed | the team's copy to its Trash (not purged); no event                                                                           |
+| own item  | `DELETE ?reason=offline&permanent=true`                   | purged  | no event (the item and its History go)                                                                                        |
+| trashed   | `purge_at` (or `trashed_at` + 30 d) passed, tier confirms | purged  | daily sweep                                                                                                                   |
+| trashed   | listed, or due, in a space whose tier keeps longer        | trashed | `purge_at` moved out to `trashed_at` + the tier's days                                                                        |
 
 Delete and restore need `edit` and `manage` (owner or team, never a link). An archived item keeps `archived_at` and
 its `a:<owner>` scope in the Trash, so a restore puts it back in Archived; the Trash's list and Empty Trash read the

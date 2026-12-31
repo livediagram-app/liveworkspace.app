@@ -6,7 +6,7 @@
 // are read once, when the dialog opens, with the person's workspace token (and the item's share code when it was
 // reached through a link), as the previews are: the tabs alone where the app serves them, never the whole item.
 
-import { isCommunityApp } from '@liveworkspace/community';
+import { communityOfferedOn, isCommunityApp } from '@liveworkspace/community';
 import { communityPostPath } from '@liveworkspace/community/paths';
 import { COMMUNITY_APP_WORDS, communityOwnerClient } from '@liveworkspace/community-ui/share';
 import type {
@@ -25,7 +25,7 @@ import {
   type AppName,
 } from '@liveworkspace/sites';
 import { appOrigin, pageApp } from './page-app';
-import { trackShare } from './telemetry';
+import { trackPublished, trackShare } from './telemetry';
 import { workspaceToken } from './token';
 
 const fill = (path: string, values: Record<string, string>) =>
@@ -103,19 +103,18 @@ type ShareAccount = { id: string; name: string | null; guest?: boolean };
 const AUTHOR_COLOUR = '#64748b';
 
 /** An item's Community tab (liveworkspace/docs/specs/007-community/community.md "The Share dialog's Community tab"):
- *  for the person's own items of an app with a Community, through the app's owner route with the workspace token.
+ *  for the items in the person's own spaces of an app with a Community, through the app's route with the workspace token.
  *  A guest's are offered signed out: their post is never read, so the owner route is never called for them. On an
  *  app's own address the token is that app's alone, so another app's items get none. */
 export function communityShareOf(
-  item: Pick<Item, 'app' | 'id' | 'title' | 'ownerId'>,
+  item: Pick<Item, 'app' | 'id' | 'title' | 'ownerId' | 'teamId'> & { sharedVia?: string | null },
   account: ShareAccount | null,
   communityOn: boolean,
   signInHref: string,
   doFetch?: typeof fetch,
 ): CommunityShareInput | undefined {
-  if (!account || !communityOn || item.ownerId !== account.id || !isAppName(item.app)) {
-    return undefined;
-  }
+  if (!account || !communityOn || !isAppName(item.app)) return undefined;
+  if (!communityOfferedOn(item, account.id, !account.guest)) return undefined;
   const app = item.app;
   const here = pageApp();
   if (here && here !== app) return undefined;
@@ -135,6 +134,9 @@ export function communityShareOf(
       }),
       // The post's page in the app's Community, on its address.
       postHref: (postId) => `${url}${communityPostPath(postId)}`,
+      track: (action, type) => {
+        if (action === 'Published') trackPublished(app, type);
+      },
     },
     ownerId: account.id,
     documentName: item.title,
@@ -146,7 +148,7 @@ export function communityShareOf(
 }
 
 /** The Share dialog's extras for the page's app (its help), and per item for every app's (tabs, embed, live image,
- *  and the Community tab for the person's own items, a guest's included, while the Community is on). */
+ *  and the Community tab for the items in the person's spaces, a guest's own included, while the Community is on). */
 export function shareHostFor(
   app: AppName,
   account: ShareAccount | null = null,

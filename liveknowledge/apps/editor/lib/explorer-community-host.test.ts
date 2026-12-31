@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Item } from '@liveworkspace/index-client';
 
-// The Explorer's Share offers the Community on the person's own documents while the Community is on
+// The Explorer's Share offers the Community on its spaces' and the person's own documents while the Community is on
 // (docs/specs/025-community/community.md "Publishing"; docs/specs/013-workspace/share-roles.md): a signed-in
 // account's, ready to publish, and a guest's, with Sign In to Share. A document shared with someone as an Editor, a
-// Participant or a Viewer is never theirs to publish.
+// Participant or a Viewer through a link is never theirs to publish.
 
 vi.mock('./community-share-host', () => ({
   liveknowledgeCommunityHost: (opts: { ownerId: string; documentId: string }) => ({
@@ -66,6 +66,14 @@ describe('explorerCommunity', () => {
       expect(explorerCommunity(account, true, null)!(shared)).toBeUndefined();
     },
   );
+
+  it('offers it on one in a team they are in, or somebody else’s My Work, to an account alone', () => {
+    for (const teamId of ['team_1', 'my_user_b']) {
+      const theirs = item({ ownerId: 'user_b', teamId });
+      expect(explorerCommunity(account, true, null)!(theirs)).toMatchObject({ ownerId: 'user_a' });
+      expect(explorerCommunity(null, true, 'guest_g')!(theirs)).toBeUndefined();
+    }
+  });
 
   it('offers nothing with the Community off, or on another app’s item', () => {
     expect(explorerCommunity(account, false, null)!(item())).toBeUndefined();
