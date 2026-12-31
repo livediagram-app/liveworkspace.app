@@ -1,12 +1,12 @@
-// Where You're Signed In, over an app's bearer (liveworkspace/docs/specs/003-accounts/accounts.md "Every account
-// setting in every app"): the account's liveworkspace sessions, and ending them. liveworkspace.app's Settings uses
-// Better Auth's own endpoints with its cookie; an app's Settings has only its access token, so it asks here. A
-// session's token is the credential itself, so it is never read, let alone answered: sessions go by their id.
+// Where You're Signed In (liveworkspace/docs/specs/003-accounts/accounts.md "Where You're Signed In"): the account's
+// liveworkspace sessions, and ending them, for an app's bearer and liveworkspace.app's session cookie alike
+// (account-api/session-routes.ts). A session's token is the credential itself, so it is never read, let alone
+// answered: sessions go by their id.
 import { endSessionTokens } from './end-session.ts';
 
 interface OwnSession {
   id: string;
-  // The session the asking access token was minted under (its `sid`).
+  // The session asking: the cookie's own, or the one the access token was minted under (its `sid`).
   current: boolean;
   userAgent: string | null;
   createdAt: string;

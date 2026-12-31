@@ -1592,8 +1592,10 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
     doesn't offer and the account hasn't connected has no row; a refusal that comes back, another address above all,
     is said under its own provider's row in place, and a read that failed once, under the first), and
     **Where You're Signed In** (each session's browser and system, when it was last active, **This device** for the
-    current one, **Sign Out** of any other and **Sign Out Everywhere Else**), from Better Auth's own
-    `/list-sessions`, `/revoke-session`, `/revoke-other-sessions`, `/list-accounts` and `/link-social` on this origin.
+    current one, **Sign Out** of any other and **Sign Out Everywhere Else**). On liveworkspace.app the methods come
+    from Better Auth's own `/list-accounts` and `/link-social` on this origin, and the sessions from the account API's
+    `/sessions` with the session cookie, by id, however long ago the person signed in
+    ([accounts.md](../003-accounts/accounts.md#every-account-setting-in-every-app)).
     Signing another device out signs its apps out too ([accounts.md](../003-accounts/accounts.md#signing-out)).
     Either section that can't be read says so with **Try again**.
     On an app's address and in an editor, the same two sections in place, over the app's token; Google's and GitHub's

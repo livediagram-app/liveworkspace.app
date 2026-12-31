@@ -259,6 +259,8 @@ const HELD_AT_100 = [
   'src/components/selection-menu/selection-menu-store.ts',
   'src/components/selection-menu/SelectionMenu.tsx',
   'src/components/send-to-plan/send-words.ts',
+  // A block selected whole, never typed over (docs/specs/007-editor/article-pages.md, Work Tracker 2156).
+  'src/lib/article/article-whole-block.ts',
   // Send To (liveworkspace/docs/specs/004-index/send-to.md, Work Tracker 1664).
   'src/components/send-to/**',
   // Send to Diagram (liveworkspace/docs/specs/004-index/send-to-diagram.md, Work Tracker 1393).

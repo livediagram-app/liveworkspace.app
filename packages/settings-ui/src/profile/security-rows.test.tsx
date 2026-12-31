@@ -26,7 +26,6 @@ describe('Sign-in and Security load errors', () => {
     const sessions = flaky([
       {
         id: 'mine',
-        token: 't',
         current: true,
         userAgent: 'Mozilla/5.0 (Windows NT 10.0) Edg/120.0',
         createdAt: '2026-10-20T10:00:00Z',
@@ -63,7 +62,6 @@ describe('Sign-in and Security load errors', () => {
 describe('Where You’re Signed In by keyboard', () => {
   const session = (id: string, current: boolean, ua: string) => ({
     id,
-    token: `t-${id}`,
     current,
     userAgent: ua,
     createdAt: '2026-10-20T10:00:00Z',
@@ -78,8 +76,8 @@ describe('Where You’re Signed In by keyboard', () => {
   it('keeps focus in the dialog as a signed-out session’s row goes', async () => {
     let left = all;
     const sessions = vi.fn(async () => left);
-    const revokeSession = vi.fn(async (token: string) => {
-      left = left.filter((s) => s.token !== token);
+    const revokeSession = vi.fn(async (id: string) => {
+      left = left.filter((s) => s.id !== id);
       return true;
     });
     const revokeOtherSessions = vi.fn(async () => {
@@ -113,7 +111,6 @@ describe('Where You’re Signed In by keyboard', () => {
 describe('Sign-in and Security over a host without every route', () => {
   const other = {
     id: 'other',
-    token: 'other',
     current: false,
     userAgent: 'Mozilla/5.0 (Macintosh; Mac OS X) Firefox/120.0',
     createdAt: '2026-10-20T10:00:00Z',

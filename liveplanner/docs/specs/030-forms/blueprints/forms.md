@@ -401,6 +401,12 @@ it, so an older CLI's settings change to a live form is not refused as `form_loc
 `respond.ts` reads the form's current round again once the response has its number, at the write (each attempt, for a sheet), so
 nothing awaited before it decides the round. Logs: `[forms] round.started`, `round.renamed`, `round.refused`, `round.column-unwritten`.
 
+The Summary's keyboard (`FormSummary.tsx`): `starting` is `'first' | 'next' | null`, how the dialog was opened (`'first'`
+with no rounds). `handBack` is set as a dialog opened on `'first'` closes, and by `StartButton`'s layout cleanup, which runs
+before the button leaves the page, when it had the focus. One effect on `[starting, rounds]` takes it once the dialog is closed:
+the round picker is focused when there are rounds and nothing has the focus (`document.activeElement` is `<body>`),
+else nothing moves. The dialog's own trap hands focus to a Start New Round still there.
+
 ## 6f. A change to a form (`packages/project/src/form-patch.ts`)
 
 [A form's changes travel with what changed](../../012-collaboration/collab-race-hardening.md#a-forms-changes-travel-with-what-changed).
