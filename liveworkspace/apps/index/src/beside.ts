@@ -29,6 +29,7 @@ import { eventStatements } from './events';
 import { FOLDER_IN, getFolderRow } from './folders';
 import { badRequest, forbidden, json, notFound, readObject, unauthorized } from './http';
 import { overRunLimit } from './kits';
+import { tellPictures } from './picture-moves';
 import { drainTombstonesSoon, purgeRows } from './purge';
 import { getItemRow, type ItemRow } from './rows';
 
@@ -99,6 +100,8 @@ async function placeInTeam(
       console.warn('[index] moved courses not asked', { error: String(err) }),
     ),
   );
+  // A template's own pictures come with it.
+  ctx.waitUntil(tellPictures(env));
   touchItem(ctx.drive, made, made.id);
 }
 

@@ -95,6 +95,7 @@ export function createMediaClient({ app, key, url, fetch: doFetch = fetch }: Med
     }
   };
   const json = readMediaAnswer;
+  const named = (document?: string | null) => (document ? { document } : undefined);
   const send = (method: string, value: unknown): RequestInit => ({
     method,
     headers: { 'Content-Type': 'application/json' },
@@ -127,10 +128,11 @@ export function createMediaClient({ app, key, url, fetch: doFetch = fetch }: Med
       return json<MediaUploadResponse>(res);
     },
 
-    /** One image and its owner, or null when there is none. Throws MediaUnavailableError when the service fails or
+    /** One image and its owner, or null when there is none. `document`: the item it is read for, which may hold its
+     *  space's own copy in its place (media.md "Pictures follow their file"). Throws MediaUnavailableError when the service fails or
      *  can't be reached (./unavailable.ts), a plain error for any other answer. */
-    get: async (id: string): Promise<MediaImageResponse | null> => {
-      const res = await call(`/images/${encodeURIComponent(id)}`);
+    get: async (id: string, document?: string | null): Promise<MediaImageResponse | null> => {
+      const res = await call(`/images/${encodeURIComponent(id)}`, {}, named(document));
       if (res.status === 404) return null;
       const out = await json<MediaImageResponse>(res);
       if (!out.ok) throw mediaReadError('GET image', out.status);
@@ -139,8 +141,8 @@ export function createMediaClient({ app, key, url, fetch: doFetch = fetch }: Med
 
     /** An image's bytes and its owner, or null when there is none. The app decides who may see them. Throws as `get`
      *  does. */
-    bytes: async (id: string): Promise<MediaBytes | null> => {
-      const res = await call(`/images/${encodeURIComponent(id)}/bytes`);
+    bytes: async (id: string, document?: string | null): Promise<MediaBytes | null> => {
+      const res = await call(`/images/${encodeURIComponent(id)}/bytes`, {}, named(document));
       if (res.status === 404) return null;
       if (!res.ok) {
         await res.body?.cancel().catch(() => {});
@@ -174,6 +176,13 @@ export function createMediaClient({ app, key, url, fetch: doFetch = fetch }: Med
     unused: async (owner: string, document: string, ids: readonly string[]) =>
       json<MediaUnusedResponse>(
         await ask('/unused', {}, { owner, document, ids: unusedImageIdsParam(ids) }),
+      ),
+
+    /** Of `images`, those `document` names and now holds as another picture, by the id it names: what a copy of it must
+     *  name instead (./held-pictures.ts). */
+    held: async (document: string, images: readonly string[]) =>
+      json<{ held: Record<string, string> }>(
+        await ask('/held', send('POST', { document, images: [...images] })),
       ),
 
     /** Tell the service which images each document places now. */

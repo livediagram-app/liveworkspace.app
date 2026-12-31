@@ -209,6 +209,30 @@ report sees its screenshot.
 Every read tool that lists pictures says in its description how to see them, naming `view_image`: liveplanner's
 `list_items` (here `list_cards`), and each app's `list_images`.
 
+### Whose gallery a picture is in
+
+A picture an assistant adds goes where the editor would put it, and an assistant can use a space's own pictures (Work
+Tracker 2141). The rules are the apps' ([media.md](../006-media/media.md#team-galleries)); these tools only name the
+file or the space. "The file" is each app's own item (`documentId`, `designId`, `siteId`).
+
+- **`upload_image`** takes the file the picture is for and files it in that file's space, under the space's Image
+  Storage. A file in someone's shared My Work files it there. With no file, or one the person can't add to, it goes to
+  their My Work. The answer says where it went: `gallery`, a space's name or "My Work", with `teamId` for a space. Images
+  a page's Markdown names by URL are filed for that page's file the same way.
+- **`list_images`** takes the file, and lists its space's pictures with the person's own, or `teamId` for one space's
+  alone. Each picture says its `gallery`.
+- **Placing.** A tool that writes elements to a file accepts a picture of the person's own or of that file's space. One of
+  another space is refused by name, as before.
+- **`delete_image`** takes the file or `teamId` to remove a space's pictures, for the space's admins alone: anyone else is
+  told so and nothing is deleted. Without either it removes the person's own.
+- **Someone outside the space** gets nothing: the api answers a space they are not in as missing, the file's space is
+  only read for a member, and an upload for such a file stays in their own gallery.
+- **The CLIs** follow the same rules: `image ls` and `image add` take `--for <file>`, `image ls` and `image rm` take
+  `--space <id>`, and each prints the gallery.
+- **liveplanner is different on purpose.** Its `upload_image` always takes the plan, which keeps the grant that lets
+  everyone on it see the picture, and the picture stays in the uploader's gallery, as its editor does. It has no list or
+  delete.
+
 ### Nothing an app's MCP offers is lost
 
 Everything each app's own MCP serves reaches the person through the one MCP, for the apps they allowed:

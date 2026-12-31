@@ -50,8 +50,8 @@ is how stored animations play and export.
 | `livediagram/apps/editor/components/canvas/useShapeSvgAnimation.tsx` | the SVG-rendered shape's Pulse ring, Glow halo, Trace copies and Gradient defs                                                             |
 | `../packages/workbench/src/components/canvas/useTraceDashes.ts`      | measures the SVG Trace copies' on-screen length onto them                                                                                  |
 | `../packages/workbench/src/components/canvas/AnimationLayer.tsx`     | the element's effect layer, above its face; Trace as a measured rounded rectangle                                                          |
-| `apps/editor/components/canvas/animated-words.tsx`                   | `planTextAnimation`, `renderUnits`, `unitCount`, `scrambleGlyph`, `flickerPhase`                                                           |
-| `apps/editor/components/canvas/useTextAnimation.ts`                  | `textAnimationView`, `useTextAnimation`, `useLabelTextAnimation`                                                                           |
+| `../packages/workbench/src/components/canvas/animated-words.tsx`     | `planTextAnimation`, `renderUnits`, `unitCount`, `scrambleGlyph`, `flickerPhase`                                                           |
+| `../packages/workbench/src/components/canvas/useTextAnimation.ts`    | `textAnimationView`, `useTextAnimation`, `useLabelTextAnimation`                                                                           |
 | `livediagram/apps/editor/components/canvas/drawing-animation.tsx`    | `useDrawingAnimation`: a drawing's mask, filters and overlay                                                                               |
 | `apps/editor/app/motion-<set>.css`                                   | each set's keyframes (`shape`, `text`, `sticky`, `drawing`, `media`)                                                                       |
 
@@ -285,14 +285,14 @@ in liveworkspace/apps/site/app/telemetry/livehuddle/event-explanations.ts.
 
 ## Testing
 
-| Rule                                                                | Test                                                      |
-| ------------------------------------------------------------------- | --------------------------------------------------------- |
-| Membership, Shape motions, carries words, set order, kept values    | `packages/document/src/animation-membership.test.ts`      |
-| Every option has a rule in its sheet, none orphaned, reduced motion | `apps/editor/app/animation-classes.test.ts`               |
-| Writes act on members only; None per section; Text clears legacy    | `apps/editor/lib/animation-set-writes.test.ts`            |
-| A motion plays on a photo, the Timeline                             | `apps/editor/components/canvas/animation-routing.test.ts` |
-| Granularity, fallbacks, counting, determinism, aria, budget         | `apps/editor/components/canvas/animated-words.test.tsx`   |
-| New stylesheets kept out of the chrome motion budget                | `apps/editor/motion-budget.test.ts`                       |
+| Rule                                                                | Test                                                                  |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Membership, Shape motions, carries words, set order, kept values    | `packages/document/src/animation-membership.test.ts`                  |
+| Every option has a rule in its sheet, none orphaned, reduced motion | `apps/editor/app/animation-classes.test.ts`                           |
+| Writes act on members only; None per section; Text clears legacy    | `apps/editor/lib/animation-set-writes.test.ts`                        |
+| A motion plays on a photo, the Timeline                             | `apps/editor/components/canvas/animation-routing.test.ts`             |
+| Granularity, fallbacks, counting, determinism, aria, budget         | `../packages/workbench/src/components/canvas/animated-words.test.tsx` |
+| New stylesheets kept out of the chrome motion budget                | `apps/editor/motion-budget.test.ts`                                   |
 
 ## Constants and configuration
 

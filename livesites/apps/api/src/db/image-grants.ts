@@ -27,9 +27,9 @@ let grants: ReturnType<typeof createImageGrants> | null = null;
 function grantsFor(env: SiteEnv) {
   current = env;
   grants ??= createImageGrants({
-    lookupOwner: async (id) => {
+    lookupOwner: async (id, itemId) => {
       const media = current && mediaClient(current);
-      return media ? ((await media.get(id))?.owner ?? null) : null;
+      return media ? ((await media.get(id, itemId))?.owner ?? null) : null;
     },
     mediaOwnerOf: (personId) => mediaOwner(personId),
     teamMembers: async (teamId) =>
@@ -45,7 +45,8 @@ export function clearImageGrantCachesForTests(): void {
   current = null;
 }
 
-const sqlOf = (env: SiteEnv) => imageGrantSqlOfD1(env.SITE_DB);
+// For the item it is read for: a picture may be its space's own copy there.
+const sqlOf = (env: SiteEnv, siteId?: string) => imageGrantSqlOfD1(env.SITE_DB, siteId);
 
 async function siteItemOf(env: SiteEnv, siteId: string): Promise<ImageGrantItem | null> {
   const row = await env.SITE_DB.prepare('SELECT owner_id, team_id FROM site WHERE id = ?')
@@ -79,7 +80,12 @@ export async function servableImageIds(
   if (ids.length === 0) return new Set();
   const siteItem = await siteItemOf(env, siteId);
   if (!siteItem) return new Set();
-  return grantsFor(env).servableImageIds(sqlOf(env), siteItem, ids, pendingEditKeys(env, siteId));
+  return grantsFor(env).servableImageIds(
+    sqlOf(env, siteId),
+    siteItem,
+    ids,
+    pendingEditKeys(env, siteId),
+  );
 }
 
 // The pictures a publish may copy to the public site by id whoever uploaded them: those the site places (its
@@ -136,7 +142,7 @@ export async function grantPlacedImages(
   if (ids.length === 0) return 0;
   const siteItem = await siteItemOf(env, siteId);
   if (!siteItem) return 0;
-  return grantsFor(env).grantPlaced(sqlOf(env), siteItem, ids, editorKeys, now);
+  return grantsFor(env).grantPlaced(sqlOf(env, siteId), siteItem, ids, editorKeys, now);
 }
 
 // As the site leaves team `left` for `next` (site-room/site-outbox.ts keepLeftTeamPictures): grant each of `ids`
@@ -144,10 +150,11 @@ export async function grantPlacedImages(
 // galleries"). Answers how many it granted.
 export async function grantLeavingImages(
   env: SiteEnv,
+  siteId: string,
   left: string,
   next: ImageGrantItem,
   ids: readonly string[],
   now: number,
 ): Promise<number> {
-  return grantsFor(env).grantLeaving(sqlOf(env), left, next, ids, now);
+  return grantsFor(env).grantLeaving(sqlOf(env, siteId), left, next, ids, now);
 }

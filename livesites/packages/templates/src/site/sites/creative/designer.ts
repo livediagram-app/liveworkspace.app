@@ -27,7 +27,7 @@ export const DESIGNER_SITE: SiteTemplate = {
       surface: '#f1f1ef',
       text: '#0d0d0d',
       muted: '#555555',
-      accent: '#d23a10',
+      accent: '#cd3507',
       'accent-ink': '#ffffff',
     },
     dark: {

@@ -276,6 +276,7 @@ describe('a picture comes down with its page', () => {
     expect((await read(kit, '/kb/handbook/media/pic-a')).status).toBe(404);
     // Its grant gone: refused before any byte is read.
     kit.db.sql.exec(`UPDATE image_owners SET owner_id = 'user_x' WHERE image_id = 'pic-cover'`);
+    media.sql.prepare("UPDATE images SET owner = 'user_x' WHERE id = 'pic-cover'").run();
     clearImageGrantCachesForTests();
     expect((await read(kit, '/kb/handbook/media/pic-cover')).status).toBe(404);
   });

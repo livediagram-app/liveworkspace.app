@@ -76,6 +76,7 @@
   "devDependencies": {
     "@liveplanner/tailwind-config": "workspace:*",
     "@liveworkspace/e2e-kit": "workspace:*",
+    "@liveworkspace/editor-suites": "workspace:*",
     "@liveworkspace/element-model": "workspace:^",
     "@liveworkspace/next-config": "workspace:*",
     "@liveworkspace/oxlint-config": "workspace:*",

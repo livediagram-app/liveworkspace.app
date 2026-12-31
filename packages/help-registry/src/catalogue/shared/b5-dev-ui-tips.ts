@@ -10,7 +10,7 @@ export const articles: Article[] = [
     title: 'The Search Panel',
     description: 'Open the global search, what it covers, and how to navigate the results.',
     keywords:
-      'find lookup global search everywhere quick open locate settings preferences help articles command palette',
+      'find lookup global search everywhere quick open locate settings preferences help articles blog guides command palette',
     category: 'Search Panel',
     categorySlug: 'search-panel',
     apps: [

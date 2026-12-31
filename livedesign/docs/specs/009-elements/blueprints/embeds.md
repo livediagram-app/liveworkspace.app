@@ -20,7 +20,7 @@ Scope, by file:
 | `../packages/design-model/src/validate.ts`                                       | `ELEMENT_TYPES` has `video`; `embedProvider` must be in `EMBED_PROVIDERS`        |
 | `packages/design/src/element-kind-label.ts`                                      | `elementKindLabel`: `video` reads "Embed"                                        |
 | `packages/design/src/svg-render-describe.ts`                                     | Headless export: the generic rect branch [QC2]                                   |
-| `apps/live/components/canvas/VideoView.tsx`                                      | The face: empty state, poster, load card, player, controls, no-load notice       |
+| `../packages/workbench/src/components/canvas/VideoView.tsx`                      | The face: empty state, poster, load card, player, controls, no-load notice       |
 | `../packages/ui/src/Tooltip.tsx`                                                 | `Tooltip`: names each player control button                                      |
 | `../packages/ui/src/HoverCard.tsx`                                               | `HoverCard`: explains the website's new-tab link                                 |
 | `../packages/workbench/src/components/canvas/use-frame-blocked.ts`               | `useFrameBlocked`: the no-load watch                                             |
@@ -400,7 +400,7 @@ through `elementTelemetryType`), `Element·Used·Video` on play or load.
 | `Video` has a telemetry bucket                                                                    | `gives every NON-shape element kind a bucket too`                   | `apps/live/lib/palette-telemetry-coverage.test.ts`                       |
 | Embed group has tiles and a renderer                                                              | tile-group coverage                                                 | `apps/live/components/palette/palette-tile-defs.test.tsx`                |
 | `video` is in the element vocabulary                                                              | vocabulary fixture                                                  | `../packages/design-model/src/element-type-vocabulary.test.ts`           |
-| No iframe until play (I1)                                                                         | `mounts the player only once play is pressed`                       | `apps/live/components/canvas/VideoView.test.tsx`                         |
+| No iframe until play (I1)                                                                         | `mounts the player only once play is pressed`                       | `../packages/workbench/src/components/canvas/VideoView.test.tsx`         |
 | A link change tears the player down (D60)                                                         | `stops the player when the link changes`                            | `VideoView.test.tsx`                                                     |
 | Pointer-inert iframe; sandbox on website only; controls; load card; empty and unembeddable states | none (GC2)                                                          | none                                                                     |
 | No load event within `LOAD_TIMEOUT_MS` is a failure                                               | `calls a frame dead when it never loads`                            | `../packages/workbench/src/components/canvas/use-frame-blocked.test.tsx` |

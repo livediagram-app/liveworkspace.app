@@ -102,6 +102,11 @@ describe('the media service’s own telemetry', () => {
 
   it('answers as usual when the telemetry service fails or the Worker has no execution context', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    // Past the binding the event goes to the public address, which is no real one: unstubbed, the test waits on the
+    // network for as long as it takes to say so.
+    const publicFetch = vi
+      .spyOn(globalThis, 'fetch')
+      .mockRejectedValue(new Error('public address unreachable'));
     const failing = {
       ...env,
       MEDIA_DB: unavailableD1(),
@@ -114,6 +119,10 @@ describe('the media service’s own telemetry', () => {
     const res = await worker.fetch(bytesRequest(), failing, ctx);
     await settle();
     expect(res.status).toBe(503);
+    expect(publicFetch).toHaveBeenCalledExactlyOnceWith(
+      'https://t.example/api/telemetry/events',
+      expect.objectContaining({ method: 'POST' }),
+    );
     expect(warn).toHaveBeenCalledWith('[telemetry] media failure not sent', expect.any(Error));
 
     const noContext = await worker.fetch(bytesRequest(), { ...env, MEDIA_DB: unavailableD1() });

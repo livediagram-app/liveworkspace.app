@@ -194,7 +194,7 @@ async function loadEmbeddedImages(
     tab,
     async (id) => {
       if (!servable.has(id)) return null;
-      const object = await media.bytes(id);
+      const object = await media.bytes(id, documentId);
       if (!object?.body) return null;
       return {
         bytes: await new Response(object.body).arrayBuffer(),

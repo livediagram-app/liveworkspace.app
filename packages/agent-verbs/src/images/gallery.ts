@@ -27,6 +27,9 @@ export type GalleryImage = {
   height: number;
   size: number;
   uploadedAt: string;
+  // The gallery it is in: a space's name, or My Work; `teamId` is the space's id.
+  gallery?: string;
+  teamId?: string;
 };
 
 type GalleryListing = {
@@ -50,16 +53,18 @@ export function imageName(image: GalleryUpload): string {
   return `(unnamed ${ext} ${image.id.slice(0, 8)})`;
 }
 
-// The gallery newest first, those whose name holds `query` (any case), at most `limit`.
+// The galleries' pictures newest first, those whose name holds `query` (any case), at most `limit`, each saying which
+// gallery it is in. Every gallery is in the one order: a file's space's own pictures are told apart by name.
 export function galleryListing(
-  images: readonly GalleryUpload[],
+  galleries: readonly { name: string; teamId: string | null; images: readonly GalleryUpload[] }[],
   {
     query,
     limit = IMAGE_LIST_DEFAULT_LIMIT,
   }: { query?: string | undefined; limit?: number | undefined },
 ): GalleryListing {
   const q = query?.trim().toLowerCase();
-  const matched = [...images]
+  const matched = galleries
+    .flatMap((g) => g.images.map((image) => ({ ...image, from: g })))
     .sort((a, b) => b.createdAt - a.createdAt)
     .filter((i) => !q || imageName(i).toLowerCase().includes(q));
   return {
@@ -70,6 +75,8 @@ export function galleryListing(
       height: i.height,
       size: i.byteSize,
       uploadedAt: new Date(i.createdAt).toISOString(),
+      gallery: i.from.name,
+      ...(i.from.teamId ? { teamId: i.from.teamId } : {}),
     })),
     more: Math.max(0, matched.length - limit),
   };
@@ -115,7 +122,7 @@ export function unknownImageIssue(
   if (!missing) return null;
   const where = missing.elementId ? ` on element "${missing.elementId}"` : '';
   return (
-    `imageId ${JSON.stringify(missing.imageId)}${where} is not in your image gallery: ` +
-    'list_images lists the pictures you can place. Leave imageId out for a placeholder the user fills in the editor.'
+    `imageId ${JSON.stringify(missing.imageId)}${where} is not in your image gallery, or its file’s space’s: ` +
+    'list_images, given the file, lists the pictures you can place. Leave imageId out for a placeholder the user fills in the editor.'
   );
 }

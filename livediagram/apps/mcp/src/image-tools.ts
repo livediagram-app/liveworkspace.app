@@ -3,19 +3,21 @@
 // images/upload.ts and images/remove.ts), and the check every element-writing tool runs so an imageId names a picture
 // the caller may place.
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { ImageSummary } from '@livediagram/api-schema';
 import {
   addImage,
   CONTACT_SHEET_MAX,
   galleryListing,
+  readGalleries,
   removeFromGallery,
   imagesPlacedIn,
   unknownImageIssue,
+  type Gallery,
   type GalleryImage,
+  type GalleryOf,
 } from '@livediagram/agent-verbs';
 import { mcpDeleteImage, mcpListImages, mcpUploadImage } from '@livediagram/agent-verbs/mcp';
 import { cutText, type Element, type Tab } from '@livediagram/document';
-import { ApiError, apiJson, clientFor } from './api';
+import { ApiError, clientFor } from './api';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 import { imageResult } from './image-result';
 import {
@@ -37,10 +39,11 @@ const CAPTION_HEIGHT = 44;
 const GAP = 24;
 const CAPTION_MAX = 40;
 
-// The caller's gallery, or null when this server keeps no images (a deployment without R2 answers 503).
-async function readGallery(env: Env, token: string): Promise<ImageSummary[] | null> {
+// The caller's gallery, with its file's space's (or a space's alone), or null when this server keeps no images (a
+// deployment without R2 answers 503).
+async function readGallery(env: Env, token: string, of: GalleryOf = {}): Promise<Gallery[] | null> {
   try {
-    return (await apiJson<{ images?: ImageSummary[] }>(env, token, '/images')).images ?? [];
+    return await readGalleries(clientFor(env, token), of);
   } catch (err) {
     if (err instanceof ApiError && err.status === 503) return null;
     throw err;
@@ -54,14 +57,16 @@ export async function imageIdIssue(
   env: Env,
   token: string,
   input: unknown,
+  // The file it writes to, whose space's pictures it may place too; none while it is being created.
+  file?: string,
   onTab: readonly unknown[] = [],
 ): Promise<string | null> {
   const held = new Set(imagesPlacedIn(onTab).map((p) => p.imageId));
   const placed = imagesPlacedIn(input).filter((p) => !held.has(p.imageId));
   if (placed.length === 0) return null;
-  const gallery = await readGallery(env, token);
+  const gallery = await readGallery(env, token, { file });
   if (!gallery) return IMAGES_UNAVAILABLE;
-  return unknownImageIssue(placed, new Set(gallery.map((i) => i.id)));
+  return unknownImageIssue(placed, new Set(gallery.flatMap((g) => g.images.map((i) => i.id))));
 }
 
 const caption = (n: number, name: string, drawn: boolean) => {
@@ -121,7 +126,7 @@ export function contactSheetTab(images: readonly GalleryImage[]): Tab {
 export function registerImageTools(server: McpServer, env: Env): void {
   registerTool(server, env, mcpListImages, async (args, extra) => {
     const token = requireToken(extra);
-    const gallery = await readGallery(env, token);
+    const gallery = await readGallery(env, token, { file: args.documentId, teamId: args.teamId });
     if (!gallery) return errorResult(IMAGES_UNAVAILABLE);
     const listing = galleryListing(gallery, { query: args.query, limit: args.limit });
     if (!args.image || listing.images.length === 0) return textResult(listing);
@@ -133,14 +138,22 @@ export function registerImageTools(server: McpServer, env: Env): void {
   registerTool(server, env, mcpUploadImage, async (args, extra) => {
     const token = requireToken(extra);
     return textResult(
-      await addImage(clientFor(env, token), args, { source: 'mcp', words: MCP_GALLERY_WORDS }),
+      await addImage(clientFor(env, token), args, {
+        source: 'mcp',
+        words: MCP_GALLERY_WORDS,
+        file: args.documentId,
+      }),
     );
   });
 
   registerTool(server, env, mcpDeleteImage, async (args, extra) => {
     const token = requireToken(extra);
     return textResult(
-      await removeFromGallery(clientFor(env, token), args.imageIds, { force: args.force === true }),
+      await removeFromGallery(clientFor(env, token), args.imageIds, {
+        force: args.force === true,
+        file: args.documentId,
+        teamId: args.teamId,
+      }),
     );
   });
 }

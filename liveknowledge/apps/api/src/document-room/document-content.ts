@@ -2,6 +2,7 @@
 // outline a document read carries, the slide deck, the document row a create makes, and a copy's export and
 // import. Runs inside the document's Durable Object, on `env.DOCUMENT_DB`.
 
+import { copiedPictureNames } from '@liveworkspace/media';
 import {
   applyDeckSlidePatch,
   mergePresentationNoteCards,
@@ -44,6 +45,7 @@ import {
   landedRuleStatements,
   type CopiedRules,
 } from '@liveworkspace/automations/room';
+import { mediaClient } from '../media';
 import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 
 // What the document knows of itself (document-schema.ts): its name, owner, team and provenance. Null until the
@@ -548,7 +550,12 @@ export async function exportDocumentCopy(
     }),
   };
   const placed = copyImageIds(copy);
-  if (placed.length > 0) copy.images = [...(await servableImageIds(env, documentId, placed))];
+  if (placed.length > 0) {
+    // A copy names the pictures this one holds now (media.md "Pictures follow their file").
+    const names = await copiedPictureNames(mediaClient(env), documentId, placed);
+    copy.images = names.ids([...(await servableImageIds(env, documentId, placed))]);
+    for (const tab of copy.tabs) tab.data = names.text(tab.data);
+  }
   const rules = withRules && !redactForCommunity ? copiedRulesOf(env, tabIdMap) : null;
   if (rules) copy.automations = rules;
   if (onlyTabId === null) {

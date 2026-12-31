@@ -92,7 +92,9 @@ export async function exportKnowledgebase(
     const address = `${ctx.host}/api/images/${encodeURIComponent(imageId)}`;
     try {
       const res = await patiently(ctx, () =>
-        ctx.api.fetch(`/images/${encodeURIComponent(imageId)}`),
+        ctx.api.fetch(
+          `/images/${encodeURIComponent(imageId)}?d=${encodeURIComponent(resolved.id)}`,
+        ),
       );
       const type = (res.headers.get('Content-Type') ?? '').split(';')[0]!.trim().toLowerCase();
       const extension = EXTENSIONS[type];

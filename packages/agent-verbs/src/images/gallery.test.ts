@@ -19,6 +19,7 @@ const image = (id: string, createdAt: number, originalName?: string): GalleryUpl
   ...(originalName === undefined ? {} : { originalName }),
 });
 
+const mine = (images: GalleryUpload[]) => [{ name: 'My Work', teamId: null, images }];
 const GALLERY = [
   image('a1', 1, 'Screenshot dashboard.png'),
   image('b2', 3, 'Logo.svg'),
@@ -27,7 +28,7 @@ const GALLERY = [
 
 describe('galleryListing', () => {
   it('lists newest first, with a name, size and an ISO time', () => {
-    expect(galleryListing(GALLERY, {})).toEqual({
+    expect(galleryListing(mine(GALLERY), {})).toEqual({
       images: [
         {
           id: 'b2',
@@ -36,6 +37,7 @@ describe('galleryListing', () => {
           height: 800,
           size: 1003,
           uploadedAt: '1970-01-01T00:00:00.003Z',
+          gallery: 'My Work',
         },
         {
           id: 'c3',
@@ -44,6 +46,7 @@ describe('galleryListing', () => {
           height: 800,
           size: 1002,
           uploadedAt: '1970-01-01T00:00:00.002Z',
+          gallery: 'My Work',
         },
         {
           id: 'a1',
@@ -52,27 +55,45 @@ describe('galleryListing', () => {
           height: 800,
           size: 1001,
           uploadedAt: '1970-01-01T00:00:00.001Z',
+          gallery: 'My Work',
         },
       ],
       more: 0,
     });
   });
 
+  it('says which gallery each picture is in, all in one order', () => {
+    const { images } = galleryListing(
+      [
+        { name: 'Projects', teamId: 't1', images: [image('s1', 2)] },
+        ...mine([image('m1', 3), image('m2', 1)]),
+      ],
+      {},
+    );
+    expect(images.map((i) => [i.id, i.gallery, i.teamId])).toEqual([
+      ['m1', 'My Work', undefined],
+      ['s1', 'Projects', 't1'],
+      ['m2', 'My Work', undefined],
+    ]);
+  });
+
   it('filters by name in any case and says how many more there are', () => {
-    const listed = galleryListing(GALLERY, { query: 'SCREENSHOT', limit: 1 });
+    const listed = galleryListing(mine(GALLERY), { query: 'SCREENSHOT', limit: 1 });
     expect(listed.images.map((i) => i.id)).toEqual(['c3']);
     expect(listed.more).toBe(1);
   });
 
   it('defaults to twenty', () => {
     const many = Array.from({ length: 30 }, (_, i) => image(`i${i}`, i, `p${i}.png`));
-    expect(galleryListing(many, {}).images).toHaveLength(IMAGE_LIST_DEFAULT_LIMIT);
-    expect(galleryListing(many, {}).more).toBe(10);
+    expect(galleryListing(mine(many), {}).images).toHaveLength(IMAGE_LIST_DEFAULT_LIMIT);
+    expect(galleryListing(mine(many), {}).more).toBe(10);
   });
 
   it('lists a gallery of the api’s largest size quickly', () => {
     const many = Array.from({ length: 5000 }, (_, i) => image(`i${i}`, i, `shot ${i}.png`));
-    expect(cpuMsOf(() => galleryListing(many, { query: 'shot 49' }))).toBeLessThan(cpuBudgetMs(50));
+    expect(cpuMsOf(() => galleryListing(mine(many), { query: 'shot 49' }))).toBeLessThan(
+      cpuBudgetMs(50),
+    );
   });
 });
 
@@ -113,8 +134,8 @@ describe('unknownImageIssue', () => {
     const gallery = new Set(['a1']);
     expect(unknownImageIssue([{ elementId: 'hero', imageId: 'a1' }], gallery)).toBeNull();
     expect(unknownImageIssue([{ elementId: 'hero', imageId: 'nope' }], gallery)).toBe(
-      'imageId "nope" on element "hero" is not in your image gallery: list_images lists the pictures you can ' +
-        'place. Leave imageId out for a placeholder the user fills in the editor.',
+      'imageId "nope" on element "hero" is not in your image gallery, or its file’s space’s: ' +
+        'list_images, given the file, lists the pictures you can place. Leave imageId out for a placeholder the user fills in the editor.',
     );
     expect(unknownImageIssue([{ elementId: null, imageId: 'nope' }], gallery)).toMatch(
       /^imageId "nope" is not in your image gallery/,

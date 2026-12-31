@@ -5,13 +5,13 @@ Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS
 
 Scope, by file:
 
-| File                                                | Role                                                                                    |
-| --------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `packages/project/src/hierarchy.ts`                 | The branch walk: `assignBranches`, `branchOfArrow`, `ROOT_BRANCH`                       |
-| `packages/project/src/theme-graph.ts`               | The four wrappers and the per-element branch resolution                                 |
-| `packages/project/src/themes-data.ts`               | This product's catalogue: the shared one less UML, plus the board themes after Tropical |
-| `packages/project/src/colors.ts`                    | `contrastRatio`, the WCAG contrast helper (D3)                                          |
-| `apps/editor/components/primitives/ThemeSwatch.tsx` | The card preview                                                                        |
+| File                                                              | Role                                                                                    |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `packages/project/src/hierarchy.ts`                               | The branch walk: `assignBranches`, `branchOfArrow`, `ROOT_BRANCH`                       |
+| `packages/project/src/theme-graph.ts`                             | The four wrappers and the per-element branch resolution                                 |
+| `packages/project/src/themes-data.ts`                             | This product's catalogue: the shared one less UML, plus the board themes after Tropical |
+| `packages/project/src/colors.ts`                                  | `contrastRatio`, the WCAG contrast helper (D3)                                          |
+| `../packages/workbench/src/components/primitives/ThemeSwatch.tsx` | The card preview                                                                        |
 
 ## Domain and naming
 

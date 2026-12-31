@@ -43,6 +43,7 @@ import {
   type Placed,
 } from './item-moves';
 import { myWorkId, placeOf, spaceSeenBy } from './my-work';
+import { tellPictures } from './picture-moves';
 import { directAccess, LIVE_LINK, type ItemRow } from './rows';
 import { bulkItemAuditStatement } from './team-audit';
 
@@ -422,6 +423,7 @@ export async function moveFolder(
 
     const ids = moved.map((m) => m.id);
     if (place.teamId && ids.length > 0) afterMovedToTeam(env, ctx.waitUntil, ids, place.teamId);
+    if (ids.length > 0) ctx.waitUntil(tellPictures(env));
     // Both sides' Drive mirrors, the files named: a move leaves their updatedAt alone.
     const there = { owner_id: place.ownerId, team_id: place.teamId };
     touchItem(ctx.drive, root);

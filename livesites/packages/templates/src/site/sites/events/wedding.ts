@@ -34,7 +34,7 @@ export const WEDDING_SITE: SiteTemplate = {
       surface: '#fbf9f4',
       text: '#2a2f28',
       muted: '#5a6257',
-      accent: '#5b7757',
+      accent: '#5a7657',
       'accent-ink': '#ffffff',
     },
     dark: {

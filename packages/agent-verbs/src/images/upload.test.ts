@@ -225,6 +225,7 @@ describe('uploadToGallery', () => {
       height: 48,
       size: 33,
       uploadedAt: '2026-11-11T00:00:00.000Z',
+      gallery: 'My Work',
       deduped: false,
     });
     const [{ headers, body }] = seen as [(typeof seen)[number]];

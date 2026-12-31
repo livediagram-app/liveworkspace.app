@@ -14,8 +14,8 @@ import {
   type WebRows,
   chevronLayout,
 } from '@livedesign/design';
-import { ConceptFace } from './ConceptFace';
-import { BAR_MIN_SCALE, barScale, barWidthPx } from './ConceptRowBar';
+import { ConceptFace } from '@liveworkspace/workbench/components/canvas/ConceptFace';
+import { ChevronStageControls, BAR_MIN_SCALE, barScale, barWidthPx } from './ConceptRowBar';
 import { HOVER_GRACE_MS } from '@liveworkspace/workbench/hooks/ui/useGraceHover';
 import { track } from '@/lib/telemetry';
 
@@ -36,6 +36,7 @@ function show(element = chevrons(), editable = true) {
   const onSetRows = vi.fn<(rows: WebRows) => void>();
   const { container } = render(
     <ConceptFace
+      StageControls={ChevronStageControls}
       element={element}
       labelNode={null}
       accent="#1d4ed8"

@@ -1,6 +1,7 @@
+import { cellKey } from '@liveworkspace/workbench/components/canvas/table-cells';
 import type { CSSProperties, PointerEvent as ReactPointerEvent, RefObject } from 'react';
-import { renderUnits } from './animated-words';
-import type { TextAnimView } from './useTextAnimation';
+import { renderUnits } from '@liveworkspace/workbench/components/canvas/animated-words';
+import type { TextAnimView } from '@liveworkspace/workbench/components/canvas/useTextAnimation';
 import {
   tableCellFontPx,
   zebraBandFill,
@@ -9,12 +10,9 @@ import {
   type TableElement,
 } from '@livedesign/design';
 import { CellLinkIcon } from '@liveworkspace/workbench/components/canvas/table-icons';
-import { TableCellEditor } from '@/components/canvas/TableCellEditor';
+import { TableCellEditor } from '@liveworkspace/workbench/components/canvas/TableCellEditor';
 import { describeLink } from '@/lib/link-label';
 import { HoverCard } from '@livedesign/ui';
-
-// Key for the shift-click multi-cell selection set.
-export const cellKey = (r: number, c: number): string => `${r}:${c}`;
 
 // Everything one cell needs from TableView's scope, bundled once per
 // table render so the per-cell call site stays `<TableCellView r c text

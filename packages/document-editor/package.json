@@ -19,8 +19,6 @@
     "./components/canvas/RatingView": "./src/components/canvas/RatingView.tsx",
     "./components/canvas/RetiredTabWindowFace": "./src/components/canvas/RetiredTabWindowFace.tsx",
     "./components/canvas/SelectionFilterMenu": "./src/components/canvas/SelectionFilterMenu.tsx",
-    "./components/canvas/TableCellEditor": "./src/components/canvas/TableCellEditor.tsx",
-    "./components/canvas/animated-words": "./src/components/canvas/animated-words.tsx",
     "./components/canvas/arrow-view-frame": "./src/components/canvas/arrow-view-frame.ts",
     "./components/canvas/article/ZoneBar": "./src/components/canvas/article/ZoneBar.tsx",
     "./components/canvas/boxed-element-overlays": "./src/components/canvas/boxed-element-overlays.tsx",

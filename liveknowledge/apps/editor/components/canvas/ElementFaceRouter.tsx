@@ -1,6 +1,7 @@
 'use client';
 
-import type { TextAnimView } from './useTextAnimation';
+import { bodySetClass } from '@liveworkspace/document-editor/lib/animation-classes';
+import type { TextAnimView } from '@liveworkspace/workbench/components/canvas/useTextAnimation';
 import { LiveTableFace } from '@liveworkspace/workbench/components/sheet-links/SheetLinkedCharts';
 import dynamic from 'next/dynamic';
 import { RetiredTabWindowFace } from '@liveworkspace/document-editor/components/canvas/RetiredTabWindowFace';
@@ -32,10 +33,10 @@ import {
   type ContentInset,
 } from '@liveworkspace/workbench/components/canvas/InsetContent';
 import { loadTableView } from '@/lib/editor-deferred-code';
-import { VideoView } from '@/components/canvas/VideoView';
+import { VideoView } from '@liveworkspace/workbench/components/canvas/VideoView';
 import { HeroCaptionCard } from '@liveworkspace/workbench/components/canvas/web/HeroCaptionCard';
 import { ChipFace } from '@liveworkspace/workbench/components/canvas/ChipFace';
-import { ConceptFace } from '@/components/canvas/ConceptFace';
+import { ConceptFace } from '@liveworkspace/workbench/components/canvas/ConceptFace';
 import { WebComponentFace } from '@/components/canvas/web/WebComponentFace';
 import type { BoxedElementViewProps } from './BoxedElementView.types';
 import { useElementSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
@@ -134,7 +135,12 @@ export function ElementFaceRouter({
       ) : element.type === 'article-note' ? (
         <ArticleNoteFace element={element} />
       ) : element.type === 'video' ? (
-        <VideoView element={element} canChoose={!readOnly && !isLocked} />
+        <VideoView
+          element={element}
+          hostName="liveknowledge"
+          mediaClass={bodySetClass(element, 'media') ?? ''}
+          canChoose={!readOnly && !isLocked}
+        />
       ) : element.type === 'link-card' ? (
         <LinkCardView
           element={element}

@@ -56,8 +56,9 @@ async function askMediaOwner(
   client: MediaClient,
   id: string,
   candidates: readonly (string | null)[],
+  document: string | null,
 ): Promise<string> {
-  const found = await client.get(id);
+  const found = await client.get(id, document);
   const owner = found?.owner ?? '';
   if (!isGuestOwner(owner)) return owner;
   for (const candidate of candidates) {
@@ -72,7 +73,8 @@ async function askMediaOwner(
 }
 
 // Whose image `id` is for the worker's own reads (the gallery owner's byte read), asked of the service and
-// remembered per isolate for MEDIA_OWNER_TTL_MS. An image's owner changes only when a guest signs up.
+// remembered per isolate for MEDIA_OWNER_TTL_MS. An image's owner changes when a guest signs up,
+// or when it follows its file (asked again before a refusal). A document may hold its space's own copy in its place.
 const MEDIA_OWNER_TTL_MS = 60_000;
 const MEDIA_OWNER_CACHE_MAX = 2000;
 const ownerCache = new Map<string, { owner: string; at: number }>();
@@ -81,12 +83,13 @@ export async function mediaImageOwnerFor(
   client: MediaClient,
   id: string,
   caller: string | null,
+  document: string | null = null,
   now = Date.now(),
 ): Promise<string | null> {
-  const key = `${id} ${caller ?? ''}`;
+  const key = `${id} ${caller ?? ''} ${document ?? ''}`;
   const hit = ownerCache.get(key);
   if (hit && now - hit.at < MEDIA_OWNER_TTL_MS) return hit.owner || null;
-  const owner = await askMediaOwner(client, id, [caller]);
+  const owner = await askMediaOwner(client, id, [caller], document);
   ownerCache.delete(key);
   if (ownerCache.size >= MEDIA_OWNER_CACHE_MAX) {
     const oldest = ownerCache.keys().next().value;

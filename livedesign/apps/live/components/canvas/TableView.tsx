@@ -1,3 +1,4 @@
+import { holdsCopiedElements } from '@/lib/clipboard-payload';
 import { useOpenTableCell } from '@liveworkspace/workbench/hooks/canvas/useOpenTableCell';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -21,12 +22,12 @@ import {
 } from '@liveworkspace/workbench/components/canvas/TableAxisControls';
 import { TableCellView, type TableCellCtx } from '@/components/canvas/TableCellView';
 import { TableCellMenu } from '@/components/canvas/TableCellMenu';
-import { useTableStructure } from '@/components/canvas/useTableStructure';
+import { useTableStructure } from '@liveworkspace/workbench/components/canvas/useTableStructure';
 import { useTableEditing } from '@liveworkspace/workbench/components/canvas/useTableEditing';
-import { useTableCellInput } from '@/components/canvas/useTableCellInput';
+import { useTableCellInput } from '@liveworkspace/workbench/components/canvas/useTableCellInput';
 import { useTableAxisResize } from '@liveworkspace/workbench/components/canvas/useTableAxisResize';
 import { useTableAnimation } from '@/components/canvas/useTableAnimation';
-import { useTableCellSelection } from '@/components/canvas/useTableCellSelection';
+import { useTableCellSelection } from '@liveworkspace/workbench/components/canvas/useTableCellSelection';
 import { useElementSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { useCanvasZoom } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
@@ -311,6 +312,7 @@ export function TableView({
     onCommitTable,
     initialTextRef,
     typeToEditRef,
+    isCanvasPaste: holdsCopiedElements,
   });
 
   const toggle = (axis: 'col' | 'row', index: number, e: React.MouseEvent) => {

@@ -32,6 +32,7 @@ import {
   type PictureLimits,
 } from '@liveworkspace/mcp-kit/preview-budget';
 import { apiFetch } from './api';
+import { sitePicture } from './site-picture';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 import { textResult, type StructuredValue, type ToolResult } from './tool-helpers';
 
@@ -195,10 +196,13 @@ export async function imageResult(
   const result = textResult(value);
   // A tab with nothing on it yet answers no picture: a blank page told the caller nothing, and a blank slide's
   // gradient was a 120 KB picture on the first call of every deck (mcp-server.md §5 "An empty tab").
+  // A site is its pages, not elements: its home page as the api draws it (docs/specs/030-site/site-picture.md).
   const preview =
-    tab.elements.length === 0
-      ? [{ type: 'text' as const, text: EMPTY_TAB_NOTE }]
-      : await tabPreview(tab, auth);
+    tab.site && auth?.siteId
+      ? await sitePicture(auth.env, auth.token, { siteId: auth.siteId, tabId: tab.id }, {})
+      : tab.elements.length === 0
+        ? [{ type: 'text' as const, text: EMPTY_TAB_NOTE }]
+        : await tabPreview(tab, auth);
   return { ...result, content: [...result.content, ...preview] };
 }
 
