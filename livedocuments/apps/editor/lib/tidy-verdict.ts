@@ -11,8 +11,8 @@ import {
   type Element,
   type Layer,
 } from '@livedocuments/document';
-import { cleanupElements, type CleanupKind } from '@/lib/tab-cleanup';
-import { lockedElementIds } from '@/lib/locked-element-ids';
+import { cleanupElements, type CleanupKind } from '@liveworkspace/document-editor/lib/tab-cleanup';
+import { lockedElementIds } from '@liveworkspace/document-editor/lib/locked-element-ids';
 
 export type CleanupVerdict =
   | { kind: 'ok' }

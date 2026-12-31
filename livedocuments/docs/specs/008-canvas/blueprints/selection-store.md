@@ -21,8 +21,8 @@ who re-renders when it changes.
 | `apps/editor/components/canvas/CanvasSelectionToolbars.tsx`                | Subscribes; runs `deriveCanvasSelection` itself                                     |
 | `apps/editor/components/canvas/selection-aware-views.tsx`                  | `SelectableBoxedView`, `SelectableArrowView`, `FreeArrowFrame`                      |
 | `apps/editor/components/canvas/LayerSelectionChrome.tsx`                   | Quick-connect pluses, union resize box                                              |
-| `apps/editor/hooks/canvas/useCanvasSelectionView.ts`                       | `useCanvasSelectionView`, `CanvasSelectionInput`                                    |
-| `apps/editor/lib/canvas-selection.ts`                                      | `deriveCanvasSelection` unchanged; `elementSelectionFlags` added                    |
+| `../packages/document-editor/src/hooks/canvas/useCanvasSelectionView.ts`   | `useCanvasSelectionView`, `CanvasSelectionInput`                                    |
+| `../packages/document-editor/src/lib/canvas-selection.ts`                  | `deriveCanvasSelection` unchanged; `elementSelectionFlags` added                    |
 
 ## Domain and naming
 
@@ -101,7 +101,7 @@ multiSelectedIds.size === 0`. Element views compare the three booleans.
     multi-selected arrow keeps its halo, canvas-performance.md "Grips go on the one selection"); each slot is memoised as the view it wraps
     (plain `memo`, `arrowViewPropsEqual`), so a layer render costs what it did;
   - `showHandles` / `showAnchors` come from `elementGrips(element, single, ctx)` in
-    `lib/canvas-selection.ts`, which `deriveCanvasSelection` also uses, so the rule lives once;
+    `../packages/document-editor/src/lib/canvas-selection.ts`, which `deriveCanvasSelection` also uses, so the rule lives once;
   - `FreeArrowFrame` reads `single` for its arrow and takes no zoom; only the framed arrow's
     `FramedArrow` reads `useCanvasZoom()`, so a zoom renders no other arrow's slot;
   - `LayerSelectionChrome` (the quick-connect pluses and union resize box) and
@@ -161,14 +161,14 @@ export function sameFlags(a: ElementSelectionFlags, b: ElementSelectionFlags): b
 export function sameMembers(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean;
 export function selectionIds(selectedId: string | null, multi: ReadonlySet<string>): Set<string>;
 
-// apps/editor/lib/canvas-selection.ts
+// ../packages/document-editor/src/lib/canvas-selection.ts
 export function elementGrips(
   el: Element,
   single: boolean,
   ctx: GripContext,
 ): { handles: boolean; anchors: boolean };
 
-// apps/editor/hooks/canvas/useCanvasSelectionView.ts
+// ../packages/document-editor/src/hooks/canvas/useCanvasSelectionView.ts
 export type CanvasSelectionInput = Omit<DeriveInput, 'selectedId' | 'multiSelectedIds'>;
 export function useCanvasSelectionView(input: CanvasSelectionInput): CanvasSelection;
 

@@ -16,7 +16,7 @@ import {
   SendToBottomIcon,
   SoloIcon,
   UnlockIcon,
-} from '@/components/panels/layers-panel-icons';
+} from '@liveworkspace/workbench/components/panels/layers-panel-icons';
 import {
   MenuActionRow,
   MenuGroupSeparator,

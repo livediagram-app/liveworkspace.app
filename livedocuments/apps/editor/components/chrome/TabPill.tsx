@@ -3,9 +3,9 @@ import { NameEditor } from '@liveworkspace/workbench/components/primitives/NameE
 import type { Tab } from '@livedocuments/document';
 import type { Participant } from '@/lib/identity';
 import { legibleTabAccent } from '@/lib/tab-accent';
-import { TabLockIcon } from '@/components/chrome/tab-bar-icons';
+import { TabLockIcon } from '@liveworkspace/workbench/components/chrome/tab-bar-icons';
 import { SideBySideIcon } from '@livedocuments/ui';
-import { useSplitViewContext } from '@/components/split/SplitViewContext';
+import { useSplitViewContext } from '@liveworkspace/document-editor/components/split/SplitViewContext';
 import { TabPresenceStack } from '@/components/chrome/TabPresenceStack';
 import { EllipsisMenuButton } from './EllipsisMenuButton';
 import { OutOfScopeTabPill } from './OutOfScopeTabPill';

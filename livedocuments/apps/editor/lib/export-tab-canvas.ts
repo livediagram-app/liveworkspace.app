@@ -43,10 +43,10 @@ import {
 import { drawBoxed } from './export-tab-canvas-draw';
 import { EXPORT_PAPER, exportPageDesignSvg, pageExportFrame } from './export-page';
 import { exportChartInk } from './export-chart-ink';
-import { paintMotionFrame } from './page-motion-canvas';
+import { paintMotionFrame } from '@liveworkspace/workbench/lib/page-motion-canvas';
 import { embeddedFontFaceCss } from '@liveworkspace/workbench/lib/export-fonts';
 import { pageRulingOf, pageWriting } from './article/article-export';
-import { drawArticleOps } from './article/article-draw';
+import { drawArticleOps } from '@liveworkspace/document-editor/lib/article/article-draw';
 import {
   exportZoneClips,
   svgZoneClipped,

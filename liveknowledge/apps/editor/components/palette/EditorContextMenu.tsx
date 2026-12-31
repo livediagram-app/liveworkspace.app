@@ -54,7 +54,7 @@ import {
   MenuGroupSeparator,
 } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/primitives/MenuTiles';
-import { ShapeIcon } from '@/components/primitives/shape-icon';
+import { ShapeIcon } from '@liveworkspace/document-editor/components/primitives/shape-icon';
 import { SizeSection } from '@liveworkspace/workbench/components/palette/SizeSection';
 
 import { OpacityRow } from '@/components/palette/context-menu-rows';
@@ -66,8 +66,11 @@ import { ResourcesFlyout } from '@/components/palette/ResourcesFlyout';
 import { ElementAppearanceSections } from './ElementAppearanceSections';
 import { MultiSelectionContextMenu } from './MultiSelectionContextMenu';
 
-import { shapeKindLabel } from '@/lib/element-names';
-import { COMMON_SHAPES, ROTATION_ANGLES } from './context-menu-constants';
+import { shapeKindLabel } from '@liveworkspace/document-editor/lib/element-names';
+import {
+  COMMON_SHAPES,
+  ROTATION_ANGLES,
+} from '@liveworkspace/document-editor/components/palette/context-menu-constants';
 import { useViewportHeight } from '@liveworkspace/workbench/hooks/ui/useViewportHeight';
 
 // Cursor position + which menu to show. `element` carries the clicked

@@ -4,7 +4,10 @@
 // not open uses (estimateArticle). Cached per stored writing object and page place: a card's estimate is made again
 // only when its own writing, its place, its paper or the theme changes. In the browser its lines break where the card's editor
 // would break them, each word measured by a canvas (canvas-text-measure.ts); a web font that loads makes it again.
-import { canvasTextMeasure, measureGeneration } from './canvas-text-measure';
+import {
+  canvasTextMeasure,
+  measureGeneration,
+} from '@liveworkspace/document-editor/lib/article/canvas-text-measure';
 import {
   estimateArticle,
   estimatedWidth,

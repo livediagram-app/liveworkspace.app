@@ -8,24 +8,24 @@ precision. Defaults applied where the spec is silent are ledgered in [DEFAULTS.m
 
 Scope, by file:
 
-| File                                                            | Role                                                                                     |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `../packages/tailwind-config/theme.css`                         | `.dark` surfaces (the shared theme)                                                      |
-| `packages/tailwind-config/theme.css`                            | `.dark` Steel brand tokens, in amber (this product's palette)                            |
-| `../packages/ui/src/brand-classes.ts`                           | `SOLID_BRAND_DARK`, `SOLID_BRAND_DARK_CONTROL`                                           |
-| `packages/ui/src/Brand.tsx`                                     | Wordmark accent `dark:text-amber-400`                                                    |
-| `../packages/model-core/src/canvas-colors.ts`                   | Dark canvas + pattern constants                                                          |
-| `../packages/document-model/src/colors.ts`                      | `DARK_INK`, `defaultArrowLabelColor`                                                     |
-| `../packages/element-model/src/svg-render-arrows.ts`            | Export caption colour through `defaultArrowLabelColor`                                   |
-| `../packages/template-previews/src/preview-art-tile.css`        | Editor `.dark` tile rule landing on the canvas colour                                    |
-| `apps/editor/components/canvas/ArrowView.tsx`                   | Canvas caption colour through `defaultArrowLabelColor`                                   |
-| `apps/editor/components/canvas/element-variant.ts`              | `DARK_SELECTION_RING` on every single selection                                          |
-| `apps/editor/components/canvas/element-parts.tsx`               | `RESIZE_HANDLE_CLASS`                                                                    |
-| `../packages/workbench/src/hooks/ui/editor-accent.ts`           | `editorAccentCss`: tint selectors that outrank the Steel base                            |
-| `../packages/ui/src/identity-fill.ts`                           | `identityDeep`, `identityVars`, `IDENTITY_FILL`                                          |
-| `apps/editor/components/chrome/TabPill.tsx`                     | Active pill's dark surface as `var(--color-slate-800)`                                   |
-| `apps/editor/app/dark-palette.test.ts`                          | Source guards: tokens, light ramp, wordmark, solid fills, brand text, numerals, identity |
-| `../packages/e2e-kit/src/contrast.ts`, `contrast-audit.spec.ts` | Runtime contrast guard, dark mode                                                        |
+| File                                                                   | Role                                                                                     |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `../packages/tailwind-config/theme.css`                                | `.dark` surfaces (the shared theme)                                                      |
+| `packages/tailwind-config/theme.css`                                   | `.dark` Steel brand tokens, in amber (this product's palette)                            |
+| `../packages/ui/src/brand-classes.ts`                                  | `SOLID_BRAND_DARK`, `SOLID_BRAND_DARK_CONTROL`                                           |
+| `packages/ui/src/Brand.tsx`                                            | Wordmark accent `dark:text-amber-400`                                                    |
+| `../packages/model-core/src/canvas-colors.ts`                          | Dark canvas + pattern constants                                                          |
+| `../packages/document-model/src/colors.ts`                             | `DARK_INK`, `defaultArrowLabelColor`                                                     |
+| `../packages/element-model/src/svg-render-arrows.ts`                   | Export caption colour through `defaultArrowLabelColor`                                   |
+| `../packages/template-previews/src/preview-art-tile.css`               | Editor `.dark` tile rule landing on the canvas colour                                    |
+| `../packages/document-editor/src/components/canvas/ArrowView.tsx`      | Canvas caption colour through `defaultArrowLabelColor`                                   |
+| `../packages/document-editor/src/components/canvas/element-variant.ts` | `DARK_SELECTION_RING` on every single selection                                          |
+| `apps/editor/components/canvas/element-parts.tsx`                      | `RESIZE_HANDLE_CLASS`                                                                    |
+| `../packages/workbench/src/hooks/ui/editor-accent.ts`                  | `editorAccentCss`: tint selectors that outrank the Steel base                            |
+| `../packages/ui/src/identity-fill.ts`                                  | `identityDeep`, `identityVars`, `IDENTITY_FILL`                                          |
+| `apps/editor/components/chrome/TabPill.tsx`                            | Active pill's dark surface as `var(--color-slate-800)`                                   |
+| `apps/editor/app/dark-palette.test.ts`                                 | Source guards: tokens, light ramp, wordmark, solid fills, brand text, numerals, identity |
+| `../packages/e2e-kit/src/contrast.ts`, `contrast-audit.spec.ts`        | Runtime contrast guard, dark mode                                                        |
 
 ## Domain and naming
 
@@ -204,7 +204,7 @@ The Charcoal migration logs as its blueprint states.
 | I5 identity colours                                          | `dark-palette.test.ts`, "white text on an identity colour"                    |
 | `identityDeep` at AA on every colour; fallback; pass-through | `apps/editor/lib/identity-fill.test.ts`                                       |
 | Tint outranks base (B2)                                      | `../packages/workbench/src/hooks/ui/editor-accent.test.ts`                    |
-| Selection ring + glow dark-only, every kind                  | `apps/editor/components/canvas/element-variant.test.ts`                       |
+| Selection ring + glow dark-only, every kind                  | `../packages/document-editor/src/components/canvas/element-variant.test.ts`   |
 | Handle dark classes; light classes unchanged                 | `apps/editor/components/canvas/element-parts.test.ts`, "RESIZE_HANDLE_CLASS"  |
 | Tile lands on canvas; marketing rule unchanged               | `apps/editor/app/dark-mode-coverage.test.ts`                                  |
 | No slate-500 text in dark (I6)                               | `dark-palette.test.ts`, "secondary text in dark mode"                         |

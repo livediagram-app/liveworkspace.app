@@ -1,4 +1,4 @@
-import { requestPaletteCategory } from '@/lib/palette-category-request';
+import { requestPaletteCategory } from '@liveworkspace/workbench/lib/palette-category-request';
 import type { ComponentKind, ShapeKind } from '@livediagram/document';
 import type { EmbedProvider, EventStormingNoteKind } from '@livediagram/document';
 import type { AddShapeOptions, PendingDraw } from '@/lib/draw-mode';

@@ -1,5 +1,5 @@
-import type { zoneClipPolygon } from '@/lib/article/zone-clip-store';
-import type { describeVariant } from '@/components/canvas/element-variant';
+import type { zoneClipPolygon } from '@liveworkspace/document-editor/lib/article/zone-clip-store';
+import type { describeVariant } from '@liveworkspace/document-editor/components/canvas/element-variant';
 import type { useBoxedElementAnimation } from '@/components/canvas/useBoxedElementAnimation';
 import type { BoxedElementViewProps } from './BoxedElementView.types';
 

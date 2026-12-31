@@ -15,13 +15,16 @@ import { useSendReady } from '@liveworkspace/workbench/components/send-to-plan/s
 import { SendWordsButton } from '@liveworkspace/workbench/components/send-to-plan/SendWordsButton';
 import { SendWordsToDiagramButton } from '@/components/send-to-diagram/SendWordsToDiagramButton';
 import { AlignIcon as AlignLinesIcon } from '@liveworkspace/workbench/components/canvas/table-icons';
-import { BlockTypePicker } from '@/components/rich-text/BlockTypePicker';
+import { BlockTypePicker } from '@liveworkspace/document-editor/components/rich-text/BlockTypePicker';
 import {
   runToggles,
   TOOLBAR_DIVIDER,
   toolbarButtonClass,
-} from '@/components/rich-text/toolbar-chrome';
-import { noFocusSteal, ToolbarDropdown } from '@/components/rich-text/ToolbarDropdown';
+} from '@liveworkspace/document-editor/components/rich-text/toolbar-chrome';
+import {
+  noFocusSteal,
+  ToolbarDropdown,
+} from '@liveworkspace/document-editor/components/rich-text/ToolbarDropdown';
 import type { ActiveFormat } from '@liveworkspace/workbench/components/label-editor/rich-text-format';
 import type {
   BoxedElement,

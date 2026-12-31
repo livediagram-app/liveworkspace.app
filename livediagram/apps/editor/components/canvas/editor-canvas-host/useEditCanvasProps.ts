@@ -12,7 +12,7 @@ import {
 } from '@livediagram/document';
 import type { RowsEditorKind } from '@liveworkspace/workbench/components/dialogs/ElementRowsDialog';
 import type { KindEditor } from '@/components/canvas/element-kind-tools';
-import { webRowsTitle } from '@/components/palette/context-menu-web-editors';
+import { webRowsTitle } from '@liveworkspace/workbench/components/palette/context-menu-web-editors';
 
 // The Canvas props for changing what is on the canvas (EditorCanvasHost): the selection's actions, undo
 // and redo, dragging, label and table edits, the element faces' own setters, and the arrow handles.

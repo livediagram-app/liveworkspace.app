@@ -173,26 +173,26 @@ export function migrateIncomingElements(elements: readonly unknown[]): Element[]
 Every site that read or wrote `FreehandElement.points` / `pressures`, found by removing both
 fields from the type and compiling every workspace, plus the untyped entry points.
 
-| Area             | Site                                                                       | Change                                                                              |
-| ---------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Element model    | `packages/document/src/element-types.ts`                                   | `packedPoints: string` replaces both fields                                         |
-| Validation       | `packages/document/src/validate.ts`                                        | `parseStrokePoints`; `MAX_FREEHAND_POINTS` moves to the codec                       |
-| OpenAPI          | `apps/api/src/openapi/schemas.generated.ts`                                | regenerated from the type                                                           |
-| Factories        | `../packages/document-model/src/factories.ts`                              | `createFreehand` packs; geometry stays unpacked                                     |
-| Pen outline      | `../packages/element-model/src/pen-stroke.ts`                              | `freehandPenStroke` / `penStrokeSvg` decode                                         |
-| SVG export       | `../packages/document-model/src/svg-render-shapes.ts`                      | decode                                                                              |
-| Stored migration | `../packages/document-model/src/stored-elements.ts`                        | adds `migrateLegacyStrokePoints`                                                    |
-| Canvas view      | `apps/editor/components/canvas/boxed-element-overlays.tsx`                 | decode                                                                              |
-| Style presets    | `apps/editor/lib/style-presets.ts`                                         | re-pack without pressures                                                           |
-| Realtime         | `apps/editor/app/document/[id]/useRoomConnection.ts`, `room-op-migrate.ts` | `migrateRoomOp` on receipt                                                          |
-| Clipboard        | `apps/editor/lib/clipboard-payload.ts`                                     | migrate before `isValidElement`; `CLIPBOARD_SCHEMA_VERSION` 2                       |
-| Tab file import  | `apps/editor/lib/import-tab.ts`, `export-tab-text.ts`                      | migrate; `TAB_SCHEMA_VERSION` 2                                                     |
-| Api writes       | `apps/api/src/routes/documents.ts`, `document-subresource-routes.ts`       | `migrateStoredTab` before `isValidTab`                                              |
-| Api reads        | `apps/api/src/tab-row.ts`, `thumbnail.ts`                                  | unchanged (already migrate)                                                         |
-| Offline store    | `apps/editor/lib/offline/offline-store.ts`                                 | unchanged (already migrates)                                                        |
-| MCP server       | `../packages/document-model/src/element-normalise.ts`, `tools.ts`          | `normaliseElement` migrates; `mergeElementUpdate` lets new points replace the block |
-| Polygon tool     | `useCanvasPolygonGesture.ts`                                               | unchanged: `createFreehand`                                                         |
-| Undo             | `useEditorHistory.ts`                                                      | unchanged: element snapshots by reference                                           |
+| Area             | Site                                                                           | Change                                                                              |
+| ---------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| Element model    | `packages/document/src/element-types.ts`                                       | `packedPoints: string` replaces both fields                                         |
+| Validation       | `packages/document/src/validate.ts`                                            | `parseStrokePoints`; `MAX_FREEHAND_POINTS` moves to the codec                       |
+| OpenAPI          | `apps/api/src/openapi/schemas.generated.ts`                                    | regenerated from the type                                                           |
+| Factories        | `../packages/document-model/src/factories.ts`                                  | `createFreehand` packs; geometry stays unpacked                                     |
+| Pen outline      | `../packages/element-model/src/pen-stroke.ts`                                  | `freehandPenStroke` / `penStrokeSvg` decode                                         |
+| SVG export       | `../packages/document-model/src/svg-render-shapes.ts`                          | decode                                                                              |
+| Stored migration | `../packages/document-model/src/stored-elements.ts`                            | adds `migrateLegacyStrokePoints`                                                    |
+| Canvas view      | `../packages/document-editor/src/components/canvas/boxed-element-overlays.tsx` | decode                                                                              |
+| Style presets    | `../packages/document-editor/src/lib/style-presets.ts`                         | re-pack without pressures                                                           |
+| Realtime         | `apps/editor/app/document/[id]/useRoomConnection.ts`, `room-op-migrate.ts`     | `migrateRoomOp` on receipt                                                          |
+| Clipboard        | `apps/editor/lib/clipboard-payload.ts`                                         | migrate before `isValidElement`; `CLIPBOARD_SCHEMA_VERSION` 2                       |
+| Tab file import  | `apps/editor/lib/import-tab.ts`, `export-tab-text.ts`                          | migrate; `TAB_SCHEMA_VERSION` 2                                                     |
+| Api writes       | `apps/api/src/routes/documents.ts`, `document-subresource-routes.ts`           | `migrateStoredTab` before `isValidTab`                                              |
+| Api reads        | `apps/api/src/tab-row.ts`, `thumbnail.ts`                                      | unchanged (already migrate)                                                         |
+| Offline store    | `apps/editor/lib/offline/offline-store.ts`                                     | unchanged (already migrates)                                                        |
+| MCP server       | `../packages/document-model/src/element-normalise.ts`, `tools.ts`              | `normaliseElement` migrates; `mergeElementUpdate` lets new points replace the block |
+| Polygon tool     | `useCanvasPolygonGesture.ts`                                                   | unchanged: `createFreehand`                                                         |
+| Undo             | `useEditorHistory.ts`                                                          | unchanged: element snapshots by reference                                           |
 
 ## Data and persistence
 

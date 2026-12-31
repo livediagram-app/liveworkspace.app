@@ -15,7 +15,10 @@ import {
   type OoxmlRel,
 } from '@liveworkspace/office-files/ooxml';
 import { fontTableXml } from '@liveworkspace/office-files/ooxml-fonts';
-import { docxBody, docxFootnotesXml } from './docx-body';
+import {
+  docxBody,
+  docxFootnotesXml,
+} from '@liveworkspace/document-editor/lib/office-export/docx-body';
 import {
   bandXml,
   DOCX_TYPES,
@@ -23,8 +26,8 @@ import {
   settingsXml,
   stylesXml,
   TWIPS_PER_PX,
-} from './docx-styles';
-import type { DocxDocument } from './docx-types';
+} from '@liveworkspace/document-editor/lib/office-export/docx-styles';
+import type { DocxDocument } from '@liveworkspace/document-editor/lib/office-export/docx-types';
 
 export const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 

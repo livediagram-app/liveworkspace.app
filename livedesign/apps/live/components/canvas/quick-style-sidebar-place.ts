@@ -1,6 +1,9 @@
 // Where the Quick Style sidebar sits on a desktop (docs/specs/008-canvas/quick-style-panel.md "Where it sits"): its
 // width and how far in from the canvas's left, docked as Contents docks.
-import { QUICK_ROW_TARGETS, QUICK_TARGET_PX } from './quick-style-metrics';
+import {
+  QUICK_ROW_TARGETS,
+  QUICK_TARGET_PX,
+} from '@liveworkspace/workbench/components/canvas/quick-style-metrics';
 
 // Inside padding a side: a row's targets sit 12 px in, as they did in the popovers.
 export const QUICK_STYLE_SIDEBAR_PADDING = 12;

@@ -2,7 +2,7 @@ import type { Element, Tab } from '@liveknowledge/document';
 import { useStyleMemory } from '@/hooks/canvas/useStyleMemory';
 import { getTheme } from '@/lib/themes';
 import { usePruneInertSelection } from '@liveworkspace/workbench/hooks/canvas/usePruneInertSelection';
-import { useLayersState } from '../useLayersState';
+import { useLayersState } from '@liveworkspace/document-editor/hooks/editor/useLayersState';
 import { useAssignRef } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import type { EditorDocument } from './useEditorDocument';
 import type { EditorSelection } from './useEditorSelection';

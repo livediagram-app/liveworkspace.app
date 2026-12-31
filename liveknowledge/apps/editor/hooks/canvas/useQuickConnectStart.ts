@@ -1,7 +1,7 @@
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import type { Anchor } from '@liveknowledge/document';
-import type { QuickConnectDirection } from '@/lib/canvas';
+import type { QuickConnectDirection } from '@liveworkspace/document-editor/lib/canvas';
 import type { EditorDragApi } from './useEditorDrag.types';
 
 // Quick add + connect Arrow starter (docs/specs/008-canvas/canvas-and-palette.md), lifted out of

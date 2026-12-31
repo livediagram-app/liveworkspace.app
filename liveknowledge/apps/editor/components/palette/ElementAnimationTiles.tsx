@@ -20,7 +20,7 @@ import {
   withNone,
 } from '@/components/palette/context-menu-tiles';
 import { onMouseHover } from '@liveworkspace/workbench/components/primitives/hover-preview';
-import type { ElementStyleOps } from '@/lib/element-style-ops';
+import type { ElementStyleOps } from '@liveworkspace/document-editor/lib/element-style-ops';
 
 // The animation of the elements whose set is their own and written through the element-style ops: a concept
 // graphic's Concept set (docs/specs/009-elements/concept-graphics.md "Animation"). Shown as its category in the

@@ -30,7 +30,10 @@ import {
   ToolbarLibraryButton,
 } from '@liveworkspace/workbench/components/palette/ToolbarLibraryButton';
 import { TOOLBAR_SEARCH_SELECTOR, ToolbarSearchButton, ToolbarSearchPanel } from './ToolbarSearch';
-import { BrowseMemoryContext, useBrowseMemory } from './PaletteCategoryBrowser';
+import {
+  BrowseMemoryContext,
+  useBrowseMemory,
+} from '@liveworkspace/document-editor/components/palette/PaletteCategoryBrowser';
 import { setPalettePopoverOpen } from '@liveworkspace/workbench/lib/palette-popover-open';
 import { useBarFold } from '@liveworkspace/workbench/components/palette/useBarFold';
 import { useBarLabels } from '@liveworkspace/workbench/components/palette/useBarLabels';

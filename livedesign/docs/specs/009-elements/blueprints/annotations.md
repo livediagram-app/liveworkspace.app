@@ -7,26 +7,26 @@ silent are ledgered in [DEFAULTS.md](DEFAULTS.md) and cited as `Dn`.
 
 Scope, by file:
 
-| File                                                     | Role                                                                          |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `packages/design/src/element-types.ts`                   | `AnnotationElement`                                                           |
-| `packages/design/src/element-union.ts`                   | `isBoxed` and the `BoxedElement` union include `'annotation'`                 |
-| `../packages/design-model/src/factories.ts`              | `createAnnotation`, `ANNOTATION_SIZE`                                         |
-| `../packages/design-model/src/colors.ts`                 | Per-type colour and padding defaults; `DARK_INK`; `supportsColours`           |
-| `../packages/design-model/src/themes.ts`                 | `THEME_COLOUR_FIELDS.annotation`: fill + stroke                               |
-| `packages/design/src/svg-render-describe.ts`             | Export shape: an ellipse                                                      |
-| `apps/live/lib/canvas.ts`                                | `inheritedSizeFor` keeps the marker size                                      |
-| `apps/live/lib/canvas-selection.ts`                      | No quick-connect plus on an annotation                                        |
-| `apps/live/lib/themes.ts`                                | `deriveNewBoxedColours` treats an annotation like a shape                     |
-| `apps/live/lib/draw-mode.ts`                             | Annotation is absent from draw-to-size                                        |
-| `packages/edit-operations/src/operations/add-kind.ts`    | An agent's add: `createAnnotation(0, 0)`                                      |
-| `apps/live/components/canvas/element-variant.ts`         | The round, bordered wrapper style                                             |
-| `apps/live/components/canvas/ElementFaceRouter.tsx`      | Renders `AnnotationGlyph` as the face                                         |
-| `apps/live/components/canvas/AnnotationMarker.tsx`       | `AnnotationGlyph`, `AnnotationHoverNote`                                      |
-| `apps/live/components/canvas/BoxedElementView.tsx`       | Hover state; preview gate and badge suppression in `boxed-element-chrome.tsx` |
-| `apps/live/components/canvas/useBoxedElementGestures.ts` | Double-click opens the note [QD9]                                             |
-| `apps/live/components/canvas/element-parts.tsx`          | `SelectionChromeLayer`: resize handles for a selected marker [QD8]            |
-| `apps/live/components/palette/EditorContextMenu.tsx`     | Size section shown, Rotation hidden for an annotation [QD8]                   |
+| File                                                               | Role                                                                          |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `packages/design/src/element-types.ts`                             | `AnnotationElement`                                                           |
+| `packages/design/src/element-union.ts`                             | `isBoxed` and the `BoxedElement` union include `'annotation'`                 |
+| `../packages/design-model/src/factories.ts`                        | `createAnnotation`, `ANNOTATION_SIZE`                                         |
+| `../packages/design-model/src/colors.ts`                           | Per-type colour and padding defaults; `DARK_INK`; `supportsColours`           |
+| `../packages/design-model/src/themes.ts`                           | `THEME_COLOUR_FIELDS.annotation`: fill + stroke                               |
+| `packages/design/src/svg-render-describe.ts`                       | Export shape: an ellipse                                                      |
+| `apps/live/lib/canvas.ts`                                          | `inheritedSizeFor` keeps the marker size                                      |
+| `apps/live/lib/canvas-selection.ts`                                | No quick-connect plus on an annotation                                        |
+| `apps/live/lib/themes.ts`                                          | `deriveNewBoxedColours` treats an annotation like a shape                     |
+| `apps/live/lib/draw-mode.ts`                                       | Annotation is absent from draw-to-size                                        |
+| `packages/edit-operations/src/operations/add-kind.ts`              | An agent's add: `createAnnotation(0, 0)`                                      |
+| `apps/live/components/canvas/element-variant.ts`                   | The round, bordered wrapper style                                             |
+| `apps/live/components/canvas/ElementFaceRouter.tsx`                | Renders `AnnotationGlyph` as the face                                         |
+| `../packages/workbench/src/components/canvas/AnnotationMarker.tsx` | `AnnotationGlyph`, `AnnotationHoverNote`                                      |
+| `apps/live/components/canvas/BoxedElementView.tsx`                 | Hover state; preview gate and badge suppression in `boxed-element-chrome.tsx` |
+| `apps/live/components/canvas/useBoxedElementGestures.ts`           | Double-click opens the note [QD9]                                             |
+| `apps/live/components/canvas/element-parts.tsx`                    | `SelectionChromeLayer`: resize handles for a selected marker [QD8]            |
+| `apps/live/components/palette/EditorContextMenu.tsx`               | Size section shown, Rotation hidden for an annotation [QD8]                   |
 
 ## Domain and naming
 
@@ -120,7 +120,7 @@ export type AnnotationElement = {
 // ../packages/design-model/src/factories.ts
 export function createAnnotation(x: number, y: number): AnnotationElement;
 
-// apps/live/components/canvas/AnnotationMarker.tsx
+// ../packages/workbench/src/components/canvas/AnnotationMarker.tsx
 export function AnnotationGlyph(props: { stroke: string }): JSX.Element;
 export function AnnotationHoverNote(props: {
   elementId: string;

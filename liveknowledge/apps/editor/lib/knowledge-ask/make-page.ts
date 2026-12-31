@@ -11,7 +11,7 @@ import type { EditorContextValue } from '@/app/document/[id]/EditorContext';
 import { pageTreeRefusalText } from '@/hooks/persistence/page-tree-edits';
 import { markArticleSettle } from '@liveworkspace/workbench/lib/article/article-grow-store';
 import { importedPageTab } from '@/lib/knowledge-import/page-content';
-import { newTabSeed } from '@/lib/new-tab-seed';
+import { newTabSeed } from '@liveworkspace/document-editor/lib/new-tab-seed';
 import { answerMarkdown, answerWithoutMarkers } from './answer-parts';
 
 /** The first line of a page drafted for a gap. */

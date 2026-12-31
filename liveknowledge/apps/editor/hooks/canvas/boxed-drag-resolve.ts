@@ -12,7 +12,11 @@ import {
   type Element,
   type TextElement,
 } from '@liveknowledge/document';
-import { hugResizedText, hugsText, type MeasureTextBlock } from '@/lib/text-hug';
+import {
+  hugResizedText,
+  hugsText,
+  type MeasureTextBlock,
+} from '@liveworkspace/document-editor/lib/text-hug';
 import {
   ALIGN_SNAP_THRESHOLD,
   constrainedBounds,
@@ -26,7 +30,7 @@ import {
   unionResizeMember,
   type DragMode,
   type ShapeBounds,
-} from '@/lib/canvas';
+} from '@liveworkspace/document-editor/lib/canvas';
 
 // The boxed move / resize frame resolvers (docs/specs/008-canvas/canvas-and-palette.md canvas), lifted out of
 // useEditorDrag's pointermove switch the same way the arrow snap ladder

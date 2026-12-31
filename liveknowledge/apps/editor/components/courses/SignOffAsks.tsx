@@ -11,7 +11,7 @@ import { isComposingKey } from '@liveworkspace/ui';
 import { lucideCheck, lucideX } from '@liveworkspace/icons/lucide';
 import { initialsOf } from '@/lib/identity';
 import { agoText } from '@/lib/knowledge-ask/writing-words';
-import { Spinner } from '@/components/palette/template-picker-icons';
+import { Spinner } from '@liveworkspace/document-editor/components/palette/template-picker-icons';
 
 const SignIcon = lucideGlyph(lucideCheck, 14);
 

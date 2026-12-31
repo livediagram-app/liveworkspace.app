@@ -185,6 +185,7 @@ const SOURCES = [
   ...sourceFiles(`${REPO}../packages/ui/src`),
   // The editor code every editor shares (@liveworkspace/workbench), which this app renders too.
   ...sourceFiles(`${REPO}../packages/workbench/src`),
+  ...sourceFiles(`${REPO}../packages/document-editor/src`),
 ];
 
 // Parsed once, here at collection time, and shared by every rule below: re-parsing ~900 files

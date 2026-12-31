@@ -7,8 +7,12 @@ import {
 } from '@liveknowledge/document';
 import { buildReferenceBoard } from '../../e2e/perf/reference-board';
 import { edit, editBoard, prng } from './board-edits-test-support';
-import { arrowViewGeometry, sameArrowViewFrame, sameRects } from './arrow-view-frame';
-import { arrowGeometryCache } from './drag-affected-arrows';
+import {
+  arrowViewGeometry,
+  sameArrowViewFrame,
+  sameRects,
+} from '@liveworkspace/document-editor/components/canvas/arrow-view-frame';
+import { arrowGeometryCache } from '@liveworkspace/document-editor/components/canvas/drag-affected-arrows';
 
 // docs/specs/008-canvas/canvas-performance.md "A drop redraws what it reached": the layer's arrow geometry carried over
 // for the arrows a change cannot reach is the geometry derived afresh, after any edit.

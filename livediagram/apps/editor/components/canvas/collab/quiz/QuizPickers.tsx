@@ -2,7 +2,7 @@
 
 import type { Participant } from '@/lib/identity';
 import { ParticipantAvatar } from '@/components/primitives/ParticipantAvatar';
-import { tint } from '@/lib/element-tint';
+import { tint } from '@liveworkspace/workbench/lib/element-tint';
 
 // Who picked one answer, shown beside it once the Quiz is revealed
 // (docs/specs/012-collaboration/quiz.md). On the OUTSIDE of the answer, away

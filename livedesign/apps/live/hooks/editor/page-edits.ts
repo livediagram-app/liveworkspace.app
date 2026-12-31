@@ -47,7 +47,7 @@ import {
   type PageEditsModel,
 } from '@liveworkspace/workbench/hooks/editor/page-edits';
 import { sameFill, withBackgroundPatch } from '@/lib/page-paint';
-import { pageInkMemory, rememberPageInk } from '@/lib/page-ink-memory';
+import { pageInkMemory, rememberPageInk } from '@liveworkspace/workbench/lib/page-ink-memory';
 import { lastWireframeDevice } from '@/lib/wireframe-device-memory';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';

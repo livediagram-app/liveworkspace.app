@@ -221,7 +221,7 @@ fields from the type and compiling every workspace, plus the untyped entry point
 | Offline store       | `apps/editor/lib/offline/offline-store.ts`                                       | unchanged (already migrates)                                  |
 | Drive import door   | `apps/api/src/document-room/document-file.ts`                                    | unchanged: imports create through the api                     |
 | Templates           | none since Work Tracker #423 part 3 (the Sailboat, the one drawn template, left) | unchanged: `createFreehand`                                   |
-| Shape recognition   | `livediagram/apps/editor/lib/recognition-preview.ts`, `recogniseBoardStroke`     | unchanged: reads the live stroke, not an element              |
+| Shape recognition   | `packages/workbench/src/lib/recognition-preview.ts`, `recogniseBoardStroke`      | unchanged: reads the live stroke, not an element              |
 | Polygon tool        | `useCanvasPolygonGesture.ts`                                                     | unchanged: `createFreehand`                                   |
 | Highlighter, pencil | `commit-freehand.ts`                                                             | unchanged: `createFreehand`                                   |
 | Path tool           | `PathElement.nodes`                                                              | not a freehand: out of scope                                  |

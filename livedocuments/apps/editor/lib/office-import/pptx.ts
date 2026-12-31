@@ -5,7 +5,7 @@
 
 import type { TextAlignX, TextAlignY } from '@liveworkspace/model-core/basics';
 import { cutText, MAX_ELEMENTS_PER_TAB, MAX_PAGES } from '@livedocuments/document';
-import type { OfficePicture } from './docx';
+import type { OfficePicture } from '@liveworkspace/document-editor/lib/office-import/docx';
 import { OfficeImportError } from '@liveworkspace/office-files/errors';
 import {
   EMU_PER_PX,
@@ -35,7 +35,7 @@ import {
   type GroupMap,
   type Inheritance,
 } from '@/lib/office-import/pptx-shapes';
-import { pictureCropOf } from './picture-crop';
+import { pictureCropOf } from '@liveworkspace/document-editor/lib/office-import/picture-crop';
 import { addSkip, type SkipTally } from '@liveworkspace/office-files/tally';
 import { child, find, intAttr, kids, path, type XmlElement } from '@liveworkspace/office-files/xml';
 

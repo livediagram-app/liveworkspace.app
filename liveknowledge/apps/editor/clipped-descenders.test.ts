@@ -10,7 +10,13 @@ import { checkClippedDescenders } from '@liveworkspace/style-guards/clipped-desc
 
 const ROOT = fileURLToPath(new URL('./', import.meta.url));
 // The editor code every editor shares (@liveworkspace/workbench) renders here too.
-const DIRS = ['components', 'app', 'hooks', '../../../packages/workbench/src'];
+const DIRS = [
+  'components',
+  'app',
+  'hooks',
+  '../../../packages/workbench/src',
+  '../../../packages/document-editor/src',
+];
 
 describe('clipped descenders', () => {
   it('never clips a line of text whose line box is shorter than its glyphs', () => {

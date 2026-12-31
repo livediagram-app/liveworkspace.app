@@ -47,7 +47,7 @@ import { ChartAxisRows } from '@liveworkspace/workbench/components/palette/Chart
 import { MenuToggleRow } from '@/components/palette/context-menu-input-rows';
 
 import { ChartTypeTiles } from '@liveworkspace/workbench/components/palette/ChartTypeTiles';
-import { hasWebRowsSection } from '@/components/palette/context-menu-web-editors';
+import { hasWebRowsSection } from '@liveworkspace/workbench/components/palette/context-menu-web-editors';
 import { DataMenuGlyph } from '@liveworkspace/workbench/components/palette/context-menu-data-parts';
 import {
   ChartMenuGlyph,

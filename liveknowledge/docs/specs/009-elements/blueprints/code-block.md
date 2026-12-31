@@ -17,14 +17,14 @@ Scope, by file:
 | `../packages/document-model/src/svg-render-shapes.ts`             | `svgCodeBlockShape`, `wrapLine`: the headless render                                          |
 | `../packages/workbench/src/lib/code-tokens.ts`                    | `tokenizeCode`: the lazy tokenizer chunk                                                      |
 | `../packages/workbench/src/lib/code-highlight-registry.ts`        | `useCodeTokenizer`, `tokenizeLoaded`: memoised dynamic import                                 |
-| `apps/editor/components/canvas/CodeBlockView.tsx`                 | Canvas card, badge, placeholder, highlighted lines                                            |
+| `../packages/workbench/src/components/canvas/CodeBlockView.tsx`   | Canvas card, badge, placeholder, highlighted lines                                            |
 | `../packages/workbench/src/components/dialogs/CodeEditDialog.tsx` | Edit code dialog                                                                              |
 | `apps/editor/components/dialogs/EditorElementDialogs.tsx`         | Mounts the dialog for `codeEditOpenForId`                                                     |
 | `apps/editor/components/canvas/useBoxedElementGestures.ts`        | Double-click routes a code block to `onEditCodeBlock`                                         |
 | `apps/editor/components/palette/ElementDataSections.tsx`          | The Code section (Tools flyout)                                                               |
 | `apps/editor/components/palette/context-menu-data-editors.tsx`    | `CodeSummary`: line count, language, Edit Code, Wrap toggle                                   |
 | `apps/editor/components/palette/PresetSections.tsx`               | `CodeThemePresetsSection` in the Style band                                                   |
-| `apps/editor/lib/style-presets.ts`                                | `applyCodeThemeToEl`                                                                          |
+| `../packages/document-editor/src/lib/style-presets.ts`            | `applyCodeThemeToEl`                                                                          |
 | `apps/editor/hooks/canvas/useDataShapeSetters.ts`                 | `setCodeSelected`, `setCodeWrapSelected`                                                      |
 | `apps/editor/hooks/canvas/useStylePreview.ts`                     | `previewCodeTheme`, `commitCodeTheme`                                                         |
 | `apps/editor/components/palette/tile-defs/tool-tiles.tsx`         | Tile `tools:code-block`, section `components`                                                 |
@@ -203,20 +203,20 @@ The tokenizer and dialog are separate chunks (LCP unaffected). The canvas card i
 
 ## Testing
 
-| Rule                                            | Test                                                                       | File                                                 |
-| ----------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Guard matches only `code-block`                 | code block matches only its own kind                                       | `../packages/document-model/src/data-shapes.test.ts` |
-| Bounded snippet, closed language set            | bounds the code block + checklist fields                                   | `packages/document/src/validate.test.ts`             |
-| Every scheme complete, unique, default midnight | code themes cases                                                          | `../packages/document-model/src/code-themes.test.ts` |
-| Unknown scheme falls back                       | falls back rather than returning undefined                                 | `../packages/document-model/src/code-themes.test.ts` |
-| Headless render: card, lines, badge             | renders a code block as the dark card + mono lines                         | `../packages/document-model/src/svg-render.test.ts`  |
-| Headless wraps word-first; off keeps one line   | code block wrapping cases                                                  | `../packages/document-model/src/code-themes.test.ts` |
-| Preset writes only the scheme                   | sets the scheme on a code block and nothing else                           | `apps/editor/lib/style-presets.test.ts`              |
-| Tokenizer classes per language                  | none [GE11]                                                                |                                                      |
-| Degrades to plain until loaded                  | none [GE11]                                                                |                                                      |
-| Tab inserts two spaces; Save is one undo step   | none [GE11]                                                                |                                                      |
-| Double-click opens the dialog                   | none [GE11]                                                                |                                                      |
-| Dialog suspends at its own boundary             | each carry their own Suspense boundary (ssr: false or a loading component) | `apps/editor/lib/dynamic-has-boundary.test.ts`       |
+| Rule                                            | Test                                                                       | File                                                        |
+| ----------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Guard matches only `code-block`                 | code block matches only its own kind                                       | `../packages/document-model/src/data-shapes.test.ts`        |
+| Bounded snippet, closed language set            | bounds the code block + checklist fields                                   | `packages/document/src/validate.test.ts`                    |
+| Every scheme complete, unique, default midnight | code themes cases                                                          | `../packages/document-model/src/code-themes.test.ts`        |
+| Unknown scheme falls back                       | falls back rather than returning undefined                                 | `../packages/document-model/src/code-themes.test.ts`        |
+| Headless render: card, lines, badge             | renders a code block as the dark card + mono lines                         | `../packages/document-model/src/svg-render.test.ts`         |
+| Headless wraps word-first; off keeps one line   | code block wrapping cases                                                  | `../packages/document-model/src/code-themes.test.ts`        |
+| Preset writes only the scheme                   | sets the scheme on a code block and nothing else                           | `../packages/document-editor/src/lib/style-presets.test.ts` |
+| Tokenizer classes per language                  | none [GE11]                                                                |                                                             |
+| Degrades to plain until loaded                  | none [GE11]                                                                |                                                             |
+| Tab inserts two spaces; Save is one undo step   | none [GE11]                                                                |                                                             |
+| Double-click opens the dialog                   | none [GE11]                                                                |                                                             |
+| Dialog suspends at its own boundary             | each carry their own Suspense boundary (ssr: false or a loading component) | `apps/editor/lib/dynamic-has-boundary.test.ts`              |
 
 ## Constants and configuration
 

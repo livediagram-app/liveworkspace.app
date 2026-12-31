@@ -7,7 +7,7 @@ import type { Tab } from '@liveknowledge/document';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import type { ImportImageSession } from '../import-images';
 import { buildArticleTab } from './build-article';
-import { readDocx } from './docx';
+import { readDocx } from '@liveworkspace/document-editor/lib/office-import/docx';
 import {
   OfficeImportError,
   type FileImportFormat,
@@ -16,8 +16,11 @@ import {
 import { OFFICE_MAX_FILE_BYTES } from '@liveworkspace/office-files/limits';
 import { openOfficePackage, type OfficePackage } from '@liveworkspace/office-files/package';
 import { officeImportReport, type ReportLine } from './report';
-import { storePictures, type PictureOutcome } from './store-images';
-import type { OfficePicture } from './docx';
+import {
+  storePictures,
+  type PictureOutcome,
+} from '@liveworkspace/document-editor/lib/office-import/store-images';
+import type { OfficePicture } from '@liveworkspace/document-editor/lib/office-import/docx';
 import type { SkipTally } from '@liveworkspace/office-files/tally';
 import { tabBytes } from './tab-bytes';
 

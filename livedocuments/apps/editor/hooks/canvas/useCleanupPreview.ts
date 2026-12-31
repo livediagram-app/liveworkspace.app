@@ -22,7 +22,7 @@
 
 import type { MutableRefObject } from 'react';
 import type { Element, Tab } from '@livedocuments/document';
-import type { CleanupKind } from '@/lib/tab-cleanup';
+import type { CleanupKind } from '@liveworkspace/document-editor/lib/tab-cleanup';
 import type { CleanupVerdict } from '@/lib/tidy-verdict';
 import { loadTidyEngine, tidyEngine } from '@/lib/tidy-engine';
 import { useTabPreview } from '@liveworkspace/workbench/hooks/canvas/useTabPreview';

@@ -5,7 +5,7 @@ import { parseArticleCaret, parseArticleHold } from '@liveknowledge/api-schema';
 import type { RoomHandlers } from '@/lib/api-client';
 import type { PresenceCoalescer } from '@liveworkspace/workbench/lib/presence-coalescer';
 import { applyRoomOpToTabs, remoteRoomOp } from './room-op-apply';
-import { keepUnsavedTabChanges } from './meta-keep-local';
+import { keepUnsavedTabChanges } from '@liveworkspace/document-editor/lib/meta-keep-local';
 import { foldRemoteOpIntoBaseline } from './save-baseline';
 import { withoutPeerKnowledge } from './peer-knowledge';
 import { isSupersededByOwnWrite, withoutSupersededArticleOps } from './own-element-writes';

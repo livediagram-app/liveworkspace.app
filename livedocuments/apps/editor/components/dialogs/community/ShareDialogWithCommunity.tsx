@@ -8,7 +8,7 @@ import {
 import { useCommunityEnabled } from '@liveworkspace/community-ui';
 import { API_BASE } from '@/lib/api-client';
 import { authHrefWithReturn } from '@/components/chrome/auth-shared';
-import { setCommunityState } from '@/lib/community-state-store';
+import { setCommunityState } from '@liveworkspace/document-editor/lib/community-state-store';
 import { livedocumentsCommunityHost } from '@/lib/community-share-host';
 import { useToast } from '@/hooks/ui/useToast';
 

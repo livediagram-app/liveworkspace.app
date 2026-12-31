@@ -3,7 +3,7 @@ import { useWorkbenchDocumentSession } from '@/components/providers/workbench-se
 import { surfaceFlags, type EditorSurface } from '@liveworkspace/workbench/lib/editor-surface';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { stampNewElementLayers, type Tab } from '@livedocuments/document';
-import { settleChipsInTabs } from '@/lib/settle-tabs';
+import { settleChipsInTabs } from '@liveworkspace/document-editor/lib/settle-tabs';
 import { useAccountBootstrap } from '@/hooks/persistence/useAccountBootstrap';
 import { useDocumentHistory } from '@/hooks/canvas/useDocumentHistory';
 import { createTab } from '../editor-page-helpers';

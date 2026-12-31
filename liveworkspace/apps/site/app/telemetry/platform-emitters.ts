@@ -108,6 +108,8 @@ export function platformEmitters(vocabulary?: Vocabulary, noun?: ItemNoun): Emit
 const SHARED_CLIENT_ROOTS = [
   'packages/telemetry-client/src',
   'packages/workbench/src',
+  // The document editors' own shared code (livedocuments and liveknowledge), through the same bound `track`.
+  'packages/document-editor/src',
   'packages/ui/src',
   'packages/snapshots/src',
   'packages/walkthrough/src',

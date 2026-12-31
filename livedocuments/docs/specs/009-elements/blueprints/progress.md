@@ -6,26 +6,26 @@ cited as `Dn`.
 
 Scope, by file:
 
-| File                                                        | Role                                                                                                |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `../packages/document-model/src/shape-kind.ts`              | `'progress-bar'` and `'progress-ring'` in the `ShapeKind` union                                     |
-| `packages/document/src/element-types.ts`                    | `progress`, `progressHidePercent`, `progressAnim`, `progressAnimSpeed`, `progressAnimRepeat` fields |
-| `../packages/model-core/src/animation.ts`                   | `ProgressAnim`, `PROGRESS_ANIMS`, `PROGRESS_LOOPING_ANIMS`, `animLoops`                             |
-| `../packages/element-model/src/data-shapes.ts`              | `isProgressShape`, `clampPercent`, membership of `isSelfDrawingShape`                               |
-| `../packages/document-model/src/shape-factory.ts`           | `SHAPE_DEFAULT_SIZE` rows and the `createShape` seeds                                               |
-| `../packages/document-model/src/colors.ts`                  | `SELF_PAINTING_SHAPES` membership (no wrapper border, no Border controls)                           |
-| `../packages/element-model/src/svg-render-data.ts`          | `svgProgressBar`, `svgProgressRing`: the export body                                                |
-| `../packages/document-model/src/svg-render-body.ts`         | `svgElementBody`: the export dispatch, its track from `progressTrackColour`                         |
-| `../packages/element-model/src/progress-colours.ts`         | `PROGRESS_TRACK_DEFAULT`, `progressTrackColour`, `progressLabelInks`                                |
-| `apps/editor/components/canvas/ProgressView.tsx`            | Canvas bar and ring, the `lvd-prog-*` class choice                                                  |
-| `apps/editor/components/canvas/ShapeContentRouter.tsx`      | Routes the two kinds to `ProgressView` ahead of `ShapeSvgOverlay`                                   |
-| `apps/editor/app/canvas-motion.css`                         | The `lvd-prog-*` keyframes and their reduced-motion override                                        |
-| `../packages/workbench/src/lib/icons.ts`                    | `animSpeedVars`: the `--lvd-prog-speed` / `--lvd-prog-iter` properties                              |
-| `apps/editor/components/palette/ElementDataSections.tsx`    | The Progress section inside the Tools flyout                                                        |
-| `apps/editor/components/palette/context-menu-data-rows.tsx` | `ProgressRow`, `PercentSliderRow`, `ProgressAnimTiles`, `AnimTiles`                                 |
-| `apps/editor/hooks/canvas/useDataShapeSetters.ts`           | The four progress setters, via `makeShapePatcher`                                                   |
-| `apps/editor/hooks/canvas/shape-patcher.ts`                 | `makeShapePatcher`: selection-wide, kind-gated patch plus telemetry                                 |
-| `apps/editor/components/palette/tile-defs/data-tiles.tsx`   | Tiles `data:progress-bar` and `data:progress-ring`                                                  |
+| File                                                            | Role                                                                                                |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `../packages/document-model/src/shape-kind.ts`                  | `'progress-bar'` and `'progress-ring'` in the `ShapeKind` union                                     |
+| `packages/document/src/element-types.ts`                        | `progress`, `progressHidePercent`, `progressAnim`, `progressAnimSpeed`, `progressAnimRepeat` fields |
+| `../packages/model-core/src/animation.ts`                       | `ProgressAnim`, `PROGRESS_ANIMS`, `PROGRESS_LOOPING_ANIMS`, `animLoops`                             |
+| `../packages/element-model/src/data-shapes.ts`                  | `isProgressShape`, `clampPercent`, membership of `isSelfDrawingShape`                               |
+| `../packages/document-model/src/shape-factory.ts`               | `SHAPE_DEFAULT_SIZE` rows and the `createShape` seeds                                               |
+| `../packages/document-model/src/colors.ts`                      | `SELF_PAINTING_SHAPES` membership (no wrapper border, no Border controls)                           |
+| `../packages/element-model/src/svg-render-data.ts`              | `svgProgressBar`, `svgProgressRing`: the export body                                                |
+| `../packages/document-model/src/svg-render-body.ts`             | `svgElementBody`: the export dispatch, its track from `progressTrackColour`                         |
+| `../packages/element-model/src/progress-colours.ts`             | `PROGRESS_TRACK_DEFAULT`, `progressTrackColour`, `progressLabelInks`                                |
+| `apps/editor/components/canvas/ProgressView.tsx`                | Canvas bar and ring, the `lvd-prog-*` class choice                                                  |
+| `apps/editor/components/canvas/ShapeContentRouter.tsx`          | Routes the two kinds to `ProgressView` ahead of `ShapeSvgOverlay`                                   |
+| `apps/editor/app/canvas-motion.css`                             | The `lvd-prog-*` keyframes and their reduced-motion override                                        |
+| `../packages/workbench/src/lib/icons.ts`                        | `animSpeedVars`: the `--lvd-prog-speed` / `--lvd-prog-iter` properties                              |
+| `apps/editor/components/palette/ElementDataSections.tsx`        | The Progress section inside the Tools flyout                                                        |
+| `apps/editor/components/palette/context-menu-data-rows.tsx`     | `ProgressRow`, `PercentSliderRow`, `ProgressAnimTiles`, `AnimTiles`                                 |
+| `apps/editor/hooks/canvas/useDataShapeSetters.ts`               | The four progress setters, via `makeShapePatcher`                                                   |
+| `../packages/document-editor/src/hooks/canvas/shape-patcher.ts` | `makeShapePatcher`: selection-wide, kind-gated patch plus telemetry                                 |
+| `apps/editor/components/palette/tile-defs/data-tiles.tsx`       | Tiles `data:progress-bar` and `data:progress-ring`                                                  |
 
 ## Domain and naming
 
@@ -242,7 +242,7 @@ No log fingerprints: rendering is pure and the setters report through telemetry 
 | Canvas splits the label per part, clips grow      | `ProgressView bar label` cases                                                                             | `apps/editor/components/canvas/ProgressView.test.tsx`                                                               |
 | Ring label scales, floor and ceiling; bar fixed   | `ProgressView label size`, `SVG progress label`, `progressRingLabelPx` cases                               | `apps/editor/components/canvas/ProgressView.test.tsx`, `../packages/document-model/src/svg-cap-band-render.test.ts` |
 | Fill colour supported                             | stays on for the shapes that do paint one                                                                  | `../packages/document-model/src/colors.test.ts`                                                                     |
-| Setter patches only its kind, empty = no trace    | `makeShapePatcher` cases (rating fixture)                                                                  | `apps/editor/hooks/canvas/shape-patcher.test.ts`                                                                    |
+| Setter patches only its kind, empty = no trace    | `makeShapePatcher` cases (rating fixture)                                                                  | `../packages/document-editor/src/hooks/canvas/shape-patcher.test.ts`                                                |
 | Seeds `progress: 50`, `progressAnim: 'fill'`      | none [GE11]                                                                                                |                                                                                                                     |
 | `clampPercent` rounds and clamps                  | none [GE11]                                                                                                |                                                                                                                     |
 | Fill once, pulse / stripes loop, repeat overrides | none (`animLoops`) [GE11]                                                                                  |                                                                                                                     |

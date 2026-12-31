@@ -13,8 +13,14 @@ import {
   PieDataEditor,
 } from '@/components/palette/context-menu-data-editors';
 import { AgendaSegmentsEditor } from '@/components/palette/CollabMenuSections';
-import { ConceptSettings, hasConceptSettings } from '@/components/palette/ConceptMenuSection';
-import { WebRowsEditor, webRowsTitle } from '@/components/palette/context-menu-web-editors';
+import {
+  ConceptSettings,
+  hasConceptSettings,
+} from '@liveworkspace/workbench/components/palette/ConceptMenuSection';
+import {
+  WebRowsEditor,
+  webRowsTitle,
+} from '@liveworkspace/workbench/components/palette/context-menu-web-editors';
 import {
   presetPxFor,
   TextSizeControl,

@@ -19,7 +19,7 @@ import {
 } from '@liveworkspace/workbench/lib/read-only-element-menu';
 import { ContextMenuDivider } from '@liveworkspace/workbench/components/palette/ContextMenu';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
-import { ImageAltTextField } from '@/components/palette/ImageAltTextField';
+import { ImageAltTextField } from '@liveworkspace/document-editor/components/palette/ImageAltTextField';
 
 export function ReadOnlyElementMenuHost() {
   const {

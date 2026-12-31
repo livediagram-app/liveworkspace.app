@@ -21,7 +21,7 @@ import {
   localPreviewEnding,
   subscribeDragPreview,
   type DragOverlay,
-} from '@/lib/drag-preview';
+} from '@liveworkspace/document-editor/lib/drag-preview';
 
 // The cursor's rate (docs/specs/015-api/api.md).
 export const DRAG_PREVIEW_SEND_MS = 33;

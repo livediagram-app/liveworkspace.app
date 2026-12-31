@@ -40,7 +40,7 @@ import {
   useEditorChromeStore,
   type EditorContextValue,
 } from '@/app/document/[id]/EditorContext';
-import { sameSlice } from '@/app/document/[id]/editor-chrome-equal';
+import { sameSlice } from '@liveworkspace/document-editor/lib/editor-chrome-equal';
 import { useKnowledgeViewsOffered } from '@/components/ask/useKnowledgeViewsOffered';
 import { useIsOfflineDocument } from '@/hooks/persistence/useIsOfflineDocument';
 import { helpArticleHref } from '@/lib/help-articles';

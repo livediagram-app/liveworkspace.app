@@ -8,7 +8,7 @@
 import { STEP_QUESTIONS_MAX } from '@liveknowledge/api-schema';
 import { lucideGlyph } from '@liveknowledge/ui';
 import { lucideCircleCheck } from '@liveworkspace/icons/lucide';
-import { Spinner } from '@/components/palette/template-picker-icons';
+import { Spinner } from '@liveworkspace/document-editor/components/palette/template-picker-icons';
 import { DraftScene, WriteScene } from './NoQuestionsArt';
 
 const FullIcon = lucideGlyph(lucideCircleCheck, 16);

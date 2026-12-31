@@ -13,9 +13,9 @@ import {
   GithubIcon,
   ScaleIcon,
   SearchGlyph,
-} from '@/components/chrome/tab-bar-icons';
+} from '@liveworkspace/workbench/components/chrome/tab-bar-icons';
 import { REPO_URL, Glyph } from '@livedocuments/ui';
-import type { ExplorerMenuActions } from './Explorer.types';
+import type { ExplorerMenuActions } from '@liveworkspace/document-editor/components/panels/Explorer.types';
 
 // The Explorer panel header's ⋯ menu (docs/specs/013-workspace/folders.md): the document-level verbs that
 // used to be split between a "+ New" chip here and the editor's bottom bar.

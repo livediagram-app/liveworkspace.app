@@ -3,7 +3,7 @@
 import type { ViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
 import { useEffect, useRef, type RefObject } from 'react';
 import { clamp } from '@livedocuments/document';
-import { ZOOM_MIN, ZOOM_MAX } from '@/lib/canvas';
+import { ZOOM_MIN, ZOOM_MAX } from '@liveworkspace/document-editor/lib/canvas';
 import { WHEEL_SETTLE_MS, beginCanvasGesture } from '@liveworkspace/workbench/lib/canvas-gesture';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { smoothZoomFor, wheelZoom } from '@liveworkspace/workbench/lib/smooth-zoom';

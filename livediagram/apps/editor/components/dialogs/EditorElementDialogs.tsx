@@ -27,7 +27,7 @@ import { canEditSankey } from '@/lib/sankey-edit';
 import { canEditSequence } from '@/lib/sequence-edit';
 import { getTheme, themeChartPalette } from '@/lib/themes';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
-import { useCloseVanishedDialogs } from '@/components/dialogs/useCloseVanishedDialogs';
+import { useCloseVanishedDialogs } from '@liveworkspace/workbench/components/dialogs/useCloseVanishedDialogs';
 import { LiveStatusDialogHost } from '@/components/dialogs/LiveStatusDialogHost';
 import { canBindLiveStatus } from '@/lib/live-status-input';
 import { useAppearance } from '@/hooks/ui/useAppearance';

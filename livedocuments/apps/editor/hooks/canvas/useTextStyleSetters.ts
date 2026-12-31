@@ -7,8 +7,8 @@ import {
   type TextSize,
 } from '@livedocuments/document';
 import { track } from '@/lib/telemetry';
-import { applyTextSizeToEl } from '@/lib/style-presets';
-import { hugsText, hugTextSize } from '@/lib/text-hug';
+import { applyTextSizeToEl } from '@liveworkspace/document-editor/lib/style-presets';
+import { hugsText, hugTextSize } from '@liveworkspace/document-editor/lib/text-hug';
 import { measureDrawnText } from '@/components/canvas/text-hug-measure';
 
 type TextStyleSetterDeps = {

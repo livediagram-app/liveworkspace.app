@@ -10,9 +10,12 @@ import {
   type LaidOutPage,
   type Layer,
 } from '@liveknowledge/document';
-import { pointerToCanvas } from '@/lib/canvas';
+import { pointerToCanvas } from '@liveworkspace/document-editor/lib/canvas';
 import { paletteDragSnapAt } from '@/lib/palette-drag-snap';
-import { setPaletteDragSnap, usePaletteDragPreview } from '@/lib/palette-drag-preview';
+import {
+  setPaletteDragSnap,
+  usePaletteDragPreview,
+} from '@liveworkspace/document-editor/lib/palette-drag-preview';
 
 // Alignment guides DURING a palette drag (docs/specs/010-palette/palette-drag-ghost.md) — the single owner of the
 // in-flight snap. It tracks the dragover cursor, converts it to canvas coords

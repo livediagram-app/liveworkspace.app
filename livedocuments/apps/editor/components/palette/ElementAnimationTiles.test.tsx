@@ -11,7 +11,7 @@ import {
   type ShapeElement,
 } from '@livedocuments/document';
 import { ConceptAnimTiles } from './ElementAnimationTiles';
-import type { ElementStyleOps } from '@/lib/element-style-ops';
+import type { ElementStyleOps } from '@liveworkspace/document-editor/lib/element-style-ops';
 
 afterEach(cleanup);
 

@@ -7,7 +7,7 @@ import {
   localPreview,
   resetDragPreviewForTests,
   subscribeDragPreview,
-} from '@/lib/drag-preview';
+} from '@liveworkspace/document-editor/lib/drag-preview';
 import { useEditorDrag } from './useEditorDrag';
 import type { EditorDragDeps } from './useEditorDrag.types';
 

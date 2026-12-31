@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { workbench } from '@liveworkspace/workbench/bindings';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -19,24 +20,22 @@ import {
 import { ImageElementView } from './ImageElementView';
 import {
   IMAGE_BROKEN_TONE,
-  IMAGE_PLACEHOLDER_TONE,
   PLACEHOLDER_BORDER_CONTRAST,
   PLACEHOLDER_INK_CONTRAST,
   PLACEHOLDER_LABEL_MAX_PX,
   PLACEHOLDER_LABEL_MIN_PX,
   imageEmptyLayout,
   imagePlaceholderMetrics,
-  imagePlaceholderTone,
   placeholderThemeInk,
-} from './image-placeholder-look';
+} from '@liveworkspace/workbench/components/canvas/image-placeholder-look';
+import { IMAGE_PLACEHOLDER_TONE, imagePlaceholderTone } from './image-placeholder-tone';
 
 // The image placeholder (docs/specs/009-elements/images.md "Placeholder rendering") is inked for
 // the paper it sits on, never the app's chrome, and its hint grows with the box.
 
 const blob = vi.hoisted(() => ({ state: { status: 'idle' } }));
 vi.mock('@/hooks/persistence/useImageBlobUrl', () => ({ useImageBlobUrl: () => blob.state }));
-const track = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/telemetry', () => ({ track }));
+const track = vi.spyOn(workbench, 'track');
 
 const image = (over: Partial<ImageElement> = {}): ImageElement => ({
   id: 'img',

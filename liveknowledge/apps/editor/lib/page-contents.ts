@@ -2,7 +2,7 @@
 // each says about itself, and where a dropped page lands. Pure: pages in, rows out. Which page is in
 // view reads the same in every editor with pages, so it is shared
 // (@liveworkspace/workbench/lib/page-contents) and re-exported here for the editor's own callers.
-import { articleOwnTitle } from './article-page-name';
+import { articleOwnTitle } from '@liveworkspace/document-editor/lib/article-page-name';
 import {
   articleTitleOf,
   pageHasOrientation,

@@ -29,11 +29,18 @@ import {
   type ShapeElement,
 } from '@liveknowledge/document';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
-import { MapDrawing } from '@/components/canvas/MapDrawing';
+import { MapDrawing } from '@liveworkspace/document-editor/components/canvas/MapDrawing';
 import { useMapGeometry } from '@/lib/map-geometry-loader';
-import { cleanMapPatch, type MapPatch } from '@/hooks/canvas/useMapSetters';
-import { MapSearchField, matchCountries, matchPlaces } from '@/components/dialogs/MapSearchField';
-import { MapPinRows } from '@/components/dialogs/MapPinRows';
+import {
+  cleanMapPatch,
+  type MapPatch,
+} from '@liveworkspace/document-editor/hooks/canvas/useMapSetters';
+import {
+  MapSearchField,
+  matchCountries,
+  matchPlaces,
+} from '@liveworkspace/document-editor/components/dialogs/MapSearchField';
+import { MapPinRows } from '@liveworkspace/document-editor/components/dialogs/MapPinRows';
 import { useCoarsePointer } from '@liveworkspace/workbench/hooks/ui/useCoarsePointer';
 
 type Mode = 'countries' | 'pins';

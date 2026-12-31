@@ -4,7 +4,10 @@ import { act, cleanup, render } from '@testing-library/react';
 import { CHANGESET_REVEAL_MS } from '@liveknowledge/api-schema';
 import type { Element } from '@liveknowledge/document';
 import { createRevealStore } from '@liveworkspace/workbench/lib/changeset-reveals';
-import { ChangesetRevealContext, ChangesetRevealOverlay } from './ChangesetRevealOverlay';
+import {
+  ChangesetRevealContext,
+  ChangesetRevealOverlay,
+} from '@liveworkspace/document-editor/components/canvas/ChangesetRevealOverlay';
 
 const box = (id: string, x: number): Element => ({
   id,

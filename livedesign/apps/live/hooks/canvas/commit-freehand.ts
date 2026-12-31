@@ -23,8 +23,8 @@ import { NEW_ARROW_THEME_STROKE_FALLBACK } from '@/lib/draw-commit';
 import { deriveNewBoxedColours, getTheme } from '@/lib/themes';
 import { titleCaseType, track } from '@/lib/telemetry';
 import type { PendingDraw } from '@/lib/draw-mode';
-import { simplifyPenStroke } from '@/lib/pen-smoothing';
-import { RECOGNITION_THRESHOLD } from '@/lib/recognition-preview';
+import { simplifyPenStroke } from '@liveworkspace/workbench/lib/pen-smoothing';
+import { RECOGNITION_THRESHOLD } from '@liveworkspace/workbench/lib/recognition-preview';
 
 // WHAT A PEN STROKE BECOMES (docs/specs/008-canvas/two-pens.md's two pens, and the markers).
 //

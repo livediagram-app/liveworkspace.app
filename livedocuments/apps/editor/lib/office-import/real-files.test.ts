@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { readDocx, type DocxBlock } from './docx';
+import { readDocx, type DocxBlock } from '@liveworkspace/document-editor/lib/office-import/docx';
 import { openOfficePackage } from '@liveworkspace/office-files/package';
 import { readPptx, type SlideTextItem } from './pptx';
 import { buildDeckTab } from './build-deck';

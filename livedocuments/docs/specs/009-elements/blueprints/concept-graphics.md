@@ -13,9 +13,9 @@ Derived from [Concept graphics](../concept-graphics.md). Defaults in [DEFAULTS.m
 | `../packages/document-model/src/shape-variants.ts`                                                     | `pyramid` + `funnel` / `inverted` variants                                   |
 | `apps/editor/components/canvas/ConceptFace.tsx`                                                        | Canvas face: rows, in-place lines, the Cycle's centre label                  |
 | `apps/editor/app/canvas-motion.css`                                                                    | `lvd-concept-*` keyframes                                                    |
-| `apps/editor/components/palette/ConceptMenuSection.tsx`                                                | Variant tiles, a hub's Spokes; none for a kind with neither                  |
+| `../packages/workbench/src/components/palette/ConceptMenuSection.tsx`                                  | Variant tiles, a hub's Spokes; none for a kind with neither                  |
 | `apps/editor/components/palette/context-menu-web-editors.tsx`                                          | The Rows editor (label + note); none for chevrons                            |
-| `apps/editor/components/canvas/ConceptRowBar.tsx`                                                      | `ChevronStageControls` (hover zones, bars) and `ConceptRowBar`               |
+| `../packages/workbench/src/components/canvas/ConceptRowBar.tsx`                                        | `ChevronStageControls` (hover zones, bars) and `ConceptRowBar`               |
 | `../packages/workbench/src/hooks/ui/useGraceHover.ts`                                                  | The hovered stage, cleared `HOVER_GRACE_MS` after the pointer leaves         |
 | `../packages/workbench/src/lib/move-row.ts`                                                            | `moveRow`, shared by the Rows editor and the stage bar                       |
 | `apps/editor/components/palette/palette-categories.tsx`, `palette-tile-defs.tsx`, `palette-layouts.ts` | The Concepts category                                                        |
@@ -226,7 +226,7 @@ In-place edits commit on blur (INP); animations are compositor-only except Flow'
 | Writes, anims offered (I3), validation           | same                                                                                         |
 | Export draws rows, notes, arcs                   | same                                                                                         |
 | Face, in-place commit                            | `apps/editor/components/canvas/ConceptFace.test.tsx`                                         |
-| Menu section                                     | `apps/editor/components/palette/ConceptMenuSection.test.tsx`                                 |
+| Menu section                                     | `../packages/workbench/src/components/palette/ConceptMenuSection.test.tsx`                   |
 | Chevron stage bars (hover, phone, roles, writes) | `apps/editor/components/canvas/ConceptRowBar.test.tsx`                                       |
 | Timeline layout, export, rail migration          | `../packages/element-model/src/concept-timeline.test.ts`, `concept-timeline-element.test.ts` |
 | No Rows section for chevrons                     | `apps/editor/components/palette/context-menu-web-editors.test.tsx`                           |

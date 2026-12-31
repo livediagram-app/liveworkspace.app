@@ -30,7 +30,11 @@ import {
 } from '@livedocuments/document';
 import { fontFaceName } from '@liveworkspace/office-files/ooxml-colour';
 import type { PageDrawer } from './pptx-build';
-import type { DocxBlock, DocxDocument, DocxLook } from './docx-types';
+import type {
+  DocxBlock,
+  DocxDocument,
+  DocxLook,
+} from '@liveworkspace/document-editor/lib/office-export/docx-types';
 import {
   throwIfCancelled,
   yieldToBrowser,

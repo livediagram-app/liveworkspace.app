@@ -6,7 +6,7 @@ import {
   getPaletteDragSnap,
   setPaletteDragPreview,
   setPaletteDragSnap,
-} from '@/lib/palette-drag-preview';
+} from '@liveworkspace/document-editor/lib/palette-drag-preview';
 import { usePaletteDragGuides } from './usePaletteDragGuides';
 
 // A row of three 200x200 notes with 72 gaps: 0..200, 272..472, 544..744.

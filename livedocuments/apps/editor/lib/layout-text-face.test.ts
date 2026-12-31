@@ -5,7 +5,9 @@ import { labelCssFont, labelWeight, textLinesAt } from '@livedocuments/document'
 const measured = vi.hoisted(() => ({
   fn: undefined as undefined | ((t: string, f: string) => number),
 }));
-vi.mock('@/lib/article/canvas-text-measure', () => ({ canvasTextMeasure: () => measured.fn }));
+vi.mock('@liveworkspace/document-editor/lib/article/canvas-text-measure', () => ({
+  canvasTextMeasure: () => measured.fn,
+}));
 
 import { layoutTextFace } from './layout-text-face';
 

@@ -9,7 +9,7 @@ import {
   renderUnits,
   scrambleGlyph,
   unitCount,
-} from './animated-words';
+} from '@liveworkspace/document-editor/components/canvas/animated-words';
 import { textAnimationView } from './useTextAnimation';
 import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 

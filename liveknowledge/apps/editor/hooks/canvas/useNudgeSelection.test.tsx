@@ -2,7 +2,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Element, Tab } from '@liveknowledge/document';
-import { useNudgeSelection } from './useNudgeSelection';
+import { useNudgeSelection } from '@liveworkspace/document-editor/hooks/canvas/useNudgeSelection';
 import { useDocumentHistory } from './useDocumentHistory';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));

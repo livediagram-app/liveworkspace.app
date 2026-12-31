@@ -23,13 +23,13 @@ import {
   type WebRows,
 } from '@livedocuments/document';
 import { MenuDialogSection } from '@liveworkspace/workbench/components/primitives/MenuDialogSection';
-import { conceptTitle } from '@/components/palette/ConceptMenuSection';
+import { conceptTitle } from '@liveworkspace/workbench/components/palette/ConceptMenuSection';
 import { DataMenuGlyph } from '@liveworkspace/workbench/components/palette/context-menu-data-parts';
 import { useFollowingDraft } from '@liveworkspace/workbench/hooks/ui/useFollowingDraft';
 import { useRowMotion } from '@liveworkspace/workbench/hooks/ui/useRowMotion';
 import { moveRow } from '@liveworkspace/workbench/lib/move-row';
 import { MenuToggleRow } from '@/components/palette/context-menu-input-rows';
-import type { ElementStyleOps } from '@/lib/element-style-ops';
+import type { ElementStyleOps } from '@liveworkspace/document-editor/lib/element-style-ops';
 
 // The web components' row editors (docs/specs/009-elements/web-components-and-no-groups.md), in the Tools flyout beside the
 // checklist's and the entity's: a stat row's cards, a process's steps and a

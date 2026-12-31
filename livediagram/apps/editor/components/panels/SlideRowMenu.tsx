@@ -31,7 +31,7 @@ import {
   MenuToolbar,
   MenuToolButton,
 } from '@liveworkspace/workbench/components/primitives/MenuTiles';
-import { EyeIcon, EyeOffIcon } from '@/components/panels/layers-panel-icons';
+import { EyeIcon, EyeOffIcon } from '@liveworkspace/workbench/components/panels/layers-panel-icons';
 import { NoteMenuIcon } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 
 // Add / remove the current selection to a slide.
