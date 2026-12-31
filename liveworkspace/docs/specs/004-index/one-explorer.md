@@ -2954,6 +2954,12 @@ walks the index, asks each item's app for an export of its content, and keeps Dr
   the list's skeleton rows stand in if it is still on its way. On Home it comes with the sections once the page is
   idle, so moving to a list draws it in the move's own commit. A list whose code cannot load throws to the page's
   error card. `panes-lazy-load.test.ts` and the site's `first-load-lazy.test.ts` keep them out of the first load.
+- **A space's page loads apart from Home too (Work Tracker 2078).** The page around a space's tabs
+  (`space-tabs/SpacePage.tsx`, with the team page's states in `TeamPane.tsx`) is a chunk of its own (`lazy-panes.ts`
+  `SpacePage`), fetched as a list's code is: as the page starts where a visit lands anywhere but Home
+  (`preloadExplorerView`), else once the page is idle. If it is still on its way, a block of its head's height over
+  skeleton rows stands in; if it cannot load, the page's error card says so. The words for a refused team change
+  (`data/team-errors.ts`) load with the dialogs and pages that say them.
 - **Opening an item, ahead.** A pointer resting on an item's link for 80 ms (`INTENT_DELAY_MS`), or focus reaching
   one (a tile, a card, a row, a search result: any item link in the page), counts as intent, and the Explorer asks its
   host to fetch what that open will need (`prefetchItem`, `packages/explorer/src/explorer/intent-prefetch.ts`). It is

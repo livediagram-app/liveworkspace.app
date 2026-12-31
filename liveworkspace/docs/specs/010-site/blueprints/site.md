@@ -412,6 +412,18 @@ the source maps of production builds, about 17 KiB of modules left the first loa
 bytes (372.0 KiB) in 25 scripts, 18.0 KiB under the budget; `/` is unchanged at 216.8 KiB. The budget stays at 390
 KiB. `app/first-load-lazy.test.ts` and `packages/explorer/src/explorer/panes-lazy-load.test.ts` keep both out.
 
+**A space's page and the team error words leave `/explorer`'s first load (2026-12-31, Work Tracker 2078).** Everyone's
+own space becoming an ordinary space took `/explorer` from 388.2 KiB in 24 scripts to 392.2 KiB in 26, over its budget:
+about 5.6 KB of modules before compression (the biggest: the own-space store, `TeamPane.tsx`'s states for it, the
+addresses and the token's spaces), and two more scripts from how the bundler then cut the shared chunks. Home draws no
+space's page, so `SpacePage` is now a `lazyPanel` (`packages/explorer/src/explorer/lazy-panes.ts`), and `TeamPane.tsx`,
+`teams/team-details.ts` and `teams/rules.ts` load with it. `preloadExplorerView` fetches it beside the list's code where
+a visit lands on any other view, and the idle preload does on Home. The account client (`data/teams.ts`) used one
+constant of `data/team-errors.ts`, which brought every refusal's words with it: the constant is now
+`data/team-unconfirmed.ts`. Measured with the site's own export: 386.7 KiB in 25 scripts, 3.3 KiB under; `/` is
+unchanged at 212.4 KiB. `app/first-load-lazy.test.ts` and `panes-lazy-load.test.ts` keep both out. The budget stays at
+390 KiB.
+
 **Closing a toast stays inside the budget (2026-11-20, #2058).** Closing a toast now dismisses it (it fades in place
 and leaves the notification list) and a popover risen from the bottom chrome is a toast floor. The toast provider,
 stack and floor hook are in `/explorer`'s first load, and the first cut added 135 bytes gzipped (389,052 to 389,187,
