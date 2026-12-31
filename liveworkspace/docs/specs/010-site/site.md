@@ -447,10 +447,10 @@ to the Terms of Use and Privacy Policy." ([sign-in.md](../003-accounts/sign-in.m
 
 The privacy policy's Cookies and local storage section names the cookie choice and carries the same **Cookie
 settings** button as the footer (Work Tracker 1946). Its **Offline files** part (owner, 2026-12-28) says, in plain
-words, what an app sends for an item kept Offline: its id, title, last change, app and kind, never its content
+words, what an app sends for an item kept Offline: its id, title, last change, app and kind, and whether it is archived, never its content
 (one-explorer.md "Offline on liveworkspace.app"); why (so the Explorer on liveworkspace.app, another site, can list
 it); where it is kept (Cloudflare, with the index, under the person's guest or account id and their browser); that
-it expires 45 days after the last visit to that app; and that deleting, syncing or archiving the item removes it.
+it expires 45 days after the last visit to that app; and that deleting or syncing the item removes it.
 
 ### Security reporting (`/.well-known/security.txt`)
 
@@ -923,8 +923,7 @@ built once here and shown only here: an app's `/explorer/…` redirects here
   a pointer to each item it keeps Offline (id, title and last change, never content, kept 45 days from the last
   send), and the Explorer here lists them (`GET /offline-pointers`) as Offline: the Space with its count, a flat
   `/explorer/offline`, and Home's Continue and Recent, each opening in its app. One from another of the person's
-  browsers shows as **Offline on another browser** and can't be opened. Sync, Delete, Move and Archive go to the
-  app's `/offline-action` page and come straight back (one-explorer.md "Offline on liveworkspace.app"). An app's
+  browsers shows as **Offline on another browser** and can't be opened. The archived ones show in Offline's Archive tab and in Archived. Sync, Delete, Move, Archive and Bring Back go to the app's `/offline-action` page and come straight back (one-explorer.md "Offline on liveworkspace.app"). An app's
   `/explorer/*` redirects here; the app's editor panel lists its own Offline items itself.
 - **Addresses handed over.** `?settings=<category>` (every notification email's unsubscribe link, the old
   `/account/settings` and `/account/tokens`, a Search result) opens the Settings panel here, in place, once the

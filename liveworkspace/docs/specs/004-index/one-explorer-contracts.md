@@ -1169,9 +1169,7 @@ signed before an alias was recorded lacks it until its next renewal, ten minutes
 An archived item is never granted: `POST /items/:id/grant` answers anyone in its space `409 archived` (everyone else
 `404`, as for any item they don't reach), and the held grants remember it as the refusal (`refusal(id) === 'archived'`).
 Every editor reads that refusal where it would show its not-found card and shows the archived card instead: the
-item is archived and can't be opened or edited, with **Change Folder** (to
-`/explorer/archived?move=<id>`, which opens the Explorer's Change Folder on it; `/explorer/offline?move=<id>` on the app's own address for one archived in
-this browser alone) and **Open Explorer**. An app's
+item is archived and can't be opened or edited, with **Bring Back** for someone who may, who can for anyone else, and **Open Explorer** ([one-explorer.md "The editor's archived card"](one-explorer.md#the-editors-archived-card)). It asks `GET /items/:id` who the person is to the file. An app's
 API, MCP and CLI that ask a grant for a person or token (`requestGrant`) answer `409 archived` with a sentence
 saying it is archived and how to move it out.
 
@@ -1958,7 +1956,7 @@ folderId? }`; `ThisBrowserFolder` is `{ id, name, parentId, createdAt, updatedAt
 - **`liveworkspace:this-browser-sync-place:<app>`**: `{ [itemId]: { folderId, at } }`, where a page's handed-over
   Sync should land in the account (an account folder id), kept at most a day and dropped once used.
 - **`liveworkspace:offline-pointers:<app>`**: `{ who, sig, at }`, what this browser last sent the index for the app
-  (below): `who` is `<owner>:<browser>`, `sig` a digest of the list sent, `at` when. Unchanged within a day, nothing
+  (below): `who` is `<owner>:<browser>`, `sig` a digest of the lists sent (of `items` alone while nothing is archived, as before `archived` was sent, so an unchanged list isn't sent again for it), `at` when. Unchanged within a day, nothing
   is sent.
 
 ## Offline pointers
@@ -1971,20 +1969,18 @@ never content. Kept in the index Worker's KV namespace `OFFLINE_POINTERS`, not i
 - **The person and the browser are the token's.** Guest token: owner and browser are the guest id. Access token or
   liveworkspace.app's workspace token: owner the account, browser its accounts session (`sid`). An app's server
   acting for someone, the Drive mirror and the export have no browser. The body never names either.
-- **`PUT /offline-pointers/<app>`** `{ items: [{ id, title, updatedAt }] }`: replaces this browser's entry for the app
-  whole, at `<owner>:<browser>:<app>`, as `{ v: 1, items: [{ id, app, title, kind, updatedAt }] }` with KV metadata
+- **`PUT /offline-pointers/<app>`** `{ items: [{ id, title, updatedAt }], archived?: [the same] }`: `items` are the live ones, `archived` those in Offline's Archive (left out when there are none). It replaces this browser's entry for the app
+  whole, at `<owner>:<browser>:<app>`, as `{ v: 1, items: [{ id, app, title, kind, updatedAt }], archived?: [the same] }` with KV metadata
   `{ at }` (the write's time), for `OFFLINE_POINTERS_TTL_SECONDS` (45 days) from now: every write starts it again.
-  `items: []` deletes the entry. `204`. Refused: an unknown app (`404`); no browser (`403 forbidden`); more than
-  `OFFLINE_POINTERS_MAX` (50) items, an id that isn't text of 1 to 200 characters, a title that isn't text, or an
+  Both lists empty deletes the entry. `204`. Refused: an unknown app (`404`); no browser (`403 forbidden`); more than `OFFLINE_POINTERS_MAX` (50) items or `OFFLINE_POINTERS_ARCHIVED_MAX` (50) archived, an `archived` that isn't a list, an id that isn't text of 1 to 200 characters, a title that isn't text, or an
   `updatedAt` that isn't a finite number (`400 invalid_body`); over `OFFLINE_POINTER_LIMITER`, 30 a minute per owner
-  (`429 rate_limited`, `Retry-After: 60`). Titles are cut to `OFFLINE_POINTER_TITLE_MAX` (200). A repeated id keeps
-  its first.
-- **`GET /offline-pointers`** → `{ items: [{ id, app, title, kind, updatedAt, here }] }`: every entry the owner has,
-  newest change first. This browser's six (one per app) are read by key, so a write just made shows; the owner's
+  (`429 rate_limited`, `Retry-After: 60`). Titles are cut to `OFFLINE_POINTER_TITLE_MAX` (200). A repeated id keeps its first, a live one before an archived one.
+- **`GET /offline-pointers`** → `{ items: [{ id, app, title, kind, updatedAt, here }], archived: [the same] }`: every entry the owner has, each list newest change first. This browser's six (one per app) are read by key, so a write just made shows; the owner's
   other entries are listed by prefix (`<owner>:`), the newest 30 by their metadata. `here` is true for this browser's.
-  An id in this browser's entries hides the same id in another's. A guest has one browser, so only its own are read.
+  An id in this browser's entries, live or archived, hides the same id in another's, live or archived. A guest has one browser, so only its own are read.
   Refused: no browser (`403 forbidden`).
-- **Without the binding** (a self-hosted index with no KV namespace) `GET` answers `{ items: [] }` and `PUT` `204`,
+- **Archived ones are a list of their own, not a mark on an item**, so that nothing older takes one for a live file: an index that doesn't know `archived` reads `items` alone and keeps no trace of the rest, a site that doesn't reads `items` alone, and an entry read by an older index lists its live ones. An app that doesn't know it sends `items` alone. A newer app on an older index sends its archived ones again on its next change or its daily send.
+- **Without the binding** (a self-hosted index with no KV namespace) `GET` answers `{ items: [], archived: [] }` and `PUT` `204`,
   writing nothing: the Explorer on liveworkspace.app lists no Offline items.
 
 ## What goes away in each app, as it moves

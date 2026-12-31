@@ -307,8 +307,8 @@ A space kept Offline can be moved to Archived from the Explorer's menu, like an 
 browser: the mark (`archivedAt`) lives only in Offline's shared list (`@liveworkspace/explorer/this-browser`),
 and every rewrite of the list carries the marks it held. Before the editor opens a space it reads the mark once
 (`isThisBrowserArchived`), and an archived one shows the **Space Archived** card in place of the space
-([Archived](../007-editor/new-document-route.md#archived)), whether or not the early open would have taken it. Change Folder moves it out,
-back into Offline's list.
+([Archived](../007-editor/new-document-route.md#archived)), whether or not the early open would have taken it. **Bring Back** on
+the card, or in Offline's Archive on liveworkspace.app, puts it back in Offline's Files.
 
 ## "Offline" badge + Explorer
 

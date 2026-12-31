@@ -1746,12 +1746,11 @@ every app's Explorer and on liveworkspace.app.
 - **What it shows.** Drawn as the Trash is: the **band** (`ShelfIntro`: the archive box in an amber tile, "Out of the way,
   kept safe", what is kept here and who can bring one back, and how many), then one card under the space's header with its
   disc, name and count. In List each row is the file's picture, the app's mark, its name, "Archived 3 Oct", **Bring Back**, and
-  its ⋯ menu; in Card, file cards whose menu holds Bring Back. There is no time limit, so no meter. In someone's own My
+  its ⋯ menu; in Card, file cards with **Bring Back** on the card, where a Trash card has Restore, for whoever may bring it back (`canBringBackItem`), on desktop and phone. The tab has a **Help** button, as the Trash's has, opening the article on Archived. There is no time limit, so no meter. In someone's own My
   Work a file only they can see there says **Only you can see it**, on its row and on its card, its tooltip why ("A file only its maker sees there" in
   the contracts).
 - **Archived, in the sidebar** (under More, after Recent, `ArchiveIcon`) is **everything archived that the person can
-  reach**, every space's at once, newest change first, each named by its space ("Design · Archive", which opens that
-  Archive), with what this browser archived in a group of its own. Its address is `/explorer/archived`, as it always was, so
+  reach**, every space's at once, newest change first, each named by its space ("Design · Archive", which opens that Archive; a long name is cut, never the word "Archive"), its card with Bring Back as in its space's Archive, with what is archived Offline in a group of its own. Its address is `/explorer/archived`, as it always was, so
   old links, an editor's card (`?move=<id>`) and a Search result (`?open=<id>`) land as before. It has no menu, can't be renamed or
   deleted, and takes no drops. It takes no lens: typing opens Search. Empty, it says **Nothing Archived**.
 - **Moving one there.** **Move to Archived** (the archive-box icon) in an item's ⋯ and right-click menus, beside
@@ -1789,16 +1788,11 @@ every app's Explorer and on liveworkspace.app.
   **Archived** badge (`ArchivedBadge`, slate, the archive-box icon) beside the title, so it reads as archived. A
   Search panel result says Archived as its hint and goes to `/explorer/archived?open=<id>`, which opens its dialog.
 - **Opening one.** It can't be opened: a click, Enter or Open on an archived card doesn't navigate. It opens a
-  dialog, "“<title>” is archived", saying archived documents can't be opened or edited, with **Cancel** and **Bring
-  Back** (one kept Offline has **Change Folder** in its place). Its menu offers **Open** (the
+  dialog, "“<title>” is archived", saying archived documents can't be opened or edited, with **Cancel** and **Bring Back**. Its menu offers **Open** (the
   same dialog), **Bring Back**, **Rename**, **Change Folder**, and **Delete <Kind>** (to its space's Trash, from where a restore puts it back
   in the Archive); never Duplicate, Share, Hide from Recent, History, an app's own verbs or Move
-  to Archived. An editor address reached directly shows the editor's archived card (the contract's "Grants") with
-  Change Folder, which comes back here as `/explorer/archived?move=<id>` and opens Change Folder on it. For one archived in this browser
-  alone it goes to the app's action page (`/offline-action?do=move&id=<id>`, [Offline on
-  liveworkspace.app](#offline-on-liveworkspaceapp)), which picks among the app's Offline folders, moves it out of
-  Archived there, and goes on to liveworkspace.app's Offline.
-- **Bringing one back.** **Bring Back** puts it at the top of its own space's Files, open again, and says so. Change
+  to Archived. An editor address reached directly shows [the editor's archived card](#the-editors-archived-card). `/explorer/archived?move=<id>`, which that card once linked, still opens Change Folder on it.
+- **Bringing one back.** **Bring Back** puts it at the top of its own space's Files, open again, and says so. One kept Offline goes to Offline's Files, out of any local folder it was in. Change
   Folder, or a drag onto My Work, a folder or a team in the sidebar, puts it there instead, by the rules any move follows. A drag onto the Trash deletes it as any document.
 - **Offline.** A document kept only in this browser archives in this browser alone: its record in Offline's
   list (`liveworkspace:this-browser:<app>`) takes `archivedAt` (`setThisBrowserArchived`) and nothing is
@@ -1806,14 +1800,10 @@ every app's Explorer and on liveworkspace.app.
   Home (**Move to Archived**), on the page and in the panel. Every write of the list keeps the marks it held, since the app republishes its records without them.
   It leaves Offline's view, Home's Recent and Offline's Trash, and shows in Offline's Archive tab and in Archived with the
   **Offline** pill and its local picture (`LocalPreview`). The Explorer's open shows the archived dialog, and the
-  app's editor reads the mark (`isThisBrowserArchived`) and shows its archived card instead of opening it. Change
-  Folder from Archived offers **Offline** (the mark cleared) and, signed in, the account's places, through Sync
-  as an offline drop does (`sync-local`). **Rename** (a pencil button on its row) edits the name in place: the
+  app's editor reads the mark (`isThisBrowserArchived`) and shows its archived card instead of opening it. **Bring Back** is a button on its row (`bringBackThisBrowserItem`: the mark and its local folder cleared in one write). Change Folder from Archived offers **Offline** (the mark cleared) and, signed in, the account's places, through Sync as an offline drop does (`sync-local`). **Rename** (a pencil button on its row) edits the name in place: the
   Explorer writes the record's `name` and `savedAt` into the app's offline store (`renameThisBrowserRecord`, as the
   editor's own rename writes them; the page shares the app's origin), then its row in the list, the mark kept. Where
-  it can't reach the store, a toast says it couldn't rename. Delete deletes it for good, as any Offline item. On
-  liveworkspace.app, which can't read an app's store, Archived lists the account's documents alone, as Offline
-  there is a link into the app.
+  it can't reach the store, a toast says it couldn't rename. Delete deletes it for good, as any Offline item. On liveworkspace.app, which can't read an app's store, Offline's Archive tab and Archived list the archived ones from the pointers each app sends ([Offline on liveworkspace.app](#offline-on-liveworkspaceapp)): Bring Back, Change Folder and Delete go to the app's action page, and Rename isn't offered.
 - **Move Folder** offers what Change Folder does: "Choose a Space" (My Work and every space the person can add to, New
   Team), then the folders of the one chosen, and New Folder. The folder itself and what is under it are never offered,
   and neither is Archived. It opens on the space the folder is in. A person in no team is shown My Work alone, headed by
@@ -1843,6 +1833,24 @@ every app's Explorer and on liveworkspace.app.
   list, and closed") as a space of its own that holds no folders: choosing it and Move Here archives the document.
   It is offered only where Move to Archived would be. For an archived document Archived is where it is now, so the
   dialog opens on the spaces with Archived chosen, and any other place moves it out.
+
+##### The editor's archived card
+
+An archived file's own address, in its app, opens no editor. It shows one card, the same in every app (`ArchivedCard`,
+`@liveworkspace/workbench`, drawn by `NotFound`'s `archived`), headed "<Kind> Archived" with the archive box and no 404:
+
+- **For someone who may bring it back** (`canBringBackItem` of the item the index answers them): "This <kind> is in its
+  space's Archive, so it can't be opened or edited. Bring it back to its space's Files to work on it again.", with
+  **Bring Back** beside Open Explorer. It brings the file back there and then (`PATCH {folderId: null}`, as the
+  Explorer's does) and loads the address again, which opens it.
+- **For anyone else in the space**, or when the index can't be asked: the same first sentence, then "Anyone in its space
+  who can edit it can bring it back.", with Open Explorer alone. While the index is being asked only the first sentence shows.
+- **One archived in this browser alone**: "This <kind> is in Offline's Archive in this browser, so it can't be opened or
+  edited. Bring it back to Offline to work on it again.", with Bring Back, which clears the mark here
+  (`bringBackThisBrowserItem`) and loads the address again.
+- **Bring Back that fails** says "Couldn't bring it back. Try again." on the card, and the button stays.
+- **Inside someone else's page** (an embed, a workbench frame) nothing can be brought back: the card says who can
+  ("Open it in its own tab to bring it back." for one kept in this browser), with the frame's way back where it has one.
 
 #### Favourites removed
 
@@ -1882,22 +1890,20 @@ Offline, never content, and the Explorer on liveworkspace.app lists them (owner,
 themselves was ruled out ("guests and bots will create tons of server copies we don't need"), and carrying the list in
 the address's fragment (Work Tracker 2018) was fragile and is gone.
 
-- **What is sent.** Per browser per app, one entry: that app's live Offline items in this browser (out of its Trash
-  and Archived) whose first change has been saved, newest change first, at most 50 (`OFFLINE_POINTERS_MAX`), each
+- **What is sent.** Per browser per app, one entry: that app's live Offline items in this browser whose first change has been saved, and apart from them its archived ones (touched or not: archiving one is a choice), each list newest change first and at most 50 of its own (`OFFLINE_POINTERS_MAX`, `OFFLINE_POINTERS_ARCHIVED_MAX`), so an archived item never takes a live one's place. Nothing in its Trash is sent. Each is
   only its id, title (cut to 200 characters) and last change; the index adds the app and its kind
-  (`{ id, app, title, kind, updatedAt }`). Never content, folders, pictures or archive marks.
+  (`{ id, app, title, kind, updatedAt }`). That it is archived is said only by the list it is in. Never content, folders, pictures or when it was archived.
 - **When.** The app writes the whole entry from its actual Offline list, never a change on its own
   (`OfflinePointerBoot` in `@liveworkspace/workbench`, mounted once in each editor's root layout):
   - when an item gets its first change after it was made (`updatedAt` past `createdAt`): an untouched new item is
     left out, so a visit that makes nothing, or a bot that opens `/new`, writes nothing;
-  - when one is renamed, or leaves the list (deleted, synced, archived or trashed);
+  - when one is renamed, archived or brought back, or leaves the list (deleted, synced or trashed);
   - at most once a day on any visit to the app (`OFFLINE_POINTERS_REFRESH_MS`), so an entry that expired heals at the
     next visit.
 
   A change is sent about two seconds after the list settles (`OFFLINE_POINTERS_DEBOUNCE_MS`), once per change, never
   at render. The page remembers what it last sent in this browser (`liveworkspace:offline-pointers:<app>`: who and
-  which browser, a digest of the list, and when), so an unchanged list within the day sends nothing. An empty list
-  deletes the entry; nothing is sent while nothing was ever sent from this browser for that person.
+  which browser, a digest of the list, and when), so an unchanged list within the day sends nothing. Two empty lists delete the entry; nothing is sent while nothing was ever sent from this browser for that person.
 
 - **Where it is kept.** The index Worker's KV namespace (`OFFLINE_POINTERS`), under `<owner>:<browser>:<app>`,
   for 45 days from its last write (`expirationTtl`, `OFFLINE_POINTERS_TTL_SECONDS`, the same 45 days as a guest token,
@@ -1920,35 +1926,36 @@ the address's fragment (Work Tracker 2018) was fragile and is gone.
   no first run), each with the grey Offline pill (`VISIBILITY_TONE.browser`; its name is always Offline), its own
   app's mark and kind. Each opens in its app, on the app's own address. An editor's open-item door
   (`/explorer?item=<id>`) naming one opens Offline with it marked, as on the app's address before.
+- **What is archived.** Offline has an **Archive** tab there while any browser's entry holds an archived item, and Archived in the sidebar lists them in its Offline group. They show nowhere else: not in Offline's Files or its count, Home, Recent, Continue or the lists Search reads. Offline keeps its row in the sidebar while it holds only archived items, with no count, so they are always one press away. A door naming one (`/explorer?item=<id>`) opens Offline's Archive.
+- **When the pointers can't be reached** (the first read failed: no connection, or the index down) the Explorer can't say Offline is empty, so it doesn't: Offline keeps its row, with no count, and its page and Archived each say "Couldn’t check what’s kept Offline", with **Try Again**, in place of "Nothing kept Offline" and "Nothing Archived". Home says nothing of it. A later read that fails keeps what was shown. A refusal (an older token, an index without the route) is no such failure: Offline lists nothing.
 - **Another browser's.** Entries another of the person's browsers sent (signed in: another session) are listed too,
   marked **Offline on another browser**, and can't be opened (their link, card and menu's Open are disabled and say
   why): what they point to is in that browser alone (owner, 2026-12-28). Only this browser's open. An id this browser
   sent hides the same id in another entry, so an item never shows twice. A guest has one browser, so a guest never
   sees another's.
-- **Sync, Delete, Move and Archive** (owner, 2026-12-28): liveworkspace.app can't write the app's storage, so each
+- **Sync, Delete, Move, Archive and Bring Back** (owner, 2026-12-28): liveworkspace.app can't write the app's storage, so each
   goes to a small action page on the app, by a top-level navigation:
-  `<app origin>/offline-action?do=sync|delete|move|archive&id=<id>&return=<the Explorer's address>`
+  `<app origin>/offline-action?do=sync|delete|move|archive|unarchive&id=<id>&return=<the Explorer's address>`
   (`offlineActionHref`, `@liveworkspace/explorer/offline-action`). It is no Explorer page: it says what it is doing
   ("Deleting…"), does the one thing on the app's storage, sends the app's entry again, and goes straight back to
   `return`. `return` must be one of liveworkspace.app's addresses as seen from that app's environment
   (`platformOrigins`: production's two hosts, staging's, the local site's) under `/explorer`, else the page goes back
-  to liveworkspace.app's Offline instead, so it is no open redirect; `do` must be one of the four, and `id` one this
+  to liveworkspace.app's Offline instead, so it is no open redirect; `do` must be one of the five, and `id` one this
   browser keeps, else it does nothing and says so with the way back. Delete keeps the Explorer's own confirmation
   (`thisBrowserDeleteCopy`) before it leaves, and Sync (signed in only) its own ("Sync X to Your Account?"). The
   action page runs without asking again only when the Explorer on liveworkspace.app sent the person there (the
   referrer's origin is one of those origins; liveworkspace.app sends it, `strict-origin-when-cross-origin`); reached
-  any other way it asks first, so a link alone never deletes, syncs or moves anything. **Move to Folder** picks among
+  any other way it asks first, so a link alone never deletes, syncs, moves or brings back anything. **Move to Folder** picks among
   the app's own Offline folders there (liveworkspace.app doesn't know them), then goes back. **Archive** marks it in
-  this browser (`setThisBrowserArchived`), and it leaves liveworkspace.app's lists. A failure says what failed, with
+  this browser (`setThisBrowserArchived`), and it moves to Offline's Archive on liveworkspace.app. **Bring Back** (`unarchive`) clears the mark and puts it at Offline's root (`bringBackThisBrowserItem`); one no longer archived is left as it is. A failure says what failed, with
   Back to the Explorer. Signed in, Sync's place is My Work's root.
 - **How the action page looks** (owner, 2026-12-29, Work Tracker 2054): one designed card on the app's page colour,
   the same in every app (`OfflineActionPage`), headed by the app's logo and an Offline pill. Under it sits a small
   inline drawing in the app's own colours of what the verb does to the item, drawn as a sheet carrying the app's
   mini-diagram motif (the empty states' style): **Delete** drops it into a bin whose lid tips open, **Sync** carries
-  it along a dotted arc from a browser window up into a cloud, **Move to Folder** lifts it into an open folder, and
-  **Move to Archived** lowers it into an archive box whose lid lifts. Every state is drawn and names the item (the
+  it along a dotted arc from a browser window up into a cloud, **Move to Folder** lifts it into an open folder, **Move to Archived** lowers it into an archive box whose lid lifts, and **Bring Back** lifts it out of the open box, whose lid closes after it. Every state is drawn and names the item (the
   file's name in a chip with the app's mark): **One moment** (the app's prism, floating) while the page reads the
-  address; **the question** (Delete, or Sync reached from elsewhere) shows the drawing at rest, before the act;
+  address; **the question** (Delete, Sync or Bring Back reached from elsewhere) shows the drawing at rest, before the act;
   **the folder pick** the folder drawing over a list of Offline and its folders, each with a folder glyph, the chosen
   row in the app's colour; **working** the drawing in motion with a thin running bar ("Deleting…"); **done** the end
   of the drawing with a green tick ("Deleted"), shown only for the moment the page takes to go back (no wait is

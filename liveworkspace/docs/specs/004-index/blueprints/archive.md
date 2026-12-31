@@ -7,21 +7,21 @@ the repository root.
 
 Scope, by file:
 
-| File                                                                                               | Role                                                                                                    |
-| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `liveworkspace/apps/index/src/archive.ts`                                                          | `POST /items/:id/archive`, `archiveStatements`, `isArchived`, `archivedRefusal`                         |
-| `liveworkspace/apps/index/src/auth.ts`                                                             | `archiveScopeOf`, `privateArchiveScope`, `archivesOf`, `withArchives`                                   |
-| `liveworkspace/apps/index/src/my-work.ts`                                                          | `isOwnersAlone`, `spaceIdOf`                                                                            |
-| `packages/api-schema/src/archive-rules.ts`                                                         | who may archive, see and bring back                                                                     |
-| `liveworkspace/apps/index/src/lists.ts`                                                            | `view=archived`; Search's and the Trash's own scopes                                                    |
-| `liveworkspace/apps/index/src/items/item-routes.ts`, `liveworkspace/apps/index/src/items/opens.ts` | the move out (`PATCH`), the refusals on grant and copy (`item-routes.ts`) and open (`opens.ts`)         |
-| `liveworkspace/apps/index/migrations/0015_archived.sql`                                            | `items.archived_at`                                                                                     |
-| `packages/index-client/src/client.ts`                                                              | `archiveItem`                                                                                           |
-| `packages/explorer/src/explorer/ArchivePane.tsx`                                                   | a space's Archive, and Offline's                                                                        |
-| `packages/explorer/src/explorer/space-tabs/`                                                       | the Archive tab (`SpaceTabs.tsx`, `useArchiveTabCount`)                                                 |
-| `packages/explorer/src/explorer/ShelfIntro.tsx`                                                    | Archived's band and the Trash's (`ArchivedIntro`, `ShelfIntro`): what each keeps, the way out, how many |
-| `packages/explorer/src/dialogs/PlacementBrowser.tsx`                                               | the Archived space (`ARCHIVED_PLACEMENT`)                                                               |
-| `packages/workbench/src/components/chrome/NotFound.tsx`                                            | the editors' archived card (`archived`)                                                                 |
+| File                                                                                                                       | Role                                                                                                    |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `liveworkspace/apps/index/src/archive.ts`                                                                                  | `POST /items/:id/archive`, `archiveStatements`, `isArchived`, `archivedRefusal`                         |
+| `liveworkspace/apps/index/src/auth.ts`                                                                                     | `archiveScopeOf`, `privateArchiveScope`, `archivesOf`, `withArchives`                                   |
+| `liveworkspace/apps/index/src/my-work.ts`                                                                                  | `isOwnersAlone`, `spaceIdOf`                                                                            |
+| `packages/api-schema/src/archive-rules.ts`                                                                                 | who may archive, see and bring back                                                                     |
+| `liveworkspace/apps/index/src/lists.ts`                                                                                    | `view=archived`; Search's and the Trash's own scopes                                                    |
+| `liveworkspace/apps/index/src/items/item-routes.ts`, `liveworkspace/apps/index/src/items/opens.ts`                         | the move out (`PATCH`), the refusals on grant and copy (`item-routes.ts`) and open (`opens.ts`)         |
+| `liveworkspace/apps/index/migrations/0015_archived.sql`                                                                    | `items.archived_at`                                                                                     |
+| `packages/index-client/src/client.ts`                                                                                      | `archiveItem`                                                                                           |
+| `packages/explorer/src/explorer/ArchivePane.tsx`                                                                           | a space's Archive, and Offline's                                                                        |
+| `packages/explorer/src/explorer/space-tabs/`                                                                               | the Archive tab (`SpaceTabs.tsx`, `useArchiveTabCount`)                                                 |
+| `packages/explorer/src/explorer/ShelfIntro.tsx`                                                                            | Archived's band and the Trash's (`ArchivedIntro`, `ShelfIntro`): what each keeps, the way out, how many |
+| `packages/explorer/src/dialogs/PlacementBrowser.tsx`                                                                       | the Archived space (`ARCHIVED_PLACEMENT`)                                                               |
+| `packages/workbench/src/components/chrome/ArchivedCard.tsx`, `packages/workbench/src/hooks/persistence/useArchivedFile.ts` | the editors' archived card, and who may bring the file back                                             |
 
 ## Domain and naming
 
@@ -217,7 +217,7 @@ the tab hidden; so a page opened on Files asks once for the Dashboard's answer, 
 - `IndexClient.archiveItem(id) → {item}`; `updateItem` is the bring back, and `updateItem(id, to, {fromArchived: true})`
   the apps' unarchive door's (`INDEX_ERRORS` `not_archived`).
 - The editors: `grants.refusal(id) === 'archived'` turns the not-found card into the archived card
-  (`NotFound archived`), whose Change Folder goes to `/explorer/archived?move=<id>` (for one archived in this browser alone, the app's action page, `/offline-action?do=move&id=<id>`).
+  (`NotFound archived`, drawn by `ArchivedCard`): `useArchivedFile` asks `getItem` and `canBringBackItem` whether to offer Bring Back, and brings it back with `updateItem(id, {folderId: null})`, or `bringBackThisBrowserItem` for one archived in this browser alone, then loads the address again.
 - `@liveworkspace/index-app` `requestGrant`'s refusal `archived` reaches each app's API as `409 archived`, and its
   MCP and CLI say it is archived and how to bring it back.
 
@@ -232,16 +232,16 @@ No new index: every live list is driven by scope, and an archive scope is a scop
 
 ## Errors and edge cases
 
-| Case                                     | Behaviour                                                        |
-| ---------------------------------------- | ---------------------------------------------------------------- |
-| A link editor archives                   | `403 forbidden`                                                  |
-| A folder id                              | `404` (no item has it)                                           |
-| Archiving an item in the Trash           | `409 trashed`                                                    |
-| Someone removed from its space opens it  | `404`: not in the space any more, no link                        |
-| A teammate opens it                      | `409 archived`; its card offers Change Folder                    |
-| An open session when it is archived      | every session ends at once (4010); the owner's lands on Archived |
-| A Hide from Recent or open sent for it   | `409 archived`; nothing written                                  |
-| Moved out into a team the owner has left | `403 not_team_member`                                            |
+| Case                                     | Behaviour                                                         |
+| ---------------------------------------- | ----------------------------------------------------------------- |
+| A link editor archives                   | `403 forbidden`                                                   |
+| A folder id                              | `404` (no item has it)                                            |
+| Archiving an item in the Trash           | `409 trashed`                                                     |
+| Someone removed from its space opens it  | `404`: not in the space any more, no link                         |
+| A teammate opens it                      | `409 archived`; its card offers Bring Back to one who may edit it |
+| An open session when it is archived      | every session ends at once (4010); the owner's lands on Archived  |
+| A Hide from Recent or open sent for it   | `409 archived`; nothing written                                   |
+| Moved out into a team the owner has left | `403 not_team_member`                                             |
 
 ## Security and trust
 
