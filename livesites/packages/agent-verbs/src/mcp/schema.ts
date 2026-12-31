@@ -1,6 +1,7 @@
 // The tools' zod input shapes (docs/specs/015-api/mcp-server.md §4). They state facts about the tools, never rules for
 // the caller (§4.15).
 import { z } from 'zod';
+import { BREAKPOINTS } from '@livesites/design/site';
 import { SITE_DESCRIBE_MAX } from '@livesites/templates/site/describe';
 import { themeIdSchema } from '@liveworkspace/agent-verbs/mcp/theme-id';
 import { findArchived, findArchivedIn } from './archive-tools';
@@ -113,13 +114,17 @@ export const readSiteShape = {
   image: z
     .boolean()
     .optional()
-    .describe('Also attach a PNG preview of the tab (costs about a thousand tokens).'),
+    .describe(
+      'Also attach a PNG of the page as visitors see it (about a thousand tokens): the home page, or the page or section ref or page names.',
+    ),
   page: z
     .union([z.string(), z.number().int().min(1)])
     .optional()
-    .describe(
-      'With image: draw only this page, at its own size (its id, its place 1 first, or its name). Without it every page is drawn, in rows.',
-    ),
+    .describe('With image: the page to draw (its id, route, place 1 first, or title).'),
+  breakpoint: z
+    .enum(BREAKPOINTS)
+    .optional()
+    .describe('With image: the width drawn; desktop by default.'),
 };
 
 // A site or tab name (docs/specs/006-site/name-length.md). Shortened with

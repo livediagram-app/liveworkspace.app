@@ -118,7 +118,8 @@ describe('read_site image: true on a site made of sections', () => {
   it('draws the page `page` or `ref` names, the home page without either', async () => {
     const menu = site.pages.find((p) => p.route === '/menu')!;
     await read({});
-    expect(lastDrawn().get('page')).toBe(site.pages[0]!.id);
+    // No page named: the api draws the home page.
+    expect(lastDrawn().get('page')).toBeNull();
     for (const args of [
       { page: 2 },
       { page: '/menu' },

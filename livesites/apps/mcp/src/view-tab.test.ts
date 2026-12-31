@@ -24,10 +24,13 @@ vi.mock('@liveworkspace/mcp-kit/render', () => ({
 // Each picture's bytes: a small PNG header, so it fits the view's budget, or past the view's per-picture cap for a
 // "big" one (a full-size photo).
 const fetched: string[] = [];
+// What the api answers for a site's drawing.
+const siteAnswer = vi.hoisted(() => ({ current: null as (() => Response) | null }));
 vi.mock('./api', async (actual) => ({
   ...(await actual<typeof import('./api')>()),
   apiFetch: async (_env: unknown, _token: string, path: string) => {
     fetched.push(path);
+    if (path.includes('/render.svg')) return siteAnswer.current!();
     const b = new Uint8Array(path.includes('big') ? VIEW_IMAGE_MAX_BYTES + 1 : 24);
     b.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
     new DataView(b.buffer).setUint32(16, 64);
@@ -386,5 +389,50 @@ describe('view_tab for a view that names its own step', () => {
       expect(value.svg).toContain('<svg');
     }
     restore();
+  });
+});
+
+// A site made of sections in the view (docs/specs/030-site/site-picture.md): its pages, each drawn by the api.
+describe('view_tab on a site', () => {
+  const site = {
+    pages: [
+      { id: 'p1', route: '/', title: 'Home' },
+      { id: 'p2', route: '/menu', title: 'Menu' },
+    ],
+    sections: [],
+  };
+  const env = {
+    API: {
+      fetch: async (request: Request) =>
+        /\/tabs\/[^/]+$/.test(new URL(request.url).pathname)
+          ? Response.json({ tab: { id: 't1', name: 'Site', rev: 2, elements: [], site } })
+          : Response.json({ site: { id: 'd1', name: 'Shop', tabs: [{ id: 't1', name: 'Site' }] } }),
+    },
+  } as unknown as Env;
+
+  it('shows its pages, and says how the assistant can see one itself', async () => {
+    const drawn = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900"></svg>';
+    siteAnswer.current = () => new Response(drawn);
+    const result = await viewTab(env, 'tok', { siteId: 'd1', pageId: 'p2' });
+    expect(result.structuredContent).toMatchObject({
+      svg: drawn,
+      pageId: 'p2',
+      pages: [
+        { id: 'p1', name: 'Home' },
+        { id: 'p2', name: 'Menu' },
+      ],
+      elements: [],
+    });
+    expect(fetched.at(-1)).toBe('/sites/d1/tabs/t1/render.svg?for=view&page=p2');
+    expect(JSON.stringify(result.content)).toContain('read_site with image: true');
+  });
+
+  it('answers in words, not a blank view, when it can’t be drawn', async () => {
+    siteAnswer.current = () => Response.json({ message: 'Too big.' }, { status: 422 });
+    const result = await viewTab(env, 'tok', { siteId: 'd1' });
+    expect(result).toMatchObject({
+      isError: true,
+      content: [{ type: 'text', text: 'No picture: Too big.' }],
+    });
   });
 });

@@ -76,7 +76,8 @@ below with its id, to be drawn alone with `ref`.
 ## When it can't be drawn
 
 The api answers `422 { error: 'picture_failed', message }`, and `read_site` answers its text with a line saying the
-picture could not be drawn and why. A blank picture is never answered.
+picture could not be drawn and why. A page with no sections is answered the same way, and such a site's Explorer card
+shows its icon. A blank picture is never answered.
 
 ## What it does not show
 

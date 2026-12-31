@@ -9,6 +9,8 @@ import { tabPreview } from './image-result';
 import { laidOutPagesOf, resolvePage, type LaidOutPage, type Tab } from '@livesites/design';
 import { READ_SITE_DEFAULT_BUDGET, listedTabsOf } from '@livesites/agent-verbs/mcp';
 import { siteViewOf } from '@livesites/agent-verbs';
+import type { Breakpoint } from '@livesites/design/site';
+import { pictureAsked, sitePicture } from './site-picture';
 import { deepLink, errorResult, textResult, viewResult, type ToolResult } from './tool-helpers';
 
 type ReadSiteArgs = {
@@ -20,8 +22,10 @@ type ReadSiteArgs = {
   all?: boolean;
   format?: 'view' | 'json';
   image?: boolean;
-  // With image, one page of a Pages tab (an id, a place or a name).
+  // With image, one page alone (an id, a route, a place or a name).
   page?: string | number;
+  // With image, the width a site's page is drawn at; Desktop when absent.
+  breakpoint?: Breakpoint;
 };
 
 // `W/"41"` → 41.
@@ -89,8 +93,8 @@ export async function readSiteItem(
   // Both need the plain tab: the site view is made from it, and `format: "json"` is its stored elements.
   if (asJson || view === 'site') {
     const { tab } = await apiJson<TabResponse>(env, token, tabPath);
-    const page = pageAsked(tab, args.page);
-    if (args.image && typeof page === 'string') return errorResult(page);
+    const picture = args.image ? pictureOf(tab, args, auth) : null;
+    if (typeof picture === 'string') return errorResult(picture);
     const about = { id: siteItem.id, name: siteItem.name, tabs, url: deepLink(env, siteItem.id) };
     let result: ToolResult;
     if (asJson) {
@@ -109,8 +113,7 @@ export async function readSiteItem(
         tab: { id: tabId, name: summary.name, rev: read.rev, view },
       });
     }
-    if (!args.image || typeof page === 'string') return result;
-    return { ...result, content: [...result.content, ...(await tabPreview(tab, auth, page))] };
+    return picture ? { ...result, content: [...result.content, ...(await picture())] } : result;
   }
 
   let read: { text: string; etag: string | null };
@@ -136,9 +139,25 @@ export async function readSiteItem(
     url: deepLink(env, siteItem.id),
   });
   if (plain === null) return result;
-  const page = pageAsked(plain.tab, args.page);
-  if (typeof page === 'string') return errorResult(page);
-  return { ...result, content: [...result.content, ...(await tabPreview(plain.tab, auth, page))] };
+  const picture = pictureOf(plain.tab, args, auth);
+  if (typeof picture === 'string') return errorResult(picture);
+  return { ...result, content: [...result.content, ...(await picture())] };
+}
+
+// What `image: true` asks to see, ready to draw, or a refusal in words. A tab that holds a site is drawn as its page
+// (docs/specs/030-site/site-picture.md), never by the canvas renderer, which has no elements to draw in one.
+function pictureOf(
+  tab: Tab,
+  args: ReadSiteArgs,
+  auth: { env: Env; token: string; siteId: string },
+): (() => ReturnType<typeof tabPreview>) | string {
+  if (tab.site) {
+    const asked = pictureAsked(tab.site, args);
+    if (typeof asked === 'string') return asked;
+    return () => sitePicture(auth.env, auth.token, { siteId: auth.siteId, tabId: tab.id }, asked);
+  }
+  const page = pageAsked(tab, args.page);
+  return typeof page === 'string' ? page : () => tabPreview(tab, auth, page);
 }
 
 // The page `page` names on the tab, laid out; undefined when none is asked for; a refusal in words when the
