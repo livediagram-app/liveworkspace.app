@@ -9,7 +9,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 vi.mock('./CommunityCardPreview', () => ({ CommunityCardPreview: () => null }));
 
 import { bindHelpOpened } from '@liveworkspace/ui';
-import { withHost } from '../test/host';
+import { testHost, withHost } from '../test/host';
 import { CommunityRequestError } from './owner-client';
 import { CommunityPublishDialog } from './CommunityPublishDialog';
 
@@ -136,6 +136,59 @@ describe('CommunityPublishDialog Help', () => {
       expect(opened.mock.calls).toEqual([['collaboration/sharing/community']]);
     } finally {
       bindHelpOpened(() => {});
+    }
+  });
+});
+
+describe('publishing from a shared space', () => {
+  const show = (sharedFrom: string | null, over: { track?: () => void } = {}) => {
+    const onPublish = vi.fn(async () => ({ id: 'p1', title: 'T', category: 'meetings' }) as never);
+    render(
+      withHost(
+        <CommunityPublishDialog
+          post={null}
+          documentName="Birthday Card"
+          author={author}
+          sharedFrom={sharedFrom}
+          onPublish={onPublish}
+          onClose={() => {}}
+        />,
+        testHost({ track: over.track }),
+      ),
+    );
+  };
+
+  it('says before the form whose the document is, and that anyone will see and copy it', () => {
+    show('Design');
+    const notice = document.querySelector('[data-callout="warning"]');
+    expect(notice?.textContent).toBe(
+      'This canvas belongs to Design, not only to you. Once you share it, anyone, with or without an account, will be able to see it and copy it.',
+    );
+    // Ahead of the first field.
+    const title = screen.getByRole('textbox', { name: 'Title' });
+    expect(notice!.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText('You or the space’s admins can remove it at any time.')).toBeTruthy();
+    cleanup();
+    show(null);
+    expect(document.querySelector('[data-callout="warning"]')).toBeNull();
+    expect(screen.getByText('You can remove it at any time.')).toBeTruthy();
+  });
+
+  it('counts where a first publish came from', async () => {
+    for (const [from, type] of [
+      [null, 'MyWork'],
+      ['Design', 'SharedSpace'],
+    ] as const) {
+      const track = vi.fn();
+      show(from, { track });
+      fireEvent.change(description(), {
+        target: { value: 'Long enough to describe the document well.' },
+      });
+      fireEvent.click(screen.getByRole('radio', { name: /Retrospectives/ }));
+      submit();
+      await screen.findByText('Shared to the Community');
+      expect(track).toHaveBeenCalledWith('Published', type);
+      cleanup();
     }
   });
 });

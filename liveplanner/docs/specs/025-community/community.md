@@ -70,12 +70,13 @@ viewer does not stream changes. The publish dialog says so plainly.
 
 ## Publishing
 
-- **Who**: the plan's owner, signed in. A guest sees the Community tab with a one-line explanation and **Sign In to
-  Share** (the editor itself never asks anyone to sign in; only publishing does). A team library's plan
-  ([Team shared plans](../013-workspace/team-shared-projects.md)) cannot be published: it is not one person's to give away. A
-  post its plan's current owner did not make (it came with the plan from a team library) is not theirs: their Share
-  dialog shows none, and publishing replaces it with their own.
-- **Share roles**: only the owner publishes, edits a listing or removes it. An Editor, Participant or Viewer of a
+- **Who**: a signed-in member of the plan's space. A guest sees the Community tab with a one-line explanation and **Sign In to
+  Share** (the editor itself never asks anyone to sign in; only publishing does). Any joined member of the
+  plan's space can publish it: its owner, somebody they share their My Work with, any member of its team, unless the
+  team's organisation has publishing off. The post is in the name of whoever published it; only they edit its listing,
+  and they or the space's admins remove it ([liveworkspace's Community](../../../../liveworkspace/docs/specs/007-community/community.md#who-may-publish-edit-and-remove)).
+  Before publishing from a shared space the dialog says whose the plan is.
+- **Share roles**: a share link's level never lets its visitor publish, edit a listing or remove a post. An Editor, Participant or Viewer of a
   shared plan sees no Community tab (the Share dialog's Passes are the owner's too). Through a community link everyone,
   the author included, is a Viewer of a content-only pass (below).
 - **Where**: the **Community** tab of the shared Share dialog, beside Passes, the same everywhere it opens: the
@@ -101,7 +102,7 @@ viewer does not stream changes. The publish dialog says so plainly.
 - **Public**: while the post is listed, the plan's visibility badge reads **Public** in the editor header and on every
   Explorer row and card (it wins over Private, Shared and Team; only Offline beats it). A post that is not
   public gives no badge.
-- An owner can have at most 50 posts in liveplanner's Community.
+- A person can have at most 50 posts in liveplanner's Community.
 
 ## The gallery
 
@@ -160,7 +161,8 @@ copy through a Community link is named after the post. Each distinct person who 
   shares it to the Community again ([liveworkspace community.md](../../../../liveworkspace/docs/specs/007-community/community.md#what-lives-where)).
 - **Archiving** removes the post the same way, and unarchiving does not bring it back.
 - **Permanent delete** deletes the post. The gallery catches up within one Community sweep at most (about fifteen
-  minutes); the post's link, card image and copy close at once. **Moving into a team library** stops it being listed.
+  minutes); the post's link, card image and copy close at once. **Moving into a team**, or out of one, keeps the post: it follows the plan,
+  and stops showing only where the team's organisation has publishing off.
 - **Deleting an account** deletes its posts at once, with its plans, and the copies it took stop counting.
 - **Copying** a published plan does not publish the copy.
 
@@ -201,7 +203,7 @@ Community"](../026-plan/plan-mode.md#from-the-community)). They are read from
 ## Telemetry
 
 Category `Community`, as livediagram's: `Community·Shared|Changed·<Category>` and `Community·Removed·Post` from the
-Share dialog; `Community·Copied·StartWith` from a Community tile chosen in Start Planning; `Community·Opened|Liked|Unliked|Copied·Post`, `Community·Reported·<Reason>`,
+Share dialog, with `Community·Published·MyWork|SharedSpace` beside a first `Shared` (where the file was); `Community·Copied·StartWith` from a Community tile chosen in Start Planning; `Community·Opened|Liked|Unliked|Copied·Post`, `Community·Reported·<Reason>`,
 `Community·Searched·Query` and `Community·Selected·<Category|Tag|Sort|Mine>` from the gallery. `<Category>` is the
 category's type (its id in PascalCase).
 

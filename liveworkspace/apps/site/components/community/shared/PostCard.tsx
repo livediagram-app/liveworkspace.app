@@ -15,11 +15,15 @@ export function PostCard({
   post,
   now,
   priority = false,
+  onRemove,
 }: {
   post: GalleryPost;
   now: number;
   // In the first row on screen (see CommunityPostTile's `priority`).
   priority?: boolean;
+  // My Shares: takes the post out of the Community. A post hidden after reports keeps its badge instead: hiding is
+  // final, so its author can't remove it.
+  onRemove?: (post: GalleryPost) => void;
 }) {
   const { links } = useCommunitySite();
   const like = useLike(post);
@@ -41,6 +45,16 @@ export function PostCard({
             <HiddenIcon aria-hidden />
             Hidden
           </span>
+        ) : onRemove ? (
+          // Above the title's link, which covers the card.
+          <button
+            type="button"
+            aria-label={`Remove ${post.title} from the Community`}
+            onClick={() => onRemove(post)}
+            className="touch-target relative z-10 inline-flex items-center rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-slate-600 shadow-sm ring-1 ring-slate-900/5 backdrop-blur transition-colors duration-micro hover:text-slate-900 dark:bg-slate-900/85 dark:text-slate-300 dark:ring-white/10 dark:hover:text-white"
+          >
+            Remove
+          </button>
         ) : undefined
       }
       stats={

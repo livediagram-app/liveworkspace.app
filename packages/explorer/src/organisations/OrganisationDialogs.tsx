@@ -45,7 +45,8 @@ export function FormDialog({
   help?: ExplorerHelpArticle;
   title: string;
   subtitle: string;
-  submit: string;
+  /** Its one action, or null where the reader may look but not change anything: Close alone. */
+  submit: string | null;
   busy: boolean;
   disabled?: boolean;
   error: string | null;
@@ -59,7 +60,7 @@ export function FormDialog({
       <form
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
-          if (!busy && !disabled) onSubmit();
+          if (submit !== null && !busy && !disabled) onSubmit();
         }}
       >
         <HeroDialogHeader
@@ -80,11 +81,13 @@ export function FormDialog({
         </div>
         <DialogFooter>
           <Button variant="secondary" size="sm" onClick={onClose}>
-            Cancel
+            {submit === null ? 'Close' : 'Cancel'}
           </Button>
-          <Button type="submit" size="sm" disabled={disabled} busy={busy}>
-            {submit}
-          </Button>
+          {submit === null ? null : (
+            <Button type="submit" size="sm" disabled={disabled} busy={busy}>
+              {submit}
+            </Button>
+          )}
         </DialogFooter>
       </form>
     </Dialog>

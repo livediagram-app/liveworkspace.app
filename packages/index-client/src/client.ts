@@ -16,6 +16,7 @@ import {
   SHARE_PASSWORD_HEADER,
   TEAM_AUDIT_NEXT_CURSOR_HEADER,
   type App,
+  type CommunityStanding,
 } from './constants';
 import type { SpaceCourses } from './courses';
 import type { AutomationTargetDescription } from './automation-steps';
@@ -373,7 +374,13 @@ export function createIndexClient({
       call<void>(`/items/${enc(itemId)}/share`, { method: 'DELETE' }),
     updateShareLink: (code: string, input: UpdateShareLinkInput) =>
       call<{ link: ShareLink }>(`/share/${enc(code)}`, { method: 'PATCH', body: input }),
-    revokeShareLink: (code: string) => call<void>(`/share/${enc(code)}`, { method: 'DELETE' }),
+    // `byApp`: the app removes it by itself (a Community post's link, once its post has gone), so the audit log names
+    // nobody. Honoured from an app's own key alone.
+    revokeShareLink: (code: string, options: { byApp?: boolean } = {}) =>
+      call<void>(`/share/${enc(code)}${options.byApp ? '?by=app' : ''}`, { method: 'DELETE' }),
+    // Where the item and the caller stand for the Community (liveworkspace/docs/specs/007-community/community.md).
+    communityStanding: (itemId: string) =>
+      call<CommunityStanding>(`/items/${enc(itemId)}/community`),
     extendShareLink: (code: string) =>
       call<{ link: ShareLink }>(`/share/${enc(code)}/extend`, { method: 'POST' }),
     setSharePassword: (itemId: string, password: string | null) =>

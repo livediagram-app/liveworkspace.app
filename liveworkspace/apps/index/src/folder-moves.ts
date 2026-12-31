@@ -28,6 +28,7 @@ import {
 } from './accounts-access';
 import type { Person } from './auth';
 import { bytesToBase64Url, isId } from './codec';
+import { communitySpacesNow } from './community-spaces';
 import type { PersonContext } from './context';
 import { touchItem } from './drive';
 import type { Env } from './env';
@@ -155,7 +156,10 @@ export async function planFolderMove(
 
   const tree = await readTree(env, folder);
   const db = env.INDEX_DB;
-  const handed = tree.files.filter((f) => placedAfterMove(person.id, f, to).ownerId !== f.owner_id);
+  // A Community post follows its file (007-community/community.md "Where the file is now"): it stops showing only in a
+  // team whose organisation has publishing off.
+  const into = placeOf(person.id, to).teamId;
+  const shut = !!into && (await communitySpacesNow(env, [into]))?.get(into)?.off === true;
   const [before, after, version, counts] = await Promise.all([
     peopleIn(members, person, from),
     peopleIn(members, person, to),
@@ -178,7 +182,7 @@ export async function planFolderMove(
           `SELECT COUNT(DISTINCT s.item_id) AS n FROM json_each(?) m JOIN share_links s ON s.item_id = m.value
            WHERE s.public = 1`,
         )
-        .bind(JSON.stringify(handed.map((f) => f.id))),
+        .bind(JSON.stringify(shut ? tree.files.map((f) => f.id) : [])),
     ]),
   ]);
   const only = (a: Set<string>, b: Set<string>) => [...a].filter((id) => !b.has(id)).sort();

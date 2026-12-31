@@ -122,7 +122,7 @@ describe('what a move to another space says first', () => {
     expect(words).toContain('Gains access12 peopleDan, Mia, Kai and 9 more');
     expect(words).toContain('Loses accessNobody');
     expect(words).toContain('2 files have share links. Anyone with one keeps their access.');
-    expect(words).toContain('1 Community post will come down');
+    expect(words).toContain('1 Community post will stop showing');
     expect(words).toContain('3 files in the Trash stay in My Work’s Trash.');
     expect(updates(index)).toEqual([]);
   });

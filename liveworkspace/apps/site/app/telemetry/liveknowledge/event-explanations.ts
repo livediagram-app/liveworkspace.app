@@ -595,6 +595,10 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Community|Opened|Post': "Someone opened a post's own page in the Community.",
   'Community|Liked|Post': 'Someone liked a post in the Community.',
   'Community|Unliked|Post': 'Someone took back a like they had given a post in the Community.',
+  'Community|Published|MyWork':
+    'Someone published a document from their own My Work to the Community for the first time.',
+  'Community|Published|SharedSpace':
+    "Someone published a document from a team, or from somebody else's My Work they are in, to the Community for the first time.",
   'Community|Copied|Post':
     'Someone pressed Make a Copy on a Community post, to start their own document from it.',
   'Community|Copied|StartWith':
@@ -1944,6 +1948,8 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Community|Opened': "Someone opened a post's own page in the Community.",
   'Community|Liked': 'Someone liked a post in the Community.',
   'Community|Unliked': 'Someone took back a like they had given a post in the Community.',
+  'Community|Published':
+    'Someone published a document to the Community for the first time, counted by where it was: their own My Work, or a space they share.',
   'Community|Copied': 'Someone made their own copy of a Community post.',
   'Community|Reported': 'Someone reported a post in the Community.',
   'Community|Searched': 'Someone searched the Community gallery. Never what they typed.',

@@ -128,7 +128,8 @@ rather than a generic error:
 
 - **Share links** stop resolving. A visitor sees that the design was deleted,
   not a "link not found". On restore the same links work again, subject to
-  their own expiry ([Share-link expiry](share-link-expiry.md)).
+  their own expiry ([Share-link expiry](share-link-expiry.md)), but for a Community
+  post's, which goes with its post ([Community](../025-community/community.md)).
 - **The realtime room** refuses new joins, and ends every open session the
   moment the design is trashed, telling each one it was deleted. An editor that
   loaded just before the delete and joins just after is refused, not told, so

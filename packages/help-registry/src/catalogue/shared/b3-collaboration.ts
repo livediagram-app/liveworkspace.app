@@ -469,7 +469,7 @@ export const articles: Article[] = [
     description:
       'The parent of your teams: its admins run every team in it, its members find teams to join, and one subscription can pay for the teams it chooses.',
     keywords:
-      'organisation organization company parent teams admin member enter join request directory billing pro seats merge move team audit',
+      'organisation organization company parent teams admin member enter join request directory billing pro seats merge move team audit community publishing turn off',
     category: 'Collaboration',
     categorySlug: 'collaboration/teams',
     parentSlug: 'teams',

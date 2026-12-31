@@ -51,12 +51,13 @@ A post shows every tab of the document. A document that is empty (its first tab 
 
 ## Publishing
 
-- **Who**: the document's owner, signed in. A guest sees the Community option with a one-line explanation and a
+- **Who**: a signed-in member of the document's space. A guest sees the Community option with a one-line explanation and a
   **Sign In to Share** button ([Auth + guest access](../014-identity/auth-and-guest-access.md): the editor itself never
-  asks anyone to sign in; only publishing does). Team-library documents
-  ([Team shared documents](../013-workspace/team-shared-documents.md)) cannot be published: they are not one person's to
-  give away. A post its document's current owner did not make (it came with the document from a team library) is not
-  theirs: their Share dialog shows none, and publishing replaces it with their own. Two first publishes of one
+  asks anyone to sign in; only publishing does). Any joined member of the
+  document's space can publish it: its owner, somebody they share their My Work with, any member of its team, unless the
+  team's organisation has publishing off. The post is in the name of whoever published it; only they edit its listing,
+  and they or the space's admins remove it ([liveworkspace's Community](../../../../liveworkspace/docs/specs/007-community/community.md#who-may-publish-edit-and-remove)).
+  Before publishing from a shared space the dialog says whose the document is. Two first publishes of one
   document at once give the second **This canvas is already in the Community.**
 - **In the editor**: while the post is public, the visibility badge in the editor header reads **Public** (it wins over
   Private, Shared and Team; only Offline beats it), and the Share dialog's Community tab shows the listed post.
@@ -64,7 +65,7 @@ A post shows every tab of the document. A document that is empty (its first tab 
   is public.
 - **In the Explorer**: while the post is public, the document's visibility badge on every list row and card (Recent,
   Home, folders) reads **Public** with the same precedence and the same hover card as the editor's. A post that is not
-  public (its document in a team library, owned by someone else, or behind a share password) gives no badge: a
+  public (behind a share password, or its organisation has publishing off) gives no badge: a
   team-library document reads **Team**, or **Shared** with share links. The
   document lists carry only whether the post is listed, never a hidden post's state, so a team member learns nothing
   the public gallery does not already say: the canvas's index summary says `public: true` while its post is listed
@@ -77,8 +78,8 @@ A post shows every tab of the document. A document that is empty (its first tab 
   nothing on it, the Community section holds **Share to Community** and says why beside it, in the refusal's own words
   ("Add something to your first tab before sharing: it is the picture on your Community card."), as it does for a
   share password. Another first tab is not loaded, so for it the server's refusal stays the only word.
-- **Where**: the editor's Share is the shared Share dialog ([`@liveworkspace/explorer`](../../../../packages/explorer/README.md)) with livediagram's **Community** tab beside Passes (its `appTab`; `apps/editor/components/dialogs/community/ShareDialogWithCommunity.tsx` over `@liveworkspace/community-ui/share`). It is offered for the owner's personal canvas while the Community is on, a guest's included (with the note and **Sign In to Share** above, nothing read for them); a team library's canvas gets the Share dialog without it. The same tab, a guest's too, opens from the Explorer's Share, in livediagram's Explorer and in the Explorer on
-  liveworkspace.app ([liveworkspace's Community](../../../../liveworkspace/docs/specs/007-community/community.md#the-share-dialogs-community-tab)). Unpublished, it invites the owner
+- **Where**: the editor's Share is the shared Share dialog ([`@liveworkspace/explorer`](../../../../packages/explorer/README.md)) with livediagram's **Community** tab beside Passes (its `appTab`; `apps/editor/components/dialogs/community/ShareDialogWithCommunity.tsx` over `@liveworkspace/community-ui/share`). It is offered to every member of the space the item is in, a team's or a shared My Work's included, while the Community is on, and to a guest on their own (with the note and **Sign In to Share** above, nothing read for them); somebody who only has a share link gets the Share dialog without it. The same tab, a guest's too, opens from the Explorer's Share, in livediagram's Explorer and in the Explorer on
+  liveworkspace.app ([liveworkspace's Community](../../../../liveworkspace/docs/specs/007-community/community.md#the-share-dialogs-community-tab)). Unpublished, it invites them
   to share the document with the Community; published, it shows the post (title, category, likes, copies), a link to it,
   **Edit Listing** and **Remove From Community**.
 - **The Publish dialog** asks for:
@@ -101,7 +102,7 @@ A post shows every tab of the document. A document that is empty (its first tab 
   Escape) brings the Share dialog back, so two modals never stack.
 - **Remove From Community** deletes the post, its likes, copies and reports. Copies people already made are theirs and
   are untouched.
-- An owner can have at most 50 posts.
+- A person can have at most 50 posts.
 
 ## Categories
 
@@ -276,9 +277,8 @@ ordinary view link in exactly these ways:
   tabs it reads, and assigned actions keep their text and status but not who they are assigned to or by.
 - Visits and copies through it are not recorded in the author's timeline (the copy count stands in for copies).
 - While the post is not public the link grants nothing to anyone, its image included, and answers only "not found"
-  (never that the document is trashed or asks for a password). Not public means: hidden; its document in the Trash or a
-  team library; its document now owned by someone other than the post's author (a teammate moved it out of a team into
-  their own library); a share password set on its document; or the Community switched off.
+  (never that the document is trashed or asks for a password). Not public means: hidden; its document in the
+  Trash or Archived, or in a team whose organisation has publishing off; a share password set on its document; or the Community switched off.
 - What it shows is redacted for strangers: the document carries no owner name, colour, folder or origin, and every card
   image, thumbnail and per-tab image is drawn from the redacted document (no comment threads or their authors, no action
   assignees, no roll-call or Q&A names, no picker result drawn from the people in the room, no Participant's adder
@@ -315,7 +315,8 @@ API), the link closes and answers 404, never a password prompt, and the next che
 - **Archiving** removes the post the same way (Archived drops every link), and unarchiving does not bring it back.
 - **Permanent delete**: deletes the post with it. The gallery catches up within one Community sweep at most (about
   fifteen minutes); the post's link, card image and copy close at once.
-- **Moving into a team library**: the post stops being listed, since team documents cannot be published.
+- **Moving into a team**, or out of one, keeps the post: it follows the document,
+  and stops showing only where the team's organisation has publishing off.
 - **Deleting an account**: deletes the account's posts at once, with its documents, and the record of copies it took of other
   people's posts (their copy counts drop by one).
 - **Copying** a published document does not publish the copy.
@@ -419,9 +420,10 @@ cacheable for a short time.
 ## Telemetry
 
 Under [Telemetry](../017-telemetry/telemetry.md), category `Community`, reusing the closed action vocabulary and adding
-only `Liked`, `Unliked` and `Reported`. Types are preset values, never post content:
+only `Liked`, `Unliked`, `Reported` and `Published`. Types are preset values, never post content:
 
-- Editor: `Community·Shared·<Category>` on publish, `Community·Changed·<Category>` on Edit Listing,
+- Editor: `Community·Shared·<Category>` on publish, with `Community·Published·MyWork` or `·SharedSpace` for where the
+  file was (the person's own My Work, or a space they share), `Community·Changed·<Category>` on Edit Listing,
   `Community·Removed·Post` on Remove From Community, `Community·Copied·StartWith` on choosing a Community tile in a
   template start.
 - The Community page: `Community·Opened·Post`, `Community·Liked·Post`, `Community·Unliked·Post`, `Community·Copied·Post`,

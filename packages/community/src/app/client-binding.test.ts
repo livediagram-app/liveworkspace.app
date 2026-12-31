@@ -22,8 +22,8 @@ describe('communityAppClient over the COMMUNITY binding', () => {
     const pub = vi.fn(async () => Response.json(POST));
     vi.stubGlobal('fetch', pub);
     const { COMMUNITY, fetch } = binding(() => Response.json(POST));
-    expect(await client.getPost({ COMMUNITY_KEY: 'k', COMMUNITY }, 'doc-1', 'user_ada')).toEqual(
-      POST.post,
+    expect(await client.readPost({ COMMUNITY_KEY: 'k', COMMUNITY }, 'doc-1', 'user_ada')).toEqual(
+      POST,
     );
     const [url, init] = fetch.mock.calls[0]!;
     expect(url).toBe(`${COMMUNITY_API_URL}/app/documents/doc-1?owner=user_ada`);
@@ -51,7 +51,7 @@ describe('communityAppClient over the COMMUNITY binding', () => {
   it('falls back to the public route with no binding, or when local dev’s Worker is not running', async () => {
     const pub = vi.fn(async (_input: string, _init?: RequestInit) => Response.json(POST));
     vi.stubGlobal('fetch', pub);
-    await client.getPost({ COMMUNITY_KEY: 'k' }, 'doc-1', 'user_ada');
+    await client.readPost({ COMMUNITY_KEY: 'k' }, 'doc-1', 'user_ada');
     const { COMMUNITY } = binding(
       () =>
         new Response(
@@ -59,8 +59,8 @@ describe('communityAppClient over the COMMUNITY binding', () => {
           { status: 503 },
         ),
     );
-    expect(await client.getPost({ COMMUNITY_KEY: 'k', COMMUNITY }, 'doc-1', 'user_ada')).toEqual(
-      POST.post,
+    expect(await client.readPost({ COMMUNITY_KEY: 'k', COMMUNITY }, 'doc-1', 'user_ada')).toEqual(
+      POST,
     );
     expect(pub).toHaveBeenCalledTimes(2);
     expect(pub.mock.calls[1]![0]).toBe(`${COMMUNITY_API_URL}/app/documents/doc-1?owner=user_ada`);

@@ -29,7 +29,10 @@ import { purgeRows, drainTombstonesSoon } from '../purge';
 import { clearGoneConnections, settleSoon } from '../connection-trash';
 import { myWorkId, spaceIdOf } from '../my-work';
 import { type ItemRow, type Access, getItemRow, memberAccess } from '../rows';
+import { restoredLinkStatements } from '../community-links';
+import { handleItemCommunity } from '../community-spaces';
 import { eventStatements } from '../events';
+import { tellRevoked } from '../sharing';
 import { itemHistory } from '../history';
 import { recordVisitorCopy, recordVisitorOpen } from '../visitors';
 import { recordOpen } from './opens';
@@ -55,6 +58,9 @@ export async function handleItem(ctx: RouteContext, id: string): Promise<Respons
     if (method === 'DELETE') return deleteItem(ctx, id);
   }
   if (segments.length === 3 && method === 'GET' && sub === 'history') return itemHistory(ctx, id);
+  // Where the item and the caller stand for the Community (community-spaces.ts).
+  if (segments.length === 3 && method === 'GET' && sub === 'community')
+    return handleItemCommunity(ctx, id);
   // What the item offers a rule's step in another app, for its pickers (automation-steps.ts).
   if (segments.length === 3 && method === 'GET' && sub === 'automation-target')
     return readAutomationTarget(ctx.env, id, ctx.caller);
@@ -358,9 +364,12 @@ async function restoreItem(ctx: RouteContext, id: string): Promise<Response> {
   if (fromTrash(url) && loaded.row.trashed_at === null) return conflict('not_trashed');
   const db = env.INDEX_DB;
   const now = Date.now();
+  // Its Community post's link goes in the same batch, so the old address opens nothing from here on (community-links.ts).
+  const links = restoredLinkStatements(db, loaded.row, caller.person, now);
   // Recorded before the move and only while the item is in the Trash, so of two restores at one moment only the one
   // that brings it back is.
   const statements = [
+    ...links,
     ...eventStatements(db, {
       itemId: id,
       type: 'restored',
@@ -380,8 +389,14 @@ async function restoreItem(ctx: RouteContext, id: string): Promise<Response> {
     // Restored: a Space made by Call is kept from now on (item-calls.md "When a call ends").
     keepMadeSpace(db, id),
   ];
-  const back =
-    loaded.row.trashed_at !== null && (await db.batch(statements)).at(-2)!.meta.changes > 0;
+  const written = loaded.row.trashed_at === null ? null : await db.batch(statements);
+  const back = written !== null && written.at(-2)!.meta.changes > 0;
+  const codes = (written?.[links.length - 1]?.results ?? []) as { code: string }[];
+  tellRevoked(
+    ctx,
+    loaded.row,
+    codes.map((l) => l.code),
+  );
   // Deleted for good at the same moment: nothing came back.
   const row = await getItemRow(env, id);
   if (!row) return notFound();

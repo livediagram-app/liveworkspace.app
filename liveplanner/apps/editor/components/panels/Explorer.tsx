@@ -76,7 +76,7 @@ function ExplorerImpl({
     !!accountUserId,
     currentProjectId ?? null,
   );
-  // The Community tab for the person's own plans (lib/explorer-community-host.ts), a guest's included (with Sign
+  // The Community tab for the plans in the person's own spaces (lib/explorer-community-host.ts), a guest's included (with Sign
   // In to Share), so whether the Community is on is asked for a guest too.
   const communityOn = useCommunityEnabled(API_BASE);
   const shareHost = useMemo(

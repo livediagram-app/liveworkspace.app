@@ -42,7 +42,7 @@ export interface Env {
   INDEX_AUDIENCES?: string;
   // Accounts, which the key set is fetched through: a Worker's fetch to another Worker's route on its own zone can
   // stall. Without it the public route is used.
-  ACCOUNTS?: { fetch: (input: string, init?: RequestInit) => Promise<Response> };
+  ACCOUNTS?: { fetch: (input: string | Request, init?: RequestInit) => Promise<Response> };
   // Workers AI, the Forum's check. Optional: without it every new Forum post waits as Pending.
   AI?: ForumAi;
   // Development only: a local run never spends real Workers AI checks, so its Forum posts list as if the check passed;

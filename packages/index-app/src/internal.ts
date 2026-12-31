@@ -197,7 +197,7 @@ async function communityStates(
       !SHARE_CODE.test(code)
     )
       return badRequest('each post needs an id, a code and an owner');
-    asks.push({ id: p.id, code, owner: p.owner });
+    asks.push({ id: p.id, code, owner: p.owner, ...(p.spaces === true ? { spaces: true } : {}) });
   }
   let states: CommunityStateAnswer[];
   try {

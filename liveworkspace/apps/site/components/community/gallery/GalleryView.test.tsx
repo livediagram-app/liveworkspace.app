@@ -27,7 +27,7 @@ import {
 const h = vi.hoisted(() => ({
   session: null as CommunitySession | null,
   emit: null as ((s: CommunitySession) => void) | null,
-  telemetry: { selected: vi.fn(), searched: vi.fn() },
+  telemetry: { selected: vi.fn(), searched: vi.fn(), removedPost: vi.fn() },
 }));
 
 vi.mock('next/link', () => ({
@@ -98,6 +98,7 @@ beforeEach(() => {
   h.session = null;
   h.telemetry.selected.mockReset();
   h.telemetry.searched.mockReset();
+  h.telemetry.removedPost.mockReset();
   window.history.replaceState(null, '', '/');
   route(
     () => true,
@@ -335,6 +336,70 @@ describe('My Shares', () => {
     expect(screen.getByRole('button', { name: 'My Shares' }).getAttribute('aria-pressed')).toBe(
       'true',
     );
+  });
+
+  const twoShares = () =>
+    route(isMine, (_url, init) =>
+      init?.method === 'DELETE'
+        ? new Response(null, { status: 204 })
+        : Response.json({
+            posts: [
+              minePost({ id: 'p-one', title: 'Listed one', likeCount: 4, copyCount: 1 }),
+              minePost({ id: 'p-two', title: 'Hidden one', state: 'hidden' }),
+            ],
+            nextOffset: null,
+            totals,
+          }),
+    );
+
+  it('removes one of them once asked, wherever its document is now', async () => {
+    h.session = { loaded: true, signedIn: true, userId: 'user_a', getToken: async () => 'token-1' };
+    window.history.replaceState(null, '', '/?q=is%3Amine');
+    twoShares();
+    render(<GalleryView />, { wrapper });
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Remove Listed one from the Community' }),
+    );
+    const removals = () => calls.filter((c) => c.init?.method === 'DELETE');
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(removals()).toHaveLength(0);
+    fireEvent.click(dialog.getByRole('button', { name: 'Remove' }));
+
+    await waitFor(() => expect(screen.queryByText('Listed one')).toBeNull());
+    expect(removals()[0]!.url).toBe('/api/community/mine/p-one');
+    expect(new Headers(removals()[0]!.init?.headers).get('Authorization')).toBe('Bearer token-1');
+    expect(screen.getByRole('region', { name: 'Your Shares' }).textContent).toContain('3 likes');
+    expect(h.telemetry.removedPost).toHaveBeenCalledTimes(1);
+    // Hiding is final: a hidden post has no Remove.
+    expect(screen.getByText('Hidden one')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Remove Hidden one/ })).toBeNull();
+  });
+
+  it('keeps the post and says so when it could not be removed', async () => {
+    h.session = { loaded: true, signedIn: true, userId: 'user_a', getToken: async () => 'token-1' };
+    window.history.replaceState(null, '', '/?q=is%3Amine');
+    twoShares();
+    route(
+      (url) => url === '/api/community/mine/p-one',
+      () => new Response(null, { status: 502 }),
+    );
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(<GalleryView />, { wrapper });
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Remove Listed one from the Community' }),
+    );
+    const dialog = within(await screen.findByRole('dialog'));
+    fireEvent.click(dialog.getByRole('button', { name: 'Remove' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('Listed one');
+    expect(screen.getByRole('link', { name: 'Listed one' })).toBeTruthy();
+    expect(h.telemetry.removedPost).not.toHaveBeenCalled();
+  });
+
+  it('offers no Remove on everybody’s posts', async () => {
+    route(isPosts, () => Response.json({ posts: [post()], nextOffset: null }));
+    render(<GalleryView />, { wrapper });
+    await screen.findByRole('link', { name: /^Post / });
+    expect(screen.queryByRole('button', { name: /^Remove / })).toBeNull();
   });
 
   it("never shows one account's shares to another", async () => {

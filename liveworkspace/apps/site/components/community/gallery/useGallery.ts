@@ -61,6 +61,9 @@ export type Gallery = {
   setFilters: (patch: Partial<GalleryFilters>) => void;
   clearFilters: () => void;
   loadMore: () => void;
+  /** My Shares' Remove: takes one of the author's posts out of the Community, and off this page. Rejects when it
+   *  couldn't be. */
+  remove: (post: GalleryPost) => Promise<void>;
   retry: () => void;
 };
 
@@ -188,6 +191,31 @@ export function useGallery(session: CommunitySession | null): Gallery {
       });
   }, [current, currentMore, filters, loadPage]);
 
+  const remove = useCallback(
+    async (post: GalleryPost) => {
+      const token = await sessionRef.current?.getToken();
+      if (!token) throw new Error('[community] my shares: no session token');
+      await api.removeMine(post.id, token);
+      telemetry.removedPost();
+      // Off the page at once: the rest stay where they are, and the next page starts one earlier.
+      setResult((prev) =>
+        prev && prev.posts.some((p) => p.id === post.id)
+          ? {
+              ...prev,
+              posts: prev.posts.filter((p) => p.id !== post.id),
+              nextOffset: prev.nextOffset === null ? null : Math.max(0, prev.nextOffset - 1),
+              totals: prev.totals && {
+                posts: Math.max(0, prev.totals.posts - 1),
+                likes: Math.max(0, prev.totals.likes - post.likeCount),
+                copies: Math.max(0, prev.totals.copies - post.copyCount),
+              },
+            }
+          : prev,
+      );
+    },
+    [api, telemetry],
+  );
+
   const retry = useCallback(() => setReload((n) => n + 1), []);
 
   return {
@@ -203,6 +231,7 @@ export function useGallery(session: CommunitySession | null): Gallery {
     setFilters,
     clearFilters,
     loadMore,
+    remove,
     retry,
   };
 }

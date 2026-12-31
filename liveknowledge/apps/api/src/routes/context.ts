@@ -273,14 +273,12 @@ export async function gateGrant(
   return grantOn(ctx, documentId, opts);
 }
 
-// Is `ctx` the document's owner, as the document knows it? Only the doors that show the owner more (publishing to
-// the Community) ask; who may change or share the document is the index's.
-export async function ownsDocument(
-  ctx: RouteContext,
-  liveDoc: { id: string; ownerId: string },
-): Promise<boolean> {
-  const caller = ctx.resolveOwner();
-  return caller !== null && caller === liveDoc.ownerId && grantOn(ctx, liveDoc.id) !== null;
+// Is `ctx` somebody the document is open to as its owner or a member of its space, not through a share link? The index's
+// grant says so. Only the doors that are the space's own ask (its Community post); who may do what there is decided by
+// the index and the Community's one rule (@liveworkspace/community rights.ts).
+export function isMemberOfDocumentSpace(ctx: RouteContext, documentId: string): boolean {
+  const grant = grantOn(ctx, documentId);
+  return ctx.resolveOwner() !== null && grant !== null && grant.shareCode === null;
 }
 
 // The resolved caller id, or the 400 to return when no token identifies the caller.

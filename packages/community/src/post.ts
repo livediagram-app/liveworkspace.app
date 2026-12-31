@@ -1,3 +1,4 @@
+import type { CommunityRefusal, CommunityRights, CommunityStanding } from './rights';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { CommunityApp } from './apps';
 import type { CommunityAuthor } from './authors';
@@ -327,7 +328,16 @@ export function communityStartPost(post: CommunityPost): CommunityStartPost {
     line: communityStartLine(post.description),
   };
 }
-export type CommunityOwnPostResponse = { post: CommunityOwnPost | null };
+// The file's post as the person asking sees it, and what they may do there (./rights), as the app's server decided it.
+// `mine`: they published it. An app older than the spaces' rule answers the post alone, its owner's.
+export type CommunityOwnPostResponse = {
+  post: CommunityOwnPost | null;
+  mine?: boolean;
+  can?: CommunityRights;
+  // Why they can't publish from where the file is, or null; and the space it is in, by name when it is shared.
+  refusal?: CommunityRefusal | null;
+  space?: { kind: CommunityStanding['space']; name: string | null; organisation: string | null };
+};
 export type CommunityLikeResponse = { likeCount: number; liked: boolean };
 export type CommunityReportInput = { reason: CommunityReportReason; note?: string | null };
 

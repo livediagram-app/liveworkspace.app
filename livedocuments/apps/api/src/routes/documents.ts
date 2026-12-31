@@ -71,7 +71,7 @@ import {
   setDocumentPresentation,
 } from '../document-room/document-content';
 import { identityOf } from '../document-room/document-route';
-import { readOwnerCommunityState } from '../document-room/community-post';
+import { readSpaceCommunityState } from '../document-room/community-post';
 import { documentRoom } from '../document-client';
 import { indexFor, indexService, linkCodeOf } from '../index-service';
 import { handleDocumentIndexRoutes, handleDocumentList } from './document-index-routes';
@@ -442,15 +442,15 @@ export async function handleDocumentRequest(ctx: DocumentRouteContext): Promise<
       // Redacted for every non-owner (redact-document.ts); a Community visitor sees the post's redactions
       // (docs/specs/025-community/community.md); a tab-scoped visitor
       // (docs/specs/013-workspace/tab-scoped-share-links.md) sees the other tabs locked.
-      // The owner's read carries their post's state, for the header's Public badge after a reload.
       const caller = ctx.resolveOwner();
-      const own =
-        caller !== null && caller === d.ownerId
-          ? { ...d, communityState: await readOwnerCommunityState(ctx.env) }
-          : d;
-      const reader = redactDocumentForReader(own, caller);
+      const reader = redactDocumentForReader(d, caller);
+      // Its space's own read carries the post's state, for the header's Public badge after a reload.
+      const seen =
+        caller !== null && grant.shareCode === null
+          ? { ...reader, communityState: await readSpaceCommunityState(ctx.env) }
+          : reader;
       const liveDoc = redactDocumentForScope(
-        grant.community ? redactDocumentForCommunity(reader) : reader,
+        grant.community ? redactDocumentForCommunity(reader) : seen,
         grant.tabScope,
       );
       // The overview view (docs/specs/024-agents/document-views.md), after the same gate and scope.

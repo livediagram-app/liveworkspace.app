@@ -36,6 +36,7 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   // From Community in the Share dialog; Copied a Community tile chosen in the template start (StartWith).
   'Community·Changed',
   'Community·Copied',
+  'Community·Published',
   'Community·Removed',
   'Community·Shared',
   // Landing funnel (docs/specs/019-marketing/landing-funnel.md): a public-page CTA brought somebody to /new

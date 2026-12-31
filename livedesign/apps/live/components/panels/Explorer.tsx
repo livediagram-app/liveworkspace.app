@@ -77,7 +77,7 @@ function ExplorerImpl({
   // Take Offline and Sync Design on a design's menu.
   const itemMenu = useOfflineItemMenu(viewerId);
   const thisBrowser = useThisBrowserHost(viewerId, !!accountUserId, currentDesignId ?? null);
-  // The Community tab for the person's own designs (lib/explorer-community-host.ts), a guest's included (with Sign
+  // The Community tab for the designs in the person's own spaces (lib/explorer-community-host.ts), a guest's included (with Sign
   // In to Share), so whether the Community is on is asked for a guest too.
   const communityOn = useCommunityEnabled(API_BASE);
   const shareHost = useMemo(

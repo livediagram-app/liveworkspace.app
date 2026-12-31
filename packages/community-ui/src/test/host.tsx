@@ -9,7 +9,7 @@ export function testHost(over: Partial<CommunityShareHost> = {}): CommunityShare
     app: 'livediagram.app',
     words: COMMUNITY_APP_WORDS['livediagram.app'],
     client: {
-      get: vi.fn(async () => null),
+      get: vi.fn(async () => ({ post: null })),
       publish: vi.fn(),
       remove: vi.fn(async () => {}),
       popularTags: vi.fn(async () => []),

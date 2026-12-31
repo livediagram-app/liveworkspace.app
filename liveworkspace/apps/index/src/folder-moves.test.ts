@@ -26,13 +26,14 @@ const folderRow = (id: string) =>
 // Two teams, as accounts says now: Ada runs both, Bob and Cam are in Design, Bob and Dan in Sales. `gone` was in Design.
 const DESIGN = ['ada', 'bob', 'cam'];
 const SALES = ['ada', 'bob', 'dan'];
+const publishingOff = new Set<string>();
 let spaces: Record<string, string[]>;
 function accounts(options: { down?: boolean } = {}) {
   spaces = { design: [...DESIGN], sales: [...SALES] };
   h.appAnswer = (c: AppCall) => {
     if (!c.url.includes('/api/account/index/')) return new Response(null, { status: 200 });
     if (options.down) return new Response(null, { status: 503 });
-    const asked = c.body as { userId: string; teamId: string; ids: string[] };
+    const asked = c.body as { userId: string; teamId: string; ids: string[]; teamIds: string[] };
     if (c.url.endsWith('/teams'))
       return Response.json({
         teams: Object.entries(spaces)
@@ -48,6 +49,10 @@ function accounts(options: { down?: boolean } = {}) {
           })
         : Response.json({ error: 'not_found' }, { status: 404 });
     }
+    if (c.url.endsWith('/community-spaces'))
+      return Response.json({
+        spaces: asked.teamIds.map((id) => ({ id, name: id, off: publishingOff.has(id) })),
+      });
     if (c.url.endsWith('/people'))
       return Response.json({ people: asked.ids.map((id) => ({ id, name: id.toUpperCase() })) });
     return new Response(null, { status: 404 });
@@ -385,7 +390,7 @@ describe('the plan', () => {
       gains: { count: 1, names: ['DAN'] },
       loses: { count: 1, names: ['CAM'] },
       linked: 1,
-      // Between teams a file keeps its owner, so its Community post stays.
+      // A Community post follows its file.
       posts: 0,
       version: expect.any(String) as string,
     });
@@ -396,7 +401,11 @@ describe('the plan', () => {
       posts: 0,
     });
     const { bob } = await people();
-    expect(await plan(bob.auth, root, 'my_bob')).toMatchObject({ posts: 1 });
+    expect(await plan(bob.auth, root, 'my_bob')).toMatchObject({ posts: 0 });
+    // Into a team whose organisation has Community publishing off, the post stops showing.
+    publishingOff.add('sales');
+    expect(await plan(ada.auth, root, 'sales')).toMatchObject({ posts: 1 });
+    publishingOff.clear();
   });
 
   it('says it doesn’t know who while accounts can’t', async () => {

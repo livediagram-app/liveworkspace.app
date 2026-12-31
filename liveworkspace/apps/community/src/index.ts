@@ -11,6 +11,7 @@ import { json, notFound, preflight, withCors } from './http';
 import { handleForum } from './forum/routes';
 import { handleFeedback } from './feedback/route';
 import { retryForumChecks } from './forum/check';
+import { handleOrganisationPublishing } from './organisations';
 import { handlePublic } from './public-routes';
 import { sweepCommunity } from './sweep';
 import { under } from '@liveworkspace/platform-kit/worker-http';
@@ -43,6 +44,8 @@ const routeLabel = createApiRouteLabel(
     'reactions',
     'checks',
     'feedback',
+    'organisations',
+    'publishing',
   ]),
 );
 
@@ -64,6 +67,8 @@ async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (request.method === 'OPTIONS') return preflight(request, env);
   // Switched off, there is no Community to answer for.
   if (!communityEnabled(env)) return withCors(request, env, notFound());
+  // Accounts' nudge that an organisation turned Community publishing off or on (organisations.ts): server to server.
+  if (under(path, '/organisations')) return handleOrganisationPublishing(request, env, path);
   // The Forum, one for every app (community.md "The Forum"): it names no app.
   if (under(path, '/forum')) {
     return withCors(

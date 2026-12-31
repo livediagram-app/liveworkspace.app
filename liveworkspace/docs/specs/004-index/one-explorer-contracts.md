@@ -862,8 +862,9 @@ same code** (`item-moves.ts`), so its access after can't differ:
   where a file and a folder both meet it.
 - **What it becomes.** Between teams a file keeps its owner. Out of a team into a My Work, it is that My Work's owner's;
   out of a My Work into a team, the mover's. Whoever reached it only by being in the space it left no longer does.
-- **What goes with it.** Share links and who was let in by one, passwords and sign-in rules stay. A Community post comes
-  down where the file changed owner. Courses are asked of the new space. A Space made by Call is kept.
+- **What goes with it.** Share links and who was let in by one, passwords and sign-in rules stay. So does a Community
+  post, by the rule of the space it is in now ([community.md](../007-community/community.md#where-the-file-is-now)): it
+  stops showing in a team whose organisation has publishing off. Courses are asked of the new space. A Space made by Call is kept.
 - **What doesn't.** What is in the Trash stays in the Trash of the space it is in; restored there, it comes back at the
   top (in its folder, if the folder is back by then).
 
@@ -926,7 +927,16 @@ level, tabId, expiry, expiresAt, createdAt, public}`. Managing them needs the ow
   `invalid_expiry`, and a `tabId` that is neither a tab id nor null `invalid_tab`. None is ever dropped, so a typo
   (`viewer`) never makes an Editor link, nor an unreadable tab a link to every tab.
   `POST /items/:id/share {public: true}` makes a public link (a Community post's): it never asks for the
-  item's share password, and while one is set it opens nothing (404), as if closed.
+  item's share password, and while one is set it opens nothing (404), as if closed. On a team's item it opens nothing
+  either while the team's organisation has Community publishing off, or accounts can't say. In a shared space a person's
+  own `DELETE /share/:code` of one is 403 `community_link`, and `DELETE /items/:id/share` leaves it: the item's app
+  removes it with the post. Restoring an item from the Trash deletes it in the restore's own batch, and tells the app
+  (`/revoke`): the item's other links come back with it, a post never does
+  ([community.md](../007-community/community.md#what-lives-where)).
+- `GET /items/:id/community`: where the item and the caller stand for the Community, for the item's app to decide by
+  ([community.md](../007-community/community.md#who-may-publish-edit-and-remove)): `{joined, admin, space, spaceName,
+organisation, organisationName, publishing, putAway}`, as accounts says now. Only for its owner or a member: a link's
+  visitor is 403, anyone else 404; 503 `accounts_unavailable` when accounts can't say. A person's own My Work asks nobody.
 - The levels a new link may grant are each app's (`APP_LINK_LEVELS`, most capable first) and so is the level a link
   made without one grants (`APP_DEFAULT_LINK_LEVEL`), both in `packages/index-client`: every app offers Editor,
   Participant and Viewer and starts at Editor, except livehuddle, which offers Editor and Participant and starts at
@@ -1594,14 +1604,20 @@ logged and dropped; an email is best-effort. Types and helpers are in `@livework
   app, the Trash's included, counted up to `limit` (1 to 1000, default 1000) → `{count}`. One walk of the
   owner index that stops at the limit, so an app asking whether the tenth was just made (`limit=10`) pays the
   same however many the person has. `countOwnedItems` makes the call.
-- `POST /app/community/states`, with the app's key, `{posts: [{id, code, owner}]}` (1 to `COMMUNITY_STATES_MAX`,
+- `POST /app/community/states`, with the app's key, `{posts: [{id, code, owner, spaces?}]}` (1 to `COMMUNITY_STATES_MAX`,
   100): where each Community post's item stands, for the Community's sweep
   ([community.md](../007-community/community.md#the-sweep)) → `{states: [{id, state}]}`, one per post asked, in
   order. `gone`: no such item, another app's, or owned by a closed account (`deleted`); `away`: in the Trash, archived,
   its link `code` is no longer the item's, or its owner is not `owner` (unless `owner` is a guest: only the
   migration made guests' posts, and the index re-owns a guest's items to the account it becomes); `closed`: in a team or behind a share
-  password; else `public`. Two reads (`items` and `share_links` by primary key, each one `json_each` parameter),
+  password; else `public`. A post asked with `spaces: true` is answered by its space's rule, whoever owns the item and
+  whatever team it is in, with `spaces: true`, `organisation` and `off` beside its state, and left out while accounts
+  can't say. Two reads (`items` and `share_links` by primary key, each one `json_each` parameter),
   whatever the number asked; nothing is written. The app's `communityStates` makes the call.
+- `POST /app/community/removed`, with the app's key, `{code, by}`: `by`, the signed-in account the app's server verified,
+  took down the post that public link `code` opens, from My Shares. The link goes, with an `unshared` event in their name
+  (they may have left the space since) → `{removed}`: false, with nothing written, when the link has already gone, is not
+  a post's, or is another app's item's. The app's `communityPostRemoved` makes the call, best effort.
 - `POST <app>/api/internal/items/community-states`, with the app's `COMMUNITY_KEY` (and no other key): the same
   question, from the Community service, which holds that key but no index key. The app's door
   (`@liveworkspace/index-app` `handleInternalItems`, `communityKey` and the `communityStates` handler) checks the body

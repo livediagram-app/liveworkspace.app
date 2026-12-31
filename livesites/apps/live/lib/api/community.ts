@@ -1,4 +1,4 @@
-// Community calls from the editor (docs/specs/025-community/community.md "Publishing"): the owner's post on a site (read,
+// Community calls from the editor (docs/specs/025-community/community.md "Publishing"): a space's post on a site (read,
 // publish / Edit Listing, remove). The public gallery reads live in
 // liveworkspace.app's Community page; nothing here is called without an owner identity.
 import {
@@ -14,17 +14,18 @@ function siteCommunityUrl(siteId: string): string {
   return `${API_BASE}/sites/${encodeURIComponent(siteId)}/community`;
 }
 
-// The owner's post on this site, or null when it isn't published. Throws ApiError on a 403 / 404
-// (not the owner, no such site), which the Share dialog shows as an unavailable section.
+// The post on this site, or null when it isn't published, and what the person may do there (the api's word, @liveworkspace/
+// community rights.ts). Throws ApiError on a 403 / 404 (not in its space, no such site), which the Share dialog shows as an
+// unavailable section.
 export async function apiGetCommunityPost(
   ownerId: string,
   siteId: string,
-): Promise<CommunityOwnPost | null> {
+): Promise<CommunityOwnPostResponse> {
   const res = await apiFetch(siteCommunityUrl(siteId), {
     headers: await apiHeaders(ownerId),
   });
-  const { post } = await expectOk<CommunityOwnPostResponse>(res, 'load community post');
-  return post ?? null;
+  const answer = await expectOk<CommunityOwnPostResponse>(res, 'load community post');
+  return { ...answer, post: answer.post ?? null };
 }
 
 // Publish the site, or update its listing when it is already published (Edit Listing: the same

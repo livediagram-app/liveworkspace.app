@@ -7,4 +7,5 @@ export * from './forum';
 export * from './network';
 export * from './post';
 export * from './query';
+export * from './rights';
 export * from './service';

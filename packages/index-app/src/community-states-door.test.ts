@@ -39,6 +39,20 @@ describe('the community-states door', () => {
     expect(communityStates).toHaveBeenCalledWith(POSTS);
   });
 
+  it("passes the spaces' rule on, and the index's word that it answered by it", async () => {
+    const posts = [{ ...POSTS[0]!, spaces: true }];
+    const answer = {
+      id: 'doc-1',
+      state: 'public' as const,
+      spaces: true as const,
+      organisation: 'o',
+    };
+    const communityStates = vi.fn(async () => [answer]);
+    const res = await send({ posts }, { communityStates });
+    expect(communityStates).toHaveBeenCalledWith(posts);
+    expect(await res.json()).toEqual({ states: [answer] });
+  });
+
   it("takes the community key alone: never the index's, and nothing without one", async () => {
     const communityStates = vi.fn(async () => []);
     expect((await send({ posts: POSTS }, { communityStates }, { auth: 'index-key' })).status).toBe(

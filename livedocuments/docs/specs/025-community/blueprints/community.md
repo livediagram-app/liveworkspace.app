@@ -56,7 +56,7 @@ What the editor asks of the api:
   a view over every tab (D2). A missing or malformed field opens the link as an ordinary view link.
 - `GET /api/capabilities`: `communityEnabled` (absent reads as on).
 - `LiveDoc.communityState`: `'listed' | 'hidden' | null` for the owner's own post.
-- Refusals carry a `code` the tab words (`communityCodeMessage`): `sign_in_required`, `team_document`,
+- Refusals carry a `code` the tab words (`communityCodeMessage`): `sign_in_required`, `organisation_off`, `not_in_space`,
   `share_password_set`, `empty_document`, `post_limit`, `already_published`, `post_hidden`, `invalid_title`,
   `invalid_description`, `invalid_category`, `invalid_tags`, and `community_published` on a password set while listed.
 
@@ -88,7 +88,7 @@ liveworkspace.app's Explorer reaches the same owner route at `APP_ITEMS.livedocu
 
 - The share read fails or says nothing: the link opens as an ordinary view link (the api still serves it without
   comments when it is a community one).
-- A team document, a guest, or someone else's document: no tab (spec "Publishing").
+- A visitor through a link: no tab (spec "Publishing").
 - The Community switched off: no tab, no Public badge, no links (D4 until it answers).
 
 ## 7. Security and trust

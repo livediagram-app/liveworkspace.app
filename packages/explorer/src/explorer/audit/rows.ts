@@ -86,12 +86,12 @@ export function auditSentence(event: TeamAuditEvent, teamId: string): AuditSente
     case 'organisation_changed':
       return organisationSentence(who, detail, about, title);
     case 'shared':
-      return {
-        who,
-        action: detail.public ? 'made a public link on' : 'made a share link on',
-        target: title,
-      };
+      return detail.public
+        ? { who, action: 'published', target: title, after: 'to the Community' }
+        : { who, action: 'made a share link on', target: title };
     case 'unshared':
+      if (detail.public)
+        return { who, action: 'removed', target: title, after: 'from the Community' };
       return { who, action: 'removed a share link from', target: title };
     case 'moved':
       return {
@@ -219,6 +219,15 @@ function organisationSentence(
       return detail.off === 'true'
         ? { who, action: 'turned AI off in its teams', target: null }
         : { who, action: 'turned AI back on in its teams', target: null };
+    case 'community_off_changed':
+      return {
+        who,
+        action:
+          detail.off === 'true'
+            ? 'turned Community publishing off'
+            : 'turned Community publishing back on',
+        target: null,
+      };
     case 'logo_changed':
       return {
         who,

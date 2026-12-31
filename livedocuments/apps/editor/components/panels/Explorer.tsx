@@ -76,7 +76,7 @@ function ExplorerImpl({
   // Take Offline and Sync Document on a document's menu.
   const itemMenu = useOfflineItemMenu(viewerId);
   const thisBrowser = useThisBrowserHost(viewerId, !!accountUserId, currentDocumentId ?? null);
-  // The Community tab for the person's own documents (lib/explorer-community-host.ts), a guest's included (with Sign
+  // The Community tab for the documents in the person's own spaces (lib/explorer-community-host.ts), a guest's included (with Sign
   // In to Share), so whether the Community is on is asked for a guest too.
   const communityOn = useCommunityEnabled(API_BASE);
   const shareHost = useMemo(

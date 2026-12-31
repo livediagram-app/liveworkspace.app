@@ -12,7 +12,7 @@ import type { TeamClaim } from '@liveworkspace/auth-client';
 import type { WorkbenchReach } from '../auth/workbench-session';
 import type { GrantCaller, SiteGrant } from '../index-service';
 import { badRequest, forbidden, missingAuth, notFound } from '../responses';
-import type { SiteDTO, Env, SiteEnv, ShareRole } from '../types';
+import type { Env, SiteEnv, ShareRole } from '../types';
 
 // A workbench session as the choke point resolved it (blueprint "A request bearing lvw_", "The choke point by
 // scope"): one site in the site scope, the workspace (from an optional folder) in the workspace scope.
@@ -231,14 +231,12 @@ export function requireOwner(ctx: RouteContext): string | Response {
   return ctx.resolveOwner() ?? missingAuth();
 }
 
-// Is `ctx` the site's owner, as the site knows it? Only the doors that show the owner more (comment authors,
-// the owner's own notices, publishing to the Community) ask; who may change or share the site is the index's.
-export async function ownsSite(
-  ctx: RouteContext,
-  liveDoc: Pick<SiteDTO, 'id' | 'ownerId'>,
-): Promise<boolean> {
-  const caller = ctx.resolveOwner();
-  return caller !== null && caller === liveDoc.ownerId && grantOn(ctx, liveDoc.id) !== null;
+// Is `ctx` somebody the site is open to as its owner or a member of its space, not through a share link? The index's
+// grant says so. Only the doors that are the space's own ask (its Community post); who may do what there is decided by
+// the index and the Community's one rule (@liveworkspace/community rights.ts).
+export function isMemberOfSiteSpace(ctx: RouteContext, siteId: string): boolean {
+  const grant = grantOn(ctx, siteId);
+  return ctx.resolveOwner() !== null && grant !== null && grant.shareCode === null;
 }
 
 // The answer for a site id no started design holds: the 404 a never-existing id gets. The Trash is the index's, so

@@ -108,7 +108,7 @@ content-only pass (`apps/api/src/routes/context.ts`).
   (`communityStateOf`: `gone`, `away`, `closed` or `public`); the same check hears whether the service hid the post
   after reports.
 - `openCommunityCode(env, post, meta)`: the code that opens the canvas as its post right now, or null (switched off,
-  hidden, or the canvas no longer its author's own or in a team).
+  hidden, or the canvas in a shared space and its listing last heard as anything but listed).
 - Field classification: `author_id` is an owner credential (never on the wire); everything else on the row is public
   post content or sync state.
 - A hidden post is final: nothing restores it, edits it or deletes it except deleting its canvas.
@@ -167,13 +167,13 @@ type CommunityListQuery = {
 
 Routes on this api (all JSON; errors `{ error: <code> }`):
 
-| Method + path                         | Who                  | Success                                                                                      | Rejections                                                                                                                                                                                                                                                              |
-| ------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/documents/:id/community`    | owner                | `{ post: CommunityOwnPost \| null }` (null for a previous owner's post)                      | 404 missing or not the owner's                                                                                                                                                                                                                                          |
-| `PUT /api/documents/:id/community`    | owner, signed in     | 201 new / 200 update `{ post }`                                                              | 401 `sign_in_required`, 404, 409 `team_document`, 409 `share_password_set`, 409 `empty_document`, 409 `post_hidden`, 400 `invalid_<field>`, 503 `index_unavailable`; the service's refusals (`post_limit`, `already_published`, ...) pass through by code, a 5xx as 502 |
-| `DELETE /api/documents/:id/community` | owner                | 204                                                                                          | 404 (also when not published, or a previous owner's post), 409 `post_hidden`                                                                                                                                                                                            |
-| `GET /api/community/mine?q&offset`    | signed in            | 200 `CommunityMineResponse` (hidden included)                                                | 400 `invalid_query`, 401, 502 `community_unavailable`                                                                                                                                                                                                                   |
-| `GET /api/share/:code`                | anyone with the code | `{ document, role: 'view', tabId: null, community: { postId, author } }` for the post's link | 404 while the post is not open                                                                                                                                                                                                                                          |
+| Method + path                         | Who                  | Success                                                                                      | Rejections                                                                                                                                                                                                                                                                                 |
+| ------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /api/documents/:id/community`    | owner                | `{ post: CommunityOwnPost \| null }` (null for a previous owner's post)                      | 404 missing or not the owner's                                                                                                                                                                                                                                                             |
+| `PUT /api/documents/:id/community`    | owner, signed in     | 201 new / 200 update `{ post }`                                                              | 401 `sign_in_required`, 404, 409 `organisation_off`, `not_in_space`, 409 `share_password_set`, 409 `empty_document`, 409 `post_hidden`, 400 `invalid_<field>`, 503 `index_unavailable`; the service's refusals (`post_limit`, `already_published`, ...) pass through by code, a 5xx as 502 |
+| `DELETE /api/documents/:id/community` | owner                | 204                                                                                          | 404 (also when not published, or a previous owner's post), 409 `post_hidden`                                                                                                                                                                                                               |
+| `GET /api/community/mine?q&offset`    | signed in            | 200 `CommunityMineResponse` (hidden included)                                                | 400 `invalid_query`, 401, 502 `community_unavailable`                                                                                                                                                                                                                                      |
+| `GET /api/share/:code`                | anyone with the code | `{ document, role: 'view', tabId: null, community: { postId, author } }` for the post's link | 404 while the post is not open                                                                                                                                                                                                                                                             |
 
 The gallery's reads (posts, featured, facets, a post with its related), likes and reports are the service's routes
 (`liveworkspace.app/api/community/...?app=livediagram.app`), called by the pages; their shapes are the DTOs above.
@@ -208,9 +208,10 @@ Guards (`apps/api/src/routes/community-owner-routes.ts` unless named):
   `openCommunityCode` (`apps/api/src/document-room/community-post.ts`).
 - G5 like/report: the service's (a valid community key, a post passing G4).
 - G6 hidden is final: owner `PUT` / `DELETE` on a hidden post answer 409 `post_hidden`.
-- G7 previous owner: a post the service does not report as the caller's `own` (it came with the canvas from a team
-  library) reads as none; `PUT` publishes afresh and the canvas's row is replaced, the previous link revoked;
-  `DELETE` answers 404.
+- G7 another member's post: shown to every member of the space with whose it is; `PUT` answers 409 `already_published`,
+  and `DELETE` 403 `not_yours` unless the caller is one of the space's admins. A post closed since before the spaces'
+  rule reads as none ([liveworkspace's Community](../../../../../liveworkspace/docs/specs/007-community/community.md),
+  "Who may publish, edit and remove"); `PUT` publishes afresh, the previous link revoked first.
 - Auto-hide after reports is the service's
   ([liveworkspace/docs/specs/007-community/community.md](../../../../../liveworkspace/docs/specs/007-community/community.md)); the canvas hears it on its next
   check and records `hidden_at`.
@@ -400,7 +401,7 @@ Final copy:
   share password set, the button is disabled beside "Remove the share password to share it to the Community." With
   the open first tab empty, it is disabled beside "Add something to your first tab before sharing: it is the picture
   on your Community card." Guest: "Sign in to share your document with the
-  Community." Button: **Sign In to Share**. Team document: "Team library canvases can't be shared to the Community."
+  Community." Button: **Sign In to Share**. Organisation off: "<Organisation> has turned off sharing to the Community."
 - Published: post title, category, "♥ n · Copied n times", **View Post**, **Edit Listing**, **Remove From Community**;
   hidden: "**Hidden after reports.** Several people reported it, so it was taken out of the Community for good. Only you
   can see it, and it can no longer be changed or removed." Remove asks in place: "Remove it from the Community? Its

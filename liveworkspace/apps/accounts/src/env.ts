@@ -59,6 +59,9 @@ export interface Env {
   // The service's API, where it is not liveworkspace.app's own.
   SUBSCRIPTION_URL?: string;
   PRO_ENABLED?: string;
+  // The Community service (liveworkspace/docs/specs/007-community/community.md), nudged when an organisation turns
+  // Community publishing off or on (community-publishing.ts), which takes no key: unset, its sweep finds the change.
+  COMMUNITY?: Fetcher;
   // The data export's service (liveworkspace/docs/specs/003-accounts/data-export.md): its Worker, and the key both
   // sides share, with which accounts starts and reads exports and the service says one finished. Either unset,
   // Download Your Data answers 503.

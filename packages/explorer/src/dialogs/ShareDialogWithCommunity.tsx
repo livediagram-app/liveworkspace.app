@@ -2,7 +2,7 @@
 
 // The Share dialog with the Community tab beside Passes (liveworkspace/docs/specs/007-community/community.md "The
 // Share dialog's Community tab"), the same in an app's editor and in every Explorer: the tab (@liveworkspace/
-// community-ui) owns the owner's post and, while a listing is being written, takes the Share dialog's place with the
+// community-ui) owns the document's post and, while a listing is being written, takes the Share dialog's place with the
 // publish dialog, so two modals never stack. Without a Community for the item, it is the plain Share dialog.
 
 import { useMemo } from 'react';
@@ -13,7 +13,7 @@ import {
 import { ShareDialog, type ShareDialogProps } from './ShareDialog';
 import { SECTION_LABEL } from './share/parts';
 
-export type CommunityShareInput = Omit<CommunityShareTabInput, 'documentId' | 'teamDocument'>;
+export type CommunityShareInput = Omit<CommunityShareTabInput, 'documentId'>;
 
 export function ShareDialogWithCommunity({
   community,
@@ -34,7 +34,6 @@ export function ShareDialogWithCommunity({
     ...community,
     host,
     documentId: share.item.id,
-    teamDocument: !!share.item.teamId,
   });
   if (tab.kind === 'publish') return <>{tab.dialog}</>;
   if (tab.kind !== 'share') return <ShareDialog {...share} />;

@@ -281,6 +281,30 @@ the organisation's audit log ("turned AI off in its teams", "turned AI back on i
 the organisation's page read carries `organisation.noAi`. The rules are AI keys' ([ai-keys.md "No AI for a team or an
 organisation"](ai-keys.md#no-ai-for-a-team-or-an-organisation)).
 
+## Community publishing
+
+Any member of a team can publish its files to the Community ([community.md "Who may publish, edit and
+remove"](../007-community/community.md#who-may-publish-edit-and-remove)), and an organisation's admins can turn that off
+for all of its teams at once (Thomas, 2026-12-30). **Community Publishing** in the organisation's ⋯ menu ("Community
+Publishing · Off" while off) opens a dialog with one switch, **Community Publishing in This Organisation's Teams**, on by
+default. An admin changes it; every other member sees the same dialog with the switch as it is, locked, and "Only the
+organisation's admins can change this."
+
+Beside the switch, always: "This covers files in the organisation's spaces only. Someone can still copy or move a file to
+a space of their own and publish it from there." Copies are not blocked.
+
+Off, nothing is published from its teams, their posts leave the Community at once, and their links stop opening; on, the
+same posts are listed again. A team joining the organisation takes it on, and one leaving it is free of it. A person's My
+Work is in no organisation, so it is never covered. Each change is in the organisation's audit log ("turned Community
+publishing off", "turned Community publishing back on").
+
+Kept as `organisation.communityOff` (migration 0035; 0, so on, for every organisation there is), set by
+`PUT /api/account/organisations/:id/community { off }` (admins only: `403 admin_only`, `404 not_found` outside it), and the
+organisation's page read carries `organisation.communityOff`. The index reads it for a team, with who is in the team, from
+`POST /api/account/index/community-spaces`; the Community service reads it for an organisation from
+`POST /api/account/community/organisations`, which takes ids and answers `{ id, off, at }` for each it knows, open to
+any caller since an id can't be guessed and the answer is only a yes or no.
+
 ## The organisation's logo
 
 An organisation has an optional square logo (Work Tracker 1789; owner, 2026-12-13: "Organisation Admins to be able to

@@ -67,8 +67,10 @@ describe('useVisibilityActions', () => {
     expect(openCommunity).toHaveBeenCalledTimes(1);
   });
 
-  it("leaves Everyone out for a team's item and where the app has no Community tab", () => {
-    expect(setup({ team: true }).result.current?.community).toBeUndefined();
+  it('offers Everyone on a team’s item too, and leaves it out where the app has no Community tab', () => {
+    const team = setup({ team: true });
+    team.result.current?.community?.();
+    expect(team.openCommunity).toHaveBeenCalledTimes(1);
     expect(setup({ openCommunity: undefined }).result.current?.community).toBeUndefined();
     const plain = setup({ openCommunity: undefined, community: true });
     plain.result.current?.private?.();

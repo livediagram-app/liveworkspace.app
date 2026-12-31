@@ -5,6 +5,7 @@
 
 import { levelAtLeast, type Level } from '@liveworkspace/index-client';
 import { driveReaches, type Caller, type Person } from './auth';
+import { publicLinkOpens } from './community-spaces';
 import type { Env } from './env';
 import { inTeamNow } from './fresh-teams';
 import { fail, json, notFound, unauthorized } from './http';
@@ -71,14 +72,17 @@ async function linkFor(env: Env, itemId: string, caller: Caller): Promise<LinkRo
 // before any password is read, so the rule spends no guesses. Behind a rule a public link is closed, as behind a password.
 export async function linkAccess(
   env: Env,
-  itemId: string,
+  row: Pick<ItemRow, 'id' | 'team_id'>,
   link: LinkRow,
   password: string | null,
   visitor: string | null,
   nameLink = false,
   person: Person | null = null,
 ): Promise<Access | Response> {
+  const itemId = row.id;
   if ((link.hash || ruleIsOn(link)) && link.public) return notFound();
+  // A team's, while its organisation has Community publishing off: closed as well (community-spaces.ts).
+  if (link.public && !(await publicLinkOpens(env, row))) return notFound();
   const outside = signInRefusal(link, person);
   if (outside) return outside;
   if (link.hash) {
@@ -127,7 +131,7 @@ export async function accessTo(env: Env, row: ItemRow, caller: Caller): Promise<
   }
   return linkAccess(
     env,
-    row.id,
+    row,
     link,
     caller.share?.password ?? null,
     caller.share?.visitor ?? null,

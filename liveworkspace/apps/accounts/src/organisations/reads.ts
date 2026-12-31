@@ -130,6 +130,8 @@ export interface OrganisationPage {
     domains: string[];
     /** AI in Teams turned off: no AI in any of its teams' work (organisations.md "AI in Teams"). */
     noAi: boolean;
+    /** Community Publishing turned off for all of its teams (organisations.md "Community publishing"). */
+    communityOff: boolean;
     /** Its square logo (a PNG or WebP data URL), or null. */
     logo: string | null;
   };
@@ -226,6 +228,10 @@ export async function readOrganisation(
     list.push(row.name);
     adminsOf.set(row.teamId, list);
   }
+  const switches = await db
+    .prepare('SELECT noAi, communityOff FROM organisation WHERE id = ?')
+    .bind(organisationId)
+    .first<{ noAi: number; communityOff: number }>();
   type TeamRow = {
     id: string;
     name: string;
@@ -250,13 +256,8 @@ export async function readOrganisation(
       domains: await readDomains(db, organisationId),
       // Its square logo, or null (organisations.md "The organisation's logo").
       logo: await readOrganisationLogo(db, organisationId),
-      noAi:
-        (
-          await db
-            .prepare('SELECT noAi FROM organisation WHERE id = ?')
-            .bind(organisationId)
-            .first<{ noAi: number }>()
-        )?.noAi === 1,
+      noAi: switches?.noAi === 1,
+      communityOff: switches?.communityOff === 1,
     },
     teams: ((teams?.results ?? []) as unknown as TeamRow[]).map((row) => ({
       id: row.id,

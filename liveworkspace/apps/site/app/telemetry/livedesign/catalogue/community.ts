@@ -29,12 +29,35 @@ export const COMMUNITY_POSTS_REMOVED = chart(
   { rising: 'neutral' },
 );
 
+export const COMMUNITY_FROM_MY_WORK = chart(
+  'Community',
+  'Published',
+  'Published From My Work',
+  'Someone published a design from their own My Work to the Community.',
+  { types: ['MyWork'] },
+);
+
+export const COMMUNITY_FROM_SHARED_SPACE = chart(
+  'Community',
+  'Published',
+  'Published From a Shared Space',
+  "Someone published a design from a team, or from somebody else's My Work they are in, to the Community.",
+  { types: ['SharedSpace'] },
+);
+
 export const COMMUNITY_PUBLISHING: MetricStack = {
   stack: true,
   title: 'Community Publishing',
-  blurb: 'Designs shared to the Community, listings edited, and posts taken down.',
+  blurb:
+    'Designs shared to the Community, from My Work and from shared spaces, listings edited, and posts taken down.',
   headline: COMMUNITY_POSTS_SHARED,
-  members: [COMMUNITY_POSTS_SHARED, COMMUNITY_LISTINGS_EDITED, COMMUNITY_POSTS_REMOVED],
+  members: [
+    COMMUNITY_POSTS_SHARED,
+    COMMUNITY_FROM_MY_WORK,
+    COMMUNITY_FROM_SHARED_SPACE,
+    COMMUNITY_LISTINGS_EDITED,
+    COMMUNITY_POSTS_REMOVED,
+  ],
 };
 
 // Engagement, in the Community app.

@@ -4,6 +4,7 @@
 
 import { isKnowledgeSourceApp, SUMMARY_MAX_BYTES, type App } from '@liveworkspace/index-client';
 import { callerApp } from './auth';
+import { handleCommunityRemoved } from './community-links';
 import { handleCommunityStates } from './community-states';
 import { handleItemScopes } from './item-scopes';
 import { handleEmbedScopes } from './embed-scopes';
@@ -63,6 +64,11 @@ export async function handleApp(
   if (segments[1] === 'community' && segments[2] === 'states' && segments.length === 3) {
     if (request.method !== 'POST') return notFound();
     return handleCommunityStates(request, env, app);
+  }
+  // /app/community/removed: a post its publisher took down from My Shares, whose link goes in their name (community-links.ts).
+  if (segments[1] === 'community' && segments[2] === 'removed' && segments.length === 3) {
+    if (request.method !== 'POST') return notFound();
+    return handleCommunityRemoved(request, env, app, waitUntil);
   }
   // /app/item-scopes: the team and owner of some of the app's items, for a shared tab's drain (item-scopes.ts).
   if (segments[1] === 'item-scopes' && segments.length === 2) {

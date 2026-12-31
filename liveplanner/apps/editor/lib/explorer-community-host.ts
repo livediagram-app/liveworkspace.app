@@ -1,9 +1,10 @@
 'use client';
 
-// The Explorer's Share gets the Community tab for the person's own plans while the Community is on
+// The Explorer's Share gets the Community tab for the plans in the person's own spaces while the Community is on
 // (docs/specs/025-community/community.md "Publishing"): `ShareHost.community(item)`. Apart from the editor's own Share
 // binding, so the Community's binding loads only with the Explorer.
 
+import { communityOfferedOn } from '@liveworkspace/community-ui/share';
 import type { ShareHost } from '@liveworkspace/explorer';
 import { COMMUNITY_UNKNOWN_AUTHOR } from '@liveplanner/api-schema';
 import { authHrefWithReturn } from '@/components/chrome/auth-shared';
@@ -19,9 +20,8 @@ export function explorerCommunity(
 ): ShareHost['community'] {
   const ownerId = account?.id ?? guestId;
   return (item) => {
-    if (item.app !== 'liveplanner' || !ownerId || !communityOn || item.ownerId !== ownerId) {
-      return undefined;
-    }
+    if (item.app !== 'liveplanner' || !ownerId || !communityOn) return undefined;
+    if (!communityOfferedOn(item, ownerId, !!account)) return undefined;
     return {
       // The snapshot's version is the plan's last change, so the card preview is read once per change.
       host: liveplannerCommunityHost({
