@@ -11,7 +11,7 @@ home page's picture and the state chip), `PublishFoot.tsx` (the pinned foot: the
 and its confirmation; the first publish's field submits through it by `form`), `PublishContents.tsx` with `publish-checks.ts`
 (What Gets Published: the pages and the editor-side notes, pure), `Reveal` in `publish-ui.tsx` (what appears and goes
 grows in and folds away),
-`PublishProgress.tsx`, `PublishAddresses.tsx`, `AddressField.tsx` (the name field and its debounced check),
+`PublishReader.tsx` (the whole body to someone who only reads it, from the same parts), `PublishProgress.tsx`, `PublishAddresses.tsx`, `AddressField.tsx` (the name field and its debounced check),
 `CustomDomainRow.tsx`, `pictures/` (Site Pictures: `SitePictures.tsx` the two rows, `FaviconWindow.tsx`,
 `SocialPictureWindow.tsx`, `PictureWindow.tsx` their frame over the shared `ResponsivePopover`, `PictureChoices.tsx` the
 square and landscape choices, `picture-words.ts`), `PublishSpeed.tsx`, `PublishHistory.tsx`, `publish-ui.tsx` (heading, state dot, row button,
