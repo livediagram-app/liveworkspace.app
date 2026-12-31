@@ -1,3 +1,4 @@
+import { tabFitView } from '@/lib/tab-fit-view';
 import { useStoreSlice } from '@liveworkspace/workbench/hooks/ui/useStoreSlice';
 import { sceneMissing } from '@/lib/real-3d/scene-missing';
 import { canvasIsBusy } from '@liveworkspace/workbench/lib/tab-style-ease';
@@ -9,7 +10,7 @@ import {
   useViewportOf,
   useViewportStore,
 } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
-import { useDoubleTapZoom } from '@/hooks/canvas/useDoubleTapZoom';
+import { useDoubleTapZoom } from '@liveworkspace/workbench/hooks/canvas/useDoubleTapZoom';
 import { useSmallElementDoubleTap } from '@liveworkspace/workbench/hooks/canvas/useSmallElementDoubleTap';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useFocusCanvasOnMount } from '@liveworkspace/workbench/hooks/canvas/useFocusCanvasOnMount';
@@ -359,7 +360,12 @@ function CanvasView(props: CanvasProps) {
   // Bare-surface press routing (capture intercepts, background context
   // menu, pan-vs-marquee) lives in useCanvasSurfaceGestures; the JSX
   // below mounts its handlers verbatim.
-  const doubleTap = useDoubleTapZoom(mainRef, viewportStore, { id: props.activeTabId, elements });
+  const doubleTap = useDoubleTapZoom(
+    mainRef,
+    viewportStore,
+    { id: props.activeTabId, elements },
+    tabFitView,
+  );
   const smallElementTap = useSmallElementDoubleTap(doubleTap.onElement);
   const stickyPeel = useStickyPeelVars();
   // A walking click on a reading piece opens it large (docs/specs/008-canvas/avatar-mode.md "The reader").

@@ -1,7 +1,7 @@
 // Search-result computation for the global SearchPanel (docs/specs/008-canvas/canvas-and-palette.md "Search
 // panel"). Pure function so the matcher (every word, case ignored), the cap rules (8 per section, 12 elements
 // total), the section ordering (the editor's own files, shared, folders, teams, every app, tabs, the editor's own
-// tab groups, elements, actions, palette, settings, help), and the label extraction (blank labels skipped, a table
+// tab groups, elements, actions, palette, settings, help, the blog), and the label extraction (blank labels skipped, a table
 // found by its cells where the editor asks) can be reasoned about without rendering React or mocking a DOM.
 //
 // Each editor binds it in its lib/search.ts with its own nouns (EditorSearchConfig) and input names, so its callers
@@ -12,6 +12,8 @@
 import { matches, paletteRank } from '@liveworkspace/icons';
 import type { App } from '@liveworkspace/index-client';
 import type {
+  BlogItem,
+  BlogSearchItem,
   CommandSearchItem,
   EditorSearchGroup,
   EditorSearchItem,
@@ -96,6 +98,8 @@ export type EditorSearchInput<T extends SearchableTab<SearchableElement>, Add, X
   // Help-centre catalogue surfaced as "Help" results. Matched only on a non-empty query. Both the editor and the
   // Explorer pass it, since help is global.
   helpItems?: readonly HelpSearchItem[] | undefined;
+  // The blog's finds for the query (useBlogSearch), listed as they come.
+  blogItems?: readonly BlogSearchItem[] | undefined;
   // The settings catalogue, surfaced as "Settings" results.
   settingItems?: readonly SettingSearchItem[] | undefined;
 };
@@ -314,7 +318,7 @@ export function buildEditorSearchResults<
     }
   }
 
-  // Settings, then Help: last so navigation and edit results always win the default Enter. Non-empty query only
+  // Settings, then Help, then the blog: last so navigation and edit results always win the default Enter. Non-empty query only
   // (an empty one would list the whole catalogue), matched on title and keywords.
   if (q && input.settingItems && input.settingItems.length > 0) {
     const settingMatches = input.settingItems
@@ -353,6 +357,20 @@ export function buildEditorSearchResults<
         })),
       });
     }
+  }
+
+  // The blog, always the last group: never above the person's own files or help for the same words.
+  if (q && input.blogItems && input.blogItems.length > 0) {
+    groups.push({
+      key: 'blog',
+      label: 'Blog',
+      items: input.blogItems.map((b): BlogItem => ({
+        kind: 'blog',
+        id: b.id,
+        name: b.title,
+        href: b.href,
+      })),
+    });
   }
 
   return groups;

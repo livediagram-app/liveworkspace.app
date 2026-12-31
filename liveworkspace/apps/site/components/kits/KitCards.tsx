@@ -8,9 +8,9 @@
 import type { KeyboardEvent } from 'react';
 import { KITS as ALL_KITS, kitOffered, type Kit, type KitId } from '@liveworkspace/index-client';
 import { isListedApp } from '@liveworkspace/sites';
+import { Marked } from '@/components/Marked';
 import { BrandMark } from '@liveworkspace/brand';
 import { KitFileArt } from './KitFileArt';
-import { markedStretches } from './kit-search';
 import { appName, filesLine } from './kit-words';
 
 // The kits the page offers: each as this build's environment offers it, its parts in an app held here left out
@@ -22,26 +22,6 @@ export const KITS: readonly Kit[] = ALL_KITS.map((kit) =>
 /** An offered kit by id, or null for one this page does not offer. */
 export const offeredKit = (id: string | null): Kit | null =>
   KITS.find((kit) => kit.id === id) ?? null;
-
-/** A line with the words searched for marked. */
-export function Marked({ text, words }: { text: string; words: readonly string[] }) {
-  return (
-    <>
-      {markedStretches(text, words).map((s, i) =>
-        s.hit ? (
-          <mark
-            key={i}
-            className="rounded-[3px] bg-amber-100 px-px text-inherit dark:bg-amber-400/25 dark:text-white"
-          >
-            {s.text}
-          </mark>
-        ) : (
-          <span key={i}>{s.text}</span>
-        ),
-      )}
-    </>
-  );
-}
 
 export function KitCards({
   kits,

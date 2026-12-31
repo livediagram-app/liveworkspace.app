@@ -39,6 +39,11 @@ export default function ExplorerSearch({
   // No AI (ai-keys.md "No AI"): the Ask AI mode is the site's one AI feature, so the panel reads the account's choice.
   useEffect(() => watchAiEnabled(signedIn ? accountApi : null), [signedIn]);
   return (
-    <SearchPanel {...props} entries={entries} useAsk={signedIn ? SIGNED_IN_ASK : SIGNED_OUT_ASK} />
+    <SearchPanel
+      {...props}
+      entries={entries}
+      searchBlog
+      useAsk={signedIn ? SIGNED_IN_ASK : SIGNED_OUT_ASK}
+    />
   );
 }

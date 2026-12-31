@@ -768,7 +768,8 @@ Result sections, in order, each capped (8 per section, 12 for elements, 10 for A
 
 6. **Add to canvas**: the shared matcher takes an optional list of tiles to place (`paletteItems`, ranked exact name, then prefix, then substring, then keyword-only, capped at 10). liveplanner's `SearchPanel` takes no such list, so the group never shows.
 7. **Settings**: rows from the settings catalogue (`lib/settings-search-items.ts`), matched on title and keywords (non-empty query only). Picking one opens the Settings dialog on that row.
-8. **Help**: help-centre articles (`lib/help-search.ts`), matched on title and keywords (non-empty query only), listed last so navigation and edit results keep the default Enter.
+8. **Help**: help-centre articles (`lib/help-search.ts`), matched on title and keywords (non-empty query only), listed after navigation and edit results, which keep the default Enter.
+9. **Blog**: liveworkspace Blog articles, best match first, from two characters (`useBlogSearch`, `@liveworkspace/explorer/blog-search`). Three at most, then **All <n> Blog Articles**; each has an open book and ends in the word Blog, and opens in a new tab as Help does. Always the last group, so a blog article never sits above the person's files or help. The index loads from liveworkspace.app with the first search; if it can't, the group is left out ([Searching the Blog](../../../../liveworkspace/docs/specs/010-site/site.md#searching-the-blog)).
 
 **Every App** (Work Tracker #63). Typing also asks liveworkspace's index (`GET /api/index/items?view=search&q=…`,
 every app, up to 24, once the typing pauses for 200 ms, the request before cancelled) for everything the person can

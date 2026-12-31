@@ -22,6 +22,7 @@ import { APP_ITEMS, isAppName } from '@liveworkspace/sites';
 import { isComposingKey } from '@liveworkspace/ui';
 import { Dialog } from '../ui/Dialog';
 import {
+  BlogIcon,
   CloseIcon,
   FolderOutlineIcon,
   HelpMarkIcon,
@@ -33,6 +34,7 @@ import {
 import { DEFAULT_BASE_PATH, explorerPath, teamFilesView } from '../views';
 import type { ItemHref, RenderAppLogo, TeamRef } from '../types';
 import { matchAll, queryWords, SEARCH_GROUP_MAX } from './match';
+import { useBlogSearch } from './useBlogSearch';
 import { useItemSearch } from './useItemSearch';
 import { quoted } from '../quoted';
 import { archivedAskHref } from '../explorer/useArchivedAsk';
@@ -123,6 +125,8 @@ export type SearchPanelProps = {
   /** The person's teams, found by name. */
   teams?: readonly TeamRef[];
   entries?: readonly SearchEntry[];
+  /** Lists matching liveworkspace Blog articles, after everything else it finds (site.md "Searching the Blog"). */
+  searchBlog?: boolean;
   /** The host's steps for the trimmed words (never called with none), listed under More. */
   moreFor?: (q: string) => readonly SearchMore[];
   /** Where the Explorer lives, for a folder's or team's address. */
@@ -166,6 +170,7 @@ export function SearchPanel({
   itemHref,
   teams = [],
   entries = [],
+  searchBlog = false,
   moreFor,
   basePath = DEFAULT_BASE_PATH,
   renderAppLogo,
@@ -190,6 +195,7 @@ export function SearchPanel({
   const q = query.trim();
   const words = useMemo(() => queryWords(q), [q]);
   const found = useItemSearch(client, app, q);
+  const { results: blog, pending: blogPending } = useBlogSearch(searchBlog, q);
   const folders = useFolders(client);
   const id = useId();
   const listId = `${id}-results`;
@@ -268,6 +274,19 @@ export function SearchPanel({
     const out: Group[] = [
       { key: 'items', label: 'Items', results: items.map(itemResult) },
       ...localGroups(words),
+      // After the person's own work, Help and Settings: never above them for the same words.
+      {
+        key: 'blog',
+        label: 'Blog',
+        results: blog.map((b) => ({
+          key: b.id,
+          label: b.title,
+          ...(b.id === 'blog:all' ? {} : { hint: 'Blog' }),
+          icon: <BlogIcon />,
+          href: b.href,
+          newTab: true,
+        })),
+      },
       {
         key: 'more',
         label: 'More',
@@ -280,7 +299,7 @@ export function SearchPanel({
       },
     ];
     return out.filter((g) => g.results.length > 0);
-  }, [words, found, q, itemResult, localGroups, moreFor]);
+  }, [words, found, q, itemResult, localGroups, blog, moreFor]);
 
   const flat = useMemo(() => groups.flatMap((g) => g.results), [groups]);
   const [active, setActive] = useState(0);
@@ -292,7 +311,7 @@ export function SearchPanel({
   }
   // Never below the first: an arrow pressed before any results arrive must not leave the highlight at -1.
   const shown = Math.max(0, Math.min(active, flat.length - 1));
-  const searching = q !== '' && (!found || found.q !== q);
+  const searching = q !== '' && (!found || found.q !== q || (blogPending && flat.length === 0));
   const failed = found?.q === q && found.failed;
 
   const pick = (result: Result) => {

@@ -1,6 +1,6 @@
 'use client';
 
-import type { TextAnimView } from './useTextAnimation';
+import type { TextAnimView } from '@liveworkspace/workbench/components/canvas/useTextAnimation';
 import type { ReactNode } from 'react';
 import {
   DEFAULT_BUTTON_MODE,

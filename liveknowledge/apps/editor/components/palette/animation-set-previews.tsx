@@ -10,7 +10,7 @@ import { FreehandSvg } from '@liveworkspace/document-editor/components/canvas/bo
 import {
   planTextAnimation,
   renderUnits,
-} from '@liveworkspace/document-editor/components/canvas/animated-words';
+} from '@liveworkspace/workbench/components/canvas/animated-words';
 import { ANIMATION_CLASS_PREFIX } from '@liveworkspace/document-editor/lib/animation-classes';
 import { BRAND_RAMP } from '@liveknowledge/ui';
 

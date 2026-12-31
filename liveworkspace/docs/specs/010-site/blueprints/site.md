@@ -547,6 +547,14 @@ KiB gzipped in 12 scripts and `blog/sprint-retrospective.html` 208.8 KiB in 13, 
 now in `FIRST_LOAD_BUDGETS`, at 212 and 213 KiB. Only the lead guide's picture loads eagerly; every other picture is
 730x384 WebP, sized and lazy.
 
+**The blog's search raises its pages to 218 and 219 KiB (2026-12-31, Work Tracker 2124).** Measured before and after with
+each build's own export, `/blog` went from 210.3 to 216.2 KiB and a guide from 211.0 to 217.3 KiB, nearly all of it the
+shared field (`SearchInput`) and the hover card on its clear button, which the box is drawn with from the first paint.
+The rest waits for the first search: the ranking, the results' cards and the index are `components/blog/search/engine.ts`,
+a chunk of its own. The index is 91.3 KB for 41 guides, 27.0 KB compressed, and capped by
+`lib/blog/search-index.test.ts`; a visitor who never searches downloads neither, and an app fetches the index only once
+two characters are typed in its Search panel.
+
 ## Presentation and UX
 
 The pages, their layout and their states are in [site.md](../site.md); the shared components come from
@@ -566,6 +574,7 @@ The pages, their layout and their states are in [site.md](../site.md); the share
 | `/blog/app/[app]`           | `liveworkspace/apps/site/app/blog/app/[app]/page.tsx`           | One app's guides; an app with none shows the empty card and is noindex, kept out of the sitemap.                                                                            |
 | `/blog/topic/[topic]`       | `liveworkspace/apps/site/app/blog/topic/[topic]/page.tsx`       | One topic's guides (lib/blog BLOG_TOPICS).                                                                                                                                  |
 | `/blog/rss.xml`             | `liveworkspace/apps/site/app/blog/rss.xml/route.ts`             | The RSS 2.0 feed of every guide, built at build time (lib/blog/rss.ts).                                                                                                     |
+| `/blog/search-index.json`   | `liveworkspace/apps/site/app/blog/search-index.json/route.ts`   | What the blog's search and every app's Search panel read, built at build time (lib/blog/search-index.ts); any origin may read it (public/_headers).                         |
 | `/blog/og/[card]`           | `liveworkspace/apps/site/app/blog/og/[card]/route.tsx`          | Each blog page's 1200x630 share picture, built at build time (lib/blog/card.ts).                                                                                            |
 | `/cli`                      | `liveworkspace/apps/site/app/cli/page.tsx`                      | Build with CLI: the CLI's install, steps and features, in the shared tool-page shape (components/tool-page/).                                                               |
 | `/community`                | `liveworkspace/apps/site/app/community/page.tsx`                | The Community, every app's posts; each app's router serves it at its own `/community`.                                                                                      |

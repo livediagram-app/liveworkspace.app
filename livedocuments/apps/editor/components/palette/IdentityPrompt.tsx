@@ -6,9 +6,9 @@ import { HeaderCloseWell } from '@liveworkspace/ui';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { DialogFooter } from '@liveworkspace/workbench/components/dialogs/DialogFooter';
 import { useModalGuard } from '@liveworkspace/workbench/hooks/ui/useModalGuard';
-import type { Participant } from '@/lib/identity';
+import { randomName, type Participant } from '@/lib/identity';
 import { CanvasModalCard } from '@liveworkspace/workbench/components/palette/CanvasModalCard';
-import { IdentityNameRow } from './IdentityNameRow';
+import { IdentityNameRow } from '@liveworkspace/workbench/components/palette/IdentityNameRow';
 import { SparkleIcon } from '@liveworkspace/document-editor/components/palette/template-picker-icons';
 
 // The visitor name prompt (docs/specs/007-editor/new-document-route.md): someone joining another person's document
@@ -67,6 +67,7 @@ export function IdentityPrompt({
       </div>
       <div className="flex-1 overflow-y-auto px-6 pb-8 pt-5">
         <IdentityNameRow
+          randomName={randomName}
           participant={participant}
           name={name}
           effectiveName={effectiveName}

@@ -401,6 +401,9 @@ document itself is one package, `@liveworkspace/document-model`, above the share
   elements and tabs pass straight in, and it sends telemetry through the `track` each editor binds to the workbench.
   Code that reads a product's own fields (pages, knowledge fields, a flashcard's writing) stays in that editor, and
   code editors outside these two also run goes to `@liveworkspace/workbench`.
+- **A test every editor repeats is one suite.** Where an editor's own module does the same job as the others'
+  (its themes, room messages, autosave), `@liveworkspace/editor-suites` holds the cases as one function, and each
+  editor's test file calls it with its own module. It is a dev dependency only: nothing in it ships.
 
 ### The shared design model
 

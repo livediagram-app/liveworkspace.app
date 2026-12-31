@@ -47,7 +47,7 @@ import { StickerView } from '@liveworkspace/workbench/components/canvas/StickerV
 import { SKETCH_TILE_FILTER_ID } from '@liveworkspace/workbench/components/palette/palette-tile-finish';
 import { SketchArtPicture } from '@liveworkspace/workbench/components/canvas/SketchArtPicture';
 import { liveFiltersRedrawOnRepaint } from '@liveworkspace/workbench/lib/live-filter-cost';
-import { ProgressView } from '@/components/canvas/ProgressView';
+import { ProgressView } from '@liveworkspace/workbench/components/canvas/ProgressView';
 import { RatingView } from '@/components/canvas/RatingView';
 import { PieChartView } from '@/components/canvas/PieChartView';
 import { CodeBlockView } from '@liveworkspace/workbench/components/canvas/CodeBlockView';

@@ -37,24 +37,24 @@ EA1 onwards in [DEFAULTS.md](DEFAULTS.md).
 
 ## Modules
 
-| Module                                                           | Holds                                                                                                                                      |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `../packages/model-core/src/animation-sets.ts`                   | the six catalogues, reveals, titles, labels, telemetry types, kept values; a leaf                                                          |
-| `../packages/model-core/src/animation.ts`                        | speed, `animLoops`, icon and progress sets; re-exports `animation-sets`                                                                    |
-| `packages/design/src/animation-membership.ts`                    | `bodyAnimationSetOf`, `takesShapeMotions`, `shapeAnimationsFor`, `animationSectionOf`, `carriesWords`, `inAnimationSet`, `animationSetsOf` |
-| `apps/live/lib/animation-set-writes.ts`                          | `withSetAnimation`, `withSetAnimationSpeed`, `withSetAnimationRepeat`, `withoutAnimations`, `setAnimationState`                            |
-| `apps/live/lib/animation-classes.ts`                             | `ANIMATION_CLASS_PREFIX`, `setAnimationClass`, `bodySetClass`                                                                              |
-| `apps/live/components/palette/AnimationSections.tsx`             | every animation category for a selection, `animationCategoriesOf` (single and multi menus)                                                 |
-| `apps/live/components/palette/AnimationSetTiles.tsx`             | the tile grid + Speed / Repeat rows for any set, kept tile included                                                                        |
-| `apps/live/components/canvas/useBoxedElementAnimation.ts`        | `wrapperShapeAnimation`; the wrapper's Shape / Sticky class, layer flag and variables                                                      |
-| `apps/live/components/canvas/useShapeSvgAnimation.tsx`           | the SVG-rendered shape's Pulse ring, Glow halo, Trace copies and Gradient defs                                                             |
-| `../packages/workbench/src/components/canvas/useTraceDashes.ts`  | measures the SVG Trace copies' on-screen length onto them                                                                                  |
-| `../packages/workbench/src/components/canvas/AnimationLayer.tsx` | the element's effect layer, above its face; Trace as a measured rounded rectangle                                                          |
-| `apps/live/components/canvas/animated-words.tsx`                 | `planTextAnimation`, `renderUnits`, `unitCount`, `scrambleGlyph`, `flickerPhase`                                                           |
-| `apps/live/components/canvas/useTextAnimation.ts`                | `textAnimationView`, `useTextAnimation`, `useLabelTextAnimation`                                                                           |
-| `apps/live/components/canvas/useTableAnimation.ts`               | a table's grid class, counts, cells' Text view and unit starts                                                                             |
-| `apps/live/components/canvas/drawing-animation.tsx`              | `useDrawingAnimation`: a drawing's mask, filters and overlay                                                                               |
-| `apps/live/app/motion-<set>.css`                                 | each set's keyframes (`shape`, `text`, `sticky`, `drawing`, `media`, `table`)                                                              |
+| Module                                                               | Holds                                                                                                                                      |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `../packages/model-core/src/animation-sets.ts`                       | the six catalogues, reveals, titles, labels, telemetry types, kept values; a leaf                                                          |
+| `../packages/model-core/src/animation.ts`                            | speed, `animLoops`, icon and progress sets; re-exports `animation-sets`                                                                    |
+| `packages/design/src/animation-membership.ts`                        | `bodyAnimationSetOf`, `takesShapeMotions`, `shapeAnimationsFor`, `animationSectionOf`, `carriesWords`, `inAnimationSet`, `animationSetsOf` |
+| `apps/live/lib/animation-set-writes.ts`                              | `withSetAnimation`, `withSetAnimationSpeed`, `withSetAnimationRepeat`, `withoutAnimations`, `setAnimationState`                            |
+| `apps/live/lib/animation-classes.ts`                                 | `ANIMATION_CLASS_PREFIX`, `setAnimationClass`, `bodySetClass`                                                                              |
+| `apps/live/components/palette/AnimationSections.tsx`                 | every animation category for a selection, `animationCategoriesOf` (single and multi menus)                                                 |
+| `../packages/workbench/src/components/palette/AnimationSetTiles.tsx` | the tile grid + Speed / Repeat rows for any set, kept tile included                                                                        |
+| `apps/live/components/canvas/useBoxedElementAnimation.ts`            | `wrapperShapeAnimation`; the wrapper's Shape / Sticky class, layer flag and variables                                                      |
+| `apps/live/components/canvas/useShapeSvgAnimation.tsx`               | the SVG-rendered shape's Pulse ring, Glow halo, Trace copies and Gradient defs                                                             |
+| `../packages/workbench/src/components/canvas/useTraceDashes.ts`      | measures the SVG Trace copies' on-screen length onto them                                                                                  |
+| `../packages/workbench/src/components/canvas/AnimationLayer.tsx`     | the element's effect layer, above its face; Trace as a measured rounded rectangle                                                          |
+| `../packages/workbench/src/components/canvas/animated-words.tsx`     | `planTextAnimation`, `renderUnits`, `unitCount`, `scrambleGlyph`, `flickerPhase`                                                           |
+| `../packages/workbench/src/components/canvas/useTextAnimation.ts`    | `textAnimationView`, `useTextAnimation`, `useLabelTextAnimation`                                                                           |
+| `apps/live/components/canvas/useTableAnimation.ts`                   | a table's grid class, counts, cells' Text view and unit starts                                                                             |
+| `apps/live/components/canvas/drawing-animation.tsx`                  | `useDrawingAnimation`: a drawing's mask, filters and overlay                                                                               |
+| `apps/live/app/motion-<set>.css`                                     | each set's keyframes (`shape`, `text`, `sticky`, `drawing`, `media`, `table`)                                                              |
 
 `canvas-motion.css` keeps arrow, icon, progress, rating and chart animations and the legacy text-native and
 sticker classes a kept Shape value still draws.
@@ -306,17 +306,17 @@ in `../liveworkspace/apps/site/app/telemetry/livedesign/event-explanations.ts`.
 
 ## Testing
 
-| Rule                                                                | Test                                                      |
-| ------------------------------------------------------------------- | --------------------------------------------------------- |
-| Membership, Shape motions, carries words, set order, kept values    | `packages/design/src/animation-membership.test.ts`        |
-| Every option has a rule in its sheet, none orphaned, reduced motion | `apps/live/app/animation-classes.test.ts`                 |
-| One category per set present                                        | `apps/live/components/palette/AnimationSections.test.tsx` |
-| Tiles, labels, kept tile                                            | `apps/live/components/palette/AnimationSetTiles.test.tsx` |
-| Writes act on members only; None per section; Text clears legacy    | `apps/live/lib/animation-set-writes.test.ts`              |
-| A motion plays on a photo, a chart, a concept graphic               | `apps/live/components/canvas/animation-routing.test.ts`   |
-| Painter copies within a set, a motion to its takers, Text to words  | `apps/live/lib/format-painter.test.ts`                    |
-| Granularity, fallbacks, counting, determinism, aria, budget         | `apps/live/components/canvas/animated-words.test.tsx`     |
-| New stylesheets kept out of the chrome motion budget                | `apps/live/motion-budget.test.ts`                         |
+| Rule                                                                | Test                                                                      |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Membership, Shape motions, carries words, set order, kept values    | `packages/design/src/animation-membership.test.ts`                        |
+| Every option has a rule in its sheet, none orphaned, reduced motion | `apps/live/app/animation-classes.test.ts`                                 |
+| One category per set present                                        | `apps/live/components/palette/AnimationSections.test.tsx`                 |
+| Tiles, labels, kept tile                                            | `../packages/workbench/src/components/palette/AnimationSetTiles.test.tsx` |
+| Writes act on members only; None per section; Text clears legacy    | `apps/live/lib/animation-set-writes.test.ts`                              |
+| A motion plays on a photo, a chart, a concept graphic               | `apps/live/components/canvas/animation-routing.test.ts`                   |
+| Painter copies within a set, a motion to its takers, Text to words  | `apps/live/lib/format-painter.test.ts`                                    |
+| Granularity, fallbacks, counting, determinism, aria, budget         | `../packages/workbench/src/components/canvas/animated-words.test.tsx`     |
+| New stylesheets kept out of the chrome motion budget                | `apps/live/motion-budget.test.ts`                                         |
 
 ## Constants and configuration
 
