@@ -2,13 +2,13 @@
 // in the link file"; blueprint infrastructure-import.md "The CLI"): each entry binds files to the tab they feed, and
 // `link from-code` with nothing named updates every one of those tabs from its files, carrying on past a refusal.
 
+import { type LinkFile, sameHost } from '@livediagram/repository-link';
 import { posix } from 'node:path';
 import type { VerbContext } from '@livediagram/agent-verbs';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
 import type { DebugLog } from '@liveworkspace/cli-kit/debug';
 import type { CliIo } from '../io';
 import { nearestLink } from '../link/find-links';
-import { sameHost, type LinkFile } from '../link/link-file';
 import { CliError, formatError, type CliFailure } from '../output/cli-error';
 import { failureOf } from '@liveworkspace/cli-kit/app/failure-of';
 import { updateFromCode } from './from-code-update';

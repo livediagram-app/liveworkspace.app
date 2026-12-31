@@ -6,7 +6,7 @@ import type { Env } from './types';
 // env.PERSON_STORE for node tests: one real PersonStore per person id, each on its own in-memory node:sqlite
 // database (and its key-value storage, a Map), built the first time the id is reached. `deleteAll` starts that
 // person's database over, as the runtime's does. Not a `.test.ts` file, so vitest doesn't collect it as a suite.
-export function testPersonStores(): DurableObjectNamespace<PersonStore> & {
+export function testPersonStores(env: Partial<Env> = {}): DurableObjectNamespace<PersonStore> & {
   databaseOf(personId: string): DatabaseSync | undefined;
 } {
   const stores = new Map<string, { store: PersonStore; db: DatabaseSync }>();
@@ -31,10 +31,7 @@ export function testPersonStores(): DurableObjectNamespace<PersonStore> & {
           holder.db = new DatabaseSync(':memory:');
         },
       };
-      const store = new PersonStore(
-        { storage } as unknown as DurableObjectState,
-        {} as unknown as Env,
-      );
+      const store = new PersonStore({ storage } as unknown as DurableObjectState, env as Env);
       entry = {
         store,
         get db() {

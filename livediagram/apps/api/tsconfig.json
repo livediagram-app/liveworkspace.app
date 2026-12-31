@@ -7,8 +7,10 @@
     // shared with the browser apps live in `packages/*` and stay at the floor.
     "lib": ["ES2024"],
     "target": "ES2024",
-    "noEmit": true
+    "noEmit": true,
+    // scripts/fake-github.ts is run by node, which needs the extension.
+    "allowImportingTsExtensions": true
   },
-  "include": ["src/**/*.ts", "test/**/*.ts"],
+  "include": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts"],
   "exclude": ["node_modules", "dist", ".wrangler"]
 }

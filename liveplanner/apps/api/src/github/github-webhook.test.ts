@@ -3,18 +3,16 @@ import { endRepeatWorld } from '../plan-room/test-repeat-world';
 import { PlanRoom } from '../plan-room/plan-room';
 import { readConnection } from '../plan-room/github/github-store';
 import {
-  githubConfig,
-  REFUSED_NETWORK_TURNED_AWAY_MS,
-  REFUSED_NETWORKS_KEPT,
-  WEBHOOK_BODY_MAX,
-} from './github-config';
-import {
   countRefusal,
   isGithubHookAddress,
   isTurnedAway,
+  REFUSED_NETWORK_TURNED_AWAY_MS,
+  REFUSED_NETWORKS_KEPT,
   turnedAwayCount,
-} from './refused-signatures';
-import { webhookSignatureOk } from './webhook-signature';
+  WEBHOOK_BODY_MAX,
+  webhookSignatureOk,
+} from '@liveworkspace/github-app';
+import { githubConfig } from './github-config';
 import {
   connection,
   githubEnv,

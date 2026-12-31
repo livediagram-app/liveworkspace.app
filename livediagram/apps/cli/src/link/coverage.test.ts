@@ -1,7 +1,7 @@
+import { parseLinkFile } from '@livediagram/repository-link';
 import { describe, expect, it } from 'vitest';
 import { fakeIo } from '../testing/fake-io';
 import { hostDoc, linkContext, linkHost } from '../testing/link-host';
-import { parseLinkFile } from './link-file';
 import { isCovered, readCoverage } from './coverage';
 
 // Coverage (docs/specs/027-repositories/blueprints/repository-link.md "Coverage"): the covered folder's subtree in

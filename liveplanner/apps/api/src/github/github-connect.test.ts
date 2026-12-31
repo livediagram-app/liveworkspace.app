@@ -5,7 +5,8 @@ import { ANONYMISED_ITEM_PERSON } from '../db/items';
 import { USER } from '../plan-room/automations/test-automation-world';
 import { endRepeatWorld } from '../plan-room/test-repeat-world';
 import { readConnection } from '../plan-room/github/github-store';
-import { CONNECT_STATE_TTL_MS, CONNECT_STATES_MAX } from './github-config';
+import { CONNECT_STATE_TTL_MS } from '@liveworkspace/github-app';
+import { CONNECT_STATES_MAX } from './github-config';
 import {
   CLIENT_SECRET,
   connection,

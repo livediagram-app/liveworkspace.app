@@ -15,6 +15,8 @@ export type EnvelopeFields = {
   name: string;
   presentation: string | null;
   tabs: { id: string; orderIndex: number; folder?: string }[];
+  // Kept in GitHub (docs/specs/027-repositories/github-diagrams.md): a repository is in charge of it.
+  kept?: true;
 };
 
 export type RemoteFact =
@@ -51,6 +53,7 @@ export async function readRemoteFacts(
                 orderIndex: t.orderIndex,
                 ...(t.folder ? { folder: t.folder } : {}),
               })),
+              ...(document.github ? { kept: true as const } : {}),
             }))
           : null,
       ]);

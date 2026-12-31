@@ -3,6 +3,7 @@
 // after with its images, its changed elements outlined and a key, and the pull request comment written beside the pictures. It reads no
 // profile and sends nothing.
 
+import { hasConflictMarkers, parsePullFile, sha256 } from '@livediagram/repository-link';
 import { posix } from 'node:path';
 import { debugLog } from '@liveworkspace/cli-kit/debug';
 import type { CliIo } from '../io';
@@ -12,7 +13,6 @@ import {
   REVIEW_PNG_MAX_SIDE,
   REVIEW_PNG_SCALE,
 } from '../link/constants';
-import { hasConflictMarkers } from '../link/mirror-file';
 import { reviewCommentText, type TabPictures } from '../link/review-comment';
 import {
   reviewDocuments,
@@ -25,7 +25,6 @@ import { changedMirrorPaths, fileAt, reviewRange } from '../link/review-git';
 import { reviewImages, type CommittedFile, type Placeholders } from '../link/review-images';
 import { reviewSvg, type ReviewMark } from '../link/review-picture';
 import { pictureLine, writePicture } from '../render/png';
-import { parsePullFile, sha256 } from '../sync/pull-file';
 import { PRODUCT } from '../product';
 
 type PlaceholderOf = Placeholders extends ReadonlyMap<string, infer P> ? P : never;

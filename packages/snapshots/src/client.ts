@@ -45,11 +45,28 @@ function isSnapshotRoute(url: string): boolean {
 
 let reloading = false;
 
+// What must finish before that reload (an editor keeping what was not saved): null for nothing to wait for, else false
+// when the page must stay as it is.
+type RevertHold = () => Promise<boolean> | null;
+const holds = new Set<RevertHold>();
+
+/** Runs as a revert is about to reload the page; returns the unregister. */
+export function onBeforeRevertReload(hold: RevertHold): () => void {
+  holds.add(hold);
+  return () => void holds.delete(hold);
+}
+
 /** SN20: reload the page once, after someone reverted the item this editor shows. */
 export function reloadAfterRevert(reload: () => void = () => window.location.reload()): void {
   if (reloading) return;
   reloading = true;
-  reload();
+  const waits = [...holds].map((hold) => hold()).filter((wait) => wait !== null);
+  if (waits.length === 0) return reload();
+  // A hold that fails holds nothing up.
+  void Promise.all(waits.map((wait) => wait.catch(() => true))).then((go) => {
+    if (go.every(Boolean)) reload();
+    else reloading = false;
+  });
 }
 
 /** Tests only: allow another reload. */

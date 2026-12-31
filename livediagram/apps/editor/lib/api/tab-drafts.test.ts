@@ -175,7 +175,14 @@ describe('a draft of the unload flush', () => {
     const loaded = (await next.apiLoadTabRevisioned('guest_1', documentId, 't1', null))!;
     expect(loaded.tab.elements[5]).toMatchObject({ label: 'Their edit' });
     expect(next.events).toEqual([
-      { kind: 'stale', ownerId: 'guest_1', itemId: documentId, tabId: 't1', name: 'Board' },
+      {
+        kind: 'stale',
+        ownerId: 'guest_1',
+        itemId: documentId,
+        tabId: 't1',
+        name: 'Board',
+        tab: expect.objectContaining({ id: 't1' }),
+      },
     ]);
     expect(next.apiTakeDraftReplay('guest_1', documentId, 't1')).toBeNull();
     // Only the load went: nothing was saved over their work.

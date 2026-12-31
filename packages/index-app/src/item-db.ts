@@ -31,6 +31,9 @@ export type ItemDbHooks = {
   ensureSchema: () => void;
   // After a call that changed a row: the room counts the write and arms its outbox flush.
   onWrite: () => void;
+  // Before each statement runs: throws to refuse it, which rolls back the batch it is in. For an item some callers may
+  // not write (livediagram's diagrams kept in GitHub). Absent, nothing is checked.
+  guard?: (query: string) => void;
 };
 
 type Bindable = string | number | null | ArrayBuffer;
@@ -122,13 +125,23 @@ export class ItemDb {
   transact<T>(fn: (sql: ItemSql) => T): T {
     this.hooks.ensureSchema();
     const before = this.totalChanges();
-    const result = this.hooks.transaction(() => fn(this.sql));
+    const { guard } = this.hooks;
+    const sql: ItemSql = guard
+      ? {
+          exec: (query, ...bindings) => {
+            guard(query);
+            return this.sql.exec(query, ...bindings);
+          },
+        }
+      : this.sql;
+    const result = this.hooks.transaction(() => fn(sql));
     if (this.totalChanges() !== before) this.hooks.onWrite();
     return result;
   }
 
   async exec(query: string): Promise<{ count: number; duration: number }> {
     this.hooks.ensureSchema();
+    this.hooks.guard?.(query);
     const before = this.totalChanges();
     this.sql.exec(query);
     if (this.totalChanges() !== before) this.hooks.onWrite();
@@ -145,6 +158,7 @@ export class ItemDb {
   // `total_changes()` moves only when a statement (or a trigger it fired) wrote, so a read costs no
   // `changes()` lookup and a read never reports the previous write's count.
   private executeOne(statement: ItemStatement): { result: Result; wrote: boolean } {
+    this.hooks.guard?.(statement.query);
     const before = this.totalChanges();
     const cursor = this.sql.exec(statement.query, ...statement.args);
     const results = cursor.toArray();

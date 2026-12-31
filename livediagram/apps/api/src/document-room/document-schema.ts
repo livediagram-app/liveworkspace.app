@@ -380,6 +380,22 @@ const V21 = (exec: Exec) => {
   if (!have.has('agent_name')) exec('ALTER TABLE agent_changesets ADD COLUMN agent_name TEXT NULL');
 };
 
+// Step 22: a diagram kept in GitHub (docs/specs/027-repositories/github-diagrams.md; blueprint "Storage"). The row's
+// presence is what locks it; `data` is the Keep (github/keep-state.ts), one JSON value so every move writes it whole.
+// `github_text` holds the file's versions, cut into chunks as a snapshot is.
+const V22 = `
+CREATE TABLE IF NOT EXISTS github_keep (
+  id   INTEGER PRIMARY KEY CHECK (id = 1),
+  data TEXT    NOT NULL
+);
+CREATE TABLE IF NOT EXISTS github_text (
+  kind TEXT    NOT NULL CHECK (kind IN ('main', 'base', 'review')),
+  seq  INTEGER NOT NULL,
+  data TEXT    NOT NULL,
+  PRIMARY KEY (kind, seq)
+);
+`;
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -394,6 +410,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V19,
   V20,
   V21,
+  V22,
 ];
 
 export const DOCUMENT_SCHEMA_VERSION = STEPS.length;

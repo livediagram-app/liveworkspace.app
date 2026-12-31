@@ -24,6 +24,7 @@ import {
   offlineSaveDocumentMeta,
 } from '../offline/offline-store';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
+import { noteGithubSummary } from '../github-keep-store';
 import { markReported, reportApiError } from './error-report';
 import { unloadHeaders } from './tabs';
 import { documentGrant, seedDocumentGrant } from './document-grants';
@@ -86,7 +87,10 @@ async function _apiLoadDocument(ownerId: string, id: string): Promise<LiveDoc | 
   // A password asked of a link visitor reopening it with no code is the arrival's to handle (the gate), not an
   // api error (share-password.md "Reopened by its own address").
   const body = await expectOkOrNull<DocumentResponse>(res, 'load', isPasswordRefusal);
-  if (body?.document) indexTitles.set(id, body.document.name);
+  if (body?.document) {
+    indexTitles.set(id, body.document.name);
+    noteGithubSummary(id, body.document.github);
+  }
   return body?.document ?? null;
 }
 

@@ -120,6 +120,9 @@ export const MUTATION_OP_KINDS = [
 //
 // `deck-slides` (docs/specs/012-collaboration/presentation-mode.md "Slides an agent appends"): slides the api
 // appended to the stored deck, sequenced through /mutation. A forged one would put slides on every open deck.
+//
+// `github-keep-changed` (docs/specs/027-repositories/github-diagrams.md): a kept diagram was unlocked, locked, sent for
+// review or let go. A forged one would only make every editor ask again, all at once.
 export const SYSTEM_OP_KINDS = [
   'share-revoked',
   'share-rescoped',
@@ -128,6 +131,7 @@ export const SYSTEM_OP_KINDS = [
   'changeset',
   'service-status',
   'deck-slides',
+  'github-keep-changed',
 ] as const;
 
 // The whole vocabulary. Every op the editor sends or handles is one of these

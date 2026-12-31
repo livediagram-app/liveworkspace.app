@@ -30,6 +30,7 @@ export {
   deleteSnapshot,
   dropSnapshotsBefore,
   listSnapshots,
+  noteGeneration,
   readGeneration,
   readSnapshotText,
   renameSnapshot,

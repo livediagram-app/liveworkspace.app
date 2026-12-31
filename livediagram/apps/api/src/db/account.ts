@@ -5,6 +5,7 @@
 import { forgetCommunityCopier, mergeCommunityCopier } from '../community-service';
 import { mediaReadError } from '@liveworkspace/media/unavailable';
 import { mediaClient, mediaOwner } from '../media';
+import { disconnectGithub } from '../github/disconnect';
 import { personStore } from '../person-client';
 import type { Env } from '../types';
 
@@ -27,6 +28,9 @@ export async function deleteAccount(env: Env, ownerId: string): Promise<{ images
     if (!forgotten.ok) throw mediaReadError("deleting the owner's images", forgotten.status);
     images = forgotten.value.deleted;
   }
+  // Every repository they connected lets its diagrams go, while their store still says which (docs/specs/
+  // 027-repositories/github-diagrams.md "Connecting").
+  await disconnectGithub(env, ownerId);
   await personStore(env, ownerId).purge();
   await forgetCommunityCopier(env, ownerId);
   // agent_changesets (docs/specs/024-agents/agent-changesets.md, CS27) they wrote on other people's canvases are

@@ -59,7 +59,30 @@ DROP TABLE IF EXISTS drive_items;
 DROP TABLE IF EXISTS drive_connections;
 `;
 
-const STEPS: readonly string[] = [V1, V2];
+// Diagrams kept in GitHub (docs/specs/027-repositories/github-diagrams.md; github-identity.ts): the person's GitHub
+// sign-in with its tokens sealed, the trips to GitHub they started, and the installations they connected.
+const V3 = `
+CREATE TABLE IF NOT EXISTS github_identity (
+  id                 INTEGER PRIMARY KEY CHECK (id = 1),
+  login              TEXT    NOT NULL,
+  token              TEXT    NOT NULL,
+  expires_at         INTEGER NULL,
+  refresh_token      TEXT    NULL,
+  refresh_expires_at INTEGER NULL
+);
+CREATE TABLE IF NOT EXISTS github_states (
+  hash      TEXT    PRIMARY KEY,
+  kind      TEXT    NOT NULL CHECK (kind IN ('connect', 'sign-in')),
+  return_to TEXT    NOT NULL,
+  at        INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS github_installations (
+  installation_id INTEGER PRIMARY KEY,
+  at              INTEGER NOT NULL
+);
+`;
+
+const STEPS: readonly string[] = [V1, V2, V3];
 
 // Bring the person's SQLite up to date. Idempotent: the version row skips what already ran.
 export function migratePersonSchema(sql: DocumentSql): void {

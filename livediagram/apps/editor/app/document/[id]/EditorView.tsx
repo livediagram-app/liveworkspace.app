@@ -78,6 +78,7 @@ import { useEditorAccent } from '@/hooks/ui/useEditorAccent';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 import { useEditorContext } from './EditorContext';
 import { useSelectTab } from './useSelectTab';
+import { useGithubNotices } from '@/components/github/use-github-notices';
 import { useDocumentToolRows } from './useDocumentToolRows';
 import { UiScaleProvider } from '@liveworkspace/workbench/components/providers/ui-scale';
 import { DockNamesProvider } from '@liveworkspace/workbench/hooks/ui/useDockNames';
@@ -158,8 +159,8 @@ export function EditorView() {
     isOffline,
     embedMode: ctx.embedMode,
     workbench: ctx.workbench,
-    isStructureReadOnly: ctx.isStructureReadOnly,
-    level: ctx.can.level,
+    isStructureReadOnly: ctx.isSessionReadOnly,
+    level: ctx.sessionLevel,
     itemId: ctx.documentId,
     selfId: ctx.selfParticipant?.id ?? null,
     shareCode: ctx.sessionShareCode,
@@ -179,8 +180,8 @@ export function EditorView() {
     accountId: ctx.accountUserId ?? null,
     itemId: ctx.documentId,
     teamId: ctx.documentTeamId ?? null,
-    level: ctx.can.level,
-    isStructureReadOnly: ctx.isStructureReadOnly,
+    level: ctx.sessionLevel,
+    isStructureReadOnly: ctx.isSessionReadOnly,
     shareCode: ctx.sessionShareCode,
     client: indexClient,
     noun: 'canvas',
@@ -275,6 +276,9 @@ export function EditorView() {
   const automations = useDocumentAutomations(ctx, isOffline, selectTab);
   // The canvas tools' Tools rows (Trace, Draw with AI, Find & Replace, Diagram Check), each by its share roles.
   useDocumentToolRows(isOffline);
+  // Kept in GitHub (docs/specs/027-repositories/github-diagrams.md): what last happened, said once, and the way back from
+  // GitHub.
+  useGithubNotices();
   // Contextual command palette for the SearchPanel "Actions" group (docs/specs/008-canvas/canvas-and-palette.md):
   // selection-aware command list + dispatcher, built off the same editor
   // actions the menus use. Empty (undefined items) for view-only sessions.

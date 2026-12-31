@@ -241,6 +241,8 @@ of each tab the flush sends, in this browser, and the next load decides what to 
   - A draft written before it kept the fingerprints (or with no baseline to compare) is judged by its elements alone:
     landed when the stored elements are the draft's or hold every element change it made, else put back or dropped
     by the revision alone.
+  - A document its [GitHub repository keeps](../027-repositories/github-diagrams.md#unsaved-when-it-locks), and this person hasn't unlocked,
+    takes no draft on screen: one that would have been put back or dropped goes to History instead, and a toast says so.
 - **Another browser** never sees a draft: it lives in the browser that wrote it. A draft written in one browser while
   the same person edits the tab in another is just an older revision there, and drops with the toast.
 - **Share roles.** Only an Editor writes a draft, and only an Editor's editor puts one back on screen. A session that

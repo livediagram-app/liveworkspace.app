@@ -1,3 +1,4 @@
+import { useSettle } from '../../hooks/ui/useSettle';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { useId, useRef, useState } from 'react';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
@@ -44,6 +45,10 @@ export function CodeEditDialog({
     if (onSetWrap && wrapLines !== wrap) onSetWrap(wrapLines);
     onClose();
   };
+
+  useSettle(() => {
+    if (draft !== code || lang !== language || wrapLines !== wrap) save();
+  });
 
   const hintId = useId();
   // Tab inserts two spaces instead of moving focus: table stakes for a code editor. That left a keyboard with no

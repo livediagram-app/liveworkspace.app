@@ -1,9 +1,12 @@
+import {
+  type MirrorFile,
+  mirrorFileText,
+  parseLinkFile,
+  sha256,
+} from '@livediagram/repository-link';
 import { describe, expect, it } from 'vitest';
 import { fakeIo } from '../testing/fake-io';
-import { parseLinkFile } from './link-file';
-import { mirrorFileText, type MirrorFile } from './mirror-file';
 import { scanMirrorDir } from './mirror-scan';
-import { sha256 } from '../sync/pull-file';
 
 // Scanning the mirror directory (docs/specs/027-repositories/blueprints/repository-link.md "Scanning the mirror
 // directory"): every *.livediagram.json under dir, classified in order.

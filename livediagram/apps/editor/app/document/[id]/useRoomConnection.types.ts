@@ -151,6 +151,8 @@ export type RoomConnectionOptions = {
   // The room's live service states (docs/specs/009-elements/live-status.md): the op's `statuses`, unchecked; the
   // store parses them. Absent, they are dropped.
   receiveServiceStatus?: (statuses: unknown) => void;
+  // Where a diagram kept in GitHub stands moved (docs/specs/027-repositories/github-diagrams.md).
+  receiveGithubChanged?: () => void;
   // The room has greeted this connection (its first presence list): what was relayed before it
   // joined is caught up through the api (useChangesetFeed's checkSinceLoad).
   onRoomJoined: () => void;

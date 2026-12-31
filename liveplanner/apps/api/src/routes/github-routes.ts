@@ -16,14 +16,12 @@ import type {
 } from '@liveplanner/api-schema';
 import type { ItemPerson } from '@liveplanner/items';
 import { getProject } from '../db';
-import { installationRepositories } from '../github/github-api';
 import {
   CONNECT_STATE_TTL_MS,
   GITHUB_CALLBACK_PATH,
-  githubConfig,
-  REPOSITORIES_MAX,
-  type GithubConfig,
-} from '../github/github-config';
+  installationRepositories,
+} from '@liveworkspace/github-app';
+import { githubConfig, REPOSITORIES_MAX, type GithubConfig } from '../github/github-config';
 import { appBaseUrl } from '../email/client';
 import { NO_LINKS, rewriteLinks } from '../github/github-links';
 import { startConnect, withRoom } from '../plan-room/github/github-connect';
