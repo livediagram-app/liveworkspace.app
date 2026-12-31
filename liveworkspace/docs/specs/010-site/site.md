@@ -1165,7 +1165,7 @@ and date, with **RSS Feed** at the heading's end. Last, the front door's closing
 someone signed in, in the same box.
 
 **Filters.** An app's page is the front page with its chip on and only its guides. The apps are the listed ones: an app
-unlisted until launch ([Unlisted until launch](../002-architecture/integrating-an-app.md#unlisted-until-launch)) has no
+hidden there ([Hidden in some places](../002-architecture/integrating-an-app.md#hidden-in-some-places); none today) has no
 chip, filter page, share card or sitemap row in staging and production (`blogAppsIn`), only in a local stack. One with
 no guides yet keeps its hero and chips and says so in a card: the app's mark, "No <app> Guides Yet", "The first ones are
 on their way. Until then, start from a template or see what others have made.", **Browse Templates** (the app's

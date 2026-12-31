@@ -35,6 +35,10 @@ and name on an app's own address; on a narrow box it shows the mark alone, its n
 menu: **All Apps** first, then **Apps**, every app with its logo, each row with its guide count and the current
 scope ticked.
 
+The switch, like Pick an App, lists every app, livesites too, each with its guide count: it chooses whose guides are
+shown. The site switcher on the header's logo and the footer's Help for Each App leave livesites out for now
+([Hidden in some places](../002-architecture/integrating-an-app.md#hidden-in-some-places)).
+
 The search, and so the switch, sits in the hero on a help home and in the header on every other page. The home's
 header has no search, as the hero's box is just below it. On a phone, where the header has no room for it, the
 search sits in a row under the header instead, on every page but the home.

@@ -20,6 +20,9 @@ livesites was registered **listed, held**: every list a person sees names it fro
 liveworkspace.app's front door, the Explorer, the Settings panel, the status page, the sign-in email), as
 liveknowledge's registration did, and its CI group was `held: true` until the launch change lifted it.
 
+livesites is live and **hidden in three places only: site headers, app switchers and footers**. Everywhere else it is
+listed as every other app is ([Where livesites is listed](#where-livesites-is-listed)).
+
 **Specs first.** Registering an app changes platform code under `packages/` and `liveworkspace/`, which is a platform
 change: it updated [liveworkspace/docs/specs](../../../../liveworkspace/docs/specs/README.md) first, then the code
 (root AGENTS.md).
@@ -40,6 +43,72 @@ change: it updated [liveworkspace/docs/specs](../../../../liveworkspace/docs/spe
 | [Drive](../../../../liveworkspace/docs/specs/005-drive/drive.md)                           | A Site as a `.livesites` file (`application/vnd.livesites+json`, its `livesites.site` envelope)                                                                                              |
 | [Data export](../../../../liveworkspace/docs/specs/003-accounts/data-export.md)            | A `livesites/` folder in the zip                                                                                                                                                             |
 | [Help centre](../../../../liveworkspace/docs/specs/017-help/help-centre.md)                | Its own help scope (below)                                                                                                                                                                   |
+
+## Where livesites is listed
+
+Thomas, 2026-12-30: "The only places that we should be hiding it right now is in the headers, app switches, and also the
+footer. So it should everywhere else should be comparable with other apps." The rule and its one switch are in
+[Hidden in some places](../../../../liveworkspace/docs/specs/002-architecture/integrating-an-app.md#hidden-in-some-places).
+It holds on staging and in production; a local stack hides nothing.
+
+"Listed now" is a list that held livesites back on staging and in production until this change. "Already" listed it.
+
+### Hidden, for now
+
+| Place                                       | File                                                                    | What changed       |
+| ------------------------------------------- | ----------------------------------------------------------------------- | ------------------ |
+| Every site's app switcher, its phone card   | `packages/ui/src/SiteSwitcher.tsx` (`switcher`)                         | Asks for its place |
+| The Explorer's and Community's header logo  | `liveworkspace/apps/site/components/AppPageHeader.tsx` (`header`)       | Asks for its place |
+| liveworkspace.app's footer, Our Apps        | `liveworkspace/apps/site/components/Footer.tsx` (`footer`)              | Asks for its place |
+| The help centre's footer, Help for Each App | `liveworkspace/apps/help/editions/all/components/Footer.tsx` (`footer`) | Asks for its place |
+
+The products' own headers and footers (`packages/ui` `SiteHeader`, `SiteFooter`, `ProductNav`), liveworkspace.app's
+header menus and the help centre's headers name no app but their own, besides the switcher.
+
+### Shown
+
+| Place                                                      | File                                                                                                     | What changed                           |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Front door: The Apps, the hub, the promises                | `liveworkspace/apps/site/components/landing/`                                                            | Listed now                             |
+| Compare, Goodbye, Licences, Build with AI, tool pages      | `apps/site/app/compare`, `app/goodbye`, `app/licences`, `lib/ai.ts`, `components/tool-page/PopupArt.tsx` | Listed now                             |
+| Build with CLI: One sign-in                                | `apps/site/app/cli/page.tsx`                                                                             | Named now                              |
+| Pricing, sign-in pitch                                     | `components/subscription/PricingFreeFeatures.tsx`, `components/account/Pitch.tsx`                        | Listed now                             |
+| Privacy and terms                                          | `components/LegalPage.tsx`                                                                               | Listed now                             |
+| Blog: chips, filter page, share card, sitemap              | `lib/blog/index.ts`                                                                                      | Listed now                             |
+| Status: its group, speed, incidents                        | `liveworkspace/packages/status/src/services.ts`, `components/status/`                                    | Listed now, with Published sites       |
+| Telemetry: app picker, All Apps                            | `packages/telemetry/src/apps.ts`, `app/telemetry/`                                                       | Already; its logo in the picker is new |
+| Help centre: Pick an App, the search's app switch          | `liveworkspace/packages/help-site/src/components/`                                                       | Listed now, with its guide count       |
+| Help centre: the Link and team Library figures             | `packages/help-site/src/art/illustrations/`                                                              | Drawn now                              |
+| Explorer: Which apps, hero, New, search, Opens In, Library | `packages/explorer/src/`, `apps/site/lib/explorer/`                                                      | Listed now                             |
+| Explorer: Recent, Shared, Trash, Archive                   | `packages/explorer/src/lens/`                                                                            | Listed now, by the one app filter      |
+| Connect File, Create Beside, the Link screen               | `packages/workbench/src/components/connect/`, `palette/element-resources.tsx`                            | Listed now (the Link screen already)   |
+| Start a Project kits                                       | `components/kits/`, `liveworkspace/apps/index/src/kits.ts`                                               | Its parts are offered now              |
+| Welcome: the step bar, Start, the assistant picture        | `components/welcome/`                                                                                    | Listed now; drawn in the picture now   |
+| Community: menus, forum, gallery                           | `packages/community/src/apps.ts`                                                                         | Listed now                             |
+| Products' Better Together cards                            | `packages/marketing-site/src/lib/together.ts`                                                            | Listed now                             |
+| Emails: welcome and win-back                               | `liveworkspace/apps/accounts/src/lifecycle-email.ts`                                                     | Listed now ("seven apps")              |
+| Emails: sign-in, data export                               | `apps/accounts/src/email.ts`, `data-export/email.ts`                                                     | Already                                |
+| Settings: apps, the Profile banner                         | `packages/settings-ui/src/`                                                                              | Already; its own banner is new         |
+| Notifications (push), Inbox                                | `packages/settings/src/push.ts`, `packages/explorer/src/inbox-apps.ts`                                   | Already                                |
+| Data export, Drive sync, media, subscription               | `apps/export/src/files.ts`, `packages/drive/src/formats.ts`, `packages/media`, `packages/subscription`   | Already                                |
+| API tokens, MCP and its approval page, CLI                 | `apps/accounts/src/resources.ts`, `apps/mcp/src/apps.ts`, `apps/cli/src/apps.ts`                         | Already                                |
+| Send to Plan: where a card came from                       | `liveplanner/packages/items/src/sent-from.ts`, `agent-verbs/src/mcp/plan-schema.ts`                      | Accepted now: a site's was dropped     |
+| Web extension: apps, links, backdrops, reach               | `liveworkspace/apps/extension/src/`                                                                      | Its backdrop, thread and host are new  |
+
+### Where it can't appear
+
+These lists are of apps with a feature livesites doesn't have. Each is marked, with its reason, in
+`packages/sites/src/app-lists-guard.test.ts`, which fails when a list leaves an app out unmarked.
+
+| List                                                        | Why livesites isn't in it                                                  |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Embed File, a Space's boards and Screen (`LIVE_EMBED_APPS`) | livesites serves no workbench frame, so nothing can show a site live       |
+| A knowledgebase's Ask sources, and pages sent to one        | A site has no text door for Ask, and no Send to Knowledge Base             |
+| Charts drawing from a plan's sheet                          | A site has no charts                                                       |
+| Connected content's sources                                 | Only livesites reads them: a site is where the content goes                |
+| App tours                                                   | Its tour isn't cut yet; the front door shows its scene instead             |
+| The extension's captures and side panel                     | A capture lands in a plan, page, design, diagram or doc; a site takes none |
+| The move from old livediagram data                          | It came before livesites                                                   |
 
 ## Registration, by service
 
