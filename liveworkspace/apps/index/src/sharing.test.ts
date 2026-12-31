@@ -1066,6 +1066,19 @@ describe("a site's link", () => {
     expect(up.status).toBe(400);
   });
 
+  it('is made only for an app that serves one, never a livehuddle Space', async () => {
+    const ada = await person('user_a');
+    for (const app of ['livehuddle', 'livesites'] as const) {
+      const item = await makeItem(ada.auth, { app });
+      const res = await call(`/items/${item.id}/share`, {
+        method: 'POST',
+        auth: ada.auth,
+        body: { siteId: 'site-1' },
+      });
+      expect(res.status).toBe(400);
+    }
+  });
+
   it('is never both a post’s and a site’s', async () => {
     const ada = await person('user_a');
     const item = await makeItem(ada.auth);

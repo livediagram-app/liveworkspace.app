@@ -37,6 +37,9 @@ export const CALL_SCREEN_APPS: readonly App[] = [
   'livedesign',
   'liveknowledge',
 ];
+/** The apps a site's link may be made on (one-explorer-contracts.md "A site's link"): those whose api answers one with
+ *  content alone. The same five as show an item on a Screen. */
+export const SITE_LINK_APPS: readonly App[] = CALL_SCREEN_APPS;
 /** What a call's Space is called after its item's title. */
 export const ITEM_CALL_NAME_SUFFIX = ' Call';
 /** The summary page's longest body (CROSS_APP_BODY_MAX's bound) and title. */

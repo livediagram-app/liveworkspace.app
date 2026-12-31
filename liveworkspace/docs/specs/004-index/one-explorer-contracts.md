@@ -951,7 +951,9 @@ level, tabId, expiry, expiresAt, createdAt, public}`. Managing them needs the ow
 - **A site's link** (`POST /items/:id/share {siteId}`, Work Tracker 2110): the link a livesites site
   embeds a file by ([Video and embeds](../../../../livesites/docs/specs/030-site/video-and-embeds.md) "Our own files").
   It is always `view`, never expires, and belongs to that one site (`share_links.site_id`). Making one needs what making
-  any link does. The site named isn't checked here: a publish refuses a link that isn't its own site's, so naming another
+  any link does, on an item of an app that answers it with content alone (`SITE_LINK_APPS`: livediagram, liveplanner,
+  livedocuments, livedesign, liveknowledge); for any other app's item, a livehuddle Space's among them, it is a 400,
+  since that app would open it as an ordinary view link. The site named isn't checked here: a publish refuses a link that isn't its own site's, so naming another
   gains nothing. It opens as a public link does: content alone, for
   everyone the same, whoever they are; no Shared entry, no notice and no visit in the History; closed while the item has
   a share password or a sign-in rule. Its grant carries `site: true`, which the item's app reads as it reads a Community

@@ -7,6 +7,7 @@ import {
   isApp,
   isLevel,
   linkLevelOffered,
+  SITE_LINK_APPS,
   SHARE_LINK_EXPIRIES,
   SHARE_LINK_EXPIRY_MS,
   SHARE_LINKS_PER_ITEM,
@@ -270,6 +271,8 @@ export async function handleItemShare(ctx: RouteContext, id: string): Promise<Re
     // A site's link names its site, is always `view`, never lapses and is never a Community post's.
     if (body.siteId !== undefined && (!isId(body.siteId) || isPublic)) return badRequest();
     const siteId = (body.siteId as string | undefined) ?? null;
+    // An app that doesn't read the grant's `site` would open a site's link as an ordinary one, comments and people shown.
+    if (siteId && !SITE_LINK_APPS.includes(row.app)) return badRequest();
     // A level the item's app no longer offers (livehuddle's Viewer) is refused, never mapped; a public link is
     // always `view`, outside the table.
     if (
