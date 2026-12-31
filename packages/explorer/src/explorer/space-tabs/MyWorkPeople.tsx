@@ -71,7 +71,10 @@ export function MyWorkPeople() {
     settle(true);
   };
 
-  const actions = useTeamActions({ details, reload, viewerId, onGone: () => {}, beforeAdding });
+  const mine = useTeamActions({ details, reload, viewerId, onGone: () => {}, beforeAdding });
+  // Nobody owns a guest's space (own-space.md "Guests"), and this page can't tell whether it has been converted: the
+  // guest reads as its only admin, as anyone alone in a space does.
+  const actions = guest ? { ...mine, isOwner: () => false } : mine;
 
   if (!guest && !shared && !myTeams) {
     return myTeamsFailed ? (

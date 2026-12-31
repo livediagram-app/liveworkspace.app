@@ -1219,7 +1219,8 @@ between them, the same on every space and in every app's Explorer:
   **Share Ada’s Space?**: everyone added sees and edits everything in it, how many items that is, and that nobody owns
   it, so any admin can change roles or remove people. **Share This Space** goes on; Cancel adds nobody.
 - **A guest's People** is My Work's with only them in it. Sending an invitation or turning the link on opens **Sign In to
-  Add People**, whose Sign In and Create Account both come back to People.
+  Add People**, whose Sign In and Create Account both come back to People. Nobody owns it: their row reads **Only
+  admin**, with no Owner.
 - **My Work's People**, before that (Thomas, Work Tracker 2069), at `/explorer/people`: the owner first ("You, owner", with no
   controls), then everyone they have added, with the same list, roles, Invite People, join link and invitations as a
   team's People. The first press of Invite People or Turn On Link opens **Share My Work?**, which says what anyone added

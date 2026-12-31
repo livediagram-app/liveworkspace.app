@@ -393,6 +393,9 @@ describe('a guest', () => {
     );
     expect(await screen.findByRole('tab', { name: 'People' })).toBeTruthy();
     expect(within(sidebar()).getByText('My Work')).toBeTruthy();
+    // Nobody owns their space: their own row reads as anyone's alone in a space.
+    expect(await screen.findByText('Only admin')).toBeTruthy();
+    expect(screen.queryByText('Owner')).toBeNull();
     fireEvent.change(await screen.findByLabelText('Invite by Email'), {
       target: { value: 'cat@x.test' },
     });
