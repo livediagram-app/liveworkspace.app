@@ -155,6 +155,7 @@
     // The Callout guard (src/callout/callout-guard.test.ts) reads every package's and app's .tsx for a hand-tinted
     // note box, so those sources are inputs: the pull request that adds one runs the guard itself, instead of
     // merging green and failing every later pull request (three on 2026-11-23, docs/ci.md "Before a push").
+    // The stacking ladder guard (src/menu/stacking-ladder.test.ts) reads the same, each product's packages included.
     "@liveworkspace/ui#test": {
       "dependsOn": ["^build"],
       "inputs": [
@@ -168,6 +169,7 @@
         "$TURBO_ROOT$/livesites/apps/**/*.tsx",
         "$TURBO_ROOT$/livehuddle/apps/**/*.tsx",
         "$TURBO_ROOT$/liveknowledge/apps/**/*.tsx",
+        "$TURBO_ROOT$/live*/packages/**/*.tsx",
         "$TURBO_ROOT$/packages/**/*.ts",
         "$TURBO_ROOT$/packages/tailwind-config/theme.css",
         "!$TURBO_ROOT$/**/node_modules/**",

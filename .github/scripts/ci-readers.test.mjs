@@ -65,6 +65,7 @@ for (const [file, ...suites] of [
     '@livehuddle/editor',
   ],
   ['liveknowledge/apps/editor/components/panels/Panel.tsx', '@liveworkspace/ui'],
+  ['livediagram/packages/ui/src/Menu.tsx', '@liveworkspace/ui'],
   ['livedesign/apps/api/src/index.ts', '@livedesign/live', '@liveworkspace/index-app'],
   ['liveplanner/apps/marketing/lib/faq-content.tsx', '@liveplanner/editor'],
   ['livedocuments/apps/mcp/src/api.ts', '@livedocuments/api', '@livedocuments/editor'],
