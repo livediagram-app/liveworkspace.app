@@ -131,7 +131,7 @@ export function describeThemes({
         expect(p.fill).toMatch(/^#[0-9a-f]{6}$/i);
         expect(p.stroke).toMatch(/^#[0-9a-f]{6}$/i);
         expect(p.text).toMatch(/^#[0-9a-f]{6}$/i);
-        // Each preset is a complete look: it carries a border treatment too —
+        // Each preset is a complete look: it carries a border treatment too,
         // but never a radius (that's the user's own silhouette choice).
         expect(p.borderStroke).toBeTruthy();
         expect(p.borderStyle).toBeTruthy();

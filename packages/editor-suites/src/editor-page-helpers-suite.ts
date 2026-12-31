@@ -181,7 +181,7 @@ export function describeEditorPageHelpers({
       const a = tab('a');
       const b = tab('b');
       const bFoldered = { ...b, folder: 'Org' };
-      // Same ids, same positions — only b's folder changed. The meta
+      // Same ids, same positions: only b's folder changed. The meta
       // save (gated on orderChanged) must still fire.
       const diff = computeTabSaveDiff([a, b], [a, bFoldered], 'Doc', 'Doc');
       expect(diff.orderChanged).toBe(true);
@@ -376,8 +376,8 @@ export function describeEditorPageHelpers({
     });
     it('gates editing: only the ready state is editable, loading + error are not', () => {
       // useEditorState folds this into `editsBlocked` (editable iff
-      // 'ready'), so EVERY commit-based mutator — keyboard shortcuts, paste,
-      // import, clear — is refused while a tab loads or errors.
+      // 'ready'), so EVERY commit-based mutator (keyboard shortcuts, paste,
+      // import, clear) is refused while a tab loads or errors.
       // The pointer-only canvas overlay can't block window keydown / paste,
       // so this derived gate is the real lock; the two must agree.
       const editable = (i: Parameters<typeof deriveTabLoadState>[0]) =>
