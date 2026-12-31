@@ -10,7 +10,7 @@ import { backdropHtml } from './render-backdrop';
 import { groundOf } from './fills';
 import { isLogo, logoHtml, logoShows, marqueeHtml } from './render-logo';
 import { resolveProps } from './breakpoints';
-import { hiddenEverywhere, nodeClass } from './render-css';
+import { hiddenEverywhere, LONG_CLASSES, longStep, nodeClass, POSTER_CLASS } from './render-css';
 import { isCollectionRoute, isRouteShape } from './routes';
 import { navPages, pageParents } from './site-map';
 import { contactAction, isContactForm } from './contact';
@@ -34,7 +34,7 @@ import {
 } from './render-media';
 import { conceptHtml, conceptOf } from './concept-graphic';
 import { darkScope } from './dark-scope';
-import { darkPalette } from './theme';
+import { darkPalette, isPoster, LONG_HEADING } from './theme';
 import { sectionRoot } from './tree';
 import type { SiteLink, SiteNode, SiteSection, Site, SitePage } from './types';
 
@@ -155,6 +155,16 @@ const FIGURE_SLOTS: Partial<Record<SiteSection['kind'], readonly string[]>> = {
 };
 const isFigure = (node: SiteNode, ctx: Ctx) =>
   node.name === 'Number' || (!!node.name && !!ctx.figure?.includes(node.name));
+
+/** The class that sizes a heading to its words (theme-studio.md "Long headings", "Poster Headings"), or none. */
+function sizedToWords(node: SiteNode, ctx: Ctx): string {
+  if (isFigure(node, ctx)) return '';
+  const { textStyle, text } = node.props;
+  if (ctx.kind === 'hero' && textStyle === 'display' && isPoster(ctx.site.theme, text))
+    return ` ${POSTER_CLASS}`;
+  const step = longStep(node);
+  return step ? ` ${LONG_CLASSES[LONG_HEADING.indexOf(step)]}` : '';
+}
 
 /** A header's buttons hidden from its row at a smaller width, for the foot of its phone menu (section-library.md "A
  *  header's hidden button is in its menu"): each a plain copy in its own style, shown (`ls-ma-t`, `ls-ma-p`) only at
@@ -389,7 +399,7 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
       const words = risesByWord(node)
         ? ` aria-label="${escapeHtml(p.text ?? '')}">${riseWordsHtml(p.text ?? '', wordsHtml)}`
         : `>${ctx.itemTitle?.id === node.id ? titleLinkHtml(wordsHtml(p.text ?? ''), ctx.itemTitle.href) : wordsHtml(p.text ?? '')}`;
-      return `<${tag} ${attrs(node, `ls-text ls-t-${style}`)}${words}</${tag}>`;
+      return `<${tag} ${attrs(node, `ls-text ls-t-${style}${sizedToWords(node, ctx)}`)}${words}</${tag}>`;
     }
     case 'button':
     case 'link': {

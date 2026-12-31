@@ -3,7 +3,16 @@
 // queries on the page root, so an editor frame and a published page follow the same rules at the same widths.
 import { resolveProps } from './breakpoints';
 import { ANIM_IN_CLASS, ANIM_READY_CLASS, ANIM_SEEN_CLASS, animNodeRules } from './animation';
-import { colourCss, fluidSize, TEXT_STYLE_LABELS, textStyleSpec } from './theme';
+import {
+  colourCss,
+  fluidSize,
+  isBigHeading,
+  LONG_HEADING,
+  longHeading,
+  posterSizes,
+  TEXT_STYLE_LABELS,
+  textStyleSpec,
+} from './theme';
 import { fillBaseRules, fillDecls, groundOf, patternBaseRules } from './fills';
 import {
   backdropBaseRules,
@@ -254,6 +263,20 @@ function boxDecls(
 export const opacityCss = (pct: number | undefined): string | null =>
   pct === undefined || pct >= 100 ? null : String(Math.max(0, Math.round(pct)) / 100);
 
+/** The step a section's heading takes for the length of its words (theme-studio.md "Long headings"), or null. An
+ *  item's title keeps its row's size, so a row of cards stays even. */
+export const longStep = (node: Pick<SiteNode, 'type' | 'name' | 'props'>) =>
+  node.type === 'text' &&
+  isBigHeading(node.props.textStyle) &&
+  !/^(Item|Number)/.test(node.name ?? '')
+    ? longHeading(node.props.text)
+    : null;
+
+/** The classes that draw a heading at its step's size (textStylesCss), longest first as LONG_HEADING is. */
+export const LONG_CLASSES = ['ls-longer', 'ls-long'] as const;
+/** The class that draws a short hero heading as a poster. */
+export const POSTER_CLASS = 'ls-poster';
+
 /** A node's declarations at one breakpoint. */
 export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: string): Decls {
   const p = resolveProps(node, bp);
@@ -298,7 +321,10 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
       // Never past the column, however wide the measure (site-model.md "Words never break mid-letter").
       // A heading in Capitals reads its style's wider measure (`--ls-mk`, theme-studio.md "Headings in Capitals keep
       // their lines"): `ch` is a lower-case figure's width, and capitals run wider.
-      if (p.measure) out['max-width'] = `min(${p.measure}ch*var(--ls-mk,1),100%)`;
+      // A very long heading's runs wider still (`longStep`).
+      if (p.measure)
+        out['max-width'] =
+          `min(${Math.round(p.measure * (longStep(node)?.measure ?? 1))}ch*var(--ls-mk,1),100%)`;
       if (p.nowrap) {
         out['white-space'] = 'nowrap';
         out['flex-shrink'] = '0';
@@ -463,7 +489,11 @@ export const UPPER_MEASURE = 1.3;
 /** A text style's declarations, from the variables textStylesCss sets. */
 function textStyleDecls(id: string): string {
   const v = `--ls-t-${id}`;
-  return `font-family:var(${v}-ff);font-size:var(${v}-fs);line-height:var(${v}-lh);font-weight:var(${v}-fw);letter-spacing:var(${v}-ls);text-transform:var(${v}-tt);--ls-mk:var(${v}-mk,1)`;
+  // A long heading is drawn at a share of its size, never under its least (`--ls-hs`, LONG_CLASSES).
+  const size = isBigHeading(id)
+    ? `max(var(${v}-fl),calc(var(${v}-fs)*var(--ls-hs,1)))`
+    : `var(${v}-fs)`;
+  return `font-family:var(${v}-ff);font-size:${size};line-height:var(${v}-lh);font-weight:var(${v}-fw);letter-spacing:var(${v}-ls);text-transform:var(${v}-tt);--ls-mk:var(${v}-mk,1)`;
 }
 
 /** The theme's text styles as classes (`.ls-t-h1`), fluid through their Phone, Tablet and Desktop sizes. */
@@ -473,8 +503,17 @@ export function textStylesCss(theme: SiteTheme): string {
     // As variables too, so a node whose style changes at Tablet or Phone takes that style there (textStyleDecls).
     const v = `--ls-t-${id}`;
     const mk = s.heading && s.upper ? `;${v}-mk:${UPPER_MEASURE}` : '';
-    return `.${ROOT_CLASS}{${v}-ff:var(${s.heading ? '--ls-heading-font' : '--ls-body-font'});${v}-fs:${fluidSize(s.phone, s.desktop, s.tablet)};${v}-lh:${s.lineHeight};${v}-fw:${s.weight};${v}-ls:${s.tracking}em;${v}-tt:${s.upper ? 'uppercase' : 'none'}${mk}}\n.${ROOT_CLASS} .ls-t-${id}{${textStyleDecls(id)}}`;
+    return `.${ROOT_CLASS}{${v}-ff:var(${s.heading ? '--ls-heading-font' : '--ls-body-font'});${v}-fs:${fluidSize(s.phone, s.desktop, s.tablet)};${isBigHeading(id) ? `${v}-fl:${s.floor}px;` : ''}${v}-lh:${s.lineHeight};${v}-fw:${s.weight};${v}-ls:${s.tracking}em;${v}-tt:${s.upper ? 'uppercase' : 'none'}${mk}}\n.${ROOT_CLASS} .ls-t-${id}{${textStyleDecls(id)}}`;
   });
+  rules.push(
+    LONG_HEADING.map((l, i) => `.${ROOT_CLASS} .${LONG_CLASSES[i]}{--ls-hs:${l.size}}`).join(''),
+  );
+  if (theme.type.posterHeadings) {
+    const p = posterSizes(theme);
+    rules.push(
+      `.${ROOT_CLASS} .ls-t-display.${POSTER_CLASS}{font-size:${fluidSize(p.phone, p.desktop, p.tablet)}}`,
+    );
+  }
   return `@layer ${BASE_LAYER}{${rules.join('\n')}}`;
 }
 

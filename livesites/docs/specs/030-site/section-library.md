@@ -84,16 +84,16 @@ the floor described):
   and **Marquee** (one row that scrolls sideways without end, its logos repeated, pausing under the pointer; under
   reduced motion or a still theme it stands still, the logos wrapped and centred). Every Logos layout draws pictures
   and words alike ("A logo may be a picture").
-- **Stats**: Big Numbers, Cards (Heading 2 from four cards a row), With Intro, **Accent Band** (the numbers in the
-  display style on an accent band, Heading 1 from four, words in its ink), **Ledger** (each number on its own ruled line with its label beside it, stacked under it on a
-  phone) and **Spotlight** (the first number leading on a tall card of its own in the display style, its words at
+- **Stats**: Big Numbers, Cards (Heading 2 from four cards a row), With Intro, **Accent Band** (the numbers in
+  Heading 1 on an accent band, words in its ink), **Ledger** (each number on its own ruled line with its label beside it, stacked under it on a
+  phone) and **Spotlight** (the first number leading on a tall card of its own in Heading 1, its words at
   the foot; the rest running down beside it, each on its rule, the number left and its words right).
 - **Pricing**: Cards, Rows, Split, **Highlighted** (the plans as outlined rows, the one most choose opened up on an
   accent card, its points beside its price), **Ruled Columns** (open columns, each under a bar of one weight so the
   names and prices share a line, the chosen plan's bar in the accent and the others in the surface colour, each price
   in Heading 1) and **Price List** (a menu: each plan's name and price on a rule, its
   points ticked under it; one column, two from four plans; the section's own buttons centred under it).
-- **Call to Action**: Accent Band, Centred, With Image, **Big Type** (the ask in the display style, a rule, then the
+- **Call to Action**: Accent Band, Centred, With Image, **Big Type** (the ask in Heading 2 over the full width, a rule, then the
   words and the buttons), **Inset Card** (a card in the text colour held inside the page, centred) and **Slim Bar** (a
   sparkle disc, a short line and the buttons in one slim tinted strip).
 - **Contact**: Details and Form, Form, Details, **Accent Panel** (the intro and the details on an accent panel joined

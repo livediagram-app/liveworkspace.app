@@ -225,8 +225,9 @@ note? }[], label? }` (at most 8 rows, a label at most 60 characters and a note 4
 
 ## The Theme
 
-- **Type**: a heading face and a body face (`SITE_FONTS`, open fonts under the OFL), the heading's weight, case and
-  tracking, the **contrast scale** (1.125 to 1.75: the ratio each style steps up from the body) and the body size.
+- **Type**: a heading face and a body face (`SITE_FONTS`, open fonts under the OFL, four of them no longer offered), the heading's
+  weight, case and tracking, the **contrast scale** (1.125 to 1.4: the ratio each style steps up from the body; an older
+  site's higher one is kept and drawn as 1.4), Poster Headings and the body size.
   The text styles (`display`, `h1`, `h2`, `h3`, `lead`, `body`, `small`, `eyebrow`) are derived from these.
 - **Palette**: one `#rrggbb` for each role, `background`, `surface`, `text`, `muted`, `accent` and `accent-ink`
   (the text on the accent). A role may be **locked**, so Shuffle and Remix keep it.

@@ -114,9 +114,13 @@ export type ThemeType = {
   headingWeight: number;
   /** Headings in capitals. */
   headingUpper?: true;
+  /** Poster Headings: a hero's heading of 24 letters or fewer is drawn larger than Display (theme-studio.md "Poster
+   *  Headings"). Absent is off. */
+  posterHeadings?: true;
   /** Heading letter spacing, in em (-0.06 to 0.1). */
   headingTracking: number;
-  /** The contrast scale: how far each text style steps up from the body (1.125 to 1.75). */
+  /** How far each text style steps up from the body (1.125 to 1.4). A site saved before 2026-12-31 may hold up to
+   *  1.75, which is kept and drawn as 1.4. */
   scale: number;
   /** The body size at Desktop, px (15 to 20). */
   baseSize: number;

@@ -6,10 +6,9 @@
 
 import {
   defaultSiteTheme,
-  googleFontsHref,
+  siteFontsHref,
   parseSite,
   renderSitePage,
-  themeFonts,
   type Site,
   setConceptDrawer,
 } from '@livesites/design/site';
@@ -433,7 +432,7 @@ export async function publishSite(
       },
       pc.ownOrigins,
     ),
-    ensureFonts(pc.db, pc.bucket, googleFontsHref(themeFonts(site.theme)), pc.fetch),
+    ensureFonts(pc.db, pc.bucket, siteFontsHref(site), pc.fetch),
     // Videos behind a section or played on a press, fetched from their links and kept as the site's own (videos.ts).
     ensureVideos(pc.db, pc.bucket, pc.siteId, videoAddresses(site), (url) =>
       fetchWebVideo(url, { fetch: (r) => pc.fetch(r) }),

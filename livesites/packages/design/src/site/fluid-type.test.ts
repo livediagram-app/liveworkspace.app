@@ -69,12 +69,11 @@ describe('Tablet sizes', () => {
   it('holds a steep scale’s headings to their Tablet caps, between Phone and Desktop', () => {
     for (const id of ['display', 'h1', 'h2', 'h3'] as const) {
       const s = textStyleSpec(big, id);
-      expect(s.tablet).toBeLessThanOrEqual(READABLE_TYPE.tabletMax[id]!);
+      expect(s.tablet).toBeLessThanOrEqual(READABLE_TYPE.headingMax[id]![1]);
       expect(s.tablet).toBeGreaterThanOrEqual(s.phone);
     }
     const display = textStyleSpec(big, 'display');
-    expect(display.desktop).toBeGreaterThan(100);
-    expect(display.tablet).toBe(READABLE_TYPE.tabletMax.display);
+    expect([display.phone, display.tablet, display.desktop]).toEqual([40, 52, 64]);
   });
 
   it('leaves a style its cap does not reach on the line from Phone to Desktop', () => {

@@ -11,7 +11,7 @@ import { footerLines } from './footer-lines';
 import { isRecord } from './is-record';
 import { normaliseHex } from './colour';
 import { bodyFontId, isSiteFont, DEFAULT_SITE_FONT } from './fonts';
-import { SCALE_MAX, SCALE_MIN, BASE_SIZE_MAX, BASE_SIZE_MIN, darkPalette } from './theme';
+import { SCALE_STORED_MAX, SCALE_MIN, BASE_SIZE_MAX, BASE_SIZE_MIN, darkPalette } from './theme';
 import {
   ART_KINDS,
   LOGO_MARK_IDS,
@@ -240,9 +240,10 @@ export function parseTheme(v: unknown, fallback: SiteTheme): SiteTheme {
       body: bodyFontId(isSiteFont(t.body) ? t.body : (fallback.type.body ?? DEFAULT_SITE_FONT)),
       headingWeight: num(t.headingWeight, 300, 900) ?? fallback.type.headingWeight,
       headingTracking: num(t.headingTracking, -0.08, 0.15) ?? fallback.type.headingTracking,
-      scale: num(t.scale, SCALE_MIN, SCALE_MAX) ?? fallback.type.scale,
+      scale: num(t.scale, SCALE_MIN, SCALE_STORED_MAX) ?? fallback.type.scale,
       baseSize: num(t.baseSize, BASE_SIZE_MIN, BASE_SIZE_MAX) ?? fallback.type.baseSize,
       ...(t.headingUpper === true ? { headingUpper: true as const } : {}),
+      ...(t.posterHeadings === true ? { posterHeadings: true as const } : {}),
     },
     palette: parsePalette(v.palette, fallback.palette),
     shape: oneOf(THEME_SHAPES, v.shape) ?? fallback.shape,

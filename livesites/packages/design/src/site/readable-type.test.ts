@@ -9,7 +9,14 @@ import { parseTheme } from './parse';
 import { THEME_PRESETS } from './presets';
 import { TYPE_PAIRINGS, shuffleTheme } from './shuffle';
 import { editType } from './theme-edit';
-import { READABLE_TYPE, darkPalette, textStyleSpec, themeFonts, themeVariables } from './theme';
+import {
+  READABLE_TYPE,
+  SCALE_MAX,
+  darkPalette,
+  textStyleSpec,
+  themeFonts,
+  themeVariables,
+} from './theme';
 import type { SiteTheme, ThemeType } from './types';
 
 const base = THEME_PRESETS[0]!.theme;
@@ -34,18 +41,17 @@ function typeProblems(theme: SiteTheme): string[] {
   if (eyebrow.phone < READABLE_TYPE.eyebrowMin) out.push(`eyebrow ${eyebrow.phone}px`);
   for (const id of ['display', 'h1', 'h2', 'h3'] as const) {
     const s = textStyleSpec(theme, id);
-    const cap = READABLE_TYPE.phoneMax[id]!;
-    if (s.phone > cap) out.push(`${id} ${s.phone}px at Phone`);
-    if (s.tablet > READABLE_TYPE.tabletMax[id]!) out.push(`${id} ${s.tablet}px at Tablet`);
+    const [phone, tablet, desktop] = READABLE_TYPE.headingMax[id]!;
+    if (s.phone > phone) out.push(`${id} ${s.phone}px at Phone`);
+    if (s.phone < Math.min(s.desktop, READABLE_TYPE.phoneMin[id]!)) out.push(`${id} too small`);
+    if (s.tablet > tablet) out.push(`${id} ${s.tablet}px at Tablet`);
+    if (s.desktop > desktop) out.push(`${id} ${s.desktop}px at Desktop`);
     if (s.tablet < s.phone || s.tablet > s.desktop) out.push(`${id} ${s.tablet}px at Tablet`);
     if (s.weight < 400) out.push(`${id} weight ${s.weight}`);
     // Capitals never close up below a big heading's size.
     if (s.upper && id === 'h3' && s.tracking < 0)
       out.push(`${id} capitals tracked ${s.tracking}em`);
   }
-  const h3 = textStyleSpec(theme, 'h3');
-  if (h3.desktop > type.baseSize * READABLE_TYPE.h3MaxRatio + 0.1)
-    out.push(`h3 ${h3.desktop}px at Desktop`);
   return out;
 }
 
@@ -64,7 +70,8 @@ describe('readable type', () => {
   it('lets only text faces set body text, each loaded at regular weight', () => {
     expect(BODY_FONTS.length).toBeGreaterThanOrEqual(10);
     for (const f of BODY_FONTS) {
-      expect(f.category === 'serif' || f.category === 'sans').toBe(true);
+      expect(['serif', 'sans', 'display']).toContain(f.category);
+      expect(f.retired).toBeUndefined();
       expect(f.weights).toContain(400);
     }
     // Display, condensed and monospaced faces, and the hairline display serifs, are for headings only.
@@ -79,6 +86,9 @@ describe('readable type', () => {
       'dm-serif-display',
       'playfair-display',
       'space-mono',
+      'red-hat-display',
+      'marcellus',
+      'barlow-condensed',
       'jetbrains-mono',
       'ibm-plex-mono',
     ])
@@ -99,8 +109,7 @@ describe('readable type', () => {
       expect(typeProblems(theme)).toEqual([]);
       expect(contrastProblems(theme)).toEqual([]);
       // theme-studio.md "Presets": no giant headline, no giant section heading.
-      expect(textStyleSpec(theme, 'display').desktop).toBeLessThanOrEqual(96);
-      expect(textStyleSpec(theme, 'h2').desktop).toBeLessThanOrEqual(52);
+      expect(theme.type.scale).toBeLessThanOrEqual(SCALE_MAX);
     },
   );
 

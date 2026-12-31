@@ -11,7 +11,7 @@ import {
 import { connectedCss, contactFormCss } from './connected-css';
 import { isContactForm } from './contact';
 import { postHtml } from './connected-html';
-import { googleFontsHref } from './fonts';
+import { siteFontsHref } from './site-fonts';
 import { darkScope } from './dark-scope';
 import { conceptCss } from './concept-graphic';
 import { isDark } from './colour';
@@ -310,7 +310,7 @@ export function renderSitePage(
     html: `${rootOpenTag(site.theme, '', site.settings.language)}${body}</div>`,
     css: css.join('\n'),
     fonts,
-    fontsHref: googleFontsHref(fonts),
+    fontsHref: siteFontsHref(site),
     title: title || 'Untitled Site',
     description:
       post?.article.excerpt ??

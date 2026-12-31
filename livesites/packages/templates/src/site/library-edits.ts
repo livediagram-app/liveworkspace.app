@@ -8,6 +8,7 @@ import {
   replaceSection,
   sectionRoot,
   updateSectionTree,
+  withOneDisplay,
   type SectionKind,
   type Site,
 } from '@livesites/design/site';
@@ -52,7 +53,7 @@ export function swapSectionLayout(
     };
   }
   const out = swapLayout(section, variantId, opts);
-  return out ? replaceSection(site, sectionId, out) : site;
+  return out ? replaceSection(site, sectionId, withOneDisplay(site, out)) : site;
 }
 
 /** A new header or footer keeps the words of the site's own: its content, read from its tree. A site with none
