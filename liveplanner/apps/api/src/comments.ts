@@ -13,7 +13,6 @@ import { createItemComments } from '@liveworkspace/api-core/comments';
 // (docs/specs/029-sheets/sheet.md "Cell comments").
 const comments = createItemComments<Element, Tab>({
   places: { threadsOf: elementThreads, withThread: withThreadAt },
-  keepsEmptyProfile: true,
   // An element's own thread is retired (docs/specs/026-plan/plan-mode.md "No comment thread on any canvas element"), so
   // only a cell's notifies anyone.
   announces: ({ cell }) => cell !== undefined,

@@ -5,6 +5,7 @@
 // drawer's tile, which has no Call to sit under). Share's look: the hero band (the meeting art), the shared buttons.
 // One choice, A New Meeting (Work Tracker 1937; the default and first since Work Tracker 2032), A New Space or one of
 // the person's Spaces, preselected from Settings › Calls and changed for this call alone; Start Call opens the call's tab in its own press, Cancel (Escape, a press outside) starts nothing.
+import { useOwnSpaceName } from '@liveworkspace/ui/own-space';
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
   CALL_SPACE_MEETING,
@@ -148,6 +149,7 @@ export function StartCallPopover({ anchor }: { anchor: HTMLElement | null }) {
 function StartCallChooser({ source, anchor }: { source: CallSource; anchor: HTMLElement | null }) {
   const titleId = useId();
   const whereId = useId();
+  const ownName = useOwnSpaceName();
   const formRef = useRef<HTMLFormElement>(null);
   const { starting } = useCallChooser();
   const start = useStartCall();
@@ -399,7 +401,7 @@ function StartCallChooser({ source, anchor }: { source: CallSource; anchor: HTML
                     </span>
                   }
                   name={<bdi>{space.title || 'Untitled'}</bdi>}
-                  detail={space.teamId ? 'Team Space' : 'Your Space'}
+                  detail={space.teamId ? 'Team Space' : ownName}
                   badge={
                     space.id === settingSpace ? <SettingBadge>Your Calls Space</SettingBadge> : null
                   }

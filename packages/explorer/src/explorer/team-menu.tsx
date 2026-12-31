@@ -3,6 +3,7 @@
 // A team's own menu in the sidebar (one-explorer.md "The sidebar"), loaded when it first opens (rowMenus.tsx), so the
 // Explorer's first load carries none of it (site.md "Performance and limits").
 
+import { isMadeForPerson } from '../data/teams';
 import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { MenuActionRow, MenuGroupSeparator, MenuHeader, PortalMenu } from '../ui/Menu';
 import {
@@ -38,17 +39,19 @@ export function TeamMenu({
   onRename?: (folderId: string) => void;
 }) {
   const { folders, navigate, expansion, setRenamingId, view } = useExplorer();
-  const { host: teamsHost } = useTeams();
+  const { host: teamsHost, myTeams } = useTeams();
   const [load] = useTeamDetails(team.id);
   const rename = onRename ?? setRenamingId;
   const details = load.state === 'found' ? load.details : null;
-  // Someone's My Work is run on its People tab: nothing of it to edit, move or delete (accounts.md "Sharing My Work").
-  const myWork = myWorkOwner(team.id) !== null;
+  // A space made for someone has a name, but is in no organisation and isn't deleted (own-space.md "The mark"). A My
+  // Work that isn't one yet is run on its People tab: nothing of it to edit (accounts.md "Sharing My Work").
+  const madeForPerson = isMadeForPerson(details?.team ?? team, myTeams);
+  const myWork = !madeForPerson && myWorkOwner(team.id) !== null;
+  const word = myWork ? 'My Work' : madeForPerson ? 'Space' : 'Team';
   const admin = details?.team.myRole === 'admin' && !myWork;
+  const rule = details ? lastAdmin(details.members, details.team.myMemberId) : null;
   const canLeave =
-    !!details &&
-    details.team.myMemberId !== null &&
-    lastAdmin(details.members, details.team.myMemberId).canLeave;
+    details?.team.myMemberId != null && Boolean(rule?.canLeave) && !(madeForPerson && rule?.alone);
   const run = (fn: () => void) => () => {
     onClose();
     fn();
@@ -85,9 +88,9 @@ export function TeamMenu({
       {admin ? (
         <>
           <MenuGroupSeparator />
-          <MenuActionRow label="Edit Team" icon={<PencilIcon />} onClick={open('edit')} />
+          <MenuActionRow label={`Edit ${word}`} icon={<PencilIcon />} onClick={open('edit')} />
           <MenuActionRow label="Invite Link" icon={<LinkIcon />} onClick={open('link')} />
-          {teamsHost?.changeOrganisation ? (
+          {teamsHost?.changeOrganisation && !madeForPerson ? (
             <MenuActionRow
               label="Change Organisation"
               icon={<OrganisationIcon />}
@@ -96,15 +99,11 @@ export function TeamMenu({
           ) : null}
         </>
       ) : null}
-      {canLeave || admin ? <MenuGroupSeparator /> : null}
+      {canLeave || (admin && !madeForPerson) ? <MenuGroupSeparator /> : null}
       {canLeave ? (
-        <MenuActionRow
-          label={myWork ? 'Leave My Work' : 'Leave Team'}
-          icon={<LogOutIcon />}
-          onClick={open('leave')}
-        />
+        <MenuActionRow label={`Leave ${word}`} icon={<LogOutIcon />} onClick={open('leave')} />
       ) : null}
-      {admin ? (
+      {admin && !madeForPerson ? (
         <MenuActionRow label="Delete Team" icon={<TrashIcon />} onClick={open('delete')} />
       ) : null}
     </PortalMenu>

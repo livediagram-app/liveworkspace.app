@@ -29,7 +29,7 @@ let deferred: Promise<unknown>[];
 const tierOf = (pro: boolean): PlanTier => {
   const env: SubscriptionEnv = {};
   cache.clear();
-  fake = fakeSubscription({ 'p:user_ada': 'pro', 't:team_1': 'pro' }, () => cache.clear());
+  fake = fakeSubscription({ 't:my_user_ada': 'pro', 't:team_1': 'pro' }, () => cache.clear());
   fake.seats.set('t:team_1', 3);
   if (pro)
     Object.assign(env, {
@@ -85,7 +85,7 @@ describe('with Pro on', () => {
     // Not read yet: the legacy limit, never a wait.
     expect(tier.limit('historyDays', 50)).toBe(50);
     expect(await tierOn({ TIER: tier })).toBe(tier);
-    expect(tier.owner).toBe('p:user_ada');
+    expect(tier.owner).toBe('t:my_user_ada');
     // Pro keeps history with no age limit: no limit at all, never the legacy one.
     expect(tier.limit('historyDays', 50)).toBeNull();
     expect(tier.limit('automationRunsPerMonth', 50)).toBe(2000);
@@ -136,7 +136,7 @@ describe('with Pro on', () => {
       used: 3,
       limit: 2000,
     });
-    expect(fake.to('spend').map((c) => c['owner'])).toEqual(['p:user_ada', 'p:user_ada']);
+    expect(fake.to('spend').map((c) => c['owner'])).toEqual(['t:my_user_ada', 't:my_user_ada']);
   });
 
   it('keeps what the service last said of a gauge, and what it was told of each key', async () => {
@@ -154,7 +154,7 @@ describe('with Pro on', () => {
     expect(tier.gaugeUsed.get('publicRoadmaps')).toBe(0);
     // Another owner's count is not this one's.
     await tier.claim('publicRoadmaps', 'A:b2');
-    await tier.release('publicRoadmaps', 'A:b2', 'p:user_bo');
+    await tier.release('publicRoadmaps', 'A:b2', 't:my_user_bo');
     expect(tier.gaugeUsed.get('publicRoadmaps')).toBe(1);
     now += 61_000;
     expect(tier.told('A:b2', true)).toBe(false);
@@ -248,13 +248,13 @@ describe('with Pro on', () => {
     expect(await tier.recheck()).toBe(false);
     expect(fake.to('entitlement')).toHaveLength(2);
     // The owner upgrades (nothing here forgets what it remembered of them).
-    fake.tiers.set('p:user_bo', 'pro');
+    fake.tiers.set('t:my_user_bo', 'pro');
     expect(await tier.recheck()).toBe(false);
     now += RECHECK_EVERY_MS;
     expect(await tier.recheck()).toBe(true);
     expect(tier.limit('historyDays', 50)).toBeNull();
     // A service answer that names another tier makes the limits stale at once.
-    fake.tiers.set('p:user_bo', 'free');
+    fake.tiers.set('t:my_user_bo', 'free');
     await tier.spend('aiCredits');
     expect(tier.fresh()).toBe(false);
   });

@@ -27,6 +27,7 @@ import { SpacesAi } from './SpacesAi';
 import {
   AI_OFF_ROUTE,
   modelLabel,
+  ownNameIn,
   spacesOf,
   type AiKeyState,
   type AiKeysAnswer,
@@ -149,7 +150,7 @@ const PILLS: Readonly<Record<string, { tone: PillTone; words: string }>> = {
   off: { tone: 'quiet', words: 'Off' },
 };
 
-/** In Use Now, in My Work: what answers this moment, and whether it works. */
+/** In Use Now, in the person's own space: what answers this moment, and whether it works. */
 function InUseNow({
   data,
   keyInUse,
@@ -163,6 +164,7 @@ function InUseNow({
   health: HealthRead;
   pro: boolean;
 }) {
+  const name = ownNameIn(data);
   let title: string;
   let line: string;
   let pill: keyof typeof PILLS;
@@ -177,7 +179,7 @@ function InUseNow({
     const model = modelLabel(data.providers, keyInUse);
     const state = health.kind === 'done' ? health.health.state : null;
     const failing = state !== null && state !== 'working' && state !== 'unreachable';
-    title = failing ? 'My Work’s Key Needs Attention' : 'My Work’s Key';
+    title = failing ? `${name}’s Key Needs Attention` : `${name}’s Key`;
     line = failing
       ? (healthWords(state, provider, model).title ?? '')
       : `${COMPANY[provider]} · ${model} · No daily limits`;
@@ -207,7 +209,7 @@ function InUseNow({
         id="ai-in-use-now"
         className="text-xs font-semibold tracking-wide text-slate-600 uppercase dark:text-slate-400"
       >
-        In Use Now, in My Work
+        In Use Now, in {name}
       </h2>
       <div className="mt-2.5 flex items-center gap-3">
         <AiMark mark={mark} size="lg" />

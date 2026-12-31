@@ -108,34 +108,59 @@ describe('team galleries', () => {
     expect(await on(null)).toBeNull();
   });
 
-  // media.md "A shared My Work": `user_ada`'s, with Bea added.
-  describe("someone's My Work", () => {
-    const beas = [...teams, { id: 'my_user_ada', name: 'My Work', role: 'admin' }];
-    const item: UploadItemGrantLike = { level: 'edit', team: null, owner: 'user_ada' };
-    const upload = (own: string, grant: UploadItemGrantLike, claim: typeof beas = beas) =>
+  // media.md "A person's own space": `user_ada`'s, with Bea added.
+  describe("a person's own space", () => {
+    const beas = [...teams, { id: 'my_user_ada', name: 'Ada’s Space', role: 'admin' }];
+    const adas = [...teams, { ...beas[2]!, own: true as const }];
+    // Before its files name it, and since.
+    const old: UploadItemGrantLike = { level: 'edit', team: null, owner: 'user_ada' };
+    const named: UploadItemGrantLike = { level: 'edit', team: 'my_user_ada', owner: 'user_cy' };
+    const space = 'team:my_user_ada';
+    const upload = (own: string, grant: UploadItemGrantLike, claim: typeof beas | typeof adas) =>
       uploadGalleryOf({ own, team: null, item: async () => grant, teams: async () => claim });
 
-    it("takes a member's upload for an item in it into the owner's gallery, which pays for it", async () => {
-      const mine = { owner: 'user_bea', team: null };
-      expect(await upload('user_bea', item)).toEqual({
-        owner: 'user_ada',
+    it("takes a member's upload for an item in it into its gallery, which pays for it", async () => {
+      // By an item that names no team, they may not see where it goes: the service decides, and no hash is asked.
+      expect(await upload('user_bea', old, beas)).toEqual({
+        owner: space,
         team: null,
         shared: true,
       });
-      // Its owner's own, someone with only a link, a viewer, and an item in the Trash.
-      expect(await upload('user_ada', item)).toEqual({ owner: 'user_ada', team: null });
-      expect(await upload('user_cy', item, teams)).toEqual({ ...mine, owner: 'user_cy' });
-      expect(await upload('user_bea', { ...item, level: 'view' })).toEqual(mine);
-      expect(await upload('user_bea', { ...item, trashed: true })).toEqual(mine);
+      expect(await upload('user_bea', named, beas)).toEqual({
+        owner: space,
+        team: { id: 'my_user_ada', name: 'Ada’s Space', admin: true },
+      });
+      // Someone with only a link, a viewer, and an item in the Trash: their own.
+      const own = (person: string) => ({ owner: person, team: null });
+      for (const item of [old, named]) {
+        expect(await upload('user_cy', item, teams)).toEqual(own('user_cy'));
+        expect(await upload('user_bea', { ...item, level: 'view' }, beas)).toEqual(own('user_bea'));
+        expect(await upload('user_bea', { ...item, trashed: true }, beas)).toEqual(own('user_bea'));
+      }
     });
 
-    it("never shows its owner's gallery to anyone it was shared with, an admin included", async () => {
+    it('is no team to the person whose own it is', async () => {
+      expect(await upload('user_ada', old, adas)).toEqual({ owner: 'user_ada', team: null });
+      expect(await upload('user_ada', named, adas)).toEqual({ owner: space, team: null });
+      const list = vi.fn(async () => ['a']);
+      const picker = (claim: typeof beas | typeof adas) =>
+        pickerTeamGallery({ item: async () => named, teams: async () => claim, list });
+      expect(await picker(adas)).toBeNull();
+      expect(list).not.toHaveBeenCalled();
+      expect(await picker(beas)).toMatchObject({ id: 'my_user_ada', images: ['a'] });
+      expect(
+        await requestGalleryOf({ own: 'user_ada', team: null, teams: async () => adas }),
+      ).toEqual({ owner: 'user_ada', team: null });
+    });
+
+    it('opens to who is in it by its name, and what one person alone sees to them alone', async () => {
       const read = async () => beas;
       expect(
         await requestGalleryOf({ own: 'user_bea', team: 'my_user_ada', teams: read }),
-      ).toBeNull();
+      ).toMatchObject({ owner: space, team: { admin: true } });
+      expect(await readsTeamPicture(space, read)).toBe(true);
+      expect(await readsTeamPicture(space, async () => teams)).toBe(false);
       expect(await readsTeamPicture('user_ada', read)).toBe(false);
-      expect(await readsTeamPicture('team:my_user_ada', read)).toBe(false);
     });
 
     it('serves a picture just added to an item there, only through that item and only to an editor of it', async () => {
@@ -144,15 +169,23 @@ describe('team galleries', () => {
         grant: UploadItemGrantLike | null,
         claim: typeof beas | null = beas,
       ) => readsMyWorkPicture(owner, claim, async () => grant);
-      expect(await reads('user_ada', item)).toBe(true);
       expect(await reads('user_ada', null)).toBe(false);
-      expect(await reads('user_ada', { ...item, level: 'view' })).toBe(false);
-      expect(await reads('user_ada', { ...item, trashed: true })).toBe(false);
-      expect(await reads('user_ada', { ...item, owner: 'user_bea' })).toBe(false);
-      expect(await reads('user_ada', { ...item, team: 't1' })).toBe(false);
-      expect(await reads('user_cy', { ...item, owner: 'user_cy' })).toBe(false);
-      expect(await reads('user_ada', item, teams)).toBe(false);
-      expect(await reads('user_ada', item, null)).toBe(false);
+      for (const item of [old, named]) {
+        expect(await reads('user_ada', item)).toBe(true);
+        expect(await reads('user_ada', { ...item, level: 'view' })).toBe(false);
+        expect(await reads('user_ada', { ...item, trashed: true })).toBe(false);
+        expect(await reads('user_ada', { ...item, team: 't1' })).toBe(false);
+        expect(await reads('user_ada', item, teams)).toBe(false);
+        expect(await reads('user_ada', item, null)).toBe(false);
+      }
+      expect(await reads('user_ada', { ...old, owner: 'user_bea' })).toBe(false);
+      expect(await reads('user_cy', { ...old, owner: 'user_cy' })).toBe(false);
+    });
+
+    it('leaves a guest as they were', async () => {
+      const guest = { level: 'edit' as const, team: 'my_guest_1', owner: 'guest_1' };
+      for (const item of [guest, { ...guest, team: null }])
+        expect(await upload('guest:abc', item, [])).toEqual({ owner: 'guest:abc', team: null });
     });
   });
 });

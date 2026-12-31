@@ -33,9 +33,10 @@ A create carries its creation intent, `<mode>:<tabKind>[:<family>]` (`indexInten
 (the Explorer's filters read its family), but files the canvas by its mode's key only (`placementDefaultKeysFor` in
 `@liveworkspace/index-client`): an Event Storming board or a retrospective lands in the default of whichever of the
 three modes it opens in, and a key from before (the app's own, a kind's, a template family's) is never read. An
-explicit `folderId: null` is My Work's top chosen on purpose and wins over any default. A default whose folder is
-gone, or is in a team the person has left, is skipped, and the canvas lands at the top of My Work. Deleting a
-folder drops the defaults that point at it.
+explicit `folderId: null` is the top of the person's
+[own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md), chosen on purpose, and wins over any
+default. A default whose folder is gone, or is in a team the person has left, is skipped, and the canvas lands at the
+top of their own space. Deleting a folder drops the defaults that point at it.
 
 - `/new` sends no place unless a `?folder=` / `?team=` context names one, so its creates are filed by default. `/new`
   never asks where a canvas goes ([New document route](../007-editor/new-document-route.md#no-welcome-step)).
@@ -75,7 +76,7 @@ the blank's (a Workshop template picked on a Diagram blank), so the mode's defau
 
 - **Use as Default for…** in a folder's menu opens the entries as checkboxes; it stays open so several can be set
   in one visit. A key points at one folder, so checking an entry moves it from the folder that held it.
-- **My Work's own menu** (the sidebar's My Work row) carries the same Use as Default for…, for the top of My Work:
+- **The own space's menu** (its row in the sidebar) carries the same Use as Default for…, for the top of that space:
   an entry is checked while it has no working default (none, or one whose folder is gone) and is then
   unavailable; checking another clears its default, so those canvases land at the top again. A team's top offers
   none: it cannot be a default.
@@ -83,7 +84,7 @@ the blank's (a Workshop template picked on a Diagram blank), so the mode's defau
   ("Default folder for new diagrams and drawings") are its tooltip and a hidden line for screen readers.
 - **Default Folders** (Settings › Explorer, `apps/editor/components/dialogs/settings/SettingsDefaultFoldersRow.tsx`,
   and from Use as Default for…): each entry, where its new canvases go, Clear and Change. Change opens the default
-  folder picker, where My Work's top clears the default and a team's top cannot be chosen.
+  folder picker, where the own space's top clears the default and a team's top cannot be chosen.
 - **Deleting a default folder**: the confirmation names where the contents go and says which new canvases were
   saved there ("New diagrams and workshops are saved here by default.").
 

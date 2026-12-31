@@ -22,7 +22,7 @@ export const CLOSING_SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          Google Drive sync belongs to a space: My Work, or a team. If you run a space and connect
+          Google Drive sync belongs to a space: your own, or a team. If you run a space and connect
           your Google Drive for it, liveworkspace asks Google for access to{' '}
           <strong>only the files it creates, or that you open with it</strong> (the{' '}
           <code>drive.file</code> scope), and to appear in Drive&rsquo;s Open with menu (
@@ -161,7 +161,8 @@ export const CLOSING_SECTIONS: LegalSection[] = [
         <ul>
           <li>
             <strong>See your data</strong>: Settings, Your Data, Download Your Data gives you
-            everything you own as one file, or ask us for a copy of what we hold about you.
+            everything in your own space as one file, or ask us for a copy of what we hold about
+            you.
           </li>
           <li>
             <strong>Correct it</strong>: change the name others see, and whether your Google picture

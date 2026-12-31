@@ -9,13 +9,22 @@ const clientOf = (json: (path: string) => Promise<unknown>) => ({
 afterEach(() => vi.restoreAllMocks());
 
 describe('createdFolderLabel', () => {
-  it('says My Work for an item at the root', async () => {
-    const json = vi.fn();
-    expect(await createdFolderLabel(clientOf(json), undefined, 'create_x')).toBe('My Work');
-    expect(await createdFolderLabel(clientOf(json), { folderId: null }, 'create_x')).toBe(
-      'My Work',
-    );
-    expect(json).not.toHaveBeenCalled();
+  it('says the name of the person’s own space for an item at its top', async () => {
+    const json = vi.fn(async () => ({
+      teams: [],
+      own: { id: 'my_user_ada', name: 'Ada’s Space' },
+    }));
+    for (const created of [undefined, { folderId: null }])
+      expect(await createdFolderLabel(clientOf(json), created, 'create_x')).toBe('Ada’s Space');
+    expect(json).toHaveBeenLastCalledWith('/teams');
+  });
+
+  it('says My Work when that space has no name yet, or none can be read', async () => {
+    const refused = async () => {
+      throw new ApiError(500, '{"error":"internal"}');
+    };
+    for (const json of [async () => ({ teams: [], own: null }), async () => ({}), refused])
+      expect(await createdFolderLabel(clientOf(json), undefined, 'create_x')).toBe('My Work');
   });
 
   it("names a personal folder from /folders and a team's from its library", async () => {

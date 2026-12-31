@@ -32,6 +32,8 @@ export function renderEditorHeader(
   ctx: EditorContextValue,
   view: {
     isOffline: boolean;
+    // Someone else is in its space.
+    shared: boolean;
     headerCommunity: boolean;
     onTakeOffline: (() => void) | undefined;
     visibilityActions: VisibilityActions | undefined;
@@ -43,7 +45,6 @@ export function renderEditorHeader(
     canShareProject,
     hydrated,
     projectShareable,
-    projectTeamId,
     projectId,
     sessionCommunity,
     makeCopy,
@@ -62,7 +63,7 @@ export function renderEditorHeader(
         shareable={projectShareable}
         // The Share button's colour reads the plan's visibility, as the header's badges did.
         visibility={{
-          team: !!projectTeamId,
+          team: view.shared,
           offline: view.isOffline,
           community: view.headerCommunity,
         }}

@@ -42,6 +42,7 @@ export async function writePlanTab(
       name: participant?.name ?? FALLBACK.name,
       color: participant?.color ?? FALLBACK.color,
     },
+    teams: null,
     tokenId: null,
     frontDoor: 'Api',
     mayCreateTab: false,

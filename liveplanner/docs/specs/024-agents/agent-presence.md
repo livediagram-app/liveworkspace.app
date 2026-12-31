@@ -48,6 +48,10 @@ presence as that person's agent, and comments are how people and agents talk on 
 ## Comments
 
 - An agent comments through the comment endpoints; the comment's author is the token's owner.
+- **No comment is stored without a name.** A name that is missing or only spaces is no name. A comment added
+  through these endpoints is by the writer's profile name, else **Anonymous**; one posted in the live room is by
+  the name on their cursor, else Anonymous; one that first arrives with a tab's save is by the saver's profile
+  name, else the name it was posted under, else Anonymous.
 - **The Inbox** ([Inbox reading "AI comments"](../../../../liveworkspace/docs/specs/004-index/inbox-reading.md#ai-comments)).
   An agent's comment is also stamped `agent`, the assistant's name (`itemAgentOf`: the MCP's client name, else the
   token's name, else its door), public like `ai`. It makes no Inbox entry unless the body asks for one:
@@ -64,6 +68,8 @@ presence as that person's agent, and comments are how people and agents talk on 
   sheet is stored, its A1 (`cellRef`); add takes a `cell` beside the element, and the thread verbs find a cell's
   thread by its comment as they find an element's. It is not capped: it reads one tab at a
   time.
+- A share link to one tab lists that tab's threads alone: an empty list when it has none, never a refusal, and the
+  same answer whatever the other tabs hold. A tab the link does not cover answers 404, as one that does not exist.
 - An element's own thread is retired ([Plan mode](../026-plan/plan-mode.md#no-comment-thread-on-any-canvas-element)):
   add with no `cell`, and a reply on an element's thread, answer `400 element_comments_retired`; resolve, reopen and
   delete-own still work on a stored one, and the listing still reads it. The CLI's `comment add` and `comment reply`

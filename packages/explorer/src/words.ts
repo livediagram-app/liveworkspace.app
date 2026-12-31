@@ -1,6 +1,7 @@
 // The words the Explorer says about what it lists. Its lists mix every app's items, so they say "file"; each
 // app's own kind (Canvas, Plan, Document, Design) names what New makes in that app.
 
+import { isSharedSpace, ownSpaceName, spacesHere } from '@liveworkspace/ui/own-space';
 import {
   APP_KINDS,
   FOLDER_PREVIEW_COUNT_CAP,
@@ -143,10 +144,10 @@ export const APP_LINES: Record<App, string> = {
   livesites: 'Websites from your work',
 };
 
-/** Where a New menu files what it makes: a team's (shared with it), inside a folder, and whether the view holds
+/** Where a New menu files what it makes: a space others are in (shared with them), inside a folder, and whether the view holds
  *  folders at all (Recent, Search and Home don't: what is made there lands at My Work's top). */
 export type CreatePlace = {
-  team: boolean;
+  shared: boolean;
   inFolder: boolean;
   folders: boolean;
   // Offline's view: what New makes is kept only in this browser.
@@ -154,17 +155,18 @@ export type CreatePlace = {
 };
 
 export function createPlace(view: ExplorerView): CreatePlace {
+  const shared = (space: string | null) => isSharedSpace(spacesHere(), space);
   switch (view.kind) {
     case 'team':
-      return { team: true, inFolder: Boolean(view.folderId), folders: true };
+      return { shared: shared(view.id), inFolder: Boolean(view.folderId), folders: true };
     case 'folder':
-      return { team: false, inFolder: true, folders: true };
+      return { shared: shared(null), inFolder: true, folders: true };
     case 'all':
-      return { team: false, inFolder: false, folders: true };
+      return { shared: shared(null), inFolder: false, folders: true };
     case 'offline':
-      return { team: false, inFolder: Boolean(view.folder), folders: true, offline: true };
+      return { shared: false, inFolder: Boolean(view.folder), folders: true, offline: true };
     default:
-      return { team: false, inFolder: false, folders: false };
+      return { shared: false, inFolder: false, folders: false };
   }
 }
 
@@ -187,19 +189,19 @@ export function newItemName(app: App): string {
 }
 
 /** An app's New row's line. Its app's own where it is one of every app's (six rows saying the same would no longer
- *  tell them apart); else, where the place says more than the app, the place: a team's, or My Work where folders
+ *  tell them apart); else, where the place says more than the app, the place: one others are in, or the person's own space where folders
  *  don't apply. */
 export function newItemLine(app: App, place: CreatePlace, everyApp: boolean): string {
   if (everyApp) return APP_LINES[app];
   if (place.offline) return 'Kept Offline, in this browser';
-  if (place.team) return 'Shared with everyone in the team';
-  if (!place.folders) return 'Saved to My Work';
+  if (place.shared) return 'Shared with everyone in the space';
+  if (!place.folders) return `Saved to ${ownSpaceName()}`;
   return APP_LINES[app];
 }
 
 /** New Folder's (or New Subfolder's) line: where the folder goes. */
 export function newFolderLine(place: CreatePlace): string {
   if (place.inFolder) return 'Inside this folder';
-  if (place.team) return 'A folder the whole team sees';
+  if (place.shared) return 'A folder everyone in the space sees';
   return 'Keep files together';
 }

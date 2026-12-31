@@ -4,7 +4,7 @@
 // removed as the writing grows or shrinks, zones' elements moved with their zones) are settled by
 // whoever made the change, folded into the step that caused them (tick), so the change and its
 // consequences undo as one.
-import { isPageViewLens, narrowLayoutOf } from '@/lib/page-surface/page-view-lens';
+import { isPageViewLens, narrowLayoutOf, storedPageTab } from '@/lib/page-surface/page-view-lens';
 import { notePageViewLayout } from '@/lib/page-surface/page-view-store';
 import {
   noteMeasuredPageHeight,
@@ -47,6 +47,11 @@ import {
 } from '@liveknowledge/document';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { useArticleIntake } from './useArticleIntake';
+import {
+  useZonePaste,
+  type ZonePasteView,
+} from '@liveworkspace/document-editor/hooks/article/useZonePaste';
+import { ZONE_MODEL } from '@/lib/article/article-zone-model';
 import { useNarrowHeightEstimate } from './useNarrowHeightEstimate';
 import {
   articleHandleOf,
@@ -107,6 +112,9 @@ export type ArticlesView = {
   // A zone dragged to the block boundary nearest a canvas point, or stepped a block up or down
   // (the grip's arrow keys), its elements with it.
   moveZone: (flow: string, zoneId: string, near: ZoneMoveTo) => void;
+  // Drawings and objects on the clipboard with the writing (docs/specs/007-editor/article-pages.md "Drawings on the
+  // clipboard").
+  zonePaste: ZonePasteView;
   // What this browser measured each continuous page's writing to need at full width, by flow: the page's box is drawn
   // at the taller of it and the stored height (page-measured-height-store.ts), never stored.
   measured: MeasuredHeights;
@@ -473,6 +481,18 @@ export function useArticles(deps: {
     articleTextBox(layOutPages(pagesOf(t)), flow, articlesOf(t)[flow]?.style);
   const textWidth = (t: Tab, flow: string) => textBox(t, flow).width;
 
+  const zonePaste = useZonePaste({
+    activeTab,
+    reshape,
+    commitTabs: deps.commitTabs,
+    storedTab: storedPageTab,
+    model: ZONE_MODEL,
+    textBox,
+    markZoneReleased,
+    track: (zone) =>
+      track('Element', 'Added', zone === 'drawing' ? 'ArticleDrawing' : 'ArticleObject'),
+  });
+
   const insertObject = useCallback(
     (flow: string, what: ArticleInsert) => {
       const d = latest.current;
@@ -695,6 +715,7 @@ export function useArticles(deps: {
     addReadingNote,
     openNote,
     moveZone,
+    zonePaste,
     measured,
   };
 }

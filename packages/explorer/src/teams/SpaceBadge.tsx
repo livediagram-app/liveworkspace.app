@@ -6,6 +6,7 @@
 // that opens the logo's dialog, with a small picture mark at its corner on hover and focus, so the place the logo
 // shows is where it is changed.
 
+import type { ReactNode } from 'react';
 import { SquareLogo } from '@liveworkspace/settings-ui/square-logo';
 import { Tooltip } from '@liveworkspace/ui';
 import { ImageIcon } from '../ui/icons';
@@ -23,6 +24,7 @@ export function SpaceBadge({
   tone,
   onChange,
   label,
+  plain,
 }: {
   logo: string | null;
   initials: string;
@@ -31,9 +33,13 @@ export function SpaceBadge({
   onChange: (() => void) | null;
   /** The button's name ("Change Team Logo"). */
   label: string;
+  /** What stands where there is no logo, in place of the initials: the reader's own space's disc. */
+  plain?: ReactNode;
 }) {
   const face = logo ? (
     <SquareLogo src={logo} size={56} data-space-badge-logo="" />
+  ) : plain ? (
+    plain
   ) : (
     <span
       aria-hidden

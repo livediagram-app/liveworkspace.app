@@ -95,7 +95,9 @@ describe('sweeping guests who can never come back', () => {
     await noteGuestSeen(db, guest(1), NOW - GUEST_IDLE_MS - 1);
     await noteGuestSeen(db, guest(2), NOW - GUEST_IDLE_MS + DAY);
     await sweepIdleGuests(db, NOW);
-    expect(queued()).toEqual([{ userId: guest(1), teamIds: '[]', createdAt: NOW }]);
+    expect(queued()).toEqual([
+      { userId: guest(1), teamIds: JSON.stringify([`my_${guest(1)}`]), createdAt: NOW },
+    ]);
     // A request already queued for the guest keeps its first try's time.
     await recordPendingPurge(db, guest(3), [], 5);
     await noteGuestSeen(db, guest(3), NOW - GUEST_IDLE_MS - 1);
@@ -122,7 +124,7 @@ describe('sweeping guests who can never come back', () => {
       sent: 1,
       dropped: 0,
     });
-    expect(sent).toEqual([{ personId: guest(1), teamIds: [] }]);
+    expect(sent).toEqual([{ personId: guest(1), teamIds: [`my_${guest(1)}`] }]);
     expect(queued()).toEqual([]);
   });
 });

@@ -14,6 +14,10 @@ import { assignHandles, type CommentMention } from '@livedesign/design';
 import { apiTeamMembers } from '@/lib/api-client';
 import { track } from '@/lib/telemetry';
 import { teamMemberRows } from '@liveworkspace/workbench/hooks/collab/team-member-rows';
+import {
+  useSharedSpace,
+  useSpacesWithOwn,
+} from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 export type MentionCandidate = CommentMention & { memberId: string; pending: boolean };
 
@@ -30,9 +34,11 @@ export function useCommentMentions({
   designTeamId: string | null;
   designId: string | null;
 }) {
+  const spaceId = useSharedSpace(designTeamId) ?? designTeamId;
+  const spaces = useSpacesWithOwn(teams);
   const team = useMemo(
-    () => (ownerId ? (teams.find((t) => t.id === designTeamId) ?? null) : null),
-    [ownerId, teams, designTeamId],
+    () => (ownerId ? (spaces.find((t) => t.id === spaceId) ?? null) : null),
+    [ownerId, spaces, spaceId],
   );
   const key = team && ownerId ? `${ownerId}:${team.id}` : null;
   const [loaded, setLoaded] = useState<{ key: string; list: MentionCandidate[] } | null>(null);

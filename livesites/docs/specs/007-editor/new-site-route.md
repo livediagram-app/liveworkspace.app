@@ -165,7 +165,7 @@ adding another.
   the name tray, and puts it away (Cancel) before anything else on the tab.
 - **Empty tab:** an Editor sees the template start in the middle of the canvas
   ([Template start](start-diagramming.md)); a Participant or Viewer sees the empty-canvas card instead, since the start is
-  never offered to a read-only session (`templateStartMode`; `useEmptyCardShown`, [From new to first edit](../../../../liveworkspace/docs/specs/011-workbench/first-edit.md) "The empty-canvas card"): a Viewer reads that the owner can build it out, a Participant that they can add a sticky, text or an image from the Palette.
+  never offered to a read-only session (`templateStartMode`; `useEmptyCardShown`, [From new to first edit](../../../../liveworkspace/docs/specs/011-workbench/first-edit.md) "The empty-canvas card"): both read that the owner can build it out, since neither can add anything until there is a site.
 
 ## `/new` state
 
@@ -199,7 +199,8 @@ logging `[new] restored, back out <target>` (`../packages/workbench/src/hooks/ui
   it makes the create a cloud one whoever is creating.
 - **Filed** in the `/new?folder=` / `?team=` context when there is one (an explicit placement); otherwise the create
   carries no placement and liveworkspace's index files it in the person's
-  [default folder](../013-workspace/default-folders.md) for its intent, else the root of My Work.
+  [default folder](../013-workspace/default-folders.md) for its intent, else the root of their
+  [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md).
 - **`/new?offline=<folderId>`** (`root` for Offline's root; the Explorer's New in Offline,
   liveworkspace/docs/specs/004-index/one-explorer.md "New in Offline") keeps the new site **Offline** whoever is
   creating, and once it is made files it in that local folder of Offline (`moveThisBrowserItem`; a folder gone by then

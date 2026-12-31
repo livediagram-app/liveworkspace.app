@@ -50,6 +50,8 @@ import { SLASH_MENU_ID, slashOptionId } from './SlashMenu';
 import { createArticleHandle, writingScale } from './article-editor-handle';
 import { articlePasteIsCanvas } from '@/lib/clipboard-payload';
 import { articlePasteProps } from '@/lib/article/article-paste';
+import { tookZone } from '@liveworkspace/article/article-zone-clipboard';
+import { articleZoneClipboard } from '@/lib/article/article-zone-clipboard';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { track } from '@/lib/telemetry';
 import {
@@ -72,7 +74,6 @@ import { FootnoteNotes } from '@liveworkspace/document-editor/lib/article/articl
 import { commitWritingOnLeave } from '@liveworkspace/workbench/lib/article/article-open-edit';
 import type { ArticleEditorProps, SlashState } from './article-editor-types';
 import { articleFlowClass } from './read-mode-selection';
-import { articleClipboardSerializer } from '@/lib/article/article-clipboard-lists';
 
 // Sent blocks' chips, and a reader's Send to Plan under the words picked (docs/specs/013-workspace/send-to-plan.md),
 // built on this editor's own ProseMirror (@liveworkspace/workbench's article-sent).
@@ -254,6 +255,14 @@ export function mountArticleView({
       ...extraPlugins,
     ],
   });
+  // Drawings and objects go on the clipboard with what is in them, and a paste brings it back.
+  const zones = articleZoneClipboard(pasteProps, () => latest.current, flush);
+  const landPastedZones = (v: EditorView) => {
+    const pasted = zones.take(v);
+    const placed = pasted?.length ? handleRef.current?.placedZones() : undefined;
+    if (!pasted || !placed) return;
+    latest.current.zonePaste.land(latest.current.flow, pasted, placed);
+  };
   const view = new EditorView(mount, {
     state,
     editable: isEditable,
@@ -322,9 +331,7 @@ export function mountArticleView({
     },
     // The canvas is not a scrolling page: ProseMirror must never scroll its ancestors.
     handleScrollToSelection: () => true,
-    ...pasteProps,
-    // Copied list items keep their <ul> or <ol>, so a rich editor pastes them as a list.
-    clipboardSerializer: articleClipboardSerializer,
+    ...zones.props,
     nodeViews: {
       footnote: footnoteNodeView,
       ...tableNodeViews(rights, (v, id) =>
@@ -368,6 +375,10 @@ export function mountArticleView({
       }
       if ((tr.docChanged || tr.selectionSet) && !tr.getMeta('article-remote')) scheduleReveal();
       publish(v);
+      if (!tr.docChanged) return;
+      // Written at once, so its elements have gone, as one step to undo, before anything is pasted.
+      if (tr.getMeta('uiEvent') === 'cut' && tookZone(before.doc, v.state.doc)) flush();
+      landPastedZones(v);
     },
     handleDOMEvents: {
       // An image, or elements copied from a canvas: not the writing's to take. Left alone (no

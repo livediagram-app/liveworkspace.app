@@ -6,7 +6,6 @@ import { createItemComments, ownThread } from '@liveworkspace/api-core/comments'
 // The comments this app's elements hold (@liveworkspace/api-core/comments).
 const comments = createItemComments<Element, Tab>({
   places: ownThread(),
-  keepsEmptyProfile: true,
   announces: () => true,
   hostsOf: (tab) => commentHosts(buildViewModel(tab)),
 });

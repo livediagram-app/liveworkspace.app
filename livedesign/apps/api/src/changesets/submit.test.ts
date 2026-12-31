@@ -54,6 +54,7 @@ async function submit(db: SqliteD1, operations: unknown[], opts: { tabScoped?: b
     request: parsed.value,
     dryRun: false,
     author: { id: 'user_o', name: 'W', color: '#000' },
+    teams: null,
     tokenId: 'tok_1',
     ...opts,
     frontDoor: 'Api',
@@ -241,6 +242,7 @@ describe('submitChangeset: a template replace on a tab that exists', () => {
       request: parsed.value,
       dryRun: false,
       author: { id: 'user_o', name: 'W', color: '#000' },
+      teams: null,
       tokenId: 'tok_1',
       frontDoor: 'Api',
     });

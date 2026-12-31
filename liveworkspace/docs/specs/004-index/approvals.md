@@ -85,7 +85,7 @@ and a guest token, as the index refuses guests everywhere. A Community visitor's
 
 An approver is an **account** who reaches the **whole item** now, at any level:
 
-- its owner (a personal item);
+- its owner (an item that names no space);
 - a joined member of its team (a team item), as accounts says now;
 - someone who came in through one of its live share links that opens every tab (they are in its Shared with me).
 
@@ -132,7 +132,7 @@ on the approval. Asking for changes asks for a note in the editor; the index tak
 - `GET /items/:id/approval` → `{approval}`: the item's approval as the wire `Approval` below, or null. Anyone who
   reaches the item at any level (its tab or the whole of it) reads it, so every collaborator sees the badge.
 - `GET /items/:id/approval/people` → `{people: [{id, name, via}]}`: who an Editor of the whole item may name beside the
-  team's members: the owner (`via: 'owner'`) of a personal item, and each account in its Shared with me through a live
+  team's members: the owner (`via: 'owner'`) of an item in no space of others, and each account in its Shared with me through a live
   link that opens every tab (`via: 'link'`), at most 100, newest visitor first. A team's members come from the app's own
   team read, which every editor already makes for mentions and assignments.
 

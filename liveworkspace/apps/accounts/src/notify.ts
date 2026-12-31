@@ -116,6 +116,17 @@ export async function teamMemberCounts(
     .all<{ id: string; members: number }>();
   for (const row of results) counts[row.id] = row.members;
   // A My Work nobody was added to has no row: it is one person's, so a caller never reads it as a count not given.
-  for (const id of teamIds) if (myWorkOwner(id)) counts[id] ??= 1;
+  const alone = teamIds.filter((id) => myWorkOwner(id) && counts[id] === undefined);
+  if (alone.length > 0) {
+    // One that is an ordinary space by now, and gone, is as any gone team.
+    const { results: gone } = await db
+      .prepare(
+        'SELECT id FROM team WHERE madeForPerson = 1 AND id IN (SELECT value FROM json_each(?))',
+      )
+      .bind(JSON.stringify(alone))
+      .all<{ id: string }>();
+    const ended = new Set(gone.map((row) => row.id));
+    for (const id of alone) if (!ended.has(id)) counts[id] = 1;
+  }
   return counts;
 }

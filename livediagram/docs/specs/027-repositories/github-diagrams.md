@@ -218,8 +218,9 @@ Several people may connect the same installation; each brings only the diagrams 
 Keeping a diagram in GitHub is Pro's ([Subscription](../../../../liveworkspace/docs/specs/019-subscription/subscription.md)), the
 limit `githubDiagrams`. With Pro off in a deployment, every diagram may be kept.
 
-- **It follows the diagram's owner**: its team's tier, or its owner's own for My Work. Who connected GitHub, who unlocks it and what
-  tier they have never matter.
+- **It follows the space the diagram is in**: that space's tier, a person's
+  [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md) included. Who connected GitHub, who
+  unlocks it and what tier they have never matter.
 - **Connecting is open to everyone**, since one installation can hold diagrams of several spaces. The GitHub page says what needs Pro
   before anybody connects.
 - **Nobody else is told a space's tier**: another person on the same installation sees only that a diagram didn't lock.

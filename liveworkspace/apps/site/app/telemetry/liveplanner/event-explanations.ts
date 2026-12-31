@@ -637,7 +637,7 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Explorer|Selected|People':
     'Someone filtered an Explorer list by who owns the plans (Me or Others).',
   'Explorer|Selected|Space':
-    'Someone filtered an Explorer list across places by where plans live (My Work, Shared With Me, a team).',
+    'Someone filtered an Explorer list across places by where plans live (their own space, Shared With Me, a team).',
   'Home|Opened|Group':
     "Someone dealt out a What Happened summary on Explorer Home, where several people's doings on one plan in a day fold into one sentence.",
   'Layer|Added|': 'A new layer was added in the Layers panel.',
@@ -682,9 +682,9 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Community|Liked|Post': 'Someone liked a post in the Community.',
   'Community|Unliked|Post': 'Someone took back a like they had given a post in the Community.',
   'Community|Published|MyWork':
-    'Someone published a plan from their own My Work to the Community for the first time.',
+    'Someone published a plan from their own space to the Community for the first time.',
   'Community|Published|SharedSpace':
-    "Someone published a plan from a team, or from somebody else's My Work they are in, to the Community for the first time.",
+    "Someone published a plan from a team, or from somebody else's own space they are in, to the Community for the first time.",
   'Community|Copied|Post':
     'Someone pressed Make a Copy on a Community post, to start their own plan from it.',
   'Community|Copied|StartWith':
@@ -2622,9 +2622,10 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone chose a default folder: where new projects land when they pick no place.',
   'Folder|Changed|Template':
     'Someone chose a default folder for one template family: where new projects from it land.',
-  'Folder|Cleared|Kind': 'Someone cleared a default folder, so new projects land in My Work again.',
+  'Folder|Cleared|Kind':
+    'Someone cleared a default folder, so new projects land in their own space again.',
   'Folder|Cleared|Template':
-    "Someone cleared a template family's default folder, so its new projects land in My Work again.",
+    "Someone cleared a template family's default folder, so its new projects land in their own space again.",
   'Home|Loaded|Retry': 'Someone pressed "Try again" after Home failed to load.',
   'Home|Loaded|Stalled':
     "The Explorer couldn't learn who the person is in time (the account didn't answer) and showed Try Again instead of its placeholders.",
@@ -2647,7 +2648,7 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone turned down a team invite from the email's Decline link, without signing in.",
   'Team|Moved|Project':
     'A project already in a team was moved on: to another team, or within the Explorer.',
-  'Team|Removed|Project': "A project was taken out of a team, back to its owner's My Work.",
+  'Team|Removed|Project': "A project was taken out of a team, back to somebody's own space.",
   'Team|Removed|Member': 'An admin removed a member who had joined the team.',
   'Team|Removed|Invite': 'An admin withdrew a pending team invite.',
   'Team|Removed|Self': 'Someone left a team they had joined.',
@@ -2665,7 +2666,7 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Community|Liked': 'Someone liked a post in the Community.',
   'Community|Unliked': 'Someone took back a like they had given a post in the Community.',
   'Community|Published':
-    'Someone published a plan to the Community for the first time, counted by where it was: their own My Work, or a space they share.',
+    'Someone published a plan to the Community for the first time, counted by where it was: their own space, or one they share.',
   'Community|Copied': 'Someone made their own copy of a Community post.',
   'Community|Reported': 'Someone reported a post in the Community.',
   'Community|Searched': 'Someone searched the Community gallery. Never what they typed.',
@@ -2983,7 +2984,7 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Folder|Changed':
     'Someone chose a default folder: where new projects of one kind or template land.',
   'Folder|Cleared':
-    'Someone cleared a default folder, so new projects of that kind land in My Work again.',
+    'Someone cleared a default folder, so new projects of that kind land in their own space again.',
   'Home|Loaded': 'Home was read again after failing to load.',
   'Trash|Deleted': 'Someone deleted a project in the Trash for good, before its time was up.',
   'Trash|Cleared':

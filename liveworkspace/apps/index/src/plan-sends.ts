@@ -415,6 +415,7 @@ export async function handleNewPlanForSend(ctx: PersonContext): Promise<Response
       lastOpenedAt: null,
       hiddenFromRecent: false,
     },
+    person,
   );
   return json({ item }, { status: 201 });
 }

@@ -361,8 +361,8 @@ describe('sharing My Work', () => {
     await share();
     for (const who of ['bea', 'cy', 'dee', 'eli'] as const) await join('ada', MY_WORK, who);
     expect(await invite('ada', MY_WORK, 'fay')).toEqual(FULL);
-    expect(asked).toContain(`p:${idOf('ada')}`);
-    plans[`p:${idOf('ada')}`] = 'pro';
+    expect(asked).toContain(`t:my_${idOf('ada')}`);
+    plans[`t:my_${idOf('ada')}`] = 'pro';
     expect((await invite('ada', MY_WORK, 'fay')).status).toBe(201);
   });
 

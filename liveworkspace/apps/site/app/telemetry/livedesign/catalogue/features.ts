@@ -512,7 +512,7 @@ export const DEFAULT_FOLDERS_CLEARED = chart(
   'Folder',
   'Cleared',
   'Default Folders Cleared',
-  'A default folder cleared, so new designs of that kind land in My Work again.',
+  'A default folder cleared, so new designs of that kind land in their own space again.',
   { rising: 'neutral' },
 );
 

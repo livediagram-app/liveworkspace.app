@@ -380,7 +380,7 @@ describe("by the owner's plan (RI4, RI7, RI11; Work Tracker 1971)", () => {
       const first = await insights(db, caller, '?tab=t1');
       expect(first.body).toMatchObject({
         longer: false,
-        owner: 'p:user_free_owner',
+        owner: 't:my_user_free_owner',
         range: '7d',
         totals: { opens: 1, people: 1, ended: 1 },
         tabOpens: 1,

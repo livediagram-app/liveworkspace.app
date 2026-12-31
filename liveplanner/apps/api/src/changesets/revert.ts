@@ -14,7 +14,7 @@ import { readStoredTab } from './stored-tab';
 import { SUBMIT_ATTEMPTS, writtenFooter, type SubmitResult } from './submit';
 import { writeChangeset, type Author } from './write';
 import { structureChange, structureRefusal } from '../tab-structure';
-import { foreignImageRefusal, foreignTabImages } from '../routes/scoped-images';
+import { foreignImageRefusal, foreignTabImages, type ImageWriter } from '../routes/scoped-images';
 
 // A revert (docs/specs/024-agents/agent-changesets.md "Revert"): the changeset's inverse applied as
 // a new changeset by the reverter, leaving every element changed since and listing it as kept.
@@ -28,6 +28,8 @@ type RevertArgs = {
   tokenId: string | null;
   // The one tab a tab-scoped grant reaches: its structure stays as stored (tab-structure.ts).
   scope?: string | null;
+  // The author's teams, as their token names them: a tab-scoped grant places its author's own pictures.
+  teams: ImageWriter['teams'];
   frontDoor: FrontDoor;
   waitUntil?: (promise: Promise<unknown>) => void;
 };
@@ -72,7 +74,7 @@ export async function revertChangeset(args: RevertArgs): Promise<SubmitResult> {
         env,
         project.id,
         args.scope,
-        args.author.id ?? '',
+        { id: args.author.id ?? '', teams: args.teams },
         stored.tab,
         next,
       );

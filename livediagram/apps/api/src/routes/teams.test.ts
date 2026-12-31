@@ -216,3 +216,32 @@ describe('anything else', () => {
     expect((await call('DELETE', '/api/teams/team_1/members')).status).toBe(404);
   });
 });
+
+describe('GET /api/teams, their own space', () => {
+  it('answers their own space by its name beside the teams, never among them, and none before they convert', async () => {
+    const list = async (
+      teams: NonNullable<Parameters<typeof makeTestRouteContext>[2]>['teams'],
+    ) => {
+      const res = await handleTeams(
+        makeTestRouteContext('GET', '/api/teams', {
+          env,
+          owner: 'user_ada',
+          accountUserId: 'user_ada',
+          teams,
+        }),
+      );
+      return res.json<{ teams: { id: string }[]; own: unknown }>();
+    };
+    const crew = { id: 'team_1', name: 'Crew', role: 'member' as const };
+    const own = {
+      id: 'my_user_ada',
+      name: 'Ada’s Space',
+      role: 'admin' as const,
+      own: true as const,
+    };
+    const converted = await list([own, crew]);
+    expect(converted.teams.map((t) => t.id)).toEqual(['team_1']);
+    expect(converted.own).toEqual({ id: 'my_user_ada', name: 'Ada’s Space' });
+    expect((await list([crew])).own).toBeNull();
+  });
+});

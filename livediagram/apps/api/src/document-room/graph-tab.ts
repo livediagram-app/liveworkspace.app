@@ -47,6 +47,7 @@ export async function writeGraphTab(
       name: participant?.name ?? FALLBACK.name,
       color: participant?.color ?? FALLBACK.color,
     },
+    teams: null,
     tokenId: null,
     frontDoor: 'Api',
     ...(waitUntil ? { waitUntil } : {}),

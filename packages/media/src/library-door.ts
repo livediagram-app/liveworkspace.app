@@ -54,7 +54,7 @@ export function libraryKitOf(parts: {
 // The actor an app vouches for: its media owner for the caller, and the teams their token says they are in.
 export function libraryActorOf(
   owner: string,
-  teams: readonly { id: string; name: string; role: string }[] | null | undefined,
+  teams: readonly { id: string; name: string; role: string; own?: true }[] | null | undefined,
 ): LibraryActor {
   return {
     owner,
@@ -62,6 +62,7 @@ export function libraryActorOf(
       id: t.id,
       name: t.name,
       role: t.role === 'admin' ? 'admin' : 'member',
+      ...(t.own ? { own: true as const } : {}),
     })),
   };
 }

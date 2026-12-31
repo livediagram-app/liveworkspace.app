@@ -243,6 +243,7 @@ export function ArticleFlows({
                 onLinkRequest={requestArticleLink}
                 onNoteOpen={articles.openNote}
                 onInsert={articles.insertObject}
+                zonePaste={articles.zonePaste}
                 onWritingPress={articles.onWritingPress}
                 onTouchPress={touchPress}
                 focusRequest={articles.focusRequest}

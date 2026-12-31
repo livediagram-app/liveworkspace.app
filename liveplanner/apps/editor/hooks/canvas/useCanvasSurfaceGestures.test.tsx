@@ -332,13 +332,17 @@ describe('a double press on the bare canvas', () => {
     expect(onCanvasDoubleClick).toHaveBeenCalledWith(300, 0, true);
   });
 
-  it('leaves the bare surface alone for a mouse and for anything on it', () => {
-    const mouse = dblSetup();
-    mouse.press('mouse');
-    expect(mouse.result.current.pressedByFinger()).toBe(false);
-    mouse.dblSurface();
-    expect(mouse.onCanvasDoubleClick).not.toHaveBeenCalled();
+  // "Quick text drop": zoomed out, most of the empty canvas is the surface around the scaled layer.
+  it("drops text on a mouse's double-click on the bare surface, with Select or Hand", () => {
+    for (const tool of ['select', 'pan']) {
+      const mouse = dblSetup(tool);
+      mouse.press('mouse');
+      mouse.dblSurface();
+      expect(mouse.onCanvasDoubleClick).toHaveBeenCalledWith(300, 0, false);
+    }
+  });
 
+  it('leaves the bare surface alone for anything on it', () => {
     const child = dblSetup();
     child.press('touch');
     child.dblSurface(document.createElement('div'));

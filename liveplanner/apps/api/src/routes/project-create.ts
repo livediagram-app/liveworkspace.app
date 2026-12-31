@@ -1,6 +1,7 @@
 // Making a plan (projects.ts, docs/specs/015-api/api.md): POST /api/projects inside the plan's Durable Object,
 // its seeded tabs, items, sheets and card types checked whole before anything is written. projects.ts routes to it.
 
+import { withSpaceTold } from '@liveworkspace/api-kit/redact-item';
 import { restoreHiddenPeople } from '@liveworkspace/api-kit/hidden-people';
 import { readSeedItems, seedItems } from './item-routes';
 import { readSeedSheets, seedSheets } from './sheet-routes';
@@ -257,5 +258,5 @@ export async function createProject(ctx: PlanRouteContext): Promise<Response> {
   if (!clash) console.info('[projects] created', { projectId: body.id, marked: making.markUsed });
   // A genuine create may be the owner's tenth plan (docs/specs/014-identity/transactional-email.md #6).
   if (!clash) ctx.waitUntil?.(notifyMilestone(env, owner));
-  return json({ project: liveDoc }, { status: 201 });
+  return json({ project: liveDoc && withSpaceTold(liveDoc, owner, ctx.teams) }, { status: 201 });
 }

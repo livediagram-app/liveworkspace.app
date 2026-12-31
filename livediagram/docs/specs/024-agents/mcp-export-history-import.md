@@ -92,8 +92,8 @@ first tab is read.
 
 ### `import_document`
 
-- Makes a **new document** from text in another tool's format, filed as `create_document` files one (the caller's
-  My Work root or their default folder), tagged made by AI: one tab, or one per page of a draw.io file. To add a
+- Makes a **new document** from text in another tool's format, filed as `create_document` files one (the root of
+  the caller's own space or their default folder), tagged made by AI: one tab, or one per page of a draw.io file. To add a
   Mermaid diagram to an existing document, `add_tab` already takes `mermaid`.
 - `format` is `mermaid`, `excalidraw`, `drawio` or `plantuml`; left out, it is read from the text: what the draw.io importer's own
   sniff (`sniffDrawio`) calls a diagram or a library is draw.io (an `mxfile`, a bare `mxGraphModel`, a `.drawio.svg`'s

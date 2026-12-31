@@ -16,6 +16,7 @@ import type { EditorProjectSlice } from './useEditorProject';
 import type { EditorCollaborationSlice } from './useEditorCollaboration';
 import type { EditorPersistenceSlice } from './useEditorPersistence';
 import type { EditorPlanDataSlice } from './useEditorPlanData';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 // A slice of the editor's state, composed by useEditorState in a fixed order (docs/development/architecture.md
 // "The editor's shape"). It takes the slices composed before it and returns what the slices after it, and the
@@ -81,6 +82,7 @@ export function useEditorViewport(
     }
     fitToBounds(bounds, { maxZoom: 1 });
   });
+  const sharedSpace = useSharedSpace(projectTeamId);
   // Follow-me (docs/specs/012-collaboration/follow-me-viewport.md): our view to the room, and a view followed. The
   // room is open for anyone else only on a shared or team plan, as for cursors.
   const { followMe, planView } = usePlanFollow({
@@ -90,7 +92,7 @@ export function useEditorViewport(
     activeId,
     setActiveId,
     skipTabFitRef,
-    live: hydrated && !!projectId && (projectShareable || !!projectTeamId),
+    live: hydrated && !!projectId && (projectShareable || !!sharedSpace),
     roomRef,
     remoteViewports,
     followerIds,
@@ -100,7 +102,7 @@ export function useEditorViewport(
 
   // Bring Focus (docs/specs/012-collaboration/bring-focus.md): an Editor's press asks the room to look, a peer's
   // leaves an invitation here. Every role is asked; only an Editor presses.
-  const roomLive = hydrated && !!projectId && (projectShareable || !!projectTeamId);
+  const roomLive = hydrated && !!projectId && (projectShareable || !!sharedSpace);
   const bringFocus = usePlanBringFocus({
     planView,
     canvasMainRef,

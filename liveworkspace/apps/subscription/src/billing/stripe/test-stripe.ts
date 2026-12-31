@@ -313,6 +313,9 @@ export function fakeStripe() {
         }
         if (form.has('cancel_at_period_end'))
           sub.cancel_at_period_end = form.get('cancel_at_period_end') === 'true';
+        const owner = form.get('metadata[owner]');
+        if (owner) sub.metadata.owner = owner;
+        if (form.has('description')) sub.description = form.get('description');
         const behavior = form.get('pause_collection[behavior]');
         if (behavior) sub.pause_collection = { behavior };
       }
@@ -362,6 +365,7 @@ export function fakeStripe() {
         periodEnd: anchor > at ? anchor * 1000 : addMonth(at * 1000),
         billing_cycle_anchor: anchor,
         metadata,
+        description: form.get('subscription_data[description]'),
       });
       state.subscriptions.set(sub.id, sub);
       state.customers.set(customer, { id: customer, email: form.get('customer_email') });

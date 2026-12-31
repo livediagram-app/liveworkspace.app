@@ -19,7 +19,7 @@ export const EXPLORER_ARTICLES: readonly ExplorerArticle[] = [
     path: 'explorer',
     title: 'The Explorer',
     description:
-      'Every app’s work in one library: Home, My Work, Recent, Shared With Me, the Inbox, the Trash and Search.',
+      'Every app’s work in one library: Home, your own space, Recent, Shared With Me, the Inbox, the Trash and Search.',
   },
   {
     slug: 'folders',

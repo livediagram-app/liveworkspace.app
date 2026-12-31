@@ -39,6 +39,7 @@ export * from './tabs';
 export * from './forms';
 export * from './cards';
 export * from './item-head';
+export * from './space-people';
 export * from './notify-claims';
 export * from './item-readers';
 export * from './notifier';

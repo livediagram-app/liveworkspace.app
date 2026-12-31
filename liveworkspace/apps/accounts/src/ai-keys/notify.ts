@@ -12,6 +12,7 @@ import { teamEvent } from '../teams/shared.ts';
 import type { LeavingStep } from '../teams/leaving.ts';
 import { readSpaceKey } from './store.ts';
 import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
+import { readOwnSpace } from '../teams/own-space.ts';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 
 export type AiKeyChange = 'set' | 'replaced' | 'model' | 'removed';
@@ -128,13 +129,14 @@ export function aiKeyGoneEmail(
 type Recipient = { id: string; email: string; timeZone: string | null; space: string };
 
 /** Who hears of a space's key, each with their time zone and the space's name to them: its joined admins with a verified
- *  address, and a My Work's owner whether or not they have shared it. */
+ *  address, and the owner of a My Work not converted yet, whether or not they have shared it. */
 async function aiKeyRecipients(
   db: D1Database,
   spaceId: string,
   except: string | null = null,
 ): Promise<Recipient[]> {
-  const owner = myWorkOwner(spaceId) ?? '';
+  const whose = myWorkOwner(spaceId);
+  const owner = whose && !(await readOwnSpace(db, whose)) ? whose : '';
   const { results } = await db
     .prepare(
       `SELECT u.id AS id, u.email AS email, u.timeZone AS timeZone, t.name AS space

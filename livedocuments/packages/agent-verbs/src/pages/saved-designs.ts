@@ -7,6 +7,7 @@ import type {
   SavedPageDesign,
   SavedPageDesignsResponse,
 } from '@livedocuments/api-schema';
+import { MY_WORK } from '@liveworkspace/agent-verbs/spaces';
 import { savedDesignId, type PageDesign } from '@livedocuments/document';
 
 export const SAVED_DESIGNS_PATH = '/page-designs';
@@ -21,6 +22,10 @@ export async function savedDesigns(api: ApiClient): Promise<SavedPageDesign[]> {
     throw err;
   }
 }
+
+/** Whose a saved design is, in words: the space it is saved to, by its name. */
+export const whoseDesign = ({ scope, team }: Pick<SavedPageDesign, 'scope' | 'team'>): string =>
+  team ?? (scope === 'personal' ? MY_WORK : 'a team');
 
 // A page's own design takes no rhythm or flow (the tab design's).
 function pageOwn(design: PageDesign): PageDesign {

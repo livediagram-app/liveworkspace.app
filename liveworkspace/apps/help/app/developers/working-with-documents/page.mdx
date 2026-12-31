@@ -61,7 +61,7 @@ Paths are relative to `$API`. For the exact request and response shapes of every
 
 ## List your <Noun plural />
 
-A <Noun /> **list** returns the <Noun plural /> in your personal library, as metadata only, not the tab contents. Add `team=all` to include every team you have joined, `q=` to search names, and `limit=` for one page of that many, newest first<NotFor app="livehuddle">, or `archived=1` to list what is archived instead, in every space you are in (with `team=<id>` or `team=personal`, in that one alone)</NotFor>:
+A <Noun /> **list** returns the <Noun plural /> in your own space, as metadata only, not the tab contents. Add `team=all` to include every team you have joined, `q=` to search names, and `limit=` for one page of that many, newest first<NotFor app="livehuddle">, or `archived=1` to list what is archived instead, in every space you are in (with `team=<id>` or `team=personal`, in that one alone)</NotFor>:
 
 ```bash
 curl $API/documents \
@@ -370,11 +370,11 @@ curl -X POST $API/trash/$DOC/restore \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-`DELETE /trash/$DOC` deletes one trashed <Noun /> for good<Per livediagram={<>, and <code>DELETE /trash</code> empties your personal Trash (<code>?team=&lt;id&gt;</code> empties a team's)</>} livehuddle={<>, and <code>DELETE /trash</code> empties your personal Trash (<code>?team=&lt;id&gt;</code> empties a team's)</>} livedocuments="; emptying the whole Trash happens in the Explorer" all={<>, and <code>DELETE /trash</code> empties your personal Trash (<code>?team=&lt;id&gt;</code> empties a team's; in livedocuments, empty it in the Explorer)</>} />. A read-only token can list the Trash but not restore or purge.
+`DELETE /trash/$DOC` deletes one trashed <Noun /> for good<Per livediagram={<>, and <code>DELETE /trash</code> empties your own space's Trash (<code>?team=&lt;id&gt;</code> empties a team's)</>} livehuddle={<>, and <code>DELETE /trash</code> empties your own space's Trash (<code>?team=&lt;id&gt;</code> empties a team's)</>} livedocuments="; emptying the whole Trash happens in the Explorer" all={<>, and <code>DELETE /trash</code> empties your own space's Trash (<code>?team=&lt;id&gt;</code> empties a team's; in livedocuments, empty it in the Explorer)</>} />. A read-only token can list the Trash but not restore or purge.
 
 <AppNote app="livediagram">
 
-To put a canvas away instead, `POST /documents/$DOC/archive` moves it to its space's Archive: out of every list, with its share links ended. Anyone in the space who can edit it can. `POST /documents/$DOC/unarchive` brings it back, to the top of the space it is archived in, or into the folder or space you name with `{ "folderId": "…" }` or `{ "teamId": "…" }` (`"personal"` for My Work). `GET /documents?archived=1` lists what is archived, and `&team=<id>` in one space.
+To put a canvas away instead, `POST /documents/$DOC/archive` moves it to its space's Archive: out of every list, with its share links ended. Anyone in the space who can edit it can. `POST /documents/$DOC/unarchive` brings it back, to the top of the space it is archived in, or into the folder or space you name with `{ "folderId": "…" }` or `{ "teamId": "…" }` (`"personal"` for your own space). `GET /documents?archived=1` lists what is archived, and `&team=<id>` in one space.
 
 </AppNote>
 

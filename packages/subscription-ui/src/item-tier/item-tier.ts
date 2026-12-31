@@ -10,6 +10,7 @@ import {
   GAUGE_LIMIT,
   isOwnerScope,
   parseOwnerScope,
+  sameSpace,
   SPEND_METER_LIMIT,
   TIER_NAMES,
   type Gauge,
@@ -65,8 +66,9 @@ export const ITEM_TIER_OFF: ItemTierView = {
 
 function voiceOf(view: OwnerView | null): TierVoice {
   if (!view) return PLAIN_VOICE;
-  // A team's item, or one in someone else's My Work that this person was added to.
-  const shared = parseOwnerScope(view.owner)?.kind === 'team' || view.action === 'ask_admin';
+  // Anything not in their own space, and that one too where somebody else runs it.
+  const shared =
+    (!view.own && parseOwnerScope(view.owner)?.kind === 'team') || view.action === 'ask_admin';
   const may = view.action === 'upgrade' || view.action === 'manage';
   return {
     tier: view.tier ? TIER_NAMES[view.tier] : null,
@@ -88,11 +90,12 @@ export function useItemTier(scope: string | null | undefined): ItemTierView {
     if (!owner) return ITEM_TIER_OFF;
     const view = load.status === 'ready' ? load.view : null;
     const me = mine.status === 'ready' ? mine.me : null;
+    const own = sameSpace(me?.personal.owner, owner);
     const summary = !me
       ? null
-      : me.personal.owner === owner
+      : own
         ? me.personal
-        : (me.teams.find((team) => team.owner === owner) ?? null);
+        : (me.teams.find((team) => sameSpace(team.owner, owner)) ?? null);
     return {
       on: true,
       owner: load,

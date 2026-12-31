@@ -603,9 +603,11 @@ itemId })` is `<origin>/project/<id>[?s=<code>]` plus `cardHash`, keeping only t
   card pointerdown stops propagation and starts `usePlanCardDrag`; header/border do not stop propagation (the
   generic box drag moves the board). Not interactive: nothing stops propagation; double-click on a card opens it.
 - **Team people** (`useTeamPeople(ownerId, enabled, signedIn, teams, projectTeamId)`, `useEditorState`): the
-  token's team whose id is `projectTeamId` (`editor-realtime.ts`, the plan's `team_id`), else none, so a personal,
-  Offline, shared-from-My-Work or guest plan asks for nobody. One `apiTeamMembers` request for that team,
-  joined members only (`teamMemberPerson`), each in their chosen presence colour, else Automatic (`presenceColourOf`). The mention list (`useCommentMentions`) picks the same team.
+  token's team whose id is `projectTeamId` (`editor-realtime.ts`, the plan's `team_id`), or the reader's
+  [own space](../../../../../liveworkspace/docs/specs/003-accounts/own-space.md) while others are in it
+  (`usePeopleSpace`), else none, so a plan in a space of one, an Offline, share-link or guest plan asks for nobody. One
+  `apiTeamMembers` request for that space, joined members only (`teamMemberPerson`), each in their chosen presence
+  colour, else Automatic (`presenceColourOf`). The mention list (`useCommentMentions`) picks the same team.
 - **Assignable people** (`usePlanSlice` `people`): `planPeople(self, teamPeople, assigned)` from
   `@liveplanner/items` (`plan-people.ts`): self, then team members, then every assignee a card holds
   (`assignedPeople`), once each by id (the first source wins), sorted by name. The assigned list is recomputed when

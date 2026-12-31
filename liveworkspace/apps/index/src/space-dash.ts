@@ -37,7 +37,15 @@ import {
   type SpaceDashLinks,
   type SpaceDashTrash,
 } from '@liveworkspace/index-client';
-import { archivesOf, ownScopes, personalScope, teamScope, withArchives, type Person } from './auth';
+import {
+  archivesOf,
+  ownLiveScopes,
+  ownScopes,
+  scopesOf,
+  spaceScopes,
+  withArchives,
+  type Person,
+} from './auth';
 import { archivedCountOf, buildArchivedCountQuery } from './archive-count';
 import { isId } from './codec';
 import type { PersonContext } from './context';
@@ -311,18 +319,19 @@ async function scopeOfRequest(
   // Home's widgets (one-explorer.md "One set of widgets"): every space the person is in, their own and each team
   // their token names.
   if (url.searchParams.get('all') === '1') {
-    const teams = person.kind === 'account' && !person.app ? person.teams.filter(isId) : [];
-    return {
-      scope: [personalScope(person.id), ...teams.map(teamScope)],
-      trash: withArchives(person.id, [personalScope(person.id), ...teams.map(teamScope)]),
-    };
+    const scope =
+      person.kind === 'account' && !person.app
+        ? scopesOf({ ...person, teams: person.teams.filter(isId) })
+        : ownLiveScopes(person);
+    return { scope, trash: withArchives(person.id, scope) };
   }
   // A space's Trash holds what was archived and then deleted too, as GET /trash lists it.
   if (team === null || team === '')
-    return { scope: personalScope(person.id), trash: ownScopes(person.id) };
+    return { scope: ownLiveScopes(person), trash: ownScopes(person) };
   if (!isId(team)) return { refused: badRequest('invalid_team') };
   if (!(await inTeamNow(env, person, team))) return { refused: notFound() };
-  return { scope: teamScope(team), trash: withArchives(person.id, [teamScope(team)]) };
+  const scope = spaceScopes(team);
+  return { scope, trash: withArchives(person.id, scope) };
 }
 
 /** GET /space-dash. */

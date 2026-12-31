@@ -6,7 +6,11 @@ import {
   withTableCell,
   type ArticleTableBlock,
 } from '@liveworkspace/article/article-table';
-import { applyArticleOps, diffArticleFlow, parseArticleOps } from './article-flow-ops';
+import {
+  applyArticleOps,
+  diffArticleFlow,
+  parseArticleOps,
+} from '@liveworkspace/article/article-flow-ops';
 import { applyParticipantArticleOps } from './participant-article';
 import type { Tab } from './index';
 

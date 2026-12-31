@@ -105,6 +105,7 @@ async function place(imageId: string) {
     request: parsed.value,
     dryRun: false,
     author: { id: OWNER, name: 'Agent', color: '#000' },
+    teams: null,
     tokenId: 'tok-agent',
     frontDoor: 'Mcp',
   });

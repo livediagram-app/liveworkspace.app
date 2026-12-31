@@ -1,4 +1,4 @@
-// A My Work with other people in it (subscription.md "Who pays for an item", "What people see"): one subscription
+// A My Work not converted yet, with other people in it (subscription.md "Who pays for an item", "What people see"): one subscription
 // under its owner's scope, whichever name it is asked by, its owner's alone to pay for, and its members told what a
 // space's members are told.
 import type {
@@ -9,7 +9,7 @@ import type {
 } from '@liveworkspace/subscription';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { forgetMembers } from './seats';
-import { ownerNamed, ownerOfSpace, payerNamed, spaceOfOwner } from './spaces';
+import { heldSql, ownerNamed, ownerOfNamed, payerNamed, spaceOfOwner } from './spaces';
 import {
   accountsStub,
   asApp,
@@ -25,24 +25,57 @@ import { testDb, type TestDb } from './test-sqlite-d1';
 const NOW = Date.UTC(2026, 10, 20, 12);
 const BACK = 'http://localhost:3000/settings/subscription';
 
-describe('a space’s two names', () => {
-  it('are its owner’s scope here and its id at accounts, each from the other', () => {
-    expect(ownerOfSpace('my_user_ada')).toBe('p:user_ada');
-    expect(ownerOfSpace('team_1')).toBe('t:team_1');
-    expect(spaceOfOwner('p:user_ada')).toBe('my_user_ada');
-    expect(spaceOfOwner('t:team_1')).toBe('team_1');
-    // The prefix with nobody after it is no one's My Work.
-    expect(ownerOfSpace('my_')).toBe('t:my_');
-  });
-
-  it('are read as one payer, and an organisation only where a payer may be one', () => {
-    expect(payerNamed('t:my_user_ada')).toBe('p:user_ada');
+describe('the payer a request names', () => {
+  it('is kept as it was named, and is nobody for what is not one', () => {
+    expect(payerNamed('t:my_user_ada')).toBe('t:my_user_ada');
     expect(payerNamed('p:user_ada')).toBe('p:user_ada');
     expect(payerNamed('o:org_1')).toBe('o:org_1');
-    expect(ownerNamed('t:my_user_ada')).toBe('p:user_ada');
+    expect(ownerNamed('t:team_1')).toBe('t:team_1');
     expect(ownerNamed('o:org_1')).toBeNull();
     for (const bad of ['my_user_ada', 'x:1', 't:', 't:a/b', null, 7, undefined])
       expect(payerNamed(bad), String(bad)).toBeNull();
+  });
+
+  it('is never a guest, nor a guest’s space', () => {
+    for (const guest of ['p:guest_1', 't:my_guest_1']) expect(payerNamed(guest)).toBeNull();
+  });
+});
+
+describe('the owner a space’s rows are under', () => {
+  const db = testDb();
+  const point = (person: string, space: string, at: number | null) =>
+    db.sql.prepare('INSERT INTO own_spaces VALUES (?, ?, ?)').run(person, space, at);
+  point('user_new', 'my_user_new', NOW);
+  point('user_waits', 'my_user_waits', null);
+  point('user_out', 'team_z', NOW);
+  point('user_outwaits', 'team_y', null);
+
+  it('is the person’s until their account is converted, and the space’s from then on', async () => {
+    const cases = [
+      // As asked for, what a request means by it, and what a row written earlier does.
+      ['p:user_ada', 'p:user_ada', 'p:user_ada'],
+      ['t:my_user_ada', 'p:user_ada', 'p:user_ada'],
+      ['p:user_new', 't:my_user_new', 't:my_user_new'],
+      ['t:my_user_new', 't:my_user_new', 't:my_user_new'],
+      ['p:user_waits', 'p:user_waits', 'p:user_waits'],
+      ['t:my_user_waits', 'p:user_waits', 'p:user_waits'],
+      // Taken out of the space made for them: they mean another now, and what was paid for stays with that one.
+      ['p:user_out', 't:team_z', 't:my_user_out'],
+      ['t:my_user_out', 't:my_user_out', 't:my_user_out'],
+      ['p:user_outwaits', 't:team_y', 'p:user_outwaits'],
+      ['t:my_user_outwaits', 'p:user_outwaits', 'p:user_outwaits'],
+      ['t:team_1', 't:team_1', 't:team_1'],
+      ['o:org_1', 'o:org_1', 'o:org_1'],
+      // The prefix with nobody after it is no one's.
+      ['t:my_', 't:my_', 't:my_'],
+    ] as const;
+    for (const [asked, named, held] of cases) {
+      expect(await ownerOfNamed(db.env.SUBSCRIPTION_DB, asked), asked).toBe(named);
+      const row = db.sql.prepare(`SELECT ${heldSql('?1')} AS owner`).get(asked);
+      expect(row, asked).toEqual({ owner: held });
+    }
+    expect(spaceOfOwner('p:user_ada')).toBe('my_user_ada');
+    expect(spaceOfOwner('t:team_1')).toBe('team_1');
   });
 });
 
@@ -91,7 +124,7 @@ describe('someone else’s My Work', () => {
       });
       await asApp(db.env, '/spend', { owner: 'p:user_ada', meter: 'aiCredits', amount: 12 });
       expect(await inMe(who)).toEqual({
-        owner: 'p:user_ada',
+        owner: 't:my_user_ada',
         teamId: 'my_user_ada',
         name: 'Ada’s My Work',
         role: 'member',
@@ -109,7 +142,7 @@ describe('someone else’s My Work', () => {
       // `/team` answers as `/me` does, and their own My Work is not Ada's: Free, with nobody else in it.
       const alone = await as<{ team: TeamSubscription }>(who, '/team?id=my_user_ada');
       expect(alone.body.team).toEqual(await inMe(who));
-      expect(await personal(who)).toMatchObject({ owner: `p:${who}`, tier: 'free', members: 1 });
+      expect(await personal(who)).toMatchObject({ owner: `t:my_${who}`, tier: 'free', members: 1 });
     });
 
     it(`refuses ${who} its checkout and its portal, by either name`, async () => {
@@ -168,13 +201,14 @@ describe('someone else’s My Work', () => {
       (await as<OwnerView>(who, `/owner?scope=${scope}`)).body;
     for (const scope of ['p:user_ada', 't:my_user_ada']) {
       expect(await view('user_ada', scope)).toMatchObject({
-        owner: 'p:user_ada',
+        owner: scope,
         action: 'upgrade',
+        own: true,
       });
       for (const who of ['user_bea', 'user_cy'])
         expect(await view(who, scope)).toMatchObject({ tier: 'free', action: 'ask_admin' });
       expect(await view('user_zed', scope)).toEqual({
-        owner: 'p:user_ada',
+        owner: scope,
         tier: null,
         limits: null,
         action: 'none',

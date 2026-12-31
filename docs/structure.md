@@ -348,16 +348,20 @@ Each step is its own PR, and both products build and pass their tests after ever
    - `document`, article slice: `@liveworkspace/article` (`packages/article`) holds livedocuments' and liveknowledge's
      article writing, which neither copy could change alone: the blocks and runs (`article-flow`), footnotes, tables,
      headers and footers, the table of contents, and Markdown read and written (`article-markdown`,
-     `article-markdown-io`), 7 modules and their tests. The copies differed only where one side was ahead: liveknowledge's
+     `article-markdown-io`), 7 modules and their tests, joined later by the block ops two people's writing merges with
+     (`article-flow-ops`, the linear one livedocuments had). The copies differed only where one side was ahead: liveknowledge's
      page links (a run's `page`, written `[[Title]]`) and its cache of a flow read under a draft's id, livedocuments'
      footnotes numbered on through a multi-article file; the shared copy has all three, and liveknowledge's Markdown export
      now numbers its footnotes on too. livedocuments' `newFlashcardFlow` stayed behind, in its `article-pages.ts`. Each
      product's index re-exports the modules, so no caller changed; the tests that reach a product's ops, style or
-     Participant rules stayed in the product (`article-flow-block-ops`, `article-table-ops`, `article-bands-room`).
+     Participant rules stayed in the product (`article-table-ops`, `article-bands-room`).
      The editors' ProseMirror side of the footnotes (numbering, the breaks above the notes, putting one in and taking
      one out, the reference's node view) is one copy too, `@liveworkspace/article/article-footnote-editor`, imported
      by path so the document packages that re-export the index carry no ProseMirror; it reads the `footnote` and
      `table_row` nodes by name, as each product's writing schema differs in its other marks.
+     So is how a drawing or an object travels on the clipboard with the writing, `@liveworkspace/article/article-zone-clipboard`;
+     what it takes off the tab and puts back is `@liveworkspace/document-editor`'s `useZonePaste` and `zone-paste`, since
+     that reads elements.
    - `document`, the union slice: `@liveworkspace/document-model` (`packages/document-model`) holds what livedocuments'
      and liveknowledge's document packages share, the element union itself included, about 75 modules and 128 tests.
      Their unions held the same kinds, and differed only by optional fields: livedocuments' `container`,

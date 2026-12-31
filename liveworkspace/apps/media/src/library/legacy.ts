@@ -14,6 +14,7 @@ import {
   libraryImageIds,
   type LegacyShapeLibrary,
   type LibraryItemSummary,
+  type LibraryScope,
   type MediaApp,
 } from '@liveworkspace/media';
 import { cutText } from '@liveworkspace/model-core/text-cut';
@@ -118,19 +119,22 @@ export async function readLegacy(
   return { items, unavailable };
 }
 
-// The rows a shape library is copied into: every item, fresh ids, in a Personal folder of the library's name.
+// The rows a shape library is copied into: every item, fresh ids, in a folder of the library's name in the person's own
+// Library (`into`), and theirs alone to see there, as the shape library is.
 export function legacyCopyRows(
   app: MediaApp,
   owner: string,
   library: LegacyShapeLibrary,
+  into: { scope: LibraryScope; scopeId: string },
 ): NewRow[] {
   return (library.items ?? []).map((item, i) => {
     const elements = Array.isArray(item.elements) ? item.elements : [];
     const preview = library.previews?.[item.id] ?? null;
     return {
       id: crypto.randomUUID(),
-      scope: 'personal',
-      scope_id: owner,
+      scope: into.scope,
+      scope_id: into.scopeId,
+      private_to: into.scope === 'team' ? owner : null,
       folder: legacyFolderOf(library.name),
       title: titleOf(item.title, i),
       width: sideOf(item.width),

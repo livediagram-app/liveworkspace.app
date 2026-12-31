@@ -44,7 +44,7 @@ export function SavedKey({
   onRemove: () => Promise<boolean>;
   // The space's name, for the words.
   space: string;
-  // A My Work nobody else has been added to, for who can use the key.
+  // The person's own space with nobody else in it, for who can use the key.
   alone: boolean;
   error: string | null;
 }) {
@@ -55,7 +55,7 @@ export function SavedKey({
   const now = useMinuteClock(health.kind === 'done');
   const words =
     health.kind === 'done' ? healthWords(health.health.state, state.provider, model) : null;
-  const who = whoCanUse(state.provider, alone);
+  const who = whoCanUse(state.provider, alone, space);
   const failing = words?.title !== undefined && health.kind === 'done';
 
   return (

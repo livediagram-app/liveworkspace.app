@@ -15,6 +15,9 @@ const MESSAGES: Record<string, string> = {
   my_work_not_shared: 'My Work isn’t shared yet. Share it first, then invite people.',
   warning_not_accepted: 'Read what sharing My Work means, then share it.',
   owner_of_my_work: 'My Work’s owner is always in it, and always its admin.',
+  own_space: 'This is your own space, so you can’t leave it.',
+  made_for_person:
+    'This space was made for somebody, so it can’t be deleted or put in an organisation.',
   my_work_fixed: 'That can’t be changed for My Work.',
   invite_limit_reached:
     'You’ve sent all the invitation emails you can in a day (1,000). Try again tomorrow.',

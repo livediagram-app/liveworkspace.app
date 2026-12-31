@@ -48,7 +48,6 @@ const SearchPanel = createSearchPanel({
   events: { opened: vi.fn(), searched: vi.fn(), helpOpened: vi.fn(), selected: vi.fn() },
   ask: editorPanelAsk,
   overPage: false,
-  heldInList: false,
 });
 
 afterEach(() => {

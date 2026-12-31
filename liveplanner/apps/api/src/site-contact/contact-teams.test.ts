@@ -25,6 +25,7 @@ const ADA = 'user_ada';
 const BEA = 'user_bea';
 let env: Env;
 let accounts: FakeAccounts;
+let indexSql: ReturnType<typeof testDb>['sql'];
 
 const joined = (userId: string) => ({
   id: `m_${userId}`,
@@ -74,6 +75,7 @@ beforeEach(() => {
     INDEX_AUDIENCES: 'https://liveplanner.test/api',
     INDEX_KEY_LIVEPLANNER: INDEX_ON.INDEX_KEY,
   });
+  indexSql = index.sql;
   const ctx = {
     waitUntil: () => {},
     passThroughOnException: () => {},
@@ -172,5 +174,34 @@ describe("a Contact form's plan, through the real index", () => {
     expect((await send(BEA, planId)).status).toBe(201);
     accounts.teams.set(myWorkId(ADA), []);
     expect((await send(BEA, planId)).status).toBe(403);
+  });
+
+  // liveworkspace/docs/specs/003-accounts/own-space.md: converted, it is a space like any other.
+  it('takes a card on a plan in a converted own space from whoever is in it, its maker only while they are', async () => {
+    const space = myWorkId(ADA);
+    const ownIs = (id: string) =>
+      indexSql
+        .prepare(
+          `INSERT INTO own_spaces (person_id, space_id, converted_at) VALUES (?, ?, 1)
+           ON CONFLICT (person_id) DO UPDATE SET space_id = excluded.space_id`,
+        )
+        .run(ADA, id);
+    ownIs(space);
+    accounts.teams.set(space, [joined(ADA), joined(BEA)]);
+    const planId = await planIn(ADA);
+    expect(indexSql.prepare('SELECT team_id FROM items WHERE id = ?').get(planId)).toEqual({
+      team_id: space,
+    });
+    for (const chooser of [ADA, BEA]) expect((await send(chooser, planId)).status).toBe(201);
+    // It is hers without accounts naming it.
+    accounts.failWith = 500;
+    expect((await send(ADA, planId)).status).toBe(201);
+    accounts.failWith = null;
+    // Taken out of it, she has another of her own.
+    ownIs('team_new');
+    accounts.teams.set(space, [joined(BEA)]);
+    accounts.teams.set('team_new', [joined(ADA)]);
+    expect((await send(ADA, planId)).status).toBe(403);
+    expect((await send(BEA, planId)).status).toBe(201);
   });
 });

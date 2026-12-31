@@ -300,6 +300,23 @@ describe('searchFiles', () => {
     });
   });
 
+  it('finds no file twice, and never as a team’s, when the teams name the own space too', async () => {
+    const own = { id: 'my_user_ada', name: 'Ada’s Space' };
+    const client = apiRouting({
+      '/sketches': { sketches: [summary({ id: 'a' })] },
+      '/folders': { folders: [] },
+      '/teams': { teams: [own], own },
+      '/teams/my_user_ada/library': { folders: [], sketches: [summary({ id: 'a' })] },
+    });
+    expect((await listAllFiles(client)).map((f) => [f.id, f.library])).toEqual([['a', 'personal']]);
+    expect((await readLibraries(client)).teams).toEqual([]);
+    // In its Archive by its name or its id, asked for as the person's own.
+    for (const archivedIn of ['Ada’s Space', own.id])
+      expect(await searchFiles(client, '', 5, { archivedIn })).toMatchObject([
+        { id: 'a', library: 'personal' },
+      ]);
+  });
+
   it('passes any other failure on', async () => {
     const client = api({ '/sketches?team=all&limit=5': 503, '/teams': TEAMS });
     await expect(searchFiles(client, '', 5)).rejects.toThrow('api 503');

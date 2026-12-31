@@ -55,8 +55,9 @@ A post shows every tab of the document. A document that is empty (its first tab 
 - **Who**: a signed-in member of the document's space. A guest sees the Community option with a one-line explanation and a
   **Sign In to Share** button ([Auth + guest access](../014-identity/auth-and-guest-access.md): the editor itself never
   asks anyone to sign in; only publishing does). Any joined member of the
-  document's space can publish it: its owner, somebody they share their My Work with, any member of its team, unless the
-  team's organisation has publishing off. The post is in the name of whoever published it; only they edit its listing,
+  document's space can publish it, in somebody's
+  [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md) as in a team, unless the
+  space's organisation has publishing off. The post is in the name of whoever published it; only they edit its listing,
   and they or the space's admins remove it ([liveworkspace's Community](../../../../liveworkspace/docs/specs/007-community/community.md#who-may-publish-edit-and-remove)).
   Before publishing from a shared space the dialog says whose the document is. Two first publishes of one
   document at once give the second **This space is already in the Community.**
@@ -79,7 +80,7 @@ A post shows every tab of the document. A document that is empty (its first tab 
   nothing on it, the Community section holds **Share to Community** and says why beside it, in the refusal's own words
   ("Add something to your first tab before sharing: it is the picture on your Community card."), as it does for a
   share password. Another first tab is not loaded, so for it the server's refusal stays the only word.
-- **Where**: the editor's Share is the shared Share dialog ([`@liveworkspace/explorer`](../../../../packages/explorer/README.md)) with livehuddle's **Community** tab beside Passes (its `appTab`; `apps/editor/components/dialogs/community/ShareDialogWithCommunity.tsx` over `@liveworkspace/community-ui/share`). It is offered to every member of the space the item is in, a team's or a shared My Work's included, while the Community is on, and to a guest on their own (with the note and **Sign In to Share** above, nothing read for them); somebody who only has a share link gets the Share dialog without it. The same tab, a guest's too, opens from the Explorer's Share, in livehuddle's Explorer and in the Explorer on
+- **Where**: the editor's Share is the shared Share dialog ([`@liveworkspace/explorer`](../../../../packages/explorer/README.md)) with livehuddle's **Community** tab beside Passes (its `appTab`; `apps/editor/components/dialogs/community/ShareDialogWithCommunity.tsx` over `@liveworkspace/community-ui/share`). It is offered to every member of the space the item is in, a team's or somebody's own space's included, while the Community is on, and to a guest on their own (with the note and **Sign In to Share** above, nothing read for them); somebody who only has a share link gets the Share dialog without it. The same tab, a guest's too, opens from the Explorer's Share, in livehuddle's Explorer and in the Explorer on
   liveworkspace.app ([liveworkspace's Community](../../../../liveworkspace/docs/specs/007-community/community.md#the-share-dialogs-community-tab)). Unpublished, it invites them
   to share the document with the Community; published, it shows the post (title, category, likes, copies), a link to it,
   **Edit Listing** and **Remove From Community**.
@@ -422,7 +423,7 @@ Under [Telemetry](../017-telemetry/telemetry.md), category `Community`, reusing 
 only `Liked`, `Unliked`, `Reported` and `Published`. Types are preset values, never post content:
 
 - Editor: `Community·Shared·<Category>` on publish, with `Community·Published·MyWork` or `·SharedSpace` for where the
-  file was (the person's own My Work, or a space they share), `Community·Changed·<Category>` on Edit Listing,
+  file was (the person's own space, or any other space they are in), `Community·Changed·<Category>` on Edit Listing,
   `Community·Removed·Post` on Remove From Community, `Community·Copied·StartWith` on choosing a Community tile in
   Start a Space.
 - The Community page: `Community·Opened·Post`, `Community·Liked·Post`, `Community·Unliked·Post`, `Community·Copied·Post`,

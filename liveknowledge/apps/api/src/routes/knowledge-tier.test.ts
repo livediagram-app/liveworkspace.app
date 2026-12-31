@@ -21,7 +21,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const OWNER_SCOPE = 'p:user_o';
+const OWNER_SCOPE = 't:my_user_o';
 const many = (n: number) =>
   Array.from({ length: n }, (_, i) =>
     page(`p${i}`, `Page ${i}`, [{ id: `b${i}`, type: 'paragraph', runs: [{ text: `Page ${i}` }] }]),

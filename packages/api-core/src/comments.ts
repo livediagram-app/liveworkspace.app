@@ -2,6 +2,11 @@ import type { CommentListStatus } from '@liveworkspace/api-schema/comment-thread
 import { MAX_COLOR_LEN, cutParticipantName } from '@liveworkspace/api-schema/participants';
 import { isSafeColourValue } from '@liveworkspace/element-model/unsafe-colours';
 import type { AgentCommentStamp } from '@liveworkspace/index-app';
+import {
+  UNKNOWN_AUTHOR_COLOR,
+  UNKNOWN_AUTHOR_NAME,
+  commentAuthor,
+} from '@liveworkspace/model-core/comment-author';
 import { sanitizeMentions, type CommentMention } from '@liveworkspace/model-core/comment-mentions';
 import {
   cleanReactions,
@@ -9,6 +14,8 @@ import {
   reactionSummary,
   type CommentReaction,
 } from '@liveworkspace/model-core/comment-reactions';
+
+export { commentAuthor } from '@liveworkspace/model-core/comment-author';
 
 // The comments an item's elements hold, as its api keeps them: whose words a save may change, whose ids a reader may
 // see, and one tab's threads as the listing serves them (each product's docs/specs/012-collaboration and
@@ -70,19 +77,11 @@ export function ownThread<El extends object>(): ThreadPlaces<El> {
 
 export type ItemCommentsBindings<El extends { id: string }, T extends { elements: El[] }> = {
   places: ThreadPlaces<El>;
-  /**
-   * Whether an empty name or colour on a writer's profile is kept as it is. When not, the comment keeps the name and
-   * colour it was posted under, as it does in every product for a writer with no profile at all.
-   */
-  keepsEmptyProfile: boolean;
   /** Whether a new comment there is announced (emails, notices). */
   announces: (place: PlacedThread) => boolean;
   /** A tab's elements that can hold a thread, in its outline's order, with their refs and labels. */
   hostsOf: (tab: T) => { el: { id: string }; ref: string; label: string | null }[];
 };
-
-export const UNKNOWN_AUTHOR_NAME = 'Anonymous';
-export const UNKNOWN_AUTHOR_COLOR = '#94a3b8';
 
 // The name a new comment was posted under, for a writer with no profile to read, clamped as presence clamps it.
 function claimedName(name: unknown): string {
@@ -158,8 +157,6 @@ export function createItemComments<El extends { id: string }, T extends { elemen
     for (const { thread } of prevElements.flatMap(threadsOf)) {
       for (const c of thread.comments ?? []) stored.set(c.id, c);
     }
-    const profileOr = (own: string | null, claimed: () => string) =>
-      bind.keepsEmptyProfile ? (own ?? claimed()) : own || claimed();
 
     const rewritten = (c: StoredComment): StoredComment => {
       const prior = stored.get(c.id);
@@ -200,18 +197,20 @@ export function createItemComments<El extends { id: string }, T extends { elemen
         const { authorId: _none, ...rest } = fresh;
         return {
           ...rest,
-          authorName: posted.authorName,
-          authorColor: posted.authorColor,
+          ...commentAuthor({ name: posted.authorName, color: posted.authorColor }),
           roomCredited: true,
           ...withMentions,
         };
       }
-      // The writer's own new comment. A writer whose profile could not be read keeps the name and colour it was posted
-      // under, clamped and checked, rather than being stored nameless. The id is still the server's.
+      // The writer's own new comment. A writer whose profile could not be read, or holds a blank name, keeps the name
+      // and colour it was posted under, clamped and checked, rather than being stored nameless. The id is still the
+      // server's.
       return {
         ...fresh,
-        authorName: profileOr(writer.name, () => claimedName(fresh.authorName)),
-        authorColor: profileOr(writer.color, () => claimedColor(fresh.authorColor)),
+        ...commentAuthor(writer, {
+          name: claimedName(fresh.authorName),
+          color: claimedColor(fresh.authorColor),
+        }),
         authorId: writer.id,
         ...withMentions,
         // An agent's changeset stamps its new comments as a comment route does (inbox-reading.md "AI comments").

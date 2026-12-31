@@ -34,7 +34,7 @@ describe('a room’s tier', () => {
   it('asks the owner’s service with Pro on, and nothing before the room has an env', async () => {
     const sql = headDb();
     sql.exec("INSERT INTO document VALUES ('d1', 'user_ana', NULL, 'Notes')");
-    const fake = fakeSubscription({ 'p:user_ana': 'pro' });
+    const fake = fakeSubscription({ 't:my_user_ana': 'pro' });
     const env = { PRO_ENABLED: 'true', SUBSCRIPTION_KEY: 'key', SUBSCRIPTION: fake.fetcher };
     const base = {
       app: 'livedocuments.app' as const,

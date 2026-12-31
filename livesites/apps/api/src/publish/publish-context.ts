@@ -2,7 +2,7 @@
 // for a person's press (publish-routes.ts) and a rule's (rule-publish.ts): the site's own storage, the registry, the
 // owner's plan and the pictures it may serve. Who reads its connected content is the caller's to say.
 
-import { personScope, subscriptionClientOf, teamScope } from '@liveworkspace/subscription';
+import { itemPayerScope, subscriptionClientOf } from '@liveworkspace/subscription';
 import { appBaseUrl } from '../email/client';
 import { mediaClient, mediaOwner } from '../media';
 import type { SiteEnv } from '../types';
@@ -17,7 +17,9 @@ async function proOf(
 ): Promise<boolean | null> {
   const client = subscriptionClientOf(env, 'livesites.app');
   if (!client.enabled) return null;
-  const scope = owner.teamId ? teamScope(owner.teamId) : personScope(owner.ownerId);
+  // The one rule of who pays for a file; nobody does for a guest's, which has Free's limits.
+  const scope = itemPayerScope({ owner: owner.ownerId, team: owner.teamId });
+  if (scope === null) return false;
   const entitlement = await client.entitlement(scope);
   return entitlement === null ? null : entitlement.limits.customDomains;
 }

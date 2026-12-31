@@ -31,6 +31,7 @@ import {
 } from '../config';
 import { accountsUrl, type Env } from '../env';
 import { afterPayerChanged } from '../organisations';
+import { atAccounts, canLeaveSql, heldSql } from '../spaces';
 import { applyChange, readSubscription } from '../subscriptions/store';
 import { tellAboutLeavers } from './notices';
 import { markLeft, noteChecked, type PayerRow } from './store';
@@ -43,16 +44,17 @@ type Paying = Pick<PayerRow, 'subscription' | 'owner'> & {
   period_end: number;
 };
 
-// A payer accounts is asked about: of the subscription its owner's row holds now, not ended, and nobody's My Work, whose
-// owner going is another matter (gone-owners.ts).
+// A payer accounts is asked about: of the subscription its owner's row holds now, not ended, and no person's own My Work
+// (src/spaces.ts `canLeaveSql`).
 const PAYING = `SELECT p.subscription, p.owner, p.account, p.paying_since AS since, s.period_end
   FROM subscription_payers p
   JOIN subscriptions s ON s.owner = p.owner AND s.provider_ref = p.subscription AND s.state != 'ended'
-  WHERE p.left_at IS NULL AND p.replaced_at IS NULL AND p.account IS NOT NULL AND p.owner NOT LIKE 'p:%'`;
+  WHERE p.left_at IS NULL AND p.replaced_at IS NULL AND p.account IS NOT NULL
+    AND ${canLeaveSql('p.owner', 'p.account')}`;
 
 export const PAYERS_DUE = `${PAYING} AND p.checked_at <= ? ORDER BY p.checked_at LIMIT ?`;
 export const PAYERS_NAMED = `${PAYING} AND p.account IN (SELECT value FROM json_each(?)) LIMIT ?`;
-export const PAYERS_OF_OWNERS = `${PAYING} AND p.owner IN (SELECT value FROM json_each(?)) LIMIT ?`;
+export const PAYERS_OF_OWNERS = `${PAYING} AND p.owner IN (SELECT ${heldSql('value')} FROM json_each(?)) LIMIT ?`;
 
 /** To stop now (never confirmed yet), or to look at again until the provider says it is over. */
 export const STOPS_DUE = `SELECT * FROM subscription_payers
@@ -68,8 +70,9 @@ async function standingsOf(
 ): Promise<PayerStands[] | null> {
   const credentials = accountCredentials({ ...env, ACCOUNTS_URL: accountsUrl(env) });
   if (!credentials) return null;
+  const asked = payers.map((payer) => ({ ...payer, owner: atAccounts(payer.owner as PayerScope) }));
   try {
-    return await readPayerStandings(credentials, payers, (input, init) =>
+    return await readPayerStandings(credentials, asked, (input, init) =>
       fetcher(input, { ...init, signal: AbortSignal.timeout(SERVICE_CALL_TIMEOUT_MS) }),
     );
   } catch (error) {
@@ -228,7 +231,7 @@ async function closeCheckouts(
           `SELECT owner, open_checkout AS session, open_checkout_by AS account, open_checkout_expires - ? AS since
            FROM stripe_customers
            WHERE open_checkout_by IN (SELECT value FROM json_each(?)) AND open_checkout_expires > ?
-             AND open_checkout IS NOT NULL AND owner NOT LIKE 'p:%' LIMIT ?`,
+             AND open_checkout IS NOT NULL AND ${canLeaveSql('owner', 'open_checkout_by')} LIMIT ?`,
         )
         .bind(STRIPE_CHECKOUT_TTL_MS, JSON.stringify(people), now, MAX_OWNER_STANDINGS)
         .all<PayerAsked & { session: string }>()
@@ -317,8 +320,8 @@ export async function sweepPayers(
   return swept;
 }
 
-/** What an account pays for that goes on without it, for accounts to tell it as it closes: never its My Work, which goes
- *  with it. */
+/** What an account pays for that goes on without it, for accounts to tell it as it closes: never their own My Work, which
+ *  goes with it. A space made for them that nobody else is in goes too: accounts leaves it out. */
 export async function paidBy(
   db: D1Database,
   account: string,
@@ -327,5 +330,5 @@ export async function paidBy(
     .prepare(PAYERS_NAMED)
     .bind(JSON.stringify([account]), MAX_OWNER_STANDINGS)
     .all<Paying>();
-  return results.map(({ owner, subscription }) => ({ owner, subscription }));
+  return results.map(({ owner, subscription }) => ({ owner: atAccounts(owner), subscription }));
 }

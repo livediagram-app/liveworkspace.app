@@ -25,6 +25,7 @@ import {
   buildRemoteSelectionsByElement,
   type RemoteSelection,
 } from '@/lib/presence-rows';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 type PresenceRowsDeps = {
   projectShareable: boolean;
@@ -104,12 +105,13 @@ export function usePresenceRows(deps: PresenceRowsDeps) {
   // Built once per change of what it reads, not once per editor render: an edit renders the root but moves nobody.
   // Only the tabs' ids are read, so it is keyed on them, not on the tabs (which change with every edit).
   const tabIdsKey = tabs.map((tab) => tab.id).join('\n');
+  const sharedSpace = useSharedSpace(projectTeamId);
   const participantsByTab = useMemo(() => {
     const tabIds = tabIdsKey ? tabIdsKey.split('\n') : [];
     return foldAgentPresence({
       participantsByTab: buildParticipantsByTab({
         projectShareable,
-        projectTeamId,
+        projectTeamId: sharedSpace,
         agentsPresent: liveAgents.length > 0,
         activeId,
         selfParticipant,
@@ -128,7 +130,7 @@ export function usePresenceRows(deps: PresenceRowsDeps) {
     });
   }, [
     projectShareable,
-    projectTeamId,
+    sharedSpace,
     liveAgents,
     activeId,
     selfParticipant,

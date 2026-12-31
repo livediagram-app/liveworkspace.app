@@ -245,7 +245,7 @@ describe('a pan-through press with a tap', () => {
 describe('a double press on the bare canvas', () => {
   const inertTool = () =>
     new Proxy({}, { get: (_, key) => (key === 'pos' ? { x: 0, y: 0 } : () => undefined) });
-  function dblSetup(canvasTool = 'select') {
+  function dblSetup(canvasTool = 'select', over: Record<string, unknown> = {}) {
     const onCanvasDoubleClick = vi.fn();
     const wrapper = document.createElement('div');
     wrapper.getBoundingClientRect = () =>
@@ -277,6 +277,7 @@ describe('a double press on the bare canvas', () => {
         beginPendingDrawGesture: () => false,
         onDeselect: vi.fn(),
         onCanvasDoubleClick,
+        ...over,
       } as never),
     );
     const press = (pointerType: string) =>
@@ -315,12 +316,30 @@ describe('a double press on the bare canvas', () => {
     expect(onCanvasDoubleClick).toHaveBeenCalledWith(300, 0, true);
   });
 
-  it('leaves the bare surface alone for a mouse, for anything on it, and in the inert tools', () => {
-    const mouse = dblSetup();
-    mouse.press('mouse');
-    mouse.dblSurface();
-    expect(mouse.onCanvasDoubleClick).not.toHaveBeenCalled();
+  // "Quick text drop": zoomed out, most of the empty canvas is the surface around the scaled layer.
+  it("drops text on a mouse's double-click on the bare surface, with Select or Hand", () => {
+    for (const tool of ['select', 'pan']) {
+      const mouse = dblSetup(tool);
+      mouse.press('mouse');
+      mouse.dblSurface();
+      expect(mouse.onCanvasDoubleClick).toHaveBeenCalledWith(300, 0, false);
+    }
+  });
 
+  it('drops none there with another tool in hand or a tile armed', () => {
+    for (const tool of ['laser', 'eraser', 'format', 'spotlight', 'isometric', 'magnifier']) {
+      const other = dblSetup(tool);
+      other.press('mouse');
+      other.dblSurface();
+      expect(other.onCanvasDoubleClick).not.toHaveBeenCalled();
+    }
+    const armed = dblSetup('select', { pendingDraw: { type: 'text' } });
+    armed.press('mouse');
+    armed.dblSurface();
+    expect(armed.onCanvasDoubleClick).not.toHaveBeenCalled();
+  });
+
+  it('leaves the bare surface alone for anything on it, and in the inert tools', () => {
     const child = dblSetup();
     child.press('touch');
     child.dblSurface(document.createElement('div'));

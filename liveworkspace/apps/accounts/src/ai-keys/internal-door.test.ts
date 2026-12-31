@@ -137,7 +137,7 @@ describe('the internal door', () => {
     });
   });
 
-  it('reads the database no more often than before space keys: two reads for My Work, three for a team', async () => {
+  it('reads the database no more often than it must: three for a space’s work, whoever’s it is', async () => {
     const reads = async (body: Record<string, unknown>) => {
       const prepare = vi.spyOn(k.env.AUTH_DB, 'prepare');
       await door(body);
@@ -145,7 +145,7 @@ describe('the internal door', () => {
       prepare.mockRestore();
       return n;
     };
-    expect(await reads({ token: 'jwt-ada', teamId: 'my_user_ada', want: 'key' })).toBe(2);
+    expect(await reads({ token: 'jwt-ada', teamId: 'my_user_ada', want: 'key' })).toBe(3);
     expect(await reads({ token: 'jwt-ada', teamId: 'team_1', want: 'key' })).toBe(3);
     expect(await reads({ token: 'jwt-ada', want: 'key' })).toBe(1);
   });

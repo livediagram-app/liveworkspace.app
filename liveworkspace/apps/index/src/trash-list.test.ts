@@ -90,7 +90,7 @@ describe('GET /trash: what goes soonest first', () => {
 
   it('keeps what was archived, then deleted, by its space’s own tier, a team’s or a My Work’s', async () => {
     fake.tiers.set('t:team_tl', 'pro');
-    fake.tiers.set('p:user_tl', 'pro');
+    fake.tiers.set('t:my_user_tl', 'pro');
     const scopes = ['t:team_tl', 'a:t:team_tl', 'p:user_tl', 'a:p:user_tl', 'a:user_tl'];
     const kept = await trashDaysOfScopes(h.db.env, scopes);
     expect(Object.fromEntries(kept)).toEqual(
@@ -179,7 +179,7 @@ describe('after an upgrade', () => {
     // Trashed on Free, some past their 7 days; one trashed on an older Pro is due in 3 days.
     for (let i = 0; i < 7; i++) trashed(`free-${i}`, 'p:user_tl', now - (9 - i) * DAY, 7);
     trashed('pro', 'p:user_tl', now - 27 * DAY, 30);
-    fake.tiers.set('p:user_tl', 'pro');
+    fake.tiers.set('t:my_user_tl', 'pro');
     const got = await all(ada.auth, 2);
     expect(ids(got)).toEqual(['pro', ...Array.from({ length: 7 }, (_, i) => `free-${i}`)]);
     expect(got.slice(1).map((i) => dueOf(i) - i.trashedAt!)).toEqual(Array(7).fill(30 * DAY));
@@ -197,7 +197,7 @@ describe('after an upgrade', () => {
     const ada = await person('user_tl');
     trashed('a', 'p:user_tl', Date.now() - 2 * DAY, 7);
     trashed('b', 'p:user_tl', Date.now() - DAY, 7);
-    fake.tiers.set('p:user_tl', 'pro');
+    fake.tiers.set('t:my_user_tl', 'pro');
     await page(ada.auth, '?limit=1');
     const stay = (id: string) =>
       (

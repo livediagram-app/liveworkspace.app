@@ -20,11 +20,11 @@ describe('redactSiteForReader', () => {
   it('hands the owner their own id back untouched', () => {
     // Same object, not a copy: the owner path is the hot one (every editor
     // load) and there is nothing to rewrite.
-    expect(redactSiteForReader(liveDoc, GUEST_OWNER)).toBe(liveDoc);
+    expect(redactSiteForReader(liveDoc, GUEST_OWNER, null)).toBe(liveDoc);
   });
 
   it('blanks it for a share-link visitor', () => {
-    const out = redactSiteForReader(liveDoc, 'some-other-guest');
+    const out = redactSiteForReader(liveDoc, 'some-other-guest', null);
     expect(out.ownerId).toBe('');
     // Everything else survives: the visitor still needs the site.
     expect(out.id).toBe('d1');
@@ -34,20 +34,20 @@ describe('redactSiteForReader', () => {
   // The primary share code is the site's OLDEST link, of any role. Handing
   // it to a view-link visitor handed them an edit link.
   it('withholds the primary share code from a share-link visitor', () => {
-    expect(redactSiteForReader(liveDoc, 'some-other-guest').shareCode).toBeNull();
-    expect(redactSiteForReader(liveDoc, null).shareCode).toBeNull();
+    expect(redactSiteForReader(liveDoc, 'some-other-guest', null).shareCode).toBeNull();
+    expect(redactSiteForReader(liveDoc, null, null).shareCode).toBeNull();
   });
 
   it('hands the owner their primary share code', () => {
-    expect(redactSiteForReader(liveDoc, GUEST_OWNER).shareCode).toBe('EDITCODE');
+    expect(redactSiteForReader(liveDoc, GUEST_OWNER, null).shareCode).toBe('EDITCODE');
   });
 
   it('blanks it for an unidentified caller', () => {
-    expect(redactSiteForReader(liveDoc, null).ownerId).toBe('');
+    expect(redactSiteForReader(liveDoc, null, null).ownerId).toBe('');
   });
 
   it('never mutates the row it was handed', () => {
-    redactSiteForReader(liveDoc, null);
+    redactSiteForReader(liveDoc, null, null);
     expect(liveDoc.ownerId).toBe(GUEST_OWNER);
   });
 
@@ -56,13 +56,13 @@ describe('redactSiteForReader', () => {
     // read as "this caller is the owner" for a caller with no identity, which
     // a bare `caller === ownerId` would.
     const blanked = { ...liveDoc, ownerId: '' } as SiteDTO;
-    expect(redactSiteForReader(blanked, '').ownerId).toBe('');
-    expect(redactSiteForReader(blanked, null).ownerId).toBe('');
+    expect(redactSiteForReader(blanked, '', null).ownerId).toBe('');
+    expect(redactSiteForReader(blanked, null, null).ownerId).toBe('');
   });
 
   it('blanks a string that is merely similar', () => {
-    expect(redactSiteForReader(liveDoc, `${GUEST_OWNER} `).ownerId).toBe('');
-    expect(redactSiteForReader(liveDoc, GUEST_OWNER.toUpperCase()).ownerId).toBe('');
+    expect(redactSiteForReader(liveDoc, `${GUEST_OWNER} `, null).ownerId).toBe('');
+    expect(redactSiteForReader(liveDoc, GUEST_OWNER.toUpperCase(), null).ownerId).toBe('');
   });
 });
 
@@ -126,8 +126,8 @@ describe('communityState', () => {
   const owned = { ...liveDoc, communityState: 'listed' } as SiteDTO;
 
   it('reaches the owner and nobody else', () => {
-    expect(redactSiteForReader(owned, GUEST_OWNER).communityState).toBe('listed');
-    expect(redactSiteForReader(owned, 'some-other-guest').communityState).toBeNull();
-    expect(redactSiteForReader(owned, null).communityState).toBeNull();
+    expect(redactSiteForReader(owned, GUEST_OWNER, null).communityState).toBe('listed');
+    expect(redactSiteForReader(owned, 'some-other-guest', null).communityState).toBeNull();
+    expect(redactSiteForReader(owned, null, null).communityState).toBeNull();
   });
 });

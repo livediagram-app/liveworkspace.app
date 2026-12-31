@@ -276,7 +276,7 @@ function useDropMove() {
 
 /** Moves a dropped folder: quietly in its own space, as an item; to another, through Move Folder's second step. */
 function useDropFolder() {
-  const { folders, openDialog, teamName } = useExplorer();
+  const { folders, openDialog, teamName, spaceName } = useExplorer();
   const say = useSayDrop();
   const latest = useLatest(folders.byId);
   // Into itself or below, or where it already is, a drop moves nothing.
@@ -295,7 +295,7 @@ function useDropFolder() {
           ? (folders.byId.get(id)?.name ?? 'the folder')
           : folder.teamId
             ? (teamName(folder.teamId) ?? 'the team')
-            : SIDEBAR_LABELS.myWork,
+            : spaceName(null),
       );
     if (!(await folders.move(folder.id, to.folderId))) return;
     const name = quoted(folder.name);

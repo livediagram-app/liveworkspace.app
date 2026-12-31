@@ -26,6 +26,8 @@ import { OpenSpaceMark, SpaceTitle } from '../../explorer/space-tabs/SpaceTitle'
 import { SPACE_PANEL_CLASS } from '../../explorer/space-tabs/steady';
 import { DashTeamContext } from '../../explorer/space-dash/team-context';
 import { SpaceTabs } from '../../explorer/space-tabs/SpaceTabs';
+import { TONES } from '../../explorer/space-tabs/tones';
+import { useShareWarning } from './useShareWarning';
 import {
   assetKindOfView,
   assetsViewOf,
@@ -47,6 +49,7 @@ import {
   HelpMarkIcon,
   ImageIcon,
   LinkIcon,
+  MyWorkIcon,
   OrganisationIcon,
   PencilIcon,
   PlusIcon,
@@ -65,7 +68,7 @@ import type { InviteComposerHandle } from './InviteComposer';
 import { RowMenu } from './PeopleList';
 import { PeopleTab } from './PeopleTab';
 import { LazyDriveSyncPill, useDriveHost } from '../../drive/drive-context';
-import { TeamBrandTab } from './TeamBrandTab';
+import { OwnBrandTab, TeamBrandTab } from './TeamBrandTab';
 import { SpaceBadge } from '../SpaceBadge';
 import { useTeams } from '../context';
 import { teamErrorMessage } from '../../data/teams';
@@ -87,6 +90,7 @@ export function TeamView({
   filesCount,
   content,
   audit,
+  own = false,
 }: {
   details: TeamDetails;
   reload: () => void;
@@ -99,24 +103,40 @@ export function TeamView({
   /** The open tab when it is the caller's: Files, Assets or Trash. */
   content: ReactNode;
   audit: ReactNode;
+  /** The reader's own space (liveworkspace/docs/specs/003-accounts/own-space.md): its files name no space to them, its
+   *  tabs keep My Work's addresses, and its plan is read as theirs. */
+  own?: boolean;
 }) {
-  const actions = useTeamActions({ details, reload, viewerId, onGone, takesAsks: true });
-  const space = { team: details.team.id };
+  const { beforeAdding, warning } = useShareWarning(details, own);
+  const actions = useTeamActions({
+    details,
+    reload,
+    viewerId,
+    onGone,
+    takesAsks: true,
+    beforeAdding,
+  });
+  // The space as the lists, counts and addresses name it, and as the subscription does.
+  const named = own ? null : details.team.id;
+  const space = { team: named };
   const hostKinds = useAssetKinds(space);
   const goSpaceTab = useSpaceTabNav(space);
   const composer = useRef<InviteComposerHandle>(null);
   // A Member who follows an Audit Log link lands on Files, as with no tab named: the log is the admins' alone.
   // Usage only while the service has the team (Pro on, answered): a link to it lands on Files until then.
-  const usage = useTeamSubscription(details.team.id) !== null;
+  const usage = useTeamSubscription(named) !== null;
   // Brand where the host can read a team's kit (brand-kit.md "Where people edit it"), the Assets folder's last kind
   // (Work Tracker 1720); every member sees it.
   const { host } = useTeams();
-  // Someone's My Work has none of a team's own things: no Brand, no Courses, no Audit Log (one-explorer.md "My Work's
-  // People").
+  // A My Work that isn't an ordinary space yet has none of a team's own things: no Brand, no Courses, no Audit Log
+  // (one-explorer.md "My Work's People").
   const { myWork } = actions;
-  const brand = !myWork && Boolean(host?.brandKit && host.saveBrandKit);
+  // The reader's own space wears the kit that was always theirs, which their documents read by the same route.
+  const brand =
+    !myWork &&
+    Boolean(own ? host?.ownBrandKit && host.saveOwnBrandKit : host?.brandKit && host.saveBrandKit);
   const kinds = useMemo<AssetKind[]>(
-    () => (brand ? [...hostKinds, 'brand'] : hostKinds),
+    () => [...hostKinds.filter((k) => k !== 'brand'), ...(brand ? (['brand'] as const) : [])],
     [brand, hostKinds],
   );
   const { view, navigate } = useExplorer();
@@ -136,7 +156,10 @@ export function TeamView({
   const toDo = coursesToDo(courses.data);
   const files = useFilesCount(space, shown, filesCount);
   // The member People opens at (a press on the Dashboard's People): their row scrolled to and ringed.
-  const at = view.kind === 'team' && view.tab === 'people' ? (view.at ?? null) : null;
+  const at =
+    view.kind === 'people' || (view.kind === 'team' && view.tab === 'people')
+      ? (view.at ?? null)
+      : null;
   const dashTeam = useMemo(() => ({ details, admin: actions.admin }), [details, actions.admin]);
   // The team view's own tabs are in its address (the Dashboard, the default, rides none); Assets and Trash are views of
   // their own (goSpaceTab). The Files lens stays with Files alone. Here, in the team view's chunk.
@@ -146,13 +169,12 @@ export function TeamView({
     // In a folder Files is lit, and pressing it opens the team's Files root.
     if (next === shown && !(next === 'files' && inFolderView(view))) return;
     if (next === DEFAULT_TEAM_TAB) navigate({ kind: 'team', id: teamId });
-    else if (next === 'files')
-      navigate(withLens(teamFilesView(teamId), view.kind === 'team' ? viewLens(view) : ''));
+    else if (next === 'files') navigate(withLens(teamFilesView(teamId), viewLens(view)));
     else if (next === 'people' || next === 'usage' || next === 'audit' || next === 'courses')
       navigate({ kind: 'team', id: teamId, tab: next });
     else if (next === 'assets') {
       // The folder opens at its first kind, Brand where it is the only one.
-      const to = assetsViewOf(kinds, teamId);
+      const to = assetsViewOf(kinds, named);
       if (to) navigate(to);
     } else goSpaceTab(next);
   };
@@ -170,6 +192,7 @@ export function TeamView({
         details={details}
         actions={actions}
         onInvite={invite}
+        own={own}
         onPeople={() => {
           go('people');
         }}
@@ -217,7 +240,11 @@ export function TeamView({
             helpHref={helpHref}
             composer={composer}
             at={at}
+            planOf={named}
+            beforeAdding={beforeAdding}
           />
+        ) : shown === 'assets' && brandOpen && host && own ? (
+          <OwnBrandTab host={host} />
         ) : shown === 'assets' && brandOpen && host ? (
           <TeamBrandTab teamId={details.team.id} teamName={details.team.name} host={host} />
         ) : shown === 'courses' ? (
@@ -225,7 +252,7 @@ export function TeamView({
             <SpaceCoursesTab state={courses} organisation={false} />
           </Suspense>
         ) : shown === 'usage' ? (
-          <TeamUsage teamId={details.team.id} />
+          <TeamUsage teamId={named} />
         ) : shown === 'audit' ? (
           audit
         ) : shown === 'dashboard' ? (
@@ -235,6 +262,7 @@ export function TeamView({
         )}
       </div>
       {actions.dialogs}
+      {warning}
     </div>
   );
 }
@@ -301,8 +329,11 @@ function TeamHeader({
   onDrive,
   onOpen,
   helpHref,
+  own,
 }: {
   details: TeamDetails;
+  /** The reader's own space: it wears the disc it always had until it has a logo. */
+  own: boolean;
   actions: TeamActions;
   onInvite: () => void;
   /** Opens People at the space's Google Drive card (its admins, where the host offers it). */
@@ -315,6 +346,14 @@ function TeamHeader({
   helpHref?: string;
 }) {
   const phone = useIsPhone();
+  const plain = own ? (
+    <span
+      aria-hidden
+      className={`inline-flex size-14 shrink-0 items-center justify-center rounded-2xl ring-1 max-sm:size-12 [&_svg]:size-7 ${TONES.sky}`}
+    >
+      <MyWorkIcon />
+    </span>
+  ) : undefined;
   const { team } = details;
   const { homeRef } = actions;
   const toast = useToast();
@@ -338,19 +377,17 @@ function TeamHeader({
         : actions.askLink(),
     );
   };
-  // Someone's My Work has a team's People, but its name, logo and organisation are its owner's own.
-  const { myWork } = actions;
   const driveRow = drive?.team
     ? [{ label: 'Google Drive Sync', icon: <CloudIcon />, run: onDrive }]
     : [];
   const menu = [
-    ...(actions.admin && !myWork
+    ...(actions.canEdit
       ? [
-          { label: 'Edit Team', icon: <PencilIcon />, run: actions.askEdit },
+          { label: `Edit ${actions.word}`, icon: <PencilIcon />, run: actions.askEdit },
           ...(actions.askLogo
             ? [
                 {
-                  label: team.logo ? 'Change Logo' : 'Team Logo',
+                  label: team.logo ? 'Change Logo' : `${actions.word} Logo`,
                   icon: <ImageIcon />,
                   run: actions.askLogo,
                 },
@@ -358,7 +395,7 @@ function TeamHeader({
             : []),
           { label: 'Invite Link', icon: <LinkIcon />, run: actions.askLink },
           ...driveRow,
-          ...(teamsHost?.changeOrganisation
+          ...(actions.canOrganise && teamsHost?.changeOrganisation
             ? [
                 {
                   label: 'Change Organisation',
@@ -383,13 +420,13 @@ function TeamHeader({
     ...(actions.rule.canLeave && actions.me
       ? [
           {
-            label: myWork ? 'Leave My Work' : 'Leave Team',
+            label: `Leave ${actions.word}`,
             icon: <LogOutIcon />,
             run: actions.askLeave,
           },
         ]
       : []),
-    ...(actions.admin && !myWork
+    ...(actions.canDelete
       ? [{ label: 'Delete Team', icon: <TrashIcon />, run: actions.askDelete }]
       : []),
   ];
@@ -413,6 +450,7 @@ function TeamHeader({
               tone="team"
               onChange={null}
               label={team.name}
+              plain={plain}
             />
           </OpenSpaceMark>
         ) : (
@@ -421,13 +459,14 @@ function TeamHeader({
             initials={initialsOf(team.name)}
             tone="team"
             onChange={actions.askLogo}
-            label={team.logo ? 'Change Team Logo' : 'Add a Team Logo'}
+            label={team.logo ? `Change ${actions.word} Logo` : `Add a ${actions.word} Logo`}
+            plain={plain}
           />
         )}
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
             <SpaceTitle name={team.name} onOpen={onOpen} />
-            <SpacePlanBadge teamId={team.id} />
+            <SpacePlanBadge teamId={own ? null : team.id} />
             {/* Beside the plan, while the space has a Google Drive sync (drive.md "A space's Sync Enabled pill"). */}
             <LazyDriveSyncPill space={team.id} />
           </div>
@@ -500,7 +539,7 @@ function AvatarStack({
   return (
     <HoverCard
       title="People"
-      description="Everyone in the team and who is invited, on the People tab."
+      description="Everyone in the space and who is invited, on the People tab."
       className="mr-1 max-sm:hidden"
     >
       <button

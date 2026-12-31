@@ -140,7 +140,7 @@ export type MadeTeam = {
 
 /** The new organisation field's hint here: left empty, the team stands on its own (organisations.md). */
 export const ON_ITS_OWN_HINT =
-  'Leave it empty to keep the team on its own, under My Work. Give it an organisation any time.';
+  'Leave it empty to keep the team on its own, beside your own space. Give it an organisation any time.';
 
 /** The organisation choice's value for a new organisation (else an organisation's id). */
 const NEW_ORGANISATION = 'new';

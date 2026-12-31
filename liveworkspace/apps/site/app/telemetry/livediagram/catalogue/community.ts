@@ -86,8 +86,8 @@ export const COMMUNITY_REPORTS = chart(
 export const COMMUNITY_FROM_MY_WORK = chart(
   'Community',
   'Published',
-  'Published From My Work',
-  'Someone published a document from their own My Work to the Community.',
+  'Published From Own Space',
+  'Someone published a document from their own space to the Community.',
   { types: ['MyWork'] },
 );
 
@@ -95,7 +95,7 @@ export const COMMUNITY_FROM_SHARED_SPACE = chart(
   'Community',
   'Published',
   'Published From a Shared Space',
-  "Someone published a document from a team, or from somebody else's My Work they are in, to the Community.",
+  "Someone published a document from a team, or from somebody else's own space they are in, to the Community.",
   { types: ['SharedSpace'] },
 );
 
@@ -103,7 +103,7 @@ export const COMMUNITY_PUBLISHING: MetricStack = {
   stack: true,
   title: 'Community Publishing',
   blurb:
-    'Documents shared to the Community, from My Work and from shared spaces, listings edited, and posts taken down.',
+    'Documents shared to the Community, from people’s own spaces and from shared ones, listings edited, and posts taken down.',
   headline: COMMUNITY_POSTS_SHARED,
   members: [
     COMMUNITY_POSTS_SHARED,

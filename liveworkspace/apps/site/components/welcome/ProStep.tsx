@@ -20,6 +20,7 @@ import { SiteSubscription } from '@/components/subscription/SiteSubscription';
 import { ProIcon } from './art/pro';
 import { CheckIcon } from './icons';
 import { FAINT, GLASS, INK, MUTED, TILE } from './ui';
+import { useOwnSpaceName } from '@liveworkspace/ui/own-space';
 
 /** The four highlights' chip colours, matching their satellites in the picture. */
 const CHIP: Record<string, string> = {
@@ -49,6 +50,7 @@ function ProBody({ onOffered, beforeCheckout }: ProStepProps) {
   const prices = usePrices();
   const billing = useBilling();
   const [busy, setBusy] = useState(false);
+  const name = useOwnSpaceName();
   const [error, setError] = useState<string | null>(null);
   // Back from the checkout brings the page as it was left: the button is let go (busy-buttons.md).
   usePageRestore(() => setBusy(false));
@@ -93,7 +95,7 @@ function ProBody({ onOffered, beforeCheckout }: ProStepProps) {
       </ul>
 
       <section
-        aria-label="Pro for My Work"
+        aria-label={`Pro for ${name}`}
         className={`${GLASS} flex flex-col gap-3 !rounded-[22px] p-4 lg:p-5`}
       >
         {onPro ? (
@@ -108,13 +110,13 @@ function ProBody({ onOffered, beforeCheckout }: ProStepProps) {
               <span className={`text-lg font-semibold ${INK}`}>You&rsquo;re on Pro</span>
             </span>
             <p className={`m-0 text-[13px] leading-[18px] ${MUTED}`}>
-              Everything here is already yours, across everything in My Work.
+              Everything here is already yours, across everything in {name}.
             </p>
           </>
         ) : (
           <>
             <span className="flex items-center justify-between gap-2">
-              <span className={`text-[15px] font-semibold ${INK}`}>Pro for My Work</span>
+              <span className={`text-[15px] font-semibold ${INK}`}>Pro for {name}</span>
               <span className="rounded-full bg-slate-950 px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-white dark:bg-white dark:text-slate-950">
                 <span className="text-optical-centre">Pro</span>
               </span>
@@ -133,7 +135,7 @@ function ProBody({ onOffered, beforeCheckout }: ProStepProps) {
               <span className={`text-[13px] ${FAINT}`}>{PRICE_PERIOD}</span>
             </p>
             <p className={`m-0 text-[13px] leading-[18px] ${MUTED}`}>
-              Room for more people and higher limits in My Work, in every app. It’s just you until
+              Room for more people and higher limits in {name}, in every app. It’s just you until
               you add someone.
             </p>
             <button

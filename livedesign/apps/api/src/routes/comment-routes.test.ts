@@ -40,4 +40,5 @@ describeCommentRoutes({
   handleItems: handleDesigns,
   OWNER: 'owner',
   sql: () => sql,
+  setProfile: seedProfile,
 });

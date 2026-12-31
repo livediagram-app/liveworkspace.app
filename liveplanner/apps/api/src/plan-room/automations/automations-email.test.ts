@@ -23,7 +23,8 @@ vi.mock('../../person/notify', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../person/notify')>()),
   notifyRecipients: async (_env: unknown, ids: string[]) =>
     new Map(ids.filter((id) => !optedOut.has(id)).map((id) => [id, `${id}@example.test`])),
-  teamPeople: async () => team,
+  // Nobody's own space has a record of its own here.
+  teamPeople: async (_env: unknown, id: string) => (id.startsWith('my_') ? null : team),
 }));
 
 let w: AutomationWorld;

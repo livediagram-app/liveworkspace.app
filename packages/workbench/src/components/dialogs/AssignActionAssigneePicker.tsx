@@ -143,7 +143,7 @@ export function AssigneePicker({
           </a>{' '}
           and join a team to assign actions to teammates.
         </p>
-      ) : itemTeamId === null ? (
+      ) : itemTeamId === null && !memberOfItemTeam ? (
         // Personal item: teammates couldn't open it to complete the
         // action. With teams to offer, fix it INLINE — one click files
         // the item into that team's library root and the members

@@ -108,7 +108,10 @@ const SECTIONS: LegalSection[] = [
           When you create a share link, anyone with it can open the document; an editor link lets
           them change it. You decide who gets a link, you can protect it with a password or an
           expiry, and you can revoke it at any time. Treat share links like keys. Anyone you add to
-          a space, My Work included, can open and change everything in it until they are removed.
+          a space, your own included, can open and change everything in it until they are removed.
+          Nobody owns a space: its admins run it, and can remove anyone from it, the person it was
+          made for included. If your own space is still called My Work, it stays yours, and nobody
+          can remove you from it, until your account changes over.
         </p>
       </>
     ),
@@ -168,9 +171,9 @@ const SECTIONS: LegalSection[] = [
           tool&rsquo;s own terms and privacy policy govern what it does with what it reads.
         </p>
         <p>
-          If you add a connection, you choose where the messages your items&rsquo; automation rules
-          post (or, as a team&rsquo;s admin, the team&rsquo;s) are sent, and the service at that
-          address handles them under its own terms.
+          If you add a connection to an item, as an admin of the space it is in, you choose where
+          the messages its automation rules post are sent, and the service at that address handles
+          them under its own terms.
         </p>
       </>
     ),
@@ -261,10 +264,10 @@ const SECTIONS: LegalSection[] = [
         <p>
           In livesites, a site you publish is public web content: anyone can visit it at its
           address, and search engines can index it. Publishing at a lasting address needs an
-          account, so every published site has an owner we can reach. You are responsible for what
-          your site says and shows, as for anything else you make, and the acceptable use rules
-          below apply to it. A site on a free address may not ask visitors for passwords or card
-          details, or use an address made to look like another company&rsquo;s.
+          account, so there is always someone we can reach about a published site. You are
+          responsible for what your site says and shows, as for anything else you make, and the
+          acceptable use rules below apply to it. A site on a free address may not ask visitors for
+          passwords or card details, or use an address made to look like another company&rsquo;s.
         </p>
         <p>
           That includes what you show from elsewhere. Embed only a video or website you may show,
@@ -330,7 +333,7 @@ const SECTIONS: LegalSection[] = [
           body: (
             <ul>
               <li>
-                <strong>What you buy.</strong> Pro is a monthly subscription for one space, My Work
+                <strong>What you buy.</strong> Pro is a monthly subscription for one space, your own
                 or any other, at the price on our <a href="/pricing">pricing page</a>, which
                 includes tax. It is charged for each member of the space, you included; adding or
                 removing members changes the next bill in proportion. An organisation can pay for
@@ -377,7 +380,7 @@ const SECTIONS: LegalSection[] = [
           To the fullest extent allowed by law, we are not liable for any indirect, incidental or
           consequential damages, or for any loss of data or profits, arising from your use of the
           Service. You can export your documents at any time, or, with an account, download
-          everything you own as one file.
+          everything in your own space as one file.
         </p>
       </>
     ),

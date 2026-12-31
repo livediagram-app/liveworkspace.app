@@ -278,8 +278,11 @@ describe('whether a read is charged, and where its re-reads go', () => {
       team: null,
     });
     expect(readCharged(true, true)).toBe(false);
-    // A team's diagram, or an account's, is charged.
+    // Whatever team a guest's diagram names, nobody pays for it.
     setReadOwner('doc1', { owner: 'guest_00000000-0000-4000-8000-000000000001', team: 'team_a' });
+    expect(readCharged(true, true)).toBe(false);
+    // A team's diagram, or an account's, is charged.
+    setReadOwner('doc1', { owner: 'user_owner', team: 'team_a' });
     expect(readCharged(true, true)).toBe(true);
     setReadOwner('doc1', { owner: 'user_owner' });
     expect(readCharged(true, true)).toBe(true);

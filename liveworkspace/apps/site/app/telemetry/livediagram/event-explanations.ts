@@ -851,7 +851,7 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Home|Selected|Welcome.Template':
     'Someone with no documents yet started a popular template from the first-run Home.',
   'Home|Selected|Hero.Documents':
-    'Someone followed the documents pill at the top of Home to My Work.',
+    'Someone followed the documents pill at the top of Home to their own space.',
   'Home|Selected|Hero.Inbox': 'Someone followed the Inbox pill at the top of Home to their Inbox.',
   'Home|Selected|Hero.NewDocument':
     'Someone started a new document from the New document button in the search field at the top of Home.',
@@ -910,9 +910,9 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Community|Liked|Post': 'Someone liked a post in the Community.',
   'Community|Unliked|Post': 'Someone took back a like they had given a post in the Community.',
   'Community|Published|MyWork':
-    'Someone published a document from their own My Work to the Community for the first time.',
+    'Someone published a document from their own space to the Community for the first time.',
   'Community|Published|SharedSpace':
-    "Someone published a document from a team, or from somebody else's My Work they are in, to the Community for the first time.",
+    "Someone published a document from a team, or from somebody else's own space they are in, to the Community for the first time.",
   'Community|Copied|Post':
     'Someone pressed Make a Copy on a Community post, to start their own document from it.',
   'Community|Copied|StartWith':
@@ -1312,7 +1312,7 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Team|Deleted|': 'An admin deleted a team.',
   'Team|Joined|': 'Someone accepted a team invite, by email or by invite link.',
   'Team|Moved|Document':
-    "A document already in a team's shared library was moved: re-foldered within the team, moved to a different team, or taken back to the owner's personal space.",
+    "A document already in a team's shared library was moved: re-foldered within the team, moved to a different team, or taken back to somebody's own space.",
   'Team|Removed|Document': 'An admin removed a member who had joined the team.',
   'Team|Removed|Link': "A team's shareable invite link was turned off.",
   'Team|Removed|Rejected':
@@ -1368,7 +1368,7 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone changed the colour of one of their tags, before tags were removed.',
   'Explorer|Deleted|Tag': 'Someone deleted one of their tags, before tags were removed.',
   'Explorer|Selected|Space':
-    'Someone filtered an aggregate Explorer list by where documents live (My Work, Shared With Me, a team).',
+    'Someone filtered an aggregate Explorer list by where documents live (their own space, Shared With Me, a team).',
   'Token|Created|MCP':
     'An AI tool was connected to the account over MCP, which creates an API token for it to use.',
   'Token|Created|Manual':
@@ -2864,7 +2864,7 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Community|Liked': 'Someone liked a post in the Community.',
   'Community|Unliked': 'Someone took back a like they had given a post in the Community.',
   'Community|Published':
-    'Someone published a document to the Community for the first time, counted by where it was: their own My Work, or a space they share.',
+    'Someone published a document to the Community for the first time, counted by where it was: their own space, or one they share.',
   'Community|Copied': 'Someone made their own copy of a Community post.',
   'Community|Reported': 'Someone reported a post in the Community.',
   'Community|Searched': 'Someone searched the Community gallery. Never what they typed.',
@@ -2955,13 +2955,13 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Timeline|Selected':
     "Someone changed a Timeline filter: turned a category chip (such as Comments, Renames, or Sharing) off, or switched between seeing everyone's activity and just their own.",
   'Drive|Linked':
-    'Someone connected Google Drive, so My Work is mirrored to their own Drive. The type says how: through the server (Broker) or with browser-only access (Browser).',
+    'Someone connected Google Drive, so their own space is mirrored to their own Drive. The type says how: through the server (Broker) or with browser-only access (Browser).',
   'Drive|Unlinked':
     'Someone disconnected Google Drive. livediagram stops updating it, and the files stay in their Drive.',
   'Drive|Changed':
     "Google stopped accepting a mirror's access (revoked, or unused for six months), so the mirror asks to be reconnected. Nothing is deleted.",
   'Drive|Created':
-    'A newly connected mirror finished copying every document in My Work into Google Drive for the first time.',
+    'A newly connected mirror finished copying every document in their own space into Google Drive for the first time.',
   'Drive|Applied':
     'A change someone made in Google Drive reached livediagram: a rename, a move (or a move into a folder livediagram cannot see), a bin, a restore, or a permanent delete.',
   'Drive|Opened':
@@ -2969,7 +2969,7 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Folder|Changed':
     'Someone chose a default folder: where new documents of one kind (diagrams, whiteboards, Event Storming boards, retrospectives or Kanban boards) land when they pick no place.',
   'Folder|Cleared':
-    'Someone cleared a default folder, so new documents of that kind land in My Work again.',
+    'Someone cleared a default folder, so new documents of that kind land in their own space again.',
   'Trash|Opened':
     'Someone opened the Trash, where deleted documents wait for 7 days on Free or 30 on Pro.',
   'Explorer|Created': 'Someone made a tag in the Explorer, before tags were removed.',

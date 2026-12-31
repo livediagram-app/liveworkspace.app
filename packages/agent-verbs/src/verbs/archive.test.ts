@@ -99,6 +99,42 @@ describe('unarchive', () => {
     expect(unarchive.behaviour).toBe('write');
   });
 
+  it('says the name of their own space, asking for it once, and takes that name and id', async () => {
+    const { sent, answer } = posts();
+    const api = fakeApi({
+      ...libraries,
+      '/teams': { ...libraries['/teams'], own: { id: 'my_user_ada', name: 'Ada’s Space' } },
+      [ARCHIVED]: archived,
+      [`/sketches/${DOC_A}/unarchive`]: answer,
+    });
+    const ctx = contextOf(api);
+    const top = await unarchive.run!(ctx, { doc: 'aaaa1' });
+    expect(unarchive.text!(top)[0]).toContain('in Ada’s Space');
+    expect(api.calls.filter((c) => c === '/teams')).toHaveLength(1);
+    for (const team of ['personal', "Ada's Space", 'my_user_ada']) {
+      const named = await unarchive.run!(ctx, { doc: 'aaaa1', team });
+      expect(unarchive.text!(named)[0]).toContain('in Ada’s Space');
+      await unarchive.run!(ctx, { doc: 'aaaa1', team, folder: 'Games' });
+    }
+    const personal = { folderId: null, teamId: 'personal' };
+    const games = { folderId: 'f0000001-games', teamId: null };
+    expect(sent.map((s) => s.body)).toEqual([
+      { folderId: null, teamId: null },
+      ...[personal, games, personal, games, personal, games],
+    ]);
+  });
+
+  it('brings it back though the name of their own space can’t be read', async () => {
+    const { answer } = posts();
+    const api = fakeApi({
+      '/teams': () => Response.json({ error: 'internal' }, { status: 500 }),
+      [ARCHIVED]: archived,
+      [`/sketches/${DOC_A}/unarchive`]: answer,
+    });
+    const output = await unarchive.run!(contextOf(api), { doc: 'aaaa1' });
+    expect(unarchive.text!(output)[0]).toContain('in My Work');
+  });
+
   it('files it in a folder, a team folder with its team, or at a team’s top', async () => {
     const { sent, answer } = posts();
     const api = fakeApi({

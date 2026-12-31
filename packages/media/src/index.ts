@@ -12,6 +12,7 @@ export * from './library-client';
 export * from './library-door';
 export * from './library-legacy-door';
 export * from './limits';
+export * from './one-gallery';
 export * from './owner';
 export * from './payer';
 export * from './team-gallery';

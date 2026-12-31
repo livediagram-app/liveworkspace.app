@@ -16,6 +16,13 @@ const SAVED: SavedPageDesign[] = [
   },
   { id: 'saved:lib2', title: 'Mine', scope: 'personal', team: null, design: { id: 'waves' } },
   { id: 'saved:lib3', title: 'Lost team', scope: 'team', team: null, design: { id: 'waves' } },
+  {
+    id: 'saved:lib4',
+    title: 'Named',
+    scope: 'personal',
+    team: 'Ada’s Space',
+    design: { id: 'waves' },
+  },
 ];
 const listed = (designs: unknown = SAVED) => fakeApi({ '/page-designs': { designs } });
 const status = (code: number) =>
@@ -109,8 +116,14 @@ describe('page designs', () => {
       { id: 'saved:lib1', title: 'Brand Aurora', whose: 'Brand' },
       { id: 'saved:lib2', title: 'Mine', whose: 'My Work' },
       { id: 'saved:lib3', title: 'Lost team', whose: 'a team' },
+      { id: 'saved:lib4', title: 'Named', whose: 'Ada’s Space' },
     ]);
     expect(pageDesigns.text!(out).join('\n')).toContain('"Brand Aurora"');
-    expect(pageDesigns.quiet!(out)).toEqual(['saved:lib1', 'saved:lib2', 'saved:lib3']);
+    expect(pageDesigns.quiet!(out)).toEqual([
+      'saved:lib1',
+      'saved:lib2',
+      'saved:lib3',
+      'saved:lib4',
+    ]);
   });
 });

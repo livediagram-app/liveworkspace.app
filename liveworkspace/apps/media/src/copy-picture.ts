@@ -5,6 +5,7 @@
 import type { MediaApp } from '@liveworkspace/media';
 import type { Env } from './env';
 import { findBySha, insertImage, type Caps, type ImageRow } from './images';
+import type { Gallery } from './own-space/gallery';
 
 /** The copy's id in `to`'s gallery (the one it already had with those bytes, when it did), null when the picture's
  *  bytes are missing, or `full` when `caps` leave no room. `arrived`: it came with a file (images.arrived_at). */
@@ -13,11 +14,11 @@ export async function copyPicture(
   bucket: R2Bucket,
   app: MediaApp,
   row: ImageRow,
-  to: string,
+  to: Gallery,
   caps: Caps,
   arrived: number | null = null,
 ): Promise<string | null | 'full'> {
-  const held = await findBySha(env, to, row.sha256);
+  const held = await findBySha(env, to, row.sha256, 'any');
   if (held) return held.id;
   const object = await bucket.get(row.id);
   if (!object) {
@@ -28,11 +29,12 @@ export async function copyPicture(
   const id = crypto.randomUUID();
   await bucket.put(id, bytes, {
     httpMetadata: { contentType: row.content_type },
-    customMetadata: { owner: to, app },
+    customMetadata: { owner: to.into, app },
   });
   const image = await insertImage(
     env,
-    { ...row, id, owner: to, app, document: null, arrived_at: arrived },
+    { ...row, id, app, document: null, arrived_at: arrived },
+    to,
     caps,
   ).catch(async (err: unknown) => {
     await bucket.delete(id);
@@ -41,6 +43,6 @@ export async function copyPicture(
   if (image) return image.id;
   await bucket.delete(id);
   // The same bytes landed for `to` at the same moment: theirs is the copy. Else the gallery is full.
-  const raced = await findBySha(env, to, row.sha256);
+  const raced = await findBySha(env, to, row.sha256, 'any');
   return raced ? raced.id : 'full';
 }

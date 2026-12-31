@@ -46,7 +46,7 @@ import {
 } from './http';
 import { parseListFilters, sharedWithUpsert } from './items';
 import { filterClauses } from './lists';
-import { myWorkId } from './my-work';
+import { isInOwnSpace, myWorkId } from './my-work';
 import { firstVisitStatement, tellApp, wasFirstVisit } from './notices';
 import { hashSharePassword, verifySharePassword } from './password-hash';
 import { codeVisitorOf, guessVisitorOf, shareCodeGuard } from './share-guesses';
@@ -149,7 +149,7 @@ async function getLink(env: Env, code: string): Promise<LinkRow | null> {
 // person who published it and the space's admins may remove (liveworkspace/docs/specs/007-community/community.md "Who may
 // publish, edit and remove"): never by hand, for any member. The item's app, which holds that rule, takes it away.
 const postIsSpaces = (row: ItemRow, person: Person | null): boolean =>
-  !person?.app && (row.team_id !== null || row.owner_id !== person?.id);
+  !person?.app && !(person && isInOwnSpace(row, person));
 
 // Whose audit log a post's link is in: its team's, or a shared My Work's.
 export const postAuditTeams = (

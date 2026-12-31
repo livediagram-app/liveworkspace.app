@@ -308,6 +308,8 @@ export async function deleteTeam(
   const me = await getTeamAuthority(db, teamId, actor.id);
   if (!me) return fail(404, 'not_found');
   if (me.role !== 'admin') return fail(403, 'admin_only');
+  // Not yet (own-space.md "The mark").
+  if (me.madeForPerson) return fail(409, 'made_for_person');
   // Nothing goes to the team's own audit log: the team is gone, so nobody can read it. Its organisation's log says so.
   await db.batch([
     ...deleteTeamRows(db, teamId, now, null, actor.id),

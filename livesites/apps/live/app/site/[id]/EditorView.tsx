@@ -71,6 +71,7 @@ import {
   apiHeaders as itemApiHeaders,
 } from '@/lib/api/core';
 import { UNTITLED_SITE_NAME } from '@livesites/templates';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 // Loaded when first drawn (docs/specs/016-platform/web-performance.md): search while it is open. Its code is
 // fetched once the editor is idle (EDITOR_SURFACE_CODE), so opening it does not wait.
@@ -112,6 +113,8 @@ export function EditorView() {
     apiFetch: itemApiFetch,
     apiHeaders: itemApiHeaders,
   });
+  // The space of the open item, while anyone else is in it.
+  const sharedSpace = useSharedSpace(ctx.siteTeamId);
   // Approvals (docs/specs/013-workspace/approvals.md): the header's badge, the approver's banner and the Share dialog's
   // Approval tab, for a signed-in account; asking and cancelling for an Editor of the whole site.
   const approvalDoor = useEditorApprovalDoor({
@@ -121,7 +124,7 @@ export function EditorView() {
     workbench: ctx.workbench,
     accountId: ctx.accountUserId ?? null,
     itemId: ctx.siteId,
-    teamId: ctx.siteTeamId ?? null,
+    teamId: sharedSpace,
     level: ctx.can.level,
     isStructureReadOnly: ctx.isStructureReadOnly,
     shareCode: ctx.sessionShareCode,
@@ -253,7 +256,7 @@ export function EditorView() {
       canShareSite && !sessionShareCode && !sessionCommunity && offlineOwnerId && siteId,
     ),
     offline: isOffline,
-    team: !!ctx.siteTeamId,
+    team: sharedSpace !== null,
     community: !!headerCommunity,
     sync: siteId
       ? () => void syncToCloud({ id: siteId, name: ctx.siteName?.trim() || UNTITLED_SITE_NAME })
@@ -262,6 +265,7 @@ export function EditorView() {
     openCommunity: () => ctx.openShareOn('app'),
   });
   const header = editorViewHeader(ctx, {
+    shared: sharedSpace !== null,
     isOffline,
     headerCommunity,
     onTakeOffline,

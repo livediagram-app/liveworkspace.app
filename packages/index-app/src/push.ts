@@ -19,7 +19,14 @@ import {
   type PushNotification,
   type TeamPerson,
 } from '@liveworkspace/auth-client';
-import { cachedTeamPeople, joinedAccounts, readsWithoutIndex } from './item-readers';
+import {
+  cachedTeamPeople,
+  isOut,
+  joinedAccounts,
+  ownersSpace,
+  peopleOrNone,
+  readsWithoutIndex,
+} from './item-readers';
 
 /** What a room's env carries when the request runs inside the item's room: the person tags of the sessions that
  *  have said hello, sha256(`<itemId>:<personId>`) as each app's personTagFor makes them. */
@@ -170,9 +177,11 @@ export function createPusher<E>(deps: PusherDeps<E>): Pusher<E> {
     team: readonly TeamPerson[] | null,
   ) {
     const joined = joinedAccounts(team);
+    const own = ids.includes(item.ownerId) ? ownersSpace(item) : null;
+    const ownerOut = own !== null && isOut(await peopleOrNone(() => reads.team(own)), item.ownerId);
     const checks = await Promise.all(
       ids.map(async (id) =>
-        readsWithoutIndex(item, joined, id) ? true : reads.grants(item.id, id),
+        readsWithoutIndex(item, joined, id) && !ownerOut ? true : reads.grants(item.id, id),
       ),
     );
     return ids.filter((_, i) => checks[i]);

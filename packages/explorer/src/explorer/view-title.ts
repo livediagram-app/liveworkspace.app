@@ -1,3 +1,4 @@
+import { ownSpaceName } from '@liveworkspace/ui/own-space';
 import type { FolderStore } from '../data/useFolders';
 import type { ThisBrowserFolder } from '../this-browser';
 import { SIDEBAR_LABELS, VIEW_TITLES, type ExplorerView } from '../views';
@@ -11,6 +12,7 @@ export function viewTitle(
   folders: Pick<FolderStore, 'byId'>,
   teamName: (id: string | null) => string | null,
   localFolders: readonly ThisBrowserFolder[] = [],
+  ownName: string = ownSpaceName(),
 ): string {
   switch (view.kind) {
     case 'offline':
@@ -35,12 +37,18 @@ export function viewTitle(
     case 'trash':
     case 'brand':
     case 'archived':
-      if (view.kind === 'brand') return VIEW_TITLES.all;
+      if (view.kind === 'brand') return ownName;
       if (view.kind === 'archived' && view.team === undefined && !view.offline)
         return VIEW_TITLES.archived;
       if ((view.kind === 'trash' || view.kind === 'archived') && view.offline)
         return VIEW_TITLES.offline;
-      return view.team ? (teamName(view.team) ?? 'Team') : VIEW_TITLES.all;
+      return view.team ? (teamName(view.team) ?? 'Team') : ownName;
+    // The reader's own space, on any of its tabs.
+    case 'all':
+    case 'dashboard':
+    case 'usage':
+    case 'people':
+      return ownName;
     default:
       return VIEW_TITLES[view.kind];
   }

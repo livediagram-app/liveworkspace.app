@@ -3,6 +3,7 @@
 // Designs"). For a signed-in person and for an API token alike, and only to read: the agents' way to list them.
 // Each design is read from its item's preview, so one list answers them all.
 
+import { ownSpaceIdOf, ownSpaceOf } from '@liveworkspace/api-schema/own-space';
 import type { SavedPageDesign, SavedPageDesignsResponse } from '@livedocuments/api-schema';
 import { designFromPreview, SAVED_DESIGN_KIND, SAVED_DESIGN_PREFIX } from '@livedocuments/document';
 import { accountsTeamReader, createTeamAccess } from '@liveworkspace/index-app';
@@ -39,6 +40,8 @@ export async function handlePageDesigns(ctx: RouteContext): Promise<Response> {
     return json(listed.body, { status: listed.status });
   }
   const teamName = new Map(listed.value.teams.map((t) => [t.id, t.name]));
+  // What is saved in their own space is theirs, as their Library's was before that space had an id.
+  const own = ownSpaceIdOf(owner, teams);
   const designs: SavedPageDesign[] = [];
   for (const item of listed.value.items) {
     if (!item.kinds.includes(SAVED_DESIGN_KIND)) continue;
@@ -47,8 +50,12 @@ export async function handlePageDesigns(ctx: RouteContext): Promise<Response> {
     designs.push({
       id: `${SAVED_DESIGN_PREFIX}${item.id}`,
       title: item.title,
-      scope: item.scope,
-      team: item.teamId ? (teamName.get(item.teamId) ?? null) : null,
+      ...(item.teamId === own || item.scope === 'personal'
+        ? { scope: 'personal' as const, team: ownSpaceOf(teams)?.name ?? null }
+        : {
+            scope: 'team' as const,
+            team: item.teamId ? (teamName.get(item.teamId) ?? null) : null,
+          }),
       design,
     });
   }

@@ -203,6 +203,20 @@ describe('a minute is one person in a call for one minute', () => {
     expect(kit.service!.used.get(OWNER)).toBe(2);
   });
 
+  it('goes on with the same month when the owner’s own space is named another way', async () => {
+    const kit = await call();
+    const before = kit.saved.at(-1)!;
+    const spends = kit.service!.spends().length;
+    expect(before.used).toBe(2);
+    expect(await kit.meter.admit('t:my_user_owner')).toEqual({ ok: true, low: false });
+    // Nobody is charged twice for the minute, and what was used stands under the new name.
+    expect(kit.service!.spends()).toHaveLength(spends);
+    expect(kit.saved.at(-1)).toEqual({ ...before, owner: 't:my_user_owner' });
+    expect(await kit.meter.read(OWNER)).toMatchObject({ used: 2 });
+    // Another person's own space is another payer.
+    expect(await kit.meter.read('t:my_user_other')).toMatchObject({ used: null });
+  });
+
   it('charges nothing for a session proven before any join named an owner', async () => {
     const kit = setup();
     await kit.meter.restore();

@@ -79,7 +79,8 @@ export function EditorStartPanels() {
           key={activeTab.id}
           tabId={activeTab.id}
           tabName={activeTab.name}
-          participant={ctx.can.level === 'participate'}
+          // Only while their palette is up and the tab takes what it adds.
+          participant={ctx.isReadOnly && ctx.can.addContent && !ctx.createBlocked}
         />
       ) : null}
       {/* A template's example content, once it has landed: Clear Example Content or Keep It. */}

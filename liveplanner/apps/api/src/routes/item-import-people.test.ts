@@ -105,6 +105,13 @@ describe('POST /items/import/people', () => {
     expect(team.asked).toEqual(['team1']);
   });
 
+  it('passes over a member with no email, and still matches everyone else', async () => {
+    team.people = [person({ userId: 'user_cy', name: 'Cy' }), ...team.people!];
+    const res = await match(MEMBER, { emails: ['', 'ana@example.com'] });
+    expect(res.status).toBe(200);
+    expect(res.body.people.map((p) => p?.name ?? null)).toEqual([null, 'Ana Lopez']);
+  });
+
   it('answers a share link’s Editor no match for every email, so it can’t learn who is in the team', async () => {
     const res = await match(LINK_EDITOR, { emails: EMAILS });
     expect(res.status).toBe(200);

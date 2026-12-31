@@ -16,6 +16,7 @@ import { randomName } from '@liveworkspace/workbench/lib/identity';
 import { firstPageLooksEmpty } from '@/lib/community-first-page';
 import { useToast } from '@/hooks/ui/useToast';
 import { svgAwareImporters } from '@/lib/svg-import/dialog-runners';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 const ExportTabDialog = dynamic(
   () => import('@/components/dialogs/ExportTabDialog').then((m) => m.ExportTabDialog),
@@ -70,6 +71,8 @@ export function EditorTabDialogs() {
     designTeamId,
     setSelfParticipant,
   } = useEditorContext();
+  // Who else can open it: the people of its space, once there are any.
+  const sharedSpace = useSharedSpace(designTeamId);
   const toast = useToast();
   // The selection the export covers, read from the store while a selection export is open
   // (docs/specs/008-canvas/blueprints/selection-store.md).
@@ -145,8 +148,8 @@ export function EditorTabDialogs() {
         <ShareDialog
           // The Team tab's list: the team's members, for a signed-in member (the dialog keeps the joined ones).
           loadTeamMembers={
-            accountUserId && designTeamId
-              ? () => apiTeamMembers(accountUserId, designTeamId)
+            accountUserId && sharedSpace
+              ? () => apiTeamMembers(accountUserId, sharedSpace)
               : undefined
           }
           viewerUserId={accountUserId}
@@ -157,7 +160,7 @@ export function EditorTabDialogs() {
             kind: 'design',
             sharedVia: null,
             title: designName,
-            teamId: designTeamId,
+            teamId: sharedSpace,
           }}
           tabs={tabs.map((t) => ({ id: t.id, name: t.name }))}
           shareUrl={shareUrl}

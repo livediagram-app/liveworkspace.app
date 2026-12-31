@@ -13,6 +13,7 @@ import { ARROW, LEDES, STEP_HEAD_LG_PX } from './flow-chrome';
 import { stepIndex, type Screen } from './flow-model';
 import { invitationLine } from './TeamStep';
 import { FAINT, GLASS, INK, MUTED, Pill } from './ui';
+import { ownSpaceName, useOwnSpaceName } from '@liveworkspace/ui/own-space';
 
 /** The desktop stage's drawing size; it is shown scaled to fit (useStageScale). */
 export const STAGE_W = 1000;
@@ -46,7 +47,7 @@ export function ledeFor(
     return opens
       ? `Every app is lit and ready. ${opens.label} is ready in ${opens.app} when you are.`
       : 'Every app is lit and ready. Your Home is next.';
-  return stepIndex(s) >= 0 ? LEDES[s] : '';
+  return stepIndex(s) >= 0 ? LEDES[s].replace('{space}', ownSpaceName()) : '';
 }
 
 /** The picture: the desktop's stage at its fitted scale, and the phone's own drawing. */
@@ -115,6 +116,7 @@ export type FlowHeadProps = {
 
 /** The heading, its lede, and the screens' own actions off the steps. */
 export function FlowHead(p: FlowHeadProps) {
+  const ownName = useOwnSpaceName();
   const { screen: s, invitation, opens } = p;
   return (
     <div
@@ -149,7 +151,7 @@ export function FlowHead(p: FlowHeadProps) {
             Begin
           </Pill>
           <Pill kind="glass" onClick={p.onLater} disabled={p.leaving}>
-            Skip to My Work
+            {`Skip to ${ownName}`}
           </Pill>
         </div>
       ) : null}

@@ -7,6 +7,7 @@ import { profilePictureOf } from '@liveworkspace/sites/picture';
 import { GUEST_ID, USER_ID } from './ids.ts';
 import { trimInvisible, withoutBidiControls } from '@liveworkspace/api-kit/typed-text';
 import { renameMyWorkStatements } from './teams/my-work.ts';
+import { nameOwnSpaceStatements } from './teams/own-space.ts';
 import { parseTimeZone } from './send-window.ts';
 
 // The most ids one read may name: a presence list's worth, in one query.
@@ -312,8 +313,13 @@ export async function writeProfile(
             .bind(owner, patch.timeZone),
     );
   }
-  // Others see a shared My Work by its owner's name, so it follows a new one.
-  if (patch.name !== undefined) statements.push(...renameMyWorkStatements(db, owner, now));
+  // Others see a shared My Work not converted yet by its owner's name, so it follows a new one.
+  // An ordinary space takes only the first there is (teams/own-space.ts).
+  if (patch.name !== undefined)
+    statements.push(
+      ...renameMyWorkStatements(db, owner, now),
+      ...nameOwnSpaceStatements(db, owner, now),
+    );
   statements.push(readStatement(db, [owner]));
   const results = await db.batch<Row>(statements);
   const row = results[results.length - 1]?.results[0];
@@ -364,6 +370,7 @@ export async function clearGuestProfileName(
       )
       .bind(userId, now),
     ...renameMyWorkStatements(db, userId, now),
+    ...nameOwnSpaceStatements(db, userId, now),
   ]);
 }
 

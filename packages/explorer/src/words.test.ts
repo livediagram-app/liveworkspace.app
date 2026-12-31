@@ -18,14 +18,14 @@ describe('the New menu’s lines', () => {
   });
 
   it('reads the place from the view', () => {
-    expect(createPlace({ kind: 'all' })).toEqual({ team: false, inFolder: false, folders: true });
+    expect(createPlace({ kind: 'all' })).toEqual({ shared: false, inFolder: false, folders: true });
     expect(createPlace({ kind: 'folder', id: 'f' })).toEqual({
-      team: false,
+      shared: false,
       inFolder: true,
       folders: true,
     });
     expect(createPlace({ kind: 'team', id: 't' })).toEqual({
-      team: true,
+      shared: true,
       inFolder: false,
       folders: true,
     });
@@ -39,7 +39,7 @@ describe('the New menu’s lines', () => {
     const team = createPlace({ kind: 'team', id: 't' });
     const recent = createPlace({ kind: 'recent' });
     expect(newItemLine('livedocuments', mine, false)).toBe('Decks, articles and infographics');
-    expect(newItemLine('livedocuments', team, false)).toBe('Shared with everyone in the team');
+    expect(newItemLine('livedocuments', team, false)).toBe('Shared with everyone in the space');
     expect(newItemLine('livedesign', recent, false)).toBe('Saved to My Work');
     // One of every app's: its own line in every place, so the rows stay apart.
     expect(newItemLine('livedesign', team, true)).toBe('Graphics, photos and 3D');
@@ -52,7 +52,7 @@ describe('the New menu’s lines', () => {
       'Inside this folder',
     );
     expect(newFolderLine(createPlace({ kind: 'team', id: 't' }))).toBe(
-      'A folder the whole team sees',
+      'A folder everyone in the space sees',
     );
     expect(newFolderLine(createPlace({ kind: 'all' }))).toBe('Keep files together');
   });

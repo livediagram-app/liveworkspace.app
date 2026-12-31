@@ -48,9 +48,9 @@ export function PeopleTab({
   composer?: React.RefObject<InviteComposerHandle | null>;
   /** The member it opens at, or the Google Drive card (DRIVE_TEAM_AT). */
   at?: string | null;
-  /** Whose plan the side card shows: the team's, or null for the person's own My Work. */
+  /** Whose plan the side card shows: the team's, or null for the person's own space. */
   planOf?: string | null;
-  /** Asked before anyone is invited or the link is turned on; false adds nobody. */
+  /** Asked before anyone is invited (its actions ask before the link is turned on); false adds nobody. */
   beforeAdding?: () => Promise<boolean>;
 }) {
   useRingArrived(at ? teamMemberSelector(at) : null);
@@ -140,11 +140,7 @@ export function PeopleTab({
       </div>
       <aside className="flex min-w-0 flex-col gap-4" aria-label="About the space">
         {actions.admin ? (
-          <InviteLinkCard
-            link={details.inviteLink ?? null}
-            actions={actions}
-            beforeAdding={beforeAdding}
-          />
+          <InviteLinkCard link={details.inviteLink ?? null} actions={actions} />
         ) : null}
         {drive?.team ? (
           <Suspense fallback={null}>

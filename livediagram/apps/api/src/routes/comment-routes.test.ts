@@ -103,6 +103,8 @@ describeCommentRoutes({
   handleItems: handleDocuments,
   OWNER: 'guest_00000000-0000-4000-8000-000000000001',
   sql: () => sql,
+  setProfile: (owner, name, color) =>
+    void accountsServiceFor(sql.env).profiles.set(owner, { name, color, createdAt: 1 }),
 });
 
 // Agents' comments (docs/specs/024-agents/agent-presence.md "Comments", Work Tracker 875): a token's comment is marked

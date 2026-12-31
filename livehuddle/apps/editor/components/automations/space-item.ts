@@ -12,6 +12,10 @@ import { createContext, useCallback, useMemo } from 'react';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 // A type alone: the editor's first load reaches nothing of the item kit (space-automations-lazy.test.ts).
 import type { ItemView } from '@liveworkspace/automations-ui/item';
+import {
+  useSharedSpace,
+  useSpacesWithOwn,
+} from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 type Named = { id: string; name: string };
 
@@ -87,7 +91,9 @@ export function useSpaceTeam(
   documentTeamId: string | null | undefined,
 ): SpaceTeam | null {
   const ownerId = accountUserId ?? null;
-  const found = ownerId && documentTeamId ? teams.find((t) => t.id === documentTeamId) : null;
+  const spaceId = useSharedSpace(documentTeamId) ?? documentTeamId;
+  const spaces = useSpacesWithOwn(teams);
+  const found = ownerId && spaceId ? spaces.find((t) => t.id === spaceId) : null;
   const teamId = found?.id ?? null;
   const teamName = found?.name ?? '';
   return useMemo(
