@@ -103,6 +103,19 @@ describe('the published form', () => {
     expect(html.indexOf('1 Mill Lane')).toBeLessThan(html.indexOf('class="ls-ct"'));
   });
 
+  it('keeps the failed message inside the form, under its button, whatever row the form sits in', () => {
+    const site = siteWith();
+    const card = site.sections[0]!.root.children![0]!;
+    site.sections[0]!.root.children = [
+      { id: 'cols', type: 'stack', props: { direction: 'row' }, children: [card] },
+    ];
+    const { html } = renderSitePage(site, 'home');
+    const form = html.slice(html.indexOf('<form'), html.indexOf('</form>'));
+    expect(form.indexOf('id="form-error-sec_1"')).toBeGreaterThan(form.indexOf('Send Message'));
+    expect(contactFormCss()).toContain('form>.ls-cx-failed{box-sizing:border-box;width:100%');
+    expect(contactFormCss()).toContain('form:has(>.ls-cx-failed.ls-cx-on){flex-wrap:wrap}');
+  });
+
   it('stays a drawing in the editor', () => {
     const { html } = renderSitePage(siteWith(), 'home', { editor: true });
     expect(html).not.toContain('action="/_contact/');

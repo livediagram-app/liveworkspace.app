@@ -246,6 +246,8 @@ export function connectedCss(kinds: Iterable<ConnectedSectionKind>): string {
  *  thanks outside the base layer: the form is a drawn node whose own `display` is unlayered, and would win. */
 export function contactFormCss(): string {
   const sentHidesForm = `${R} .ls-ct:has(.ls-cx-sent:target)>form,${R} .ls-ct:has(.ls-cx-sent.ls-cx-on)>form{display:none}`;
+  // A form laid out as a row gives the failed message a line of its own, under its fields and button.
+  const failedWraps = `${R} .ls-ct>form:has(>.ls-cx-failed:target),${R} .ls-ct>form:has(>.ls-cx-failed.ls-cx-on){flex-wrap:wrap}`;
   return `@layer ${BASE_LAYER}{${[
     `${R} .ls-ct,${R} .ls-cf{display:contents}`,
     `${R} .ls-cx-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}`,
@@ -253,7 +255,8 @@ export function contactFormCss(): string {
     // The thanks takes the form's place in its row, beside the details that stay (section-library.md "Where the answers go").
     `${R} .ls-ct>.ls-cx-sent{flex:1 1 0;min-width:0;align-self:stretch}`,
     `${R} .ls-ct .ls-cx-sent{background:color-mix(in srgb,var(--ls-accent) 12%,var(--ls-background));border:1px solid color-mix(in srgb,var(--ls-accent) 40%,transparent)}`,
+    `${R} .ls-ct form>.ls-cx-failed{box-sizing:border-box;width:100%;grid-column:1/-1}`,
     `${R} .ls-ct .ls-cx-failed{background:color-mix(in srgb,#b42318 8%,var(--ls-background));border:1px solid color-mix(in srgb,#b42318 35%,transparent)}${R} .ls-ct .ls-cx-failed p,${R} .ls-ct .ls-cx-sent p{margin:0}`,
     `${R} .ls-ct .ls-cx-sent:target,${R} .ls-ct .ls-cx-sent.ls-cx-on,${R} .ls-ct .ls-cx-failed:target,${R} .ls-ct .ls-cx-failed.ls-cx-on{display:block}`,
-  ].join('\n')}}\n${sentHidesForm}`;
+  ].join('\n')}}\n${sentHidesForm}\n${failedWraps}`;
 }

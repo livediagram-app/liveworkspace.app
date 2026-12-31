@@ -177,8 +177,8 @@ A Contact section with fields is a working form on the published site (Thomas, 2
 form that posts to the site's own address (`/_contact/<section id>`, [Hosting](../040-publishing/hosting.md) "Contact
 answers"), and its button with no link of its own sends it. The form is the innermost block holding every field and
 that button, so a details panel beside it (the address, the phone, the hours) is never part of it. The visitor sees the
-section's thanks in place of the form's fields and button only, at their width, the details staying, or why it couldn't be sent, in a notice under the whole form at its full width (never a column beside its fields, however
-the section lays them out). In the editor the form stays a drawing and sends nothing. Its section's Design panel has
+section's thanks in place of the form's fields and button only, at their width, the details staying, or why it couldn't be sent, in a notice inside the form's own box, under its button and as wide as the form (never a
+column beside it, however the section lays it out). In the editor the form stays a drawing and sends nothing. Its section's Design panel has
 **Send Answers To** under Look, one or the other, never both (`sendTo`, absent is Email):
 
 - **Email** (the default): each message is emailed to the site owner's own account email, the verified address they
