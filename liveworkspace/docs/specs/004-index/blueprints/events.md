@@ -26,7 +26,7 @@ Scope, by file:
 | `shared { level, public? }`, `unshared`                         | link routes                       | a UUID                                           | everyone who reaches it directly |
 | `edited { agent?, via? }`                                       | `PUT /app/items/:id/events`       | `ed:<item>:<key>:<day>[:<via>:<agent>]`          | everyone who reaches it directly |
 | `setting_changed { setting, to, from, agent?, via? }`           | `PUT /app/items/:id/events`       | `sc:<item>:<key>` (the app's key)                | everyone who reaches it directly |
-| `commented { reply? }`                                          | collab push                       | `cm:<item>:<tab>:<element>:<count>`              | everyone who reaches it directly |
+| `commented { reply?, agent? }`                                  | collab push                       | `cm:<item>:<tab>:<element>:<count>`              | everyone who reaches it directly |
 | `comment_resolved`                                              | collab push                       | `cr:<item>:<tab>:<element>:<count>`              | everyone who reaches it directly |
 | `action_assigned`                                               | collab push                       | `aa:<item>:<tab>:<element>:<action>:<key>`       | everyone who reaches it directly |
 | `action_done`                                                   | collab push                       | `ad:<item>:<tab>:<element>:<action>:<updatedAt>` | everyone who reaches it directly |
@@ -75,7 +75,7 @@ Timeline (0017 deletes their rows): `share_link_expiring`, `image_uploaded`, `ta
 ### Collaboration events (`collabEvents`, at most 100 a push, newest)
 
 Compared with what the tab held, in the batch that replaces it: more comments is `commented` (detail carries the
-words, `reply` past the first); turned resolved is `comment_resolved`; an open action with a new assignee is
+words, `reply` past the first, `agent` when an AI wrote the latest); turned resolved is `comment_resolved`; an open action with a new assignee is
 `action_assigned` (detail `{ action, assigneeId, assigneeName }`); turned done is `action_done`. Anything dated before
 the item was made, or more than `EVENT_RETENTION_MS` ago, is not news. `retractedComments`: a thread with fewer comments drops its `commented` events past
 the count; a thread gone drops them and its `comment_resolved` too; a push at the 500-thread cap is never read as
