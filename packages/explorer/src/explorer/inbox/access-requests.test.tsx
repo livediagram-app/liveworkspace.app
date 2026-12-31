@@ -214,7 +214,7 @@ describe('the row and the pane', () => {
     expect(index.calls.find((c) => c.method === 'grantAccessRequest')!.args[2]).toEqual({
       level: 'edit',
     });
-    expect(live()).toBe('Shared Launch Plan with Ana as Editor');
+    await waitFor(() => expect(live()).toBe('Shared Launch Plan with Ana as Editor'));
   });
 
   it('leaves the row alone when a letter is pressed in the open level menu', async () => {

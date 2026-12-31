@@ -686,7 +686,7 @@ describe('the verbs', () => {
     expect((vi.mocked(actions.reply).mock.calls[0] as unknown[])[1]).toBe('Halve it.');
     await screen.findByText('Halve it.');
     expect(onTelemetry).toHaveBeenCalledWith('Added', 'Reply');
-    expect((field as HTMLTextAreaElement).value).toBe('');
+    await waitFor(() => expect((field as HTMLTextAreaElement).value).toBe(''));
     // The thread is still open: the row stays.
     expect(titles()).toEqual(['Budget']);
   });
