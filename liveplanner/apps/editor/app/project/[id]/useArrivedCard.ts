@@ -36,7 +36,7 @@ export function useArrivedCard({
   openItemId: string | null;
   arrivingRef: MutableRefObject<string | null>;
   items: ReadonlyMap<string, Item>;
-  // The cards are the ones a load read, not the warm open's.
+  // The cards shown are the ones a load read (PlanItems `isRead`), not the warm open's.
   loaded: boolean;
   failed: boolean;
   // The share link opens one tab of the plan.

@@ -276,7 +276,7 @@ export function useEditorPlan(
     openItemId: plan.openItemId,
     arrivingRef: arrivingCardRef,
     items: planItems.items,
-    loaded: hydrated && planItems.status === 'ready' && planItems.store !== warmPlan?.cards,
+    loaded: hydrated && planItems.isRead,
     failed: planItems.status === 'error',
     tabScoped: sessionTabScope !== null,
     closeItem: plan.closeItem,

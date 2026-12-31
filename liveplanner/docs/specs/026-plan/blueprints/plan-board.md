@@ -589,8 +589,8 @@ itemId })` is `<origin>/project/<id>[?s=<code>]` plus `cardHash`, keeping only t
   - `useCollabDeepLink` waits for `target.at`'s tab only while `canShowTab(tabId)` (a tab of the plan, in the share's
     scope); a link with a card and no such tab, or whose tab failed to load, opens the card alone.
   - `useArrivedCard` (`app/project/[id]/useArrivedCard.ts`), a layout effect composed before `useCardAddress`: follows
-    the card `arrivingCardRef` named while it is the open one. Once the items are `loaded` (ready, and not the warm
-    open's kept store) and the card is missing or in the Trash, or the items `failed`, it clears the ref, closes the
+    the card `arrivingCardRef` named while it is the open one. Once the items are `loaded` (`PlanItems.isRead`: a
+    load's cards are drawn, not the warm open's, nor a big plan's before its transition) and the card is missing or in the Trash, or the items `failed`, it clears the ref, closes the
     card and says `arrivedCardMessage(...)` with `toast.info`.
   - `useFocusedThreadTab` (`components/plan/threads/useFocusedThreadTab.ts`): the panel shows the tab holding the field
     (`threadFieldOn`) of the thread `cardThreads.focused` names, once the threads are read. `CardThreads` lets the
