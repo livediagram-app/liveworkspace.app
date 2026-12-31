@@ -106,7 +106,9 @@ const today = () => new Date().toISOString().slice(0, 10);
 describe('POST /api/text-actions', () => {
   it('sends the words as markup and answers the new words with their marks and links, counted once', async () => {
     replies = ['Our <b>revenue</b> rose; read <a1>the report</a1>.'];
-    const res = await call({ teamId: 'team_1' });
+    // In team_1 by the index's grant; the team the page names never picks the key.
+    granted.grant = { ...granted.grant, team: 'team_1' };
+    const res = await call({ teamId: 'team_9' });
     expect(res.status).toBe(200);
     expect(await res.json<TextActionResponse>()).toEqual({
       provider: 'built-in',

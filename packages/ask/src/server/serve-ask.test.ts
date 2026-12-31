@@ -215,7 +215,7 @@ describe('POST /api/ask on built-in AI', () => {
       provider: 'built-in',
       model: expect.any(String),
     });
-    expect(aiKey).toHaveBeenCalledWith(null);
+    expect(aiKey).toHaveBeenCalledWith({ itemId: null, teamId: null });
     // Pro off: the day's 30.
     expect(spend).toHaveBeenCalledWith('acc_1', Date.UTC(2026, 10, 23), 30);
     // The model was told about a canvas, and sent the fenced passages.
@@ -232,20 +232,20 @@ describe('POST /api/ask on built-in AI', () => {
   it('is what answers when the person chose it, whatever key applies or accounts says', async () => {
     for (const answer of [
       { status: 'unavailable' },
-      { status: 'unreadable', source: 'account' },
-      { status: 'key', source: 'account', provider: 'anthropic', model: 'm', key: 'k' },
+      { status: 'unreadable', source: 'team' },
+      { status: 'key', source: 'team', provider: 'anthropic', model: 'm', key: 'k' },
     ] as KeyAnswer[]) {
       const aiKey = vi.fn(async (): Promise<KeyAnswer> => answer);
       const res = await serveAsk(
         doorOf({
           aiKey,
-          request: post({ question: 'Q?', passages, ai: 'built-in', teamId: 'team_1' }),
+          request: post({ question: 'Q?', passages, ai: 'built-in', itemId: 'item_1' }),
         }),
       );
       expect(res.status).toBe(200);
       expect((await eventsOf(res)).at(-1)).toMatchObject({ type: 'done', provider: 'built-in' });
       // Asked only so No AI can refuse.
-      expect(aiKey).toHaveBeenCalledWith('team_1');
+      expect(aiKey).toHaveBeenCalledWith({ itemId: 'item_1', teamId: null });
     }
   });
 
@@ -412,7 +412,7 @@ describe('POST /api/ask on built-in AI', () => {
         through: fetch,
         aiKey: async () => ({
           status: 'key',
-          source: 'account',
+          source: 'team',
           provider: 'anthropic',
           model: 'claude-fable-5-2',
           key: KEY,
@@ -455,7 +455,7 @@ describe('POST /api/ask, whatever else goes wrong', () => {
 });
 
 describe('POST /api/ask on a key', () => {
-  const keyed = (source: 'team' | 'account' = 'account'): KeyAnswer => ({
+  const keyed = (source: 'item' | 'team' = 'team'): KeyAnswer => ({
     status: 'key',
     source,
     provider: 'anthropic',
@@ -463,7 +463,7 @@ describe('POST /api/ask on a key', () => {
     key: KEY,
   });
 
-  it("answers on the person's key through the provider's own address, spending no allowance", async () => {
+  it("answers on the space's key through the provider's own address, spending no allowance", async () => {
     const { fetch, sent } = fakeFetch(() =>
       // The form's own tag arrives first, alone: nothing to show yet.
       streamResponse(answerEvents(['<ans', 'wer>It waits', ' [1].</answer>'])),
@@ -477,7 +477,13 @@ describe('POST /api/ask on a key', () => {
         spend,
         through: fetch,
         builtIn: null,
-        request: post({ question: 'What then?', passages, turns, teamId: 'team_1' }),
+        request: post({
+          question: 'What then?',
+          passages,
+          turns,
+          itemId: 'item_1',
+          teamId: 'team_1',
+        }),
         now: undefined,
       }),
     );
@@ -489,7 +495,7 @@ describe('POST /api/ask on a key', () => {
       provider: 'anthropic',
       model: 'claude-fable-5-2',
     });
-    expect(aiKey).toHaveBeenCalledWith('team_1');
+    expect(aiKey).toHaveBeenCalledWith({ itemId: 'item_1', teamId: 'team_1' });
     expect(spend).not.toHaveBeenCalled();
     expect(sent).toHaveLength(1);
     expect(new URL(sent[0]!.url).host).toBe('api.anthropic.com');
@@ -511,7 +517,11 @@ describe('POST /api/ask on a key', () => {
     );
     await serveAsk(doorOf({ aiKey, request: post({ question: 'Q?', passages, teamId: 7 }) }));
     await serveAsk(doorOf({ aiKey, request: post({ question: 'Q?', passages, teamId: '' }) }));
-    expect(aiKey.mock.calls).toEqual([[null], [null], [null]]);
+    expect(aiKey.mock.calls).toEqual([
+      [{ itemId: null, teamId: null }],
+      [{ itemId: null, teamId: null }],
+      [{ itemId: null, teamId: null }],
+    ]);
   });
 
   it('says a key the provider refused, with whose it is, and never falls back to built-in AI', async () => {
@@ -526,7 +536,7 @@ describe('POST /api/ask on a key', () => {
         kind: 'ai_key_failed',
         provider: 'anthropic',
         message: 'Claude did not accept the API key. Replace it in Settings.',
-        aiKey: { source: 'account', provider: 'anthropic', kind: 'bad-key' },
+        aiKey: { source: 'team', provider: 'anthropic', kind: 'bad-key' },
       },
     ]);
     expect(builtIn.run).not.toHaveBeenCalled();
@@ -558,14 +568,14 @@ describe('POST /api/ask on a key', () => {
     expect(await unreadable.json()).toEqual({
       error: 'ai_key_failed',
       message:
-        "Your team's AI key could not be read. An admin can replace it in Settings, under AI.",
+        "This space's AI key could not be read. One of its admins can replace it in Settings, under AI.",
       aiKey: { source: 'team', provider: null, kind: 'unreadable' },
     });
     const down = await serveAsk(doorOf({ spend, aiKey: async () => ({ status: 'unavailable' }) }));
     expect(down.status).toBe(503);
     expect(await down.json()).toEqual({
       error: 'ask_unavailable',
-      message: "Your AI key settings couldn't be reached just now. Try again in a moment.",
+      message: "This space's AI settings couldn't be reached just now. Try again in a moment.",
     });
     expect(spend).not.toHaveBeenCalled();
   });

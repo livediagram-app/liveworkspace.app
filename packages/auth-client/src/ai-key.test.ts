@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AI_KEY_TIMEOUT_MS, aiKeyFor, aiOffFor, personAiKey, teamAiOffFor } from './ai-key';
+import { UNCONFIRMED_SPACE } from './ai-space';
 import type { ClientCredentials } from './oauth';
 
 const KEY = 'sk-ant-api03-planted-secret-key-4f2a';
@@ -31,7 +32,7 @@ describe("asking accounts for the person's AI key", () => {
       Response.json({ source: 'team', provider: 'openai', model: 'gpt-6-luna', key: KEY }),
     );
     expect(
-      await aiKeyFor(creds, { accessToken: 'jwt-ada', teamId: 'team_1', want: 'key' }),
+      await aiKeyFor(creds, { accessToken: 'jwt-ada', spaceId: 'team_1', want: 'key' }),
     ).toEqual({
       status: 'key',
       source: 'team',
@@ -51,11 +52,13 @@ describe("asking accounts for the person's AI key", () => {
     });
 
     const which = credentials(() =>
-      Response.json({ source: 'account', provider: 'anthropic', model: 'claude-fable-5-2' }),
+      Response.json({ source: 'team', provider: 'anthropic', model: 'claude-fable-5-2' }),
     );
-    expect(await aiKeyFor(which.creds, { accessToken: 'jwt-ada', want: 'which' })).toEqual({
+    expect(
+      await aiKeyFor(which.creds, { accessToken: 'jwt-ada', spaceId: null, want: 'which' }),
+    ).toEqual({
       status: 'key',
-      source: 'account',
+      source: 'team',
       provider: 'anthropic',
       model: 'claude-fable-5-2',
     });
@@ -72,7 +75,7 @@ describe("asking accounts for the person's AI key", () => {
       [() => Response.json({ error: 'ai_off' }, { status: 403 }), 'off'],
       [() => Response.json({ error: 'forbidden' }, { status: 403 }), 'unavailable'],
       [
-        () => Response.json({ error: 'ai_key_unreadable', source: 'account' }, { status: 409 }),
+        () => Response.json({ error: 'ai_key_unreadable', source: 'team' }, { status: 409 }),
         'unreadable',
       ],
       [
@@ -97,21 +100,41 @@ describe("asking accounts for the person's AI key", () => {
     ];
     for (const [respond, status] of cases) {
       const { creds } = credentials(respond);
-      expect(await aiKeyFor(creds, { accessToken: 'jwt-ada', want: 'key' })).toMatchObject({
+      expect(
+        await aiKeyFor(creds, { accessToken: 'jwt-ada', spaceId: 'team_1', want: 'key' }),
+      ).toMatchObject({
         status,
       });
     }
+  });
+
+  // An accounts Worker from before keys belonged to spaces names the person's own key, whatever space it was asked about.
+  it('never uses or complains of a person’s own key an older accounts names: built-in AI answers', async () => {
+    const older = [
+      () => Response.json({ source: 'account', provider: 'anthropic', model: 'm', key: KEY }),
+      () => Response.json({ error: 'ai_key_unreadable', source: 'account' }, { status: 409 }),
+    ];
+    for (const respond of older)
+      for (const want of ['key', 'which'] as const) {
+        const { creds } = credentials(respond);
+        expect(
+          await aiKeyFor(creds, { accessToken: 'jwt-ada', spaceId: 'my_user_ada', want }),
+        ).toEqual({ status: 'none' });
+      }
   });
 
   it('never leaves the binding, and needs a token', async () => {
     const global = vi.spyOn(globalThis, 'fetch');
     const { creds, sent } = credentials(() => Response.json({ source: null }));
     expect(
-      await aiKeyFor({ ...creds, accounts: undefined }, { accessToken: 'jwt-ada', want: 'key' }),
+      await aiKeyFor(
+        { ...creds, accounts: undefined },
+        { accessToken: 'jwt-ada', spaceId: 'team_1', want: 'key' },
+      ),
     ).toEqual({
       status: 'unavailable',
     });
-    expect(await aiKeyFor(creds, { accessToken: '', want: 'key' })).toEqual({
+    expect(await aiKeyFor(creds, { accessToken: '', spaceId: 'team_1', want: 'key' })).toEqual({
       status: 'unavailable',
     });
     expect(sent).toEqual([]);
@@ -127,7 +150,7 @@ describe("asking accounts for the person's AI key", () => {
           init.signal!.addEventListener('abort', () => reject(init.signal!.reason));
         }),
     );
-    const pending = aiKeyFor(creds, { accessToken: 'jwt-ada', want: 'key' });
+    const pending = aiKeyFor(creds, { accessToken: 'jwt-ada', spaceId: 'team_1', want: 'key' });
     await vi.advanceTimersByTimeAsync(AI_KEY_TIMEOUT_MS);
     expect(await pending).toEqual({ status: 'unavailable' });
   });
@@ -135,7 +158,7 @@ describe("asking accounts for the person's AI key", () => {
 
 describe('asking for the key of the person a request is from', () => {
   const answer = { status: 'none' } as const;
-  it('asks for a signed-in person in person, with their bearer and the item’s team', async () => {
+  it('asks for a signed-in person in person, with their bearer and the item’s space', async () => {
     const door = vi.fn(async () => answer);
     const { creds } = credentials(() => Response.json({ source: null }));
     expect(
@@ -143,15 +166,27 @@ describe('asking for the key of the person a request is from', () => {
     ).toBe(answer);
     expect(door).toHaveBeenCalledWith(creds, {
       accessToken: 'jwt-ada',
-      teamId: 'team_1',
+      spaceId: 'team_1',
       want: 'key',
     });
-    await personAiKey(creds, { accountUserId: 'user_ada', bearer: 'jwt-ada' }, undefined, door);
+    await personAiKey(creds, { accountUserId: 'user_ada', bearer: 'jwt-ada' }, null, door);
     expect(door).toHaveBeenLastCalledWith(creds, {
       accessToken: 'jwt-ada',
-      teamId: null,
+      spaceId: null,
       want: 'key',
     });
+  });
+
+  it('refuses a person where the page names a team and the index confirms no item, asking nothing', async () => {
+    const door = vi.fn(async () => answer);
+    const { creds } = credentials(() => Response.json({ source: null }));
+    const person = { accountUserId: 'user_ada', bearer: 'jwt-ada' };
+    expect(await personAiKey(creds, person, UNCONFIRMED_SPACE, door)).toEqual({
+      status: 'unavailable',
+    });
+    expect(door).not.toHaveBeenCalled();
+    // Self-hosted: no accounts, no spaces, built-in AI.
+    expect(await personAiKey(null, person, UNCONFIRMED_SPACE, door)).toBeNull();
   });
 
   it('asks nothing for a guest, or with no accounts to ask', async () => {

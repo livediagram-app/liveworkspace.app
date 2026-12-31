@@ -14,11 +14,11 @@ describe('aiRefusalOf', () => {
       res(502, {
         error: 'ai_key_failed',
         message: 'Key.',
-        aiKey: { source: 'account', provider: 'anthropic', kind: 'bad-key' },
+        aiKey: { source: 'team', provider: 'anthropic', kind: 'bad-key' },
       }),
       CODES,
     );
-    expect(key!.aiKey).toEqual({ source: 'account', provider: 'anthropic', kind: 'bad-key' });
+    expect(key!.aiKey).toEqual({ source: 'team', provider: 'anthropic', kind: 'bad-key' });
   });
 
   it('reads anything else as null, and leaves the response readable', async () => {

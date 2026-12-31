@@ -14,6 +14,7 @@ import {
   type AiDraftSharedCode,
 } from '@liveworkspace/ask/server';
 import { personAiKey } from '@liveworkspace/auth-client/ai-key';
+import { aiSpaceOf } from '@liveworkspace/auth-client/ai-space';
 import { AI_CREDIT_COSTS } from '@liveworkspace/subscription';
 import {
   aiTextLength,
@@ -93,7 +94,7 @@ export async function handleTextActions(ctx: RouteContext): Promise<Response> {
     request: ctx.request,
     accountId,
     itemId: request.documentId,
-    aiKey: (teamId: string | null) => personAiKey(accountCredentials(env), ctx, teamId),
+    aiKey: () => personAiKey(accountCredentials(env), ctx, aiSpaceOf(grant)),
     builtIn: env.AI ?? null,
     spend: (who: string, now: number, cap: number) => spendAsk(env.DOCUMENT_ROOM, who, now, cap),
     // Null with Pro off: no grant is read and the subscription service is never asked.
@@ -107,7 +108,6 @@ export async function handleTextActions(ctx: RouteContext): Promise<Response> {
   };
   const ai = await openAiDraft(door, {
     accountId,
-    teamId: request.teamId ?? null,
     builtInChosen: request.ai === 'built-in',
     codes: CODES,
     words: TEXT_ACTION_WORDS,

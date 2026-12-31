@@ -2,6 +2,7 @@ import { type Mock, afterEach, beforeEach, describe, expect, it, vi } from 'vite
 import { ASK_BUILT_IN_PER_PERSON_PER_DAY, type AskEvent } from '@liveworkspace/ask';
 import { askCountName, spendAskIn } from '@liveworkspace/ask/server';
 import { fakeSubscription } from '@liveworkspace/subscription/testing';
+import { UNCONFIRMED_SPACE } from '@liveworkspace/auth-client/ai-space';
 import type { ItemNoun, RouteBindings, Bound, TestEnv } from './bindings';
 
 export function describeAskRoute(
@@ -40,6 +41,9 @@ export function describeAskRoute(
   beforeEach(() => {
     keyFor.mockReset();
     keyFor.mockResolvedValue(null);
+    granted.level = 'edit';
+    granted.team = 'team_1';
+    granted.asked = [];
     vi.spyOn(console, 'info').mockImplementation(() => {});
     stores = new Map();
     asked = [];
@@ -77,7 +81,7 @@ export function describeAskRoute(
             ? { owner: 'guest_1' }
             : {}),
         ...(method === 'POST'
-          ? { body: { question: 'What happens?', passages, teamId: 'team_1' } }
+          ? { body: { question: 'What happens?', passages, itemId: 'item_1', teamId: 'team_9' } }
           : {}),
         env,
       }),
@@ -99,7 +103,8 @@ export function describeAskRoute(
         sources: [{ id: 't1:a', number: 1 }],
       });
       expect(asked[0]!.messages[0]!.content).toContain(`questions about one ${itemWord}`);
-      // Asked of accounts for the item's team; counted in the account's own instance, and nowhere else.
+      // Asked of accounts for the space the item's grant names, never the team the page sent; counted in the account's own instance, and nowhere else.
+      expect(granted.asked).toEqual(['item_1']);
       expect(keyFor.mock.calls[0]![2]).toBe('team_1');
       expect([...stores.keys()]).toEqual([askCountName('user_a')]);
       expect(stores.get(askCountName('user_a'))!.get('ask-ai')).toMatchObject({ count: 1 });
@@ -130,6 +135,46 @@ export function describeAskRoute(
     });
   });
 
+  // ai-keys.md "Which space: the item's, never the caller's".
+  describe('the space whose key answers', () => {
+    const spaceAsked = async (body: Record<string, unknown>) => {
+      keyFor.mockClear();
+      const res = await handleAsk(
+        makeTestRouteContext('POST', '/api/ask', {
+          owner: 'user_a',
+          accountUserId: 'user_a',
+          body: { question: 'What happens?', passages, ...body },
+          env,
+        }),
+      );
+      expect(res.status).toBe(200);
+      await res.text();
+      return keyFor.mock.calls[0]![2];
+    };
+
+    it("is another person's My Work for an item of theirs opened by a link, never the caller's own", async () => {
+      granted.team = null;
+      expect(await spaceAsked({ itemId: 'item_1' })).toBe('my_user_owner');
+    });
+
+    it('follows an item moved to another space', async () => {
+      expect(await spaceAsked({ itemId: 'item_1', teamId: 'team_1' })).toBe('team_1');
+      granted.team = 'team_2';
+      expect(await spaceAsked({ itemId: 'item_1', teamId: 'team_1' })).toBe('team_2');
+    });
+
+    it('is none with no item, or one kept in the browser alone', async () => {
+      expect(await spaceAsked({})).toBeNull();
+      granted.level = null;
+      expect(await spaceAsked({ itemId: 'item_1' })).toBeNull();
+    });
+
+    it('is unconfirmed when the page names a team and no grant confirms the item', async () => {
+      granted.level = null;
+      expect(await spaceAsked({ itemId: 'item_1', teamId: 'team_1' })).toBe(UNCONFIRMED_SPACE);
+    });
+  });
+
   describe('POST /api/ask on AI credits (020-ask "AI credits")', () => {
     const askAbout = (extra: Partial<TestEnv> = {}) =>
       handleAsk(
@@ -147,12 +192,12 @@ export function describeAskRoute(
       granted.asked = [];
     });
 
-    it('with Pro off, reads no grant and asks no subscription service', async () => {
+    it('with Pro off, reads the grant once, for the key, and asks no subscription service', async () => {
       const service = fakeSubscription();
       const res = await askAbout({ SUBSCRIPTION: service.fetcher, SUBSCRIPTION_KEY: 'app-key' });
       expect(res.status).toBe(200);
       expect(service.calls).toEqual([]);
-      expect(granted.asked).toEqual([]);
+      expect(granted.asked).toEqual(['item_1']);
     });
 
     it("with Pro on, lends an Editor and a Participant the owner's credit, a Viewer nothing", async () => {
@@ -169,7 +214,8 @@ export function describeAskRoute(
         expect(res.status).toBe(200);
         await res.text();
       }
-      expect(granted.asked).toEqual(['item_1', 'item_1', 'item_1']);
+      // Once for the key and once for who pays, each time.
+      expect(granted.asked).toEqual(Array(6).fill('item_1'));
       expect(service.to('spend').map((spend) => [spend.owner, spend.meter, spend.amount])).toEqual([
         ['p:user_owner', 'aiCredits', 1],
         ['p:user_owner', 'aiCredits', 1],

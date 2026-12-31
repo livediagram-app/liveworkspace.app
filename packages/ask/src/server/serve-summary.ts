@@ -16,7 +16,6 @@ import {
   type KnowledgeSendSelection,
 } from '@liveworkspace/index-client';
 import { AI_CREDIT_COSTS } from '@liveworkspace/subscription';
-import { ASK_MAX_ID_CHARS } from '../limits';
 import {
   openAiDraft,
   type AiDraftCodes,
@@ -195,15 +194,10 @@ export async function serveSelectionSummary(door: SummaryDoor): Promise<Response
   if (!hasWords(selection)) return refuse(422, 'summary_invalid', SUMMARY_WORDS.nothing);
   const focus =
     typeof body.focus === 'string' ? body.focus.trim().slice(0, KNOWLEDGE_SEND_FOCUS_MAX) : '';
-  const teamId =
-    typeof body.teamId === 'string' && body.teamId !== '' && body.teamId.length <= ASK_MAX_ID_CHARS
-      ? body.teamId
-      : null;
   const clock = door.now ?? Date.now;
 
   const ai = await openAiDraft(door, {
     accountId,
-    teamId,
     builtInChosen: body.ai === 'built-in',
     codes: SUMMARY_CODES,
     words: SUMMARY_WORDS,

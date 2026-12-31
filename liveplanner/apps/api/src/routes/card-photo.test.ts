@@ -100,13 +100,13 @@ const CHAIR = {
     fields: { 'Asset Tag': 'LW-0482', Damaged: true, Assignee: 'Sam' },
   },
 };
-const BODY = { projectId: 'p1', typeId: 'fix', column: 'To Do', image: IMAGE, teamId: 'team_1' };
+const BODY = { projectId: 'p1', typeId: 'fix', column: 'To Do', image: IMAGE, teamId: 'team_9' };
 const grantOf = (level: 'edit' | 'participate' | 'view', trashed = false): PlanGrant => ({
   item: 'p1',
   level,
   tab: null,
   sub: 'user_a',
-  team: null,
+  team: 'team_1',
   exp: 9_999_999_999,
   shareCode: null,
   token: 'signed',
@@ -203,6 +203,8 @@ describe('who may read a photo', () => {
     });
     expect(calls).toEqual([]);
     expect((await read(BODY, { grant: grantOf('participate') })).status).toBe(200);
+    // The key asked for is the plan's space's, by the grant, never the team the page named.
+    expect(keyFor.mock.calls.at(-1)![2]).toBe('team_1');
   });
 
   it('answers only POST /api/card-photo', async () => {
@@ -395,7 +397,7 @@ describe('Ask’s count and credit', () => {
   it('reads on a key, counting nothing, the picture reaching the provider as a picture', async () => {
     keyFor.mockResolvedValue({
       status: 'key',
-      source: 'account',
+      source: 'team',
       provider: 'anthropic',
       model: 'claude-sonnet-5-5',
       key: 'sk-ant-api03-planted-secret-key-1825',

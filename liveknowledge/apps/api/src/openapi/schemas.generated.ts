@@ -6971,7 +6971,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "usesProvider": {
         "$ref": "#/components/schemas/KnowledgeAiProvider",
-        "description": "The provider of the key that answers (a team's or a person's may differ from `provider`, the knowledgebase's own), for the source line; with `usesModel`."
+        "description": "The provider of the key that answers (its space's may differ from `provider`, the knowledgebase's own), for the source line; with `usesModel`."
       }
     },
     "required": [
@@ -6989,7 +6989,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "enum": [
       "knowledgebase",
       "team",
-      "personal",
       "built-in"
     ],
     "type": "string"

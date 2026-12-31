@@ -12,6 +12,7 @@ import {
   type AiDraftSharedCode,
 } from '@liveworkspace/ask/server';
 import { fenced, type ModelRequest } from '@liveworkspace/ai';
+import { itemSpaceId } from '@liveworkspace/api-schema/my-work';
 import { personAiKey } from '@liveworkspace/auth-client/ai-key';
 import { AI_CREDIT_COSTS } from '@liveworkspace/subscription';
 import {
@@ -139,7 +140,7 @@ export async function catchUpSummary(ctx: PlanRouteContext, projectId: string): 
     request: ctx.request,
     accountId,
     itemId: projectId,
-    aiKey: (teamId: string | null) => personAiKey(accountCredentials(env), ctx, teamId),
+    aiKey: () => personAiKey(accountCredentials(env), ctx, itemSpaceId(caller.doc ?? {})),
     builtIn: env.AI ?? null,
     spend: (who: string, now: number, cap: number) => spendAsk(env.PLAN_ROOM, who, now, cap),
     // Null with Pro off: no grant is read and the subscription service is never asked.
@@ -153,7 +154,6 @@ export async function catchUpSummary(ctx: PlanRouteContext, projectId: string): 
   };
   const ai = await openAiDraft(door, {
     accountId,
-    teamId: request.teamId ?? null,
     builtInChosen: request.ai === 'built-in',
     codes: CODES,
     words: CATCH_UP_WORDS,

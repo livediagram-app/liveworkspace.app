@@ -1,5 +1,5 @@
 // `POST /api/ask` in every app (liveworkspace/docs/specs/020-ask/ask.md "The route"): a question answered from the
-// passages of the open item the editor sent with it, on the person's own key (or their team's) when one applies and
+// passages of the open item the editor sent with it, on the key of the space the item is in when it has one and
 // they did not choose built-in AI, else on built-in AI under its daily allowance. Streamed as server-sent events
 // (`AskEvent`). For a signed-in account only: a guest or a link visitor would spend built-in AI for strangers.
 //
@@ -45,9 +45,10 @@ export type AskDoor = {
   accountId: string | null;
   /** The app's word for its item, in a sentence ("diagram", "plan"). */
   itemWord: string;
-  /** Asks accounts which key applies to the caller in `teamId`'s work, with the key (`personAiKey`). Null: no person
-   *  to ask for (an API token, a server with no accounts), so built-in AI. */
-  aiKey: (teamId: string | null) => Promise<KeyAnswer | null>;
+  /** Asks accounts for the key of the space the item is in, with the key (`personAiKey`). The route works the space out
+   *  from the index's grant on `itemId` (`aiSpaceOf`); `teamId` is only what the page said. Null: no person to ask for
+   *  (an API token, a server with no accounts), so built-in AI. */
+  aiKey: (asked: { itemId: string | null; teamId: string | null }) => Promise<KeyAnswer | null>;
   /** The app's `AI` binding; null where there is none. */
   builtIn: BuiltInAiBinding | null;
   /** Counts one built-in question for the account against `cap` (`spendAsk`): the 30, or with Pro on the ceiling
@@ -72,7 +73,7 @@ export const ASK_WORDS = {
     `This ${itemWord} has no text to answer from yet. Add some and ask again.`,
   nothingToFind: 'Nothing to look through for that. Try other words.',
   notSetUp: ASK_NOT_SET_UP,
-  limit: `You have used today's ${ASK_BUILT_IN_PER_PERSON_PER_DAY} built-in questions. Try again tomorrow, or use your own AI key.`,
+  limit: `You have used today's ${ASK_BUILT_IN_PER_PERSON_PER_DAY} built-in questions. Try again tomorrow, or add an AI key to this space.`,
   countFailed: "The built-in AI couldn't answer just now. Try again in a moment.",
   ceiling: ASK_CREDITS_WORDS.ceiling,
 } as const;
@@ -156,7 +157,7 @@ export async function serveAsk(door: AskDoor): Promise<Response> {
   // On a key: whose it is and whose API, for a failure the person fixes in Settings.
   let keyed: Pick<AiKeyFailure, 'source' | 'provider'> | null = null;
   // Accounts is asked even when built-in AI is picked: No AI refuses either way.
-  const asked = ownKeyOf(await door.aiKey(teamId), door.through);
+  const asked = ownKeyOf(await door.aiKey({ itemId, teamId }), door.through);
   const own = body.ai === 'built-in' ? builtInUnlessOff(asked) : asked;
   if (own.status === 'refused')
     return own.reason === 'unreadable'

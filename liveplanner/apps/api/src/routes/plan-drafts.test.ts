@@ -35,7 +35,7 @@ const onKey = (answer: KeyAnswer, respond: () => Response) => {
 };
 const MINE: KeyAnswer = {
   status: 'key',
-  source: 'account',
+  source: 'team',
   provider: 'anthropic',
   model: 'claude-opus-5-5',
   key: KEY,
@@ -358,7 +358,7 @@ describe('on the person’s own key', () => {
     expect(res.status).toBe(422);
     const body = await res.json<Record<string, unknown>>();
     expect(body['error']).toBe('ai_key_failed');
-    expect(body['aiKey']).toEqual({ source: 'account', provider: 'anthropic', kind: 'bad-key' });
+    expect(body['aiKey']).toEqual({ source: 'team', provider: 'anthropic', kind: 'bad-key' });
     expect(JSON.stringify(body)).not.toContain(KEY);
     expect(calls).toEqual([]);
   });
@@ -368,7 +368,7 @@ describe('on the person’s own key', () => {
     const busy = await draft();
     expect(busy.status).toBe(503);
     expect((await error(busy)).error).toBe('plan_draft_unavailable');
-    keyFor.mockResolvedValue({ status: 'unreadable', source: 'account' });
+    keyFor.mockResolvedValue({ status: 'unreadable', source: 'team' });
     expect((await draft()).status).toBe(422);
     keyFor.mockResolvedValue({ status: 'unavailable' });
     const away = await draft();

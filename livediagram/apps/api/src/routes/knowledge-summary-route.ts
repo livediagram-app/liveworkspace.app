@@ -5,6 +5,7 @@
 // way Ask AI's route does: the key that applies, else built-in AI on Ask's daily count, and with Pro on the credit
 // from whoever pays for this canvas, spent once the model has answered.
 import { askCreditsOf, serveSelectionSummary, spendAsk } from '@liveworkspace/ask/server';
+import { itemSpaceId } from '@liveworkspace/api-schema/my-work';
 import { personAiKey } from '@liveworkspace/auth-client/ai-key';
 import { accountCredentials } from '../auth/accounts';
 import { getDocumentMeta } from '../db';
@@ -37,7 +38,7 @@ export async function handleKnowledgeSummary(ctx: DocumentRouteContext): Promise
     // A signed-in account; a guest or a link visitor would spend built-in AI for strangers.
     accountId: ctx.verifiedUserId,
     itemId: documentId,
-    aiKey: (teamId) => personAiKey(accountCredentials(env), ctx, teamId),
+    aiKey: () => personAiKey(accountCredentials(env), ctx, itemSpaceId(doc)),
     builtIn: env.AI ?? null,
     spend: (accountId, now, cap) => spendAsk(env.DOCUMENT_ROOM, accountId, now, cap),
     // Null with Pro off: no grant is read and the subscription service is never asked.

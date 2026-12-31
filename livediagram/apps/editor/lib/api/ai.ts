@@ -117,17 +117,20 @@ async function readBatch(
   crops: NoteCrop[],
   opts: { signal?: AbortSignal },
 ): Promise<ReadNotesResponse> {
-  // With Pro on the read names its diagram (whose owner pays), itself, how many notes the photo has (what the read
-  // costs), and the pass it was given. With Pro off it is the crops, and the diagram's team, whose key may read them.
+  // The read names its diagram: the space it is in picks the key, and with Pro on its owner pays. With Pro on, itself,
+  // how many notes the photo has (what the read costs) and the pass it was given too.
   const metered = proOn();
   const { documentId, shareCode } = readTarget();
   const run = metered ? readRun() : null;
   const teamId = editorAiTeamId();
-  const asked = teamId ? { crops, teamId } : { crops };
+  const asked = {
+    crops,
+    ...(documentId ? { documentId } : {}),
+    ...(teamId ? { teamId } : {}),
+  };
   const body: ReadNotesRequest = run
     ? {
         ...asked,
-        ...(documentId ? { documentId } : {}),
         read: run.id,
         ...(run.notes > 0 ? { notes: run.notes } : {}),
         ...(run.pass ? { pass: run.pass } : {}),
@@ -137,7 +140,7 @@ async function readBatch(
     method: 'POST',
     headers: await apiHeaders(ownerId, {
       body: true,
-      ...(metered && shareCode ? { share: shareCode } : {}),
+      ...(shareCode ? { share: shareCode } : {}),
     }),
     body: JSON.stringify(body),
     ...(opts.signal ? { signal: opts.signal } : {}),
@@ -148,7 +151,7 @@ async function readBatch(
   return answer;
 }
 
-/** The team's or person's own key failed (`ai_key_failed`): whose key and how, for the review's source line. Never the key. */
+/** The space's key failed (`ai_key_failed`): whose key and how, for the review's source line. Never the key. */
 export class ReadKeyFailed extends Error {
   readonly aiKey: AiKeyFailure;
   constructor(aiKey: AiKeyFailure) {

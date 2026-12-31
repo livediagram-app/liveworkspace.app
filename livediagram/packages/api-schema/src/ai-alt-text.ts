@@ -12,7 +12,8 @@ export const ALT_PICTURE_MAX_BYTES = 512 * 1024;
 /** The most the model may write. */
 export const AI_ALT_TEXT_MAX_TOKENS = 300;
 
-/** What the editor asks: the tab's description, or a picture's, its bytes as a `data:image/jpeg;base64,` URL. */
+/** What the editor asks: the tab's description, or a picture's, its bytes as a `data:image/jpeg;base64,` URL.
+ *  `teamId`, the team the page says it is in, never picks a key: the api reads the space from the canvas's own record. */
 export type AiAltTextRequest =
   | { target: 'tab'; teamId?: string | null; ai?: 'built-in' }
   | { target: 'image'; picture: string; teamId?: string | null; ai?: 'built-in' };

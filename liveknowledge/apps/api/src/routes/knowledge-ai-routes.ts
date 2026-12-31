@@ -29,7 +29,7 @@ export async function handleAiRoutes(route: KnowledgeRoute): Promise<Response> {
     // Which key answers this asker too (search-and-ask.md "Which key answers"): one call to accounts, only when the
     // knowledgebase has no key of its own, and never the key.
     const settings = await readAiSettings(env, editor);
-    return json({ ...settings, ...(await whichAi(env, settings, askerOf(ctx, document.teamId))) });
+    return json({ ...settings, ...(await whichAi(env, settings, askerOf(ctx, document))) });
   }
   // GET and PUT .../ai/sources: what the knowledgebase reads besides its pages (knowledge-sources-route.ts).
   if (segments.length === 5 && segments[4] === 'sources') return handleSourcesRoute(route);
