@@ -74,6 +74,32 @@ async function pair(apps: { host?: string; target?: string } = {}) {
 
 const doorCalls = () => h.appCalls.filter((c) => c.url.endsWith('/connected-tabs'));
 
+describe('a person’s file', () => {
+  it('is never connected into another, by either way, and no pass is made', async () => {
+    const { ada, host, target, grant } = await pair({ target: 'livepeople' });
+    for (const input of [{}, { level: 'view' }, { both: true }]) {
+      const res = await connect(
+        ada.auth,
+        host.id,
+        { targetId: target.id, tabId: 'tab-9', ...input },
+        grant,
+      );
+      expect(res.status).toBe(400);
+      expect(await body(res)).toEqual({ error: 'not_connectable' });
+    }
+    const own = await grantFor(ada.auth, target.id);
+    const back = await connect(
+      ada.auth,
+      target.id,
+      { targetId: host.id, tabId: 'tab-9', both: true },
+      own,
+    );
+    expect(back.status).toBe(400);
+    expect(rows('share_links')).toEqual([]);
+    expect(rows('connections')).toEqual([]);
+  });
+});
+
 describe('making a connection', () => {
   it('makes the pass on the target, the row on the host, and a shared event', async () => {
     const { ada, host, target, grant } = await pair();

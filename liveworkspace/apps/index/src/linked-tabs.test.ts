@@ -68,6 +68,18 @@ async function grantFor(auth: string | null, itemId: string, code?: string) {
 
 const doorCalls = () => h.appCalls.filter((c) => c.url.includes('/connected-tabs'));
 
+describe('a person’s file', () => {
+  it('is given no tab and goes in none, so no other file names them', async () => {
+    const { ada, doc } = await world();
+    const priya = await makeItem(ada.auth, { app: 'livepeople', title: 'Priya Nair' });
+    const stands = await read(ada.auth, doc.id, priya.id);
+    expect(await body<LinkedTabsRead>(stands)).toEqual({ source: 'cannot', target: 'cannot' });
+    await link(ada.auth, doc.id, priya.id);
+    expect(rows('connections')).toEqual([]);
+    expect(doorCalls()).toEqual([]);
+  });
+});
+
 describe('reading how two files stand', () => {
   it('answers each side for its owner, then connected once linked', async () => {
     const { ada, doc, plan } = await world();

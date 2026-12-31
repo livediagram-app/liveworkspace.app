@@ -7,6 +7,7 @@ import {
   CONNECTION_LOCKED,
   connectionDefaultLevel,
   connectionLevels,
+  isConnectable,
   isConnectionId,
   ITEM_GRANT_HEADER,
   itemConnectedTabsPath,
@@ -182,6 +183,9 @@ export async function connectTo(
   const { env } = ctx;
   const hostId = host.id;
   const self: Caller = { person, share: null };
+  // Both ways shares the host too.
+  if (!isConnectable(target.app) || (input.both && !isConnectable(host.app)))
+    return badRequest('not_connectable');
   const level = input.level ?? connectionDefaultLevel(target.app);
   if (!connectionLevels(target.app).includes(level)) return badRequest('level_not_offered');
   // Both ways shares the host too, so the person must manage it.

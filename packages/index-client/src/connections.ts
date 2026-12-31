@@ -68,8 +68,13 @@ export function parseTabConnectionText(text: string | null | undefined): TabConn
 export const tabConnectionText = (connection: TabConnection): string =>
   JSON.stringify({ id: connection.id, app: connection.app, itemId: connection.itemId });
 
+// Whether an app's items may be connected into another file. A person's file (livepeople) never may: its pass would open
+// every private note to whoever opens the host, with no word said first, and its tab would name them.
+export const isConnectable = (app: App): boolean => app !== 'livepeople';
+
 // The roles a connection to one of `app`'s items may grant (the Connect picker's order), and the one it starts at.
-export const connectionLevels = (app: App): readonly Level[] => APP_LINK_LEVELS[app];
+export const connectionLevels = (app: App): readonly Level[] =>
+  isConnectable(app) ? APP_LINK_LEVELS[app] : [];
 export const connectionDefaultLevel = (app: App): Level =>
   linkLevelOffered(app, CONNECTION_DEFAULT_LEVEL)
     ? CONNECTION_DEFAULT_LEVEL
