@@ -154,6 +154,14 @@ describe('closed visits', () => {
     expect((await call('GET', '/api/walkthroughs?d=doc', { owner: null, env })).status).toBe(200);
   });
 
+  it("shows nothing through a website's link, whole or one tab", async () => {
+    await record();
+    resolveDocumentGrant.mockResolvedValue({ ...VIEW, shareCode: 'SITE', site: true });
+    expect((await call('GET', '/api/walkthroughs?d=doc', { owner: null })).status).toBe(404);
+    resolveDocumentGrant.mockResolvedValue({ ...VIEW, tab: 't1', shareCode: 'SITE', site: true });
+    expect((await call('GET', '/api/walkthroughs?d=doc', { owner: null })).status).toBe(404);
+  });
+
   it('never lets an API token record, and answers other verbs as missing', async () => {
     const listed = await call('GET', '/api/walkthroughs?d=doc', { token: { id: 't' } });
     expect(await listed.json()).toMatchObject({ canRecord: false });
