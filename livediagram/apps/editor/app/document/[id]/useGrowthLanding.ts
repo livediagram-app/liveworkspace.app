@@ -76,13 +76,17 @@ export function useGrowthLanding({
   const reveal = (
     el: { id: string; x: number; y: number; width: number; height: number },
     handoff: HandoffActions,
+    // What is scrolled into view, when more than the element: a ghost's growth shows where its next ghosts go too.
+    view: { x: number; y: number; width: number; height: number } = el,
   ) => {
     setEditingId(null);
     setSelectedId(el.id);
     beginMindHandoff(el.id, handoff);
     landing.current = el.id;
     lastGrown.current = el.id;
-    scrollIntoView(el.x, el.y, el.width, el.height, { sideMargin: GROWTH_REVEAL_SIDE_MARGIN });
+    scrollIntoView(view.x, view.y, view.width, view.height, {
+      sideMargin: GROWTH_REVEAL_SIDE_MARGIN,
+    });
   };
 
   // Escape on the element a growth just made, still selected and never labelled: the Tab one time
