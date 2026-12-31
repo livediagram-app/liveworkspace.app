@@ -1,6 +1,6 @@
 'use client';
 
-import { leaveArchivedElsewhere } from '@liveworkspace/workbench/lib/archived';
+import { useOpenFilePutAway } from '@liveworkspace/workbench/hooks/persistence/useOpenFilePutAway';
 import { usePeerEditReveals } from '@liveworkspace/workbench/hooks/collab/usePeerEditReveals';
 import { elementBounds } from '@livehuddle/document';
 import { isPeerDragging } from '@/hooks/collab/peer-drag-previews';
@@ -54,6 +54,7 @@ export function useEditorRoom({
   fromPersistence: EditorPersistenceSlice;
 }) {
   const {
+    embedMode,
     countAppliedOp,
     documentId,
     hydrated,
@@ -229,6 +230,13 @@ export function useEditorRoom({
     readBox: readRevealBox,
     isDragging: isPeerDragging,
   });
+  // Archived or deleted elsewhere while open (liveworkspace one-explorer.md "Archived from elsewhere while open"): an
+  // embed stays and says the file isn't available; the full editor leaves for the Explorer, or shows its deleted card.
+  const putAway = useOpenFilePutAway({
+    app: 'livehuddle',
+    embed: embedMode,
+    trashed: documentTrashed.trashed,
+  });
   useRoomConnection({
     preRoomOutbox: realtime.preRoomOutbox,
     onAdderKey: participant.setAdderKey,
@@ -237,15 +245,16 @@ export function useEditorRoom({
     hydrated,
     documentId,
     documentServerStored: realtime.documentServerStored,
-    enabled: realtime.sessionCommunity === null,
+    // A file put away under an embed leaves its room for good.
+    enabled: realtime.sessionCommunity === null && !putAway.unavailable,
+    embed: embedMode,
     // docs/specs/015-api/api.md "A room holds at most 100 connections": said once; editing carries on alone.
     onRoomFull: () => toast.warning(ROOM_FULL_NOTICE),
     // Archived from anywhere (liveworkspace one-explorer.md "Archived from elsewhere while open"): whoever is in its
     // space leaves for the Explorer's archived toast, anyone else for the Explorer saying it was archived.
     onItemArchived: () => {
       if (documentId)
-        leaveArchivedElsewhere(
-          'livehuddle',
+        putAway.archivedElsewhere(
           { id: documentId, title: lastSavedNameRef.current || null },
           realtime.isOwner || (documentTeamId !== null && sessionShareCode === null),
         );
@@ -369,6 +378,8 @@ export function useEditorRoom({
     receiveFocusRef,
     revealChangesetRef,
     view: {
+      // An embed whose file was archived or deleted: the page shows nothing of it.
+      embedUnavailable: putAway.unavailable,
       // The outlines relayed changesets draw (useChangesetFeed), for the canvas overlay.
       changesetReveals: changesetFeed.reveals,
       // Brings a reveal's elements into view, for the overlay's off-screen chip.

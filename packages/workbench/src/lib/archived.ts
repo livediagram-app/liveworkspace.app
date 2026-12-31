@@ -118,3 +118,18 @@ export function leaveArchivedElsewhere(
   }
   leave(explorerHref('', `?ended=${ENDED_ARCHIVED}`));
 }
+
+// ---------- Put away while open in an embed ------------------------------------------------------------------------
+// An embed is a file shown inside another page (a share link's frame, a live embed's, the Inbox's card page): its
+// reader never asked for an app, so it stays where it is and says the file isn't available (one-explorer.md "Put away
+// while open in an embed", Work Tracker 2121). hooks/persistence/useOpenFilePutAway.ts holds the answer for an editor.
+
+/** What an open file does once it was archived or deleted elsewhere: an embed shows that it isn't available
+ *  (`unavailable`, NotFound's `dead-link` card); the full editor leaves for the Explorer, or shows its deleted card. */
+export function putAwayAnswer(
+  how: 'archived' | 'trashed',
+  embed: boolean,
+): 'unavailable' | 'explorer' | 'deleted-card' {
+  if (embed) return 'unavailable';
+  return how === 'archived' ? 'explorer' : 'deleted-card';
+}

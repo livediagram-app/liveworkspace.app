@@ -46,4 +46,21 @@ describe('joinRefusedBecauseTrashed', () => {
       joinRefusedBecauseTrashed({ designId: 'd1', selfId: 'me', shareCode: null }),
     ).resolves.toBe(false);
   });
+
+  // one-explorer.md "Put away while open in an embed": its connection was down when the file was archived.
+  it('counts a file an embed can no longer open as gone, and never for the full editor', async () => {
+    apiLoadShared.mockResolvedValue(null);
+    apiLoadDesign.mockRejectedValue(
+      Object.assign(new Error('archived'), { status: 409, code: 'archived' }),
+    );
+    for (const shareCode of ['abc', null]) {
+      const args = { designId: 'd1', selfId: 'me', shareCode };
+      await expect(joinRefusedBecauseTrashed({ ...args, embed: true })).resolves.toBe(true);
+      await expect(joinRefusedBecauseTrashed(args)).resolves.toBe(false);
+    }
+    apiLoadDesign.mockRejectedValue(new Error('network'));
+    await expect(
+      joinRefusedBecauseTrashed({ designId: 'd1', selfId: 'me', shareCode: null, embed: true }),
+    ).resolves.toBe(false);
+  });
 });

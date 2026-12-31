@@ -2,7 +2,7 @@ import { useModeDefaultTool } from '@liveworkspace/workbench/hooks/editor/useMod
 import { usePeerEditReveals } from '@liveworkspace/workbench/hooks/collab/usePeerEditReveals';
 import { elementBounds } from '@livedesign/design';
 import { isPeerDragging } from '@/hooks/collab/peer-drag-previews';
-import { leaveArchivedElsewhere } from '@liveworkspace/workbench/lib/archived';
+import { useOpenFilePutAway } from '@liveworkspace/workbench/hooks/persistence/useOpenFilePutAway';
 import { usePhotoPresence } from '@/hooks/editor/usePhotoPresence';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { Element } from '@livedesign/design';
@@ -250,6 +250,13 @@ export function useEditorCollaboration({
     readBox: readRevealBox,
     isDragging: isPeerDragging,
   });
+  // Archived or deleted elsewhere while open (liveworkspace one-explorer.md "Archived from elsewhere while open"): an
+  // embed stays and says the file isn't available; the full editor leaves for the Explorer, or shows its deleted card.
+  const putAway = useOpenFilePutAway({
+    app: 'livedesign',
+    embed: embedMode,
+    trashed: designTrashed.trashed,
+  });
   useRoomConnection({
     preRoomOutbox: realtime.preRoomOutbox,
     onAdderKey: participant.setAdderKey,
@@ -258,15 +265,16 @@ export function useEditorCollaboration({
     designServerStored: realtime.designServerStored,
     // A workbench session that ended stops the room (blueprint "The workbench page" step 6).
     // A Community visitor never joins the room: no cursors, no presence (docs/specs/025-community/community.md).
-    enabled: realtime.sessionCommunity === null && !workbench?.ended,
+    // A file put away under an embed leaves its room for good.
+    enabled: realtime.sessionCommunity === null && !workbench?.ended && !putAway.unavailable,
+    embed: embedMode,
     onWorkbenchEnded: workbench ? () => workbench.end('revoked') : undefined,
     onRoomFull: () => toast.warning(ROOM_FULL_NOTICE),
     // Archived from anywhere (liveworkspace one-explorer.md "Archived from elsewhere while open"): whoever is in its
     // space leaves for the Explorer's archived toast, anyone else for the Explorer saying it was archived.
     onItemArchived: () => {
       if (designId)
-        leaveArchivedElsewhere(
-          'livedesign',
+        putAway.archivedElsewhere(
           { id: designId, title: lastSavedNameRef.current || null },
           realtime.isOwner || (designTeamId !== null && sessionShareCode === null),
         );
@@ -454,6 +462,8 @@ export function useEditorCollaboration({
   }, [tabs, activeId, setActiveId]);
 
   return {
+    // An embed whose file was archived or deleted: the page shows nothing of it.
+    embedUnavailable: putAway.unavailable,
     revealChangesetRef,
     changesetFeed,
     releaseSelectionLock,

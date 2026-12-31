@@ -14,7 +14,9 @@ import type { WorkbenchLevel } from './store.ts';
 import type { RoomsToClose } from './store-types.ts';
 
 type ItemAccess =
-  { ok: true; level: WorkbenchLevel } | { ok: false; status: 404 | 410 | 503; error: string };
+  | { ok: true; level: WorkbenchLevel }
+  // `archived`: in its space's Archive, which the index says only to someone in that space.
+  | { ok: false; status: 404 | 410 | 503; error: string; archived?: true };
 
 function clientFor(
   env: Env,
@@ -37,7 +39,8 @@ function clientFor(
   });
 }
 
-// The owner's level on the item now. In the Trash: 410 `<noun>_trashed`. Out of reach (or another app's): 404. An
+// The owner's level on the item now. In the Trash: 410 `<noun>_trashed`. Out of reach (or another app's): 404, marked
+// `archived` when that is why. An
 // index that can't answer: 503, never a guess.
 export async function ownerItemAccess(
   env: Env,
@@ -51,7 +54,12 @@ export async function ownerItemAccess(
     return { ok: true, level: grant.level };
   } catch (err) {
     if (err instanceof IndexError && err.status < 500)
-      return { ok: false, status: 404, error: 'not_found' };
+      return {
+        ok: false,
+        status: 404,
+        error: 'not_found',
+        ...(err.code === 'archived' ? { archived: true as const } : {}),
+      };
     console.warn('[workbench] index access failed', { error: String(err) });
     return { ok: false, status: 503, error: 'index_unavailable' };
   }

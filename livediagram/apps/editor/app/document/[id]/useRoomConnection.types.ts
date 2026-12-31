@@ -37,6 +37,9 @@ export type RoomConnectionOptions = {
   // The item was archived from anywhere (liveworkspace one-explorer.md "Archived from elsewhere while open"): the
   // room closed this session with 4010 and the connector stopped. The editor leaves for the Explorer.
   onItemArchived?: () => void;
+  // Shown inside another page (an embed): a refused join whose load finds nothing any more ends it, as its file going
+  // does (liveworkspace one-explorer.md "Put away while open in an embed").
+  embed?: boolean;
   // The document's team (docs/specs/013-workspace/team-shared-documents.md), null for a personal document. A team
   // document is a live room for its members even without a share link,
   // so presence opens for it the same way a shared document does.

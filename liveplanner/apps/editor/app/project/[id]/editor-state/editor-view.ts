@@ -229,6 +229,7 @@ export function buildEditorView(slices: {
     projectNotFound: projectSlice.projectNotFound,
     loadError: projectSlice.loadError,
     projectTrashed: collaborationSlice.projectTrashed,
+    embedUnavailable: planDataSlice.embedUnavailable,
     spawnConnectSelected: styleSlice.spawnConnectSelected,
     duplicateMultiSelected: styleSlice.duplicateMultiSelected,
     duplicateSelected: styleSlice.duplicateSelected,
