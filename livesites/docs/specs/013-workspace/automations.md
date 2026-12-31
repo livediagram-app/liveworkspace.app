@@ -239,11 +239,14 @@ longer its own, and the place then offers a new one, or, where the rule still do
   a day you pick"), Publish on a Schedule ("Every week, when something is new") and Automations ("Every rule on this
   site"). Each of the first two opens a form with an answer already chosen, saying "Everything changed by then goes
   live together, finished or not." Once on, one line in the foot says when it publishes next, with Change, Turn Off
-  and Open Rule. The arrow is not there before a first publish.
+  and Open Rule. A day that has gone leaves the foot, and the next Publish Later sets that rule again rather than adding
+  one. The arrow is there only while the site is live: a rule never makes a first publish, nor puts one back.
 - **Connected content.** "Visitors see an edit within a few minutes. Edits close together make one publish." and "It
-  sends your other waiting changes too."
+  sends your other waiting changes too." The switch is the whole setting, so what it offers besides is **Open Rule**.
+  Changing the section's source takes its rule along, once nothing else on the site shows the old one.
 - **Show Between Dates.** From and Until, each a day and a time; Until may be empty. With From still to come, the
-  section is hidden as the dates are set, and stays faded on the canvas with a tag saying when it shows. Removing the
+  section is hidden as the dates are set (visitors stop seeing one that is live with the next publish, and the window
+  says so), and stays faded on the canvas with a tag saying when it shows. Removing the
   dates deletes the rule and leaves the section as it stands.
 - **States.** Each place says its rule's state with an icon, words and one thing to press, never colour alone:
 
@@ -257,7 +260,8 @@ longer its own, and the place then offers a new one, or, where the rule still do
 | Nothing to publish | "Last Friday was skipped: nothing new to publish."                                                                 | Change, Turn Off            |
 | Month's runs used  | "This month's automation runs are used", "It starts again on 1 February. Publishing by hand still works."          | Upgrade                     |
 
-On a phone every form is a bottom sheet with its buttons in reach of a thumb.
+On a phone every form is a bottom sheet with its buttons in reach of a thumb, and Publish with its arrow has a row of
+its own.
 
 ## Runs and loops
 

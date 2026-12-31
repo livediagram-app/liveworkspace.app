@@ -66,7 +66,7 @@ packages/automations-ui/
     step-panels/            panel-parts.tsx (PanelField, PanelSelect, ChipToggles, IsNotPicker, TodayShift,
                             PanelNote, ChangeRow), ChangeTriggerField.tsx, ChangeActionField.tsx, WaitPanel.tsx,
                             OutgoingPanel.tsx, IncomingWebhookPanel.tsx, ScheduledPanel.tsx (ScheduledFields,
-                            AtField, TimeZoneNote, ScheduledPanel), EmailPanel.tsx, EmailAddressesField.tsx
+                            AtField, TimeZoneNote, ScheduledPanel), OnDatePanel.tsx (DateTimeFields), EmailPanel.tsx, EmailAddressesField.tsx
     test/fake-kit.tsx       tests only: the least an app hands the screen
 ```
 

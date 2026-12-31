@@ -54,6 +54,11 @@ publish, 3 s after the editor's last save lands, and every 30 s while a domain i
 - The window gives its place to the image picker while that is open and comes back after, so one surface at a time
   takes Escape and outside presses.
 
+- The arrow beside the primary button, its two forms and the foot's line about each rule are the shortcuts'
+  ([Automations blueprint](../../013-workspace/blueprints/automations.md#shortcuts)), drawn only while the site is live
+  and only for someone who may keep its rules. The open form is the store's (`form`), so Escape folds it away first
+  (`closePublishForm`) and the panel second.
+
 ## Look
 
 The workbench's sheet and button primitives (`@liveworkspace/ui`), the brand's cyan for the pill and progress, amber

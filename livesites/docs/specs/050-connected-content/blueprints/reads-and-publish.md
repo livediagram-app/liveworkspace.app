@@ -104,6 +104,9 @@ Worker's request, so the bearer is passed into the Durable Object as `X-Publish-
   `attachments` values) and design pages become the build's pictures: a cover or a writing's picture is `/api/images/<id>` with its id added to the publish's `placed` set (the
   read proved the publisher may see it), fetched through the media service and rewritten as every site picture is; a site page's SVG is stored once by its hash
   (`sites/<siteId>/media/<sha>`) and named `connected:design/<itemId>/<pageId>`.
+- A publish a rule makes reads as the rule's author (`reader-env.ts` `authorReaderFor`): the index mints a read-only
+  grant at View for each item, made for that run and never kept. `readOnce` shares one read between the check for
+  anything new and the publish.
 - `BuildInput.connected` carries the content by section id; the build never reads.
 - The live build's manifest records `connected: Record<sectionId, version>`; `publishStatus` counts a source whose
   current version differs as one change. The current versions are read the same way, as the person asking, at most
