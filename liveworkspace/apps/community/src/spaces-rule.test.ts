@@ -133,7 +133,9 @@ describe('a post in a shared space', () => {
     const { id } = (await read('d1', 'user_a')).post!;
     expect((await app(`/posts/${id}?owner=user_b`, 'DELETE')).status).toBe(404);
     expect((await app(`/posts/${id}`, 'DELETE')).status).toBe(400);
-    expect((await app(`/posts/${id}?owner=user_a`, 'DELETE')).status).toBe(204);
+    const removed = await app(`/posts/${id}?owner=user_a`, 'DELETE');
+    // With the post's link, which the app has the index take away in their name.
+    expect([removed.status, await removed.json()]).toEqual([200, { shareCode: 'CODEd1user_a' }]);
     expect(await gallery()).toEqual([]);
   });
 

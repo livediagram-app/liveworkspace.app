@@ -95,7 +95,8 @@ export type CommunityAppClient = {
     personId: string,
     options?: { admin?: boolean },
   ): Promise<Response>;
-  // Remove one of a person's own posts by its id, wherever its document is now (My Shares).
+  // Remove one of a person's own posts by its id, wherever its document is now (My Shares). Answers its link's code
+  // (`CommunityAppRemoved`).
   removeOwnPost(env: CommunityAppEnv, postId: string, personId: string): Promise<Response>;
   // Where documents stand, and the ones gone for good.
   sync(env: CommunityAppEnv, sync: CommunityAppSync): Promise<Response>;

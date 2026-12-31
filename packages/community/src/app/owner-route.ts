@@ -133,16 +133,26 @@ export async function answerCommunityOwner(req: CommunityOwnerRequest): Promise<
   }
   const shared = standing.space !== 'mine';
 
-  const { post: found, spaces: knowsSpaces } = await service.readPost(env, id, callerId);
+  const read = await service.readPost(env, id, callerId);
+  const knowsSpaces = read.spaces;
+  let found = read.post;
   // A service older than the spaces' rule would close a shared space's post on its next sweep, or drop it.
   if (shared && !knowsSpaces) return r.json({ error: 'community_unavailable' }, { status: 503 });
   // A post closed since before the spaces' rule reads as none: it is listed again only by being published again. So does
   // one somebody else made that an older rule left behind on a person's own document.
   const closedBefore = found !== null && !found.spaces && (shared || !found.own);
-  const existing = closedBefore ? null : found;
-  const can = communityRights(standing, existing);
+  let existing = closedBefore ? null : found;
 
   if (method === 'GET') {
+    // Put away and brought back before the service heard: the index took the post's link as the document came back
+    // ("Restoring never republishes"), so it has no post, whatever the listing still says until the next check. One
+    // hidden after reports is final and still shown. The index silent, the post is answered as the service has it.
+    if (existing && existing.state !== 'hidden') {
+      const { shareCode } = existing;
+      const sharing = await index.listShareLinks(id).catch(() => null);
+      if (sharing && !sharing.links.some((l) => l.code === shareCode)) existing = null;
+    }
+    const can = communityRights(standing, existing);
     return r.json({
       post: existing ? ownPost(existing) : null,
       mine: existing?.own ?? false,
@@ -160,10 +170,16 @@ export async function answerCommunityOwner(req: CommunityOwnerRequest): Promise<
   // service refuses all three; this says so first.
   const hidden = found?.state === 'hidden';
 
+  // Every public post is tied to an account, so publishing and removing one need a verified signed-in session (never a
+  // guest id or an API token).
+  const account = req.accountUserId;
+  if (!account || account !== callerId) return reject(r.signInRequired(), 'sign_in_required');
+
   if (method === 'DELETE') {
     if (!existing) return r.notFound();
     if (hidden) return reject(r.conflict('post_hidden'), 'post_hidden');
-    if (!can.remove) return reject(r.json({ error: 'not_yours' }, { status: 403 }), 'not_yours');
+    if (!communityRights(standing, existing).remove)
+      return reject(r.json({ error: 'not_yours' }, { status: 403 }), 'not_yours');
     const res = await service.removePost(env, id, callerId, { admin: !existing.own });
     if (!res.ok && res.status !== 404) return passThrough(res);
     // The row goes only once the index has let the link go, as in every other way a post leaves (./post.ts): the
@@ -185,10 +201,7 @@ export async function answerCommunityOwner(req: CommunityOwnerRequest): Promise<
   }
 
   // PUT: publish, or save an Edit Listing.
-  // Every public post is tied to an account, so publishing needs a verified signed-in session (never a guest id or an
-  // API token).
-  const publisher = req.accountUserId;
-  if (!publisher || publisher !== callerId) return reject(r.signInRequired(), 'sign_in_required');
+  const publisher = account;
   const refusal = communityRefusal(standing);
   if (refusal === 'not_in_space')
     return reject(r.json({ error: refusal }, { status: 403 }), refusal);
@@ -202,6 +215,19 @@ export async function answerCommunityOwner(req: CommunityOwnerRequest): Promise<
   if (sharing.signIn?.requireAccount)
     return reject(r.conflict('share_sign_in_set'), 'share_sign_in_set');
   if (hidden) return reject(r.conflict('post_hidden'), 'post_hidden');
+  const linked = sharing.links.some((l) => l.code === found?.shareCode);
+  // A post whose link went as its document came back from the Trash (GET, above): the service hears it is away, as the
+  // room's next check would tell it, and removes it, so this publish is a new post.
+  if (existing && !linked) {
+    const res = await service.sync(env, {
+      documents: [
+        { document: id, state: 'away', spaces: true, organisation: standing.organisation },
+      ],
+      gone: [],
+    });
+    if (!res.ok) return passThrough(res);
+    found = existing = null;
+  }
   // Another member's post: theirs to edit, and one post per document.
   if (existing && !existing.own)
     return reject(r.conflict('already_published'), 'already_published');
@@ -219,7 +245,7 @@ export async function answerCommunityOwner(req: CommunityOwnerRequest): Promise<
   } as const;
 
   // Their own post, whether listed or closed since before: saved, with its likes and copies, while its link still stands.
-  if (found?.own && (existing || sharing.links.some((l) => l.code === found.shareCode))) {
+  if (found?.own && linked) {
     const res = await service.publishPost(env, id, { ...publish, shareCode: found.shareCode });
     if (!res.ok) return passThrough(res);
     const { post } = (await res.json()) as { post: CommunityAppPost };

@@ -19,6 +19,7 @@ import {
   type CommunityApp,
   type CommunityAppPost,
   type CommunityAppPublish,
+  type CommunityAppRemoved,
   type CommunityAppSync,
   type CommunityAuthor,
   type CommunityMinePost,
@@ -112,7 +113,7 @@ export async function handleApp(
     if (rowState(found) === 'hidden') return conflict('post_hidden');
     await deletePost(env, found.id);
     console.info('[community] removed by its publisher', { app, postId: found.id });
-    return noContent();
+    return json({ shareCode: found.share_code } satisfies CommunityAppRemoved);
   }
 
   if (segments.length === 1 && method === 'POST' && segments[0] === 'sync') {

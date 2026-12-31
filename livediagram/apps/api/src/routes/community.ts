@@ -3,9 +3,12 @@
 
 import { communityAppClient, createCommunityMineRoute } from '@liveworkspace/community/app';
 import { COMMUNITY_APP } from '../community-service';
+import { indexAppClient } from '../index-service';
 import { json, noContent, notFound, signInRequired } from '../responses';
+import type { Env } from '../types';
 
 export const handleCommunity = createCommunityMineRoute({
   service: communityAppClient(COMMUNITY_APP),
+  index: (env: Env) => indexAppClient(env),
   responses: { json, noContent, notFound, signInRequired },
 });

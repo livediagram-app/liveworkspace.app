@@ -76,7 +76,7 @@ vi.mock('../index-service', async (importOriginal) => {
     ...original,
     indexService: { ...original.indexService, requestGrant, verifyGrant },
     indexFor: (env: unknown, caller: GrantCaller) => indexDoors(env, caller),
-    indexAppClient: () => ({ communityStates: spaces.states }),
+    indexAppClient: () => spaces.appClient,
     requestGrant,
   };
 });
@@ -607,6 +607,15 @@ communitySpacesSuite({
       }),
     );
   },
+  removeMine: (who, postId, sent = {}) =>
+    handleCommunity(
+      makeTestRouteContext('DELETE', `/api/community/mine/${postId}${sent.query ?? ''}`, {
+        env,
+        owner: who.id,
+        accountUserId: who.account === false ? null : who.id,
+        headers: sent.headers,
+      }),
+    ),
   check,
   gallery,
   open: async (code) =>

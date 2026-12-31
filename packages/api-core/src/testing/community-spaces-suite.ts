@@ -29,19 +29,64 @@ export function communitySpaces(at: {
   sql: () => DatabaseSync;
   table: string;
   linkColumn: string;
-  away: ReadonlySet<string>;
+  away: Set<string>;
   password: ReadonlySet<string>;
 }) {
   const spaces: Record<string, Space> = {};
   // Accounts out of reach.
   let down = false;
+  // The posts' links the app told the index somebody removed the post of, and who: what the audit log names.
+  const removals: { code: string; by: string }[] = [];
   const itemOf = (id: string) =>
     at.sql().prepare(`SELECT owner_id, team_id FROM ${at.table} WHERE id = ?`).get(id) as
       { owner_id: string; team_id: string | null } | undefined;
+  const statesOf = async (asks: readonly CommunityStateAsk[]): Promise<CommunityStateAnswer[]> =>
+    asks.flatMap((ask): CommunityStateAnswer[] => {
+      const item = itemOf(ask.id);
+      if (!item) return [{ id: ask.id, state: 'gone' }];
+      const linked = at
+        .sql()
+        .prepare(`SELECT 1 FROM test_share_links WHERE code = ? AND ${at.linkColumn} = ?`)
+        .get(ask.code, ask.id);
+      const away = at.away.has(ask.id) || !linked;
+      const locked = at.password.has(ask.id);
+      if (!ask.spaces) {
+        if (away || item.owner_id !== ask.owner) return [{ id: ask.id, state: 'away' }];
+        return [{ id: ask.id, state: item.team_id || locked ? 'closed' : 'public' }];
+      }
+      const space = item.team_id ? spaces[item.team_id] : undefined;
+      if (item.team_id && !away && (down || !space)) return [];
+      return [
+        {
+          id: ask.id,
+          state: away ? 'away' : locked ? 'closed' : 'public',
+          spaces: true,
+          organisation: space?.organisation ?? null,
+          ...(space?.off ? { off: true as const } : {}),
+        },
+      ];
+    });
   return {
     spaces,
+    removals,
     accountsDown: (is: boolean) => (down = is),
+    /** Out of the Trash, as the index restores: a post's link goes in the same batch (community-links.ts). */
+    restore: (id: string, code: string) => {
+      at.away.delete(id);
+      at.sql().prepare('DELETE FROM test_share_links WHERE code = ?').run(code);
+    },
+    /** The index as the app itself reaches it, with its key. */
+    appClient: {
+      communityStates: (asks: readonly CommunityStateAsk[]) => statesOf(asks),
+      communityPostRemoved: async (code: string, by: string) => {
+        if (down) throw new IndexError(503, 'storage_unavailable');
+        removals.push({ code, by });
+        at.sql().prepare('DELETE FROM test_share_links WHERE code = ?').run(code);
+        return true;
+      },
+    },
     reset: () => {
+      removals.length = 0;
       for (const id of Object.keys(spaces)) delete spaces[id];
       down = false;
     },
@@ -65,32 +110,6 @@ export function communitySpaces(at: {
         putAway: at.away.has(id),
       };
     },
-    states: async (asks: readonly CommunityStateAsk[]): Promise<CommunityStateAnswer[]> =>
-      asks.flatMap((ask): CommunityStateAnswer[] => {
-        const item = itemOf(ask.id);
-        if (!item) return [{ id: ask.id, state: 'gone' }];
-        const linked = at
-          .sql()
-          .prepare(`SELECT 1 FROM test_share_links WHERE code = ? AND ${at.linkColumn} = ?`)
-          .get(ask.code, ask.id);
-        const away = at.away.has(ask.id) || !linked;
-        const locked = at.password.has(ask.id);
-        if (!ask.spaces) {
-          if (away || item.owner_id !== ask.owner) return [{ id: ask.id, state: 'away' }];
-          return [{ id: ask.id, state: item.team_id || locked ? 'closed' : 'public' }];
-        }
-        const space = item.team_id ? spaces[item.team_id] : undefined;
-        if (item.team_id && !away && (down || !space)) return [];
-        return [
-          {
-            id: ask.id,
-            state: away ? 'away' : locked ? 'closed' : 'public',
-            spaces: true,
-            organisation: space?.organisation ?? null,
-            ...(space?.off ? { off: true as const } : {}),
-          },
-        ];
-      }),
   };
 }
 
@@ -120,6 +139,12 @@ export type CommunitySpacesApp = {
   input: Record<string, unknown>;
   // The item's Community route, through the app's api.
   ask: (method: 'GET' | 'PUT' | 'DELETE', who: Who, body?: unknown) => Promise<Response>;
+  // My Shares' Remove (`DELETE /api/community/mine/<post>`), through the app's api, with whatever else a browser sends.
+  removeMine: (
+    who: Who,
+    postId: string,
+    sent?: { query?: string; headers?: Record<string, string> },
+  ) => Promise<Response>;
   // The room's own check of where its post stands.
   check: () => Promise<unknown>;
   // What anyone sees: the ids in the app's gallery, and the status of opening a post's link.
@@ -264,6 +289,81 @@ export function communitySpacesSuite(app: CommunitySpacesApp): void {
       expect((await app.ask('DELETE', admin)).status).toBe(204);
       expect(await app.gallery()).toEqual([]);
       expect(await app.open(post.shareCode)).toBe(404);
+    });
+
+    it('refuses an API token’s removal as it refuses its publishing, a member’s own or an admin’s', async () => {
+      const post = await publish(bea);
+      for (const who of [bea, admin])
+        expect(await refusal(await app.ask('DELETE', { ...who, account: false }))).toEqual(
+          await refusal(await app.ask('PUT', { ...who, account: false }, app.input)),
+        );
+      expect((await app.ask('DELETE', { ...bea, account: false })).status).toBe(401);
+      expect((await app.removeMine({ ...bea, account: false }, post.id)).status).toBe(401);
+      expect(await app.gallery()).toEqual([post.id]);
+      expect(await app.open(post.shareCode)).toBe(200);
+      // Signed in, it is theirs as ever.
+      expect((await app.ask('DELETE', bea)).status).toBe(204);
+      // The same for a person's own post in their own My Work.
+      place(null);
+      const own = await publish({ id: owner });
+      expect((await app.ask('DELETE', { id: owner, account: false })).status).toBe(401);
+      expect(await app.gallery()).toEqual([own.id]);
+      expect((await app.ask('DELETE', { id: owner })).status).toBe(204);
+      expect(await app.gallery()).toEqual([]);
+    });
+
+    it('removed from My Shares by somebody who left is removed in their name, whatever their browser says', async () => {
+      const post = await publish(bea);
+      spaces.spaces[TEAM]!.joined = [owner, admin.id];
+      const left = { id: bea.id };
+      const sent = {
+        query: `?by=${admin.id}&owner=${admin.id}`,
+        headers: { 'X-Index-Person': admin.id },
+      };
+      expect((await app.removeMine(admin, post.id)).status).toBe(404);
+      expect(spaces.removals).toEqual([]);
+      expect((await app.removeMine(left, post.id, sent)).status).toBe(204);
+      expect(spaces.removals).toEqual([{ code: post.shareCode, by: bea.id }]);
+      expect(await app.gallery()).toEqual([]);
+      expect(await app.open(post.shareCode)).toBe(404);
+      // The room finds it gone and says nothing more.
+      await app.check();
+      expect(spaces.removals).toHaveLength(1);
+      expect(await read(admin)).toMatchObject({ post: null, can: { publish: true } });
+    });
+
+    it('removed from My Shares goes even when the index can’t be told, and its link after it', async () => {
+      const post = await publish(bea);
+      spaces.accountsDown(true);
+      expect((await app.removeMine(bea, post.id)).status).toBe(204);
+      expect(await app.gallery()).toEqual([]);
+      spaces.accountsDown(false);
+      await app.check();
+      expect(await app.open(post.shareCode)).toBe(404);
+    });
+
+    it('put away and brought back before anything heard: no post, its old link shut, and published again as a new one', async () => {
+      const old = await publish(bea);
+      app.away.add(app.itemId);
+      spaces.restore(app.itemId, old.shareCode);
+      expect(await app.open(old.shareCode)).toBe(404);
+      expect(await read(bea)).toMatchObject({ post: null, can: { publish: true } });
+      const post = await publish(bea);
+      expect(post.id).not.toBe(old.id);
+      expect(post.shareCode).not.toBe(old.shareCode);
+      await app.check();
+      expect(await app.gallery()).toEqual([post.id]);
+      expect(await app.open(post.shareCode)).toBe(200);
+      expect(await app.open(old.shareCode)).toBe(404);
+    });
+
+    it('put away and brought back, the post leaves by the room’s own check', async () => {
+      const old = await publish(bea);
+      app.away.add(app.itemId);
+      spaces.restore(app.itemId, old.shareCode);
+      await app.check();
+      expect(await app.gallery()).toEqual([]);
+      expect(await app.open(old.shareCode)).toBe(404);
     });
 
     it('keeps the post when its publisher leaves the space, or its owner’s account closes', async () => {

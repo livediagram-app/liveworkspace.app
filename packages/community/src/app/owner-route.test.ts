@@ -81,12 +81,14 @@ let db: CommunityPostDb;
 let links: string[];
 let revokeFails: boolean;
 let signIn: boolean;
+let syncFails: boolean;
 let held: Held | null;
 let standing: CommunityStanding | Error;
 let doc: { ownerId: string; teamId: string | null };
 let knowsSpaces: boolean;
 let sent: Record<string, unknown>[];
 let removers: [string, string | null][];
+let synced: unknown[];
 
 const index: CommunityIndex = {
   communityStanding: async () => {
@@ -126,6 +128,12 @@ const service = {
   removePost: async (_env: unknown, _id: string, person: string, o: { admin?: boolean } = {}) => {
     if (held?.publisher !== person && !o.admin) return new Response(null, { status: 404 });
     held = null;
+    return new Response(null, { status: 204 });
+  },
+  sync: async (_env: unknown, sync: unknown) => {
+    synced.push(sync);
+    if (syncFails) return new Response(null, { status: 503 });
+    if (held?.state === 'listed') held = null;
     return new Response(null, { status: 204 });
   },
   publishPost: async (_env: unknown, _id: string, publish: Record<string, string>) => {
@@ -200,6 +208,8 @@ beforeEach(() => {
   knowsSpaces = true;
   sent = [];
   removers = [];
+  synced = [];
+  syncFails = false;
 });
 
 describe('a post and its link', () => {
@@ -242,6 +252,58 @@ describe('a post and its link', () => {
     signIn = true;
     expect(await answer('PUT')).toEqual([409, 'share_sign_in_set']);
     expect(links).toEqual(['OLDCODE1']);
+  });
+});
+
+// Its file went to the Trash and came back before the service heard: the index took the link as it was restored.
+describe('a listed post whose link has gone', () => {
+  beforeEach(async () => {
+    await keep();
+    links = [];
+  });
+  const away = [
+    {
+      documents: [{ document: 'd1', state: 'away', spaces: true, organisation: 'org_1' }],
+      gone: [],
+    },
+  ];
+
+  it('reads as no post, and reading it changes nothing', async () => {
+    expect(await read('user_a')).toMatchObject({ post: null, can: { publish: true } });
+    expect(synced).toEqual([]);
+    expect(held).toEqual(HELD);
+  });
+
+  it('published again, by its publisher or another member, is a new post on a new link', async () => {
+    for (const who of ['user_a', 'user_b']) {
+      inTeam();
+      db = roomDb();
+      await keep();
+      held = HELD;
+      links = [];
+      sent = [];
+      synced = [];
+      expect((await call('PUT', who)).status).toBe(201);
+      expect(synced).toEqual(away);
+      expect(sent[0]).toMatchObject({ shareCode: 'NEWCODE1', create: true, owner: who });
+      expect(await readCommunityPost(db)).toMatchObject({ shareCode: 'NEWCODE1', authorId: who });
+      expect(links).toEqual(['NEWCODE1']);
+    }
+  });
+
+  it('stays as it is while the service can’t be told: nothing is published over it', async () => {
+    syncFails = true;
+    expect(await answer('PUT')).toEqual([502, 'community_unavailable']);
+    expect([links, sent]).toEqual([[], []]);
+  });
+
+  it('is still its publisher’s to remove, and, hidden after reports, still final', async () => {
+    expect((await call('DELETE')).status).toBe(204);
+    expect(await readCommunityPost(db)).toBeNull();
+    held = { ...HELD, state: 'hidden' };
+    expect(await read('user_a')).toMatchObject({ post: { id: 'p1' }, can: { publish: false } });
+    expect(await answer('PUT')).toEqual([409, 'post_hidden']);
+    expect(synced).toEqual([]);
   });
 });
 
@@ -347,6 +409,14 @@ describe('a post another member published', () => {
     expect(held).toBeNull();
     expect(links).toEqual([]);
     expect(removers).toEqual([['user_b', 'team_1']]);
+  });
+
+  it('is not an API token’s to remove, its publisher’s or an admin’s', async () => {
+    expect((await call('DELETE', 'user_a', null)).status).toBe(401);
+    inTeam({ admin: true });
+    expect((await call('DELETE', 'user_b', null)).status).toBe(401);
+    expect(held).toEqual(HELD);
+    expect(links).toEqual(['OLDCODE1']);
   });
 
   it('is its publisher’s to edit and remove', async () => {

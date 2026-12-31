@@ -2,8 +2,9 @@
 // other Community read, and likes and reports, go from the page straight to the service. My Shares needs a signed-in
 // author, and only the app's api can say who that is, so it asks the service for them. Personal, so never cached.
 // `DELETE /api/community/mine/<post>` removes one of them wherever its document is now, so somebody who left the space
-// it is in can still take down what carries their name ("Who may publish, edit and remove"). The document's own check
-// finds the post gone and removes its link.
+// it is in can still take down what carries their name ("Who may publish, edit and remove"). The index then takes the
+// post's link away in their name, which is what its space's audit log says; should it not be told, the document's own
+// check finds the post gone and removes the link, naming nobody.
 
 import { parseCommunityListQuery } from '../query';
 import {
@@ -39,9 +40,16 @@ export async function answerCommunityMine(req: {
   });
 }
 
-// My Shares' Remove: the service removes the person's own post and nobody else's, never one hidden after reports.
+/** The index as the app's server reaches it with its own key (its app client). */
+export type CommunityRemovalIndex = {
+  communityPostRemoved(code: string, by: string): Promise<unknown>;
+};
+
+// My Shares' Remove: the service removes the person's own post and nobody else's, never one hidden after reports. Then
+// the index hears who did: the account this api verified, never anything the request says.
 export async function answerCommunityRemoveMine(req: {
   postId: string;
+  index: CommunityRemovalIndex | null;
   env: CommunityAppEnv;
   service: CommunityAppClient;
   accountUserId: string | null;
@@ -52,6 +60,15 @@ export async function answerCommunityRemoveMine(req: {
   const res = await service.removeOwnPost(env, req.postId, req.accountUserId);
   if (res.ok) {
     console.info('[community] removed from My Shares', { postId: req.postId });
+    // Best effort, the post having gone: a service from before it named the link answers no body.
+    const { shareCode } = ((await res.json().catch(() => null)) ?? {}) as { shareCode?: unknown };
+    if (typeof shareCode === 'string') {
+      try {
+        await req.index?.communityPostRemoved(shareCode, req.accountUserId);
+      } catch (err) {
+        console.warn('[community] removal not named', { error: String(err) });
+      }
+    }
     return r.noContent();
   }
   const body = (await res.json().catch(() => null)) as { error?: string } | null;
@@ -60,22 +77,23 @@ export async function answerCommunityRemoveMine(req: {
 }
 
 /** What `/api/community/<...>` reads of an app's request context. */
-export type CommunityMineContext = {
+export type CommunityMineContext<E extends CommunityAppEnv = CommunityAppEnv> = {
   request: Request;
-  env: CommunityAppEnv;
+  env: E;
   segments: readonly string[];
   accountUserId?: string | null;
 };
 
 /**
- * An app's `/api/community/*` handler, built once at module scope from its service client and answers: switched off
- * (`communityOn`), there is no Community to answer for, and the routes under it are `GET /api/community/mine` and
- * `DELETE /api/community/mine/<post>`.
+ * An app's `/api/community/*` handler, built once at module scope from its service client, its index and its answers:
+ * switched off (`communityOn`), there is no Community to answer for, and the routes under it are
+ * `GET /api/community/mine` and `DELETE /api/community/mine/<post>`.
  */
-export function createCommunityMineRoute(deps: {
+export function createCommunityMineRoute<E extends CommunityAppEnv>(deps: {
   service: CommunityAppClient;
+  index: (env: E) => CommunityRemovalIndex | null;
   responses: Pick<CommunityResponses, 'json' | 'noContent' | 'notFound' | 'signInRequired'>;
-}): (ctx: CommunityMineContext) => Promise<Response> {
+}): (ctx: CommunityMineContext<E>) => Promise<Response> {
   const { service, responses } = deps;
   return async (ctx) => {
     const { request, env, segments } = ctx;
@@ -84,6 +102,7 @@ export function createCommunityMineRoute(deps: {
     if (segments.length === 4 && segments[3] && request.method === 'DELETE') {
       return answerCommunityRemoveMine({
         postId: segments[3],
+        index: deps.index(env),
         env,
         service,
         accountUserId: ctx.accountUserId ?? null,

@@ -2057,7 +2057,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'projects',
     tag: 'Community',
     summary: 'Remove the plan from Community (its publisher, or an admin of its space).',
-    auth: 'guest-or-clerk',
+    auth: 'clerk',
     statuses: [204, 400, 401, 403, 404, 409, 410, 502, 503],
   },
   {

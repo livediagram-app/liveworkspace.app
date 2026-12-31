@@ -45,6 +45,9 @@ export type CommunityAppPost = CommunityOwnPost & { own: boolean; spaces?: boole
 // space.
 export type CommunityAppPostResponse = { post: CommunityAppPost | null; spaces?: true };
 
+/** `DELETE /app/posts/<post>`: the post's link, for the app to have the index take away in the person's name. */
+export type CommunityAppRemoved = { shareCode: string };
+
 // Where a post's document stands in its app (liveworkspace/docs/specs/007-community/community.md "Keeping in step"):
 //   - 'public': it passes the app's public rule, so the post is listed (unless hidden after reports);
 //   - 'closed': it has a share password or a sign-in rule (or is in a team since before the spaces' rule). Not listed,
