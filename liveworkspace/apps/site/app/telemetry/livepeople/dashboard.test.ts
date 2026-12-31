@@ -145,7 +145,7 @@ describe('livepeople’s telemetry dashboard', () => {
 
   it('counts no event in two charts', () => {
     const twice = SENT.flatMap((e) => {
-      const charts = counting(e).filter((m) => !(SETTINGS_CHANGED.members).includes(m));
+      const charts = counting(e).filter((m) => !SETTINGS_CHANGED.members.includes(m));
       return charts.length > 1 ? [`${label(e)}: ${charts.map((m) => m.title).join(' + ')}`] : [];
     });
     expect([...new Set(twice)]).toEqual([]);

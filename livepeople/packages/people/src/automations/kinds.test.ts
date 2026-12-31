@@ -58,6 +58,7 @@ describe('what a rule in a person’s file can do', () => {
     expect(asks({ kind: 'if', conditions: [], then: [email({ person: 'u' })], else: [] })).toBe(
       true,
     );
+    expect(asks({ kind: 'email', subject: 's', body: 'b' })).toBe(true);
     expect(asks(email({ owner: true }))).toBe(false);
     expect(asks({ kind: 'take_snapshot', name: 'x' })).toBe(false);
   });

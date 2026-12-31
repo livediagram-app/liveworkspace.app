@@ -127,7 +127,14 @@ function Work({ app, c }: { app: AppName; c: Record<number, string> }): ReactNod
         {[-9, 0, 9].map((y, i) => (
           <g key={y}>
             <circle cx="-12" cy={y} r="3" fill={c[i === 1 ? 300 : 500]} />
-            <rect x="-5" y={y - 2.5} width={i === 1 ? 15 : 22} height="5" rx="2.5" fill={c[i === 1 ? 200 : 300]} />
+            <rect
+              x="-5"
+              y={y - 2.5}
+              width={i === 1 ? 15 : 22}
+              height="5"
+              rx="2.5"
+              fill={c[i === 1 ? 200 : 300]}
+            />
           </g>
         ))}
       </>

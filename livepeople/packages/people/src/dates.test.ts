@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, addMonths, daysBetween, isDay } from './dates';
+import { addDays, addMonths, dayWithYear, daysBetween, isDay, shortDay } from './dates';
 
 describe('days', () => {
   it('takes a real calendar day and nothing else', () => {
@@ -11,6 +11,11 @@ describe('days', () => {
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
     expect(daysBetween('2026-03-28', '2026-03-30')).toBe(2);
     expect(daysBetween('2026-03-30', '2026-03-28')).toBe(-2);
+  });
+  it('reads the same everywhere, September too', () => {
+    expect(shortDay('2026-09-08')).toBe('8 Sep');
+    expect(dayWithYear('2026-12-17')).toBe('17 Dec 2026');
+    expect(shortDay('2026-13-01')).toBe('1 ');
   });
   it('keeps the day of the month, or takes the last', () => {
     expect(addMonths('2027-01-15', 1)).toBe('2027-02-15');

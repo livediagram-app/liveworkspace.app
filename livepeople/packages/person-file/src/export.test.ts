@@ -83,3 +83,65 @@ describe('a person as a file', () => {
       expect(text).toContain(words);
   });
 });
+
+it('writes what is missing as nothing, and keeps a review without its version', () => {
+  const plain: PersonDTO = {
+    ...p,
+    records: [
+      {
+        ...by,
+        id: 'r5',
+        addedAt: 5,
+        record: {
+          kind: 'catchup',
+          date: '2026-06-10',
+          time: null,
+          minutes: null,
+          draft: true,
+          sentiment: null,
+          headline: '',
+          themes: [],
+          parts: [{ id: 'x', heading: '', text: 'Only words', shared: false }],
+          actions: [{ id: 'a', text: 'Done', due: null, doneOn: '2026-06-11', assignee: null }],
+        },
+      },
+      {
+        ...by,
+        id: 'r6',
+        addedAt: 6,
+        record: {
+          kind: 'performance',
+          date: '2026-05-01',
+          title: 'Late',
+          good: false,
+          text: '',
+          themes: [],
+          catchup: null,
+        },
+      },
+    ],
+    reviews: [
+      {
+        id: 'v1',
+        version: 3,
+        status: 'draft',
+        scale: null,
+        content: {
+          title: 'First Half',
+          start: '2026-01-01',
+          end: '2026-06-30',
+          rating: null,
+          strengths: '',
+          improve: '',
+          goals: '',
+          summary: '',
+          pinned: [],
+        },
+      },
+    ],
+  };
+  expect(timelineText(plain)).toBe(
+    '# Priya Nair\n\n## 10 Jun 2026: Catchup (draft)\n\nOnly words\n\n- [x] Done\n\n## 1 May 2026: Bad Performance\n\nLate\n',
+  );
+  expect(readFile(personFile(plain))?.reviews[0]).toMatchObject({ id: 'v1', status: 'draft' });
+});
