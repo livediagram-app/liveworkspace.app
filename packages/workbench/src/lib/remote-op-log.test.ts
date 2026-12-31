@@ -231,6 +231,15 @@ describe('remote op log costs', () => {
     expect(h.present).toEqual({ mine: 2, peer: 3 });
   });
 
+  it('gives a snapshot the op as it says it is there, and the present the op itself', () => {
+    const op = Object.assign((s: State) => ({ ...s, peer: 1 }), {
+      onSnapshot: (s: State) => ({ ...s, peer: 2 }),
+    });
+    const h = withRemoteOp(deep(3), op);
+    expect(h.present.peer).toBe(1);
+    expect(lazy.undo(h, 10).present.peer).toBe(2);
+  });
+
   it('keeps the ops back to the oldest snapshot only, and none without one', () => {
     const { op } = counting();
     let h: H = { past: [], present: {}, future: [] };
