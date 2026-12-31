@@ -37,17 +37,19 @@ export function communityServiceUrl(
 // the app's key as a bearer token and name the app in this header.
 export const COMMUNITY_APP_HEADER = 'X-Community-App';
 
-// A post as its app sees it (`GET` and `PUT /app/documents/<document>`): the owner's view, with its
-// state, and whether the asking owner is its author. A post made by a document's previous owner (the
-// document left a team library for another member's) is not theirs, and publishing replaces it.
-export type CommunityAppPost = CommunityOwnPost & { own: boolean };
-export type CommunityAppPostResponse = { post: CommunityAppPost | null };
+// A post as its app sees it (`GET` and `PUT /app/documents/<document>`), with its state, whether the person asking
+// published it, and whether the spaces' rule holds for it (`spaces`; community.md "Posts closed before this rule"): false
+// for one closed since before that rule, which stays closed until it is published again.
+export type CommunityAppPost = CommunityOwnPost & { own: boolean; spaces?: boolean };
+// `spaces`: the service knows the spaces' rule. Absent from an older one, which nothing is published to from a shared
+// space.
+export type CommunityAppPostResponse = { post: CommunityAppPost | null; spaces?: true };
 
 // Where a post's document stands in its app (liveworkspace/docs/specs/007-community/community.md "Keeping in step"):
 //   - 'public': it passes the app's public rule, so the post is listed (unless hidden after reports);
-//   - 'closed': it is in a team library or has a share password. Not listed, but still its author's, so
-//     still in their My Shares;
-//   - 'away': it is in the Trash, or now belongs to someone other than the post's author. The post is removed,
+//   - 'closed': it has a share password or a sign-in rule (or is in a team since before the spaces' rule). Not listed,
+//     but still its publisher's, so still in their My Shares;
+//   - 'away': it is in the Trash, Archived or without the post's link. The post is removed,
 //     unless hidden after reports: that one stays, not listed and not in My Shares, so hiding stays final.
 export const COMMUNITY_DOCUMENT_STATES = ['public', 'closed', 'away'] as const;
 export type CommunityDocumentState = (typeof COMMUNITY_DOCUMENT_STATES)[number];
@@ -59,7 +61,7 @@ export function isCommunityDocumentState(value: unknown): value is CommunityDocu
 }
 
 // `PUT /app/documents/<document>`: publish, or save an Edit Listing. The app has already checked that
-// `owner` owns the document and may publish it; `shareCode` is the community link it made for it.
+// `owner`, the person publishing, may (./rights); `shareCode` is the community link it made for it.
 // `author` is how the owner is shown when the post is not anonymous: the service keeps a copy,
 // refreshed on every publish and edit. `create` says the app holds no post of this owner's for the
 // document, so it means a first publish: should one exist after all (two publishes at once), the
@@ -71,13 +73,24 @@ export type CommunityAppPublish = {
   author: CommunityAuthor;
   input: CommunityPostInput;
   create?: boolean;
+  // Decided by the spaces' rule, for a file of this organisation's (null for none).
+  spaces?: true;
+  organisation?: string | null;
 };
 
 // `POST /app/sync`: what changed about the app's posts' documents since it last said: each one's state,
 // and the documents deleted for good, whose posts go with them.
+// `spaces` on a document says its state was decided by the spaces' rule, with its organisation; beside `gone`, that the
+// app knows the rule. Without it an `away` or `gone` never removes a post the rule holds for: it only closes it.
 export type CommunityAppSync = {
-  documents: { document: string; state: CommunityDocumentState }[];
+  documents: {
+    document: string;
+    state: CommunityDocumentState;
+    spaces?: true;
+    organisation?: string | null;
+  }[];
   gone: string[];
+  spaces?: true;
 };
 
 // The most a sync carries: a bigger backlog goes over several.

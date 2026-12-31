@@ -29,6 +29,7 @@ import { purgeRows, drainTombstonesSoon } from '../purge';
 import { clearGoneConnections, settleSoon } from '../connection-trash';
 import { myWorkId, spaceIdOf } from '../my-work';
 import { type ItemRow, type Access, getItemRow, memberAccess } from '../rows';
+import { handleItemCommunity } from '../community-spaces';
 import { eventStatements } from '../events';
 import { itemHistory } from '../history';
 import { recordVisitorCopy, recordVisitorOpen } from '../visitors';
@@ -55,6 +56,9 @@ export async function handleItem(ctx: RouteContext, id: string): Promise<Respons
     if (method === 'DELETE') return deleteItem(ctx, id);
   }
   if (segments.length === 3 && method === 'GET' && sub === 'history') return itemHistory(ctx, id);
+  // Where the item and the caller stand for the Community (community-spaces.ts).
+  if (segments.length === 3 && method === 'GET' && sub === 'community')
+    return handleItemCommunity(ctx, id);
   // What the item offers a rule's step in another app, for its pickers (automation-steps.ts).
   if (segments.length === 3 && method === 'GET' && sub === 'automation-target')
     return readAutomationTarget(ctx.env, id, ctx.caller);

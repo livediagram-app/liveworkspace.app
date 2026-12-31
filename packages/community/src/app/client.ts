@@ -76,18 +76,27 @@ export type CommunityAppClient = {
   readonly app: CommunityApp;
   // One call to the service's app routes. Throws when it cannot be reached; the caller decides what that means.
   call(env: CommunityAppEnv, path: string, init?: CommunityAppCall): Promise<Response>;
-  // The post a document has, as its owner sees it, or null. Throws on any answer but 200.
-  getPost(
+  // The post a document has, as `personId` sees it, or null, and whether the service knows the spaces' rule. Throws on
+  // any answer but 200.
+  readPost(
     env: CommunityAppEnv,
     documentId: string,
-    ownerId: string,
-  ): Promise<CommunityAppPostResponse['post']>;
+    personId: string,
+  ): Promise<CommunityAppPostResponse>;
   publishPost(
     env: CommunityAppEnv,
     documentId: string,
     publish: CommunityAppPublish,
   ): Promise<Response>;
-  removePost(env: CommunityAppEnv, documentId: string, ownerId: string): Promise<Response>;
+  // Remove a document's post: its publisher's, or, with `admin`, anyone's (a space's admin, which the app has checked).
+  removePost(
+    env: CommunityAppEnv,
+    documentId: string,
+    personId: string,
+    options?: { admin?: boolean },
+  ): Promise<Response>;
+  // Remove one of a person's own posts by its id, wherever its document is now (My Shares).
+  removeOwnPost(env: CommunityAppEnv, postId: string, personId: string): Promise<Response>;
   // Where documents stand, and the ones gone for good.
   sync(env: CommunityAppEnv, sync: CommunityAppSync): Promise<Response>;
   // A copy taken through a post's link counts toward its copy count. Best effort and off the response path: a
@@ -138,16 +147,19 @@ export function communityAppClient(app: CommunityApp): CommunityAppClient {
   return {
     app,
     call,
-    async getPost(env, documentId, ownerId) {
-      const res = await call(env, `${doc(documentId)}${owner(ownerId)}`);
+    async readPost(env, documentId, personId) {
+      const res = await call(env, `${doc(documentId)}${owner(personId)}`);
       if (!res.ok) throw new Error(`community service answered ${res.status}`);
-      const body: CommunityAppPostResponse = await res.json();
-      return body.post;
+      return res.json();
     },
     publishPost: (env, documentId, publish) =>
       call(env, doc(documentId), { method: 'PUT', body: publish }),
-    removePost: (env, documentId, ownerId) =>
-      call(env, `${doc(documentId)}${owner(ownerId)}`, { method: 'DELETE' }),
+    removePost: (env, documentId, personId, options = {}) =>
+      call(env, `${doc(documentId)}${owner(personId)}${options.admin ? '&admin=1' : ''}`, {
+        method: 'DELETE',
+      }),
+    removeOwnPost: (env, postId, personId) =>
+      call(env, `/posts/${encodeURIComponent(postId)}${owner(personId)}`, { method: 'DELETE' }),
     sync: (env, sync) => call(env, '/sync', { method: 'POST', body: sync }),
     countCopy: (env, documentId, copierId, ip) =>
       bestEffort(env, 'copy count', '/copies', async () => ({

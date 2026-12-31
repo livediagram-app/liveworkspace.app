@@ -34,15 +34,20 @@ export type PostRow = {
   hidden_at: number | null;
   published_at: number;
   updated_at: number;
+  space_rule: number;
+  organisation: string | null;
 };
 
 // The SELECT list every post read uses; `p` is posts.
 export const POST_COLS = `p.id, p.app, p.document, p.share_code, p.owner, p.author_name, p.author_color,
   p.author_picture, p.anonymous, p.title, p.description, p.category, p.tags, p.document_state, p.like_count,
-  p.copy_count, p.state, p.hidden_at, p.published_at, p.updated_at`;
+  p.copy_count, p.state, p.hidden_at, p.published_at, p.updated_at, p.space_rule, p.organisation`;
 
-// What the public sees: listed (not hidden after reports), and its document public in its app.
-const PUBLIC = `p.state = 'listed' AND p.document_state = 'public'`;
+// What the public sees: listed (not hidden after reports), its document public in its app, and its organisation, if it is
+// in one, not turned off (organisations.ts): a lookup by key, and only for a post in an organisation.
+const PUBLIC = `p.state = 'listed' AND p.document_state = 'public'
+  AND (p.organisation IS NULL OR NOT EXISTS (
+    SELECT 1 FROM organisations o WHERE o.id = p.organisation AND o.publishing_off = 1))`;
 // Of one app; the app binds first.
 export const PUBLIC_POST = `p.app = ? AND ${PUBLIC}`;
 // Of every app (All Apps: the gallery's list and its counts only), with nothing to bind.
@@ -101,6 +106,11 @@ export function rowToPost(row: PostRow, liked: boolean): CommunityPost {
     liked,
   };
 }
+
+/** Whether the spaces' rule holds for a post (community.md "Posts closed before this rule"): it was published or checked
+ *  under it, or it is listed now, so a move made from here on is one the rule covers. */
+export const underSpacesRule = (row: Pick<PostRow, 'space_rule' | 'document_state'>): boolean =>
+  row.space_rule === 1 || row.document_state === 'public';
 
 export function rowState(row: PostRow): CommunityPostState {
   return row.state === 'hidden' ? 'hidden' : 'listed';

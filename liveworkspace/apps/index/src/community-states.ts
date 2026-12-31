@@ -2,7 +2,8 @@
 // liveworkspace/docs/specs/007-community/community.md "The sweep"): where each Community post's item stands, for the
 // Community's sweep, asked by the item's app with its key. Read only: two statements by primary key, each with one
 // `json_each` parameter, whatever the number asked (at most COMMUNITY_STATES_MAX), so it stays inside D1's
-// bound-parameter cap and never builds a compound query.
+// bound-parameter cap and never builds a compound query; and one call to accounts when a team's item is asked about by
+// the spaces' rule.
 
 import {
   ANONYMISED_PERSON,
@@ -13,6 +14,7 @@ import {
   type ItemCommunityState,
 } from '@liveworkspace/index-client';
 import { isId, isShareCode } from './codec';
+import { communitySpacesNow } from './community-spaces';
 import type { Env } from './env';
 import { badRequest, json, readObject } from './http';
 
@@ -34,13 +36,14 @@ function communityStateOf(
   linked: boolean,
 ): ItemCommunityState {
   if (!row || row.app !== app) return 'gone';
-  if (row.owner_id === ANONYMISED_PERSON) return 'gone';
+  // The rule before the spaces': whose item it is counts, and a team's is closed.
+  if (!ask.spaces && row.owner_id === ANONYMISED_PERSON) return 'gone';
   // The item is still here, so a post hidden after reports has to stay with it: put away, never gone.
   if (row.trashed_at !== null || row.archived_at !== null || !linked) return 'away';
   // A guest's post (only the migration made those) follows its guest into the account it became, which the index
   // re-owns the item to, so only an account's post is away once its item is someone else's.
-  if (row.owner_id !== ask.owner && !ask.owner.startsWith('guest_')) return 'away';
-  if (row.team_id !== null || row.password === 1) return 'closed';
+  if (!ask.spaces && row.owner_id !== ask.owner && !ask.owner.startsWith('guest_')) return 'away';
+  if ((!ask.spaces && row.team_id !== null) || row.password === 1) return 'closed';
   return 'public';
 }
 
@@ -72,15 +75,28 @@ async function communityStatesOf(
   const linkItem = new Map(
     ((links?.results ?? []) as { code: string; item_id: string }[]).map((l) => [l.code, l.item_id]),
   );
-  return asks.map((ask) => ({
-    id: ask.id,
-    state: communityStateOf(
-      app,
-      ask,
-      rows.get(ask.id) ?? null,
-      linkItem.get(ask.code.toUpperCase()) === ask.id,
-    ),
-  }));
+  // The teams asked about by the spaces' rule, in one call; none, and accounts is not asked.
+  const teamOf = (ask: CommunityStateAsk) => (ask.spaces && rows.get(ask.id)?.team_id) || null;
+  const teams = [...new Set(asks.flatMap((ask) => teamOf(ask) ?? []))];
+  const spaces = await communitySpacesNow(env, teams);
+  return asks.flatMap((ask): CommunityStateAnswer[] => {
+    const row = rows.get(ask.id) ?? null;
+    const state = communityStateOf(app, ask, row, linkItem.get(ask.code.toUpperCase()) === ask.id);
+    if (!ask.spaces) return [{ id: ask.id, state }];
+    const team = teamOf(ask);
+    const space = team ? spaces?.get(team) : undefined;
+    // A team accounts can't speak for: nothing is said, and nothing changes. What has left needs no team's word.
+    if (team && !space && state !== 'gone' && state !== 'away') return [];
+    return [
+      {
+        id: ask.id,
+        state,
+        spaces: true,
+        organisation: space?.organisation ?? null,
+        ...(space?.off ? { off: true } : {}),
+      },
+    ];
+  });
 }
 
 // The body's posts, or null when it is not 1 to COMMUNITY_STATES_MAX well-formed ones.
@@ -92,7 +108,12 @@ function readAsks(body: Record<string, unknown> | null): CommunityStateAsk[] | n
   for (const post of posts as unknown[]) {
     const p = post as Partial<CommunityStateAsk> | null;
     if (!p || !isId(p.id) || !isShareCode(p.code) || !isId(p.owner)) return null;
-    asks.push({ id: p.id, code: p.code, owner: p.owner });
+    asks.push({
+      id: p.id,
+      code: p.code,
+      owner: p.owner,
+      ...(p.spaces === true ? { spaces: true } : {}),
+    });
   }
   return asks;
 }

@@ -629,7 +629,8 @@ export type FolderMovePlan = {
   // Who opens the files after and not before, and before and not after. Null while accounts can't say.
   gains: FolderMovePeople | null;
   loses: FolderMovePeople | null;
-  // Files with a share link, which keeps working, and those whose Community post comes down.
+  // Files with a share link, which keeps working, and those whose Community post stops showing: every one's, into a team
+  // whose organisation has Community publishing off.
   linked: number;
   posts: number;
   version: string;

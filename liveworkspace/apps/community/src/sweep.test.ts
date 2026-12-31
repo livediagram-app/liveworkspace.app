@@ -92,7 +92,7 @@ describe('the sweep', () => {
       {
         url: `https://www.livediagram.app${COMMUNITY_STATES_DOOR}`,
         auth: 'Bearer ld-key',
-        posts: [{ id: 'd1', code: 'CODEd1', owner: 'user_author' }],
+        posts: [{ id: 'd1', code: 'CODEd1', owner: 'user_author', spaces: true }],
       },
     ]);
   });

@@ -2,9 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   checkCommunityPost,
   communityCheckDueAt,
-  communityStateOf,
+  openCommunityCode,
   type CommunityCheck,
-  type CommunityIndex,
   type CommunityPost,
 } from './post';
 
@@ -36,6 +35,7 @@ describe('checkCommunityPost without the service', () => {
       service: {} as CommunityCheck['service'],
       documentId: 'd1',
       meta: null,
+      states: null,
       indexAs: () => null,
       now,
     } as CommunityCheck);
@@ -44,30 +44,38 @@ describe('checkCommunityPost without the service', () => {
   });
 });
 
-describe('communityStateOf', () => {
-  const post = { authorId: 'user_a', shareCode: 'CODE2345' } as CommunityPost;
-  const indexWith = (ownerId: string, teamId: string | null = 'team_1') =>
+// A post opens its document from its own row alone, so a post closed since before the spaces' rule must not open one
+// just because the rule changed (community.md "Posts closed before this rule").
+describe('openCommunityCode', () => {
+  const post = (sentState: CommunityPost['sentState'], over: Partial<CommunityPost> = {}) =>
     ({
-      getItem: async () => ({ item: { trashedAt: null, ownerId, teamId } }),
-      listShareLinks: async () => ({ links: [{ code: 'CODE2345' }], passwordSet: false }),
-    }) as unknown as CommunityIndex;
+      authorId: 'user_a',
+      shareCode: 'CODE2345',
+      hiddenAt: null,
+      sentState,
+      ...over,
+    }) as CommunityPost;
+  const TEAM = { ownerId: 'user_a', teamId: 'team_1' };
+  const OWN = { ownerId: 'user_a', teamId: null };
+  const THEIRS = { ownerId: 'user_b', teamId: null };
 
-  it('is gone once the owner’s account closed, as the room or the index knows it', async () => {
-    expect(
-      await communityStateOf(indexWith('deleted'), 'd1', post, { ownerId: 'deleted', teamId: 't' }),
-    ).toBe('gone');
-    // The room still names the author, the index already says the account closed.
-    expect(
-      await communityStateOf(indexWith('deleted'), 'd1', post, { ownerId: 'user_a', teamId: 't' }),
-    ).toBe('gone');
+  it('opens a post in a shared space only once it was heard listed by the spaces’ rule', () => {
+    for (const where of [TEAM, THEIRS]) {
+      expect(openCommunityCode({}, post('listed'), where)).toBe('CODE2345');
+      for (const state of ['closed', 'public', 'away', null] as const)
+        expect(openCommunityCode({}, post(state), where)).toBeNull();
+    }
   });
 
-  it('keeps a team document’s post closed while its author owns it, and away once someone else does', async () => {
-    expect(
-      await communityStateOf(indexWith('user_a'), 'd1', post, { ownerId: 'user_a', teamId: 't' }),
-    ).toBe('closed');
-    expect(
-      await communityStateOf(indexWith('user_b'), 'd1', post, { ownerId: 'user_b', teamId: 't' }),
-    ).toBe('away');
+  it('opens one on its publisher’s own work as before', () => {
+    for (const state of ['listed', 'public', null] as const)
+      expect(openCommunityCode({}, post(state), OWN)).toBe('CODE2345');
+  });
+
+  it('never opens a hidden or withdrawn post, a document that is gone, or with the Community off', () => {
+    expect(openCommunityCode({}, post('listed', { hiddenAt: 1 }), TEAM)).toBeNull();
+    expect(openCommunityCode({}, post('withdrawn'), OWN)).toBeNull();
+    expect(openCommunityCode({}, post('listed'), null)).toBeNull();
+    expect(openCommunityCode({ COMMUNITY_ENABLED: 'off' }, post('listed'), OWN)).toBeNull();
   });
 });

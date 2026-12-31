@@ -4,19 +4,24 @@
 // the document's own SQLite (its room's `community_post`, COMMUNITY_POST_TABLE). Every app's document room keeps it
 // the same way; the posts themselves, their likes, copies and reports are the service's.
 //
-// Where the post's document stands is the index's (its Trash, its team, its share password, its owner): the document
-// asks it as the post's author (checkCommunityPost), from its own alarm, every COMMUNITY_CHECK_MS while it has a
-// post, and sends the service what changed. The same check hears whether the service hid the post after reports, or
+// Where the post's document stands is the index's (its Trash, its team, its share password): the document asks it with
+// the app's key (checkCommunityPost), as the service's sweep does, from its own alarm, every COMMUNITY_CHECK_MS while it
+// has a post, and sends the service what changed. Whose document it is counts for nothing: the post is its space's, in
+// the name of the person who published it (`author_id`). The same check hears whether the service hid the post after reports, or
 // no longer holds it (the document went away, or the service's sweep removed it): then the post is withdrawn, its
 // link removed at the index, and its row goes once the link has.
 
-import { ANONYMISED_PERSON } from '@liveworkspace/index-client';
+import type {
+  CommunityStanding,
+  CommunityStateAnswer,
+  CommunityStateAsk,
+} from '@liveworkspace/index-client';
 import {
   COMMUNITY_ANONYMOUS_AUTHOR,
   COMMUNITY_UNKNOWN_AUTHOR,
   type CommunityAuthor,
 } from '../authors';
-import type { CommunityDocumentState } from '../service';
+import type { CommunityAppSync, CommunityDocumentState } from '../service';
 import {
   communityEnabled,
   communityServiceConfigured,
@@ -43,7 +48,7 @@ export const COMMUNITY_POST_TABLE = `CREATE TABLE IF NOT EXISTS community_post (
 // Listed in the Community, as the document's summary reads it: a post not hidden after reports, whose document the
 // listing last heard was public (nothing heard yet, just after publishing, counts).
 export const COMMUNITY_LISTED_QUERY = `SELECT 1 AS listed FROM community_post
-        WHERE hidden_at IS NULL AND (sent_state IS NULL OR sent_state = 'public') LIMIT 1`;
+        WHERE hidden_at IS NULL AND (sent_state IS NULL OR sent_state IN ('listed', 'public')) LIMIT 1`;
 
 // The document's own SQLite behind the D1 surface, as much of it as the post needs.
 export type CommunityPostStatement = {
@@ -56,14 +61,13 @@ export type CommunityPostDb = {
   batch(statements: CommunityPostStatement[]): Promise<unknown>;
 };
 
-// What the post's checks read of the document itself: its owner and team. Null once it is gone.
+// What the post reads of the document itself: whose it is and its team. Null once it is gone.
 export type CommunityDocumentMeta = { ownerId: string; teamId: string | null };
 
-// The index as the post's author: the document's item, its share links, and making and removing the community link.
+// The index as somebody in the document's space: where they and it stand, its share links, and making and removing the
+// community link.
 export type CommunityIndex = {
-  getItem(
-    id: string,
-  ): Promise<{ item: { trashedAt: number | null; ownerId: string; teamId: string | null } }>;
+  communityStanding(id: string): Promise<CommunityStanding>;
   listShareLinks(id: string): Promise<{
     links: { code: string }[];
     passwordSet: boolean;
@@ -73,8 +77,11 @@ export type CommunityIndex = {
     id: string,
     input: { level: 'view'; expiry: 'never'; public: true },
   ): Promise<{ link: { code: string } }>;
-  revokeShareLink(code: string): Promise<unknown>;
+  revokeShareLink(code: string, options?: { byApp?: boolean }): Promise<unknown>;
 };
+
+/** The index as the app acting for `personId` in the team `teamId` (null: their own work); null when there is none. */
+export type CommunityIndexAs = (personId: string, teamId: string | null) => CommunityIndex | null;
 
 export type CommunityPost = {
   shareCode: string;
@@ -83,9 +90,11 @@ export type CommunityPost = {
   title: string;
   anonymous: boolean;
   hiddenAt: number | null;
-  // `withdrawn`: the service no longer holds the post, and the community link is still to be removed at the index.
-  // A withdrawn row opens nothing.
-  sentState: CommunityDocumentState | 'gone' | 'withdrawn' | null;
+  // What the listing last heard. `listed`: public by the spaces' rule, which a post in a shared space opens by; `public`,
+  // by the rule before it, opens one in its publisher's own work alone (community.md "Posts closed before this rule").
+  // `withdrawn`: the service no longer holds the post, and the community link is still to be removed at the index. A
+  // withdrawn row opens nothing.
+  sentState: CommunityDocumentState | 'listed' | 'gone' | 'withdrawn' | null;
   checkedAt: number;
 };
 
@@ -123,19 +132,22 @@ export async function readCommunityPost(db: CommunityPostDb): Promise<CommunityP
   return postOf(row ?? null);
 }
 
-// The post's state as the owner's read of the document carries it (`communityState`), so the editor's header badge
-// reads Public after a reload, not only right after publishing: 'listed' unless reports hid it, null with no post.
-export async function ownerCommunityState(
+// The post's state as its space's own read of the document carries it (`communityState`), so the editor's header badge
+// reads Public after a reload, not only right after publishing: 'listed' while it is in the Community, 'hidden' once
+// reports hid it, null with no post or one that is closed (a password, an organisation that turned publishing off).
+export async function spaceCommunityState(
   db: CommunityPostDb,
 ): Promise<'listed' | 'hidden' | null> {
   const post = await readCommunityPost(db);
   if (!post || post.sentState === 'withdrawn') return null;
-  return post.hiddenAt === null ? 'listed' : 'hidden';
+  if (post.hiddenAt !== null) return 'hidden';
+  return post.sentState === 'closed' || post.sentState === 'away' ? null : 'listed';
 }
 
 // The share code that opens the document as its Community post right now, or null: the Community switched on, a post
-// not hidden after reports, and the document still its author's own (not a team's). The index refuses the link
-// itself for a document in the Trash or behind a password, so a grant through it never reaches here then.
+// not hidden after reports, and, in a team or anybody's work but its publisher's own, one the listing last heard was
+// listed by the spaces' rule. The index refuses the link itself for a document in the Trash, behind a password or in a
+// team whose organisation has publishing off, so a grant through it never reaches here then.
 export function openCommunityCode(
   env: Pick<CommunityAppEnv, 'COMMUNITY_ENABLED'>,
   post: CommunityPost | null,
@@ -143,11 +155,12 @@ export function openCommunityCode(
 ): string | null {
   if (!post || !meta || !communityEnabled(env)) return null;
   if (post.hiddenAt !== null || post.sentState === 'withdrawn') return null;
-  if (meta.ownerId !== post.authorId || meta.teamId !== null) return null;
+  const publishersOwn = meta.teamId === null && meta.ownerId === post.authorId;
+  if (!publishersOwn && post.sentState !== 'listed') return null;
   return post.shareCode;
 }
 
-// Who a post shows on its link's doors: "Anonymous" when the author chose it, else their display identity as the app
+// Who a post shows on its link's doors: "Anonymous" when its publisher chose it, else their display identity as the app
 // knows it (`participant`: their name and colour, or null when it knows none).
 export async function communityPostAuthor(
   post: CommunityPost,
@@ -159,7 +172,7 @@ export async function communityPostAuthor(
   return { name: p.name, color: p.color, picture: null };
 }
 
-// After the service took a first publish: the post, replacing any previous owner's.
+// After the service took a first publish: the post, replacing any before it.
 export async function saveCommunityPost(
   db: CommunityPostDb,
   post: Pick<CommunityPost, 'shareCode' | 'authorId' | 'postId' | 'title' | 'anonymous'>,
@@ -170,20 +183,22 @@ export async function saveCommunityPost(
     db
       .prepare(
         `INSERT INTO community_post (share_code, author_id, post_id, title, anonymous, sent_state, checked_at)
-       VALUES (?, ?, ?, ?, ?, 'public', ?)`,
+       VALUES (?, ?, ?, ?, ?, 'listed', ?)`,
       )
       .bind(post.shareCode, post.authorId, post.postId, post.title, post.anonymous ? 1 : 0, now),
   ]);
 }
 
-// After an Edit Listing: what the link's doors show of the post.
+// After an Edit Listing, or publishing again a post closed since before the spaces' rule: what the link's doors show of
+// the post, listed.
 export async function updateCommunityPost(
   db: CommunityPostDb,
   post: { title: string; anonymous: boolean; hiddenAt?: number | null },
 ): Promise<void> {
   await db
     .prepare(
-      'UPDATE community_post SET title = ?, anonymous = ?, hidden_at = COALESCE(hidden_at, ?)',
+      `UPDATE community_post SET title = ?, anonymous = ?, hidden_at = COALESCE(hidden_at, ?),
+         sent_state = 'listed'`,
     )
     .bind(post.title, post.anonymous ? 1 : 0, post.hiddenAt ?? null)
     .run();
@@ -200,57 +215,37 @@ export function communityCheckDueAt(post: Pick<CommunityPost, 'checkedAt'> | nul
   return post ? post.checkedAt + COMMUNITY_CHECK_MS : null;
 }
 
-// The index's refusal for an item that is not there, or no longer the asker's.
-function isRefused(err: unknown): boolean {
-  const status = (err as { status?: unknown } | null)?.status;
-  return err instanceof Error && err.name === 'IndexError' && (status === 404 || status === 403);
-}
-
-// Where the post's document stands, as the listing knows it ("document_state"): 'gone' once the document is gone, or
-// its owner's account closed (the index's ANONYMISED_PERSON: a team keeps the document, and the post, which no one
-// could list again, goes with the author's id on it); 'away' in the Trash, no longer the author's (which the index may
-// know before this document does, and then answers its author nothing) or without the post's link: the document is
-// still here, so the service keeps a post hidden after reports; 'closed' in
-// a team, or behind a share password or the links' sign-in rule (a public post asks for neither); else 'public'. `index` is the index as the post's author, null when there is none.
-export async function communityStateOf(
-  index: CommunityIndex | null,
-  documentId: string,
-  post: CommunityPost,
-  meta: CommunityDocumentMeta | null,
-): Promise<CommunityDocumentState | 'gone'> {
-  if (!meta || meta.ownerId === ANONYMISED_PERSON) return 'gone';
-  if (meta.ownerId !== post.authorId) return 'away';
-  if (!index) throw new Error('no index');
-  try {
-    const [{ item }, share] = await Promise.all([
-      index.getItem(documentId),
-      index.listShareLinks(documentId),
-    ]);
-    if (item.ownerId === ANONYMISED_PERSON) return 'gone';
-    if (item.trashedAt !== null || item.ownerId !== post.authorId) return 'away';
-    if (!share.links.some((l) => l.code === post.shareCode)) return 'away';
-    if (item.teamId !== null || share.passwordSet || share.signIn?.requireAccount) return 'closed';
-    return 'public';
-  } catch (err) {
-    if (isRefused(err)) return 'away';
-    throw err;
-  }
-}
-
 export type CommunityCheck = {
   env: CommunityAppEnv;
   db: CommunityPostDb;
   service: CommunityAppClient;
   documentId: string;
   meta: CommunityDocumentMeta | null;
-  // The index as the post's author (they own the document, in its team if it has one); null when there is none.
-  indexAs: (authorId: string, teamId: string | null) => CommunityIndex | null;
+  // Where posts' documents stand, asked of the index with the app's key (its app client's `communityStates`); null
+  // when there is no index.
+  states: ((asks: CommunityStateAsk[]) => Promise<CommunityStateAnswer[]>) | null;
+  indexAs: CommunityIndexAs;
   now: number;
 };
 
+// The index for taking away what a post left behind: as its publisher in the document's team, whether or not they are
+// still in it (the app answers for them), else as whoever's work it is in.
+const removerOf = (check: CommunityCheck, post: CommunityPost): CommunityIndex | null => {
+  const { meta } = check;
+  if (!meta) return null;
+  return check.indexAs(meta.teamId === null ? meta.ownerId : post.authorId, meta.teamId);
+};
+
+// What the listing hears of an answer: `listed` by the spaces' rule, unless the document's organisation has publishing
+// off, when the service holds the post back by itself; the state as it is from an index older than the rule.
+const heardOf = (answer: CommunityStateAnswer): CommunityPost['sentState'] => {
+  if (!answer.spaces || answer.state !== 'public') return answer.state;
+  return answer.off ? 'closed' : 'listed';
+};
+
 // Ask the index where the post's document stands and the service whether it hid the post; send the service what
-// changed. Answers the post as it now is (null once it is gone). Throws when either cannot be reached: the alarm
-// tries again on its next check.
+// changed. Answers the post as it now is (null once it is gone). Throws when either cannot be reached, or can't say (a
+// team accounts can't speak for): the alarm tries again on its next check, and nothing changes meanwhile.
 export async function checkCommunityPost(check: CommunityCheck): Promise<CommunityPost | null> {
   const { env, db, service, documentId, meta, now } = check;
   const post = await readCommunityPost(db);
@@ -258,46 +253,70 @@ export async function checkCommunityPost(check: CommunityCheck): Promise<Communi
   // Nothing to ask without the service, but the check still counts as made: the room's next one is due a full
   // COMMUNITY_CHECK_MS on, never at the stale `checkedAt`, which would put its alarm in the past on every ring.
   if (!communityServiceConfigured(env)) return { ...post, checkedAt: now };
-  const index = meta ? check.indexAs(post.authorId, meta.teamId) : null;
-  // The link is removed as whoever owns the document now (its author, unless it changed hands), who may manage it.
-  const owner = () => (meta ? check.indexAs(meta.ownerId, meta.teamId) : null);
-  // Withdrawn already: only its link is left to remove.
-  if (post.sentState === 'withdrawn' && meta) return withdrawCommunityPost(db, owner(), post, now);
-  const state = await communityStateOf(index, documentId, post, meta);
-  // Removed, or published again, while the index was asked: the answer is about a post that is no longer the document's.
-  const current = await readCommunityPost(db);
-  if (current?.postId !== post.postId || current.sentState !== post.sentState) return current;
-  if (state !== post.sentState) {
-    const sync =
-      state === 'gone'
-        ? { documents: [], gone: [documentId] }
-        : { documents: [{ document: documentId, state }], gone: [] };
+  const send = async (sync: CommunityAppSync, state: string): Promise<void> => {
     const res = await service.sync(env, sync);
     if (!res.ok) throw new Error(`community sync answered ${res.status}`);
     console.info('[community] state sent', { state });
-  }
-  if (state === 'gone') {
-    // A document that is still here (its account closed and a team keeps it, say) may still have the link: it is
-    // withdrawn, so the row goes only once the link has.
-    if (meta) return withdrawCommunityPost(db, owner(), post, now);
+  };
+  // The document is not here any more.
+  if (!meta) {
+    await send({ documents: [], gone: [documentId], spaces: true }, 'gone');
     await deleteCommunityPost(db, post.shareCode);
     return null;
   }
-  let hiddenAt = post.hiddenAt;
-  if (hiddenAt === null) {
-    const found = await service.getPost(env, documentId, post.authorId);
-    // The service no longer holds it: away (the Trash, another owner) removed it, or the sweep did. Restoring the
-    // document must not reopen it through its old link.
-    if (!found) return withdrawCommunityPost(db, owner(), post, now);
-    if (found.state === 'hidden') hiddenAt = now;
+  const withdraw = (what: CommunityPost) =>
+    withdrawCommunityPost(db, removerOf(check, what), what, now, { byApp: true });
+  // Withdrawn already: only its link is left to remove.
+  if (post.sentState === 'withdrawn') return withdraw(post);
+  // The service first: whether the spaces' rule holds for the post is its to say. It no longer holds it: away (the Trash)
+  // removed it, its publisher did from My Shares or closed their account, or the sweep did. Restoring the document must
+  // not reopen it through its old link.
+  let { post: held } = await service.readPost(env, documentId, post.authorId);
+  const unchanged = async () => {
+    const current = await readCommunityPost(db);
+    return current?.postId === post.postId && current.sentState === post.sentState;
+  };
+  if (!held) return (await unchanged()) ? withdraw(post) : readCommunityPost(db);
+  if (!check.states) throw new Error('no index');
+  const [answer] = await check.states([
+    {
+      id: documentId,
+      code: post.shareCode,
+      owner: post.authorId,
+      ...(held.spaces ? { spaces: true } : {}),
+    },
+  ]);
+  if (!answer) throw new Error('the index can not say where the document stands');
+  // Removed, or published again, while they were asked: the answer is about a post that is no longer the document's.
+  if (!(await unchanged())) return readCommunityPost(db);
+  const { state } = answer;
+  const heard = heardOf(answer);
+  const byRule = answer.spaces ? { spaces: true as const } : {};
+  if (state === 'gone') {
+    // The document is still here (an index older than the spaces' rule says this of a closed account's), so it may still
+    // have the link: the post is withdrawn, and its row goes only once the link has.
+    await send({ documents: [], gone: [documentId], ...byRule }, state);
+    return withdraw(post);
   }
+  if (heard !== post.sentState) {
+    const organisation = answer.spaces ? { organisation: answer.organisation ?? null } : {};
+    await send(
+      { documents: [{ document: documentId, state, ...byRule, ...organisation }], gone: [] },
+      state,
+    );
+    if (state === 'away') {
+      ({ post: held } = await service.readPost(env, documentId, post.authorId));
+      if (!held) return withdraw(post);
+    }
+  }
+  const hiddenAt = post.hiddenAt ?? (held.state === 'hidden' ? now : null);
   await db
     .prepare(
       'UPDATE community_post SET sent_state = ?, hidden_at = ?, checked_at = ? WHERE share_code = ?',
     )
-    .bind(state, hiddenAt, now, post.shareCode)
+    .bind(heard, hiddenAt, now, post.shareCode)
     .run();
-  return { ...post, sentState: state, hiddenAt, checkedAt: now };
+  return { ...post, sentState: heard, hiddenAt, checkedAt: now };
 }
 
 // A post the service no longer holds is withdrawn: its row says so at once (so it opens nothing), its community link is
@@ -309,6 +328,8 @@ export async function withdrawCommunityPost(
   index: CommunityIndex | null,
   post: CommunityPost,
   now: number,
+  // The app does it by itself, for nobody: the audit log then names no one.
+  options: { byApp?: boolean } = {},
 ): Promise<CommunityPost | null> {
   await db
     .prepare(
@@ -319,7 +340,7 @@ export async function withdrawCommunityPost(
   const kept: CommunityPost = { ...post, sentState: 'withdrawn', checkedAt: now };
   if (!index) return kept;
   try {
-    await index.revokeShareLink(post.shareCode);
+    await index.revokeShareLink(post.shareCode, options);
   } catch (err) {
     const status = (err as { status?: unknown } | null)?.status;
     if (!(err instanceof Error && err.name === 'IndexError' && status === 404)) {
@@ -343,7 +364,7 @@ export async function leaveCommunity(
   if (!communityServiceConfigured(env)) return;
   try {
     if (!(await readCommunityPost(db))) return;
-    await service.sync(env, { documents: [], gone: [documentId] });
+    await service.sync(env, { documents: [], gone: [documentId], spaces: true });
   } catch (error) {
     console.warn('[community] gone not sent', { error: String(error) });
   }

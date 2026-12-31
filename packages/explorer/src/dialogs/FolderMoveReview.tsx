@@ -345,7 +345,7 @@ function Outcome({ plan, from }: { plan: FolderMovePlan; from: MovePlaceName }) 
           ) : null}
           {plan.posts > 0 ? (
             <Note icon={<GlobeIcon size={14} />}>
-              {`${count(plan.posts, 'Community post')} will come down, and Undo doesn’t bring ${plan.posts === 1 ? 'it' : 'them'} back.`}
+              {`${count(plan.posts, 'Community post')} will stop showing. The organisation it moves to has turned Community publishing off.`}
             </Note>
           ) : null}
           {plan.trashed > 0 ? (

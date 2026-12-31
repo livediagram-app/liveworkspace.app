@@ -70,18 +70,44 @@ export const ITEM_SCOPES_MAX = 100;
 // that does not say).
 export type ItemScopeAnswer = { id: string; team: string | null; owner: string; away?: boolean };
 
-// Where a Community post's item stands, as the index reads it: `gone` (missing, another app's, archived, a closed
-// account's, or its link no longer the item's), `away` (in the Trash, or not the post owner's), `closed` (in a team or
-// behind a share password) or `public`.
+// Where a Community post's item stands, as the index reads it: `gone` (missing, or another app's), `away` (in the Trash,
+// archived, or its link no longer the item's), `closed` (behind a share password or sign-in rule) or `public`. By the
+// rule before the spaces', a closed account's is also `gone`, another owner's `away` and a team's `closed`.
 export const ITEM_COMMUNITY_STATES = ['public', 'closed', 'away', 'gone'] as const;
 export type ItemCommunityState = (typeof ITEM_COMMUNITY_STATES)[number];
 
 export const isItemCommunityState = (value: unknown): value is ItemCommunityState =>
   typeof value === 'string' && (ITEM_COMMUNITY_STATES as readonly string[]).includes(value);
 
-// One post asked about: its item, its community link's code, and who made it.
-export type CommunityStateAsk = { id: string; code: string; owner: string };
-export type CommunityStateAnswer = { id: string; state: ItemCommunityState };
+// One post asked about: its item, its community link's code, and who made it. `spaces`: by the rule of the space its item
+// is in (liveworkspace/docs/specs/007-community/community.md "Who may publish, edit and remove"), under which neither
+// whose item it is nor its team closes it. Left out, the rule before it.
+export type CommunityStateAsk = { id: string; code: string; owner: string; spaces?: true };
+// `spaces` back says the answer is by that rule, with its team's organisation (null for none) and `off` while the
+// organisation has Community publishing off.
+export type CommunityStateAnswer = {
+  id: string;
+  state: ItemCommunityState;
+  spaces?: true;
+  organisation?: string | null;
+  off?: true;
+};
+
+// Where an item and a person stand for the Community (`GET /items/:id/community`), as accounts says now.
+export type CommunityStanding = {
+  // They are in the item's space, and they run it (a team's admin or its organisation's; a My Work's owner).
+  joined: boolean;
+  admin: boolean;
+  // Their own My Work, somebody else's, or a team, and its name (null for their own).
+  space: 'mine' | 'my_work' | 'team';
+  spaceName: string | null;
+  organisation: string | null;
+  organisationName: string | null;
+  // Its organisation, if any, lets its spaces publish.
+  publishing: boolean;
+  // In the Trash or Archived.
+  putAway: boolean;
+};
 
 // Where the index lives. Each app's router forwards `/api/index/*` on its own origin here, so a browser
 // calls its own origin.
@@ -493,6 +519,10 @@ export const INDEX_ERRORS = [
   // token hash malformed.
   'calendar_feed_app_only',
   'calendar_feed_invalid',
+  // Community posts in shared spaces (one-explorer-contracts.md "Sharing and access"): a post's link deleted by hand;
+  // accounts can't say who is in the space.
+  'community_link',
+  'accounts_unavailable',
   // Approvals (approvals.md): a caller that is no person in person, approvers malformed or not reaching the item, a
   // malformed due day, a decision by someone not named, no open request, two requests racing, accounts unreachable.
   'approvals_need_a_person',
