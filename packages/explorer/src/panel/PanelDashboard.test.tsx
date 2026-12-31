@@ -11,6 +11,7 @@ import { comeBackToPage, leaveReturnClock } from '../data/return-to-tab-testing'
 import { Explorer } from '../explorer/Explorer';
 import { ExplorerPanel, ExplorerPanelHeaderSlot, type ExplorerPanelProps } from './ExplorerPanel';
 import { TEST_WIDGET_MENU } from '../test/widget-menu-kit';
+import { pressWhenReady } from '../test/press-when-ready';
 import { PanelOpenExplorer } from './PanelOpenExplorer';
 
 // Add Widget loads from its own chunk on first open: give a cold runner the time the other lazy dialogs' tests do.
@@ -117,8 +118,7 @@ const rowsOf = (menu: HTMLElement) =>
     .filter((t) => t !== 'Close');
 const press = (menu: HTMLElement, name: string) =>
   fireEvent.click(within(menu).getByRole('button', { name }));
-const edit = async () =>
-  fireEvent.click(await within(header()).findByRole('button', { name: 'Edit Widgets' }));
+const edit = () => pressWhenReady('Edit Widgets', header());
 
 describe('one dashboard, Home’s and the panel’s', () => {
   it('draws the layout Home saved: the same widgets in the same columns and order', async () => {
@@ -186,7 +186,7 @@ describe('with nothing but the open plan', () => {
   it('keeps the dashboard and Edit Widgets, as Home does', async () => {
     await panel(createFakeIndex({ items: [makeItem(1, { lastOpenedAt: NOW })] }));
     // Nothing else to continue: Pinned has the row, until arranging gives Continue its place back.
-    expect(columns()).toEqual({ ...topped(DEFAULT), main: ['recent'] });
+    await waitFor(() => expect(columns()).toEqual({ ...topped(DEFAULT), main: ['recent'] }));
     expect(await within(header()).findByRole('button', { name: 'Edit Widgets' })).toBeTruthy();
   });
 });
