@@ -52,7 +52,7 @@ const ITEM_DRAFT_ASKS_MAX = 2;
 const say = (status: number, error: AutomationError, message: string, path?: string) =>
   refuse(status, error, { message, ...(path ? { path } : {}) });
 
-// A person's key the provider refused, or that will not open: said in fixed words, with whose it is, so the source
+// A key the provider refused, or that will not open: said in fixed words, with whose it is, so the source
 // line can say so and offer to fix it. Never any part of the key.
 const keyFailed = (aiKey: AiKeyFailure, message: string) =>
   refuse(422, AI_KEY_FAILED, { message, aiKey });
@@ -95,7 +95,7 @@ export async function draftRule(g: Gated): Promise<Response> {
       'automation_ai_capped',
       metered ? aiDraftCeilingWords(kit.itemWord) : aiCappedWords(kit.itemWord),
     );
-  // On the caller's own key nothing of the item's or the owner's is spent: no daily caps, no AI credit.
+  // On a key nothing of the item's or the owner's is spent: no daily caps, no AI credit.
   if (!keyed) {
     if (aiToday(sql, started) >= aiPerDay) return capped();
     // The day's drafts count toward its AI asks too, so with Pro on the asks' ceiling bounds them as well.

@@ -1533,7 +1533,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'ask',
     tag: 'Documents',
     summary:
-      'Ask AI: a question (up to 1,000 characters) answered from the passages of an open document that are sent with it (up to 200, 24,000 characters), streamed as server-sent events: `delta` pieces of the answer, then `done` with the passages it cites, or `error`. Runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI. Nothing is saved. Signed in only (a guest is refused); an account asks up to 30 questions a day on built-in AI. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000.',
+      'Ask AI: a question (up to 1,000 characters) answered from the passages of an open document that are sent with it (up to 200, 24,000 characters), streamed as server-sent events: `delta` pieces of the answer, then `done` with the passages it cites, or `error`. Runs on the AI key of the space the item is in, for someone in that space, else on built-in AI. Nothing is saved. Signed in only (a guest is refused); an account asks up to 30 questions a day on built-in AI. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000.',
     auth: 'clerk',
     statuses: [200, 400, 401, 403, 405, 422, 429, 503],
   },
@@ -1543,7 +1543,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'page-drafts',
     tag: 'Documents',
     summary:
-      'Describe a Page: what the next page of a tab holds, made from the caller’s words (up to 500 characters): for a slide or infographic tab a layout of its kind’s catalogue and the words for its slots, for an article or flashcard tab its writing as Markdown. Nothing is saved: the editor adds the page. An Editor of the document only, signed in; runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI, one of the 30 questions a day Ask AI counts. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000.',
+      'Describe a Page: what the next page of a tab holds, made from the caller’s words (up to 500 characters): for a slide or infographic tab a layout of its kind’s catalogue and the words for its slots, for an article or flashcard tab its writing as Markdown. Nothing is saved: the editor adds the page. An Editor of the document only, signed in; runs on the AI key of the space the item is in, for someone in that space, else on built-in AI, one of the 30 questions a day Ask AI counts. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000.',
     auth: 'clerk',
     requestSchema: {
       type: 'object',
@@ -1565,7 +1565,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'document-drafts',
     tag: 'Documents',
     summary:
-      'Describe a Document: one step of making a whole deck, article or infographic from the caller’s words (up to 20,000 characters: a description, or pasted notes or a document): `outline` answers an outline (a title, a summary, a style recipe and up to 20 rows of a title and key points), `row` one row of it written again, `page` one row made into a page (a layout and its slots’ words with a slide’s speaker notes, or an article section’s Markdown) on a layout the document does not hold yet (`used`). Nothing is saved: the editor builds the pages. An Editor of the document only, signed in; each step runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI, one of the 30 questions a day Ask AI counts. With Pro on, each step spends an AI credit.',
+      'Describe a Document: one step of making a whole deck, article or infographic from the caller’s words (up to 20,000 characters: a description, or pasted notes or a document): `outline` answers an outline (a title, a summary, a style recipe and up to 20 rows of a title and key points), `row` one row of it written again, `page` one row made into a page (a layout and its slots’ words with a slide’s speaker notes, or an article section’s Markdown) on a layout the document does not hold yet (`used`). Nothing is saved: the editor builds the pages. An Editor of the document only, signed in; each step runs on the AI key of the space the item is in, for someone in that space, else on built-in AI, one of the 30 questions a day Ask AI counts. With Pro on, each step spends an AI credit.',
     auth: 'clerk',
     requestSchema: {
       type: 'object',
@@ -1594,7 +1594,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'text-actions',
     tag: 'Documents',
     summary:
-      'AI on selected text: the selected words of a document (up to 4,000 characters, as blocks of spans with their marks and links) rewritten, shortened, expanded, corrected, changed in tone, translated, or changed as the caller asks (up to 300 characters), answered in the same shape with every link kept. Nothing is saved: the editor shows a suggestion and writes it on Accept. An Editor or a Participant of the document, signed in; runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI, one of the 30 questions a day Ask AI counts. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000.',
+      'AI on selected text: the selected words of a document (up to 4,000 characters, as blocks of spans with their marks and links) rewritten, shortened, expanded, corrected, changed in tone, translated, or changed as the caller asks (up to 300 characters), answered in the same shape with every link kept. Nothing is saved: the editor shows a suggestion and writes it on Accept. An Editor or a Participant of the document, signed in; runs on the AI key of the space the item is in, for someone in that space, else on built-in AI, one of the 30 questions a day Ask AI counts. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000.',
     auth: 'clerk',
     requestSchema: {
       type: 'object',

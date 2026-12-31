@@ -1,118 +1,27 @@
-import { use, useCallback, useEffect, useState } from 'react';
-import { browser } from 'react-dom';
-import { dropSettingsLink, readSettingsLink } from '@liveworkspace/workbench/lib/settings-link';
+// The editor's dialog flags (@liveworkspace/workbench/hooks/editor/useEditorDialogs), bound to this editor's
+// telemetry and its noun, without the flags of dialogs a site has no use for (Canvas and Theme, Import, a tab's name).
+import { createEditorDialogs } from '@liveworkspace/workbench/hooks/editor/useEditorDialogs';
 import { track } from '@/lib/telemetry';
-import { useOpenSettingsRequests } from '@liveworkspace/workbench/hooks/ui/useOpenSettingsRequests';
 
-// Top-level modal/dialog visibility for the editor: Search, Settings, the Share dialog, the Export dialog, and the
-// Collaborators modal.
-// Pure open/closed UI flags with no design-data coupling: a self-
-// contained slice composed into useEditorState and spread into its
-// view-model.
+const useSharedDialogs = createEditorDialogs<never>({ track });
+
 export function useEditorDialogs() {
-  // In the browser only (docs/specs/003-system-architecture/react-state-and-effects.md "Rendering in the browser
-  // only"): the editor never renders at build time, and this says so where the address is read.
-  use(browser());
-  const [searchOpen, setSearchOpen] = useState(false);
-  // The `?settings=<category>&section=<id>` deep link opens Settings on load
-  // (docs/specs/007-editor/user-preferences.md); it stays in the URL until Settings closes.
-  const [settingsLink] = useState(() => readSettingsLink(window.location.search));
-  const [settingsOpen, setSettingsOpen] = useState(settingsLink !== null);
-  // Where Settings should land when it is opened from a search result
-  // (docs/specs/007-editor/user-preferences.md): the setting itself, not the dialog's front door. Cleared on
-  // close so the next plain open starts on the default category.
-  const [settingsFocus, setSettingsFocus] = useState<{
-    categoryId: string;
-    rowKey: string;
-  } | null>(null);
-  const openSettingsAt = useCallback((categoryId: string, rowKey: string) => {
-    setSettingsFocus({ categoryId, rowKey });
-    setSettingsOpen(true);
-  }, []);
-  // Category to open on WITHOUT ringing a row: the `?` key lands on the
-  // Keyboard category, where the shortcut list lives now that it has no
-  // window of its own.
-  const [settingsCategory, setSettingsCategory] = useState<string | null>(
-    settingsLink?.category ?? null,
-  );
-  // Section of it to scroll to and focus (settingsSectionId).
-  const [settingsSection, setSettingsSection] = useState<string | null>(
-    settingsLink?.section ?? null,
-  );
-  const openSettingsOn = useCallback((categoryId: string, sectionId?: string) => {
-    setSettingsCategory(categoryId);
-    setSettingsSection(sectionId ?? null);
-    setSettingsOpen(true);
-  }, []);
-  // A link elsewhere in the editor naming a category (@liveworkspace/workbench/lib/open-settings.ts).
-  useOpenSettingsRequests(openSettingsOn);
-  const closeSettings = useCallback(() => {
-    setSettingsOpen(false);
-    setSettingsFocus(null);
-    setSettingsCategory(null);
-    setSettingsSection(null);
-    dropSettingsLink();
-  }, []);
-  // `?share=1` deep-link (the Explorer's "Manage Sharing…" row opens the
-  // design with this param): land with the Share dialog already open.
-  const [shareDialogOpen, setShareDialogOpen] = useState(
-    () => new URL(window.location.href).searchParams.get('share') === '1',
-  );
-  // Strip the param after consuming it so a refresh / back doesn't keep
-  // reopening the dialog, leaving the site URL clean.
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    if (url.searchParams.get('share') !== '1') return;
-    url.searchParams.delete('share');
-    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
-  }, []);
-  // The tab Share opens on: Passes, or the Community tab for the Share legend's Everyone stop (openShareOn). Back to
-  // Passes once the dialog closes, so a plain Share opens where it always has.
-  const [shareStartView, setShareStartView] = useState<'passes' | 'app'>('passes');
-  if (!shareDialogOpen && shareStartView !== 'passes') setShareStartView('passes');
-  const openShareOn = useCallback((view: 'passes' | 'app') => {
-    setShareStartView(view);
-    setShareDialogOpen(true);
-  }, []);
-  const [exportOpen, setExportOpen] = useState(false);
-  // The Collaborators modal (docs/specs/012-collaboration/collaborator-enhancements.md), opened from a tab's presence stack.
-  // null = closed; otherwise `focusId` is whose avatar was clicked (null from
-  // the "+N" badge), which the modal highlights.
-  const [collaborators, setCollaborators] = useState<{ focusId: string | null } | null>(null);
-  const openCollaborators = useCallback((focusId: string | null) => {
-    setCollaborators({ focusId });
-    track('UI', 'Opened', 'Collaborators');
-  }, []);
-  const closeCollaborators = useCallback(() => setCollaborators(null), []);
-
-  // Rename-request nonce. The command palette (useEditorCommands) can't reach
-  // into the Explorer panel's Current card, so it bumps a monotonic counter: the canvas
-  // chrome opens the Explorer on the item's name (useRenameCurrentRequest). A number (not a
-  // boolean) so a repeated request always re-triggers.
-  const [renameSiteNonce, setRenameSiteNonce] = useState(0);
-  const requestRenameSite = useCallback(() => setRenameSiteNonce((n) => n + 1), []);
-
+  const {
+    renameItemNonce,
+    requestRenameItem,
+    canvasThemeTab: _canvasThemeTab,
+    setCanvasThemeTab: _setCanvasThemeTab,
+    exportScope: _exportScope,
+    setExportScope: _setExportScope,
+    importOpen: _importOpen,
+    setImportOpen: _setImportOpen,
+    renameTabNonce: _renameTabNonce,
+    requestRenameTab: _requestRenameTab,
+    ...dialogs
+  } = useSharedDialogs();
   return {
-    searchOpen,
-    setSearchOpen,
-    settingsOpen,
-    setSettingsOpen,
-    settingsFocus,
-    openSettingsAt,
-    settingsCategory,
-    settingsSection,
-    openSettingsOn,
-    closeSettings,
-    shareDialogOpen,
-    setShareDialogOpen,
-    shareStartView,
-    openShareOn,
-    exportOpen,
-    setExportOpen,
-    collaborators,
-    openCollaborators,
-    closeCollaborators,
-    renameSiteNonce,
-    requestRenameSite,
+    ...dialogs,
+    renameSiteNonce: renameItemNonce,
+    requestRenameSite: requestRenameItem,
   };
 }

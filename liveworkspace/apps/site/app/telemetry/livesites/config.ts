@@ -95,7 +95,6 @@ import {
   SHARE_LINKS_MADE,
   SHARING_AND_JOINING,
   SHOW_ME_TOURS,
-  SIDE_BY_SIDE,
   SIGN_IN_PROMPTS,
   SIGN_UPS,
   STALE_CHUNK_RELOADS,
@@ -277,7 +276,6 @@ export const LIVESITES: TelemetryAppConfig = {
         metrics: [
           UNDO_AND_REDO,
           EXPORT_AND_IMPORT,
-          SIDE_BY_SIDE,
           CONNECTED_TABS,
           SNAPSHOTS,
           SEND_TO,

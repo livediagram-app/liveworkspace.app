@@ -839,7 +839,7 @@ Feedback plan's "Create Card, then Send Email" webhook rule was Skipped on every
 question about the card and writes what it answers, constrained, as Automation. They sit in Add Action under their
 own heading, **AI** ("100 a day per plan"), with a sparkle, and each panel shows the source line: **Built-in AI**,
 "Rules run on built-in AI: counts toward this plan's 100 AI steps a day", with no action, since a rule's run has no
-person's request behind it and so never uses a key ([ai-keys.md "Which key wins"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#which-key-wins);
+person's request behind it and so never uses a key ([ai-keys.md "Which key is used where"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#which-key-is-used-where);
 the step's card in the rule: "Uses AI: counts toward 100 a day").
 
 ### What each does
@@ -1087,8 +1087,7 @@ the same model as the AI actions, asked a different question: never a rule that 
   today and remove the blocked label") with **Try an Example** above it: three example chips that fill the box
   (**Stamp Done Cards**, **Welcome Form Responses**, **Nudge Overdue Cards**). Under the box, its count ("120 / 500")
   and the source line (`AiSource`, [ai-keys.md "In the apps"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#in-the-apps)):
-  **Built-in AI** with "Counts toward this plan's 100 AI steps a day", or the plan's team's key or the person's own
-  with "No daily limits", and **Setup Key** or **Change**. On a key a draft counts toward none of the plan's
+  **Built-in AI** with "Counts toward this plan's 100 AI steps a day", or the key of the space the plan is in with "No daily limits", and **Setup Key** or **Change**. On a key a draft counts toward none of the plan's
   AI asks or drafts. Then **Cancel** and **Draft Rule** (also Ctrl or ⌘ Enter). Draft Rule is disabled while the box
   is empty.
 - While it drafts, the button reads **Drafting…** with a spinner and the box is read-only; Cancel stops waiting

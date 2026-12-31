@@ -131,10 +131,12 @@ const hook = JSON.stringify({
 
 describe('POST /api/model-ai', () => {
   it("answers an Editor's change, read as an agent's model change, counted once on built-in AI", async () => {
+    // In team_1 by the index's grant; the team the page names never picks the key.
+    granted.grant = { ...granted.grant, team: 'team_1' };
     replies = [hook];
     const waits: Promise<unknown>[] = [];
     const res = await call(
-      { teamId: 'team_1', turns: [{ instruction: 'Hi', reply: 'Hello' }] },
+      { teamId: 'team_9', turns: [{ instruction: 'Hi', reply: 'Hello' }] },
       {
         waitUntil: (p) => void waits.push(p),
       },

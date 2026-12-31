@@ -45,7 +45,7 @@ describe('which AI a person’s call runs on', () => {
   it('refuses in words when accounts could not say, or answered no key to a key ask', () => {
     for (const answer of [
       { status: 'unavailable' } as const,
-      { status: 'key', source: 'account', provider: 'anthropic', model: 'm' } as const,
+      { status: 'key', source: 'team', provider: 'anthropic', model: 'm' } as const,
     ]) {
       expect(ownKeyOf(answer)).toEqual({
         status: 'refused',
@@ -61,7 +61,8 @@ describe('which AI a person’s call runs on', () => {
       status: 'refused',
       reason: 'unreadable',
       failure: { source: 'team', provider: null, kind: 'unreadable' },
-      words: "Your team's AI key could not be read. An admin can replace it in Settings, under AI.",
+      words:
+        "This space's AI key could not be read. One of its admins can replace it in Settings, under AI.",
     });
     expect(JSON.stringify(own)).not.toContain(KEY);
   });
@@ -92,14 +93,11 @@ describe('which AI a person’s call runs on', () => {
 
 describe('a key’s failure', () => {
   it('is said in the provider’s fixed words, or that it would not open', () => {
-    expect(aiKeyFailureWords({ source: 'account', provider: 'anthropic', kind: 'bad-key' })).toBe(
+    expect(aiKeyFailureWords({ source: 'team', provider: 'anthropic', kind: 'bad-key' })).toBe(
       modelFailureWords('anthropic', 'bad-key'),
     );
-    expect(aiKeyFailureWords({ source: 'account', provider: null, kind: 'unreadable' })).toBe(
-      'Your AI key could not be read. Replace it in Settings, under AI.',
-    );
     expect(aiKeyFailureWords({ source: 'team', provider: 'openai', kind: 'unreadable' })).toContain(
-      'An admin',
+      'One of its admins',
     );
     expect(aiKeyFailureWords({ source: 'item', provider: null, kind: 'unreadable' })).toContain(
       'An Editor',
@@ -116,7 +114,7 @@ describe('a key’s failure', () => {
   });
 
   it('is read back from a refusal’s body, and nothing else is', () => {
-    const failure: AiKeyFailure = { source: 'account', provider: 'openai', kind: 'no-credit' };
+    const failure: AiKeyFailure = { source: 'team', provider: 'openai', kind: 'no-credit' };
     expect(readAiKeyFailure({ error: AI_KEY_FAILED, aiKey: failure })).toEqual(failure);
     expect(
       readAiKeyFailure({ error: AI_KEY_FAILED, aiKey: { ...failure, source: 'item' } }),
@@ -133,6 +131,8 @@ describe('a key’s failure', () => {
       { error: 'other', aiKey: failure },
       { error: AI_KEY_FAILED },
       { error: AI_KEY_FAILED, aiKey: 'x' },
+      // A person's own key, from a server older than space keys: no such thing.
+      { error: AI_KEY_FAILED, aiKey: { ...failure, source: 'account' } },
       { error: AI_KEY_FAILED, aiKey: { ...failure, source: 'room' } },
       { error: AI_KEY_FAILED, aiKey: { ...failure, provider: 'gemini' } },
       { error: AI_KEY_FAILED, aiKey: { ...failure, kind: 'overloaded' } },

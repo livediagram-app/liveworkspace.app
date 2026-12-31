@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useEffectEvent } from 'react';
 import { useFollowMe } from '@liveworkspace/workbench/hooks/collab/useFollowMe';
 import { useShowFollowersMyView } from '@liveworkspace/workbench/hooks/collab/useShowFollowersMyView';
 import { useEditorViewport as useViewportState } from '@/hooks/canvas/useEditorViewport';
-import { useCanvasPinchZoom } from '@/hooks/canvas/useCanvasPinchZoom';
+import { zoomCeilingRaised, zoomMax } from '@/lib/canvas';
+import { useCanvasPinchZoom } from '@liveworkspace/workbench/hooks/canvas/useCanvasPinchZoom';
 import { useCapabilities } from '@/hooks/persistence/useCapabilities';
 import { useTabEntryEffects } from '../useTabEntryEffects';
 import { useCollabDeepLinkCapture } from '../useCollabDeepLink';
@@ -135,10 +136,11 @@ export function useEditorViewport({
   const { emailEnabled } = useCapabilities(sharePasswordGate === null);
 
   // Pinch-to-zoom on touch screens + trackpad pinch (Ctrl+wheel).
-  const { isPinchingRef } = useCanvasPinchZoom({
-    canvasMainRef,
-    viewport,
-  });
+  const { isPinchingRef } = useCanvasPinchZoom(
+    { canvasMainRef, viewport },
+    // A photo page in focus raises the ceiling, and Alt and the wheel zoom there.
+    { zoomMax, altWheelZooms: zoomCeilingRaised },
+  );
 
   // Capture an Inbox element deep link BEFORE the tab-entry
   // effect below rewrites the hash to the plain #t= pin (docs/specs/013-workspace/inbox.md §1).

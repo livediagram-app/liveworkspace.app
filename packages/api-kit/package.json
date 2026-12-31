@@ -36,6 +36,8 @@
     "./openapi-types": "./src/openapi-types.ts",
     "./origin-check": "./src/origin-check.ts",
     "./public-address": "./src/public-address.ts",
+    "./preview-budget": "./src/preview-budget.ts",
+    "./preview-fonts": "./src/preview-fonts.ts",
     "./preferences-route": "./src/preferences-route.ts",
     "./participant-pending": "./src/participant-pending.ts",
     "./pooled": "./src/pooled.ts",

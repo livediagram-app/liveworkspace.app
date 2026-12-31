@@ -76,7 +76,7 @@ chip, the touch screen's toggle and the keys) asks this knowledgebase's own **As
 
 Ask answers a question in plain words from the knowledgebase's own pages, and says where each part came from.
 
-- **Built-in AI, or your own key** (owner, 2026-11-21: "the ability to also use the built in AI we provide, OR use a
+- **Built-in AI, or a key** (owner, 2026-11-21: "the ability to also use the built in AI we provide, OR use a
   custom key"). Ask runs on **built-in AI** by default: Cloudflare Workers AI through the api's `AI` binding, the
   model Describe to Set Up uses ([The model](describe-to-set-up.md#the-model)), billed to liveknowledge, with no key
   and no setup. A team that wants its own provider adds its **own key**, Claude's or OpenAI's
@@ -145,40 +145,37 @@ unchanged.
 
 ## Which key answers
 
-Owner, 2026-11-21: a person's and a team's own AI key, kept once in liveworkspace and used in every app
+Owner, 2026-11-21: AI keys kept once in liveworkspace and used in every app; since 2026-12-30 a space's only, never a person's
 ([liveworkspace/docs/specs/003-accounts/ai-keys.md](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md)).
 The knowledgebase's own key stays, and comes first.
 
 - **The order**, for Ask, Draft a Page and Describe to Set Up: the knowledgebase's own key (AI
-  Settings), else its team's key (the knowledgebase's team, when the asker is a joined member), else the asker's own
-  key, else built-in AI. Asking for built-in AI (`ai: 'built-in'`) skips the keys, as before.
+  Settings), else the key of the space the knowledgebase is in (its team, or its owner's My Work), when the asker is in that space, else built-in AI. Asking for built-in AI (`ai: 'built-in'`) skips the keys, as before.
 - **The conflict check** runs in the background, with no asker whose request could prove who they are, so it uses
   the knowledgebase's own key or built-in AI only, never a team's or a person's.
 - **Only a signed-in person's own request** reaches a shared key: the api forwards the person's access token to
   accounts, which checks it and their team itself (`aiKeyFor`). An API token, an agent, a workbench session, a guest
   or a link visitor gets the knowledgebase's key or built-in AI.
-- **A shared key that will not open** is refused in words ("Your team's AI key could not be read. An admin can
-  replace it in Settings, under AI." or "Your AI key could not be read. Replace it in Settings, under AI."), never
+- **A shared key that will not open** is refused in words ("This space's AI key could not be read. One of its admins can replace it in Settings, under AI."), never
   swapped quietly for the next in line.
 - **Accounts that cannot answer** (down, slow or rate limited) for a signed-in asker with no knowledgebase key: the
-  call is refused ("Your AI key settings couldn't be reached just now. Try again in a moment."), never sent to
-  built-in AI on a guess, since the person or their team may have chosen their own key. A server with no accounts to
+  call is refused ("This space's AI settings couldn't be reached just now. Try again in a moment."), never sent to
+  built-in AI on a guess, since the space may have a key of its own. A server with no accounts to
   ask (self-hosted) has no shared keys.
 - **The refusal names its reason** (`reason` beside `ask_unavailable`), and Ask, Describe to Set Up and Describe to
   Add Pages say that reason's words: the knowledgebase's own key ("This knowledgebase's AI key could not be read.",
   with Open AI Settings for an Editor), a team's or a person's shared key (the words above, with no button), or
   accounts out of reach (the words above, with Ask Again). Never another reason's words.
 - **The plain key** is held in the one request's memory for the one call, never stored in the room.
-- **Which is in use** is said in AI Settings ("Uses This Knowledgebase's Key", "Uses Your Team's Key", "Uses Your Key",
-  "Uses Built-In AI"), with **Your AI Keys** linking to the shared Settings category (`?settings=ai`), and on Ask's
+- **Which is in use** is said in AI Settings ("Uses This Knowledgebase's Key", "Uses This Space's Key",
+  "Uses Built-In AI"), with **AI Keys** linking to the shared Settings category (`?settings=ai`), and on Ask's
   AI pill, which names the key's model and whose it is ("Claude Fable 5.2 (Your Team’s Key)", "(Your Key)", "(This
   Knowledgebase’s Key)"). `GET ai` answers it as `uses` (`knowledgebase`, `team`, `personal`, `built-in`) with
   `usesModel` and its name `usesModelLabel`, and the key's provider `usesProvider` (a team's or a person's may be another than the knowledgebase's), read for the asker; the Insights overview does not ask accounts.
 - **The source line** ([ai-keys.md "The source line"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#the-source-line-aisource)):
   Describe to Set Up and Describe the Structure show the shared `AiSource` line in place of their own "Uses …"
-  words (Ask says it with the AI pill in its question box, worked out from the same line): the mark, which key ("This Knowledgebase's Key", "Your Team's Key", "Your Key", "Built-in AI") with the
-  model, and its action. On the knowledgebase's own key, **Change** is an Editor's and opens AI Settings; on the
-  team's, the person's or built-in AI it opens Settings › AI over the view, and closing it reads `GET ai` again, with
+  words (Ask says it with the AI pill in its question box, worked out from the same line): the mark, which key ("This Knowledgebase's Key", "This Space's Key", "Your Key", "Built-in AI") with the
+  model, and its action. On the knowledgebase's own key, **Change** is an Editor's and opens AI Settings; on built-in AI, or the key of the person's own My Work, it opens Settings › AI over the view, and closing it reads `GET ai` again, with
   no reload. A key that fails says so on the line, with **Fix Key**.
 
 ## Built-in AI
@@ -236,7 +233,7 @@ A person can turn every AI feature off for their account, in Settings › AI
 - **Back as it was** the moment AI is on again, in every open tab, with no reload.
 - **The server refuses too.** Ask, Draft a Page, Describe to Set Up, Describe the Structure, the knowledge diagram and
   Describe a Rule refuse a No AI person with `403 ai_off` and "AI is turned off for your account. Turn it back on in
-  Settings › AI.", whichever AI would answer: the knowledgebase's own key, the team's, the person's, or built-in AI
+  Settings › AI.", whichever AI would answer: the knowledgebase's own key, its space's, or built-in AI
   chosen outright. An API token or a workbench pane is the account it acts for, so an agent cannot ask either. When
   accounts cannot say whether a token's account has AI off, the request is refused in the words of a key that cannot
   be read just now.
@@ -248,7 +245,7 @@ Owner, 2026-11-20: a team may bring an **OpenAI** key instead of a Claude one. *
 and AI Settings; [blueprint](blueprints/knowledge-package.md) "Providers", "The OpenAI API"); no real model was
 called for either provider, so the request and stream shapes are unverified against the live APIs.
 
-- AI Settings asks first which AI: **Built-In AI** (the default, "Included", no key) or **Your Own Key**; for a key,
+- AI Settings asks first which AI: **Built-In AI** (the default, "Included", no key) or **Its Own Key**; for a key,
   the **provider**, **Anthropic (Claude)** or **OpenAI**, then the key and the model. A
   knowledgebase holds one provider and one key at a time; choosing the other provider replaces the key after a
   confirmation.
@@ -453,8 +450,7 @@ share link's visitor, a page's link and a Community post's reader get pages alon
     opens **Answer With**: Built-In AI ("Included, 30 questions a person a day") and, where one
     applies, the key ("Anthropic · Claude Fable 5.2 · No daily limits"), the one in use ticked. Its foot offers
     **Setup Key** with no key, **Manage Keys** with one and **Fix Key** after a failure, to whoever may change
-    the key that applies: the knowledgebase's key opens AI Settings for an Editor; built-in AI, a person's own key or
-    a first key open Settings › AI over the view. A team's key, or the knowledgebase's for a Participant or a Viewer,
+    the key that applies: the knowledgebase's key opens AI Settings for an Editor; built-in AI, or the key of the person's own My Work, opens Settings › AI over the view. Any other space's key, or the knowledgebase's for a Participant or a Viewer,
     has no such action.
   - **With Pro on and built-in AI answering**, the AI pill says the cost after its name ("Built-In AI · 1 credit",
     Work Tracker 1863), and once an answer has told the month, Answer With's Built-In AI row adds what is left
@@ -509,12 +505,12 @@ share link's visitor, a page's link and a Community post's reader get pages alon
   are the same for everyone in it.
 - It wears the dialog hero header ([dialog-hero-header.md](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md))
   with art of its own (Work Tracker 1695): the title "AI Settings", its line "Ask, Insights and Describe to Set Up run
-  on built-in AI, or on your team's own key.", and the close. It keeps one height (42rem, never taller than the
+  on built-in AI, or on this knowledgebase's own key.", and the close. It keeps one height (42rem, never taller than the
   window; as a phone sheet 85% of the screen, at most 44rem) whichever AI is chosen, and its body scrolls under the header.
 - It opens with **Which AI**: two stacked rows, each with a radio mark at its end (owner 2026-11-22: the dialog
   looked heavy), **Built-In AI** ("No key to add. Daily limits apply.", an "Included" pill)
-  and **Your Own Key** ("Anthropic or OpenAI, billed to your team"). With no key saved Built-In AI is chosen;
-  with one, Your Own Key. Choosing Your Own Key shows one card, a hairline between its parts: the **Provider** (a
+  and **Its Own Key** ("Anthropic or OpenAI, billed to the key's owner"). With no key saved Built-In AI is chosen;
+  with one, Its Own Key. Choosing Its Own Key shows one card, a hairline between its parts: the **Provider** (a
   compact two-way switch, [Providers](#providers)), the key and the **Model**; until a key is saved built-in AI stays in use. Choosing Built-In AI with a key saved asks first
   ("Use Built-In AI Instead?") and removes the key. On a deployment with no built-in AI its row says "Not set up
   on this server" and cannot be chosen.
@@ -526,9 +522,8 @@ share link's visitor, a page's link and a Community post's reader get pages alon
   whatever the answer. It is never kept in the page's state, a browser store, a log, telemetry or an error message.
 - An Editor has the controls; a Participant and a Viewer see the state and the model with none.
 - On a phone it is a bottom sheet with a grab handle (a drawer), as every working dialog is.
-- In the footer, left of **Done**, one line with a dot says which AI answers this person now, and **Your AI Keys** opens the shared Settings
-  category ([Which key answers](#which-key-answers)): with no knowledgebase key, a team's or the person's own key
-  answers before built-in AI.
+- In the footer, left of **Done**, one line with a dot says which AI answers this person now, and **AI Keys** opens the shared Settings
+  category ([Which key answers](#which-key-answers)): with no knowledgebase key, the key of the space it is in answers before built-in AI.
 
 ## The views
 

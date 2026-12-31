@@ -16,7 +16,7 @@ import {
 } from '@/lib/api-client';
 import { OFFLINE_OWNER_ID } from '@/lib/offline/offline-store';
 import { lastSeenCopies } from '@/lib/last-seen';
-import type { Participant } from '@/lib/identity';
+import type { Participant } from '@liveworkspace/workbench/lib/identity';
 import { hasConfirmedName } from '@/lib/local-identity';
 import { setLoadStep } from '@/lib/load-progress';
 import { isSiteTrashedError } from '@/lib/site-trashed';

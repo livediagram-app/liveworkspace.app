@@ -36,6 +36,8 @@ Words: every text an agent reads calls the item a **site**, a route's page a **p
   over the model's own edit functions, the same ones the editor calls (`@livesites/design/site` `edit.ts` and
   `theme-edit.ts`, `@livesites/templates/site` for the Section Library, templates and Connect Content). There is no
   second copy of an edit.
+- **Seeing it**: `read_site` with `image: true` attaches the page, or the one section `ref` names, as a PNG at
+  `breakpoint` ([A site's picture](../030-site/site-picture.md)); the CLI's `tab render` writes the same.
 
 ## Which tab
 

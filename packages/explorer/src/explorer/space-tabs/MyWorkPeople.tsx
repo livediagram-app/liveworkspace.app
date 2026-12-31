@@ -15,6 +15,7 @@ import { Callout } from '@liveworkspace/ui/callout';
 import { teamErrorMessage, type TeamDetails, type TeamMember } from '../../data/teams';
 import { useTeams } from '../../teams/context';
 import { PeopleTab } from '../../teams/page/PeopleTab';
+import { spaceAiKeyWords, useSpaceAiKey } from '../../teams/page/SpaceAiKeyNote';
 import { placesTaken, useSpacePlaces } from '../../teams/page/SpacePlaces';
 import { useTeamDetails } from '../../teams/team-details';
 import { useTeamActions } from '../../teams/useTeamActions';
@@ -201,6 +202,7 @@ function ShareMyWork({
   const items = remembered(client, '')?.items ?? null;
   const places = useSpacePlaces(null);
   const copiedTo = useCopiedTo(space);
+  const aiKey = useSpaceAiKey(space);
   return (
     // Cancel is the first control, so it holds the focus: an Enter carried over from the address field never agrees.
     <Dialog open onClose={onCancel} titleId={titleId}>
@@ -214,6 +216,11 @@ function ShareMyWork({
         {copiedTo ? (
           <p className="m-0" data-share-drive="">
             {sharingDriveText(copiedTo)}
+          </p>
+        ) : null}
+        {aiKey ? (
+          <p className="m-0" data-share-ai-key="">
+            {spaceAiKeyWords(aiKey)}
           </p>
         ) : null}
         {places ? (

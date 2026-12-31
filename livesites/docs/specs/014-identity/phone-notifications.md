@@ -40,4 +40,4 @@ A title names who and the site, never what they wrote: `Ada commented on Roadmap
 - The triggers: the tab save route, `changesets/after.ts`, the comment routes and the
   notify-action route.
 - The room's `ROOM_PEOPLE` on its env facade.
-- The editor: `hooks/collab/useEditorActions.ts` asks `notify-action` with `email`, `tabId` and `elementId`.
+- The editor: `packages/workbench/src/hooks/collab/useEditorActions.ts` asks `notify-action` with `email`, `tabId` and `elementId`.

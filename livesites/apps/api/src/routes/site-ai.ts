@@ -19,6 +19,7 @@ import {
   type AiDraftSharedCode,
 } from '@liveworkspace/ask/server';
 import { personAiKey } from '@liveworkspace/auth-client/ai-key';
+import { aiSpaceOf } from '@liveworkspace/auth-client/ai-space';
 import { AUTOMATION_KEYED_TIMEOUT_MS } from '@liveworkspace/automations/room';
 import { AI_CREDIT_COSTS } from '@liveworkspace/subscription';
 import {
@@ -167,7 +168,7 @@ export async function handleSiteAi(ctx: RouteContext): Promise<Response> {
       request: ctx.request,
       accountId,
       itemId: siteId,
-      aiKey: (teamId) => personAiKey(accountCredentials(env), ctx, teamId),
+      aiKey: () => personAiKey(accountCredentials(env), ctx, aiSpaceOf(grant, body['teamId'])),
       builtIn: env.AI ?? null,
       spend: (who, now, cap) => spendAsk(env.SITE_ROOM, who, now, cap),
       credits: askCreditsOf({
@@ -180,7 +181,6 @@ export async function handleSiteAi(ctx: RouteContext): Promise<Response> {
     },
     {
       accountId,
-      teamId: idOf(body['teamId']),
       builtInChosen: body['ai'] === 'built-in',
       codes: CODES,
       words: DRAFT_WORDS,

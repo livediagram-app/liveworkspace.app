@@ -1,5 +1,5 @@
 import { useCoarsePointer } from '@liveworkspace/workbench/hooks/ui/useCoarsePointer';
-import { ZoomMenu, type ZoomRange } from '@/components/chrome/ZoomMenu';
+import { ZoomMenu, type ZoomRange } from '@liveworkspace/workbench/components/chrome/ZoomMenu';
 import { ZenExitIcon, ZenIcon } from '@/components/chrome/zen-icons';
 import { HoverCard, Glyph } from '@livesites/ui';
 

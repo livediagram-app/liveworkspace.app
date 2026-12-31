@@ -153,7 +153,7 @@ function AiDrawSession({ documentId }: { documentId: string }) {
   const newest = turns[turns.length - 1];
   const { line, act } = useAiSource({
     request: accountDoor(),
-    teamId: aiScope.teamId,
+    spaceId: aiScope.spaceId,
     failure: newest?.failure?.aiKey ?? null,
     openSettings: openAiSettings,
     track: trackSource,

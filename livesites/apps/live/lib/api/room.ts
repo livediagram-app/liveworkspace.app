@@ -23,8 +23,8 @@ import {
   type RoomClientWire,
   type RoomConnectOptions,
 } from '@liveworkspace/workbench/lib/room-client';
-import { splitPresenceFrame } from '../agent-presence-rows';
-import { noteServerBuild, noteServerSiteFormat } from '../server-release';
+import { splitPresenceFrame } from '@liveworkspace/workbench/lib/agent-presence-rows';
+import { noteServerBuild, noteServerFormat } from '@liveworkspace/workbench/lib/server-release';
 import { startEditorTiming } from '../timing';
 import { wsUrl } from './core';
 
@@ -56,7 +56,7 @@ const siteWire: RoomClientWire<RoomOp, ParticipantPresence, RoomHandlers> = {
   isMutationOpKind,
   opForTheWire: (op) => opForTheWire(op) as RoomOp,
   splitPresenceFrame,
-  noteServerFormat: noteServerSiteFormat,
+  noteServerFormat: noteServerFormat,
   noteServerBuild,
   startTiming: startEditorTiming,
   socketUrl: (siteId, qs) => wsUrl(`/sites/${siteId}/ws${qs ? `?${qs}` : ''}`),

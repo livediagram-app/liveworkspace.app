@@ -2,7 +2,7 @@
 
 // Draft a Page (docs/specs/030-knowledgebase/search-and-ask.md "It does not guess", insights.md "Questions nobody
 // could answer"): a page titled from the question whose first line is "Draft, Not Verified". It is drafted by one more
-// Ask call over the nearest passages, on the team's key or built-in AI. Where no AI answers (none here, AI off for the
+// Ask call over the nearest passages, on the key that applies or built-in AI. Where no AI answers (none here, AI off for the
 // person, the call failed, or the pages hold nothing to draft from) no page is made (Work Tracker 1884: such pages were
 // left holding the question alone): a toast says why and offers Write Page, a page titled from the question for the
 // person to write in. An Editor's: without `makePages` nothing here runs. The same for an answer's Knowledge Gap card
@@ -39,7 +39,7 @@ export function noDraftReason(
 
 export function useDraftPage(
   session: AskSession,
-  /** Whether any AI answers here: the team's key, or built-in AI. */
+  /** Whether any AI answers here: a key, or built-in AI. */
   hasAi: boolean,
   /** Whether AI is on for this person (Settings › AI): off, nothing is asked of it. */
   aiOn = true,

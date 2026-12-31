@@ -15,8 +15,7 @@ entry sits, is that app's spec (`<app>/docs/specs/013-workspace/send-to-diagram.
    Diagram**. The picker opens on them.
 2. **The draft.** The source app's api asks a model to read the words as a diagram and answers a **graph**: boxes,
    arrows between them and, where the words name parts of a whole, groups (`DiagramSendGraph`). The model is the
-   source app's own choice, as its other AI features make it (for liveknowledge: the knowledgebase's key, its team's,
-   the person's own, else built-in AI). The words go to that model alone; nothing is drawn yet.
+   source app's own choice, as its other AI features make it (for liveknowledge: the knowledgebase's key, its space's, else built-in AI). The words go to that model alone; nothing is drawn yet.
 3. **The preview.** The picker shows the graph as a sketch (its boxes and arrows, laid out roughly) with how many boxes
    and arrows it holds, so the person sees what the AI read before anything is written. They may write it, draw it
    again, or change the kind and draw again.

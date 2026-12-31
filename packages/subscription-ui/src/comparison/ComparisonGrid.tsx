@@ -26,7 +26,7 @@ export type ComparisonGridProps = {
   usage: Pick<SubscriptionSummary, 'limits' | 'usage'> | 'loading' | null;
   /** The usage column's heading: "Your Usage Now". */
   usageHeading?: string;
-  /** Whether this person has their own AI key set, for Bring Your Own AI's usage cell (Configured or Not
+  /** Whether this person's My Work has an AI key set, for Bring Your Own AI's usage cell (Configured or Not
    *  Configured); `loading` while it is read, null or absent to leave the cell quiet. */
   ownAiKey?: boolean | 'loading' | null;
   /** The tier being offered: its column is tinted and its figures are bold. */
@@ -273,7 +273,7 @@ function ComparisonRow({
   );
 }
 
-/** Bring Your Own AI's cell: whether this person's own key is set. It is never counted, so there is no bar. */
+/** Bring Your Own AI's cell: whether this person's My Work has a key set. It is never counted, so there is no bar. */
 function ownKeyUsage(key: boolean | 'loading' | null): RowUsage | 'loading' | null {
   if (key === 'loading') return 'loading';
   if (key === null) return null;

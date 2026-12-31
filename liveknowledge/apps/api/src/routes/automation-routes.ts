@@ -59,7 +59,7 @@ export async function handleAutomationRoutes(ctx: DocumentRouteContext): Promise
         reader: access?.tabScope === null,
         // Describe a Rule on the knowledgebase's own key, its team's or the caller's (search-and-ask.md "Which key
         // answers"); never for a caller with No AI on, whichever key would answer.
-        aiKey: async () => keyAnswerOf(await personAi(env, ctx, id, existing.teamId, false)),
+        aiKey: async () => keyAnswerOf(await personAi(env, ctx, id, existing, false)),
       });
     },
   });

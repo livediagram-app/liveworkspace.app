@@ -68,7 +68,7 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
   // Cancel pressed in that window must not land a draft over a board the
   // author has moved on from.
   const runRef = useRef(0);
-  // Whether the team's or person's own key read this run's notes, so a re-read goes the same way.
+  // Whether the space's key read this run's notes, so a re-read goes the same way.
   const keyedRef = useRef(false);
   // The tab this session's draft landed on, while its view state stands.
   const landedOnRef = useRef<string | null>(null);

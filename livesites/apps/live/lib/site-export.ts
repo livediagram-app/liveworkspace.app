@@ -17,7 +17,7 @@ import { exportScale } from '@liveworkspace/model-core/export-canvas';
 import { sanitizeFilename } from '@liveworkspace/model-core/file-name';
 import { writeZip } from '@liveworkspace/workbench/lib/zip-writer';
 import { renderEditorPage, type ConnectedReads } from '@/components/site/site-render-cache';
-import { embeddedFaceCssFromHref } from './export-fonts';
+import { embeddedFaceCssFromHref } from '@liveworkspace/workbench/lib/export-fonts';
 
 export type SiteExportFormat = 'png' | 'pdf';
 export type SitePageScope = 'all' | 'one';

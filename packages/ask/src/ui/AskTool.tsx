@@ -262,7 +262,7 @@ function AskThread({
   const failure = turns[turns.length - 1]?.failure?.aiKey ?? null;
   const { line, act } = useAiSource({
     request: accountDoor(),
-    teamId: scope.teamId,
+    spaceId: scope.spaceId,
     failure,
     openSettings: openAiSettings,
     track: trackSource,

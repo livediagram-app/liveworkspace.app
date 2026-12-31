@@ -8,7 +8,7 @@ export const US = {
     'Yes: write as a guest, kept in your browser. Verify, Ask and sharing need a free account',
   trust:
     'An owner, a verified tick with a name and a date, and a review that comes due, on every page',
-  ask: 'Cited answers from your pages on built-in AI, or your own Claude or OpenAI key. It says what the pages do not cover',
+  ask: 'Cited answers from your pages on built-in AI, or a Claude or OpenAI key you add. It says what the pages do not cover',
   agents:
     'An MCP server and a CLI in pages and passages, trust fields on every passage, edits as suggestions unless AI Editing allows more',
   permissions: 'Per knowledgebase: Editor, Participant, Viewer. No page-level permissions',

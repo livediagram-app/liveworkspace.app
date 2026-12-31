@@ -16,7 +16,6 @@ livedesign/apps/live/lib/api/preferences.ts	livesites/apps/live/lib/api/preferen
 livedesign/apps/live/lib/contents-placement.ts	livedocuments/apps/editor/lib/contents-placement.ts
 livedesign/apps/live/lib/design-space.ts	livesites/apps/live/lib/site-space.ts
 livedesign/apps/live/lib/explorer-organise.ts	livesites/apps/live/lib/explorer-organise.ts
-livedesign/apps/live/lib/export-ink-bounds.ts	livesites/apps/live/lib/export-ink-bounds.ts
 livedesign/apps/live/lib/guest-identity.ts	livediagram/apps/editor/lib/guest-identity.ts	livedocuments/apps/editor/lib/guest-identity.ts	livehuddle/apps/editor/lib/guest-identity.ts	liveknowledge/apps/editor/lib/guest-identity.ts	liveplanner/apps/editor/lib/guest-identity.ts	livesites/apps/live/lib/guest-identity.ts
 livedesign/apps/live/lib/live-stroke-test-utils.ts	livediagram/apps/editor/lib/live-stroke-test-utils.ts
 livedesign/apps/mcp/eval/bench/tasks/index.d.mts	livediagram/apps/mcp/eval/bench/tasks/index.d.mts	livedocuments/apps/mcp/eval/bench/tasks/index.d.mts	liveknowledge/apps/mcp/eval/bench/tasks/index.d.mts	liveplanner/apps/mcp/eval/bench/tasks/index.d.mts	livesites/apps/mcp/eval/bench/tasks/index.d.mts

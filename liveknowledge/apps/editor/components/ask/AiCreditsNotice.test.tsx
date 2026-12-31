@@ -102,7 +102,7 @@ describe('AiCreditsNotice', () => {
     setKnowledgeTier('kb', { pagesMax: 100, historyDays: 365, owner: ME });
     noteAiCreditsUsed('kb', 600, 600);
     shown('manage', vi.fn(), 'pro');
-    expect(await screen.findByText(/Add your own Claude key to ask now\.$/)).toBeTruthy();
+    expect(await screen.findByText(/Add an AI key to ask now\.$/)).toBeTruthy();
     expect(document.querySelector('[data-ai-credits-used]')!.textContent).not.toMatch(/Pro gives/);
     expect(screen.queryByRole('button', { name: 'Upgrade to Pro' })).toBeNull();
   });

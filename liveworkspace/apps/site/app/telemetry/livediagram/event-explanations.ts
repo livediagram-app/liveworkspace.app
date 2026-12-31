@@ -306,7 +306,7 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Opened|AskAiSource': 'Someone went from an Ask AI source to its place in the canvas.',
   'UI|Used|AskAiCopy': 'Someone copied an Ask AI answer.',
   'UI|Changed|AskAiBuiltIn': 'Someone switched Ask AI to built-in AI.',
-  'UI|Changed|AskAiKey': 'Someone switched Ask AI to their own AI key.',
+  'UI|Changed|AskAiKey': 'Someone switched Ask AI to the space’s own AI key.',
   'UI|Opened|AiDraw': 'Someone opened Draw with AI in Tools.',
   'UI|Opened|CompareVersions': 'Someone opened Compare Versions on a tab.',
   'UI|Reverted|CompareVersions': 'Someone reverted an agent’s change from Compare Versions.',

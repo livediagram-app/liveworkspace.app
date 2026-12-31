@@ -52,8 +52,10 @@ vi.mock('./PricingNewSpace', () => ({
     </div>
   ),
 }));
-// The person's own AI key, as Settings › AI keeps it: none unless a test sets one.
-const aiKey = vi.hoisted(() => ({ answer: { ok: true, data: { key: null } } as unknown }));
+// My Work's AI key, as Settings › AI keeps it: none unless a test sets one.
+const aiKey = vi.hoisted(() => ({
+  answer: { ok: true, data: { myWork: { key: null } } } as unknown,
+}));
 vi.mock('@/lib/account-api', () => ({ accountApi: vi.fn(async () => aiKey.answer) }));
 
 // The dialogs' chunks are in before the tests, Choose a Space's (GetPro.tsx) too: a first import can outlast a wait's
@@ -190,16 +192,16 @@ describe('the pricing page, signed in', () => {
       'cell',
     )[0]!.textContent;
 
-  it('says whether your own AI key is set in the Bring Your Own AI row', async () => {
+  it('says whether My Work has an AI key in the Bring Your Own AI row', async () => {
     aiKey.answer = {
       ok: true,
-      data: { key: { provider: 'anthropic', model: 'm', hint: 'x', setAt: 1 } },
+      data: { myWork: { key: { provider: 'anthropic', model: 'm', hint: 'x', setAt: 1 } } },
     };
     pricing({}, 'in');
     const table = screen.getByRole('table', { name: 'What each tier allows' });
     await waitFor(() => expect(byoCell(table)).toBe('Configured'));
     cleanup();
-    aiKey.answer = { ok: true, data: { key: null } };
+    aiKey.answer = { ok: true, data: { myWork: { key: null } } };
     pricing({}, 'in');
     await waitFor(() => expect(byoCell(comparison())).toBe('Not Configured'));
     cleanup();
@@ -208,7 +210,7 @@ describe('the pricing page, signed in', () => {
     pricing({}, 'in');
     await waitFor(() => expect(byoCell(comparison())).toBe('Not applicable'));
     expect(screen.getByRole('table', { name: 'What each tier allows' })).toBe(comparison());
-    aiKey.answer = { ok: true, data: { key: null } };
+    aiKey.answer = { ok: true, data: { myWork: { key: null } } };
   });
 
   // Choose a Space, once open (a cheap selector to wait on; its role asserted after).

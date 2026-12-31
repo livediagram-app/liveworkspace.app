@@ -67,7 +67,7 @@ export function CardPhotoDialog({
   const choice = useAskAiChoice();
   const { line, act } = useAiSource({
     request: signedIn && aiOn ? accountDoor() : null,
-    teamId: scope.teamId,
+    spaceId: scope.spaceId,
     failure: null,
     openSettings: openAiSettings,
     track: trackSource,

@@ -43,8 +43,7 @@ const sse = (...events: object[]) =>
     .join('');
 
 // A signed-in person on a canvas of three labelled shapes, made through the api.
-async function canvas(page: Page): Promise<string> {
-  const userId = freshUserId('askai');
+async function canvas(page: Page, userId = freshUserId('askai')): Promise<string> {
   await page.addInitScript(() => {
     localStorage.setItem('livediagram:v2:name-confirmed', '1');
     localStorage.setItem('livediagram:user-preferences:v1', JSON.stringify({ tourSeen: true }));
@@ -168,15 +167,22 @@ test('Answer With names the key in use and switches to built-in AI', async ({
   pageErrors,
 }, info) => {
   let sent: { ai?: string } | null = null;
+  const userId = freshUserId('askai');
   await page.route('**/api/workspace/account/ai-key', (route) =>
     route.fulfill({
       json: {
         available: true,
-        key: {
-          provider: 'anthropic',
-          model: 'claude-fable-5-2',
-          hint: '4f2a',
-          setAt: 1_763_000_000_000,
+        key: null,
+        // The diagram is in the person's My Work, whose key it is.
+        myWork: {
+          id: `my_${userId}`,
+          shared: false,
+          key: {
+            provider: 'anthropic',
+            model: 'claude-fable-5-2',
+            hint: '4f2a',
+            setAt: 1_763_000_000_000,
+          },
         },
         teams: [],
         providers: [
@@ -205,11 +211,11 @@ test('Answer With names the key in use and switches to built-in AI', async ({
       }),
     });
   });
-  await canvas(page);
+  await canvas(page, userId);
   await (await openAskAi(page)).click();
   const tool = page.locator('[data-ask-tool]');
   const pill = tool.locator('[data-ask-ai]');
-  await expect(pill).toContainText('Claude Fable 5.2 (Your Key)');
+  await expect(pill).toContainText('Claude Fable 5.2 (This Space’s Key)');
   await pill.click();
   const menu = page.getByRole('dialog', { name: 'Answer With' });
   await expect(menu.getByText('Anthropic · Claude Fable 5.2 · No daily limits')).toBeVisible();

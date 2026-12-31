@@ -1900,8 +1900,7 @@ adds only what holds a plan's entitlement and where each limit reads it.
   `automation_ai_credits_used` with the marker, or 503 `automation_ai_unavailable` when the service refused the
   request.
 - `plan-drafts.ts` and `form-drafts.ts` spend one of the signed-in person's credits (`personScope(accountId)`) after
-  `spendPlanDraft`; refused, 429 `plan_draft_credits_used` / `form_draft_credits_used`. On the person's own key (or
-  the plan's team's, for a rule) nothing is counted or spent: the caps and the credits are built-in AI's alone.
+  `spendPlanDraft`; refused, 429 `plan_draft_credits_used` / `form_draft_credits_used`. On a space's key nothing is counted or spent: the caps and the credits are built-in AI's alone.
 
 ### Reports
 

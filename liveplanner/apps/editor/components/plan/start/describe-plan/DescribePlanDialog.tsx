@@ -231,6 +231,8 @@ export function DescribePlanDialog({
                 id={id}
                 failure={keyFailure}
                 signedIn={signedIn}
+                // No plan exists yet, so it is in no space: built-in AI (ai-keys.md "Which key is used where").
+                spaceId={null}
                 // With Pro on AI credits are the limit: the credits line under it says the cost instead.
                 allowance={
                   tier.on ? undefined : `Plans and forms share ${PLAN_DRAFT_PER_DAY} drafts a day.`

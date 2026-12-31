@@ -10,7 +10,8 @@
     ".": "./src/index.ts",
     "./automations": "./src/automations/index.ts",
     "./site": "./src/site/index.ts",
-    "./concept-draw": "./src/site/concept-draw.ts"
+    "./concept-draw": "./src/site/concept-draw.ts",
+    "./site-picture": "./src/site-picture/index.ts"
   },
   "dependencies": {
     "@liveworkspace/automations": "workspace:^",

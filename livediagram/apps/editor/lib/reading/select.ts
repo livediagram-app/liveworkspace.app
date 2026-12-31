@@ -94,7 +94,7 @@ function withBudgetFailover(server: CropReader, device: CropReader): CropReader 
   };
 }
 
-// `keyed`: the team's or person's own key applies (note-reader.md "On your own key"), so the server reads on it even where the
+// `keyed`: the diagram's space's key applies (note-reader.md "On the space's key"), so the server reads on it even where the
 // deployment has no built-in AI. `onDevice`: the person chose to read on this device, or a charged read's re-read with no
 // live pass ("What the editor shows"), so nothing is sent and nothing spent.
 // No AI (liveworkspace ai-keys.md "No AI"): nothing goes to the server's AI reader or a key; this device reads, as a

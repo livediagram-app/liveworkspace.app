@@ -6,18 +6,20 @@
 // - nothing here logs, caches or keeps the answer; the caller uses the key for its one request and lets it go.
 import { basicAuthorization, type ClientCredentials } from './oauth';
 import { call, deadlineSignal } from './account-call';
+import { UNCONFIRMED_SPACE, type AiSpace } from './ai-space';
 
 export const AI_KEY_PATH = '/internal/ai-key';
 // A model call waits on this before it starts, so it is short: accounts answers in a few ms over the binding.
 export const AI_KEY_TIMEOUT_MS = 5_000;
 
 export type AiKeyProvider = 'anthropic' | 'openai';
-export type AiKeySource = 'team' | 'account';
+// A space's key, a My Work's included, is `team` on the wire.
+export type AiKeySource = 'team';
 
 export type AiKeyAnswer =
-  // The key that applies: the team's (for a joined member), else the person's own. `key` only for `want: 'key'`.
+  // The key of the space asked about, for someone in it. `key` only for `want: 'key'`.
   | { status: 'key'; source: AiKeySource; provider: AiKeyProvider; model: string; key?: string }
-  // Neither has one: built-in AI answers.
+  // The space has none, the person isn't in it, or no space was named: built-in AI answers.
   | { status: 'none' }
   // One is set but its sealed form no longer opens (a rotation gone wrong): the caller says so, never falls back
   // silently to built-in AI as if no key were set.
@@ -35,13 +37,13 @@ const isOffBy = (value: unknown): value is AiOffBy =>
 
 const isProvider = (value: unknown): value is AiKeyProvider =>
   value === 'anthropic' || value === 'openai';
-const isSource = (value: unknown): value is AiKeySource => value === 'team' || value === 'account';
+const isSource = (value: unknown): value is AiKeySource => value === 'team';
 
-/** Which AI key applies to the person whose `accessToken` this is, in `teamId`'s context; with `want: 'key'`, the key
- *  too. Never throws. */
+/** Which AI key applies to the person whose `accessToken` this is, in the space `spaceId` names (the stored item's,
+ *  `itemSpaceId`); with `want: 'key'`, the key too. Never throws. */
 export async function aiKeyFor(
   credentials: ClientCredentials,
-  ask: { accessToken: string; teamId?: string | null; want: 'key' | 'which' },
+  ask: { accessToken: string; spaceId: string | null; want: 'key' | 'which' },
   timeoutMs = AI_KEY_TIMEOUT_MS,
 ): Promise<AiKeyAnswer> {
   const binding = credentials.accounts;
@@ -56,7 +58,7 @@ export async function aiKeyFor(
       },
       body: JSON.stringify({
         token: ask.accessToken,
-        ...(ask.teamId ? { teamId: ask.teamId } : {}),
+        ...(ask.spaceId ? { teamId: ask.spaceId } : {}),
         want: ask.want,
       }),
       signal: deadlineSignal(timeoutMs),
@@ -69,6 +71,10 @@ export async function aiKeyFor(
   if (response.status === 403 && body.error === 'ai_off') {
     return isOffBy(body.by) ? { status: 'off', by: body.by } : { status: 'off' };
   }
+  // Only an accounts Worker from before keys belonged to spaces names a person's own key: it is not used, or said to be
+  // broken, whatever space was asked about.
+  if ((response.ok || response.status === 409) && body.source === 'account')
+    return { status: 'none' };
   if (response.status === 409 && body.error === 'ai_key_unreadable' && isSource(body.source)) {
     return { status: 'unreadable', source: body.source };
   }
@@ -155,23 +161,24 @@ export async function teamAiOffFor(
   }
 }
 
-/** The key that applies to the person a request is from, in `teamId`'s work (liveworkspace/docs/specs/003-accounts/
+/** The key that applies to the person a request is from, in the item's space (liveworkspace/docs/specs/003-accounts/
  *  ai-keys.md "Every AI feature honours the choice"): asked only for a signed-in person in person, their own bearer
  *  in hand. An account served through an API token or a workbench session (its MCP, its CLI) has no key to use, so
- *  built-in AI answers it (null), unless it has No AI on (`off`), asked by its id. Null for a guest, a link visitor
- *  and on a server with no accounts to ask (self-hosted). Never throws. */
+ *  built-in AI answers it (null), unless AI is off for it or in the space (`off`), asked by its id. Null for a guest, a
+ *  link visitor and on a server with no accounts to ask (self-hosted). Never throws. */
 export async function personAiKey(
   credentials: ClientCredentials | null,
   caller: AiKeyCaller,
-  teamId: string | null | undefined,
+  spaceId: AiSpace,
   door: typeof aiKeyFor = aiKeyFor,
   offDoor: typeof aiOffFor = aiOffFor,
 ): Promise<AiKeyAnswer | null> {
   if (!credentials || !caller.accountUserId) return null;
+  if (spaceId === UNCONFIRMED_SPACE) return { status: 'unavailable' };
   if (caller.token || caller.workbench || !caller.bearer) {
-    const off = await offDoor(credentials, caller.accountUserId, undefined, teamId ?? null);
+    const off = await offDoor(credentials, caller.accountUserId, undefined, spaceId);
     if (off === 'off') return { status: 'off' };
     return off === 'unavailable' ? { status: 'unavailable' } : null;
   }
-  return door(credentials, { accessToken: caller.bearer, teamId: teamId ?? null, want: 'key' });
+  return door(credentials, { accessToken: caller.bearer, spaceId, want: 'key' });
 }

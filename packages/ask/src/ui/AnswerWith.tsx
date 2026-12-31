@@ -166,7 +166,7 @@ export function AnswerWith({
                 {view.key
                   ? 'Applies to your next question'
                   : manage
-                    ? 'Your own key with no daily limits'
+                    ? 'Add a key to this space for no daily limits'
                     : 'Applies to your next question'}
               </span>
               {manage ? (

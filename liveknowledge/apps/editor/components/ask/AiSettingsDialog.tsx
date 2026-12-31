@@ -1,12 +1,12 @@
 'use client';
 
 // AI Settings (docs/specs/030-knowledgebase/search-and-ask.md "AI Settings", "Built-in AI", "Providers"): which AI
-// this knowledgebase runs on, built-in AI (the default, no key) or the team's own key, and for a key its provider,
+// this knowledgebase runs on, built-in AI (the default, no key) or the knowledgebase's own key, and for a key its provider,
 // the key and the model. A dialog of the knowledgebase, opened from Ask and from Insights, not a row of the
 // Settings panel: Settings holds a person's own preferences on this device and account, and the key is the
 // knowledgebase's, the same for everyone who opens it. An Editor chooses the provider, adds, replaces or removes the
 // key and chooses the model; everyone else sees how things stand, with no controls. Choosing Built-In AI with a key
-// saved removes the key, asked first; choosing Your Own Key keeps built-in AI in use until a key is saved.
+// saved removes the key, asked first; choosing Its Own Key keeps built-in AI in use until a key is saved.
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KnowledgeAiProvider, KnowledgeAiSettings } from '@liveknowledge/api-schema';
 import { Button, DialogFooter, Select } from '@liveknowledge/ui';
@@ -89,7 +89,7 @@ function AiSettingsDialog({ session, onClose }: { session: AskSession; onClose: 
   const [picked, setPicked] = useState<KnowledgeAiProvider | null>(null);
   // The other provider, asked for while a key is saved: the question before the key is replaced.
   const [confirmingProvider, setConfirmingProvider] = useState<KnowledgeAiProvider | null>(null);
-  // Which AI the Editor picked here, until it takes: Your Own Key with a key saved, Built-In AI with the key removed.
+  // Which AI the Editor picked here, until it takes: Its Own Key with a key saved, Built-In AI with the key removed.
   const [pickedSource, setPickedSource] = useState<AiSource | null>(null);
   // With Pro on (the knowledgebase's tier is known), built-in AI spends the owner's AI credits.
   const credits = useOpenKnowledgeTier() !== null;
@@ -179,7 +179,7 @@ function AiSettingsDialog({ session, onClose }: { session: AskSession; onClose: 
         titleId={titleId}
         size="md"
         phoneSheet
-        // One height whatever is chosen (Your Own Key's card unfolds inside it), never taller than the window: the
+        // One height whatever is chosen (Its Own Key's card unfolds inside it), never taller than the window: the
         // hero stays put and the body scrolls under it (Work Tracker 1695).
         className="h-[min(42rem,calc(100dvh-2rem))] max-h-[calc(100dvh-2rem)] max-sm:h-[min(44rem,85dvh)] max-sm:max-h-[85dvh]"
       >
@@ -187,7 +187,7 @@ function AiSettingsDialog({ session, onClose }: { session: AskSession; onClose: 
           art={aiSettingsHeroArt}
           titleId={titleId}
           title="AI Settings"
-          subtitle="Ask, Insights and Describe to Set Up run on built-in AI, or on your team's own key."
+          subtitle="Ask, Insights and Describe to Set Up run on built-in AI, or on this knowledgebase's own key."
           help={<HelpArticleLink article="aiSettings" variant="header" />}
           onClose={onClose}
           underHandle
@@ -228,7 +228,7 @@ function AiSettingsDialog({ session, onClose }: { session: AskSession; onClose: 
                 className="min-h-12 text-sm text-slate-900 dark:text-slate-100"
                 data-ai-source-name=""
               >
-                {settings ? (inUse === 'built-in' ? 'Built-In AI' : 'Your Own Key') : ''}
+                {settings ? (inUse === 'built-in' ? 'Built-In AI' : 'Its Own Key') : ''}
               </p>
             )}
             {settings && source === 'built-in' ? (
@@ -376,7 +376,7 @@ function AiSettingsDialog({ session, onClose }: { session: AskSession; onClose: 
           ) : null}
         </div>
         <DialogFooter>
-          {/* Which key answers you here (search-and-ask.md "Which key answers"), and the way to your own keys. */}
+          {/* Which key answers you here (search-and-ask.md "Which key answers"), and the way to your spaces' keys. */}
           <div className="mr-auto flex min-w-0 items-center gap-2">
             {settings ? (
               <span
@@ -400,7 +400,7 @@ function AiSettingsDialog({ session, onClose }: { session: AskSession; onClose: 
                 chrome.get().openSettingsOn('ai');
               }}
             >
-              Your AI Keys
+              AI Keys
             </Button>
           </div>
           <Button variant="primary" onClick={onClose}>

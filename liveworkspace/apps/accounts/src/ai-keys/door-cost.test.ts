@@ -36,10 +36,10 @@ describe('the cost of a key', () => {
     const secrets = aiKeySecrets({
       AI_KEY_SECRET: '1:cost-secret-of-thirty-two-characters-or-more',
     })!;
-    const { sealed, version } = await sealAiKey(secrets, 'account:user_ada', 'anthropic', KEY);
+    const { sealed, version } = await sealAiKey(secrets, 'team:my_user_ada', 'anthropic', KEY);
     await saveAiKeyStatement(db, {
-      ownerKind: 'account',
-      ownerId: 'user_ada',
+      ownerKind: 'team',
+      ownerId: 'my_user_ada',
       provider: 'anthropic',
       model: 'claude-fable-5-2',
       sealed,
@@ -57,7 +57,7 @@ describe('the cost of a key', () => {
         new Request(`http://accounts${AI_KEY_INTERNAL_PATH}`, {
           method: 'POST',
           headers: { authorization: `Basic ${btoa('liveknowledge:secret')}` },
-          body: JSON.stringify({ token: 'jwt-ada', want: 'key' }),
+          body: JSON.stringify({ token: 'jwt-ada', teamId: 'my_user_ada', want: 'key' }),
         }),
         env,
         auth,
@@ -67,7 +67,7 @@ describe('the cost of a key', () => {
     const runs = 200;
     let start = cpuMs();
     for (let i = 0; i < runs; i++)
-      await openAiKey(secrets, 'account:user_ada', 'anthropic', sealed);
+      await openAiKey(secrets, 'team:my_user_ada', 'anthropic', sealed);
     const open = (cpuMs() - start) / runs;
     start = cpuMs();
     for (let i = 0; i < runs; i++) expect((await door()).status).toBe(200);

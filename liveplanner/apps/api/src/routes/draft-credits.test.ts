@@ -174,7 +174,7 @@ describe.each(['plan', 'form'] as const)('Describe a %s', (kind) => {
       fake.spent.set('p:user_a:aiCredits', 100_000);
       keyFor.mockResolvedValue({
         status: 'key',
-        source: 'account',
+        source: 'team',
         provider: 'anthropic',
         model: 'claude-opus-5-5',
         key: 'sk-ant-test',

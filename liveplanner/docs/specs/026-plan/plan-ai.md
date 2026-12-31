@@ -175,8 +175,7 @@ store).
 ## Which AI answers
 
 Ask's rule ([Ask AI](../../../../liveworkspace/docs/specs/020-ask/ask.md#which-ai-answers);
-[ai-keys.md "In the apps"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#in-the-apps)): the person's
-own key, or their team's for the plan's team, unless they picked built-in AI in the pill; else built-in AI. The pill is
+[ai-keys.md "In the apps"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#in-the-apps)): the key of the space the plan is in, unless they picked built-in AI in the pill; else built-in AI. The pill is
 Ask's, and the choice is the same one: picking built-in AI in either picks it in both.
 
 - On built-in AI a turn is one of Ask's questions for the day (30 a person a day, `ASK_BUILT_IN_PER_PERSON_PER_DAY`),
@@ -222,8 +221,7 @@ Each in fixed words:
 - not signed in: "Sign in to use AI.";
 - no plan, or no access: "You can't use AI on this plan.";
 - an empty or too long instruction: "Say what you'd like to ask or change." / "That's more than 1,000 characters.";
-- built-in AI's day used: Ask's "You have used today's 30 built-in questions. Try again tomorrow, or use your own AI
-  key.";
+- built-in AI's day used: Ask's "You have used today's 30 built-in questions. Try again tomorrow, or add an AI key to this space.";
 - the month's AI credits used (Pro on): Ask's credits notice;
 - no AI here: "AI isn't set up here.";
 - the AI failed or was slow: "The AI couldn't answer just now. Try again in a moment.";

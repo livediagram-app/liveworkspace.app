@@ -1,5 +1,5 @@
 // Which key answers (docs/specs/030-knowledgebase/search-and-ask.md "Which key answers"): the knowledgebase's own,
-// else its team's, else the asker's own, else built-in AI; a shared key only for a signed-in person's own request,
+// else the key of the space it is in, else built-in AI; a shared key only for a signed-in person's own request,
 // asked of accounts over its binding with their token; the key held for the one call and never logged or kept.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { applyingAi, askerOf, personAi, whichAi } from '../knowledge/ai-settings';
@@ -16,11 +16,11 @@ vi.mock('../index-service', async (original) => {
 
 const KB_KEY = 'sk-ant-knowledgebase-key-0000000000-kb01';
 const TEAM_KEY = 'sk-proj-planted-team-key-111111111-tm02';
-const OWN_KEY = 'sk-ant-planted-personal-key-2222222-pk03';
+const MY_WORK_KEY = 'sk-ant-planted-my-work-key-22222222-mw03';
 
 type Asked = { token: string; teamId?: string; want: string };
 // accounts' internal door as liveknowledge's binding reaches it: team_1's key for user_o and user_p (its members),
-// user_v's own key, nothing for anyone else. `unreadable` makes every set key fail to open. `off`: the accounts with
+// user_o's My Work's key for user_o alone, nothing for anyone else. `unreadable` makes every set key fail to open. `off`: the accounts with
 // No AI on, refused by the key door and said by the No AI read an API token's request makes (`offAsked`).
 function accounts(
   options: { unreadable?: boolean; down?: boolean; off?: string[]; offDown?: boolean } = {},
@@ -51,14 +51,14 @@ function accounts(
       const person = body.token.replace(/^jwt-/, '');
       if (off.has(person)) return Response.json({ error: 'ai_off' }, { status: 403 });
       const team = body.teamId === 'team_1' && ['user_o', 'user_p'].includes(person);
-      const own = person === 'user_v';
-      if (!team && !own) return Response.json({ source: null });
-      const source = team ? 'team' : 'account';
+      const mine = body.teamId === 'my_user_o' && person === 'user_o';
+      if (!team && !mine) return Response.json({ source: null });
+      const source = 'team';
       if (options.unreadable)
         return Response.json({ error: 'ai_key_unreadable', source }, { status: 409 });
       const key = team
         ? { provider: 'openai', model: 'gpt-6-luna', key: TEAM_KEY }
-        : { provider: 'anthropic', model: 'claude-haiku-5-5', key: OWN_KEY };
+        : { provider: 'anthropic', model: 'claude-haiku-5-5', key: MY_WORK_KEY };
       const { key: plain, ...which } = key;
       return Response.json({ source, ...which, ...(body.want === 'key' ? { key: plain } : {}) });
     },
@@ -152,21 +152,20 @@ describe('which key answers', () => {
     expect(door.asked.at(-1)!.want).toBe('which');
   });
 
-  it("is the person's own key when the team has none for them", async () => {
+  it("is its owner's My Work's key when it is in no team, for the owner alone", async () => {
     const door = accounts();
     const kit = await kitWith(door);
+    kit.db.sql.prepare(`UPDATE document SET team_id = NULL`).run();
     const claude = onlyProvider(fakeClaude('Tuesdays [1].'));
     vi.stubGlobal('fetch', claude.fetch);
-    expect((await ask(kit, 'viewer')).status).toBe(200);
-    expect(claude.sent[0]!.headers['x-api-key']).toBe(OWN_KEY);
-    expect(JSON.parse(claude.sent[0]!.body)).toMatchObject({ model: 'claude-haiku-5-5' });
-    expect(await uses(kit, 'viewer')).toEqual(
-      expect.objectContaining({
-        uses: 'personal',
-        usesModel: 'claude-haiku-5-5',
-        usesModelLabel: 'Claude Haiku 5.5',
-      }),
+    expect((await ask(kit, 'editor')).status).toBe(200);
+    expect(claude.sent[0]!.headers['x-api-key']).toBe(MY_WORK_KEY);
+    expect(await uses(kit, 'editor')).toEqual(
+      expect.objectContaining({ uses: 'team', usesModel: 'claude-haiku-5-5' }),
     );
+    // Someone it is shared with by link asks in the owner's My Work, never their own: no key is theirs to use there.
+    expect(await uses(kit, 'viewer')).toEqual(expect.objectContaining({ uses: 'built-in' }));
+    expect(new Set(door.asked.map((a) => a.teamId))).toEqual(new Set(['my_user_o']));
   });
 
   it("is the knowledgebase's own key first, accounts asked only which applies (for No AI), never for a key", async () => {
@@ -211,17 +210,12 @@ describe('which key answers', () => {
       {
         error: 'ask_unavailable',
         message:
-          "Your team's AI key could not be read. An admin can replace it in Settings, under AI.",
+          "This space's AI key could not be read. One of its admins can replace it in Settings, under AI.",
         reason: 'team-unreadable',
       },
     ]);
-    const own = await ask(kit, 'viewer');
-    expect(await own.json()).toMatchObject({
-      message: 'Your AI key could not be read. Replace it in Settings, under AI.',
-      reason: 'personal-unreadable',
-    });
     expect(fetch).not.toHaveBeenCalled();
-    expect(await uses(kit, 'viewer')).toEqual(expect.objectContaining({ uses: 'personal' }));
+    expect(await uses(kit, 'participant')).toEqual(expect.objectContaining({ uses: 'team' }));
   });
 
   // Security review M2: a person or team that chose its own key never has its words sent to built-in AI because
@@ -235,7 +229,7 @@ describe('which key answers', () => {
       409,
       {
         error: 'ask_unavailable',
-        message: "Your AI key settings couldn't be reached just now. Try again in a moment.",
+        message: "This space's AI settings couldn't be reached just now. Try again in a moment.",
         reason: 'shared-unavailable',
       },
     ]);
@@ -268,7 +262,7 @@ describe('No AI', () => {
     return fetch;
   };
 
-  it('refuses a person with No AI on, on their team’s key, their own and built-in AI, and nothing is called', async () => {
+  it('refuses a person with No AI on, on the space’s key and built-in AI, and nothing is called', async () => {
     const kit = await kitWith(accounts({ off: ['user_p'] }));
     const provider = noProvider();
     for (const body of [{}, { ai: 'built-in' }]) {
@@ -281,9 +275,8 @@ describe('No AI', () => {
     expect(setup.status).toBe(403);
     expect(provider).not.toHaveBeenCalled();
     // Someone else in the same knowledgebase still asks: one person's No AI is theirs alone.
-    const viewer = onlyProvider(fakeClaude('Tuesdays [1].'));
-    vi.stubGlobal('fetch', viewer.fetch);
-    expect((await ask(kit, 'viewer')).status).toBe(200);
+    vi.stubGlobal('fetch', onlyProvider(fakeOpenAi('Tuesdays [1].')).fetch);
+    expect((await ask(kit, 'editor')).status).toBe(200);
   });
 
   it("refuses even on the knowledgebase's own key, never reading it out", async () => {
@@ -328,41 +321,46 @@ describe('No AI', () => {
       bearer: 'jwt-a',
       resolveOwner: () => 'user_a',
     };
-    expect(await personAi(env, person, 'kb', null, true, door, offDoor)).toBe('ai-off');
+    expect(await personAi(env, person, 'kb', {}, true, door, offDoor)).toBe('ai-off');
     expect(offDoor).not.toHaveBeenCalled();
     const token = { ...person, accountUserId: null, bearer: null, token: { id: 't' } };
-    expect(await personAi(env, token, 'kb', null, true, door, offDoor)).toBe('ai-off');
+    expect(await personAi(env, token, 'kb', {}, true, door, offDoor)).toBe('ai-off');
     expect(offDoor).toHaveBeenLastCalledWith(expect.anything(), 'user_a', undefined, null);
     const bench = { ...token, token: null, verifiedUserId: null, workbench: {} as never };
-    expect(await personAi(env, bench, 'kb', null, true, door, offDoor)).toBe('ai-off');
+    expect(await personAi(env, bench, 'kb', {}, true, door, offDoor)).toBe('ai-off');
     // A guest has no account choice: asked nothing.
     offDoor.mockClear();
     const guest = { ...bench, workbench: null, resolveOwner: () => 'guest_1' };
-    expect(await personAi(env, guest, 'kb', null, true, door, offDoor)).toBe('chosen');
+    expect(await personAi(env, guest, 'kb', {}, true, door, offDoor)).toBe('chosen');
     expect(offDoor).not.toHaveBeenCalled();
-    expect(await personAi(env, token, 'kb', null, true, door, async () => 'on')).toBe('chosen');
-    expect(await personAi(env, token, 'kb', null, true, door, async () => 'unavailable')).toBe(
+    expect(await personAi(env, token, 'kb', {}, true, door, async () => 'on')).toBe('chosen');
+    expect(await personAi(env, token, 'kb', {}, true, door, async () => 'unavailable')).toBe(
       'shared-unavailable',
     );
   });
 });
 
+const IN_TEAM = { ownerId: 'user_b', teamId: 'team_1' };
+
 describe('who may reach a shared key', () => {
   it('is a signed-in person with their bearer only', () => {
     const person = { accountUserId: 'user_a', token: null, workbench: null, bearer: 'jwt-a' };
-    expect(askerOf(person, 'team_1')).toEqual({ accessToken: 'jwt-a', teamId: 'team_1' });
-    expect(askerOf(person, undefined)).toEqual({ accessToken: 'jwt-a', teamId: null });
-    expect(askerOf({ ...person, token: { id: 't' } }, 'team_1')).toBeNull();
-    expect(askerOf({ ...person, workbench: {} as never }, 'team_1')).toBeNull();
-    expect(askerOf({ ...person, accountUserId: null }, 'team_1')).toBeNull();
-    expect(askerOf({ ...person, bearer: null }, 'team_1')).toBeNull();
+    expect(askerOf(person, IN_TEAM)).toEqual({ accessToken: 'jwt-a', spaceId: 'team_1' });
+    expect(askerOf(person, { ownerId: 'user_b', teamId: null })).toEqual({
+      accessToken: 'jwt-a',
+      spaceId: 'my_user_b',
+    });
+    expect(askerOf({ ...person, token: { id: 't' } }, IN_TEAM)).toBeNull();
+    expect(askerOf({ ...person, workbench: {} as never }, IN_TEAM)).toBeNull();
+    expect(askerOf({ ...person, accountUserId: null }, IN_TEAM)).toBeNull();
+    expect(askerOf({ ...person, bearer: null }, IN_TEAM)).toBeNull();
   });
 
   it('asks nothing without the client credentials', async () => {
     const door = vi.fn();
     const env = { DOCUMENT_DB: undefined } as never;
     const settings = { hasKey: false, provider: 'anthropic', model: 'm' } as never;
-    expect(await whichAi(env, settings, { accessToken: 'jwt', teamId: null }, door)).toEqual({
+    expect(await whichAi(env, settings, { accessToken: 'jwt', spaceId: null }, door)).toEqual({
       uses: 'built-in',
     });
     expect(door).not.toHaveBeenCalled();

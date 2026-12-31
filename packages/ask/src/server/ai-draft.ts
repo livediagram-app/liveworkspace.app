@@ -15,6 +15,7 @@ import {
   builtInUnlessOff,
   ownKeyOf,
   type AiKeyFailure,
+  type KeyAnswer,
   type ModelCaller,
   type ModelRequest,
 } from '@liveworkspace/ai';
@@ -22,7 +23,11 @@ import { ASK_CREDITS_WORDS, askDayCap, chargePayer } from './ask-credits';
 import { builtInPayer, type AskDoor } from './serve-ask';
 
 /** Ask's door for an operation on one item: the item is the route's own, so no item word. */
-export type ItemAiDoor = Omit<AskDoor, 'itemWord'> & { itemId: string };
+export type ItemAiDoor = Omit<AskDoor, 'itemWord' | 'aiKey'> & {
+  itemId: string;
+  /** Asks accounts for the key of the space the stored item is in (`personAiKey`), as the route's own gates found it. */
+  aiKey: () => Promise<KeyAnswer | null>;
+};
 
 /** The operation's own refusal codes: `<op>_unavailable` (503), `<op>_built_in_limit` (429), `<op>_failed` (502). */
 export type AiDraftCodes<C extends string = string> = { unavailable: C; limit: C; failed: C };
@@ -72,7 +77,6 @@ export async function openAiDraft<C extends string>(
   door: ItemAiDoor,
   opts: {
     accountId: string;
-    teamId: string | null;
     // The person chose built-in AI for this operation, though a key applies.
     builtInChosen: boolean;
     codes: AiDraftCodes<C>;
@@ -85,7 +89,7 @@ export async function openAiDraft<C extends string>(
   const { accountId, codes, words, refuse } = opts;
   const clock = door.now ?? Date.now;
   // Accounts is asked even when built-in AI is picked: No AI refuses either way.
-  const asked = ownKeyOf(await door.aiKey(opts.teamId), door.through);
+  const asked = ownKeyOf(await door.aiKey(), door.through);
   const own = opts.builtInChosen ? builtInUnlessOff(asked) : asked;
   if (own.status === 'refused')
     return {

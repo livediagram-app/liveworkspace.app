@@ -79,8 +79,6 @@ export function editorView({
     canRedo: historySlice.canRedo,
     canUndo: historySlice.canUndo,
     canvasMainRef: viewportSlice.canvasMainRef,
-    // Side by side (docs/specs/007-editor/split-view.md) hands the editor a tab already aimed.
-    skipTabFitRef: viewportSlice.skipTabFitRef,
     canvasTool: toolsSlice.canvasTool,
     accountDisplayName: siteSlice.accountDisplayName,
     accountUserId: siteSlice.accountUserId,

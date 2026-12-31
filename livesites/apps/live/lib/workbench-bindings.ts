@@ -4,7 +4,7 @@
 import { configureWorkbench } from '@liveworkspace/workbench/bindings';
 import { apiFetch, apiHeaders, currentBearer, expectOk, expectOkVoid } from './api/core';
 import { ZOOM_MAX } from './canvas';
-import { runningStaleBuild } from './server-release';
+import { runningStaleBuild } from '@liveworkspace/workbench/lib/server-release';
 import { track } from './telemetry';
 import { helpPathTelemetryId } from '@livesites/help-registry/telemetry';
 import { readUserPreferences } from './user-preferences';

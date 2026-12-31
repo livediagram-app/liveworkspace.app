@@ -38,6 +38,7 @@ import { aiToday, ask, countDraftAsk, draftsToday } from '../plan-room/automatio
 import { readAutomationPlan } from '../plan-room/automations/automation-plan';
 import type { Gated } from './automation-routes';
 import { readBody, type PlanRouteContext } from './context';
+import { itemSpaceId } from '@liveworkspace/api-schema/my-work';
 import { draftAi, keyFailedResponse, keyFailureOf } from './draft-ai';
 
 // The asks one draft may make: the first, and one more with the check's words.
@@ -62,10 +63,10 @@ export async function draftRule(ctx: PlanRouteContext, g: Gated): Promise<Respon
   const timeZone = raw['timeZone'];
   if (!isRuleTimeZone(timeZone))
     return refuse(400, 'automation_draft_invalid', 'timeZone must name a time zone', 'timeZone');
-  // The person's own key, or the plan's team's, else built-in AI (ai-keys.md "Every AI feature honours the choice").
+  // The key of the space the plan is in, else built-in AI (ai-keys.md "Every AI feature honours the choice").
   // On a key nothing of the plan's AI allowance is read or spent.
-  const teamId = (await getProjectMeta(ctx.env, g.projectId))?.teamId ?? null;
-  const ai = await draftAi(ctx, teamId, (message) =>
+  const placed = await getProjectMeta(ctx.env, g.projectId);
+  const ai = await draftAi(ctx, placed && itemSpaceId(placed), (message) =>
     refuse(503, 'automation_ai_unavailable', message),
   );
   if ('refused' in ai) return ai.refused;
