@@ -8,6 +8,7 @@ import { rebaseLocalEdits } from '@/app/project/[id]/rebase-local-edits';
 import { applyRoomOpToTabs } from '@/app/project/[id]/room-op-apply';
 import { ItemMeta } from '@/components/plan/ItemPanelLayout';
 import {
+  historyApplyRemoteOp,
   historyCommit,
   historyRedo,
   historyUndo,
@@ -42,6 +43,27 @@ describe('the rounds this page holds', () => {
     expect(undone.present[0]!.form!.description).toBeUndefined();
     expect(roundsOf(undone.present)).toBe(2);
     expect(roundsOf(historyRedo(undone).present)).toBe(2);
+  });
+
+  it('arrive from the room without taking the undo of an earlier edit', () => {
+    const start: History = {
+      past: [],
+      present: [tab({ ...FORM, description: 'Old' })],
+      future: [],
+    };
+    const edited = historyCommit(start, () => [tab({ ...FORM, description: 'New' })]);
+    // What the api relays: its whole form, marked as a change to the rounds alone.
+    const op = {
+      kind: 'tab-meta',
+      tabId: 'f',
+      patch: { form: { ...TWO, description: 'New' } },
+      formRounds: true,
+    } as const;
+    const started = historyApplyRemoteOp(edited, (tabs) => applyRoomOpToTabs(tabs, op));
+    expect(started.present[0]!.form).toMatchObject({ description: 'New', rounds: TWO.rounds });
+    const undone = historyUndo(started);
+    expect(undone.present[0]!.form).toMatchObject({ description: 'Old', rounds: TWO.rounds });
+    expect(historyRedo(undone).present[0]!.form!.description).toBe('New');
   });
 
   it('stay when a peer on an older build sends the form without them', () => {

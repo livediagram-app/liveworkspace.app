@@ -388,7 +388,9 @@ Doors (`apps/api/src/routes/form-round-routes.ts` over `forms/form-rounds.ts`), 
 | `POST /projects/:id/tabs/:tabId/form-rounds` `{ after, name? }` | 201 `{ form, round, rev }`. `after` is the round the caller sees as current. 409 `form_not_published`, `round_changed` (with `round`), `rounds_full`, `round_name_taken`, `tab_locked`; 400 `invalid_round`, `invalid_name` |
 | `PUT .../form-rounds` `{ round, name }`                         | 200 the same. 404 `round_not_found`                                                                                                                                                                                         |
 
-Both write the tab at the revision read, again on a lost race (`SUBMIT_ATTEMPTS`), and relay `tab-meta` `{ form }`. A start on a
+Both write the tab at the revision read, again on a lost race (`SUBMIT_ATTEMPTS`), and relay `tab-meta` `{ form }`
+with `formRounds: true`. An editor applies a marked one as `keepRounds(patch.form, its own form)`, to the page and to every
+undo and redo snapshot, so only the rounds move and an earlier edit can still be undone. A start on a
 sheet form writes the Round header first (`roundColumnWrite`, a column of its own) and remembers it; a sheet that cannot take it now
 is given it by the first response.
 

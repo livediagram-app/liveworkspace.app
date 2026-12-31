@@ -313,6 +313,11 @@ export type RoomOp =
       tabId: string;
       patch: Partial<Omit<Tab, 'elements'>>;
       clear?: string[];
+      // Set by the api when `patch.form` starts or renames a survey round and nothing else: a receiver takes the
+      // rounds from it and keeps its own form, and so does each of its undo snapshots, or undo would lose the edit
+      // made before the round (docs/specs/030-forms/forms.md "What else meets rounds"). An older editor takes the
+      // whole form.
+      formRounds?: true;
     }
   // ONE dot, placed (`delta: 1`) or taken back (`delta: -1`) by `voter` on
   // `elementId` (docs/specs/012-collaboration/session-tools.md).

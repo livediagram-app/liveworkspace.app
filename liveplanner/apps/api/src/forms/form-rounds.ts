@@ -103,7 +103,12 @@ async function writeRound(
         stored.orderIndex,
         stored.rev,
       );
-      const op: RoomOp = { kind: 'tab-meta', tabId, patch: { form: next.form } };
+      const op: RoomOp = {
+        kind: 'tab-meta',
+        tabId,
+        patch: { form: next.form },
+        formRounds: true,
+      };
       await relayRoomOps(env, projectId, [op], '[forms] round');
       return { ok: true, body: { ...next, rev } };
     } catch (err) {
