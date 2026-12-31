@@ -35,8 +35,14 @@ export const SHEET_FIXED_MAX = 10;
 export const TYPE_RULES_MAX = 10;
 export const FIXED_TEXT_MAX = 500;
 export const FIXED_DAYS_MAX = 365;
-// A sheet form's remembered columns: # and Submitted, one a question, and one each extra column.
-export const SHEET_COLUMNS_MAX = QUESTIONS_MAX + 2 + SHEET_FIXED_MAX;
+// A sheet form's remembered columns: #, Submitted and Round, one a question, and one each extra column.
+export const SHEET_COLUMNS_MAX = QUESTIONS_MAX + 3 + SHEET_FIXED_MAX;
+// Survey rounds (forms.md "Survey rounds"): ten years of monthly ones. Safe range 12..500 (each adds its name, its date
+// and only the questions it asked otherwise than the round after it).
+export const ROUNDS_MAX = 120;
+export const ROUND_NAME_MAX = 60;
+// Under this many answers in either round, a change says how much one answer can move it. Safe range 5..30.
+export const FEW_ANSWERS = 10;
 export const FORM_RESPONSE_LIMIT_MAX = ITEMS_MAX;
 // A response body, as the api reads it: its characters, and the most bytes those can be (3 a UTF-16 unit), past which
 // no more of it is read.

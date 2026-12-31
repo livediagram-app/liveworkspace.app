@@ -14,6 +14,7 @@ import {
   type Element,
   type Tab,
 } from '@liveplanner/project';
+import { keepRounds } from '@liveplanner/forms';
 import type { PlanBoardSetup } from '@liveplanner/items';
 import {
   mergeById,
@@ -73,6 +74,11 @@ export function rebaseLocalEdits(fetched: Tab, screen: Tab, baseline: Tab | unde
       const vote = mergeVote(fetched.vote, screen.vote, baseline.vote);
       if (vote) fields.vote = vote;
       else cleared.push(key);
+      continue;
+    }
+    // A form's rounds are the server's: an edit made here before one started is put on top of it.
+    if (key === 'form' && screen.form && fetched.form) {
+      fields.form = keepRounds(fetched.form, screen.form);
       continue;
     }
     if (key in screen) Object.assign(fields, { [key]: screen[key] });

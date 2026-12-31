@@ -105,7 +105,7 @@ export function SwatchOverridePopover({
         e.stopPropagation();
       }}
       style={{ left: 0, top: 0, visibility: 'hidden' }}
-      className="pointer-events-auto fixed z-[calc(var(--z-popover)+2)] flex w-64 flex-col gap-2 rounded-lg border border-slate-200 bg-white p-2.5 text-slate-700 shadow-lg shadow-slate-900/5 motion-safe:animate-fade-in dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:shadow-slate-950/40"
+      className="pointer-events-auto fixed z-[calc(var(--z-menu)+2)] flex w-64 flex-col gap-2 rounded-lg border border-slate-200 bg-white p-2.5 text-slate-700 shadow-lg shadow-slate-900/5 motion-safe:animate-fade-in dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:shadow-slate-950/40"
     >
       <span className="select-none text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
         Custom colour

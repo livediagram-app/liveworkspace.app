@@ -197,7 +197,7 @@ export function RecentWidget({
           title="Nothing more to show"
           action={{ label: 'See All Recent', onSelect: () => navigate({ kind: 'recent' }) }}
         >
-          What you opened lately is already above. Recent lists every one.
+          What you opened lately is already on Home. Recent lists every one.
         </DashEmpty>
       ) : (
         <div

@@ -15,7 +15,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
-import { MenuLandmark, Portal, safeInset } from '@liveworkspace/ui';
+import { MenuLandmark, Portal, safeInset, useCloseForDialog } from '@liveworkspace/ui';
 import { useIsPhone } from '../explorer/useViewMode';
 import { useLatest } from './useLatest';
 
@@ -23,13 +23,14 @@ const ITEM = '[role="menuitem"]:not([aria-disabled="true"])';
 const SCRIM = '[data-menu-scrim]';
 
 // The menu's surface: a plain one (224 px, or 320 `wide`), or a New menu's (`create`, one-explorer.md "The New menu's
-// rows"): 280 px of full-width rows on a white card, or, on a phone, a bottom sheet over a dimmed page.
+// rows"): 280 px of full-width rows on a white card, or, on a phone, a bottom sheet over a dimmed page. All on the menus'
+// rung, over the toasts (Work Tracker 2088).
 const PLAIN_MENU =
-  'fixed z-50 flex animate-fade-in flex-col rounded-md border border-slate-200 bg-white/90 py-1 text-sm shadow-lg outline-none backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/90 dark:shadow-slate-950/40';
+  'fixed z-(--z-menu) flex animate-fade-in flex-col rounded-md border border-slate-200 bg-white/90 py-1 text-sm shadow-lg outline-none backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/90 dark:shadow-slate-950/40';
 const CREATE_MENU =
-  'fixed z-50 flex w-70 animate-fade-in flex-col rounded-xl border border-slate-200 bg-white p-1.5 text-sm shadow-[0_12px_32px_rgb(15_23_42/0.14)] outline-none dark:border-slate-800 dark:bg-slate-900 dark:shadow-[0_12px_32px_rgb(2_6_23/0.5)]';
+  'fixed z-(--z-menu) flex w-70 animate-fade-in flex-col rounded-xl border border-slate-200 bg-white p-1.5 text-sm shadow-[0_12px_32px_rgb(15_23_42/0.14)] outline-none dark:border-slate-800 dark:bg-slate-900 dark:shadow-[0_12px_32px_rgb(2_6_23/0.5)]';
 const CREATE_SHEET =
-  'fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col overflow-y-auto overscroll-contain rounded-t-[18px] border-t border-slate-200 bg-white px-3 pt-2.5 text-sm shadow-[0_-8px_40px_-12px_rgb(0_0_0/0.25)] outline-none animate-sheet-up motion-reduce:animate-fade-in dark:border-slate-800 dark:bg-slate-900';
+  'fixed inset-x-0 bottom-0 z-(--z-menu) flex max-h-[85dvh] flex-col overflow-y-auto overscroll-contain rounded-t-[18px] border-t border-slate-200 bg-white px-3 pt-2.5 text-sm shadow-[0_-8px_40px_-12px_rgb(0_0_0/0.25)] outline-none animate-sheet-up motion-reduce:animate-fade-in dark:border-slate-800 dark:bg-slate-900';
 const MARGIN = 8;
 
 type MenuPlace = { left: number; top: number; maxHeight?: number };
@@ -75,6 +76,12 @@ export function PortalMenu({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [surface, setSurface] = useState<HTMLElement | null>(null);
+  const attach = useCallback((el: HTMLDivElement | null) => {
+    ref.current = el;
+    setSurface(el);
+  }, []);
+  useCloseForDialog(surface, onClose);
   const [at, setAt] = useState<MenuPlace | null>(null);
   const close = useLatest(onClose);
   const phone = useIsPhone();
@@ -166,13 +173,13 @@ export function PortalMenu({
           aria-hidden
           data-menu-scrim=""
           onClick={() => close.current()}
-          className="fixed inset-0 z-50 animate-fade-in bg-slate-950/35 dark:bg-slate-950/60"
+          className="fixed inset-0 z-(--z-menu) animate-fade-in bg-slate-950/35 dark:bg-slate-950/60"
         />
       ) : null}
       {/* Portalled to the body, so a landmark of its own (MenuLandmark), named as the menu is. */}
       <MenuLandmark name={label} trigger={anchor}>
         <div
-          ref={ref}
+          ref={attach}
           role="menu"
           // A host's popover counts its portalled menus as inside (liveplanner's MovablePanel): without the mark, the
           // tap on an item closes the popover, and the menu with it, before the item runs.

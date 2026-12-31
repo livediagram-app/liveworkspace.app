@@ -57,7 +57,7 @@ import { useToast } from '../../ui/Toasts';
 import { LogOutIcon } from '../../ui/icons';
 import { memberName } from '../rules';
 import { initialsOf, teamFacts } from '../team-details';
-import { SpaceProBadge, useTeamTier } from '../TeamPlan';
+import { SpacePlanBadge } from '../TeamPlan';
 import { TeamUsage, useTeamSubscription } from './TeamUsage';
 import { useTeamActions, type TeamActions } from '../useTeamActions';
 import { copyText } from './copy-link';
@@ -316,7 +316,6 @@ function TeamHeader({
   const phone = useIsPhone();
   const { team } = details;
   const { homeRef } = actions;
-  const tier = useTeamTier(team.id);
   const toast = useToast();
   const link = details.inviteLink ?? null;
   const joined = details.members.filter((m) => m.status === 'joined');
@@ -427,13 +426,7 @@ function TeamHeader({
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
             <SpaceTitle name={team.name} onOpen={onOpen} />
-            {tier === 'Free' ? (
-              <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:ring-slate-600">
-                <span className="text-optical-line">Free Plan</span>
-              </span>
-            ) : (
-              <SpaceProBadge teamId={team.id} size="md" />
-            )}
+            <SpacePlanBadge teamId={team.id} />
             {/* Beside the plan, while the space has a Google Drive sync (drive.md "A space's Sync Enabled pill"). */}
             <LazyDriveSyncPill space={team.id} />
           </div>

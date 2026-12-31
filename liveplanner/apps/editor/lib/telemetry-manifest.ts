@@ -106,7 +106,9 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Form·Linked',
   'Form·Moved',
   'Form·Opened',
+  'Form·Renamed',
   'Form·Shared',
+  'Form·Started',
   'Form·Toggled',
   'Home·Loaded',
   // A Home pick (Most Used, Recent, See More) in the workbench frame (docs/specs/013-workspace/explorer-home.md).

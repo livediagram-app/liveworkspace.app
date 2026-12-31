@@ -1,10 +1,14 @@
 // A Form tab's link, as its project's people read and change it (docs/specs/030-forms/forms.md "Publishing and the
 // form link"). The respondent's side is forms-public.ts, kept apart so the form page loads none of this.
-import type { FormLinkResponse } from '@liveplanner/api-schema';
+import type { FormLinkResponse, FormRoundResponse } from '@liveplanner/api-schema';
 import type { AnswerError } from '@liveplanner/forms';
 import { API_BASE, apiFetch, apiHeaders, expectOk } from './core';
 
-const linkUrl = (projectId: string, tabId: string, door: 'form-link' | 'form-seen' = 'form-link') =>
+const linkUrl = (
+  projectId: string,
+  tabId: string,
+  door: 'form-link' | 'form-seen' | 'form-rounds' = 'form-link',
+) =>
   `${API_BASE}/projects/${encodeURIComponent(projectId)}/tabs/${encodeURIComponent(tabId)}/${door}`;
 
 async function call(
@@ -53,6 +57,39 @@ export const apiDeleteFormLink = (
   tabId: string,
   share?: string | null,
 ) => call(ownerId, projectId, tabId, 'DELETE', { share });
+
+// Starts a survey round after round `after`, or renames one (docs/specs/030-forms/forms.md "Survey rounds").
+async function callRounds(
+  ownerId: string,
+  projectId: string,
+  tabId: string,
+  method: 'POST' | 'PUT',
+  body: object,
+  share?: string | null,
+): Promise<FormRoundResponse> {
+  const res = await apiFetch(linkUrl(projectId, tabId, 'form-rounds'), {
+    method,
+    headers: await apiHeaders(ownerId, { share: share ?? null, body: true }),
+    body: JSON.stringify(body),
+  });
+  return expectOk<FormRoundResponse>(res, 'form round');
+}
+
+export const apiStartFormRound = (
+  ownerId: string,
+  projectId: string,
+  tabId: string,
+  start: { after: number; name: string },
+  share?: string | null,
+) => callRounds(ownerId, projectId, tabId, 'POST', start, share);
+
+export const apiRenameFormRound = (
+  ownerId: string,
+  projectId: string,
+  tabId: string,
+  rename: { round: number; name: string },
+  share?: string | null,
+) => callRounds(ownerId, projectId, tabId, 'PUT', rename, share);
 
 export const apiMarkFormSeen = (
   ownerId: string,

@@ -18,7 +18,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { Portal, useClickOutside } from '@liveworkspace/ui';
+import { Portal, useClickOutside, useMenuKind } from '@liveworkspace/ui';
 import { announceToastFloorChange } from '@liveworkspace/ui/toast';
 import { voiceInputListening } from '@liveworkspace/ui/voice-input';
 import { VIEWPORT_EDGE_MARGIN as EDGE } from '../../lib/clamp-to-viewport';
@@ -264,7 +264,13 @@ export function AnchoredPopover({
   });
 
   const arrow = pointer && !beside && pos && arrowX !== null;
-  const z = layer === 'modal' ? 'z-[var(--z-modal)]' : 'z-[calc(var(--z-popover)+1)]';
+  // Opened from a menu (a colour picker in a right-click menu), over it; React context crosses the portals.
+  const inMenu = useMenuKind() !== null;
+  const z = inMenu
+    ? 'z-[calc(var(--z-menu)+1)]'
+    : layer === 'modal'
+      ? 'z-[var(--z-modal)]'
+      : 'z-[calc(var(--z-popover)+1)]';
   const rises = pos?.side === 'above' && !hidden;
   // A toast already up moves beside it as it rises, and back as it goes.
   useEffect(() => {
@@ -286,7 +292,7 @@ export function AnchoredPopover({
             onClose();
           }}
           onContextMenu={(e) => e.preventDefault()}
-          className="fixed inset-0 z-[calc(var(--z-popover)+1)] cursor-default bg-slate-900/25 motion-safe:animate-fade-in dark:bg-slate-950/55"
+          className={`fixed inset-0 ${inMenu ? 'z-[calc(var(--z-menu)+1)]' : 'z-[calc(var(--z-popover)+1)]'} cursor-default bg-slate-900/25 motion-safe:animate-fade-in dark:bg-slate-950/55`}
         />
       ) : null}
       {arrow ? (

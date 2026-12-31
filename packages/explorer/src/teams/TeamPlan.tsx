@@ -19,10 +19,10 @@ import {
 } from '@liveworkspace/subscription-ui';
 import { Button, Spinner, usePageRestore } from '@liveworkspace/ui';
 import { useTeams } from './context';
-import { useSpaceFree, useTeamTier, SpacePlanBadge, SpaceProBadge } from './plan-badge';
+import { useSpaceFree, SpacePlanBadge, SpaceProBadge } from './plan-badge';
 
 // The light tier marks live in plan-badge.tsx, so a page's header needs no upgrade flow to draw them.
-export { useSpaceFree, useTeamTier, SpacePlanBadge, SpaceProBadge };
+export { useSpaceFree, SpacePlanBadge, SpaceProBadge };
 
 const PRO_LINE = 'Pro makes room for more people and raises the space’s limits.';
 

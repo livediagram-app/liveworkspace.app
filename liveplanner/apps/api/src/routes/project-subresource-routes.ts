@@ -9,6 +9,7 @@ import { indexFor } from '../index-service';
 import { conflict, forbidden, json, missingAuth, noContent, notFound } from '../responses';
 import { tabEtag } from '@liveplanner/api-schema';
 import { handleFormLinkRoutes } from './form-link-routes';
+import { handleFormRoundRoutes } from './form-round-routes';
 import { pushFormInbox } from '../forms/form-inbox';
 import { handleTabPut, refuseTokenTabPut } from './tab-put-route';
 import { handleTabDelta } from './tab-delta-route';
@@ -63,6 +64,9 @@ export async function handleProjectSubresources(ctx: PlanRouteContext): Promise<
   // /api/projects/<id>/tabs/<tabId>/form-link and form-seen (docs/specs/030-forms/forms.md).
   const formLink = await handleFormLinkRoutes(ctx);
   if (formLink) return formLink;
+  // .../form-rounds: a form's survey rounds (docs/specs/030-forms/forms.md "Survey rounds").
+  const formRounds = await handleFormRoundRoutes(ctx);
+  if (formRounds) return formRounds;
   // /api/projects/<id>/tabs/<tabId>
   //   GET    — full tab payload. READ access: owner or ANY valid
   //            share code (view OR edit) for this project, so

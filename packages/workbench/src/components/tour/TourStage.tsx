@@ -53,7 +53,7 @@ export function TourStage<Api>({
     ringLayer === 'modal'
       ? 'z-[calc(var(--z-modal)+1)]'
       : step.ringOverMenu
-        ? 'z-[calc(var(--z-overlay)+1)]'
+        ? 'z-[calc(var(--z-menu)+1)]'
         : 'z-[var(--z-overlay)]';
   // The last card asks nothing of the editor: no ring, no dim, no shield behind it.
   const anchored = !step.card;

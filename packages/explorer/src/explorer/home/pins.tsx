@@ -39,7 +39,12 @@ export type PinsStore = {
   /** Replaces `replaceId` with `item`, in its place. */
   replace: (item: Item, replaceId: string) => void;
   reorder: (ids: readonly string[]) => void;
+  /** Home's dashboard, while it is drawn, says whether its Pinned widget is on it and how to put it back. */
+  tellHome: (home: PinnedHome) => void;
 };
+
+/** Whether Pinned is on Home; `add` puts it back, null where no Home is drawn to put it on. */
+export type PinnedHome = { shown: boolean; add: (() => void) | null };
 
 const PinsContext = createContext<PinsStore | null>(null);
 
@@ -53,6 +58,7 @@ const NO_PINS: PinsStore = {
   unpin: () => {},
   replace: () => {},
   reorder: () => {},
+  tellHome: () => {},
 };
 
 /** The pins, or a store that pins nothing outside an Explorer (a test rendering one card). */
@@ -79,6 +85,25 @@ export function PinsProvider({
   // The changes made here over what the index last said (data/change-log.ts).
   const [log] = useState(() => createChangeLog<State>(state, setState));
   const asked = useRef(false);
+  const home = useRef<PinnedHome>({ shown: true, add: null });
+  const tellHome = useCallback((next: PinnedHome) => {
+    home.current = next;
+  }, []);
+  // With Pinned taken off Home (Work Tracker 2086) nothing on screen would show a new pin, so it is said, with the way
+  // to see it.
+  const sayWhere = useCallback(
+    (item: Item) => {
+      const { shown, add } = home.current;
+      if (shown) return;
+      const name = item.title || 'Untitled';
+      if (add)
+        toast.show(`Pinned ${name}. Pinned isn’t on your Home.`, {
+          action: { label: 'Add Pinned', run: add },
+        });
+      else toast.show(`Pinned ${name}. Add the Pinned widget to Home to see it.`);
+    },
+    [toast],
+  );
 
   const seed = useCallback(
     (pins: readonly Item[]) => {
@@ -99,7 +124,12 @@ export function PinsProvider({
     Promise.resolve()
       .then(() => client.listPins())
       .then(
-        (res) => seed(res.pins),
+        (res) => {
+          seed(res.pins);
+          // A Home on screen knows better: it holds the layout being arranged.
+          if (res.onHome !== undefined && !home.current.add)
+            home.current = { shown: res.onHome, add: null };
+        },
         () => {
           // Not known: the menu offers Pin to Home, and the index answers for the truth.
           asked.current = false;
@@ -117,10 +147,14 @@ export function PinsProvider({
       apply: (now: State) => State,
       write: () => Promise<unknown>,
       failed: (error: unknown) => void,
+      done?: () => void,
     ) => {
       const answered = log.push(apply);
       write().then(
-        () => answered(true),
+        () => {
+          answered(true);
+          done?.();
+        },
         (error: unknown) => {
           answered(false);
           failed(error);
@@ -151,9 +185,10 @@ export function PinsProvider({
             setFull(item);
           } else toast.error(`Couldn’t pin ${item.title || 'Untitled'}.`);
         },
+        () => sayWhere(item),
       );
     },
-    [change, client, load, log, toast],
+    [change, client, load, log, sayWhere, toast],
   );
 
   const unpin = useCallback(
@@ -176,9 +211,10 @@ export function PinsProvider({
         }),
         () => client.pinItem(item.id, replaceId),
         () => toast.error(`Couldn’t pin ${item.title || 'Untitled'}.`),
+        () => sayWhere(item),
       );
     },
-    [change, client, toast],
+    [change, client, sayWhere, toast],
   );
 
   const reorder = useCallback(
@@ -209,8 +245,9 @@ export function PinsProvider({
       unpin,
       replace,
       reorder,
+      tellHome,
     }),
-    [state, ensure, seed, pin, unpin, replace, reorder],
+    [state, ensure, seed, pin, unpin, replace, reorder, tellHome],
   );
 
   return (

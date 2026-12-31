@@ -186,7 +186,7 @@ curl -X POST https://www.liveplanner.app/api/projects/$DOC/tabs/$TAB/form \
   -d '{ "form": { … }, "rev": 7 }'
 ```
 
-This needs edit access to the tab. To publish the form, `POST /projects/$DOC/tabs/$TAB/form-link` makes its public link; `PUT` on the same path opens or closes it while keeping the link, and `DELETE` removes the link (publishing again makes a new one). The [CLI](/help/developers/cli/liveplanner-commands/#forms)'s `form` commands and the MCP server's `change_form` and `share_form` make these calls by question name, which is easier than writing the form by hand.
+This needs edit access to the tab. To publish the form, `POST /projects/$DOC/tabs/$TAB/form-link` makes its public link; `PUT` on the same path opens or closes it while keeping the link, and `DELETE` removes the link (publishing again makes a new one). To run a published form again as a [new survey round](/help/plan/form-rounds/), `POST /projects/$DOC/tabs/$TAB/form-rounds` with `{ "after": 1, "name": "March" }`, where `after` is the round you see as current (1 for a form never run in rounds); `PUT` with `{ "round": 2, "name": "Spring" }` renames one. Each card's round is its `formRound` field, absent for the first round, and a save of the form never changes its rounds. The [CLI](/help/developers/cli/liveplanner-commands/#forms)'s `form` commands and the MCP server's `change_form` and `share_form` make these calls by question name, which is easier than writing the form by hand.
 
 ## Card Pictures
 

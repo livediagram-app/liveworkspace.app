@@ -183,12 +183,14 @@ function PortalMenuFrame({
   surfaceStyle?: CSSProperties | undefined;
   children: ReactNode;
 }) {
+  // Opened from inside another menu (a picker in a right-click menu), it goes over it.
+  const nested = useMenuKind() !== null;
   if (!at) return null;
   const menu = (
     <div
       ref={attach}
       {...surfaceProps}
-      className={`fixed z-[var(--z-popover)] flex ${wide ? 'w-80' : 'w-56'} animate-fade-in flex-col rounded-md border border-slate-200 bg-white/90 py-1 text-sm shadow-lg outline-none backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/90 dark:shadow-slate-950/40`}
+      className={`fixed ${nested ? 'z-[calc(var(--z-menu)+1)]' : 'z-[var(--z-menu)]'} flex ${wide ? 'w-80' : 'w-56'} animate-fade-in flex-col rounded-md border border-slate-200 bg-white/90 py-1 text-sm shadow-lg outline-none backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/90 dark:shadow-slate-950/40`}
       style={{
         left: at.left,
         top: at.top,

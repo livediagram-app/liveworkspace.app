@@ -23,6 +23,9 @@ import {
 
 const SHEET_NUMBER_HEADER = '#';
 const SHEET_SUBMITTED_HEADER = 'Submitted';
+// A form in rounds (forms.md "Survey rounds"): the column each row's round is in, and its key among the remembered.
+export const SHEET_ROUND_HEADER = 'Round';
+export const SHEET_ROUND_KEY = 'round';
 
 export type SheetHeader = {
   key: string;
@@ -32,7 +35,7 @@ export type SheetHeader = {
 };
 
 // What a sheet's columns are planned from: the questions, and the extra columns its sheet fills automatically.
-export type SheetForm = Pick<FormDefinition, 'sections'> & {
+export type SheetForm = Pick<FormDefinition, 'sections' | 'rounds'> & {
   sheet?: { fixed?: readonly SheetFixedColumn[] | undefined } | undefined;
 };
 
@@ -42,7 +45,7 @@ export type SheetForm = Pick<FormDefinition, 'sections'> & {
 export type SheetHeaderOptions = { namedOnly?: boolean | undefined };
 
 // The headers a form's rows want, in order, each distinct (a repeated wording gets " (2)", " (3)"): #, Submitted,
-// each question, then each extra column (forms.md "Columns filled in automatically").
+// each question, each extra column (forms.md "Columns filled in automatically"), then Round on a form in rounds.
 export function sheetHeaders(form: SheetForm, options: SheetHeaderOptions = {}): SheetHeader[] {
   const out: SheetHeader[] = [
     { key: '#', header: SHEET_NUMBER_HEADER },
@@ -62,6 +65,11 @@ export function sheetHeaders(form: SheetForm, options: SheetHeaderOptions = {}):
     for (let n = 2; seen.has(header.toLowerCase()); n++) header = `${c.header} (${n})`;
     seen.add(header.toLowerCase());
     out.push({ key: c.id, header, fixed: c });
+  }
+  if (form.rounds) {
+    let header = SHEET_ROUND_HEADER;
+    for (let n = 2; seen.has(header.toLowerCase()); n++) header = `${SHEET_ROUND_HEADER} (${n})`;
+    out.push({ key: SHEET_ROUND_KEY, header });
   }
   return out;
 }
@@ -121,6 +129,9 @@ export type SheetColumnsInput = {
   // Whether a cell holds anything (the builder reads its sheet). A remembered column with nothing below its header
   // may move to a header of its question's new wording; without it, every column may hold answers and none moves.
   hasValue?: ((row: string, col: string) => boolean) | undefined;
+  // Give Round a column of its own even where one is headed Round: a person's (a start's, forms.md "Which round a
+  // response is in").
+  ownRound?: boolean | undefined;
   rand?: () => number;
 } & SheetHeaderOptions;
 
@@ -214,7 +225,7 @@ export function sheetColumnPlan(input: SheetColumnsInput): SheetColumnPlan {
   }
   const hadHeaders = lastHeader >= 0;
   for (const w of wanted) {
-    if (colOf.has(w.key)) continue;
+    if (colOf.has(w.key) || (input.ownRound && w.key === SHEET_ROUND_KEY)) continue;
     // sheetHeaders makes each header distinct, so no two keys meet one column here.
     const c = byText.get(norm(w.header));
     if (!c) continue;

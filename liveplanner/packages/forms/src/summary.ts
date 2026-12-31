@@ -15,6 +15,7 @@ import {
   type FormDefinition,
   type FormQuestion,
 } from './model';
+import { roundOfCell } from './rounds';
 import { ruleTarget } from './type-rules';
 
 // An answer as it reads back: text, a number, a tick, or a list of picks.
@@ -164,31 +165,56 @@ function readBlocks(
     likeliest(form, asked, answers.length, out).forEach((q, i) => out.set(q.id, answers[i]!));
 }
 
-// A sheet form's responses read back from its sheet, in row order: every row holding a response number in the #
-// column, each question's answer from the column the form remembers for it (form.sheet.columns).
-export function sheetResponses(
-  form: FormDefinition,
-  sheet: { layout: { rows: readonly string[] }; cells: ReadonlyMap<string, Cell> },
-): Map<string, ReadBack>[] {
-  const columns = form.sheet?.columns;
-  const numbers = columns?.['#'];
-  if (!columns || !numbers) return [];
-  const questions = questionsOf(form).filter((q) => q.type !== 'content' && columns[q.id]);
-  const out: Map<string, ReadBack>[] = [];
-  for (const row of sheet.layout.rows) {
+type SheetCells = {
+  layout: { rows: readonly string[] };
+  cells: ReadonlyMap<string, Cell>;
+};
+
+// The rows of a sheet form's sheet holding a response number in the # column, in row order.
+function responseRows(form: FormDefinition, sheet: SheetCells): string[] {
+  const numbers = form.sheet?.columns?.['#'];
+  if (!numbers) return [];
+  return sheet.layout.rows.filter((row) => {
     const number = sheet.cells.get(cellKey(row, numbers))?.input;
-    if (!number || !('n' in number)) continue;
-    const answers = new Map<string, ReadBack>();
-    for (const q of questions) {
-      const input = sheet.cells.get(cellKey(row, columns[q.id]!))?.input;
-      if (!input) continue;
-      if ('n' in input) answers.set(q.id, input.n);
-      else if ('b' in input) answers.set(q.id, input.b);
-      else if ('s' in input && input.s.trim()) answers.set(q.id, input.s.trim());
-    }
-    out.push(answers);
+    return !!number && 'n' in number;
+  });
+}
+
+// One response row's answers, each question's from the column the form remembers for it (form.sheet.columns).
+function rowAnswers(form: FormDefinition, sheet: SheetCells, row: string): Map<string, ReadBack> {
+  const answers = new Map<string, ReadBack>();
+  for (const q of questionsOf(form)) {
+    const col = form.sheet?.columns?.[q.id];
+    const input = col ? sheet.cells.get(cellKey(row, col))?.input : undefined;
+    if (!input) continue;
+    if ('n' in input) answers.set(q.id, input.n);
+    else if ('b' in input) answers.set(q.id, input.b);
+    else if ('s' in input && input.s.trim()) answers.set(q.id, input.s.trim());
   }
-  return out;
+  return answers;
+}
+
+// A sheet form's responses read back from its sheet, in row order: every row holding a response number in the #
+// column.
+export function sheetResponses(form: FormDefinition, sheet: SheetCells): Map<string, ReadBack>[] {
+  return responseRows(form, sheet).map((row) => rowAnswers(form, sheet, row));
+}
+
+/** A response not read yet: the round it is in (null for none of the form's), and its answers as `form`, the form as
+ *  that round asked it, reads them. */
+export type RoundResponse = {
+  round: number | null;
+  answers: (form: FormDefinition) => ResponseAnswers;
+};
+
+/** A sheet form's responses by round, each row's from its Round cell; its answers are read only when asked for. */
+export function sheetRoundResponses(form: FormDefinition, sheet: SheetCells): RoundResponse[] {
+  const col = form.sheet?.columns?.['round'];
+  const rounds = form.rounds;
+  return responseRows(form, sheet).map((row) => ({
+    round: rounds && col ? roundOfCell(sheet.cells.get(cellKey(row, col))?.input, rounds) : 1,
+    answers: (as) => rowAnswers(as, sheet, row),
+  }));
 }
 
 export type SummaryRow = { label: string; count: number };

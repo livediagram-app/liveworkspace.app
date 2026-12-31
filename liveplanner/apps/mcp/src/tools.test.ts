@@ -1,3 +1,4 @@
+import { startRound, type FormDefinition } from '@liveplanner/forms';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { Env } from '@liveworkspace/mcp-kit/env';
@@ -171,6 +172,12 @@ function okResponse(request: Request): Response {
   }
   if (path.endsWith('/name')) return json({ tab: { id: 't_1', name: 'A diagram', orderIndex: 0 } });
   if (path.endsWith('/form-link')) return json(FORM_LINK);
+  if (path.endsWith('/form-rounds'))
+    return json({
+      form: startRound(FORM_TAB.form as unknown as FormDefinition, { now: 1, received: 1 }),
+      round: 2,
+      rev: 3,
+    });
   if (path.endsWith('/tabs/f_1/form')) return json({ tabId: 'f_1', rev: 2, name: 'RSVP' });
   if (path.endsWith('/tabs/f_1')) return json({ tab: FORM_TAB });
   if (/\/tabs\/[^/]+$/.test(path)) return json({ tab: TAB });
@@ -268,6 +275,7 @@ describe('registerTools', () => {
       'change_board',
       'change_card_types',
       'change_form',
+      'change_form_rounds',
       'change_items',
       'change_rules',
       'change_sheet',
@@ -284,6 +292,7 @@ describe('registerTools', () => {
       'list_threads',
       'list_trash',
       'read_form',
+      'read_form_results',
       'read_project',
       'read_sheet',
       'rename_project',
@@ -320,7 +329,9 @@ describe('registerTools', () => {
         ? { ...ARGS, tabId: 'f_1' }
         : tool.name === 'style_project'
           ? { ...ARGS, theme: 'forest' }
-          : ARGS;
+          : tool.name === 'change_form_rounds'
+            ? { ...ARGS, action: 'start', name: 'March' }
+            : ARGS;
       const result = (await tool.handler(args, AUTHED)) as { isError?: boolean };
       // Guards the harness itself: a tool that failed here would pass the
       // "no emit" half vacuously.
@@ -445,6 +456,8 @@ describe('tool annotations', () => {
     change_form: 'destructive',
     share_form: 'destructive',
     try_form: 'write',
+    read_form_results: 'read',
+    change_form_rounds: 'write',
   };
 
   it('gives every tool one of the three documented presets', () => {
@@ -499,6 +512,7 @@ describe('tool annotations', () => {
       'list_threads',
       'list_trash',
       'read_form',
+      'read_form_results',
       'read_project',
       'read_sheet',
       'view_live',

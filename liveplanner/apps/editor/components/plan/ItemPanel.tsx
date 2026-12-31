@@ -14,6 +14,7 @@ import { SparkleIcon, Tooltip } from '@liveplanner/ui';
 import { useOptionalEditorContext } from '@/app/project/[id]/EditorContext';
 import { tabKindOf } from '@liveplanner/project';
 import { markResponseOpened } from '@/components/forms/fresh-responses';
+import { responseRoundName } from '@/components/forms/response-round';
 import { useTitleFocus } from './use-title-focus';
 import {
   BUILT_IN_FIELD_IDS,
@@ -549,7 +550,9 @@ function ItemPanelContent({
     </div>
   );
 
-  const meta = <ItemMeta item={item} now={now} />;
+  // The survey round a form's response is in, by its name while its Form tab's form is here to say it.
+  const round = responseRoundName(item, editor?.tabs);
+  const meta = <ItemMeta item={item} now={now} round={round} />;
   // Its required custom fields, marked after their names (docs/specs/026-plan/item-types.md "Required fields").
   const requiredIds = new Set(requiredCustomFieldsOf(type).map((r) => r.id));
 

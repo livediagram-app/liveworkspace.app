@@ -4,6 +4,7 @@ import { useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, us
 import { MENU_PARENT_ATTR, MENU_SURFACE_ATTR } from './menu-constants';
 import { focusablesOf, isTextEditFocused, openedFromKeyboard, ownsFocus } from './menu-dom';
 import { MenuTreeContext, type MenuTree } from './menu-tree';
+import { useCloseForDialog } from './useCloseForDialog';
 import { isComposingKey } from '../composing-key';
 import {
   focusedOutside,
@@ -42,6 +43,9 @@ export function useControlMenu({
   useLayoutEffect(() => {
     latest.current = { onClose, onEscape, trigger, focusOnOpen };
   });
+
+  // A dialog that opens closes it: menus stand over dialogs, so it would cover the new one.
+  useCloseForDialog(element, onClose);
 
   const closeTree = useCallback(() => latest.current.onClose(), []);
   const tree = useMemo<MenuTree>(() => ({ kind: 'control', id, closeTree }), [id, closeTree]);

@@ -55,6 +55,7 @@ import {
   readContentTabRows,
   readPlanHead,
   remapTabDataLinks,
+  withoutRoundsData,
   type ContentTabRow,
   type PlanCopy,
 } from './plan-content';
@@ -167,9 +168,11 @@ function tabsOf(tabs: EnvelopeTab[], tabIdMap: Map<string, string>): PlanCopy['t
     delete body.id;
     delete body.name;
     for (const field of ROW_FIELDS) delete body[field];
-    const data = remapTabDataLinks(JSON.stringify(body), tabIdMap);
-    const bytes = byteLength(data);
     const id = tabIdMap.get(tab.id)!;
+    const linked = remapTabDataLinks(JSON.stringify(body), tabIdMap);
+    // A snapshot's own tab keeps its form's rounds, as its responses come back with it.
+    const data = id === tab.id ? linked : withoutRoundsData(linked);
+    const bytes = byteLength(data);
     if (bytes > MAX_TAB_BYTES) {
       logTabRefused('drive-import', id, bytes);
       return 'too_large';

@@ -5,7 +5,7 @@
 // within Live Now's window, wears the red Live mark. Reorder turns on Move Earlier and Move Later on each tile (keys and
 // touch) and a drag by the tile's grip; the order is laid as it changes, and Done saves it.
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button, Tooltip } from '@liveworkspace/ui';
 import { PINS_MAX } from '@liveworkspace/index-client';
 import type { ShownItem } from '../../data/overlay';
@@ -26,7 +26,19 @@ import { usePins } from './pins';
 
 const TILE_ICON_BUTTON = `inline-flex size-7 cursor-pointer items-center justify-center rounded-lg bg-white/95 text-slate-600 shadow-sm ring-1 ring-slate-200 transition duration-micro hover:text-slate-900 disabled:cursor-default disabled:opacity-40 dark:bg-slate-900/95 dark:text-slate-300 dark:ring-slate-700 dark:hover:text-white ${FOCUS_RING}`;
 
+/** How its tiles stand: `row`, three by two at the height of the top row; `wide`, in the main column, three by two or one
+ *  row of six where that fits; `narrow`, in the side column, two across and only as many rows as the pins need. */
+export type PinnedLook = 'row' | 'wide' | 'narrow';
+
+const GRID: Record<PinnedLook, string> = {
+  row: 'grid-cols-3',
+  // A column's last widget stretches to its foot: the tiles keep their height.
+  wide: 'content-start grid-cols-3 @[52rem]:grid-cols-6',
+  narrow: 'content-start grid-cols-2',
+};
+
 export function PinnedPanel({
+  look = 'row',
   pins,
   loading,
   failed,
@@ -35,8 +47,10 @@ export function PinnedPanel({
   small,
   draggable = true,
   suggest = null,
+  editBar,
   className = '',
 }: {
+  look?: PinnedLook;
   pins: readonly ShownItem[];
   loading: boolean;
   failed: boolean;
@@ -48,6 +62,8 @@ export function PinnedPanel({
   draggable?: boolean;
   /** With nothing pinned, the item the empty panel offers to pin (Continue's). */
   suggest?: ShownItem | null;
+  /** Edit Layout's bar, while arranging. */
+  editBar?: ReactNode;
   className?: string;
 }) {
   const store = usePins();
@@ -105,13 +121,17 @@ export function PinnedPanel({
     },
   });
 
-  const empty = Math.max(0, PINS_MAX - shown.length);
+  const narrow = look === 'narrow' && !small;
+  const places = narrow ? Math.max(2, Math.ceil(shown.length / 2) * 2) : PINS_MAX;
+  const empty = Math.max(0, places - shown.length);
   return (
     <DashPanel
       id="pinned"
       title="Pinned"
       count={loading ? null : `${pins.length} of ${PINS_MAX}`}
       busy={loading}
+      editBar={editBar}
+      bodyClassName="@container"
       className={className}
       aside={
         pins.length > 1 ? (
@@ -140,7 +160,9 @@ export function PinnedPanel({
           <HomeFailed message="Couldn’t load your pins." onRetry={onRetry} />
         </div>
       ) : !loading && pins.length === 0 ? (
-        <div className={`flex flex-1 flex-col ${small ? 'min-h-48' : 'min-h-72'}`}>
+        <div
+          className={`flex flex-1 flex-col ${small || look !== 'row' ? 'min-h-48' : 'min-h-72'}`}
+        >
           <DashEmpty
             kind="pinned"
             title="Keep your go-tos close"
@@ -160,13 +182,13 @@ export function PinnedPanel({
         <ul
           ref={grid}
           aria-label={reordering ? 'Pinned, reordering' : 'Pinned'}
-          className={`grid flex-1 grid-cols-3 ${small ? 'gap-2' : 'gap-3'} p-2`}
+          className={`grid flex-1 ${small ? 'content-start grid-cols-3 gap-2' : `${GRID[look]} gap-3`} p-2`}
           onKeyDown={(e) => {
             if (e.key === 'Escape' && reordering) setDraft(null);
           }}
         >
           {loading
-            ? Array.from({ length: PINS_MAX }, (_, i) => (
+            ? Array.from({ length: narrow ? 4 : PINS_MAX }, (_, i) => (
                 <li
                   key={i}
                   aria-hidden

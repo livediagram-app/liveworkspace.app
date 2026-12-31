@@ -42,7 +42,7 @@ const CommentsHereCard = lazy(() => loadCards().then((m) => ({ default: m.Commen
 const HereNowCard = lazy(() => loadCards().then((m) => ({ default: m.HereNowCard })));
 const HomeDashboard = lazy(() => loadDashboard().then((m) => ({ default: m.HomeDashboard })));
 
-/** Home's two columns from 50rem of dashboard, so the 56rem popover draws them as Home does on a laptop. */
+/** Home's two columns from 50rem of dashboard, so the popover draws them on a small laptop's window too. */
 const PANEL_SINGLE_BELOW = 800;
 const START = { label: 'Edit Widgets', icon: <PencilIcon size={14} /> };
 const HINT = 'Drag by the grip. Escape leaves without saving.';

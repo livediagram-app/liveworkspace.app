@@ -18,9 +18,6 @@ const CustomiseIcon = lucideGlyph(lucideSlidersHorizontal, 16);
 // A portal's events still bubble up the React tree to the board, the slot, the panel and the canvas.
 const stop = (e: SyntheticEvent) => e.stopPropagation();
 
-// Above the More Widgets panel and the other popovers (the Explorer panel), which a widget in them opens this menu from.
-const ABOVE_POPOVERS = 'z-[calc(var(--z-popover)+1)]';
-
 /** One row of a host's own group: its words, its icon (never one another row uses) and what it does. A row that
  *  can't run now stays, greyed (`disabled`), so the menu keeps its shape. */
 export type WidgetMenuRow = {
@@ -122,7 +119,7 @@ export function WidgetMenu({
         e.stopPropagation();
       }}
     >
-      <ContextMenu position={at} label="Widget menu" onClose={onClose} zClassName={ABOVE_POPOVERS}>
+      <ContextMenu position={at} label="Widget menu" onClose={onClose}>
         <MenuHeader title={title} />
         {parts.map((part, i) => (
           <Fragment key={i}>

@@ -97,7 +97,7 @@ import {
   type SpaceCall,
 } from './item-calls';
 import type { WriteUpAnswer, WriteUpAsk, WriteUpTarget } from './write-up';
-import type { HomeDash, HomeLayout } from './home-dash';
+import { homeLayoutToSave, type HomeDash, type HomeLayout } from './home-dash';
 import type { ListedOfflinePointer, OfflinePointerItem } from './offline-pointers';
 import type { SpaceDash } from './space-dash';
 import type { PlanDataAsk, PlanDataListing, PlanDataRead } from './live-data';
@@ -317,16 +317,17 @@ export function createIndexClient({
     // Home's pins (home-dash.ts): the person's own, at most PINS_MAX. Pinning a seventh answers 409 `pins_full`
     // unless `replace` names a pin to take the place of.
     listPins: (options: RequestOptions = {}) =>
-      call<{ pins: Item[] }>('/pins', { signal: options.signal }),
+      call<{ pins: Item[]; onHome?: boolean }>('/pins', { signal: options.signal }),
     pinItem: (itemId: string, replace?: string) =>
       call<void>(`/pins/${enc(itemId)}`, { method: 'PUT', body: replace ? { replace } : {} }),
     unpinItem: (itemId: string) => call<void>(`/pins/${enc(itemId)}`, { method: 'DELETE' }),
     orderPins: (order: readonly string[]) =>
       call<void>('/pins', { method: 'PUT', body: { order } }),
-    // Home's layout (home-dash.ts): where each movable widget sits, kept for the person; Reset deletes it.
+    // Home's layout (home-dash.ts): where each widget sits and which of Continue and Pinned are off, kept for the
+    // person; Reset deletes it. `top=1` says this client knows those two, so they go back to the default too.
     saveHomeLayout: (layout: HomeLayout) =>
-      call<void>('/home-layout', { method: 'PUT', body: layout }),
-    resetHomeLayout: () => call<void>('/home-layout', { method: 'DELETE' }),
+      call<void>('/home-layout', { method: 'PUT', body: homeLayoutToSave(layout) }),
+    resetHomeLayout: () => call<void>('/home-layout?top=1', { method: 'DELETE' }),
 
     // Offline pointers (offline-pointers.ts): this browser's Offline list for one app, sent whole (an empty list deletes
     // it), and every entry the person has, this browser's marked `here`. The person and the browser are the token's.

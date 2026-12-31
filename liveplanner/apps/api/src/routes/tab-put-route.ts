@@ -39,6 +39,7 @@ import { grantOn, readBody, type PlanRouteContext } from './context';
 import { keepStoredStructure } from '../tab-structure';
 import { withoutTabImageIds } from '../tab-image-ids';
 import { foreignTabImages } from './scoped-images';
+import { keepFormRounds } from '../forms/form-rounds';
 
 // Fields of the stored record, not of the tab body; a client echoing them back never stores them
 // (CS32).
@@ -156,6 +157,10 @@ export async function writeTabSave(
       const foreign = await foreignTabImages(env, id, scope, owner, existingTab, body);
       body = withoutTabImageIds(body, foreign);
     }
+    // A form's rounds are the server's: a save from an undo, an older tab or a peer's stale copy keeps them as stored
+    // (docs/specs/030-forms/forms.md "What else meets rounds").
+    if (body.form && existingTab?.form)
+      body.form = await keepFormRounds(env, { projectId: id, tabId }, existingTab.form, body.form);
     // Data-loss backstop (docs/specs/006-project/per-tab-storage.md): refuse to blank a tab that
     // holds content unless the editor marks the empty write intentional (`X-Allow-Empty: 1`, set
     // only when it had the tab's content authoritatively loaded).

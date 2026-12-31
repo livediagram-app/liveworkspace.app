@@ -52,11 +52,12 @@ export type PanelLayout = 'side' | 'stacked' | 'sheet';
 
 /**
  * The editors' popover (liveworkspace/docs/specs/004-index/one-explorer.md "The editors' panel: its size and the
- * scrim"): up to 56rem wide, so the widgets sit in two columns, yet a third
- * of a 1280px window's canvas stays in sight; and up to 45rem tall. Each editor's MovablePanel takes these,
- * so the size lives once. The host keeps it 1rem inside the window.
+ * scrim"): up to 64rem wide, the first width whose dashboard passes Home's own 60rem for two columns with a scrollbar
+ * beside it (Work Tracker 2094), and never over the editor's last 10rem on a smaller laptop, down to 44rem, where one
+ * column still has Home's wide look; and up to 45rem tall. Each editor's MovablePanel takes these, so the size lives
+ * once. The host keeps it 1rem inside the window.
  */
-export const EXPLORER_POPOVER_WIDTH = 'w-[56rem]';
+export const EXPLORER_POPOVER_WIDTH = 'w-[clamp(44rem,calc(100vw-10rem),64rem)]';
 export const EXPLORER_POPOVER_HEIGHT = '45rem';
 
 export type ExplorerPanelProps = {

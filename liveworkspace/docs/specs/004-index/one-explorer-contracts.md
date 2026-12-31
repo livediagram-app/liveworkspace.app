@@ -539,10 +539,12 @@ shapes and limits are `@liveworkspace/index-client`'s `home-dash.ts`.
     pins and Live Now) with a live call about it or in it (a call's Space): as `GET /items/:id/calls` answers it,
     `link` the call's Participant link. One statement over those ids (at most about 60), on `item_calls_item` and
     `item_calls_space`.
-  - `layout`: the person's saved layout (`{main, side}`, `normaliseHomeLayout`), or null for none.
+  - `layout`: the person's saved layout (`{main, side, off?}`, `normaliseHomeLayout`), or null for none. `off` names which
+    of Continue and Pinned the person removed, left out when neither.
     The statements ride in the page's batch; `calls` is the items' `call`, read beside them (above), so it costs no
     statement of its own.
-- **`GET /pins`** → `{pins}`, as `dash.pins`: for an item's menu away from Home.
+- **`GET /pins`** → `{pins, onHome}`, `pins` as `dash.pins`: for an item's menu away from Home. `onHome` is whether the
+  Pinned widget is in the person's layout, so a pin made while it is not can say where to see it.
 - **`PUT /pins/:itemId`** `{replace?}` → 204: pins the item last. Already pinned: 204, nothing changes. 404 for an
   item the person doesn't reach or one in the Trash (the same answer as a missing one), 409 `archived` for one in
   their Archived. With six pinned already and no `replace`: the stored pins the person can no longer open (a team
@@ -553,10 +555,16 @@ shapes and limits are `@liveworkspace/index-client`'s `home-dash.ts`.
 - **`DELETE /pins/:itemId`** → 204, pinned or not.
 - **`PUT /pins`** `{order: [ids]}` → 204: the pins in that order (ids not pinned are ignored, pins not named keep
   their place after the named ones). At most `PINS_MAX` ids, else 400 `invalid_order`.
-- **`PUT /home-layout`** `{main, side}` → 204: each of the four movable widgets exactly once across the two, and the
+- **`PUT /home-layout`** `{main, side, off}` → 204: each of Recent, Inbox, Live Now and Most Used exactly once across the
+  two, `continue` and `pinned` each at most once, there or in `off` (removed), never both, and the
   widgets the person added (`cards`, `folder:<folderId>`, `knowledge:<itemId>`; at most one My Cards, four folders and
   four knowledgebases, none twice), each id at most 64 characters (`isHomeLayout`), else 400 `invalid_layout`. An
-  added widget's folder or knowledgebase is checked when it is read, not when the layout is saved. **`DELETE /home-layout`** → 204: back to the default.
+  added widget's folder or knowledgebase is checked when it is read, not when the layout is saved.
+  **A client from before Continue and Pinned were widgets** sends no `off` (every newer one sends it, empty or not). The
+  index then keeps each of the two at the column and index the stored layout has it (the default's with none stored),
+  and a removed one removed, so that client's save never loses them.
+  **`DELETE /home-layout?top=1`** → 204: back to the default. Without `top=1` (that older client's Reset) the other
+  widgets go back to the default and Continue and Pinned keep their places.
 - **Stored** in `pins (person_id, item_id, position, pinned_at)`, primary key `(person_id, item_id)`, the item's row
   cascading, read by `pins_person (person_id, position)`, and a trigger refusing a seventh row for one person
   (`pins_full`) whatever writes it; and `home_layouts (person_id, layout, updated_at)`. Migration

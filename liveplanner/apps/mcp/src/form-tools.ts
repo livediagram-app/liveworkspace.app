@@ -1,12 +1,14 @@
 // The form tools (docs/specs/030-forms/forms.md "Agents", docs/specs/015-api/mcp-server.md §4.9e): read_form,
-// add_form, change_form, share_form and try_form, over the verbs the CLI shares (@liveplanner/agent-verbs). A refusal is a tool
+// add_form, change_form, share_form, try_form, read_form_results and change_form_rounds, over the verbs the CLI shares (@liveplanner/agent-verbs). A refusal is a tool
 // error that says what is there. A write answers with the form's picture, as the other writing tools do.
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { TabResponse } from '@liveplanner/api-schema';
 import {
   addForm,
   changeForm,
+  changeFormRounds,
   readForm,
+  readFormResults,
   shareForm,
   tryForm,
   type FormCallResult,
@@ -14,7 +16,9 @@ import {
 import {
   mcpAddForm,
   mcpChangeForm,
+  mcpChangeFormRounds,
   mcpReadForm,
+  mcpReadFormResults,
   mcpShareForm,
   mcpTryForm,
 } from '@liveplanner/agent-verbs/mcp';
@@ -97,5 +101,27 @@ export function registerFormTools(server: McpServer, env: Env): void {
     if (!result.ok) return errorResult(result.message);
     const { ok: _ok, ...value } = result;
     return textResult({ ...value, url: deepLink(env, result.projectId) });
+  });
+
+  registerTool(server, env, mcpReadFormResults, async (args, extra) => {
+    const token = requireToken(extra);
+    const result = await readFormResults(
+      clientFor(env, token),
+      args.projectId,
+      args.tab,
+      args.round,
+    );
+    if (!result.ok) return errorResult(result.message);
+    const { ok: _ok, lines: _lines, ...value } = result;
+    return textResult({ ...value, url: deepLink(env, result.projectId) });
+  });
+
+  registerTool(server, env, mcpChangeFormRounds, async (args, extra) => {
+    const token = requireToken(extra);
+    const { projectId, tab, ...change } = args;
+    const result = await changeFormRounds(clientFor(env, token), projectId, tab, change, 'mcp');
+    if (!result.ok) return errorResult(result.message);
+    const { tabId, round, rounds, lines } = result;
+    return textResult({ projectId, tabId, round, rounds, lines, url: deepLink(env, projectId) });
   });
 }

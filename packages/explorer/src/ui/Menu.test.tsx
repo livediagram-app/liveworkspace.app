@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { ConfirmDialog, Dialog } from '@liveworkspace/ui';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MenuActionRow, PortalMenu, placeMenu } from './Menu';
+import { ToastProvider, useToast, type ToastApi } from './Toasts';
 
 // A 1280 x 720 window, the e2e suite's Desktop Chrome, and a 224 px wide menu (w-56).
 const VIEW = { width: 1280, height: 720 };
@@ -52,6 +53,55 @@ describe('placeMenu', () => {
 
 describe('PortalMenu', () => {
   afterEach(() => vi.restoreAllMocks());
+
+  // Work Tracker 2088: "it appears behind toasts. It should appear on top of toasts."
+  it('stands over a toast, one up before it or after, as a menu and as a phone’s Create sheet', async () => {
+    const anchor = document.createElement('button');
+    document.body.append(anchor);
+    let toast: ToastApi | null = null;
+    const Toaster = () => {
+      toast = useToast();
+      return null;
+    };
+    const page = (create: boolean) => (
+      <ToastProvider>
+        <Toaster />
+        <PortalMenu anchor={anchor} onClose={() => {}} label="Actions" create={create}>
+          <MenuActionRow label="Open" icon={null} onClick={() => {}} />
+        </PortalMenu>
+      </ToastProvider>
+    );
+    const { rerender } = render(page(false));
+    act(() => toast!.show('Moved Q3 Roadmap.'));
+    const stack = (await screen.findByText('Moved Q3 Roadmap.')).closest('.fixed')!;
+    expect(stack.className).toContain('z-[var(--z-toast)]');
+    expect(screen.getByRole('menu').className).toContain('z-(--z-menu)');
+    rerender(page(true));
+    expect(screen.getByRole('menu').className).toContain('z-(--z-menu)');
+    anchor.remove();
+  });
+
+  it('closes as a dialog opens, which it would otherwise cover', () => {
+    const onClose = vi.fn();
+    const anchor = document.createElement('button');
+    document.body.append(anchor);
+    const page = (open: boolean) => (
+      <>
+        <PortalMenu anchor={anchor} onClose={onClose} label="Actions">
+          <MenuActionRow label="Open" icon={null} onClick={() => {}} />
+        </PortalMenu>
+        <Dialog open={open} onClose={() => {}} ariaLabel="Search">
+          <input aria-label="Find" />
+        </Dialog>
+      </>
+    );
+    const { rerender } = render(page(false));
+    expect(onClose).not.toHaveBeenCalled();
+    rerender(page(true));
+    act(() => screen.getByRole('textbox', { name: 'Find' }).focus());
+    expect(onClose).toHaveBeenCalled();
+    anchor.remove();
+  });
 
   it('scrolls a menu taller than the window', () => {
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(5000);

@@ -46,6 +46,10 @@ For a survey, sign-up, RSVP or intake: `add_form`. Decide first where answers go
 or a row in a sheet) and ask only for what will be used. Check it end to end with `try_form`, fix anything
 `read_form` says stops it being published, and publish it with `share_form` only when the person says to.
 
+Asked how the answers are going, use `read_form_results`: it sums them up and, on a survey run in rounds, says what
+changed since the round before with how many answered. To ask the same survey again, `change_form_rounds` starts a new
+round at the same link, only when the person says to, as it can't be taken back.
+
 ## Moving from another tool
 
 `import_board` takes a Trello JSON export or an Asana, Jira or Linear CSV as it is: prefer it to retyping cards.

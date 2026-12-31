@@ -2,35 +2,32 @@
 
 // A form's Summary (docs/specs/030-forms/forms.md "The Summary"): its responses summed up question by question, in
 // place of the form, read from the cards or the sheet rows they became. Loaded only when Summary is opened.
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  NPS_GROUPS,
-  NPS_GROUP_NAMES,
-  npsShareText,
-  promptOf,
-  sheetResponses,
-  summariseResponses,
+  cardRoundResponses,
+  nextRoundName,
+  sheetRoundResponses,
+  summariseRound,
   type FormDefinition,
-  type NpsGroup,
-  type NpsResult,
-  type QuestionSummary,
-  type ResponseAnswers,
+  type RoundPick,
+  type RoundResponse,
 } from '@liveplanner/forms';
 import { Button, EmptyState, lucideGlyph } from '@liveplanner/ui';
 import { lucideChartColumn } from '@liveworkspace/icons/lucide';
 import { usePlan } from '@/components/plan/PlanContext';
 import { useSheetStore } from '@/components/plan/dashboard/useSheetReader';
-import { cardResponses } from './form-responses';
+import type { FormRounds } from '@/hooks/forms/useFormRounds';
 import { readAt } from '@liveworkspace/workbench/lib/read-at';
+import { QuestionCard } from './QuestionCard';
+import { RoundDialog } from './RoundDialog';
+import { RoundPicker } from './RoundPicker';
+import { SUMMARY_CARD, SUMMARY_MUTED, whole } from './SummaryBars';
+import { responsesText, roundDates } from './round-words';
 
 const ChartIcon = lucideGlyph(lucideChartColumn, 22);
 
-const CARD =
-  'rounded-xl border border-slate-200 bg-white p-5 max-sm:p-4 dark:border-slate-700/80 dark:bg-slate-900';
-const MUTED = 'text-[13px] text-slate-500 dark:text-slate-400';
-
 type Read =
-  | { state: 'ready'; responses: readonly ResponseAnswers[] }
+  | { state: 'ready'; responses: readonly RoundResponse[] }
   | { state: 'loading' }
   | { state: 'failed'; retry: () => void };
 
@@ -46,7 +43,7 @@ function useSheetRows(form: FormDefinition): Read {
   const { responses, failed } = readAt(version, () => {
     const sheet = store && at ? store.sheet(at.sheetId) : undefined;
     return {
-      responses: sheet ? sheetResponses(form, sheet) : null,
+      responses: sheet ? sheetRoundResponses(form, sheet) : null,
       failed: !!store && !!tabId && store.status(tabId) === 'error',
     };
   });
@@ -57,43 +54,35 @@ function useSheetRows(form: FormDefinition): Read {
 }
 
 export function FormSummary({
-  form,
   tabId,
-  destinationName,
-  onOpenResponses,
-  onShare,
-}: {
-  form: FormDefinition;
+  ...props
+}: ViewProps & {
   tabId: string;
+}) {
+  return props.form.sheet ? <SheetSummary {...props} /> : <BoardSummary {...props} tabId={tabId} />;
+}
+
+type ViewProps = {
+  form: FormDefinition;
   // The board or sheet the responses are on, and the way to it.
   destinationName: string;
   onOpenResponses: () => void;
   // Share Form, an Editor's: offered while there is nothing to sum up.
   onShare?: (() => void) | undefined;
-}) {
-  return form.sheet ? (
-    <SheetSummary {...{ form, destinationName, onOpenResponses, onShare }} />
-  ) : (
-    <BoardSummary {...{ form, tabId, destinationName, onOpenResponses, onShare }} />
-  );
-}
-
-type ViewProps = {
-  form: FormDefinition;
-  destinationName: string;
-  onOpenResponses: () => void;
-  onShare?: (() => void) | undefined;
+  // Starting and renaming a round, an Editor's once the form has a link.
+  rounds?: FormRounds | undefined;
 };
 
-function BoardSummary({ form, tabId, ...rest }: ViewProps & { tabId: string }) {
+function BoardSummary({ tabId, ...props }: ViewProps & { tabId: string }) {
   const plan = usePlan();
   const items = plan?.items;
   const types = plan?.types;
+  const { form } = props;
   const responses = useMemo(
-    () => (items ? cardResponses(form, tabId, items.values(), types ?? []) : []),
+    () => (items ? cardRoundResponses(form, tabId, items.values(), types ?? []) : []),
     [form, tabId, items, types],
   );
-  return <SummaryView form={form} read={{ state: 'ready', responses }} unit="card" {...rest} />;
+  return <SummaryView read={{ state: 'ready', responses }} unit="card" {...props} />;
 }
 
 function SheetSummary(props: ViewProps) {
@@ -107,30 +96,42 @@ function SummaryView({
   destinationName,
   onOpenResponses,
   onShare,
+  rounds: actions,
 }: ViewProps & { read: Read; unit: 'card' | 'row' }) {
   const responses = read.state === 'ready' ? read.responses : null;
-  const summaries = useMemo(
-    () => (responses ? summariseResponses(form, responses) : []),
-    [form, responses],
-  );
-  const open = (
-    <Button variant="secondary" size="sm" onClick={onOpenResponses}>
-      {`Open ${destinationName}`}
-    </Button>
+  const rounds = form.rounds;
+  const current = rounds?.length ?? 1;
+  // The round picked; null follows the current one, so a round starting now is shown.
+  const [picked, setPicked] = useState<RoundPick | null>(null);
+  const pick: RoundPick =
+    picked === null || (picked !== 'all' && picked > current) ? current : picked;
+  const [starting, setStarting] = useState(false);
+  // The first round moves Start New Round beside the picker, so the button the dialog would hand focus back to is
+  // gone: the picker, which then shows the new round, takes it.
+  const head = useRef<HTMLDivElement>(null);
+  const startedFirst = useRef(false);
+  useEffect(() => {
+    if (starting || !rounds || !startedFirst.current) return;
+    startedFirst.current = false;
+    head.current?.querySelector('select')?.focus();
+  }, [starting, rounds]);
+  const summary = useMemo(
+    () => (responses ? summariseRound(form, responses, pick) : null),
+    [form, responses, pick],
   );
   if (read.state === 'failed')
     return (
-      <div className={CARD} role="alert">
+      <div className={SUMMARY_CARD} role="alert">
         <p className="text-[15px] font-medium text-slate-900 dark:text-slate-50">
           We couldn’t read {destinationName}
         </p>
-        <p className={`mt-1 ${MUTED}`}>Check your connection and try again.</p>
+        <p className={`mt-1 ${SUMMARY_MUTED}`}>Check your connection and try again.</p>
         <Button variant="secondary" size="sm" className="mt-3" onClick={read.retry}>
           Try Again
         </Button>
       </div>
     );
-  if (!responses)
+  if (!responses || !summary)
     return (
       <div
         className="flex flex-col gap-3"
@@ -139,11 +140,15 @@ function SummaryView({
         aria-label="Reading the responses"
       >
         {[0, 1, 2].map((i) => (
-          <div key={i} className={`${CARD} h-32 animate-pulse motion-reduce:animate-none`} />
+          <div
+            key={i}
+            className={`${SUMMARY_CARD} h-32 animate-pulse motion-reduce:animate-none`}
+          />
         ))}
       </div>
     );
-  if (responses.length === 0)
+  // A form in rounds keeps its picker whatever a round holds.
+  if (responses.length === 0 && !rounds)
     return (
       <EmptyState
         icon={<ChartIcon />}
@@ -157,217 +162,124 @@ function SummaryView({
         ) : null}
       </EmptyState>
     );
-  const count = responses.length;
+  const count = summary.responses;
+  const name = (n: number) => rounds![n - 1]!.name;
+  const { before, unplaced } = summary;
+  const inCurrent = summary.counts[current - 1]!;
+  const about = [
+    pick !== 'all' && rounds ? roundDates(rounds, pick) : '',
+    before !== null ? `Compared with ${name(before)}` : '',
+  ].filter(Boolean);
+  // Beside the picker once there are rounds to pick, and beside Open until then.
+  const startButton = actions ? (
+    <Button variant="secondary" size="sm" onClick={() => setStarting(true)}>
+      Start New Round
+    </Button>
+  ) : null;
   return (
     <div className="flex flex-col gap-3">
-      <div className={`${CARD} flex flex-wrap items-center gap-x-4 gap-y-3`}>
-        <div className="min-w-0 flex-1 basis-56">
-          <h2 className="text-[20px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-            {count.toLocaleString('en-GB')} {count === 1 ? 'Response' : 'Responses'}
-          </h2>
-          <p className={`mt-0.5 ${MUTED}`}>
-            Read from the {unit}s on {destinationName} as they are now: changing or deleting a{' '}
-            {unit} changes this.
-          </p>
-        </div>
-        {open}
-      </div>
-      {summaries.map((s) => (
-        <QuestionCard
-          key={s.question.id}
-          summary={s}
-          total={count}
-          destinationName={destinationName}
-        />
-      ))}
-    </div>
-  );
-}
-
-const whole = (n: number) => n.toLocaleString('en-GB');
-const oneDecimal = (n: number) =>
-  n.toLocaleString('en-GB', { minimumFractionDigits: 0, maximumFractionDigits: 1 });
-// A share of the people who answered, never "0%" for someone and never "100%" short of everyone.
-function percent(count: number, of: number): string {
-  if (!of || !count) return '0%';
-  const p = Math.round((count / of) * 100);
-  return `${count < of ? Math.min(99, Math.max(1, p)) : 100}%`;
-}
-
-function QuestionCard({
-  summary: s,
-  total,
-  destinationName,
-}: {
-  summary: QuestionSummary;
-  total: number;
-  destinationName: string;
-}) {
-  return (
-    <section className={CARD} aria-label={promptOf(s.question)}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="min-w-0 text-[16px] font-medium leading-snug text-slate-900 dark:text-slate-50">
-          {promptOf(s.question)}
-        </h3>
-        <p className={`shrink-0 tabular-nums ${MUTED}`}>
-          {whole(s.answered)} of {whole(total)} answered
-        </p>
-      </div>
-      <div className="mt-4">
-        {s.answered === 0 ? (
-          <p className={MUTED}>Nobody has answered this one.</p>
-        ) : s.kind === 'choices' ? (
-          <Bars rows={s.rows} of={s.answered} />
-        ) : s.kind === 'rating' ? (
-          <div className="flex flex-wrap items-start gap-x-8 gap-y-4">
-            <Figure value={oneDecimal(s.average ?? 0)} label={`Average of ${s.scale}`} />
-            <div className="min-w-0 flex-1 basis-64">
-              <Bars
-                rows={s.counts.map((count, i) => ({ label: String(i + 1), count })).reverse()}
-                of={s.answered}
-                narrowLabels
-              />
-            </div>
+      <div ref={head} className={`${SUMMARY_CARD} flex flex-col gap-4`}>
+        {rounds ? (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            <RoundPicker
+              form={form}
+              rounds={rounds}
+              counts={summary.counts}
+              total={responses.length}
+              pick={pick}
+              onPick={(p) => setPicked(p === current ? null : p)}
+              actions={actions}
+            />
+            {startButton}
           </div>
-        ) : s.kind === 'nps' ? (
-          <Nps nps={s.nps} />
-        ) : s.kind === 'number' ? (
-          <div className="flex flex-wrap gap-x-10 gap-y-4">
-            <Figure value={oneDecimal(s.average ?? 0)} label="Average" />
-            <Figure value={oneDecimal(s.min ?? 0)} label="Lowest" />
-            <Figure value={oneDecimal(s.max ?? 0)} label="Highest" />
-          </div>
-        ) : (
-          <>
-            <ul className="flex flex-col gap-2">
-              {s.latest.map((text, i) => (
-                <li
-                  key={i}
-                  className="whitespace-pre-line break-words rounded-lg bg-slate-50 px-3 py-2 text-[14px] leading-relaxed text-slate-800 dark:bg-slate-800/60 dark:text-slate-100"
-                >
-                  {text}
-                </li>
-              ))}
-            </ul>
-            {s.answered > s.latest.length ? (
-              <p className={`mt-2.5 ${MUTED}`}>
-                The newest {s.latest.length} of {whole(s.answered)}. Every answer is on{' '}
-                {destinationName}.
+        ) : null}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <div className="min-w-0 flex-1 basis-56" aria-live={rounds ? 'polite' : undefined}>
+            <h2 className="text-[20px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+              {whole(count)} {count === 1 ? 'Response' : 'Responses'}
+            </h2>
+            {about.length ? (
+              <p className="mt-0.5 break-words text-[14px] text-slate-700 dark:text-slate-200">
+                {about.join(' · ')}
               </p>
             ) : null}
-          </>
-        )}
+            <p className={`mt-0.5 ${SUMMARY_MUTED}`}>
+              Read from the {unit}s on {destinationName} as they are now: changing or deleting a{' '}
+              {unit} changes this.
+            </p>
+            {rounds && unplaced ? (
+              <p className={`mt-0.5 ${SUMMARY_MUTED}`}>
+                {unplaced === 1 ? '1 response names' : `${whole(unplaced)} responses name`} no
+                round, so {unplaced === 1 ? 'it is' : 'they are'} only in All Rounds.
+              </p>
+            ) : null}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {rounds ? null : startButton}
+            <Button variant="secondary" size="sm" onClick={onOpenResponses}>
+              {`Open ${destinationName}`}
+            </Button>
+          </div>
+        </div>
       </div>
-    </section>
-  );
-}
-
-function Figure({ value, label }: { value: ReactNode; label: string }) {
-  return (
-    <div>
-      <p className="text-[30px] font-semibold leading-none tracking-tight tabular-nums text-slate-900 dark:text-slate-50">
-        {value}
-      </p>
-      <p className={`mt-1.5 ${MUTED}`}>{label}</p>
-    </div>
-  );
-}
-
-const NPS_RANGES: Readonly<Record<NpsGroup, string>> = {
-  promoters: '9 or 10',
-  passives: '7 or 8',
-  detractors: '0 to 6',
-};
-
-// The score beside the three groups it comes from; the shares are the ones the score was worked out from.
-function Nps({ nps }: { nps: NpsResult }) {
-  const score = nps.score ?? 0;
-  return (
-    <div className="flex flex-wrap items-start gap-x-8 gap-y-4">
-      <Figure
-        // A true minus sign, as wide as the figures.
-        value={score < 0 ? `\u2212${-score}` : String(score)}
-        label={`NPS score, from \u2212100 to 100`}
-      />
-      <div className="min-w-0 flex-1 basis-64">
-        <Bars
-          rows={NPS_GROUPS.map((g) => ({
-            label: NPS_GROUP_NAMES[g],
-            hint: NPS_RANGES[g],
-            count: nps.groups[g].count,
-            share: npsShareText(nps.groups[g], nps.answered),
-          }))}
-          of={nps.answered}
-        />
-      </div>
-    </div>
-  );
-}
-
-const HEX = /^#[0-9a-f]{6}$/i;
-
-// One row an answer: its name, how many gave it and their share, over a thin bar. One hue: the bars show how many,
-// and the figures beside them say it in ink, so nothing is read from colour alone.
-function Bars({
-  rows,
-  of,
-  narrowLabels = false,
-}: {
-  // `hint` says what a row covers; `share` its share when it is not the count's own rounded one.
-  rows: readonly { label: string; count: number; hint?: string; share?: string }[];
-  of: number;
-  narrowLabels?: boolean;
-}) {
-  return (
-    <ul className="flex flex-col gap-2.5">
-      {rows.map((row) => (
-        <li
-          key={row.label}
-          className={narrowLabels ? 'flex items-center gap-3' : 'flex flex-col gap-1'}
+      {count === 0 && pick !== 'all' ? (
+        <EmptyState
+          icon={<ChartIcon />}
+          title={`No Responses in ${name(pick)}${pick === current ? ' Yet' : ''}`}
+          description={
+            pick === current
+              ? `The form link is the same. Each response from now on is summed up here, beside ${before === null ? 'the next round' : name(before)}.`
+              : `Nobody answered in this round, or its ${unit}s have been deleted.`
+          }
         >
-          <div
-            className={`flex items-baseline gap-3 text-[14px] ${narrowLabels ? 'w-5 shrink-0 justify-end' : 'justify-between'}`}
-          >
-            <span className="flex min-w-0 items-center gap-2 break-words text-slate-800 dark:text-slate-100">
-              {HEX.test(row.label) ? (
-                <span
-                  aria-hidden
-                  className="size-3.5 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15)]"
-                  style={{ background: row.label }}
-                />
-              ) : null}
-              {row.label}
-              {row.hint ? (
-                <span className="text-[13px] text-slate-500 dark:text-slate-400">{row.hint}</span>
-              ) : null}
-            </span>
-            {narrowLabels ? null : (
-              <Share count={row.count} share={row.share ?? percent(row.count, of)} />
-            )}
-          </div>
-          <div
-            aria-hidden
-            className={`h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800 ${narrowLabels ? 'min-w-0 flex-1' : ''}`}
-          >
-            <div
-              className="h-full rounded-full bg-brand-600 dark:bg-brand-400"
-              style={{ width: `${of ? (row.count / of) * 100 : 0}%` }}
+          {onShare && pick === current ? (
+            <Button size="sm" onClick={onShare}>
+              Share Form
+            </Button>
+          ) : null}
+        </EmptyState>
+      ) : (
+        summary.questions.map((s) => {
+          const change = summary.changes.get(s.question.id);
+          return (
+            <QuestionCard
+              key={s.question.id}
+              summary={s}
+              total={count}
+              destinationName={destinationName}
+              change={
+                change && before !== null && pick !== 'all'
+                  ? { change, now: name(pick), before: name(before) }
+                  : undefined
+              }
+              otherwise={summary.otherwise.has(s.question.id)}
             />
-          </div>
-          {narrowLabels ? <Share count={row.count} share={percent(row.count, of)} fixed /> : null}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Share({ count, share, fixed = false }: { count: number; share: string; fixed?: boolean }) {
-  return (
-    <span
-      className={`shrink-0 whitespace-nowrap text-[13px] tabular-nums text-slate-600 dark:text-slate-300 ${fixed ? 'w-20 text-right' : ''}`}
-    >
-      <strong className="font-semibold text-slate-900 dark:text-slate-50">{whole(count)}</strong>
-      <span className="ml-1.5">{share}</span>
-    </span>
+          );
+        })
+      )}
+      {starting && actions ? (
+        <RoundDialog
+          form={form}
+          title="Start a New Round?"
+          message={[
+            `New responses join this round from now on. The form link and its questions stay the same, and ${inCurrent === 0 ? 'what came before stays as it is' : `the ${responsesText(inCurrent)} in ${rounds ? name(current) : 'Round 1'} ${inCurrent === 1 ? 'stays as it is' : 'stay as they are'}`}. A round can’t be taken back once it starts.`,
+            ...(inCurrent === 0
+              ? [`${rounds ? name(current) : 'Round 1'} has no responses yet.`]
+              : []),
+          ]}
+          action="Start Round"
+          initial={nextRoundName(form)}
+          onSave={async (given) => {
+            const failed = await actions.start(current, given);
+            if (failed === null) {
+              setPicked(null);
+              if (!rounds) startedFirst.current = true;
+            }
+            return failed;
+          }}
+          onClose={() => setStarting(false)}
+        />
+      ) : null}
+    </div>
   );
 }

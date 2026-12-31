@@ -269,8 +269,8 @@ share):
   A…").
 - **The Assets tab's tiles** (Images, Shapes and a space's Library items) do the same on their own steps:
   the Gallery from two to six across, shapes and items from two to eight.
-- **Home** is one column below 60rem, and from there Continue and Pinned over the main and side columns, the main
-  column 8 of 12 parts and from 120rem 9 of 12 ([Home's layout](#homes-layout)).
+- **Home** is one column below 60rem, and from there a main and a side column, the main column 8 of 12 parts and from
+  120rem 9 of 12, with Continue and Pinned as one row over them while they head the two ([Home's layout](#homes-layout)).
 - **Lists** (Details, List, Shared With Me, Invites, Inbox's list) run the pane's width up to a 1920 px window, as
   Linear's and Drive's do: their name column takes the room and the Details view shows more columns as it widens.
   From 72rem the Details view's data columns widen too (Type 8.5rem, Created 8.5rem and so on), so "Knowledgebase"
@@ -313,7 +313,7 @@ then fans in"):
   motion token (150 ms), eased `cubic-bezier(0.16, 1, 0.3, 1)`, one beat after the piece before it. Transform and
   opacity only, so nothing moves the layout and nothing is measured off its place.
 - **Home's and a space's Dashboard: the widgets.** On a 25 ms beat (the board header's), in reading order: Home's top
-  row (Continue and Pinned, or their placeholders) as one piece, the Edit Layout row (Home's, and a space's below `lg`,
+  row while it has one (Continue and Pinned, or their placeholders) as one piece, the Edit Layout row (Home's, and a space's below `lg`,
   where it is not up in the tab bar), then the widgets row by row
   across the columns (Home: main then side; a space: left to right), and a space's stats row first. It plays as the
   dashboard is first drawn, its panels with their loading looks if the read is still out: what fills them later
@@ -346,19 +346,25 @@ timeline and rail of 2026-11-24):
   drawer, it is a band flush to the screen's edges, as before. Its own layout follows its width, not the window's
   (a container query, `@4xl`, 56rem): the tiles stand in its right column once it is that wide, and under the search
   field below it.
-- **The top row is fixed**: **Continue** on the left and **Pinned** on the right ([Home's dashboard](#homes-dashboard)).
-  Neither moves.
-- **Under it, two columns**: a wide **main** column on the left (8 of 12 parts, 9 of 12 from a 120rem pane, a 2560 px
-  window) and a narrow **side** column on the right. The four movable widgets (**Recent**, **Inbox**, **Live Now**
-  and **Most Used**) sit in them in the person's order; at first main holds Recent and side holds Inbox, Live Now and
-  Most Used. Each widget has a **wide** and a **narrow** look and takes the look of the column it is in.
-- **Equal heights, no gaps.** Panels side by side share one height: Continue fills to Pinned's (its preview takes
-  what is left), and the main and side columns end level, the last panel of the shorter one reaching the bottom.
+- **Two columns**: a wide **main** column on the left (8 of 12 parts, 9 of 12 from a 120rem pane, a 2560 px window) and
+  a narrow **side** column on the right. Every widget sits in one of them in the person's order, **Continue** and
+  **Pinned** like any other (owner, Work Tracker 2086: "people might choose to put them in different places or not show
+  them at all"). At first main holds Continue and Recent, and side holds Pinned, Inbox, Live Now and Most Used. Each
+  widget has a **wide** and a **narrow** look and takes the look of the column it is in.
+- **The top row.** While Continue heads the main column and Pinned heads the side column, as they do at first, the two
+  are drawn as one row over the columns, Continue 7 of 12 parts and Pinned 5, sharing one height. It is only how that
+  arrangement is drawn, never a place of its own: move either, put another widget over one or remove one, and the
+  columns simply run from the top. Put them back and the row is back.
+- **Equal heights, no gaps.** In the top row Continue fills to Pinned's height (its preview takes what is left). The
+  columns run on their own, so a short widget never leaves a gap beside a tall one, and they end level, the last panel
+  of the shorter one reaching the bottom (Recent instead, where Continue or Pinned is last: it fills the room with files,
+  and they would only stand in it).
   Recent is the elastic one: it shows the whole rows of cards (or rows, narrow) that fit the height the other column
   gives it, never a cut card, and at least two rows (four in its narrow look). A column the person emptied (owner's
-  choice A) is left out and the other column takes the full width.
-- **One column** below a 60rem pane (a tablet, a phone, a narrow window): Continue, Pinned, then the main column's
-  widgets, then the side column's, in the person's order, each in the look that suits the width (wide from 40rem,
+  choice A) is left out and the other column takes the full width; under the top row, what counts is what is left below
+  it.
+- **One column** below a 60rem pane (a tablet, a phone, a narrow window): the top row's Continue and Pinned while there is
+  one, then the main column's widgets, then the side column's, in the person's order, each in the look that suits the width (wide from 40rem,
   narrow below). On a phone Continue is compact (its preview over its words, the runner-ups left out), Pinned is a 3
   by 2 grid of small tiles, and Recent is rows.
 - **Left off Home**: Shared With You Recently (it lives on Shared With Me) and Spaces (the sidebar lists them). New's
@@ -527,7 +533,7 @@ ramp and at the start header's height, mark and title: [The dialog hero header](
 #### Home's dashboard
 
 Under the hero, Home is one dashboard (`HomeDashboard` in `@liveworkspace/explorer`, its parts in `explorer/home/`):
-two fixed panels, then four widgets the person arranges. The same in every app's Explorer and on liveworkspace.app;
+widgets the person arranges, Continue and Pinned among them. The same in every app's Explorer and on liveworkspace.app;
 the editors' panel draws this very dashboard, from the same layout ("The editors' panel: Home's dashboard" below), and a first run shows
 its starting points in its place, as it does for the rest.
 
@@ -535,9 +541,17 @@ Each panel (`home/DashPanel.tsx`) sets its heading 16 px in from its top edge, a
 Dashboard's cards keep ("A space's Dashboard" below), so Home's widgets and the dashboards' line up wherever they sit
 together, as in the editors' panel (Work Tracker 1868).
 
-**Each item shows once**, in the first section that claims it: Continue, then Pinned, then **Live Now wherever it
-sits**, then the other movable widgets in the person's order (the main column top to bottom, then the side column's).
-Pinned always keeps what is pinned, so Continue's runner-ups skip pinned items. Live Now is the one widget about right
+**Each item shows once**, in the first section that claims it. The order of claims goes by which widgets are on Home,
+never by where Continue, Pinned or Live Now sit:
+
+| On Home             | Claims, first to last                                                                                    |
+| ------------------- | -------------------------------------------------------------------------------------------------------- |
+| Continue and Pinned | Pinned keeps every pin; Continue (and its runner-ups) the latest not pinned; Live Now; the rest in order |
+| Continue, no Pinned | Continue the latest, a pinned one too; Live Now; the rest in order. Pins claim nothing                   |
+| Pinned, no Continue | Pinned keeps every pin; Live Now; the rest in order, the latest item now free for Recent                 |
+| Neither             | Live Now; the rest in order. Everything pinned or latest can show in Live Now, Recent or Most Used       |
+
+"The rest in order" is the other widgets in the person's order (the main column top to bottom, then the side column's). Live Now is the one widget about right
 now, so it claims before Recent and Most Used: an item edited in the past hour that the person also opened lately shows
 in Live Now ("Sam edited 4 min ago"), not in Recent. Recent and Most Used then leave out whatever Continue, Pinned or
 a widget claiming before them shows, and each widget fills to its size from the next items in its own order (one
@@ -547,11 +561,11 @@ inputs, never per render; a CPU-time guard keeps it linear.
 
 ##### Continue
 
-The top row's left panel: the one thing the person was last on.
+The one thing the person was last on.
 
 - **Which.** The item they last opened or made, whichever is later (an item made and never opened counts from when
   it was made): from Recent's first page and New's items (`newest`), both in Home's one read, and Offline's opened
-  items where the Explorer reads them. A pinned item is never Continue's: it is one click away already.
+  items where the Explorer reads them. A pinned item is never Continue's while Pinned is on Home: it is one click away already.
   Most Used's items come with Recent's page: one the person edited but never opened has no open to date, so it is no
   Continue or Recent candidate by it.
 - **The card.** Its real preview (the host's thumbnail, `renderThumbnail`) large on the left, filling the panel's
@@ -564,12 +578,17 @@ The top row's left panel: the one thing the person was last on.
   tab in that browser), and the card says nothing about a tab. Its ⋯ menu is the item's.
 - **Before that.** Up to three runner-ups under it on a pane at least 72rem wide, the next items by the same rule
   (pinned ones skipped), each a small row with its thumbnail, name and when, under a rule and with no label of their own (owner 2026-12-01).
-- **Nothing to continue** (nothing opened or made yet, or only pinned items): the panel is left out and Pinned takes
-  the top row's width.
+- **Its looks.** In the top row and the main column its preview stands beside its words. In the narrow side column, and
+  in the editors' panel's top row, the preview stands over the words at a wide picture's proportions, the name cut with
+  an ellipsis and said whole on hover. Outside the top row the preview keeps those proportions (16:9) however tall the
+  panel is stretched. The runner-ups show in the top row and the main column only.
+- **Nothing to continue** (nothing opened or made yet, or only pinned items): in the top row the panel is left out and
+  Pinned takes the row's width, except while arranging. Anywhere else, and while arranging, it draws its empty panel
+  (below), so its place holds and it can be moved.
 
 ##### Pinned
 
-The top row's right panel: up to six items the person chose (`PINS_MAX`), in their order, as tiles with a preview.
+Up to six items the person chose (`PINS_MAX`), in their order, as tiles with a preview.
 
 - **A tile** is the item's preview with its name (the app's mark before it) under it; the whole tile opens the item.
   A pinned item in a live call, or edited by someone else in the past hour, wears a small red **Live** mark on
@@ -577,12 +596,18 @@ The top row's right panel: up to six items the person chose (`PINS_MAX`), in the
   **Unpin** (×) on its corner; its ⋯ menu and right-click are the item's.
 - **Nothing pinned** draws Pinned's empty panel (below). **Empty places** beside a pin show as dashed tiles, "Pin from
   any item's menu", so the panel always shows six places (three by
-  two). The heading says how many are used ("4 of 6").
+  two; one row of six in a main column with the room). In the narrow side column the tiles stand two across and a
+  dashed place only fills out the last row, so the panel is as tall as its pins need. The heading says how many are used
+  ("4 of 6").
 - **Pin and Unpin.** Every item's ⋯ menu has **Pin to Home** (or **Unpin from Home**), in every view, the panel's too;
   Recent's cards carry a pin button (filled when pinned). Any item the person can open can be pinned, a Viewer's and
   one reached through a link included: pins are the person's own and change nothing about the item. A pin the
   person can no longer open (a team left, a link lapsed, the item in the Trash or Archived) is not shown, and counts
   towards the six only until a new pin needs its place (it is dropped then) or the item is gone for good.
+- **Pinned taken off Home.** Removing the widget keeps the pins, and pinning goes on working from every menu and card.
+  A pin made then says so, as nothing else would show it: on Home and in the editors' panel "Pinned <name>. Pinned isn't
+  on your Home." with **Add Pinned**, which puts the widget back; elsewhere "Pinned <name>. Add the Pinned widget to
+  Home to see it."
 - **Pinned is full.** Pinning a seventh opens a centred dialog (the shared `Dialog` with its illustrated header,
   `pinsFullHeroArt`): "Pinned is full", "You can pin up to 6 things. Choose one to unpin to make room for <name>.",
   the six pins as a radio list (thumbnail and name), and **Replace <name>** (disabled until one is chosen) and
@@ -657,7 +682,8 @@ Recent, Inbox, Live Now and Most Used, each a panel (`DashPanel`) in the main or
 ##### Widgets you add
 
 More widgets wait in **Add Widget**, offered only while the layout is edited: Home never shows them until the
-person adds one. Besides the three below, a space Dashboard's Recently Changed, Shared by Link, Trash and Activity,
+person adds one. **Continue** and **Pinned** wait there too once removed, and come back to where they first were, the
+top of the main and of the side column. Besides the three below, a space Dashboard's Recently Changed, Shared by Link, Trash and Activity,
 across every space ([One set of widgets](#one-set-of-widgets)), one of each. Each takes the same panel, the wide and narrow looks and the column heights as the four above, moves
 the same way, and has **Remove** beside its moves. They stand apart from "Each item shows once": each shows what it is
 set to show, whatever the sections above already hold, and takes nothing from them.
@@ -707,16 +733,16 @@ the widgets in their categories, three across on a wide screen (two, then one, a
 
 - **The categories**, in this order, each listing only the widgets the place offers:
 
-  | Category            | Widgets                                                                      |
-  | ------------------- | ---------------------------------------------------------------------------- |
-  | Your Work           | My Cards, Waiting on Me, Due Soon, Form Responses, Automations               |
-  | Files and Knowledge | Folder, Ask Knowledge, Recently Changed, Pinned, Most Used, Most Used Images |
-  | People and Activity | Live Now, Activity, Calls, People                                            |
-  | Sharing and Storage | Shared by Link, Trash, Image Storage, Upgrade to Pro                         |
+  | Category            | Widgets                                                                                |
+  | ------------------- | -------------------------------------------------------------------------------------- |
+  | Your Work           | My Cards, Waiting on Me, Due Soon, Form Responses, Automations                         |
+  | Files and Knowledge | Folder, Ask Knowledge, Recently Changed, Continue, Pinned, Most Used, Most Used Images |
+  | People and Activity | Live Now, Activity, Calls, People                                                      |
+  | Sharing and Storage | Shared by Link, Trash, Image Storage, Upgrade to Pro                                   |
 
   A category with nothing offered in a place drops out.
 
-- **Which widgets each place offers.** **Home**: My Cards (signed in, wherever the Explorer reads the Inbox), Waiting
+- **Which widgets each place offers.** **Home**: Continue, Pinned, My Cards (signed in, wherever the Explorer reads the Inbox), Waiting
   on Me, Due Soon, Form Responses, Automations, Folder, Ask Knowledge (where the page reaches liveknowledge), Recently
   Changed, Activity, Calls, Shared by Link and Trash. **My Work's Dashboard**: its own cards (Recently Changed,
   Shared by Link, Most Used Images and Image Storage where it keeps images, Trash, Activity, Live Now, Waiting on Me,
@@ -737,8 +763,8 @@ the widgets in their categories, three across on a wide screen (two, then one, a
 - **Keys and screen readers.** Each category is a section labelled by its heading; the rail is a navigation of the
   categories ("Widget groups"). The arrow keys walk the tiles in reading order, past those that can't be picked, and Up
   from the first row returns to the search. A tile's name, line and state are its accessible name.
-- **Picking** adds the widget (or asks its choice first); it then lands at the top of the side column (the main
-  column when the side column is hidden; the last column on a space's Dashboard), slides in, and is announced. Done
+- **Picking** adds the widget (or asks its choice first); it then lands at the top of the side column, under the
+  top row (the main column when the side column is hidden; the last column on a space's Dashboard), slides in, and is announced. Done
   saves it with the rest; Cancel and Escape drop it.
 - **Cost.** The dialog stays a lazy chunk of the Explorer, loaded on the first Add Widget, so the Explorer's first load
   does not grow.
@@ -753,11 +779,12 @@ not its whole height, so it shows where the panel starts rather than half a scre
 
 | Panel     | Picture                                   | Headline                    | Help                                                                          | Action                                        |
 | --------- | ----------------------------------------- | --------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------- |
+| Continue  | a page, an arrow leading on from it       | Nothing to continue yet     | The last thing you opened or made waits here, ready to pick up.               | none                                          |
 | Pinned    | cards fanned out, a pin in the front one  | Keep your go-tos close      | Pin up to six from any item's ⋯ menu, or with the pin on a card in Recent.    | **Pin "<Continue's item>"** when there is one |
 | Inbox     | an open tray, a tick over it              | You're all caught up        | Mentions, replies and anything assigned to you land here.                     | none (Open Inbox is in the heading)           |
 | Live Now  | a quiet screen with a calm pulse, a clock | All quiet right now         | Nothing else was edited in your spaces in the past hour.                      | none                                          |
 | Most Used | day bars growing, a star on the tallest   | Your favourites gather here | What you open most over two weeks rises to the top, with a chart of each day. | none                                          |
-| Recent    | a stack of cards and a clock              | Nothing more to show        | What you opened lately is already above. Recent lists every one.              | **See All Recent**                            |
+| Recent    | a stack of cards and a clock              | Nothing more to show        | What you opened lately is already on Home. Recent lists every one.            | **See All Recent**                            |
 
 A short Recent in a tall panel fills the room under its cards the same way ("More lands here as you work"), once at
 least 200px is left. A failed read keeps its plain line with what to do.
@@ -779,9 +806,11 @@ still pinned, unpinned and reordered there.
   toast with **Undo**, which puts the layout before it back.
 - **Edit Layout** is disabled until the saved layout has been read (Home's and a space's Dashboard's alike), so an
   arrangement begun on the default is never saved over it.
-- **Done** saves; **Reset** puts the default back (main: Recent; side: Inbox, Live Now, Most Used; every added
-  widget removed); Escape leaves without saving.
-- A column may be emptied; the other then takes the full width. Continue and Pinned never move.
+- **Done** saves; **Reset** puts the default back (main: Continue, Recent; side: Pinned, Inbox, Live Now, Most Used;
+  every added widget removed); Escape leaves without saving.
+- While arranging, the bar stands over every widget, the top row included, so it holds still as they move.
+- A column may be emptied; the other then takes the full width. Continue and Pinned move and are removed like any added
+  widget; Recent, Inbox, Live Now and Most Used move and always stay.
 - **Saved.** To the person's account (`PUT /home-layout`), so it follows them to every device and app, read back in
   Home's one read. A guest's goes to the index too, since a guest is the same person in every app: without it, Home on
   liveworkspace.app and an editor's panel on the app's own address could never show one layout (Work Tracker 2057). A
@@ -790,6 +819,12 @@ still pinned, unpinned and reordered there.
   made, and a layout read after the last save has landed wins over it, so a change made in another tab, device or editor
   shows on the next read: on opening, and on coming back to the page. A layout saved before one of the four movable widgets existed takes it into its default column; an
   added widget is only ever where the person put it.
+- **Continue and Pinned in a saved layout** (Work Tracker 2086). A layout says which of the two were removed (`off`). One
+  saved before they were widgets names neither anywhere, so it opens with Continue at the top of main and Pinned at the
+  top of side, the top row it always had, and nothing else moves. A tab left open from before saves without `off`: the
+  index then puts back each of the two where the stored layout has it, and keeps a removed one removed, on its Reset too.
+- **Telemetry**: `Widget.Added`, `Widget.Removed` and `Dashboard.Edited` (Done with a changed layout), the space
+  Dashboard's own, through the host's `onWorkspace`; so on liveworkspace.app, and never which widget.
 
 ##### Screen readers and keys
 
@@ -1276,7 +1311,8 @@ between them, the same on every space and in every app's Explorer:
   folders, a team's an item of that team, Offline's an item kept in this browser; a drop does what it did (an item
   through its Delete with its Undo, a folder through Delete Folder, an offline item deleted for good after asking).
 - **The header**: a team's is the team's ([A team's page](#a-teams-page)). My Work's is its sky disc, **My Work**
-  with the Pro badge while the person has Pro and a "Free Plan" pill while they are on Free (owner, 2026-12-12), beside it a
+  with the Pro badge while the person has Pro and a "Free Plan" pill while they are on Free (owner, 2026-12-12), a link to
+  upgrading ([subscription.md](../019-subscription/subscription.md#what-people-see), Work Tracker 2104), beside it a
   "Sync Enabled" pill with Google Drive's logo while My Work has a Google Drive sync, as every space's header has
   ([drive.md](../005-drive/drive.md#a-spaces-sync-enabled-pill), Work Tracker 1782), and one line, "Your personal space, unless you share a pass to open a file". Offline's is its teal
   disc, **Offline** and "Kept in this browser only". Inside a folder the head and tabs stay, Files lit
@@ -1597,7 +1633,7 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
   every app's Home picks chart; never an id or a name.
 - **Telemetry, the newer controls** (owner, 2026-12-12): liveworkspace.app's own `Workspace·Selected`, through the
   host's `onWorkspace`, by control only: `Apps.One`, `Apps.Several`, `Apps.All` (Which Apps); `Dashboard.Edited`,
-  `Widget.Added`, `Widget.Removed` (a space dashboard); `Pro.Upgrade` (the Pro card); `Invitation.Joined`,
+  `Widget.Added`, `Widget.Removed` (Home's or a space's dashboard); `Pro.Upgrade` (the Pro card), `Pro.Badge` (a Free Plan badge); `Invitation.Joined`,
   `Invitation.Declined` (the Inbox's Space Invitations); `Organisation.Restricted`, `Organisation.Unrestricted`,
   `Organisation.TeamRemoved`, `Organisation.UpgradeTeam`; `Courses.Opened`, `Courses.Results`, `Courses.Unread`,
   `Courses.Retry` (a space's Courses tab's Start, Continue, Look Back or Open; Results; its read failing; Try Again). Never a team, a domain or a person. The All Apps
@@ -2190,8 +2226,11 @@ Libraries and Trash, and Offline are the full Explorer's, one link away in the p
 - **What differs in the panel**, and nothing else does:
   - **The open item is left out** of Continue, Recent, Live Now and Most Used, as This <Kind> shows it: Continue would
     otherwise always offer the item already open. A pin of it stays in Pinned.
-  - **Two columns from 50rem** of dashboard (Home's from 60rem), so the 56rem popover draws the two columns Home does on
-    a laptop. Narrower it is Home's one column, main then side.
+  - **Two columns from 50rem** of dashboard (Home's from 60rem), so the popover draws two columns on a small laptop too.
+    Narrower it is Home's one column, main then side.
+  - **The top row is two halves**, Continue's preview over its words, so at the panel's width the preview is a wide
+    picture and a pin's tile is as broad for its height as on Home (Work Tracker 2094: they came out "really tall, but
+    really not very wide").
   - **Edit Widgets** is Edit Layout, in the panel's header under the name the owner gave it there, and it works in one
     column too, so a narrow window can still arrange. Leaving with Escape closes the arranging, never the panel.
   - **The widget menu** (below), which the editors have and the Explorer page doesn't.
@@ -2228,7 +2267,7 @@ Libraries and Trash, and Offline are the full Explorer's, one link away in the p
   widget; then **Customise…** where the widget has a choice to change (a Folder's folder, Ask Knowledge's
   knowledgebase); **Move Up**, **Move Down** and **Move to Side Column** (**Move to Main Column** from the side), a move
   that can't happen greyed in place; **Add Widget…** and **Reset Widgets** (greyed while the layout is the default); and
-  **Remove** last, on a widget the person added. A right-click something inside already took (a row's or a card's own ⋯
+  **Remove** last, on Continue, Pinned and any widget the person added. A right-click something inside already took (a row's or a card's own ⋯
   menu) keeps it, and text being typed keeps the browser's menu. Outside Edit Widgets each change is saved at once: a
   move is said ("My Cards moved to place 2 of 5 in the side column."), and **Remove** and **Reset Widgets** say so in a
   toast with **Undo** ("Removed My Cards.", "Layout reset to the default."). While arranging they change the draft. From
@@ -2248,10 +2287,11 @@ Libraries and Trash, and Offline are the full Explorer's, one link away in the p
   are Home's one items read, the Explorer's one Inbox read (as the foot's count reads it), the open item's read and its
   calls, and the every-space Dashboard read Here Now shares with any widget that needs it.
 
-**The editors' panel: its size and the scrim.** On a desktop or tablet the popover is roomy: up to **56rem** (896 px) wide, kept 1rem
-inside the window, and up to **45rem** (720 px) tall, kept on the canvas below its button and 24 px short of the
+**The editors' panel: its size and the scrim.** On a desktop or tablet the popover is roomy: up to **64rem** (1024 px) wide (Work Tracker
+2094), the first width whose dashboard passes the 60rem Home itself needs for two columns with a scrollbar beside it. It
+leaves 10rem of the window to the editor on a smaller laptop, down to 44rem wide, and is always kept 1rem inside the window, and up to **45rem** (720 px) tall, kept on the canvas below its button and 24 px short of the
 canvas's bottom edge; the dashboard fills what the header and foot leave, never shorter than 18rem, and scrolls when
-its widgets are taller. The canvas stays in sight beside the popover at 1280 px (a third of the width), and the size
+its widgets are taller. The canvas stays in sight beside the popover at 1280 px (a fifth of the width), and the size
 lives once in the package (`EXPLORER_POPOVER_WIDTH`, `EXPLORER_POPOVER_HEIGHT`) for every editor. On every screen size a **scrim** sits behind it: translucent
 slate (lighter in light mode, deeper in dark), fading in where motion is allowed, over the canvas and its chrome but
 under the panel and everything the panel opens (its menus, dialogs and legends); the editor's header keeps its own
@@ -2524,7 +2564,7 @@ and a page already up (an organisation's or a team's) stays as last read when re
   over "N members · Run by A, B +N", the reader's role (Admin, Member, or "Not in it"), its Pro Tier with Pro on, and
   **Open** (a team you are in), **Enter** (one you are not) or for a member **Ask to Join** ("Requested"), with a ⋯
   menu for Members, Rename and Delete, and for a Free team **Upgrade to Pro**, which opens Billing (owner,
-  2026-12-12). Pro Tier is read only here (owner, 2026-12-12): the one Pro badge used everywhere, or a Free or Pays
+  2026-12-12). Pro Tier is read only here (owner, 2026-12-12): the one Pro badge used everywhere, or a Free pill, a link to upgrading (Work Tracker 2104), or a Pays
   itself pill; which teams are Pro, and "Pro for" All teams or Chosen teams, are Billing's alone; a change there reads the person's subscription again, so every Free and Pro mark updates
   without a reload. Under it, while
   subscribed, "N Pro seats across M teams. Someone in several Pro teams counts once." and a link to Billing. Before
@@ -2577,7 +2617,7 @@ then), from 2026-12-10 to 2026-12-16 on its Dashboard, and since then on Files a
 (`q`) stays on the Files tab alone. The sidebar keeps the team lit on every tab. The Explorer's own header, sidebar and bottom bar
 are as on every view.
 
-- **Header**: the team's badge (its logo, [accounts.md "The team's logo"](../003-accounts/accounts.md#teams), else its initials on the brand; for its admins the badge is a button that opens **Team Logo**, as the ⋯ menu's **Team Logo** does; inside one of its folders the badge and name open the team instead, [A folder keeps its space's head](#a-folder-keeps-its-spaces-head)), its name, its plan ("Free Plan", or the Pro tier, with
+- **Header**: the team's badge (its logo, [accounts.md "The team's logo"](../003-accounts/accounts.md#teams), else its initials on the brand; for its admins the badge is a button that opens **Team Logo**, as the ⋯ menu's **Team Logo** does; inside one of its folders the badge and name open the team instead, [A folder keeps its space's head](#a-folder-keeps-its-spaces-head)), its name, its plan ("Free Plan", a link to upgrading, or the Pro tier, with
   Pro on), and one line: the organisation · how many members · how many invited · "You're an admin". At the right,
   the joined members' discs (four, then "+N"), one button for every role ("Show people", a hover card "People")
   that opens People as its tab does, address included, **Copy Link**, **Invite People** (admins: opens People and puts the

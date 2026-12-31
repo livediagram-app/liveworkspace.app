@@ -38,7 +38,7 @@ describe('<ExplorerPanel>', () => {
   afterEach(cleanup);
 
   it("names one popover size for every editor's panel", () => {
-    expect(EXPLORER_POPOVER_WIDTH).toBe('w-[56rem]');
+    expect(EXPLORER_POPOVER_WIDTH).toBe('w-[clamp(44rem,calc(100vw-10rem),64rem)]');
     expect(EXPLORER_POPOVER_HEIGHT).toBe('45rem');
   });
 

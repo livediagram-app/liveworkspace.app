@@ -17,6 +17,7 @@ import { TabTooLargeError } from '../limits';
 import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import { relayRoomOps } from '../room-client';
 import type { PlanEnv } from '../types';
+import { keepFormRounds } from './form-rounds';
 import { readStoredTab } from '../changesets/stored-tab';
 import { SUBMIT_ATTEMPTS } from '../changesets/submit';
 
@@ -50,8 +51,8 @@ export async function writeAgentForm(
   tabId: string,
   body: Record<string, unknown>,
 ): Promise<AgentFormResult> {
-  const form = readForm(body['form']);
-  if (!form)
+  const sent = readForm(body['form']);
+  if (!sent)
     return refused(400, 'invalid_body', '"form" is a form: a heading and sections of questions');
   const theme = body['theme'];
   if (theme !== undefined && !(typeof theme === 'string' && theme.trim()))
@@ -86,7 +87,7 @@ export async function writeAgentForm(
       );
     }
     const before = readForm(stored.tab.form);
-    if (before && dropsUnseen(before, form, body['format'])) {
+    if (before && dropsUnseen(before, sent, body['format'])) {
       console.info('[forms] agent.outdated', where);
       return refused(
         409,
@@ -94,6 +95,8 @@ export async function writeAgentForm(
         'This form has an NPS or Agree or Disagree question that your version does not know, so this change would delete it. Update first (npm install -g liveworkspace for the CLI), then read the form again. A script of your own sends "format": 12.',
       );
     }
+    // The form's rounds are the api's: a writer that knows nothing of them (an older CLI) changes none of them.
+    const form = await keepFormRounds(env, where, before, sent);
     if (!before || changesBeyondSettings(before, form)) {
       const live = await getLiveFormLink(env, projectId, tabId);
       const now = Date.now();

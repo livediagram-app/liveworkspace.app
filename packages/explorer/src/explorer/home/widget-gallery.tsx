@@ -22,7 +22,7 @@ import {
   VideoIcon,
   ZapIcon,
 } from '../../ui/icons';
-import { PinIcon } from './home-icons';
+import { ArrowRightIcon, PinIcon } from './home-icons';
 
 /** The gallery's categories, in the order they show. */
 export const WIDGET_GROUPS = [
@@ -43,6 +43,7 @@ export type GalleryWidget =
   | 'folder'
   | 'knowledge'
   | 'changed'
+  | 'continue'
   | 'pinned'
   | 'used'
   | 'images'
@@ -76,6 +77,7 @@ export const WIDGET_LOOK: Readonly<
   folder: { group: 'files', icon: FolderOpenIcon },
   knowledge: { group: 'files', icon: AskIcon },
   changed: { group: 'files', icon: ItemIcon },
+  continue: { group: 'files', icon: ArrowRightIcon },
   pinned: { group: 'files', icon: PinIcon },
   used: { group: 'files', icon: ClockIcon },
   images: { group: 'files', icon: ImageIcon },
@@ -295,6 +297,21 @@ const SCENES: Record<GalleryWidget, (tone: Tone) => ReactNode> = {
   ),
   // Recently Changed: files and the faces that changed them.
   changed: (tone) => <Rows tone={tone} lead="face" />,
+  // Continue: one large picture and its words, a button to carry on.
+  continue: (tone) => (
+    <span className={`${PANEL} flex w-28 items-center gap-2 p-2`}>
+      <span
+        className={`flex h-10 w-12 shrink-0 items-center justify-center rounded-md ${tone.soft}`}
+      >
+        <ArrowRightIcon size={14} />
+      </span>
+      <span className="flex flex-col gap-1.5">
+        <Bar w="w-9" className="bg-slate-300 dark:bg-slate-500" />
+        <Bar w="w-6" />
+        <span className={`block h-2 w-7 rounded-full ${tone.dot}`} />
+      </span>
+    </span>
+  ),
   // Pinned: cards fanned, a pin in the front one.
   pinned: (tone) => (
     <span className="relative flex items-center">

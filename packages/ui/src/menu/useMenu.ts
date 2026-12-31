@@ -36,6 +36,7 @@ import {
   type MenuInitialFocus,
   type TypeaheadState,
 } from './menu-keys';
+import { useCloseForDialog } from './useCloseForDialog';
 import { MenuTreeContext, type MenuKind, type MenuTree } from './menu-tree';
 
 // A command menu (docs/specs/004-interface-design/menus.md "Command menus"; blueprint M1 to M10):
@@ -159,6 +160,9 @@ export function useMenu({
   useLayoutEffect(() => {
     latest.current = { onClose, trigger, initialFocus, parent };
   });
+
+  // A dialog that opens closes it: menus stand over dialogs, so it would cover the new one.
+  useCloseForDialog(open ? element : null, onClose);
 
   // M9: Tab closes the whole tree. A submenu asks its parent; the root moves focus on and closes.
   const closeTree = useCallback(

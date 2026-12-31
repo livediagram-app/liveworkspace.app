@@ -126,10 +126,10 @@ export function SwitchMenu<Id extends string>({
       : { zoom: 1 / hostZoom };
   const position =
     placement === 'float'
-      ? 'fixed z-(--z-popover) w-max min-w-56 max-w-[calc(100vw-1rem)]'
+      ? 'fixed z-(--z-menu) w-max min-w-56 max-w-[calc(100vw-1rem)]'
       : placement === 'span'
-        ? 'fixed z-(--z-popover) min-w-56 max-w-[calc(100vw-1rem)]'
-        : 'absolute left-0 top-full z-(--z-popover) mt-1.5 w-max min-w-56 max-w-[calc(100vw-2rem)] max-sm:inset-x-2 max-sm:w-auto';
+        ? 'fixed z-(--z-menu) min-w-56 max-w-[calc(100vw-1rem)]'
+        : 'absolute left-0 top-full z-(--z-menu) mt-1.5 w-max min-w-56 max-w-[calc(100vw-2rem)] max-sm:inset-x-2 max-sm:w-auto';
   const preview = renderPreview ? renderPreview(shown) : null;
 
   const menu = (

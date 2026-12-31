@@ -1,12 +1,19 @@
 // The form verbs (docs/specs/030-forms/forms.md "Agents"): `form get` (read_form), `form add` (add_form), `form
-// change` (change_form, its changes from a JSON file or stdin), `form share` (share_form) and `form try` (try_form, its
-// answers from a JSON file or stdin), over the calls the MCP's tools share. A Form tab is named by name or id; questions by id or prompt.
+// change` (change_form, its changes from a JSON file or stdin), `form share` (share_form), `form try` (try_form, its
+// answers from a JSON file or stdin), `form results` (read_form_results) and `form round` (change_form_rounds), over the calls the MCP's tools share. A Form tab is named by name or id; questions by id or prompt.
 import { z } from 'zod';
 import { STARTER_IDS, type StarterId } from '@liveplanner/forms';
 import { defineVerb, VerbRefusal, type Verb, type VerbContext } from '../define';
 import { addForm, changeForm, readForm, shareForm, type FormCallResult } from '../forms/form-calls';
 import type { FormChange } from '../forms/form-changes';
 import { tryForm } from '../forms/form-try';
+import {
+  changeFormRounds,
+  readFormResults,
+  type FormResultsCall,
+  type QuestionResult,
+  type ReadRound,
+} from '../forms/form-results';
 import type { FormReading } from '../forms/form-read';
 import type { ReadExtraColumn, ReadFixedField } from '../forms/form-fixed';
 import type { QuestionInput } from '../forms/form-question';
@@ -38,14 +45,16 @@ const readingOutput = z.object({
 });
 type ReadingOutput = z.infer<typeof readingOutput>;
 
+const refusalOf = ({ code, message }: { code: string; message: string }) =>
+  new VerbRefusal({
+    status: code.endsWith('_unknown') || code === 'form_tab_none' ? 404 : 400,
+    code,
+    message,
+    hint: code === 'form_tab_none' ? NO_FORM_HINT : HINT,
+  });
+
 function outputOf(ctx: VerbContext, result: FormCallResult): ReadingOutput {
-  if (!result.ok)
-    throw new VerbRefusal({
-      status: result.code.endsWith('_unknown') || result.code === 'form_tab_none' ? 404 : 400,
-      code: result.code,
-      message: result.message,
-      hint: result.code === 'form_tab_none' ? NO_FORM_HINT : HINT,
-    });
+  if (!result.ok) throw refusalOf(result);
   const r: FormReading = result.reading;
   return {
     projectId: result.projectId,
@@ -293,10 +302,130 @@ export const formTry = defineVerb({
   },
 });
 
+const resultsOutput = z.object({
+  projectId: z.string(),
+  tabId: z.string(),
+  heading: z.string(),
+  rounds: z.array(z.unknown()),
+  round: z.string().nullable(),
+  comparedWith: z.string().optional(),
+  responses: z.number(),
+  unplaced: z.number().optional(),
+  questions: z.array(z.unknown()),
+  lines: z.array(z.string()),
+});
+type ResultsOutput = z.infer<typeof resultsOutput>;
+
+function resultsOf(result: FormResultsCall): ResultsOutput {
+  if (!result.ok) throw refusalOf(result);
+  const { ok: _ok, ...output } = result;
+  return output;
+}
+
+// The figures of a question someone answered, on one line.
+const figuresOf = (q: QuestionResult): string =>
+  q.nps
+    ? `NPS ${q.nps.score}  promoters ${q.nps.promoters}  passives ${q.nps.passives}  detractors ${q.nps.detractors}`
+    : q.average !== undefined
+      ? `average ${q.average}`
+      : q.options
+        ? q.options.map((o) => `${o.option} ${o.count} (${o.share})`).join('  ')
+        : q.newest!.map((t) => JSON.stringify(t)).join('  ');
+
+const resultsText = (o: ResultsOutput) => [
+  ...o.lines.map((l) => `~ ${l}`),
+  `${o.heading}  ${o.round === null ? '' : `${o.round === 'all' ? 'all rounds' : o.round}  `}${o.responses} responses${o.comparedWith ? `  since ${o.comparedWith}` : ''}`,
+  ...(o.rounds as ReadRound[]).map(
+    (r) =>
+      `round ${r.number}  ${r.name}  ${r.responses} responses  ${(r.startedAt ?? '').slice(0, 10)}..${(r.endedAt ?? '').slice(0, 10)}${r.current ? '  current' : ''}`,
+  ),
+  ...(o.unplaced ? [`! ${o.unplaced} rows name no round: only in all`] : []),
+  ...(o.questions as QuestionResult[]).flatMap((q) => [
+    `${q.id}  ${q.prompt}  ${q.answered} answered`,
+    ...(q.answered ? [`  ${figuresOf(q)}`] : []),
+    ...(q.change ? [`  ${q.change.text}${q.change.note ? `  (${q.change.note})` : ''}`] : []),
+    ...(q.askedOtherwise ? ['  asked differently in some rounds'] : []),
+  ]),
+];
+
+const roundFlag = z.string().optional();
+// A flag's text as a round: its number, or its name.
+const roundOf = (ref: string | undefined) =>
+  ref !== undefined && /^\d+$/.test(ref.trim()) ? Number(ref) : ref;
+
+export const formResults = defineVerb({
+  id: 'form.results',
+  summary: 'Read a form’s results',
+  description:
+    'Prints a form’s responses summed up question by question, as its Summary shows them. On a form run in survey rounds: the current round (or the one named, or all), and what changed since the round before.',
+  behaviour: 'read',
+  input: z.object({
+    project: projectArg,
+    tab: tabFlag,
+    round: roundFlag.describe('A round’s number or name, current (the default) or all'),
+  }),
+  output: resultsOutput,
+  run: async (ctx, input) => {
+    const project = await projectOf(ctx, input.project);
+    return resultsOf(await readFormResults(ctx.api, project.id, input.tab, roundOf(input.round)));
+  },
+  text: resultsText,
+  quiet: (o) => [String(o.responses)],
+  cli: {
+    positionals: ['project'],
+    examples: [
+      'liveplanner form results "Team pulse"',
+      'liveplanner form results "Team pulse" --round all',
+    ],
+    prints: 'the rounds, then each question’s figures and its change since the round before',
+  },
+});
+
+export const formRound = defineVerb({
+  id: 'form.round',
+  summary: 'Start or rename a survey round',
+  description:
+    'Starts a new round of a published form (the link and questions stay the same, and new responses join it; it can’t be taken back), or renames one.',
+  behaviour: 'write',
+  input: z.object({
+    project: projectArg,
+    action: z.enum(['start', 'rename']).describe('start or rename'),
+    tab: tabFlag,
+    name: z.string().optional().describe('The round’s name; "Round <number>" when left out'),
+    round: roundFlag.describe('rename: the round, by number or name'),
+  }),
+  output: resultsOutput,
+  run: async (ctx, input) => {
+    const project = await projectOf(ctx, input.project);
+    const { action, name } = input;
+    return resultsOf(
+      await changeFormRounds(
+        ctx.api,
+        project.id,
+        input.tab,
+        { action, name, round: roundOf(input.round) },
+        'cli',
+      ),
+    );
+  },
+  text: resultsText,
+  quiet: (o) => (o.round === null ? [] : [o.round]),
+  cli: {
+    positionals: ['project', 'action'],
+    examples: [
+      'liveplanner form round "Team pulse" start --name March',
+      'liveplanner form round "Team pulse" rename --round 1 --name February',
+    ],
+    prints: 'what changed, then the round as form results prints it',
+  },
+});
+
 export const formVerbs: readonly Verb[] = [
   formGet,
   formAdd,
   formChange,
   formShare,
   formTry,
+  formResults,
+  formRound,
 ] as Verb[];

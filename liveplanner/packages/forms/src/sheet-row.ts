@@ -13,7 +13,7 @@ import type { AnswerValue } from './answers';
 import { answerText } from './card';
 import { submittedDay } from './fixed';
 import { questionsOf, type FormQuestion, type SheetFixedColumn } from './model';
-import { sheetColumnPlan, type RowTexts, type SheetForm } from './sheet-columns';
+import { SHEET_ROUND_KEY, sheetColumnPlan, type RowTexts, type SheetForm } from './sheet-columns';
 
 // What a preview's "#" cell reads.
 export const SHEET_PREVIEW_MARK = 'Preview';
@@ -201,5 +201,8 @@ export function responseRowWrite(input: SheetRowInput): SheetWrite {
     if (value !== undefined) put(q.id, cellFor(q, value));
   }
   for (const c of input.form.sheet?.fixed ?? []) put(c.id, fixedCell(c, input.at));
+  // The round it is in; none on a form in no rounds, nor on a preview nothing counts.
+  if (input.form.rounds && input.number !== null)
+    put(SHEET_ROUND_KEY, { n: input.form.rounds.length });
   return changes.length ? { kind: 'layout', changes, cells } : { kind: 'cells', cells };
 }

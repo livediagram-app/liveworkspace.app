@@ -38,7 +38,7 @@ export function TourShield() {
       aria-hidden
       data-tour-shield=""
       // The not-allowed cursor says the page is held while the step is up.
-      className="pointer-events-auto fixed inset-0 z-[calc(var(--z-toast)-1)] cursor-not-allowed"
+      className="pointer-events-auto fixed inset-0 z-[calc(var(--z-menu)+2)] cursor-not-allowed"
     />
   );
 }
