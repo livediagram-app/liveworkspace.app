@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { apiFetchSiteThumbnailUrl } from '@/lib/api-client';
 import { LocalPreview } from '@liveworkspace/explorer/local-preview';
 import { PreviewFade } from '@liveworkspace/explorer/preview-fade';
 import {
@@ -9,7 +10,7 @@ import {
   peekThumbnail,
   thumbnailKey,
   type ThumbnailEntry,
-} from '@/lib/thumbnail-cache';
+} from '@liveworkspace/workbench/lib/thumbnail-cache';
 import { SiteSketch } from './SiteSketch';
 
 // A cached SVG snapshot of a site (docs/specs/006-site/site-snapshots.md) so you can recognise it
@@ -82,7 +83,7 @@ export function SiteThumbnail({
   // still loading, no viewer yet) is idle, so an older version's picture is never shown.
   const fetchKey = thumbnailKey({
     ownerId: ownerId ?? '',
-    siteId,
+    itemId: siteId,
     version,
     shareCode: shareCode ?? null,
   });
@@ -124,7 +125,10 @@ export function SiteThumbnail({
     let cancelled = false;
     // The cache owns the blob URL (and revokes it on eviction), so there is
     // nothing to release when this thumbnail unmounts.
-    loadThumbnail({ ownerId, siteId, version, shareCode: shareCode ?? null })
+    loadThumbnail(
+      { ownerId, itemId: siteId, version, shareCode: shareCode ?? null },
+      apiFetchSiteThumbnailUrl,
+    )
       .then((entry) => {
         if (!cancelled) setLoaded({ ...entry, key: fetchKey });
       })

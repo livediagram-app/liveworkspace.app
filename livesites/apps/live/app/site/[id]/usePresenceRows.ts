@@ -10,7 +10,7 @@ import {
   useRemoteBesideTabs,
 } from '@liveworkspace/workbench/lib/split-presence';
 import type { Tab } from '@livesites/design';
-import type { Participant } from '@/lib/identity';
+import type { Participant } from '@liveworkspace/workbench/lib/identity';
 import { useOwnPicture } from '@/lib/own-picture';
 import type { PresenceClock } from './usePresenceState';
 import type { AgentPresence } from '@livesites/api-schema';

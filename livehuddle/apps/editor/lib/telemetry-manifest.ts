@@ -15,6 +15,14 @@
 // is both invisible and costly, are pinned separately in
 // packages/api-schema's PALETTE_TELEMETRY_TYPES.
 export const EMITTED_EVENT_PAIRS: readonly string[] = [
+  // From the shared assigned-actions hook (@liveworkspace/workbench), which the coverage scan reads whole: a room has
+  // no assigned actions, so these never arrive from here.
+  'Action·Changed',
+  'Action·Created',
+  'Action·Deleted',
+  'Action·Opened',
+  'Action·Resolved',
+  'Action·Unresolved',
   'Agent·Opened',
   'Canvas·Changed',
   'Canvas·Used',

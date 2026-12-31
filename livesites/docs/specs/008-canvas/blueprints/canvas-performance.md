@@ -17,7 +17,7 @@ Derived from [Canvas performance](../canvas-performance.md).
 | `../packages/workbench/src/hooks/canvas/useNoCanvasTextSelection.ts` | `useNoCanvasTextSelection(mainRef)`, `cancelsCanvasSelectStart`: no text selection starts on the canvas                  |
 | `../packages/workbench/src/components/canvas/MarqueeRect.tsx`        | The marquee rectangle: one element, `hidden` between sweeps                                                              |
 | `apps/live/app/globals.css`                                          | The editor fade-in rule (chrome markers only, never the canvas world); `[data-element-plane]`'s `cursor: auto`           |
-| `apps/live/hooks/canvas/useCanvasPinchZoom.ts`                       | Touch pinch: one view change a frame (`flushPinch`), the wrapper measured at the start, `pinchOffset`                    |
+| `../packages/workbench/src/hooks/canvas/useCanvasPinchZoom.ts`       | Touch pinch: one view change a frame (`flushPinch`), the wrapper measured at the start, `pinchOffset`                    |
 | `../packages/e2e-kit/src/perf/interactive.ts`                        | `interactiveMs`: the open row's quiet-window rule over long tasks and long frames (pure)                                 |
 | `../packages/e2e-kit/src/perf/budget.ts`                             | `evaluateBudget`, `budgetTable`, `medianOfRuns` and the budget constants, over the tabs each editor names (pure, shared) |
 | `../packages/e2e-kit/src/perf/calibrate.ts`                          | `benchmarkInPage`, `calibratedThrottle`, `REFERENCE_BENCH_MS`, `TARGET_SLOWDOWN`                                         |

@@ -8,7 +8,7 @@ import { useConfirm } from '@liveworkspace/workbench/hooks/ui/useConfirm';
 import { useToast } from '@/hooks/ui/useToast';
 import { useShortcutsEnabled } from '@/hooks/ui/useShortcutsEnabled';
 import { useEditorComments } from '@/hooks/collab/useEditorComments';
-import type { Participant } from '@/lib/identity';
+import type { Participant } from '@liveworkspace/workbench/lib/identity';
 import { useDesignList } from '@/hooks/persistence/useDesignList';
 import { useItemShareState } from '@liveworkspace/workbench/hooks/persistence/useItemShareState';
 import { useDesignTrashed } from '../useDesignTrashed';

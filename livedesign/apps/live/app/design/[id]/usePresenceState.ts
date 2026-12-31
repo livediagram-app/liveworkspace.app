@@ -1,7 +1,7 @@
 import type { AgentPresence } from '@livedesign/api-schema';
 import { usePresenceState as useSharedPresenceState } from '@liveworkspace/workbench/hooks/collab/usePresenceState';
 import type { RemoteSelection } from '@/lib/presence-rows';
-import { AWAY_AFTER_MS, type Participant } from '@/lib/identity';
+import { AWAY_AFTER_MS, type Participant } from '@liveworkspace/workbench/lib/identity';
 
 export type { PresenceClock } from '@liveworkspace/workbench/hooks/collab/usePresenceState';
 

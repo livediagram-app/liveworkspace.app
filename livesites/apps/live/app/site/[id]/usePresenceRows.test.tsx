@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import type { Tab } from '@livesites/design';
-import type { Participant } from '@/lib/identity';
+import type { Participant } from '@liveworkspace/workbench/lib/identity';
 import { usePresenceRows } from './usePresenceRows';
 
 const p = (id: string): Participant => ({ id, name: id, color: '#123456', status: 'online' });

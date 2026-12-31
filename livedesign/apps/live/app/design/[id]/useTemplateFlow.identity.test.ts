@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { Participant } from '@/lib/identity';
+import type { Participant } from '@liveworkspace/workbench/lib/identity';
 import { useTemplateFlow } from './useTemplateFlow';
 
 // The visitor name prompt (docs/specs/007-editor/new-design-route.md, IdentityPrompt): Join keeps the name typed,

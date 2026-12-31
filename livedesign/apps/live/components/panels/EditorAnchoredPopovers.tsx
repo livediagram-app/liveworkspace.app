@@ -182,7 +182,7 @@ export function EditorAnchoredPopovers() {
                 selfUserId={actionSelfId}
                 selfName={actionSelfName}
                 selfColor={selfParticipant.color}
-                designTeamId={designTeamId}
+                itemTeamId={designTeamId}
                 emailEnabled={emailEnabled}
                 // Inline personal-design fix (docs/specs/012-collaboration/assigned-actions.md §2): file the design
                 // into the picked team's library root so the picker can offer

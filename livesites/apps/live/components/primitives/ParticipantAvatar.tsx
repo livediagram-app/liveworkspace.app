@@ -4,7 +4,7 @@ import {
   statusLabel,
   statusRingColor,
   type Participant,
-} from '@/lib/identity';
+} from '@liveworkspace/workbench/lib/identity';
 import { agentRowDetail } from '@liveworkspace/workbench/lib/agent-presence-rows';
 import { relativeSince, useRelativeNow } from '@/lib/relative-time';
 import {

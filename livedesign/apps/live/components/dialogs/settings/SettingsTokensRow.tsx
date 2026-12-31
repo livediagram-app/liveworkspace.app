@@ -9,7 +9,7 @@ import { useRelativeNow } from '@/lib/relative-time';
 import { SettingsSharedGlyph, useAccountTokensInPlace } from '@liveworkspace/settings-ui';
 import { SettingsRowShell } from '@liveworkspace/settings-ui';
 import { SettingsSignInLink } from '@liveworkspace/workbench/components/dialogs/settings/SettingsSignInLink';
-import { SettingsTokenPairings } from './SettingsTokenPairings';
+import { SettingsTokenPairings } from '@liveworkspace/workbench/components/dialogs/settings/SettingsTokenPairings';
 import type { SettingsTokensRowSpec } from './settings-catalogue';
 
 // The API Tokens category's one row (docs/specs/015-api/public-api-and-tokens.md#36-management-the-settings-dialogs-api-tokens-category).
@@ -73,6 +73,7 @@ export function SettingsTokensRow({ row }: { row: SettingsTokensRowSpec }) {
             <HelpArticleLink article="connectAiTool" variant="text" label="Read the guide" />
           </p>
           <SettingsTokenPairings
+            noun="design"
             pairings={pairings.list}
             now={now}
             onUnpair={(id) => void pairings.unpair(id)}

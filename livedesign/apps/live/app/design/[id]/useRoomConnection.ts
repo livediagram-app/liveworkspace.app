@@ -3,7 +3,7 @@ import { useAnnounceSelf } from '@liveworkspace/workbench/hooks/collab/useAnnoun
 import { emitSourceChanged } from '@liveworkspace/workbench/components/sheet-links/sheet-link-signal';
 import { noteAccessEnded } from '@/lib/access-notice';
 import type { AgentPresence } from '@livedesign/api-schema';
-import { nextFreeColor } from '@/lib/identity';
+import { nextFreeColor } from '@liveworkspace/workbench/lib/identity';
 import { publishedPicture, useOwnPicture } from '@/lib/own-picture';
 import { isProfilePictureUrl } from '@liveworkspace/sites/picture';
 import {
