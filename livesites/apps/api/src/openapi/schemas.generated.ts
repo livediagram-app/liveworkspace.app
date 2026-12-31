@@ -2687,6 +2687,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "postId": {
         "type": "string"
+      },
+      "site": {
+        "const": true,
+        "type": "boolean"
       }
     },
     "required": [
@@ -3244,6 +3248,16 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     ]
   },
+  "EmbedApp": {
+    "enum": [
+      "livediagram",
+      "liveplanner",
+      "livedocuments",
+      "livedesign",
+      "liveknowledge"
+    ],
+    "type": "string"
+  },
   "EmbedProvider": {
     "enum": [
       "youtube",
@@ -3384,6 +3398,51 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "underlined"
     ],
     "type": "string"
+  },
+  "FoundPage": {
+    "additionalProperties": false,
+    "properties": {
+      "line": {
+        "type": "string"
+      },
+      "poster": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "type": "object"
+  },
+  "FoundVideo": {
+    "additionalProperties": false,
+    "properties": {
+      "length": {
+        "type": "number"
+      },
+      "poster": {
+        "type": "string"
+      },
+      "start": {
+        "type": "number"
+      },
+      "title": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "type": "object"
   },
   "FreehandElement": {
     "additionalProperties": false,
@@ -4398,6 +4457,25 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "MediaLook": {
+    "enum": [
+      "window",
+      "cover",
+      "wash",
+      "row",
+      "card",
+      "column"
+    ],
+    "type": "string"
+  },
+  "MediaMode": {
+    "description": "What a picture is instead of a picture; absent, it is one.",
+    "enum": [
+      "video",
+      "embed"
+    ],
+    "type": "string"
+  },
   "NodeOverrides": {
     "additionalProperties": false,
     "properties": {
@@ -4506,6 +4584,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         ],
         "type": "string"
       },
+      "embed": {
+        "$ref": "#/components/schemas/SiteEmbed"
+      },
       "equalHeight": {
         "description": "A row's or grid's children all as tall as the tallest, each one's last button or link at its foot.",
         "type": "boolean"
@@ -4589,6 +4670,16 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "description": "Longest line, in characters (a readable measure).",
         "type": "number"
       },
+      "media": {
+        "$ref": "#/components/schemas/MediaMode"
+      },
+      "mediaHeight": {
+        "description": "An embed's height in px, 160 to 1600; absent follows its shape.",
+        "type": "number"
+      },
+      "mediaLook": {
+        "$ref": "#/components/schemas/MediaLook"
+      },
       "nowrap": {
         "description": "Kept on one line, never broken (a price, a date, a short label beside a title).",
         "type": "boolean"
@@ -4600,6 +4691,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "originalSrc": {
         "description": "The picture `src` was cut out of by Remove Background (site-editor.md \"Right panel\", Remove Background): a picture address as `src`, kept so Restore Background brings it back. Never published.",
         "type": "string"
+      },
+      "over": {
+        "description": "Its children lie over each other, centred (words over a film).",
+        "type": "boolean"
       },
       "padding": {
         "$ref": "#/components/schemas/SpaceToken"
@@ -4667,6 +4762,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "ghost"
         ],
         "type": "string"
+      },
+      "video": {
+        "$ref": "#/components/schemas/SiteVideo"
       },
       "width": {
         "$ref": "#/components/schemas/ContentWidth"
@@ -6008,7 +6106,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "cards",
       "deck",
       "infographic",
-      "concept"
+      "concept",
+      "video",
+      "embed"
     ],
     "type": "string"
   },
@@ -7633,6 +7733,90 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
+          "at": {
+            "$ref": "#/components/schemas/SiteBreakpointInput"
+          },
+          "bar": {
+            "type": "boolean"
+          },
+          "button": {
+            "description": "A website's button.",
+            "type": "string"
+          },
+          "captions": {
+            "type": "string"
+          },
+          "height": {
+            "description": "An embed's height in px; `at` for a smaller size.",
+            "type": "number"
+          },
+          "item": {
+            "$ref": "#/components/schemas/SiteItemRef"
+          },
+          "large": {
+            "type": "boolean"
+          },
+          "length": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "load": {
+            "enum": [
+              "press",
+              "near"
+            ],
+            "type": "string"
+          },
+          "make_public": {
+            "description": "Our own file becomes public: anyone who visits the site can see it.",
+            "type": "boolean"
+          },
+          "node": {
+            "description": "The picture it takes the place of: a node, or an item's. Absent: the section's first.",
+            "type": "string"
+          },
+          "op": {
+            "const": "set_media",
+            "type": "string"
+          },
+          "remove": {
+            "const": true,
+            "description": "Back to the picture.",
+            "type": "boolean"
+          },
+          "section": {
+            "$ref": "#/components/schemas/SiteSectionRef"
+          },
+          "start": {
+            "description": "A video's: where it starts and its length, in seconds or \"4:12\"; a file's captions (WebVTT).",
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "tab": {
+            "description": "One tab of our own file, by its id; absent shows them all.",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "description": "A video's, a website's or one of our own files' link; absent changes what is there.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "op",
+          "section"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
           "baseSize": {
             "type": "number"
           },
@@ -8078,6 +8262,164 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "SiteEmbed": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "bar": {
+            "const": false,
+            "description": "Name and Open Link off.",
+            "type": "boolean"
+          },
+          "button": {
+            "description": "The button's words; absent, \"Open <title>\".",
+            "type": "string"
+          },
+          "kind": {
+            "const": "web",
+            "type": "string"
+          },
+          "large": {
+            "const": true,
+            "description": "Opens large over the page; absent, in place.",
+            "type": "boolean"
+          },
+          "load": {
+            "description": "When Pressed or As It Nears; absent, a website's is `press` and a file's `near`.",
+            "enum": [
+              "press",
+              "near"
+            ],
+            "type": "string"
+          },
+          "own": {
+            "const": true,
+            "description": "Still Picture: My Own (the picture's `src` or `art`); absent, the one the source names.",
+            "type": "boolean"
+          },
+          "poster": {
+            "description": "Its picture before it opens: https, or a small raster of our own file.",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "url"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "$ref": "#/components/schemas/EmbedApp"
+          },
+          "bar": {
+            "const": false,
+            "description": "Name and Open Link off.",
+            "type": "boolean"
+          },
+          "code": {
+            "description": "The file's site link (view only, no comments): never an editing link's code.",
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "kind": {
+            "const": "file",
+            "type": "string"
+          },
+          "large": {
+            "const": true,
+            "description": "Opens large over the page; absent, in place.",
+            "type": "boolean"
+          },
+          "load": {
+            "description": "When Pressed or As It Nears; absent, a website's is `press` and a file's `near`.",
+            "enum": [
+              "press",
+              "near"
+            ],
+            "type": "string"
+          },
+          "own": {
+            "const": true,
+            "description": "Still Picture: My Own (the picture's `src` or `art`); absent, the one the source names.",
+            "type": "boolean"
+          },
+          "poster": {
+            "description": "Its picture before it opens: https, or a small raster of our own file.",
+            "type": "string"
+          },
+          "tab": {
+            "additionalProperties": false,
+            "description": "The one tab shown; absent, every tab.",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "type": "object"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "app",
+          "code",
+          "itemId",
+          "kind"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "card",
+            "type": "string"
+          },
+          "line": {
+            "type": "string"
+          },
+          "own": {
+            "const": true,
+            "type": "boolean"
+          },
+          "poster": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "url"
+        ],
+        "type": "object"
+      }
+    ]
+  },
   "SiteFill": {
     "anyOf": [
       {
@@ -8417,6 +8759,141 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     },
     "type": "object"
+  },
+  "SiteMediaAnswer": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "found": {
+            "$ref": "#/components/schemas/SiteMediaFound"
+          }
+        },
+        "required": [
+          "found"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "message"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "SiteMediaFound": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "gone": {
+            "const": true,
+            "type": "boolean"
+          },
+          "kind": {
+            "const": "video",
+            "type": "string"
+          },
+          "provider": {
+            "enum": [
+              "youtube",
+              "vimeo",
+              "file"
+            ],
+            "type": "string"
+          },
+          "video": {
+            "$ref": "#/components/schemas/FoundVideo"
+          }
+        },
+        "required": [
+          "kind",
+          "provider",
+          "video"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "kind": {
+            "const": "website",
+            "type": "string"
+          },
+          "page": {
+            "$ref": "#/components/schemas/FoundPage"
+          },
+          "refuses": {
+            "const": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "page",
+          "domain"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "kind": {
+            "const": "file",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "app"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "kind": {
+            "const": "card",
+            "type": "string"
+          },
+          "page": {
+            "$ref": "#/components/schemas/FoundPage"
+          }
+        },
+        "required": [
+          "kind",
+          "page",
+          "domain"
+        ],
+        "type": "object"
+      }
+    ]
   },
   "SiteNode": {
     "additionalProperties": false,
@@ -8851,6 +9328,52 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "palette",
       "shape",
       "motion"
+    ],
+    "type": "object"
+  },
+  "SiteVideo": {
+    "additionalProperties": false,
+    "properties": {
+      "captions": {
+        "description": "A video file's captions: an https WebVTT file.",
+        "type": "string"
+      },
+      "captionsOn": {
+        "const": true,
+        "description": "A YouTube or Vimeo player's captions on from the start.",
+        "type": "boolean"
+      },
+      "large": {
+        "const": true,
+        "description": "Opens large over the page; absent, in place.",
+        "type": "boolean"
+      },
+      "length": {
+        "description": "Its length and where it starts, whole seconds.",
+        "type": "number"
+      },
+      "own": {
+        "const": true,
+        "description": "Still Picture: My Own (the picture's `src` or `art`); absent, the one the source names.",
+        "type": "boolean"
+      },
+      "poster": {
+        "description": "The still the provider names (https).",
+        "type": "string"
+      },
+      "start": {
+        "type": "number"
+      },
+      "title": {
+        "type": "string"
+      },
+      "url": {
+        "description": "The link, in its canonical form: the provider and id are read from it, never stored.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "url"
     ],
     "type": "object"
   },

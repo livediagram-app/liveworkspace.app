@@ -83,15 +83,24 @@ import {
 } from './refs';
 import { SiteRefused } from './refused';
 import { themeAfter } from './theme';
+import { setMedia, type FoundMedia } from './media';
 
 export type SiteChangesOutcome = { tab: Tab; lines: string[] } | { refusal: SiteRefusal };
 
 export type SiteChangeOptions = {
   /** Where a disconnected form's own page is (liveplanner's form link). */
   links: DisconnectLinks;
+  /** What each set_media's link was found to be, by the change's place (./media.ts). */
+  media?: ReadonlyMap<number, FoundMedia>;
 };
 
-type State = { site: Site | undefined; added: Added; lines: string[]; links: DisconnectLinks };
+type State = {
+  site: Site | undefined;
+  added: Added;
+  lines: string[];
+  links: DisconnectLinks;
+  found?: FoundMedia | undefined;
+};
 
 function siteOf(state: State): Site {
   if (!state.site)
@@ -132,7 +141,7 @@ function variantOf(id: unknown) {
     'variant_unknown',
     same.length
       ? `No variant "${text}". ${kind} has ${same.map((x) => x.id).join(', ')}.`
-      : `No variant "${text}". Kinds: header, hero, features, work, text, gallery, testimonials, team, pricing, faq, contact, cta, logos, stats, footer, articles, docs, form, design, concept; each kind's variants are <kind>.<name> (the site view lists them).`,
+      : `No variant "${text}". Kinds: header, hero, features, work, text, gallery, video, embed, testimonials, team, pricing, faq, contact, cta, logos, stats, footer, articles, docs, form, design, concept; each kind's variants are <kind>.<name> (the site view lists them).`,
   );
 }
 
@@ -645,6 +654,13 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       );
       return;
     }
+    case 'set_media': {
+      const site = siteOf(state);
+      const out = setMedia(site, sectionOf(site, c.section, added), c, state.found, added);
+      state.site = out.site;
+      lines.push(out.line);
+      return;
+    }
     case 'reset_node': {
       let site = siteOf(state);
       const section = sectionOf(site, c.section, added);
@@ -764,6 +780,7 @@ export function applySiteChanges(
   };
   for (let i = 0; i < changes.length; i++) {
     try {
+      state.found = options.media?.get(i);
       applyOne(state, changes[i]!, tab);
     } catch (err) {
       if (err instanceof SiteRefused)
@@ -772,16 +789,4 @@ export function applySiteChanges(
     }
   }
   return { tab: state.site ? { ...tab, site: state.site } : tab, lines: state.lines };
-}
-
-/** Each page as an answer lists it. */
-export function sitePageLines(site: Site) {
-  return site.pages.map((p, i) => ({
-    place: i + 1,
-    id: p.id,
-    route: p.route,
-    title: p.title,
-    sections: sectionsOf(site, p.id).length,
-    ...(p.route === HOME_ROUTE ? { home: true as const } : {}),
-  }));
 }

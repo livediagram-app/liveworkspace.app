@@ -46,6 +46,7 @@ import { handleCatalogues } from './routes/catalogues';
 import { handleCapabilities } from './routes/capabilities';
 import { handleOpenapi } from './routes/openapi';
 import { handleUnfurl } from './routes/unfurl';
+import { handleSiteMedia } from './routes/site-media';
 import { handlePictureLink } from './routes/picture-link';
 import type { RouteContext, WorkbenchContext } from './routes/context';
 import { handleSites } from './routes/sites';
@@ -331,6 +332,9 @@ async function routeApiRequest(
     case 'unfurl':
       return await handleUnfurl(ctx);
     // A picture on another site, read for Remove Background (docs/specs/009-elements/images.md "Remove Background").
+    // What a pasted video or website link is (docs/specs/030-site/video-and-embeds.md "In the editor").
+    case 'site-media':
+      return await handleSiteMedia(ctx);
     case 'picture-link':
       return await handlePictureLink(ctx);
     case 'events':

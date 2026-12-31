@@ -1716,6 +1716,19 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
   },
   {
     method: 'GET',
+    path: '/site-media',
+    segment: 'site-media',
+    tag: 'Meta',
+    summary:
+      'What a pasted link is, for a video or an embed: a video, a website and whether it may be framed, or one of our own files (SSRF-safe, rate-limited, never stored).',
+    auth: 'guest-or-account',
+    tokenUsable: true,
+    query: [{ name: 'url', required: true, description: 'The link.' }],
+    responseSchema: 'SiteMediaAnswer',
+    statuses: [200, 400, 401, 422, 429],
+  },
+  {
+    method: 'GET',
     path: '/picture-link',
     segment: 'picture-link',
     tag: 'Images',
