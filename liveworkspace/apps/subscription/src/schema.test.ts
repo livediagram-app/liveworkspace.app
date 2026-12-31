@@ -5,8 +5,9 @@ import { COUNT_HELD, PAGE_HELD } from './gone-owners';
 import { PAYERS_DUE, PAYERS_NAMED, PAYERS_OF_OWNERS, STOPS_DUE } from './payers/leaving';
 import { NOTICES_DUE } from './payers/notices';
 import { UNKNOWN_DUE } from './payers/work-out';
+import { heldSql, namedSql } from './spaces';
 import { ENDS_RUN_OUT, ENDS_UNRENEWED, SEATS_DUE } from './sweep';
-import { ownRequests, requestsOfTeams } from './team-requests';
+import { OWN_REQUESTS, REQUESTS_OF_TEAMS } from './team-requests';
 import { testDb } from './test-sqlite-d1';
 
 const { sql } = testDb();
@@ -44,6 +45,9 @@ describe('the schema', () => {
       'mock_portal_sessions',
       'organisation_billing',
       'organisation_teams',
+      'own_space_stripe',
+      'own_space_undo',
+      'own_spaces',
       'spend_counters',
       'stripe_customers',
       'subscription_payers',
@@ -76,13 +80,23 @@ describe('the schema', () => {
 
   const INDEXED: [string, string, (string | number)[]][] = [
     ['an entitlement', 'SELECT * FROM subscriptions WHERE owner = ?', ['p:a']],
+    [
+      'the owner a space’s rows are under, and its row',
+      `SELECT * FROM subscriptions WHERE owner = ${namedSql('?1')}`,
+      ['p:a'],
+    ],
+    [
+      'the same for a row written earlier',
+      `SELECT * FROM subscriptions WHERE owner = ${heldSql('?1')}`,
+      ['t:my_a'],
+    ],
     ['the sweep of renewals that never came', ENDS_UNRENEWED, [1, 1, 1]],
     ['the sweep of cancelled and past due ones run out', ENDS_RUN_OUT, [1, 1, 1]],
     ['the count of owners to ask about', COUNT_HELD, []],
     ['a page of owners to ask about', PAGE_HELD, [500, 0]],
     ['old requests for Pro', 'DELETE FROM team_requests WHERE created_at <= ?', [1]],
-    ["several teams' requests", requestsOfTeams('?, ?'), ['t:a', 't:b', 1, 5]],
-    ["a member's own requests today", ownRequests('?, ?'), ['t:a', 't:b', 'acc', '2026-11-21']],
+    ["several teams' requests", REQUESTS_OF_TEAMS, ['["t:a","p:b"]', 1, 5]],
+    ["a member's own requests today", OWN_REQUESTS, ['["t:a","p:b"]', 'acc', '2026-11-21']],
     [
       "a member's request today",
       'SELECT created_at FROM team_requests WHERE team = ? AND account = ? AND day = ?',

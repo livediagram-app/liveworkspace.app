@@ -1,12 +1,32 @@
-// The `subscriptions` table: one row per owner that has ever subscribed. Every read here is by the primary key.
+// The `subscriptions` table: one row per owner that has ever subscribed. Every read here is by the primary key, and every
+// owner taken is one written down earlier, in either form of its space (src/spaces.ts `heldSql`), but where it says not.
 
 import type { OrganisationScope, PayerScope } from '@liveworkspace/subscription';
+import { heldSql, namedSql } from '../spaces';
 import { changed, isLive, type SubscriptionChange, type SubscriptionRow } from './state';
 
-const COLUMNS =
-  'owner, tier, state, seats, currency, unit_amount, period_start, period_end, anchor_day, grace_end, ' +
-  'cancel_at_period_end, provider, provider_ref, subscribed_by, seats_checked_at, ended_at, ended_seen, ' +
-  'created_at, updated_at';
+export const SUBSCRIPTION_COLUMNS = [
+  'owner',
+  'tier',
+  'state',
+  'seats',
+  'currency',
+  'unit_amount',
+  'period_start',
+  'period_end',
+  'anchor_day',
+  'grace_end',
+  'cancel_at_period_end',
+  'provider',
+  'provider_ref',
+  'subscribed_by',
+  'seats_checked_at',
+  'ended_at',
+  'ended_seen',
+  'created_at',
+  'updated_at',
+] as const satisfies (keyof SubscriptionRow)[];
+const COLUMNS = SUBSCRIPTION_COLUMNS.join(', ');
 
 /** An owner's row, or null when it has never subscribed. One indexed read. */
 export function readSubscription(
@@ -14,9 +34,26 @@ export function readSubscription(
   owner: PayerScope,
 ): Promise<SubscriptionRow | null> {
   return db
-    .prepare(`SELECT ${COLUMNS} FROM subscriptions WHERE owner = ?`)
+    .prepare(`SELECT ${COLUMNS} FROM subscriptions WHERE owner = ${heldSql('?1')}`)
     .bind(owner)
     .first<SubscriptionRow>();
+}
+
+/** The row of a scope a request names, with the owner it is under: both from one statement, so a space converted at that
+ *  moment is never read as Free. */
+export async function readNamed<S extends PayerScope>(
+  db: D1Database,
+  named: S,
+): Promise<{ owner: S; row: SubscriptionRow | null }> {
+  const read = await db
+    .prepare(
+      `SELECT n.owner AS under, s.* FROM (SELECT ${namedSql('?1')} AS owner) n
+       LEFT JOIN subscriptions s ON s.owner = n.owner`,
+    )
+    .bind(named)
+    .first<SubscriptionRow & { under: S }>();
+  const { under, ...row } = read!;
+  return { owner: under, row: row.owner === null ? null : row };
 }
 
 /** The statement that reads several owners' rows, for a batch. At most 90 owners: D1 binds no more than 100. */
@@ -49,19 +86,22 @@ export function writeSubscriptionStatement(
   row: SubscriptionRow,
   over?: SubscriptionRow | null,
 ): D1PreparedStatement {
+  const values = SUBSCRIPTION_COLUMNS.map((column) => row[column]);
+  const owner = heldSql('?1');
+  const known = KNOWN_BY.map((column, at) => `${column} IS ?${values.length + 1 + at}`);
   const guard =
     over === undefined
-      ? { sql: '1', args: [] }
+      ? '1'
       : over === null
-        ? { sql: 'NOT EXISTS (SELECT 1 FROM subscriptions WHERE owner = ?)', args: [row.owner] }
-        : {
-            sql: `EXISTS (SELECT 1 FROM subscriptions WHERE owner = ? AND ${KNOWN_BY.map((c) => `${c} IS ?`).join(' AND ')})`,
-            args: [row.owner, ...KNOWN_BY.map((c) => over[c])],
-          };
+        ? `NOT EXISTS (SELECT 1 FROM subscriptions WHERE owner = ${owner})`
+        : `EXISTS (SELECT 1 FROM subscriptions WHERE owner = ${owner} AND ${known.join(' AND ')})`;
   return db
     .prepare(
       `INSERT INTO subscriptions (${COLUMNS})
-       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${guard.sql}
+       SELECT ${owner}, ${values
+         .slice(1)
+         .map((_, at) => `?${at + 2}`)
+         .join(', ')} WHERE ${guard}
        ON CONFLICT (owner) DO UPDATE SET
          tier = excluded.tier, state = excluded.state, seats = excluded.seats, currency = excluded.currency,
          unit_amount = excluded.unit_amount, period_start = excluded.period_start, period_end = excluded.period_end,
@@ -70,28 +110,7 @@ export function writeSubscriptionStatement(
          seats_checked_at = excluded.seats_checked_at, ended_at = excluded.ended_at,
          ended_seen = excluded.ended_seen, updated_at = excluded.updated_at`,
     )
-    .bind(
-      row.owner,
-      row.tier,
-      row.state,
-      row.seats,
-      row.currency,
-      row.unit_amount,
-      row.period_start,
-      row.period_end,
-      row.anchor_day,
-      row.grace_end,
-      row.cancel_at_period_end,
-      row.provider,
-      row.provider_ref,
-      row.subscribed_by,
-      row.seats_checked_at,
-      row.ended_at,
-      row.ended_seen,
-      row.created_at,
-      row.updated_at,
-      ...guard.args,
-    );
+    .bind(...values, ...(over ? KNOWN_BY.map((column) => over[column]) : []));
 }
 
 /** The provider of a covered team's row, which mirrors its organisation's (src/organisations.ts). */
@@ -148,7 +167,7 @@ export async function applyChange(
       next.seats_checked_at,
       next.ended_at,
       next.updated_at,
-      owner,
+      row.owner,
       row.state,
       row.period_end,
       row.updated_at,
@@ -168,6 +187,6 @@ export async function dismissEnded(db: D1Database, owner: PayerScope, now: numbe
     .prepare(
       'UPDATE subscriptions SET ended_seen = 1 WHERE owner = ? AND state = ? AND period_end = ?',
     )
-    .bind(owner, row.state, row.period_end)
+    .bind(row.owner, row.state, row.period_end)
     .run();
 }

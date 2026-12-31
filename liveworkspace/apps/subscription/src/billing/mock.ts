@@ -5,6 +5,7 @@
 import type { Currency, PayerScope, PaidTier } from '@liveworkspace/subscription';
 import { MOCK_CHECKOUT_TTL_MS, MOCK_PORTAL_TTL_MS } from '../config';
 import { siteOrigin, type Env } from '../env';
+import { heldSql } from '../spaces';
 import type { BillingProvider } from './provider';
 import type { PayerAsked } from '@liveworkspace/auth-client';
 
@@ -78,11 +79,10 @@ export function closeMockCheckouts(
   which: { session: string } | { owner: PayerScope },
   now: number,
 ): D1PreparedStatement {
-  const [column, value] = 'session' in which ? ['id', which.session] : ['owner', which.owner];
+  const [match, value] =
+    'session' in which ? ['id = ?2', which.session] : [`owner = ${heldSql('?2')}`, which.owner];
   return db
-    .prepare(
-      `UPDATE mock_checkout_sessions SET expires_at = ?1 WHERE ${column} = ?2 AND expires_at > ?1`,
-    )
+    .prepare(`UPDATE mock_checkout_sessions SET expires_at = ?1 WHERE ${match} AND expires_at > ?1`)
     .bind(now, value);
 }
 
@@ -114,7 +114,7 @@ export function mockProvider(env: Env): BillingProvider {
         .prepare(
           `INSERT INTO mock_checkout_sessions
              (id, owner, owner_name, tier, seats, currency, unit_amount, return_to, created_by, created_at, expires_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           VALUES (?1, ${heldSql('?2')}, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)`,
         )
         .bind(
           id,
@@ -138,7 +138,7 @@ export function mockProvider(env: Env): BillingProvider {
       await db
         .prepare(
           `INSERT INTO mock_portal_sessions (id, owner, owner_name, return_to, created_by, created_at, expires_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+           VALUES (?1, ${heldSql('?2')}, ?3, ?4, ?5, ?6, ?7)`,
         )
         .bind(id, open.owner, open.ownerName, open.returnTo, open.by, now, now + MOCK_PORTAL_TTL_MS)
         .run();

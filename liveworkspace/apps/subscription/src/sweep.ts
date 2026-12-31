@@ -27,6 +27,7 @@ import {
 } from './config';
 import type { Env } from './env';
 import { sweepGoneOwners } from './gone-owners';
+import { nameDueAtStripe } from './own-spaces/stripe-name';
 import { sweepPayers, type PayersSwept } from './payers/leaving';
 import { canCountMembers, teamsMembers } from './seats';
 import { syncOrganisations } from './organisations';
@@ -54,6 +55,8 @@ type SweepResult = {
   organisations: number;
   /** Subscriptions ended because their owner is gone. */
   gone: number;
+  /** Spaces converted or put back that Stripe took the new name of (src/own-spaces/stripe-name.ts). */
+  named: number;
   /** What was done about whose card pays (src/payers/leaving.ts). */
   payers: PayersSwept;
 };
@@ -228,6 +231,8 @@ export async function sweepSubscriptions(
   const gone = await sweepGoneOwners(env, now, fetcher);
   // Then whoever left what their card pays for, before anything below could change what it is charged.
   const payers = await sweepPayers(env, now, fetcher);
+  // The names Stripe did not take as they changed.
+  const named = await nameDueAtStripe(env, now, fetcher);
   // Before the endings below, so a renewal Stripe took but whose webhook never came is not ended.
   const synced = await syncStripe(env, stripe, now);
   // First, so a mock subscription due a renewal is never ended by the statements below.
@@ -256,6 +261,7 @@ export async function sweepSubscriptions(
     synced,
     organisations,
     gone,
+    named,
     payers,
   };
 }

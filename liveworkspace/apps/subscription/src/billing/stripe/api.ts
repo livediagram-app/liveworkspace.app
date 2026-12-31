@@ -111,6 +111,8 @@ export type StripeSubscription = {
   billing_cycle_anchor: number;
   created: number;
   metadata: Record<string, string>;
+  /** As its invoices name it. */
+  description?: string | null;
   items: { data: StripeSubscriptionItem[] };
   pause_collection?: { behavior: string } | null;
   /** The card it is charged to, when asked for whole (`expand`): its id otherwise. */

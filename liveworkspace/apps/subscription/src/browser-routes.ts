@@ -11,47 +11,32 @@ import {
   priceList,
   PRICES,
   seatsFor,
-  teamScope,
   TEAM_REQUEST_NOTE_MAX,
-  type MeResponse,
   type OwnerScope,
   type OwnerView,
   type PayerScope,
   type PricesResponse,
-  type SubscriptionSummary,
   type TeamRequestResponse,
-  type TeamSubscription,
 } from '@liveworkspace/subscription';
-import { myWorkId, myWorkOwner } from '@liveworkspace/api-schema/my-work';
-import type { TeamClaim } from '@liveworkspace/auth-client';
+import { myWorkId } from '@liveworkspace/api-schema/my-work';
 import { callerOf, type Caller } from './account';
-import { billingProvider, providerName, type CheckoutStart } from './billing/provider';
-import { ME_TEAMS_MAX, PRICES_MAX_AGE_SECONDS } from './config';
+import { billingProvider, type CheckoutStart } from './billing/provider';
+import { PRICES_MAX_AGE_SECONDS } from './config';
 import { currencyOf } from './currency';
 import type { Env } from './env';
 import { badRequest, json, methodNotAllowed, notFound, readObject, refusal } from './http';
-import { mediaUsage, withMediaUsage } from './media-usage';
-import { readOwners } from './meters/usage';
+import { me, teamView } from './me';
 import { safeReturnTo } from './origins';
 import { withinBudget } from './rate';
-import {
-  accountName,
-  accountNames,
-  canCountMembers,
-  enteredTeamNow,
-  spaceMembers,
-  teamAdminNow,
-  teamMemberNow,
-  teamsMembers,
-} from './seats';
-import { ownerNamed, ownerOfSpace, payerNamed, spaceOfOwner } from './spaces';
-import { firstChargeAt, mayAddCard, payerShown } from './payers/rules';
-import { payerOf, payersOfStatement, type PayerRow } from './payers/store';
+import { accountName, canCountMembers, spaceMembers, teamAdminNow, teamMemberNow } from './seats';
+import { ownerNamed, ownerOfNamed, payerNamed, spaceOfOwner } from './spaces';
+import { firstChargeAt, mayAddCard } from './payers/rules';
+import { payerOf, type PayerRow } from './payers/store';
 import { portalRefusal, teamBillingRefusal } from './team-billing';
-import { recordTeamRequest, teamRequestsFrom, teamRequestStatements } from './team-requests';
-import { entitlementAt, summaryAt, tierAt } from './subscriptions/entitlement';
+import { recordTeamRequest } from './team-requests';
+import { entitlementAt, tierAt } from './subscriptions/entitlement';
 import { isLive, type SubscriptionRow } from './subscriptions/state';
-import { dismissEnded, ORGANISATION_PROVIDER, readSubscription } from './subscriptions/store';
+import { dismissEnded, ORGANISATION_PROVIDER, readNamed } from './subscriptions/store';
 import { organisationCoverage, organisationMerge, organisationView } from './organisation-routes';
 import { organisationNow, readCoverage } from './organisations';
 
@@ -61,163 +46,13 @@ function prices(request: Request, env: Env, url: URL): Response {
   return json(body, { headers: { 'Cache-Control': `private, max-age=${PRICES_MAX_AGE_SECONDS}` } });
 }
 
-/**
- * Each space's joined members, the caller's own My Work's too, as `/me` shows them: one call to accounts for every 50
- * of them (two only for someone in 50 besides their own),
- * remembered briefly (`teamsMembers`), so a member who joined a moment ago is counted on the
- * next read. A subscribed team's too: its seats are its row's, and its members beside them say when the seats are
- * catching up (subscription.md "Settings, Subscription"). A team accounts did not answer for is absent.
- */
-async function membersOf(
-  env: Env,
-  spaces: readonly string[],
-  now: number,
-): Promise<Map<string, number>> {
-  return teamsMembers(env, spaces, now);
-}
-
-/**
- * A team's subscription as a member who is not one of its admins sees it: the tier, its state, seats, limits and
- * how much is used. What it costs, and when it renews or lapses, are its admins'.
- */
-function forMember(summary: SubscriptionSummary): SubscriptionSummary {
-  // When the team's paid tier ended is its billing too: a member is told only that it is Free now.
-  const { endedAt: _endedAt, ...rest } = summary;
-  return { ...rest, currency: null, amount: null, periodEnd: null, graceEnds: null };
-}
-
-async function me(request: Request, env: Env, url: URL, caller: Caller): Promise<Response> {
-  const now = Date.now();
-  const personal = personScope(caller.userId);
-  const teams = caller.teams.slice(0, ME_TEAMS_MAX);
-  const owners = [personal, ...teams.map((team) => ownerOfSpace(team.id))];
-  // Who runs a space's billing: a My Work's owner alone, whatever role someone else has in it.
-  const runsBilling = (team: TeamClaim) => team.role === 'admin' && myWorkOwner(team.id) === null;
-  const mySpace = spaceOfOwner(personal);
-  const [read, held, members] = await Promise.all([
-    // Who asked for Pro, and whose card pays, ride in the same batch as the owners' rows.
-    readOwners(env.SUBSCRIPTION_DB, owners, now, [
-      payersOfStatement(env.SUBSCRIPTION_DB, owners),
-      ...teamRequestStatements(
-        env.SUBSCRIPTION_DB,
-        caller.userId,
-        {
-          admin: [personal, ...teams.filter(runsBilling).map((team) => ownerOfSpace(team.id))],
-          member: teams.filter((team) => !runsBilling(team)).map((team) => ownerOfSpace(team.id)),
-        },
-        now,
-      ),
-    ]),
-    mediaUsage(env, owners),
-    membersOf(env, [mySpace, ...teams.map((team) => team.id)], now),
-  ]);
-  const [payerRows, ...asks] = read.beside;
-  const requests = teamRequestsFrom(asks);
-  const payers = new Map(
-    ((payerRows?.results ?? []) as PayerRow[]).map((payer) => [payer.subscription, payer]),
-  );
-  /** Whose card pays for a space's live subscription, when that is known or known not to be. */
-  const payerFor = (owner: OwnerScope) => {
-    const row = read.subscriptions.get(owner);
-    const payer = row?.provider_ref && isLive(row, now) ? payers.get(row.provider_ref) : undefined;
-    return row && payer ? { row, payer } : null;
-  };
-  // Named to a space's admins alone, so nobody else's are asked for.
-  const others = teams.filter(runsBilling).flatMap((team) => {
-    const account = payerFor(ownerOfSpace(team.id))?.payer.account;
-    return account && account !== caller.userId ? [account] : [];
-  });
-  const names = await accountNames(env, [...new Set(others)]);
-  const summary = (owner: OwnerScope, count?: number) =>
-    summaryAt(
-      owner,
-      read.subscriptions.get(owner) ?? null,
-      withMediaUsage(read.usage.get(owner) ?? {}, owner, held),
-      now,
-      count,
-    );
-  const mine = read.subscriptions.get(personal);
-  /** A space's members, for its owner's row. Unknown (no credentials, accounts out of reach): a subscribed space's
-   *  seats, so it never says its seats are catching up when nobody knows; else the fewest a space has. */
-  const countOf = (spaceId: string, owner: OwnerScope) => {
-    const held = read.subscriptions.get(owner);
-    return members.get(spaceId) ?? (held && isLive(held, now) ? held.seats : 1);
-  };
-  const own = countOf(mySpace, personal);
-  const ownSummary = summary(personal, own);
-  const ownRequests = ownSummary.tier === 'free' ? requests.byTeam.get(personal) : undefined;
-  const body: MeResponse = {
-    personal: { ...ownSummary, members: own, ...(ownRequests ? { requests: ownRequests } : {}) },
-    teams: teams.map((team): TeamSubscription => {
-      const owner = ownerOfSpace(team.id);
-      const count = countOf(team.id, owner);
-      const shown = summary(owner, count);
-      // Who asked for Pro is for the admins of a team still on Free; a member is told only that they
-      // themself asked today.
-      const asked = shown.tier === 'free' ? requests.byTeam.get(owner) : undefined;
-      const mine = shown.tier === 'free' ? requests.mine.get(owner) : undefined;
-      // A team its organisation pays for says so: its page shows "Pro, paid by <organisation>".
-      const row = read.subscriptions.get(owner);
-      const paidBy =
-        row && row.provider === ORGANISATION_PROVIDER && isLive(row, now)
-          ? organisationIdOf(row.provider_ref)
-          : null;
-      const paying = payerFor(owner);
-      const payer = paying
-        ? payerShown(
-            paying.row,
-            paying.payer,
-            { account: caller.userId, admin: runsBilling(team) },
-            names,
-            now,
-          )
-        : undefined;
-      return {
-        // Whoever's card pays sees what it pays, an admin or not.
-        ...(runsBilling(team) || payer ? shown : forMember(shown)),
-        ...(payer ? { payer } : {}),
-        teamId: team.id,
-        name: team.name,
-        role: runsBilling(team) ? 'admin' : 'member',
-        members: count,
-        ...(asked ? { requests: asked } : {}),
-        ...(mine === undefined ? {} : { askedAt: mine }),
-        ...(paidBy ? { paidBy } : {}),
-      };
-    }),
-    // A subscriber is shown the currency their subscription was taken in, wherever they are.
-    prices: priceList(mine && isLive(mine, now) ? mine.currency : currencyOf(request, env, url)),
-    provider: providerName(env),
-  };
-  return json(body, { headers: { 'Cache-Control': 'no-store' } });
-}
-
-/**
- * One team's plan as `/me` shows a team's (subscription.md "A team an organisation's admin enters"): for a team in the
- * caller's token as `/me` has it, else for a team they reach by running its organisation, asked of accounts now, as
- * its admin. Anyone else is told it isn't found, and no row is read for them.
- */
-async function teamView(request: Request, env: Env, url: URL, caller: Caller): Promise<Response> {
-  const teamId = url.searchParams.get('id') ?? '';
-  if (!isOwnerScope(teamScope(teamId))) return badRequest();
-  let claim: TeamClaim | undefined = caller.teams.find((team) => team.id === teamId);
-  if (!claim) {
-    const entered = await enteredTeamNow(env, teamId, caller.userId);
-    if (entered === 'unknown') return refusal('accounts_unavailable', { 'Retry-After': '5' });
-    if (!entered) return notFound();
-    claim = { id: entered.id, name: entered.name, role: 'admin' };
-  }
-  const answer = await me(request, env, url, { ...caller, teams: [claim] });
-  const read = (await answer.json()) as MeResponse;
-  const team = read.teams[0];
-  return team ? json({ team }, { headers: { 'Cache-Control': 'no-store' } }) : notFound();
-}
-
 /** What a caller is to an owner: the person themself or a team's admin runs its billing, a team's other members
  *  ask an admin, and anyone else only collaborates on something of the owner's. */
 type Standing = 'billing' | 'member' | 'other';
 
-function standingOf(caller: Caller, owner: OwnerScope): Standing {
+/** `named` is the scope asked for, and `owner` the one its rows are under (src/spaces.ts), which says whose rules it
+ *  follows: a My Work not converted yet is its owner's alone to pay for, and any other space is its admins'. */
+function standingOf(caller: Caller, named: OwnerScope, owner: OwnerScope): Standing {
   const parsed = parseOwnerScope(owner);
   if (parsed?.kind === 'person') {
     if (parsed.id === caller.userId) return 'billing';
@@ -226,7 +61,8 @@ function standingOf(caller: Caller, owner: OwnerScope): Standing {
     return caller.teams.some((claim) => claim.id === mine) ? 'member' : 'other';
   }
   const team = caller.teams.find((claim) => claim.id === parsed?.id);
-  if (!team) return 'other';
+  // Their own, which only a token from before it was theirs doesn't name. Accounts is asked before anything is paid.
+  if (!team) return named === personScope(caller.userId) ? 'billing' : 'other';
   return team.role === 'admin' ? 'billing' : 'member';
 }
 
@@ -236,22 +72,29 @@ function actionOf(standing: Standing, paid: boolean): OwnerView['action'] {
 }
 
 async function ownerView(env: Env, url: URL, caller: Caller): Promise<Response> {
+  const db = env.SUBSCRIPTION_DB;
+  // Answered by the name it was asked for: the page matches on it.
   const owner = ownerNamed(url.searchParams.get('scope'));
   if (!owner) return badRequest();
-  const standing = standingOf(caller, owner);
+  const [under, mine] = await Promise.all([
+    ownerOfNamed(db, owner),
+    ownerOfNamed(db, personScope(caller.userId)),
+  ]);
+  const standing = standingOf(caller, owner, under);
   const headers = { 'Cache-Control': 'no-store' };
-  // Someone outside the owner learns nothing of its subscription, and no row is read for them.
+  // Someone outside the owner learns nothing of its subscription, and no row of it is read for them.
   if (standing === 'other') {
     const outside: OwnerView = { owner, tier: null, limits: null, action: 'none' };
     return json(outside, { headers });
   }
   const now = Date.now();
-  const entitlement = entitlementAt(owner, await readSubscription(env.SUBSCRIPTION_DB, owner), now);
+  const entitlement = entitlementAt(owner, (await readNamed(db, owner)).row, now);
   const body: OwnerView = {
     owner,
     tier: entitlement.tier,
     limits: entitlement.limits,
     action: actionOf(standing, entitlement.tier !== 'free'),
+    ...(under === mine ? { own: true } : {}),
   };
   return json(body, { headers });
 }
@@ -271,6 +114,7 @@ async function ownerNameOf(env: Env, caller: Caller, owner: PayerScope): Promise
 }
 
 type Billing = {
+  /** The one its rows are under. */
   owner: PayerScope;
   returnTo: string;
   row: SubscriptionRow | null;
@@ -288,12 +132,13 @@ async function billingRequest(
   what: 'checkout' | 'portal',
 ): Promise<Billing | Response> {
   const body = await readObject(request);
-  const owner = payerNamed(body?.owner);
-  if (!owner) return badRequest();
+  const named = payerNamed(body?.owner);
+  if (!named) return badRequest();
+  const { owner, row } = await readNamed(env.SUBSCRIPTION_DB, named);
   // An organisation's admins are accounts' to say, below; a person's and a team's start from the token. A team the
   // token doesn't name may be one its organisation's admin entered: accounts says so below, or refuses it.
   if (isOwnerScope(owner)) {
-    const standing = standingOf(caller, owner);
+    const standing = standingOf(caller, named as OwnerScope, owner);
     const unnamedTeam = standing === 'other' && parseOwnerScope(owner)?.kind === 'team';
     // The billing page is the payer's, a member too: who that is, is read below.
     const mayPay = what === 'portal' && standing === 'member' && !owner.startsWith('p:');
@@ -303,7 +148,6 @@ async function billingRequest(
   if (!returnTo) return badRequest();
   if (!(await withinBudget(env, `account:${caller.userId}`))) return refusal('rate_limited');
   const now = Date.now();
-  const row = await readSubscription(env.SUBSCRIPTION_DB, owner);
   // A team its organisation pays for has no billing of its own (subscription.md "Organisations"): said before
   // accounts is asked, as nothing would be done whatever it answered.
   if (row && row.provider === ORGANISATION_PROVIDER && isLive(row, now))
@@ -409,21 +253,21 @@ async function teamRequest(
   caller: Caller,
 ): Promise<Response> {
   const body = await readObject(request);
-  const owner = ownerNamed(body?.owner);
+  const named = ownerNamed(body?.owner);
   const limit = body?.limit ?? null;
   const note = body?.note ?? null;
-  if (!owner) return badRequest();
+  if (!named) return badRequest();
   if (limit !== null && !isLimitKey(limit)) return badRequest();
   if (note !== null && (typeof note !== 'string' || note.length > TEAM_REQUEST_NOTE_MAX))
     return badRequest();
   if (!(await withinBudget(env, `account:${caller.userId}`))) return refusal('rate_limited');
   const now = Date.now();
+  const db = env.SUBSCRIPTION_DB;
+  const { owner, row } = await readNamed(db, named);
   const standing = await teamMemberNow(env, spaceOfOwner(owner), caller.userId, now);
   if (standing === 'unknown') return refusal('accounts_unavailable', { 'Retry-After': '5' });
   if (standing === 'not_member') return refusal('not_team_member');
-  const db = env.SUBSCRIPTION_DB;
-  if (tierAt(await readSubscription(db, owner), now) !== 'free')
-    return refusal('already_subscribed');
+  if (tierAt(row, now) !== 'free') return refusal('already_subscribed');
   const answer: TeamRequestResponse = await recordTeamRequest(
     db,
     { team: owner, account: caller.userId, name: standing.name, limit, note: note?.trim() || null },
@@ -440,12 +284,13 @@ async function endedDismiss(
   _url: URL,
   caller: Caller,
 ): Promise<Response> {
-  const owner = ownerNamed((await readObject(request))?.owner);
-  if (!owner) return badRequest();
+  const named = ownerNamed((await readObject(request))?.owner);
+  if (!named) return badRequest();
+  const owner = await ownerOfNamed(env.SUBSCRIPTION_DB, named);
   if (!(await withinBudget(env, `account:${caller.userId}`))) return refusal('rate_limited');
   const now = Date.now();
   const team = parseOwnerScope(owner);
-  let may = standingOf(caller, owner) === 'billing';
+  let may = standingOf(caller, named, owner) === 'billing';
   // A team the token doesn't name may be one its organisation's admin entered: shown its ending, theirs to dismiss.
   if (!may && team?.kind === 'team' && !caller.teams.some((claim) => claim.id === team.id)) {
     const admin = await teamAdminNow(env, team.id, caller.userId, now);

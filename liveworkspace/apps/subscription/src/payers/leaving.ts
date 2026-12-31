@@ -31,6 +31,7 @@ import {
 } from '../config';
 import { accountsUrl, type Env } from '../env';
 import { afterPayerChanged } from '../organisations';
+import { heldSql } from '../spaces';
 import { applyChange, readSubscription } from '../subscriptions/store';
 import { tellAboutLeavers } from './notices';
 import { markLeft, noteChecked, type PayerRow } from './store';
@@ -43,8 +44,8 @@ type Paying = Pick<PayerRow, 'subscription' | 'owner'> & {
   period_end: number;
 };
 
-// A payer accounts is asked about: of the subscription its owner's row holds now, not ended, and nobody's My Work, whose
-// owner going is another matter (gone-owners.ts).
+// A payer accounts is asked about: of the subscription its owner's row holds now, not ended, and no My Work's still under
+// its person, whose going is another matter (gone-owners.ts).
 const PAYING = `SELECT p.subscription, p.owner, p.account, p.paying_since AS since, s.period_end
   FROM subscription_payers p
   JOIN subscriptions s ON s.owner = p.owner AND s.provider_ref = p.subscription AND s.state != 'ended'
@@ -52,7 +53,7 @@ const PAYING = `SELECT p.subscription, p.owner, p.account, p.paying_since AS sin
 
 export const PAYERS_DUE = `${PAYING} AND p.checked_at <= ? ORDER BY p.checked_at LIMIT ?`;
 export const PAYERS_NAMED = `${PAYING} AND p.account IN (SELECT value FROM json_each(?)) LIMIT ?`;
-export const PAYERS_OF_OWNERS = `${PAYING} AND p.owner IN (SELECT value FROM json_each(?)) LIMIT ?`;
+export const PAYERS_OF_OWNERS = `${PAYING} AND p.owner IN (SELECT ${heldSql('value')} FROM json_each(?)) LIMIT ?`;
 
 /** To stop now (never confirmed yet), or to look at again until the provider says it is over. */
 export const STOPS_DUE = `SELECT * FROM subscription_payers
@@ -317,8 +318,8 @@ export async function sweepPayers(
   return swept;
 }
 
-/** What an account pays for that goes on without it, for accounts to tell it as it closes: never its My Work, which goes
- *  with it. */
+/** What an account pays for that goes on without it, for accounts to tell it as it closes: never a My Work
+ *  still under them, which goes with it. A space made for them that nobody else is in goes too: accounts leaves it out. */
 export async function paidBy(
   db: D1Database,
   account: string,

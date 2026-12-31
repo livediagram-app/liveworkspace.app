@@ -13,7 +13,7 @@ export type CheckoutStart = {
   owner: PayerScope;
   /** The person's or the space's name, as the checkout shows it. */
   ownerName: string;
-  /** The space paid for, as Stripe's checkout and invoices name it: "My Work" for a person's own. */
+  /** The space paid for, as Stripe's checkout and invoices name it: "My Work" for one not converted yet. */
   spaceName: string;
   seats: number;
   currency: Currency;

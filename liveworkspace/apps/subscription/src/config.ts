@@ -72,6 +72,9 @@ export const NOTICE_TIMEOUT_MS = 20 * 1000;
 /** One nudge names no more people than this. */
 export const PEOPLE_PER_POKE = 20;
 
+/** One sweep tells Stripe the new name of no more spaces than this (src/own-spaces/stripe-name.ts). */
+export const OWN_SPACES_TOLD_PER_SWEEP = 20;
+
 /** How long a browser may keep the prices it was shown. Never a shared cache: the answer follows the visitor's country. */
 export const PRICES_MAX_AGE_SECONDS = 300;
 

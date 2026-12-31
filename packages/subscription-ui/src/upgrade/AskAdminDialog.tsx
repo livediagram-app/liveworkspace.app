@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 import {
   limitRow,
+  sameSpace,
   SubscriptionRequestError,
   TEAM_REQUEST_NOTE_MAX,
   TIER_NAMES,
@@ -55,7 +56,9 @@ export function AskAdminDialog({
   const load = useSubscription();
   const billing = useBilling();
   const team =
-    load.status === 'ready' ? load.me.teams.find((t) => t.owner === target.owner) : undefined;
+    load.status === 'ready'
+      ? [load.me.personal, ...load.me.teams].find((space) => sameSpace(space.owner, target.owner))
+      : undefined;
   const spaceName = team?.name ?? null;
   const tier = TIER_NAMES.pro;
   const [note, setNote] = useState(() => {

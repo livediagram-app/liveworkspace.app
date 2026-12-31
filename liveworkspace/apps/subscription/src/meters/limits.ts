@@ -11,28 +11,34 @@ import {
   type SpendResult,
 } from '@liveworkspace/subscription';
 import { freeLimits } from '../dev-limits';
+import { namedSql } from '../spaces';
 
 /** Unlimited, where SQL needs a number. */
 export const UNLIMITED = -1;
 
 /**
- * Whether the subscription row `s` gives its paid tier at the moment bound as `?5`: `liveUntil`
- * (src/subscriptions/state.ts) in SQL, and a test holds the two together. `active` is live for the renewal
- * tolerance past its period's end; `cancelling` and `past_due` until the later of the period's end and grace's.
+ * When the subscription row `s` stops giving its paid tier: `liveUntil` (src/subscriptions/state.ts) in SQL, and a test
+ * holds the two together. `active` is live for the renewal tolerance past its period's end; `cancelling` and `past_due`
+ * until the later of the period's end and grace's.
  */
-const LIVE_AT = `((s.state = 'active' AND s.period_end + ${RENEWAL_TOLERANCE_MS} > ?5)
-    OR (s.state IN ('cancelling', 'past_due') AND MAX(s.period_end, COALESCE(s.grace_end, 0)) > ?5))`;
+export const liveUntilSql = (s: string) => `(CASE ${s}.state
+    WHEN 'active' THEN ${s}.period_end + ${RENEWAL_TOLERANCE_MS}
+    WHEN 'ended' THEN 0 ELSE MAX(${s}.period_end, COALESCE(${s}.grace_end, 0)) END)`;
+
+/** The owner a meter's rows are under, in a statement that starts with ENTITLED_LIMIT. */
+export const OWNER = '(SELECT owner FROM who)';
 
 /**
- * A `WITH ent(paid, lim)` clause: one row holding whether the owner is on Pro now, and its limit (UNLIMITED
+ * A `WITH who(owner), ent(paid, lim)` clause. `who` is the owner the scope asked about is kept under (src/spaces.ts), read
+ * in the statement that spends, so an account converted meanwhile never has its usage or its Pro missed. `ent` is one row holding whether the owner is on Pro now, and its limit (UNLIMITED
  * for none). Its binds, in order, are `limitBinds`'s.
  */
-export const ENTITLED_LIMIT = `WITH ent(paid, lim) AS (
+export const ENTITLED_LIMIT = `WITH who(owner) AS (SELECT ${namedSql('?4')}), ent(paid, lim) AS (
   SELECT s.owner IS NOT NULL,
     CASE WHEN s.owner IS NULL THEN ?1
       WHEN ?2 < 0 THEN ?2
       ELSE ?2 * CASE WHEN ?3 = 1 THEN s.seats ELSE 1 END END
-  FROM (SELECT 1) LEFT JOIN subscriptions s ON s.owner = ?4 AND ${LIVE_AT}
+  FROM (SELECT 1) LEFT JOIN subscriptions s ON s.owner = ${OWNER} AND ${liveUntilSql('s')} > ?5
 )`;
 
 /** How many binds ENTITLED_LIMIT takes: a statement's own start at the next number. */

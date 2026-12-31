@@ -2,6 +2,7 @@
 // they left (subscription.md "Whose card pays").
 
 import type { OrganisationScope, PayerScope } from '@liveworkspace/subscription';
+import { heldSql, namedSql } from '../spaces';
 import type { SubscriptionRow } from '../subscriptions/state';
 
 /** Why a subscription from before payers were kept has none (./work-out.ts). */
@@ -45,7 +46,7 @@ export async function payerOf(
   return row?.provider_ref ? readPayer(db, row.provider_ref) : null;
 }
 
-/** The statement that reads several owners' payers, for a page's batch. */
+/** The statement that reads the payers of several scopes a request names, for a page's batch. */
 export function payersOfStatement(
   db: D1Database,
   owners: readonly PayerScope[],
@@ -53,14 +54,13 @@ export function payersOfStatement(
   return db
     .prepare(
       `SELECT * FROM subscription_payers
-       WHERE owner IN (SELECT value FROM json_each(?)) AND replaced_at IS NULL`,
+       WHERE owner IN (SELECT ${namedSql('value')} FROM json_each(?)) AND replaced_at IS NULL`,
     )
     .bind(JSON.stringify(owners));
 }
 
 // A payer is only written for the subscription its owner's row holds: a sync that lost its write to another writes none.
-const HELD =
-  'EXISTS (SELECT 1 FROM subscriptions WHERE owner = ?2 AND provider_ref = ?1 AND provider = ?3)';
+const HELD = `EXISTS (SELECT 1 FROM subscriptions WHERE owner = ${heldSql('?2')} AND provider_ref = ?1 AND provider = ?3)`;
 
 /** The statement that keeps who pays, for the batch that writes the row, after it. Someone once known is never replaced:
  *  a subscription has one payer for as long as it runs. */
@@ -82,7 +82,7 @@ export function notePayerStatement(
     .prepare(
       `INSERT INTO subscription_payers
          (subscription, owner, provider, account, unknown_why, customer, paying_since, checked_at, created_at, updated_at)
-       SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?8, ?7, ?7, ?7 WHERE ${HELD}
+       SELECT ?1, ${heldSql('?2')}, ?3, ?4, ?5, ?6, ?8, ?7, ?7, ?7 WHERE ${HELD}
        ON CONFLICT (subscription) DO UPDATE SET
          account = COALESCE(subscription_payers.account, excluded.account),
          unknown_why = CASE WHEN COALESCE(subscription_payers.account, excluded.account) IS NULL
@@ -120,7 +120,7 @@ export function replacedStatement(
     .prepare(
       `INSERT INTO subscription_payers
          (subscription, owner, provider, replaced_at, over_at, checked_at, created_at, updated_at)
-       SELECT ?4, ?2, ?5, ?6, ?7, ?6, ?6, ?6 WHERE ${HELD}
+       SELECT ?4, ${heldSql('?2')}, ?5, ?6, ?7, ?6, ?6, ?6 WHERE ${HELD}
        ON CONFLICT (subscription) DO UPDATE SET replaced_at = excluded.replaced_at,
          over_at = COALESCE(excluded.over_at, subscription_payers.over_at), updated_at = excluded.updated_at`,
     )
@@ -215,7 +215,7 @@ export async function customerOfPayer(
   const held = await db
     .prepare(
       `SELECT customer FROM subscription_payers
-       WHERE owner = ? AND account = ? AND customer IS NOT NULL ORDER BY created_at DESC LIMIT 1`,
+       WHERE owner = ${heldSql('?1')} AND account = ?2 AND customer IS NOT NULL ORDER BY created_at DESC LIMIT 1`,
     )
     .bind(owner, account)
     .first<{ customer: string }>();
