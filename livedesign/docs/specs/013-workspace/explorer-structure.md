@@ -144,9 +144,9 @@ The group's title is **More**.
 The sidebar's **Trash** row takes a design or a folder dragged onto it.
 
 - **What drags.** Every design that drags to a folder today (its own, a team's, one in this browser; never one shared
-  with the reader, nor one being renamed), and the reader's own folders: a folder card or folder row in the pane, and
-  a folder row in the sidebar. A folder carries its own drag type, so a folder dropped on a folder is no drop: folders
-  are not moved by dragging.
+  with the reader, nor one being renamed), and folders: a folder card or folder row in the pane, and
+  a folder row in the sidebar. A folder dropped on a folder or a space moves there, as Move Folder does
+  ([Move Folder](../../../../liveworkspace/docs/specs/004-index/one-explorer.md)).
 - **The Trash wakes while anything drags.** As soon as a design or folder is picked up, the Trash row becomes a
   target: a dashed rose edge round the row and its label reads **Drop to Trash**, so it can be found mid-drag.
 - **Over it, it opens up.** With the drag over it, the row fills with the solid brand colour, its label turns white

@@ -225,7 +225,10 @@ deploy, and the one MCP, which binds `livesites-api`, fails with it, holding bac
   the app): `register-client.ts` (`--name livesites --app livesites.app`, redirects on `www.livesites.app` and
   `livesites.app`, or `staging.livesites.app`, `--resource https://livesites.app/api`), then the api's pasted secrets
   `ACCOUNTS_URL`, `API_RESOURCE`, `ACCOUNTS_CLIENT_ID` and `ACCOUNTS_CLIENT_SECRET` with
-  `corepack pnpm keys install --env staging` (and `production`).
+  `corepack pnpm keys install --env staging` (and `production`). All four are set in production as well as staging before
+  the app is offered at the MCP's approval page, and checked in each: `wrangler secret list` names them, and
+  `/api/auth/sign-in` answers a redirect, not a 404
+  ([the steps](../../../../liveworkspace/docs/specs/002-architecture/integrating-an-app.md#before-the-app-is-offered-at-the-approval-page)).
 - **Google:** `application/vnd.livesites+json` (`.livesites`) added to the Google Cloud project's Drive UI MIME types,
   and the new domain among the Google sign-in origins.
 - **Any third-party keys** the fork carries over, added for the new domain.

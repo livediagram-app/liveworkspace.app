@@ -1,7 +1,7 @@
 // The one MCP's request handling (liveworkspace/docs/specs/021-mcp/mcp.md), apart from how it reaches each app, so
 // the tests can hand it stubs: the client's token resolved to the account token behind it (bearer.ts) before
 // anything runs, what that may reach and whether every tool is listed (`?tools=all`), the apps' old addresses
-// (old-hosts.ts), and any app's refusal of the token turned into the sign-in challenge.
+// (old-hosts.ts), and a token an app and liveworkspace both refuse turned into the sign-in challenge.
 import { MCP_EXPOSED_HEADERS, createMcpApp, urlCarriesToken } from '@liveworkspace/mcp-kit/app';
 import { revokeSignIn } from '@liveworkspace/mcp-kit/oauth-tokens';
 import { bearerChallenge } from '@liveworkspace/mcp-kit/token-refusal';
@@ -108,7 +108,7 @@ export function oneMcp<E extends { OAUTH_KV: KVNamespace }>(
         );
       }
       console.warn('[mcp] token refused by an app: asking the client to sign in again');
-      // The account token behind this sign-in is dead, so its refresh token stops too: the client signs in again
+      // The account token behind this sign-in is dead (app-refusal.ts asked liveworkspace), so its refresh token stops too: the client signs in again
       // rather than refreshing into the same refusal.
       if (resolved.family) await revokeSignIn(env.OAUTH_KV, resolved.family);
       return refusedToken(

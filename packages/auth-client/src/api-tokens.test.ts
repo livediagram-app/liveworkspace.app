@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   accountCredentials,
+  AccountsNotConfigured,
   AccountsUnavailable,
   mintApiToken,
   resolveApiToken,
@@ -98,8 +99,24 @@ describe('resolveApiToken', () => {
     );
   });
 
-  it('is null on a deployment without sign-in', async () => {
-    expect(await resolveApiToken(NO_SIGN_IN, `lwt_${'e'.repeat(43)}`)).toBeNull();
+  it('asks past its own kept answer when told to, so a revoke shows at once', async () => {
+    handle = () => Response.json(account('tok-f'));
+    const token = `lwt_${'f'.repeat(43)}`;
+    await resolveApiToken(ACCOUNTS, token);
+    handle = () => new Response(null, { status: 404 });
+    expect(await resolveApiToken(ACCOUNTS, token)).not.toBeNull();
+    expect(await resolveApiToken(ACCOUNTS, token, { fresh: true })).toBeNull();
+  });
+
+  it('calls no token bad on a deployment without sign-in: it can’t tell', async () => {
+    for (const env of [NO_SIGN_IN, { ...ACCOUNTS, ACCOUNTS_CLIENT_SECRET: undefined }]) {
+      const asked = resolveApiToken(env as AccountsEnv, `lwt_${'e'.repeat(43)}`);
+      await expect(asked).rejects.toBeInstanceOf(AccountsNotConfigured);
+      // Unavailable to every api that already answers 503 for that.
+      await expect(asked).rejects.toBeInstanceOf(AccountsUnavailable);
+      await expect(asked).rejects.toMatchObject({ code: 'sign_in_not_configured' });
+    }
+    expect(calls).toEqual([]);
   });
 });
 

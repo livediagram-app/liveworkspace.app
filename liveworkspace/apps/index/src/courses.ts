@@ -308,35 +308,42 @@ export async function pushCourses(
   return noContent();
 }
 
-// The teams of an item's courses put anew: `everyone` and `organisation` ask the teams in the list. Only while the item
+// Those of `?2` (a JSON list of item ids) still in the team `?3` they were moved to.
+const STILL_IN = `SELECT id FROM items WHERE id IN (SELECT value FROM json_each(?2)) AND team_id = ?3`;
+
+// The teams of the items' courses put anew: `everyone` and `organisation` ask the teams in the list. Only while an item
 // is still in the team it was moved to.
-const reask = (db: D1Database, itemId: string, teamId: string, scopes: readonly string[]) =>
+const reask = (
+  db: D1Database,
+  itemIds: readonly string[],
+  teamId: string,
+  scopes: readonly string[],
+) =>
   db
     .prepare(
       `INSERT OR IGNORE INTO item_course_audience (member, item_id, course_id, asked_at)
        SELECT t.value, c.item_id, c.course_id, c.asked_at FROM item_courses c JOIN json_each(?1) t
-       WHERE c.item_id = ?2 AND c.audience IN ('everyone', 'organisation')
-         AND (c.audience = 'organisation' OR t.value = ?4)
-         AND EXISTS (SELECT 1 FROM items WHERE id = ?2 AND team_id = ?3)`,
+       WHERE c.item_id IN (${STILL_IN}) AND c.audience IN ('everyone', 'organisation')
+         AND (c.audience = 'organisation' OR t.value = ?4)`,
     )
-    .bind(JSON.stringify(scopes), itemId, teamId, teamScope(teamId));
+    .bind(JSON.stringify(scopes), JSON.stringify(itemIds), teamId, teamScope(teamId));
 
-/** The statements, in the batch that moves an item into `teamId`, that ask its courses of that team in place of the
+/** The statements, in the batch that moves items into `teamId`, that ask their courses of that team in place of the
  *  teams they reached before: its app pushes only when a course changes, and until then the old team, or every team of
  *  the old organisation, would keep them in the Inbox. The rest of the new organisation follows
  *  (`askNewOrganisation`). */
 export const movedCourseStatements = (
   db: D1Database,
-  itemId: string,
+  itemIds: readonly string[],
   teamId: string,
 ): D1PreparedStatement[] => [
   db
     .prepare(
-      `DELETE FROM item_course_audience WHERE item_id = ?1 AND member LIKE 't:%'
-         AND EXISTS (SELECT 1 FROM items WHERE id = ?1 AND team_id = ?2)`,
+      `DELETE FROM item_course_audience WHERE member LIKE 't:%' AND item_id IN (
+         SELECT id FROM items WHERE id IN (SELECT value FROM json_each(?1)) AND team_id = ?2)`,
     )
-    .bind(itemId, teamId),
-  reask(db, itemId, teamId, [teamScope(teamId)]),
+    .bind(JSON.stringify(itemIds), teamId),
+  reask(db, itemIds, teamId, [teamScope(teamId)]),
 ];
 
 /** The statement, in the batch that takes items (`ids`, a JSON list) out of a team into someone's own work, that asks
@@ -355,19 +362,25 @@ export const personalCourseStatement = (db: D1Database, ids: string): D1Prepared
  *  While accounts can't say which they are, only the new team is asked, until the item's next push. */
 export async function askNewOrganisation(
   env: Env,
-  itemId: string,
+  itemIds: readonly string[],
   teamId: string,
   organisationTeams: OrganisationTeams = accountsOrganisationTeams(env),
 ): Promise<void> {
-  const asked = await env.INDEX_DB.prepare(
-    "SELECT 1 FROM item_courses WHERE item_id = ? AND audience = 'organisation' LIMIT 1",
+  const { results } = await env.INDEX_DB.prepare(
+    `SELECT DISTINCT item_id FROM item_courses
+     WHERE item_id IN (SELECT value FROM json_each(?)) AND audience = 'organisation'`,
   )
-    .bind(itemId)
-    .first();
-  if (!asked) return;
+    .bind(JSON.stringify(itemIds))
+    .all<{ item_id: string }>();
+  if (results.length === 0) return;
   const teams = await organisationTeams({ teamId });
   if (teams && teams.length > 0)
-    await reask(env.INDEX_DB, itemId, teamId, teams.map(teamScope)).run();
+    await reask(
+      env.INDEX_DB,
+      results.map((r) => r.item_id),
+      teamId,
+      teams.map(teamScope),
+    ).run();
 }
 
 export type CourseRow = {

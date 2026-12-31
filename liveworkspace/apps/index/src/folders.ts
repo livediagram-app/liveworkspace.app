@@ -13,6 +13,7 @@ import { touchItem } from './drive';
 import { placeOf, spaceSeenBy } from './my-work';
 import type { Env } from './env';
 import { handleFolderPreviews } from './folder-previews';
+import { changesSpace, moveFolder, planFolderMove, readFolderMove } from './folder-moves';
 import { badRequest, conflict, forbidden, json, noContent, notFound, readObject } from './http';
 
 export type FolderRow = {
@@ -26,7 +27,13 @@ export type FolderRow = {
   updated_at: number;
 };
 
-const toFolder = (row: FolderRow, person: Person): Folder => ({
+/** A folder as a write files into it: `?` its id, `?` the scope it was read in, null once it has left that space
+ *  (folder-moves.ts) or gone, so nothing is ever filed in another space's folder. */
+export const FOLDER_IN = '(SELECT id FROM folders WHERE id = ? AND scope = ?)';
+/** The same as a condition on the write. */
+export const FOLDER_THERE = 'EXISTS (SELECT 1 FROM folders WHERE id = ? AND scope = ?)';
+
+export const toFolder = (row: FolderRow, person: Person): Folder => ({
   id: row.id,
   name: row.name,
   parentId: row.parent_id,
@@ -121,21 +128,33 @@ export async function handleFolders(ctx: PersonContext): Promise<Response> {
     return handleFolderPreviews(ctx);
   }
 
+  if (segments.length === 3 && isId(segments[1]) && segments[2] === 'move' && method === 'GET') {
+    const folder = await reachableFolder(env, person, segments[1]);
+    return folder ? planFolderMove(ctx, folder) : notFound();
+  }
+
   if (segments.length === 2 && isId(segments[1])) {
     const folder = await reachableFolder(env, person, segments[1]);
     if (!folder) return notFound();
     if (method === 'PATCH') return updateFolder(ctx, folder);
     if (method === 'DELETE') {
       const db = env.INDEX_DB;
-      await db.batch([
+      // Up to the folder it is in as the batch runs, and only while it is in the space it was read in.
+      const up = '(SELECT parent_id FROM folders WHERE id = ?1)';
+      const here = 'EXISTS (SELECT 1 FROM folders WHERE id = ?1 AND scope = ?2)';
+      const [, , gone] = await db.batch([
         db
-          .prepare('UPDATE folders SET parent_id = ? WHERE parent_id = ?')
-          .bind(folder.parent_id, folder.id),
+          .prepare(`UPDATE folders SET parent_id = ${up} WHERE parent_id = ?1 AND ${here}`)
+          .bind(folder.id, folder.scope),
         db
-          .prepare('UPDATE items SET folder_id = ? WHERE folder_id = ?')
-          .bind(folder.parent_id, folder.id),
-        db.prepare('DELETE FROM folders WHERE id = ?').bind(folder.id),
+          .prepare(`UPDATE items SET folder_id = ${up} WHERE folder_id = ?1 AND ${here}`)
+          .bind(folder.id, folder.scope),
+        db
+          .prepare('DELETE FROM folders WHERE id = ?1 AND scope = ?2')
+          .bind(folder.id, folder.scope),
       ]);
+      // Moved to another space, or deleted, since the read.
+      if (gone!.meta.changes === 0) return notFound();
       touchItem(ctx.drive, folder);
       return noContent();
     }
@@ -174,12 +193,15 @@ async function createFolder(ctx: PersonContext): Promise<Response> {
     updated_at: now,
   };
   try {
-    await env.INDEX_DB.prepare(
+    const made = await env.INDEX_DB.prepare(
       `INSERT INTO folders (id, name, parent_id, owner_id, team_id, scope, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+       SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7
+       WHERE ?3 IS NULL OR EXISTS (SELECT 1 FROM folders WHERE id = ?3 AND scope = ?6)`,
     )
-      .bind(row.id, row.name, row.parent_id, row.owner_id, row.team_id, row.scope, now, now)
+      .bind(row.id, row.name, row.parent_id, row.owner_id, row.team_id, row.scope, now)
       .run();
+    // The folder it was for left for another space, or went, since it was read.
+    if (made.meta.changes === 0) return notFound('folder_not_found');
   } catch (err) {
     // An id already taken: a retried create, or a client reusing one.
     if (String(err).includes('UNIQUE')) return conflict('folder_exists');
@@ -200,6 +222,17 @@ async function updateFolder(ctx: PersonContext, folder: FolderRow): Promise<Resp
     if (!read) return badRequest('invalid_name');
     name = read;
   }
+  if (body.teamId != null && !isId(body.teamId)) return badRequest('invalid_team');
+  const teamId = body.teamId as string | null | undefined;
+  // Another space: the folder goes there with everything in it (folder-moves.ts). Naming the space it is already in
+  // is a move inside it, so a move sent again after its answer was lost changes nothing.
+  if (teamId !== undefined && changesSpace(folder, ctx.person, teamId)) {
+    if (body.parentId != null && !isId(body.parentId)) return badRequest('invalid_folder');
+    const move = readFolderMove(body);
+    if (move instanceof Response) return move;
+    const parentId = (body.parentId as string | null | undefined) ?? null;
+    return moveFolder(ctx, folder, { ...move, teamId, parentId, name });
+  }
   let parentId: string | null | undefined;
   if (body.parentId !== undefined) {
     if (body.parentId === null) parentId = null;
@@ -214,16 +247,33 @@ async function updateFolder(ctx: PersonContext, folder: FolderRow): Promise<Resp
   if (parentId !== undefined) {
     // The cycle check is inside the move's own UPDATE, so two crossing moves can't both pass it.
     const res = await env.INDEX_DB.prepare(
-      `UPDATE folders SET parent_id = ?, updated_at = ? WHERE id = ? AND NOT EXISTS (
+      `UPDATE folders SET parent_id = ?, updated_at = ? WHERE id = ? AND scope = ?
+         AND (? IS NULL OR ${FOLDER_THERE}) AND NOT EXISTS (
          WITH RECURSIVE up(id) AS (
            SELECT ? UNION SELECT f.parent_id FROM folders f JOIN up ON f.id = up.id WHERE f.parent_id IS NOT NULL
          ) SELECT 1 FROM up WHERE id = ?)`,
     )
-      .bind(parentId, now, folder.id, parentId, folder.id)
+      .bind(
+        parentId,
+        now,
+        folder.id,
+        folder.scope,
+        parentId,
+        parentId,
+        folder.scope,
+        parentId,
+        folder.id,
+      )
       .run();
-    // Deleted since it was read, or a move under itself.
-    if (res.meta.changes === 0)
-      return (await getFolderRow(env, folder.id)) ? conflict('cycle') : notFound();
+    if (res.meta.changes === 0) {
+      // Deleted since it was read, it or the folder it was for in another space now, or a move under itself.
+      const after = await getFolderRow(env, folder.id);
+      if (!after) return notFound();
+      if (after.scope !== folder.scope) return conflict('folder_changed');
+      const parent = parentId ? await getFolderRow(env, parentId) : null;
+      if (parentId && parent?.scope !== folder.scope) return notFound('folder_not_found');
+      return conflict('cycle');
+    }
   }
   if (name !== undefined) {
     await env.INDEX_DB.prepare('UPDATE folders SET name = ?, updated_at = ? WHERE id = ?')

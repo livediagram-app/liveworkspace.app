@@ -24,6 +24,8 @@ import type {
   CreateItemInput,
   CreateShareLinkInput,
   Folder,
+  FolderMoved,
+  FolderMovePlan,
   FolderPreview,
   GrantResponse,
   InboxReadChange,
@@ -294,7 +296,16 @@ export function createIndexClient({
     createFolder: (input: CreateFolderInput) =>
       call<{ folder: Folder }>('/folders', { method: 'POST', body: input }),
     updateFolder: (id: string, input: UpdateFolderInput) =>
-      call<{ folder: Folder }>(`/folders/${enc(id)}`, { method: 'PATCH', body: input }),
+      call<{ folder: Folder; moved?: FolderMoved }>(`/folders/${enc(id)}`, {
+        method: 'PATCH',
+        body: input,
+      }),
+    // What moving a folder to another space would do (null: the person's own My Work), read before it is confirmed.
+    planFolderMove: (id: string, teamId: string | null, options: RequestOptions = {}) =>
+      call<{ plan: FolderMovePlan }>(`/folders/${enc(id)}/move`, {
+        query: { team: teamId ?? 'personal' },
+        signal: options.signal,
+      }),
     deleteFolder: (id: string) => call<void>(`/folders/${enc(id)}`, { method: 'DELETE' }),
 
     // Hide from Recent / Show in Recent: the person's own Recent and Home's Most Used only.

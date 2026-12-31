@@ -82,18 +82,6 @@ describe('the sidebar’s menus and rename', () => {
     expect(await screen.findByRole('menuitem', { name: 'Move Folder' })).toBeTruthy();
   });
 
-  it('says a folder moves within its space when teams exist, heading the list with the space', async () => {
-    const index = createFakeIndex({ folders: [folder('f1', 'Projects')] });
-    page(index, { kind: 'all' }, [{ id: 't1', name: 'Design' }]);
-    fireEvent.contextMenu(await findRow('Projects'));
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Move Folder' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Move to folder' });
-    expect(dialog.textContent).toContain(
-      'Folders move within their space. Pick where in My Work it should live.',
-    );
-    expect(within(dialog).queryByText('Choose a Space')).toBeNull();
-  });
-
   it('says a folder’s move with an Undo that moves it back', async () => {
     const index = createFakeIndex({
       folders: [folder('f1', 'Projects'), folder('f2', 'Archive')],

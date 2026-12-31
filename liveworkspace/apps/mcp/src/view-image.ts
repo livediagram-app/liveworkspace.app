@@ -16,7 +16,7 @@ import {
 import { pictureSvg } from '@liveworkspace/render-png/picture';
 import { refusalWords } from './grants';
 import { APPS, KINDS, appOfKind, parseRef, refOf, type AppId, type AppSpec } from './apps';
-import { TokenRefused, type ToolResult } from './app-client';
+import type { ToolResult } from './app-client';
 import type { ListedTool } from './catalogue';
 
 /** The longest edge a picture is sent at by default: Claude reads pictures at about 1568 px. Safe range 1024 to 2048. */
@@ -37,7 +37,7 @@ export const VIEW_IMAGE_SHRINK_MAX_BYTES = 8 * 1024 * 1024;
 
 /** What view_image needs from the request: the app's picture route, and the renderer that draws a picture down. */
 export type PictureReader = {
-  // `GET /api<path>` on the app's api, as the person.
+  // `GET /api<path>` on the app's api, as the person. A 401 throws, judged as any app's is (app-refusal.ts).
   picture?: (spec: AppSpec, path: string) => Promise<Response>;
   shrink?: (
     svg: string,
@@ -214,7 +214,6 @@ function answer(
 // The route's refusal, in words; null for a picture that came back.
 function routeRefusal(target: Target, response: Response): ToolResult | null {
   if (response.ok) return null;
-  if (response.status === 401) throw new TokenRefused(target.spec.app);
   console.info('[mcp] view_image', { app: target.spec.app, outcome: `http_${response.status}` });
   const where = target.itemId
     ? `in ${refOf(target.spec, target.itemId)}`
