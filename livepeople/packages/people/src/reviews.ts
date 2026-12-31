@@ -56,3 +56,13 @@ export function periodOf(preset: PeriodPreset, end: string): Period {
 /** Every record dated within the period, both ends included, in the order given. */
 export const recordsIn = <R extends { date: string }>(records: readonly R[], period: Period): R[] =>
   records.filter(({ date }) => date >= period.start && date <= period.end);
+
+type Rated = { rating: number | null; scale: Scale };
+
+/** How a rating moved since the review before, or null where the two can't be compared: another scale, or no rating. */
+export function compareReviews(now: Rated, before: Rated): { from: number; change: number } | null {
+  const same =
+    now.scale.length === before.scale.length && now.scale.every((l, i) => l === before.scale[i]);
+  if (!same || now.rating === null || before.rating === null) return null;
+  return { from: before.rating, change: now.rating - before.rating };
+}

@@ -11,3 +11,4 @@ export * from './review-content';
 export * from './reviews';
 export * from './style';
 export * from './summary-email';
+export * from './year';

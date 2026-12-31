@@ -17,8 +17,6 @@ export default defineProject({
       // What decides who may do what to someone's file, and what may leave it. A gap here fails by giving the right
       // answer to the wrong person, which nothing in production would notice.
       thresholds: {
-        'src/person/request.ts': full,
-        'src/person/caller.ts': full,
         'src/person/leaves.ts': full,
       },
     },

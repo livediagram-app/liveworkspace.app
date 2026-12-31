@@ -1,5 +1,5 @@
 // A person's file as rows: reads and writes, with no opinion on who may do either (request.ts asks that first).
-import type { PersonDTO, RecordDTO, ReviewDTO } from '@livepeople/api-schema';
+import type { PersonDTO } from '@livepeople/api-schema';
 import {
   newDetails,
   type ConnectedFile,
@@ -13,24 +13,15 @@ import {
   type Scale,
 } from '@livepeople/people';
 import type { ItemDb, ItemSql } from '@liveworkspace/index-app';
-import type { Caller } from './caller';
-
-/** The most text one file holds, all told: what one object can read, export and send in one go. */
-export const FILE_BYTES_MAX = 8_000_000;
-
-export type PersonHead = {
-  id: string;
-  name: string;
-  ownerId: string;
-  teamId: string | null;
-  createdAt: number;
-  savedAt: number;
-  version: number;
-  details: PersonDetails;
-};
-export type HeldRecord = Omit<RecordDTO, 'mine'> & { addedById: string };
-export type HeldReview = ReviewDTO;
-export type Table = 'records' | 'reviews' | 'reminders' | 'files';
+import {
+  recordFor,
+  type Caller,
+  type HeldRecord,
+  type HeldReview,
+  type PersonHead,
+  type PersonRows,
+  type Table,
+} from '@livepeople/person-file';
 
 type Row = Record<string, unknown>;
 const text = (value: unknown) => value as string;
@@ -53,7 +44,7 @@ const reviewOf = (row: Row): HeldReview => ({
   content: read<ReviewContent>(row.data),
 });
 
-export class PersonStore {
+export class PersonStore implements PersonRows {
   private readonly db: ItemDb;
   constructor(db: ItemDb) {
     this.db = db;
@@ -361,9 +352,3 @@ export class PersonStore {
     };
   }
 }
-
-/** A record as someone is sent it: whose account added it stays here. */
-export const recordFor = (row: HeldRecord, readerId: string): RecordDTO => {
-  const { addedById, ...sent } = row;
-  return { ...sent, mine: addedById === readerId };
-};

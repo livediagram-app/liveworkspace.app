@@ -1,5 +1,5 @@
-// Everything asked of one person's file (livepeople/docs/specs/015-api/api.md), answered inside their object. Each route
-// passes `gate` before it reads what is there, so a refusal says nothing about the file.
+// Everything asked of one person's file (livepeople/docs/specs/015-api/api.md), answered inside their object, and in
+// the browser for someone kept there. Each route passes `gate` before it reads what is there, so a refusal says nothing about the file.
 import type { SummaryPreview } from '@livepeople/api-schema';
 import {
   FILES_MAX,
@@ -23,7 +23,7 @@ import {
 } from '@livepeople/people';
 import { limitReached } from '@liveworkspace/subscription';
 import { answer, FORBIDDEN, gate, NOT_FOUND, refuse, type Answer, type Caller } from './caller';
-import { FILE_BYTES_MAX, recordFor, type HeldRecord, type PersonStore, type Table } from './store';
+import { FILE_BYTES_MAX, recordFor, type HeldRecord, type PersonRows, type Table } from './rows';
 
 /** `path` is what follows `/api/persons/<id>`. */
 export type Ask = { method: string; path: readonly string[]; body?: unknown };
@@ -37,7 +37,7 @@ export type AskContext = {
 
 type Fields = Record<string, unknown>;
 type Asked = {
-  store: PersonStore;
+  store: PersonRows;
   caller: Caller;
   id: string;
   rest: readonly string[];
@@ -58,7 +58,7 @@ function newRowId({ store, body, context }: Asked, table: Table): string | Answe
 }
 
 /** Null while there is room for one more. */
-function room(store: PersonStore, table: Table, most: number): Answer | null {
+function room(store: PersonRows, table: Table, most: number): Answer | null {
   if (store.count(table) >= most) return refuse(409, `too_many_${table}`, { max: most });
   return store.bytes() > FILE_BYTES_MAX ? refuse(413, 'file_full') : null;
 }
@@ -308,7 +308,7 @@ const ROUTES: Readonly<Record<string, Route>> = {
 };
 
 export function personRequest(
-  store: PersonStore,
+  store: PersonRows,
   { method, path, body }: Ask,
   caller: Caller,
   context: AskContext,

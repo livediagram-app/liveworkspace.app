@@ -36,7 +36,7 @@ import {
   PUT_AWAY_ANSWERS,
   signInRequired,
 } from '../responses';
-import type { Caller } from '../person/caller';
+import type { Caller } from '@livepeople/person-file';
 import { grantCallerOf, roomOf, withIndex, type RouteContext } from './context';
 
 const ID = /^[\w-]{1,200}$/;
