@@ -1,0 +1,45 @@
+{
+  "name": "@livepeople/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./brand-app": "./src/brand-app.ts",
+    "./seo": "./src/seo.ts",
+    "./site": "./src/site.ts",
+    "./telemetry": "./src/telemetry.ts"
+  },
+  "scripts": {
+    "lint": "oxlint",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf node_modules .turbo",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@livepeople/api-schema": "workspace:*",
+    "@liveworkspace/api-schema": "workspace:*",
+    "@liveworkspace/brand": "workspace:*",
+    "@liveworkspace/sites": "workspace:*",
+    "@liveworkspace/telemetry": "workspace:*",
+    "@liveworkspace/telemetry-client": "workspace:*",
+    "@liveworkspace/ui": "workspace:*"
+  },
+  "peerDependencies": {
+    "next": "^16.5.2",
+    "react": "^19.3.0"
+  },
+  "devDependencies": {
+    "@liveworkspace/oxlint-config": "workspace:*",
+    "@liveworkspace/style-guards": "workspace:*",
+    "@liveworkspace/vitest-config": "workspace:*",
+    "@types/react": "^19.3.4",
+    "next": "^16.5.2",
+    "oxlint": "^1.98.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

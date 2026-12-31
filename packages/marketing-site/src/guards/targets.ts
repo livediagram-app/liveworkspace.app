@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // What the marketing guards read: every product's marketing app and this package's own source, the shared
-// pages they render. One guard, one rule, for all six, so a product can never drift from another.
+// pages they render. One guard, one rule, for every one, so a product can never drift from another.
 const REPO = fileURLToPath(new URL('../../../../', import.meta.url));
 
 export const PRODUCTS = [
@@ -14,6 +14,7 @@ export const PRODUCTS = [
   'livehuddle',
   'liveknowledge',
   'livesites',
+  'livepeople',
 ] as const;
 
 type GuardTarget = {

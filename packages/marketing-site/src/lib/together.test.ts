@@ -55,8 +55,16 @@ describe('how work moves between the apps', () => {
       );
   });
 
+  // A person's records go to no other app and no model (livepeople/docs/specs/013-workspace/privacy.md), so its page
+  // has its own band for the files connected to a person, and this one never says otherwise.
+  it('gives livepeople Automations and nothing that sends a record away', () => {
+    const { handoffs, suite } = togetherFor('livepeople.app');
+    expect(handoffs).toEqual([]);
+    expect(suite.map((c) => c.key)).toEqual(['automations']);
+  });
+
   it('gives each product the handoffs it takes part in, at most five, and its suite cards', () => {
-    for (const { id } of APP_SITES) {
+    for (const { id } of APP_SITES.filter((s) => s.id !== 'livepeople.app')) {
       const { handoffs, suite } = togetherFor(id);
       expect(handoffs.length, id).toBeGreaterThanOrEqual(2);
       expect(handoffs.length, id).toBeLessThanOrEqual(PRODUCT_HANDOFF_LIMIT);

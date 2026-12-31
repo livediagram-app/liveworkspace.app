@@ -4,7 +4,6 @@ import { DurableObject } from 'cloudflare:workers';
 import {
   addDays,
   newDetails,
-  readFile,
   writeFile,
   type PersonDetails,
   type PersonFile,

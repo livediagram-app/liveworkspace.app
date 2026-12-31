@@ -39,6 +39,7 @@ export const LIVE_ROUTE_SEGMENTS: ReadonlySet<string> = new Set([
   'new',
   'explorer',
   'sign-in',
+  'get-started',
   'auth',
   'join',
   'offline',

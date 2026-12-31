@@ -37,6 +37,7 @@ the app's `brand-*` Tailwind ramp, so the accent is the app's; each app's `globa
 | livehuddle    | Gather, Kumospace                                                          | [marketing-site.md](../../livehuddle/docs/specs/019-marketing/marketing-site.md)    |
 | liveknowledge | Notion, Confluence, Slite, Guru, GitBook, Outline                          | [marketing-site.md](../../liveknowledge/docs/specs/019-marketing/marketing-site.md) |
 | livesites     | Webflow, Framer, Squarespace, Wix                                          | [marketing-site.md](../../livesites/docs/specs/019-marketing/marketing-site.md)     |
+| livepeople    | Google Sheets, Google Docs, Fellow, Lattice, 15Five                        | [marketing-site.md](../../livepeople/docs/specs/019-marketing/marketing-site.md)    |
 
 liveworkspace.app keeps none. Its old `/alternatives/<slug>` addresses redirect permanently (301) to the
 same slug on the app that answers it, and its `/alternatives` to `/compare`, a page that points at
@@ -46,7 +47,7 @@ each app's comparisons ([site.md](../../liveworkspace/docs/specs/010-site/site.m
 
 In the rules below, "us" is the app, and "document" is whatever that app calls the thing a person
 makes: a document (livediagram, livedocuments), a plan (liveplanner), a design (livedesign), a knowledgebase
-(liveknowledge) or a site (livesites).
+(liveknowledge), a site (livesites) or a person (livepeople).
 
 ## Why they exist
 
@@ -247,6 +248,25 @@ livedocuments' page.
 
 **The set**: Webflow, Framer, Squarespace and Wix. **Candidates** for later: Carrd (one-page sites), WordPress.com
 (blogs and sites) and Google Sites (team sites), each needing an honest angle first.
+
+## livepeople
+
+- **Compete on their ground**: Google Sheets as a one to one tracker, Google Docs as a running notes document, Fellow as
+  meeting notes, Lattice and 15Five as tools a company buys for one to ones and reviews. livepeople is one writer's
+  private file on each person, and the pages say so.
+- **Where livepeople is behind**, said on the pages it bears on: nothing is shared with the person beyond a summary email
+  someone chooses to send, so there is no shared agenda; no meeting recording or transcription; no company-wide review
+  cycles, engagement surveys, goals or HR records; no formulas (Sheets) and no free-form page (Docs).
+- **Never claimed**: that the person is told or can answer, shared meetings, AI that reads a file, embeds, a public link, a
+  Community post, or an importer from any of them.
+- **Our price, straight**: people, records and actions have no limit; the free plan holds two reviews a person, and Pro
+  lifts that and adds custom rating scales.
+- **Competitor facts are category and well-known capabilities only**: no prices, limits, plan names or numbers, and no
+  superlatives.
+- **Words**: the item is a **Person**, and the reader is "you", never "the manager".
+
+**The set**: Google Sheets, Google Docs, Fellow, Lattice and 15Five. **Candidates** for later: Notion (a one to one
+database) and Culture Amp, each needing an honest angle first.
 
 ## Comparing several apps at once
 

@@ -21,50 +21,41 @@ export interface Env extends AppRouterEnv {
   TELEMETRY_DASHBOARD_URL?: string;
 }
 
-type RouterConfig = Parameters<
-  typeof createAppRouter<Env, Parameters<typeof routeCommunity>[1]['site']>
->[0];
-
-/** The router with its oEmbed step given, so the dispatch tests every app shares can run against it. */
-export const createRouter = (oembed: RouterConfig['oembed']) =>
-  createAppRouter<Env, Parameters<typeof routeCommunity>[1]['site']>({
-    app: 'livepeople',
-    liveRouteSegments: LIVE_ROUTE_SEGMENTS,
-    signedInCookie: SIGNED_IN_HINT_COOKIE,
-    // Pinned to the help registry's own categories by index.test.ts.
-    helpCategorySegments: [
-      'about',
-      'account-and-data',
-      'canvas',
-      'collaboration',
-      'contact',
-      'developers',
-      'getting-started',
-      'palette',
-      'policies',
-      'privacy-and-security',
-      'search-panel',
-      'selection-modes',
-      'supported-devices',
-      'tabs',
-      'tips-and-tricks',
-      'tools',
-      'troubleshooting',
-      'user-interface',
-    ],
-    editorBinding: (env) => env.EDITOR,
-    editorOrigin: (env) => env.EDITOR_ORIGIN,
-    oembed,
-    routeCommunity,
-    // Only our own blank templates can be here, never a person (livepeople/docs/specs/013-workspace/privacy.md).
-    communitySite: {
-      app: 'livepeople.app',
-      siteUrl: siteOfApp('livepeople').url,
-      product: 'livepeople',
-      nouns: 'templates',
-    },
-    telemetryRedirect: (env) =>
-      telemetryRedirectTo(env.TELEMETRY_DASHBOARD_URL || TELEMETRY_DASHBOARD_URL, 'livepeople.app'),
-  });
-
-export default createRouter(noEmbed) satisfies ExportedHandler<Env>;
+export default createAppRouter<Env, Parameters<typeof routeCommunity>[1]['site']>({
+  app: 'livepeople',
+  liveRouteSegments: LIVE_ROUTE_SEGMENTS,
+  signedInCookie: SIGNED_IN_HINT_COOKIE,
+  // Pinned to the help registry's own categories by index.test.ts.
+  helpCategorySegments: [
+    'about',
+    'account-and-data',
+    'catchups',
+    'collaboration',
+    'contact',
+    'developers',
+    'getting-started',
+    'people',
+    'policies',
+    'privacy-and-security',
+    'reviews',
+    'search-panel',
+    'supported-devices',
+    'tools',
+    'troubleshooting',
+    'user-interface',
+  ],
+  editorBinding: (env) => env.EDITOR,
+  editorOrigin: (env) => env.EDITOR_ORIGIN,
+  // A person has no embed, so a pasted link is always refused.
+  oembed: noEmbed,
+  routeCommunity,
+  // Only our own blank templates can be here, never a person (livepeople/docs/specs/013-workspace/privacy.md).
+  communitySite: {
+    app: 'livepeople.app',
+    siteUrl: siteOfApp('livepeople').url,
+    product: 'livepeople',
+    nouns: 'templates',
+  },
+  telemetryRedirect: (env) =>
+    telemetryRedirectTo(env.TELEMETRY_DASHBOARD_URL || TELEMETRY_DASHBOARD_URL, 'livepeople.app'),
+}) satisfies ExportedHandler<Env>;

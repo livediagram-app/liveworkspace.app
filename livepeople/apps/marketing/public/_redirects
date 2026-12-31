@@ -1,0 +1,3 @@
+# livepeople has no template pages: the shared footer's Templates link goes to the Community, where its blank templates are.
+/templates /community 302
+/templates/ /community 302

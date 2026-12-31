@@ -23,3 +23,6 @@ Follow the references below only as needed; never upfront.
 - ./015-api/mcp.md - when working on the MCP tools or the CLI
 - ./016-platform/platform-registration.md - when registering livepeople with the platform
 - ./017-telemetry/telemetry.md - when counting anything
+- ./019-marketing/README.md - when working on livepeople's own site
+- ./019-marketing/build-with-ai.md - when working on livepeople's own site
+- ./019-marketing/marketing-site.md - when working on livepeople's own site
