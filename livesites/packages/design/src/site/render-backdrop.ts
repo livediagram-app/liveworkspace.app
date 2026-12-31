@@ -5,7 +5,7 @@
 // page, and the base rules hide it at Phone in the editor's frames (whose media queries read the editor's window).
 import { artSvg } from './render-art';
 import { colourCss } from './theme';
-import { isDark } from './colour';
+import { contrastRatio, isDark, mix } from './colour';
 import { BREAKPOINT_MAX_WIDTH, type ColourRef, type NodeProps, type SiteNode } from './types';
 
 /** The overlay's strength when none is set, in per cent. */
@@ -66,13 +66,19 @@ export function backdropHtml(
 
 type Decls = Record<string, string>;
 
+/** An Accent overlay's colour and the ink on it, from the root (theme.ts paletteVariables). The accent and its ink swap
+ *  on that overlay's content, and two properties of one element that name each other are both dropped, so neither side
+ *  is read from a property set below the root: not on the host either, which can itself be another overlay's content. */
+const TINT_ACCENT = 'var(--ls-tint-accent)';
+const TINT_INK = 'var(--ls-tint-ink)';
+
 /** The host's own declarations at one breakpoint: a stacking context the background sits at the back of, and the
  *  tint, fit and position its children read. */
 export function backdropDecls(p: NodeProps, out: Decls): void {
   if (!hasBackdrop(p)) return;
   out.position = 'relative';
   out.isolation = 'isolate';
-  const tint = colourCss(p.bgOverlay);
+  const tint = overlayInk(p.bgOverlay) === 'accent' ? TINT_ACCENT : colourCss(p.bgOverlay);
   if (tint) {
     out['--ls-ov'] = tint;
     out['--ls-ov-o'] = String(overlayStrength(p) / 100);
@@ -88,13 +94,13 @@ export function backdropDecls(p: NodeProps, out: Decls): void {
 export const overlayStrength = (p: Pick<NodeProps, 'bgOverlayOpacity'>): number =>
   Math.max(0, Math.min(BG_OVERLAY_MAX, Math.round(p.bgOverlayOpacity ?? BG_OVERLAY_DEFAULT)));
 
-/** How the words read on an overlay: as they are, turned over (light on a dark tint), on the accent, or white on a
- *  dark custom colour. */
-export type OverlayInk = 'as-is' | 'inverse' | 'accent' | 'white';
+/** How the words read on an overlay: as they are, turned over (light on a dark tint), on the accent, white on a dark
+ *  custom colour, or dark on a light one. */
+export type OverlayInk = 'as-is' | 'inverse' | 'accent' | 'white' | 'light';
 
 export function overlayInk(ref: ColourRef | undefined): OverlayInk {
   if (!ref) return 'as-is';
-  if ('hex' in ref) return isDark(ref.hex) ? 'white' : 'as-is';
+  if ('hex' in ref) return isDark(ref.hex) ? 'white' : 'light';
   if (ref.token === 'text' || ref.token === 'muted') return 'inverse';
   if (ref.token === 'accent') return 'accent';
   return 'as-is';
@@ -102,42 +108,92 @@ export function overlayInk(ref: ColourRef | undefined): OverlayInk {
 
 const veil = (c: string, pct: number) => `color-mix(in srgb,${c} ${pct}%,transparent)`;
 
+/** Quieter words and accent words and the rest: the palette a box's content reads on its tint. */
+type Inked = Readonly<
+  Record<'text' | 'muted' | 'border' | 'surface' | 'accent' | 'accent-ink' | 'at', string>
+>;
+
+const inked = (words: string, over: Partial<Inked>): Inked => ({
+  text: words,
+  muted: veil(words, 82),
+  border: veil(words, 30),
+  surface: veil(words, 14),
+  accent: words,
+  at: words,
+  'accent-ink': words,
+  ...over,
+});
+
+/** A custom tint's contrast with black (its lightness) from which the palette's dark words read on it 4.5:1, and from
+ *  which its muted words do too: the lightest dark text and muted text a preset draws. */
+const PALETTE_WORDS_READ = 6.3;
+const PALETTE_MUTED_READS = 14.1;
+
+const tintLight = (role: string) => `var(--ls-tint-light-${role})`;
+
+/** On a light custom colour: the palette's dark colours from the root (theme.ts), which do not swap with the visitor's
+ *  scheme as the tint does not. A mid tone, on which those fall short, takes black, which out-reads white on it. */
+function lightInk(hex: string): Inked {
+  const lightness = contrastRatio(hex, '#000000');
+  if (lightness < PALETTE_WORDS_READ)
+    return inked('#000000', { muted: '#000000', 'accent-ink': '#fff' });
+  return {
+    text: tintLight('text'),
+    muted: tintLight(lightness < PALETTE_MUTED_READS ? 'text' : 'muted'),
+    border: tintLight('border'),
+    surface: tintLight('surface'),
+    accent: tintLight('accent'),
+    at: tintLight('accent'),
+    'accent-ink': tintLight('accent-ink'),
+  };
+}
+
+/** White on a dark custom colour; its quieter words at full where the share would fall under 4.5:1 (a mid tone). */
+function whiteInk(hex: string): Inked {
+  const quiet = contrastRatio(mix(hex, '#ffffff', 0.82), hex) >= 4.5 ? {} : { muted: '#fff' };
+  return inked('#fff', { ...quiet, 'accent-ink': '#111' });
+}
+
+function inkedFor(ink: Exclude<OverlayInk, 'as-is'>, ref: ColourRef): Inked {
+  if (ink === 'light') return lightInk((ref as { hex: string }).hex);
+  if (ink === 'white') return whiteInk((ref as { hex: string }).hex);
+  // The accent and its ink swap. Quieter words are the ink at full: at any share under it they fall short of 4.5:1
+  // in a preset whose ink on its accent only just reads.
+  if (ink === 'accent') return inked(TINT_INK, { muted: TINT_INK, 'accent-ink': TINT_ACCENT });
+  // Accent words (an eyebrow, a link) are small, and a tint under full strength lets the picture's light through, so
+  // on a Text or Muted overlay the band accent, which stands out from the tint alone, melted into the mix (#008f48 on
+  // the mauve of a 65% Text overlay over a light photo): they take the words' own ink, which holds 4.5:1 wherever the
+  // words do (section-backdrop.test.ts); any share of the accent falls under it in some preset.
+  return inked('var(--ls-background)', {
+    accent: 'var(--ls-band-accent)',
+    'accent-ink': 'var(--ls-band-accent-ink)',
+  });
+}
+
 /** The palette the host's content reads on its overlay, as custom properties for its children (`>:where(:not(.ls-bg))`),
  *  with `color` unless the host sets its own Text colour. Null when the words stay as they are. */
 export function backdropInkDecls(p: NodeProps): Decls | null {
   if (!hasBackdrop(p) || !p.bgOverlay || overlayStrength(p) === 0) return null;
   const ink = overlayInk(p.bgOverlay);
   if (ink === 'as-is') return null;
-  const on =
-    ink === 'inverse' ? 'var(--ls-background)' : ink === 'accent' ? 'var(--ls-accent-ink)' : '#fff';
-  const accent =
-    ink === 'accent' ? 'var(--ls-accent-ink)' : ink === 'white' ? '#fff' : 'var(--ls-band-accent)';
-  const out: Decls = {
-    '--ls-text': on,
-    '--ls-muted': veil(on, 82),
-    '--ls-border': veil(on, 30),
-    '--ls-surface': veil(on, 14),
-    '--ls-accent': accent,
-    // Accent words (an eyebrow, a link) too: `--ls-at` is computed where it is set, so the root's copy of the
-    // theme accent would reach them unchanged and melt into the overlay. They are small, and a tint under full
-    // strength lets the picture's light through, so on a Text or Muted overlay the band accent, which stands out from
-    // the tint alone, melted into the mix (#008f48 on the mauve of a 65% Text overlay over a light photo): they take
-    // the words' own ink, which holds 4.5:1 wherever the words do (section-backdrop.test.ts); any share of the accent
-    // falls under it in some preset. On an Accent or a dark custom overlay the accent is the words' ink already.
-    '--ls-at': ink === 'inverse' ? on : accent,
-    '--ls-accent-ink':
-      ink === 'accent'
-        ? 'var(--ls-accent)'
-        : ink === 'white'
-          ? '#111'
-          : 'var(--ls-band-accent-ink)',
-  };
-  if (!p.color) out.color = 'var(--ls-text)';
+  // Accent words are set too: `--ls-at` is computed where it is set, so the root's copy of the theme accent would
+  // otherwise reach an eyebrow unchanged.
+  const out: Decls = {};
+  for (const [role, value] of Object.entries(inkedFor(ink, p.bgOverlay)))
+    out[`--ls-${role}`] = value;
+  out['--ls-atl'] = 'initial';
+  // A main button straight inside a group takes this rule itself: its label keeps the ink made for its fill. On a
+  // light custom colour a link and an icon there keep their accent too.
+  if (!p.color)
+    out.color =
+      ink === 'light'
+        ? 'var(--ls-btn-ink,var(--ls-own-ink,var(--ls-text)))'
+        : 'var(--ls-btn-ink,var(--ls-text))';
   return out;
 }
 
 /** The palette roles the ink changes, saved on the host so a box with its own ground inside reads them again. */
-const INKED = ['text', 'muted', 'border', 'surface', 'accent', 'accent-ink', 'at'] as const;
+const INKED = ['text', 'muted', 'border', 'surface', 'accent', 'accent-ink', 'at', 'atl'] as const;
 
 /** The host's saved palette (`--ls-o-*`), set beside its other declarations when a box inside has its own ground. */
 export function backdropSavedDecls(out: Decls): void {
@@ -174,6 +230,9 @@ export function backdropBaseRules(R: string, container: string): string[] {
     `${R} .ls-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;pointer-events:none}`,
     `${R} .ls-bg>:is(img,video,svg){position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:var(--ls-bg-fit,cover);object-position:var(--ls-bg-pos,50% 50%);opacity:var(--ls-bgo,1)}`,
     `${R} .ls-bg-tint{position:absolute;inset:0;background:var(--ls-ov,transparent);opacity:var(--ls-ov-o,0.5)}`,
+    `${R} .ls-btn-primary{--ls-btn-ink:var(--ls-accent-ink)}`,
+    `${R} .ls-link:not(.ls-plain){--ls-own-ink:var(--ls-at)}`,
+    `${R} .ls-icon{--ls-own-ink:var(--ls-accent)}`,
     `@container ${container} (max-width: ${BREAKPOINT_MAX_WIDTH.phone}px){${R} .ls-bg>video{display:none}}`,
     `@media (prefers-reduced-motion: reduce){${R} .ls-bg>video{display:none}}`,
   ];

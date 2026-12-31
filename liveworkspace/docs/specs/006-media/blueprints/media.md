@@ -240,40 +240,41 @@ Leaving a team: `sqlItemHeadSync` (`room/sessions/head.ts`) calls its `leaving(l
 row whose team was `left` and is not any more, and only then, so a grant that agrees costs nothing. The five apps with
 a `document` or `design` room pass `keepLeftTeamImages` (`room/storage/outbox.ts`), which gives the ids the item places
 and its kept save points name to `grantLeaving`: the ungranted ones whose owner is `team:<left>` are granted. An
-`image_owners` row naming a person other than the next owner is asked again first, since `moveTeamPictures` may have
-moved the picture since. A throw (the service unreached) leaves the row as it was, and the next grant tries again. A
+`image_owners` row naming a person other than the next owner is asked again first, since the picture may have moved. A throw (the service unreached) leaves the row as it was, and the next grant tries again. A
 liveplanner plan serves by its own grants (`card_image_grants`), which name no team, so its pictures never depended on one.
 
-### The one-off team gallery move (the daily cron, `moveTeamPictures`, media.md "Team galleries")
+### Pictures follow their file (media.md "Pictures follow their file")
 
-`src/team-move.ts`. Runs after the deleted-team sweep and before the unused-image sweep. Needs the `INDEX` and
-`ACCOUNTS` bindings, `INDEX_KEY_MEDIA` and `ACCOUNTS_KEY_MEDIA`; any unset, it logs `[media] team move skipped` and
-does nothing. Its place is one row of `team_gallery_backfill` (migration `0008_team_gallery_backfill.sql`):
-`{ id = 1, started_at, cursor, finished_at }`. `finished_at` set, the run does nothing.
+`src/picture-moves/`: `run.ts` (the runs), `settle.ts` (what happens to each picture), `place.ts` (the writes),
+`ask.ts` (the index and accounts), `held.ts` (what a document holds). Migration `0010_picture_moves.sql`:
 
-1. The first run writes `started_at` (now). Each run reads up to `TEAM_MOVE_PAGES` (10) pages of
-   `TEAM_MOVE_PAGE` (100) pictures: `owner` not `team:` nor `guest:`, `created_at < started_at`, `id > cursor`, in
-   `id` order, with their confirmed `refs` (`app`, `document`).
-2. A picture with no reference, or one a `liveplanner` reference, a Library reference or a document id the index
-   could never hold (not `[A-Za-z0-9_-]{1,128}`, which would refuse the whole call) places, stays. The others' items are asked in
-   chunks of 100: `POST https://index/api/index/internal/item-teams { items: [{ app, id }] }`, `Bearer
-INDEX_KEY_MEDIA`, 10 s.
-3. A picture whose items all answered with the one team `T` is a candidate. Its `(T, owner)` pairs are asked in
-   chunks of 100: `POST https://accounts/api/account/media/team-members { pairs: [{ team, person }] }`, `Bearer
-ACCOUNTS_KEY_MEDIA`, 10 s.
-4. Each candidate whose uploader is a member: `UPDATE images SET owner = 'team:T' WHERE id = ? AND owner = ? AND NOT
-EXISTS (the same sha256 under 'team:T')`, all of a page in one batch, then `cursor` moves to the page's last id.
-5. Any answer but `200` stops the run where it is (logged `[media] team move not answered`); the page is asked
-   again tomorrow. A page shorter than `TEAM_MOVE_PAGE` sets `finished_at`. A run that moved any logs `[media] team
-move` once, with counts, never ids.
+| Store                     | Columns                                                                                                                                                               |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `moved_refs`              | `document`, `image_id` (PK): what the document's content names; `held_id`: the picture it holds                                                                       |
+| `picture_moves` (one row) | `after_at`, `after_id`: the last move settled; `lease_until`, `kicks`: the one run at a time; `walk_started_at`, `walk_cursor`, `walk_finished_at`: the one-time walk |
+| `images.arrived_at`       | When it came to this gallery with a file; null for an upload                                                                                                          |
+| `images.left_at`          | When it was let go: its `owner` is then `left:<gallery>`, so no gallery, total or dedupe sees it. Reads answer the gallery itself as its owner                        |
 
-The index's side (`liveworkspace/apps/index/src/item-teams.ts`): `POST` only (else `404`), the bearer compared with
-`INDEX_KEY_MEDIA` (else `401`), `items` an array of at most `ITEM_TEAMS_MAX` (100) `{ app, id }` (else `400`);
-answers `{ items: [{ app, id, team }] }` for the items it holds, trashed ones too, `team` null for a person's.
+1. `POST /app/moves` (`X-Media-App: index`, `Bearer INDEX_KEY_MEDIA`) adds to `kicks` and takes the lease (60 s, renewed
+   a page) or answers `{ more: false }` when a run holds it. The run frees the lease only if `kicks` is what it last
+   read, else reads again. `more` when it stopped at `COPIES_PER_RUN` (100) copies: the index calls again, at most 20 times.
+2. A page is up to 100 moves. liveplanner's are dropped. Their references give the pictures; those pictures' every
+   reference gives the documents to ask the index about, in chunks of 100.
+3. `settle.ts` decides per picture and gallery (the table in media.md); accounts is asked once a page, and only when a
+   picture is a third person's. No answer from either stops the run with its place kept.
+4. `place.ts`: pictures that move go in one D1 batch, each `UPDATE` guarded by its owner, no reference outside the
+   documents settled and the bytes not being there already. One the guard refused, and every other, goes one at a time:
+   the gallery's own copy (or one it let go, brought back), else R2 `put` then `INSERT OR IGNORE`; then one batch points
+   the documents at it (`moved_refs`, `refs`); then the old one is let go, guarded by having no reference.
+5. The daily run: the same pages, the walk (up to 10 pages of 100 pictures in `id` order), then `left` pictures: one a
+   reference names goes back to its gallery, one let go 30 days ago goes for good, row then bytes.
 
-Accounts' side (`media-door.ts`, `handleMediaTeamMembers`): as `teams-deleted`; `pairs` at most
-`MAX_TEAM_MEMBER_PAIRS` (100) `{ team, person }`; answers `{ members: [{ team, person }] }`, the pairs with a
-`team_member` row `status = 'joined'` in a team not deleted.
+The index's side (`liveworkspace/apps/index/src/picture-moves.ts`): `POST /internal/item-moves` and `tellPictures`, called
+after an item's move, a folder's, a file placed beside its host and a deleted team's work going back. A `moved` event
+carries `fromOwnerId` whenever the owner changed. `item-teams.ts` answers each item's team and owner.
+
+In the apps, `createImageGrants` asks whose a picture is with the item's id, and asks again before refusing one it
+remembers as someone else's, since it may have moved.
 
 ### Previews (`/api/previews`, browsers)
 

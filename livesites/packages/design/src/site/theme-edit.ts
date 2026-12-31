@@ -2,6 +2,7 @@
 // stale dark pair, Dark Mode for Visitors, a lock, and a preset laid over the locked roles. Pure, one commit each; the
 // editor's Theme Studio and agents' change_site share them (docs/specs/024-agents/site-for-agents.md).
 import { fixPalette } from './contrast';
+import { withReadableDark } from './theme';
 import { bodyFontId } from './fonts';
 import type {
   DarkMode,
@@ -92,5 +93,5 @@ export function applyPreset(current: SiteTheme, preset: ThemePreset): SiteTheme 
   // Dark Mode for Visitors is the site's choice, kept whatever look it wears.
   if (current.darkMode) out.darkMode = current.darkMode;
   else delete out.darkMode;
-  return out;
+  return withReadableDark(out);
 }

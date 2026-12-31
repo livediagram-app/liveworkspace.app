@@ -6,7 +6,9 @@ import { createImageGetVerb } from '@liveworkspace/agent-verbs/verbs/image-get';
 import { AGENT_PRODUCT } from '../agent-product';
 import { resolveDesign } from '../addressing';
 
-export const { imageLs, imageAdd, imageRm } = createImageVerbs(AGENT_PRODUCT);
+export const { imageLs, imageAdd, imageRm } = createImageVerbs(AGENT_PRODUCT, (ctx, input) =>
+  resolveDesign(ctx.api, input, ctx.host, ctx.log),
+);
 
 export const imageGet = createImageGetVerb({
   cli: AGENT_PRODUCT.cli,

@@ -94,6 +94,7 @@ describe('list_images', () => {
           height: 800,
           size: 2048,
           uploadedAt: '1970-01-01T00:00:00.002Z',
+          gallery: 'My Work',
         },
       ],
       more: 0,
@@ -135,6 +136,7 @@ describe('contactSheetTab', () => {
       height: 10,
       size: 1,
       uploadedAt: '',
+      gallery: 'My Work',
     }));
     const tab = contactSheetTab(many);
     const pictures = tab.elements.filter((e) => e.type === 'image');
@@ -167,6 +169,7 @@ describe('contactSheetTab', () => {
       height,
       size: 1,
       uploadedAt: '',
+      gallery: 'My Work',
     });
     const tab = contactSheetTab([
       shot('r0', 2880, 1800),
@@ -188,6 +191,7 @@ describe('contactSheetTab', () => {
       height: 10,
       size,
       uploadedAt: '',
+      gallery: 'My Work',
     });
     const tab = contactSheetTab([
       file('huge', 2 * mb + 1),

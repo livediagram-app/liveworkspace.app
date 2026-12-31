@@ -9,7 +9,7 @@ import {
   LIST_ITEMS_NAMES_MAX,
   LIST_ITEMS_QUERY_MAX,
 } from '../plan/list-items-limits';
-import { uploadImageOutput, uploadImageShape } from '@liveworkspace/agent-verbs/mcp/image-schema';
+import { uploadImageFields, uploadImageOutput } from '@liveworkspace/agent-verbs/mcp/image-schema';
 import {
   CALCULATIONS,
   CALCULATION_LABELS,
@@ -260,7 +260,7 @@ const itemChange = z.discriminatedUnion('op', [
 // upload_image (docs/specs/015-api/mcp-server.md §4.5b): the gallery upload's input and answer, for a plan.
 export const uploadPlanImageShape = {
   projectId: projectId.describe('The plan whose cards the picture is for (from find_projects).'),
-  ...uploadImageShape,
+  ...uploadImageFields,
   putUrl: z
     .boolean()
     .optional()

@@ -1,3 +1,5 @@
+import { excalidrawTextFromPaste } from '@/lib/excalidraw-paste';
+import { holdsCopiedElements } from '@/lib/clipboard-payload';
 import { useOpenTableCell } from '@liveworkspace/workbench/hooks/canvas/useOpenTableCell';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -21,12 +23,12 @@ import {
 } from '@liveworkspace/workbench/components/canvas/TableAxisControls';
 import { TableCellView, type TableCellCtx } from '@/components/canvas/TableCellView';
 import { TableCellMenu } from '@/components/canvas/TableCellMenu';
-import { useTableStructure } from '@/components/canvas/useTableStructure';
+import { useTableStructure } from '@liveworkspace/workbench/components/canvas/useTableStructure';
 import { useTableEditing } from '@liveworkspace/workbench/components/canvas/useTableEditing';
-import { useTableCellInput } from '@/components/canvas/useTableCellInput';
+import { useTableCellInput } from '@liveworkspace/workbench/components/canvas/useTableCellInput';
 import { useTableAxisResize } from '@liveworkspace/workbench/components/canvas/useTableAxisResize';
 import { useTableAnimation } from '@/components/canvas/useTableAnimation';
-import { useTableCellSelection } from '@/components/canvas/useTableCellSelection';
+import { useTableCellSelection } from '@liveworkspace/workbench/components/canvas/useTableCellSelection';
 import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { useCanvasZoom } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
@@ -41,6 +43,10 @@ export function gridTrackTemplate(count: number, sizes?: (number | null)[]): str
     return s != null ? `${s}px` : 'minmax(0, 1fr)';
   }).join(' ');
 }
+
+// Copied elements, or an Excalidraw scene, are the canvas's.
+const isCanvasPaste = (text: string, data: DataTransfer | null) =>
+  holdsCopiedElements(text) || excalidrawTextFromPaste(data) !== null;
 
 // Renders a TableElement as an editable grid filling the element box.
 // Double-click a cell to edit; per-column / per-row insert + delete live
@@ -311,6 +317,7 @@ export function TableView({
     onCommitTable,
     initialTextRef,
     typeToEditRef,
+    isCanvasPaste,
   });
 
   const toggle = (axis: 'col' | 'row', index: number, e: React.MouseEvent) => {

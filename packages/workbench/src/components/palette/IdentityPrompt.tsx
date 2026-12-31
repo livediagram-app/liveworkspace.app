@@ -5,7 +5,7 @@ import { Button, useEscape } from '@liveworkspace/ui';
 import { HeaderCloseWell } from '@liveworkspace/ui';
 import { DialogFooter } from '../dialogs/DialogFooter';
 import { useModalGuard } from '../../hooks/ui/useModalGuard';
-import type { Participant } from '../../lib/identity';
+import { randomName, type Participant } from '../../lib/identity';
 import { CanvasModalCard } from './CanvasModalCard';
 import { IdentityNameRow } from './IdentityNameRow';
 import { SparkleIcon } from './template-picker-icons';
@@ -71,6 +71,7 @@ export function IdentityPrompt({
       </div>
       <div className="flex-1 overflow-y-auto px-6 pb-8 pt-5">
         <IdentityNameRow
+          randomName={randomName}
           participant={participant}
           name={name}
           effectiveName={effectiveName}

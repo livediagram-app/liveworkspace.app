@@ -126,6 +126,7 @@ export function BreadcrumbBar({
   layout = 'help',
   jsonLdOrigin,
   skipForAgents = false,
+  end,
 }: {
   items: BreadcrumbItem[];
   rootLabel: string;
@@ -136,6 +137,8 @@ export function BreadcrumbBar({
   jsonLdOrigin?: string;
   /** Leave the bar out of the page's Markdown for agents (`data-agent-skip`). */
   skipForAgents?: boolean;
+  /** What sits at the bar's far end, no taller than the trail's line needs (the blog's search on a guide). */
+  end?: ReactNode;
 }) {
   const { top, column } = BAR_LAYOUT[layout];
   return (
@@ -143,7 +146,9 @@ export function BreadcrumbBar({
       {...(skipForAgents ? { 'data-agent-skip': '' } : {})}
       className={`sticky ${top} z-40 border-b border-slate-200 bg-slate-50/85 backdrop-blur dark:border-slate-800 dark:bg-slate-900/85`}
     >
-      <div className={`mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 ${column}`}>
+      <div
+        className={`mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-2.5 ${column}`}
+      >
         <nav
           aria-label="Breadcrumb"
           className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-slate-500 dark:text-slate-400"
@@ -155,6 +160,7 @@ export function BreadcrumbBar({
             {...(linkComponent ? { linkComponent } : {})}
           />
         </nav>
+        {end}
       </div>
       {jsonLdOrigin !== undefined && items.length > 0 ? (
         <JsonLd

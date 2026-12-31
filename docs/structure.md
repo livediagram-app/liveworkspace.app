@@ -12,7 +12,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ api-client               a product's api as its MCP and CLI call it (fetch, timeouts, ApiError)
 │  ├─ ask                      Ask AI in every app but liveknowledge (liveworkspace/docs/specs/020-ask/ask.md): the passages, the request and the answer's reader (shared with liveknowledge's Ask), the `/api/ask` route, built-in AI's daily count and its AI credits with Pro on, the tool in the footer's Tools
 │  ├─ attribution              where sign-ups come from (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"): the first-touch cookie, its boot script for the marketing sites, editors and the site, and the closed list of sign-up channels
-│  ├─ api-kit                  the api Workers' plumbing and the protocol helpers their MCPs and CLIs share: responses and CORS, a write body's byte cap, rate-limit keys, link unfurls, refusal logs, the realtime room's element-op gate, a Durable Object alarm's one-second floor, the server renders' image embedder (`embedImages`), the answer to a request that threw (a storage outage 503, else a 500) for every Worker that owns storage, bearer and loopback reads, base64, the API-token shape, OAuth device codes and PKCE, and D1's compound-SELECT limit (`unionAll`, and the test databases' guard)
+│  ├─ api-kit                  the api Workers' plumbing and the protocol helpers their MCPs and CLIs share: responses and CORS, a write body's byte cap, rate-limit keys, link unfurls, refusal logs, the realtime room's element-op gate, a Durable Object alarm's one-second floor, the server renders' image embedder (`embedImages`), preview fonts and picture limits, the answer to a request that threw (a storage outage 503, else a 500) for every Worker that owns storage, bearer and loopback reads, base64, the API-token shape, OAuth device codes and PKCE, and D1's compound-SELECT limit (`unionAll`, and the test databases' guard)
 │  ├─ api-core                 what every product's api Worker does with its own item, over `api-kit` and `index-app`: factories a product binds once with its nouns, store and gates, and the test suites each api runs over its own routes, store and room (`testing/*-suite`)
 │  ├─ api-schema               the wire shapes every product's api, MCP and CLI agree on: access levels, presence, API tokens, build ids, what a product whose item is a document shares (its page path, its Trash's noun), and livedocuments' and liveknowledge's article caret, calls to action, Jump back in's use window and their lint codes (`pages-lint`)
 │  ├─ article                  an article's writing, for livedocuments and liveknowledge: blocks and runs, footnotes (and the editors' ProseMirror footnotes, `article-footnote-editor`), tables, headers and footers, the table of contents, and Markdown read (paste) and written (agents, the Markdown export), the readability check, a paragraph hold's wire shape, and the safe HTML an article publishes as (`article-html`: liveknowledge's Publish to the Web and livesites's posts)
@@ -38,6 +38,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ diagram-lint             the numbers, line formats and ring test livediagram's and livedocuments' diagram lint judge by, and the fixes livedocuments' and liveknowledge's findings end with (`pages-fixes`); and, whole, the lint of the shared document elements (`document`)
 │  ├─ design-model             the model livedesign and livesites share: the element union (generic over the product's item link), its factories, components, layers, validation, stored-data repairs, realtime ops, wireframe devices, page backgrounds and SVG export; each product's design package re-exports it with its pages and its own fields
 │  ├─ document-editor          the editor code livedocuments and liveknowledge share over that model: canvas components, hooks, palette sections, Word import and export, and the writing editor's helpers; each editor imports a module by its path, and binds nothing but its telemetry
+│  ├─ editor-suites            the tests the editors ran word for word over their own modules, each one suite an editor calls with those modules (`describeThemes({ … })`); a package apart from `workbench`, so no stylesheet or telemetry scan reads a test
 │  ├─ document-model           the model livedocuments and liveknowledge share: the element union, its factories, themes, layers, validation, stored-data repairs, realtime ops and SVG export; each product's document package re-exports it with its pages and its own fields
 │  ├─ document-views           the agent views of a document that read no element union (budgets, elision, fields), for livediagram and livedocuments; the views' names and JSON forms (`tab-views`); and, whole, the views of the shared document elements (`document`)
 │  ├─ drive                    the Drive mirror's contract: cadence, formats, the plan, wire shapes, backoff, and the in-memory Google (Drive v3 and OAuth) its tests and the mirror's run against (`fake-google`)
@@ -48,7 +49,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ model-core               what every product's model shares and needs nothing of its element union (the Reaction Pad's five bursts and a tab's Details stats among it); each re-exports it
 │  ├─ licences                 the /licences generator, its contract and the one pool of licence texts; each product binds its tables
 │  ├─ marketing-site           the marketing pages every product shares (hero, Build with AI, FAQ, licences)
-│  ├─ mcp-kit                  the app MCPs' shared parts and liveworkspace's one MCP's app: the Streamable-HTTP transport and CORS, the OAuth 2.1 server with the device grant, request and tool scopes, preview fonts, tool results and fixable errors; each product hands in its server and OAuth config; and the MCP benchmark's client, report and shared diagram tasks
+│  ├─ mcp-kit                  the app MCPs' shared parts and liveworkspace's one MCP's app: the Streamable-HTTP transport and CORS, the OAuth 2.1 server with the device grant, request and tool scopes, tool results and fixable errors; each product hands in its server and OAuth config; and the MCP benchmark's client, report and shared diagram tasks
 │  ├─ media                    the media contract: apps, upload limits, wire shapes, a client, the Library
 │  ├─ migration                the move from the historical livediagram.app: the payload contract and the splitter
 │  ├─ next-config              the Next.js settings every Next app spreads (liveworkspaceNextConfig), and the dev entry every app's dev script runs (scripts/next-dev.mjs, which refuses a busy port)
@@ -723,7 +724,22 @@ Each step is its own PR, and both products build and pass their tests after ever
      `components/canvas/image-placeholder-tone.ts`), `useSplitView`, `useAddCustomColour`, and a page's animated
      background (`PageMotionLayer`, its export frame and `styles/motion-page.css`). Still per editor: the arrow drag
      handlers and format painter, which lean on each product's own model functions, and `canvas-motion.css`.
-   - Fifteenth slice, what livesites kept from its fork of livedesign. Livesites binds the workbench's copies of what it
+   - Fifteenth slice, the tests every editor repeated over its own modules, and more of what they test.
+     `@liveworkspace/editor-suites` (`packages/editor-suites`) holds one suite per test file, as `api-core`'s
+     `testing/` does for the api Workers: a product's test file keeps its mocks and its own cases, and calls the suite
+     with its modules, so every case still runs in every editor against that editor's code. The suites cover the
+     themes, the room connector, the tab-by-tab load, the editor page's pure parts, the element style setters, the
+     presence rows, autosave, the canvas pinch and wheel, the image element and the text box that hugs its words. A
+     suite says `item` where a product says its own noun, which it is handed (`noun: 'document'`).
+     To `@liveworkspace/workbench`, with their tests once: the video and embed face, the progress bar and ring, the
+     concept face (livedesign hands in its own stage bar, whose buttons carry tooltips), the table's cell selection, keys
+     and editor over `EditableTable`, the drop zone of a dragged tab, the label's Text animation
+     (`createTextAnimation`, bound to the brand and the animation classes) and its words, the theme card's swatch
+     (`createThemeSwatch`), the Accent Edge row, the name row, the animation set's tiles and double-tap to zoom. What
+     each still differs in is a prop: the canvas's own paste (livediagram takes Excalidraw's too), the colour row, the
+     name list, the miniatures. Still per editor: the arrow drag handlers, the changeset feed,
+     `TableView` and `TableCellView`, and `canvas-motion.css`.
+   - Sixteenth slice, what livesites kept from its fork of livedesign. Livesites binds the workbench's copies of what it
      still carried whole (the embed page's plumbing, uploads, export fonts, offline ids, the editor's dialogs, the
      gallery picture) and no longer has the side by side split, which a one-tab site never shows: `EditorFrame` keeps
      the frame round the canvas. One copy each in `@liveworkspace/workbench` of what both editors kept, bound by
@@ -733,6 +749,18 @@ Each step is its own PR, and both products build and pass their tests after ever
      raises on a photo page), the zoom menu, the landscape bars, the sign-in and name prompts, a token's paired
      workbenches, `lib/identity`, `lib/export-ink-bounds`, `lib/thumbnail-cache` and `lib/own-element-writes`. The
      other editors still keep near-copies of most of these: binding them is a later slice.
+   - Seventeenth slice, more of the tests every editor repeated, and three pieces of what they test. New suites in
+     `@liveworkspace/editor-suites`: the open and its recovery, the search results, the Offline store and its
+     conversions, the changeset feed, the workbench's messages, the flush as a page unloads, the save over a newer copy,
+     and the api client whole (`api-core-suite`, `api-client-suite` with its tab and image parts, `api-tabs-suite`).
+     To `@liveworkspace/workbench`, with their tests once and a short suite over each binding: the colour picker
+     (`createColourPicker`, handed the theme's colours and livedocuments' brand group), the search panel
+     (`createSearchPanel`, handed the product's results, icons, words and telemetry; liveplanner's cards and boards
+     and liveknowledge's leading group are its slots) and pan, marquee and held Space (`createCanvasPanAndMarquee`,
+     handed what a sweep takes of the product's elements). `@liveworkspace/ask` gains the editor panel's question
+     (`search/editor-panel-ask`), which the panel takes as a prop since `ask` reads the workbench. Still per editor: the
+     Settings catalogue and dialog, `SplitViewFrame`, `ImagePicker`, `useEditorViewport`, `useRoomResync`, the
+     changeset feed's and the Offline store's own code, and the near-copies the sixteenth slice names.
 5. **`api-core`** out of the two `apps/api` Workers.
    - First slices, the plumbing every product's api, MCP and CLI had in its own copy, each one copy
      now with the product's own names handed in:
@@ -838,7 +866,30 @@ Each step is its own PR, and both products build and pass their tests after ever
      whether comments carry an agent's marks (not livehuddle's), and where threads sit (a Sheet's cells too in
      liveplanner). The comments module is held at full coverage in api-core's own test, and each product tests its
      bindings. Left, largest first: `index-adapters`, the email templates, `item-views-route`, `comment-routes`, the
-     changeset request, submit, revert and after modules, `room-op`, then the item room's and the item routes' tests.
+     changeset request, submit, write, revert and after modules, `room-op`, then the tests of the room's routes, its
+     grants, its Participants and the team notices.
+
+   - Eleventh slice, the item room's own tests. `room-kit` holds the fakes a room is driven through and a product's
+     ways into it (`roomKit`: how it makes a room, its argument order for a session, whether a hello names one), and
+     the suites run over it: `room-fanout-suite`, `room-roles-suite`, `room-order-suite`, `room-scope-suite`,
+     `room-agents-suite` and, where a room has a facilitator, `room-facilitator-suite`. `room-client-suite` covers the
+     Worker's calls into the room. Bound, not unified: which presence kinds a Viewer's session may send, what the
+     ledger keeps (answers, comments or notes), who may free a selection, whether a Viewer's selection holds, and
+     whether a workbench opens the item.
+     The item's own store is tested the same way: `item-store-kit` runs the real Worker over one room and one SQLite
+     database per item (`itemStoreKit`, `roomNamespace`), under `item-store-suite`, `item-speed-suite`,
+     `item-internal-suite` and `tab-sharing-suite`. Bound: who may link a tab between two items (the owner of both, or
+     whoever edits both), what the item keeps beside its tabs, and how many calls a push takes.
+     An item's Community post is tested through `community-kit` (the index stood in for the service's half) and
+     `community-suite`. Bound: the category and body a product posts, whether publishing reads the first tab, whether a
+     link's answer is the item whole, and the product's own drawing and component routes.
+     The editor's whole-tab save is tested through `tab-save-kit` and `tab-save-suite`. Bound: what the schema gate
+     refuses, what a token is told to do instead, who holds a tab-scoped link, and whether the item places images,
+     keeps a component library, merges pages or keeps a connected tab's file name.
+     The item's rules run through `automation-world` (one real room on node:sqlite, driven as the Worker drives it),
+     under `automation-runs-suite` and `automation-events-suite`; each product's `test-automation-world.ts` binds its
+     room to it. Bound: what else a session needs to join, the templates and version steps a rule has, how an agent
+     writes, and the moments only one product has. liveplanner's own world and engine tests stay its own.
 
 6. **Avatar mode out of livediagram's editor**, so a second product (livehuddle) can walk the same characters.
    `@liveworkspace/avatar` (`packages/avatar` then) held the parts of Avatar mode that read no element union: the sprite

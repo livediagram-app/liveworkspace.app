@@ -1286,9 +1286,9 @@ assignerName?, teamId, doneById?, due?, card?, createdAt, updatedAt}]}`. `due` i
   is cut to length rather than refused. `participantIds` are the people who wrote in the thread themselves;
   `agentIds` the people whose agent (an API token: the MCP, the CLI, a script) wrote in it while they never did. Both
   reach the thread, but only a comment of one's own is "you commented": a question an agent asked with my token
-  still waits on me. `mentionedBy` says who mentioned each person: `{[mentionedId]: {id, name, color?}}`, keyed by
+  still waits on me. `mentionedBy` says who mentioned each person: `{[mentionedId]: {id, name, color?, agent?}}`, keyed by
   the ids in `mentionedIds`, naming the author of the latest comment that mentioned them (a comment mentioning its
-  own author names no one), so a reply in the thread, theirs or anyone's, never changes who mentioned them.
+  own author names no one) and, when an AI wrote that comment, its assistant (`agent`), so a reply in the thread, theirs or anyone's, never changes who mentioned them.
   `latestAgent` names the assistant when the latest comment is an AI's, and `aiState` is `quiet` for a thread only
   AIs wrote in with nothing asked (listed in nobody's Inbox) or `ask` while an AI's comment asking for a response
   is newer than every person's ([inbox-reading.md "AI comments"](inbox-reading.md#ai-comments)).
@@ -1657,7 +1657,7 @@ copy for a year, so the sweep never cuts it short.
   leaves no event: it is gone, and so is its History. A joined teammate taking a team item offline sends the team's
   copy to the team Trash (`trashed`) instead, since from the team's side it is a deletion.
 - From each collab push, in the batch that replaces the tab's rows, the index compares the tab with what it
-  held: a thread with more comments is `commented` (`text`, `count`, `reply`, `on`), one turned resolved
+  held: a thread with more comments is `commented` (`text`, `count`, `reply`, `on`, and `agent` when an AI wrote it), one turned resolved
   `comment_resolved`, an action or open card with a new assignee `action_assigned` (`action`, `assigneeId`,
   `assigneeName`), one turned done `action_done`. Each id is made from what it says, so a push sent again records
   nothing new, and nothing dated before the item was made (a copy's threads) is news. At most `COLLAB_EVENTS_MAX`
@@ -1713,7 +1713,7 @@ link; and open access requests on items I manage ([request-access.md](request-ac
 cards on its boards alone). Each row carries `app`, `itemId`, `itemTitle`, `itemTeamId`, `tabId`
 and `tabName`, so opening it goes to that app; a thread says why it is there (`mentionsYou`, `youCommented`,
 `onYourItem`), who wrote last (`latestAuthorId`, null when the app did not say) and, when I am mentioned, who mentioned
-me (`mentionedBy`: `{id, name, color?}`, null when the app did not say). One read is three indexed queries in one batch: about 18 ms with 2,000 of my items among 22,000,
+me (`mentionedBy`: `{id, name, color?, agent?}`, null when the app did not say). One read is three indexed queries in one batch: about 18 ms with 2,000 of my items among 22,000,
 each with a form, a thread and an action (measured when a fourth, the old Timeline count, rode along).
 
 On the Explorer page, above the list, **Organisations** shows what waits on the person from accounts' organisations:

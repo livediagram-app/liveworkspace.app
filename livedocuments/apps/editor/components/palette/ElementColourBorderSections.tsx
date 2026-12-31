@@ -41,7 +41,7 @@ import {
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import { ColourRow } from '@/components/palette/context-menu-rows';
 import { BorderControls } from '@liveworkspace/document-editor/components/palette/BorderControls';
-import { AccentEdgeRow } from '@/components/palette/AccentEdgeRow';
+import { AccentEdgeRow } from '@liveworkspace/workbench/components/palette/AccentEdgeRow';
 import { ShadowSection } from '@liveworkspace/workbench/components/palette/ShadowSection';
 import {
   FinishSection,
@@ -248,6 +248,7 @@ export function ElementColourBorderSections({
               onPreviewStyleEnd={props.onPreviewStyleEnd}
             />
             <AccentEdgeRow
+              ColourRow={ColourRow}
               target={target}
               ops={props.elementStyle}
               borderColour={shownColour(

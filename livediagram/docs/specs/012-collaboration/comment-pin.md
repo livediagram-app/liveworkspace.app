@@ -58,7 +58,8 @@ and right-click opens the ordinary element menu.
   author's initial (in their identity colour) and name, with the relative
   time. Your own comments sit on the right in an accent-tinted bubble;
   everyone else's sit on the left in a neutral one. Consecutive comments by
-  the same author group under one name. A comment that arrives while the card
+  the same author group under one name. An AI's comment is the assistant's, on the left under its name,
+  whoever's token it used, and never joins that person's group. A comment that arrives while the card
   is on screen settles in (the Q&A board's enter motion), and the thread keeps
   the newest in view. Your own comments carry a small delete on hover.
 - **Empty**: a speech-bubble glyph in a soft accent disc, **Start the

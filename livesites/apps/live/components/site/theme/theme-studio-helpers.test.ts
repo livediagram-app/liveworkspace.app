@@ -129,6 +129,7 @@ describe('Dark Mode for Visitors', () => {
     const other = THEME_PRESETS.find((p) => p.id !== 'warm-craft')!;
     expect(applyPreset(on, other).darkMode).toBe('always');
     expect(editColour(on, 'accent', '#112233').dark).toBeUndefined();
-    expect(applyPreset({ ...on, locks: ['accent'] }, warm).dark).toBeUndefined();
+    // Locked colours make another palette: never the preset's own pair, one whose accent words read.
+    expect(applyPreset({ ...on, locks: ['accent'] }, warm).dark).not.toEqual(warm.theme.dark);
   });
 });

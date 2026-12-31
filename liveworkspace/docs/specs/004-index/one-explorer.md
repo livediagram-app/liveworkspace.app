@@ -1422,7 +1422,12 @@ Seven more widgets join the set (owner, 2026-12-13), each off by default and off
 
 - **Waiting on Me**: open comments that mention the reader or an assistant's question to them, open actions on them
   (not a card's), suggested edits on their pages and access requests, the newest first. Each opens its place as its
-  Inbox row does, a card's comment on the card.
+  Inbox row does, a card's comment on the card. A row says what it is on, who and when: "WI-12 Fix login · Priya · 5
+  min ago", the card where it is about one, else the file ([Who and what a row says](#who-and-what-a-row-says)). Its
+  icon says why it waits: **@** for a mention, the Inbox's Needs your response icon for an assistant's question, the
+  action icon for an open action, so the line leaves those words out ("mentioned you", "asks", "Action for you"). The
+  row's accessible name and tooltip still say them: "WI-12 Fix login · Priya mentioned you · 5 min ago". A suggested
+  edit's line stays whole ("Claude suggests an edit").
 - **Due Soon**: the reader's open cards due in the next seven days or already past, the soonest first.
 - **Calls**: the live calls on the work the Dashboard's read holds, the busiest first, then the reader's call invites.
 - **Pinned**: the reader's own pins in the space, in their order (`GET /space-dash` `pins`).
@@ -1430,6 +1435,23 @@ Seven more widgets join the set (owner, 2026-12-13), each off by default and off
 - **Automations**: what the space's rules' Notify steps told the reader, the newest first (a notice now carries its
   item's `itemTeamId`).
 - **Most Used**: what the reader opened most in the space over 14 days (`GET /space-dash` `used`, at most 6).
+
+##### Who and what a row says
+
+Two rules, each written once, for every list of comments (Comments Here, Waiting on Me, the arrival notices, the
+browser extension's popup, an app's Collaborate panel, a card's feed; Work Tracker 2144):
+
+- **Who wrote it.** The assistant when an AI wrote it ("Claude Code"), never the person whose token it used; **You**
+  for the reader's own; else the person's name; else **Someone**. A comment that mentions the reader names whoever
+  mentioned them, whatever was written after it, and an assistant that mentioned them is named as the assistant.
+- **What it is on.** The card's number and name ("WI-12 Fix login"), else the file's name. Comments Here, whose rows
+  are all on the open file, names the card alone.
+
+The row's second line gives way in that order when it is too long: what it is on is cut first, down to its card's
+number and about ten letters of its name, then who, each with an ellipsis, and **the time is always whole**, down to a
+360 px phone. A screen reader hears the full line, and a pointer held on a cut or shortened one, or keyboard focus on
+its row, shows it. Every widget row that opens a place draws this line (`PlaceRow`), so Form Responses,
+Automations and Calls keep their time too.
 
 The editors' panel is the set's third place ([The editors' panel: Home's dashboard](#the-editors-panel-homes-dashboard)):
 it draws Home's own dashboard, from Home's layout, under the cards about the open item, which are in no layout.
@@ -2239,7 +2261,7 @@ Libraries and Trash, and Offline are the full Explorer's, one link away in the p
   and actions on it from the Explorer's one Inbox read, the newest first, each opening the exact place it is on, as its
   Inbox row does: a card's comment opens the card on that thread, whichever column and tab the card is in; only where
   the app has an Inbox. A row about a card names it, "WI-12 Fix login", before who wrote and when, and a long card name
-  is cut with an ellipsis, never who and when; Work Tracker 2123) and **Here Now** (its live call, who is in it and
+  is cut first, the time never; Work Tracker 2123, [Who and what a row says](#who-and-what-a-row-says)) and **Here Now** (its live call, who is in it and
   Join, from `GET /items/:id/calls`; and who else edited it
   in the past hour, from the every-space Dashboard read). They make no sense on Home, so they are never in its layout,
   never moved or removed, and have no widget menu. With nothing to show each is one quiet line ("No open comments

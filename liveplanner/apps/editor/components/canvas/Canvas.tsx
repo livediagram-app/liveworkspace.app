@@ -1,3 +1,4 @@
+import { tabFitView } from '@/lib/tab-fit-view';
 import { canvasIsBusy } from '@liveworkspace/workbench/lib/tab-style-ease';
 import type { View } from '@liveworkspace/workbench/lib/viewport-store';
 import { CanvasMenu } from '@liveworkspace/workbench/components/canvas/canvas-menu-context';
@@ -7,7 +8,7 @@ import {
   useViewportOf,
   useViewportStore,
 } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
-import { useDoubleTapZoom } from '@/hooks/canvas/useDoubleTapZoom';
+import { useDoubleTapZoom } from '@liveworkspace/workbench/hooks/canvas/useDoubleTapZoom';
 import { useSmallElementDoubleTap } from '@liveworkspace/workbench/hooks/canvas/useSmallElementDoubleTap';
 import { useMemo, useRef } from 'react';
 import { useFocusCanvasOnMount } from '@liveworkspace/workbench/hooks/canvas/useFocusCanvasOnMount';
@@ -217,7 +218,12 @@ function CanvasView(props: CanvasProps) {
   // Bare-surface press routing (capture intercepts, background context
   // menu, pan-vs-marquee) lives in useCanvasSurfaceGestures; the JSX
   // below mounts its handlers verbatim.
-  const doubleTap = useDoubleTapZoom(mainRef, viewportStore, { id: props.activeTabId, elements });
+  const doubleTap = useDoubleTapZoom(
+    mainRef,
+    viewportStore,
+    { id: props.activeTabId, elements },
+    tabFitView,
+  );
   const smallElementTap = useSmallElementDoubleTap(doubleTap.onElement);
   const stickyPeel = useStickyPeelVars();
   const surface = useCanvasSurfaceGestures({

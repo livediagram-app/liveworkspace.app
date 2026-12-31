@@ -81,23 +81,33 @@ to read results, investigate and fix"). The rules live in the type system, not i
 - **From a Photo** asks for a picture (from the device or the site's own), draws it small and proposes a palette
   from its colours (`paletteFromPixels`), locked roles kept, passing the contrast check; applying it is one undo
   step.
-- **The contrast check** under the swatches: "All Text Passes Contrast" with a tick when every pair passes; else a
-  line per failing pair with its ratio and **Fix**, which moves the unlocked colour in lightness to the nearest pass
-  (`fixContrast`). **Fix All** fixes them in one step.
+- **The contrast check** under the swatches reads every section as it is drawn ([The site model](site-model.md)
+  "Contrast check"): "All Text Passes Contrast" with a tick when everything reads; else the worst three findings, each
+  naming the section and its words (or the palette's pair, with where it shows under it), its ratio, what it needs, how
+  many more are like it, and **Fix**. More than three are counted on one line under them ("And 4 more colour pairs hard
+  to read."), and **Fix All** fixes every one in one step. A fix moves an unlocked palette colour, or gives the words a
+  colour of their own where that would spoil something else. One nothing fixes says so and what to do ("No fix found.
+  Unlock a colour, or change what is behind it."), its Fix not offered. A finding in the dark palette ends "in the
+  Dark". While a colour is dragged the findings follow it; which of them can be fixed is worked out once it rests.
+- **A palette livesites makes** (a preset, Shuffle, From a Photo) has an accent that also reads as small words, 4.5 to 1
+  on the page and its surfaces, in the light and in the dark (`readablePalette`, `withReadableDark`), since most
+  layouts set an eyebrow in it.
 
 ## Dark Mode for Visitors
 
 - Under the palette: **Dark Mode for Visitors**, three choices: **Off** (the default), **Follow System** (the
   published site turns dark when the visitor's device is set to dark) and **Always** (it is dark for everyone).
 - The dark palette is the theme's own **dark pair** where it has one (Warm Craft, Clean SaaS, Botanical and Coastal
-  carry one), else it is **derived** from the light palette ([The site model](site-model.md) "The Theme"); either
-  way every pair passes the contrast check, and the panel shows the dark palette's six swatches with the same
-  "All Text Passes Contrast" line. A theme already dark needs no dark pair: the panel says so.
+  carry one, as does every other light preset whose derived accent would be too faint for small words), else it is **derived** from the light palette ([The site model](site-model.md) "The Theme"); either
+  way the palette's own pairs pass, and the panel shows the dark palette's six swatches with "All Text Passes Contrast in
+  the Dark", or the worst words that are hard to read in it, a count of the rest and **Fix in Colours**. A derived
+  palette's accent can be too faint for an eyebrow on a site saved before 2026-12-31: the check says so and its fix
+  gives the theme a dark pair of its own. A theme already dark needs no dark pair: the panel says so.
 - **A band in the text colour stays a dark band** (a Statement hero, a Big footer, an Inset Card, any box painted in
   the text colour; Thomas, 2026-12-29, the template review): where the dark palette is drawn on a light theme, its
   text and background colours swap to the dark palette's surface and text inside it (`bandDarkCss`, the band's
   `ls-band` class), so it reads as a dark band with light words, never a near-white slab on a dark page; its accent
-  is the dark palette's where that shows on the surface (3:1), else the dark text. The Bar header keeps its own rule
+  is the dark palette's where that shows on the surface (3:1, or 4.5:1 for small words), else the dark text. The Bar header keeps its own rule
   (the surface, with the text colour). A theme whose own palette is dark draws such bands as they are, so no
   template whose palette is dark uses them (site-templates.md "Quality bar").
 - Applying a preset keeps the choice and takes the preset's dark pair; Shuffle keeps the choice too, and a palette

@@ -10,7 +10,7 @@ Derived from [Accent edge](../accent-edge.md). Defaults in [DEFAULTS.md](DEFAULT
 | `../packages/design-model/src/svg-render-boxed.ts`                  | Appends `svgAccentEdge` after the box, before the face and label    |
 | `../packages/workbench/src/components/canvas/AccentEdgeOverlay.tsx` | The canvas bar, clipped by the wrapper's own radius                 |
 | `apps/live/components/canvas/boxed-element-face-parts.tsx`          | Mounts the overlay (one line)                                       |
-| `apps/live/components/palette/AccentEdgeRow.tsx`                    | The Border category's Accent Edge row + colour well                 |
+| `../packages/workbench/src/components/palette/AccentEdgeRow.tsx`    | The Border category's Accent Edge row + colour well                 |
 | `apps/live/lib/format-painter.ts`, `format-config.ts`               | Copied with Border                                                  |
 | `apps/live/lib/element-telemetry.ts` / telemetry schema             | `Element·Changed·AccentEdge`                                        |
 
@@ -111,7 +111,7 @@ path of its own).
 | Thickness clamp and rects per edge       | same                                                                     |
 | Export draws a clipped bar in the colour | same (`svgAccentEdge`), `svg-render.test.ts`                             |
 | Canvas overlay draws per edge / nothing  | `../packages/workbench/src/components/canvas/AccentEdgeOverlay.test.tsx` |
-| Row writes, hides on unsupported         | `apps/live/components/palette/AccentEdgeRow.test.tsx`                    |
+| Row writes, hides on unsupported         | `../packages/workbench/src/components/palette/AccentEdgeRow.test.tsx`    |
 | Format painter maps both to Border       | `apps/live/lib/format-config.test.ts` (exhaustive table)                 |
 
 ## Constants and configuration

@@ -102,6 +102,9 @@ export function parseColumn(value: unknown): CardColumn | null {
   };
 }
 
+// The longest assistant name a thread's row keeps (@liveworkspace/model-core COMMENT_AGENT_MAX).
+const AGENT_NAME_MAX = 80;
+
 /** Who mentioned each person, for the ids in `mentionedIds` alone (so it is bounded as they are): a malformed entry,
  *  or one for an id not mentioned, is dropped, never the push refused. Undefined when none is left. */
 function parseMentionedBy(
@@ -118,16 +121,19 @@ function parseMentionedBy(
     const name = clip(m.name, LABEL_MAX);
     const color = m.color === undefined ? '' : clip(m.color, COLOR_MAX);
     if (name === null || color === null || !nullableId(m.id ?? null)) continue;
+    const agent = m.agent === undefined ? null : clip(m.agent, AGENT_NAME_MAX);
     out.push([
       id,
-      { id: (m.id as string | null | undefined) ?? null, name, ...(color ? { color } : {}) },
+      {
+        id: (m.id as string | null | undefined) ?? null,
+        name,
+        ...(color ? { color } : {}),
+        ...(agent ? { agent } : {}),
+      },
     ]);
   }
   return out.length > 0 ? Object.fromEntries(out) : undefined;
 }
-
-// The longest assistant name a thread's row keeps (@liveworkspace/model-core COMMENT_AGENT_MAX).
-const AGENT_NAME_MAX = 80;
 
 export function parseThread(value: unknown): CollabThreadInput | null {
   const t = value as Record<string, unknown> | null;

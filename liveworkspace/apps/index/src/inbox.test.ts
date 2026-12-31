@@ -159,6 +159,18 @@ describe('Inbox threads', () => {
           ...thread({ elementId: 'long', participantIds: ['user_a'], mentionedIds: ['user_b'] }),
           mentionedBy: { user_b: { name: 'N'.repeat(300) } },
         },
+        {
+          ...thread({ elementId: 'agent', participantIds: ['user_a'], mentionedIds: ['user_b'] }),
+          mentionedBy: { user_b: { name: 'Ada', agent: 'A'.repeat(300) } },
+        },
+        {
+          ...thread({
+            elementId: 'odd-agent',
+            participantIds: ['user_a'],
+            mentionedIds: ['user_b'],
+          }),
+          mentionedBy: { user_b: { name: 'Ada', agent: 7 } },
+        },
       ],
       actions: [],
     });
@@ -171,6 +183,9 @@ describe('Inbox threads', () => {
     expect(rows.clipped!.mentionedBy).toBeNull();
     expect(rows.nulls!.mentionedBy).toBeNull();
     expect(rows.long!.mentionedBy).toEqual({ id: null, name: 'N'.repeat(200) });
+    // The assistant that wrote the mention, cut; a malformed one is dropped alone.
+    expect(rows.agent!.mentionedBy).toEqual({ id: null, name: 'Ada', agent: 'A'.repeat(80) });
+    expect(rows['odd-agent']!.mentionedBy).toEqual({ id: null, name: 'Ada' });
   });
 
   // An agent's comment with my token reaches me, but is not mine: a question it asked waits on me (agentIds).

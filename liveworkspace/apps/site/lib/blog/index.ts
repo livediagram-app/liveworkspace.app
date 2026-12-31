@@ -45,6 +45,7 @@ import { websiteWireframe } from './articles/website-wireframe';
 import { plainText } from './inline';
 import type { BlogArticle, BlogTopic, BlogTopicId } from './types';
 
+export { longDate } from './dates';
 export type { BlogArticle, BlogTopic, BlogTopicId } from './types';
 
 // The blog (liveworkspace/docs/specs/010-site/site.md "The Blog"): its guides, topics and filters, and the
@@ -197,25 +198,4 @@ export function articleWords(article: BlogArticle): string {
 export function readMinutes(article: BlogArticle): number {
   const words = articleWords(article).split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 220));
-}
-
-const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-
-/** `2026-12-29` as "29 December 2026", the same in every time zone and locale (no Date, no Intl). */
-export function longDate(iso: string): string {
-  const [year, month, day] = iso.split('-').map(Number) as [number, number, number];
-  return `${day} ${MONTHS[month - 1]} ${year}`;
 }

@@ -7,7 +7,10 @@
 import type { CSSProperties } from 'react';
 import type { AnimationSetId, PathElement } from '@livediagram/document';
 import { PathSvg } from '@/components/canvas/path/PathSvg';
-import { planTextAnimation, renderUnits } from '@/components/canvas/animated-words';
+import {
+  planTextAnimation,
+  renderUnits,
+} from '@liveworkspace/workbench/components/canvas/animated-words';
 import { ANIMATION_CLASS_PREFIX } from '@/lib/animation-classes';
 import { BRAND_RAMP } from '@livediagram/ui';
 

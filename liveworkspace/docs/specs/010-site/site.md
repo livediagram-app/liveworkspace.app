@@ -843,7 +843,7 @@ built once here and shown only here: an app's `/explorer/…` redirects here
   folder name, every app's or only the app's as the filter is set), their folders and teams, the Explorer's help
   articles in the app's help centre and, signed in, the sections of their account's settings. Items are asked for
   once the typing pauses (200 ms), the request before cancelled; folders are read once per opening. Each group shows
-  at most 8. Picking an item opens it in its app, a folder or team opens it here, help opens in a new tab. Under
+  at most 8. After them comes **Blog**, matching guides ([Searching the Blog](#searching-the-blog)). Picking an item opens it in its app, a folder or team opens it here, help and the blog open in a new tab. Under
   them, **More**: **All Results for “<words>”** (the Search results page, every match, its filter chips beside it)
   and, on a list that takes a filter (My Work, a folder, a team, Recent, Shared With Me, Offline, Search results),
   **Filter This List by “<words>”**, which narrows the list on screen as the header's field used to; filter tokens
@@ -1130,14 +1130,15 @@ pages of this site, with no Worker, route or domain of its own.
 
 **Addresses.** Every one a static page of the export:
 
-| Address               | What it is                                                                                 |
-| --------------------- | ------------------------------------------------------------------------------------------ |
-| `/blog`               | The front page: every guide                                                                |
-| `/blog/<slug>`        | A guide, its slug short and in the words people search for (`/blog/sprint-retrospective`)  |
-| `/blog/app/<app>`     | An app's filter (`/blog/app/livediagram`): every app has one, so each chip leads somewhere |
-| `/blog/topic/<topic>` | A topic's filter (`/blog/topic/meetings`), where a guide's breadcrumb leads                |
-| `/blog/rss.xml`       | The feed                                                                                   |
-| `/blog/og/<card>.png` | Each page's share card (`blog`, `app-<app>`, `topic-<topic>`, `guide-<slug>`)              |
+| Address                   | What it is                                                                                 |
+| ------------------------- | ------------------------------------------------------------------------------------------ |
+| `/blog`                   | The front page: every guide                                                                |
+| `/blog/<slug>`            | A guide, its slug short and in the words people search for (`/blog/sprint-retrospective`)  |
+| `/blog/app/<app>`         | An app's filter (`/blog/app/livediagram`): every app has one, so each chip leads somewhere |
+| `/blog/topic/<topic>`     | A topic's filter (`/blog/topic/meetings`), where a guide's breadcrumb leads                |
+| `/blog/rss.xml`           | The feed                                                                                   |
+| `/blog/search-index.json` | What both searches read ([Searching the Blog](#searching-the-blog))                        |
+| `/blog/og/<card>.png`     | Each page's share card (`blog`, `app-<app>`, `topic-<topic>`, `guide-<slug>`)              |
 
 **A guide's fields** (`lib/blog/types.ts`), written in code, one file a guide under `lib/blog/articles/`, never fetched:
 its slug and title (Title Case), the search it is written for (`searchTerm`), its description (the search result's
@@ -1196,11 +1197,12 @@ a `role="img"` with words saying what it shows. Only the lead picture (a guide's
 at once; every other is `loading="lazy"`, with its width and height set so nothing moves when it arrives.
 
 **Static and readable.** Every blog page is static HTML from the build, the whole guide in it, so it reads with
-JavaScript off; the only script a blog page adds is On This Page's marker. Each answers Markdown to an agent like the
+JavaScript off; the only scripts a blog page adds are On This Page's marker and the search box, whose results and index
+load with the first search. Each answers Markdown to an agent like the
 site's other static pages ([Markdown for agents](markdown-for-agents.md)), without the breadcrumb, On This Page and the
 side card (`data-agent-skip`).
 
-**Search.** Each page has its own title (`<page> · liveworkspace`), description, canonical address and share card
+**In search engines.** Each page has its own title (`<page> · liveworkspace`), description, canonical address and share card
 (the platform's card with the page's own kicker, headline and line, `lib/blog/card.ts`), and links the feed in its
 head. A guide is an Open Graph `article` with its published and modified times and its topic as its section, and
 carries schema.org **BlogPosting** (headline, description, its card as image, both dates, the organisation as author
@@ -1221,6 +1223,45 @@ and in the All Apps help centre's footer.
 **Keeping it true.** Each guide names its owner and review day. The content loop checks a guide whose review day has
 passed against the apps on main and its help articles, and moves the day on. The page is public, outside any item, so
 Editor, Participant and Viewer do not apply.
+
+#### Searching the Blog
+
+Every blog page has a search box over every guide, whichever filter the page is (Work Tracker 2124).
+
+- **Where it sits.** On the front page, an app's filter and a topic's, in the hero under the line beside the heading (on a
+  phone, under the line and over the chips). On a guide it is a small field at the end of the breadcrumb band from `lg`,
+  and below that a field of its own over the guide's apps, which scrolls away with them. It is the shared field
+  (`SearchInput`, `@liveworkspace/ui`), left out of the page's Markdown.
+- **Typing.** From two characters the results take the place of the lead guide and Latest Guides: "Guides for “<words>”",
+  how many, then two to a row (one on a phone), each a guide's card without its picture (its apps, title, summary, date
+  and read time), the matched words marked. A guide found by its words alone names them under its summary ("In the
+  guide: burndown"). On a guide's page the first five drop under the field, over the page, with **See All <n> Guides**,
+  which opens the front page on the same search, as Enter does.
+- **The address.** On the list pages the words are kept in `?q=` as they change, so a search can be shared and survives a
+  reload. Starting one adds a single step to the history: Back from a guide returns to the results, and Back from the
+  results to the page before them. A guide's own address never changes.
+- **Emptying it.** Escape or the clear button empties the box and brings the page back; focus stays in the box.
+- **The other states.** While the index loads: "Searching…". No match: "No guides match “<words>”.", with **Clear Search**
+  and **See All Guides** (`/blog`). When the index can't be read: "Search didn’t load.", or "You’re offline." when that is why,
+  with **Try Again**, over the page's own guides, which stay; coming back online tries again by itself, also
+  when the connection returns while the index is still loading and that load then fails. A polite live
+  region says each of them, and how many guides were found.
+- **What it finds.** A guide's title, summary, search term, topic, apps and every word in it. The ranking is the help
+  centre's own (`rankArticles`, `@liveworkspace/help-registry/search`; [help-centre.md](../017-help/help-centre.md#search)):
+  title, then summary, then term, topic and apps, then the guide's words, which match from the start of a word.
+- **The index** (`/blog/search-index.json`, `lib/blog/search-index.ts`) is written by the build from the same list the pages,
+  the feed and the sitemap are built from (`BLOG_ARTICLES`), so a guide is in both searches from the deploy that
+  publishes it and one not on that list is in neither. A guide's words are held once each, sorted, so the file stays
+  small; `lib/blog/search-index.test.ts` caps it. Nothing is downloaded until someone types a search or opens a `?q=` address.
+- **In the apps.** The editors' Search panels and the Explorer's list matching guides in a **Blog** group, last of what
+  they find: under the person's own work, Settings and Help. It shows three, then **All <n> Blog Articles** (the front page
+  on the same search). Each has an open book and ends in the word Blog, and opens in a new tab as a help article does.
+  The hook is `useBlogSearch` (`@liveworkspace/explorer/blog-search`). It reads the index from liveworkspace.app, staging's
+  from a staging app (`workspaceOriginFor`), so the file is served with `Access-Control-Allow-Origin: *`
+  (`public/_headers`); it is public and holds nothing about anyone. A page on this machine whose build names no local site (a production build
+  run for tests) asks for nothing and has no Blog group, so no test or local run calls the live site (`blogOriginFor`,
+  `@liveworkspace/help-registry/blog`). When it can't be read the group is left out and the rest of
+  the panel works. The browser extension's search finds only the person's work, with no help articles, so no guides.
 
 ### Your account (`/account/…`)
 

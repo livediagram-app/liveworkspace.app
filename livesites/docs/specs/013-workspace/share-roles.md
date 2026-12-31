@@ -43,6 +43,7 @@ A Participant changes the site's **content**, never its **shape**.
 | Delete anything it added itself                                                                                    | Delete anything someone else added                                                                                                                |
 | Change anything about what it added (size, style, text, a screen link), so long as it stays something it could add | Reorder layers; group; lock; make, place, override, detach or edit a component ([Components](../009-elements/components.md))                      |
 | Undo and redo its own changes (the room puts back any part it may not make)                                        | Undo or redo anyone else's                                                                                                                        |
+| Read where the site is live and its history ([Publishing](../040-publishing/publishing.md))                        | Publish, Roll Back, or change the address, the domain or the site's pictures                                                                      |
 | Nothing about tabs or pages                                                                                        | Add, rename, reorder or delete tabs or pages; change a tab's theme, canvas or finish; change a page's size, background or layout; rename the site |
 
 - **"It added"** means the server recorded the Participant as the element's adder (`addedBy`) when the element was

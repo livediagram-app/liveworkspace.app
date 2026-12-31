@@ -37,6 +37,12 @@ const sheet = {
 describe('cell threads in the Comments panel', () => {
   // The Sheet's own stored thread is not listed: comment threads on canvas elements are retired
   // (docs/specs/026-plan/plan-mode.md "No comment thread on any canvas element").
+  it('says the assistant when an AI wrote a cell’s latest comment', () => {
+    const ai = { ...c('a', 3), ai: true as const, agent: 'Claude Code' };
+    const el = { ...sheet, cellComments: { 'row1:colb': { comments: [ai], resolved: false } } };
+    expect(commentRowsFromElements([el as BoxedElement])[0]!.latestAgent).toBe('Claude Code');
+  });
+
   it('lists each cell thread as its own row, and not the Sheet’s own', () => {
     const rows = commentRowsFromElements([sheet]);
     expect(rows.map((r) => [r.cell ?? null, r.resolved])).toEqual([

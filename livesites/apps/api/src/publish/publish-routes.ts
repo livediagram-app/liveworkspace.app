@@ -3,7 +3,6 @@
 // grant's: a Participant reads the panel, an Editor publishes and rolls back, and only the owner (a grant without a
 // share code: the owner, or a team member through the team) changes the address, unpublishes or adds a domain.
 
-import { readCappedBody } from '@liveworkspace/api-kit/request-body';
 import { personScope, subscriptionClientOf, teamScope } from '@liveworkspace/subscription';
 import {
   DOMAIN_REFUSAL_TEXT,
@@ -37,7 +36,8 @@ import {
   type CustomHostname,
   type SaasConfig,
 } from './cloudflare-saas';
-import { DOMAIN_CHECK_FLOOR_MS, PICTURE_MAX_BYTES } from './constants';
+import { mediaPictures } from './pictures';
+import { DOMAIN_CHECK_FLOOR_MS } from './constants';
 import { appBaseUrl } from '../email/client';
 import { readerFor } from '../connected/reader-env';
 import {
@@ -58,6 +58,7 @@ import {
 } from './publish-service';
 import { unreachablePlans } from './site-contact';
 import { siteRegistry } from './site-registry';
+import { statusFor } from './status-for';
 
 /** Publishes under way, by design: one at a time per site. */
 const running = new Set<string>();
@@ -147,16 +148,7 @@ function contextOf(
     now: Date.now,
     fetch: (input, init) => fetch(input, init),
     pictures: {
-      media: async (id) => {
-        if (!media) return null;
-        const got = await media.bytes(id);
-        if (!got?.body) return null;
-        const bytes = await readCappedBody(
-          got.body as ReadableStream<Uint8Array>,
-          PICTURE_MAX_BYTES,
-        );
-        return bytes ? { owner: got.owner, bytes } : null;
-      },
+      media: mediaPictures(media, siteId),
       owners,
       placed,
     },
@@ -212,14 +204,22 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
     manage: access.manage,
     signedIn: access.signedIn,
   };
-  const status = () =>
-    publishStatus(pc, { can, customDomainsAvailable: saasOf(env) !== null, siteName: meta.name });
+  const status = async () =>
+    statusFor(
+      await publishStatus(pc, {
+        can,
+        customDomainsAvailable: saasOf(env) !== null,
+        siteName: meta.name,
+      }),
+      access,
+    );
 
-  // Every change needs an account: a guest is asked to sign in.
+  // Every change needs an account: a guest is asked to sign in, unless signing in would not let them either.
   const needs = (level: 'edit' | 'manage'): Response | null => {
+    if (!access.edit) return FORBIDDEN();
     if (!access.signedIn)
       return refuse(403, { error: 'sign_in_required', message: 'Sign in to publish.' });
-    if (level === 'edit' ? !access.edit : !access.manage) return FORBIDDEN();
+    if (level === 'manage' && !access.manage) return FORBIDDEN();
     return null;
   };
 
@@ -467,7 +467,8 @@ async function domainDoor(rest: string, method: string, d: DomainDeps): Promise<
   }
 
   if (rest === 'domain/check' && method === 'POST') {
-    if (!d.access.participate) return FORBIDDEN();
+    // It writes what it finds, so it is an Editor's.
+    if (!d.access.edit) return FORBIDDEN();
     const reg = await registry.site(siteId);
     if (!reg?.domain?.cfId)
       return refuse(404, { error: 'not_found', message: 'This site has no custom domain.' });

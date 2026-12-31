@@ -117,3 +117,23 @@ export function fixPalette(
   }
   return out;
 }
+
+/** A palette made for a site (Shuffle, From a Photo, a dark pair), fixed, with an accent that also reads as small
+ *  words (an eyebrow, a link: 4.5:1) on the page and its surfaces, since most layouts set an eyebrow in it. The accent
+ *  stays as it is where it is locked, or where no lightness of it reads with every other pair kept. */
+export function readablePalette(
+  palette: ThemePalette,
+  locks: readonly PaletteRole[] = [],
+): ThemePalette {
+  const fixed = fixPalette(palette, locks);
+  if (locks.includes('accent')) return fixed;
+  // On one of the two first: it then reads on the other too, both being light or both dark.
+  let accent: string | null = fixed.accent;
+  for (const ground of ['background', 'surface', 'background'] as const)
+    accent = accent && nearestPassing(accent, fixed[ground], 4.5);
+  if (!accent || accent === fixed.accent) return fixed;
+  if (contrastRatio(accent, fixed.background) < 4.5 || contrastRatio(accent, fixed.surface) < 4.5)
+    return fixed;
+  const out = fixPalette({ ...fixed, accent }, [...locks, 'accent']);
+  return palettePasses(out) ? out : fixed;
+}

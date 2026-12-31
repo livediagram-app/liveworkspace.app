@@ -56,7 +56,7 @@ the site editor's own commands (`lib/editor-commands-site.ts`), each the action 
   its row in the Pages sidebar does); **Show Desktop**, **Show Tablet** and **Show Phone** for the breakpoints not
   shown (the toolbar's switch, keys 1, 2 and 3); **Collapse Pages** or **Expand Pages** (not on a phone);
   **Preview Dark** / **Preview Light** while the theme's Dark Mode for Visitors is not Always (not on a phone, as
-  the toolbar).
+  the toolbar). A Participant also gets **Site Status…**, which opens the Publish panel to read, wherever its button shows.
 - **Editors:** with a page's section selected (not the header or footer), **Move Section Up**, **Move Section
   Down**, **Duplicate Section** and **Delete Section**; **Add Section** (the category bar's flyout of the selected
   section's kind, else Hero's, opened as from the keyboard); **Add Page**; **Style** (the bottom-right
