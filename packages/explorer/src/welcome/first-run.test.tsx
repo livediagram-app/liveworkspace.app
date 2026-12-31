@@ -172,8 +172,11 @@ describe('Home’s first run', () => {
     expect(await screen.findByRole('heading', { name: 'Recent' })).toBeTruthy();
     // Most Used and Recent, the hero's count and the first-run question: one request.
     await waitFor(() => expect(index.count('listItems')).toBe(1));
+    // The greeting stands until that request answers.
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1 }).textContent).not.toMatch(/Welcome/),
+    );
     expect(screen.queryByRole('heading', { name: 'Start Blank' })).toBeNull();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).not.toMatch(/Welcome/);
   });
 
   it('hands on Start a Meeting from the large field’s New in no app', async () => {
