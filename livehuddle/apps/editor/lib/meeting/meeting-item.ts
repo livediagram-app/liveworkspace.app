@@ -16,12 +16,14 @@ export type MeetingItem = {
 let item: MeetingItem | null = null;
 const listeners = createListeners();
 
-/** The call's item, or null: a Space that is no call, or an item no live embed shows (a Space is never one, nor,
- *  until live embeds reach it, a site). */
+/** The call's item, or null: a Space that is no call, or an item no live embed shows (a Space is never one,
+ *  nor a person, whose file is private, nor, until live embeds reach it, a site). */
 export function meetingItemOf(call: Pick<SpaceCall, 'item'> | null): MeetingItem | null {
-  if (!call || call.item.app === 'livehuddle' || call.item.app === 'livesites') return null;
+  if (!call) return null;
+  const { app, id } = call.item;
+  if (app === 'livehuddle' || app === 'livesites' || app === 'livepeople') return null;
   return {
-    live: { app: call.item.app, itemId: call.item.id },
+    live: { app, itemId: id },
     title: call.item.title.trim() || 'Untitled',
     call: { item: call.item },
   };

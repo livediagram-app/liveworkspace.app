@@ -194,6 +194,7 @@ describe('the call item store', () => {
     expect(meetingItemOf(null)).toBeNull();
     expect(meetingItemOf({ item: { ...CALL.item, app: 'livehuddle' } })).toBeNull();
     expect(meetingItemOf({ item: { ...CALL.item, app: 'livesites' } })).toBeNull();
+    expect(meetingItemOf({ item: { ...CALL.item, app: 'livepeople' } })).toBeNull();
     expect(meetingItemOf({ item: { ...CALL.item, title: '  ' } })?.title).toBe('Untitled');
     const same = meetingItemOf(CALL);
     const before = meetingItem();

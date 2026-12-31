@@ -317,9 +317,7 @@ export function createRun<Io extends CliIo, Tab, Prepared = null>(
       const reporting = reported.current;
       if (reporting && verbId)
         await reportApiFailure(err, verbId, reporting.sink, reporting.config);
-      const said = binding.refusal?.(err);
-      const kit = failureOf(err, host, product);
-      const failure = said ? { ...kit, message: said, hint: undefined } : kit;
+      const failure = failureOf(err, host, product, binding.refusal);
       log(`exit ${failure.exit} ${failure.code}`);
       io.stderr(formatError(failure, json, binding.words));
       return failure.exit;
