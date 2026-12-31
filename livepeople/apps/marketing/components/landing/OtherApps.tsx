@@ -1,7 +1,7 @@
 import { EYEBROW } from '@liveworkspace/marketing-site/lib/eyebrow';
 import { CONNECTED, ConnectedFile } from '../scene/dashboard';
-import { PAPER } from '../scene/kit';
-import { Portrait } from '../scene/Portrait';
+import { PAPER } from '@livepeople/ui/scene/kit';
+import { Portrait } from '@livepeople/ui/scene/Portrait';
 
 /** Files from the other apps, joined to a person. The app reads each with the viewer's own access. */
 export function OtherApps() {

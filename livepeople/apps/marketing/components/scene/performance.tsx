@@ -1,5 +1,5 @@
-import { AppWindow, BLUE, INK, Pill, Scene, SOFT } from './kit';
-import { PerformanceCard } from './timeline';
+import { AppWindow, BLUE, INK, Pill, Scene, SOFT } from '@livepeople/ui/scene/kit';
+import { PerformanceCard } from '@livepeople/ui/scene/timeline';
 
 export function PerformanceScene() {
   return (

@@ -1,7 +1,7 @@
 import { lucideCircleCheck, lucideSparkles } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@/site';
-import { GOLD_FILL, INK, LINE, Panel, Scene, SOFT, Theme } from './kit';
-import { CatchupCard } from './timeline';
+import { GOLD_FILL, INK, LINE, Panel, Scene, SOFT, Theme } from '@livepeople/ui/scene/kit';
+import { CatchupCard } from '@livepeople/ui/scene/timeline';
 
 const DoneIcon = lucideGlyph(lucideCircleCheck, 14);
 const SparklesIcon = lucideGlyph(lucideSparkles, 12);

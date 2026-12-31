@@ -13,8 +13,8 @@ import {
   Scene,
   SOFT,
   Theme,
-} from './kit';
-import { Face, MOOD_NAME, MOODS, MOOD_TINT, type Mood } from './mood';
+} from '@livepeople/ui/scene/kit';
+import { Face, MOOD_NAME, MOODS, MOOD_TINT, type Mood } from '@livepeople/ui/scene/mood';
 
 const ShareIcon = lucideGlyph(lucideShare2, 11);
 

@@ -8,7 +8,8 @@ import {
   lucideThumbsUp,
   lucideChartLine,
 } from '@liveworkspace/icons/lucide';
-import { BrandMark, lucideGlyph } from '@/site';
+import { lucideGlyph } from '@liveworkspace/ui';
+import { BrandMark } from '../Brand';
 import { Portrait } from './Portrait';
 
 // The pieces every scene is laid out from, at the app's own sizes and colours. All of it is decoration: each scene

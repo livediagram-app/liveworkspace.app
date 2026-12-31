@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { CARD, INK, LINE, PAPER, SOFT } from '../scene/kit';
+import { CARD, INK, LINE, PAPER, SOFT } from '@livepeople/ui/scene/kit';
 
 /** The panel at the top of a feature card. Skipped by the browser while it is off screen. */
 export function ArtFrame({ children, top = false }: { children: ReactNode; top?: boolean }) {

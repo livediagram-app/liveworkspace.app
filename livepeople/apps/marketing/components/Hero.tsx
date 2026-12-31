@@ -1,7 +1,7 @@
 import { ctaHref } from '@livepeople/api-schema';
 import { RAIL_CLEAR_PADDING } from '@/site';
-import { MoodLine } from './scene/mood-line';
-import { HeroTimeline } from './scene/timeline';
+import { MoodLine } from '@livepeople/ui/scene/mood-line';
+import { HeroTimeline } from '@livepeople/ui/scene/timeline';
 
 // The landing page's hero (livepeople/docs/specs/019-marketing/marketing-site.md "Look"): gold, a year of catchups
 // running edge to edge across it, and a person's Timeline rising from its foot.

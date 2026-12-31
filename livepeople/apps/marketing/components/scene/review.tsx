@@ -1,4 +1,14 @@
-import { GOLD_FILL, INK, Label, LINE, Panel, Pill, Scene, SOFT, Verdict } from './kit';
+import {
+  GOLD_FILL,
+  INK,
+  Label,
+  LINE,
+  Panel,
+  Pill,
+  Scene,
+  SOFT,
+  Verdict,
+} from '@livepeople/ui/scene/kit';
 
 const SCALE = ['Well Below', 'Below', 'On Track', 'Strong', 'Outstanding'] as const;
 

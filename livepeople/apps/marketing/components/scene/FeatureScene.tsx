@@ -6,7 +6,7 @@ import { DashboardScene } from './dashboard';
 import { PerformanceScene } from './performance';
 import { ReviewScene } from './review';
 import { SharingScene } from './sharing';
-import { TimelineScene } from './timeline';
+import { TimelineScene } from '@livepeople/ui/scene/timeline';
 import { YearScene } from './year';
 
 const SCENES = {

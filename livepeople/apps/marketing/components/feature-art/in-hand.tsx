@@ -10,7 +10,7 @@ import {
 import { lucideGlyph } from '@/site';
 import { AddedBy } from '../scene/assistants';
 import { RuleStep } from '../scene/automations';
-import { GOLD, INK, LINE, SOFT, Tick } from '../scene/kit';
+import { GOLD, INK, LINE, SOFT, Tick } from '@livepeople/ui/scene/kit';
 import { ShareWarning } from '../scene/sharing';
 import { ArtFrame, Slip, Small, Strong } from './frame';
 

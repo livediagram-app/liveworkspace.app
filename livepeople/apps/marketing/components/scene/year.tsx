@@ -1,7 +1,7 @@
-import { BANNER } from './banner';
-import { AppWindow, CARD, INK, Scene, SOFT } from './kit';
-import { MOOD_Y, MoodLine } from './mood-line';
-import { MOOD_NAME, MOODS } from './mood';
+import { BANNER } from '@livepeople/ui/scene/banner';
+import { AppWindow, CARD, INK, Scene, SOFT } from '@livepeople/ui/scene/kit';
+import { MOOD_Y, MoodLine } from '@livepeople/ui/scene/mood-line';
+import { MOOD_NAME, MOODS } from '@livepeople/ui/scene/mood';
 
 const MONTHS = ['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov'];
 

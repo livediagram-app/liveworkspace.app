@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MOOD_Y, moodPath, YEAR_POINTS } from './mood-line';
-import { MOODS } from './mood';
+import { MOOD_Y, moodPath, YEAR_POINTS } from '@livepeople/ui/scene/mood-line';
+import { MOODS } from '@livepeople/ui/scene/mood';
 
 describe('the mood line', () => {
   it('puts a better mood higher', () => {

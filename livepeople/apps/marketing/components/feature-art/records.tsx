@@ -19,10 +19,10 @@ import {
   SOFT,
   Tick,
   Verdict,
-} from '../scene/kit';
-import { Face } from '../scene/mood';
+} from '@livepeople/ui/scene/kit';
+import { Face } from '@livepeople/ui/scene/mood';
 import { MoodPicker } from '../scene/catchup';
-import { Portrait } from '../scene/Portrait';
+import { Portrait } from '@livepeople/ui/scene/Portrait';
 import { ArtFrame, Slip, Small, Strong } from './frame';
 
 const BellIcon = lucideGlyph(lucideBell, 16);

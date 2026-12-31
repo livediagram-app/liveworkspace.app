@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { BrandMark } from '@liveworkspace/brand';
-import { Banner } from './banner';
-import { Action, AppWindow, CARD, GOLD, INK, LINE, Scene, SOFT } from './kit';
-import { Face, type Mood } from './mood';
+import { Banner } from '@livepeople/ui/scene/banner';
+import { Action, AppWindow, CARD, GOLD, INK, LINE, Scene, SOFT } from '@livepeople/ui/scene/kit';
+import { Face, type Mood } from '@livepeople/ui/scene/mood';
 
 export const CONNECTED = [
   { app: 'livediagram', name: 'Career Map Workshop' },

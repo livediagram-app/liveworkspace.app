@@ -9,6 +9,7 @@
 @import './privacy-art.css';
 
 /* The shared packages these pages draw from: Tailwind skips node_modules, so each is named. */
+@source '../../../packages/ui/src/scene';
 @source '../../../../packages/ui/src';
 @source '../../../../packages/feedback/src';
 @source not '../../../../packages/feedback/src/**/*.test.tsx';

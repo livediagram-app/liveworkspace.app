@@ -1,8 +1,8 @@
-import { GOLD_FILL, INK, LINE, SOFT, Theme, Verdict } from '../scene/kit';
-import { BANNER } from '../scene/banner';
+import { GOLD_FILL, INK, LINE, SOFT, Theme, Verdict } from '@livepeople/ui/scene/kit';
+import { BANNER } from '@livepeople/ui/scene/banner';
 import { ConnectedFile, CONNECTED, LastSix } from '../scene/dashboard';
-import { MoodLine } from '../scene/mood-line';
-import { Portrait } from '../scene/Portrait';
+import { MoodLine } from '@livepeople/ui/scene/mood-line';
+import { Portrait } from '@livepeople/ui/scene/Portrait';
 import { RatingScale } from '../scene/review';
 import { Lanes } from '../scene/year';
 import { ArtFrame, Slip, Small, Strong } from './frame';

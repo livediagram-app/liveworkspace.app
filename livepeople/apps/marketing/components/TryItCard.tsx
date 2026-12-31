@@ -1,5 +1,5 @@
 import { ctaHref } from '@livepeople/api-schema';
-import { MoodLine } from './scene/mood-line';
+import { MoodLine } from '@livepeople/ui/scene/mood-line';
 
 // The card that closes the FAQ and the comparison pages, on gold with dark text. `art` fills a card that sits among
 // taller ones.

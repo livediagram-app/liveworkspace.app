@@ -1,6 +1,16 @@
 import { lucideTriangleAlert } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@/site';
-import { INK, LINE, Panel, Primary, Private, Quiet, Scene, SOFT, Someone } from './kit';
+import {
+  INK,
+  LINE,
+  Panel,
+  Primary,
+  Private,
+  Quiet,
+  Scene,
+  SOFT,
+  Someone,
+} from '@livepeople/ui/scene/kit';
 
 const WarnIcon = lucideGlyph(lucideTriangleAlert, 18);
 

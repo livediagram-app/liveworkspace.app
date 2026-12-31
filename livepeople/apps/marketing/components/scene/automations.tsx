@@ -1,6 +1,17 @@
 import { lucideMail, lucideZap } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@/site';
-import { GOLD, INK, Label, LINE, Panel, Pill, Primary, Quiet, Scene, SOFT } from './kit';
+import {
+  GOLD,
+  INK,
+  Label,
+  LINE,
+  Panel,
+  Pill,
+  Primary,
+  Quiet,
+  Scene,
+  SOFT,
+} from '@livepeople/ui/scene/kit';
 
 const ZapIcon = lucideGlyph(lucideZap, 16);
 const MailIcon = lucideGlyph(lucideMail, 16);
