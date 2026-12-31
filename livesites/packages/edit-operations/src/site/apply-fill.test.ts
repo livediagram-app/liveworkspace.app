@@ -87,6 +87,22 @@ describe('fill_section', () => {
     expect(pictures(fewer.site)).toEqual([src(1)]);
   });
 
+  it('says nothing of the items a layout keeps hidden', () => {
+    const items = ['Calm.', 'Built to last.', 'Light.'].map((text) => ({ title: 'Cy', text }));
+    const { site } = run([
+      { op: 'start', blank: true },
+      { op: 'add_section', variant: 'testimonials.cards', content: { items } },
+    ]);
+    const { id } = first(site);
+    const single = run(
+      [{ op: 'swap_section', section: id, variant: 'testimonials.single' }],
+      site,
+    ).site;
+    const content = { items: [{ text: 'Calmer.' }] };
+    const { lines } = run([{ op: 'fill_section', section: id, content }], single);
+    expect(lines[0]).toBe(`~ section ${id} testimonials.single: items`);
+  });
+
   it('matches an item that names an id to that item, and refuses one that is not there or named twice', () => {
     const site = withFeatures();
     const { id } = first(site);

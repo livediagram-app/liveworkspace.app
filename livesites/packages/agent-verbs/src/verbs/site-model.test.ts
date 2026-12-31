@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SiteChangesAnswer } from '@livesites/api-schema';
-import { SITE_TEMPLATES, buildSiteFromTemplate } from '@livesites/templates/site';
+import { LAYOUT_KINDS, SITE_TEMPLATES, buildSiteFromTemplate } from '@livesites/templates/site';
 import { VerbRefusal } from '../define';
 import { contextOf, DOC_A, fakeApi, library, tabsOfA } from '../testing/fake-api';
 import { siteChange, siteLayouts, siteOutline, sitePublish, siteStart } from './site-model';
@@ -77,6 +77,16 @@ describe('site layouts', () => {
     expect(lines).toContain('  items leave out: meta, picture, points, button, link');
     expect(siteLayouts.quiet!(out)).toContain('features.bento');
     expect(sent).toEqual([]);
+  });
+
+  it('prints no line for a fact a layout has none of, and none empty for any kind', async () => {
+    for (const layout of LAYOUT_KINDS) {
+      const out = await siteLayouts.run!(setUp().ctx, siteLayouts.input.parse({ layout }));
+      expect(siteLayouts.text!(out).filter((l) => /:\s*$|undefined/.test(l))).toEqual([]);
+      const [first] = out.layouts;
+      const bare = siteLayouts.text!({ ...out, layouts: [{ ...first!, draws: '' }] });
+      expect(bare).toHaveLength(siteLayouts.text!({ ...out, layouts: [first!] }).length - 1);
+    }
   });
 
   it('refuses a kind there is none of, naming those there are', async () => {

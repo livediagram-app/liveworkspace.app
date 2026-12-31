@@ -171,9 +171,9 @@ function newSection(
       ? givenOf(site, input.content, added)
       : null;
   const chrome = chromeContent(site, v.kind);
+  if (!given && !chrome) return buildSection(v.id);
   // A Concept Graphic's rows over its graphic's sample (./concept.ts).
   const concept = newConcept(v.kind, v.id, conceptPatchOf(input.content));
-  if (!given && !chrome) return buildSection(v.id, concept ? { concept } : undefined);
   const said: SectionContent = { ...chrome, ...given?.content };
   // A header or footer in the place of the site's own is that one laid out again: what it lacked is left out, as a
   // swap leaves it, never filled from the sample.

@@ -100,6 +100,28 @@ describe('the checks of a call that adds a section', () => {
     expect(checks[0]).toContain('items 1 to 3 (title, points) "14 Mill Lane"');
   });
 
+  it('name a Concept Graphic’s own rows', () => {
+    const { checks, site } = run([{ op: 'add_section', variant: 'concept.pyramid' }], blank());
+    const s = site.sections.find((x) => x.kind === 'concept')!;
+    expect(checks).toHaveLength(1);
+    expect(checks[0]).toContain(`section ${s.id} concept.pyramid on /: `);
+    const rows = [{ label: 'Bread' }, { label: 'Butter' }, { label: 'Jam' }];
+    const content = { heading: 'Ours', body: null, concept: { rows } };
+    expect(add('concept.pyramid', content).checks).toEqual([]);
+  });
+
+  it('name a section with no layout by its kind, and one whose page is gone by no route', () => {
+    const { site } = add('hero.statement', {});
+    const id = sectionsOf(site, site.pages[0]!.id)[0]!.id;
+    const loose: Site = {
+      ...site,
+      sections: site.sections.map((s) =>
+        s.id === id ? { ...s, variant: undefined, pageId: 'gone' } : s,
+      ),
+    };
+    expect(siteChecks(loose).join('\n')).toContain(`section ${id} hero on ?: `);
+  });
+
   it('say nothing of sections the call left alone, and count past the few it names', () => {
     const { site } = add('stats.band', {});
     expect(run([{ op: 'theme', preset: 'night' }], site).checks).toEqual([]);
@@ -170,6 +192,23 @@ describe('publishing', () => {
       /^5 buttons have no link.*"See Our Work" in the Hero section /,
     );
     expect(buttons!.message).toContain(' and 2 more.');
+  });
+
+  it('counts one section and one button as one, and names a footer with no route', () => {
+    const site = blank();
+    const footer = { ...buildSection('footer.big'), pageId: SITE_FOOTER };
+    const big: Site = {
+      ...site,
+      sections: [...site.sections.filter((s) => s.pageId !== SITE_FOOTER), footer],
+    };
+    const [sample] = samplePublishWarnings(big);
+    expect(sample!.message).toContain(`in 1 section: the Footer section ${footer.id} (`);
+    expect(sample!.message).not.toMatch(/ and \d+ more/);
+    const one = add('cta.band', { heading: 'Come in', body: null, buttons: [{ text: 'Visit' }] });
+    const button = samplePublishWarnings(one.site).find((w) => w.code === 'button_no_link')!;
+    expect(button.message).toMatch(
+      /^1 button has no link, so pressing it does nothing: "Visit" in [^,]+ \(node \S+\)\.$/,
+    );
   });
 
   it('says nothing of a finished site, nor of a form’s own button', () => {
