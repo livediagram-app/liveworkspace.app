@@ -933,7 +933,7 @@ built once here and shown only here: an app's `/explorer/…` redirects here
   (`liveplanner`) that app's side, `teams` goes to the Invites, and anything else (an editor's own category) the
   side of the app the person came from. It works on a move inside the Explorer too, not only on arrival. Signed
   out, it asks them to sign in and come back to the same address. `?settings=` is dropped from the address as the panel closes.
-  `?ended=revoked` says, once, in a warning toast, that the link a plan was open through was revoked. `?ended=archived` says, once, that the item open there was archived by its owner, so it is no longer open to them (an editor whose item was archived elsewhere, one-explorer.md "Archived from elsewhere while open"). `?trashed=<id>&title=` offers Undo
+  `?ended=revoked` says, once, in a warning toast, that the link a plan was open through was revoked. `?ended=archived` says, once, that the item open there was archived, and where to find it for someone in its space (an editor whose item was archived elsewhere, one-explorer.md "Archived from elsewhere while open"). `?trashed=<id>&title=` offers Undo
   for an item just moved to the Trash, on whichever view the address names (an editor's delete names the folder the item was in; undo-not-confirm.md "Where the open item's delete lands"). Each is dropped from the address once read. `?item=<id>` (an editor's door
   from an open item) opens the place that holds the item, with it marked, and the address becomes that place's
   ([one-explorer.md](../004-index/one-explorer.md#opening-from-an-open-item) "Opening from an open item").

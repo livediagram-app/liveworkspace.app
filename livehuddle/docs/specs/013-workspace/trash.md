@@ -96,9 +96,9 @@ An archive made anywhere else while the document is open (another tab, the Explo
 sessions the same way (Work Tracker 1242; [one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#archived)
 "Archived from elsewhere while open"). On `archived: true` (and not trashed) the api closes every socket in the room
 with `4010` (`ITEM_ARCHIVED_CLOSE`, reason `item-archived`) through its `/close-sessions` door (`{match: 'archived'}`),
-sending nothing first: an archived document is its owner's alone. Each editor stops without reconnecting and leaves for
-the Explorer (`leaveArchivedElsewhere`): the owner's with "Moved “<name>” to Archived.", anyone else's with "That
-document was archived by its owner, so it is no longer open to you." An MCP live view says "This document was archived."
+sending nothing first: an archived document opens for nobody. Each editor stops without reconnecting and leaves for
+the Explorer (`leaveArchivedElsewhere`): its owner's and a team member's with "Moved “<name>” to Archived.", anyone else's with "That
+document was archived, so it is closed. If you’re in its space, it’s in the space’s Archive." An MCP live view says "This document was archived."
 A move between folders, a move out of Archived and a restore close nothing.
 
 ## The purge
