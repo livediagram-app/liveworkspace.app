@@ -135,7 +135,7 @@ From the top:
 In place, never in a tooltip, above **Check and Save** and again when a key is replaced:
 
 - **Who can use it**: "Everyone in this space, and anyone who joins later, can use this key in every app."
-- **Who pays**: "Anthropic bills the key's owner for everything they use."
+- **Who pays**: "Anthropic bills the key's owner for everything the key runs."
 - For My Work before it is shared: "Only you are in My Work now. Anyone you add later can use this key too, in every
   app."
 

@@ -94,7 +94,7 @@ export function whoCanUse(provider: AiProviderId, alone: boolean): { title: stri
     title: alone
       ? 'Only you are in My Work now. Anyone you add later can use this key too, in every app.'
       : 'Everyone in this space, and anyone who joins later, can use this key in every app.',
-    body: `${COMPANY[provider]} bills the key’s owner for everything they use.`,
+    body: `${COMPANY[provider]} bills the key’s owner for everything the key runs.`,
   };
 }
 

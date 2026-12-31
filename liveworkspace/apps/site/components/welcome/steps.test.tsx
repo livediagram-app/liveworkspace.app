@@ -91,7 +91,7 @@ describe('Your AI', () => {
     const field = await screen.findByLabelText('Anthropic API key');
     // Said before it is saved.
     expect(screen.getByText(/Anyone you add later can use this key too/).textContent).toContain(
-      'Anthropic bills the key’s owner for everything they use.',
+      'Anthropic bills the key’s owner for everything the key runs.',
     );
     fireEvent.change(field, { target: { value: ' sk-ant-secret ' } });
     expect(await press()).toBe(true);

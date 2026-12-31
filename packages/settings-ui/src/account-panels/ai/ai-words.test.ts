@@ -67,7 +67,7 @@ describe('Settings › AI words', () => {
   it('say who can use a key, people who join later included, and who pays', () => {
     expect(whoCanUse('openai', false)).toEqual({
       title: 'Everyone in this space, and anyone who joins later, can use this key in every app.',
-      body: 'OpenAI bills the key’s owner for everything they use.',
+      body: 'OpenAI bills the key’s owner for everything the key runs.',
     });
     expect(whoCanUse('anthropic', true).title).toContain('Anyone you add later can use this key');
   });

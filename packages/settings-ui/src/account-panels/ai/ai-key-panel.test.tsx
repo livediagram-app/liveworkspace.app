@@ -252,7 +252,7 @@ describe('Settings › AI, setting up a space’s key', () => {
     expect(buttons('Check and Save')[0]!.disabled).toBe(true);
     // Who can use it and who pays, in place before it is saved. My Work is only theirs until they share it.
     expect(text('[data-ai-who-can-use]')).toBe(
-      'Only you are in My Work now. Anyone you add later can use this key too, in every app.Anthropic bills the key’s owner for everything they use.',
+      'Only you are in My Work now. Anyone you add later can use this key too, in every app.Anthropic bills the key’s owner for everything the key runs.',
     );
     type(input, KEY);
     const heard = vi.fn();
@@ -599,7 +599,7 @@ describe('Settings › AI, keys by space', () => {
     await press('Continue');
     await press('I Have My Key');
     expect(text('[data-ai-who-can-use]')).toBe(
-      'Everyone in this space, and anyone who joins later, can use this key in every app.Anthropic bills the key’s owner for everything they use.',
+      'Everyone in this space, and anyone who joins later, can use this key in every app.Anthropic bills the key’s owner for everything the key runs.',
     );
     type(field(), TEAM_KEY);
     await press('Check and Save');
@@ -614,7 +614,7 @@ describe('Settings › AI, keys by space', () => {
     expect(row('team_1').textContent).toContain('We’ve emailed this space’s admins');
     await press('Done');
     expect(row('team_1').textContent).toContain(
-      'Anthropic bills the key’s owner for everything they use.',
+      'Anthropic bills the key’s owner for everything the key runs.',
     );
     await press('Check Now');
     expect(checks().at(-1)?.url).toBe('/api/account/teams/team_1/ai-key/check');
