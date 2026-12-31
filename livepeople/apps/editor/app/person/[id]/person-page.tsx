@@ -70,6 +70,7 @@ const useAddress = () =>
 
 const Waiting = () => (
   <div
+    role="status"
     className="flex h-dvh items-center justify-center bg-page"
     aria-busy="true"
     aria-label="Opening"

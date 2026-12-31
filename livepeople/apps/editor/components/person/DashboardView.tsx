@@ -135,7 +135,7 @@ export function DashboardView() {
                 <FileEmbed key={file.id} file={file} height={440} />
               ))}
             </div>
-            <div className="grid grid-cols-3 items-start gap-6">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(420px,1fr))] items-start gap-6">
               {files.slice(2).map((file) => (
                 <FileEmbed key={file.id} file={file} height={400} />
               ))}

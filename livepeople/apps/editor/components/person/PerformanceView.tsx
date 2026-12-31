@@ -84,7 +84,7 @@ function PeriodFields({
       onClick={press}
       className={`relative h-9 cursor-pointer rounded-full px-3.5 text-[13px] font-semibold touch-target-y focus-visible:outline-2 focus-visible:outline-own-ink disabled:cursor-default ${on ? 'bg-own-tint text-own-ink shadow-[inset_0_0_0_1px_var(--own-ink)]' : 'text-body shadow-[inset_0_0_0_1px_var(--edge)] enabled:hover:bg-inner'}`}
     >
-      {label}
+      <span className="text-optical-line">{label}</span>
     </button>
   );
   return (
@@ -466,7 +466,7 @@ function ReviewEditor({ review }: { review: ReviewDTO }) {
           className={`flex flex-col gap-5 !p-7 max-sm:!border-0 max-sm:!bg-transparent max-sm:!p-0 max-sm:!shadow-none ${phone ? 'contents' : ''}`}
         >
           <div className="flex flex-wrap items-start gap-3">
-            <div className="min-w-56 flex-1">
+            <div className="min-w-56 flex-1 max-sm:basis-full">
               <div className="flex items-center gap-2.5">
                 <input
                   aria-label="Review title"

@@ -36,7 +36,7 @@ export function ThemeField({
               key={theme}
               className={`flex h-8 max-w-full items-center gap-1.5 rounded-full pr-1 pl-3 text-[13px] font-semibold ${tintClass('slate')}`}
             >
-              <span className="truncate">{theme}</span>
+              <span className="truncate text-optical-line">{theme}</span>
               <button
                 type="button"
                 aria-label={`Remove ${theme}`}

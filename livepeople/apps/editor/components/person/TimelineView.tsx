@@ -1,4 +1,5 @@
 'use client';
+import { GlyphDisc } from '@liveworkspace/ui';
 
 // The main view. Four layouts from the same cards: nothing is stretched, a wider screen gains columns.
 import { EmptyState, useNearViewport } from '@liveworkspace/ui';
@@ -84,11 +85,12 @@ function Records({ spine }: { spine: boolean }) {
                 <li key={row.id} id={`r-${row.id}`} className="flex scroll-mt-4 gap-[18px]">
                   {spine ? (
                     <div aria-hidden className="flex w-11 shrink-0 flex-col items-center">
-                      <span
-                        className={`relative z-[1] mt-3.5 flex size-11 shrink-0 items-center justify-center rounded-full shadow-[0_0_0_5px_var(--page)] ${tintClass(discTint(row.record))}`}
+                      <GlyphDisc
+                        size={44}
+                        className={`relative z-[1] mt-3.5 shadow-[0_0_0_5px_var(--page)] ${tintClass(discTint(row.record))}`}
                       >
                         {discIcon(row.record, 21)}
-                      </span>
+                      </GlyphDisc>
                       <span className="-mb-8 w-0.5 flex-1 bg-own-spine" />
                     </div>
                   ) : null}

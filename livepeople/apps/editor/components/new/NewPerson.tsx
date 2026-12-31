@@ -256,10 +256,10 @@ export default function NewPerson() {
                 )}
               </span>
             </p>
-            <Press look="plain" onClick={leave}>
+            <Press look="plain" onClick={leave} className="max-sm:order-1 max-sm:w-full">
               Cancel
             </Press>
-            <Press look="own" type="submit" disabled={busy}>
+            <Press look="own" type="submit" disabled={busy} className="max-sm:w-full">
               {busy ? <Spinner /> : <Icon.Plus />}
               Create Person
             </Press>

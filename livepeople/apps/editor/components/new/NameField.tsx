@@ -98,7 +98,7 @@ export function NameField({
                 aria-hidden
                 className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-[#0f766e] text-[13px] leading-none font-bold text-white"
               >
-                {initialsOf(who.name)}
+                <span className="text-optical-centre">{initialsOf(who.name)}</span>
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-ink">{who.name}</span>

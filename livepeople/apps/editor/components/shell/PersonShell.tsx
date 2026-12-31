@@ -121,6 +121,10 @@ function Visibility({ state, onOpen }: { state: ShareState; onOpen: () => void }
   );
 }
 
+/** On a phone the chosen view's tab may sit past the edge. */
+const intoView = (tab: HTMLElement | null) =>
+  tab?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+
 const FOOT =
   'relative flex h-10 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm font-medium text-body hover:bg-card hover:text-ink focus-visible:outline-2 focus-visible:outline-own-ink max-lg:size-11 max-lg:justify-center max-lg:px-0';
 
@@ -235,6 +239,7 @@ export function PersonShell({ children }: { children: ReactNode }) {
             return (
               <div
                 key={name}
+                ref={on ? intoView : undefined}
                 className={`flex h-12 shrink-0 items-center rounded-t-xl border border-b-0 ${on ? 'border-edge bg-card' : 'border-transparent hover:bg-card/60'}`}
               >
                 <a
@@ -287,7 +292,9 @@ export function PersonShell({ children }: { children: ReactNode }) {
                 aria-hidden
                 className="flex h-5 min-w-5 items-center justify-center rounded-full bg-own-fill px-1.5 text-xs font-bold text-own-on max-lg:absolute max-lg:top-0.5 max-lg:right-0.5"
               >
-                {inbox.count > 99 ? '99+' : inbox.count}
+                <span className="text-optical-centre">
+                  {inbox.count > 99 ? '99+' : inbox.count}
+                </span>
               </span>
             ) : null}
           </a>
