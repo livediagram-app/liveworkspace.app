@@ -94,13 +94,13 @@ already the address they name ([Publishing](publishing.md) "SEO and social"). A 
 
 ## Caching
 
-| What                                             | `Cache-Control`                                   | Edge                                |
-| ------------------------------------------------ | ------------------------------------------------- | ----------------------------------- |
-| `/_assets/`, `/_media/`, `/_fonts/`, `/_social/` | `public, max-age=31536000, immutable`             | cached by its build-independent key |
-| HTML, `sitemap.xml`, `robots.txt`, favicon       | `public, max-age=0, must-revalidate`, with `ETag` | cached under the build's id         |
-| `/_file/<code>/still`, one of our own files' picture | `public, max-age=30`                          | never                               |
-| `/_file/<code>`, its name                        | `no-store`                                        | never                               |
-| The No Site, Unpublished and Not Available pages | `no-store`                                        | never                               |
+| What                                                 | `Cache-Control`                                   | Edge                                |
+| ---------------------------------------------------- | ------------------------------------------------- | ----------------------------------- |
+| `/_assets/`, `/_media/`, `/_fonts/`, `/_social/`     | `public, max-age=31536000, immutable`             | cached by its build-independent key |
+| HTML, `sitemap.xml`, `robots.txt`, favicon           | `public, max-age=0, must-revalidate`, with `ETag` | cached under the build's id         |
+| `/_file/<code>/still`, one of our own files' picture | `public, max-age=30`                              | never                               |
+| `/_file/<code>`, its name                            | `no-store`                                        | never                               |
+| The No Site, Unpublished and Not Available pages     | `no-store`                                        | never                               |
 
 - HTML is cached at the edge **by build**: the cache key names the build id, so a publish never waits for a purge and
   a visitor can never get the previous build's page after the switch reached their location.
@@ -168,7 +168,8 @@ An embed of one of our own files ([Video and embeds](../030-site/video-and-embed
 asks its name at `/_file/<code>` and its picture at `/_file/<code>/still`, on the site's own address, so the policy
 names no new origin. The host answers only on a live site, and passes the code, the tab and **its own site's id** to the
 api's `GET /api/site-file/<siteId>/<code>[/still]` over the `API` binding, with the visitor's address to limit by.
-`/_file/<code>` is JSON, `no-store`. The still is an image alone (SVG, PNG, JPEG or WebP; any other type is a `404`), sent
+`/_file/<code>` is JSON, `no-store`. The still is an image alone (SVG, PNG, JPEG or WebP; any other type is a `404`, and every `404` and `503` of it has an empty picture for its body, so no
+browser draws a broken one), sent
 under `default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox`, so a drawing opened on its own runs nothing,
 with `public, max-age=30`; every other answer is `no-store`. Neither is kept at the edge. When the api can't be reached
 both are `503`, which the page reads as "not known", never as gone.

@@ -30,7 +30,7 @@ export function mediaRules(
     `${R} .ls-md-disc::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid transparent}`,
     `${R} [data-busy] .ls-md-disc::after{border-top-color:var(--ls-accent);border-right-color:var(--ls-accent)}`,
     `${R} [data-on]>.ls-md-go,${R} [data-on]>.ls-md-still,${R} [data-on]>.ls-emb-go,${R} [data-on]>.ls-emb-wait{visibility:hidden}`,
-    `.ls-md-play{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}.ls-emb-box>.ls-md-play{background:#fff}[data-busy]>.ls-md-play{opacity:0}`,
+    `.ls-md-play{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}.ls-emb-box>.ls-md-play{background:#fff}[data-busy]>.ls-md-play{opacity:0;pointer-events:none}`,
     `${R} .ls-md-gone{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:20px;text-align:center;background:var(--ls-surface);color:var(--ls-muted);font-size:15px}`,
     `${R} .ls-md-gone>b{color:var(--ls-text);font-weight:600}`,
     // --- A layout's looks ---

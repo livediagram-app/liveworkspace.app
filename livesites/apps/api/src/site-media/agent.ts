@@ -4,7 +4,7 @@
 // (`make_public`). An agent never hands the site a share code: the one it pastes is used to find the file, and dropped.
 import { IndexError, type IndexClient } from '@liveworkspace/index-client';
 import type { SiteChange, SiteRefusal } from '@livesites/api-schema';
-import { FILE_KIND, isEmbedApp } from '@livesites/design/site';
+import { isEmbedApp } from '@livesites/design/site';
 import type { FoundMedia } from '@livesites/edit-operations';
 import { lookUpMedia, type LookupOptions } from './lookup';
 
@@ -55,7 +55,7 @@ async function fileOf(
           app: item.app,
           itemId: item.id,
           code: link.code,
-          title: item.title || FILE_KIND[item.app],
+          ...(item.title ? { name: item.title } : {}),
           ...(c.tab ? { tab: { id: c.tab, name: '' } } : {}),
         },
       },

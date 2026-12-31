@@ -166,14 +166,17 @@ export function setMedia(
       mediaHeight: Math.round(c.height),
     });
   }
+  const file = patch.embed?.kind === 'file' ? patch.embed : undefined;
+  const fileName = file && (file.title ?? file.name);
   const what = patch.video
     ? `video ${patch.video.url}`
     : patch.embed!.kind === 'file'
-      ? `live ${patch.embed!.app} file${patch.embed!.title ? ` "${patch.embed!.title}"` : ''}, public to anyone who visits the site`
+      ? `live ${patch.embed!.app} file${fileName ? ` "${fileName}"` : ''}, public to anyone who visits the site`
       : patch.embed!.kind === 'card'
         ? `link card ${patch.embed!.url} (it can't be shown on another site)`
         : `embed ${patch.embed!.url}`;
-  const untitled = !(patch.video?.title ?? patch.embed?.title);
+  // A file's own name is asked for by the page.
+  const untitled = !file && !(patch.video?.title ?? patch.embed?.title);
   return {
     site: out,
     line: `~ node ${node.id} ${at}: ${what}${untitled ? '; give it a title, for screen readers' : ''}`,

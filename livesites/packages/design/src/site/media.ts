@@ -66,6 +66,9 @@ export type SiteEmbed =
       itemId: string;
       /** The file's site link (view only, no comments): never an editing link's code. */
       code: string;
+      /** The file's own name when it was chosen, for the editor alone, as its `poster` is: a published page asks for both
+       *  through the site link instead (render-media.ts). `title` is only ever what a person typed. */
+      name?: string;
       /** The one tab shown; absent, every tab. */
       tab?: { id: string; name: string };
     })
@@ -157,7 +160,15 @@ export function parseEmbed(v: unknown): SiteEmbed | undefined {
     isRecord(v.tab) && typeof v.tab.id === 'string' && PART_ID.test(v.tab.id)
       ? { id: v.tab.id, name: words(v.tab.name, MEDIA_LIMITS.title) ?? '' }
       : undefined;
-  return set<SiteEmbed>({ kind: 'file', app: v.app, itemId: v.itemId, code, tab, ...choice });
+  return set<SiteEmbed>({
+    kind: 'file',
+    app: v.app,
+    itemId: v.itemId,
+    code,
+    name: words(v.name, MEDIA_LIMITS.title),
+    tab,
+    ...choice,
+  });
 }
 
 /**
@@ -192,7 +203,7 @@ export function clockSeconds(text: string | undefined): number | null {
   return total <= MEDIA_LIMITS.seconds ? total : null;
 }
 
-/** A site with no file embed's site link or picture: what a stranger reads through a Community post, and what a copy
+/** A site with no file embed's site link, name or picture: what a stranger reads through a Community post, and what a copy
  *  carries, since a link is one site's own. The files read as gone until they are chosen again. The very same value
  *  back when it has none. */
 export function withoutFileLinks<T>(value: T): T {
@@ -202,8 +213,8 @@ export function withoutFileLinks<T>(value: T): T {
   }
   if (!isRecord(value)) return value;
   if (value.kind === 'file' && typeof value.itemId === 'string' && typeof value.code === 'string') {
-    if (!value.code && !('poster' in value)) return value;
-    const { poster: _poster, ...rest } = value;
+    if (!value.code && !('poster' in value) && !('name' in value)) return value;
+    const { poster: _poster, name: _name, ...rest } = value;
     return { ...rest, code: '' } as T;
   }
   let changed = false;

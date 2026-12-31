@@ -381,7 +381,7 @@ function EmbedControls({
         label="Title"
         value={embed.title ?? ''}
         max={MEDIA_LIMITS.title}
-        placeholder="Say what it is, for screen readers"
+        placeholder={file?.name ?? 'Say what it is, for screen readers'}
         onSave={(title) => set({ title: title || undefined })}
       />
       <StillPicture

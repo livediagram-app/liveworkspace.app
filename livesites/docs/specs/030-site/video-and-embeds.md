@@ -111,10 +111,10 @@ A published page is a set of files that stays as it was built, so it carries **n
 app's name ("A plan from liveplanner"), the title a person typed for it, if they did, and the site link's code. The
 file's name and its still picture are asked for as the visitor gets near, at the site's own address:
 
-| Address                 | Answers                                                                                                           |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `/_file/<code>`         | `{ "name": "Launch Plan" }`, or `{ "gone": true }`. `no-store`                                                      |
-| `/_file/<code>/still`   | The file's picture now, or `404`. `public, max-age=30`; anything but a picture is `no-store`                        |
+| Address               | Answers                                                                                      |
+| --------------------- | -------------------------------------------------------------------------------------------- |
+| `/_file/<code>`       | `{ "name": "Launch Plan" }`, or `{ "gone": true }`. `no-store`                               |
+| `/_file/<code>/still` | The file's picture now, or `404`. `public, max-age=30`; anything but a picture is `no-store` |
 
 Both take `?tab=<id>` when one tab was chosen. The host passes them to the livesites api (`GET /api/site-file`), which
 asks the index what the link opens **each time**. It is **gone** unless the link is this very site's, at the view level,
@@ -129,7 +129,7 @@ one same answer, so nothing can be told from it or listed with it. A link opened
 - **The script** asks `/_file/<code>` once for each embed as it comes within 400 px, in every layout and with every Loads and
   Opens, on free addresses too. On `gone` it shows the message in the embed's place, and takes the link off any button
   beside it. A name goes where "A plan from liveplanner" stood, unless a title was typed.
-- **Not reached is not gone.** When the app, the index or the network is slow, failing or over a limit, the page keeps its
+- **Not reached is not gone.** Only the index's own no is. When the app, the index or the network is slow, failing or over a limit, the page keeps its
   quiet cover and its link to open the file, and says nothing about it.
 - **Without script** the picture shows while the file is shared, and nothing in its place after. The words stay the
   app's, and the link opens the app's own page, which says the file is no longer shared.
@@ -154,6 +154,10 @@ publish and served from its own address, as pictures are. A file of ours is neve
 
 In the Cover layout our own file waits for a press unless its owner chooses As It Nears. One that opens large (File
 Shelf, or set to) is never loading: it keeps its cover, with no grey blocks.
+
+One of our own files shows once its app says it has opened (`liveworkspace:embed-ready`, posted by the shared embed
+chrome), since a frame's own `load` comes for an app's error page too. After 10 seconds with no word the cover comes back in
+place of the blocks, its button now a link to the file's own page; the file still shows if it opens after that.
 
 An owner may change Loads for an embed, never for a video: a video never plays by itself. One small script does it all
 (`site-build/src/media/script.ts`, about 8 KB, under 3.5 KB gzipped), on a page that has one and no other. Without script every video and

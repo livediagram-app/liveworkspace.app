@@ -49,15 +49,15 @@ export function mediaUses(site: Site): MediaUse[] {
 }
 
 /** The stills those show, beside the pictures of the person's own: each copied to the site, or left out when it
- *  can't be (none stops a publish). */
+ *  can't be (none stops a publish). Never one of our own files', which is asked for through its site link each time. */
 export function stillAddresses(site: Site, posters: MediaState['posters'] = {}): string[] {
   const out = new Set<string>();
   for (const u of mediaUses(site)) {
     const from = u.video ?? u.embed;
-    if (from.own) continue;
+    if (from.own || u.embed?.kind === 'file') continue;
     const found = u.video
       ? (videoPoster(u.video) ?? posters[u.video.url])
-      : (u.embed.poster ?? (u.embed.kind === 'file' ? undefined : posters[u.embed.url]));
+      : (u.embed.poster ?? posters[u.embed.url]);
     if (found) out.add(found);
   }
   return [...out];
@@ -177,7 +177,7 @@ export function checkMedia(
       if (!e.code || state.gone?.has(fileKey(e)))
         add(
           'media_gone',
-          `${e.title ?? 'A file'} on ${where} isn't shared any more, so a message shows instead. Choose it again or remove it.`,
+          `${e.title ?? e.name ?? 'A file'} on ${where} isn't shared any more, so a message shows instead. Choose it again or remove it.`,
         );
       continue;
     }

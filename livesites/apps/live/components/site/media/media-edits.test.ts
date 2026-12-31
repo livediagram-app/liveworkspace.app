@@ -17,7 +17,7 @@ const file: FileEmbed = {
   app: 'liveplanner',
   itemId: 'plan-1',
   code: 'SITECODE',
-  title: 'Launch Plan',
+  name: 'Launch Plan',
   poster: 'data:image/webp;base64,AAAA',
   tab: { id: 'tab-1', name: 'Board' },
 };

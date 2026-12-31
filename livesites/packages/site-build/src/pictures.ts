@@ -4,6 +4,7 @@
 
 import type { PictureShape } from '@livesites/api-schema/publish';
 import {
+  FILE_PATH,
   hasBackdrop,
   isMedia,
   type Site,
@@ -164,6 +165,8 @@ export type RewrittenPictures = {
   unlabelled: (string | null)[];
 };
 
+const within = (tag: Tag, range: Range) => tag.start >= range.tag.start && tag.start < range.close;
+
 /** Estimated bytes of a picture at `width` in a modern format: 0.12 bytes a pixel (blueprint "Speed"). */
 export function estimatedBytes(asset: ImageAsset, width: number): number {
   const w = Math.min(width, asset.width);
@@ -199,6 +202,23 @@ export function rewritePictures(
     const still = tag.attrs.has('data-still');
     const decorative = still || tag.attrs.get('aria-hidden') === 'true';
     if (!decorative && (alt === undefined || alt.trim() === '')) unlabelled.push(nodeId);
+    if (still && src.startsWith(FILE_PATH)) {
+      // One of our own files' picture (render-media.ts): asked for at its own address, and no file of the build's.
+      const first = !!heroRange && !heroTaken && within(tag, heroRange);
+      if (first) heroTaken = true;
+      const { 'data-still': _still, 'data-of': _of, ...kept } = Object.fromEntries(tag.attrs);
+      out +=
+        html.slice(at, tag.start) +
+        writeTag(
+          'img',
+          Object.entries({
+            ...kept,
+            ...(first ? { loading: 'eager', fetchpriority: 'high' } : {}),
+          }),
+        );
+      at = tag.end;
+      continue;
+    }
     const asset = assets.images[src];
     if (!asset && still && !src.startsWith('data:')) {
       // A video's or an embed's still that couldn't be copied: left out, never asked of its own site.
@@ -212,9 +232,8 @@ export function rewritePictures(
         missing.push({ src, nodeId });
       continue;
     }
-    const inHero = !!heroRange && tag.start >= heroRange.tag.start && tag.start < heroRange.close;
-    const inHeader =
-      !!headerRange && tag.start >= headerRange.tag.start && tag.start < headerRange.close;
+    const inHero = !!heroRange && within(tag, heroRange);
+    const inHeader = !!headerRange && within(tag, headerRange);
     const hero = inHero && !heroTaken;
     if (hero) heroTaken = true;
     const widths = widthsFor(asset);

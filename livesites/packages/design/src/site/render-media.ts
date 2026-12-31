@@ -27,7 +27,8 @@ export type MediaState = {
   refuses?: ReadonlySet<string>;
   /** A still found at the publish for a video or website that keeps none, by its url. */
   posters?: Readonly<Record<string, string>>;
-  /** Where a file's embed and its own page are. Absent, a file draws with no address (a preview). */
+  /** Where a file's embed and its own page are: a published page's, which then carries nothing of the file itself, only
+   *  where to ask for it. Absent (the editor, a preview), a file draws with no address, from what its site keeps. */
   fileHref?: (app: EmbedApp, code: string) => { frame: string; open: string };
 };
 
@@ -49,6 +50,17 @@ export const EMBED_GONE = {
   title: "This isn't available any more",
   line: 'What was here has been moved or is no longer shared.',
 } as const;
+
+/** Where a published page asks for a file's name and its picture, on its own site's address (hosting.md "Our own files'
+ *  names and pictures"): through the site link, each time, so what isn't shared any more is nowhere to be found. */
+export const FILE_PATH = '/_file/';
+type FileEmbed = Extract<SiteEmbed, { kind: 'file' }>;
+const filePath = (e: FileEmbed, part = '') =>
+  `${FILE_PATH}${encodeURIComponent(e.code)}${part}${e.tab ? `?tab=${encodeURIComponent(e.tab.id)}` : ''}`;
+
+/** What a page calls a file it knows nothing of: "a plan from liveplanner". */
+export const fileWords = (app: EmbedApp) => `a ${FILE_KIND[app].toLowerCase()} from ${app}`;
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const svg = (d: string, cls = '') =>
   `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -162,8 +174,15 @@ const cardHtml = (
 ) =>
   `<a ${ctx.attrs('ls-lc')} href="${ctx.esc(e.url)}" target="_blank" rel="noopener noreferrer"><span class="ls-lc-pic">${stillHtml(node, still, '', ctx)}</span><span class="ls-lc-words"><b>${ctx.esc(e.title ?? domainOf(e.url))}</b>${e.line ? `<span>${ctx.esc(e.line)}</span>` : ''}<small>${ctx.esc(domainOf(e.url))}${OUT}<span class="ls-md-sr"> (opens in a new tab)</span></small></span></a>`;
 
+/** An embed's name to the site's own people: a file's own, unless one was typed. */
 export const embedName = (e: SiteEmbed): string =>
-  e.title ?? (e.kind === 'file' ? FILE_KIND[e.app] : domainOf(e.url));
+  e.title ?? (e.kind === 'file' ? (e.name ?? FILE_KIND[e.app]) : domainOf(e.url));
+
+/** An embed's name as this drawing may say it, and whether the page's script fills in a file's own. */
+function namedFor(e: SiteEmbed, state: MediaState): { name: string; ask: boolean } {
+  const ask = e.kind === 'file' && !e.title && !!state.fileHref;
+  return { name: ask ? capital(fileWords(e.app)) : embedName(e), ask };
+}
 
 /** An embed's press: its page in a tab, what its frame shows, and how it opens. */
 export function embedGo(
@@ -175,6 +194,7 @@ export function embedGo(
   if (e.kind === 'file' && (!e.code || ctx.state.gone?.has(fileKey(e)))) return '';
   const at = e.kind === 'web' ? { frame: e.url, open: e.url } : ctx.state.fileHref?.(e.app, e.code);
   if (!at) return '';
+  const { name, ask } = namedFor(e, ctx.state);
   return (
     ` href="${ctx.esc(at.open)}" target="_blank" rel="noopener noreferrer"` +
     data(
@@ -183,7 +203,8 @@ export function embedGo(
         f: at.frame,
         near: embedLoads(e, opts.look) === 'near' && !opts.big && !e.large ? true : null,
         big: opts.big || e.large ? true : null,
-        name: embedName(e),
+        name,
+        unnamed: ask || null,
       },
       ctx.esc,
     )
@@ -197,9 +218,11 @@ function embedHtml(node: SiteNode, e: SiteEmbed | undefined, ctx: MediaCtx): str
   const own = ctx.safeSrc(p.src ?? '');
   if (!e)
     return `<div ${ctx.attrs(cls)}>${look === 'window' ? chrome('') : ''}<div class="ls-emb-box">${stillHtml(node, own, p.alt ?? '', ctx)}${ctx.editor ? '<span class="ls-emb-go"><span class="ls-btn ls-btn-primary">Add an Embed</span></span>' : ''}</div></div>`;
+  const published = e.kind === 'file' && !!ctx.state.fileHref;
   const still = stillOf(
     p,
-    e.poster ?? (e.kind === 'file' ? undefined : ctx.state.posters?.[e.url]),
+    (published ? filePath(e, '/still') : e.poster) ??
+      (e.kind === 'file' ? undefined : ctx.state.posters?.[e.url]),
     ctx,
   );
   if (e.kind === 'card') return cardHtml(node, e, still, ctx);
@@ -207,7 +230,10 @@ function embedHtml(node: SiteNode, e: SiteEmbed | undefined, ctx: MediaCtx): str
     return cardHtml(node, { url: e.url, title: e.title }, still, ctx);
   if (e.kind === 'file' && (!e.code || ctx.state.gone?.has(fileKey(e))))
     return `<div ${ctx.attrs(cls)}><div class="ls-emb-box">${goneHtml(EMBED_GONE)}</div></div>`;
-  const name = embedName(e);
+  const { name, ask } = namedFor(e, ctx.state);
+  // Where the file's own name goes once it is asked for.
+  const said = (words: string) =>
+    ask ? `<span data-file>${ctx.esc(words)}</span>` : ctx.esc(words);
   const file = e.kind === 'file';
   // Only one that loads in its place waits: one that opens large keeps its cover until the press.
   const near = file && embedLoads(e, look) === 'near' && look !== 'card' && !e.large;
@@ -225,12 +251,13 @@ function embedHtml(node: SiteNode, e: SiteEmbed | undefined, ctx: MediaCtx): str
     e.bar === false || look === 'window'
       ? ''
       : look === 'column'
-        ? `<p class="ls-emb-own"><a${href} target="_blank" rel="noopener noreferrer">Open ${ctx.esc(name)} in its own tab</a></p>`
-        : `<div class="ls-emb-bar">${file ? FILE : GLOBE}<b>${ctx.esc(name)}</b><span class="${file ? 'ls-emb-live' : 'ls-emb-from'}">${file ? 'Live' : ctx.esc(domain)}</span>${href ? `<a${href} target="_blank" rel="noopener noreferrer">${open}${OUT}<span class="ls-md-sr"> (opens in a new tab)</span></a>` : ''}</div>`;
-  return `<div ${ctx.attrs(cls)}${near ? ' data-soon' : ''}>${look === 'window' ? chrome(file ? name : domain) : ''}<div class="ls-emb-box">${stillHtml(node, still, '', ctx)}${blocks}${cover}</div>${bar}</div>`;
+        ? `<p class="ls-emb-own"><a${href} target="_blank" rel="noopener noreferrer">Open ${said(ask && file ? fileWords(e.app) : name)} in its own tab</a></p>`
+        : `<div class="ls-emb-bar">${file ? FILE : GLOBE}<b>${said(name)}</b><span class="${file ? 'ls-emb-live' : 'ls-emb-from'}">${file ? 'Live' : ctx.esc(domain)}</span>${href ? `<a${href} target="_blank" rel="noopener noreferrer">${open}${OUT}<span class="ls-md-sr"> (opens in a new tab)</span></a>` : ''}</div>`;
+  return `<div ${ctx.attrs(cls)}${near ? ' data-soon' : ''}${published && e.kind === 'file' ? ` data-ask="${ctx.esc(filePath(e))}"` : ''}>${look === 'window' ? chrome(file ? said(name) : ctx.esc(domain)) : ''}<div class="ls-emb-box">${stillHtml(node, still, '', ctx)}${blocks}${cover}</div>${bar}</div>`;
 
+  /** `address` is HTML. */
   function chrome(address: string) {
-    return `<div class="ls-emb-top" aria-hidden="true"><i></i><i></i><i></i><span>${ctx.esc(address)}</span></div>`;
+    return `<div class="ls-emb-top" aria-hidden="true"><i></i><i></i><i></i><span>${address}</span></div>`;
   }
 }
 

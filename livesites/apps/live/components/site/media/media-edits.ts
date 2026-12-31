@@ -106,7 +106,8 @@ export async function embedOfFile(
     app,
     itemId,
     code: link.code,
-    title: choice.liveName,
+    // Never its title, which is only what a person types: a page asks for the name itself (render-media.ts).
+    name: choice.liveName,
     ...(choice.livePoster ? { poster: choice.livePoster } : {}),
     ...(choice.liveTab ? { tab: { id: choice.liveTab.id, name: choice.liveTab.name } } : {}),
   };

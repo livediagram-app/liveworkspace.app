@@ -196,6 +196,22 @@ describe('an embed on a page', () => {
     expect(draw({ media: 'embed', embed: { ...file, bar: false } })).not.toContain('ls-emb-bar');
   });
 
+  it('draws the file’s own name and picture for the site’s people alone', () => {
+    const { title: _title, ...untitled } = file;
+    const embed = { ...untitled, name: 'Zebra Merger', poster: 'data:image/png;base64,AAAA' };
+    // The editor and Preview, from what the site keeps; a published page, which knows where to ask, neither.
+    for (const editor of [true, false]) {
+      const kept = draw({ media: 'embed', embed }, {}, editor);
+      expect(kept).toContain('<b>Zebra Merger</b>');
+      expect(kept).toContain('src="data:image/png;base64,AAAA"');
+      expect(kept).not.toContain('data-ask');
+    }
+    const page = draw({ media: 'embed', embed });
+    expect(page).not.toMatch(/Zebra|base64/);
+    expect(page).toContain('data-ask="/_file/SITECODE"');
+    expect(parseEmbed(embed)).toEqual(embed);
+  });
+
   it('keeps the cover of a file that opens large, which nothing loads before a press', () => {
     for (const props of [{ embed: file, mediaLook: 'card' }, { embed: { ...file, large: true } }]) {
       const html = draw({ media: 'embed', ...props } as NodeProps);
@@ -295,6 +311,7 @@ describe('withoutFileLinks', () => {
       itemId: 'p1',
       code: 'SECRETCODE',
       title: 'Launch',
+      name: 'Zebra Merger',
       poster: 'data:image/png;base64,AAAA',
     };
     const site = {
@@ -302,7 +319,7 @@ describe('withoutFileLinks', () => {
       components: { a: { props: { embed: file } } },
     };
     const out = withoutFileLinks(site);
-    expect(JSON.stringify(out)).not.toMatch(/SECRETCODE|base64/);
+    expect(JSON.stringify(out)).not.toMatch(/SECRETCODE|base64|Zebra/);
     expect(out.sections[0]!.root.props.embed).toEqual({
       kind: 'file',
       app: 'liveplanner',

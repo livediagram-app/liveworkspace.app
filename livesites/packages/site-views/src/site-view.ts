@@ -170,7 +170,7 @@ function embedWords(e: NodeProps['embed']): string {
   if (!e) return 'embed, none yet';
   if (e.kind !== 'file')
     return `${e.kind === 'card' ? 'link card' : 'embed'} ${e.url}${named(e.title)}`;
-  return `embed ${e.app} ${e.itemId}${named(e.title)}${e.tab ? ` tab ${q(e.tab.name, 40)}` : ''}${e.code ? '' : ' (choose it again)'}`;
+  return `embed ${e.app} ${e.itemId}${named(e.title ?? e.name)}${e.tab ? ` tab ${q(e.tab.name, 40)}` : ''}${e.code ? '' : ' (choose it again)'}`;
 }
 
 function propsWords(props: NodeProps): string {

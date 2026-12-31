@@ -8364,6 +8364,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             ],
             "type": "string"
           },
+          "name": {
+            "description": "The file's own name when it was chosen, for the editor alone, as its `poster` is: a published page asks for both through the site link instead (render-media.ts). `title` is only ever what a person typed.",
+            "type": "string"
+          },
           "own": {
             "const": true,
             "description": "Still Picture: My Own (the picture's `src` or `art`); absent, the one the source names.",

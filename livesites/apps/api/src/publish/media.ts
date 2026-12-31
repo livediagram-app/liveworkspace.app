@@ -78,7 +78,7 @@ export async function readMedia(
     if (info?.page.poster) posters[url] = info.page.poster;
   });
   await inTurns([...files.values()], async ({ embed, nodeId, route }) => {
-    const name = embed.title ?? 'a file';
+    const name = embed.title ?? embed.name ?? 'a file';
     const stop = (message: string): void => {
       problems.push({ code: 'embed_not_shared', route, nodeId, message, blocking: true });
     };
