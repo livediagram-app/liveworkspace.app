@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import type { SettingsApiResult, SettingsRequest } from '../request';
 import { sessionDoor } from './session-door';
 
@@ -8,7 +8,7 @@ import { sessionDoor } from './session-door';
 const doorAnswering = (answer: SettingsApiResult<unknown>) =>
   sessionDoor((async () => answer) as unknown as SettingsRequest);
 
-let warn: ReturnType<typeof vi.spyOn>;
+let warn: MockInstance<typeof console.warn>;
 beforeEach(() => {
   warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 });
