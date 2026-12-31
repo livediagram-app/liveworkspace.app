@@ -106,14 +106,14 @@ export const DATA_SECTIONS: LegalSection[] = [
           removed with it. A document you make in <strong>Offline Mode</strong>, which every app
           has, stays in your browser and its content never reaches our servers, unless you use an AI
           feature on it or add a web link to it (our server fetches the link&rsquo;s preview). Only
-          its name and when it last changed are sent, so your Explorer can list it (see Offline
-          files, under Cookies and local storage). A guest&rsquo;s new documents start Offline;
-          someone signed in starts on our servers. Either can move a document between the two. A
-          document on our servers also keeps a few earlier versions of itself, for its Snapshots and
-          Version History: on Free the latest 5 snapshots, each for 7 days, and on Pro the latest 50
-          with no age limit, plus up to 5 kept by automation rules; livedocuments&rsquo; automatic
-          versions are kept 7 days on Free and with no age limit on Pro. They are deleted with the
-          document.
+          its name, when it last changed and whether it is archived are sent, so your Explorer can
+          list it (see Offline files, under Cookies and local storage). A guest&rsquo;s new
+          documents start Offline; someone signed in starts on our servers. Either can move a
+          document between the two. A document on our servers also keeps a few earlier versions of
+          itself, for its Snapshots and Version History: on Free the latest 5 snapshots, each for 7
+          days, and on Pro the latest 50 with no age limit, plus up to 5 kept by automation rules;
+          livedocuments&rsquo; automatic versions are kept 7 days on Free and with no age limit on
+          Pro. They are deleted with the document.
         </li>
         <li>
           <strong>Your Explorer.</strong> liveworkspace.app keeps one list of what you make in every

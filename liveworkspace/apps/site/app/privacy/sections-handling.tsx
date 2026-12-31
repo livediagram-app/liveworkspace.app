@@ -50,12 +50,12 @@ export const HANDLING_SECTIONS: LegalSection[] = [
             <strong>Offline files.</strong> A document in Offline Mode lives in the app&rsquo;s own
             browser storage, which liveworkspace.app can&rsquo;t read. So that your Explorer on
             liveworkspace.app can still list it, the app sends us a short note about each one once
-            you change it: its id, its name, when it last changed, and which app and kind of
-            document it is. Never its content. Each app keeps one note per browser, for up to 50
-            documents, stored with our index on Cloudflare under your guest id or account and the
-            browser it came from. It expires 45 days after the app last sent it, and each visit to
-            the app sends it again, so it lasts while you keep coming back. Deleting, syncing or
-            archiving a document takes it out of the note.
+            you change or archive it: its id, its name, when it last changed, whether it is
+            archived, and which app and kind of document it is. Never its content. Each app keeps
+            one note per browser, for up to 50 documents and 50 archived ones, stored with our index
+            on Cloudflare under your guest id or account and the browser it came from. It expires 45
+            days after the app last sent it, and each visit to the app sends it again, so it lasts
+            while you keep coming back. Deleting or syncing a document takes it out of the note.
           </li>
           <li>
             <strong>Where you came from.</strong> Each app and liveworkspace.app may also keep the
