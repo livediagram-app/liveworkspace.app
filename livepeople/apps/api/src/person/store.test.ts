@@ -32,7 +32,7 @@ function full() {
   );
   store.keep(
     'files',
-    { id: 'f1', app: 'livedocuments', itemId: 'd1', name: 'Plan', addedOn: '2026-12-01' } as {
+    { id: 'f1', app: 'livedocuments', itemId: 'd1', addedOn: '2026-12-01' } as {
       id: string;
     },
     2000,

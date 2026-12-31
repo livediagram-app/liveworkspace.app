@@ -2,7 +2,7 @@
 
 import { SiteAppearanceToggle as SharedToggle } from '@liveworkspace/ui';
 import type { ComponentProps } from 'react';
-import { APPEARANCE_STORE } from './appearance-store';
+import { APPEARANCE_STORE } from '@livepeople/ui/appearance-store';
 
 // The public sites' Appearance control, on this product's
 // store: @liveworkspace/ui's SiteAppearanceToggle.

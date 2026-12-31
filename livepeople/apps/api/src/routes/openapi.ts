@@ -98,7 +98,7 @@ export const OPERATIONS: readonly Operation[] = [
     'post',
     '/persons/{id}/files',
     'Connect a file',
-    object({ app: text, itemId: text, name: text }, ['app', 'itemId', 'name']),
+    object({ app: text, itemId: text }, ['app', 'itemId']),
   ],
   ['delete', '/persons/{id}/files/{fileId}', 'Disconnect a file'],
   ['get', '/actions', 'List every action agreed with the people you can open'],

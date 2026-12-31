@@ -12,6 +12,8 @@
     "./lib/editor-timing": "./src/lib/editor-timing.ts",
     "./lib/upload-image": "./src/lib/upload-image.ts",
     "./lib/offline/offline-ids": "./src/lib/offline/offline-ids.ts",
+    "./lib/offline/offline-backend": "./src/lib/offline/offline-backend.ts",
+    "./components/providers/accounts-bridge": "./src/components/providers/accounts-bridge.tsx",
     "./hooks/persistence/useWorkbenchPairings": "./src/hooks/persistence/useWorkbenchPairings.ts",
     "./hooks/persistence/useOpenFilePutAway": "./src/hooks/persistence/useOpenFilePutAway.ts",
     "./hooks/ui/useShortcutsEnabled": "./src/hooks/ui/useShortcutsEnabled.ts",

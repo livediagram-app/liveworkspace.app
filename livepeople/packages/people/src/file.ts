@@ -2,7 +2,7 @@
 // (livepeople/docs/specs/006-person/file.md).
 import { isDay } from './dates';
 import { newDetails, readDetails, readName, type PersonDetails } from './person';
-import { attempt, check, isFields, isId, orNull, rows, upTo, written, Wrong } from './read';
+import { attempt, check, isFields, isId, orNull, rows, upTo, Wrong } from './read';
 import type { Fields } from './read';
 import { readRecord, RECORD_LIMITS, type PersonRecord } from './records';
 import { readReminder, REMINDERS_MAX, type Reminder } from './reminders';
@@ -37,11 +37,11 @@ export type StoredReview = {
   content: ReviewContent;
 };
 /** The name is as it was when connected; what is inside is read with each viewer's own access. */
+/** It has no name: the index gives one to whoever may open that file, and nobody else learns what it is called. */
 export type ConnectedFile = {
   id: string;
   app: ConnectedApp;
   itemId: string;
-  name: string;
   addedOn: string;
 };
 
@@ -106,7 +106,6 @@ export const readConnected = (row: Fields): ConnectedFile => ({
   id: check('files', row.id, isId),
   app: check('files', row.app, isApp),
   itemId: check('files', row.itemId, isItemId),
-  name: check('files', row.name, written(RECORD_LIMITS.title)),
   addedOn: check('files', row.addedOn, isDay),
 });
 

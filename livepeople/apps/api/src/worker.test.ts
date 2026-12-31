@@ -313,7 +313,7 @@ describe('who may do what', () => {
       [
         'POST',
         'persons/p1/files',
-        { app: 'liveplanner', itemId: 'x', name: 'Plan' },
+        { app: 'liveplanner', itemId: 'x' },
         { edit: true, participate: false, view: false },
       ],
       [

@@ -5,7 +5,8 @@ details, records, reviews, reminders and connected files. Reading one back gives
 
 - A file with anything wrong in it is refused whole, so a person is never half imported.
 - **Nothing imported is assigned to an account.** A file could name anyone's, which would put its text in their Inbox.
-- A connected file is only named, never its content. Another person can't be connected.
+- A connected file is only its app and id: never its name or content, which are read with the reader's own access. Another
+  person can't be connected.
 - Who added each record is kept as a name, never as an account.
 - A new person can be made from one: `POST /api/persons` takes its text as `file`, keeping its name unless another is
   given. It is the only request that may be over 2 MB, up to 10 MB. That is how an import and a person coming back from

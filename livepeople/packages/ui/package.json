@@ -8,10 +8,13 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./appearance": "./src/appearance.ts",
+    "./appearance-store": "./src/appearance-store.ts",
     "./brand-app": "./src/brand-app.ts",
     "./seo": "./src/seo.ts",
     "./site": "./src/site.ts",
-    "./telemetry": "./src/telemetry.ts"
+    "./telemetry": "./src/telemetry.ts",
+    "./trusted-types-csp": "./src/trusted-types-csp.ts"
   },
   "scripts": {
     "lint": "oxlint",
@@ -26,6 +29,7 @@
     "@liveworkspace/sites": "workspace:*",
     "@liveworkspace/telemetry": "workspace:*",
     "@liveworkspace/telemetry-client": "workspace:*",
+    "@liveworkspace/trusted-types": "workspace:*",
     "@liveworkspace/ui": "workspace:*"
   },
   "peerDependencies": {

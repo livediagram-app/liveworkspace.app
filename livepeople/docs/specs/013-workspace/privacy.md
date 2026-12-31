@@ -3,18 +3,18 @@
 A person's file is private records about a real person. The rule is **closed by default**: a door out carries what is
 listed here and nothing else, and each has a test that fails when a field is added.
 
-| Door                          | Carries                                                                                                      |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| The index (Explorer, Search)  | The person's name, the number of records and the last change. No note, sentiment, theme, rating or email     |
-| Notifications, push and Inbox | That an action is assigned and its own text, to the one it is assigned to, only while they can open the file |
-| Nudge                         | The person's name                                                                                            |
-| Previews, share cards, embeds | A plain card with the livepeople mark: no name, initials or number                                           |
-| Community                     | Nothing about a person is ever published. Only a blank template can be                                       |
-| A knowledgebase's Ask, AI     | Nothing. A person is never a source                                                                          |
-| Telemetry                     | Fixed words and counts: never an id, a name or text                                                          |
-| Logs                          | Ids and error names                                                                                          |
-| Drive and the data export     | The owner's whole file, as the owner asked for it                                                            |
-| A connected file              | A live embed read with the **viewer's** access: someone without it sees only that they have none             |
+| Door                          | Carries                                                                                                                                       |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| The index (Explorer, Search)  | The person's name, the number of records and the last change. No note, sentiment, theme, rating or email                                      |
+| Notifications, push and Inbox | That an action is assigned and its own text, to the one it is assigned to, only while they can open the file                                  |
+| Nudge                         | The person's name                                                                                                                             |
+| Previews, share cards, embeds | A plain card with the livepeople mark: no name, initials or number                                                                            |
+| Community                     | Nothing about a person is ever published. Only a blank template can be                                                                        |
+| A knowledgebase's Ask, AI     | Nothing. A person is never a source                                                                                                           |
+| Telemetry                     | Fixed words and counts: never an id, a name or text                                                                                           |
+| Logs                          | Ids and error names                                                                                                                           |
+| Drive and the data export     | The owner's whole file, as the owner asked for it                                                                                             |
+| A connected file              | A live embed read with the **viewer's** access: its name isn't in the person's file, and someone without access sees only that they have none |
 
 Access is decided on the server for every request, from the index's grant. A request with no grant is answered as if the
 person did not exist.

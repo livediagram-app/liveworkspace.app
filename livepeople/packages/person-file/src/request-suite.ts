@@ -54,6 +54,11 @@ export function requestSuite(testPerson: () => PersonRows) {
   }
   type Filled = ReturnType<typeof filled>;
 
+  it('never keeps what a connected file is called, which only the index may tell each reader', () => {
+    const { store } = filled();
+    expect(JSON.stringify(ask(store, 'owner', 'GET', '').body)).not.toContain('Growth plan');
+  });
+
   describe('who may do what', () => {
     // Each route, with what each role is answered. `null` is someone with no grant. PAT is the caller, so `own` is
     // theirs, and so is the action a1.
@@ -177,7 +182,7 @@ export function requestSuite(testPerson: () => PersonRows) {
       ],
       [
         'connects a file',
-        () => ['POST', 'files', { app: 'livediagram', itemId: 'g1', name: 'Team map' }],
+        () => ['POST', 'files', { app: 'livediagram', itemId: 'g1' }],
         { owner: 201, edit: 201, participate: 403, view: 403, none: 404 },
       ],
       [
@@ -279,7 +284,7 @@ export function requestSuite(testPerson: () => PersonRows) {
         ['PUT', `reviews/${f.review}`, { version: 1, content: REVIEW, status: 'lost' }],
         ['POST', 'reminders', { text: '' }],
         ['PUT', `reminders/${f.reminder}`, { text: '' }],
-        ['POST', 'files', { app: 'livepeople', itemId: 'p2', name: 'Someone' }],
+        ['POST', 'files', { app: 'livepeople', itemId: 'p2' }],
       ];
       for (const [method, path, body] of bad)
         expect(ask(f.store, 'edit', method, path, body).status).toBe(400);
@@ -332,7 +337,7 @@ export function requestSuite(testPerson: () => PersonRows) {
       const rows: [string, string, object][] = [
         ['reviews', f.review, { content: REVIEW }],
         ['reminders', f.reminder, { text: 'x' }],
-        ['files', f.file, { app: 'livediagram', itemId: 'g', name: 'x' }],
+        ['files', f.file, { app: 'livediagram', itemId: 'g' }],
       ];
       for (const [path, id, body] of rows) {
         expect(ask(f.store, 'edit', 'POST', path, { ...body, id }, { pro: true }).status).toBe(409);
@@ -495,7 +500,7 @@ export function requestSuite(testPerson: () => PersonRows) {
         body: { error: 'too_many_reminders' },
       });
       expect(
-        ask(full('files'), 'edit', 'POST', 'files', { app: 'livediagram', itemId: 'g', name: 'x' }),
+        ask(full('files'), 'edit', 'POST', 'files', { app: 'livediagram', itemId: 'g' }),
       ).toMatchObject({ status: 409, body: { error: 'too_many_files' } });
       const heavy = Object.assign(Object.create(store) as PersonRows, { bytes: () => 8_000_001 });
       expect(ask(heavy, 'edit', 'POST', 'records', { record: COMMENT })).toMatchObject({

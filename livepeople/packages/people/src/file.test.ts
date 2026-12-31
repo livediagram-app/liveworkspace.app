@@ -44,7 +44,7 @@ const file: PersonFile = {
     },
   ],
   reminders: [{ id: 'm', text: 'Ask', doneOn: null, after: null }],
-  files: [{ id: 'f', app: 'livediagram', itemId: 'd1', name: 'Map', addedOn: '2026-12-01' }],
+  files: [{ id: 'f', app: 'livediagram', itemId: 'd1', addedOn: '2026-12-01' }],
 };
 const without = (key: string, value: unknown) =>
   readFile(JSON.stringify({ ...(JSON.parse(writeFile(file)) as object), [key]: value }));
@@ -89,13 +89,7 @@ describe('a person as a file', () => {
     expect(without('reviews', [{ ...review, scale: null }])).toBeNull();
     expect(without('reviews', [{ ...review, status: 'draft', scale: null }])).not.toBeNull();
     const connected = file.files[0]!;
-    for (const bad of [
-      { app: 'x' },
-      { app: 'livepeople' },
-      { itemId: 'a/b' },
-      { name: 4 },
-      { addedOn: 'x' },
-    ])
+    for (const bad of [{ app: 'x' }, { app: 'livepeople' }, { itemId: 'a/b' }, { addedOn: 'x' }])
       expect(without('files', [{ ...connected, ...bad }])).toBeNull();
   });
   it('gives a record with no stamp one that says nothing', () => {

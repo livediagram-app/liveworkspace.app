@@ -6,7 +6,7 @@ export { SiteHeader } from './SiteHeader';
 export { SiteFooter } from './SiteFooter';
 export { PageViewBoot } from './PageViewBoot';
 export { WebVitalsBoot } from './WebVitalsBoot';
-export { APPEARANCE_BOOT_SCRIPT } from './appearance/appearance-storage';
+export { APPEARANCE_BOOT_SCRIPT } from '@livepeople/ui/appearance';
 export { pageMetadata } from '@livepeople/ui/seo';
 export {
   BRAND_ICONS,
