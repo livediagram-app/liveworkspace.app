@@ -622,7 +622,7 @@ built with the editor's own edits (`@liveplanner/forms`) and started as Start Pl
   the current [round](../030-forms/forms.md#survey-rounds), one named by number or name, or `all`, with its change since the
   round before in the Summary's own words. Reads the plan's cards (`GET .../items`) or the form's sheet (`GET .../sheets`).
 - **`change_form_rounds`** (write): `start` a new round or `rename` one, through `.../form-rounds`; an Editor's. Answers
-  as `read_form_results` does.
+  the rounds as `read_form_results` lists them.
 - `read_project` lists a Form tab as `kind=form` with a line naming `read_form`; its `image` draws the form as
   `read_form` does.
 
@@ -923,7 +923,7 @@ as they can be without saying less.
   still matches) and none we know shows one to a model, so the nested detail was bytes every session paid for and
   nobody read: a form's whole question format, about 6.7 KB, was listed again under each of four tools.
 - **A byte budget.** `apps/mcp/src/tool-list-budget.test.ts` lists the tools through a real MCP client, compacts the
-  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (218,000; 216,000 until a board's Rows layout, Work Tracker 2014; 215,000 until a Dashboard's `fields`, Work Tracker 1995); a tool that grows past it fails CI,
+  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (223,000; 218,000 until survey rounds, Work Tracker 2065; 216,000 until a board's Rows layout, Work Tracker 2014; 215,000 until a Dashboard's `fields`, Work Tracker 1995); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose. Measured on the compacted answer, in characters of its JSON: 250,833 before
   the element format moved and output schemas went shallow (2026-11-21), 202,468 after.
 - **A tab by its name.** Where a tool reads a tab (`read_project`, `update_project`, the tools that load a tab the same way,

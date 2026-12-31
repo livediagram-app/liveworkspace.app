@@ -566,7 +566,7 @@ export const mcpChangeFormRounds = mcpTool('change_form_rounds', {
   description:
     'Run a published form again as a repeat survey: start a new round (the form link and questions stay the same, ' +
     'earlier responses stay in their round, and it cannot be taken back, so start one only when asked), or rename a ' +
-    'round. Answers as read_form_results does. An Editor’s.',
+    'round. Answers the rounds.',
   inputSchema: changeFormRoundsShape,
   outputSchema: changeFormRoundsOutput,
 });

@@ -4210,7 +4210,7 @@
   {
     "name": "change_form_rounds",
     "title": "Start or rename a survey round",
-    "description": "Run a published form again as a repeat survey: start a new round (the form link and questions stay the same, earlier responses stay in their round, and it cannot be taken back, so start one only when asked), or rename a round. Answers as read_form_results does. An Editor’s.",
+    "description": "Run a published form again as a repeat survey: start a new round (the form link and questions stay the same, earlier responses stay in their round, and it cannot be taken back, so start one only when asked), or rename a round. Answers the rounds.",
     "inputSchema": {
       "type": "object",
       "properties": {

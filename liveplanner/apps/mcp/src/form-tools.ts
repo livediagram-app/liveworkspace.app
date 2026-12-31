@@ -12,7 +12,6 @@ import {
   shareForm,
   tryForm,
   type FormCallResult,
-  type FormResultsCall,
 } from '@liveplanner/agent-verbs';
 import {
   mcpAddForm,
@@ -104,32 +103,25 @@ export function registerFormTools(server: McpServer, env: Env): void {
     return textResult({ ...value, url: deepLink(env, result.projectId) });
   });
 
-  // A form's results, whether read or after a round was started or renamed.
-  const results = (result: FormResultsCall) => {
+  registerTool(server, env, mcpReadFormResults, async (args, extra) => {
+    const token = requireToken(extra);
+    const result = await readFormResults(
+      clientFor(env, token),
+      args.projectId,
+      args.tab,
+      args.round,
+    );
     if (!result.ok) return errorResult(result.message);
-    const { ok: _ok, lines, ...value } = result;
-    return textResult({
-      ...value,
-      ...(lines.length ? { lines } : {}),
-      url: deepLink(env, result.projectId),
-    });
-  };
-
-  registerTool(server, env, mcpReadFormResults, async (args, extra) =>
-    results(
-      await readFormResults(
-        clientFor(env, requireToken(extra)),
-        args.projectId,
-        args.tab,
-        args.round,
-      ),
-    ),
-  );
+    const { ok: _ok, lines: _lines, ...value } = result;
+    return textResult({ ...value, url: deepLink(env, result.projectId) });
+  });
 
   registerTool(server, env, mcpChangeFormRounds, async (args, extra) => {
+    const token = requireToken(extra);
     const { projectId, tab, ...change } = args;
-    return results(
-      await changeFormRounds(clientFor(env, requireToken(extra)), projectId, tab, change, 'mcp'),
-    );
+    const result = await changeFormRounds(clientFor(env, token), projectId, tab, change, 'mcp');
+    if (!result.ok) return errorResult(result.message);
+    const { tabId, round, rounds, lines } = result;
+    return textResult({ projectId, tabId, round, rounds, lines, url: deepLink(env, projectId) });
   });
 }

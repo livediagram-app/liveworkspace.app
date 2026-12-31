@@ -704,22 +704,16 @@ export const readFormResultsOutput = {
         current: z.literal(true).optional().describe('The round a response sent now joins.'),
       }),
     )
-    .describe('The form’s survey rounds, oldest first; empty when it was never run in rounds.'),
-  round: z
-    .string()
-    .nullable()
-    .describe('The round these figures are of, "all", or null on a form in no rounds.'),
+    .describe('Its survey rounds, oldest first; empty for none.'),
+  round: z.string().nullable().describe('The round read, "all", or null for no rounds.'),
   comparedWith: z.string().optional().describe('The round before, which each change is since.'),
   responses: z.number().describe('Responses summed up here.'),
-  unplaced: z
-    .number()
-    .optional()
-    .describe('Sheet rows whose Round cell names no round: only in "all".'),
+  unplaced: z.number().optional().describe('Responses naming no round: only in "all".'),
   questions: z
     .array(
       z.object({
         id: z.string().describe('The question’s id.'),
-        prompt: z.string().describe('Its wording, as this round asked it.'),
+        prompt: z.string().describe('As this round asked it.'),
         type: z.string().describe('Its type.'),
         answered: z.number().describe('How many answered it.'),
         nps: z
@@ -743,20 +737,16 @@ export const readFormResultsOutput = {
             }),
           )
           .optional()
-          .describe(
-            'Each answer on offer: how many gave it, and their share of those who answered.',
-          ),
+          .describe('Each answer’s count and share.'),
         newest: z.array(z.string()).optional().describe('The newest answers in words, 5 at most.'),
         change: z
           .object({
-            comparable: z
-              .boolean()
-              .describe('False when the question is new or was reworded: say so, never a change.'),
-            text: z.string().describe('The change in words: "Up 15, from 20 to 35".'),
+            comparable: z.boolean().describe('False: new or reworded; say so, never a change.'),
+            text: z.string().describe('In words: "Up 15, from 20 to 35".'),
             note: z
               .string()
               .optional()
-              .describe('How many answered each time, or why it cannot be compared.'),
+              .describe('How many answered each time, or why not comparable.'),
             from: z.number().optional().describe('The figure the round before.'),
             to: z.number().optional().describe('The figure now.'),
             by: z.number().optional().describe('The difference; a share’s in points.'),
@@ -766,23 +756,25 @@ export const readFormResultsOutput = {
                 now: z.number().describe('This round.'),
               })
               .optional()
-              .describe('Answers each time: a change over few of them means little.'),
+              .describe('Answers each time; few make a change mean little.'),
           })
           .optional()
-          .describe('Its change since comparedWith; absent for the first round and for "all".'),
-        askedOtherwise: z
-          .literal(true)
-          .optional()
-          .describe(
-            '"all": some round asked it differently, so its answers are not all to one question.',
-          ),
+          .describe('Its change since comparedWith.'),
+        askedOtherwise: z.literal(true).optional().describe('Some round asked it differently.'),
       }),
     )
     .describe('Every question of the round, in form order.'),
-  lines: z.array(z.string()).optional().describe('What a change did.'),
   url: z.string().describe('The plan in the editor.'),
 };
-export const changeFormRoundsOutput = readFormResultsOutput;
+// A start or a rename answers the rounds alone: their figures are read_form_results's.
+export const changeFormRoundsOutput = {
+  projectId: readFormResultsOutput.projectId,
+  tabId: readFormResultsOutput.tabId,
+  round: z.string().nullable().describe('The round started or renamed.'),
+  rounds: readFormResultsOutput.rounds,
+  lines: z.array(z.string()).describe('What changed.'),
+  url: readFormResultsOutput.url,
+};
 
 export const addFormOutput = readFormOutput;
 export const changeFormOutput = readFormOutput;
