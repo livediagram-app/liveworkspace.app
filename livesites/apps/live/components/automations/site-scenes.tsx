@@ -8,7 +8,7 @@
 // screen. Decoration only.
 
 import type { ReactNode } from 'react';
-import type { ItemVignette } from '@liveworkspace/automations-ui/item';
+import type { ItemOwnAction, ItemVignette } from '@liveworkspace/automations-ui/item';
 import { Fire, Page } from '@liveworkspace/automations-ui/item';
 import { CheckGlyph, Cursor, SparklesGlyph } from '@liveworkspace/automations-ui/scene-parts';
 import { lucideGlyph } from '@liveworkspace/ui';
@@ -55,19 +55,19 @@ function Mark({
   solid,
   d,
   className,
-  children,
+  Glyph,
 }: {
   solid: string;
   d: number;
   className: string;
-  children: ReactNode;
+  Glyph: ItemOwnAction['glyph'];
 }) {
   return (
     <span
       className={`ats-t ats-in ats-pop absolute z-10 grid size-4 place-items-center rounded-full ${solid} ${className}`}
       style={at('none', 'scale(0.2)', d)}
     >
-      {children}
+      <Glyph aria-hidden />
     </span>
   );
 }
@@ -108,9 +108,7 @@ export const SITE_TRIGGER_SCENES: Readonly<Record<string, ItemVignette>> = {
         <Page className={PAGE} />
       </div>
       <Web tone={tone}>
-        <Mark solid={tone.solid} d={380} className="-bottom-0.5 -left-1">
-          <CheckGlyph aria-hidden />
-        </Mark>
+        <Mark solid={tone.solid} d={380} className="-bottom-0.5 -left-1" Glyph={CheckGlyph} />
       </Web>
       <Fire tone={tone} d={520} />
     </div>
@@ -120,9 +118,12 @@ export const SITE_TRIGGER_SCENES: Readonly<Record<string, ItemVignette>> = {
     <div className="relative flex shrink-0 items-center gap-1.5">
       <div className="ats-t ats-drag relative" style={at('none', 'translateX(-12px)', 80)}>
         <Page className={PAGE} />
-        <Mark solid="bg-red-600 text-white" d={320} className="-bottom-1.5 -right-1.5">
-          <Cross aria-hidden />
-        </Mark>
+        <Mark
+          solid="bg-red-600 text-white"
+          d={320}
+          className="-bottom-1.5 -right-1.5"
+          Glyph={Cross}
+        />
       </div>
       <span className="h-[40px] w-[4px] shrink-0 rounded-full bg-red-300 dark:bg-red-500/60" />
       <Web tone={tone} />
@@ -194,9 +195,7 @@ export const SITE_ACTION_SCENES: Readonly<Record<string, ItemVignette>> = {
         ))}
       </div>
       <Web tone={tone}>
-        <Mark solid={tone.solid} d={420} className="-bottom-0.5 -right-0.5">
-          <CheckGlyph aria-hidden />
-        </Mark>
+        <Mark solid={tone.solid} d={420} className="-bottom-0.5 -right-0.5" Glyph={CheckGlyph} />
       </Web>
     </div>
   ),
@@ -211,9 +210,7 @@ export const SITE_ACTION_SCENES: Readonly<Record<string, ItemVignette>> = {
         />
       </span>
       <span className={`${BAR} w-full bg-slate-200 dark:bg-slate-600`} />
-      <Mark solid={tone.solid} d={360} className="-right-1.5 -top-1.5">
-        <Eye aria-hidden />
-      </Mark>
+      <Mark solid={tone.solid} d={360} className="-right-1.5 -top-1.5" Glyph={Eye} />
     </div>
   ),
 };
