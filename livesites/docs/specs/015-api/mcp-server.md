@@ -279,7 +279,9 @@ stands for another file, so it is read only when named; every tool that defaults
 Returns the [site view](../024-agents/site-for-agents.md) (its pages, sections and slots, with the ids `change_site`
 takes), plus the deep-link `url`. A tab that holds no site yet says so and how to start one. With `image: true` it also
 attaches an inline **PNG** as MCP image content ([§5](#5-visualise-inline-image-render)); without it a read costs no
-image tokens. Its structured result carries the tab's `rev`.
+image tokens. The picture is of a page ([A site's picture](../030-site/site-picture.md)): the home page, the page `page`
+or `ref` names, or the section `ref` names alone, at `breakpoint` (`desktop`, `tablet` or `phone`), with a line saying
+what was cut or not drawn. One that can't be drawn is a line saying so, never a blank picture. Its structured result carries the tab's `rev`.
 
 It also takes `view` (`site` or `comments`), `ref` (one page or section of the site view), `budget` (8,000 tokens
 unless given), `all` (resolved threads too), `page` (the page to draw) and `format: "json"`, the stored tab as it is,
@@ -1102,7 +1104,8 @@ Worker (no DOM, no React).
 **An empty tab.** A write whose tab has nothing on it yet (a new site from a blank template, a tab emptied by a
 replace) answers no picture, and a line saying so ("No preview: the tab has nothing on it yet."): a blank page told
 the caller nothing, and a blank slide's background was a 120 KB picture on the first call of every deck. `read_site`
-with `image: true` still draws what it is asked.
+with `image: true` still draws what it is asked. A tab that holds a site is never drawn by the canvas renderer: its
+picture is the api's ([A site's picture](../030-site/site-picture.md)), rasterised here.
 
 **Colours the preview can read.** The picture is drawn by resvg, which reads `rgba(r, g, b, a)` and hex but not
 the slash-alpha form (`rgb(15 23 42 / 0.05)`), which it paints solid black. What the preview draws (a page's
@@ -1133,6 +1136,9 @@ one page at a time.
   pages, and a strip of the site's tabs switches tab, each another `view_tab`. Clicking an element opens the editor
   at it (`ui/open-link` to `/site/<id>#t=<tab>&el=<element>`, the Inbox's element deep link), and **Open in editor**
   opens the tab. A tab that cannot be read says so in the frame; nothing is cached between results.
+- **A site in the view.** A tab that holds a site is drawn page by page as [A site's picture](../030-site/site-picture.md)
+  draws it, its pages in the pager; no element is there to click. The text beside it says how the assistant can see the
+  page too (`read_site` with `image: true`), since the view's drawing reaches the person alone.
 - **`view_tab`**: `{ siteId, tabId?, pageId?, rev?, held? }`. Read. The view's own tool (`_meta.ui.visibility: ["app"]`, so a
   host with MCP Apps keeps it from the model): one page's SVG (the first page when `pageId` is absent or names no
   page), its view box, the box of every element drawn on that page with its ref and label (for the click), the tab's
