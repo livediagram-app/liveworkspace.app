@@ -87,16 +87,14 @@ const GROUPS = [
     editorDir: 'livesites/apps/live',
     cli: null,
   },
-  // Held until the owner's domain, accounts client and mail domain exist
-  // (livepeople/docs/specs/016-platform/platform-registration.md): its suites run on its own changes, and none of its
-  // Workers deploy.
+  // Merging launches it: the one MCP binds livepeople-api, so it can't be held
+  // (livepeople/docs/specs/016-platform/platform-registration.md "Launch").
   {
     group: 'livepeople',
     dirs: ['livepeople/'],
     editor: '@livepeople/editor',
     editorDir: 'livepeople/apps/editor',
     cli: null,
-    held: true,
   },
   {
     group: 'platform',

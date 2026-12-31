@@ -199,3 +199,21 @@ test("ci.yml's Tests jobs take the split plan, each with its own name and cache"
   assert.match(job, /flags: \$\{\{ matrix\.group \}\}/);
   assert.match(job, /name: coverage-\$\{\{ matrix\.group \}\}-tests/);
 });
+
+// A binding to a Worker that was never deployed fails the deploy of the Worker that holds it (docs/ci.md), so a held
+// product can't be one the one MCP calls.
+test('no product the one MCP binds is held', () => {
+  const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+  const bound = [
+    ...read('liveworkspace/apps/mcp/wrangler.toml').matchAll(/service = "([a-z]+)-api"/g),
+  ].map((m) => m[1]);
+  assert.ok(bound.includes('livepeople'));
+  const held = read('.github/scripts/ci-plan.mjs')
+    .split(/\n {2}\{\n/)
+    .filter((group) => group.includes('held: true,'))
+    .map((group) => /group: '([a-z]+)'/.exec(group)?.[1]);
+  assert.deepEqual(
+    held.filter((name) => bound.includes(name)),
+    [],
+  );
+});

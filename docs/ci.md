@@ -30,8 +30,7 @@ stalled package download has no timeout of its own.
 A group the change never reached runs no jobs. A product forked in-tree before its launch can be **held**
 (`held: true` on its group in `ci-plan.mjs`): its group then runs only when a change touches its folder itself or
 everything runs, never because a shared package it uses changed (its E2E the same way), and none of its Workers
-deploy. livepeople is held until its domain, databases
-and secrets exist (it is listed everywhere from the start, so take `held` off before its first deploy). livehuddle was held until its launch (Work Tracker #189), liveknowledge until
+deploy. None is held today, and a product the one MCP binds can’t be: that Worker’s own deploy would fail. livehuddle was held until its launch (Work Tracker #189), liveknowledge until
 2026-11-22 and livesites until its launch change
 ([livesites's platform registration](../livesites/docs/specs/016-platform/platform-registration.md) "Launch"), and
 each now runs, tests, runs its E2E and deploys like any product. The base is the pull request's base, or for a push to
