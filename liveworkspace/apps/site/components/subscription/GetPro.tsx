@@ -3,13 +3,17 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { MeResponse, OwnerScope } from '@liveworkspace/subscription';
 import {
+  askedSpace,
   billingErrorMessage,
+  getProHref,
   initialSpace,
+  readGetPro,
   spacesOf,
   useBilling,
   usePrices,
   useRefreshSubscription,
   useUpgrade,
+  withoutGetPro,
 } from '@liveworkspace/subscription-ui';
 import { useSubscriptionHost } from '@liveworkspace/subscription-ui/provider';
 import { Button, buttonClassName, ButtonContent, usePageRestore } from '@liveworkspace/ui';
@@ -22,23 +26,18 @@ const PricingSpaceDialog = lazy(loadChooser);
 // The Explorer's New Space dialog, fetched only when Create a New Space is pressed.
 const PricingNewSpace = lazy(() => import('./PricingNewSpace'));
 
-const GET_PRO_PARAM = 'get-pro';
-/** Where a visitor's Get Pro comes back to once they are signed in or up: this page with Choose a Space open. */
-export const GET_PRO_RETURN = `/pricing?${GET_PRO_PARAM}=1`;
-
 /** Takes the ask off the address once it is answered: a reload, or a way back here, doesn't open it again. */
 function clearAsk(): void {
-  const url = new URL(window.location.href);
-  if (!url.searchParams.has(GET_PRO_PARAM)) return;
-  url.searchParams.delete(GET_PRO_PARAM);
+  const href = withoutGetPro(window.location.href);
   // Null, not history.state: Next copies its own state across, and skips the update when handed it back.
-  window.history.replaceState(null, '', url);
+  if (href) window.history.replaceState(null, '', href);
 }
 
 /**
  * Pro's one button (subscription.md "The pricing page"): Get Pro. Signed in it opens Choose a Space, where the person
  * picks the space (or makes one, with the Explorer's own dialog, which comes back chosen) and goes on to its checkout,
- * its billing, or asking its admin. Signed out it goes to sign in, and comes back with Choose a Space open.
+ * its billing, or asking its admin. Signed out it goes to sign in, and comes back with Choose a Space open. An address
+ * may name the space to start on (a Free Plan badge's link), which only ever picks from the person's own.
  */
 export function GetPro({ me, signedOut }: { me: MeResponse | null; signedOut: boolean }) {
   const prices = usePrices();
@@ -55,10 +54,12 @@ export function GetPro({ me, signedOut }: { me: MeResponse | null; signedOut: bo
   usePageRestore(() => setBusy(null));
 
   // Back from signing in with Get Pro pressed: the chooser stands as soon as the person's spaces are read.
-  const asked = new URLSearchParams(useLocationSearch()).has(GET_PRO_PARAM);
+  const ask = readGetPro(useLocationSearch());
   const [answered, setAnswered] = useState(false);
-  if (asked && !answered && me && !signedOut) {
+  if (ask.asked && !answered && me && !signedOut) {
     setAnswered(true);
+    // Kept here: the address loses it as the chooser opens.
+    setPicked(askedSpace(spacesOf(me), ask.space)?.owner ?? null);
     setOpen('choose');
   }
   useEffect(() => {
@@ -81,7 +82,8 @@ export function GetPro({ me, signedOut }: { me: MeResponse | null; signedOut: bo
   if (signedOut)
     return (
       <a
-        href={signInHref(GET_PRO_RETURN)}
+        // Back to this page with Choose a Space open, on the space the address named.
+        href={signInHref(getProHref('/pricing', ask.space ?? undefined))}
         className={buttonClassName({ size: 'md', className: 'min-h-11 w-full' })}
       >
         <ButtonContent>Get Pro</ButtonContent>

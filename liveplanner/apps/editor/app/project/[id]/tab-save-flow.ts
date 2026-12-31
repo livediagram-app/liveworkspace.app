@@ -1,9 +1,20 @@
-import { diffToElementOps, ledgerKey, type ElementOp, type Tab } from '@liveplanner/project';
+import {
+  diffToElementOps,
+  ledgerKey,
+  type ElementOp,
+  type FormPatch,
+  type Tab,
+} from '@liveplanner/project';
 import type { RoomOp, RoomOutgoing } from '@liveplanner/api-schema';
 import { openRoom, relayInSteps } from '@liveworkspace/workbench/lib/participant-relay';
 import { announceTabSave, opsWithinRelay } from '@liveworkspace/workbench/lib/api/tab-saved';
 import { tabBroadcastOps } from './tab-broadcast-ops';
-import { holdOwnDashboardWrites, holdOwnWrites, type OwnElementWrites } from './own-element-writes';
+import {
+  holdOwnDashboardWrites,
+  holdOwnFormWrites,
+  holdOwnWrites,
+  type OwnElementWrites,
+} from './own-element-writes';
 
 // What one tab's save needs of the realtime room: read when it is used, since a reconnect replaces it.
 // `sequence` sends an op and resolves true once the room has sequenced it, false when it can't say.
@@ -34,12 +45,17 @@ export type SaveRoom = {
 // An op too large for the room's frame (a whole-tab op after a large import or paste;
 // docs/specs/006-project/delta-saves.md "A save asking for a refetch") is never sent: the room would drop it unread.
 // The save is marked `refetch` instead, and its `tab-saved` asks every peer to read the tab again.
+// A form's change (`tab-meta` with a `formPatch`) follows the write as element ops do, its fields held with theirs.
 type PreparedTabSave = {
   ops: RoomOp[];
   release: (() => void) | null;
   releaseLayout?: (() => void) | null;
   refetch?: boolean;
 };
+
+type FormChange = Extract<RoomOp, { kind: 'tab-meta' }> & { formPatch: FormPatch };
+const isFormChange = (op: RoomOp): op is FormChange =>
+  op.kind === 'tab-meta' && op.formPatch !== undefined;
 
 export function prepareTabSave(
   before: Tab | undefined,
@@ -50,9 +66,14 @@ export function prepareTabSave(
   if (!writes) return { ops, release: null, refetch };
   const elementOps = ops.flatMap((op) => (op.kind === 'el' ? [op.op] : []));
   const layout = ops.find((op) => op.kind === 'dashboard-delta');
+  const form = ops.find(isFormChange);
+  const releases = [
+    holdOwnWrites(writes, tab.id, elementOps),
+    ...(form ? [holdOwnFormWrites(writes, tab.id, form.formPatch)] : []),
+  ];
   return {
     ops,
-    release: holdOwnWrites(writes, tab.id, elementOps),
+    release: () => releases.forEach((end) => end()),
     releaseLayout: layout ? holdOwnDashboardWrites(writes, tab.id, layout.patch) : null,
     refetch,
   };
@@ -107,7 +128,7 @@ export async function saveTabAndRelay<R>(
   return saved;
 }
 
-// Sends the ops in order. Held element ops go through `sequence`, and the hold is released once the room has
+// Sends the ops in order. Held element ops and form changes go through `sequence`, and the hold is released once the room has
 // answered for every one of them (sequenced, or unable to say).
 function relay(ops: RoomOp[], live: SaveRoom | null, release: (() => void) | null): void {
   if (!live || !release) {
@@ -117,7 +138,7 @@ function relay(ops: RoomOp[], live: SaveRoom | null, release: (() => void) | nul
   }
   const answers: Promise<boolean>[] = [];
   for (const op of ops) {
-    if (op.kind === 'el') answers.push(live.sequence(op));
+    if (op.kind === 'el' || isFormChange(op)) answers.push(live.sequence(op));
     else live.send({ kind: 'op', op });
   }
   void Promise.allSettled(answers).then(release);

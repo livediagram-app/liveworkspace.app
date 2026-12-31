@@ -19,7 +19,9 @@ import { makeTestRouteContext } from './test-route-context';
 
 const SHEET = 'shtAAAAAA001';
 let sql: SqliteD1;
-let relayed: { op: { kind: string; patch?: { form?: FormDefinition }; formRounds?: true } }[];
+let relayed: {
+  op: { kind: string; patch?: { form?: FormDefinition }; formRounds?: true; formPatch?: object };
+}[];
 
 const NPS: FormQuestion = { id: 'q-nps', type: 'nps', prompt: 'How likely?' };
 const NAME: FormQuestion = { id: 'q-name', type: 'short', prompt: 'Name', goesTo: { to: 'title' } };
@@ -170,6 +172,8 @@ describe('starting a round', () => {
     expect(op?.patch?.form?.rounds).toHaveLength(2);
     // Marked, so an editor's undo snapshots take the rounds and keep their own form.
     expect(op?.formRounds).toBe(true);
+    // And what changed, for one that takes that: the rounds, nothing else.
+    expect(op?.formPatch).toEqual({ set: { rounds: stored().rounds } });
   });
 
   it('is an Editor’s of the whole plan, and so is renaming one', async () => {

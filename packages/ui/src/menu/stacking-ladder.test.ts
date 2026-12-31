@@ -69,12 +69,20 @@ describe('the stacking ladder', () => {
 
   // Every menu drawn over the page (in a portal) takes the menus' rung, so a new one can't slip under the toasts.
   it('has every portalled menu on the menus’ rung', () => {
+    // git finds the two fixed strings every match holds, and the exact pattern then reads only those files: a regex
+    // search of every .tsx costs seconds of CPU, past the test's time limit on a busy runner. One grep thread, since
+    // more spend their CPU contending for the files.
     const files = execFileSync(
       'git',
       [
+        '-c',
+        'grep.threads=1',
         'grep',
-        '-lE',
-        'use(Control)?Menu\\(\\{|(^|[^[])role="menu"',
+        '-lF',
+        '-e',
+        'Menu({',
+        '-e',
+        'role="menu"',
         '--',
         'packages/*.tsx',
         'live*/*.tsx',
@@ -84,7 +92,13 @@ describe('the stacking ladder', () => {
       .trim()
       .split('\n')
       .filter((p) => !/\.test\.tsx$|\/e2e\/|apps\/extension\//.test(p))
-      .filter((p) => /<Portal>|createPortal\(/.test(read(p)));
+      .filter((p) => {
+        const source = read(p);
+        return (
+          /use(Control)?Menu\(\{|(^|[^[])role="menu"/m.test(source) &&
+          /<Portal>|createPortal\(/.test(source)
+        );
+      });
     expect(files.length).toBeGreaterThan(8);
     const under = files.filter((p) => !levels(p).some((z) => z >= rung('menu')));
     expect(under).toEqual([]);

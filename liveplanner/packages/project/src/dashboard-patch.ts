@@ -16,9 +16,23 @@ import {
   type DashboardRow,
   type DashboardSlot,
 } from './dashboard';
+import {
+  asChange,
+  fieldChanges,
+  isChange,
+  isChangeMap as isChangeMapOf,
+  isId,
+  isIdList as isIdListOf,
+  isObject,
+  same,
+  withChange,
+  withoutKeyMap,
+  withoutKeys,
+  type FieldChange,
+} from './id-patch';
 
 // One row's, slot's or the layout's changed fields: set to a value, or removed.
-export type DashboardFieldChange = { set?: Record<string, unknown>; clear?: string[] };
+export type DashboardFieldChange = FieldChange;
 
 // A slot added to a row that was already there: the slot whole, and the row it joins.
 export type DashboardSlotAdd = { row: string; slot: DashboardSlot };
@@ -48,40 +62,6 @@ const SLOT_KEYS = new Set(['span', 'content']);
 const CONTENT_FIELD = 'content.';
 // Bounds on one frame, well past any real layout (12 rows of 4 slots), so a forged one can't make a receiver loop.
 const PATCH_IDS_MAX = 256;
-const ID_MAX = 200;
-
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-const isObject = (v: unknown): v is Record<string, unknown> =>
-  !!v && typeof v === 'object' && !Array.isArray(v);
-const isId = (v: unknown): v is string =>
-  typeof v === 'string' && v.length > 0 && v.length <= ID_MAX;
-
-function fieldChanges(
-  before: Record<string, unknown>,
-  after: Record<string, unknown>,
-  keys: Iterable<string>,
-  prefix = '',
-): { set: Record<string, unknown>; clear: string[] } {
-  const set: Record<string, unknown> = {};
-  const clear: string[] = [];
-  for (const k of keys) {
-    const had = before[k] !== undefined;
-    const has = after[k] !== undefined;
-    if (!has) {
-      if (had) clear.push(prefix + k);
-    } else if (!had || !same(before[k], after[k])) set[prefix + k] = after[k];
-  }
-  return { set, clear };
-}
-
-function asChange(c: {
-  set: Record<string, unknown>;
-  clear: string[];
-}): DashboardFieldChange | null {
-  const hasSet = Object.keys(c.set).length > 0;
-  if (!hasSet && c.clear.length === 0) return null;
-  return { ...(hasSet ? { set: c.set } : {}), ...(c.clear.length ? { clear: c.clear } : {}) };
-}
 
 // A slot's changes: its span, and what it shows, whole when it was filled, cleared or shows another kind of thing,
 // else field by field, so two people changing different settings of one slot both keep theirs.
@@ -168,30 +148,12 @@ export function dashboardPatch(
   return Object.keys(patch).length ? patch : null;
 }
 
-function isChange(v: unknown, keyOk: (k: string) => boolean): v is DashboardFieldChange {
-  if (!isObject(v)) return false;
-  if (v['set'] !== undefined && (!isObject(v['set']) || !Object.keys(v['set']).every(keyOk)))
-    return false;
-  const clear = v['clear'];
-  if (clear === undefined) return true;
-  return Array.isArray(clear) && clear.every((k) => typeof k === 'string' && keyOk(k));
-}
+const isIdList = (v: unknown): v is string[] => isIdListOf(v, PATCH_IDS_MAX);
+const isChangeMap = (v: unknown, keyOk: (k: string) => boolean) =>
+  isChangeMapOf(v, keyOk, PATCH_IDS_MAX);
 
 const isSlotKey = (k: string) =>
   SLOT_KEYS.has(k) || (k.startsWith(CONTENT_FIELD) && isId(k.slice(CONTENT_FIELD.length)));
-
-function isIdList(v: unknown): v is string[] {
-  return Array.isArray(v) && v.length <= PATCH_IDS_MAX && v.every(isId);
-}
-
-function isChangeMap(v: unknown, keyOk: (k: string) => boolean): boolean {
-  if (v === undefined) return true;
-  if (!isObject(v)) return false;
-  const entries = Object.entries(v);
-  return (
-    entries.length <= PATCH_IDS_MAX && entries.every(([id, c]) => isId(id) && isChange(c, keyOk))
-  );
-}
 
 const isSlotShape = (v: unknown): v is DashboardSlot => isObject(v) && isId(v['id']);
 const isRowShape = (v: unknown): v is DashboardRow =>
@@ -225,19 +187,6 @@ export function isDashboardPatch(v: unknown): v is DashboardPatch {
       return false;
   }
   return true;
-}
-
-// `base` with the change, or `base` itself when the change leaves every field as it is (so a patch applied to an undo
-// snapshot that already holds it, or lacks what it names, keeps that snapshot's identity).
-function withChange<T extends object>(base: T, change: DashboardFieldChange | undefined): T {
-  if (!change) return base;
-  const b = base as Record<string, unknown>;
-  const set = Object.entries(change.set ?? {}).filter(([k, v]) => !same(b[k], v));
-  const clear = (change.clear ?? []).filter((k) => b[k] !== undefined);
-  if (set.length === 0 && clear.length === 0) return base;
-  const next = { ...b, ...Object.fromEntries(set) };
-  for (const k of clear) delete next[k];
-  return next as T;
 }
 
 // A slot's change: its own fields, then each field of what it shows (only while it shows something).
@@ -302,7 +251,8 @@ export function applyDashboardPatch(stored: DashboardLayout, patch: unknown): Da
     );
   // 2. Placement. Every slot the patch places, and where: a row's list, an added row, an added slot.
   const pool = new Map<string, DashboardSlot>();
-  for (const r of rows) for (const s of r.slots) pool.set(s.id, s);
+  // One in a row that goes may have moved out of it (a row's only slot, dragged to another row).
+  for (const r of layout.rows) for (const s of r.slots) if (!goneSlots.has(s.id)) pool.set(s.id, s);
   const rowIds = new Set(rows.map((r) => r.id));
   const added = (patch.addRows ?? []).filter((r) => !goneRows.has(r.id));
   const lists = new Map<string, string[]>();
@@ -384,30 +334,6 @@ export function dashboardPatchFields(patch: DashboardPatch): string[] {
   for (const [id, c] of Object.entries(patch.slots ?? {}))
     for (const k of named(c)) keys.push(`s:${id}:${k}`);
   return keys;
-}
-
-function withoutKeys(
-  change: DashboardFieldChange,
-  held: (key: string) => boolean,
-  key: (k: string) => string,
-): DashboardFieldChange | null {
-  const set = Object.fromEntries(Object.entries(change.set ?? {}).filter(([k]) => !held(key(k))));
-  const clear = (change.clear ?? []).filter((k) => !held(key(k)));
-  return asChange({ set, clear });
-}
-
-function withoutKeyMap(
-  map: Record<string, DashboardFieldChange> | undefined,
-  held: (key: string) => boolean,
-  prefix: string,
-): Record<string, DashboardFieldChange> | undefined {
-  if (!map) return undefined;
-  const out: Record<string, DashboardFieldChange> = {};
-  for (const [id, c] of Object.entries(map)) {
-    const kept = withoutKeys(c, held, (k) => `${prefix}:${id}:${k}`);
-    if (kept) out[id] = kept;
-  }
-  return Object.keys(out).length ? out : undefined;
 }
 
 // The patch without the fields `held` names (dashboardPatchFields' keys); the patch itself when it names none, null

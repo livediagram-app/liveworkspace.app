@@ -30,7 +30,12 @@ export type RemoteOpRun<S> = {
 
 /** A peer's op as a pure function of the state: it returns its input when it changes nothing there. With `run`, it
  *  can be applied together with its neighbours in the same run. */
-export type RemoteOp<S> = ((state: S) => S) & { readonly run?: RemoteOpRun<S> };
+export type RemoteOp<S> = ((state: S) => S) & {
+  readonly run?: RemoteOpRun<S>;
+  /** The op on a snapshot, where that differs from the present: a re-read puts unsaved edits back over the copy read,
+   *  but a snapshot's older values are no edits, so there the copy read wins. */
+  readonly onSnapshot?: (state: S) => S;
+};
 
 /** The ops some snapshot still lacks, oldest first. `ops[0]` sits at log position `start`, so the head (the position
  *  the present has reached) is `start + ops.length`. */
@@ -79,7 +84,7 @@ function caughtUp<S>(
     const run = op.run;
     let j = i + 1;
     if (run) while (j < end && sameRun(run, ops[j]!.run)) j++;
-    if (j - i === 1) state = op(state);
+    if (j - i === 1) state = (op.onSnapshot ?? op)(state);
     else
       state = run!.applyAll(
         state,

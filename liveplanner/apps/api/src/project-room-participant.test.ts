@@ -266,6 +266,12 @@ describe('PlanRoom: a Participant adds and writes', () => {
       { kind: 'tab', tabId: 't1', tab: { id: 't1', name: 'x', elements: [] } },
       { kind: 'tab-meta', tabId: 't1', patch: { locked: true } },
       {
+        kind: 'tab-meta',
+        tabId: 't1',
+        patch: { form: { v: 1, heading: 'x', sections: [] } },
+        formPatch: { set: { heading: 'x' } },
+      },
+      {
         kind: 'el-delta',
         tabId: 't1',
         elementId: 'col',
@@ -285,7 +291,19 @@ describe('PlanRoom: a Participant adds and writes', () => {
     const part = join('P', 'participate', ME);
     const op = { kind: 'el', tabId: 't1', op: { kind: 'remove', id: 'ed' } };
     await send(room, editor, op);
-    expect(ops(part)).toEqual([expect.objectContaining({ from: 'E', op })]);
+    // A form's change keeps what says what changed in it (collab-race-hardening.md "A form's changes travel with what
+    // changed").
+    const form = {
+      kind: 'tab-meta',
+      tabId: 't1',
+      patch: { form: { v: 1, heading: 'x', sections: [] } },
+      formPatch: { set: { heading: 'x' } },
+    };
+    await send(room, editor, form);
+    expect(ops(part)).toEqual([
+      expect.objectContaining({ from: 'E', op }),
+      expect.objectContaining({ from: 'E', op: form }),
+    ]);
     expect(store.writes).toBe(0);
   });
 

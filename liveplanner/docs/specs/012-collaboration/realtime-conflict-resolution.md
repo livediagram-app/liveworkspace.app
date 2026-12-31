@@ -169,7 +169,8 @@ The room relays an Editor's op as it was sent and keeps it in the catch-up log, 
 project-changing op's envelope before applying it (`roomOpIsWellFormed`, `room-op-shape.ts`): a `tab` carries a
 tab with its elements, an `el` an element op (an add or update an element with an id and a type, a remove an id, a
 reorder a list, a patch an id and its fields), an `el-delta` an element id and a delta, a `changeset` a list of
-element ops if any, a `vote` an element and a voter, a `tab-meta` a patch, a `dashboard-delta` a patch, a `project-meta`
+element ops if any, a `vote` an element and a voter, a `tab-meta` a patch (one with a `formPatch` that is
+not well formed is read as one without), a `dashboard-delta` a patch, a `project-meta`
 a name and a list of tabs with ids (never empty) and names; each but `project-meta` names its tab. One that does not is dropped
 and logged (`[room] malformed op dropped`), so it never stops every editor in the room, or each one that
 reconnects, from rendering. What an element or a patch holds is the stored-element migrations' to settle; a kind
@@ -322,6 +323,8 @@ Every way a card or a board's content reaches the server, and why none overwrite
    attached to an element your undo takes back (the box you added) stays, its
    end freed where it was drawn (`freeDanglingEnds`, `@liveworkspace/element-model/arrow-free-ends`),
    never naming an element that is gone.
+   A form's change is applied to a snapshot as what changed, not as the whole form
+   ([A form's changes travel with what changed](collab-race-hardening.md#a-forms-changes-travel-with-what-changed)).
    A snapshot takes the ops when it is restored, not when they arrive: the history keeps the peer ops in
    arrival order (`@liveworkspace/workbench/lib/remote-op-log`) and the log position each snapshot was
    taken at, and Undo, Redo or a cancelled gesture applies only the ops that snapshot lacks, in order, which

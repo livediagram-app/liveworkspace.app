@@ -121,6 +121,21 @@ describe('gateClientOp', () => {
     expect(gateClientOp(delta, as('edit', { tabScope: 'other' }))).toEqual(DROP);
   });
 
+  // "A form's changes travel with what changed", the same document: a form is an Editor's alone to change.
+  it('relays a form’s change from an Editor only', () => {
+    const op = {
+      kind: 'tab-meta',
+      tabId: 't',
+      patch: { form: { v: 1, heading: 'x', sections: [] } },
+      formPatch: { set: { heading: 'x' } },
+    };
+    expect(gateClientOp(op, as('edit'))).toEqual(relay(false));
+    expect(gateClientOp(op, as('participate'))).toEqual(DROP);
+    expect(gateClientOp(op, as('view'))).toEqual(DROP);
+    expect(gateClientOp(op, as('edit', { tabScope: 't' }))).toEqual(relay(false));
+    expect(gateClientOp(op, as('edit', { tabScope: 'other' }))).toEqual(DROP);
+  });
+
   it("shows only an editor's drag preview", () => {
     expect(gateClientOp({ kind: 'drag-preview' }, as('edit'))).toEqual(relay(true));
     expect(gateClientOp({ kind: 'drag-preview' }, as('participate'))).toEqual(DROP);

@@ -67,6 +67,7 @@ export {
   spacesOf,
   type Space,
 } from './spaces';
+export { askedSpace, getProHref, readGetPro, withoutGetPro } from './upgrade/get-pro-link';
 export { upgradeAction, type UpgradeAction } from './upgrade/upgrade-model';
 export {
   formatDay,

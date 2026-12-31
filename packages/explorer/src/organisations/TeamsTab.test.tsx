@@ -10,7 +10,12 @@ import { TeamsTab, teamTier } from './TeamsTab';
 
 import { setProForTests as forcePro } from '@liveworkspace/subscription-ui/testing';
 
-vi.mock('../explorer/context', () => ({ useExplorer: () => ({ navigate: vi.fn() }) }));
+const navigate = vi.hoisted(() => vi.fn());
+vi.mock('../explorer/context', async () => {
+  const { explorerPath } = await import('../views');
+  const value = { navigate, viewHref: explorerPath };
+  return { useExplorer: () => value, useOptionalExplorer: () => value };
+});
 
 const page: OrganisationPage = {
   organisation: { id: 'org_north', name: 'Northwind', myRole: 'admin', people: 4 },
@@ -179,6 +184,38 @@ describe('TeamsTab before the organisation subscribes (Work Tracker 1754)', () =
     renderTab();
     expect(await screen.findByText(/2 Pro seats across 1 team\./)).toBeTruthy();
     expect(screen.queryByRole('radiogroup')).toBeNull();
+  });
+});
+
+// Work Tracker 2104: a Free pill leads to where that team can be upgraded, never to the team its row opens.
+describe('TeamsTab’s Free pill (Work Tracker 2104)', () => {
+  const free = (name: string) =>
+    screen.findByRole('link', { name: new RegExp(`^Free: Upgrade ${name} to Pro`) });
+
+  it('goes to the pricing page with the team chosen, for a team the reader is an admin of', async () => {
+    renderTab(undefined, unsubscribed);
+    expect((await free('Design')).getAttribute('href')).toMatch(
+      /^https?:.*\/pricing\?get-pro=1&space=t1$/,
+    );
+  });
+
+  it('goes to the organisation’s Billing for a team they are not in', async () => {
+    navigate.mockReset();
+    const onBilling = vi.fn();
+    renderTab(undefined, unsubscribed, onBilling);
+    const link = await free('Engineering');
+    expect(link.getAttribute('href')).toContain('/organisation?id=org_north&tab=billing');
+    fireEvent.click(link);
+    expect(onBilling).toHaveBeenCalledTimes(1);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('goes to Billing for every Free team once the organisation has Pro', async () => {
+    renderTab(undefined, {
+      ...billing,
+      teams: billing.teams.map((t) => ({ ...t, covered: false, paysItself: false })),
+    });
+    expect((await free('Design')).getAttribute('href')).toContain('tab=billing');
   });
 });
 

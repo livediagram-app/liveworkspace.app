@@ -3,10 +3,14 @@ import { explorerHref } from '@liveworkspace/workbench/lib/explorer-href';
 import { setRemoteBesideTab } from '@liveworkspace/workbench/lib/split-presence';
 import type { RoomHandlers } from '@/lib/api-client';
 import type { PresenceCoalescer } from '@liveworkspace/workbench/lib/presence-coalescer';
-import { applyRoomOpToTabs, remoteRoomOp } from './room-op-apply';
+import { applyRoomOpToTabs, remoteRoomOp, withFormPatch } from './room-op-apply';
 import { keepUnsavedTabChanges } from './meta-keep-local';
 import { foldRemoteOpIntoBaseline } from './save-baseline';
-import { isSupersededByOwnWrite, withoutOwnDashboardWrites } from './own-element-writes';
+import {
+  isSupersededByOwnWrite,
+  withoutOwnDashboardWrites,
+  withoutOwnFormWrites,
+} from './own-element-writes';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { shareLinkOpEffect } from '@liveworkspace/workbench/lib/share-link-ops';
 import { endPeerDragPreview, receivePeerDragPreview } from '@/hooks/collab/peer-drag-previews';
@@ -14,6 +18,7 @@ import type { RoomConnectionOptions } from './useRoomConnection.types';
 import { remoteSelectionOf } from '@/lib/presence-rows';
 import { parseViewport } from '@liveworkspace/api-schema/viewport';
 import { parseFocusHere } from '@liveplanner/api-schema';
+import type { Tab } from '@liveplanner/project';
 import { anchorOf } from '@/lib/content-cursor';
 
 type RoomOpFrom = Parameters<NonNullable<RoomHandlers['onOp']>>[0];
@@ -55,12 +60,15 @@ export function receiveRoomOp(
   } = opts;
   // A peer's layout change without the fields this editor is writing, which the room ordered after it
   // (collab-race-hardening.md "A Dashboard's layout travels as deltas"); nothing left of it, nothing to do.
-  const op = ownWrites ? withoutOwnDashboardWrites(ownWrites, received) : received;
-  if (op === null) {
+  const layout = ownWrites ? withoutOwnDashboardWrites(ownWrites, received) : received;
+  if (layout === null) {
     markSeen(from);
     debugLog('[room] peer layout change superseded by our pending write');
     return;
   }
+  // A form as what changed in it, worked out here for an older sender, without the fields this editor is writing ("A
+  // form's changes travel with what changed").
+  const op = withOwnFormFields(layout, saveBaseline.tabs.current, ownWrites);
   // Any op from a peer counts as "they're still here". Bumps
   // the idle timer used by the avatar's away/offline status
   // derivation. Cursor packets are the most frequent so this
@@ -223,4 +231,17 @@ export function receiveRoomOp(
     // the room refuses it from a client socket.
     if (from === 'system') receiveProjectTrashed();
   }
+}
+
+function withOwnFormFields(
+  op: RoomOp,
+  saved: readonly Tab[],
+  ownWrites: RoomConnectionOptions['ownWrites'],
+): RoomOp {
+  if (op.kind !== 'tab-meta') return op;
+  const known = withFormPatch(
+    op,
+    saved.find((t) => t.id === op.tabId),
+  );
+  return ownWrites ? withoutOwnFormWrites(ownWrites, known) : known;
 }
