@@ -51,7 +51,7 @@ describe('where a link comes back to', () => {
 
   it('is the Explorer with Settings open on the Profile, from the Explorer or any other page', () => {
     expect(
-      settingsLinkReturn('https://lw.test/explorer/recent?section=cloud-sync&error=old&x=1'),
+      settingsLinkReturn('https://lw.test/explorer/recent?section=your-devices&error=old&x=1'),
     ).toBe('/explorer/recent?x=1&settings=profile');
     expect(settingsLinkReturn('https://lw.test/pricing')).toBe('/explorer?settings=profile');
   });

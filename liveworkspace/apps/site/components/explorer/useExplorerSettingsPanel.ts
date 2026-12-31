@@ -72,7 +72,7 @@ export function useExplorerSettingsPanel({
   // Explorer, and the address drops it as the panel closes. It needs an account: a guest signs in and comes back to the
   // same address.
   const settingsParam = searchParams.get(SETTINGS_PARAM);
-  // `&section=cloud-sync`: a section of that category to scroll to (Cloud Sync's way back from Google).
+  // `&section=your-devices`: a section of that category to scroll to.
   const settingsSection = searchParams.get(SECTION_PARAM);
   const asked = useMemo(
     () => (ready && identity ? settingsOpening(settingsParam, arrived.app) : null),

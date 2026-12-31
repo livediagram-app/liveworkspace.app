@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { MY_WORK_DRIVE_PATH } from './constants';
 import {
   createDriveClient,
+  DRIVE_TEAM_AT,
   driveConnectUrl,
   driveTeamConsentOf,
-  isTeamDriveReturn,
   parseDriveOpenState,
   teamDriveReturn,
-  withCloudSyncOpen,
 } from './client';
 
 type Sent = { url: string; method: string; headers: Headers; body: unknown };
@@ -42,14 +42,18 @@ describe('createDriveClient', () => {
       getToken: () => 't',
       fetch,
     });
-    await client.state('https://lw.test/explorer');
+    await client.state('https://lw.test/explorer', { teamId: 'my_user_ada', folderName: 'Mine' });
     await client.connect('c', 's');
-    await client.cancelSwitch();
+    await client.pauseTeam('team_1', true);
     await client.open('file_1');
     expect(sent.map((s) => [s.method, s.url, s.body])).toEqual([
-      ['POST', 'https://lw.test/api/drive/state', { returnTo: 'https://lw.test/explorer' }],
+      [
+        'POST',
+        'https://lw.test/api/drive/state',
+        { returnTo: 'https://lw.test/explorer', teamId: 'my_user_ada', folderName: 'Mine' },
+      ],
       ['POST', 'https://lw.test/api/drive/connect', { code: 'c', state: 's' }],
-      ['DELETE', 'https://lw.test/api/drive/account-switch', undefined],
+      ['POST', 'https://lw.test/api/drive/pause', { teamId: 'team_1', paused: true }],
       ['POST', 'https://lw.test/api/drive/open', { fileId: 'file_1' }],
     ]);
   });
@@ -91,24 +95,6 @@ describe('createDriveClient', () => {
   });
 });
 
-describe('connect URL', () => {
-  it('opens Settings on Cloud Sync in the page to come back to', () => {
-    expect(withCloudSyncOpen('https://liveplanner.app/project/p1?tab=2#x', 'account:account')).toBe(
-      'https://liveplanner.app/project/p1?tab=2&settings=account%3Aaccount&section=cloud-sync#x',
-    );
-    // An earlier deep link is replaced, not doubled.
-    expect(
-      withCloudSyncOpen('https://lw.test/explorer?settings=privacy&section=x&q=1', 'profile'),
-    ).toBe('https://lw.test/explorer?q=1&settings=profile&section=cloud-sync');
-  });
-
-  it('goes to liveworkspace’s /drive/connect with the return page', () => {
-    expect(driveConnectUrl('https://lw.test/', 'https://livediagram.app/d/1?settings=a')).toBe(
-      'https://lw.test/drive/connect?return=https%3A%2F%2Flivediagram.app%2Fd%2F1%3Fsettings%3Da',
-    );
-  });
-});
-
 describe('parseDriveOpenState', () => {
   const search = (state: unknown) =>
     `?state=${encodeURIComponent(typeof state === 'string' ? state : JSON.stringify(state))}`;
@@ -130,8 +116,8 @@ describe('parseDriveOpenState', () => {
   });
 });
 
-// A team's mirror (liveworkspace/docs/specs/005-drive/drive.md "A team's mirror").
-describe('a team’s mirror', () => {
+// A space's sync (liveworkspace/docs/specs/005-drive/drive.md "The service").
+describe('a space’s sync', () => {
   it('calls the team routes with the team, and the state with the team and folder', async () => {
     const { sent, fetch } = stub(() => new Response(null, { status: 204 }));
     const client = createDriveClient({ getToken: () => 't', fetch });
@@ -158,6 +144,7 @@ describe('a team’s mirror', () => {
       ['team_already_connected', 409],
       ['not_team_admin', 403],
       ['team_unavailable', 503],
+      ['team_needs_pro', 403],
     ] as const) {
       const refused = stub(() => Response.json({ error }, { status }));
       expect(
@@ -184,13 +171,11 @@ describe('a team’s mirror', () => {
   });
 });
 
-describe('a team’s way back', () => {
-  it('names People and the card, dropping an earlier outcome, and knows it again', () => {
+describe('a space’s way back', () => {
+  it('names People and the card, dropping an earlier outcome', () => {
     const back = teamDriveReturn('https://lw.test/explorer/team?id=t1&drive=cancelled#x');
     expect(back).toBe('https://lw.test/explorer/team?id=t1&tab=people&at=drive#x');
-    expect(isTeamDriveReturn(back)).toBe(true);
-    expect(isTeamDriveReturn('https://lw.test/explorer/team?id=t1&tab=people&at=m1')).toBe(false);
-    expect(isTeamDriveReturn('https://lw.test/explorer?settings=profile')).toBe(false);
-    expect(isTeamDriveReturn('not a url')).toBe(false);
+    // The card a page with no space of its own points at is named the same way.
+    expect(MY_WORK_DRIVE_PATH).toBe(`/explorer/people?at=${DRIVE_TEAM_AT}`);
   });
 });

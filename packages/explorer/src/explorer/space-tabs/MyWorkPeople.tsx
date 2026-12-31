@@ -22,10 +22,12 @@ import { useToast } from '../../ui/Toasts';
 import { SIDEBAR_LABELS } from '../../views';
 import { useExplorer } from '../context';
 import { SkeletonRows } from '../EmptyPane';
+import { useDriveHost, useDriveSync } from '../../drive/drive-context';
+import { sharingDriveText } from '../../drive/team-drive-copy';
 import { readDashForTabs, remembered, useDashSettled } from '../space-dash/dash-cache';
 
 export function MyWorkPeople() {
-  const { viewerId, helpHref } = useExplorer();
+  const { viewerId, helpHref, view } = useExplorer();
   const { host, myTeams, myTeamsFailed, retryMyTeams, teamsChanged } = useTeams();
   const toast = useToast();
   // Shared on this page, before accounts' list has said so.
@@ -112,11 +114,13 @@ export function MyWorkPeople() {
         }}
         helpHref={helpHref?.({ kind: 'people' })}
         planOf={null}
+        at={view.kind === 'people' ? (view.at ?? null) : null}
         beforeAdding={beforeAdding}
       />
       {actions.dialogs}
       {asking ? (
         <ShareMyWork
+          space={id}
           members={details.members}
           onCancel={() => settle(false)}
           onShare={() => void share()}
@@ -157,13 +161,33 @@ export function sharedAlready(items: SpaceDashCount | null): string {
   return ` That’s ${many} ${items.count === 1 && !items.more ? 'item' : 'items'} now, and whatever you add later.`;
 }
 
+/** Whose Google Drive a space is copied to, or null while it has no sync. The page's marks know most often; asked for as
+ *  the warning opens too, so a sync connected since the page was read is never left out of it. */
+function useCopiedTo(space: string): { name: string; you: boolean } | null {
+  const team = useDriveHost()?.team;
+  const marked = useDriveSync()?.spaces.get(space)?.connectedBy ?? null;
+  const [asked, setAsked] = useState<{ name: string; you: boolean } | null>(null);
+  useEffect(() => {
+    let live = true;
+    void team?.teamConnection(space).then((answer) => {
+      if (live && answer.ok && answer.data.connected) setAsked(answer.data.connectedBy);
+    });
+    return () => {
+      live = false;
+    };
+  }, [team, space]);
+  return asked ?? marked;
+}
+
 /** Share My Work? (accounts.md "Sharing My Work"): everything in it was made while it was private, so its owner is told
  *  what sharing it means before anyone can be added. */
 function ShareMyWork({
+  space,
   members,
   onCancel,
   onShare,
 }: {
+  space: string;
   members: readonly TeamMember[];
   onCancel: () => void;
   onShare: () => void;
@@ -176,6 +200,7 @@ function ShareMyWork({
   useDashSettled(client, '');
   const items = remembered(client, '')?.items ?? null;
   const places = useSpacePlaces(null);
+  const copiedTo = useCopiedTo(space);
   return (
     // Cancel is the first control, so it holds the focus: an Enter carried over from the address field never agrees.
     <Dialog open onClose={onCancel} titleId={titleId}>
@@ -186,6 +211,11 @@ function ShareMyWork({
           was only yours.{sharedAlready(items)}
         </p>
         <p className="m-0">To share only some of it, cancel and put that in a space of its own.</p>
+        {copiedTo ? (
+          <p className="m-0" data-share-drive="">
+            {sharingDriveText(copiedTo)}
+          </p>
+        ) : null}
         {places ? (
           <p className="m-0" data-share-places="">
             {`Free has ${places.limit} places, and you’ve used ${placesTaken(members)}, invitations included.`}

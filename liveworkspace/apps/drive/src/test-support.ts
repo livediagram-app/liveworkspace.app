@@ -1,4 +1,4 @@
-// What the service's tests share: node:sqlite behind the object's SQL, an in-memory index acting as one person, the
+// What the service's tests share: node:sqlite behind the object's SQL, an in-memory index holding one space, the
 // apps' doors, a clock and an alarm, and the fake Google, wired into a Mirror exactly as the Durable Object wires the
 // real ones. Not a `.test.ts` file, so vitest doesn't collect it.
 
@@ -13,24 +13,31 @@ import {
   type MirrorItem,
 } from '@liveworkspace/drive';
 import { fakePngBase64Url, FakeGoogle } from '@liveworkspace/drive/fake-google';
+import { importDriveKey, openRefreshToken, sealRefreshToken } from '@liveworkspace/drive/server';
 import { IndexError } from '@liveworkspace/index-client';
 import type { AppDoors, ImportAnswer } from './app-doors';
 import type {
   IndexApi,
-  PersonIndex,
   Picture,
-  TeamAccess,
-  TeamDriveAudit,
-  TeamStanding,
+  SpaceAccess,
+  SpaceChange,
+  SpaceDriveAudit,
+  SpaceIndex,
+  SpaceStanding,
 } from './index-api';
-import type { Scheduler } from './mirror/context';
+import type { MirrorDeps, Scheduler } from './mirror/context';
 import type { Charge } from './mirror/meter';
 import { Mirror } from './mirror/mirror';
 import { SubrequestMeter } from './mirror/meter';
 import { MirrorStore, type Sql } from './mirror/store';
+import { spaceKey } from './mirror/team';
 
 export const ORIGIN = 'https://lw.test';
 export const PERSON = 'user_ada';
+/** The space the harness connects unless told otherwise: PERSON's own My Work. */
+export const SPACE = `my_${PERSON}`;
+export const KEY = spaceKey(SPACE);
+export const FOLDER = 'My Work (liveworkspace)';
 export const GOOGLE_USER = 'ada-google';
 export const TOKEN_KEY = bytesToBase64Url(new Uint8Array(32).fill(7));
 export const REDIRECT_URI = `${ORIGIN}/drive/connected`;
@@ -82,30 +89,31 @@ class FakeAlarm implements Scheduler {
 
 type IndexItem = MirrorItem & { trashedAt: number | null };
 
-/** The index as one person's own work: items, folders and the Trash, with the index's rules for each write. */
+/** The index holding one space's work: its items, folders and Trash, and who is in it and runs it. */
 class FakeIndex implements IndexApi {
   items = new Map<string, IndexItem>();
   folders = new Map<string, MirrorFolder>();
-  mirrored = new Set<string>();
-  writes: string[] = [];
-  // Requests the real index would have answered (each write, each list page).
+  // Requests the real index would have answered (each list page, item and flag).
   requests = 0;
   // The rows those list pages and item reads carried, and how many pictures were read whole.
   rowsRead = 0;
   wholeReads = 0;
   // Rows to a list page (the real index's LIST_LIMIT_MAX); a test makes it smaller for a picture of many pages.
   pageSize = 200;
-  // A team's mirror (drive.md "A team's mirror"): who runs each team now (accounts' answer; `adminsUnknown` when it
-  // can't say), people's names, each team's flag, the audit rows sent with it, and whom each team read acted as.
-  admins = new Map<string, Set<string>>();
+  // Who runs each space now, and who is only a member of it (accounts' answers; `adminsUnknown` when it can't say);
+  // PERSON runs their own My Work. People's names, each space's flag, the changes sent to it, and whom each read acted as.
+  admins = new Map<string, Set<string>>([[SPACE, new Set([PERSON])]]);
+  members = new Map<string, Set<string>>();
   adminsUnknown = false;
-  // Whether each space's tier has the mirror, by team id or account id: every one unless set here, as with Pro off;
-  // null for a tier the index couldn't learn.
+  // Whether each space's tier has the sync: every one unless set here, as with Pro off; null for a tier the index
+  // couldn't learn.
   included = new Map<string, boolean | null>();
-  names = new Map<string, string>();
-  teamFlags = new Map<string, boolean>();
-  teamAudit: ({ teamId: string; change: string } & TeamDriveAudit)[] = [];
-  teamReadsAs: { teamId: string; adminId: string }[] = [];
+  names = new Map<string, string>([[PERSON, 'Ada Lovelace']]);
+  flags = new Map<string, boolean>();
+  audit: ({ space: string; change: SpaceChange } & SpaceDriveAudit)[] = [];
+  readsAs: { space: string; adminId: string }[] = [];
+  // The index can't be reached for its flags.
+  flagsDown = false;
   private readonly clock: Clock;
   private seq = 0;
 
@@ -174,15 +182,9 @@ class FakeIndex implements IndexApi {
     this.folders.delete(id);
   }
 
-  // Each call charged as the real index's requests are: one per write, one per list page (LIST_LIMIT_MAX a page).
-  forPerson(personId: string, meter?: Charge): PersonIndex {
-    const log = (w: string) => {
-      meter?.charge();
-      this.requests += 1;
-      this.writes.push(w);
-    };
-    const now = () => this.clock.now();
-    void personId;
+  // Each call charged as the real index's requests are: one per list page (LIST_LIMIT_MAX a page) or item.
+  forSpace(space: string, adminId: string, meter?: Charge): SpaceIndex {
+    this.readsAs.push({ space, adminId });
     // A picture's three lists, each page charged as one request and each row as one read.
     const read = (picture: Picture): Picture => {
       const pages = (n: number) => Math.max(1, Math.ceil(n / this.pageSize));
@@ -240,94 +242,36 @@ class FakeIndex implements IndexApi {
         const { trashedAt: _t, ...live } = item;
         return live;
       },
-      renameItem: async (id, name) => {
-        log(`rename-item ${id} ${name}`);
-        this.items.set(id, { ...this.item(id), name, updatedAt: now() });
-      },
-      moveItem: async (id, folderId) => {
-        log(`move-item ${id} ${folderId}`);
-        this.items.set(id, { ...this.item(id), folderId });
-      },
-      trashItem: async (id) => {
-        log(`trash-item ${id}`);
-        this.items.set(id, { ...this.item(id), trashedAt: now() });
-      },
-      restoreItem: async (id) => {
-        log(`restore-item ${id}`);
-        this.items.set(id, { ...this.item(id), trashedAt: null });
-      },
-      purgeItem: async (id) => {
-        log(`purge-item ${id}`);
-        if (this.item(id).trashedAt === null) throw new IndexError(409, 'not_in_trash');
-        this.items.delete(id);
-      },
-      createFolder: async (id, name, parentId) => {
-        log(`create-folder ${id} ${name}`);
-        this.folders.set(id, { id, name, parentId, updatedAt: now() });
-      },
-      renameFolder: async (id, name) => {
-        log(`rename-folder ${id} ${name}`);
-        this.folders.set(id, { ...this.folder(id), name, updatedAt: now() });
-      },
-      moveFolder: async (id, parentId) => {
-        log(`move-folder ${id} ${parentId}`);
-        this.folders.set(id, { ...this.folder(id), parentId });
-      },
-      deleteFolder: async (id) => {
-        log(`delete-folder ${id}`);
-        this.deleteFolderHere(id);
-      },
-      ownItem: async (id) => {
-        meter?.charge();
-        const item = this.items.get(id);
-        return item && item.trashedAt === null ? { app: item.app } : null;
-      },
     };
   }
 
-  // The index's team reads: here the same work as a person's (the fake holds one space), noting whom it acted as.
-  forTeam(teamId: string, adminId: string, meter?: Charge): PersonIndex {
-    this.teamReadsAs.push({ teamId, adminId });
-    return this.forPerson(adminId, meter);
-  }
-
-  async personIncluded(personId: string, meter?: Charge): Promise<boolean | null> {
+  async spaceStanding(space: string, personId: string, meter?: Charge): Promise<SpaceStanding> {
     meter?.charge();
     this.requests += 1;
-    return this.included.has(personId) ? this.included.get(personId)! : true;
+    const included = this.included.has(space) ? this.included.get(space)! : true;
+    const mirrored = this.flags.get(space) ?? false;
+    if (this.adminsUnknown) return { admin: null, member: null, included, mirrored };
+    const admin = this.admins.get(space)?.has(personId) ?? false;
+    const member = admin || (this.members.get(space)?.has(personId) ?? false);
+    return { admin, member, included, mirrored };
   }
 
-  async teamStanding(teamId: string, personId: string, meter?: Charge): Promise<TeamStanding> {
-    meter?.charge();
-    this.requests += 1;
-    const included = this.included.has(teamId) ? this.included.get(teamId)! : true;
-    if (this.adminsUnknown) return { admin: null, included };
-    return { admin: this.admins.get(teamId)?.has(personId) ?? false, included };
-  }
-
-  async teamAccess(teamId: string, personId: string): Promise<TeamAccess> {
+  async spaceAccess(space: string, personId: string): Promise<SpaceAccess> {
     return {
-      ...(await this.teamStanding(teamId, personId)),
+      ...(await this.spaceStanding(space, personId)),
       name: this.names.get(personId) ?? null,
     };
   }
 
-  async setTeamMirrored(
-    teamId: string,
-    change: 'connected' | 'renamed' | 'disconnected',
-    audit: TeamDriveAudit,
-  ) {
-    this.teamAudit.push({ teamId, change, ...audit });
-    this.teamFlags.set(teamId, change !== 'disconnected');
+  async setSpaceMirrored(space: string, change: SpaceChange, audit: SpaceDriveAudit) {
+    if (this.flagsDown) throw new Error('index down');
+    this.audit.push({ space, change, ...audit });
+    if (change === 'connected' || change === 'noted') this.flags.set(space, true);
+    if (change === 'disconnected' || change === 'stopped') this.flags.set(space, false);
   }
 
-  async setMirrored(personId: string, mirrored: boolean) {
-    if (mirrored) this.mirrored.add(personId);
-    else this.mirrored.delete(personId);
-  }
-
-  async isMirrored(personId: string): Promise<boolean | null> {
-    return this.mirrored.has(personId);
+  async mirroredAmong(spaces: readonly string[]): Promise<string[] | null> {
+    return this.flagsDown ? null : spaces.filter((space) => this.flags.get(space));
   }
 }
 
@@ -379,13 +323,32 @@ class FakeDoors implements AppDoors {
   }
 }
 
+// The connection's table as it was before syncs belonged to spaces: an account's own, both ways.
+const EARLIER_TABLE = `CREATE TABLE drive_connection (
+  id INTEGER PRIMARY KEY CHECK (id = 1), person_id TEXT NOT NULL, sealed_refresh TEXT NOT NULL,
+  google_account TEXT NOT NULL, connected_at INTEGER NOT NULL, status TEXT NOT NULL, root_id TEXT, root_name TEXT,
+  page_token TEXT, pending_sealed TEXT, pending_account TEXT, pending_until INTEGER, channel_id TEXT,
+  channel_resource TEXT, channel_expires_at INTEGER, channel_failed_at INTEGER,
+  backoff_level INTEGER NOT NULL DEFAULT 0, backoff_error_at INTEGER, last_pass_at INTEGER, last_synced_at INTEGER,
+  syncing INTEGER NOT NULL DEFAULT 0, progress_done INTEGER, progress_total INTEGER,
+  flush_next INTEGER NOT NULL DEFAULT 0, picker_window_start INTEGER, picker_count INTEGER NOT NULL DEFAULT 0,
+  paused_reason TEXT)`;
+const EARLIER_ITEMS = `CREATE TABLE drive_items (
+  kind TEXT NOT NULL, id TEXT NOT NULL, app TEXT, drive_file_id TEXT NOT NULL UNIQUE, name TEXT NOT NULL,
+  parent_id TEXT, trashed INTEGER NOT NULL, md5 TEXT, head_revision_id TEXT, local_name TEXT NOT NULL,
+  mirrored_updated_at INTEGER, content_written_at INTEGER, notice TEXT, notice_parent_id TEXT,
+  seen_updated_at INTEGER, PRIMARY KEY (kind, id))`;
+
 export function harness(options: { budget?: number } = {}) {
   const clock = new Clock();
   const google = new FakeGoogle({ now: clock.now });
   // Every request the mirror makes, counted at the fakes apart from its own meter, and the meters it made.
   let googleRequests = 0;
-  const googleFetch: typeof fetch = (input, init) => {
+  // Awaited before Google hears a request: a test holds one on its way.
+  let beforeGoogle: ((url: string) => Promise<void>) | null = null;
+  const googleFetch: typeof fetch = async (input, init) => {
     googleRequests += 1;
+    await beforeGoogle?.(String(input instanceof Request ? input.url : input));
     return google.fetch(input, init);
   };
   const meters: SubrequestMeter[] = [];
@@ -394,10 +357,10 @@ export function harness(options: { budget?: number } = {}) {
   const index = new FakeIndex(clock);
   const doors = new FakeDoors(index);
   const alarm = new FakeAlarm();
-  const store = new MirrorStore(nodeSql());
-  let ids = 0;
-  const mirror = new Mirror({
-    store,
+  const sql = nodeSql();
+  const store = new MirrorStore(sql);
+  const depsOf = (from: MirrorStore): MirrorDeps => ({
+    store: from,
     scheduler: alarm,
     google: {
       clientId: 'client',
@@ -408,22 +371,68 @@ export function harness(options: { budget?: number } = {}) {
     tokenKey: TOKEN_KEY,
     origin: ORIGIN,
     environment: 'development',
-    pushAddress: `${ORIGIN}/api/drive/push`,
     index,
     doors,
     rasterise: async () => fakePngBase64Url(440),
     now: clock.now,
-    newId: () => `id${++ids}`,
     newMeter: () => {
       const meter = new SubrequestMeter(budget);
       meters.push(meter);
       return meter;
     },
   });
+  let mirror = new Mirror(depsOf(store));
+  let current = store;
+  const wake = () => {
+    current = new MirrorStore(sql);
+    mirror = new Mirror(depsOf(current));
+    return mirror;
+  };
   const requests = () => googleRequests + index.requests + doors.requests;
 
   async function connect(user = GOOGLE_USER) {
-    return mirror.connect(PERSON, google.consent(user), REDIRECT_URI);
+    const admin = { id: PERSON, name: 'Ada Lovelace' };
+    return mirror.connect(KEY, admin, google.consent(user), REDIRECT_URI, FOLDER);
+  }
+
+  /** What `connect` and its passes made, put back as an account's own sync was before syncs belonged to spaces: the old
+   *  tables, the token sealed to the account, the folder tagged `lwRoot` and no file naming a space. */
+  async function asEarlier(patch: Record<string, string | number | null> = {}) {
+    const [connection] = sql.exec('SELECT * FROM drive_connection').toArray();
+    const items = sql.exec('SELECT * FROM drive_items').toArray();
+    const key = (await importDriveKey(TOKEN_KEY))!;
+    const refresh = await openRefreshToken(key, KEY, String(connection!.sealed_refresh));
+    const sealed = await sealRefreshToken(key, PERSON, refresh!);
+    for (const table of ['drive_connection', 'drive_items', 'drive_team', 'drive_stopped'])
+      sql.exec(`DROP TABLE ${table}`);
+    sql.exec(EARLIER_TABLE);
+    sql.exec(EARLIER_ITEMS);
+    const insert = (table: string, row: Record<string, unknown>) =>
+      sql.exec(
+        `INSERT INTO ${table} (${Object.keys(row).join(', ')}) VALUES (${Object.keys(row)
+          .map(() => '?')
+          .join(', ')})`,
+        ...Object.values(row),
+      );
+    insert('drive_connection', {
+      ...connection,
+      person_id: PERSON,
+      sealed_refresh: sealed,
+      ...patch,
+    });
+    for (const item of items) insert('drive_items', item);
+    for (const file of google.appFiles(GOOGLE_USER)) {
+      delete file.appProperties.lwTeam;
+      if (file.appProperties.lwTeamRoot) {
+        delete file.appProperties.lwTeamRoot;
+        delete file.appProperties.lwOrigin;
+        file.appProperties.lwRoot = ORIGIN;
+      }
+    }
+    index.flags.clear();
+    index.audit = [];
+    // A fresh object over the same storage, as a deploy makes it.
+    return wake();
   }
 
   /** Every alarm due by now, in turn (a batched pass continues straight away). */
@@ -461,8 +470,18 @@ export function harness(options: { budget?: number } = {}) {
     index,
     doors,
     alarm,
-    store,
-    mirror,
+    sql,
+    get store() {
+      return current;
+    },
+    get mirror() {
+      return mirror;
+    },
+    wake,
+    asEarlier,
+    holdGoogle: (hold: (url: string) => Promise<void>) => {
+      beforeGoogle = hold;
+    },
     meters,
     setBudget: (next: number | undefined) => {
       budget = next;

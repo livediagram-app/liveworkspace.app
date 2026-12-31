@@ -75,11 +75,12 @@ import { ExtrasProvider } from './extras';
 import { useIntentPrefetch } from './use-intent-prefetch';
 import { TeamsProvider, useTeams } from '../teams/context';
 import { withDriveMarks } from '../drive/DriveMarks';
-// Only while Google refuses the stored grant, which a Drive read says after the page is up.
+// Only while Google refuses a grant the person gave, which a Drive read says after the page is up.
 const DriveReconnectBanner = lazy(() =>
   import('../drive/DriveReconnectBanner').then((m) => ({ default: m.DriveReconnectBanner })),
 );
 import { useDriveMarks } from '../drive/useDriveMarks';
+import { toReconnect } from '../drive/sync-state';
 import { DriveSyncProvider, LazyDriveSyncButton } from '../drive/drive-context';
 import { quoted } from '../quoted';
 import { moveTrashCount, trashKeyOfItem } from '../data/trash-count';
@@ -228,6 +229,7 @@ function ExplorerInner({
   }, [viewKey]);
   const closeNav = useCallback(() => setNavOpenAt(null), []);
   const driveMarks = useDriveMarks(drive);
+  const reconnect = toReconnect(driveMarks);
   // An item's link pointed at or focused: the host fetches ahead what opening it needs (use-intent-prefetch.ts).
   const root = useRef<HTMLDivElement>(null);
   // A switch between a space's tabs never moves the page (space-tabs/steady.ts, Work Tracker 1719).
@@ -242,8 +244,8 @@ function ExplorerInner({
     [viewKey],
   );
   const renderItemMark = useMemo(
-    () => withDriveMarks(hostItemMark, driveMarks, viewerId ?? null),
-    [hostItemMark, driveMarks, viewerId],
+    () => withDriveMarks(hostItemMark, driveMarks),
+    [hostItemMark, driveMarks],
   );
   const extras = useMemo(
     () => ({
@@ -365,9 +367,9 @@ function ExplorerInner({
                         </DeleteArrivalContext.Provider>
                       </section>
                     </main>
-                    {drive && driveMarks.needsReconnect ? (
+                    {reconnect ? (
                       <Suspense fallback={null}>
-                        <DriveReconnectBanner workspaceOrigin={drive.workspaceOrigin} />
+                        <DriveReconnectBanner space={reconnect} />
                       </Suspense>
                     ) : null}
                   </div>

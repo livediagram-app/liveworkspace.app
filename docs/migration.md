@@ -121,7 +121,7 @@ the copy takes).
 6. Left behind: workbench pairings and sessions, and profile pictures (0002). Drive connections can't move (their
    tokens are sealed with the old `DRIVE_TOKEN_KEY` and the Google client changes). The new livediagram has no
    Drive mirror of its own: Google Drive sync is liveworkspace's, for every app (liveworkspace/docs/specs/005-drive/drive.md), so a
-   person connects there once, at `https://www.liveworkspace.app/drive/connect`; step 8's email told everyone who had
+   person connects it once, for My Work, on its People tab; step 8's email told everyone who had
    connected Drive that it needs connecting again, once, and that nothing in their Drive was changed.
 
 ## 2. Copy documents into livediagram

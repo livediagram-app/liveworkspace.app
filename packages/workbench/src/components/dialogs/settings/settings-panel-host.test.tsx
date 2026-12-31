@@ -6,12 +6,7 @@ import * as settingsUi from '@liveworkspace/settings-ui';
 import { configureWorkbench, resetWorkbenchForTests, WORKBENCH_DEFAULTS } from '../../../bindings';
 import { CALL_SPACES_LISTED } from '@liveworkspace/index-client';
 import { indexClient } from '../../../lib/index-client';
-import {
-  ACCOUNT_SETTINGS_PARAM,
-  createSettingsPanelHost,
-  keepCallSpace,
-  listCallSpaces,
-} from './settings-panel-host';
+import { createSettingsPanelHost, keepCallSpace, listCallSpaces } from './settings-panel-host';
 
 // The Settings panel's host, one copy for every editor (docs/specs/007-editor/user-preferences.md "This app or All"):
 // each editor binds it with its app name.
@@ -58,13 +53,6 @@ describe('createSettingsPanelHost', () => {
       status: 401,
     });
     expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it("makes Cloud Sync's host on liveworkspace, returning to Account > Profile", () => {
-    const host = createSettingsPanelHost('livedocuments').cloudSyncHost();
-    expect(host.settingsParam).toBe(ACCOUNT_SETTINGS_PARAM);
-    expect(host.workspaceOrigin).toMatch(/^https?:\/\//);
-    expect(host.helpHref?.startsWith(host.workspaceOrigin)).toBe(true);
   });
 
   it("points Settings' Subscription at liveworkspace's origin for this host", () => {

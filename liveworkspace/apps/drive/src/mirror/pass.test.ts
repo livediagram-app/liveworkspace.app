@@ -1,14 +1,23 @@
-// Passes (liveworkspace/docs/specs/005-drive/drive.md "Outbound", "Inbound", "Cadence"): the first mirror, both directions of
-// renames, moves and the bin, echoes, conflicts, deleted folders, purges, batches and back-off, against the fake
+// Passes (liveworkspace/docs/specs/005-drive/drive.md "Outbound", "Cadence"): the first copy, renames, moves and
+// the bin, deleted folders, purges, batches and back-off, against the fake
 // Google and an in-memory index.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  DRIVE_FALLBACK_CHECK_WATCHED_MS,
+  DRIVE_FALLBACK_CHECK_MS,
   DRIVE_ITEM_MIN_WRITE_INTERVAL_MS,
   DRIVE_PASS_MAX_WRITES,
 } from '@liveworkspace/drive';
 import { ROOM_ALARM_FLOOR_MS } from '@liveworkspace/api-kit/room-alarm';
-import { GOOGLE_USER, harness, ORIGIN, PERSON, type Harness } from '../test-support';
+import {
+  FOLDER,
+  GOOGLE_USER,
+  harness,
+  KEY,
+  ORIGIN,
+  PERSON,
+  SPACE,
+  type Harness,
+} from '../test-support';
 import { nextPassAt } from './pass';
 
 let h: Harness;
@@ -20,6 +29,9 @@ beforeEach(() => {
 });
 
 afterEach(() => vi.restoreAllMocks());
+
+/** What the Explorer reads as the space's admin. */
+const marks = async () => (await h.mirror.sync(KEY, PERSON, true))!.admin!;
 
 async function connected() {
   expect(await h.connect()).toEqual({ outcome: 'connected' });
@@ -35,15 +47,20 @@ describe('the first mirror', () => {
     const c = h.index.addItem({ name: 'Loose', app: 'livedesign' });
     await connected();
 
-    const root = h.files().find((f) => f.appProperties.lwRoot === ORIGIN)!;
-    expect(root.name).toBe('liveworkspace (development)');
+    const root = h.files().find((f) => f.appProperties.lwTeamRoot === SPACE)!;
+    expect(root.name).toBe(FOLDER);
     expect(h.folderFileOf(work.id)!.parents).toEqual([root.id]);
     expect(h.folderFileOf(plans.id)!.parents).toEqual([h.folderFileOf(work.id)!.id]);
     const fa = h.fileOf(a.id)!;
     expect(fa.name).toBe('Flow.livediagram');
     expect(fa.mimeType).toBe('application/vnd.livediagram+json');
     expect(fa.parents).toEqual([h.folderFileOf(work.id)!.id]);
-    expect(fa.appProperties).toEqual({ lwItemId: a.id, lwApp: 'livediagram', lwOrigin: ORIGIN });
+    expect(fa.appProperties).toEqual({
+      lwItemId: a.id,
+      lwApp: 'livediagram',
+      lwOrigin: ORIGIN,
+      lwTeam: SPACE,
+    });
     expect(fa.thumbnail).not.toBeNull();
     expect(h.fileOf(b.id)!.name).toBe('Roadmap.liveplanner');
     expect(h.fileOf(b.id)!.parents).toEqual([h.folderFileOf(plans.id)!.id]);
@@ -51,11 +68,11 @@ describe('the first mirror', () => {
     expect(h.folderFileOf(work.id)!.appProperties).toEqual({
       lwFolderId: work.id,
       lwOrigin: ORIGIN,
+      lwTeam: SPACE,
     });
-    // The index hears of the person, and a channel is open for Drive's side.
-    expect(h.index.mirrored.has(PERSON)).toBe(true);
-    expect([...h.google.channels.values()][0]!.address).toBe(`${ORIGIN}/api/drive/push`);
-    const summary = h.mirror.connectionSummary(PERSON, true);
+    // The index signals the space from here on.
+    expect(h.index.flags.get(SPACE)).toBe(true);
+    const summary = await h.mirror.summary(KEY, PERSON, true);
     expect(summary).toMatchObject({
       connected: true,
       status: 'ok',
@@ -78,10 +95,9 @@ describe('the first mirror', () => {
       lwItemId: space.id,
       lwApp: 'livehuddle',
       lwOrigin: ORIGIN,
+      lwTeam: SPACE,
     });
-    expect((await h.mirror.marks(PERSON)).marks.find((m) => m.id === space.id)!.state).toBe(
-      'synced',
-    );
+    expect((await marks()).marks.find((m) => m.id === space.id)!.state).toBe('synced');
   });
 
   it('writes in batches, with progress, and finishes in the next alarms', async () => {
@@ -92,14 +108,14 @@ describe('the first mirror', () => {
     h.alarm.at = null;
     await h.mirror.alarm();
     expect(h.files().filter((f) => f.appProperties.lwItemId)).toHaveLength(DRIVE_PASS_MAX_WRITES);
-    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({
+    expect(await h.mirror.summary(KEY, PERSON, true)).toMatchObject({
       syncing: true,
       progress: { done: DRIVE_PASS_MAX_WRITES, total },
     });
     expect(h.alarm.at).toBe(h.clock.now() + 1000);
     await h.runDue();
     expect(h.files().filter((f) => f.appProperties.lwItemId)).toHaveLength(total);
-    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({
+    expect(await h.mirror.summary(KEY, PERSON, true)).toMatchObject({
       syncing: false,
       progress: null,
     });
@@ -109,7 +125,7 @@ describe('the first mirror', () => {
     const a = h.index.addItem({ name: 'Flow' });
     await connected();
     const fileId = h.fileOf(a.id)!.id;
-    await h.mirror.disconnect(PERSON);
+    await h.mirror.disconnect(KEY, PERSON);
     await connected();
     expect(
       h
@@ -117,18 +133,18 @@ describe('the first mirror', () => {
         .filter((f) => f.appProperties.lwItemId === a.id)
         .map((f) => f.id),
     ).toEqual([fileId]);
-    expect(h.files().filter((f) => f.appProperties.lwRoot)).toHaveLength(1);
+    expect(h.files().filter((f) => f.appProperties.lwTeamRoot)).toHaveLength(1);
   });
 });
 
 describe('the root', () => {
-  it('is never a folder someone else owns, tagged as a root and shared with the person', async () => {
+  it('is never a folder someone else owns, tagged as the space’s and shared with the admin', async () => {
     const theirs = h.google.otherUserFile({
       owner: 'mallory-google',
       name: 'liveworkspace (development)',
       mimeType: 'application/vnd.google-apps.folder',
       content: '',
-      appProperties: { lwRoot: ORIGIN },
+      appProperties: { lwTeamRoot: SPACE, lwOrigin: ORIGIN },
       shareWith: GOOGLE_USER,
     });
     // Opened once with the app (the Picker, or Open with), so drive.file lists it.
@@ -170,12 +186,12 @@ describe('outbound', () => {
     await h.pass();
     expect(h.doors.exports).toEqual([]);
     // Waiting for the interval, and scheduled for when it ends.
-    expect((await h.mirror.marks(PERSON)).marks.find((m) => m.id === a.id)!.state).toBe('waiting');
+    expect((await marks()).marks.find((m) => m.id === a.id)!.state).toBe('waiting');
     expect(h.alarm.at).toBeLessThanOrEqual(h.clock.now() + DRIVE_ITEM_MIN_WRITE_INTERVAL_MS);
     h.clock.advance(DRIVE_ITEM_MIN_WRITE_INTERVAL_MS);
     await h.runDue();
     expect(h.doors.exports).toEqual([a.id]);
-    expect((await h.mirror.marks(PERSON)).marks.find((m) => m.id === a.id)!.state).toBe('synced');
+    expect((await marks()).marks.find((m) => m.id === a.id)!.state).toBe('synced');
   });
 
   it('bins a purged item’s file, never deleting it', async () => {
@@ -184,7 +200,7 @@ describe('outbound', () => {
     h.index.items.delete(a.id);
     // Deleted straight from the live list, it leaves no trace a read of what changed can see: the index's signal
     // names it, and the pass after reads it on its own.
-    await h.mirror.signal(PERSON, { itemIds: [a.id] });
+    await h.mirror.signal(KEY, { itemIds: [a.id] });
     await h.pass();
     const file = h.fileOf(a.id)!;
     expect(file.trashed).toBe(true);
@@ -199,7 +215,7 @@ describe('outbound', () => {
     h.index.deleteFolderHere(folder.id);
     await h.pass();
     expect(h.google.get(folderFile)!.trashed).toBe(true);
-    const root = h.files().find((f) => f.appProperties.lwRoot)!;
+    const root = h.files().find((f) => f.appProperties.lwTeamRoot)!;
     expect(h.fileOf(a.id)).toMatchObject({ trashed: false, parents: [root.id] });
     // Nothing brings it back on the next pass.
     await h.pass();
@@ -213,162 +229,11 @@ describe('outbound', () => {
     h.google.fail({ status: 500, match: (r) => r.path.startsWith('/upload') });
     await connected();
     expect(h.fileOf(a.id)).toBeUndefined();
-    const marks = (await h.mirror.marks(PERSON)).marks;
-    expect(marks.filter((m) => m.state === 'failed').map((m) => m.id)).toHaveLength(1);
+    const shown = (await marks()).marks;
+    expect(shown.filter((m) => m.state === 'failed').map((m) => m.id)).toHaveLength(1);
     await h.pass();
     expect(h.fileOf(b.id)).toBeDefined();
-    expect((await h.mirror.marks(PERSON)).marks.find((m) => m.id === b.id)!.state).toBe('synced');
-  });
-});
-
-describe('inbound', () => {
-  let a: { id: string };
-  let folder: { id: string };
-
-  beforeEach(async () => {
-    folder = h.index.addFolder('Work');
-    a = h.index.addItem({ name: 'Flow' });
-    await connected();
-    h.index.writes = [];
-    h.clock.advance(60_000);
-  });
-
-  it('applies a rename, dropping the extension', async () => {
-    h.google.userRename(h.fileOf(a.id)!.id, 'Renamed.livediagram');
-    await h.pass();
-    expect(h.index.items.get(a.id)!.name).toBe('Renamed');
-    expect(h.index.writes).toEqual([`rename-item ${a.id} Renamed`]);
-  });
-
-  it('applies a move into a mirrored folder, and to the root with a notice from one it can’t see', async () => {
-    h.google.userMove(h.fileOf(a.id)!.id, h.folderFileOf(folder.id)!.id);
-    await h.pass();
-    expect(h.index.items.get(a.id)!.folderId).toBe(folder.id);
-    const unseen = h.google.userCreateFolder(GOOGLE_USER, 'Private');
-    h.google.userMove(h.fileOf(a.id)!.id, unseen);
-    await h.pass();
-    expect(h.index.items.get(a.id)!.folderId).toBeNull();
-    expect((await h.mirror.marks(PERSON)).marks.find((m) => m.id === a.id)!.notice).toBe(
-      'unseen_folder',
-    );
-    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({
-      notices: [{ id: a.id, kind: 'item', name: 'Flow' }],
-    });
-    // The file stays where the person put it.
-    await h.pass();
-    expect(h.fileOf(a.id)!.parents).toEqual([unseen]);
-  });
-
-  it('takes a file binned in Drive to the Trash, and a restore back', async () => {
-    h.google.userTrash(h.fileOf(a.id)!.id);
-    await h.pass();
-    expect(h.index.items.get(a.id)!.trashedAt).not.toBeNull();
-    h.google.userRestore(h.fileOf(a.id)!.id);
-    await h.pass();
-    expect(h.index.items.get(a.id)!.trashedAt).toBeNull();
-  });
-
-  it('bins a folder’s items and removes the folder when it is binned in Drive', async () => {
-    const inside = h.index.addItem({ name: 'Inside', folderId: folder.id });
-    await h.pass();
-    h.google.userTrash(h.folderFileOf(folder.id)!.id);
-    await h.pass();
-    expect(h.index.folders.has(folder.id)).toBe(false);
-    expect(h.index.items.get(inside.id)!.trashedAt).not.toBeNull();
-  });
-
-  it('bins the rest of a folder binned in Drive when one of its items is already gone', async () => {
-    const gone = h.index.addItem({ name: 'A gone', folderId: folder.id });
-    const inside = h.index.addItem({ name: 'Inside', folderId: folder.id });
-    await h.pass();
-    // Deleted for good, with the pass still holding it: the index answers 404 for it.
-    h.index.items.delete(gone.id);
-    h.google.userTrash(h.folderFileOf(folder.id)!.id);
-    await h.pass();
-    expect(h.index.folders.has(folder.id)).toBe(false);
-    expect(h.index.items.get(inside.id)!.trashedAt).not.toBeNull();
-  });
-
-  it('makes the root folder again when it is binned in Drive, and sends nothing to the Trash', async () => {
-    const inside = h.index.addItem({ name: 'Inside', folderId: folder.id });
-    await h.pass();
-    const liveRoot = () => h.files().find((f) => f.appProperties.lwRoot && !f.trashed);
-    const binned = liveRoot()!.id;
-    h.google.userTrash(binned);
-    h.index.writes = [];
-    await h.pass();
-    await h.pass();
-    await h.pass();
-    expect(h.index.writes).toEqual([]);
-    expect(h.index.items.get(a.id)!.trashedAt).toBeNull();
-    expect(h.index.items.get(inside.id)!.trashedAt).toBeNull();
-    // The files are live again, in a root that is.
-    const root = liveRoot()!;
-    expect(root.id).not.toBe(binned);
-    expect(h.fileOf(a.id)).toMatchObject({ trashed: false, parents: [root.id] });
-    expect(h.folderFileOf(folder.id)).toMatchObject({ trashed: false, parents: [root.id] });
-    expect(h.fileOf(inside.id)).toMatchObject({
-      trashed: false,
-      parents: [h.folderFileOf(folder.id)!.id],
-    });
-  });
-
-  it('purges only from the Trash when a file is deleted for good', async () => {
-    const fileId = h.fileOf(a.id)!.id;
-    h.google.userDeleteForever(fileId);
-    await h.pass();
-    // A live item is never deleted: its file is made again.
-    expect(h.index.items.has(a.id)).toBe(true);
-    expect(h.fileOf(a.id)!.id).not.toBe(fileId);
-    h.google.userTrash(h.fileOf(a.id)!.id);
-    await h.pass();
-    h.google.userDeleteForever(h.fileOf(a.id)!.id);
-    await h.pass();
-    expect(h.index.items.has(a.id)).toBe(false);
-  });
-
-  it('reads its own writes back as echoes', async () => {
-    h.index.edit(a.id, { name: 'Here' });
-    await h.pass();
-    h.index.writes = [];
-    await h.pass();
-    await h.pass();
-    expect(h.index.writes).toEqual([]);
-  });
-
-  it('ignores contents edited in Drive, and rewrites them from liveworkspace', async () => {
-    h.google.userEditContent(h.fileOf(a.id)!.id, 'scribbled');
-    h.clock.advance(DRIVE_ITEM_MIN_WRITE_INTERVAL_MS);
-    await h.pass();
-    expect(h.index.writes).toEqual([]);
-    expect(JSON.parse(h.fileOf(a.id)!.content).kind).toBe('livediagram.document');
-  });
-
-  it('lets the later change win when both sides renamed', async () => {
-    // Renamed here first, then in Drive: Drive's is later.
-    h.index.edit(a.id, { name: 'Local' });
-    h.clock.advance(1000);
-    h.google.userRename(h.fileOf(a.id)!.id, 'Remote.livediagram');
-    await h.pass();
-    expect(h.index.items.get(a.id)!.name).toBe('Remote');
-    expect(h.fileOf(a.id)!.name).toBe('Remote.livediagram');
-    // Renamed in Drive first, then here: liveworkspace's is later and Drive is put back.
-    h.clock.advance(1000);
-    h.google.userRename(h.fileOf(a.id)!.id, 'Older.livediagram');
-    h.clock.advance(1000);
-    h.index.edit(a.id, { name: 'Newer' });
-    await h.pass();
-    expect(h.index.items.get(a.id)!.name).toBe('Newer');
-    expect(h.fileOf(a.id)!.name).toBe('Newer.livediagram');
-  });
-
-  it('keeps a folder deleted here deleted, whatever Drive last said of it', async () => {
-    const folderFile = h.folderFileOf(folder.id)!.id;
-    h.google.userRename(folderFile, 'Renamed in Drive');
-    h.index.deleteFolderHere(folder.id);
-    await h.pass();
-    expect(h.index.folders.has(folder.id)).toBe(false);
-    expect(h.google.get(folderFile)!.trashed).toBe(true);
+    expect((await marks()).marks.find((m) => m.id === b.id)!.state).toBe('synced');
   });
 });
 
@@ -385,16 +250,16 @@ describe('cadence', () => {
     );
   });
 
-  it('debounces signals into one pass, and keeps the fallback check while the channel is up', async () => {
+  it('debounces signals into one pass, and keeps the fallback check', async () => {
     h.index.addItem({ name: 'Flow' });
     await connected();
     const fallback = h.alarm.at!;
-    expect(fallback).toBeLessThanOrEqual(h.clock.now() + DRIVE_FALLBACK_CHECK_WATCHED_MS);
-    await h.mirror.signal(PERSON);
+    expect(fallback).toBeLessThanOrEqual(h.clock.now() + DRIVE_FALLBACK_CHECK_MS);
+    await h.mirror.signal(KEY);
     const first = h.alarm.at!;
     expect(first).toBe(h.clock.now() + 30_000);
     h.clock.advance(10_000);
-    await h.mirror.signal(PERSON);
+    await h.mirror.signal(KEY);
     expect(h.alarm.at).toBe(first);
   });
 
@@ -404,16 +269,16 @@ describe('cadence', () => {
     h.google.revokeGrant(GOOGLE_USER);
     h.clock.advance(2 * 3600_000);
     await h.pass();
-    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({
+    expect(await h.mirror.summary(KEY, PERSON, true)).toMatchObject({
       status: 'needs_reconnect',
       syncing: false,
     });
     expect(h.alarm.at).toBeNull();
-    await h.mirror.signal(PERSON);
+    await h.mirror.signal(KEY);
     expect(h.alarm.at).toBeNull();
     // A new consent by the same account brings it back.
     expect(await h.connect()).toEqual({ outcome: 'connected' });
-    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({ status: 'ok' });
+    expect(await h.mirror.summary(KEY, PERSON, true)).toMatchObject({ status: 'ok' });
   });
 
   it('backs off on a rate limit', async () => {
@@ -425,7 +290,7 @@ describe('cadence', () => {
       match: (r) => r.path.startsWith('/upload'),
     });
     await h.runDue();
-    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({ status: 'error' });
+    expect(await h.mirror.summary(KEY, PERSON, true)).toMatchObject({ status: 'error' });
     expect(h.alarm.at).toBe(h.clock.now() + 2 * DRIVE_ITEM_MIN_WRITE_INTERVAL_MS);
   });
 });

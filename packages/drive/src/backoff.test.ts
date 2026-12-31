@@ -12,7 +12,6 @@ import {
   DRIVE_BACKOFF_MAX_LEVEL,
   DRIVE_FALLBACK_CHECK_MAX_MS,
   DRIVE_FALLBACK_CHECK_MS,
-  DRIVE_FALLBACK_CHECK_WATCHED_MS,
   DRIVE_ITEM_MIN_WRITE_INTERVAL_MAX_MS,
   DRIVE_ITEM_MIN_WRITE_INTERVAL_MS,
 } from './constants';
@@ -48,8 +47,8 @@ describe('backoff', () => {
   });
 
   it('never stretches a base already at the ceiling past it', () => {
-    expect(fallbackCheckMs(hits(3), 3, DRIVE_FALLBACK_CHECK_WATCHED_MS)).toBe(
-      DRIVE_FALLBACK_CHECK_WATCHED_MS,
+    expect(fallbackCheckMs(hits(3), 3, DRIVE_FALLBACK_CHECK_MAX_MS)).toBe(
+      DRIVE_FALLBACK_CHECK_MAX_MS,
     );
   });
 

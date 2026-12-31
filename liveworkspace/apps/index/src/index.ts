@@ -75,7 +75,7 @@ function splitPath(path: string): string[] | null {
 // The lists an app acting for a person sees filtered to that app.
 const LISTS = new Set(['items', 'trash', 'shared', 'inbox']);
 
-// What the Drive mirror acting for a person may reach: their items, Trash and folders (liveworkspace/docs/specs/005-drive/drive.md).
+// What a space's Drive sync may reach: its items, Trash and folders (liveworkspace/docs/specs/005-drive/drive.md).
 const DRIVE_ROUTES = new Set(['items', 'trash', 'folders']);
 
 // The routes that need a person: anything listing or changing a person's own things.
@@ -361,8 +361,8 @@ async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (!DRIVE_ROUTES.has(segments[0] ?? '') || (segments[0] === 'items' && share)) {
       return notFound();
     }
-    // A team's mirror only reads: nothing it does in Drive comes back (drive.md "One way").
-    if (caller.person.driveTeam && request.method !== 'GET') return notFound();
+    // It only reads: nothing done in Drive comes back (drive.md "One way").
+    if (request.method !== 'GET') return notFound();
   }
   // A guest's delegate asks for one item's grant, and nothing else (a live embed's ticket and session).
   if (caller.person?.grantOnly && !isGrantRoute(request.method, segments)) return notFound();

@@ -668,9 +668,11 @@ describe('Connect', () => {
   const drive = (connected: boolean, enabled = true, included = true) =>
     ({
       workspaceOrigin: 'https://www.liveworkspace.app',
+      myWork: async () => 'my_user_1',
       client: {
-        config: async () => ({ ok: true, data: { enabled, connected } }),
-        connection: async () => ({ ok: true, data: { included } }),
+        // A team of theirs has a sync whatever My Work has: the config alone never says My Work is on.
+        config: async () => ({ ok: true, data: { enabled, connected: true } }),
+        teamConnection: async () => ({ ok: true, data: { connected, included } }),
       },
     }) as never;
 
@@ -685,7 +687,9 @@ describe('Connect', () => {
         here={() => 'https://www.liveworkspace.app/welcome'}
       />,
     );
-    expect(await screen.findByText(/Comes with Pro: connect it in Settings/)).toBeTruthy();
+    expect(
+      await screen.findByText(/Comes with Pro: connect it on My Work’s People tab/),
+    ).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Connect' })).toBeNull();
   });
 
@@ -701,7 +705,10 @@ describe('Connect', () => {
       />,
     );
     const connects = await screen.findAllByRole('link', { name: 'Connect' });
-    expect(connects[0]!.getAttribute('href')).toContain('/drive/connect');
+    const connect = new URL(connects[0]!.getAttribute('href')!);
+    expect(connect.pathname).toBe('/drive/connect');
+    expect(connect.searchParams.get('team')).toBe('my_user_1');
+    expect(connect.searchParams.get('folder')).toBe('My Work (liveworkspace)');
     expect(
       await screen.findByRole('switch', { name: 'Notifications in This Browser' }),
     ).toBeTruthy();
@@ -711,7 +718,9 @@ describe('Connect', () => {
       ),
     ).toBeTruthy();
     expect(
-      screen.getByText('Keep a copy of all your work in your Drive. Any Google account works.'),
+      screen.getByText(
+        'Keep a copy of everything in My Work in your Drive. Any Google account works.',
+      ),
     ).toBeTruthy();
     expect(
       screen.getByText('One-click sign-in with the Google account for your liveworkspace email'),

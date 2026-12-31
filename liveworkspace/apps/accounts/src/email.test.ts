@@ -7,6 +7,7 @@ import {
   sendInviteResponseEmails,
   sendCodeEmail,
   teamInviteEmail,
+  driveStoppedEmail,
   tokenExpiringEmail,
 } from './email.ts';
 import { emailBrand, escapeHtml, list } from './email-layout.ts';
@@ -25,6 +26,8 @@ afterEach(() => vi.unstubAllGlobals());
 // Work Tracker 1005: with no charset in the markup, an email saved as a file, forwarded or previewed by a client that
 // ignores the MIME part's charset read as Latin-1 ("Youâ€™re invited"). A browser reads a file's charset only from a
 // meta in its first 1024 bytes, so every kind says it there, with the viewport, before the body.
+const STOPPED = { spaceId: 'team_1', space: 'Design', name: 'Bo', closed: false, own: false };
+
 describe('every email says its charset in its own markup', () => {
   const brand = emailBrand(env({}), null);
   const kinds: Record<string, string> = {
@@ -35,6 +38,7 @@ describe('every email says its charset in its own markup', () => {
       .html,
     inviteResponse: inviteResponseEmail('https://liveworkspace.app', 'Design', 'Bo', true).html,
     tokenExpiring: tokenExpiringEmail('https://liveworkspace.app', 'CI', Date.UTC(2026, 0, 2)).html,
+    driveStopped: driveStoppedEmail('https://liveworkspace.app', STOPPED).html,
   };
   for (const [kind, html] of Object.entries(kinds)) {
     it(kind, () => {
@@ -264,6 +268,35 @@ describe('inviteResponseEmail in the frame', () => {
     const declined = inviteResponseEmail('https://liveworkspace.app', 'Ops', 'Bo', false);
     expect(declined.html).toContain('>Invitation declined</h1>');
     expect(declined.subject).toBe('Bo declined your invitation to Ops');
+  });
+});
+
+// liveworkspace/docs/specs/005-drive/drive.md "When it stops".
+describe('driveStoppedEmail', () => {
+  it('says whose Drive it was, that the files stay, and opens the space’s card, every typed name escaped', () => {
+    const email = driveStoppedEmail('https://liveworkspace.test', {
+      ...STOPPED,
+      space: 'R&D <b>',
+      name: '<i>Bo</i>',
+    });
+    expect(email.subject).toBe('Google Drive sync stopped in R&D <b>');
+    expect(email.text).toContain('<i>Bo</i> left the space, so it has stopped.');
+    expect(email.text).toContain('The files already copied stay in their Google Drive.');
+    const link = 'https://liveworkspace.test/explorer/team?id=team_1&tab=people&at=drive';
+    expect(email.text).toContain(link);
+    expect(email.html).toContain(escapeHtml(link));
+    expect(email.html).not.toContain('<i>Bo</i>');
+    expect(email.html).not.toContain('<b>');
+  });
+
+  it('calls the reader’s own My Work that, and says when an account closed', () => {
+    const own = { ...STOPPED, spaceId: 'my_user_ada', space: 'Ada’s My Work', own: true };
+    const left = driveStoppedEmail('https://liveworkspace.test', own);
+    expect(left.subject).toBe('Google Drive sync stopped in My Work');
+    expect(left.text).toContain('https://liveworkspace.test/explorer/people?at=drive');
+    expect(left.text).toContain('Bo left it, so it has stopped.');
+    const closed = driveStoppedEmail('https://liveworkspace.test', { ...STOPPED, closed: true });
+    expect(closed.text).toContain('Bo closed their account, so it has stopped.');
   });
 });
 

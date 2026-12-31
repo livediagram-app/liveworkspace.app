@@ -1,4 +1,4 @@
-// One pass's view of both sides (liveworkspace/docs/specs/005-drive/drive.md "The service"): the person's own work as the index
+// One pass's view of both sides (liveworkspace/docs/specs/005-drive/drive.md "The service"): the space's work as the index
 // holds it, and the mirror's rows, indexed the ways the planners look them up.
 
 import type { DriveFile } from '../server/drive-client';
@@ -37,11 +37,6 @@ export function buildSnapshot(input: {
   };
 }
 
-/** Whether liveworkspace deleted this folder: its row outlives it until the Drive folder is binned, so a change
- *  Drive still reports for it (the create made before the delete) is stale, never a folder to bring back. */
-export const folderDeletedHere = (snapshot: MirrorSnapshot, folderId: string) =>
-  snapshot.rows.has(rowKey('folder', folderId)) && !snapshot.folders.has(folderId);
-
 /** Record (or replace) a row in the snapshot's indexes. */
 export function putSnapshotRow(snapshot: MirrorSnapshot, row: DriveRow): void {
   const key = rowKey(row.kind, row.id);
@@ -66,41 +61,12 @@ export function folderFileId(snapshot: MirrorSnapshot, folderId: string | null):
   return snapshot.rows.get(rowKey('folder', folderId))?.driveFileId ?? null;
 }
 
-// Where a file belongs. Something at the top level because it was moved in Drive into a folder liveworkspace can't
-// see stays where the person put it, so the notice's folder is its expected parent until it moves again.
-function expectedParent(
-  snapshot: MirrorSnapshot,
-  localParent: string | null,
-  row: DriveRow | undefined,
-) {
-  if (localParent === null && row?.notice === 'unseen_folder' && row.noticeParentId)
-    return row.noticeParentId;
-  return folderFileId(snapshot, localParent);
-}
+/** Where an item's file, or a folder, belongs in Drive. */
+export const expectedItemParent = (snapshot: MirrorSnapshot, item: MirrorItem) =>
+  folderFileId(snapshot, item.folderId);
 
-export const expectedItemParent = (
-  snapshot: MirrorSnapshot,
-  item: MirrorItem,
-  row: DriveRow | undefined,
-) => expectedParent(snapshot, item.folderId, row);
-
-export const expectedFolderParent = (
-  snapshot: MirrorSnapshot,
-  folder: MirrorFolder,
-  row: DriveRow | undefined,
-) => expectedParent(snapshot, folder.parentId, row);
-
-/** The liveworkspace folder a Drive parent id stands for: null for the root, the folder id for a mirrored folder,
- *  undefined for a folder liveworkspace can't see (or no parent at all). */
-export function localFolderForParent(
-  snapshot: MirrorSnapshot,
-  parentId: string | null,
-): string | null | undefined {
-  if (parentId === null) return undefined;
-  if (parentId === snapshot.rootFolderId) return null;
-  const row = snapshot.rowsByFile.get(parentId);
-  return row?.kind === 'folder' && snapshot.folders.has(row.id) ? row.id : undefined;
-}
+export const expectedFolderParent = (snapshot: MirrorSnapshot, folder: MirrorFolder) =>
+  folderFileId(snapshot, folder.parentId);
 
 /** The Drive state a row records for a file. */
 export function fileState(

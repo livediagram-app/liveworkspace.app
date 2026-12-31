@@ -18,21 +18,19 @@ export const DRIVE_PROP_ITEM_ID = 'lwItemId';
 export const DRIVE_PROP_APP = 'lwApp';
 export const DRIVE_PROP_FOLDER_ID = 'lwFolderId';
 export const DRIVE_PROP_ORIGIN = 'lwOrigin';
-export const DRIVE_PROP_ROOT = 'lwRoot';
-// A team's mirror (liveworkspace/docs/specs/005-drive/drive.md "A team's mirror"): its folder carries the team's id
-// here (never lwRoot, so a person's mirror never takes it for its own root), and every file and folder it writes the
-// team's id in lwTeam, so each mirror adopts only its own.
+// A space's folder carries the space's id here, and every file and folder its sync writes the space's id in lwTeam, so
+// each sync adopts only its own (liveworkspace/docs/specs/005-drive/drive.md "The file").
 export const DRIVE_PROP_TEAM_ROOT = 'lwTeamRoot';
 export const DRIVE_PROP_TEAM = 'lwTeam';
+// The folder of a My Work sync made before syncs belonged to spaces (drive.md "Moving a My Work sync"): the origin, and
+// its files name no space.
+export const DRIVE_PROP_ROOT = 'lwRoot';
 
-// The most a team's Drive folder name may be.
+// The most a space's Drive folder name may be.
 export const DRIVE_TEAM_FOLDER_NAME_MAX = 100;
 
 // How long a consent `state` may be redeemed.
 export const DRIVE_STATE_TTL_MS = 10 * MINUTE;
-// How long a consent by another Google account waits for the person to confirm or cancel the switch: time to read
-// and answer the dialog; past it the sealed token is never used.
-export const DRIVE_ACCOUNT_SWITCH_TTL_MS = 30 * MINUTE;
 
 // A pass runs this long after the last change signal, so a burst of edits is one pass. Safe range: 5 s to 2 min.
 export const DRIVE_PASS_DEBOUNCE_MS = 30 * SECOND;
@@ -40,27 +38,21 @@ export const DRIVE_PASS_DEBOUNCE_MS = 30 * SECOND;
 export const DRIVE_ITEM_MIN_WRITE_INTERVAL_MS = 5 * MINUTE;
 // The write interval's ceiling under back-off.
 export const DRIVE_ITEM_MIN_WRITE_INTERVAL_MAX_MS = 30 * MINUTE;
-// A pass runs at least this often while the person's push channel is down or unconfirmed.
+// A pass runs at least this often, to catch a missed signal and put back what changed in Drive.
 export const DRIVE_FALLBACK_CHECK_MS = 30 * MINUTE;
-// And at least this often while it is up, to catch a missed signal.
-export const DRIVE_FALLBACK_CHECK_WATCHED_MS = 6 * HOUR;
 // The fallback check's ceiling under back-off.
 export const DRIVE_FALLBACK_CHECK_MAX_MS = 6 * HOUR;
-// Opening Cloud Sync runs a pass unless one finished this recently.
+// Opening a space's Google Drive card runs a pass unless one finished this recently.
 export const DRIVE_CHECK_MIN_GAP_MS = 30 * SECOND;
 // Files a pass writes before it hands over to the next alarm, so a first mirror of thousands of items stays inside
 // a Worker invocation's subrequest and CPU limits (each write is an export, maybe a thumbnail, and an upload).
 export const DRIVE_PASS_MAX_WRITES = 40;
 // How soon the next batch of a pass that stopped at DRIVE_PASS_MAX_WRITES runs.
 export const DRIVE_PASS_CONTINUE_MS = 1 * SECOND;
-// Passes in a row that stop short with nothing moved on (no row, change or file written, the page token and the root
+// Passes in a row that stop short with nothing moved on (no row or file written, the page token and the root
 // where they were) before the next waits the write interval instead of DRIVE_PASS_CONTINUE_MS: a pass that can't get
 // past the same work within its budget would otherwise repeat it every second. Safe range: 2 to 5.
 export const DRIVE_PASS_STALLS_MAX = 3;
-// Drive-side changes a pass applies to liveworkspace before it hands over to the next alarm (DRIVE_PASS_CONTINUE_MS).
-// Only changes with an effect count (an echo or an ignored change costs no call); most cost one or two index calls.
-// Safe range: 50 to 300, so a full batch's index calls stay well inside DRIVE_PASS_SUBREQUEST_BUDGET.
-export const DRIVE_PASS_MAX_INBOUND = 200;
 // The most subrequests (Google, the index, the apps' doors) one pass, or one call to the object, may make. Every one
 // is counted before it is sent; a pass that reaches the budget stops cleanly and continues in DRIVE_PASS_CONTINUE_MS.
 // Sized against Cloudflare's per-invocation limit of 1,000 on the paid plan's default, with room for what isn't
@@ -74,9 +66,6 @@ export const DRIVE_BACKOFF_CALM_MS = HOUR;
 export const DRIVE_BACKOFF_MAX_LEVEL = 5;
 // Refresh the access token this long before it expires.
 export const DRIVE_TOKEN_RENEW_BEFORE_MS = MINUTE;
-// The push channel: Google's maximum for changes is a week; renewed a day before it ends.
-export const DRIVE_CHANNEL_TTL_MS = 7 * 24 * HOUR;
-export const DRIVE_CHANNEL_RENEW_BEFORE_MS = 24 * HOUR;
 // Google's multipart upload ceiling; larger contents go resumable.
 export const DRIVE_MULTIPART_MAX_BYTES = 5 * 1024 * 1024;
 // The largest Drive file Import as a copy downloads: an app's import door takes no bigger body
@@ -86,14 +75,14 @@ export const DRIVE_IMPORT_MAX_BYTES = 32 * 1024 * 1024;
 // The thumbnail's long side (Google requires 220 or more), and Google's size ceiling for it.
 export const DRIVE_THUMBNAIL_PX = 440;
 export const DRIVE_THUMBNAIL_MAX_BYTES = 2 * 1000 * 1000;
-// Picker tokens per person per minute; each reaches Google.
-export const DRIVE_PICKER_TOKENS_PER_MINUTE = 10;
 // The longest one call to Google may take (it answers in well under a second): past it the call fails as a network
 // failure would. Safe range: 3 s to 30 s.
 export const GOOGLE_CALL_TIMEOUT_MS = 10 * SECOND;
 // The most index pages a list reads. The mirror takes an item or folder missing from a list as gone and removes its
 // Drive file, so a list that would be cut short throws instead: the pass stops and the next one tries again.
 export const DRIVE_LIST_PAGES_MAX = 100;
+// The most of a person's synced spaces one marks answer reads, an object each.
+export const DRIVE_MARKS_SPACES_MAX = 20;
 const DRIVE_ID_MAX = 200;
 export const DRIVE_NAME_MAX = 1024;
 
@@ -111,22 +100,26 @@ export function isDriveId(value: unknown): value is string {
 
 export type DriveEnvironment = 'production' | 'staging' | 'development';
 
-/** The Drive folder everything mirrors into, one per environment so staging never writes into production's. */
+/** What a space's Drive folder is called when nothing better is known, one per environment. */
 export function driveRootName(environment: DriveEnvironment): string {
   return environment === 'production' ? 'liveworkspace' : `liveworkspace (${environment})`;
 }
 
-/** A team's Drive folder as Connect first offers it: "<team> (liveworkspace)", kept within
- *  DRIVE_TEAM_FOLDER_NAME_MAX (the team's name cut, never the suffix). */
+/** A space's Drive folder as Connect first offers it: "<space> (liveworkspace)", kept within
+ *  DRIVE_TEAM_FOLDER_NAME_MAX (the space's name cut, never the suffix). */
 export function driveTeamFolderName(teamName: string): string {
   const suffix = ' (liveworkspace)';
-  const name = teamName.trim() || 'Team';
+  const name = teamName.trim() || 'Space';
   return `${cutText(name, DRIVE_TEAM_FOLDER_NAME_MAX - suffix.length).trim()}${suffix}`;
 }
 
-/** A team's folder name as typed, trimmed, or null when empty or longer than DRIVE_TEAM_FOLDER_NAME_MAX. */
+/** A space's folder name as typed, trimmed, or null when empty or longer than DRIVE_TEAM_FOLDER_NAME_MAX. */
 export function readTeamFolderName(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const name = value.trim();
   return name.length > 0 && name.length <= DRIVE_TEAM_FOLDER_NAME_MAX ? name : null;
 }
+
+/** Where a Connect with no usable return page ends, and where a page with no space of its own points: My Work's Google
+ *  Drive card on liveworkspace.app (`at` is the client's DRIVE_TEAM_AT). */
+export const MY_WORK_DRIVE_PATH = '/explorer/people?at=drive';

@@ -59,9 +59,9 @@ export type ExplorerProps = {
   renderThumbnail?: RenderThumbnail;
   /** The host's own marks on an item, beside its name and its Updated time (RenderItemMark). */
   renderItemMark?: RenderItemMark;
-  /** Google Drive's marks and reconnect banner (liveworkspace/docs/specs/005-drive/drive.md "The Explorer shows each item's sync"):
-   *  the Drive service over the host's origin, for a signed-in person. Without it, or for someone not connected,
-   *  nothing shows and only the config is read. */
+  /** Google Drive's marks, pills, cards and reconnect notice (liveworkspace/docs/specs/005-drive/drive.md "The Explorer shows each item's sync"):
+   *  the Drive service over the host's origin, for a signed-in person. Without it, or for someone in no space with
+   *  a sync, nothing but the cards shows and only the config is read. */
   drive?: ExplorerDriveHost | null;
   /** The apps' logos, and the platform's for `'all'` (RenderAppLogo). */
   renderAppLogo?: RenderAppLogo;
@@ -93,7 +93,7 @@ export type ExplorerProps = {
   header?: (parts: { search: ReactNode; scope: ReactNode }) => ReactNode;
   /** The host's bottom bar, drawn under the Explorer, given Google Drive's sync icon to set left of its Settings (drive.md
    *  "The Explorer's sync indicator"): `sync` takes the bar's control chrome as its `className`, and draws nothing
-   *  while Drive isn't connected. Without it the Explorer draws no bar. */
+   *  for whoever runs no space with a sync. Without it the Explorer draws no bar. */
   footer?: (parts: { sync: ComponentType<{ className: string }> }) => ReactNode;
   /** Opens the host's Search panel: the header's and the hero's search boxes are launchers of it (Work Tracker 1574).
    *  Without it neither box is drawn. */

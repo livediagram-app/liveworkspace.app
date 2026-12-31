@@ -56,9 +56,6 @@ function open(accountId: string | null) {
         kit: KIT,
         request,
         accountPanels: { renderTokens: () => null },
-        // A deployment without Drive: no Cloud Sync section.
-        cloudSyncHost: () =>
-          ({ client: { config: async () => ({ ok: true, data: { enabled: false } }) } }) as never,
         renderLogo: () => null,
         model: (categories) => categories,
         memoryKey: 'test:settings-view:v1',

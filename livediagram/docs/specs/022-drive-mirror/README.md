@@ -1,9 +1,8 @@
-# Google Drive mirror
+# Google Drive sync
 
 Follow the references below only as needed; never upfront.
 
-livediagram has no Drive mirror of its own: Google Drive sync is a liveworkspace platform service that
-covers every app, livediagram included; livediagram keeps only the shared Cloud Sync row in Settings and the
-Explorer's marks, both from shared packages.
+livediagram has no Drive sync of its own: Google Drive sync is a liveworkspace platform service that
+covers every app, livediagram included; it is connected for a space on the space's People tab in the Explorer.
 
 - [liveworkspace/docs/specs/005-drive/drive.md](../../../../liveworkspace/docs/specs/005-drive/drive.md) - when working on Google Drive sync in any way

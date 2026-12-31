@@ -1,32 +1,45 @@
 'use client';
 
 // Google Drive's sync icon in the Explorer's bottom bar (liveworkspace/docs/specs/005-drive/drive.md "The Explorer's sync
-// indicator"): left of Settings, for a connected person only, the marks' cloud saying where their whole mirror stands
-// (the check, the slowly turning ring, or a red cloud when something failed). Pressed, it opens a popover above it (a
-// sheet on a phone): what is on its way and what changed, when the next sync runs, Sync Now and Cloud Sync Settings.
-// It reads the Explorer's one Drive state (drive-context.tsx) and asks nothing of its own.
+// indicator"): left of Settings, for whoever runs a space with a sync, the marks' cloud saying where those spaces' syncs
+// stand together (the check, the slowly turning ring, a red cloud when something needs seeing to, or the plain cloud
+// while an admin has paused them). Pressed, it opens a popover above it (a sheet on a phone): what is on its way and what
+// changed, when the next sync runs, Sync Now and Google Drive Settings, the space's card. It reads the Explorer's one
+// Drive state (drive-context.tsx) and asks nothing of its own.
 
 import { useCallback, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { myWorkId } from '@liveworkspace/api-schema/my-work';
 import { Button, HoverCard, ResponsivePopover } from '@liveworkspace/ui';
 import type { DriveMarkState, DrivePendingChange } from '@liveworkspace/drive';
 import { relativeSince, useNow } from '../time';
 import { useOptionalExplorer } from '../explorer/context';
 import { DriveCloud } from './DriveMarkView';
+import { useTeams } from '../teams/context';
+import { SIDEBAR_LABELS } from '../views';
+import { spaceTabOfView } from '../explorer/space-tabs/space';
+import type { ExplorerView } from '../views';
+import { driveCardView } from './drive-card-view';
 import { useDriveSync } from './drive-context';
-import { cloudSyncOpener } from './open-cloud-sync';
-import type { DriveSyncState } from './sync-state';
+import { runsOf } from './sync-state';
+import type { DriveMarks } from './useDriveMarks';
 import {
+  canSyncNow,
+  needsAdmin,
   pendingCount,
   pendingRows,
   syncPhase,
+  syncTimes,
   type DrivePendingRow,
   type DriveSyncPhase,
+  type DriveTimes,
+  type DriveTrouble,
 } from './sync-summary';
 
-const CLOUD_OF: Record<DriveSyncPhase, DriveMarkState> = {
+const CLOUD_OF: Record<DriveSyncPhase, DriveMarkState | 'paused'> = {
   synced: 'synced',
   waiting: 'waiting',
   syncing: 'syncing',
+  paused: 'paused',
   attention: 'failed',
 };
 
@@ -40,22 +53,31 @@ export const CHANGE_WORDS: Record<DrivePendingChange, string> = {
 
 const changes = (n: number) => (n === 1 ? '1 change' : `${n} changes`);
 
+const ATTENTION: Record<DriveTrouble, { title: string; detail: string }> = {
+  revoked: {
+    title: 'Google Drive needs reconnecting',
+    detail: 'Reconnect in Google Drive Settings',
+  },
+  admin_left: { title: 'Google Drive sync is paused', detail: 'Another admin can connect theirs' },
+  plan: { title: 'Google Drive sync is paused', detail: 'The space needs Pro to sync' },
+  admin: { title: 'Google Drive sync is paused', detail: 'Resume in Google Drive Settings' },
+  error: { title: 'Can’t reach Google Drive', detail: 'Trying again automatically' },
+  failed: { title: 'Some changes couldn’t sync', detail: 'Trying again automatically' },
+};
+
 /** The icon's name and hover card: what it is, and the detail. */
 export function syncWords(
   phase: DriveSyncPhase,
-  sync: DriveSyncState,
+  trouble: DriveTrouble | null,
+  times: DriveTimes,
   count: number,
   now: number,
 ): { title: string; detail: string } {
   switch (phase) {
     case 'attention':
-      if (sync.paused)
-        return { title: 'Google Drive sync is paused', detail: 'My Work needs Pro to sync' };
-      if (sync.needsReconnect)
-        return { title: 'Google Drive needs reconnecting', detail: 'Reconnect in Cloud Sync' };
-      if (sync.status === 'error')
-        return { title: 'Can’t reach Google Drive', detail: 'Trying again automatically' };
-      return { title: 'Some changes couldn’t sync', detail: 'Trying again automatically' };
+      return ATTENTION[trouble ?? 'failed'];
+    case 'paused':
+      return ATTENTION.admin;
     case 'syncing':
       return { title: 'Syncing…', detail: count > 0 ? changes(count) : 'Google Drive' };
     case 'waiting':
@@ -64,62 +86,98 @@ export function syncWords(
       return {
         title: 'Synced to Google Drive',
         detail:
-          sync.lastSyncedAt !== null && now > 0
-            ? `Last synced ${relativeSince(sync.lastSyncedAt, now)}`
+          times.lastSyncedAt !== null && now > 0
+            ? `Last synced ${relativeSince(times.lastSyncedAt, now)}`
             : 'Up to date',
       };
   }
 }
 
 /** When, for the panel: running now, the next pass, or the last. */
-export function whenWords(sync: DriveSyncState, now: number): string | null {
-  if (sync.syncing) return 'Syncing now';
-  if (sync.nextPassAt !== null && now > 0 && sync.nextPassAt > now) {
-    const secs = Math.ceil((sync.nextPassAt - now) / 1000);
+export function whenWords(times: DriveTimes, now: number): string | null {
+  if (times.syncing) return 'Syncing now';
+  if (times.nextPassAt !== null && now > 0 && times.nextPassAt > now) {
+    const secs = Math.ceil((times.nextPassAt - now) / 1000);
     if (secs < 60) return `Next sync in about ${Math.max(5, Math.ceil(secs / 5) * 5)} sec`;
     const mins = Math.round(secs / 60);
     return `Next sync in about ${mins} min`;
   }
-  if (sync.lastSyncedAt !== null && now > 0)
-    return `Last synced ${relativeSince(sync.lastSyncedAt, now)}`;
+  if (times.lastSyncedAt !== null && now > 0)
+    return `Last synced ${relativeSince(times.lastSyncedAt, now)}`;
   return null;
 }
 
 /** The popover's heading, in the icon's own words: the cause when something needs attention, else what waits. */
 export function panelHeading(phase: DriveSyncPhase, title: string, pending: number): string {
-  if (phase === 'attention') return title;
+  if (phase === 'attention' || phase === 'paused') return title;
   return pending > 0 ? 'Waiting for Google Drive' : 'Google Drive';
 }
 
-/** Why Sync Now is disabled while Drive needs reconnecting. */
-export const SYNC_NOW_OFF = 'Sync Now is off until Google Drive is reconnected.';
-/** Why it is disabled on Free. */
-export const SYNC_NOW_PAUSED =
-  'Sync Now is off until My Work is on Pro. Nothing in Drive is deleted.';
+/** Why a space isn't syncing, in the panel, for what an admin can put right; null for what goes on trying by itself. The
+ *  name isolated (FSI … PDI), so a right-to-left one never turns the sentence around. */
+export function notSyncingWords(trouble: DriveTrouble, space: string): string | null {
+  const nothing = `Nothing in \u2068${space}\u2069 is syncing`;
+  switch (trouble) {
+    case 'revoked':
+      return `${nothing} until Google Drive is reconnected.`;
+    case 'admin_left':
+      return `${nothing}: whoever connected it is no longer an admin.`;
+    case 'plan':
+      return `${nothing} until it’s on Pro. Nothing in Drive is deleted.`;
+    case 'admin':
+      return `${nothing} until an admin resumes it.`;
+    default:
+      return null;
+  }
+}
 
 // The panel lists this many, then "and n more".
 const LISTED = 50;
 // The popover's width from `sm` up.
 const PANEL_WIDTH = 320;
 
-/** The bar's sync icon, while Drive is connected; `className` is the bar's own control chrome. */
+/** The bar's sync icon, for whoever runs a space with a sync; `className` is the bar's own control chrome. */
 export function DriveSyncButton({ className }: { className: string }) {
-  const drive = useDriveSync();
-  if (!drive) return null;
-  return <SyncButton {...drive} className={className} />;
+  const marks = useDriveSync();
+  if (!marks || runsOf(marks).next().done) return null;
+  return <SyncButton marks={marks} className={className} />;
 }
 
-function SyncButton({
-  marks,
-  openCloudSync,
-  className,
-}: NonNullable<ReturnType<typeof useDriveSync>> & { className: string }) {
+/** The space on screen, folders included, or null where no one space is. */
+function spaceOnScreen(view: ExplorerView, own: string | null): string | null {
+  if (view.kind === 'team') return view.id;
+  if (view.kind === 'folder') return own;
+  const space = spaceTabOfView(view)?.space;
+  return !space || 'offline' in space ? null : (space.team ?? own);
+}
+
+/** The space whose card Google Drive Settings opens: the one that needs an admin, else the one on screen, else the first. */
+function settingsSpaceOf(marks: DriveMarks, shown: string | null): string {
+  const needs = needsAdmin(marks);
+  if (needs) return needs.space.space;
+  return shown && marks.spaces.get(shown)?.run ? shown : [...runsOf(marks)][0]!.space;
+}
+
+function SyncButton({ marks, className }: { marks: DriveMarks; className: string }) {
   const now = useNow();
+  const explorer = useOptionalExplorer();
+  const { teams } = useTeams();
   const seen = useSyncExternalStore(marks.seen.subscribe, marks.seen.snapshot, marks.seen.snapshot);
   const rows = pendingRows(marks, seen);
   const count = pendingCount(marks, rows);
   const phase = syncPhase(marks, count);
-  const words = syncWords(phase, marks, count, now);
+  const needs = needsAdmin(marks);
+  const times = syncTimes(marks);
+  const words = syncWords(phase, needs?.trouble ?? null, times, count, now);
+  const own = explorer?.viewerId ? myWorkId(explorer.viewerId) : null;
+  const settingsSpace = settingsSpaceOf(marks, explorer ? spaceOnScreen(explorer.view, own) : null);
+  const runs = canSyncNow(marks);
+  const reason = notSyncingWords(
+    needs?.trouble ?? (phase === 'paused' ? 'admin' : 'failed'),
+    settingsSpace === own
+      ? SIDEBAR_LABELS.myWork
+      : (teams.find((t) => t.id === settingsSpace)?.name ?? 'this space'),
+  );
   const [open, setOpen] = useState(false);
   const [checking, setChecking] = useState(false);
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
@@ -142,7 +200,11 @@ function SyncButton({
       setChecking(false);
     }
   };
-  const when = whenWords(marks, now);
+  const openSettings = () => {
+    setOpen(false);
+    explorer?.navigate(driveCardView(settingsSpace, explorer.viewerId));
+  };
+  const when = whenWords(times, now);
   const warn = phase === 'attention';
   // "Syncing…" already ends its sentence: no full stop after the ellipsis.
   const name = `Google Drive: ${words.title}${words.title.endsWith('…') ? '' : '.'} ${words.detail}`;
@@ -190,20 +252,13 @@ function SyncButton({
                 {when}
               </span>
             ) : null}
-            {marks.paused || marks.needsReconnect ? (
+            {reason ? (
               <p
                 id={reasonId}
                 data-drive-sync-reason=""
                 className="m-0 pt-1 text-[12px] text-slate-600 dark:text-slate-300"
               >
-                {marks.paused ? SYNC_NOW_PAUSED : SYNC_NOW_OFF}{' '}
-                <button
-                  type="button"
-                  onClick={cloudSyncOpener(openCloudSync)}
-                  className="font-medium text-slate-900 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-slate-100"
-                >
-                  {marks.paused ? 'Open Cloud Sync' : 'Reconnect'}
-                </button>
+                {reason}
               </p>
             ) : null}
           </header>
@@ -218,7 +273,7 @@ function SyncButton({
                 </li>
               ) : null}
             </ul>
-          ) : marks.paused || marks.needsReconnect ? null : (
+          ) : reason ? null : (
             <p
               className={`m-0 px-4 pb-2.5 text-[12px] ${
                 warn ? 'text-red-700 dark:text-red-300' : 'text-slate-600 dark:text-slate-300'
@@ -232,14 +287,14 @@ function SyncButton({
               variant="secondary"
               size="xs"
               busy={checking}
-              disabled={marks.paused || marks.needsReconnect}
-              aria-describedby={marks.paused || marks.needsReconnect ? reasonId : undefined}
+              disabled={!runs}
+              aria-describedby={!runs && reason ? reasonId : undefined}
               onClick={() => void syncNow()}
             >
               Sync Now
             </Button>
-            <Button variant="ghost" size="xs" onClick={cloudSyncOpener(openCloudSync)}>
-              Cloud Sync Settings
+            <Button variant="ghost" size="xs" onClick={openSettings}>
+              Google Drive Settings
             </Button>
           </div>
         </section>

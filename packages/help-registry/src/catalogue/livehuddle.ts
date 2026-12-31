@@ -30,7 +30,7 @@ export const categories: Category[] = [
     slug: 'account-and-data',
     title: 'Account and Data',
     description:
-      'Stay in control of your work: how guest access, signing in, syncing, exporting, downloading all your data, deletion, API tokens, the Google Drive mirror, and email notifications work.',
+      'Stay in control of your work: how guest access, signing in, syncing, exporting, downloading all your data, deletion, API tokens, Google Drive sync, and email notifications work.',
     articleCount: 9,
   },
   {

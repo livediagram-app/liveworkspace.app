@@ -26,6 +26,8 @@ const MESSAGES: Record<string, string> = {
   domain_invalid: 'That isn’t an email domain. Use one like example.com.',
   domains_invalid: 'Those domains couldn’t be read. Try again.',
   too_many_domains: 'An organisation keeps 20 domains at most.',
+  drive_unavailable:
+    'Couldn’t stop Google Drive sync just now, so nobody was removed. Try again in a moment.',
   role_invalid: 'Choose Member or Admin.',
   email_unverified: 'Sign in with the invited address to answer this.',
   not_found: 'That’s no longer there. It may have changed elsewhere.',

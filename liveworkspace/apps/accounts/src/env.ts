@@ -45,8 +45,8 @@ export interface Env {
   // The key the media service asks which teams are deleted with (account-api/media-door.ts), the media Worker's
   // ACCOUNTS_KEY_MEDIA. Unset, the door answers 404 and the service keeps every team's Library.
   ACCOUNTS_KEY_MEDIA?: string;
-  // The Google Drive mirror's service (liveworkspace/docs/specs/005-drive/drive.md), told when an account closes
-  // (drive-disconnect.ts): its Worker and the key it takes from accounts. Either unset, nothing is sent.
+  // The Google Drive mirror's service (liveworkspace/docs/specs/005-drive/drive.md), told before a person
+  // leaves a space or their account closes (drive-leaving.ts): its Worker and the key it takes from accounts. Either unset, nothing is sent.
   DRIVE?: Fetcher;
   DRIVE_KEY_ACCOUNTS?: string;
   // The subscription service (liveworkspace/docs/specs/019-subscription/subscription.md "When the owner is deleted"),

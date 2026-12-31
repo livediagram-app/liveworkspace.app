@@ -1,8 +1,8 @@
 // The consent's addresses (liveworkspace/docs/specs/005-drive/drive.md "Connecting"): where Google sends the code back, the page the
 // browser returns to afterwards, and Google's consent URL itself.
 
-import { DRIVE_SCOPES } from '@liveworkspace/drive';
-import { appOfOrigin, EXPLORER_PATH } from '@liveworkspace/sites';
+import { DRIVE_SCOPES, MY_WORK_DRIVE_PATH } from '@liveworkspace/drive';
+import { appOfOrigin } from '@liveworkspace/sites';
 import { sameSiteOrigin } from '@liveworkspace/sites/www';
 import { environmentOf, publicOrigin, type Env } from './env';
 
@@ -16,7 +16,7 @@ export const redirectUriOf = (env: Env) => `${publicOrigin(env)}/drive/connected
  *  (`appOfOrigin`), else liveworkspace's Explorer. A path alone is liveworkspace's. */
 export function safeReturnTo(env: Env, returnTo: unknown): string {
   const home = publicOrigin(env);
-  const fallback = `${home}${EXPLORER_PATH}`;
+  const fallback = `${home}${MY_WORK_DRIVE_PATH}`;
   if (typeof returnTo !== 'string' || !returnTo || returnTo.length > RETURN_MAX) return fallback;
   let url: URL;
   try {

@@ -11845,9 +11845,6 @@ importers:
       '@liveworkspace/data-export':
         specifier: workspace:^
         version: link:../data-export
-      '@liveworkspace/drive':
-        specifier: workspace:*
-        version: link:../drive
       '@liveworkspace/icons':
         specifier: workspace:*
         version: link:../icons

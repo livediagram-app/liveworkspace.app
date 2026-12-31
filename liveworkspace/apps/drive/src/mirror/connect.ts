@@ -1,13 +1,8 @@
-// Connecting, switching Google account and disconnecting (liveworkspace/docs/specs/005-drive/drive.md "Connecting", "Tokens",
-// "Disconnecting and account deletion"), carried over from livediagram's api (routes/drive.ts, account-switch.ts,
-// disconnect.ts) into the person's object.
-//
-// A consent by another Google account than the one connected changes nothing until the person confirms the switch
-// (within DRIVE_ACCOUNT_SWITCH_TTL_MS) or cancels it: the new account must not inherit the first one's root, page
-// token and rows. Each answer revokes the grant it leaves behind, best effort; a pending account always differs from
-// the connected one, so the revoked grant is never the one in use.
+// An admin connects their Google Drive for a space (liveworkspace/docs/specs/005-drive/drive.md "Connecting"): the code
+// exchanged, the refresh token sealed to the space, and who connected it recorded. The same Google account again is a
+// reconnect and keeps the folder; another one starts a fresh folder in its Drive, the old one left where it is.
 
-import { DRIVE_ACCOUNT_SWITCH_TTL_MS, NO_BACKOFF } from '@liveworkspace/drive';
+import { NO_BACKOFF } from '@liveworkspace/drive';
 import {
   exchangeCode,
   fetchGoogleAccountId,
@@ -15,206 +10,97 @@ import {
   sealRefreshToken,
 } from '@liveworkspace/drive/server';
 import { driveLog, driveWarn, errorKind } from '../log';
-import { maintainChannel, stopChannel } from './channel';
-import type { Runtime } from './context';
+import { PassAborted, type Runtime } from './context';
 
-export type ConnectOutcome =
-  | { outcome: 'connected' }
-  | { outcome: 'switch_pending'; until: number }
-  | { outcome: 'no_refresh_token' }
-  | { outcome: 'google_failed' };
+export type ConnectOutcome = {
+  outcome: 'connected' | 'no_refresh_token' | 'google_failed';
+};
 
-/** A team's connect (team.ts): who is connecting it, their name now, and the folder's name they chose. */
-export type TeamConnect = { by: string; name: string; folderName: string };
+/** Who is connecting it, their name now, and the folder's name they chose. */
+export type SpaceConnect = { by: string; name: string; folderName: string };
 
 export async function connect(
   rt: Runtime,
   code: string,
   redirectUri: string,
-  team?: TeamConnect,
+  who: SpaceConnect,
 ): Promise<ConnectOutcome> {
-  const { deps, personId, tokens } = rt;
+  const { deps, key: space, tokens } = rt;
   const { store, google } = deps;
   const now = deps.now();
   let exchange: Awaited<ReturnType<typeof exchangeCode>>;
   let account: string;
   try {
     exchange = await exchangeCode(google, code, redirectUri, now);
-    // Which Google account consented: another one than before must not inherit this one's mirror.
+    // Which Google account consented: another one than before must not inherit this one's folder and rows.
     account = await fetchGoogleAccountId(google, exchange.accessToken);
   } catch (err) {
-    driveWarn('connect exchange-failed', { person: personId, error: errorKind(err) });
+    driveWarn('connect exchange-failed', { space, error: errorKind(err) });
     return { outcome: 'google_failed' };
   }
-  const connection = store.connection();
-  const otherAccount = connection !== null && connection.googleAccount !== account;
-  if (!exchange.refreshToken) {
-    // Google sends a refresh token only with prompt=consent. Without one, a connection would be hollow, and a stored
-    // one from another account would act for the wrong account.
-    if (!connection || otherAccount) {
-      driveLog('connect', { person: personId, outcome: 'no_refresh_token' });
-      return { outcome: 'no_refresh_token' };
-    }
-  }
-  const key = (await importDriveKey(deps.tokenKey))!;
-  if (otherAccount && team) {
-    // A team's mirror has no Switch dialog: another Google account starts a fresh folder in its Drive, the old one
-    // left where it is (drive.md "When the connecting admin leaves or revokes access").
-    tokens.reset();
-    store.clearRows();
-    store.updateConnection({
-      sealedRefresh: await sealRefreshToken(key, personId, exchange.refreshToken!),
-      googleAccount: account,
-      status: 'ok',
-      rootId: null,
-      rootName: null,
-      pageToken: null,
-      backoff: NO_BACKOFF,
-      progress: null,
-      syncing: false,
-    });
-    store.setTeam({
-      teamId: rt.team!.id,
-      connectedBy: team.by,
-      connectedByName: team.name,
-      folderName: team.folderName,
-    });
-    tokens.prime(exchange.accessToken, exchange.expiresAt);
-    await started(rt);
-    driveLog('connect', { person: personId, outcome: 'team-new-account' });
-    return { outcome: 'connected' };
-  }
-  if (otherAccount) {
-    if (connection.pendingSealed) await tokens.revokeSealed(personId, connection.pendingSealed);
-    const until = now + DRIVE_ACCOUNT_SWITCH_TTL_MS;
-    store.updateConnection({
-      pendingSealed: await sealRefreshToken(key, personId, exchange.refreshToken!),
-      pendingAccount: account,
-      pendingUntil: until,
-    });
-    driveLog('connect', { person: personId, outcome: 'switch_pending' });
-    return { outcome: 'switch_pending', until };
+  const existing = store.connection();
+  const otherAccount = existing !== null && existing.googleAccount !== account;
+  // Google sends a refresh token only with prompt=consent. Without one, a connection would be hollow, and a stored
+  // one from another account would act for the wrong account.
+  if (!exchange.refreshToken && (!existing || otherAccount)) {
+    driveLog('connect', { space, outcome: 'no_refresh_token' });
+    return { outcome: 'no_refresh_token' };
   }
   const sealed = exchange.refreshToken
-    ? await sealRefreshToken(key, personId, exchange.refreshToken)
+    ? await sealRefreshToken((await importDriveKey(deps.tokenKey))!, space, exchange.refreshToken)
     : null;
-  if (connection) {
-    // The same account again (a reconnect after a revoked grant): a pending switch is dropped, the mirror kept.
-    if (connection.pendingSealed) await tokens.revokeSealed(personId, connection.pendingSealed);
-    store.updateConnection({
-      ...(sealed ? { sealedRefresh: sealed } : {}),
-      status: 'ok',
-      pendingSealed: null,
-      pendingAccount: null,
-      pendingUntil: null,
-    });
-  } else {
+  try {
+    // They left the space while Google answered (Mirror.leaving): nothing is stored. Nothing awaits from here to the
+    // last write, so nothing comes between.
+    rt.guard();
+  } catch (err) {
+    if (!(err instanceof PassAborted)) throw err;
+    driveLog('connect', { space, outcome: 'aborted' });
+    return { outcome: 'google_failed' };
+  }
+  if (!existing) {
     store.createConnection({
-      personId,
+      key: space,
       sealedRefresh: sealed!,
       googleAccount: account,
       connectedAt: now,
     });
-  }
-  if (team) {
-    store.setTeam({
-      teamId: rt.team!.id,
-      connectedBy: team.by,
-      connectedByName: team.name,
-      folderName: team.folderName,
-    });
-  }
-  tokens.prime(exchange.accessToken, exchange.expiresAt);
-  await started(rt);
-  driveLog('connect', { person: personId, outcome: connection ? 'reconnected' : 'connected' });
-  return { outcome: 'connected' };
-}
-
-// A connection that is (again) live: the index's flag, so it signals the person's changes (a team's, with its audit
-// row); the push channel (a person's only: a team's mirror reads nothing back); and the first pass now.
-async function started(rt: Runtime): Promise<void> {
-  const team = rt.team ? rt.deps.store.team() : null;
-  try {
-    if (rt.team && team)
-      await rt.deps.index.setTeamMirrored(rt.team.id, 'connected', {
-        actorId: team.connectedBy,
-        folderName: team.folderName,
+  } else {
+    if (otherAccount) {
+      tokens.reset();
+      store.clearRows();
+      store.updateConnection({
+        googleAccount: account,
+        rootId: null,
+        rootName: null,
+        pageToken: null,
+        backoff: NO_BACKOFF,
+        progress: null,
+        syncing: false,
       });
-    else await rt.deps.index.setMirrored(rt.personId, true);
-  } catch (err) {
-    // The fallback check covers a person the index doesn't signal for.
-    driveWarn('flag-failed', { person: rt.personId, error: errorKind(err) });
+    }
+    store.updateConnection({ ...(sealed ? { sealedRefresh: sealed } : {}), status: 'ok' });
   }
-  if (!rt.team) await maintainChannel(rt);
-  await rt.deps.scheduler.setAlarm(rt.deps.now());
-}
-
-/** Whether a live switch was confirmed. False: none, or it had expired (and is now dropped). */
-export async function confirmSwitch(rt: Runtime): Promise<boolean> {
-  const { deps, personId, tokens } = rt;
-  const { store } = deps;
-  const connection = store.connection();
-  if (!connection?.pendingSealed || !connection.pendingAccount) return false;
-  if ((connection.pendingUntil ?? 0) < deps.now()) {
-    await cancelSwitch(rt);
-    driveLog('account-switch', { person: personId, outcome: 'expired' });
-    return false;
-  }
-  // The old account's channel goes with its own token, then its grant.
-  await stopChannel(rt).catch(() => undefined);
-  await tokens.revokeSealed(personId, connection.sealedRefresh);
-  tokens.reset();
-  store.clearRows();
-  store.updateConnection({
-    sealedRefresh: connection.pendingSealed,
-    googleAccount: connection.pendingAccount,
-    pendingSealed: null,
-    pendingAccount: null,
-    pendingUntil: null,
-    status: 'ok',
-    rootId: null,
-    rootName: null,
-    pageToken: null,
-    channelId: null,
-    channelResource: null,
-    channelExpiresAt: null,
-    channelFailedAt: null,
-    backoff: NO_BACKOFF,
-    progress: null,
-    syncing: false,
+  store.setTeam({
+    teamId: rt.space.id,
+    connectedBy: who.by,
+    connectedByName: who.name,
+    folderName: who.folderName,
   });
-  await started(rt);
-  driveLog('account-switch', { person: personId, outcome: 'confirmed' });
-  return true;
-}
-
-/** Whether there was a pending switch to drop. */
-export async function cancelSwitch(rt: Runtime): Promise<boolean> {
-  const { store } = rt.deps;
-  const connection = store.connection();
-  if (!connection?.pendingSealed) return false;
-  store.updateConnection({ pendingSealed: null, pendingAccount: null, pendingUntil: null });
-  await rt.tokens.revokeSealed(rt.personId, connection.pendingSealed);
-  return true;
-}
-
-/** Revoke the grant (and a pending switch's), close the channel, forget the token and every row, and clear the
- *  index's flag. Drive's files stay: they are the person's. Whether there was a connection. */
-export async function disconnect(rt: Runtime): Promise<boolean> {
-  const { deps, personId, tokens } = rt;
-  const connection = deps.store.connection();
-  if (!connection) return false;
-  await stopChannel(rt).catch(() => undefined);
-  const revoked = await tokens.revokeSealed(personId, connection.sealedRefresh);
-  if (connection.pendingSealed) await tokens.revokeSealed(personId, connection.pendingSealed);
-  tokens.reset();
-  deps.store.clearAll();
-  await deps.scheduler.deleteAlarm();
+  store.setStopped(null);
+  tokens.prime(exchange.accessToken, exchange.expiresAt);
   try {
-    await deps.index.setMirrored(personId, false);
+    await deps.index.setSpaceMirrored(rt.space.id, 'connected', {
+      actorId: who.by,
+      folderName: who.folderName,
+    });
   } catch (err) {
-    driveWarn('flag-failed', { person: personId, error: errorKind(err) });
+    // The next pass sets the flag again (team.ts spaceGate).
+    driveWarn('flag-failed', { space, error: errorKind(err) });
   }
-  driveLog('disconnect', { person: personId, revoked });
-  return true;
+  // Unless they left meanwhile: the first pass, now.
+  if (store.connection()) await deps.scheduler.setAlarm(deps.now());
+  const outcome = !existing ? 'connected' : otherAccount ? 'new-account' : 'reconnected';
+  driveLog('connect', { space, outcome });
+  return { outcome: 'connected' };
 }

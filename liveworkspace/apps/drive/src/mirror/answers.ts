@@ -1,47 +1,20 @@
-// What Cloud Sync's row and the Explorer's marks read (liveworkspace/docs/specs/005-drive/drive.md "Connecting", "The Explorer shows
-// each item's sync"): answered from the person's rows alone, with no call to Google or the index.
+// What a space's card and the Explorer's marks read (liveworkspace/docs/specs/005-drive/drive.md "The space's card", "The Explorer shows
+// each item's sync"): answered from the space's rows alone, with no call to Google or the index.
 
 import {
   buildSnapshot,
   DRIVE_PENDING_LISTED_MAX,
-  driveRootName,
   expectedItemParent,
   rowKey,
   type DrivePendingItem,
-  type DriveConnectedState,
-  type DriveEnvironment,
-  type DriveMarksAnswer,
+  type DriveSpaceMarks,
   type DriveMarkState,
 } from '@liveworkspace/drive';
-import type { MirrorStore, StoredRow } from './store';
+import type { Connection, MirrorStore, StoredRow } from './store';
 
-export function connectionAnswer(
-  store: MirrorStore,
-  environment: DriveEnvironment,
-  now: number,
-): DriveConnectedState | { connected: false } {
-  const connection = store.connection();
-  if (!connection) return { connected: false };
-  let items = 0;
-  const notices: Extract<DriveConnectedState, { connected: true }>['notices'] = [];
-  for (const row of store.rows()) {
-    if (row.kind === 'item' && !row.trashed) items += 1;
-    if (row.notice) notices.push({ id: row.id, app: row.app, kind: row.kind, name: row.localName });
-  }
-  const pending = connection.pendingSealed !== null && (connection.pendingUntil ?? 0) > now;
-  return {
-    connected: true,
-    status: connection.status,
-    rootFolderName: connection.rootName ?? driveRootName(environment),
-    connectedAt: connection.connectedAt,
-    lastSyncedAt: connection.lastSyncedAt,
-    syncing: connection.syncing,
-    progress: connection.progress,
-    items,
-    notices,
-    pendingSwitchUntil: pending ? connection.pendingUntil : null,
-  };
-}
+/** How many items it has in Drive now. */
+export const mirroredItems = (store: MirrorStore): number =>
+  store.rows().filter((row) => row.kind === 'item' && !row.trashed).length;
 
 function itemState(row: StoredRow, failed: boolean, syncing: boolean): DriveMarkState {
   if (failed) return 'failed';
@@ -82,7 +55,7 @@ export function pendingOf(store: MirrorStore, rootId: string | null): DrivePendi
       pending.push({ ...entry, change: 'saved' });
       continue;
     }
-    const parent = rootId === null ? null : expectedItemParent(snapshot, item, row);
+    const parent = rootId === null ? null : expectedItemParent(snapshot, item);
     if (parent !== null && parent !== row.parentId) pending.push({ ...entry, change: 'moved' });
   }
   for (const trashed of picture.trash.values()) {
@@ -95,15 +68,14 @@ export function pendingOf(store: MirrorStore, rootId: string | null): DrivePendi
 
 export function marksAnswer(
   store: MirrorStore,
-  nextPassAt: number | null = null,
-): DriveMarksAnswer {
-  const connection = store.connection();
-  if (!connection) return { marks: [] };
+  connection: Connection,
+  nextPassAt: number | null,
+): DriveSpaceMarks {
   const failures = store.failures();
-  const marks: DriveMarksAnswer['marks'] = [];
+  const marks: DriveSpaceMarks['marks'] = [];
   const seen = new Set<string>();
   for (const row of store.rows()) {
-    // Binned here (or gone from the person's own work): no longer theirs to mark.
+    // Binned here (or gone from the space): no longer its to mark.
     if (row.trashed) continue;
     if (row.kind === 'item') {
       const state = itemState(row, failures.has(row.id), connection.syncing);
@@ -111,18 +83,17 @@ export function marksAnswer(
         id: row.id,
         kind: 'item',
         state,
-        notice: row.notice,
         uploadedAt: row.mirroredUpdatedAt,
       });
     } else {
-      marks.push({ id: row.id, kind: 'folder', state: 'synced', notice: row.notice });
+      marks.push({ id: row.id, kind: 'folder', state: 'synced' });
     }
     seen.add(row.id);
   }
   // An item whose first write failed has no row yet.
   for (const id of failures) {
     if (seen.has(id)) continue;
-    marks.push({ id, kind: 'item', state: 'failed', notice: null, uploadedAt: null });
+    marks.push({ id, kind: 'item', state: 'failed', uploadedAt: null });
     seen.add(id);
   }
   const pending = pendingOf(store, connection.rootId);
@@ -130,7 +101,7 @@ export function marksAnswer(
   for (const p of pending) {
     if (p.change !== 'new' || seen.has(p.id)) continue;
     const state = connection.syncing ? 'syncing' : 'waiting';
-    marks.push({ id: p.id, kind: 'item', state, notice: null, uploadedAt: null });
+    marks.push({ id: p.id, kind: 'item', state, uploadedAt: null });
   }
   return {
     marks,

@@ -1,15 +1,15 @@
-// The index as the mirror reaches it (liveworkspace/docs/specs/005-drive/drive.md "Contracts > The index"), through the INDEX
-// binding: acting as one person on their personal items and folders (INDEX_KEY_DRIVE, X-Index-App: drive,
-// X-Index-Person), and the person's drive_mirrored flag; or, for a team's mirror ("A team's mirror"), reading one
-// team's items and folders as the admin who connected it (X-Index-Drive-Team), the team's flag with its audit rows,
-// and whether a person runs the team now. An inbound change goes through the index's ordinary routes,
-// so authorisation, the Timeline, the Explorer and open rooms behave as if the person had done it in an app.
+// The index as a space's sync reaches it (liveworkspace/docs/specs/005-drive/drive.md "Contracts > The index"), through the
+// INDEX binding with INDEX_KEY_DRIVE: reading the space's items and folders as the admin who connected it
+// (X-Index-App: drive, X-Index-Person, X-Index-Drive-Team), its flag with its audit rows, whether a person runs the space
+// or is in it now, and which of a person's spaces have a sync. It only ever reads their work: nothing done in Drive
+// comes back.
 
 import {
   DRIVE_LIST_PAGES_MAX,
   isAppName,
   type MirrorFolder,
   type MirrorItem,
+  type DriveStoppedReason,
   type MirrorTrashed,
 } from '@liveworkspace/drive';
 import {
@@ -24,11 +24,12 @@ import {
   type Item,
   type Page,
 } from '@liveworkspace/index-client';
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { setting, type Env } from './env';
 import { meteredFetch, type Charge } from './mirror/meter';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 
-/** The person's own work, as one pass reads it. */
+/** A space's work, as one pass reads it. */
 export type Picture = { items: MirrorItem[]; folders: MirrorFolder[]; trash: MirrorTrashed[] };
 
 /** The three lists a picture is read from, page by page. */
@@ -38,64 +39,60 @@ export const PICTURE_LISTS: readonly PictureList[] = ['items', 'folders', 'trash
 /** One page of one list: its rows (in a picture whose other lists are empty), and the cursor of the next, or null. */
 export type PicturePage = { picture: Picture; nextCursor: string | null };
 
-export interface PersonIndex {
-  // The whole picture. Through the mirror's runtime (mirror/picture.ts), `full: false` may read only what changed.
+export interface SpaceIndex {
+  // The whole picture. Through the sync's runtime (mirror/picture.ts), `full: false` may read only what changed.
   picture(options?: { full?: boolean }): Promise<Picture>;
   // The live items changed at or after `since` (epoch ms), with every folder and the whole Trash.
   changedSince(since: number): Promise<Picture>;
   // One page of a list, from its first (`cursor` null) or from where the last page left off: a whole read that spans
   // passes (mirror/picture.ts) goes on from the cursor it kept. Keyset-paged, so a move or a delete shifts nothing.
   picturePage(list: PictureList, cursor: string | null): Promise<PicturePage>;
-  // One item as the picture holds it (live, personal, unshared, of a mirrored app), else null.
+  // One item as the picture holds it (live, the space's, of a mirrored app), else null.
   readItem(id: string): Promise<MirrorItem | null>;
-  renameItem(id: string, name: string): Promise<void>;
-  moveItem(id: string, folderId: string | null): Promise<void>;
-  trashItem(id: string): Promise<void>;
-  restoreItem(id: string): Promise<void>;
-  purgeItem(id: string): Promise<void>;
-  createFolder(id: string, name: string, parentId: string | null): Promise<void>;
-  renameFolder(id: string, name: string): Promise<void>;
-  moveFolder(id: string, parentId: string | null): Promise<void>;
-  deleteFolder(id: string): Promise<void>;
-  // Whether the person reaches this item as their own, live (Open with): its app, or null.
-  ownItem(id: string): Promise<{ app: string } | null>;
 }
 
-/** Whether a person runs a team now, and whether the team's tier has its mirror (drive.md "Pro"): null where the index couldn't say. */
-export type TeamStanding = { admin: boolean | null; included: boolean | null };
+/** Whether a person runs a space and is in it now, whether its tier has the sync (drive.md "Pro"), and whether its flag is
+ *  set: null where the index couldn't say. */
+export type SpaceStanding = {
+  admin: boolean | null;
+  member: boolean | null;
+  included: boolean | null;
+  mirrored: boolean | null;
+};
 
 /** The standing, with the person's name now. */
-export type TeamAccess = TeamStanding & { name: string | null };
+export type SpaceAccess = SpaceStanding & { name: string | null };
 
-/** A change to a team's mirror, for its audit row: who, and the folder's name (and before a rename). */
-export type TeamDriveAudit = { actorId: string; folderName: string; from?: string };
+/** What happened to a space's sync, for its flag and its audit log. `noted` sets the flag and logs nothing. */
+export type SpaceChange =
+  'connected' | 'noted' | 'renamed' | 'paused' | 'resumed' | 'disconnected' | 'stopped';
+
+/** Who, and the folder's name (and before a rename), and why it stopped. */
+export type SpaceDriveAudit = {
+  actorId: string;
+  folderName: string;
+  from?: string;
+  stopped?: DriveStoppedReason;
+};
 
 export interface IndexApi {
-  // Each request charged to `meter`, when given (a pass's subrequest budget).
-  forPerson(personId: string, meter?: Charge): PersonIndex;
-  // A team's work, read as the admin who connected its mirror: the picture's reads; the writes answer 404.
-  forTeam(teamId: string, adminId: string, meter?: Charge): PersonIndex;
-  // Whether the person runs the team now (accounts' answer through the index) and whether the team's tier has the
-  // mirror, each null when it can't say: a pass's gate.
-  teamStanding(teamId: string, personId: string, meter?: Charge): Promise<TeamStanding>;
-  // The same, with their name now (null when accounts doesn't know it): the team routes' check.
-  teamAccess(teamId: string, personId: string): Promise<TeamAccess>;
-  // The team's flag set (connected), noted (folder renamed) or cleared (disconnected), each with its audit row.
-  setTeamMirrored(
-    teamId: string,
-    change: 'connected' | 'renamed' | 'disconnected',
-    audit: TeamDriveAudit,
-  ): Promise<void>;
-  setMirrored(personId: string, mirrored: boolean): Promise<void>;
-  // Whether My Work's tier has Google Drive sync (drive.md "Pro"), null when the index can't say: a person's pass and
-  // connect ask it.
-  personIncluded(personId: string, meter?: Charge): Promise<boolean | null>;
-  // Null when the index couldn't say.
-  isMirrored(personId: string): Promise<boolean | null>;
+  // A space's work, read as the admin who connected its sync. Each request charged to `meter`, when given (a pass's
+  // subrequest budget).
+  forSpace(spaceId: string, adminId: string, meter?: Charge): SpaceIndex;
+  // Where a person stands in a space now: a pass's gate.
+  spaceStanding(spaceId: string, personId: string, meter?: Charge): Promise<SpaceStanding>;
+  // The same, with their name now (null when accounts doesn't know it): the routes' check.
+  spaceAccess(spaceId: string, personId: string): Promise<SpaceAccess>;
+  // The space's flag and audit row, for a change to its sync.
+  setSpaceMirrored(spaceId: string, change: SpaceChange, audit: SpaceDriveAudit): Promise<void>;
+  // Which of these spaces have a sync, null when the index couldn't say.
+  mirroredAmong(spaceIds: readonly string[]): Promise<string[] | null>;
 }
 
-// The name the service goes by when it acts for a person (the index's DRIVE_DELEGATE).
+// The name the service goes by to the index (its DRIVE_DELEGATE).
 const DRIVE_DELEGATE = 'drive';
+// The longest a flag write may take: a stop waits for it (mirror.ts `end`), and whoever is leaving waits for the stop.
+const FLAG_TIMEOUT_MS = 5_000;
 // A service binding never looks the host up.
 const BOUND_BASE = `https://index${INDEX_API_PATH}`;
 
@@ -116,11 +113,11 @@ async function everyPage<T, K extends string>(
   throw new Error('drive: picture too large to read in one pass');
 }
 
-// The items the mirror writes files for: the person's own (or the team's, for a team's mirror: `team`), live and
-// unshared, of every registered app (held livehuddle included).
-function mirrorItems(items: readonly Item[], team: string | null = null): MirrorItem[] {
+// The items the sync writes files for: the space's, live and not reached through a link, of every registered app (one
+// held before its launch included).
+function mirrorItems(items: readonly Item[], space: string): MirrorItem[] {
   return items.flatMap((i) =>
-    i.teamId === team && i.trashedAt === null && i.sharedVia === null && isAppName(i.app)
+    inSpace(i.teamId, space) && i.trashedAt === null && i.sharedVia === null && isAppName(i.app)
       ? [
           {
             id: i.id,
@@ -135,21 +132,25 @@ function mirrorItems(items: readonly Item[], team: string | null = null): Mirror
   );
 }
 
-// The person's own folders, or the team's.
-function mirrorFolders(folders: readonly Folder[], team: string | null = null): MirrorFolder[] {
+function mirrorFolders(folders: readonly Folder[], space: string): MirrorFolder[] {
   return folders
-    .filter((f) => f.teamId === team)
+    .filter((f) => inSpace(f.teamId, space))
     .map((f) => ({ id: f.id, name: f.name, parentId: f.parentId, updatedAt: f.updatedAt }));
 }
 
-// The person's own items in the Trash, or the team's, of every registered app.
-function mirrorTrash(items: readonly Item[], team: string | null = null): MirrorTrashed[] {
+// The space's Trash, of every registered app.
+function mirrorTrash(items: readonly Item[], space: string): MirrorTrashed[] {
   return items.flatMap((i) =>
-    i.teamId === team && i.trashedAt !== null && isAppName(i.app)
+    inSpace(i.teamId, space) && i.trashedAt !== null && isAppName(i.app)
       ? [{ id: i.id, app: i.app, name: i.title, trashedAt: i.trashedAt ?? 0 }]
       : [],
   );
 }
+
+// The index narrows every list to the space already. It names a space's id on each row, but none on what its reader owns
+// in their own My Work (one-explorer-contracts.md "A shared My Work").
+const inSpace = (teamId: string | null, space: string): boolean =>
+  teamId === space || (teamId === null && myWorkOwner(space) !== null);
 
 export function createIndexApi(env: Env): IndexApi {
   const key = setting(env.INDEX_KEY_DRIVE) ?? '';
@@ -159,70 +160,36 @@ export function createIndexApi(env: Env): IndexApi {
     ? (input, init) => binding.fetch(input instanceof URL ? input.toString() : input, init)
     : (input, init) => fetch(input, init);
 
-  async function flag(
-    personId: string,
-    method: 'GET' | 'PUT' | 'DELETE',
-    meter?: Charge,
-  ): Promise<Response> {
-    return (meter ? meteredFetch(doFetch, meter) : doFetch)(
-      `${base}/app/people/${encodeURIComponent(personId)}/drive`,
-      {
-        method,
-        headers: { Authorization: `Bearer ${key}` },
-      },
-    );
-  }
-
-  // One yes or no of the person's flag answer, null when the index can't say.
-  async function readFlag(
-    personId: string,
-    field: 'mirrored' | 'included',
-    meter?: Charge,
-  ): Promise<boolean | null> {
-    try {
-      const res = await flag(personId, 'GET', meter);
-      if (!res.ok) {
-        await res.body?.cancel();
-        return null;
-      }
-      const value = ((await res.json()) as Record<string, unknown>)[field];
-      return typeof value === 'boolean' ? value : null;
-    } catch {
-      return null;
-    }
-  }
-
-  // The index acting as the person, or as the admin who connected a team's mirror (`team`).
-  function scoped(personId: string, team: string | null, meter?: Charge): PersonIndex {
+  // The index acting as the admin who connected a space's sync.
+  function scoped(space: string, adminId: string, meter?: Charge): SpaceIndex {
     const client = createIndexClient({
       baseUrl: base,
       getToken: () => key,
       headers: {
         [INDEX_APP_HEADER]: DRIVE_DELEGATE,
-        [INDEX_PERSON_HEADER]: personId,
-        ...(team ? { [INDEX_DRIVE_TEAM_HEADER]: team } : {}),
+        [INDEX_PERSON_HEADER]: adminId,
+        [INDEX_DRIVE_TEAM_HEADER]: space,
       },
       fetch: meter ? meteredFetch(doFetch, meter) : doFetch,
     });
-    const scope = team ?? 'personal';
     // One page of each list as the index answers it.
     const pageOf = {
       items: (cursor: string | undefined, since?: number) =>
         client.listItems({
-          team: scope,
+          team: space,
           limit: LIST_LIMIT_MAX,
           ...(since !== undefined ? { since } : {}),
           ...(cursor ? { cursor } : {}),
         }),
       folders: (cursor: string | undefined) =>
         client.listFolders({
-          team: scope,
+          team: space,
           limit: LIST_LIMIT_MAX,
           ...(cursor ? { cursor } : {}),
         }),
       trash: (cursor: string | undefined) =>
         client.listTrash({
-          team: scope,
+          team: space,
           limit: LIST_LIMIT_MAX,
           ...(cursor ? { cursor } : {}),
         }),
@@ -235,9 +202,9 @@ export function createIndexApi(env: Env): IndexApi {
         everyPage(pageOf.trash, 'items'),
       ]);
       return {
-        items: mirrorItems(items, team),
-        folders: mirrorFolders(folders, team),
-        trash: mirrorTrash(trash, team),
+        items: mirrorItems(items, space),
+        folders: mirrorFolders(folders, space),
+        trash: mirrorTrash(trash, space),
       };
     }
     return {
@@ -249,15 +216,15 @@ export function createIndexApi(env: Env): IndexApi {
         let nextCursor: string | null;
         if (list === 'items') {
           const page = await pageOf.items(at);
-          picture.items = mirrorItems(page.items, team);
+          picture.items = mirrorItems(page.items, space);
           nextCursor = page.nextCursor;
         } else if (list === 'folders') {
           const page = await pageOf.folders(at);
-          picture.folders = mirrorFolders(page.folders, team);
+          picture.folders = mirrorFolders(page.folders, space);
           nextCursor = page.nextCursor;
         } else {
           const page = await pageOf.trash(at);
-          picture.trash = mirrorTrash(page.items, team);
+          picture.trash = mirrorTrash(page.items, space);
           nextCursor = page.nextCursor;
         }
         return { picture, nextCursor: nextCursor || null };
@@ -265,29 +232,9 @@ export function createIndexApi(env: Env): IndexApi {
       async readItem(id) {
         try {
           const { item } = await client.getItem(id);
-          return mirrorItems([item], team)[0] ?? null;
+          return mirrorItems([item], space)[0] ?? null;
         } catch (err) {
-          // Gone, or no longer theirs (moved into a team): not in the picture.
-          if (err instanceof IndexError && (err.status === 404 || err.status === 403)) return null;
-          throw err;
-        }
-      },
-      renameItem: async (id, name) => void (await client.updateItem(id, { title: name })),
-      moveItem: async (id, folderId) => void (await client.updateItem(id, { folderId })),
-      trashItem: async (id) => void (await client.deleteItem(id)),
-      restoreItem: async (id) => void (await client.restoreItem(id)),
-      purgeItem: async (id) => void (await client.deleteItem(id, { permanent: true })),
-      createFolder: async (id, name, parentId) =>
-        void (await client.createFolder({ id, name, parentId, teamId: null })),
-      renameFolder: async (id, name) => void (await client.updateFolder(id, { name })),
-      moveFolder: async (id, parentId) => void (await client.updateFolder(id, { parentId })),
-      deleteFolder: (id) => client.deleteFolder(id),
-      async ownItem(id) {
-        try {
-          const { item } = await client.getItem(id);
-          return item.trashedAt === null && item.teamId === team ? { app: item.app } : null;
-        } catch (err) {
-          // Not theirs (a team's, someone else's) or gone: answered as missing.
+          // Gone, or moved to another space: not in the picture.
           if (err instanceof IndexError && (err.status === 404 || err.status === 403)) return null;
           throw err;
         }
@@ -295,71 +242,92 @@ export function createIndexApi(env: Env): IndexApi {
     };
   }
 
-  // /app/teams/:id/drive: the team's flag and its audit rows, and who runs the team now.
-  const teamFlagUrl = (teamId: string) => `${base}/app/teams/${encodeURIComponent(teamId)}/drive`;
-  const TEAM_FLAG_METHOD = { connected: 'PUT', renamed: 'PATCH', disconnected: 'DELETE' } as const;
+  // /app/teams/:id/drive: the space's flag and its audit rows, and who runs it and is in it now.
+  const flagUrl = (spaceId: string) => `${base}/app/teams/${encodeURIComponent(spaceId)}/drive`;
+  const FLAG_METHOD = {
+    connected: 'PUT',
+    noted: 'PUT',
+    renamed: 'PATCH',
+    paused: 'PATCH',
+    resumed: 'PATCH',
+    disconnected: 'DELETE',
+    stopped: 'DELETE',
+  } as const satisfies Record<SpaceChange, string>;
+  const bearer = { Authorization: `Bearer ${key}` };
+  const yesNo = (value: unknown) => (typeof value === 'boolean' ? value : null);
 
-  async function teamAccessOf(
-    teamId: string,
+  async function accessOf(
+    spaceId: string,
     personId: string,
     named: boolean,
     meter?: Charge,
-  ): Promise<TeamAccess> {
+  ): Promise<SpaceAccess> {
     const read = meter ? meteredFetch(doFetch, meter) : doFetch;
-    const unknown: TeamAccess = { admin: null, included: null, name: null };
     try {
       const query = `?person=${encodeURIComponent(personId)}${named ? '&name=1' : ''}`;
-      const res = await read(`${teamFlagUrl(teamId)}${query}`, {
-        headers: { Authorization: `Bearer ${key}` },
-      });
-      if (!res.ok) {
-        await res.body?.cancel();
-        return unknown;
+      const res = await read(`${flagUrl(spaceId)}${query}`, { headers: bearer });
+      if (res.ok) {
+        const body = (await res.json()) as Record<string, unknown>;
+        const member = yesNo(body.member);
+        // An index from before syncs belonged to spaces (CI deploys this Worker first) names no `member` and knows no
+        // My Work, so what it says of one, its plan included, and its no to anyone, say nothing: unknown, asked again
+        // (drive.md "While a deploy is under way").
+        const unsure = member === null && (body.admin !== true || myWorkOwner(spaceId) !== null);
+        return {
+          admin: unsure ? null : yesNo(body.admin),
+          member,
+          included: unsure ? null : yesNo(body.included),
+          mirrored: yesNo(body.mirrored),
+          name: typeof body.name === 'string' ? body.name : null,
+        };
       }
-      const body = (await res.json()) as { admin?: unknown; included?: unknown; name?: unknown };
-      return {
-        admin: typeof body.admin === 'boolean' ? body.admin : null,
-        included: typeof body.included === 'boolean' ? body.included : null,
-        name: typeof body.name === 'string' ? body.name : null,
-      };
+      await res.body?.cancel();
     } catch {
-      return unknown;
+      // Unknown, as below.
     }
+    return { admin: null, member: null, included: null, mirrored: null, name: null };
   }
 
   return {
-    forPerson: (personId, meter) => scoped(personId, null, meter),
-    forTeam: (teamId, adminId, meter) => scoped(adminId, teamId, meter),
+    forSpace: scoped,
 
-    async teamStanding(teamId, personId, meter) {
-      const { admin, included } = await teamAccessOf(teamId, personId, false, meter);
-      return { admin, included };
+    async spaceStanding(spaceId, personId, meter) {
+      const { name: _name, ...standing } = await accessOf(spaceId, personId, false, meter);
+      return standing;
     },
 
-    teamAccess: (teamId, personId) => teamAccessOf(teamId, personId, true),
+    spaceAccess: (spaceId, personId) => accessOf(spaceId, personId, true),
 
-    async setTeamMirrored(teamId, change, audit) {
-      const res = await doFetch(teamFlagUrl(teamId), {
-        method: TEAM_FLAG_METHOD[change],
-        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    async setSpaceMirrored(spaceId, change, audit) {
+      const res = await doFetch(flagUrl(spaceId), {
+        method: FLAG_METHOD[change],
+        headers: { ...bearer, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          actorId: audit.actorId,
-          folderName: audit.folderName,
-          ...(audit.from !== undefined ? { from: audit.from } : {}),
+          ...audit,
+          ...(change === 'noted' ? { quiet: true } : {}),
+          ...(change === 'paused' || change === 'resumed' ? { paused: change === 'paused' } : {}),
         }),
+        signal: AbortSignal.timeout(FLAG_TIMEOUT_MS),
       });
       await res.body?.cancel();
-      if (!res.ok) throw new Error(`drive: index team flag ${res.status}`);
+      if (!res.ok) throw new Error(`drive: index space flag ${res.status}`);
     },
 
-    async setMirrored(personId, mirrored) {
-      const res = await flag(personId, mirrored ? 'PUT' : 'DELETE');
-      await res.body?.cancel();
-      if (!res.ok) throw new Error(`drive: index flag ${res.status}`);
+    async mirroredAmong(spaceIds) {
+      if (spaceIds.length === 0) return [];
+      try {
+        const res = await doFetch(`${base}/app/drive/spaces?ids=${spaceIds.join(',')}`, {
+          headers: bearer,
+        });
+        if (res.ok) {
+          const { mirrored } = (await res.json()) as { mirrored?: unknown };
+          return Array.isArray(mirrored) ? spaceIds.filter((id) => mirrored.includes(id)) : null;
+        }
+        await res.body?.cancel();
+      } catch {
+        // Unknown, as below.
+      }
+      return null;
     },
-
-    personIncluded: (personId, meter) => readFlag(personId, 'included', meter),
-
-    isMirrored: (personId) => readFlag(personId, 'mirrored'),
   };
 }

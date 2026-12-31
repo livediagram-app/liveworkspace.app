@@ -1,4 +1,5 @@
 import { sendEmail as send } from '@liveworkspace/email';
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import type { AppSiteId } from '@liveworkspace/sites';
 import {
   button,
@@ -311,6 +312,52 @@ export async function sendInviteResponseEmails(
   await sendToEach(recipients, async (r) => {
     await sendEmail(env, { to: r.email, ...email });
     if (response.app) reportServerEvent(env, 'Email', 'Sent', 'InviteResponse', response.app);
+  });
+}
+
+// To a space's other admins when the person whose Google Drive its sync copied to left or closed their account
+// (liveworkspace/docs/specs/005-drive/drive.md "When it stops"). Each of them can put it right, and nothing else says so
+// until they open the space, so it can't be turned off. `own`: the space is the reader's own My Work.
+export function driveStoppedEmail(
+  baseUrl: string,
+  stopped: { spaceId: string; space: string; name: string; closed: boolean; own: boolean },
+) {
+  const { spaceId, name, closed, own } = stopped;
+  const space = own ? 'My Work' : stopped.space;
+  const path = own ? 'people?' : `team?id=${encodeURIComponent(spaceId)}&tab=people&`;
+  const link = `${origin(baseUrl)}/explorer/${path}at=drive`;
+  const subject = `Google Drive sync stopped in ${space}`;
+  const why = closed ? 'closed their account' : `left ${own ? 'it' : 'the space'}`;
+  const lead = (person: string, where: string) =>
+    `Google Drive sync in ${where} copied to ${person}’s Google Drive. ${person} ${why}, so it has stopped.`;
+  const rest =
+    'The files already copied stay in their Google Drive. Nothing in liveworkspace has changed.';
+  const next = 'You or any other admin can connect your own Google Drive to carry on.';
+  const footer = `You get this as one of the admins of ${space}.`;
+  const text = [lead(name, space), '', rest, '', `${next} ${link}`, '', footer].join('\n');
+  const html = frame(workspaceBrand({ BASE_URL: baseUrl }), {
+    preheader: escapeHtml(lead(name, space)),
+    heading: 'Google Drive sync stopped',
+    body: `${paragraph(lead(`<strong>${escapeHtml(name)}</strong>`, `<strong>${escapeHtml(space)}</strong>`))}
+        ${paragraph(rest)}
+        ${paragraph(next)}
+        ${button('Connect Google Drive', escapeHtml(link))}`,
+    footer: escapeHtml(footer),
+  });
+  return { subject, text, html };
+}
+
+export async function sendDriveStoppedEmails(
+  env: Env,
+  admins: readonly { id: string; email: string; space: string }[],
+  stopped: { spaceId: string; name: string; closed: boolean },
+): Promise<void> {
+  await sendToEach(admins, async ({ id, email, space }) => {
+    const own = myWorkOwner(stopped.spaceId) === id;
+    await sendEmail(env, {
+      to: email,
+      ...driveStoppedEmail(env.BASE_URL, { ...stopped, space, own }),
+    });
   });
 }
 

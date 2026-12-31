@@ -89,14 +89,6 @@ export { preloadSubscriptionPanel } from './account-panels/subscription/rows';
 export { useAccountTokensInPlace } from './account-panels/tokens-in-place';
 export { accountErrorMessage } from './account-panels/errors';
 export { BUTTON as ACCOUNT_BUTTON } from './account-panels/account-ui';
-export {
-  CLOUD_SYNC_PROVIDERS,
-  cloudSyncRows,
-  createCloudSyncHost,
-  useCloudSync,
-  type CloudSync,
-  type CloudSyncHost,
-} from './cloud-sync/cloud-sync-host';
 export { ownToggleSetter } from './own-toggle';
 export {
   catalogueModel,

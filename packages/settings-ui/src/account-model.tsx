@@ -38,11 +38,10 @@ import type { SubscriptionAccess } from './account-panels/host';
 import { subscriptionRows, SUBSCRIPTION_SECTION_NOTES } from './account-panels/subscription/rows';
 import { SubscriptionTierHint } from './account-panels/subscription/TierHint';
 import { SettingsCategoryTile, type SettingsTileId } from './glyphs';
-import { PROFILE_ACCOUNT_SECTION, profileRows } from './profile/profile-rows';
+import { profileRows } from './profile/profile-rows';
 import type { AccountIdentity } from './profile/ProfileHeader';
 import type { ProfileHost } from './profile/profile-host';
 import type { AccountSecurity } from './profile/SecurityRows';
-import { cloudSyncRows, type CloudSync } from './cloud-sync/cloud-sync-host';
 import type { PhoneHost } from './push/phone-host';
 import { PHONE_SECTION, phoneRows } from './push/phone-rows';
 import type { SettingsCategory, SettingsRow } from './model';
@@ -94,9 +93,6 @@ export interface AccountSection {
   renderCallRoom?: (choice: CallRoomChoice) => ReactNode;
   // The email switches, only where the person has an address the emails can go to (default true).
   emails?: boolean;
-  // Cloud Sync (liveworkspace/docs/specs/005-drive/drive.md "Connecting"): where the deployment offers Drive and the person is signed
-  // in (useCloudSync), its section in the Profile, before Your Account.
-  cloudSync?: CloudSync | null;
   // Phone notifications (liveworkspace/docs/specs/003-accounts/push.md "Settings"): for a signed-in person, the
   // panel's own door to the accounts API, whose Phone section turns them on and lists the devices.
   phone?: PhoneHost | null;
@@ -191,18 +187,6 @@ export function accountCategories(section: AccountSection): SettingsCategory[] {
     rows.map(toggleRow(all, set, heading));
 
   const profile = profileRows(section);
-  if (section.cloudSync && profile.length > 0) {
-    // Right after Your Account, whole (Work Tracker 1772: placed before Sign Out it split Onboarding Screen from Sign Out
-    // and Delete Account, Your Account's heading drawn twice), and before Your Devices, which closes the Profile.
-    let lastAccount = -1;
-    profile.forEach((row, i) => {
-      if (row.section === PROFILE_ACCOUNT_SECTION) lastAccount = i;
-    });
-    const devices = profile.findIndex((row) => row.key === 'sessions');
-    const at = lastAccount >= 0 ? lastAccount + 1 : devices >= 0 ? devices : profile.length;
-    profile.splice(at, 0, ...cloudSyncRows(section.cloudSync));
-  }
-
   const categories: SettingsCategory[] = [];
   if (profile.length > 0) {
     categories.push({

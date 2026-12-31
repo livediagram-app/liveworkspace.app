@@ -8,11 +8,9 @@ import {
   SETTINGS_DIALOG_SIZE,
   SettingsPanel,
   SettingsUiKitProvider,
-  useCloudSync,
   useSettingsScope,
   type AccountHost,
   type AccountSection,
-  type CloudSyncHost,
   type SettingsAppId,
   type SettingsCategory,
   type SettingsFocus,
@@ -45,7 +43,6 @@ export type EditorSettingsBinding<C, P> = {
     | 'renderCalls'
     | 'renderCallRoom'
   >;
-  cloudSyncHost: () => CloudSyncHost;
   renderLogo: (id: SettingsAppId | 'all') => ReactNode;
   // This editor's catalogue bound to the live preferences (its settings-model.tsx).
   model: (
@@ -137,13 +134,7 @@ export function EditorSettingsDialog<C, P extends object>({
     () => (allowAll ? requestProfileHost(request, { accountName: identityName }) : undefined),
     [allowAll, request, identityName],
   );
-  // Cloud Sync (liveworkspace/docs/specs/005-drive/drive.md "Connecting"), only where All is offered.
-  const { cloudSyncHost, accountPanels } = binding;
-  const cloudSyncFor = useMemo(
-    () => (allowAll ? cloudSyncHost() : null),
-    [allowAll, cloudSyncHost],
-  );
-  const cloudSync = useCloudSync(cloudSyncFor);
+  const { accountPanels } = binding;
   const account = useMemo<AccountHost>(
     () => ({
       // The Account section's switches are this editor's own shared preferences, changed through its own rows
@@ -170,20 +161,8 @@ export function EditorSettingsDialog<C, P extends object>({
       // account it offers API Tokens to, and none for a guest (liveworkspace/docs/specs/003-accounts/push.md "Settings").
       ...(allowAll ? accountPanels : {}),
       emails: emailEnabled,
-      cloudSync,
     }),
-    [
-      settings,
-      model,
-      onChange,
-      emailEnabled,
-      signedIn,
-      user,
-      profile,
-      cloudSync,
-      allowAll,
-      accountPanels,
-    ],
+    [settings, model, onChange, emailEnabled, signedIn, user, profile, allowAll, accountPanels],
   );
 
   // The tours an editor reruns compare the preferences Settings opened on with the ones it closes on.

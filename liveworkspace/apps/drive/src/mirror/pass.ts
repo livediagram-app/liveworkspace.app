@@ -1,20 +1,16 @@
-// One pass (liveworkspace/docs/specs/005-drive/drive.md "The service", "Cadence"), run by the object's alarm: a token, the root, the
-// push channel, the person's picture from the index (what changed, or whole: picture.ts), the gate
-// (changes.getStartPageToken) and inbound, then outbound in batches of DRIVE_PASS_MAX_WRITES, and the next alarm:
-// the next batch straight away (after the write
-// interval once DRIVE_PASS_STALLS_MAX passes in a row moved nothing on), else the soonest of the next content write
-// that falls due, the fallback check and the channel's renewal.
+// One pass (liveworkspace/docs/specs/005-drive/drive.md "The service", "Cadence"), run by the object's alarm: the gate
+// (who connected it, and the plan), a token, the space's folder, its picture from the index (what changed, or whole:
+// picture.ts), Drive read back to be put right (behind changes.getStartPageToken), then outbound in batches of
+// DRIVE_PASS_MAX_WRITES, and the next alarm: the next batch straight away (after the write interval once
+// DRIVE_PASS_STALLS_MAX passes in a row moved nothing on), else the soonest of the next content write that falls due
+// and the fallback check.
 
 import {
   backoffHit,
-  driveRootName,
-  DRIVE_CHANNEL_RENEW_BEFORE_MS,
   DRIVE_FALLBACK_CHECK_MS,
-  DRIVE_FALLBACK_CHECK_WATCHED_MS,
   DRIVE_PASS_CONTINUE_MS,
   DRIVE_PASS_MAX_WRITES,
   DRIVE_PASS_STALLS_MAX,
-  DRIVE_PROP_ROOT,
   fallbackCheckMs,
   planOutbound,
   writeIntervalMs,
@@ -22,15 +18,14 @@ import {
 import { roomAlarmAt } from '@liveworkspace/api-kit/room-alarm';
 import { DriveApiError } from '@liveworkspace/drive/server';
 import { driveLog, driveWarn, errorKind } from '../log';
-import { channelLive, maintainChannel, pageTokenOf } from './channel';
 import { PassAborted, type Runtime } from './context';
-import { adoptExisting, applyInbound, readChanges, type InboundRun } from './inbound';
+import { adoptExisting } from './inbound';
 import { BudgetSpent } from './meter';
+import { clearLeftovers } from './move';
 import { runOutbound } from './outbound';
 import { PassState } from './pass-state';
-import { personGate } from './plan';
 import type { Connection, StoredRow } from './store';
-import { ensureTeamRoot, readBackTeam, teamGate } from './team';
+import { ensureRoot, readBack, spaceGate } from './team';
 import { NeedsReconnect } from './tokens';
 
 type PassOutcome =
@@ -38,87 +33,12 @@ type PassOutcome =
   | { kind: 'done'; more: boolean; nextDueAt: number | null; stalled?: true }
   // Failed; the next pass tries again after `retryAt`.
   | { kind: 'failed'; retryAt: number }
-  // Nothing to schedule: disconnected meanwhile, or the grant needs a new consent.
+  // Nothing to schedule: disconnected meanwhile, paused by an admin, or the grant needs a new consent.
   | { kind: 'stopped' }
-  // Paused for its space's plan (plan.ts personGate, team.ts teamGate): nothing done, checked again at the fallback interval.
+  // Whoever connected it has left the space: it ends (Mirror.alarm).
+  | { kind: 'left' }
+  // Paused for its space's plan (team.ts spaceGate): nothing done, checked again at the fallback interval.
   | { kind: 'paused' };
-
-// The root folder, by id: found again by its lwRoot after a reconnect (one the person owns), made in My Drive otherwise. The first page
-// token is taken before anything is written, so every later write reads back as an echo.
-async function ensureRoot(
-  rt: Runtime,
-  connection: Connection,
-): Promise<{ rootId: string; fresh: boolean }> {
-  if (connection.rootId) return { rootId: connection.rootId, fresh: false };
-  const { deps, drive } = rt;
-  await pageTokenOf(rt);
-  const existing = await drive.listFiles(
-    `appProperties has { key='${DRIVE_PROP_ROOT}' and value='${deps.origin}' } and trashed = false`,
-  );
-  // Only a root in the person's own Drive: anyone can tag a folder of theirs as a root and share it.
-  let root = existing.find((f) => f.ownedByMe);
-  if (root) {
-    driveLog('root-found', { person: rt.personId, root: root.id });
-  } else {
-    root = await drive.createFolder({
-      name: driveRootName(deps.environment),
-      parentId: 'root',
-      appProperties: { [DRIVE_PROP_ROOT]: deps.origin },
-    });
-    driveLog('root-created', { person: rt.personId, root: root.id });
-  }
-  rt.guard();
-  deps.store.updateConnection({ rootId: root.id, rootName: root.name });
-  return { rootId: root.id, fresh: true };
-}
-
-// The root is binned or gone: its rows are forgotten and the next pass makes a fresh one and brings the files in.
-function forgetRoot(state: PassState, pageToken?: string): 'root-gone' {
-  const { rt } = state;
-  rt.guard();
-  driveWarn('root-missing', { person: rt.personId, root: state.snapshot.rootFolderId });
-  rt.deps.store.clearRows();
-  rt.deps.store.updateConnection({
-    rootId: null,
-    rootName: null,
-    ...(pageToken === undefined ? {} : { pageToken }),
-  });
-  return 'root-gone';
-}
-
-// Inbound, behind the gate: the start token names the position after the latest change, so one equal to the stored
-// token means nothing new. Returns how many changes reached liveworkspace (adoptions count, so the picture is read
-// again) and whether all were applied (the page token moves on only then), or `root-gone` when the root was binned or
-// deleted for good.
-async function inbound(state: PassState): Promise<InboundRun | 'root-gone'> {
-  const { rt } = state;
-  const { store } = rt.deps;
-  const stored = store.connection()?.pageToken ?? null;
-  const start = await rt.drive.getStartPageToken();
-  if (stored === null || stored === start) {
-    if (stored === null) store.updateConnection({ pageToken: start });
-    return { applied: 0, complete: true };
-  }
-  const read = await readChanges(state, stored);
-  if ('rejected' in read) {
-    // A token Drive no longer takes: start again from now, and adopt what the lost stretch may have made.
-    if (!(await state.rootLive())) return forgetRoot(state, read.startToken);
-    store.updateConnection({ pageToken: read.startToken });
-    return { applied: await adoptExisting(state), complete: true };
-  }
-  const rootId = state.snapshot.rootFolderId;
-  const root = read.changes.findLast((c) => c.fileId === rootId);
-  // Binned counts as gone, as a team's folder does (team.ts ensureTeamRoot): its files read as binned with it, and
-  // taking them one by one would send everything the person has to the Trash.
-  if (root && (root.removed || !root.file || root.file.trashed))
-    return forgetRoot(state, read.nextToken);
-  if (root?.file) store.updateConnection({ rootName: root.file.name });
-  const run = await applyInbound(state, read.changes);
-  if (run === 'root-gone') return forgetRoot(state, read.nextToken);
-  rt.guard();
-  if (run.complete) store.updateConnection({ pageToken: read.nextToken });
-  return run;
-}
 
 // A pass that stops short moved something on when it wrote or dropped a row, moved the page token or the root, or
 // moved a whole read of the picture on (picture.ts). One that didn't would repeat the same work next time (a budget
@@ -156,41 +76,18 @@ export async function runPass(rt: Runtime): Promise<PassOutcome> {
   const pictureBefore = store.pictureReadMark();
   let state: PassState | null = null;
   try {
-    // The space's plan first, and for a team's mirror that the admin who connected it still runs the team.
-    const gate = rt.team ? await teamGate(rt) : await personGate(rt);
+    const gate = await spaceGate(rt);
+    if (gate === 'left') return { kind: 'left' };
     if (gate === 'paused') return { kind: 'stopped' };
     if (gate === 'plan') return { kind: 'paused' };
     await rt.tokens.get();
-    const root = rt.team ? await ensureTeamRoot(rt, connection) : await ensureRoot(rt, connection);
-    // A team's mirror reads nothing back from Drive (drive.md "One way"): no channel, no change feed.
-    if (!rt.team) await maintainChannel(rt);
-    const { index } = rt;
+    await clearLeftovers(rt);
+    const root = await ensureRoot(rt, connection);
     // What changed since the last pass, or the whole picture on Check now, for a fresh root, or when due (picture.ts).
-    let picture = await index.picture({ full: flush || root.fresh });
-    state = PassState.build(rt, index, root.rootId, picture);
-    let adopted = root.fresh ? await adoptExisting(state) : 0;
-    // A team's mirror reads Drive's side only to put it back (team.ts readBackTeam): nothing reaches liveworkspace.
-    const read = rt.team
-      ? { applied: 0, complete: true, backed: await readBackTeam(state) }
-      : await inbound(state);
-    if (read === 'root-gone') {
-      store.updateConnection({ syncing: false, progress: null });
-      return { kind: 'done', more: true, nextDueAt: null };
-    }
-    const applied = read.applied;
-    if (!read.complete) {
-      // Drive's side first: outbound waits until every change is in, so it never writes back over one not yet read.
-      store.updateConnection({ syncing: true, status: 'ok', lastPassAt: clock() });
-      driveLog('pass', {
-        person: rt.personId,
-        in: applied,
-        out: 0,
-        more: true,
-        used: rt.meter.used,
-      });
-      return more(applied > 0 || movedOn(rt, connection, state, pictureBefore));
-    }
-    adopted += applied;
+    let picture = await rt.index.picture({ full: flush || root.fresh });
+    state = PassState.build(rt, rt.index, root.rootId, picture);
+    const adopted = root.fresh ? await adoptExisting(state) : 0;
+    await readBack(state);
     if (adopted > 0) picture = await state.reread();
     const rows = new Map<string, StoredRow>(
       store.rows().flatMap((r) => (r.kind === 'item' ? [[r.id, r]] : [])),
@@ -204,13 +101,6 @@ export async function runPass(rt: Runtime): Promise<PassOutcome> {
       flush,
       writeIntervalMs: writeIntervalMs(backoff, now),
     });
-    // A live item whose file sits in the bin: with the root there too, nothing written in it could come back out.
-    const untrash = plan.ops.some((op) => 'untrash' in op && op.untrash);
-    if (untrash && !rt.team && !(await state.rootLive())) {
-      forgetRoot(state);
-      store.updateConnection({ syncing: false, progress: null });
-      return { kind: 'done', more: true, nextDueAt: null };
-    }
     const run = await runOutbound(state, plan.ops, DRIVE_PASS_MAX_WRITES);
     rt.guard();
     const before = store.connection()?.progress ?? null;
@@ -224,19 +114,13 @@ export async function runPass(rt: Runtime): Promise<PassOutcome> {
       ...(run.more ? {} : { lastSyncedAt: clock(), flushNext: false }),
     });
     driveLog('pass', {
-      person: rt.personId,
-      in: applied,
+      space: rt.space.id,
       out: run.written,
       more: run.more,
       used: rt.meter.used,
     });
     const outcome: PassOutcome = { kind: 'done', more: run.more, nextDueAt: plan.nextDueAt };
-    if (
-      run.more &&
-      run.written === 0 &&
-      applied === 0 &&
-      !movedOn(rt, connection, state, pictureBefore)
-    )
+    if (run.more && run.written === 0 && !movedOn(rt, connection, state, pictureBefore))
       outcome.stalled = true;
     return outcome;
   } catch (err) {
@@ -248,9 +132,8 @@ function failed(rt: Runtime, err: unknown, moved: () => boolean): PassOutcome {
   const { store, now: clock } = rt.deps;
   if (err instanceof PassAborted) return { kind: 'stopped' };
   if (err instanceof BudgetSpent) {
-    // Not a failure: the rest is the next alarm's. Rows written so far stand, and the page token moved only if
-    // inbound finished.
-    driveLog('budget-spent', { person: rt.personId, used: rt.meter.used });
+    // Not a failure: the rest is the next alarm's. Rows written so far stand.
+    driveLog('budget-spent', { space: rt.space.id, used: rt.meter.used });
     store.updateConnection({ syncing: true, status: 'ok', lastPassAt: clock() });
     return more(moved());
   }
@@ -262,9 +145,9 @@ function failed(rt: Runtime, err: unknown, moved: () => boolean): PassOutcome {
   let backoff = store.connection()?.backoff;
   if (err instanceof DriveApiError && err.isRateLimit && backoff) {
     backoff = backoffHit(backoff, now);
-    driveWarn('backoff', { person: rt.personId, status: err.status, level: backoff.level });
+    driveWarn('backoff', { space: rt.space.id, status: err.status, level: backoff.level });
   } else {
-    driveWarn('pass-failed', { person: rt.personId, error: errorKind(err) });
+    driveWarn('pass-failed', { space: rt.space.id, error: errorKind(err) });
   }
   store.updateConnection({
     syncing: false,
@@ -287,14 +170,13 @@ export function nextPassAt(
   now: number,
   stalls = 0,
 ): number | null {
-  if (!connection || outcome.kind === 'stopped' || connection.status === 'needs_reconnect')
-    return null;
+  if (!connection || connection.status === 'needs_reconnect') return null;
+  if (outcome.kind === 'stopped' || outcome.kind === 'left') return null;
   // Paused for its plan: no pass ran, so the fallback check is counted from now, never from the last pass.
   if (outcome.kind === 'paused') return roomAlarmAt(now + DRIVE_FALLBACK_CHECK_MS, now);
-  const live = channelLive(connection, now);
-  const base = live ? DRIVE_FALLBACK_CHECK_WATCHED_MS : DRIVE_FALLBACK_CHECK_MS;
   const candidates = [
-    (connection.lastPassAt ?? now) + fallbackCheckMs(connection.backoff, now, base),
+    (connection.lastPassAt ?? now) +
+      fallbackCheckMs(connection.backoff, now, DRIVE_FALLBACK_CHECK_MS),
   ];
   if (outcome.kind === 'failed') candidates.push(outcome.retryAt);
   if (outcome.kind === 'done' && outcome.more) {
@@ -306,9 +188,6 @@ export function nextPassAt(
     );
   }
   if (outcome.kind === 'done' && outcome.nextDueAt !== null) candidates.push(outcome.nextDueAt);
-  // A renewal already due was tried this pass (and is retried with the fallback check), never in a loop.
-  const renewAt = (connection.channelExpiresAt ?? 0) - DRIVE_CHANNEL_RENEW_BEFORE_MS;
-  if (connection.channelExpiresAt !== null && renewAt > now) candidates.push(renewAt);
   // Never sooner than a second from now, so a pass due at once can't fire the alarm back to back.
   return roomAlarmAt(Math.min(...candidates), now);
 }

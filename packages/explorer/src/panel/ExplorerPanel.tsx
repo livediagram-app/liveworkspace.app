@@ -36,8 +36,6 @@ import type {
   ShareUrl,
   TeamRef,
 } from '../types';
-import { withDriveMarks } from '../drive/DriveMarks';
-import { useDriveMarks, type ExplorerDriveHost } from '../drive/useDriveMarks';
 import { CurrentItem, LocalCurrentItem, useLocalCurrent } from './CurrentItem';
 import { PanelDashboard } from './PanelDashboard';
 import { PanelInboxLink } from './PanelInboxLink';
@@ -96,8 +94,6 @@ export type ExplorerPanelProps = {
   renderThumbnail?: RenderThumbnail;
   /** The host's own marks on an item, beside its name (RenderItemMark). */
   renderItemMark?: RenderItemMark;
-  /** Google Drive's unseen-folder mark beside a name, as on the Explorer page (ExplorerDriveHost). */
-  drive?: ExplorerDriveHost | null;
   /** The apps' logos, as on the Explorer page. */
   renderAppLogo?: RenderAppLogo;
   Link?: LinkComponent;
@@ -198,8 +194,7 @@ function PanelInner({
   onRenameCurrentHandled,
   onOpenExplorer,
   renderThumbnail,
-  renderItemMark: hostItemMark,
-  drive,
+  renderItemMark,
   renderAppLogo,
   Link,
   onOpenItem,
@@ -217,11 +212,6 @@ function PanelInner({
   widgetMenu = null,
 }: Omit<ExplorerPanelProps, keyof LibraryHostProps | 'teamsHost' | 'teams' | 'thisBrowser'>) {
   const { teams } = useTeams();
-  const driveMarks = useDriveMarks(drive);
-  const renderItemMark = useMemo(
-    () => withDriveMarks(hostItemMark, driveMarks),
-    [hostItemMark, driveMarks],
-  );
   const sheet = layout === 'sheet';
   // Back on the page while the panel shows: its widgets read again, quietly, as the This <Kind> card does, so a rename
   // made in another tab shows with no reopening (one-explorer.md, Work Tracker 1461).

@@ -246,7 +246,7 @@ describe('a team accounts names as deleted', () => {
         },
       } as unknown as Fetcher,
     } as Env;
-    h.db.sql.prepare('INSERT INTO drive_people (person_id, since) VALUES (?, 1)').run(BEA);
+    h.db.sql.prepare('INSERT INTO drive_teams (team_id, since) VALUES (?, 1)').run(`my_${BEA}`);
     h.db.sql.prepare('INSERT INTO drive_teams (team_id, since) VALUES (?, 1)').run('D');
     accountsSay({ deleted: { D: {} } });
     addItem('space', BEA, 'D', { app: 'livehuddle' });
@@ -260,7 +260,7 @@ describe('a team accounts names as deleted', () => {
     expect(signals).toHaveLength(2);
     expect(signals).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ personId: BEA, itemIds: ['space'] }),
+        expect.objectContaining({ teamId: `my_${BEA}`, itemIds: ['space'] }),
         expect.objectContaining({ teamId: 'D', itemIds: ['space'] }),
       ]),
     );

@@ -4,10 +4,8 @@ import {
   buildSnapshot,
   dropSnapshotRow,
   fileState,
-  folderDeletedHere,
   folderFileId,
   foldersParentsFirst,
-  localFolderForParent,
   putSnapshotRow,
   rowKey,
 } from './snapshot';
@@ -26,8 +24,6 @@ const row = (over: Partial<DriveRow> = {}): DriveRow => ({
   headRevisionId: null,
   mirroredUpdatedAt: null,
   contentWrittenAt: null,
-  notice: null,
-  noticeParentId: null,
   ...over,
 });
 
@@ -72,20 +68,6 @@ describe('snapshot', () => {
     expect(folderFileId(s, null)).toBe('root');
     expect(folderFileId(s, 'f1')).toBe('file-f1');
     expect(folderFileId(s, 'f2')).toBeNull();
-  });
-
-  it('maps a Drive parent back to a folder: null for the root, undefined for anything it cannot see', () => {
-    const s = snap();
-    expect(localFolderForParent(s, 'root')).toBeNull();
-    expect(localFolderForParent(s, 'file-f1')).toBe('f1');
-    expect(localFolderForParent(s, 'hidden')).toBeUndefined();
-    expect(localFolderForParent(s, null)).toBeUndefined();
-    // A folder deleted here whose row outlives it is not a place to move into.
-    const deleted = snap([], [row()]);
-    expect(localFolderForParent(deleted, 'file-f1')).toBeUndefined();
-    expect(folderDeletedHere(deleted, 'f1')).toBe(true);
-    expect(folderDeletedHere(s, 'f1')).toBe(false);
-    expect(folderDeletedHere(snap([], []), 'f1')).toBe(false);
   });
 
   it('records a file’s first parent and its content markers', () => {

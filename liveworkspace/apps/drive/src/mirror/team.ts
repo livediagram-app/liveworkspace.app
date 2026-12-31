@@ -1,113 +1,167 @@
-// A team's mirror (liveworkspace/docs/specs/005-drive/drive.md "A team's mirror"): the personal mirror's engine pointed
-// at one team's items and folders, in one `DriveMirror` object per team (`team:<teamId>`). What differs lives here:
-// the one-connection claim, the gate that pauses it when the admin who connected it no longer runs the team or the
-// team is no longer on Pro, its folder (made, found again, read each pass, renamed), what its admins read,
-// and its disconnect, which revokes nothing at Google.
+// A space's sync (liveworkspace/docs/specs/005-drive/drive.md): one `DriveMirror` object per space, and what is the
+// space's in it: its key and its object's name, the gate each pass meets first (who connected it still runs the space,
+// and it is on Pro), its folder (made, found again, read each pass, renamed), Drive read back only to be put right, what
+// its admins and members read, and how it ends.
 
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import {
   driveRootName,
   DRIVE_PROP_ORIGIN,
+  DRIVE_PROP_ROOT,
   DRIVE_PROP_TEAM_ROOT,
   fileState,
-  type DriveTeamConnectionAnswer,
+  type DriveAdminConnectionAnswer,
+  type DriveMemberConnectionAnswer,
+  type DriveStoppedReason,
 } from '@liveworkspace/drive';
+import type { DriveFile } from '@liveworkspace/drive/server';
 import { driveLog, driveWarn, errorKind } from '../log';
-import { connectionAnswer } from './answers';
-import { stopChannel } from './channel';
+import { mirroredItems } from './answers';
 import type { Runtime } from './context';
 import { readChanges } from './inbound';
 import { folderLive, type PassState } from './pass-state';
-import type { Connection, MirrorStore } from './store';
+import type { Connection, MirrorStore, SpaceConnection } from './store';
 import { NeedsReconnect } from './tokens';
 
-const TEAM_KEY = 'team:';
+const SPACE_KEY = 'team:';
 
-/** The object's key for a team's mirror. An account id never holds a `:`, so it never meets a person's. */
-export const teamKey = (teamId: string) => `${TEAM_KEY}${teamId}`;
+/** The key a space's sync goes by: the connection's, and what its token is sealed to. An account id never holds a `:`. */
+export const spaceKey = (spaceId: string) => `${SPACE_KEY}${spaceId}`;
 
-/** The team a key names, or null for a person's. */
-export const teamOfKey = (key: string): string | null =>
-  key.startsWith(TEAM_KEY) ? key.slice(TEAM_KEY.length) : null;
+/** The space a key names, or null for an account's (a My Work sync not yet moved: move.ts). */
+export const spaceOfKey = (key: string): string | null =>
+  key.startsWith(SPACE_KEY) ? key.slice(SPACE_KEY.length) : null;
+
+/** The Durable Object a space's sync lives in: named by its key, but My Work's by its owner's account id, where it was
+ *  before syncs belonged to spaces, so that none had to be copied from one object to another. An address, never a rule. */
+export const mirrorObjectName = (spaceId: string): string =>
+  myWorkOwner(spaceId) ?? spaceKey(spaceId);
 
 /** Where a Drive folder opens in Google Drive. */
 export const driveFolderUrl = (folderId: string) =>
   `https://drive.google.com/drive/folders/${encodeURIComponent(folderId)}`;
 
+/** Paused with the connection kept, and for how long: until someone acts, or until it is on Pro again. */
+export type GateAnswer = 'left' | 'paused' | 'plan' | null;
+
 /**
- * Before a team's pass does anything, one call to the index:
- * - The admin who connected it must still run the team. Not any more, the mirror pauses (`admin_left`,
- *   needs_reconnect) and the pass stops; when the index can't say, it throws and the pass fails (tried again).
- * - The team must be on Pro (drive.md "Pro"). On Free it pauses for its `plan`, its status left
- *   as it was, and the pass stops before a token, the picture or Drive is touched: nothing is written, binned or
- *   deleted, and the object checks again at the fallback interval. Back on Pro the mark goes and the
- *   picture is read whole, so every change made meanwhile reaches Drive. While the tier can't be learnt, a paused
- *   mirror stays paused and a running one runs.
+ * Before a pass does anything, one call to the index (none while an admin has it paused):
+ * - Whoever connected it must still be in the space: gone, it stops for good (`left`: Mirror.alarm ends it). A member of
+ *   it now, it pauses (`admin_left`, needs_reconnect). When the index can't say, it throws and the pass fails (tried
+ *   again), so nothing is ever sent for someone it can't vouch for.
+ * - The space must be on Pro (drive.md "Pro"). On Free it pauses for its `plan`, its status left as it was, and the pass
+ *   stops before a token, the picture or Drive is touched. Back on Pro the mark goes and the picture is read whole, so
+ *   every change made meanwhile reaches Drive. While the tier can't be learnt, a paused sync stays paused and a running
+ *   one runs.
  */
-export async function teamGate(rt: Runtime): Promise<'paused' | 'plan' | null> {
-  const { store } = rt.deps;
+export async function spaceGate(rt: Runtime): Promise<GateAnswer> {
+  const { store, index } = rt.deps;
   const team = store.team();
-  if (!team || !rt.team) return null;
-  const { admin, included } = await rt.deps.index.teamStanding(
+  if (!team) return 'paused';
+  const idle = () => store.updateConnection({ syncing: false, progress: null });
+  if (team.pausedReason === 'admin') {
+    idle();
+    return 'paused';
+  }
+  const { admin, member, included, mirrored } = await index.spaceStanding(
     team.teamId,
     team.connectedBy,
     rt.meter,
   );
-  if (admin === null) throw new Error('drive: team admins unknown');
+  // Stopped, disconnected or paused while the index answered.
+  rt.guard();
+  if (admin === null) throw new Error('drive: space admins unknown');
   if (!admin) {
+    if (member === false) return 'left';
     store.updateTeam({ pausedReason: 'admin_left' });
-    store.updateConnection({ status: 'needs_reconnect', syncing: false, progress: null });
-    driveWarn('team-admin-left', { person: rt.personId, admin: team.connectedBy });
+    store.updateConnection({ status: 'needs_reconnect' });
+    idle();
+    driveWarn('admin-left', { space: team.teamId, admin: team.connectedBy });
     return 'paused';
   }
+  if (mirrored === false || team.connectedByName === '') await noteSpace(rt, team, !mirrored);
   const planPaused = team.pausedReason === 'plan';
   if (included === false || (included === null && planPaused)) {
     if (!planPaused) {
       store.updateTeam({ pausedReason: 'plan' });
-      driveLog('team-plan-paused', { person: rt.personId });
+      driveLog('plan-paused', { space: team.teamId });
     }
-    store.updateConnection({ syncing: false, progress: null });
+    idle();
     return 'plan';
   }
   if (planPaused) {
     // Back on Pro: read the whole picture, so what changed while paused is written.
     store.updateTeam({ pausedReason: null });
     store.stalePicture();
-    driveLog('team-plan-resumed', { person: rt.personId });
+    driveLog('plan-resumed', { space: team.teamId });
   }
   return null;
 }
 
-/** The team's folder, by id: the stored one while Drive still has it live (a folder deleted or binned in Drive is
- *  forgotten, rows and all, and made again), else the one tagged for this team and origin that the admin owns,
+// What a connect or a move couldn't settle: the index's flag (it signals only flagged spaces), and the name of whoever
+// connected it. Best effort: the next pass asks again.
+async function noteSpace(rt: Runtime, team: SpaceConnection, flag: boolean): Promise<void> {
+  const { store, index } = rt.deps;
+  try {
+    rt.meter.charge();
+    if (flag)
+      await index.setSpaceMirrored(team.teamId, 'noted', {
+        actorId: team.connectedBy,
+        folderName: team.folderName,
+      });
+    if (team.connectedByName !== '') return;
+    rt.meter.charge();
+    const { name } = await index.spaceAccess(team.teamId, team.connectedBy);
+    rt.guard();
+    if (name) store.updateTeam({ connectedByName: name });
+  } catch (err) {
+    rt.guard();
+    driveWarn('flag-failed', { space: team.teamId, error: errorKind(err) });
+  }
+}
+
+/** A My Work sync's own Drive before syncs belonged to spaces (move.ts): whether files and a folder that name no space
+ *  are this one's, which they are only for the person whose My Work it is. */
+export const namesNoSpaceIsOurs = (rt: Runtime): boolean =>
+  myWorkOwner(rt.space.id) === rt.space.adminId;
+
+/** The space's folder, by id: the stored one while Drive still has it live (a folder deleted or binned in Drive is
+ *  forgotten, rows and all, and made again), else the one tagged for this space and origin that the admin owns,
  *  else a new one in their My Drive named as they chose. */
-export async function ensureTeamRoot(
+export async function ensureRoot(
   rt: Runtime,
   connection: Connection,
 ): Promise<{ rootId: string; fresh: boolean }> {
   const { deps, drive } = rt;
   const { store } = deps;
+  const space = rt.space.id;
   if (connection.rootId) {
     if (await folderLive(rt, connection.rootId)) return { rootId: connection.rootId, fresh: false };
-    driveWarn('root-missing', { person: rt.personId, root: connection.rootId });
+    rt.guard();
+    driveWarn('root-missing', { space, root: connection.rootId });
     store.clearRows();
     store.updateConnection({ rootId: null, rootName: null });
   }
-  const teamId = rt.team!.id;
-  const existing = await drive.listFiles(
-    `appProperties has { key='${DRIVE_PROP_TEAM_ROOT}' and value='${teamId}' } and ` +
-      `appProperties has { key='${DRIVE_PROP_ORIGIN}' and value='${deps.origin}' } and trashed = false`,
+  const tagged = async (...tags: [key: string, value: string][]) => {
+    const has = tags.map(([k, v]) => `appProperties has { key='${k}' and value='${v}' }`);
+    const found = await drive.listFiles(`${has.join(' and ')} and trashed = false`);
+    // Only a folder in the admin's own Drive: anyone can tag a folder of theirs and share it.
+    return found.find((f) => f.ownedByMe);
+  };
+  let root: DriveFile | undefined = await tagged(
+    [DRIVE_PROP_TEAM_ROOT, space],
+    [DRIVE_PROP_ORIGIN, deps.origin],
   );
-  // Only a folder in the admin's own Drive: anyone can tag a folder of theirs and share it.
-  let root = existing.find((f) => f.ownedByMe);
+  if (!root && namesNoSpaceIsOurs(rt)) root = await tagged([DRIVE_PROP_ROOT, deps.origin]);
   if (root) {
-    driveLog('root-found', { person: rt.personId, root: root.id });
+    driveLog('root-found', { space, root: root.id });
   } else {
     root = await drive.createFolder({
       name: store.team()?.folderName ?? driveRootName(deps.environment),
       parentId: 'root',
-      appProperties: { [DRIVE_PROP_TEAM_ROOT]: teamId, [DRIVE_PROP_ORIGIN]: deps.origin },
+      appProperties: { [DRIVE_PROP_TEAM_ROOT]: space, [DRIVE_PROP_ORIGIN]: deps.origin },
     });
-    driveLog('root-created', { person: rt.personId, root: root.id });
+    driveLog('root-created', { space, root: root.id });
   }
   rt.guard();
   store.updateConnection({ rootId: root.id, rootName: root.name });
@@ -115,24 +169,23 @@ export async function ensureTeamRoot(
 }
 
 /** One way (drive.md "One way"): Drive's changes since the last pass are read only to learn where the files now
- *  differ from what the mirror wrote, never applied to liveworkspace. Each recorded file's row takes Drive's state
+ *  differ from what the sync wrote, never applied to liveworkspace. Each recorded file's row takes Drive's state
  *  (a file deleted for good loses its row; one whose contents were edited is marked unwritten), so the outbound plan
  *  that follows puts liveworkspace's names, places, bin and contents back. The folder's own name is put back to the
- *  one the team's card set; where it sits in Drive is the admin's to choose. Returns how many rows changed. */
-export async function readBackTeam(state: PassState): Promise<number> {
+ *  one the space's card set; where it sits in Drive is the admin's to choose. */
+export async function readBack(state: PassState): Promise<void> {
   const { rt } = state;
   const { store } = rt.deps;
-  const connection = store.connection();
-  const stored = connection?.pageToken ?? null;
+  const stored = store.connection()?.pageToken ?? null;
   const start = await rt.drive.getStartPageToken();
   if (stored === null || stored === start) {
     if (stored === null) store.updateConnection({ pageToken: start });
-    return 0;
+    return;
   }
   const read = await readChanges(state, stored);
   if ('rejected' in read) {
     store.updateConnection({ pageToken: read.startToken });
-    return 0;
+    return;
   }
   let changed = 0;
   const rootId = state.snapshot.rootFolderId;
@@ -173,37 +226,28 @@ export async function readBackTeam(state: PassState): Promise<number> {
   }
   rt.guard();
   store.updateConnection({ pageToken: read.nextToken });
-  if (changed > 0) driveLog('team-read-back', { person: rt.personId, changed });
-  return changed;
+  if (changed > 0) driveLog('read-back', { space: rt.space.id, changed });
 }
 
-/** What the team's admins read: the connection, who connected it, its folder and why it paused. `included` is the
- *  team's tier now, null when it can't be learnt: a mirror still marked paused for its plan then
- *  reads as paused. A plan pause is read from the tier, so a downgrade shows before the next pass. */
-export function teamAnswer(
+/** What the space's admins read. `included` is its tier now, null when it can't be learnt: a sync still marked paused
+ *  for its plan then reads as paused. A plan pause is read from the tier, so a downgrade shows before the next pass. */
+export function adminAnswer(
   store: MirrorStore,
-  rt: Pick<Runtime, 'deps'>,
   viewerId: string,
   included: boolean | null,
-): DriveTeamConnectionAnswer {
+): DriveAdminConnectionAnswer {
   const connection = store.connection();
   const team = store.team();
-  const base = connectionAnswer(store, rt.deps.environment, rt.deps.now());
   const has = included ?? team?.pausedReason !== 'plan';
-  if (!connection || !team || !base.connected) return { connected: false, included: has };
-  const reconnect = base.status === 'needs_reconnect';
+  if (!connection || !team) {
+    const stopped = store.stopped();
+    return { connected: false, included: has, ...(stopped ? { stopped } : {}) };
+  }
   return {
     connected: true,
     included: has,
-    status: base.status,
-    // A reconnect is the admin's to do whatever the plan: its reason wins.
-    reason: reconnect
-      ? team.pausedReason === 'plan'
-        ? null
-        : team.pausedReason
-      : has
-        ? null
-        : 'plan',
+    status: connection.status,
+    reason: pauseReason(connection, team, has),
     connectedBy: {
       id: team.connectedBy,
       name: team.connectedByName,
@@ -211,19 +255,46 @@ export function teamAnswer(
     },
     rootFolderName: connection.rootName ?? team.folderName,
     rootFolderUrl: connection.rootId ? driveFolderUrl(connection.rootId) : null,
-    connectedAt: base.connectedAt,
-    lastSyncedAt: base.lastSyncedAt,
-    syncing: base.syncing,
-    progress: base.progress,
-    items: base.items,
+    connectedAt: connection.connectedAt,
+    lastSyncedAt: connection.lastSyncedAt,
+    syncing: connection.syncing,
+    progress: connection.progress,
+    items: mirroredItems(store),
+  };
+}
+
+/** Why it is paused, or null: a reconnect is someone's to do whatever the plan, so its reason wins, then an admin's
+ *  own pause, then the plan's. */
+export function pauseReason(connection: Connection, team: SpaceConnection, included: boolean) {
+  const { pausedReason } = team;
+  if (connection.status === 'needs_reconnect')
+    return pausedReason === 'admin_left' ? 'admin_left' : 'revoked';
+  if (pausedReason === 'admin') return 'admin';
+  return included ? null : 'plan';
+}
+
+/** What a member reads: that there is one, whose Drive it is, and whether it is paused. */
+export function memberAnswer(
+  store: MirrorStore,
+  viewerId: string,
+  included: boolean | null,
+): DriveMemberConnectionAnswer {
+  const answer = adminAnswer(store, viewerId, included);
+  if (!answer.connected) return { view: 'member', connected: false };
+  const { name, you } = answer.connectedBy;
+  return {
+    view: 'member',
+    connected: true,
+    paused: answer.reason !== null,
+    connectedBy: { name, you },
   };
 }
 
 export type RenameOutcome = 'ok' | 'not_connected' | 'needs_reconnect' | 'google_failed';
 
-/** Rename the team's folder: in Drive at once when it has been made (else the first pass makes it so named), then
+/** Rename the space's folder: in Drive at once when it has been made (else the first pass makes it so named), then
  *  the index's audit row. */
-export async function renameTeamFolder(
+export async function renameFolder(
   rt: Runtime,
   actorId: string,
   folderName: string,
@@ -231,48 +302,70 @@ export async function renameTeamFolder(
   const { store, index } = rt.deps;
   const connection = store.connection();
   const team = store.team();
-  if (!connection || !team || !rt.team) return 'not_connected';
+  if (!connection || !team) return 'not_connected';
   const from = connection.rootName ?? team.folderName;
   if (from === folderName) return 'ok';
   if (connection.rootId) {
     if (connection.status === 'needs_reconnect') return 'needs_reconnect';
     try {
       const renamed = await rt.drive.updateFile(connection.rootId, { name: folderName });
+      rt.guard();
       store.updateConnection({ rootName: renamed.name });
     } catch (err) {
       if (err instanceof NeedsReconnect) return 'needs_reconnect';
-      driveWarn('team-rename-failed', { person: rt.personId, error: errorKind(err) });
+      driveWarn('rename-failed', { space: rt.space.id, error: errorKind(err) });
       return 'google_failed';
     }
   }
   store.updateTeam({ folderName });
   try {
-    await index.setTeamMirrored(rt.team.id, 'renamed', { actorId, folderName, from });
+    await index.setSpaceMirrored(rt.space.id, 'renamed', { actorId, folderName, from });
   } catch (err) {
-    driveWarn('flag-failed', { person: rt.personId, error: errorKind(err) });
+    driveWarn('flag-failed', { space: rt.space.id, error: errorKind(err) });
   }
-  driveLog('team-rename', { person: rt.personId });
+  driveLog('rename', { space: rt.space.id });
   return 'ok';
 }
 
-/** Any admin's disconnect: the token and every row forgotten, the index's flag cleared with its audit row, the
- *  folder and files left in Drive. Nothing is revoked at Google: the same Google account may carry the admin's own
- *  Cloud Sync, and a revoke ends every grant of the client for it. Whether there was a connection. */
-export async function disconnectTeam(rt: Runtime, actorId: string): Promise<boolean> {
-  const { store, index, scheduler } = rt.deps;
+/** How a sync ends: an admin's disconnect, or whoever connected it leaving (`leaving`, accounts' id for that, when it asked). */
+export type Ending = {
+  actorId: string;
+  stopped: DriveStoppedReason | null;
+  leaving?: string | null;
+};
+
+/** Ends it: the token and every row forgotten before anything is awaited, then the alarm, and the index's flag cleared
+ *  with its audit row. The folder and files stay in Drive. Nothing is revoked at Google (the same Google account may
+ *  carry another space's sync, and a revoke ends every grant of the client for it) but for a closed account, none of
+ *  whose syncs is left. Answers the folder's name, or null when there was no connection. */
+export async function endSync(rt: Runtime, ending: Ending): Promise<string | null> {
+  const { store, index, scheduler, environment } = rt.deps;
   const connection = store.connection();
-  const team = store.team();
-  if (!connection || !rt.team) return false;
-  const folderName = connection.rootName ?? team?.folderName ?? driveRootName(rt.deps.environment);
-  await stopChannel(rt).catch(() => undefined);
+  if (!connection) return null;
+  const folderName = connection.rootName ?? store.team()?.folderName ?? driveRootName(environment);
   rt.tokens.reset();
   store.clearAll();
+  store.setStopped(
+    ending.stopped && { reason: ending.stopped, leaving: ending.leaving ?? null, folderName },
+  );
   await scheduler.deleteAlarm();
+  const revoke =
+    ending.stopped === 'closed'
+      ? rt.tokens.revokeSealed(rt.key, connection.sealedRefresh).catch(() => false)
+      : null;
   try {
-    await index.setTeamMirrored(rt.team.id, 'disconnected', { actorId, folderName });
+    await index.setSpaceMirrored(rt.space.id, ending.stopped ? 'stopped' : 'disconnected', {
+      actorId: ending.actorId,
+      folderName,
+      ...(ending.stopped ? { stopped: ending.stopped } : {}),
+    });
   } catch (err) {
-    driveWarn('flag-failed', { person: rt.personId, error: errorKind(err) });
+    driveWarn('flag-failed', { space: rt.space.id, error: errorKind(err) });
   }
-  driveLog('disconnect', { person: rt.personId, revoked: false });
-  return true;
+  await revoke;
+  driveLog(ending.stopped ? 'stopped' : 'disconnect', {
+    space: rt.space.id,
+    ...(ending.stopped ? { reason: ending.stopped } : {}),
+  });
+  return folderName;
 }

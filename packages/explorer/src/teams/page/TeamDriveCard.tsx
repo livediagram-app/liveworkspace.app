@@ -1,12 +1,22 @@
 'use client';
 
-// A team's Google Drive card, on its page's People tab for its admins (liveworkspace/docs/specs/005-drive/drive.md
-// "The team's card"): one connection for the whole team. Not connected, it offers the folder's name and Connect; set
-// up, every admin sees who connected it, the folder, and its sync, with Rename Folder and Disconnect; paused, why,
-// with Reconnect for the admin who connected it. It is part of Pro ("Pro"): a space on Free sees the
-// card with the outline Pro badge and Upgrade to Pro in place of Connect, and a mirror whose space went back to Free is
-// paused, with Upgrade to Pro and Disconnect. Its own chunk: only an admin's People tab draws it (LazyTeamDriveCard).
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+// A space's Google Drive card, on its page's People tab, My Work's included (liveworkspace/docs/specs/005-drive/drive.md
+// "The space's card"): one connection for the whole space. Not connected, it offers its admins the folder's name and
+// Connect (saying so when the last sync stopped because whoever connected it left); set up, every admin sees who
+// connected it, the folder, and its sync, with Pause, Rename Folder and Disconnect; paused, why, with Resume for an
+// admin's pause and Reconnect for the admin whose grant Google refused. A member sees whose Drive the files are copied
+// to, and nothing to press. It is part of Pro ("Pro"): a space on Free sees the card with the outline Pro badge and
+// Upgrade to Pro in place of Connect, and a sync whose space went back to Free is paused, with Upgrade to Pro and
+// Disconnect. Its own chunk: only a People tab draws it.
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { lucideTriangleAlert } from '@liveworkspace/icons/lucide';
 import {
   Button,
@@ -16,7 +26,8 @@ import {
   TextInput,
   usePageRestore,
 } from '@liveworkspace/ui';
-import { teamScope } from '@liveworkspace/subscription';
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
+import { personScope, teamScope } from '@liveworkspace/subscription';
 import { ProBadge, UPGRADE_LABEL, useUpgrade } from '@liveworkspace/subscription-ui';
 import {
   driveTeamFolderName,
@@ -29,25 +40,32 @@ import {
   DRIVE_OUTCOME_PARAM,
   teamDriveReturn,
 } from '@liveworkspace/drive/client';
+import { useDriveReread } from '../../drive/drive-context';
 import { DriveCloud } from '../../drive/DriveMarkView';
 import type { ExplorerDriveHost, TeamDriveClient } from '../../drive/useDriveMarks';
 import {
   canReconnect,
   connectedByText,
+  memberDriveText,
   teamDriveBusy,
   teamDriveCopy,
   teamDriveError,
   teamDriveNeedsPro,
+  teamDriveRowOf,
+  teamDriveSeen,
   teamDriveStatusOptions,
   TEAM_DRIVE_INTRO,
   TEAM_DRIVE_PRO_INTRO,
   TEAM_DRIVE_SINCE_STEPS_MS,
+  TEAM_DRIVE_STOPPED,
+  TEAM_DRIVE_UNREAD,
+  type MemberDriveConnection,
   type TeamDriveRow,
   type TeamDriveStatus,
 } from '../../drive/team-drive-copy';
 
 // How often the card reads again while a pass or a first copy runs, and how many reads it waits for a connection just
-// made to show (the Cloud Sync row's DRIVE_ROW_REFRESH_MS and DRIVE_ROW_ARRIVAL_READS).
+// made to show.
 const REFRESH_MS = 5_000;
 const ARRIVAL_READS = 6;
 const SINCE_TICK_MS = 30_000;
@@ -62,7 +80,9 @@ const LABEL = 'text-[13px] font-medium text-slate-700 dark:text-slate-200';
 
 // The status at the top right, as wide as the widest of its phase (nothing moves within a phase).
 function Status({ options, current }: { options: TeamDriveStatus[]; current: TeamDriveStatus }) {
-  const all = options.some((o) => o.text === current.text) ? options : [...options, current];
+  // The one shown is drawn as it is now: "Paused" warns, but not when an admin chose it.
+  const others = options.filter((o) => o.text !== current.text);
+  const all = [...others, current];
   return (
     <span
       data-team-drive-status
@@ -137,10 +157,16 @@ const noSubscription = () => () => {};
 export function TeamDriveCard({
   teamId,
   teamName,
+  admin,
+  roster = '',
   host,
 }: {
   teamId: string;
   teamName: string;
+  /** Whether the viewer runs the space: a member is only told whose Drive its files are copied to. */
+  admin: boolean;
+  /** Who is in the space, and as what: a change there may have stopped or paused the sync. */
+  roster?: string;
   host: ExplorerDriveHost & { team: TeamDriveClient };
 }) {
   const client = host.team;
@@ -153,8 +179,11 @@ export function TeamDriveCard({
   // let go there, or it stayed busy and took no second press (busy-buttons.md).
   usePageRestore(() => setConnecting(false));
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  // The change under way: its button is busy, the others wait.
+  const [doing, setDoing] = useState<'pause' | 'rename' | 'disconnect' | null>(null);
+  const busy = doing !== null;
   const [confirming, setConfirming] = useState(false);
+  const [retrying, setRetrying] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [folder, setFolder] = useState(() => driveTeamFolderName(teamName));
   const [newName, setNewName] = useState('');
@@ -181,10 +210,7 @@ export function TeamDriveCard({
       if (mine !== turn.current) return;
       setReads((n) => n + 1);
       setRow((previous) => {
-        if (result.ok)
-          return result.data.connected
-            ? { kind: 'connected', connection: result.data }
-            : { kind: 'not_connected', included: result.data.included };
+        if (result.ok) return teamDriveRowOf(result.data);
         if (result.error === 'drive_not_configured') return { kind: 'off' };
         // Check now refused (not connected, or another admin disconnected it meanwhile): the plain read says.
         if (result.error === 'not_connected') return { kind: 'not_connected' };
@@ -195,14 +221,35 @@ export function TeamDriveCard({
     [client, teamId],
   );
 
-  // Opening the card: a pass now when connected (the service skips it within 30 s of the last), else the plain read.
+  // Opening the card: for an admin a pass now when connected (the service skips it within 30 s of the last), else the
+  // plain read. The same when the people beside it change, and then once more: the check only queues the pass that
+  // finds whoever connected it is no longer an admin.
+  const rosterRead = useRef(roster);
   useEffect(() => {
-    void read(true);
-  }, [read]);
+    const changed = rosterRead.current !== roster;
+    rosterRead.current = roster;
+    void read(admin);
+    if (!changed) return;
+    const timer = window.setTimeout(() => void read(), REFRESH_MS);
+    return () => window.clearTimeout(timer);
+  }, [read, admin, roster]);
 
+  // The page's pill, marks and sync icon follow what the card shows, the moment it changes.
+  const reread = useDriveReread();
+  const seen = teamDriveSeen(row);
+  const lastSeen = useRef<string | null>(null);
+  useEffect(() => {
+    if (seen === null) return;
+    if (lastSeen.current !== null && lastSeen.current !== seen) void reread();
+    lastSeen.current = seen;
+  }, [seen, reread]);
+
+  // Back from Google says Connecting… until that connection shows; after that, disconnected is just not connected.
+  const [landed, setLanded] = useState(false);
+  if (row.kind === 'connected' && !landed) setLanded(true);
   const connect = {
     connecting,
-    returned: outcome === 'connected',
+    returned: outcome === 'connected' && !landed,
     cancelled: outcome === 'cancelled',
     error,
   };
@@ -217,12 +264,22 @@ export function TeamDriveCard({
   const connection = row.kind === 'connected' ? row.connection : null;
   const now = useSinceNow(connection?.lastSyncedAt ?? null);
   if (row.kind === 'off') return null;
+  // A member's card waits for the answer: with no sync there is nothing to tell them.
+  if (row.kind === 'member')
+    return row.connection ? <MemberCard connection={row.connection} /> : null;
+  if (!admin) return null;
   const copy = teamDriveCopy(row, connect, now);
   const { phase, status, problem } = copy;
   const folderName = readTeamFolderName(folder);
   const needsPro = teamDriveNeedsPro(row);
   // The upgrade dialog, this space chosen, pointed at this row (the pricing page where none is mounted).
-  const upgradeTeam = () => upgrade.openUpgrade({ owner: teamScope(teamId), limit: 'driveSync' });
+  const upgradeTeam = () => {
+    const owner = myWorkOwner(teamId);
+    upgrade.openUpgrade({
+      owner: owner ? personScope(owner) : teamScope(teamId),
+      limit: 'driveSync',
+    });
+  };
   const upgradeButton = (
     <Button variant="primary" size="sm" onClick={upgradeTeam}>
       {UPGRADE_LABEL}
@@ -249,12 +306,12 @@ export function TeamDriveCard({
 
   const disconnect = async () => {
     setConfirming(false);
-    setBusy(true);
+    setDoing('disconnect');
     setError(null);
     turn.current += 1;
     const result = await client.disconnectTeam(teamId);
     settled();
-    setBusy(false);
+    setDoing(null);
     // Disconnected: a space on Free is offered the upgrade, never Connect. The connection's own `included`
     // says so even when another pause won over the plan's (drive.md "Two reasons at once").
     if (result.ok || result.error === 'not_connected')
@@ -268,22 +325,36 @@ export function TeamDriveCard({
   const rename = async () => {
     const name = readTeamFolderName(newName);
     if (!name) return;
-    setBusy(true);
+    setDoing('rename');
     setError(null);
     turn.current += 1;
     const result = await client.renameTeamFolder(teamId, name);
     settled();
-    setBusy(false);
+    setDoing(null);
     if (result.ok) {
       setRenaming(false);
-      setRow(
-        result.data.connected
-          ? { kind: 'connected', connection: result.data }
-          : { kind: 'not_connected', included: result.data.included },
-      );
+      setRow(teamDriveRowOf(result.data));
     } else setError(teamDriveError(result.error));
   };
 
+  // Pause and Resume: the same button in the same place, so the focus stays on it.
+  const pause = async (paused: boolean) => {
+    setDoing('pause');
+    setError(null);
+    turn.current += 1;
+    const result = await client.pauseTeam(teamId, paused);
+    settled();
+    setDoing(null);
+    if (result.ok) setRow(teamDriveRowOf(result.data));
+    else setError(teamDriveError(result.error));
+  };
+
+  const stopped = row.kind === 'not_connected' ? row.stopped : undefined;
+  const retry = async () => {
+    setRetrying(true);
+    await read(true);
+    setRetrying(false);
+  };
   return (
     <section
       aria-labelledby="team-drive"
@@ -293,16 +364,9 @@ export function TeamDriveCard({
       tabIndex={-1}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h2
-          id="team-drive"
-          className={`${CARD_TITLE} inline-flex shrink-0 items-center gap-2 whitespace-nowrap`}
-        >
-          <span aria-hidden className="text-slate-500 dark:text-slate-400">
-            <DriveCloud state="synced" size={16} />
-          </span>
-          Google Drive
-          {needsPro ? <ProBadge form="outline" size="sm" className="ml-0.5" /> : null}
-        </h2>
+        <CardTitle
+          badge={needsPro ? <ProBadge form="outline" size="sm" className="ml-0.5" /> : null}
+        />
         <Status options={teamDriveStatusOptions(phase)} current={status} />
       </div>
 
@@ -311,9 +375,31 @@ export function TeamDriveCard({
           <p className={CARD_TEXT}>{TEAM_DRIVE_PRO_INTRO}</p>
           <div className="flex max-sm:flex-col [&>*]:max-sm:w-full">{upgradeButton}</div>
         </>
+      ) : row.kind === 'unreachable' ? (
+        // What it is isn't known, so Connect, which could start a second sync, is never offered.
+        <>
+          <p className={CARD_TEXT} role="status">
+            {TEAM_DRIVE_UNREAD}
+          </p>
+          <Button
+            variant="secondary"
+            size="sm"
+            busy={retrying}
+            onClick={() => void retry()}
+            className="self-start max-sm:w-full max-sm:self-stretch"
+          >
+            Try Again
+          </Button>
+        </>
       ) : phase === 'not-connected' ? (
         <>
-          <p className={CARD_TEXT}>{TEAM_DRIVE_INTRO}</p>
+          {stopped ? (
+            <p className={CARD_TEXT} data-team-drive-stopped={stopped} role="status">
+              {TEAM_DRIVE_STOPPED[stopped]}
+            </p>
+          ) : (
+            <p className={CARD_TEXT}>{TEAM_DRIVE_INTRO}</p>
+          )}
           <form
             className="flex flex-col gap-2"
             onSubmit={(e) => {
@@ -343,7 +429,7 @@ export function TeamDriveCard({
               type="submit"
               variant="primary"
               size="sm"
-              busy={connecting || (connect.returned && row.kind !== 'unreachable')}
+              busy={connecting || connect.returned}
               disabled={folderName === null || row.kind === 'checking'}
               className="self-start max-sm:w-full max-sm:self-stretch"
             >
@@ -408,7 +494,7 @@ export function TeamDriveCard({
                   type="submit"
                   variant="primary"
                   size="sm"
-                  busy={busy}
+                  busy={doing === 'rename'}
                   disabled={readTeamFolderName(newName) === null}
                 >
                   Save
@@ -439,6 +525,17 @@ export function TeamDriveCard({
                   Reconnect
                 </Button>
               ) : null}
+              {phase === 'connected' || connection.reason === 'admin' ? (
+                <Button
+                  variant={phase === 'connected' ? 'secondary' : 'primary'}
+                  size="sm"
+                  busy={doing === 'pause'}
+                  disabled={busy && doing !== 'pause'}
+                  onClick={() => void pause(phase === 'connected')}
+                >
+                  {phase === 'connected' ? 'Pause' : 'Resume'}
+                </Button>
+              ) : null}
               {phase === 'connected' ? (
                 <Button
                   variant="secondary"
@@ -458,7 +555,8 @@ export function TeamDriveCard({
                 // Reversible, and the Drive files stay: a neutral action, with a neutral confirmation.
                 variant="secondary"
                 size="sm"
-                busy={busy && !renaming}
+                busy={doing === 'disconnect'}
+                disabled={busy && doing !== 'disconnect'}
                 onClick={() => setConfirming(true)}
               >
                 Disconnect
@@ -475,7 +573,9 @@ export function TeamDriveCard({
           className={`m-0 border-t border-slate-100 pt-2 text-xs leading-normal dark:border-slate-700 ${
             problem.failed
               ? 'text-rose-700 dark:text-rose-300'
-              : 'text-amber-800 dark:text-amber-200'
+              : problem.calm
+                ? 'text-slate-600 dark:text-slate-300'
+                : 'text-amber-800 dark:text-amber-200'
           }`}
         >
           {problem.text}
@@ -485,11 +585,46 @@ export function TeamDriveCard({
       <ConfirmDialog
         open={confirming}
         title={`Disconnect Google Drive for ${teamName}?`}
-        message="The team’s work stops syncing. The folder and files already in Google Drive stay where they are, and any admin can connect again."
+        message="Its work stops syncing. The folder and files already in Google Drive stay where they are, and any admin can connect again."
         confirmLabel="Disconnect"
         onConfirm={() => void disconnect()}
         onCancel={() => setConfirming(false)}
       />
     </section>
+  );
+}
+
+/** A member's card: that the space's files are copied to someone's Google Drive, and whose. */
+function MemberCard({ connection }: { connection: MemberDriveConnection }) {
+  return (
+    <section
+      aria-labelledby="team-drive"
+      className={SIDE_CARD}
+      data-team-drive="member"
+      tabIndex={-1}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <CardTitle />
+        <span data-team-drive-status className="ml-auto text-xs text-slate-500 dark:text-slate-400">
+          {connection.paused ? 'Paused' : 'On'}
+        </span>
+      </div>
+      <p className={CARD_TEXT}>{memberDriveText(connection)}</p>
+    </section>
+  );
+}
+
+function CardTitle({ badge }: { badge?: ReactNode }) {
+  return (
+    <h2
+      id="team-drive"
+      className={`${CARD_TITLE} inline-flex shrink-0 items-center gap-2 whitespace-nowrap`}
+    >
+      <span aria-hidden className="text-slate-500 dark:text-slate-400">
+        <DriveCloud state="synced" size={16} />
+      </span>
+      Google Drive
+      {badge}
+    </h2>
   );
 }

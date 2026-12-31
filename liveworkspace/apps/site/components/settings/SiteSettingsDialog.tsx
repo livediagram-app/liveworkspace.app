@@ -15,7 +15,6 @@ import {
   SettingsPanel,
   settingsPanelApp,
   SettingsUiKitProvider,
-  useCloudSync,
   useSettingsScope,
   type AccountHost,
   type AccountIdentity,
@@ -27,7 +26,6 @@ import { CALL_SPACES_LISTED, createIndexClient } from '@liveworkspace/index-clie
 import { APP_SITES, PLATFORM_SITE, type AppName } from '@liveworkspace/sites';
 import { accountApi } from '@/lib/account-api';
 import { accountSecurity } from '@/lib/account-security';
-import { cloudSyncHost } from '@/lib/drive/client';
 import {
   appAccount,
   appSignOut,
@@ -112,7 +110,7 @@ export default function SiteSettingsDialog({
   // A targeted open's side of the switch (`?app=all`, a `#notifications` link), else this browser's last.
   initialScope?: SettingsScope | null;
   initialCategoryId?: string | null;
-  // A section of that category to scroll to (`&section=cloud-sync`, Cloud Sync's way back from Google).
+  // A section of that category to scroll to (`&section=your-devices`).
   initialSectionId?: string | null;
   onClose: () => void;
 } & (
@@ -145,9 +143,7 @@ export default function SiteSettingsDialog({
       }),
     [accountName],
   );
-  // Cloud Sync, for an account: its section shows once the Drive service says the deployment offers it.
-  const cloudSyncFor = useMemo(() => (guestSignIn ? null : cloudSyncHost()), [guestSignIn]);
-  const cloudSync = useCloudSync(cloudSyncFor);
+
   // The account Delete Account was pressed for, with the app whose it is on an app's address (null on
   // liveworkspace.app): its dialog shows while set.
   const [deleting, setDeleting] = useState<{
@@ -162,7 +158,6 @@ export default function SiteSettingsDialog({
           ? {
               identity,
               profile,
-              cloudSync,
               security: APP_SECURITY,
               setupHref: SETUP_HREF(),
               // The app's own: Sign Out as its editor's (every app in this browser, back here as a visitor), and its
@@ -182,7 +177,6 @@ export default function SiteSettingsDialog({
           : {
               identity,
               profile,
-              cloudSync,
               security: accountSecurity,
               setupHref: SETUP_HREF(),
               onSignOut: async () => {
@@ -199,7 +193,7 @@ export default function SiteSettingsDialog({
               },
               ...ACCOUNT_PANELS,
             },
-    [identity, guestSignIn, profile, cloudSync, sessionId, sessionEmail, setDeleting],
+    [identity, guestSignIn, profile, sessionId, sessionEmail, setDeleting],
   );
   // A guest's: the browser copy the app's editor keeps, made once per opening.
   const isGuest = guest !== null;

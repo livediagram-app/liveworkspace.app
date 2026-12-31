@@ -11,6 +11,7 @@ import { handoffPersonOf, personalScope } from './auth';
 import { isId } from './codec';
 import { HANDOFF_APP_TIMEOUT_MS, HANDOFF_MAX_BYTES } from './config';
 import { sendDriveSignals } from './drive';
+import { myWorkId } from './my-work';
 import type { Env } from './env';
 import { readTitle } from './folders';
 import { badRequest, conflict, fail, forbidden, json, notFound, unauthorized } from './http';
@@ -129,8 +130,8 @@ export async function handleMigrationHandoff(
     console.warn('[index] migration handoff not taken', { app: target, error: outcome.error });
     return fail(502, 'migration_failed');
   }
-  // The person's own tree grew: their Drive mirror, if any, catches up (a guest has none).
-  if (env.DRIVE) waitUntil(sendDriveSignals(env, [person]));
+  // The person's own tree grew: My Work's Drive sync, if any, catches up (a guest has none).
+  if (env.DRIVE) waitUntil(sendDriveSignals(env, [myWorkId(person)]));
   console.info('[index] migration handoff', {
     app: target,
     person: person.startsWith('guest_') ? 'guest' : 'account',

@@ -7,7 +7,7 @@ import { renderWithKit } from './test/kit';
 
 // Settings opened on a section (liveworkspace/docs/specs/010-site/site.md "Settings", Opened on a section): its
 // heading takes focus for a screen reader, and draws no ring, light or dark (the owner, 2026-12-13: a ring round
-// "CLOUD SYNC" in dark mode).
+// one in dark mode).
 
 const row = (key: string, section: string): SettingsRow => ({
   kind: 'toggle',
@@ -25,18 +25,20 @@ describe('a section Settings was opened on', () => {
     const category: SettingsCategory = {
       id: 'profile',
       label: 'Profile',
-      rows: [row('a', 'Your Account'), row('googleDrive', 'Cloud Sync')],
+      rows: [row('a', 'Your Account'), row('sessions', 'Your Devices')],
     };
     renderWithKit(
       <SettingsCategoryPane
         category={category}
         isMobile={false}
-        focusSectionId={settingsSectionId('Cloud Sync')}
+        focusSectionId={settingsSectionId('Your Devices')}
       />,
     );
-    const heading = document.getElementById(`settings-section-${settingsSectionId('Cloud Sync')}`)!;
+    const heading = document.getElementById(
+      `settings-section-${settingsSectionId('Your Devices')}`,
+    )!;
     await waitFor(() => expect(document.activeElement).toBe(heading));
-    expect(heading.textContent).toBe('Cloud Sync');
+    expect(heading.textContent).toBe('Your Devices');
     expect(heading.tabIndex).toBe(-1);
     expect(heading.className).toContain('outline-none');
     expect(heading.className).not.toMatch(/(^|\s)(focus-visible:|focus:)?ring/);
@@ -52,9 +54,9 @@ describe('a section Settings was opened on', () => {
     try {
       renderWithKit(
         <SettingsCategoryPane
-          category={{ id: 'profile', label: 'Profile', rows: [row('googleDrive', 'Cloud Sync')] }}
+          category={{ id: 'profile', label: 'Profile', rows: [row('sessions', 'Your Devices')] }}
           isMobile={false}
-          focusSectionId={settingsSectionId('Cloud Sync')}
+          focusSectionId={settingsSectionId('Your Devices')}
         />,
       );
       await waitFor(() =>

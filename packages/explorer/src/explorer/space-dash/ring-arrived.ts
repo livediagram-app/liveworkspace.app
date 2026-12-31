@@ -10,8 +10,9 @@ import { useEffect } from 'react';
 /** A Gallery picture's tile, by its id. */
 export const galleryImageSelector = (id: string) => `[data-gallery-image="${CSS.escape(id)}"]`;
 
-/** A team member's row on People, by their member id; `drive` (DRIVE_TEAM_AT) is the team's Google Drive card, which
- *  the ⋯ menu's Google Drive Sync and the way back from Google open at (drive.md "The team's card"). */
+/** A team member's row on People, by their member id; `drive` (DRIVE_TEAM_AT) is the space's Google Drive card, which
+ *  the ⋯ menu's Google Drive Sync, the Sync Enabled pill and the way back from Google open at (drive.md "The space's
+ *  card"). */
 export const teamMemberSelector = (id: string) =>
   id === 'drive' ? '[data-team-drive]' : `[data-team-member="${CSS.escape(id)}"]`;
 

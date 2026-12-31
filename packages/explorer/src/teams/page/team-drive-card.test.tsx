@@ -1,10 +1,11 @@
-// A team's Google Drive card (liveworkspace/docs/specs/005-drive/drive.md "The team's card"): who sees it (an
-// organisation's admin entering the team, an admin, never a member), the ⋯ menu's Google Drive Sync, and every state
-// the card draws: not connected, connecting back from Google, cancelled, connected by another admin, offline, paused
-// (the connector gone, or their grant revoked), rename, disconnect, a refusal, and no Drive in the deployment.
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+// A space's Google Drive card (liveworkspace/docs/specs/005-drive/drive.md "The space's card"): who sees what (an
+// organisation's admin entering a team, an admin, a member, My Work's owner), the ⋯ menu's Google Drive Sync, and every
+// state the card draws: not connected, connecting back from Google, cancelled, connected by another admin, offline, paused
+// (by an admin, the connector gone, or their grant revoked), stopped, rename, disconnect, a refusal, and no Drive in the
+// deployment.
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { DriveTeamConnectionAnswer } from '@liveworkspace/drive';
+import type { DriveAdminConnectionAnswer, DriveTeamConnectionAnswer } from '@liveworkspace/drive';
 import type { DriveResult } from '@liveworkspace/drive/client';
 import type { TeamDetails, TeamsHost } from '../../data/teams';
 import { createFakeIndex, makeItem } from '../../test/fakeClient';
@@ -18,7 +19,7 @@ const ok = <T,>(data: T): DriveResult<T> => ({ ok: true, data });
 const refused = (status: number, error: string): DriveResult<never> =>
   ({ ok: false, status, error }) as DriveResult<never>;
 
-const CONNECTED: Extract<DriveTeamConnectionAnswer, { connected: true }> = {
+const CONNECTED: Extract<DriveAdminConnectionAnswer, { connected: true }> = {
   connected: true,
   included: true,
   status: 'ok',
@@ -43,6 +44,10 @@ function teamClient(
       async (_t: string, name: string): Promise<DriveResult<DriveTeamConnectionAnswer>> =>
         ok({ ...CONNECTED, rootFolderName: name }),
     ),
+    pauseTeam: vi.fn(
+      async (_t: string, paused: boolean): Promise<DriveResult<DriveTeamConnectionAnswer>> =>
+        ok({ ...CONNECTED, reason: paused ? 'admin' : null }),
+    ),
     disconnectTeam: vi.fn(async () => ok<unknown>(null)),
   };
   return client as typeof client & TeamDriveClient;
@@ -52,8 +57,7 @@ function driveHost(team: TeamDriveClient | undefined): ExplorerDriveHost {
   return {
     client: {
       config: async () => ok({ enabled: true, connected: false, clientId: 'c' }),
-      marks: async () => ok({ marks: [] }) as never,
-      connection: async () => ok({ connected: false }) as never,
+      marks: async () => ok({ spaces: [] }),
     },
     workspaceOrigin: 'https://lw.test',
     ...(team ? { team } : {}),
@@ -75,9 +79,14 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function card(client: TeamDriveClient, teamName = 'Design') {
+function card(client: TeamDriveClient, { admin = true, teamId = 't1' } = {}) {
   render(
-    <TeamDriveCard teamId="t1" teamName={teamName} host={{ ...driveHost(client), team: client }} />,
+    <TeamDriveCard
+      teamId={teamId}
+      teamName="Design"
+      admin={admin}
+      host={{ ...driveHost(client), team: client }}
+    />,
   );
   return () => document.querySelector<HTMLElement>('[data-team-drive]');
 }
@@ -90,7 +99,7 @@ describe('the card’s states', () => {
     await waitFor(() => expect(field.disabled).toBe(false));
     expect(field.value).toBe('Design (liveworkspace)');
     expect(el()!.getAttribute('data-team-drive')).toBe('not-connected');
-    expect(screen.getByText(/One admin connects it for the whole team/)).toBeTruthy();
+    expect(screen.getByText(/One admin connects it for everyone/)).toBeTruthy();
     expect(client.checkTeam).toHaveBeenCalledWith('t1');
     fireEvent.change(field, { target: { value: '  ' } });
     expect(screen.getByText('Give the folder a name.')).toBeTruthy();
@@ -238,7 +247,7 @@ describe('the card’s states', () => {
     );
     expect(
       await screen.findByText(
-        'Syncing is paused. \u2068Ann Lee\u2069 is no longer an admin of this team. Disconnect, then connect your own Google Drive to carry on.',
+        'Syncing is paused. \u2068Ann Lee\u2069 is no longer an admin of this space. Disconnect, then connect your own Google Drive to carry on.',
       ),
     ).toBeTruthy();
     expect(el()!.getAttribute('data-team-drive')).toBe('paused');
@@ -268,6 +277,45 @@ describe('the card’s states', () => {
       ),
     ).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Reconnect' })).toBeNull();
+  });
+
+  it('pauses and resumes, the button and its focus staying put', async () => {
+    const client = teamClient(ok(CONNECTED));
+    const el = card(client);
+    const pause = await screen.findByRole('button', { name: 'Pause' });
+    pause.focus();
+    fireEvent.click(pause);
+    const resume = await screen.findByRole('button', { name: 'Resume' });
+    expect(client.pauseTeam).toHaveBeenLastCalledWith('t1', true);
+    // Chosen, so it wears no warning.
+    expect(el()!.querySelector('[data-team-drive-status] svg')).toBeNull();
+    expect(resume).toBe(document.activeElement);
+    expect(el()!.getAttribute('data-team-drive')).toBe('paused');
+    expect(screen.getByText(/^Syncing is paused\. The folder and files already/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Rename Folder' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Disconnect' })).toBeTruthy();
+    fireEvent.click(resume);
+    expect(await screen.findByRole('button', { name: 'Pause' })).toBeTruthy();
+    expect(client.pauseTeam).toHaveBeenLastCalledWith('t1', false);
+    // A refusal is said, and nothing changes.
+    client.pauseTeam.mockResolvedValueOnce(refused(403, 'not_team_admin'));
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    expect(
+      await screen.findByText('Only the space’s admins can set up Google Drive.'),
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy();
+  });
+
+  it.each([
+    ['left', /the person who connected it left this space/],
+    ['closed', /the person who connected it closed their account/],
+  ] as const)('says why the last sync stopped (%s), and offers Connect', async (stopped, words) => {
+    card(teamClient(ok({ connected: false, included: true, stopped })));
+    expect(await screen.findByText(words)).toBeTruthy();
+    expect(screen.queryByText(/One admin connects it/)).toBeNull();
+    expect(
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Connect Google Drive' }).disabled,
+    ).toBe(false);
   });
 
   it('renames the folder, and says a refusal', async () => {
@@ -348,7 +396,9 @@ describe('the card’s states', () => {
     fireEvent.click(
       within(await screen.findByRole('dialog')).getByRole('button', { name: 'Disconnect' }),
     );
-    expect(await screen.findByText('Only the team’s admins can set up Google Drive.')).toBeTruthy();
+    expect(
+      await screen.findByText('Only the space’s admins can set up Google Drive.'),
+    ).toBeTruthy();
   });
 
   it('draws nothing where the deployment has no Drive', async () => {
@@ -361,7 +411,7 @@ describe('the card’s states', () => {
   it('says offline when nothing could be read', async () => {
     card(teamClient(refused(0, 'offline')));
     expect(
-      await screen.findByText('Can’t reach Google Drive. Trying again automatically.'),
+      await screen.findByText('Couldn’t read this space’s Google Drive sync just now.'),
     ).toBeTruthy();
     expect(screen.getAllByText('Offline').length).toBeGreaterThan(0);
   });
@@ -422,7 +472,7 @@ describe('back from Google', () => {
 });
 
 // Who sees it, on the team's page (one-explorer.md "Run a team"): the team's admins, and an organisation's admin
-// entering the team (accounts counts them as running it); never a member. A guest has no team page and no Drive host.
+// entering the team (accounts counts them as running it); a member only whose Drive it is. A guest has no team page and no Drive host.
 describe('who sees it', () => {
   const details = (over: Partial<TeamDetails['team']> = {}): TeamDetails => ({
     team: {
@@ -464,7 +514,12 @@ describe('who sees it', () => {
     } as unknown as TeamsHost;
   }
 
-  function page(view: ExplorerView, team: TeamDetails, drive: ExplorerDriveHost) {
+  function page(
+    view: ExplorerView,
+    team: TeamDetails,
+    drive: ExplorerDriveHost,
+    more: Partial<TeamsHost> = {},
+  ) {
     const onNavigate = vi.fn();
     render(
       <Explorer
@@ -477,7 +532,7 @@ describe('who sees it', () => {
         viewerId="user_me"
         heroHidden
         teams={[{ id: 't1', name: 'Design' }]}
-        teamsHost={host(team)}
+        teamsHost={{ ...host(team), ...more }}
         drive={drive}
       />,
     );
@@ -509,18 +564,64 @@ describe('who sees it', () => {
     ).toBeTruthy();
   });
 
-  it('shows a member no card and no menu row, and asks the service nothing', async () => {
-    const client = teamClient(ok(CONNECTED));
+  const MEMBER: DriveTeamConnectionAnswer = {
+    view: 'member',
+    connected: true,
+    paused: false,
+    connectedBy: { name: 'Ann Lee', you: false },
+  };
+
+  it('tells a member whose Drive it is, with nothing to press and no menu row', async () => {
+    const client = teamClient(ok(MEMBER));
     page(people, details({ myRole: 'member' }), driveHost(client));
     const side = await aside();
-    expect(within(side).queryByRole('heading', { name: 'Google Drive' })).toBeNull();
+    expect(
+      await within(side).findByText(
+        'Files in this space are copied to \u2068Ann Lee\u2069’s Google Drive.',
+      ),
+    ).toBeTruthy();
+    const drive = side.querySelector<HTMLElement>('[data-team-drive="member"]')!;
+    expect(within(drive).getByText('On')).toBeTruthy();
+    expect(within(drive).queryAllByRole('button')).toHaveLength(0);
+    expect(within(drive).queryAllByRole('link')).toHaveLength(0);
     const more = screen.queryByRole('button', { name: 'Design options' });
     if (more) {
       fireEvent.click(more);
       expect(screen.queryByRole('menuitem', { name: 'Google Drive Sync' })).toBeNull();
     }
-    expect(client.teamConnection).not.toHaveBeenCalled();
+    // Check now is an admin's.
     expect(client.checkTeam).not.toHaveBeenCalled();
+  });
+
+  it('says Paused to a member, and draws nothing with no sync, offline or before the answer', async () => {
+    const el = card(teamClient(ok({ ...MEMBER, paused: true })), { admin: false });
+    expect(await screen.findByText('Paused')).toBeTruthy();
+    cleanup();
+    for (const answer of [
+      ok({ view: 'member', connected: false } as const),
+      refused(0, 'offline'),
+    ]) {
+      const client = teamClient(answer);
+      card(client, { admin: false });
+      expect(el()).toBeNull();
+      await waitFor(() => expect(client.teamConnection).toHaveBeenCalled());
+      await act(async () => {});
+      expect(el()).toBeNull();
+      cleanup();
+    }
+  });
+
+  it('is My Work’s too, for its owner, opened at by its address', async () => {
+    const client = teamClient(ok(CONNECTED));
+    page({ kind: 'people', at: 'drive' }, details(), driveHost(client), {
+      shareMyWork: vi.fn(),
+    });
+    const side = await aside();
+    expect(await within(side).findByRole('button', { name: 'Pause' })).toBeTruthy();
+    expect(client.checkTeam).toHaveBeenCalledWith('my_user_me');
+    await waitFor(() =>
+      expect(document.querySelector('[data-team-drive]')?.hasAttribute('data-arrived')).toBe(true),
+    );
   });
 
   it('draws no card where the host offers no team Drive', async () => {

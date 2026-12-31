@@ -1,15 +1,15 @@
-// A pass's limits (liveworkspace/docs/specs/005-drive/drive.md "Cadence", "Limits and cost"): a burst of Drive-side changes is
-// applied in batches of DRIVE_PASS_MAX_INBOUND over several alarms, each change exactly once, and no alarm makes more
-// subrequests than its budget, whichever half spends it.
+// A pass's limits (liveworkspace/docs/specs/005-drive/drive.md "Cadence", "Limits and cost"): a burst of changes made in
+// Drive is put back in batches of DRIVE_PASS_MAX_WRITES over several alarms, and no alarm makes more subrequests than its
+// budget.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DRIVE_ITEM_MIN_WRITE_INTERVAL_MS,
   DRIVE_PASS_CONTINUE_MS,
-  DRIVE_PASS_MAX_INBOUND,
+  DRIVE_PASS_MAX_WRITES,
   DRIVE_PASS_STALLS_MAX,
   DRIVE_PASS_SUBREQUEST_BUDGET,
 } from '@liveworkspace/drive';
-import { GOOGLE_USER, harness, PERSON, type Harness } from '../test-support';
+import { GOOGLE_USER, harness, KEY, PERSON, type Harness } from '../test-support';
 import { DRIVE_PICTURE_FULL_MS } from './picture';
 
 // What a meter doesn't count: an access-token refresh (once an hour) per alarm.
@@ -29,7 +29,6 @@ async function mirrored(h: Harness, items: number) {
   for (let i = 0; i < 100 && h.alarm.at !== null && h.alarm.at <= h.clock.now() + 1000; i++)
     await h.runDue();
   expect(h.files().filter((f) => f.appProperties.lwItemId)).toHaveLength(items);
-  h.index.writes = [];
   h.resetAlarmStats();
   h.clock.advance(60_000);
   return folder;
@@ -40,56 +39,53 @@ function expectWithinBudget(h: Harness, budget: number) {
   expect(h.alarmStats().peak).toBeLessThanOrEqual(budget + UNCOUNTED);
 }
 
-describe('a burst of Drive-side changes', () => {
-  it('applies 500 moves over several alarms, each exactly once, inside the budget', async () => {
+describe('a burst of changes made in Drive', () => {
+  it('puts 200 moves back over several alarms, inside the budget, and none of them reaches liveworkspace', async () => {
     const h = harness();
-    const folder = await mirrored(h, 500);
-    const target = h.folderFileOf(folder.id)!.id;
+    const folder = await mirrored(h, 200);
+    const root = h.store.connection()!.rootId;
+    const elsewhere = h.folderFileOf(folder.id)!.id;
     const ids = [...h.index.items.keys()];
-    for (const id of ids) h.google.userMove(h.fileOf(id)!.id, target);
+    for (const id of ids) h.google.userMove(h.fileOf(id)!.id, elsewhere);
 
     await h.pass();
-    const moves = h.index.writes.filter((w) => w.startsWith('move-item '));
-    expect(moves).toHaveLength(500);
-    expect(new Set(moves).size).toBe(500);
-    expect(h.index.writes).toHaveLength(500);
-    for (const id of ids) expect(h.index.items.get(id)!.folderId).toBe(folder.id);
-    expect(h.alarmStats().alarms).toBeGreaterThanOrEqual(Math.ceil(500 / DRIVE_PASS_MAX_INBOUND));
+    for (const id of ids) {
+      expect(h.index.items.get(id)!.folderId).toBeNull();
+      expect(h.fileOf(id)!.parents).toEqual([root]);
+    }
+    expect(h.alarmStats().alarms).toBeGreaterThanOrEqual(Math.ceil(200 / DRIVE_PASS_MAX_WRITES));
     expectWithinBudget(h, DRIVE_PASS_SUBREQUEST_BUDGET);
-    // Done: nothing more to apply, nothing written back, and the page token caught up.
-    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({
+    expect(await h.mirror.summary(KEY, PERSON, true)).toMatchObject({
       syncing: false,
       status: 'ok',
     });
-    h.index.writes = [];
-    const uploads = h.google.requests.length;
+    // Done: its own writes read back as nothing new.
+    const before = h.google.requests.length;
     await h.pass();
-    expect(h.index.writes).toEqual([]);
-    expect(h.google.requests.slice(uploads).filter((r) => r.method !== 'GET')).toEqual([]);
-    for (const id of ids) expect(h.fileOf(id)!.parents).toEqual([target]);
+    expect(h.google.requests.slice(before).filter((r) => r.method !== 'GET')).toEqual([]);
   });
 
-  it('stops at a small budget in either half and finishes over more alarms, never past it', async () => {
+  it('stops at a small budget and finishes over more alarms, never past it', async () => {
     const budget = 60;
     const h = harness({ budget });
-    // The first mirror: outbound alone, against the budget.
     const folder = await mirrored(h, 120);
     expectWithinBudget(h, budget);
-    const target = h.folderFileOf(folder.id)!.id;
+    const elsewhere = h.folderFileOf(folder.id)!.id;
     const ids = [...h.index.items.keys()];
     for (const id of ids) {
-      h.google.userMove(h.fileOf(id)!.id, target);
+      h.google.userMove(h.fileOf(id)!.id, elsewhere);
       h.google.userRename(h.fileOf(id)!.id, `Renamed ${id}.livediagram`);
     }
     for (let i = 0; i < 20 && h.alarm.at !== null; i++) {
       h.alarm.at = Math.min(h.alarm.at, h.clock.now());
       await h.runDue();
     }
-    expect(h.index.writes.filter((w) => w.startsWith('move-item '))).toHaveLength(120);
-    expect(h.index.writes.filter((w) => w.startsWith('rename-item '))).toHaveLength(120);
-    for (const id of ids) {
-      expect(h.index.items.get(id)).toMatchObject({ folderId: folder.id, name: `Renamed ${id}` });
-    }
+    const root = h.store.connection()!.rootId;
+    for (const id of ids)
+      expect(h.fileOf(id)).toMatchObject({
+        name: `${h.index.items.get(id)!.name}.livediagram`,
+        parents: [root],
+      });
     expect(h.alarmStats().alarms).toBeGreaterThan(3);
     expectWithinBudget(h, budget);
   });
@@ -135,7 +131,7 @@ describe('a picture bigger than the budget', () => {
     const made = h.index.addItem({ name: 'Made meanwhile' });
     h.index.items.get(binned!)!.trashedAt = h.clock.now();
     await h.runDue(200);
-    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({
+    expect(await h.mirror.summary(KEY, PERSON, true)).toMatchObject({
       syncing: false,
       status: 'ok',
     });
@@ -173,7 +169,10 @@ describe('a pass that makes no progress', () => {
     await h.pass();
     expect(h.alarmStats().alarms).toBe(DRIVE_PASS_STALLS_MAX);
     expectWaiting(h);
-    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({ syncing: true, status: 'ok' });
+    expect(await h.mirror.summary(KEY, PERSON, true)).toMatchObject({
+      syncing: true,
+      status: 'ok',
+    });
     // Still no progress: one pass per wait, never back to every second.
     h.resetAlarmStats();
     h.clock.advance(h.alarm.at! - h.clock.now());
@@ -184,30 +183,18 @@ describe('a pass that makes no progress', () => {
     h.setBudget(undefined);
     h.clock.advance(DRIVE_ITEM_MIN_WRITE_INTERVAL_MS);
     await h.runDue();
-    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({
+    expect(await h.mirror.summary(KEY, PERSON, true)).toMatchObject({
       syncing: false,
       status: 'ok',
     });
   }
 
-  it('slows to the write interval when the budget runs out before anything is applied', async () => {
+  it('slows to the write interval when the budget runs out before anything is read', async () => {
     const h = harness();
     await mirrored(h, 3);
     // Not even the picture fits.
     h.setBudget(1);
     await expectSlowed(h);
-  });
-
-  it('slows when inbound can read the changes but apply none of them', async () => {
-    const h = harness();
-    await mirrored(h, 3);
-    const idle = await idleCost(h);
-    const [id] = [...h.index.items.keys()];
-    h.google.userRename(h.fileOf(id!)!.id, 'Renamed.livediagram');
-    // The gate and one page of changes fit; a change's 4 do not.
-    h.setBudget(idle + 2);
-    await expectSlowed(h);
-    expect(h.index.items.get(id!)!.name).toBe('Renamed');
   });
 
   it('slows when outbound can afford no write', async () => {
@@ -216,7 +203,7 @@ describe('a pass that makes no progress', () => {
     const idle = await idleCost(h);
     const [id] = [...h.index.items.keys()];
     h.index.edit(id!, { name: 'Local' });
-    // Inbound finishes; a write's 6 do not fit.
+    // The reads fit; a write's 6 do not.
     h.setBudget(idle + 3);
     await expectSlowed(h);
     expect(h.fileOf(id!)!.name).toBe('Local.livediagram');
@@ -231,6 +218,6 @@ describe('a pass that makes no progress', () => {
     await h.runDue(100);
     // Every batch wrote something, so none slowed: all done within the alarms run straight away.
     expect(h.alarmStats().alarms).toBeGreaterThan(DRIVE_PASS_STALLS_MAX);
-    expect(h.mirror.connectionSummary(PERSON, true)).toMatchObject({ syncing: false });
+    expect(await h.mirror.summary(KEY, PERSON, true)).toMatchObject({ syncing: false });
   });
 });

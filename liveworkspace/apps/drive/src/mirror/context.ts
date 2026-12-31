@@ -1,11 +1,11 @@
-// What a person's mirror runs on (liveworkspace/docs/specs/005-drive/drive.md "The service"): its store, its alarm, Google, the
+// What a space's sync runs on (liveworkspace/docs/specs/005-drive/drive.md "The service"): its store, its alarm, Google, the
 // index, the apps' doors and the clock, all injected, so the Durable Object is a thin shell and the tests run the
 // same code on node:sqlite, the fake Google and in-memory stand-ins.
 
 import type { DriveEnvironment } from '@liveworkspace/drive';
 import type { DriveClient, GoogleConfig } from '@liveworkspace/drive/server';
 import type { AppDoors } from '../app-doors';
-import type { IndexApi, PersonIndex } from '../index-api';
+import type { IndexApi, SpaceIndex } from '../index-api';
 import type { Rasterise } from '../thumbnail';
 import type { SubrequestMeter } from './meter';
 import type { MirrorStore } from './store';
@@ -22,43 +22,40 @@ export type MirrorDeps = {
   store: MirrorStore;
   scheduler: Scheduler;
   google: GoogleConfig;
-  // DRIVE_TOKEN_KEY: seals refresh tokens; the channel token's key is derived from it.
+  // DRIVE_TOKEN_KEY: seals refresh tokens.
   tokenKey: string;
-  // liveworkspace's origin in this environment: the files' lwOrigin, the root's lwRoot.
+  // liveworkspace's origin in this environment: the files' lwOrigin.
   origin: string;
   environment: DriveEnvironment;
-  // Where Google posts change notifications.
-  pushAddress: string;
   index: IndexApi;
   doors: AppDoors;
   rasterise: Rasterise;
   now: () => number;
-  newId: () => string;
   // Tests: a meter of another budget, or one to watch. A pass or call otherwise gets DRIVE_PASS_SUBREQUEST_BUDGET.
   newMeter?: () => SubrequestMeter;
 };
 
-/** A team's mirror at work (drive.md "A team's mirror"): the team, and the admin it acts as (who connected it, or
- *  who is connecting it now). */
-export type TeamScope = { id: string; adminId: string };
+/** The space a sync copies, and the admin it acts as (who connected it, or who is connecting it now). */
+export type SpaceScope = { id: string; adminId: string };
 
-/** One person's mirror at work, or a team's (`team`): its deps, its tokens, and its Drive client, index and doors,
- *  every request of theirs charged to `meter` (meter.ts), and a check that it is still connected. */
+/** A space's sync at work: its deps, its tokens, and its Drive client, index and doors, every request of theirs charged
+ *  to `meter` (meter.ts), and a check that it still stands. */
 export type Runtime = {
   deps: MirrorDeps;
-  // The object's key: the person's account id, or `team:<teamId>` for a team's (the sealing's associated data).
-  personId: string;
-  team: TeamScope | null;
+  // The object's key, `team:<spaceId>` (the sealing's associated data).
+  key: string;
+  space: SpaceScope;
   tokens: TokenSource;
   meter: SubrequestMeter;
+  // Every request asks `guard` first, so none is sent once the sync has stopped.
   drive: DriveClient;
-  index: PersonIndex;
+  index: SpaceIndex;
   doors: AppDoors;
-  // Throws PassAborted once the person disconnected or switched Google account since this work began.
+  // Throws PassAborted once the sync was stopped or disconnected since this work began.
   guard: () => void;
 };
 
-/** The work in hand belongs to a connection that has since gone (disconnected, or another Google account). */
+/** The work in hand belongs to a sync that has since stopped. */
 export class PassAborted extends Error {
   constructor() {
     super('drive: pass aborted');

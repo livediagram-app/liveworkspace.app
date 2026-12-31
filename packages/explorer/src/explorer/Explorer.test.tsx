@@ -129,7 +129,7 @@ describe('<Explorer>', () => {
     );
   });
 
-  it('with Google Drive connected, marks every own item, hands the bottom bar its sync icon and shows My Work’s pill', async () => {
+  it('with a Google Drive sync, marks My Work’s items, hands the bottom bar its sync icon and shows the pill', async () => {
     const index = createFakeIndex({ items: [makeItem(1), makeItem(2)] });
     const client = {
       config: vi.fn(async () => ({
@@ -139,46 +139,34 @@ describe('<Explorer>', () => {
       marks: vi.fn(async () => ({
         ok: true as const,
         data: {
-          marks: [
+          spaces: [
             {
-              id: makeItem(1).id,
-              kind: 'item' as const,
-              state: 'synced' as const,
-              notice: null,
-              uploadedAt: makeItem(1).updatedAt,
+              space: 'my_user_me',
+              connectedBy: { name: 'Sam', you: true },
+              paused: false,
+              admin: {
+                status: 'ok' as const,
+                reason: null,
+                marks: [
+                  {
+                    id: makeItem(1).id,
+                    kind: 'item' as const,
+                    state: 'synced' as const,
+                    uploadedAt: makeItem(1).updatedAt,
+                  },
+                ],
+                syncing: false,
+                nextPassAt: null,
+                lastSyncedAt: 0,
+                pending: [],
+                pendingTotal: 0,
+              },
             },
           ],
-          syncing: false,
-          nextPassAt: null,
-          lastSyncedAt: 0,
-          pending: [],
-          pendingTotal: 0,
         },
       })),
-      connection: vi.fn(async () => ({
-        ok: true as const,
-        data: { connected: false as const, included: true },
-      })),
     };
-    client.connection.mockResolvedValue({
-      ok: true as const,
-      data: {
-        connected: true,
-        included: true,
-        reason: null,
-        status: 'ok',
-        rootFolderName: 'liveworkspace',
-        connectedAt: 0,
-        lastSyncedAt: 0,
-        syncing: false,
-        progress: null,
-        items: 1,
-        notices: [],
-        pendingSwitchUntil: null,
-      } as never,
-    });
-    const openCloudSync = vi.fn();
-    const drive = { client, workspaceOrigin: 'https://lw.test', openCloudSync };
+    const drive = { client, workspaceOrigin: 'https://lw.test' };
     // The host's bar, drawn by the Explorer under the page, with the icon in the bar's chrome.
     const footer = ({ sync: Sync }: { sync: ComponentType<{ className: string }> }) => (
       <div data-host-bar="">
@@ -210,12 +198,19 @@ describe('<Explorer>', () => {
     expect(icon.className).toBe('bar-chrome');
     expect(document.querySelector('aside [data-drive-sync]')).toBeNull();
     unmount();
-    renderExplorer(index, { kind: 'dashboard' }, { drive, viewerId: 'user_me' });
-    fireEvent.click(await screen.findByRole('button', { name: /^Sync Enabled: Google Drive/ }));
-    expect(openCloudSync).toHaveBeenCalledOnce();
+    const { onNavigate } = renderExplorer(
+      index,
+      { kind: 'dashboard' },
+      { drive, viewerId: 'user_me' },
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Sync Enabled: Google Drive' }));
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      { kind: 'people', at: 'drive' },
+      '/explorer/people?at=drive',
+    );
   });
 
-  it('shows no Drive marks, sync icon or pill for someone not connected', async () => {
+  it('shows no Drive marks, sync icon or pill for someone in no space with a sync', async () => {
     const index = createFakeIndex({ items: [makeItem(1)] });
     const client = {
       config: vi.fn(async () => ({
@@ -223,7 +218,6 @@ describe('<Explorer>', () => {
         data: { enabled: true, connected: false, clientId: 'c' },
       })),
       marks: vi.fn(),
-      connection: vi.fn(),
     };
     const drive = { client: client as never, workspaceOrigin: 'https://lw.test' };
     renderExplorer(

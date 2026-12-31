@@ -22,6 +22,8 @@ const MESSAGES: Record<string, string> = {
   token_limit_reached: `You can have up to ${MAX_API_TOKENS_PER_ACCOUNT} tokens. Revoke one to make another.`,
   last_admin: 'A team needs an admin. Make someone else an admin first.',
   admin_only: 'Only the team’s admins can do that.',
+  drive_unavailable:
+    'Couldn’t stop Google Drive sync just now, so nobody was removed. Try again in a moment.',
   email_unverified: 'Sign in with the invited address to answer this.',
   not_found: 'That’s no longer there. It may have changed elsewhere.',
   invite_not_found: 'This link isn’t valid any more. Ask the team for a new one.',

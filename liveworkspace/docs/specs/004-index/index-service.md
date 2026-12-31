@@ -28,7 +28,7 @@ apps/index/src/purge.ts       purging, tombstones and the daily sweep
 apps/index/src/merge.ts       a guest becoming an account (and the migration's legacy guest merge)
 apps/index/src/migration-handoff.ts  the migration's handoff of a browser's Local only parts to another app
 apps/index/src/account-purge.ts  a closed account's purge, and the 15-minute cron
-apps/index/src/drive.ts       the Google Drive mirror's flag and change signal
+apps/index/src/drive.ts       which spaces have a Google Drive sync, and its change signal
 apps/index/src/sheet-sources.ts  a chart's range read on the person's own access, and the sheet change signal
 apps/index/src/webhooks/      connections (once webhooks): the routes, the outbox, the dispatcher (a Durable Object) and the messages
 ```
@@ -76,34 +76,20 @@ apps/index/src/webhooks/      connections (once webhooks): the routes, the outbo
   `POST /api/index/internal/workbench-close` `{ app, pairingId, itemIds }` (up to 500) to close a pairing's sessions:
   the index calls `${APP_ORIGIN_<APP>}/api/internal/items/:id/workbench-close` `{ pairingId }` for each, ten at a
   time, with the app's key, and answers `{ closed, unreached }`.
-- **The Google Drive mirror's service** ([drive.md](../005-drive/drive.md) "Contracts > The index"), with `INDEX_KEY_DRIVE`:
-  - acting for an account with `X-Index-App: drive` and `X-Index-Person`, on the person routes `items`, `trash` and
-    `folders` only (anything else, `/shared` and an item's `share` routes included, answers `404`). It reaches
-    that person's **personal** items, in every app: lists aren't forced to one app (an `app` or `apps` filter it
-    sends still applies), every list view is narrowed to their personal scope (a `team` filter is refused as for
-    anyone outside the team, `view=shared` is empty, `any` is refused), and an item that is a team's or someone
-    else's, shared with them or not, answers `404` to read and write. Folders are their own tree. `X-Index-Teams`
-    and `X-Share-Code` are ignored; a guest id answers `403`, a wrong key `401` (`auth.ts`, `access.ts`,
-    `drive.test.ts`);
-  - setting the person's `drive_mirrored` flag (`drive_people`): `PUT` / `DELETE /app/people/:id/drive` (`204`),
-    `GET` → `{ mirrored }`. Purging a person clears it;
-  - a team's mirror ([drive.md "A team's mirror"](../005-drive/drive.md#a-teams-mirror)): with `X-Index-Drive-Team` beside
-    the two headers above, reading (`GET` only) that team's items, folders and Trash, each list narrowed to the
-    team's scope; and the team's flag (`drive_teams`) with its audit row in one batch, `PUT` / `PATCH` / `DELETE
-/app/teams/:id/drive` (`204`), `GET ?person=<id>` → `{ mirrored, admin }` (accounts' answer now, `admin` null
-    when it can't say). Only its key opens these, and its key opens no other `/app` route.
+- **The Google Drive sync's service** ([drive.md](../005-drive/drive.md) "Contracts > The index"), with `INDEX_KEY_DRIVE`:
+  - acting for a space with `X-Index-App: drive`, `X-Index-Person` (who connected it) and `X-Index-Drive-Team` (the space, a
+    My Work's as `my_<accountId>`), reading (`GET` only) `items`, `trash` and `folders` (anything else answers `404`), each
+    list narrowed to that space, in every app, archived documents left out. `X-Index-Teams` and `X-Share-Code` are
+    ignored; no space or a guest id answers `403`, a wrong key `401` (`auth.ts`, `access.ts`, `drive.test.ts`);
+  - the space's flag (`drive_teams`) with its audit rows, `GET` / `PUT` / `PATCH` / `DELETE /app/teams/:id/drive`, and
+    which spaces have one, `GET /app/drive/spaces?ids=`
+    ([one-explorer-contracts.md](one-explorer-contracts.md#google-drive-sync)). Only its key opens these, and its key
+    opens no other `/app` route.
 
-  The index calls it back: after any request that changed a flagged person's personal item or folder (made,
-  renamed, moved between folders or into or out of a team, trashed, restored, copied, purged, the Trash emptied,
-  a folder made, renamed, moved or deleted, a guest's work merged in, or a summary push that raised `updatedAt`),
-  and after the daily sweep for the personal items it trashed or purged, it sends `POST /app/changes`
-  `{ personId, at, itemIds?, full? }` with `DRIVE_KEY_INDEX` through its `DRIVE` service binding, once per person
-  per request, after the response (`waitUntil`). `itemIds` names the items the request moved (between folders, into
-  or out of a team, into Archived) or deleted for good while live, which leave `updatedAt` alone; `full` asks for a
-  whole read (a guest's work merged in, or more than 100 ids). A team's item or folder signals its team instead,
-  `{ teamId, at, itemIds?, full? }`. The request collects the people and teams it touched; one read of `drive_people`
-  and one of `drive_teams` by primary key pick the flagged ones. A failed call is logged (`index: drive-signal failed`) and dropped. Without
-  the binding nothing is read or sent.
+  The index calls it back: after any request that changed a flagged space's item or folder, and after the daily sweep, it
+  sends `POST /app/changes` `{ teamId, at, itemIds?, full? }` with `DRIVE_KEY_INDEX` through its `DRIVE` service binding,
+  once per space per request, after the response (`waitUntil`). One read of `drive_teams` by primary key picks the flagged
+  ones. A failed call is logged (`index: drive-signal failed`) and dropped. Without the binding nothing is read or sent.
 
 - **The media service** ([media.md](../006-media/media.md#team-galleries)), with `INDEX_KEY_MEDIA`, on `POST
 /internal/item-teams { items: [{ app, id }] }` (at most 100): `{ items: [{ app, id, team }] }` for the items
@@ -160,7 +146,7 @@ apps/index/src/webhooks/      connections (once webhooks): the routes, the outbo
 | `INDEX_KEY_<APP>`             | secret, per app (`LIVEDIAGRAM`, `LIVEPLANNER`, `LIVEDOCUMENTS`, `LIVEDESIGN`); the app's `INDEX_KEY`                                                                                                                             |
 | `GRANT_SIGNING_KEY`           | secret: the private ES256 JWK, with its `kid`. Development makes one per isolate if unset                                                                                                                                        |
 | `MERGE_KEY`                   | secret: accounts' `INDEX_MERGE_KEY`                                                                                                                                                                                              |
-| `INDEX_KEY_DRIVE`             | secret: the Drive mirror's `INDEX_KEY_DRIVE`, with which it acts for a person and sets their flag                                                                                                                                |
+| `INDEX_KEY_DRIVE`             | secret: the Drive mirror's `INDEX_KEY_DRIVE`, with which it acts for a space and sets its flag                                                                                                                                   |
 | `INDEX_KEY_EXPORT`            | secret: the data export service's `INDEX_KEY_EXPORT`, with which it lists a person's or a team's items                                                                                                                           |
 | `INDEX_KEY_MEDIA`             | secret: the media service's `INDEX_KEY_MEDIA`, with which it asks which team each item placing a picture is (`POST /internal/item-teams`) and whether an embedded file stands in its host's scope (`POST /internal/embed-items`) |
 | `DRIVE_KEY_INDEX`             | secret: the Drive mirror's `DRIVE_KEY_INDEX`, carried by the change signal                                                                                                                                                       |
@@ -203,9 +189,9 @@ query on `use_days`' person index, its opens summed per item over 14 days (`most
 page is one statement reading one range of the events' item index, at most `limit + 1` rows; an event is recorded
 in the batch of the change it is about, one statement more (two with its audit log). The
 daily sweep deletes events past 30 days in chunks of 500, at most 20 a run (`events.test.ts` times it). Each list sorts the person's matching rows to
-page them, so a page's cost grows with what that person holds (a few milliseconds at 2,000). The Drive mirror's
-change signal costs a write request nothing before it answers: afterwards, one primary-key read of `drive_people`
-for the people it touched (usually one), and a call per flagged person; without the `DRIVE` binding, nothing.
+page them, so a page's cost grows with what that person holds (a few milliseconds at 2,000). The Google Drive sync's
+change signal costs a write request nothing before it answers: afterwards, one primary-key read of `drive_teams`
+for the spaces it touched (usually one), and a call per flagged space; without the `DRIVE` binding, nothing.
 The legacy guest merge is the ordinary merge's one batch, with the same statements (each driven by an index on
 `owner_id`, `person_id`, `scope` or `actor_id`); its flag rides the `person_app_merges` rows it already writes.
 A share-password guess adds two rate-limit checks, made at once, before the PBKDF2 check (about 16 ms); a password

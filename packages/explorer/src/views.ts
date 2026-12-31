@@ -26,7 +26,8 @@ export type ExplorerView =
   // its team view's `tab`.
   | { kind: 'usage' }
   // My Work's People tab (accounts.md "Sharing My Work"): who its owner has added. A team's is its team view's `tab`.
-  | { kind: 'people' }
+  // `at` names what it opens at, as a team's does.
+  | { kind: 'people'; at?: string }
   // What is archived, out of every other list and closed until brought back: in every space the person is in (More's
   // Archived), or in one space, its Archive tab: My Work's (`team` null), a team's, Offline's.
   | { kind: 'archived'; team?: string | null; offline?: true }
@@ -188,6 +189,8 @@ export function explorerPath(view: ExplorerView, base = DEFAULT_BASE_PATH): stri
       return `${b}/${view.kind}${view.team ? `?team=${enc(view.team)}` : ''}`;
     case 'brand':
       return `${b}/brand`;
+    case 'people':
+      return `${b}/people${view.at ? `?at=${enc(view.at)}` : ''}`;
     case 'organisation': {
       const tab = view.tab && view.tab !== DEFAULT_ORGANISATION_TAB ? `&tab=${view.tab}` : '';
       return `${b}/organisation?id=${enc(view.id)}${tab}`;
@@ -259,10 +262,13 @@ export function viewFromLocation(
     case 'home':
     case 'invites':
     case 'usage':
-    case 'people':
     case 'dashboard':
     case 'brand':
       return { kind: section };
+    case 'people': {
+      const at = params.get('at');
+      return at ? { kind: 'people', at } : { kind: 'people' };
+    }
     case 'shape-libraries':
     case 'walkthroughs':
       return spaced(section, params.get('team'));
@@ -348,7 +354,7 @@ export function sameView(a: ExplorerView, b: ExplorerView): boolean {
   return explorerPath(placeOf(a)) === explorerPath(placeOf(b));
 }
 
-/** A view without its lens, a team's without its tab and a picture's `at`: the place it shows. */
+/** A view without its lens, a team's without its tab, and any `at`: the place it shows. */
 function placeOf(view: ExplorerView): ExplorerView {
   const { at: _at, ...bare } = withLens(view, '') as ExplorerView & { at?: string };
   if ((bare.kind !== 'team' && bare.kind !== 'organisation') || !bare.tab) return bare;
