@@ -847,6 +847,10 @@ Each step is its own PR, and both products build and pass their tests after ever
      The editor's whole-tab save is tested through `tab-save-kit` and `tab-save-suite`. Bound: what the schema gate
      refuses, what a token is told to do instead, who holds a tab-scoped link, and whether the item places images,
      keeps a component library, merges pages or keeps a connected tab's file name.
+     The item's rules run through `automation-world` (one real room on node:sqlite, driven as the Worker drives it),
+     under `automation-runs-suite` and `automation-events-suite`; each product's `test-automation-world.ts` binds its
+     room to it. Bound: what else a session needs to join, the templates and version steps a rule has, how an agent
+     writes, and the moments only one product has. liveplanner's own world and engine tests stay its own.
 
 6. **Avatar mode out of livediagram's editor**, so a second product (livehuddle) can walk the same characters.
    `@liveworkspace/avatar` (`packages/avatar` then) held the parts of Avatar mode that read no element union: the sprite
