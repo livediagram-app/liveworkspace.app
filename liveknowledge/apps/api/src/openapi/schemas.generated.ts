@@ -15312,6 +15312,12 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "height": {
         "type": "number"
+      },
+      "made": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
       }
     },
     "required": [
