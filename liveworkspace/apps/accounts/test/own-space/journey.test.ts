@@ -553,11 +553,25 @@ describe('a space made for someone is as any other', () => {
     expect(rowOf(fresh)).toMatchObject({ team_id: own!.id, scope: `t:${own!.id}` });
     expect(await reads('bea', fresh)).toBe(404);
     expect((await asks('ada', 'PATCH', `/teams/${SPACE}`, { name: 'x' })).status).toBe(404);
+    // The new one is made for them too: in no organisation, and not to be deleted, whatever its id.
+    const works = await asks('ada', 'POST', '/teams', { name: 'Works', organisation: 'Works Ltd' });
+    const { organisationId } = works.body;
+    for (const body of [{ name: 'Another Ltd' }, { organisationId }])
+      await asks('ada', 'POST', `/teams/${own!.id}/organisation`, body);
+    expect(sql.prepare('SELECT organisationId FROM team WHERE id = ?').get(own!.id)).toEqual({
+      organisationId: null,
+    });
+    expect((await asks('ada', 'DELETE', `/teams/${own!.id}`)).body['error']).toBe(
+      'made_for_person',
+    );
     // Asked back in, it is a space they are in, and theirs is still theirs.
     await joins('ada', SPACE, 'bea');
     expect(await reads('ada', id)).toBe(200);
     expect((await ownOf('ada'))?.id).toBe(own!.id);
-    expect((await asks('ada', 'GET', '/teams')).body['teams']).toMatchObject([{ id: SPACE }]);
+    expect((await asks('ada', 'GET', '/teams')).body['teams']).toMatchObject([
+      { id: SPACE },
+      { name: 'Works' },
+    ]);
   });
 
   it('can’t be deleted, or left by the person whose it is; anyone else in it leaves', async () => {
