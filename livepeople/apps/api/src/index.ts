@@ -42,8 +42,10 @@ import type { Env } from './types';
 
 export const PersonRoom = serviceKeysObject(PersonRoomObject);
 
-/** The longest record is far under it; an import goes in by its own door. */
+/** The longest record is far under it. */
 const BODY_BYTES_MAX = 2_000_000;
+/** A new person may come with their whole file. */
+const FILE_BYTES_MAX = 10_000_000;
 const WRITES = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const shareCodeDoor = createShareCodeDoor(json);
 
@@ -103,7 +105,8 @@ async function answer(
   const revokesItself = request.method === 'DELETE' && resource === 'tokens';
   if (token?.readOnly && writes && !revokesItself) return forbidden('read_only_token');
   if (writes) {
-    const capped = await withCappedBody(request, BODY_BYTES_MAX);
+    const brings = resource === 'persons' && segments.length === 2;
+    const capped = await withCappedBody(request, brings ? FILE_BYTES_MAX : BODY_BYTES_MAX);
     if (!capped) return payloadTooLarge();
     request = capped;
   }

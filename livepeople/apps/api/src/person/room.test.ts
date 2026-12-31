@@ -1,3 +1,4 @@
+import { readFile } from '@livepeople/people';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { holdRoomState } from '@liveworkspace/automations/testing/room-world';
 import type { Env } from '../types';
@@ -119,14 +120,14 @@ describe('a file', () => {
     await room.purge(ID);
     expect(await room.exportFile(ID)).toBeNull();
   });
-  it('imports what it exported, and refuses anything else', async () => {
+  it('starts from what another exported, once', async () => {
     const { room, send } = world();
     await send('POST', 'records', { record: CATCHUP });
     const text = (await room.exportFile(ID))!;
     const copy = world().room;
-    expect(await copy.importFile(ID, { ...belongs, name: 'Copy' }, 'nonsense')).toBeNull();
-    expect(await copy.importFile(ID, { ...belongs, name: 'Copy' }, text)).toBe(true);
-    expect(await copy.importFile(ID, { ...belongs, name: 'Copy' }, text)).toBe(false);
+    const file = readFile(text)!;
+    expect(await copy.create(ID, { ...belongs, name: 'Copy' }, file)).toBe(true);
+    expect(await copy.create(ID, { ...belongs, name: 'Copy' }, file)).toBe(false);
     expect(await copy.exportFile(ID)).toContain('A long month');
   });
 });

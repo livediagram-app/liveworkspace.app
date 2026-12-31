@@ -510,9 +510,4 @@ export class PersonRoom extends DurableObject<Env> {
     this.dueAt = null;
     forgetRoomAutomations(this);
   }
-  /** A file's text as a new person here. `null` when it isn't one. */
-  async importFile(id: string, start: Start, text: string): Promise<boolean | null> {
-    const file = readFile(text);
-    return file && this.create(id, start, file);
-  }
 }

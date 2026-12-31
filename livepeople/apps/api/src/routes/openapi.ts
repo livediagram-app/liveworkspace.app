@@ -23,7 +23,7 @@ export const OPERATIONS: readonly Operation[] = [
     'post',
     '/persons',
     'Add a person',
-    object({ name: text, details: ref('Details'), folderId: text, teamId: text }, ['name']),
+    object({ name: text, details: ref('Details'), file: text, folderId: text, teamId: text }),
   ],
   ['get', '/persons/{id}', 'Read a person’s file'],
   [

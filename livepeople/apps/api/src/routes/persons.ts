@@ -1,6 +1,6 @@
 // `/api/persons` and `/api/actions` (livepeople/docs/specs/015-api/api.md). The index says who may open whom and is asked on
 // every request; the person's own object decides what that lets them do.
-import { actionsOf, isDay, readDetails, readName, type Level } from '@livepeople/people';
+import { actionsOf, isDay, readDetails, readFile, readName, type Level } from '@livepeople/people';
 import {
   AGENT_HEADER,
   CLIENT_HEADER,
@@ -108,7 +108,9 @@ async function nameFor(ctx: RouteContext, id: string): Promise<string> {
 async function createPerson(ctx: RouteContext, personId: string): Promise<Response> {
   const { env, request } = ctx;
   const body = await fieldsOf(request);
-  const name = readName(body.name);
+  const file = typeof body.file === 'string' ? readFile(body.file) : null;
+  if (body.file !== undefined && !file) return badRequest('file');
+  const name = readName(body.name) ?? (body.name === undefined ? (file?.name ?? null) : null);
   if (!name) return badRequest('name');
   const details = readDetails(body.details ?? {});
   if (!details.ok) return badRequest(details.why);
@@ -138,12 +140,11 @@ async function createPerson(ctx: RouteContext, personId: string): Promise<Respon
   // An id that is taken is refused, whoever has it.
   if (!made?.item) return json({ error: 'exists' }, { status: 409 });
   const { ownerId, teamId } = made.item;
-  const started = await roomOf(env, id).create(id, {
-    name: title,
-    owner: ownerId,
-    team: teamId,
-    details: given,
-  });
+  const started = await roomOf(env, id).create(
+    id,
+    { name: title, owner: ownerId, team: teamId, details: file ? {} : given },
+    file ?? undefined,
+  );
   if (!started) {
     await dropRefusedCreate(indexService, env, caller, id, 409);
     return json({ error: 'exists' }, { status: 409 });

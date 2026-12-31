@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { IndexError } from '@liveworkspace/index-client';
 import { holdRoomState } from '@liveworkspace/automations/testing/room-world';
+import { newDetails, writeFile } from '@livepeople/people';
 import { CATCHUP, OWNER, PAT, roomState } from './person/testing';
 import type { Env } from './types';
 
@@ -226,6 +227,43 @@ describe('adding a person', () => {
     ).toBe(400);
     expect((await send('pat', 'POST', 'persons', { id: 'p1', name: 'Mine' })).status).toBe(409);
     expect((await send(null, 'POST', 'persons', { name: 'A' })).status).toBe(401);
+  });
+});
+
+describe('adding a person from their file', () => {
+  const file = (over: object = {}) =>
+    writeFile({
+      name: 'Priya Shah',
+      details: { ...newDetails(), title: 'Designer' },
+      records: [{ id: 'r9', addedAt: 1, addedBy: { name: 'Olive', agent: null }, record: CATCHUP }],
+      reviews: [],
+      reminders: [],
+      files: [],
+      ...over,
+    } as unknown as Parameters<typeof writeFile>[0]);
+
+  it('brings back everything in it, under the name asked for or its own', async () => {
+    const made = await send('owner', 'POST', 'persons', { id: 'p9', file: file() });
+    expect(made.status).toBe(201);
+    expect(made.body).toMatchObject({
+      name: 'Priya Shah',
+      level: 'owner',
+      details: { title: 'Designer' },
+      records: [{ id: 'r9' }],
+    });
+    const named = await send('owner', 'POST', 'persons', { name: 'Priya S', file: file() });
+    expect(named.body).toMatchObject({ name: 'Priya S', details: { title: 'Designer' } });
+  });
+  it('refuses what is not a person’s file, and leaves nothing behind', async () => {
+    const before = world.items.size;
+    expect((await send('owner', 'POST', 'persons', { file: '{"type":"other"}' })).status).toBe(400);
+    expect((await send('owner', 'POST', 'persons', { file: 7 })).status).toBe(400);
+    expect(world.items.size).toBe(before);
+  });
+  it('takes a long one, which no other write may be', async () => {
+    const long = 'a'.repeat(2_100_000);
+    expect((await send('owner', 'POST', 'persons', { file: long })).status).toBe(400);
+    expect((await send('owner', 'PATCH', 'persons/p1', { name: long })).status).toBe(413);
   });
 });
 
