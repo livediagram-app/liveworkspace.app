@@ -198,7 +198,7 @@ the tab hidden; so a page opened on Files asks once for the Dashboard's answer, 
   `unavailable` for `archived` and `trashed` alike: `useOpenFilePutAway({ app, embed, trashed })`
   (`@liveworkspace/workbench/hooks/persistence/useOpenFilePutAway`) holds it, each editor stops its room
   (`enabled`), ends a workbench session as `trashed`, and its page draws NotFound's `dead-link` card, `embed`, before any
-  other status. A refused join asks the load again (`joinRefusedBecauseTrashed`), and in an embed a load that finds
+  other status. A refused join asks the load again (`joinRefusedBecauseTrashed`), and in an embed a link that opens
   nothing, or `409 archived`, counts as put away. The MCP viewer stops with "This <noun> was archived."; each CLI's
   room stream asks for a ticket again at once, saying nothing, and ends on the api's `409 archived` refusal (a ticket
   means the item is back, and the stream goes on).
