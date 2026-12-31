@@ -130,7 +130,7 @@ export function useSessionCanvasProps({
     // popover does: it is all keyed by element id already.
     commentSelfId: selfParticipant.id,
     // Commenting is a Participant's too (docs/specs/013-workspace/share-roles.md); a Viewer only reads.
-    commentPanelActions: !can.takePart
+    commentPanelActions: !can.comment
       ? undefined
       : {
           // A Participant has no autosave: its panel changes go through the comment endpoints, as the

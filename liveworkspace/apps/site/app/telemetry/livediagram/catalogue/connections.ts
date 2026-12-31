@@ -191,3 +191,36 @@ export const AGENT_CHANGESETS: MetricStack = {
     AGENT_PRESENT,
   ],
 };
+
+// Diagrams kept in GitHub (docs/specs/027-repositories/github-diagrams.md "Limits").
+const github = (action: string, type: string | null, title: string, blurb: string): Metric => ({
+  category: 'Github',
+  action,
+  type,
+  title,
+  blurb,
+  ...(action === 'Disconnected' || action === 'GaveUp' ? { rising: 'neutral' as const } : {}),
+});
+
+export const GITHUB_PULLS_OPENED = github(
+  'Locked',
+  'Opened',
+  'Pull Requests Opened',
+  'Locking a diagram kept in GitHub with changes.',
+);
+
+export const GITHUB_DIAGRAMS: MetricStack = {
+  stack: true,
+  title: 'Diagrams in GitHub',
+  blurb: 'Diagrams a repository keeps: connected, unlocked, and locked again.',
+  headline: GITHUB_PULLS_OPENED,
+  members: [
+    GITHUB_PULLS_OPENED,
+    github('Locked', 'Updated', 'Pull Requests Updated', 'Locking again while one waits.'),
+    github('Locked', 'NoChange', 'Locked Unchanged', 'Locking with nothing changed.'),
+    github('Unlocked', null, 'Unlocked', 'Unlocking a diagram to edit it.'),
+    github('GaveUp', null, 'Given Up', 'Going back to the version on main.'),
+    github('Connected', null, 'GitHub Connected', 'Coming back from GitHub connected.'),
+    github('Disconnected', null, 'GitHub Disconnected', 'Disconnecting GitHub.'),
+  ],
+};

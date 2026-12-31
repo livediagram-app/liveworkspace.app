@@ -279,7 +279,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
             closeNameCard();
             onCancelIdentity();
           }}
-          looksOnly={readOnly && !props.takePart}
+          looksOnly={readOnly && !props.mayComment}
         />
       ) : null}
       {/* A signed-in visitor's name is their account's: nothing to choose, so no tray. */}

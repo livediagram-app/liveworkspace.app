@@ -9,6 +9,22 @@ import { DurableObject } from 'cloudflare:workers';
 import type { ShapeLibrary } from '@livediagram/api-schema';
 import type { ItemSql as DocumentSql } from '@liveworkspace/index-app';
 import type { Env } from '../types';
+import { githubKeepConfig } from '../github/github-config';
+import type { PersonTokens } from '../github/github-oauth';
+import {
+  addInstallation,
+  addState,
+  dropIdentity,
+  forgetIdentity,
+  installationsOf,
+  readLogin,
+  removeInstallation,
+  saveIdentity,
+  spendState,
+  tokenFor,
+  type GithubState,
+  type GithubTokenAnswer,
+} from './github-identity';
 import { hasPersonSchema, migratePersonSchema } from './person-schema';
 import {
   createLibraryChecked,
@@ -109,6 +125,68 @@ export class PersonStore extends DurableObject<Env> {
     if (count >= cap) return false;
     await this.ctx.storage.put(AI_BUDGET_KEY, { day, count: count + 1 });
     return true;
+  }
+
+  // ---------- Diagrams kept in GitHub (github-identity.ts; docs/specs/027-repositories/github-diagrams.md) ----------
+
+  // One at a time: a refresh token works once, so two renewals at once would sign the person out.
+  private githubTurn: Promise<unknown> = Promise.resolve();
+
+  private inTurn<T>(work: () => Promise<T>): Promise<T> {
+    const run = this.githubTurn.then(work);
+    this.githubTurn = run.catch(() => undefined);
+    return run;
+  }
+
+  async githubAccount(): Promise<{ login: string | null; installations: number[] }> {
+    const sql = this.readable();
+    return sql
+      ? { login: readLogin(sql), installations: installationsOf(sql) }
+      : { login: null, installations: [] };
+  }
+
+  async addGithubState(hash: string, state: GithubState): Promise<void> {
+    const sql = this.writable();
+    this.ctx.storage.transactionSync(() => addState(sql, hash, state, Date.now()));
+  }
+
+  async spendGithubState(hash: string): Promise<GithubState | null> {
+    const sql = this.readable();
+    return sql ? spendState(sql, hash, Date.now()) : null;
+  }
+
+  async saveGithubIdentity(personId: string, login: string, tokens: PersonTokens): Promise<void> {
+    const config = githubKeepConfig(this.env);
+    if (!config) return;
+    await this.inTurn(() => saveIdentity(this.writable(), config, personId, login, tokens));
+  }
+
+  // The person's token, for the one call that needs it.
+  async githubToken(personId: string): Promise<GithubTokenAnswer> {
+    const config = githubKeepConfig(this.env);
+    const sql = this.readable();
+    if (!config || !sql) return { status: 'none' };
+    return this.inTurn(() => tokenFor(sql, config, personId, Date.now()));
+  }
+
+  // GitHub refused the token: the person signs in again.
+  async dropGithubIdentity(): Promise<void> {
+    const sql = this.readable();
+    if (sql) dropIdentity(sql);
+  }
+
+  async addGithubInstallation(id: number): Promise<void> {
+    addInstallation(this.writable(), id, Date.now());
+  }
+
+  // Disconnected; with nothing left connected the sign-in goes too, here and at GitHub.
+  async removeGithubInstallation(personId: string, id: number): Promise<void> {
+    const sql = this.readable();
+    if (!sql) return;
+    removeInstallation(sql, id);
+    const config = githubKeepConfig(this.env);
+    if (config && installationsOf(sql).length === 0)
+      await this.inTurn(() => forgetIdentity(sql, config, personId));
   }
 
   // The person is gone (their account closed, or the guest they were signed in to an account): everything here

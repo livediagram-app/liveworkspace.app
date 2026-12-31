@@ -14,5 +14,8 @@ export const PHONE_TOOLBAR_ITEMS = 'phone:[&_.px-2]:px-1 [&_.h-9]:relative [&_.h
 // are taken off: 103px in all, between 36px and the usual 44px. So the row fills the screen instead of leaving
 // room on the left, and stays one row down to 360px; the buttons stay 44px tall to tap. A cluster with fewer
 // buttons is narrower than the screen anyway, so its buttons reach the 44px cap.
+//
+// The badge of a diagram kept in GitHub (docs/specs/027-repositories/github-diagrams.md "In the editor") is an eighth
+// button and a fourth gap: 109px taken off, and down to 31px, so that row too stays one down to 360px.
 export const PHONE_CLUSTER_BUTTON_WIDTH =
-  'phone:[&_.w-11]:w-[clamp(36px,calc((100vw_-_103px)/7),44px)]';
+  'phone:[&_.w-11]:w-[clamp(36px,calc((100vw_-_103px)/7),44px)] phone:has-[[data-github-badge]]:[&_.w-11]:w-[clamp(31px,calc((100vw_-_109px)/8),44px)]';

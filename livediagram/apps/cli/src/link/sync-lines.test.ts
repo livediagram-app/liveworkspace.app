@@ -141,15 +141,15 @@ describe('actionLine', () => {
 
 describe('totalsLine', () => {
   it('leaves zero counts out, and says when there was nothing to do', () => {
-    expect(totalsLine({ inStep: 3, written: 1, removed: 0, refused: 2, unreadable: 1 })).toBe(
-      '3 in step · 1 written · 2 refused · 1 unreadable',
-    );
-    expect(totalsLine({ inStep: 0, written: 0, removed: 4, refused: 0, unreadable: 0 })).toBe(
-      '4 removed',
-    );
-    expect(totalsLine({ inStep: 0, written: 0, removed: 0, refused: 0, unreadable: 0 })).toBe(
-      'nothing to do',
-    );
+    expect(
+      totalsLine({ inStep: 3, kept: 0, written: 1, removed: 0, refused: 2, unreadable: 1 }),
+    ).toBe('3 in step · 1 written · 2 refused · 1 unreadable');
+    expect(
+      totalsLine({ inStep: 0, kept: 0, written: 0, removed: 4, refused: 0, unreadable: 0 }),
+    ).toBe('4 removed');
+    expect(
+      totalsLine({ inStep: 0, kept: 0, written: 0, removed: 0, refused: 0, unreadable: 0 }),
+    ).toBe('nothing to do');
   });
 });
 

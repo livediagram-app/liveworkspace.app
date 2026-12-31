@@ -130,6 +130,8 @@ export function useSlideDeck({
   const saveTimer = useRef<number | null>(null);
   // The deck the timer will save, until it does (or the page going takes it first).
   const pendingRef = useRef<Deck | null>(null);
+  // Set once unsaved slides were let go: the next stored deck replaces this one rather than adding to it.
+  const droppedRef = useRef(false);
   // When this editor's last deck save went out (Date.now()), for DECK_ECHO_WINDOW_MS.
   const lastSaveAt = useRef(Number.NEGATIVE_INFINITY);
   const saveRef = useLatest(saveDeck);
@@ -217,12 +219,32 @@ export function useSlideDeck({
    */
   const receiveStoredDeck = useCallback(
     (presentation: string | null) => {
+      if (droppedRef.current) {
+        droppedRef.current = false;
+        setDeck(firstDeck(parseStoredPresentation(presentation)));
+        return;
+      }
       if (saveMayCross()) return;
       const stored = firstDeck(parseStoredPresentation(presentation)).slides;
       setDeck((prev) => mergeSlides(prev, stored));
     },
     [saveMayCross],
   );
+
+  /** The deck waiting to be saved, as it would be stored; null for none. */
+  const waitingDeck = useCallback((): { presentation: string | null } | null => {
+    const pending = pendingRef.current;
+    if (!pending) return null;
+    const stored = storePresentation(pending);
+    return { presentation: stored ? JSON.stringify(stored) : null };
+  }, []);
+  /** Lets go of it, and of what is on screen for the stored deck the next resync reads. */
+  const dropWaitingDeck = useCallback(() => {
+    if (saveTimer.current !== null) window.clearTimeout(saveTimer.current);
+    saveTimer.current = null;
+    pendingRef.current = null;
+    droppedRef.current = true;
+  }, []);
 
   // The page going, or the editor left for another page of the app: the waiting deck goes at once, kept alive past
   // the page (apiSaveDocumentMeta's `unload`).
@@ -581,6 +603,8 @@ export function useSlideDeck({
     hydrateDeck,
     receiveSlides,
     receiveStoredDeck,
+    waitingDeck,
+    dropWaitingDeck,
     openSlideId,
     openSlide,
     setOpenSlideId,

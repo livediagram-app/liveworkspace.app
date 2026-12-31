@@ -30,7 +30,7 @@ function show(el: Element, takePart: boolean) {
   const props = {
     elements: [el],
     readOnly: true,
-    takePart,
+    mayComment: takePart,
     canvasTool: 'select',
     onOpenComments: vi.fn(),
     onBeginEdit: vi.fn(),

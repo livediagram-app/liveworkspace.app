@@ -105,7 +105,7 @@ export function useEditorComments({
     activeTab,
     selfKey: voteSelfId,
     selfName: selfParticipant.name,
-    canReact: participant.can.takePart && realtime.sessionCommunity === null,
+    canReact: participant.can.comment && realtime.sessionCommunity === null,
   });
 
   // Comment-bearing element rows for the floating Comments panel.

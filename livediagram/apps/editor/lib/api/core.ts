@@ -51,7 +51,8 @@ export {
   stripUiTabFields,
   wsUrl,
 } from '@liveworkspace/workbench/lib/api/core';
-import { createSnapshotFence } from '@liveworkspace/snapshots/client';
+import { createSnapshotFence, itemIdOf } from '@liveworkspace/snapshots/client';
+import { noteGithubRefusal } from '../github-keep-store';
 
 // Hard cap on how long the Explorer's document-list spinner spins before
 // we give up and show whatever we have. Both mount paths that load the
@@ -80,6 +81,11 @@ const core = createApiCore({
   noteResponse: (res) => {
     noteServerFormat(res.headers?.get(DOCUMENT_FORMAT_HEADER));
     noteServerBuild(res.headers?.get(BUILD_ID_HEADER));
+    // Refused as kept in GitHub: this page has it open to edits, so it reads where the diagram stands again.
+    if (res.status === 423) {
+      const id = itemIdOf('documents', res.url);
+      if (id) noteGithubRefusal(id);
+    }
   },
   // A workbench session's request outside its allow-list is refused unsent; every response passes it.
   confinement: {
@@ -100,11 +106,16 @@ const core = createApiCore({
 export function apiFetch(
   input: string,
   init?: RequestInit,
-  opts: { documentGrant?: boolean; uploadProgress?: (sent: number, total: number) => void } = {},
+  opts: {
+    documentGrant?: boolean;
+    uploadProgress?: (sent: number, total: number) => void;
+    fenced?: boolean;
+  } = {},
 ): Promise<Response> {
   return core.apiFetch(input, init, {
     grant: opts.documentGrant,
     uploadProgress: opts.uploadProgress,
+    fenced: opts.fenced,
   });
 }
 

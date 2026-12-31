@@ -376,3 +376,142 @@ describe('sync --watch, stopping', () => {
     expect(io.sockets.every((s) => s.closedWith !== undefined)).toBe(true);
   });
 });
+
+// A diagram kept in GitHub (docs/specs/027-repositories/github-diagrams.md "The CLI"): the watch says why it sends
+// nothing, once, and again when its file is saved.
+describe('sync --watch, a diagram kept in GitHub', () => {
+  const MENU = '/work/diagrams/menu.livediagram.json';
+
+  // A repository already in step, then the menu kept in GitHub and, unless not, `in_charge` in its link file.
+  async function kept(docs: HostDoc[], inCharge = true) {
+    const { host, io } = setup([hostDoc('d-menu', 'Menu', { folderId: 'games' }), ...docs]);
+    await run(['sync'], io);
+    if (inCharge) {
+      const toml = io.fileMap.get('/work/livediagram.toml')!;
+      io.fileMap.set('/work/livediagram.toml', { ...toml, data: `${toml.data}in_charge = true\n` });
+    }
+    host.doc('d-menu').github = { state: 'locked' };
+    const sent: string[] = [];
+    const reads: string[] = [];
+    const fetch = io.fetch;
+    io.fetch = async (request) => {
+      const { pathname } = new URL(request.url);
+      if (request.method === 'GET') reads.push(pathname);
+      else if (!pathname.endsWith('/room-ticket')) sent.push(`${request.method} ${pathname}`);
+      return fetch(request);
+    };
+    const before = lines(io).length;
+    const said = () => lines(io).slice(before);
+    const done = run(['sync', '--watch'], io);
+    await until(() => io.sockets.length === 1 + docs.length);
+    const stop = async () => {
+      io.interrupt();
+      expect(await done).toBe(0);
+    };
+    // A room change, and the pass it starts run to its end.
+    const change = async (id: string) => {
+      const count = () => reads.filter((p) => p.endsWith(`/documents/${id}`)).length;
+      const was = count();
+      socketOf(io, id).send(changed(`${id}-t1`));
+      await io.advance(WAIT_SETTLE_MS);
+      await until(() => count() > was);
+      await flush();
+    };
+    const save = async (data: string) => {
+      io.fileMap.set(MENU, { data, mode: 0o644 });
+      io.touch(MENU);
+      await flush();
+      await io.advance(SYNC_LOCAL_SETTLE_MS);
+      await flush();
+    };
+    const menu = () => io.fileMap.get(MENU)!.data;
+    return { host, io, said, stop, change, save, menu, sent };
+  }
+
+  it('says so in its first pass, and sends and writes nothing on a room change', async () => {
+    const watch = await kept([]);
+    expect(watch.said()).toEqual(['08:00:00 1 kept in GitHub']);
+    socketOf(watch.io, 'd-menu').open();
+    const before = watch.menu();
+    watch.host.edit('d-menu', 0, [box('b1', 'In review')]);
+    await watch.change('d-menu');
+    expect(watch.said()).toHaveLength(1);
+    expect(watch.menu()).toBe(before);
+    expect(watch.sent).toEqual([]);
+    await watch.stop();
+  });
+
+  it('says why each time its file is saved, sending nothing and leaving the file alone', async () => {
+    const watch = await kept([]);
+    const byHand = watch.menu().replace('"label":"Menu box"', '"label":"Edited in git"');
+    await watch.save(byHand);
+    await until(() => watch.said().length === 2);
+    expect(watch.said()[1]).toMatch(/^\d\d:\d\d:\d\d (.* · )?1 kept in GitHub$/);
+    await watch.save(byHand.replace('Edited in git', 'Edited again'));
+    await until(() => watch.said().length === 3);
+    expect(watch.said()[2]).toMatch(/1 kept in GitHub$/);
+    // Left with conflict markers, it is still the kept diagram's file.
+    const conflicted = '<<<<<<< ours\n{}\n=======\n{}\n>>>>>>> theirs\n';
+    await watch.save(conflicted);
+    await until(() => watch.said().length === 4);
+    await watch.save(`${conflicted}\n`);
+    await until(() => watch.said().length === 5);
+    expect(watch.said()[3]).toContain('holds git conflict markers');
+    expect(watch.said()[4]).toMatch(/^\d\d:\d\d:\d\d 1 kept in GitHub$/);
+    expect(watch.menu()).toBe(`${conflicted}\n`);
+    expect(watch.sent).toEqual([]);
+    await watch.stop();
+  });
+
+  it('adds it to what else a pass did, and says it again once the diagram was not kept', async () => {
+    const watch = await kept([hostDoc('d-home', 'Home', { folderId: 'games' })]);
+    expect(watch.said()).toEqual(['08:00:00 1 kept in GitHub']);
+    socketOf(watch.io, 'd-menu').open();
+    socketOf(watch.io, 'd-home').open();
+    watch.host.edit('d-home', 0, [box('b1', 'Play')]);
+    await watch.change('d-home');
+    await until(() => watch.said().length === 2);
+    expect(watch.said()[1]).toContain('rev 1→2');
+    expect(watch.said()[1]).not.toContain('kept');
+    watch.host.doc('d-menu').github = undefined;
+    watch.host.edit('d-menu', 0, [box('b1', 'Merged')]);
+    await watch.change('d-menu');
+    await until(() => watch.said().length === 3);
+    expect(watch.said()[2]).toContain('diagrams/menu.livediagram.json');
+    watch.host.doc('d-menu').github = { state: 'locked' };
+    await watch.change('d-menu');
+    await until(() => watch.said().length === 4);
+    expect(watch.said()[3]).toMatch(/^\d\d:\d\d:\d\d 1 kept in GitHub$/);
+    await watch.stop();
+  });
+
+  it('keeps the other parts of a pass that did something', async () => {
+    const { host, io } = setup([
+      hostDoc('d-menu', 'Menu', { folderId: 'games' }),
+      hostDoc('d-home', 'Home', { folderId: 'games' }),
+    ]);
+    await run(['sync'], io);
+    const toml = io.fileMap.get('/work/livediagram.toml')!;
+    io.fileMap.set('/work/livediagram.toml', { ...toml, data: `${toml.data}in_charge = true\n` });
+    host.doc('d-menu').github = { state: 'locked' };
+    host.edit('d-home', 0, [box('b1', 'Play')]);
+    const before = lines(io).length;
+    const done = run(['sync', '--watch'], io);
+    await until(() => io.sockets.length === 2);
+    expect(lines(io).slice(before)).toEqual([
+      '08:00:00 ~ diagrams/home.livediagram.json  "Home" · Main · rev 1→2 · ~ diagrams/INDEX.md · 1 kept in GitHub',
+    ]);
+    io.interrupt();
+    expect(await done).toBe(0);
+  });
+
+  it('without in_charge says nothing of it', async () => {
+    const watch = await kept([], false);
+    expect(watch.said()).toEqual(['08:00:00 in step']);
+    socketOf(watch.io, 'd-menu').open();
+    await watch.change('d-menu');
+    await until(() => watch.said().length === 2);
+    expect(watch.said()[1]).toMatch(/^\d\d:\d\d:\d\d in step$/);
+    await watch.stop();
+  });
+});

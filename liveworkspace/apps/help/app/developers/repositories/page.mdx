@@ -72,6 +72,27 @@ Snapshots are for reading. If a snapshot was changed by hand, the sync leaves it
 
 A teammate syncing with their own sign-in only reaches what they can open. A canvas they cannot open stays exactly as committed.
 
+## Put the Repository in Charge
+
+By default you change a canvas in livediagram and the repository follows. To have changes reviewed first, turn it around:
+
+```toml
+[mirror]
+level = "files"
+in_charge = true   # these diagrams lock in livediagram and change by pull request
+```
+
+It takes effect once this is on your default branch and livediagram's GitHub App is connected to the repository. Someone who can push then unlocks a canvas, edits it and locks it again, which opens a pull request. [Diagrams Kept in GitHub](/help/account-and-data/diagrams-in-github/) covers connecting and what each state means.
+
+For those canvases, the CLI works like this:
+
+- **`livediagram sync` leaves their snapshots alone**, whatever changed on either side, and counts them as `kept in GitHub`. If you edit a snapshot by hand, it updates the outline and `INDEX.md` to match. Commit all of them together.
+- **`livediagram push` and every editing command are refused**, unless you are the person who has the canvas unlocked. A token can never unlock or lock one.
+- **A canvas in the Trash keeps its files.** Take it out of `livediagram.toml` to have a sync remove them.
+- **New images aren't saved by a sync.** With `images = true`, an image added to a kept canvas is drawn as a placeholder in the pull request's pictures.
+
+Everyone who syncs the repository needs an up-to-date CLI (`npm install -g liveworkspace@latest`), because an older one doesn't know the `in_charge` setting. Without the setting, nothing changes.
+
 ## Several Repositories
 
 A command acts on the nearest `livediagram.toml` at or above the directory you run it in. In a monorepo with a link per package, add `--all` to `sync`, `link status` or `link ls` to act on every link below the current directory.

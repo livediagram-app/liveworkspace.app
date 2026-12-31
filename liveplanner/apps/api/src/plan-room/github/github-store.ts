@@ -3,12 +3,12 @@
 // writes; who may make them is the routes' and the room's.
 import type { ItemPerson } from '@liveplanner/items';
 import type { GithubConnectionView } from '@liveplanner/api-schema';
-import type { GithubRepository } from '../../github/github-api';
 import {
   CONNECT_STATE_TTL_MS,
-  CONNECT_STATES_MAX,
   DELIVERY_KEEP_MS,
-} from '../../github/github-config';
+  type GithubRepository,
+} from '@liveworkspace/github-app';
+import { CONNECT_STATES_MAX } from '../../github/github-config';
 import { NO_LINKS, type LinkSet } from '../../github/github-links';
 
 export type StoredRepository = GithubRepository & { chosen: boolean };

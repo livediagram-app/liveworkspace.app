@@ -3,14 +3,21 @@
 // subdirectory that holds its own livediagram.toml (that link's files are its own, RL4), each classified in order.
 // Paths are relative to the mirror directory.
 
+import {
+  LINK_FILE_NAME,
+  type LinkFile,
+  type MirrorFile,
+  PULL_FILE_SUFFIX,
+  hasConflictMarkers,
+  parsePullFile,
+  sameHost,
+  sha256,
+  tabHashes,
+} from '@livediagram/repository-link';
 import { posix } from 'node:path';
 import { parseDocumentEnvelope } from '@livediagram/document';
 import type { CliIo } from '../io';
-import { parsePullFile, PULL_FILE_SUFFIX, sha256, tabHashes } from '../sync/pull-file';
-import { LINK_FILE_NAME } from './constants';
 import { byName, isWalked } from './find-links';
-import { sameHost, type LinkFile } from './link-file';
-import { hasConflictMarkers, type MirrorFile } from './mirror-file';
 
 export type TabHashes = Record<string, { hash: string; settingsHash: string }>;
 

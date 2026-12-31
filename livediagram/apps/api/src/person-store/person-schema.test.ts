@@ -14,6 +14,15 @@ const tables = (db: DatabaseSync) =>
     }[]
   ).map((r) => r.name);
 
+// The third step's are a person's GitHub sign-in and connections (docs/specs/027-repositories/github-diagrams.md).
+const LATEST = [
+  '_person_schema',
+  'github_identity',
+  'github_installations',
+  'github_states',
+  'shape_libraries',
+];
+
 const version = (db: DatabaseSync) =>
   (db.prepare('SELECT version FROM _person_schema').get() as { version: number }).version;
 
@@ -21,8 +30,8 @@ describe('migratePersonSchema', () => {
   it('leaves a new store with its shape libraries and no Drive tables', () => {
     const db = new DatabaseSync(':memory:');
     migratePersonSchema(nodeItemSql(db));
-    expect(tables(db)).toEqual(['_person_schema', 'shape_libraries']);
-    expect(version(db)).toBe(2);
+    expect(tables(db)).toEqual(LATEST);
+    expect(version(db)).toBe(3);
   });
 
   it('drops a version 1 store’s Drive tables, sealed tokens and all, and keeps its libraries', () => {
@@ -41,8 +50,8 @@ describe('migratePersonSchema', () => {
 
     migratePersonSchema(sql);
 
-    expect(tables(db)).toEqual(['_person_schema', 'shape_libraries']);
-    expect(version(db)).toBe(2);
+    expect(tables(db)).toEqual(LATEST);
+    expect(version(db)).toBe(3);
     expect(db.prepare('SELECT id FROM shape_libraries').all()).toEqual([{ id: 'l1' }]);
   });
 

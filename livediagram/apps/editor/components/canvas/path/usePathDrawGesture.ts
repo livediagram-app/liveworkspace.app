@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type RefObject } from 'react';
+import { registerSettle } from '@liveworkspace/workbench/lib/settle';
 import { isCommittablePath, type Element, type PathAnchor } from '@livediagram/document';
 import { pointerToCanvas } from '@/lib/canvas';
 import { announce } from '@liveworkspace/workbench/lib/announcer';
@@ -211,6 +212,11 @@ export function usePathDrawGesture({
     };
   };
   useEffect(() => () => endListenersRef.current?.(), []);
+  // Settled with the rest of what is in hand when the diagram locks.
+  const settle = useEffectEvent(() => {
+    if (draftRef.current) finish();
+  });
+  useEffect(() => registerSettle(() => settle()), []);
 
   // The ends a press can pick up again: only while nothing is being drawn.
   const ends = useMemo(

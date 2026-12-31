@@ -118,3 +118,47 @@ describe('ItemDb batchEach', () => {
     expect(ids()).toEqual(['z']);
   });
 });
+
+// An item some callers may not write (livediagram's diagrams kept in GitHub): the check sees every statement.
+describe('ItemDb guard', () => {
+  function guarded() {
+    const sql = nodeSql();
+    sql.exec('CREATE TABLE t (id TEXT PRIMARY KEY, v INTEGER)');
+    const seen: string[] = [];
+    const db = new ItemDb(sql as unknown as ItemSql, {
+      transaction: nodeTransaction(sql.db),
+      ensureSchema: () => {},
+      onWrite: () => {},
+      guard: (query) => {
+        seen.push(query);
+        if (query.startsWith('DELETE')) throw new Error('refused');
+      },
+    });
+    return { db, seen, count: () => sql.exec('SELECT * FROM t').toArray().length };
+  }
+
+  it('is asked before each statement, alone, in a batch and in a transaction', async () => {
+    const { db, seen, count } = guarded();
+    await db.prepare("INSERT INTO t VALUES ('a', 1)").run();
+    await db.batch([db.prepare("INSERT INTO t VALUES ('b', 1)"), db.prepare('SELECT * FROM t')]);
+    db.transact((sql) => sql.exec("INSERT INTO t VALUES ('c', 1)"));
+    expect(seen).toHaveLength(4);
+    expect(count()).toBe(3);
+  });
+
+  it('refuses one, and rolls back what it came with', async () => {
+    const { db, count } = guarded();
+    await db.prepare("INSERT INTO t VALUES ('a', 1)").run();
+    await expect(async () => db.prepare('DELETE FROM t').run()).rejects.toThrow('refused');
+    await expect(async () =>
+      db.batch([db.prepare("INSERT INTO t VALUES ('b', 1)"), db.prepare('DELETE FROM t')]),
+    ).rejects.toThrow('refused');
+    expect(() =>
+      db.transact((sql) => {
+        sql.exec("INSERT INTO t VALUES ('b', 1)");
+        sql.exec('DELETE FROM t');
+      }),
+    ).toThrow('refused');
+    expect(count()).toBe(1);
+  });
+});

@@ -3,7 +3,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import { nodeItemSql } from '@liveworkspace/index-app/testing';
-import { DOCUMENT_SCHEMA_VERSION, migrateDocumentSchema } from './document-schema';
+import { migrateDocumentSchema } from './document-schema';
 
 const columns = (raw: DatabaseSync) =>
   raw
@@ -18,10 +18,10 @@ describe('the agent name schema step (V21)', () => {
     migrateDocumentSchema(exec);
     expect(columns(raw)).toContain('agent_name');
     raw.exec('ALTER TABLE agent_changesets DROP COLUMN agent_name');
-    raw.exec(`UPDATE _document_schema SET version = ${DOCUMENT_SCHEMA_VERSION - 1}`);
+    raw.exec(`UPDATE _document_schema SET version = 20`);
     migrateDocumentSchema(exec);
     expect(columns(raw)).toContain('agent_name');
-    raw.exec(`UPDATE _document_schema SET version = ${DOCUMENT_SCHEMA_VERSION - 1}`);
+    raw.exec(`UPDATE _document_schema SET version = 20`);
     expect(() => migrateDocumentSchema(exec)).not.toThrow();
     expect(columns(raw).filter((c) => c === 'agent_name')).toHaveLength(1);
   });

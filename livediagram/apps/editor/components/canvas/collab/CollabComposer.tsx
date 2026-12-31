@@ -5,6 +5,7 @@
 // same way; each passes its own chip (the Q&A board's Anonymous switch, the
 // Idea box's fixed Anonymous badge).
 
+import { useSettle } from '@liveworkspace/workbench/hooks/ui/useSettle';
 import { useRefusedComment, useUnsentComment } from '@liveworkspace/workbench/lib/refused-comments';
 import { isComposingKey } from '@liveworkspace/ui';
 import { useRef, useState, type ReactNode } from 'react';
@@ -69,6 +70,9 @@ export function CollabComposer({
     write(now.trim() ? `${refused.text} ${now}` : refused.text);
     mention.restore(refused.mentions);
   });
+
+  // A comment is still taken by a diagram that locks; a card's own post isn't.
+  useSettle(() => (fieldKey === undefined ? draft : undefined));
 
   const submit = () => {
     if (!text || full) return;

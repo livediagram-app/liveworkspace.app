@@ -121,7 +121,7 @@ Answered in `index.ts` before identity, as `/api/hooks` is: `segments[1] === 'gi
   with `Retry-After: 60`, before anything else. A missing or malformed `X-Hub-Signature-256` (`signatureHex` null),
   401 `github_signature_invalid` before a byte is read. A declared `Content-Length` over `WEBHOOK_BODY_MAX`, 413
   `github_too_large`, before a byte is read; the body read through `readCappedBody` at the same cap, 413. The
-  signature (`webhook-signature.ts` `webhookSignatureOk`): `X-Hub-Signature-256` must be `sha256=` and 64 hex
+  signature (`@liveworkspace/github-app` `webhookSignatureOk`): `X-Hub-Signature-256` must be `sha256=` and 64 hex
   digits; the HMAC-SHA256 of the raw bytes under the secret (`crypto.subtle`), as lower-case hex, is compared with
   `timingSafeEqual`; anything else is 401 `github_signature_invalid`, with nothing parsed. Then `X-GitHub-Delivery`
   (1 to 100 of letters, digits and `-`) else 400 `github_delivery_invalid`; the body decoded as strict UTF-8 and
@@ -139,7 +139,7 @@ Answered in `index.ts` before identity, as `/api/hooks` is: `segments[1] === 'gi
   - Logs `[github] delivery` with the event, action, plans and outcome counts; never the body or a signature. A room
     that threw is logged too, `[github] delivery.threw` (`console.error`) with the event, action and the error's name
     and message (cut to 500 characters), so a failure says why.
-  - Refused signatures (`github/refused-signatures.ts`): the caller's network is `clientNetwork(clientIp(request))`
+  - Refused signatures (`@liveworkspace/github-app` `refused-signatures.ts`): the caller's network is `clientNetwork(clientIp(request))`
     (IPv4 /24, IPv6 /56), or none for GitHub's own webhook ranges (`GITHUB_HOOK_RANGES`, from GitHub's `/meta`
     `hooks`: 9.234.98.160/28, 9.234.98.176/28, 9.234.106.48/28, 192.30.252.0/22, 185.199.108.0/22,
     140.82.112.0/20, 143.55.64.0/20, 2a0a:a440::/29, 2606:50c0::/32, as of 2026-11-14; Part 6 keeps them current),
@@ -158,14 +158,17 @@ Answered in `index.ts` before identity, as `/api/hooks` is: `segments[1] === 'gi
   `{appBaseUrl}/project/{plan id}#github=connected` or `#github=failed`, with `Cache-Control: no-store` and
   `Referrer-Policy: no-referrer` (the code is in the address).
 
-### Talking to GitHub (`github/app-auth.ts`, `github/github-api.ts`)
+### Talking to GitHub (`@liveworkspace/github-app`: `app-auth.ts`, `installations.ts`)
+
+The parts any product's App needs are shared with livediagram's (`packages/github-app`); this App still asks for and
+uses nothing but reads.
 
 - `app-auth.ts`: `pkcs8Of(pem)` reads `GITHUB_APP_PRIVATE_KEY` as GitHub gives it (PKCS#1, `BEGIN RSA PRIVATE KEY`)
   or as PKCS#8, with `\n` escapes read as line breaks, wrapping PKCS#1 in the PKCS#8 envelope for
   `crypto.subtle.importKey`. `appJwt(config, now)`: an RS256 JWT, `iat` 60 s back, `exp` 9 minutes on, `iss` the
   App id. `installationToken(config, installationId, now)`: `POST /app/installations/{id}/access_tokens` asking
   for `metadata: read` alone; the token is returned to the one caller and never stored.
-- `github-api.ts`, every call with `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`,
+- `installations.ts`, every call with `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`,
   `User-Agent: liveplanner`, and `AbortSignal.timeout(GITHUB_FETCH_TIMEOUT_MS)`; a network failure, a timeout or a
   shape it does not expect is `null`, never a throw:
   - `exchangeCode(config, code)`: `POST {GITHUB_WEB}/login/oauth/access_token`, the person's token or null.
@@ -267,7 +270,7 @@ Path=/api/github/callback; Max-Age=600`; `Secure` only when the app's address is
 | A delivery reaches only plans whose connection names it; a replay is ignored; removals    | `apps/api/src/github/github-webhook.test.ts`  |
 | The connect round trip: state once, installation checked, token revoked, nothing stored   | `apps/api/src/github/github-connect.test.ts`  |
 | Only a signed-in whole-plan Editor connects, chooses or disconnects                       | `apps/api/src/routes/github-routes.test.ts`   |
-| The App's JWT signs with a PKCS#1 or PKCS#8 key; installation tokens are not kept         | `apps/api/src/github/app-auth.test.ts`        |
+| The App's JWT signs with a PKCS#1 or PKCS#8 key; installation tokens are not kept         | `packages/github-app/src/app-auth.test.ts`    |
 | `readDelivery` reads each event's ids and refuses odd shapes                              | `apps/api/src/github/github-delivery.test.ts` |
 
 ## Part 3: state on cards and the GitHub rules
@@ -582,9 +585,9 @@ action from the existing vocabulary, every type a fixed token.
 
 ### apps/api
 
-- `github/refused-signatures.ts` `GITHUB_HOOK_RANGES`: GitHub's nine `hooks` ranges (above).
-- `github/github-meta-hooks.json`: the saved copy of `api.github.com/meta`'s `hooks` and the day it was read.
-  `scripts/refresh-github-hooks.mjs` (`pnpm --filter @liveplanner/api github:hooks`, run by a person) reads `/meta`
+- `packages/github-app/src/refused-signatures.ts` `GITHUB_HOOK_RANGES`: GitHub's nine `hooks` ranges (above).
+- `packages/github-app/src/github-meta-hooks.json`: the saved copy of `api.github.com/meta`'s `hooks` and the day it was read.
+  `packages/github-app/scripts/refresh-github-hooks.mjs` (`pnpm --filter @liveworkspace/github-app github:hooks`, run by a person) reads `/meta`
   again and rewrites the copy; it is never part of a PR's checks.
 
 ### Performance and limits (part 6)
@@ -603,7 +606,7 @@ action from the existing vocabulary, every type a fixed token.
 | 1,000 repositories open, scroll, filter and flip within a CPU budget                       | `apps/editor/components/automations/github/GithubRepositories.perf.test.tsx` |
 | `list_items` lists a card's linked states as the board picks them, none without states     | `packages/agent-verbs/src/plan/card-pull-requests.test.ts`                   |
 | `item ls` carries them and prints them                                                     | `packages/agent-verbs/src/verbs/item.test.ts`                                |
-| `GITHUB_HOOK_RANGES` is the saved copy of GitHub's `/meta` `hooks`                         | `apps/api/src/github/github-hook-ranges.test.ts`                             |
+| `GITHUB_HOOK_RANGES` is the saved copy of GitHub's `/meta` `hooks`                         | `packages/github-app/src/github-hook-ranges.test.ts`                         |
 
 ## Part 7: reviews given and each check run (Work Tracker 1844)
 

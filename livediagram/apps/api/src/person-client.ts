@@ -8,8 +8,10 @@ import type {
   ShapeLibraryPatch,
 } from './person-store/shape-library-store';
 import type { Env } from './types';
+import type { PersonTokens } from './github/github-oauth';
+import type { GithubState, GithubTokenAnswer } from './person-store/github-identity';
 
-type PersonStoreClient = {
+export type PersonStoreClient = {
   shapeLibraries(): Promise<ShapeLibrary[]>;
   shapeLibrary(id: string): Promise<ShapeLibrary | null>;
   createShapeLibrary(lib: NewShapeLibrary, cap: number): Promise<ShapeLibrary | 'cap' | 'exists'>;
@@ -20,6 +22,15 @@ type PersonStoreClient = {
   deleteShapeLibrary(id: string): Promise<boolean>;
   exportShapeLibraries(): Promise<LibraryRecord[]>;
   adoptShapeLibraries(records: LibraryRecord[]): Promise<{ moved: number; renamed: number }>;
+  // Their GitHub sign-in, for diagrams kept in GitHub (person-store/github-identity.ts).
+  githubAccount(): Promise<{ login: string | null; installations: number[] }>;
+  addGithubState(hash: string, state: GithubState): Promise<void>;
+  spendGithubState(hash: string): Promise<GithubState | null>;
+  saveGithubIdentity(login: string, tokens: PersonTokens): Promise<void>;
+  githubToken(): Promise<GithubTokenAnswer>;
+  dropGithubIdentity(): Promise<void>;
+  addGithubInstallation(id: number): Promise<void>;
+  removeGithubInstallation(id: number): Promise<void>;
   purge(): Promise<void>;
 };
 
@@ -40,6 +51,14 @@ type PersonStoreRpc = {
   deleteShapeLibrary(id: string): Promise<boolean>;
   exportShapeLibraries(): Promise<LibraryRecord[]>;
   adoptShapeLibraries(records: LibraryRecord[]): Promise<{ moved: number; renamed: number }>;
+  githubAccount(): Promise<{ login: string | null; installations: number[] }>;
+  addGithubState(hash: string, state: GithubState): Promise<void>;
+  spendGithubState(hash: string): Promise<GithubState | null>;
+  saveGithubIdentity(ownerId: string, login: string, tokens: PersonTokens): Promise<void>;
+  githubToken(ownerId: string): Promise<GithubTokenAnswer>;
+  dropGithubIdentity(): Promise<void>;
+  addGithubInstallation(id: number): Promise<void>;
+  removeGithubInstallation(ownerId: string, id: number): Promise<void>;
   purge(): Promise<void>;
 };
 
@@ -62,6 +81,14 @@ export function personStore(env: Pick<Env, 'PERSON_STORE'>, personId: string): P
     deleteShapeLibrary: (id) => store().deleteShapeLibrary(id),
     exportShapeLibraries: () => store().exportShapeLibraries(),
     adoptShapeLibraries: (records) => store().adoptShapeLibraries(records),
+    githubAccount: () => store().githubAccount(),
+    addGithubState: (hash, state) => store().addGithubState(hash, state),
+    spendGithubState: (hash) => store().spendGithubState(hash),
+    saveGithubIdentity: (login, tokens) => store().saveGithubIdentity(personId, login, tokens),
+    githubToken: () => store().githubToken(personId),
+    dropGithubIdentity: () => store().dropGithubIdentity(),
+    addGithubInstallation: (id) => store().addGithubInstallation(id),
+    removeGithubInstallation: (id) => store().removeGithubInstallation(personId, id),
     purge: () => store().purge(),
   };
 }

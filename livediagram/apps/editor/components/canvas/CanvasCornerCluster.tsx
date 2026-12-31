@@ -20,6 +20,7 @@ import {
 import { tidyUpOffered } from '@/components/canvas/tidy-up-actions';
 import { UndoRedoClusterStrip } from '@liveworkspace/workbench/components/canvas/UndoRedoClusterStrip';
 import { atLeastInset } from '@livediagram/ui';
+import { GithubKeepBadge } from '@/components/github/GithubKeepBadge';
 import { PHONE_TOOLBAR_ITEMS } from '@/components/chrome/phone-toolbar-items';
 import { PHONE_CLUSTER_BUTTON_WIDTH } from '@/components/chrome/phone-toolbar-items';
 import { collaborateClusterTool } from '@liveworkspace/workbench/components/canvas/CollaborateClusterButton';
@@ -158,6 +159,9 @@ export function CanvasCornerCluster({
       // pushed off the screen.
       className={`pointer-events-none absolute bottom-4 right-4 z-[var(--z-panel)] flex items-center gap-2 phone:left-4 phone:flex-wrap phone:justify-end phone:gap-1.5 ${PHONE_CLUSTER_BUTTON_WIDTH} ${PHONE_TOOLBAR_ITEMS}`}
     >
+      {/* Kept in GitHub (docs/specs/027-repositories/github-diagrams.md "In the editor"): a phone has no corner card, so its
+          badge is here, at the far left, kept in Zen no more than the card is. */}
+      {isMobile && !zenMode ? <GithubKeepBadge phone /> : null}
       {offscreenContent ? <OffscreenContentHint onBringBack={onFitToScreen} /> : null}
       {/* Undo / Redo: see UndoRedoClusterStrip. A Participant undoes its own changes too
               (docs/specs/013-workspace/share-roles.md). */}

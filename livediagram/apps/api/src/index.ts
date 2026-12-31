@@ -14,6 +14,8 @@ import { hasApiTokenPrefix, isApiTokenFormat } from '@livediagram/api-schema';
 import { handleTokens } from './routes/tokens';
 import { DocumentRoom as DocumentRoomObject } from './document-room/document-room';
 import { PersonStore as PersonStoreObject } from './person-store/person-store';
+import { GithubInstallation as GithubInstallationObject } from './github/github-installation';
+import { handleGithubDoors, handleGithubRoutes, isGithubDoor } from './routes/github';
 import { handleInternalItems } from './routes/internal-items';
 import { handleAutomationHook } from './routes/automation-hook-route';
 import { handleEmailOptOut } from './routes/email-optout-route';
@@ -71,6 +73,7 @@ const shareCodeDoor = createShareCodeDoor(json);
 // switches this Worker's senders, its handlers and Durable Objects read each key's new value.
 export const DocumentRoom = serviceKeysObject(DocumentRoomObject);
 export const PersonStore = serviceKeysObject(PersonStoreObject);
+export const GithubInstallation = serviceKeysObject(GithubInstallationObject);
 
 // Per-owner write rate limit (security audit item). Returns true
 // when the caller is over the configured cap (wrangler.toml's
@@ -121,6 +124,10 @@ async function routeApiRequest(
   // An Incoming Webhook call to a canvas's rule (docs/specs/013-workspace/automations.md): its rule's secret, never a
   // person, so answered before identity, with its own body, type and network checks (routes/automation-hook-route.ts).
   if (segments[1] === 'hooks') return handleAutomationHook(request, env);
+
+  // GitHub itself (docs/specs/027-repositories/github-diagrams.md): a delivery, proved by its signature, and the way
+  // back from connecting, proved by its state and the starter's cookie. Neither is a person's request.
+  if (isGithubDoor(url.pathname)) return handleGithubDoors(request, env, url);
 
   // A rule email's unsubscribe (routes/email-optout-route.ts): its token, never a person, so answered before identity,
   // limited per network.
@@ -352,6 +359,8 @@ async function routeApiRequest(
       return await handleWalkthroughs(ctx);
     case 'documents':
       return await handleDocuments(ctx);
+    case 'github':
+      return await handleGithubRoutes(ctx);
     case 'folders':
       return await handleFolders(ctx);
     case 'shape-libraries':

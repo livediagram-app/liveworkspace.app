@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useState, type RefObject } from 'react';
+import { registerSettle } from '@liveworkspace/workbench/lib/settle';
 import { snapToAlignment } from '@livediagram/document';
 import { pointerToCanvas } from '@/lib/canvas';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
@@ -54,6 +55,11 @@ export function useCanvasPolygonGesture({
     resetGesture();
     onCommitPolygon(vertices, false);
   };
+  // Settled with the rest of what is in hand when the diagram locks.
+  const settle = useEffectEvent(() => {
+    if (verticesRef.current.length >= 2) finishOpen();
+  });
+  useEffect(() => registerSettle(() => settle()), []);
   const finishClosed = () => {
     const vertices = verticesRef.current;
     resetGesture();

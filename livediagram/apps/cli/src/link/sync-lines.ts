@@ -1,7 +1,7 @@
 // What a pass prints, one line per action (docs/specs/027-repositories/blueprints/repository-link.md "Output
 // lines", final copy), then the totals. A document in step prints nothing of its own; it counts in the totals.
 
-import type { MirrorLevel } from './link-file';
+import type { MirrorLevel } from '@livediagram/repository-link';
 import type { SyncAction, TabMove } from './sync-plan';
 import { imagesText } from './sync-images';
 import { plural } from '@livediagram/document';
@@ -17,11 +17,15 @@ export type LineContext = {
 
 export type Totals = {
   inStep: number;
+  kept: number;
   written: number;
   removed: number;
   refused: number;
   unreadable: number;
 };
+
+// Plain `sync`'s words for the documents it skips, which `--watch` says too.
+export const KEPT_WORDS = 'kept in GitHub';
 
 const quoted = (name: string) => JSON.stringify(name);
 
@@ -71,6 +75,10 @@ export function actionLine(action: SyncAction, lc: LineContext): string | null {
   switch (action.kind) {
     case 'none':
       return null;
+    case 'kept':
+      return action.trashed
+        ? `? ${lc.pathOf(action.path!)}: in the Trash in livediagram; kept, since this repository is in charge of it. Restore it there, or take it out of livediagram.toml`
+        : null;
     case 'write':
       return writeLine(action, lc);
     case 'remove':
@@ -103,6 +111,7 @@ export function actionLine(action: SyncAction, lc: LineContext): string | null {
 export function totalsLine(totals: Totals): string {
   const shown = [
     [totals.inStep, 'in step'],
+    [totals.kept, KEPT_WORDS],
     [totals.written, 'written'],
     [totals.removed, 'removed'],
     [totals.refused, 'refused'],

@@ -1,5 +1,6 @@
 'use client';
 
+import { useSettle } from '@liveworkspace/workbench/hooks/ui/useSettle';
 import { isComposingKey } from '@liveworkspace/ui';
 import { useId, useState } from 'react';
 import { Button, TextInput } from '@livediagram/ui';
@@ -50,6 +51,12 @@ export function LiveStatusDialog({
     if (read.url !== url) onSave(read.url);
     onClose();
   };
+  useSettle(() => {
+    if (draft === (url ?? '')) return undefined;
+    if (!read.ok) return draft;
+    save();
+    return undefined;
+  });
 
   return (
     <Dialog open onClose={onClose} titleId={titleId} size="md">

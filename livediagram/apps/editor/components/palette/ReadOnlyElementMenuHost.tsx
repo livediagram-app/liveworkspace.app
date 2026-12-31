@@ -36,7 +36,7 @@ export function ReadOnlyElementMenuHost() {
   const target = activeTab.elements.find((el) => el.id === contextMenu.elementId);
   if (!target) return null;
   const facts = readOnlyElementMenuFacts(target, {
-    takePart: can.takePart,
+    takePart: can.comment,
     // Comment badges are off for a reader of an embed, and so are its comments rows.
     commentsShown: !embedMode,
     // Arrows take no comment, link or note.

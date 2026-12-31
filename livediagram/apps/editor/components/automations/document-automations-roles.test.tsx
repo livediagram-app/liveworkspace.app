@@ -22,8 +22,8 @@ const sync = async () => {};
 const tabs = [{ id: 't1', name: 'Board' }];
 const candidates: DocumentAutomationsContext['commentMentions']['candidates'] = [];
 const ctx = (over: Partial<DocumentAutomationsContext> = {}): DocumentAutomationsContext => ({
-  can: { level: 'edit' },
-  isStructureReadOnly: false,
+  sessionLevel: 'edit',
+  isSessionReadOnly: false,
   hydrated: true,
   embedMode: false,
   workbench: null,
@@ -88,9 +88,9 @@ describe('who sees Automations', () => {
   });
 
   it.each([
-    ['a one-tab link', ctx({ sessionTabScope: 't1', isStructureReadOnly: true })],
-    ['a Participant', ctx({ can: { level: 'participate' } })],
-    ['a Viewer', ctx({ can: { level: 'view' }, isStructureReadOnly: true })],
+    ['a one-tab link', ctx({ sessionTabScope: 't1', isSessionReadOnly: true })],
+    ['a Participant', ctx({ sessionLevel: 'participate' })],
+    ['a Viewer', ctx({ sessionLevel: 'view', isSessionReadOnly: true })],
     ['an embed', ctx({ embedMode: true })],
     ['a workbench frame', ctx({ workbench: {} })],
   ])('gives %s no row', (_, c) => {
