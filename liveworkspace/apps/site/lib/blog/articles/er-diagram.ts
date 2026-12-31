@@ -178,5 +178,5 @@ export const erDiagram: BlogArticle = {
     name: 'Database Schema',
     hint: 'No sign-up needed to start.',
   },
-  related: ['terraform-diagram', 'mermaid-diagram-editor', 'claude-architecture-diagram'],
+  related: ['terraform-diagram', 'mermaid-diagram-editor', 'diagram-version-control'],
 };

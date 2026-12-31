@@ -44,6 +44,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 describe('the blog’s guides', () => {
   it('lists the guides newest first, each slug once', () => {
     expect(BLOG_ARTICLES.map((a) => a.slug)).toEqual([
+      'diagram-version-control',
       'move-from-lucidchart',
       'terraform-diagram',
       'open-visio-file',
