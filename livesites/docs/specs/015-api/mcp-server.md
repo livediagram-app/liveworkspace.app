@@ -29,7 +29,7 @@ MCP's job is to (a) hand that model the site's pages, sections and the changes i
 asks for, and (c) **persist** it through the same REST API the web app uses. The MCP carries no
 model of its own and makes no LLM calls.
 
-**Keep the surface small.** Twenty-four tools (see [§4](#4-tools)). Each tool is a thin wrapper over an existing `/api` route plus
+**Keep the surface small.** Twenty-five tools (see [§4](#4-tools)). Each tool is a thin wrapper over an existing `/api` route plus
 shared helpers from `packages/design`; the MCP adds no business logic that
 isn't reusable.
 
@@ -221,8 +221,8 @@ browser. The api reports the one MCP as its `oauthIssuer` (`OAUTH_ISSUER` in `ap
 
 ## 4. Tools
 
-Twenty-four tools, the interactive view's two among them: the ones for sites and their gallery, and the two site tools
-that change a site's model and publish it ([§4.9h](#49h-the-site-tools)). None draws elements
+Twenty-five tools, the interactive view's two among them: the ones for sites and their gallery, and the three site tools
+that change a site's model, say what its section layouts hold and publish it ([§4.9h](#49h-the-site-tools)). None draws elements
 ([§4.3a](#43a-tools-a-site-no-longer-has)). The search/view capability is two tools (find, then read); create
 and change are separate because their inputs and intent differ;
 list_templates exposes the template catalogue ([§4.5](#45-list_templates)), search_icons the icon catalogue
@@ -277,7 +277,7 @@ Fetch one site's content **and, asked, render it**: this is the "visualise" capa
 `tabId` (defaults to the first tab of its own: a [connected tab](../../../../liveworkspace/docs/specs/004-index/connected-tabs.md)
 stands for another file, so it is read only when named; every tool that defaults to the first tab reads it so).
 Returns the [site view](../024-agents/site-for-agents.md) (its pages, sections and slots, with the ids `change_site`
-takes), plus the deep-link `url`. A tab that holds no site yet says so and how to start one. With `image: true` it also
+takes; one section in full, every word of it), plus the deep-link `url`. A tab that holds no site yet says so and how to start one. With `image: true` it also
 attaches an inline **PNG** as MCP image content ([§5](#5-visualise-inline-image-render)); without it a read costs no
 image tokens. The picture is of a page ([A site's picture](../030-site/site-picture.md)): the home page, the page `page`
 or `ref` names, or the section `ref` names alone, at `breakpoint` (`desktop`, `tablet` or `phone`), with a line saying
@@ -629,15 +629,20 @@ Publish, as [Sites for agents](../024-agents/site-for-agents.md) defines it, ove
   `duplicate_item`, `remove_item`, `move_item`, `set_node`, `reset_node`, `set_media`, `theme`, `settings`, `connect`, `disconnect`), through `POST /api/sites/:id/tabs/:tabId/site`.
   `add_section`'s
   `page` is needed only on a site of several pages, and the `op`'s description says so.
-  Answers `{ siteId, tabId, rev, lines, pages, checks, url }`. A refusal names the change and writes nothing.
+  Answers `{ siteId, tabId, rev, lines, pages, checks, url }`, the checks naming sample text left in what it changed. A
+  refusal names the change and writes nothing.
+- **`list_site_layouts`** (read-only): `{ layout }`, a section kind or one layout; answers `{ kind, about, layouts }`, what
+  each layout is good for and holds ([Sites for agents](../024-agents/site-for-agents.md#list_site_layouts)). The library is
+  bundled, so it makes no api call.
 - **`publish_site`** (destructive: it makes the site public, or takes it down): `{ siteId, name?, unpublish? }`
-  through the Publish panel's routes; answers the publish state and address.
+  through the Publish panel's routes; answers the publish state and address, and warns of sample text and
+  buttons with no link.
 - **`create_site`** takes `site` (`{ template }`, `{ blank: true }` or `{ describe }`, up to 600 characters): an item
   of one tab named Site, started as `change_site`'s `start` starts one; the answer adds the site's pages.
 - **The schema**: one change object, its `op` and the fields most changes take (`page`, `section`, `variant`,
   `content`, `props`, `source`) declared, the rest open, and each op's fields said once in the `op`'s description, so
   the tool list stays small; the api reads every change strictly and refuses one naming its field.
-- Under the one MCP these are `read_site`, `change_site`, `publish_site` and `create_site`: the names already say
+- Under the one MCP these are `read_site`, `change_site`, `list_site_layouts`, `publish_site` and `create_site`: the names already say
   site, so the fold leaves them as they are.
 
 ### 4.10 Prompts (discoverability)
@@ -715,11 +720,11 @@ which is how the gap was found.
 Three behaviours cover the tools, and each is a preset in
 `apps/mcp/src/tool-annotations.ts`:
 
-| Behaviour       | `readOnlyHint` | `destructiveHint` | Tools                                                                                                                                           |
-| --------------- | -------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| **read**        | `true`         | (not applicable)  | `find_sites`, `read_site`, `list_templates`, `search_icons`, `list_trash`, `list_images`, `list_threads`, `list_rules`, `view_tab`, `view_live` |
-| **write**       | `false`        | `false`           | `create_site`, `style_site`, `rename_site`, `restore_site`, `unarchive_site`, `upload_image`                                                    |
-| **destructive** | `false`        | `true`            | `change_site`, `publish_site`, `delete_site`, `archive_site`, `delete_image`, `share_site`, `change_threads`, `change_rules`                    |
+| Behaviour       | `readOnlyHint` | `destructiveHint` | Tools                                                                                                                                                                |
+| --------------- | -------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **read**        | `true`         | (not applicable)  | `find_sites`, `read_site`, `list_templates`, `list_site_layouts`, `search_icons`, `list_trash`, `list_images`, `list_threads`, `list_rules`, `view_tab`, `view_live` |
+| **write**       | `false`        | `false`           | `create_site`, `style_site`, `rename_site`, `restore_site`, `unarchive_site`, `upload_image`                                                                         |
+| **destructive** | `false`        | `true`            | `change_site`, `publish_site`, `delete_site`, `archive_site`, `delete_image`, `share_site`, `change_threads`, `change_rules`                                         |
 
 Two tools state one hint more than their behaviour's preset, through the verb (`idempotent`, `openWorld` on
 `mcpTool`) and `@liveworkspace/mcp-kit`'s `toolAnnotations`: `delete_image` is `idempotentHint: true` (removing
