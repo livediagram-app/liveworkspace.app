@@ -42,6 +42,10 @@ export function useSiteKeys(on: boolean): void {
       if (e.key === 'Escape') {
         // Inside a panel, Escape is the panel's own unless it is Connect Content or Style, which it steps out of.
         if (panelOwnsKey(e.target) && !s.connectFor && s.panel !== 'style') return;
+        // A list or sheet opened from Style (a font's) takes its own Escape: the part it came from stays.
+        const over = e.target instanceof Element ? e.target : null;
+        if (s.panel === 'style' && over?.closest('[data-responsive-popover], [aria-modal="true"]'))
+          return;
         const step = escapeStep(s, (sel) => escapeTarget(selectedItem(site, sel)));
         if (!step) return;
         setSiteEditor(step);

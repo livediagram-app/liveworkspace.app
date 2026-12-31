@@ -64,6 +64,16 @@ describe('the section keys', () => {
     expect(siteEditorState().panel).toBeNull();
   });
 
+  it('leaves Escape to a list or a sheet opened from Style, and Style as it was', () => {
+    renderHook(() => useSiteKeys(true));
+    document.body.innerHTML =
+      '<div data-responsive-popover><button id="pop">x</button></div>' +
+      '<div role="dialog" aria-modal="true"><button id="sheet">x</button></div>';
+    setSiteEditor({ panel: 'style', styleView: 'type' });
+    for (const id of ['pop', 'sheet']) press({ key: 'Escape' }, document.getElementById(id)!);
+    expect(siteEditorState()).toMatchObject({ panel: 'style', styleView: 'type' });
+  });
+
   it('deletes, moves and duplicates the selected section, never a selected node', () => {
     renderHook(() => useSiteKeys(true));
     setSiteEditor({ selection: { sectionId: 's1' } });
