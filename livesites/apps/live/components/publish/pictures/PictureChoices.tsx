@@ -18,7 +18,10 @@ const SHAPE: Readonly<Record<SitePictureKind, string>> = {
 };
 
 const TILE =
-  'relative block shrink-0 cursor-pointer rounded-xl bg-slate-100 transition-shadow duration-micro hover:ring-2 hover:ring-slate-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600 active:opacity-80 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none dark:bg-slate-800 dark:hover:ring-slate-500';
+  'relative block shrink-0 cursor-pointer rounded-xl bg-slate-100 transition-shadow duration-micro focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600 active:opacity-80 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none dark:bg-slate-800';
+// A tile that isn't the one in use: its ring darkens under the pointer, which would hide the chosen one's.
+const IDLE =
+  'ring-1 ring-slate-900/10 hover:ring-2 hover:ring-slate-400 dark:ring-white/12 dark:hover:ring-slate-500';
 
 /** A small heading over a group of choices. */
 export function ChoicesLabel({ id, children }: { id?: string; children: ReactNode }) {
@@ -62,7 +65,7 @@ export function PictureChoice({
         aria-pressed={chosen}
         disabled={disabled}
         onClick={onChoose}
-        className={`${TILE} ${SHAPE[kind]} ${chosen ? 'ring-2 ring-brand-600 dark:ring-brand-400' : 'ring-1 ring-slate-900/10 dark:ring-white/12'}`}
+        className={`${TILE} ${SHAPE[kind]} ${chosen ? 'ring-2 ring-brand-600 dark:ring-brand-400' : IDLE}`}
       >
         <span className="block size-full overflow-hidden rounded-xl">{children}</span>
         {chosen ? (
@@ -96,7 +99,7 @@ export function AllPictures({
       aria-haspopup="dialog"
       disabled={disabled}
       onClick={onOpen}
-      className={`${TILE} ${SHAPE[kind]} text-slate-600 ring-1 ring-slate-900/10 dark:text-slate-300 dark:ring-white/12`}
+      className={`${TILE} ${SHAPE[kind]} ${IDLE} text-slate-600 dark:text-slate-300`}
     >
       <span className="flex size-full flex-col items-center justify-center gap-1 text-xs font-medium">
         <All aria-hidden />
