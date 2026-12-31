@@ -357,10 +357,16 @@ the title: synonyms ("transparency" for opacity, "hotkey" for keyboard shortcuts
 "colour") and concept words the copy does not use; a test fails an article without keywords. (Born from a report:
 searching "Opacity" found nothing because the article is titled "Layer Order and Opacity".)
 
+**Shared with the blog.** The ranking, the shortest query searched and the once-only loading of an index are
+`@liveworkspace/help-registry/search`, which the blog's search uses too
+([site.md](../010-site/site.md#searching-the-blog)). An entry may also carry `words`, every word of its article: they rank
+below everything above and match from the start of a word. The help centre's indexes carry none. A query is read to its
+first 200 characters, and the punctuation at the end of a word is dropped, so "retro?" finds what "retro" does.
+
 **In the editors.** Each editor's global search panel has a **Help** group, so "how do I..." is answerable without
 leaving the canvas: every article of that app (title, description and keywords, from the app's slice of the
-catalogue, with no second hand-curated list), at most 6, ranked last so navigation and edit results keep the default
-Enter, with a non-empty query only; picking one opens the article in a new tab, counted as `UI·Opened` with the
+catalogue, with no second hand-curated list), at most 6, after navigation and edit results so those keep the default
+Enter, and before only the **Blog** group, with a non-empty query only; picking one opens the article in a new tab, counted as `UI·Opened` with the
 article's telemetry id. This group keeps flat matching, every word across title and keywords, not the ranking above
 (weighted ranking there is out of scope until noise shows). The editor's tab bar has a **Help** link on its right
 edge beside GitHub, a plain `<a href="/help/" target="_blank">` that fires `track('UI', 'Opened', 'Help')`. Surfaces
