@@ -59,11 +59,11 @@ const sentence = (body: ItemRuleBody) => sentenceText(itemRuleSentence(stored(bo
 
 const ANA = { id: 'user_ana', name: 'Ana Costa', color: '#111' };
 describe('KINDS', () => {
-  it('is a site’s registry: its word and comment threads, no tab templates (one tab a site) and no reference of its own', () => {
+  it('is a site’s registry: its word and comment threads, no tab templates (one tab a site), and a section and a source as its own references', () => {
     expect(KINDS.itemWord).toBe('site');
     expect(KINDS.collab).toBe(true);
     expect(KINDS.tabTemplates).toBe(false);
-    expect(KINDS.ownRefs).toBeUndefined();
+    expect(KINDS.ownRefs?.map((r) => r.field)).toEqual(['section', 'source']);
     expect(AUTOMATIONS_TELEMETRY_CATEGORY).toBe('Document');
   });
 
@@ -79,7 +79,14 @@ describe('KINDS', () => {
     const kinds = KINDS.triggers.map((t) => t.kind);
     for (const kind of ['scheduled', 'edited', 'comment_added', 'action_done', 'joined'])
       expect(kinds).toContain(kind);
-    expect(SITE_TRIGGERS.map((t) => t.name)).toEqual(['Agent Made Changes']);
+    expect(SITE_TRIGGERS.map((t) => t.name)).toEqual([
+      'Site Published',
+      'Publish Failed',
+      'Connected Content Changed',
+      'Changes Waiting',
+      'Agent Made Changes',
+    ]);
+    for (const kind of ['on_date', 'approval_given']) expect(kinds).toContain(kind);
     expect(KINDS.values.map((v) => v.name)).not.toContain('component.name');
     expect(KINDS.action('add_tab')).toBeUndefined();
     expect(KINDS.actions.map((a) => a.kind)).not.toContain('name_version');

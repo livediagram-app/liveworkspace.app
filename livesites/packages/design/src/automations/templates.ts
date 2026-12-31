@@ -5,10 +5,22 @@
 
 import type { AutomationTemplatePickAt } from '@liveworkspace/automations';
 import type { ItemPick, ItemRuleBody, ItemTemplate } from '@liveworkspace/automations/item';
-import { AGENT_CHANGED_EVENT } from '@liveworkspace/automations/item';
+import { AGENT_CHANGED_EVENT, APPROVAL_GIVEN_EVENT } from '@liveworkspace/automations/item';
+import { DAY_MS, dayKey } from '@liveworkspace/automations';
+import {
+  CHANGES_WAITING,
+  CONNECTED_CHANGED,
+  PUBLISH_FAILED,
+  PUBLISH_SITE,
+  SHOW_SECTION,
+  SITE_PROBLEMS,
+  SITE_PUBLISHED,
+  SITE_UNPUBLISHED,
+} from './website';
 
 /** The gallery's sections, in order. */
 export const TEMPLATE_CATEGORIES = [
+  { id: 'website', name: 'Run the Website' },
   { id: 'feedback', name: 'Feedback and Handoff' },
   { id: 'loop', name: 'Stay in the Loop' },
   { id: 'safe', name: 'Keep It Safe' },
@@ -44,6 +56,10 @@ const slackPick = (step: number): Picks => [{ path: `steps.${step}`, pick: 'conn
 
 type Template = ItemTemplate<string, TemplateCategory>;
 
+const publish: Part = { kind: PUBLISH_SITE };
+// A day that many from now, as an offer's dates start before the person picks theirs.
+const dayIn = (days: number): string => dayKey(Math.floor(Date.now() / DAY_MS) + days);
+
 const template = (
   id: string,
   category: TemplateCategory,
@@ -52,6 +68,7 @@ const template = (
   trigger: Part,
   steps: Part[],
   picks: Picks,
+  conditions: Part[] = [],
 ): Template => ({
   id,
   name,
@@ -59,13 +76,105 @@ const template = (
   category,
   // A fresh body each opening: the builder edits what it is handed.
   build: ({ timeZone }) => ({
-    body: rule(name, structuredClone(trigger), structuredClone(steps), timeZone),
+    body: {
+      ...rule(name, structuredClone(trigger), structuredClone(steps), timeZone),
+      conditions: structuredClone(conditions),
+    },
     picks: picks.map((p) => ({ ...p })),
   }),
 });
 
 /** Every template, in the spec's order; the gallery groups them by category. */
 export const SITE_TEMPLATES: readonly Template[] = [
+  template(
+    'publish-friday',
+    'website',
+    'Publish Every Friday',
+    'Every Friday at 5 pm, publish what has changed, as long as no check would stop it.',
+    { kind: 'scheduled', every: 'week', days: [5], at: '17:00' },
+    [publish],
+    [],
+    [{ kind: SITE_UNPUBLISHED }, { kind: SITE_PROBLEMS, not: true }],
+  ),
+  template(
+    'republish-content',
+    'website',
+    'Republish When an Article Changes',
+    'Five minutes after someone finishes editing what the site shows, publish it.',
+    { kind: CONNECTED_CHANGED },
+    [publish],
+    [],
+  ),
+  template(
+    'publish-approved',
+    'website',
+    'Publish When Approved',
+    'When everyone asked has approved the site, publish it.',
+    { kind: APPROVAL_GIVEN_EVENT },
+    [publish],
+    [],
+  ),
+  template(
+    'tell-me-live',
+    'website',
+    'Tell Me When It’s Live',
+    'When the site is published, email the owner the link and what changed.',
+    { kind: SITE_PUBLISHED },
+    [
+      toOwner(
+        '{{item.name}} is live',
+        '{{person}} published {{item.name}}.\n\nWhat changed: {{site.changes}}\n\nSee it: {{site.address}}',
+      ),
+    ],
+    [],
+  ),
+  template(
+    'publish-failed',
+    'website',
+    'Tell Slack When a Publish Fails',
+    'When a publish is stopped, post why to Slack. The live site stays as it was.',
+    { kind: PUBLISH_FAILED },
+    [
+      toSlack(
+        'A publish of {{item.name}} was stopped: {{site.problems}} The live site is as it was. {{item.url}}',
+      ),
+    ],
+    slackPick(0),
+  ),
+  template(
+    'changes-waiting',
+    'website',
+    'Remind Me About Unpublished Changes',
+    'When changes have waited a week to be published, email the owner what they are.',
+    { kind: CHANGES_WAITING, days: 7, at: '09:00' },
+    [
+      toOwner(
+        '{{item.name}} has changes nobody has published',
+        'They have waited a week: {{site.changes}}\n\nPublish them from the site: {{item.url}}',
+      ),
+    ],
+    [],
+  ),
+  {
+    id: 'offer-dates',
+    name: 'Put an Offer Up and Take It Down',
+    description: 'Show a section from one day to another, publishing the site both times.',
+    category: 'website',
+    build: ({ timeZone }) => ({
+      body: rule(
+        'Put an Offer Up and Take It Down',
+        {
+          kind: 'on_date',
+          on: dayIn(1),
+          at: '09:00',
+          until: { on: dayIn(15), at: '09:00' },
+        },
+        [{ kind: SHOW_SECTION, section: '', show: true }, publish],
+        timeZone,
+      ),
+      picks: [],
+    }),
+  },
   template(
     'feedback-slack',
     'feedback',
