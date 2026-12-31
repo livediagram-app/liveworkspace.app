@@ -5,21 +5,21 @@ import { AiSettingsScene } from '@/editions/liveknowledge/components/illustratio
 export const metadata = helpMetadata({
   title: 'AI Settings',
   description:
-    'Choose what answers in a Knowledgebase: built-in AI, included within monthly AI credits, or your own Claude or OpenAI key, with its provider and model.',
+    'Choose what answers in a Knowledgebase: built-in AI, included within monthly AI credits, or its own Claude or OpenAI key, with its provider and model.',
   path: '/help/knowledgebase/ai-settings/',
 });
 
-<ArticleLayout path="knowledgebase/ai-settings" title="AI Settings" description="Built-in AI is included; your own Claude or OpenAI key is optional: the choice, the key, the model and the limits." categoryTitle="Knowledgebase" categorySlug="knowledgebase">
+<ArticleLayout path="knowledgebase/ai-settings" title="AI Settings" description="Built-in AI is included; its own Claude or OpenAI key is optional: the choice, the key, the model and the limits." categoryTitle="Knowledgebase" categorySlug="knowledgebase">
 
 Ask, the check for pages that disagree, drafting a page from a question and Describe to Set Up run on **built-in AI** by default. It is included with liveknowledge, needs no key and is metered in monthly AI credits. A team may instead add **its own key**, from Anthropic (Claude) or OpenAI, and then everything runs on that key, paid to that provider. **AI Settings** is where an Editor chooses. The choice belongs to one Knowledgebase and is the same for everyone in it.
 
-<Figure caption="AI Settings with your own key: the provider, the key's state with Replace and Remove, and the model.">
+<Figure caption="AI Settings with the Knowledgebase's own key: the provider, the key's state with Replace and Remove, and the model.">
   <AiSettingsScene />
 </Figure>
 
 ## Which Key Answers You
 
-A Knowledgebase's own key comes first. Without one, Ask, drafting and Describe to Set Up use the key of the Knowledgebase's team, if you are a member and its admins added one, else [your own AI key](/help/account-and-data/ai-keys/), else built-in AI. The line at the top of AI Settings says which answers you: **Uses This Knowledgebase's Key**, **Uses Your Team's Key**, **Uses Your Key** or **Uses Built-In AI**. **Your AI Keys** beside it opens Settings › AI, where your key and your teams' keys are kept. On Ask, the pill in the question box names the key's model and whose it is, such as "Claude Fable 5.2 (Your Team's Key)", and opens **Answer With** to switch to built-in AI.
+A Knowledgebase's own key comes first. Without one, Ask, drafting and Describe to Set Up use the [key of the space](/help/account-and-data/ai-keys/) the Knowledgebase is in, if you are in that space and it has one, else built-in AI. The line at the top of AI Settings says which answers you: **Uses This Knowledgebase's Key**, **Uses This Space's Key** or **Uses Built-In AI**. **AI Keys** beside it opens Settings › AI, where each space's key is kept. On Ask, the pill in the question box names the key's model and whose it is, such as "Claude Fable 5.2 (This Space's Key)", and opens **Answer With** to switch to built-in AI.
 
 The check for pages that disagree runs in the background with nobody asking, so it uses only the Knowledgebase's own key or built-in AI.
 
@@ -36,16 +36,16 @@ Search, verifying, the page tree, import, export, agents connected over MCP and 
 Open the **Ask** or **Insights** tab in the footer and press **AI Settings** in the top row. Under **Which AI** there are two choices:
 
 - **Built-In AI** (the default, marked **Included**): nothing to set up. Everything runs on built-in AI, within its [AI credits](#built-in-ai-limits).
-- **Your Own Key**: then choose the provider, paste the key and pick the model, as below.
+- **Its Own Key**: then choose the provider, paste the key and pick the model, as below.
 
 Choosing **Built-In AI** while a key is saved asks first (**Use Built-In AI Instead?**). Confirm with **Use Built-In AI** and the key is removed; everything goes back to built-in AI.
 
-A server someone runs themselves may have no built-in AI. There **Built-In AI** reads "Not set up on this server", and your own key is the only way to use Ask.
+A server someone runs themselves may have no built-in AI. There **Built-In AI** reads "Not set up on this server", and a key is the only way to use Ask.
 
-## Add Your Own Key
+## Add a Key of Its Own
 
 <Step n={1}>
-  Under **Which AI**, choose **Your Own Key**.
+  Under **Which AI**, choose **Its Own Key**.
 </Step>
 
 <Step n={2}>
@@ -97,16 +97,16 @@ A server with subscriptions off has no credits, so there built-in AI keeps its o
 
 ## Who Pays, and for What
 
-Built-in AI costs your team no money (it spends the owner's AI credits). On your own key, your team pays its provider directly, at the provider's prices, for each question asked and each structure, draft or check made. liveknowledge adds no charge. To keep spending bounded either way, with an abuse ceiling behind the credits, a Knowledgebase answers at most 200 questions a day and one person asks at most 20 an hour. See [Ask](/help/knowledgebase/ask/#limits).
+Built-in AI costs your team no money (it spends the owner's AI credits). On the Knowledgebase's own key, whoever's account it is on pays the provider directly, at the provider's prices, for each question asked and each structure, draft or check made. liveknowledge adds no charge. To keep spending bounded either way, with an abuse ceiling behind the credits, a Knowledgebase answers at most 200 questions a day and one person asks at most 20 an hour. See [Ask](/help/knowledgebase/ask/#limits).
 
-What is sent for a question: the question, the conversation so far, and the passages of your pages that best match it. On built-in AI it goes to Cloudflare Workers AI, run by liveknowledge on Cloudflare. On your own key it goes to the provider you chose, whose own terms cover what it does with it.
+What is sent for a question: the question, the conversation so far, and the passages of your pages that best match it. On built-in AI it goes to Cloudflare Workers AI, run by liveknowledge on Cloudflare. On a key it goes to the provider you chose, whose own terms cover what it does with it.
 
 ## Who Can Do What
 
 | Action                                   | Editor | Participant | Viewer |
 | ---------------------------------------- | ------ | ----------- | ------ |
 | See which AI, the provider, the key's state and the model | Yes | Yes | Yes |
-| Choose Built-In AI or Your Own Key       | Yes    | No          | No     |
+| Choose Built-In AI or Its Own Key       | Yes    | No          | No     |
 | Add, replace or remove the key           | Yes    | No          | No     |
 | Choose the provider or the model         | Yes    | No          | No     |
 

@@ -2,33 +2,44 @@ import { ArticleLayout } from '@/components/ArticleLayout';
 import { helpMetadata } from '@/lib/seo';
 
 export const metadata = helpMetadata({
-  title: 'Your AI Keys',
+  title: 'AI Keys',
   description:
-    'Add your own Anthropic or OpenAI API key, or a key for your team, in Settings › AI. Every app uses it instead of built-in AI, and it is never shown again.',
+    'Add an Anthropic or OpenAI API key to a space in Settings › AI. Everyone in the space uses it in every app instead of built-in AI, and it is never shown again.',
   path: '/help/account-and-data/ai-keys/',
 });
 
-<ArticleLayout path="account-and-data/ai-keys" title="Your AI Keys" description="Use your own Anthropic or OpenAI key, or your team’s, for every app’s AI features instead of built-in AI." categoryTitle="Account and Data" categorySlug="account-and-data">
+<ArticleLayout path="account-and-data/ai-keys" title="AI Keys" description="Add an Anthropic or OpenAI key to a space, for every app’s AI features there instead of built-in AI." categoryTitle="Account and Data" categorySlug="account-and-data">
 
-The AI features of every liveworkspace app run on **built-in AI** by default: included, no key needed, and metered in **AI credits**: 50 a month on Free, 300 a member on Pro, spent from your month (a team's items spend the owner's). Those are the limit you meet. A daily ceiling only stops runaway use, far above what anyone needs; a server with subscriptions off has no credits and keeps the daily limits as its only bound. In **Settings › AI** you can add **your own key** from Anthropic (Claude) or OpenAI instead, and a team's admins can add **a key for the team**. The key belongs to your liveworkspace account, so you add it once and every app uses it<Per livediagram=", livediagram included" liveplanner=", liveplanner included" livedocuments=", livedocuments included" livedesign=", livedesign included" livesites=", livesites included" livehuddle=", livehuddle included" liveknowledge=", liveknowledge included" all="" />.
+The AI features of every liveworkspace app run on **built-in AI** by default: included, no key needed, and metered in **AI credits**: 50 a month on Free, 300 a member on Pro, spent from your month (a team's items spend the owner's). Those are the limit you meet. A daily ceiling only stops runaway use, far above what anyone needs; a server with subscriptions off has no credits and keeps the daily limits as its only bound. In **Settings › AI** a space's admins can add **a key for the space** from Anthropic (Claude) or OpenAI instead, and you can for **My Work**. You add it once, and everyone in the space uses it in every app<Per livediagram=", livediagram included" liveplanner=", liveplanner included" livedocuments=", livedocuments included" livedesign=", livedesign included" livesites=", livesites included" livehuddle=", livehuddle included" liveknowledge=", liveknowledge included" all="" />.
 
 ## You need an account
 
-AI keys are a **signed-in-only** feature, like [API Tokens](/help/account-and-data/api-tokens/). A guest, a visitor through a share link, an API token and an AI tool connected over MCP never use anyone's key: they get built-in AI.
+AI keys are a **signed-in-only** feature, like [API Tokens](/help/account-and-data/api-tokens/). A guest, a visitor through a share link, an API token and an AI tool connected over MCP never use a space's key: they get built-in AI.
 
-## What Your Own Key Is
+## What an AI Key Is
 
-An API key is a long secret code from an AI company. Paste it in once and every liveworkspace app asks that company's AI for you, on your own account with them. You might want one to spend no AI credits, to have no daily limits, to use a particular model, or because your company already pays Anthropic or OpenAI. The company bills you directly at its own prices; liveworkspace adds no charge. Once saved, nobody sees it again, you included: only its last four characters show.
+An API key is a long secret code from an AI company. Add one to a space and every liveworkspace app asks that company's AI for the work in it, on the key owner's account with them. You might want one to spend no AI credits, to have no daily limits, to use a particular model, or because your company already pays Anthropic or OpenAI. Once saved, nobody sees it again, you included: only its last four characters show, to the space's admins.
+
+## Who Can Use a Key, and Who Pays
+
+- **Everyone in the space can use it, in every app**, and so can anyone who joins later.
+- **The company bills the key's owner** for everything they use, at its own prices. liveworkspace adds no charge.
+- **It works in that space only.** Each space needs its own key. A space with none uses built-in AI, even if you have added a key to another.
+- **Someone who isn't in the space never uses it.** A person you share one item with by link gets built-in AI there.
+
+Settings says this before you save a key, and it is said again before you add the first other person to a space that has one.
 
 ## See What's In Use
 
-**Settings › AI** opens on **In Use Now, in Your Own Work**: what answers you this moment (**Built-In AI**, **Your Key** with its company and model, or **No AI**) and whether it is **Working**. Under it, **Which AI Do You Want?** shows the three choices as cards, the one in use marked **In Use**.
+**Settings › AI** opens on **In Use Now, in My Work**: what answers in My Work this moment (**Built-In AI**, **My Work's Key** with its company and model, or **No AI**) and whether it is **Working**. **AI for You** turns AI on or off for you alone. **Keys by Space** then lists My Work and every other space you're in, whether you're an admin or a member, and **In this space**: what answers you there now.
 
-## Add Your Own Key
+## Add a Key to a Space
+
+You need to be one of the space's admins. In My Work, that's you.
 
 <Step n={1}>
-  Open **Settings** and choose **AI** in the Account section, then pick **Your Own Key**. Its card
-  opens five steps in place.
+  Open **Settings** and choose **AI** in the Account section. Under **Keys by Space**, find the space
+  and press **Add a Key**. Five steps open in place.
 </Step>
 
 <Step n={2}>
@@ -41,20 +52,22 @@ An API key is a long secret code from an AI company. Paste it in once and every 
 </Step>
 
 <Step n={4}>
-  **Paste it**: paste the key into the field (or press **Paste**), pick the model and press **Check
-  and Save**.
+  **Paste it**: paste the key into the field (or press **Paste**) and pick the model. Read who can use
+  the key and who pays, then press **Check and Save**.
 </Step>
 
 <Step n={5}>
-  **Check it** and **Done**: the key is checked with one free request to the company, then saved.
-  **In Use Now** says **Your Key**, and you get an email that a key was added.
+  **Check it** and **Done**: the key is checked with one free request to the company, then saved. The
+  space's admins get an email that a key was added.
 </Step>
 
 The field hides what you type, and your browser is never offered it to save as a password. A key pasted for the other company (an OpenAI key with Anthropic picked, say) is caught before anything is sent, with **Switch to OpenAI**. A mistyped key, a key with no credit or a key that cannot use the model is refused there and then, saying what happened and how to fix it, and nothing is saved. Once saved, Settings shows only the company, the model and the key's last four characters.
 
-## Check Your Key
+A member who isn't an admin sees which company answers in the space, never the key's ending, and who to ask.
 
-Once a key is saved, its card shows its **Health**: checked each time you open Settings › AI, and again whenever you press **Check Now**. The check is one free request to the company; nothing is spent and nothing is saved. If the key stops working (it has no credit left, the company no longer accepts it, or it can't use the model any more), the card says so in plain words with the fix (**Add Credit in the Console**, **Replace Key**) and **Check Again**, and **In Use Now** reads **Your Key Needs Attention**. AI features that use a failing key say so and don't run: they never switch to built-in AI by themselves.
+## Check a Key
+
+Press **Manage** on a space with a key to see its **Health**: checked as you open it, and again whenever you press **Check Now**. The check is one free request to the company; nothing is spent and nothing is saved. If the key stops working (it has no credit left, the company no longer accepts it, or it can't use the model any more), the card says so in plain words with the fix (**Add Credit in the Console**, **Replace Key**) and **Check Again**, and for My Work **In Use Now** reads **My Work's Key Needs Attention**. AI features that use a failing key say so and don't run: they never switch to built-in AI by themselves.
 
 ## Get an Anthropic Key
 
@@ -94,41 +107,27 @@ Anthropic bills you for what Claude answers, so the account needs credit or bill
 
 OpenAI bills you for what its models answer, so the account needs billing set up (a payment method or credit) under **Billing** in the platform. A key on an account with no credit is refused when you save it.
 
-## A Team's Key
-
-**Your Teams**, at the bottom of Settings › AI, lists each team you have joined, whether you're an admin or a member, and **In this team's work**: what answers you there now. A team's **admins** press **Add a Team Key** (or **Manage** once there is one) and set it up with the same steps, and see its health too. Everyone in the team then uses it in the team's work, and the team pays its provider. Members are told the team has a key and which company, never its ending, and cannot change it.
-
-## Your Choice in a Team's Work
-
-Each team's row also has **Your Choice Here**: **My Own Key** or **Built-In AI**, for you alone in that team's work, saved as you pick it. Pick **Built-In AI** to keep your own key for your own work and other teams while built-in AI answers you in this team's. Nobody else sees or changes your choice, and it doesn't change anyone else's.
-
-- A team's key comes first: while the team has one, everyone uses it in its work, whatever they picked. Your choice applies if its admins remove it.
-- With no key of your own, built-in AI answers either way.
-- With AI turned off in the team's work, there is nothing to choose.
-
-Each change to a team's key is written to the team's [audit log](/help/collaboration/teams/audit-log/) as **AI Key Changed**, with who made it and the provider.
-
 ## Which Key Answers
 
 When an app calls a model for you, it uses the first of these that applies:
 
-1. No AI, if you turned AI off, or the team's admins or its organisation turned it off in the team's work: nothing runs.
+1. No AI, if you turned AI off, or the space's admins or its organisation turned it off there: nothing runs.
 2. A key of the thing you are working in, where the app has one (a Knowledgebase's own key in liveknowledge).
-3. The key of the team the work belongs to, if you are a member.
-4. In a team's work, your choice there: **Built-In AI** skips your own key.
-5. Your own key.
-6. Built-in AI.
+3. The key of the space the item is in, if you are in that space.
+4. Built-in AI.
 
-Describe a Plan and Describe a Form ask before any work exists, so only your own key applies there. livediagram's [photo reader](/help/canvas/event-storming-boards/#adding-notes-from-a-photo-of-the-wall) sends pictures of the notes, so the key's model has to read pictures: if it can't, the photo says so and offers **Fix Key**. Automations' AI steps run on their own, with nobody's request behind them, so they always use built-in AI; describing a rule uses your key.
+The space is always the item's, wherever you opened it from. Move an item to another space and that space's key answers for it from then on.
+
+Describe a Plan and Ask AI from Search work on nothing that is saved in a space yet, so they use built-in AI. livediagram's [photo reader](/help/canvas/event-storming-boards/#adding-notes-from-a-photo-of-the-wall) sends pictures of the notes, so the key's model has to read pictures: if it can't, the photo says so and offers **Fix Key**. Automations' AI steps run on their own, with nobody's request behind them, so they always use built-in AI; describing a rule uses the space's key.
 
 ## See Which AI a Feature Uses
 
-Every AI feature shows a small **source line** beside its box: **Built-in AI** with what it costs in AI credits (on a server with subscriptions off, its daily allowance), or **Your Key** or **Your Team's Key** with the provider and model (and "No daily limits"). Your key is never shown, not even its ending.
+Every AI feature shows a small **source line** beside its box: **Built-in AI** with what it costs in AI credits (on a server with subscriptions off, its daily allowance), or **This Space's Key** with the provider and model (and "No daily limits"). The key is never shown, not even its ending.
 
-- **Setup Key**, on built-in AI, opens **Settings › AI** on top of the feature, so what you typed stays put. Add a key, close Settings, and the line reads **Your Key** straight away, with no reload.
-- **Change**, on your key, opens the same place to replace it or pick another model.
+- **Setup Key**, on built-in AI, opens **Settings › AI** on top of the feature, so what you typed stays put. Add a key, close Settings, and the line reads **This Space's Key** straight away, with no reload.
+- **Change**, on a key, opens the same place to replace it or pick another model.
 - **Ask AI** shows a pill instead of the line: it names the AI that will answer, and opens **Answer With**, where you choose between built-in AI and the key that applies, for the next question. Its Manage Keys button opens Settings › AI.
-- On a team's key only its admins see **Change**; everyone else is told the team's admins manage it.
+- Only the space's admins see **Setup Key** and **Change**; everyone else is told the space's admins manage the key.
 - A key that fails (refused, out of credit, a model it can't use) says so on the line in plain words, with **Fix Key**. The feature never quietly runs on built-in AI instead.
 
 ## Speak Your Request
@@ -139,49 +138,59 @@ Every box where you write to an AI (Ask AI, every Describe with AI dialog, Descr
 - The button is not shown in browsers that can't turn speech into words, such as Firefox.
 - Speech is turned into words by your browser, not by liveworkspace, and some browsers (Chrome, Edge and Safari among them) send the sound to their maker's speech service to do it. No sound reaches liveworkspace, and speaking uses no AI allowance.
 
-A key that is set but cannot be read is never swapped quietly for the next one: the app says so, and asks you (or the team's admins) to replace it. If the app can't reach your key settings for a moment, it says so too, rather than sending your words to built-in AI.
+A key that is set but cannot be read is never swapped quietly for the next one: the app says so, and asks one of the space's admins to replace it. If the app can't reach the space's AI settings for a moment, it says so too, rather than sending your words to built-in AI.
 
 <AppNote app="liveknowledge">
   A Knowledgebase's [AI Settings](/help/knowledgebase/ai-settings/) say which key answers you there
-  ("Uses Your Team's Key", "Uses Your Key", "Uses Built-In AI"), and **Your AI Keys** opens this
+  ("Uses This Knowledgebase's Key", "Uses This Space's Key", "Uses Built-In AI"), and **AI Keys** opens this
   setting. Ask, Describe to Set Up and Describe the Structure show the source line too; on the
   Knowledgebase's own key, **Change** opens its AI Settings. The background check for [pages that disagree](/help/knowledgebase/pages-that-disagree/)
-  uses only the Knowledgebase's own key or built-in AI, never a team's or a person's.
+  uses only the Knowledgebase's own key or built-in AI, never a space's.
 </AppNote>
 
-## How Your Key Is Kept
+## How a Key Is Kept
 
 - It is sent once, over an encrypted connection, and **encrypted when it is saved**, with a key of its own for each record. Nothing liveworkspace stores holds it in the clear.
 - It is **never shown again**, to you or anyone else, and never sent to any browser. The field is cleared as soon as the key is sent.
-- An app's server is handed the key only while it makes a call for you, and only for the call it is making. It is not kept afterwards, and it is never written to a log, telemetry or an error.
+- An app's server is handed the key only while it makes a call for someone in the space, and only for the call it is making. It is not kept afterwards, and it is never written to a log, telemetry or an error.
 - It is sent only to the provider you chose, at that provider's own address.
 - <NotFor app="livesites">[Downloading your data](/help/account-and-data/download-your-data/)</NotFor><ForApps app="livesites">Downloading your data</ForApps> never includes it.
 
 ## Replace or Remove a Key
 
-- **Replace Key:** opens the Paste It step in place. Your current key keeps working until the new one is checked and saved; if the new one is refused, nothing changes.
-- **Remove Key:** asks first, listing what answers afterwards in your own work and in each of your teams' work, then **Remove Now** (or **Keep**). The key stops working at once, in every app. Picking **Built-In AI** while a key is saved asks the same question, since a saved key is always used. Revoke the key with the company too if you won't use it again: liveworkspace can't revoke it for you.
+- **Replace Key:** opens the Paste It step in place. The current key keeps working until the new one is checked and saved; if the new one is refused, nothing changes.
+- **Remove Key:** asks first, then **Remove Now** (or **Keep**). The key stops working at once, in every app, for everyone in the space, and built-in AI answers there. Your other spaces are not changed. Revoke the key with the company too if you won't use it again: liveworkspace can't revoke it for you.
 - **Model:** choose another from the list at any time. It is saved as you pick it.
 
-Each time your key is added, replaced or removed, you get an email, **"Your liveworkspace AI key was changed"**, saying what changed, who changed it and when, and never any part of the key. A team's admins get one for the team's key. If it wasn't you, remove the key and revoke it in the provider's console.
+Each time a key is added, replaced or removed, the space's admins get an email saying which space, what changed, who changed it and when, and never any part of the key. If it wasn't someone you know, remove the key and revoke it in the company's console. Each change to a team's key is also written to its [audit log](/help/collaboration/teams/audit-log/) as **AI Key Changed**.
 
-Closing your account deletes your key, any team key you added, and your choices in your teams' work. Leaving a team, or being removed, deletes the team key you added, since it bills you; the team's admins can add another. Deleting a team deletes the team's key.
+## When People Join or Leave
+
+- **Someone joins:** they can use the space's key at once, in every app, billed to its owner.
+- **Someone leaves or is removed:** they can't use it any more, from their next request.
+- **The person who added the key leaves**, is removed or closes their account: the key is deleted, since it bills them. The space's other admins get an email, and built-in AI answers there until one of them adds another key.
+- **You share My Work:** its key carries on, and the people you add can use it. You're told so before you share.
+- **A space is deleted:** its key goes with it.
+
+## If You Had a Key of Your Own
+
+There used to be personal keys that followed you into every app. Yours is now My Work's key: it works there without being typed again. It no longer covers your other spaces, which use built-in AI until one of their admins adds a key.
 
 ## Turn Off AI
 
-If you'd rather not use AI at all, pick **No AI**: in **Settings › AI**, under **Which AI Do You Want?**, or on the **Your AI** step when you first set up your account.
+If you'd rather not use AI at all, pick **No AI**: in **Settings › AI**, under **AI for You**, or on the **Your AI** step when you first set up your account.
 
 - Every AI feature leaves every app for you: Ask AI in Tools and in Search, Describe, the AI text tools, Draw with AI, the AI steps in Automations and the rest.
 - Nothing runs AI for you, whichever way you ask: an app, the API, your AI assistant over MCP or the CLI is told AI is off for your account.
-- A key you keep stays saved, unused, until you remove it.
-- It is yours alone. The people you share with, and your teams, keep their AI, and AI work they add to a shared item stays.
+- The keys you added to spaces stay saved, and the other people there keep using them.
+- It is yours alone. The people you share with, and everyone in your spaces, keep their AI, and AI work they add to a shared item stays.
 
-To bring AI back, pick **Built-In AI** or **Your Own Key** in **Settings › AI**. Every AI feature returns at once, in every app you have open.
+To bring AI back, pick **Use AI** in **Settings › AI**. Every AI feature returns at once, in every app you have open.
 
-A team's admins can also turn AI off in the team's work with **AI in This Team's Work**, on the team's row in **Settings › AI**, and an organisation's admins in all of its teams at once with [AI in Teams](/help/collaboration/teams/organisations/#ai-in-teams). Off there, nobody uses AI in that work, whatever they chose for themselves.
+A team's admins can also turn AI off in the team's work with **AI in This Space**, on the team's row in **Settings › AI**, and an organisation's admins in all of its teams at once with [AI in Teams](/help/collaboration/teams/organisations/#ai-in-teams). Off there, nobody uses AI in that work, whatever they chose for themselves.
 
 ## Who Pays
 
-Built-in AI costs nothing. On a key, its owner pays the provider directly, at the provider's prices, for what the apps ask of it: you for your own key, the team for the team's. liveworkspace adds no charge.
+Built-in AI spends the monthly AI credits that come with your account. On a key, its owner pays the company directly, at the company's prices, for what everyone in the space asks of it. liveworkspace adds no charge.
 
 </ArticleLayout>
