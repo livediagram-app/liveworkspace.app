@@ -120,6 +120,14 @@ describe('its verbs', () => {
     }
   });
 
+  it('answers an address asking to move one with the archived dialog: its folders are the app’s', async () => {
+    window.history.replaceState(null, '', '/explorer/archived?move=a');
+    page({ kind: 'archived' }, { items: [put('a')] });
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('button', { name: 'Bring Back' })).toBeTruthy();
+    expect(window.location.search).toBe('');
+  });
+
   it('are none on another browser’s, which says where it is', async () => {
     page(ARCHIVE, { items: [put('far-1')] });
     const group = await screen.findByRole('region', { name: 'Offline' });
