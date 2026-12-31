@@ -29,7 +29,7 @@ import { localZone, useMinuteClock } from '@liveworkspace/automations-ui/screen-
 import { readerClock } from '@liveworkspace/automations-ui/run-words';
 import type { PublishForm } from '@/components/publish/publish-store';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
-import { publishRulesOf } from './publish-rules';
+import { publishRulesOf, timePassed } from './publish-rules';
 import { changedRule } from './rule-edit';
 import { weekdayWord } from './shortcut-words';
 import type { ShortcutRules } from './use-shortcut-rules';
@@ -72,12 +72,16 @@ function Later({ shortcut, onClose }: PublishTimeFormProps) {
   const { later, done } = publishRulesOf(shortcut.rules, now);
   const held = later?.own ? later.rule : null;
   const existing = held ?? done;
-  const timeZone = held?.timeZone ?? localZone();
+  // Its day still to come is where the form starts; one gone by starts it afresh, on tomorrow.
+  const coming = held && !timePassed(held, now) ? held : null;
+  const timeZone = coming?.timeZone ?? localZone();
   const quick = quickDays(localDay(now, timeZone));
   const was = existing ? (existing.trigger as unknown as AutomationOnDate) : null;
   const [picked, setPicked] = useState<DateTime | null>(null);
-  const when = picked ?? (held && was ? { on: was.on, at: was.at } : quick[0]!.when);
+  const when = picked ?? (coming && was ? { on: was.on, at: was.at } : quick[0]!.when);
   const past = nextMoment({ kind: 'on_date', ...when }, timeZone, now) === null;
+  // Day emptied: the field says to pick one, and nothing else is said of the day it held.
+  const [emptied, setEmptied] = useState(false);
   const set = () =>
     void shortcut
       .set(
@@ -100,7 +104,7 @@ function Later({ shortcut, onClose }: PublishTimeFormProps) {
       onClose={onClose}
       onSet={set}
       ready={!past}
-      problem={past ? 'That time has passed. Pick a later one.' : null}
+      problem={past && !emptied ? 'That time has passed. Pick a later one.' : null}
     >
       <div role="group" aria-label="When" className="grid grid-cols-3 gap-2">
         {quick.map((q) => {
@@ -123,7 +127,13 @@ function Later({ shortcut, onClose }: PublishTimeFormProps) {
           );
         })}
       </div>
-      <DateTimeFields label="Day" value={when} invalid={past} onChange={setPicked} />
+      <DateTimeFields
+        label="Day"
+        value={when}
+        invalid={past}
+        onChange={setPicked}
+        onEmptied={setEmptied}
+      />
       <TimeZoneNote timeZone={timeZone} />
     </FormCard>
   );

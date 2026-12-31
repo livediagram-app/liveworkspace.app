@@ -23,6 +23,8 @@ export type CardAction = {
   label: string;
   onSelect: () => void;
   busy?: boolean;
+  /** What it opens in the card is showing. */
+  expanded?: boolean;
 };
 
 const TILE: Readonly<Record<CardTone, string>> = {
@@ -44,6 +46,7 @@ const LOOK: Readonly<Record<ShortcutState['kind'], { tone: CardTone; Glyph: type
   off: { tone: 'quiet', Glyph: OffGlyph },
   paused: { tone: 'warning', Glyph: PausedGlyph },
   access: { tone: 'warning', Glyph: PausedGlyph },
+  lapsed: { tone: 'warning', Glyph: OffGlyph },
   stopped: { tone: 'error', Glyph: StoppedGlyph },
   spent: { tone: 'warning', Glyph: SpentGlyph },
 };
@@ -52,12 +55,13 @@ const LOOK: Readonly<Record<ShortcutState['kind'], { tone: CardTone; Glyph: type
 export const SHORTCUT_LINK =
   'relative touch-target cursor-pointer rounded text-xs font-semibold text-cyan-800 underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-500 aria-disabled:cursor-progress aria-disabled:opacity-60 dark:text-cyan-300';
 
-export function ShortcutLink({ label, onSelect, busy = false }: CardAction) {
+export function ShortcutLink({ label, onSelect, busy = false, expanded }: CardAction) {
   return (
     <button
       type="button"
       aria-busy={busy || undefined}
       aria-disabled={busy || undefined}
+      aria-expanded={expanded}
       onClick={() => {
         if (!busy) onSelect();
       }}
@@ -81,8 +85,8 @@ export function ShortcutCard({
   title: string;
   line?: ReactNode;
   actions: readonly CardAction[];
-  /** Open Rule, at the end of the row. */
-  onOpen: () => void;
+  /** Open Rule, at the end of the row; none for what is no one rule of this site's. */
+  onOpen?: () => void;
   error?: string | null;
 }) {
   const { tone, Glyph } = LOOK[state];
@@ -128,9 +132,11 @@ export function ShortcutCard({
               }}
             />
           ))}
-          <span className="ml-auto flex">
-            <ShortcutLink label="Open Rule" onSelect={onOpen} />
-          </span>
+          {onOpen ? (
+            <span className="ml-auto flex">
+              <ShortcutLink label="Open Rule" onSelect={onOpen} />
+            </span>
+          ) : null}
         </div>
         {error ? (
           <p role="alert" className="mt-1.5 text-xs text-red-700 dark:text-red-300">

@@ -36,10 +36,11 @@ import {
 import { openPublish, startPublish, usePublishState } from '@/components/publish/publish-store';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { track } from '@/lib/telemetry';
+import { stopOf } from './publish-rules';
 import { changedRule } from './rule-edit';
 import { RuleState } from './RuleState';
 import { ShortcutSwitch } from './ShortcutCard';
-import { sectionDatesWords, showingFor } from './shortcut-words';
+import { datesSpan, sectionDatesWords, showingFor } from './shortcut-words';
 import { useShortcutRules, type ShortcutRules } from './use-shortcut-rules';
 
 type Dates = { from: DateTime; until: DateTime | null };
@@ -53,7 +54,7 @@ export type SectionDatesProps = {
 export function SectionDates({ site, section, commit }: SectionDatesProps) {
   const shortcut = useShortcutRules();
   const now = useMinuteClock();
-  const stopped = usePublishState((s) => s.status?.stopped);
+  const stops = usePublishState((s) => s.status?.stopped);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [open, setOpen] = useState(false);
   // Setting and removing dates swap the switch for the card and back, so the control focus would return to has gone:
@@ -83,7 +84,7 @@ export function SectionDates({ site, section, commit }: SectionDatesProps) {
           own={found.own}
           up={!sectionHidden(site, section)}
           now={now}
-          stopped={stopped}
+          stopped={stopOf(found.rule, stops, now)}
           onChange={show}
           onMove={() => (moved.current = true)}
         />
@@ -146,7 +147,17 @@ function DatesCard({
       now={now}
       stopped={stopped}
       on={{ title: words.title, line: words.line, actions: [...change, ...(own ? [remove] : [])] }}
-      offTitle={words.title}
+      offTitle={`Off: would show ${datesSpan(trigger)}`}
+      // Its first day gone with the section still hidden: on again, it would only come down.
+      lapsed={{
+        title: `Set to show ${datesSpan(trigger)}`,
+        tail: 'Set new dates to use it again.',
+        actions: [
+          ...(own ? [{ label: 'Set New Dates', onSelect: onChange }] : []),
+          ...(own ? [remove] : []),
+        ],
+        now: !up && startsNow(trigger, rule.timeZone, now),
+      }}
       whenStopped={[
         {
           label: 'Publish Now',
@@ -174,8 +185,8 @@ export function datesProblem(dates: Dates, timeZone: string, now: number): strin
 }
 
 /** Whether the section is up from the moment the dates are set: its start has gone already. */
-const startsNow = (from: DateTime, timeZone: string, now: number): boolean =>
-  nextMoment({ kind: 'on_date', ...from }, timeZone, now) === null;
+const startsNow = ({ on, at }: DateTime, timeZone: string, now: number): boolean =>
+  nextMoment({ kind: 'on_date', on, at }, timeZone, now) === null;
 
 function DatesWindow({
   anchor,
@@ -210,6 +221,8 @@ function DatesWindow({
   );
   const { from, until } = dates;
   const problem = datesProblem(dates, timeZone, now);
+  // From emptied: the field says to pick a day, and nothing else is said of the one it held.
+  const [emptied, setEmptied] = useState(false);
   const hidesNow = !startsNow(from, timeZone, now) && !sectionHidden(site, section);
   const name = useMemo(() => sectionTitle(site, section), [site, section]);
   const shown = rule?.steps.find((s) => s.kind === SHOW_SECTION) as ShowSection | undefined;
@@ -266,6 +279,7 @@ function DatesWindow({
           label="From"
           value={from}
           onChange={(next) => setDates((d) => ({ ...d, from: next }))}
+          onEmptied={setEmptied}
         />
         <UntilFields
           value={until}
@@ -274,7 +288,7 @@ function DatesWindow({
           onChange={(next) => setDates((d) => ({ ...d, until: next }))}
         />
         <DatesBar today={today} from={from.on} until={until?.on ?? null} />
-        {problem ? (
+        {problem && !emptied ? (
           <p role="alert" className="text-xs text-red-700 dark:text-red-300">
             {problem}
           </p>
@@ -283,7 +297,9 @@ function DatesWindow({
           {until
             ? 'The site publishes on both days, with everything else changed by then. Leave Until empty to keep it up.'
             : 'The site publishes that day, with everything else changed by then. Pick Until to take it down again.'}
-          {hidesNow ? ' Until then it is hidden, from visitors with your next publish.' : ''}
+          {hidesNow
+            ? ' It stays hidden until then. Visitors stop seeing it once you next publish.'
+            : ''}
           {section.componentId
             ? ' This section is a component, so it shows and hides everywhere it is used.'
             : ''}

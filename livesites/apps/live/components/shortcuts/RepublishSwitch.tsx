@@ -7,6 +7,7 @@
 import { republishRule, republishRuleOf } from '@livesites/design/automations';
 import { localZone, useMinuteClock } from '@liveworkspace/automations-ui/screen-clock';
 import { openPublish, startPublish, usePublishState } from '@/components/publish/publish-store';
+import { stopOf } from './publish-rules';
 import { RuleState } from './RuleState';
 import { ShortcutSwitch } from './ShortcutCard';
 import { momentWords } from './shortcut-words';
@@ -61,7 +62,7 @@ export function RepublishRow({ source }: { source: Source }) {
   const now = useMinuteClock();
   const live = useSiteLive();
   const republished = usePublishState((s) => s.status?.republished);
-  const stopped = usePublishState((s) => s.status?.stopped);
+  const stops = usePublishState((s) => s.status?.stopped);
   if (!shortcut || shortcut.status !== 'ready') return null;
   const found = republishRuleOf(shortcut.rules, source.id);
   const rule = found?.rule ?? null;
@@ -99,7 +100,7 @@ export function RepublishRow({ source }: { source: Source }) {
           shortcut={shortcut}
           rule={rule}
           now={now}
-          stopped={stopped}
+          stopped={stopOf(rule, stops, now)}
           on={{ title: 'Republishes when this changes', line: last, actions: [] }}
           whenStopped={[
             {

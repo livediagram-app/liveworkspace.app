@@ -98,14 +98,15 @@ function Linked({
   };
   return (
     <PanelSection title="From">
-      <div className="mb-3 flex items-center gap-2.5">
+      <div className="mb-3 flex items-start gap-2.5">
         <BrandMark app={app} className="size-5 shrink-0" />
-        <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+        {/* The whole name, on as many lines as it takes: nothing here shows it otherwise. */}
+        <span className="min-w-0 flex-1 break-words text-sm font-medium text-slate-900 dark:text-slate-100">
           {source.name || app}
         </span>
         {failed ? (
           <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-200">
-            <span className="text-optical-line">Couldn't Read</span>
+            <span className="text-optical-line">Couldn’t Read</span>
           </span>
         ) : (
           <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">

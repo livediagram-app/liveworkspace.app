@@ -89,6 +89,7 @@ export const SITE_AUTOMATIONS_KIT = defineItemAutomationsKit({
   plumbing: SITE_AUTOMATIONS_PLUMBING,
   useItem: useSiteItem,
   useOwned: useSiteRefs,
+  oneTab: true,
   snapshots,
   own: {
     triggers: {

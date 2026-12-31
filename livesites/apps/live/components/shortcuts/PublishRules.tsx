@@ -21,13 +21,20 @@ import {
 } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { useMenuItemProps } from '@liveworkspace/workbench/components/primitives/menu-item-props';
 import type { PublishStatus } from '@livesites/api-schema/publish';
-import { closePublish, openPublishForm } from '@/components/publish/publish-store';
+import { closePublish, openPublishForm, startPublish } from '@/components/publish/publish-store';
 import { useShowProblem } from '@/components/publish/useShowProblem';
 import { PublishTimeForm } from './publish-form-panel';
-import { publishRulesOf } from './publish-rules';
+import { otherStops, publishRulesOf, stopOf } from './publish-rules';
 import { RuleState } from './RuleState';
 import type { CardAction } from './ShortcutCard';
-import { nextPublishWords, publishesWhen } from './shortcut-words';
+import {
+  nextPublishWords,
+  publishTime,
+  publishesWhen,
+  wasSetFor,
+  wouldPublish,
+} from './shortcut-words';
+import { StoppedPublishes } from './StoppedPublishes';
 import { useLastSkip, type ShortcutRules } from './use-shortcut-rules';
 
 const LaterGlyph = lucideGlyph(lucideCalendarClock, 16);
@@ -58,20 +65,22 @@ function RuleLine({
 }) {
   const skip = useLastSkip(shortcut, form === 'schedule' ? rule : null);
   const showMe = useShowProblem();
-  const when = publishesWhen(rule, localZone());
+  const time = publishTime(rule, localZone());
+  const stopped = stopOf(rule, status.stopped, now);
+  const waiting = (status.changes ?? 0) > 0;
   const change: CardAction[] = own
     ? [{ label: 'Change', onSelect: () => openPublishForm(form) }]
     : [];
-  const show = status.stopped?.problems.map(showMe).find((go) => go !== null);
+  const show = stopped?.problems.map(showMe).find((go) => go !== null);
   return (
     <RuleState
       shortcut={shortcut}
       rule={rule}
       now={now}
-      stopped={status.stopped}
+      stopped={stopped}
       skip={skip}
       on={{
-        title: when,
+        title: publishesWhen(time),
         line: nextPublishWords(rule, status.changes ?? 0),
         actions: [
           ...change,
@@ -83,13 +92,23 @@ function RuleLine({
         ],
       }}
       whenStopped={[...(show ? [{ label: 'Show Me', onSelect: show }] : []), ...change]}
-      offTitle={when}
+      offTitle={wouldPublish(time)}
+      // Never on again as it is: a new time, or by hand now.
+      lapsed={{
+        title: wasSetFor(time),
+        ...(waiting ? { tail: 'Your changes are still waiting.' } : {}),
+        actions: [
+          ...(own ? [{ label: 'Pick a New Time', onSelect: () => openPublishForm(form) }] : []),
+          ...(waiting ? [{ label: 'Publish Now', onSelect: () => void startPublish() }] : []),
+        ],
+      }}
       leave={leaveFor}
     />
   );
 }
 
-/** A line for each rule of the panel's own that is set; nothing while there is none, or while the list is read. */
+/** A line for each rule of the panel's own that is set, and what else was stopped; nothing while there is none, or
+ *  while the list is read. */
 export function PublishRuleLines({
   shortcut,
   status,
@@ -98,8 +117,15 @@ export function PublishRuleLines({
   status: PublishStatus;
 }) {
   const now = useMinuteClock();
-  const { later, schedule } = publishRulesOf(shortcut.rules, now, status.stopped);
-  if (!later && !schedule) return null;
+  const { later, schedule } = publishRulesOf(shortcut.rules, now, {
+    stops: status.stopped,
+    liveAt: status.liveBuild?.at,
+  });
+  const others =
+    shortcut.status === 'ready'
+      ? otherStops(shortcut.rules, status.stopped, { later, schedule }, now)
+      : [];
+  if (!later && !schedule && others.length === 0) return null;
   const line = (form: 'later' | 'schedule', found: typeof later) =>
     found ? (
       <RuleLine
@@ -116,6 +142,13 @@ export function PublishRuleLines({
     <div data-publish-rules="" role="status" className="flex flex-col gap-3 pb-3.5">
       {line('later', later)}
       {line('schedule', schedule)}
+      <StoppedPublishes
+        stops={others}
+        rules={shortcut.rules}
+        now={now}
+        besides={[later, schedule].some((f) => f && stopOf(f.rule, status.stopped, now))}
+        onOpen={(rule) => leaveFor(() => shortcut.openRule(rule))}
+      />
     </div>
   );
 }

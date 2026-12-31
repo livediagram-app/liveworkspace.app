@@ -1,13 +1,14 @@
 'use client';
 
 // A shortcut's card for the states every place has alike (docs/specs/013-workspace/automations.md "Shortcuts",
-// "States"): off, paused, its author without access, stopped and the month's runs used. What it says while it is on
+// "States"): off, its one time gone, paused, its author without access, stopped and the month's runs used. What it says while it is on
 // is the place's own (`on`).
 
 import type { ReactNode } from 'react';
 import type { ItemListedRule } from '@liveworkspace/automations-ui/item/plumbing';
 import type { StoppedPublish } from '@livesites/api-schema/publish';
 import { ShortcutCard, SpentNotice, monthSpent, type CardAction } from './ShortcutCard';
+import { timePassed } from './publish-rules';
 import { shortcutState, type Skip } from './shortcut-words';
 import type { ShortcutRules } from './use-shortcut-rules';
 
@@ -20,6 +21,7 @@ export function RuleState({
   on,
   whenStopped,
   offTitle,
+  lapsed,
   leave = (go) => go,
 }: {
   shortcut: ShortcutRules;
@@ -29,12 +31,24 @@ export function RuleState({
   skip?: Skip | null;
   on: { title: string; line: ReactNode; actions: readonly CardAction[] };
   whenStopped: readonly CardAction[];
-  /** What the rule does, over "Off."; none: the state's words alone. */
+  /** What the rule would do, as off; none: the state's words alone. */
   offTitle?: string;
+  /** For a one-time rule: what it says and offers once it isn't on and its time has gone. `now`: gone for this place
+   *  sooner than the rule's last moment. */
+  lapsed?: { title: string; tail?: string; actions: readonly CardAction[]; now?: boolean };
   /** Wraps a way out to the Automations screen (the Publish panel closes first). */
   leave?: (go: () => void) => () => void;
 }) {
-  const state = shortcutState(rule, { stopped, skip, spent: monthSpent(shortcut) }, now);
+  const state = shortcutState(
+    rule,
+    {
+      stopped,
+      skip,
+      spent: monthSpent(shortcut),
+      lapsed: !!lapsed && (lapsed.now || timePassed(rule, now)),
+    },
+    now,
+  );
   const busy = shortcut.busy === 'turn' || shortcut.busy === 'takeOver';
   const onOpen = leave(() => shortcut.openRule(rule));
   const turnOn = (label: string): CardAction => ({
@@ -59,8 +73,14 @@ export function RuleState({
       return card(on.title, state.line, on.actions);
     case 'off':
       return offTitle
-        ? card(offTitle, state.title, [turnOn('Turn On')])
+        ? card(offTitle, 'Nothing goes out by itself.', [turnOn('Turn On')])
         : card(state.title, null, [turnOn('Turn On')]);
+    case 'lapsed':
+      return card(
+        lapsed!.title,
+        lapsed!.tail ? `${state.line} ${lapsed!.tail}` : state.line,
+        lapsed!.actions,
+      );
     case 'paused':
       return card(state.title, state.line, [
         turnOn('Resume'),

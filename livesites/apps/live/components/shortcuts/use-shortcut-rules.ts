@@ -23,6 +23,7 @@ import {
   monthOfRuns,
 } from '@liveworkspace/automations-ui/tier/automations-tier';
 import { useItemTier, type ItemTierView } from '@liveworkspace/subscription-ui/item-tier';
+import { timePassed } from './publish-rules';
 import type { Skip } from './shortcut-words';
 
 export type ShortcutRules = {
@@ -48,6 +49,9 @@ export type ShortcutRules = {
 };
 
 const NONE: readonly ItemListedRule[] = [];
+
+/** Said in place of turning on a rule that could never run: its time can pass between the draw and the press. */
+export const TIME_PASSED = 'Its time has passed, so it can’t run. Pick a new time.';
 
 /** Why a change was refused, in words; a request that never landed says to try again. */
 export const changeErrorWords = (error: unknown): string =>
@@ -82,6 +86,12 @@ export function useShortcutRules(): ShortcutRules | null {
         setBusy(null);
       }
     };
+    // Never on with a time gone by: it would say it publishes and never could.
+    const refusePassed = (rule: ItemListedRule): boolean => {
+      const passed = timePassed(rule, Date.now());
+      if (passed) setError(TIME_PASSED);
+      return passed;
+    };
     return {
       access,
       status: api.status,
@@ -99,13 +109,15 @@ export function useShortcutRules(): ShortcutRules | null {
             if (existing) track('rule_on');
           }
         }),
-      turn: (rule, on) =>
+      turn: async (rule, on) =>
+        !(on && refusePassed(rule)) &&
         run('turn', async () => {
           await api.toggle(rule.id, on);
           track(on ? 'rule_on' : 'rule_off');
         }),
       // Saved as it is by this person, who is its author from then on, then turned on.
-      takeOver: (rule) =>
+      takeOver: async (rule) =>
+        !refusePassed(rule) &&
         run('takeOver', async () => {
           const { name, trigger, conditions, steps, chain, timeZone } = rule;
           await api.save(

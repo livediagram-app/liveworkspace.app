@@ -76,14 +76,16 @@ describe('in a connected section’s From', () => {
     acceptStatus(
       'site-1',
       liveStatus({
-        stopped: {
-          at: Date.now(),
-          ruleId: 'r1',
-          rule: 'x',
-          error: 'checks_failed',
-          message: 'livedocuments didn’t answer',
-          problems: [],
-        },
+        stopped: [
+          {
+            at: Date.now(),
+            ruleId: 'r1',
+            rule: 'x',
+            error: 'checks_failed',
+            message: 'livedocuments didn’t answer',
+            problems: [],
+          },
+        ],
       }),
     );
     await shown([about()]);

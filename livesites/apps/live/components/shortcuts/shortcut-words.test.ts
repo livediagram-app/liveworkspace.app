@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { RUNS_USED } from '@liveworkspace/automations';
 import type { StoppedPublish } from '@livesites/api-schema/publish';
-import { publishRulesOf } from './publish-rules';
+import { otherStops, publishRulesOf, stopOf, timePassed } from './publish-rules';
 import { republishPlan } from './republish';
 import { changedRule } from './rule-edit';
 import { sectionTags } from './section-tags';
@@ -10,11 +10,14 @@ import { listedRule, PUBLISH } from './shortcut-testing';
 import {
   momentWords,
   nextPublishWords,
+  publishTime,
   publishesWhen,
   sectionDatesWords,
   shortcutState,
   showingFor,
   stoppedWords,
+  wasSetFor,
+  wouldPublish,
 } from './shortcut-words';
 
 const GB = 'en-GB';
@@ -39,12 +42,21 @@ const onDate = (over: object = {}, trigger: object = {}) =>
 
 describe('when it publishes', () => {
   it('says the day and the time, and whose clock where it is not the reader’s', () => {
-    expect(publishesWhen(weekly(), 'Europe/London', GB)).toBe('Publishes every Friday at 17:00');
-    expect(publishesWhen(onDate(), 'Europe/London', GB)).toBe(
+    expect(publishesWhen(publishTime(weekly(), 'Europe/London', GB))).toBe(
+      'Publishes every Friday at 17:00',
+    );
+    expect(publishesWhen(publishTime(onDate(), 'Europe/London', GB))).toBe(
       'Publishes on Thursday 14 January at 09:00',
     );
-    expect(publishesWhen(weekly(), 'Asia/Tokyo', GB)).toBe(
+    expect(publishesWhen(publishTime(weekly(), 'Asia/Tokyo', GB))).toBe(
       'Publishes every Friday at 17:00 (Europe/London)',
+    );
+  });
+  it('says what one that is off would do, and what one whose time has gone was set for', () => {
+    const friday = publishTime(weekly(), 'Europe/London', GB);
+    expect(wouldPublish(friday)).toBe('Off: would publish every Friday at 17:00');
+    expect(wasSetFor(publishTime(onDate(), 'Europe/London', GB))).toBe(
+      'Set for Thursday 14 January at 09:00, which has passed',
     );
   });
   it('says what goes', () => {
@@ -176,6 +188,82 @@ describe('a section’s dates', () => {
   });
 });
 
+const stop = (ruleId: string | null, over: Partial<StoppedPublish> = {}): StoppedPublish => ({
+  at: at(2027, 1, 14, 9),
+  ruleId,
+  rule: ruleId ?? 'Elsewhere',
+  error: 'checks_failed',
+  message: 'x',
+  problems: [],
+  ...over,
+});
+
+describe('a one-time rule whose time has gone', () => {
+  const later = at(2027, 1, 14, 10);
+  const access = { reason: 'Stopped: no access to this site', at: 1 };
+  it('says so in place of Take Over, Resume or Turn On, and why it did not run', () => {
+    const state = (over: object) =>
+      shortcutState(onDate({ enabled: false, ...over }), { lapsed: true }, later, GB);
+    expect(state({ paused: access })).toEqual({
+      kind: 'lapsed',
+      line: 'Priya can’t edit this site now, so nothing was published.',
+    });
+    expect(state({ paused: { reason: 'x', at: 1 } })).toMatchObject({ kind: 'lapsed' });
+    expect(state({})).toEqual({ kind: 'lapsed', line: 'It was off, so nothing was published.' });
+  });
+  it('is told by its last moment, in its own time zone', () => {
+    expect(timePassed(onDate(), later)).toBe(true);
+    expect(timePassed(onDate(), NOW)).toBe(false);
+    expect(timePassed(onDate({}, { until: { on: '2027-02-14', at: '09:00' } }), later)).toBe(false);
+    expect(timePassed(weekly(), later)).toBe(false);
+  });
+  it('leaves the panel once a publish since has sent what it would have', () => {
+    const rule = onDate({ enabled: false, paused: access });
+    expect(publishRulesOf([rule], later, { liveAt: NOW }).later?.rule.id).toBe('r1');
+    expect(publishRulesOf([rule], later, { liveAt: later }).later).toBeNull();
+  });
+});
+
+describe('which stopped publishes are said', () => {
+  const after = at(2027, 1, 14, 10);
+  const once = onDate({ id: 'once', stats: { nextAt: null } });
+  const friday = weekly({ id: 'friday' });
+  const source = listedRule({
+    id: 'source',
+    trigger: { kind: 'connected_changed' },
+    steps: [PUBLISH],
+  });
+  it('is every one: the lines’ own there, any other apart, another app’s too', () => {
+    const stops = [stop('once'), stop('friday'), stop('source'), stop(null)];
+    const rules = [once, friday, source];
+    const lines = publishRulesOf(rules, after, { stops });
+    expect([lines.later?.rule.id, lines.schedule?.rule.id]).toEqual(['once', 'friday']);
+    expect(otherStops(rules, stops, lines, after).map((s) => s.ruleId)).toEqual(['source', null]);
+  });
+  it('never hides a publish still to come behind one that stopped', () => {
+    const next = onDate(
+      { id: 'next', stats: { nextAt: at(2027, 1, 20, 9) } },
+      { on: '2027-01-20' },
+    );
+    const lines = publishRulesOf([once, next], after, { stops: [stop('once')] });
+    expect(lines.later?.rule.id).toBe('next');
+    expect(otherStops([once, next], [stop('once')], lines, after)).toHaveLength(1);
+  });
+  it('is none somebody has answered: its rule deleted, turned off, or given a new day', () => {
+    const none = { later: null, schedule: null };
+    expect(otherStops([], [stop('gone')], none, after)).toEqual([]);
+    expect(otherStops([{ ...source, enabled: false }], [stop('source')], none, after)).toEqual([]);
+    const moved = onDate(
+      { id: 'once', edited: { by: { name: 'Priya' }, at: after } },
+      { on: '2027-01-20' },
+    );
+    expect(stopOf(moved, [stop('once')], after)).toBeUndefined();
+    // A schedule set to another day has nothing fixed yet.
+    const other = weekly({ id: 'friday', edited: { by: { name: 'Priya' }, at: after } });
+    expect(stopOf(other, [stop('friday')], after)).toBeTruthy();
+  });
+});
+
 describe('which rules the panel speaks for', () => {
   it('leaves out a day that has gone, and offers it to be set again', () => {
     const gone = onDate({ id: 'old', stats: { nextAt: null } });
@@ -186,9 +274,7 @@ describe('which rules the panel speaks for', () => {
       done: { id: 'old' },
     });
     // One that was stopped still has something to say.
-    expect(publishRulesOf([gone], NOW, { ruleId: 'old' } as StoppedPublish).later?.rule.id).toBe(
-      'old',
-    );
+    expect(publishRulesOf([gone], NOW, { stops: [stop('old')] }).later?.rule.id).toBe('old');
   });
 });
 

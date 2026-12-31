@@ -211,7 +211,7 @@ export function releaseWords(releasesAt: number | null, now: number): string {
   const left = releasesAt - now;
   if (left <= 0) return 'Released at the next check.';
   const days = Math.ceil(left / DAY_MS);
-  return `${days} ${days === 1 ? 'day' : 'days'} left to connect it, then it's released.`;
+  return `${days} ${days === 1 ? 'day' : 'days'} left to connect it, then it’s released.`;
 }
 
 /** A record as one line to copy into a DNS provider's form. */

@@ -178,6 +178,22 @@ describe('Publish Later', () => {
     });
   });
 
+  it('says one thing at a time when the day is cleared after a past one', async () => {
+    await show();
+    await choose(/^Publish Later/);
+    const form = await screen.findByRole('form', { name: 'Publish Later' });
+    const day = within(form).getByLabelText('Day');
+    fireEvent.change(day, { target: { value: '2020-01-01' } });
+    expect(await within(form).findByRole('alert')).toBeTruthy();
+    fireEvent.change(day, { target: { value: '' } });
+    expect(await within(form).findByText('Pick a day.')).toBeTruthy();
+    expect(within(form).queryByRole('alert')).toBeNull();
+    // Left empty it takes its day back, and what is wrong with that is said again.
+    fireEvent.blur(day);
+    expect(await within(form).findByRole('alert')).toBeTruthy();
+    expect(within(form).queryByText('Pick a day.')).toBeNull();
+  });
+
   it('refuses a time that has passed, in words', async () => {
     const world = await show();
     await choose(/^Publish Later/);
@@ -230,7 +246,8 @@ describe('the line in the foot', () => {
     const off = screen.getByRole('button', { name: 'Turn Off' });
     off.focus();
     fireEvent.click(off);
-    expect(await screen.findByText('Off. Nothing goes out by itself.')).toBeTruthy();
+    expect(await screen.findByText(/^Off: would publish every Friday at /)).toBeTruthy();
+    expect(screen.getByText('Nothing goes out by itself.')).toBeTruthy();
     const on = screen.getByRole('button', { name: 'Turn On' });
     // The button pressed has gone: focus is on the one that took its place.
     await waitFor(() => expect(document.activeElement).toBe(on));
@@ -284,21 +301,150 @@ describe('the line in the foot', () => {
 
   it('says what stopped it and that the live site is as it was', async () => {
     await show([friday()], {
-      stopped: {
-        at: Date.now() - 60_000,
-        ruleId: 'w1',
-        rule: 'Publish Every Friday',
-        error: 'checks_failed',
-        message: '',
-        problems: [
-          { code: 'link', route: '/menu', message: '2 links on Menu lead nowhere', blocking: true },
-        ],
-      },
+      stopped: [
+        {
+          at: Date.now() - 60_000,
+          ruleId: 'w1',
+          rule: 'Publish Every Friday',
+          error: 'checks_failed',
+          message: '',
+          problems: [
+            {
+              code: 'link',
+              route: '/menu',
+              message: '2 links on Menu lead nowhere',
+              blocking: true,
+            },
+          ],
+        },
+      ],
     });
     expect(card().dataset['shortcut']).toBe('stopped');
     expect(card().textContent).toContain(
       '2 links on Menu lead nowhere. The live site is as it was.',
     );
     expect(buttons()).toContain('Change');
+  });
+
+  const missed = (over: object = {}) =>
+    listedRule({
+      id: 'once',
+      name: 'Publish on 1 Jan 2020',
+      trigger: { kind: 'on_date', on: '2020-01-01', at: '09:00' },
+      steps: [PUBLISH],
+      enabled: false,
+      paused: { reason: 'Stopped: no access to this site', at: 1 },
+      ...over,
+    });
+
+  it('never takes over a one-time publish whose time has gone: a new time, or by hand', async () => {
+    const world = await show([missed()]);
+    expect(card().dataset['shortcut']).toBe('lapsed');
+    expect(card().textContent).toMatch(
+      /^Set for .* at .*, which has passedPriya can’t edit this site now, so nothing was published\. Your changes are still waiting\./,
+    );
+    expect(buttons()).toEqual(['Pick a New Time', 'Publish Now', 'Open Rule']);
+    fireEvent.click(screen.getByRole('button', { name: 'Pick a New Time' }));
+    const form = await screen.findByRole('form', { name: 'Publish Later' });
+    // Tomorrow, not the day that has gone.
+    expect(
+      within(form)
+        .getByRole('button', { name: /^Tomorrow/ })
+        .getAttribute('aria-pressed'),
+    ).toBe('true');
+    fireEvent.click(within(form).getByRole('button', { name: 'Set Publish' }));
+    // Saved as this person's, on, and the same rule.
+    await waitFor(() =>
+      expect(world.client.toggle).toHaveBeenCalledWith(world.access.scope, 'once', true),
+    );
+    expect(world.client.update).toHaveBeenCalledOnce();
+    expect(world.rules()).toHaveLength(1);
+  });
+
+  it('says the same of one turned off, and offers no publish with nothing waiting', async () => {
+    await show([missed({ paused: undefined })], { changes: 0 });
+    expect(card().textContent).toContain('It was off, so nothing was published.');
+    expect(buttons()).toEqual(['Pick a New Time', 'Open Rule']);
+  });
+
+  it('refuses to turn on one whose time went by since it was drawn', async () => {
+    const world = await show([
+      missed({
+        trigger: { kind: 'on_date', on: '2099-01-01', at: '09:00' },
+      }),
+    ]);
+    const take = screen.getByRole('button', { name: 'Take Over Rule' });
+    const later = vi.spyOn(Date, 'now').mockReturnValue(Date.UTC(2100, 0, 1));
+    fireEvent.click(take);
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Its time has passed, so it can’t run. Pick a new time.',
+    );
+    later.mockRestore();
+    expect(world.client.update).not.toHaveBeenCalled();
+    expect(world.client.toggle).not.toHaveBeenCalled();
+  });
+
+  const stop = (ruleId: string | null, rule: string) => ({
+    at: Date.now() - 60_000,
+    ruleId,
+    rule,
+    error: 'checks_failed' as const,
+    message: `${rule} met a problem`,
+    problems: [],
+  });
+  const hears = (id: string, name: string) =>
+    listedRule({ id, name, trigger: { kind: 'connected_changed' }, steps: [PUBLISH] });
+
+  it('shows a Publish Later and a schedule that stopped together, each in its own line', async () => {
+    await show(
+      [
+        friday(),
+        listedRule({
+          id: 'once',
+          name: 'Launch Day',
+          trigger: { kind: 'on_date', on: '2020-01-01', at: '09:00' },
+          steps: [PUBLISH],
+        }),
+      ],
+      { stopped: [stop('once', 'Launch Day'), stop('w1', 'Publish Every Friday')] },
+    );
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-shortcut="stopped"]')];
+    expect(cards.map((c) => c.textContent)).toEqual([
+      expect.stringContaining('Launch Day met a problem'),
+      expect.stringContaining('Publish Every Friday met a problem'),
+    ]);
+  });
+
+  it('says one other by its rule’s name, and folds several into a line that opens', async () => {
+    const world = await show([friday(), hears('c1', 'Menu Changed')], {
+      stopped: [stop('c1', 'Menu Changed')],
+    });
+    expect(await screen.findByText(/^“Menu Changed” was stopped today at /)).toBeTruthy();
+    act(() =>
+      acceptStatus(
+        'site-1',
+        liveStatus({
+          stopped: [
+            stop('w1', 'Publish Every Friday'),
+            stop('c1', 'Menu Changed'),
+            stop(null, 'Card Is Done'),
+            stop(null, 'Launch Ready'),
+          ],
+        }),
+      ),
+    );
+    expect(await screen.findByText('3 other publishes were stopped')).toBeTruthy();
+    expect(
+      screen.getByText('“Menu Changed”, “Card Is Done” and 1 more. The live site is as it was.'),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Card Is Done met a problem/)).toBeNull();
+    const all = screen.getByRole('button', { name: 'Show All' });
+    expect(all.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(all);
+    const list = await screen.findByRole('list', { name: 'Stopped Publishes' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(list).getAllByText(/^A rule in another app\. /)).toHaveLength(2);
+    fireEvent.click(within(list).getByRole('button', { name: 'Open Rule' }));
+    expect(world.open).toHaveBeenCalledWith({ view: 'rule', ruleId: 'c1' });
   });
 });

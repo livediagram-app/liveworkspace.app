@@ -39,25 +39,31 @@ type WhenRule = Pick<ItemListedRule, 'trigger' | 'timeZone'>;
 const zoneTail = (timeZone: string, here: string): string =>
   timeZone === here ? '' : ` (${timeZone})`;
 
-/** When a rule publishes by the clock: "Publishes every Friday at 17:00", "Publishes on Thursday 14 January at 09:00". */
-export function publishesWhen(rule: WhenRule, here: string, locale?: string): string {
+/** When a rule publishes by the clock: "every Friday at 17:00", "on Thursday 14 January at 09:00". */
+export function publishTime(rule: WhenRule, here: string, locale?: string): string {
   const at = ` at ${readerClock(String(rule.trigger['at']), locale)}${zoneTail(rule.timeZone, here)}`;
   if (rule.trigger.kind === ON_DATE) {
     const on = (rule.trigger as unknown as AutomationOnDate).on;
-    return `Publishes on ${FULL_DAY.format(dayDate(on), locale)}${at}`;
+    return `on ${FULL_DAY.format(dayDate(on), locale)}${at}`;
   }
   const t = rule.trigger as unknown as AutomationScheduled;
   switch (t.every) {
     case 'day':
-      return `Publishes every day${at}`;
+      return `every day${at}`;
     case 'weekday':
-      return `Publishes every weekday${at}`;
+      return `every weekday${at}`;
     case 'month':
-      return `Publishes on day ${t.dayOfMonth ?? 1} of every month${at}`;
+      return `on day ${t.dayOfMonth ?? 1} of every month${at}`;
     case 'week':
-      return `Publishes every ${(t.days ?? []).map((d) => weekdayWord(d, locale)).join(' and ')}${at}`;
+      return `every ${(t.days ?? []).map((d) => weekdayWord(d, locale)).join(' and ')}${at}`;
   }
 }
+
+/** A rule that is on, off, or one-time with its time gone, each saying when. */
+export const publishesWhen = (time: string): string => `Publishes ${time}`;
+export const wouldPublish = (time: string): string => `Off: would publish ${time}`;
+export const wasSetFor = (time: string): string =>
+  `Set for ${time.replace(/^on /, '')}, which has passed`;
 
 const waitingWords = (changes: number): string =>
   `with the ${changes === 1 ? 'change' : `${changes} changes`} waiting`;
@@ -112,16 +118,32 @@ export type ShortcutState =
   | { kind: 'on' }
   | { kind: 'off'; title: string }
   | { kind: 'paused' | 'access' | 'stopped' | 'spent'; title: string; line: string }
+  // Not on, and its one time has gone: turning it on as it is would run nothing.
+  | { kind: 'lapsed'; line: string }
   // It is on, and its last time did nothing: said under when it runs.
   | { kind: 'skipped'; line: string };
 
 /** The rule's state, the one that matters most first: nothing about the last publish is said of a rule that is off. */
 export function shortcutState(
   rule: Pick<ItemListedRule, 'id' | 'enabled' | 'paused' | 'edited'>,
-  facts: { stopped?: StoppedPublish | undefined; skip?: Skip | null; spent?: boolean },
+  facts: {
+    stopped?: StoppedPublish | undefined;
+    skip?: Skip | null;
+    spent?: boolean;
+    lapsed?: boolean;
+  },
   now: number,
   locale?: string,
 ): ShortcutState {
+  if (facts.lapsed && !rule.enabled)
+    return {
+      kind: 'lapsed',
+      line: !rule.paused
+        ? 'It was off, so nothing was published.'
+        : isAccessPause(rule.paused.reason)
+          ? `${rule.edited.by.name} can’t edit this site now, so nothing was published.`
+          : 'It was paused, so nothing was published.',
+    };
   if (rule.paused && isAccessPause(rule.paused.reason)) {
     const here = /this site/.test(rule.paused.reason);
     return {
@@ -175,6 +197,13 @@ function firstOfNextMonth(now: number): Date {
 
 type Until = { on: string; at: string };
 
+/** A section's dates, as a rule that is off or lapsed says them: "14 January to 14 February". */
+export const datesSpan = (
+  { on, until }: { on: string; until?: Until | undefined },
+  locale?: string,
+): string =>
+  until ? `${dayWord(on, locale)} to ${dayWord(until.on, locale)}` : `from ${dayWord(on, locale)}`;
+
 /** A section's dates: "Shows 14 January to 14 February", what comes next, and whether both have gone. */
 export function sectionDatesWords(
   trigger: { on: string; at: string; until?: Until | undefined },
@@ -185,9 +214,7 @@ export function sectionDatesWords(
 ): { title: string; line: string; over: boolean } {
   const { on, at, until } = trigger;
   const over = nextAt == null || nextAt < now;
-  const span = until
-    ? `${dayWord(on, locale)} to ${dayWord(until.on, locale)}`
-    : `from ${dayWord(on, locale)}`;
+  const span = datesSpan(trigger, locale);
   if (over)
     return {
       title: `Showed ${span}`,

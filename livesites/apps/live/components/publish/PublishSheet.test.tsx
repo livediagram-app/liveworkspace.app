@@ -384,7 +384,7 @@ describe('the Publish sheet', () => {
     const { unmount } = show(
       liveStatus({ domain: domain({ releasesAt: Date.now() + 5.5 * DAY }) }),
     );
-    expect(screen.getByText("6 days left to connect it, then it's released.")).toBeTruthy();
+    expect(screen.getByText('6 days left to connect it, then it’s released.')).toBeTruthy();
     unmount();
     show(liveStatus({ domain: domain({ state: 'live', releasesAt: Date.now() + DAY }) }));
     expect(screen.queryByText(/left to connect it/)).toBeNull();

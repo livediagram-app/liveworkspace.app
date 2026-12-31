@@ -107,6 +107,46 @@ describe('Show Between Dates', () => {
     expect(world.rules()[0]!.steps[0]).toMatchObject({ except: ['phone'] });
   });
 
+  it('moves focus into the window, and Escape hands it back to the switch', async () => {
+    await shown();
+    const control = screen.getByRole('switch', { name: 'Show Between Dates' });
+    control.focus();
+    fireEvent.click(control);
+    const dialog = await screen.findByRole('dialog', { name: 'Show Between Dates' });
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    expect(screen.getByText(/It stays hidden until then\. Visitors stop seeing it/)).toBeTruthy();
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(document.activeElement).toBe(control);
+  });
+
+  it('says what dates that are off would do, and never turns on ones that have gone', async () => {
+    await shown(rulesWorld([dated({ enabled: false })]));
+    expect(screen.getByText(/^Off: would show /)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Turn On' })).toBeTruthy();
+    cleanup();
+    // Its first day gone with the section still hidden: on again, it would only come down.
+    const started = {
+      kind: 'on_date',
+      on: '2020-01-14',
+      at: '09:00',
+      until: { on: '2099-02-14', at: '09:00' },
+    };
+    await shown(
+      rulesWorld([
+        dated({
+          enabled: false,
+          trigger: started,
+          paused: { reason: 'Stopped: no access to this site', at: 1 },
+        }),
+      ]),
+      setSectionShown(start(), section.id, false),
+    );
+    expect(screen.getByText(/^Set to show /)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Take Over Rule' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Set New Dates' })).toBeTruthy();
+  });
+
   it('may have no end', async () => {
     const world = await shown();
     fireEvent.click(screen.getByRole('switch'));
