@@ -55,7 +55,7 @@ export const ServiceGroupCard = memo(function ServiceGroupCard({
   incidents?: ReadonlyMap<string, IncidentEntry[]>;
   now?: number | null;
 }) {
-  const app = listedApps().find((a) => a.id === group.site.id);
+  const app = listedApps('elsewhere').find((a) => a.id === group.site.id);
   const summary = summarise(group.services, views);
   const ink = { '--lw-ink': group.site.deep, '--lw-ink-dark': group.site.light } as CSSProperties;
   const groupState =

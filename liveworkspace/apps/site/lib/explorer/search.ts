@@ -3,7 +3,7 @@
 // Loaded with the panel (components/explorer/ExplorerSearch.tsx), never with the page.
 
 import type { SearchEntry } from '@liveworkspace/explorer/search-panel';
-import { LISTED_APP_NAMES, siteOfApp, type AppName } from '@liveworkspace/sites';
+import { listedAppNames, siteOfApp, type AppName } from '@liveworkspace/sites';
 import { SETTINGS_CONTENTS } from '@/lib/account-settings';
 import { EXPLORER_ARTICLES, explorerArticlePath } from '@/lib/help/platform-help';
 import { appOrigin, workspaceHref } from './page-app';
@@ -54,7 +54,7 @@ export function searchEntries(app: AppName | null, signedIn: boolean): SearchEnt
     href: `/explorer?settings=${id}`,
   }));
   // Each app's own settings, in the Settings panel filtered to that app.
-  const apps: SearchEntry[] = LISTED_APP_NAMES.map((name) => ({
+  const apps: SearchEntry[] = listedAppNames('elsewhere').map((name) => ({
     id: `app:${name}`,
     group: 'settings',
     label: `${siteOfApp(name).name} Settings`,

@@ -58,11 +58,21 @@ hash of a binder; the cookie `ld_github_<state hash>` holds the binder and the p
    not on main yet is asked again up to 3 times before main is believed.
 2. Head unchanged and no pull request moved: done, one call.
 3. Read the root tree for `livediagram.toml`, then the tree at `mirror.dir`, then only the blobs whose sha is new.
-4. For each diagram listed or locked: the connector's access at the index, then `DocumentRoom.githubSync(facts)`.
+4. For each diagram listed or locked: the connector's access at the index, then its space's tier, then `DocumentRoom.githubSync(facts)`.
 5. A failure keeps everything and retries after 30 s, doubling to an hour.
 6. A look asked for while the same repository's pass runs is asked again when it ends, so what the pass writes last can't forget it.
 
 `githubSync` runs on the room's own GitHub queue, one at a time with unlock, lock and release.
+
+## Pro
+
+- `keep-tier.ts` answers whether the payer of a diagram (`itemPayerScope` of the owner and team in the index's grant) has `githubDiagrams`: `true` with Pro off,
+  `null` when the service can't say (`confirmedEntitlement`), which fails that diagram's turn like an index that doesn't answer. Each sync asks once a payer,
+  and drops what the isolate remembered first, so an upgrade a moment ago counts.
+- `false` releases a kept diagram (`githubRelease`) and stores it with the reason `needs_pro` and the space (`documents.space`), so the repository is still read every hour.
+- A diagram that didn't lock is named for the person it belongs to from the index (`nameOf`), whatever the reason; nobody else's page names it.
+- `GithubInstallation.view` queues a look at each repository with a `needs_pro` diagram, at most once a minute (`TIER_RECHECK_MS`). The page reads
+  again once, after `GITHUB_TIER_MS`.
 
 ## The guard
 

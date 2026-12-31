@@ -74,7 +74,7 @@ describe('the blog’s static pages', () => {
       blog.map((e) => [new URL(e.url).pathname, e.lastModified as string]),
     );
     for (const a of BLOG_ARTICLES) expect(dated[`/blog/${a.slug}`]).toBe(a.updated);
-    expect(dated['/blog']).toBe('2026-12-30');
+    expect(dated['/blog']).toBe('2026-12-31');
     expect(dated['/blog/topic/ai']).toBe('2026-12-29');
   });
 

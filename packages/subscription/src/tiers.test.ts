@@ -43,6 +43,7 @@ describe('the tiers', () => {
       calendarFeeds: false,
       customDomains: false,
       driveSync: false,
+      githubDiagrams: false,
       readerInsights: false,
       aiCreditsPerMonth: 50,
       imageStorageBytes: 500 * MB,
@@ -65,6 +66,7 @@ describe('the tiers', () => {
       calendarFeeds: true,
       customDomains: true,
       driveSync: true,
+      githubDiagrams: true,
       readerInsights: true,
       aiCreditsPerMonth: 300,
       imageStorageBytes: 5 * GB,
@@ -153,6 +155,7 @@ describe('the first tier that includes a limit', () => {
     expect(firstTierWith('spaceMembers')).toBe('free');
     expect(firstTierWith('ownAiKey')).toBe('free');
     expect(firstTierWith('driveSync')).toBe('pro');
+    expect(firstTierWith('githubDiagrams')).toBe('pro');
     expect(firstTierWith('calendarFeeds')).toBe('pro');
     expect(firstTierWith('customDomains')).toBe('pro');
     expect(firstTierWith('readerInsights')).toBe('pro');

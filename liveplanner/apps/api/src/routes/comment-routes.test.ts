@@ -1,7 +1,7 @@
+import { describeCommentRoutes } from '@liveworkspace/api-core/testing/comment-routes-suite';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../person/profiles', () => import('../test-profiles'));
 import { clearTestProfiles, setTestProfile } from '../test-profiles';
-import type { ProjectCommentsResponse } from '@liveplanner/api-schema';
 import type { Comment, Element } from '@liveplanner/project';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import * as db from '../db';
@@ -107,6 +107,16 @@ beforeEach(() => {
 });
 
 afterEach(() => vi.restoreAllMocks());
+
+describeCommentRoutes({
+  item: 'project',
+  db,
+  makeTestRouteContext,
+  handleItems: handleProjects,
+  OWNER: 'owner',
+  sql: () => sql,
+  onCells: true,
+});
 
 describe('add', () => {
   it('stamps the author and, for an agent, the token, and bumps the revision', async () => {
@@ -232,37 +242,9 @@ describe('reply, resolve and reopen', () => {
     expect((await stored()).rev).toBe(rev);
     expect(await threadOf('a')).toEqual(thread);
   });
-
-  it('resolves and reopens, writing nothing when the thread is already so', async () => {
-    seed([shape('a', { commentThread: { resolved: false, comments: [comment('c1')] } })]);
-    expect((await call({ path: '/tabs/t1/comments/c1/resolve' })).status).toBe(204);
-    expect((await threadOf('a'))!.resolved).toBe(true);
-    const rev = (await stored()).rev;
-    expect((await call({ path: '/tabs/t1/comments/c1/resolve' })).status).toBe(204);
-    expect((await stored()).rev).toBe(rev);
-    expect((await call({ path: '/tabs/t1/comments/c1/reopen' })).status).toBe(204);
-    expect((await threadOf('a'))!.resolved).toBe(false);
-    expect((await call({ path: '/tabs/t1/comments/nope/resolve' })).status).toBe(404);
-    expect((await call({ method: 'GET', path: '/tabs/t1/comments/c1/resolve' })).status).toBe(405);
-  });
 });
 
 describe('delete-own', () => {
-  it('deletes the caller’s own comment only', async () => {
-    seed([
-      shape('a', {
-        commentThread: {
-          resolved: false,
-          comments: [comment('c1', { authorId: 'owner' }), comment('c2')],
-        },
-      }),
-    ]);
-    expect((await call({ method: 'DELETE', path: '/tabs/t1/comments/c2' })).status).toBe(403);
-    expect((await call({ method: 'DELETE', path: '/tabs/t1/comments/c1' })).status).toBe(204);
-    expect((await threadOf('a'))!.comments.map((c) => c.id)).toEqual(['c2']);
-    expect((await call({ method: 'DELETE', path: '/tabs/t1/comments/c1' })).status).toBe(404);
-  });
-
   it("lets an API token delete only an agent's comment, never its person's own words", async () => {
     seed([
       shape('a', {
@@ -299,113 +281,5 @@ describe('a lost race', () => {
     const busy = await call({ path: '/tabs/t1/comments', body });
     expect(busy.status).toBe(409);
     expect(await busy.json()).toMatchObject({ error: 'tab_busy' });
-  });
-});
-
-describe('the thread listing', () => {
-  beforeEach(() =>
-    seed(
-      [
-        shape('a', {
-          commentThread: {
-            resolved: false,
-            comments: [comment('c1', { authorId: 'owner', tokenId: 'tok_1' })],
-          },
-        }),
-        shape('b', { commentThread: { resolved: true, comments: [comment('c2')] } }),
-        shape('c', { commentThread: { resolved: false, comments: [] } }),
-      ],
-      [shape('d', { commentThread: { resolved: false, comments: [comment('c3')] } })],
-    ),
-  );
-
-  const list = async (query = '', owner: string | null = 'owner', code?: string) => {
-    const res = await call({
-      method: 'GET',
-      path: `/comments${query}`,
-      owner,
-      ...(code ? { code } : {}),
-    });
-    return {
-      status: res.status,
-      body: await res.json<ProjectCommentsResponse & { error?: string }>(),
-    };
-  };
-
-  it('lists open threads across tabs in order, with refs, labels and the caller’s own ids only', async () => {
-    const { status, body } = await list();
-    expect(status).toBe(200);
-    expect(body.threads.map((t) => [t.tabName, t.elementId, t.label])).toEqual([
-      ['Main', 'a', 'A'],
-      ['Detail', 'd', 'D'],
-    ]);
-    expect(body.threads[0]!.ref).toBeTypeOf('string');
-    expect(body.threads[0]!.comments[0]).toMatchObject({ authorId: 'owner', tokenId: 'tok_1' });
-    expect(body.threads[1]!.comments[0]).not.toHaveProperty('authorId');
-  });
-
-  it('filters by status and refuses one it does not know', async () => {
-    expect((await list('?status=resolved')).body.threads.map((t) => t.elementId)).toEqual(['b']);
-    expect((await list('?status=all')).body.threads.map((t) => t.elementId)).toEqual([
-      'a',
-      'b',
-      'd',
-    ]);
-    expect(await list('?status=closed')).toMatchObject({
-      status: 400,
-      body: { error: 'invalid_status' },
-    });
-  });
-
-  it('leaves out a tab whose body does not parse, and says so', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    sql.sql.exec(
-      `UPDATE tabs SET data = '{"commentThread": broken', rev = rev + 1 WHERE id = 't2'`,
-    );
-    const { status, body } = await list();
-    expect(status).toBe(200);
-    expect(body.threads.map((t) => t.elementId)).toEqual(['a']);
-    expect(warn.mock.calls[0]![0]).toBe('[comments] list skipped tab');
-    expect(console.info).toHaveBeenCalledWith('[comments] listed', {
-      projectId: 'd1',
-      status: 'open',
-      tabsRead: 1,
-      threads: 1,
-    });
-  });
-
-  it('logs each refusal once, with its route and code', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    await list('?status=closed');
-    await call({ path: '/tabs/t1/comments/nope/resolve', token: 'tok_1' });
-    expect(
-      warn.mock.calls.filter((c) => c[0] === '[comments] refused').map((c): unknown => c[1]),
-    ).toEqual([
-      {
-        projectId: 'd1',
-        tabId: null,
-        route: 'list',
-        agent: false,
-        status: 400,
-        code: 'invalid_status',
-      },
-      {
-        projectId: 'd1',
-        tabId: 't1',
-        route: 'resolve',
-        agent: true,
-        status: 404,
-        code: 'not_found',
-      },
-    ]);
-  });
-
-  it('keeps a tab-scoped link to its tab, hides others’ ids from a visitor, and refuses a stranger', async () => {
-    expect((await list('', 'guest', 'TAB2')).body.threads.map((t) => t.elementId)).toEqual(['d']);
-    const visitor = (await list('', 'guest', 'VIEW')).body.threads[0]!.comments[0]!;
-    expect(visitor).not.toHaveProperty('authorId');
-    expect(visitor).not.toHaveProperty('tokenId');
-    expect((await list('', 'stranger')).status).toBe(403);
-    expect((await call({ method: 'POST', path: '/comments' })).status).toBe(405);
   });
 });

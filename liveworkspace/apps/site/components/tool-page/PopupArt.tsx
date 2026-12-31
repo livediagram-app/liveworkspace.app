@@ -10,7 +10,7 @@ const ink = (deep: string, light: string) =>
   ({ '--lw-ink': deep, '--lw-ink-dark': light }) as CSSProperties;
 
 export function PopupArt() {
-  const apps = listedApps().slice(0, 6);
+  const apps = listedApps('elsewhere').slice(0, 6);
   return (
     <figure
       aria-label="The liveworkspace extension’s popup: search, your recent work with previews, and New File"

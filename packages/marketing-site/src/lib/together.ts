@@ -201,11 +201,11 @@ const SUITE_ORDER: readonly string[] = ['ask-ai', 'automations', 'start-a-projec
 // The most handoff cards a product's band shows: two rows of three, the first drawn twice as wide.
 export const PRODUCT_HANDOFF_LIMIT = 5;
 
-// A card as this build's environment shows it: an app held there (UNLISTED_APPS in @liveworkspace/sites) left out
+// A card as this build's environment shows it: an app hidden there (isListedApp in @liveworkspace/sites) left out
 // of its ends, but for `own`, the product whose page it is (livesites's own landing page names livesites). A card left
 // with nothing to come from is not shown.
 function listedCard(card: TogetherCard, own?: SiteId): TogetherCard | null {
-  const shows = (id: SiteId) => id === own || isListedApp(id);
+  const shows = (id: SiteId) => id === own || isListedApp(id, 'elsewhere');
   const from = card.from.filter(shows);
   const to = card.to?.filter(shows);
   if (from.length === 0 || (card.to && to?.length === 0)) return null;

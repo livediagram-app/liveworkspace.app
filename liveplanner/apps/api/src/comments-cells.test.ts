@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Comment, Element, ShapeElement } from '@liveplanner/project';
 import {
   findCommentHost,
-  hasNewComments,
+  newCommentsBy,
   redactCommentAuthorIds,
   removeComment,
   rewriteCommentAuthors,
@@ -76,9 +76,9 @@ describe('cell threads behind the comment trust boundary', () => {
 
   it('sees a new cell comment for the mention email', () => {
     expect(
-      hasNewComments([sheet([c('a'), c('b', { authorId: 'me' })])], [sheet([c('a')])], 'me'),
-    ).toBe(true);
-    expect(hasNewComments([sheet([c('a')])], [sheet([c('a')])], 'me')).toBe(false);
+      newCommentsBy([sheet([c('a'), c('b', { authorId: 'me' })])], [sheet([c('a')])], 'me'),
+    ).toHaveLength(1);
+    expect(newCommentsBy([sheet([c('a')])], [sheet([c('a')])], 'me')).toEqual([]);
   });
 
   it('lists a cell thread with the A1 the caller resolves', () => {

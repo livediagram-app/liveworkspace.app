@@ -1,3 +1,4 @@
+import { describeRoomRoutes } from '@liveworkspace/api-core/testing/room-routes-suite';
 // Realtime-room admission: the ticket mint and the WebSocket upgrade, on the index's grants
 // (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Grants").
 //
@@ -115,29 +116,22 @@ async function upgrade(env: Env, path: string) {
   );
 }
 
+describeRoomRoutes({
+  item: 'document',
+  INDEX_GRANT_HEADER: ITEM_GRANT_HEADER,
+  setGrantVerifierForTests,
+  makeTestRouteContext,
+  handleItemRoomRoutes: handleDocumentRoomRoutes,
+  noteTokenRoom,
+  SPOOFED,
+  room: 'DOCUMENT_ROOM',
+  workbench: false,
+  tokenTickets: true,
+  communityPosts: true,
+  app: 'livehuddle',
+});
+
 describe('WebSocket upgrade', () => {
-  it('answers 410 document_trashed, never reaching the room, for a grant on a canvas in the Trash', async () => {
-    const { env, seen } = roomEnv();
-    const t = grantFor({ item: 'p1', sub: 'user_a', level: 'edit', trashed: true });
-    const res = await upgrade(env, `/api/documents/p1/ws?t=${encodeURIComponent(t)}`);
-    expect(res?.status).toBe(410);
-    expect(seen).toHaveLength(0);
-  });
-
-  it('refuses a grant signed before the canvas was archived or trashed, never reaching the room', async () => {
-    for (const [standing, status] of [
-      ['trashed', 410],
-      ['archived', 409],
-    ] as const) {
-      const { env, seen } = roomEnv();
-      putAway = standing;
-      const t = grantFor({ item: 'p1', sub: 'user_a', level: 'edit' });
-      const res = await upgrade(env, `/api/documents/p1/ws?t=${encodeURIComponent(t)}`);
-      expect(res?.status, standing).toBe(status);
-      expect(seen, standing).toHaveLength(0);
-    }
-  });
-
   it("admits an owner's grant as an editor, overwriting every spoofed trust header", async () => {
     const { env, seen } = roomEnv();
     const t = grantFor({ item: 'p1', sub: 'user_a', level: 'edit' });
@@ -155,37 +149,6 @@ describe('WebSocket upgrade', () => {
     expect(h.get('X-Verified-Grant-Issued')).toBe(String(NOW * 1000));
   });
 
-  it('never reaches the room without a ticket, with a forged one, or with a lapsed one', async () => {
-    const { env, seen } = roomEnv();
-    const lapsed = grantFor({ item: 'p1', sub: 'user_a', exp: NOW - 1 });
-    for (const q of ['', '?t=forged', `?t=${encodeURIComponent(lapsed)}`]) {
-      const res = await upgrade(env, `/api/documents/p1/ws${q}`);
-      expect(res?.status, q).toBe(403);
-    }
-    expect(seen).toHaveLength(0);
-  });
-
-  it("refuses another document's grant", async () => {
-    const { env, seen } = roomEnv();
-    const t = grantFor({ item: 'p2', sub: 'user_a' });
-    const res = await upgrade(env, `/api/documents/p1/ws?t=${encodeURIComponent(t)}`);
-    expect(res?.status).toBe(403);
-    expect(seen).toHaveLength(0);
-  });
-
-  it("forwards a link visitor's level, tab and code from the grant, with no person", async () => {
-    const { env, seen } = roomEnv();
-    const t = grantFor({ item: 'p1', sub: 'link:abc', level: 'view', tab: 'tab-2' });
-    await upgrade(env, `/api/documents/p1/ws?t=${encodeURIComponent(t)}&s=other`);
-    const h = seen[0]!.headers;
-    expect(h.get('X-Verified-Role')).toBe('view');
-    expect(h.get('X-Verified-Tab-Scope')).toBe('tab-2');
-    expect(h.get('X-Verified-Share-Code')).toBe('abc');
-    expect(h.get('X-Verified-Person')).toBe('');
-    // No account: never a Google picture, over the spoofed header.
-    expect(h.get('X-Verified-Account')).toBe('0');
-  });
-
   // Revoking a link closes the sockets it admitted (one-explorer-contracts.md "Grants"): a signed-in person's code is
   // the grant's `link` claim, since their editor sends no `?s=`.
   it("takes the share code from the grant's link claim, never ?s=", async () => {
@@ -197,13 +160,6 @@ describe('WebSocket upgrade', () => {
     expect(h.get('X-Verified-Role')).toBe('participate');
   });
 
-  it('names no share code for a grant without a link, whatever ?s= says', async () => {
-    const { env, seen } = roomEnv();
-    const t = grantFor({ item: 'p1', sub: 'guest_g', level: 'participate' });
-    await upgrade(env, `/api/documents/p1/ws?t=${encodeURIComponent(t)}&s=code1`);
-    expect(seen[0]!.headers.get('X-Verified-Share-Code')).toBe('');
-  });
-
   // The shared ticket's level cap still holds, though livehuddle has no workbenches to seal one
   // (docs/specs/002-project-scope/not-in-livehuddle.md).
   it('caps a ticket sealed with a cap at that level', async () => {
@@ -213,40 +169,6 @@ describe('WebSocket upgrade', () => {
     await upgrade(env, `/api/documents/p1/ws?t=${encodeURIComponent(ticket)}`);
     const h = seen[0]!.headers;
     expect(h.get('X-Verified-Role')).toBe('view');
-  });
-
-  it('refuses a workbench ticket that was tampered with, or the old readable shape', async () => {
-    const { env, seen } = roomEnv();
-    const grant = grantFor({ item: 'p1', sub: 'user_a', level: 'edit' });
-    const ticket = await sealRoomTicket(env, grant, { pairing: 'wp-1', cap: 'view' });
-    const body = ticket.slice('rt2~'.length);
-    const flipped = `rt2~${body.slice(0, 20)}${body[20] === 'A' ? 'B' : 'A'}${body.slice(21)}`;
-    const forged = [
-      flipped,
-      `rt2~${body.slice(0, -4)}`,
-      'rt2~',
-      'rt2~!!!',
-      // The old `<grant>~<pairing>~<cap>~<hmac>` shape, which showed the grant in plaintext.
-      `${grant}~wp-1~edit~${'0'.repeat(64)}`,
-    ];
-    for (const bad of forged) {
-      const res = await upgrade(env, `/api/documents/p1/ws?t=${encodeURIComponent(bad)}`);
-      expect(res?.status).toBe(403);
-    }
-    expect(seen).toHaveLength(0);
-  });
-
-  it('never shows a workbench session the grant it seals', async () => {
-    const { env, seen } = roomEnv();
-    const grant = grantFor({ item: 'p1', sub: 'user_a', level: 'edit' });
-    const ticket = await sealRoomTicket(env, grant, { pairing: 'wp-1', cap: 'view' });
-    expect(ticket.startsWith('rt2~')).toBe(true);
-    expect(ticket).not.toContain(grant);
-    for (const part of ticket.split(/[~.]/)) {
-      const res = await upgrade(env, `/api/documents/p1/ws?t=${encodeURIComponent(part)}`);
-      expect(res?.status).toBe(403);
-    }
-    expect(seen).toHaveLength(0);
   });
 });
 
@@ -263,28 +185,6 @@ describe('POST room-ticket', () => {
     );
     expect(res?.status).toBe(200);
     expect(await res!.json()).toEqual({ ticket: t });
-  });
-
-  it('answers 410 document_trashed, and no ticket, for a canvas its grant says is in the Trash', async () => {
-    const { env } = roomEnv();
-    const t = grantFor({ item: 'p1', sub: 'user_a', level: 'edit', trashed: true });
-    const res = await handleDocumentRoomRoutes(
-      makeTestRouteContext('POST', '/api/documents/p1/room-ticket', {
-        env,
-        headers: { [ITEM_GRANT_HEADER]: t },
-        grant: null,
-      }),
-    );
-    expect(res?.status).toBe(410);
-    expect(await res!.json()).toEqual({ error: 'document_trashed' });
-  });
-
-  it('404s (no existence leak) without a grant or anyone to ask for one', async () => {
-    const { env } = roomEnv();
-    const res = await handleDocumentRoomRoutes(
-      makeTestRouteContext('POST', '/api/documents/p1/room-ticket', { env, grant: null }),
-    );
-    expect(res?.status).toBe(404);
   });
 });
 
@@ -323,23 +223,6 @@ describe("WebSocket upgrade: the room's own trust headers", () => {
 
 // docs/specs/025-community/community.md: a Community visitor never joins the author's room.
 describe('a Community post link', () => {
-  it("never reaches the room through the post's link", async () => {
-    const { env, seen } = roomEnv({ code: 'POSTLINK', open: true });
-    const t = grantFor({ item: 'p1', sub: 'link:POSTLINK', level: 'view' });
-    const res = await upgrade(env, `/api/documents/p1/ws?t=${encodeURIComponent(t)}`);
-    expect(res?.status).toBe(403);
-    expect(seen).toHaveLength(0);
-  });
-
-  it('never reaches the room for a signed-in person who opened the post link', async () => {
-    const { env, seen } = roomEnv({ code: 'POSTLINK', open: true });
-    // Signed in, the grant names the person and carries the link as its `link` claim.
-    const t = grantFor({ item: 'p1', sub: 'user_bob', level: 'view', link: 'POSTLINK' });
-    const res = await upgrade(env, `/api/documents/p1/ws?t=${encodeURIComponent(t)}`);
-    expect(res?.status).toBe(403);
-    expect(seen).toHaveLength(0);
-  });
-
   it('mints no ticket for it, and answers a Participant their adder key', async () => {
     const { env } = roomEnv({ code: 'POSTLINK', open: true });
     const post = await handleDocumentRoomRoutes(
@@ -479,101 +362,5 @@ describe('the presence name', () => {
     );
     expect(post?.status).toBe(403);
     expect(relayed).toEqual([]);
-  });
-});
-
-// docs/specs/015-api/public-api-and-tokens.md "Revoking a token": the token that minted a ticket rides in it, sealed,
-// so the room can close its sockets when it is revoked; liveworkspace notes the room until the ticket lapses.
-describe("a token's ticket", () => {
-  const grant = () => grantFor({ item: 'p1', sub: 'user_a', owner: 'user_a', level: 'edit' });
-  const mint = (env: Env, query = '', pending: Promise<unknown>[] = []) =>
-    handleDocumentRoomRoutes(
-      makeTestRouteContext('POST', `/api/documents/p1/room-ticket${query}`, {
-        env,
-        owner: 'user_a',
-        token: { id: 'tok-1', readOnly: false },
-        headers: { [ITEM_GRANT_HEADER]: grant() },
-        grant: null,
-        waitUntil: (p) => void pending.push(p),
-      }),
-    );
-
-  it('seals the minting token into its ticket, notes the room, and the room hears it', async () => {
-    noteTokenRoom.mockClear();
-    const { env, seen } = roomEnv();
-    const pending: Promise<unknown>[] = [];
-    const res = await mint(env, '', pending);
-    const { ticket } = await res!.json<{ ticket: string }>();
-    expect(ticket.startsWith('rt2~')).toBe(true);
-    expect(ticket).not.toContain('tok-1');
-    expect(ticket).not.toContain(grant());
-    await Promise.all(pending);
-    expect(noteTokenRoom).toHaveBeenCalledWith(env, {
-      ownerId: 'user_a',
-      tokenId: 'tok-1',
-      itemId: 'p1',
-      until: (NOW + 600) * 1000,
-    });
-    await upgrade(env, `/api/documents/p1/ws?t=${encodeURIComponent(ticket)}`);
-    expect(seen[0]!.headers.get('X-Verified-Api-Token')).toBe('tok-1');
-    // No cap asked: the ticket admits at the grant's own level.
-    expect(seen[0]!.headers.get('X-Verified-Role')).toBe('edit');
-  });
-
-  it('notes nothing when the caller resolves to no owner, but still seals the token', async () => {
-    noteTokenRoom.mockClear();
-    const { env, seen } = roomEnv();
-    const res = await handleDocumentRoomRoutes(
-      makeTestRouteContext('POST', '/api/documents/p1/room-ticket', {
-        env,
-        owner: null,
-        token: { id: 'tok-1', readOnly: false },
-        headers: { [ITEM_GRANT_HEADER]: grant() },
-        grant: null,
-      }),
-    );
-    const { ticket } = await res!.json<{ ticket: string }>();
-    expect(noteTokenRoom).not.toHaveBeenCalled();
-    await upgrade(env, `/api/documents/p1/ws?t=${encodeURIComponent(ticket)}`);
-    expect(seen[0]!.headers.get('X-Verified-Api-Token')).toBe('tok-1');
-  });
-
-  it('waits for the note when the request has no waitUntil', async () => {
-    noteTokenRoom.mockClear();
-    const { env } = roomEnv();
-    await handleDocumentRoomRoutes(
-      makeTestRouteContext('POST', '/api/documents/p1/room-ticket', {
-        env,
-        owner: 'user_a',
-        token: { id: 'tok-1', readOnly: false },
-        headers: { [ITEM_GRANT_HEADER]: grant() },
-        grant: null,
-      }),
-    );
-    expect(noteTokenRoom).toHaveBeenCalledTimes(1);
-  });
-
-  it("stamps no token on a person's own ticket, over a spoofed header, and notes nothing", async () => {
-    noteTokenRoom.mockClear();
-    const { env, seen } = roomEnv();
-    const t = grant();
-    const res = await handleDocumentRoomRoutes(
-      makeTestRouteContext('POST', '/api/documents/p1/room-ticket', {
-        env,
-        headers: { [ITEM_GRANT_HEADER]: t },
-        grant: null,
-      }),
-    );
-    const { ticket } = await res!.json<{ ticket: string }>();
-    expect(ticket).toBe(t);
-    await handleDocumentRoomRoutes(
-      makeTestRouteContext('GET', `/api/documents/p1/ws?t=${encodeURIComponent(ticket)}`, {
-        env,
-        headers: { ...SPOOFED, 'X-Verified-Api-Token': 'evil' },
-        grant: null,
-      }),
-    );
-    expect(seen[0]!.headers.get('X-Verified-Api-Token')).toBe('');
-    expect(noteTokenRoom).not.toHaveBeenCalled();
   });
 });

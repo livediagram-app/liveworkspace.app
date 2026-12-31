@@ -5,7 +5,7 @@ import { APP_COPY, listedApps } from './apps';
 describe('the apps on liveworkspace.app', () => {
   it('has copy for every app in the shared list, so no card ships empty', () => {
     for (const site of APP_SITES) expect(APP_COPY[site.id], site.id).toBeDefined();
-    expect(listedApps().map((a) => a.id)).toEqual(APP_SITES.map((s) => s.id));
+    expect(listedApps('elsewhere').map((a) => a.id)).toEqual(APP_SITES.map((s) => s.id));
   });
 });
 
@@ -20,7 +20,7 @@ function luminance(hex: string): number {
 
 describe('each app’s deep shade', () => {
   it('takes white text, and reads on white, at WCAG AA', () => {
-    for (const app of listedApps()) {
+    for (const app of listedApps('elsewhere')) {
       const contrast = 1.05 / (luminance(app.deep) + 0.05);
       expect(contrast, app.id).toBeGreaterThanOrEqual(4.5);
     }

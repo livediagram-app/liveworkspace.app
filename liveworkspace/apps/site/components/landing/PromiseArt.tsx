@@ -34,7 +34,8 @@ const ink = (app: ListedApp) =>
     '--lw-accent': app.accent,
   }) as CSSProperties;
 
-const appById = (id: string) => listedApps().find((a) => a.id === id) ?? listedApps()[0]!;
+const appById = (id: string) =>
+  listedApps('elsewhere').find((a) => a.id === id) ?? listedApps('elsewhere')[0]!;
 
 // The panel every illustration sits in: the same white card, the same height, so a row of tiles
 // lines up.
@@ -231,7 +232,7 @@ export function InboxArt() {
 
 // Teams across every app: one team, its people, and its work in each app.
 export function TeamsArt() {
-  const apps = listedApps();
+  const apps = listedApps('elsewhere');
   return (
     <ArtFrame className="flex flex-col items-center justify-center gap-3 px-3">
       <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-md shadow-slate-900/5 dark:border-slate-700 dark:bg-slate-900">
@@ -314,7 +315,7 @@ export function KeyArt() {
         <div className="text-slate-300">
           <span className="text-emerald-400">$</span> ./check-token.sh
         </div>
-        {listedApps().map((app) => (
+        {listedApps('elsewhere').map((app) => (
           <div key={app.id} className="flex items-center gap-2 text-slate-400">
             <span style={{ color: app.accent }}>●</span>
             <span className="w-24 text-slate-300">{app.name}</span>
@@ -332,7 +333,7 @@ export function KeyArt() {
 
 // Open about data: a public chart of anonymous totals, each app in its colour.
 export function DataArt() {
-  const apps = listedApps();
+  const apps = listedApps('elsewhere');
   // Four weeks of made-up totals per app, stacked.
   const weeks = [
     [14, 9, 6, 4],
@@ -413,7 +414,7 @@ export function KeepArt() {
         </span>
         <span className="text-rose-300 dark:text-rose-500/60">→</span>
         <span className="flex gap-1">
-          {listedApps().map((app) => (
+          {listedApps('elsewhere').map((app) => (
             <span key={app.id} className="relative">
               <AppMark app={app} className="size-4 opacity-40 grayscale" />
             </span>
@@ -445,7 +446,7 @@ export function FreeArt() {
           <span className="text-[11px] text-slate-500 dark:text-slate-400">for everyone</span>
         </div>
         <div className="mt-2 flex justify-center gap-1.5">
-          {listedApps().map((app) => (
+          {listedApps('elsewhere').map((app) => (
             <AppMark key={app.id} app={app} className="size-5" />
           ))}
         </div>
@@ -588,7 +589,7 @@ export function PhoneArt() {
           </span>
         </div>
         <div className="mt-3 grid grid-cols-4 gap-2 px-1">
-          {listedApps()
+          {listedApps('elsewhere')
             .slice(0, 4)
             .map((app) => (
               <span

@@ -183,8 +183,8 @@ export function DoorsStep({
   const connectLineId = useId();
   // The two others behind the suggestion: the first kinds of the gallery that are of other apps.
   const behind = BESIDE_KIND_IDS.map((id) => BESIDE_KINDS[id])
-    // An app held in this build's environment (UNLISTED_APPS) is not offered.
-    .filter((k) => k.app !== suggested.app && isListedApp(k.app))
+    // An app held in this build's environment (HIDDEN_PLACES) is not offered.
+    .filter((k) => k.app !== suggested.app && isListedApp(k.app, 'elsewhere'))
     .slice(0, 2);
   return (
     <>
@@ -375,7 +375,7 @@ export function GalleryStep({
   const suggestionLineId = useId();
   const others = BESIDE_KIND_IDS.filter((id) => id !== suggested.id)
     .map((id) => BESIDE_KINDS[id])
-    .filter((k) => isListedApp(k.app));
+    .filter((k) => isListedApp(k.app, 'elsewhere'));
   return (
     <div onKeyDown={moveChoiceFocus} className="flex flex-col gap-4">
       <section aria-labelledby={suggestedId} className="flex flex-col gap-1.5">

@@ -19,7 +19,7 @@ export type CommunityApp = (typeof COMMUNITY_APPS)[number];
 /** The apps a Community menu, picker or filter shows: those listed in this build's environment (an app held in
  *  production has none there). The service and its origins keep every app. */
 export const LISTED_COMMUNITY_APPS: readonly CommunityApp[] = COMMUNITY_APPS.filter((app) =>
-  isListedApp(app),
+  isListedApp(app, 'elsewhere'),
 );
 
 export function isCommunityApp(value: unknown): value is CommunityApp {

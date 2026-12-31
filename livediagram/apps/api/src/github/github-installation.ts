@@ -18,6 +18,7 @@ import {
   SYNC_RETRY_MAX_MS,
   SYNC_RETRY_MS,
   SYNC_SOON_MS,
+  TIER_RECHECK_MS,
   type GithubKeepConfig,
 } from './github-config';
 import {
@@ -27,6 +28,7 @@ import {
   type RemoteRepository,
 } from './github-rest';
 import { InstallationStore, type JobRow, type RepositoryRow } from './installation-store';
+import { keepIncluded } from './keep-tier';
 import { SyncFailure, syncRepository } from './repository-sync';
 
 export type ConnectInput = {
@@ -117,6 +119,7 @@ export class GithubInstallation extends DurableObject<Env> {
     const config = githubKeepConfig(this.env);
     if (!meta || !connection || !config) return null;
     const reach = new Set(this.store.reachOf(personId));
+    await this.recheckTier(reach);
     return {
       installationId: meta.installationId,
       account: meta.account,
@@ -140,15 +143,31 @@ export class GithubInstallation extends DurableObject<Env> {
                   ...(d.state ? { state: d.state } : {}),
                   ...(d.pull !== null ? { pull: d.pull } : {}),
                   ...(d.reason ? { reason: d.reason } : {}),
+                  ...(d.space ? { space: d.space } : {}),
                 }
               : // Someone else's: only that there is one, and where it stands.
                 {
                   ...(d.state ? { state: d.state } : {}),
-                  ...(d.reason ? { reason: d.reason } : {}),
+                  // Nobody is told the tier of a space they may not be in.
+                  ...(d.reason && d.reason !== 'needs_pro' ? { reason: d.reason } : {}),
                 },
           ),
         })),
     };
+  }
+
+  // Someone looking at a diagram that needs Pro may have just upgraded: its repository is looked at again, once a minute.
+  private tierAskedAt = 0;
+  private async recheckTier(repoIds: ReadonlySet<number>): Promise<void> {
+    const now = Date.now();
+    if (now - this.tierAskedAt < TIER_RECHECK_MS) return;
+    const waiting = [...repoIds].filter((id) =>
+      this.store.documents(id).some((d) => d.reason === 'needs_pro'),
+    );
+    if (waiting.length === 0) return;
+    this.tierAskedAt = now;
+    for (const id of waiting) this.want(id, now, true);
+    await this.arm();
   }
 
   /** A signed webhook: look again, soon and once. */
@@ -314,8 +333,9 @@ export class GithubInstallation extends DurableObject<Env> {
       return 'gone';
     }
     const people = new Map<string, ConnectorAccess>();
+    const tierOf = keepIncluded(this.env);
     const access = (personId: string) => {
-      const held = people.get(personId) ?? connectorAccess(this.env, personId);
+      const held = people.get(personId) ?? connectorAccess(this.env, personId, tierOf);
       people.set(personId, held);
       return held;
     };

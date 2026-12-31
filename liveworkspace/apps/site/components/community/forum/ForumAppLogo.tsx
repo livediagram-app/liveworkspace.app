@@ -6,7 +6,9 @@ import { AnyAppIcon } from '../shared/icons';
 // The app a forum post is about, as the site's header draws an app (liveworkspace/docs/specs/007-community/community.md
 // "Categories and apps"): its logo and wordmark. Any App has no logo of its own: an icon and the words.
 
-const LISTED: ReadonlyMap<string, ListedApp> = new Map(listedApps().map((app) => [app.id, app]));
+const LISTED: ReadonlyMap<string, ListedApp> = new Map(
+  listedApps('elsewhere').map((app) => [app.id, app]),
+);
 
 export function ForumAppLogo({ app, size = 'xs' }: { app: ForumApp; size?: 'xs' | 'sm' }) {
   const listed = app ? LISTED.get(app) : undefined;

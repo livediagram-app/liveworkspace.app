@@ -212,6 +212,18 @@ export function lapsedChanges(space: Pick<Space, 'summary' | 'members' | 'mine'>
           },
         ]
       : []),
+    // livediagram's diagrams kept in GitHub unlock and stay (github-diagrams.md "Pro").
+    ...(summary.limits.githubDiagrams === false
+      ? [
+          {
+            key: 'github-diagrams',
+            name: 'Diagrams Kept in GitHub',
+            what: `Diagrams a repository kept unlock and stay as they are. They lock again when ${back}. Files and pull requests on GitHub stay.`,
+            state: 'Paused' as const,
+            waiting: false,
+          },
+        ]
+      : []),
     // Work Tracker 1933, 1971: every plan shows the last 7 days; what was recorded on the paid tier keeps to its 180
     // days, hidden past 7 until it is back. Left out where the tier still has the longer history.
     ...(summary.limits.readerInsights === false

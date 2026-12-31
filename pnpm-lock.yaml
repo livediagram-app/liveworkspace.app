@@ -12066,6 +12066,9 @@ importers:
         specifier: workspace:*
         version: link:../model-core
     devDependencies:
+      '@liveworkspace/source-ast':
+        specifier: workspace:^
+        version: link:../source-ast
       '@liveworkspace/vitest-config':
         specifier: workspace:^
         version: link:../vitest-config

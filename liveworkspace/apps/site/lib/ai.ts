@@ -79,7 +79,7 @@ type AiApp = { app: ListedApp; makes: string };
 /** The apps the one connection reaches (livehuddle has no MCP), in the site's order, each with what it makes. */
 export function aiApps(): AiApp[] {
   const reached = new Map<string, McpApp>(MCP_APPS.map((m) => [siteOfApp(m.app).id, m.app]));
-  return listedApps().flatMap((app) => {
+  return listedApps('elsewhere').flatMap((app) => {
     const mcp = reached.get(app.id);
     return mcp ? [{ app, makes: MAKES[mcp] }] : [];
   });

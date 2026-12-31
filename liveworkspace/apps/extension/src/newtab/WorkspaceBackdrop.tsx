@@ -1,6 +1,6 @@
 // The new tab's own backdrop (extension.md "New tab"): liveworkspace as one place. A thread for each app in its own
 // colour, rise out of the calm left (where the words sit), each carrying a small piece of its app's work (a flowchart,
-// a board, a page, shapes, a table of people, a page tree) along the open strip under the box, then sweep up and away
+// a board, a page, shapes, a table of people, a page tree, a website) along the open strip under the box, then sweep up and away
 // behind What you can make, crossing as they go. Static SVG in the apps' ramps (@liveworkspace/brand): no motion,
 // nothing fetched, hidden from screen readers.
 import { BRAND_APPS } from '@liveworkspace/brand';
@@ -17,11 +17,12 @@ type Thread = { app: AppName; x: number; y: number; exit: number };
 
 const THREADS: readonly Thread[] = [
   { app: 'livediagram', x: 500, y: 376, exit: 60 },
-  { app: 'liveplanner', x: 578, y: 396, exit: 140 },
-  { app: 'livedocuments', x: 656, y: 372, exit: 220 },
-  { app: 'livedesign', x: 734, y: 394, exit: 300 },
-  { app: 'livehuddle', x: 812, y: 374, exit: 380 },
-  { app: 'liveknowledge', x: 890, y: 398, exit: 20 },
+  { app: 'liveplanner', x: 565, y: 396, exit: 140 },
+  { app: 'livedocuments', x: 630, y: 372, exit: 220 },
+  { app: 'livedesign', x: 695, y: 394, exit: 300 },
+  { app: 'livehuddle', x: 760, y: 374, exit: 380 },
+  { app: 'liveknowledge', x: 825, y: 398, exit: 20 },
+  { app: 'livesites', x: 890, y: 376, exit: 180 },
 ];
 
 const START = { x: 180, y: 520 };
@@ -116,6 +117,19 @@ function Work({ app, c }: { app: AppName; c: Record<number, string> }): ReactNod
             fill={i === 0 ? c[600] : c[400]}
           />
         ))}
+      </>
+    );
+  if (app === 'livesites')
+    return (
+      <>
+        <rect x="-19" y="-12" width="38" height="24" rx="2.5" fill={c[100]} />
+        <path
+          d="M-19 -9.5 a2.5 2.5 0 0 1 2.5 -2.5 h33 a2.5 2.5 0 0 1 2.5 2.5 v2.5 h-38 z"
+          fill={c[500]}
+        />
+        <rect x="-15" y="-3" width="18" height="3" rx="1.5" fill={c[400]} />
+        <rect x="-15" y="3" width="12" height="2.5" rx="1.25" fill={c[300]} />
+        <rect x="7" y="-3" width="8" height="11" rx="1.5" fill={c[300]} />
       </>
     );
   return (
