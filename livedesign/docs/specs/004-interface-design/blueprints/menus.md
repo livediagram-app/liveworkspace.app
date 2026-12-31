@@ -29,7 +29,7 @@ Scope, by file:
 | `../packages/workbench/src/components/palette/ContextMenu.tsx`              | Control menu at a point (element, selection, cell)                                                                          |
 | `apps/live/components/chrome/TabMenu.tsx`                                   | Tab and Canvas control menu: binds the workbench's one `TabMenu` (closed by `useMenuDismiss`)                               |
 | `../packages/workbench/src/components/canvas/LockedElementMenu.tsx`         | Command menu, no trigger                                                                                                    |
-| `apps/live/components/chrome/ZoomMenu.tsx`                                  | Hover-open command menu with a button of its own                                                                            |
+| `../packages/workbench/src/components/chrome/ZoomMenu.tsx`                  | Hover-open command menu with a button of its own                                                                            |
 | `../packages/workbench/src/components/chrome/AuthControls.tsx`              | Account command menu                                                                                                        |
 | `apps/live/components/chrome/EmbedChrome.tsx`                               | Embed tab command menu, binding the shared `EmbedChrome` (workbench `components/chrome`)                                    |
 | apps/live/components/dialogs/ShareCopyMenu.tsx (removed)                    | Command menu, or control menu when it carries a header control                                                              |

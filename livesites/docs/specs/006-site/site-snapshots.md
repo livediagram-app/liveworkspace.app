@@ -85,7 +85,7 @@ media service; `?v=` only keys the browser's cache.
 - The Explorer row fetches **lazily** (IntersectionObserver): only rows scrolled into view fetch, so a long list
   never fires dozens of requests for rows the user never reaches.
 - The live app keeps settled thumbnails in a page-wide, least-recently-used cache of 200 entries keyed by viewer,
-  design, version and share code (`lib/thumbnail-cache.ts`). A remount (a view switch, a folder, coming back to the
+  design, version and share code (`packages/workbench/src/lib/thumbnail-cache.ts`). A remount (a view switch, a folder, coming back to the
   Explorer) paints from it at once, and two thumbnails of one site share one request. The cache owns each blob
   URL and revokes it on eviction.
 - **The sketch is a site's, never a diagram's** (the tester saw livediagram's three nodes on This Site and Live Now):

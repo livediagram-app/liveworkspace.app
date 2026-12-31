@@ -4,7 +4,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { blankSite } from '@livesites/templates/site';
 
-vi.mock('./export-fonts', () => ({ embeddedFaceCssFromHref: async () => '' }));
+vi.mock('@liveworkspace/workbench/lib/export-fonts', () => ({
+  embeddedFaceCssFromHref: async () => '',
+}));
 vi.mock('@/components/site/site-render-cache', () => ({
   renderEditorPage: () => ({
     open: '<div class="ls-site">',

@@ -739,6 +739,16 @@ Each step is its own PR, and both products build and pass their tests after ever
      each still differs in is a prop: the canvas's own paste (livediagram takes Excalidraw's too), the colour row, the
      name list, the miniatures. Still per editor: the arrow drag handlers, `useCanvasPanAndMarquee`, the changeset feed,
      `TableView` and `TableCellView`, and `canvas-motion.css`.
+   - Sixteenth slice, what livesites kept from its fork of livedesign. Livesites binds the workbench's copies of what it
+     still carried whole (the embed page's plumbing, uploads, export fonts, offline ids, the editor's dialogs, the
+     gallery picture) and no longer has the side by side split, which a one-tab site never shows: `EditorFrame` keeps
+     the frame round the canvas. One copy each in `@liveworkspace/workbench` of what both editors kept, bound by
+     livedesign and livesites: the assigned-action state (`hooks/collab/useEditorActions`), its dialog, the
+     Collaborate panel and the Collaborators modal (`createAssignActionDialog`, `createCollaboratePanel`,
+     `createCollaboratorsDialog`), pinch and wheel zoom (`hooks/canvas/useCanvasPinchZoom`, whose ceiling livedesign
+     raises on a photo page), the zoom menu, the landscape bars, the sign-in and name prompts, a token's paired
+     workbenches, `lib/identity`, `lib/export-ink-bounds`, `lib/thumbnail-cache` and `lib/own-element-writes`. The
+     other editors still keep near-copies of most of these: binding them is a later slice.
 5. **`api-core`** out of the two `apps/api` Workers.
    - First slices, the plumbing every product's api, MCP and CLI had in its own copy, each one copy
      now with the product's own names handed in:

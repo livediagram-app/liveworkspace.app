@@ -27,7 +27,7 @@ Scope, by file:
 | `../packages/workbench/src/components/primitives/useRowMenu.ts`             | Built on `useMenuButton`                                                                                                    |
 | `../packages/workbench/src/components/primitives/EllipsisTriggerButton.tsx` | Accepts `onKeyDown` for Down / Up Arrow                                                                                     |
 | `../packages/workbench/src/components/palette/ContextMenu.tsx`              | Control menu at a point (element, selection, cell)                                                                          |
-| `apps/live/components/chrome/ZoomMenu.tsx`                                  | Hover-open command menu with a button of its own                                                                            |
+| `../packages/workbench/src/components/chrome/ZoomMenu.tsx`                  | Hover-open command menu with a button of its own                                                                            |
 | `../packages/workbench/src/components/chrome/AuthControls.tsx`              | Account command menu                                                                                                        |
 | `apps/live/components/chrome/EmbedChrome.tsx`                               | Embed tab command menu, binding the shared `EmbedChrome` (workbench `components/chrome`)                                    |
 | `apps/live/hooks/canvas/useEditorKeyboardShortcuts.ts`                      | Canvas shortcuts stand down inside a menu surface                                                                           |

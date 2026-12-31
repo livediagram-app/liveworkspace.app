@@ -5,7 +5,11 @@
 // to the active tab and filtered to live participants) is unit-testable
 // without standing up the room. `now` and the last-seen map are passed in
 // rather than read from Date.now() / a ref, keeping the functions pure.
-import { participantKey, statusFromIdleMs, type Participant } from './identity';
+import {
+  participantKey,
+  statusFromIdleMs,
+  type Participant,
+} from '@liveworkspace/workbench/lib/identity';
 import { MAX_SELECTION_IDS } from '@livedesign/api-schema';
 import {
   heldElementIds,

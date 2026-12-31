@@ -12,7 +12,7 @@ import {
   pageHidden,
 } from '@liveworkspace/workbench/lib/changeset-unseen';
 import { admitChangesetOp, type ChangesetSeen } from '@liveworkspace/workbench/lib/changeset-seen';
-import { agentRowName } from '@/lib/agent-presence-rows';
+import { agentRowName } from '@liveworkspace/workbench/lib/agent-presence-rows';
 import {
   changesetToastCopy,
   coalesceChangesetToast,

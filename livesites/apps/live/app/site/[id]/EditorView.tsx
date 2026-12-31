@@ -25,9 +25,9 @@ import { siteIsPublic } from '@/lib/community-public';
 import { EmbedChrome } from '@/components/chrome/EmbedChrome';
 import { WorkbenchReconnectLine } from '@/components/chrome/WorkbenchChrome';
 
-import { LandscapeBarsHandle } from '@/components/chrome/LandscapeBars';
+import { LandscapeBarsHandle } from '@liveworkspace/workbench/components/chrome/LandscapeBars';
 import { useLandscapeBars } from '@/hooks/ui/useLandscapeBars';
-import { SplitViewFrame } from '@/components/split/SplitViewFrame';
+import { EditorFrame } from '@/components/chrome/EditorFrame';
 import { EditorModals } from '@/components/dialogs/EditorModals';
 import { EditorTabDialogs } from '@/components/dialogs/EditorTabDialogs';
 import { CollaboratorsHost } from '@/components/dialogs/CollaboratorsHost';
@@ -211,8 +211,6 @@ export function EditorView() {
   // held sideways").
   const landscapeBars = useLandscapeBars(NO_REVEAL_KEYS);
 
-  // The site header and the tab bar (editor-view-bars.tsx). Side by side (docs/specs/007-editor/split-view.md)
-  // lays them across both panes.
   // Walkthroughs (docs/specs/012-collaboration/walkthroughs.md): their row in the footer's Tools and the layer over the canvas.
   const walkthroughs = useEditorWalkthroughs({
     itemId: ctx.siteId,
@@ -333,101 +331,86 @@ export function EditorView() {
               <CanvasSurfaceProvider surface={canvasSurface(backdrop.backgroundColor)}>
                 <UiScaleProvider value={uiScales}>
                   <DockNamesProvider value={userPreferences?.dockButtonNames !== false}>
-                    {/* Side by side tabs (docs/specs/007-editor/split-view.md): the editor, and another
-                        tab of the site live beside it when one has been dragged to the right. */}
-                    <SplitViewFrame
-                      // The Community bar leads the header, so the whole header layer starts below it and it spans both panes
-                      // side by side (liveworkspace/docs/specs/022-interface-design/blueprints/action-parity.md "Where it sits").
-                      header={
-                        sessionCommunity && appChrome && hydrated ? (
-                          <>
-                            <CommunityBar
-                              community={sessionCommunity}
-                              onMakeCopy={() => void makeCopy()}
-                              copying={copying}
-                            />
-                            {header}
-                          </>
-                        ) : (
-                          header
-                        )
-                      }
-                      footer={footer}
-                    >
-                      {(headerInColumn, footerInColumn) => (
-                        <div className="flex h-dvh flex-col">
-                          {/* The approver's banner above the corner card's zero-height layer, so the card floats below it and
+                    <EditorFrame>
+                      <div className="flex h-dvh flex-col">
+                        {/* The approver's banner above the corner card's zero-height layer, so the card floats below it and
                                     never over its buttons (approvals.md "Where it sits"). */}
-                          <ApprovalBanner />
-                          {headerInColumn}
-                          <AreaErrorBoundary area="TabDialogs">
-                            <EditorTabDialogs />
-                          </AreaErrorBoundary>
-                          <AreaErrorBoundary area="Collaborators">
-                            <CollaboratorsHost />
-                          </AreaErrorBoundary>
-                          {/* At the canvas's top edge, under the header and any Community bar. */}
-                          {landscapeBarsHandle}
-                          <AreaErrorBoundary
-                            area="Canvas"
-                            fallback="panel"
-                            fallbackClassName="flex-1"
-                          >
-                            {/* A connected tab's page stands in the canvas's place (connected-tabs.md), once a
+                        <ApprovalBanner />
+                        {sessionCommunity && appChrome && hydrated ? (
+                          <CommunityBar
+                            community={sessionCommunity}
+                            onMakeCopy={() => void makeCopy()}
+                            copying={copying}
+                          />
+                        ) : null}
+                        {header}
+                        <AreaErrorBoundary area="TabDialogs">
+                          <EditorTabDialogs />
+                        </AreaErrorBoundary>
+                        <AreaErrorBoundary area="Collaborators">
+                          <CollaboratorsHost />
+                        </AreaErrorBoundary>
+                        {/* At the canvas's top edge, under the header and any Community bar. */}
+                        {landscapeBarsHandle}
+                        <AreaErrorBoundary
+                          area="Canvas"
+                          fallback="panel"
+                          fallbackClassName="flex-1"
+                        >
+                          {/* A connected tab's page stands in the canvas's place (connected-tabs.md), once a
                                       visitor's name prompt (drawn by the canvas host) is answered. */}
-                            {ctx.activeTabConnected && !ctx.identityOnlyScreenOpen ? (
-                              <ConnectedTabHost />
-                            ) : (
-                              <EditorCanvasHost />
-                            )}
+                          {ctx.activeTabConnected && !ctx.identityOnlyScreenOpen ? (
+                            <ConnectedTabHost />
+                          ) : (
+                            <EditorCanvasHost />
+                          )}
+                        </AreaErrorBoundary>
+                        {embedMode ? (
+                          // Embed chrome (docs/specs/013-workspace/embeds.md): the link-out badge + a minimal tab
+                          // switcher replace the full TabBar. Same selection clears as
+                          // the TabBar's onSelect so element state never leaks across a
+                          // tab switch.
+                          <EmbedChrome
+                            tabs={tabs}
+                            activeId={activeId}
+                            shareCode={sessionShareCode}
+                            onSelectTab={selectTab}
+                          />
+                        ) : null}
+                        {workbench ? (
+                          // The workbench's Reconnect line; its Open in livesites sits in the tab bar.
+                          <WorkbenchReconnectLine
+                            workbenchName={workbench.workbenchName}
+                            ended={workbench.ended}
+                          />
+                        ) : null}
+                        {footer}
+                        {ctx.searchOpen ? (
+                          <AreaErrorBoundary area="Search">
+                            <EditorSearchPanel />
                           </AreaErrorBoundary>
-                          {embedMode ? (
-                            // Embed chrome (docs/specs/013-workspace/embeds.md): the link-out badge + a minimal tab
-                            // switcher replace the full TabBar. Same selection clears as
-                            // the TabBar's onSelect so element state never leaks across a
-                            // tab switch.
-                            <EmbedChrome
-                              tabs={tabs}
-                              activeId={activeId}
-                              shareCode={sessionShareCode}
-                              onSelectTab={selectTab}
-                            />
-                          ) : null}
-                          {workbench ? (
-                            // The workbench's Reconnect line; its Open in livesites sits in the tab bar.
-                            <WorkbenchReconnectLine
-                              workbenchName={workbench.workbenchName}
-                              ended={workbench.ended}
-                            />
-                          ) : null}
-                          {footerInColumn}
-                          {ctx.searchOpen ? (
-                            <AreaErrorBoundary area="Search">
-                              <EditorSearchPanel />
-                            </AreaErrorBoundary>
-                          ) : null}
-                          <AreaErrorBoundary area="Modals">
-                            <EditorModals />
-                          </AreaErrorBoundary>
-                          <AreaErrorBoundary area="Popovers">
-                            <EditorAnchoredPopovers />
-                          </AreaErrorBoundary>
-                          {/* Remove Background's bar over a site's picture (components/site/design). */}
-                          <RemoveBackgroundBar />
+                        ) : null}
+                        <AreaErrorBoundary area="Modals">
+                          <EditorModals />
+                        </AreaErrorBoundary>
+                        <AreaErrorBoundary area="Popovers">
+                          <EditorAnchoredPopovers />
+                        </AreaErrorBoundary>
+                        {/* Remove Background's bar over a site's picture (components/site/design). */}
+                        <RemoveBackgroundBar />
 
-                          {/* A site tab's panels, or Start a Site on a tab with none
+                        {/* A site tab's panels, or Start a Site on a tab with none
                                     (docs/specs/004-interface-design/site-editor.md); the fork's start panels stand down
                                     for it. */}
-                          <AreaErrorBoundary area="Site">
-                            <SitePanels />
-                          </AreaErrorBoundary>
+                        <AreaErrorBoundary area="Site">
+                          <SitePanels />
+                        </AreaErrorBoundary>
 
-                          {/* An editor older than the server's design format offers a reload, once its edits
+                        {/* An editor older than the server's design format offers a reload, once its edits
               are saved (docs/specs/016-platform/new-version-prompt.md). */}
-                          <NewVersionPrompt hasUnsavedChanges={ctx.hasUnsavedChanges} />
-                        </div>
-                      )}
-                    </SplitViewFrame>
+                        <NewVersionPrompt hasUnsavedChanges={ctx.hasUnsavedChanges} />
+                      </div>
+                    </EditorFrame>
                   </DockNamesProvider>
                 </UiScaleProvider>
               </CanvasSurfaceProvider>

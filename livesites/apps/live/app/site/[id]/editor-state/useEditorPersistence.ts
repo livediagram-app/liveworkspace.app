@@ -12,7 +12,10 @@ import { useTakeOfflineInPlace } from '../useTakeOfflineInPlace';
 import { useAutosave } from '../useAutosave';
 import { createRemoteOpJournal, type RemoteOpJournal } from '../save-baseline';
 import { useIdentityBootstrap } from '../useIdentityBootstrap';
-import { createOwnElementWrites, type OwnElementWrites } from '../own-element-writes';
+import {
+  createOwnElementWrites,
+  type OwnElementWrites,
+} from '@liveworkspace/workbench/lib/own-element-writes';
 import type { EditorSiteSlice } from './useEditorSite';
 import type { EditorSelection } from './useEditorSelection';
 import type { EditorSession } from './useEditorSession';

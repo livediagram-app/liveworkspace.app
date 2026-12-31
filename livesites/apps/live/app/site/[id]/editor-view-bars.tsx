@@ -1,7 +1,7 @@
 'use client';
 
 // The editor view's bars: the Share card at the top right, and no footer (livesites has no tab bar). Built here and
-// handed to SplitViewFrame by EditorView. Plain functions over the editor context, not components, so the view's tree
+// placed by EditorView. Plain functions over the editor context, not components, so the view's tree
 // is what it always was; each is null where its bar is hidden.
 
 import type { VisibilityActions } from '@liveworkspace/workbench/components/chrome/useVisibilityActions';
@@ -21,8 +21,7 @@ import { PublishHost } from '@/components/publish/PublishHost';
 type EditorContextValue = ReturnType<typeof useEditorContext>;
 
 // The site header. Zen / focus mode (docs/specs/007-editor/zen-mode.md) hides it entirely so the
-// canvas gets the full height; embeds (docs/specs/013-workspace/embeds.md) never show it. Side by
-// side (docs/specs/007-editor/split-view.md) lays it across both panes.
+// canvas gets the full height; embeds (docs/specs/013-workspace/embeds.md) never show it.
 export function editorViewHeader(
   ctx: EditorContextValue,
   view: {

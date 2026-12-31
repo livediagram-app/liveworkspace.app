@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { createStateStore } from '@liveworkspace/workbench/lib/state-store';
 import type { Tab } from '@livedesign/design';
-import type { Participant } from '@/lib/identity';
+import type { Participant } from '@liveworkspace/workbench/lib/identity';
 import { usePresenceRows } from './usePresenceRows';
 import { usePresenceState } from './usePresenceState';
 

@@ -151,10 +151,14 @@ export type ImageUploadDeps = {
   ) => Promise<UploadResult>;
   /** Whether an item is kept only in this browser (the product's offline store). */
   isOfflineIdSync: (id: string) => boolean;
+  /** The product's own words for an upload error token, over the shared ones. */
+  messages?: Readonly<Record<string, string>>;
 };
 
 /** An editor's image uploads, bound once in its lib/upload-image.ts. */
-export function createImageUpload({ apiUploadImage, isOfflineIdSync }: ImageUploadDeps) {
+export function createImageUpload({ apiUploadImage, isOfflineIdSync, messages }: ImageUploadDeps) {
+  const errorMessages: Record<string, string> = { ...UPLOAD_ERROR_MESSAGES, ...messages };
+
   // Runs the full upload flow for one file picked by the user (via
   // drop, paste, or file input). Returns the uploaded image + the
   // dedupe flag the picker uses to flash "already in your gallery".
@@ -189,7 +193,7 @@ export function createImageUpload({ apiUploadImage, isOfflineIdSync }: ImageUplo
       // A tier's limit (Pro on): the server's numbers travel with the error, and its words say them.
       const limit = e instanceof ApiError ? imageLimitRefusalOf(e.body) : null;
       if (limit) throw new ImageUploadError(imageLimitSentence(limit), limit);
-      const mapped = e instanceof ApiError && e.code ? UPLOAD_ERROR_MESSAGES[e.code] : undefined;
+      const mapped = e instanceof ApiError && e.code ? errorMessages[e.code] : undefined;
       if (mapped) throw new ImageUploadError(mapped);
       const raw = e instanceof Error ? e.message : 'Upload failed.';
       throw new ImageUploadError(raw);

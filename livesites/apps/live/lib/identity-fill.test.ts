@@ -1,6 +1,6 @@
 import { contrastRatio } from '@livesites/design';
 import { describe, expect, it } from 'vitest';
-import { PARTICIPANT_COLORS } from './identity';
+import { PARTICIPANT_COLORS } from '@liveworkspace/workbench/lib/identity';
 import { IDENTITY_FILL, identityDeep, identityVars } from '@livesites/ui';
 
 // White text on an identity colour in dark mode (docs/specs/004-interface-design/color-scheme.md, Dark

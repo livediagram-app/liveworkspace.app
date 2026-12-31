@@ -1,4 +1,5 @@
 import dynamic from 'next/dynamic';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { useRef } from 'react';
 import { atLeastInset } from '@livesites/ui';
 import { askNameCard, closeNameCard } from '@liveworkspace/workbench/lib/name-card';
@@ -44,7 +45,10 @@ import { useCanvasChromePanels } from './useCanvasChromePanels';
 // The visitor name prompt, gated on `showIdentityPrompt`: false on the common path (the owner opening their own
 // site), so its code never blocks the route.
 const IdentityPrompt = dynamic(
-  () => import('@/components/palette/IdentityPrompt').then((m) => m.IdentityPrompt),
+  () =>
+    import('@liveworkspace/workbench/components/palette/IdentityPrompt').then(
+      (m) => m.IdentityPrompt,
+    ),
   { ssr: false },
 );
 // The name tray a guest visitor sees instead of the card (liveworkspace/docs/specs/011-workbench/first-edit.md), loaded
@@ -196,8 +200,10 @@ export function CanvasChrome(props: CanvasChromeProps) {
 
       {showIdentityPrompt ? (
         <IdentityPrompt
+          noun="site"
+          help={<HelpArticleLink article="guestIdentity" variant="header" />}
           participant={selfParticipant}
-          siteName={siteName}
+          itemName={siteName}
           lockedName={identityLockedName}
           canComment={paletteShown}
           onJoin={(name) => {

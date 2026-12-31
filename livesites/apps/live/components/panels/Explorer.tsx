@@ -19,7 +19,7 @@ import Link from 'next/link';
 import { BrandMark, ProductNavLinks } from '@livesites/ui';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { MovablePanel } from '@/components/primitives/MovablePanel';
-import { SignInPrompt } from '@/components/chrome/SignInPrompt';
+import { SignInPrompt } from '@liveworkspace/workbench/components/chrome/SignInPrompt';
 import { ExplorerHeaderMenu } from '@/components/panels/ExplorerHeaderMenu';
 import { useAccountBootstrap } from '@/hooks/persistence/useAccountBootstrap';
 import { useThisBrowserHost } from '@/hooks/persistence/useThisBrowserHost';
@@ -231,7 +231,9 @@ function ExplorerImpl({
           layout={sheet ? 'sheet' : 'side'}
           open={shown}
           // The sign-in note under the card.
-          notice={<SignInPrompt bar />}
+          notice={
+            <SignInPrompt bar noun="site" dismissKey="livesites:v2:signin-prompt-dismissed" />
+          }
           // The product's surfaces, which the editor header no longer carries as a menu.
           footer={
             <ProductNavLinks

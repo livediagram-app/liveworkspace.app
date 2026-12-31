@@ -47,7 +47,7 @@ import { MentionMenu } from '@liveworkspace/workbench/components/primitives/Ment
 import { MentionText } from '@liveworkspace/workbench/components/primitives/MentionText';
 import { useMentionAutocomplete } from '@/hooks/ui/useMentionAutocomplete';
 import { useMentionScope } from '@/components/canvas/collab/comment/MentionContext';
-import { initialsOf } from '@/lib/identity';
+import { initialsOf } from '@liveworkspace/workbench/lib/identity';
 import { useOwnPicture } from '@/lib/own-picture';
 import { formatRelativeTimeCompact, useRelativeNow } from '@/lib/relative-time';
 

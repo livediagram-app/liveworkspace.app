@@ -145,7 +145,7 @@ The pixels are checked by eye, which is what found all of this: seed a tab with
 a dense grid of one family of elements, screenshot the canvas in focus mode, and
 render the same tab's export beside it, in both light and dark paper.
 `svg-render-fidelity.test.ts` and the per-kind tests pin the marks each face
-draws. `apps/live/lib/export-ink-bounds.test.ts` pins the ink measure: a text whose ink overhangs its box grows its
+draws. `../packages/workbench/src/lib/export-ink-bounds.test.ts` pins the ink measure: a text whose ink overhangs its box grows its
 raster pad and the export's bounds by that overhang, and one whose ink stays inside keeps the 2 px pad.
 
 ## PDF

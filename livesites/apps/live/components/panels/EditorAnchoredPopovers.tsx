@@ -1,6 +1,6 @@
 'use client';
 
-import { useCloseVanishedDialogs } from '@/components/dialogs/useCloseVanishedDialogs';
+import { useCloseVanishedDialogs } from '@liveworkspace/workbench/components/dialogs/useCloseVanishedDialogs';
 import dynamic from 'next/dynamic';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { isBoxed } from '@livesites/design';
@@ -171,7 +171,7 @@ export function EditorAnchoredPopovers() {
                 selfUserId={actionSelfId}
                 selfName={actionSelfName}
                 selfColor={selfParticipant.color}
-                siteTeamId={siteTeamId}
+                itemTeamId={siteTeamId}
                 emailEnabled={emailEnabled}
                 // Inline personal-design fix (docs/specs/012-collaboration/assigned-actions.md §2): file the site
                 // into the picked team's library root so the picker can offer

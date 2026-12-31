@@ -14,7 +14,7 @@ import type { LiveDoc } from '@livedesign/api-schema';
 import { errorNameToken, errorTypeToken } from '@livedesign/api-schema';
 import { designIdFromPath, isEditorPath } from '@/lib/legacy-editor-path';
 import { isOfflineId } from '@/lib/offline/offline-store';
-import type { Participant } from '@/lib/identity';
+import type { Participant } from '@liveworkspace/workbench/lib/identity';
 import { ensureCollabKey, getGuestSelfId, hasConfirmedName } from '@/lib/local-identity';
 import { trackDailyReturn } from '@/lib/daily-return';
 import { lastSeenCopies } from '@/lib/last-seen';

@@ -197,6 +197,19 @@ describe('uploadImageFile, happy path', () => {
     expect((err as ImageUploadError).message).toContain('gallery is full');
   });
 
+  it("says a token in the product's own words where it has them, and keeps the shared ones for the rest", async () => {
+    const { uploadImageFile: upload } = createImageUpload({
+      apiUploadImage: apiUploadImageMock,
+      isOfflineIdSync: () => false,
+      messages: { malformed_jpeg: 'This JPEG could not be read.' },
+    });
+    const file = makeFile([1], 'image/jpeg');
+    apiUploadImageMock.mockRejectedValueOnce(new ApiError('upload image', 415, 'malformed_jpeg'));
+    await expect(upload('owner-a', file)).rejects.toThrow('This JPEG could not be read.');
+    apiUploadImageMock.mockRejectedValueOnce(new ApiError('upload image', 409, 'gallery_full'));
+    await expect(upload('owner-a', file)).rejects.toThrow('Your image gallery is full.');
+  });
+
   it('returns null-dimension failure as a friendly ImageUploadError, not as a thrown raw error', async () => {
     // Override the global Image to fire onerror instead of onload
     // so readImageDimensions resolves null.

@@ -2,7 +2,7 @@
 // "On a phone"). Split out of ToolbarPalette.tsx.
 import type { ReactNode, RefObject } from 'react';
 import { atLeastInset, safeInlinePadding } from '@livedesign/ui';
-import { LANDSCAPE_HANDLE_ROOM } from '@/components/chrome/LandscapeBars';
+import { LANDSCAPE_HANDLE_ROOM } from '@liveworkspace/workbench/components/chrome/LandscapeBars';
 import { SnapWidth } from '@liveworkspace/workbench/components/primitives/SnapWidth';
 import {
   PACKED_TOOLBAR_ITEMS,

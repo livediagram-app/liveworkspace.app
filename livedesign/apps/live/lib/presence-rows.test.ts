@@ -1,6 +1,6 @@
 import { describePresenceRows } from '@liveworkspace/editor-suites/presence-rows-suite';
 import { describe, expect, it } from 'vitest';
-import type { Participant } from './identity';
+import type { Participant } from '@liveworkspace/workbench/lib/identity';
 import {
   buildLaserTrailRows,
   buildParticipantsByTab,

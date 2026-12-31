@@ -21,7 +21,7 @@ import {
   writeCachedSharePassword,
 } from '@/lib/api-client';
 import { isSiteTrashedError } from '@/lib/site-trashed';
-import { randomColor, randomName, type Participant } from '@/lib/identity';
+import { randomColor, randomName, type Participant } from '@liveworkspace/workbench/lib/identity';
 import { setLoadStep } from '@/lib/load-progress';
 import { ensureCollabKey } from '@/lib/local-identity';
 import type { ShareGate } from '@liveworkspace/workbench/lib/share-restriction';
