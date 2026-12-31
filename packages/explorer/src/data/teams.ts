@@ -15,7 +15,7 @@ import { isSquareLogo } from '@liveworkspace/settings/square-logo';
 import type { TeamRef } from '../types';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 import { errorCodeForStatus } from '@liveworkspace/ui/error-words';
-import { TEAM_CREATE_UNCONFIRMED } from './team-errors';
+import { TEAM_CREATE_UNCONFIRMED } from './team-unconfirmed';
 import type {
   OrganisationRef,
   MergeChoice,
@@ -40,7 +40,8 @@ export type {
   ImportPeopleInput,
 } from './organisation-types';
 
-export { joinRequestErrorMessage, TEAM_CREATE_UNCONFIRMED, teamErrorMessage } from './team-errors';
+export { joinRequestErrorMessage, teamErrorMessage } from './team-errors';
+export { TEAM_CREATE_UNCONFIRMED } from './team-unconfirmed';
 
 export type TeamRole = 'admin' | 'member';
 

@@ -1,4 +1,5 @@
-// A team or organisation change's refusals, in words. Read through ./teams.ts, which sends the changes.
+// A team or organisation change's refusals, in words. Read through ./teams.ts, which sends the changes but uses none of
+// them, so they load with the dialogs and pages that say one, never with the Explorer's first load.
 
 import { ownErrorWords } from '@liveworkspace/ui/error-words';
 
@@ -61,9 +62,6 @@ const MESSAGES: Record<string, string> = {
   too_many_rows: 'Import up to 1,000 people at a time. Split the file and import each part.',
   rows_invalid: 'That file couldn’t be read. Start from the template and try again.',
 };
-
-/** The error New Team answers when the outcome is unknown, the one that offers Refresh. */
-export const TEAM_CREATE_UNCONFIRMED = 'team_create_unconfirmed';
 
 /** A change's refusal, in words. */
 export function teamErrorMessage(error: string): string {
