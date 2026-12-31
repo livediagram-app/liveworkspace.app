@@ -19,7 +19,7 @@ import {
   type CollabPush,
   type CollabThreadInput,
 } from '@liveworkspace/index-client';
-import { threadAiState } from '@liveworkspace/model-core/comment-ai';
+import { commentAgentOf, threadAiState } from '@liveworkspace/model-core/comment-ai';
 
 export type InboxCardComment = {
   // The server-stamped author, when the comment has one.
@@ -111,12 +111,14 @@ export async function cardsCollabPush(
         for (const id of m.mentionIds ?? []) {
           if (!mentioned.includes(id)) mentioned.push(id);
           if (id === m.authorId || (mentionedBy.get(id)?.at ?? -Infinity) > m.createdAt) continue;
+          const agent = commentAgentOf(m);
           mentionedBy.set(id, {
             at: m.createdAt,
             who: {
               id: m.authorId || null,
               name: m.authorName,
               ...(m.authorColor ? { color: m.authorColor } : {}),
+              ...(agent ? { agent } : {}),
             },
           });
         }

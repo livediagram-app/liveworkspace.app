@@ -15,6 +15,7 @@ export function PayerNotice({
   graceEnds,
   organisation = false,
   name,
+  inList = false,
   busy,
   onAddCard,
 }: {
@@ -24,6 +25,8 @@ export function PayerNotice({
   organisation?: boolean;
   /** The space's or the organisation's name, so the button names it in a list of spaces. */
   name: string;
+  /** In a list of spaces, where the title names its own. */
+  inList?: boolean;
   busy: boolean;
   /** Opens the checkout. Null where nothing can be bought here. */
   onAddCard: (() => void) | null;
@@ -32,7 +35,12 @@ export function PayerNotice({
   if (!words) return null;
   const add = paid.payer?.addCard === true && onAddCard !== null;
   return (
-    <Callout tone={words.tone} size="md" role="status" title={words.title}>
+    <Callout
+      tone={words.tone}
+      size="md"
+      role="status"
+      title={inList ? `${name}: ${words.title}` : words.title}
+    >
       <div data-payer-notice={paid.state ?? ''} className="flex flex-col gap-2">
         {/* The words beside the button, which drops under them where the notice is narrow. */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">

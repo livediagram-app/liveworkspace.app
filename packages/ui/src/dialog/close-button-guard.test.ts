@@ -33,19 +33,7 @@ const OWN_CLOSE = /aria-label=(?:"Close(?: [^"]*)?"|\{`Close[^`]*`\})/g;
 
 // Files that draw a modal and keep a close of their own that is not the header's, each with why.
 const ALLOWED: Readonly<Record<string, string>> = {
-  'livediagram/apps/editor/components/panels/SearchPanel.tsx':
-    'the search field’s Esc key, inside the field’s row, not a header',
-  'livedesign/apps/live/components/panels/SearchPanel.tsx':
-    'the search field’s Esc key, inside the field’s row, not a header',
-  'livesites/apps/live/components/panels/SearchPanel.tsx':
-    'the search field’s Esc key, inside the field’s row, not a header',
-  'livedocuments/apps/editor/components/panels/SearchPanel.tsx':
-    'the search field’s Esc key, inside the field’s row, not a header',
-  'livehuddle/apps/editor/components/panels/SearchPanel.tsx':
-    'the search field’s Esc key, inside the field’s row, not a header',
-  'liveknowledge/apps/editor/components/panels/SearchPanel.tsx':
-    'the search field’s Esc key, inside the field’s row, not a header',
-  'liveplanner/apps/editor/components/panels/SearchPanel.tsx':
+  'packages/workbench/src/components/panels/SearchPanel.tsx':
     'the search field’s Esc key, inside the field’s row, not a header',
   'packages/explorer/src/search/SearchPanel.tsx':
     'the search field’s Esc key, inside the field’s row, not a header',

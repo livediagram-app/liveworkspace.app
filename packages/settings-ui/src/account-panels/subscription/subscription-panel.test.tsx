@@ -276,7 +276,7 @@ describe('Settings › Subscription, My Work', () => {
     await ready(tier);
     const banner = within(tier).getByRole('status');
     expect(banner.getAttribute('data-callout')).toBe('warning');
-    expect(banner.textContent).toContain('This Month’s Payment Didn’t Go Through');
+    expect(banner.textContent).toContain(': This Month’s Payment Didn’t Go Through');
     // The day the service names: the later of the paid period's end and grace's, never "7 days" by rote.
     expect(banner.textContent).toContain(
       `Pro stays on until ${formatDay(GRACE_ENDS)} while you sort it out.`,
@@ -297,7 +297,7 @@ describe('Settings › Subscription, My Work', () => {
     await ready(tier);
     const banner = within(tier).getByRole('status');
     expect(banner.getAttribute('data-callout')).toBe('info');
-    expect(banner.textContent).toContain(`Pro Ends on ${formatDay(RENEWS)}`);
+    expect(banner.textContent).toContain(`: Pro Ends on ${formatDay(RENEWS)}`);
     expect(banner.textContent).toContain('you won’t be charged again');
     expect(within(tier).getByText(new RegExp(`Ends ${formatDay(RENEWS)}$`))).toBeTruthy();
     fireEvent.click(within(banner).getByRole('button', { name: 'Keep Pro: My Work' }));
@@ -441,7 +441,7 @@ describe('Settings › Subscription, My Work', () => {
     await ready(tier);
     fireEvent.click(within(tier).getByRole('button', { name: 'Manage Billing: My Work' }));
     expect((await within(tier).findByRole('alert')).textContent).toContain(
-      'There is no subscription here to manage yet.',
+      'My Work: There is no subscription here to manage yet.',
     );
     expect(navigate).not.toHaveBeenCalled();
   });
@@ -592,9 +592,13 @@ describe('Settings › Subscription, every other space', () => {
       { state: 'cancelling', periodEnd: ENDS, members: 2 },
     );
     const notice = within(row).getByRole('status');
-    expect(notice.textContent).toContain(`Pro Ends on ${formatDay(ENDS)}`);
+    expect(notice.textContent).toContain(`Garden: Pro Ends on ${formatDay(ENDS)}`);
+    // Under its own row's words, so it isn't read as the row above's.
+    expect(row.textContent.indexOf('You’re an admin')).toBeLessThan(
+      row.textContent.indexOf('Pro Ends on'),
+    );
     expect(notice.textContent).toContain(
-      `Ada Byron paid for it and has left, so their card won’t be charged again. Add a card to keep Pro: nothing is charged today, and the first payment is on ${formatDay(ENDS)}.`,
+      `Ada Byron’s card paid for it and won’t be charged again. Add a card to keep Pro: nothing is charged today, and the first payment is on ${formatDay(ENDS)}.`,
     );
     expect(notice.querySelector('[data-terms-consent]')).not.toBeNull();
     // Its seats stay as they were paid for, so they are not said to be catching up.
@@ -609,6 +613,9 @@ describe('Settings › Subscription, every other space', () => {
 
   it('a payment that failed is the payer’s to put right: another admin is told whom to ask', async () => {
     const { row } = await paidBy(ada, 'admin', { state: 'past_due', graceEnds: GRACE_ENDS });
+    expect(within(row).getByRole('status').textContent).toContain(
+      'Garden: This Month’s Payment Didn’t Go Through',
+    );
     expect(within(row).getByRole('status').textContent).toContain(
       'Ask Ada Byron to update their card in Manage Billing.',
     );

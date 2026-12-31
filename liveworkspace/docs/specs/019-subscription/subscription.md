@@ -644,7 +644,7 @@ left while they are an admin of the space's organisation.
 - **It holds.** The service checks each such subscription again daily until Stripe says it is over. One found renewing (a
   billing page left open, a change made by hand) is stopped again.
 - **Coming back does not start it again.** Someone who returns pays only by adding a card, as any admin does. As an
-  admin they read that they paid and left, so their card won't be charged again.
+  admin they read that their card paid and won't be charged again.
 
 | The subscription when the payer leaves             | At Stripe                                                                              | Pro                                       |
 | -------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------- |
@@ -916,13 +916,17 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
 - **Whose card:** a paid space's row in Settings, its Plan card in the Explorer and an organisation's Billing tab say
   "Your card pays for this space" to the payer and "Ada Byron's card pays for this space" to its other admins, who have no
   Manage Billing. Someone who pays and is no longer an admin also reads "Cancel in Manage Billing to stop paying".
-- **After the payer leaves:** a calm notice there for the admins, "Pro Ends on 14 January": "Ada Byron paid for it and has
-  left, so their card won't be charged again. Add a card to keep Pro: nothing is charged today, and the first payment is
-  on 14 January." with **Add a Card** and the terms by it. The upgrade dialog and Choose a Space say the same by theirs, and
-  the checkout again. It goes once a card is added. Members see no notice. On an organisation's Billing tab the person "is
-  no longer one of its admins": they may still be in its spaces. Someone who left a space and still runs its organisation
-  reads it as theirs ("You paid for it and left, so your card won't be charged again"), and pays again only if they press
-  Add a Card.
+- **After the payer leaves:** a calm notice there for the admins, "Pro Ends on 14 January": "Ada Byron's card paid for it
+  and won't be charged again. Add a card to keep Pro: nothing is charged today, and the first payment is on 14 January."
+  with **Add a Card** and the terms by it. The upgrade dialog and Choose a Space say the same by theirs, and the checkout
+  again. It goes once a card is added. Members see no notice. A space's words never say the payer left: they may have paid
+  from outside it, as its organisation's admin, and never joined, and the service doesn't keep which. On an
+  organisation's Billing tab the person "is no longer one of its admins": they may still be in its spaces. Someone who
+  left a space and still runs its organisation reads it as theirs ("Your card paid for it and won't be charged again"),
+  and pays again only if they press Add a Card.
+- **In a list of spaces** (Settings, Subscription) every notice's title, and a refusal under the list, names its space
+  ("Meadow: Pro Ends on 14 January"), and the notice sits under its own row's words. On a space's or an organisation's own
+  page the title is as above.
 - **Back from the checkout:** "You're on Pro" (My Work) or "<Space> Is on Pro" is said once, and only for what that
   checkout gained: the owner this browser left to subscribe, now paid. Where that cannot be known nothing is said.
   It is a card at the foot of the page, in the toast stack where every notice sits ([Toasts](../016-notifications/toasts.md)

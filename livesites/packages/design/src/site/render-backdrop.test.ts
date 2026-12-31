@@ -186,7 +186,7 @@ describe("a background's look", () => {
     // Accent words (an eyebrow, a link) are set where the ink is: `--ls-at` is computed where it is set, so the
     // root's copy of the theme accent would otherwise reach them unchanged. They take the words' own ink.
     expect(css).toContain('--ls-at:var(--ls-background)');
-    expect(css).toContain('color:var(--ls-text)}');
+    expect(css).toContain('color:var(--ls-btn-ink,var(--ls-text))}');
     const own = backdropInkDecls({
       bgMedia: 'picture',
       bgOverlay: { token: 'text' },
@@ -220,7 +220,7 @@ describe("a background's look", () => {
     expect(overlayInk({ token: 'muted' })).toBe('inverse');
     expect(overlayInk({ token: 'accent' })).toBe('accent');
     expect(overlayInk({ hex: '#101418' })).toBe('white');
-    expect(overlayInk({ hex: '#f5f1ea' })).toBe('as-is');
+    expect(overlayInk({ hex: '#f5f1ea' })).toBe('light');
     expect(backdropInkDecls({ bgMedia: 'picture', bgOverlay: { token: 'background' } })).toBeNull();
     // No tint, or none of it: the words stay as they are.
     expect(backdropInkDecls({ bgMedia: 'picture' })).toBeNull();
@@ -229,10 +229,10 @@ describe("a background's look", () => {
     ).toBeNull();
     expect(
       backdropInkDecls({ bgMedia: 'picture', bgOverlay: { token: 'accent' } })?.['--ls-accent-ink'],
-    ).toBe('var(--ls-accent)');
+    ).toBe('var(--ls-tint-accent)');
     expect(
       backdropInkDecls({ bgMedia: 'picture', bgOverlay: { token: 'accent' } })?.['--ls-at'],
-    ).toBe('var(--ls-accent-ink)');
+    ).toBe('var(--ls-tint-ink)');
     expect(
       backdropInkDecls({ bgMedia: 'picture', bgOverlay: { hex: '#101418' } })?.['--ls-at'],
     ).toBe('#fff');

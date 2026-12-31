@@ -95,6 +95,14 @@ describe('CommentRowItem', () => {
     expect(screen.getByText('Priya:')).toBeTruthy();
     expect(screen.getByText('3')).toBeTruthy();
   });
+
+  it('signs an assistant’s comment with its whole name, never its person’s', () => {
+    list(
+      <CommentRowItem row={{ ...row, latestAgent: 'Claude Code' }} index={0} onClick={() => {}} />,
+    );
+    expect(screen.getByText('Claude Code:')).toBeTruthy();
+    expect(screen.queryByText('Priya:')).toBeNull();
+  });
 });
 
 describe('the rows’ other states', () => {

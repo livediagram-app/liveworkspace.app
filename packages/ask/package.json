@@ -16,6 +16,7 @@
     "./ai-turns": "./src/ui/ai-turns.ts",
     "./ai-turn-views": "./src/ui/ai-turn-views.ts",
     "./search-ask": "./src/search/index.ts",
+    "./editor-panel-ask": "./src/search/editor-panel-ask.ts",
     "./ask-client": "./src/ui/ask-client.ts"
   },
   "scripts": {

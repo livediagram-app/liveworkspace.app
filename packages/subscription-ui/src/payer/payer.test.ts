@@ -58,16 +58,18 @@ describe('the notice', () => {
   const ending = (over: Partial<SpacePayer>) =>
     payerNotice(paid({ ...other, ...over }, { state: 'cancelling' }));
 
-  it('says who left, the day Pro ends and what a card costs until then', () => {
+  it('says whose card stopped, the day Pro ends and what a card costs until then', () => {
     const notice = ending({ left: true, addCard: true, chargedFrom: DAY })!;
     expect(notice.title).toBe(`Pro Ends on ${formatDay(DAY)}`);
-    expect(notice.body).toContain('has left, so their card won’t be charged again');
+    expect(notice.body).toContain('Ada Byron’s card paid for it and won’t be charged again.');
+    // They may have paid from outside the space, never in it.
+    expect(notice.body).not.toMatch(/left/);
     expect(notice.body).toContain(
       `nothing is charged today, and the first payment is on ${formatDay(DAY)}.`,
     );
     expect(ending({ left: true, addCard: true })!.body).toContain('it’s charged today');
     expect(ending({ left: true, name: null })!.body).toBe(
-      'The person who paid has left, so their card won’t be charged again.',
+      'The card that paid for it won’t be charged again.',
     );
   });
 
@@ -88,7 +90,7 @@ describe('the notice', () => {
 
   it('speaks to a payer who left and came back as the one who paid', () => {
     expect(ending({ who: 'you', name: null, left: true })!.body).toBe(
-      'You paid for it and left, so your card won’t be charged again.',
+      'Your card paid for it and won’t be charged again.',
     );
   });
 

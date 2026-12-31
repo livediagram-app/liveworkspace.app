@@ -16,6 +16,7 @@
     "./inbox-actions": "./src/inbox-actions.ts",
     "./inbox-cross-app": "./src/inbox-cross-app.ts",
     "./inbox-count": "./src/explorer/inbox/inbox-count.ts",
+    "./comment-rules": "./src/explorer/inbox/comment-rules.ts",
     "./local-preview": "./src/explorer/LocalPreview.tsx",
     "./other-app-thumbnail": "./src/explorer/OtherAppThumbnail.tsx",
     "./preview-fade": "./src/explorer/PreviewFade.tsx",

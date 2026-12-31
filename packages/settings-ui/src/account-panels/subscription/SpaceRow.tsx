@@ -55,25 +55,6 @@ export function SpaceRow({
       data-subscription-state={summary.state ?? 'none'}
       className={`flex flex-wrap items-center gap-x-4 gap-y-2.5 px-4 py-3.5 ${SETTINGS_CARD_SLOT}`}
     >
-      {space.paidBy ? null : manages ? (
-        <BillingBanner
-          summary={summary}
-          name={name}
-          busy={actions.busy}
-          onPortal={actions.onBilling}
-        />
-      ) : admin ? (
-        // Somebody else's card pays (subscription.md "Whose card pays"): nothing to open, and what can be done.
-        <div className="basis-full empty:hidden">
-          <PayerNotice
-            paid={summary}
-            graceEnds={summary.graceEnds}
-            name={name}
-            busy={actions.busy}
-            onAddCard={actions.onAddCard}
-          />
-        </div>
-      ) : null}
       {lapsed ? (
         <div className="basis-full">
           <BackOnFree space={space} onUpgrade={actions.onUpgrade} onDismiss={onDismissEnded} />
@@ -98,6 +79,27 @@ export function SpaceRow({
         ) : null}
       </div>
       <SpaceAction space={space} {...actions} />
+      {/* Under its own row’s words, so it can’t be read as the row above’s; each title names the space too. */}
+      {space.paidBy ? null : manages ? (
+        <BillingBanner
+          summary={summary}
+          name={name}
+          busy={actions.busy}
+          onPortal={actions.onBilling}
+        />
+      ) : admin ? (
+        // Somebody else's card pays (subscription.md "Whose card pays"): nothing to open, and what can be done.
+        <div className="basis-full empty:hidden">
+          <PayerNotice
+            paid={summary}
+            graceEnds={summary.graceEnds}
+            name={name}
+            inList
+            busy={actions.busy}
+            onAddCard={actions.onAddCard}
+          />
+        </div>
+      ) : null}
       <SpaceRequests space={space} />
     </li>
   );
@@ -162,7 +164,7 @@ function BillingBanner({
         tone={pastDue ? 'warning' : 'info'}
         size="md"
         role="status"
-        title={pastDue ? 'This Month’s Payment Didn’t Go Through' : cancellingTitle(summary)}
+        title={`${name}: ${pastDue ? 'This Month’s Payment Didn’t Go Through' : cancellingTitle(summary)}`}
       >
         {/* The words beside the button, which drops under them where the cell is narrow. */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">

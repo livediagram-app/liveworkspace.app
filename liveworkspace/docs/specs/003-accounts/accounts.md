@@ -2139,11 +2139,16 @@ The subscription service sends no mail, so it asks accounts to: `POST /api/accou
 owner, payer, endsAt, paidUntilThen }`, with an OAuth client's credentials as the reads above (`src/billing-notice.ts`). Each is short
 and plain, carries no card and nobody else's address, and can't be turned off, as it is about money.
 
-| `kind`        | To                                                            | Says                                                                        |
-| ------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `stopped`     | the person who paid                                           | their card won't be charged again for the space, and the day its Pro ends   |
-| `card_needed` | the space's joined admins (an organisation's admins) but them | who paid, that they have left, the day Pro ends, and one button, Add a Card |
-| `reminder`    | the same                                                      | the same day again, that nobody has added a card, and the button            |
+| `kind`        | To                                                            | Says                                                                          |
+| ------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `stopped`     | the person who paid                                           | their card won't be charged again for the space, and the day its Pro ends     |
+| `card_needed` | the space's joined admins (an organisation's admins) but them | who paid, why they no longer do, the day Pro ends, and one button, Add a Card |
+| `reminder`    | the same                                                      | the same day again, that nobody has added a card, and the button              |
+
+**Why they no longer pay** is said from what accounts holds as it sends, and changes nothing about who is stopped. To the
+person and to the admins: "no longer in it" for someone who ever had a place in the space; "no longer runs it as an
+organisation admin" for someone who paid from outside and never joined; "has closed their account" to the admins once the
+account is gone. An organisation's payer is "no longer one of its admins".
 
 An app's client is refused (`403 not_allowed`), and both Workers log it as an error. Otherwise it answers `{ sent }`, and an
 error only when nobody at all was sent one, so the service can ask again without anyone

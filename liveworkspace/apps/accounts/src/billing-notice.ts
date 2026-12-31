@@ -17,6 +17,11 @@ export type BillingNoticeKind = (typeof BILLING_NOTICES)[number];
 /** What was paid for: a space, or an organisation for its spaces. */
 type Paid = { id: string; name: string; organisation: boolean };
 
+/** How the person who paid stands to a space, for the words only (who is stopped is the subscription service's): they
+ *  were in it, they only ever paid for it from outside, as its organisation's admin, or their account is closed. An
+ *  organisation is only ever paid for by its admins, so its words are the same for each. */
+export type PayerWas = 'member' | 'outside' | 'closed';
+
 type Letter = {
   subject: string;
   paragraphs: string[];
@@ -40,13 +45,21 @@ function compose(baseUrl: string, { subject, paragraphs, action, footer }: Lette
   return { subject, text, html };
 }
 
-/** To the person who paid: what stops, when, and that nothing more is taken. `closed`: their account is. */
-export function cardStoppedEmail(baseUrl: string, paid: Paid, day: string, closed = false) {
-  const why = closed
-    ? 'you’ve closed your account'
-    : paid.organisation
-      ? 'you’re no longer one of its admins'
-      : 'you’re no longer in it';
+/** To the person who paid: what stops, when, and that nothing more is taken. */
+export function cardStoppedEmail(
+  baseUrl: string,
+  paid: Paid,
+  day: string,
+  was: PayerWas = 'member',
+) {
+  const why =
+    was === 'closed'
+      ? 'you’ve closed your account'
+      : paid.organisation
+        ? 'you’re no longer one of its admins'
+        : was === 'outside'
+          ? 'you no longer run it as an organisation admin'
+          : 'you’re no longer in it';
   return compose(baseUrl, {
     subject: `Your card won’t be charged again for ${paid.name}`,
     paragraphs: [
@@ -66,8 +79,10 @@ export function cardNeededEmail(
     payer,
     free = true,
     reminder = false,
+    was = 'member',
   }: {
     payer: string | null;
+    was?: PayerWas;
     /** Whether a card added now is charged only from that day. */
     free?: boolean;
     reminder?: boolean;
@@ -78,7 +93,13 @@ export function cardNeededEmail(
     : 'It’s charged as you add it, for a month.';
   const base = withoutTrailingSlashes(baseUrl);
   const who = payer ?? 'The person who paid';
-  const left = paid.organisation ? 'is no longer one of its admins' : 'is no longer in it';
+  const left = paid.organisation
+    ? 'is no longer one of its admins'
+    : was === 'closed'
+      ? 'has closed their account'
+      : was === 'outside'
+        ? 'no longer runs it as an organisation admin'
+        : 'is no longer in it';
   return compose(baseUrl, {
     subject: reminder
       ? `Reminder: Pro ends in ${paid.name} on ${day}`
@@ -100,6 +121,16 @@ export function cardNeededEmail(
     },
     footer: `You’re receiving this because you’re an admin of ${paid.name}.`,
   });
+}
+
+/** Whether they ever had a place in the space: a row keeps the account's id from when it was joined, left or not. */
+async function payerWas(db: D1Database, paid: Paid, account: string): Promise<PayerWas> {
+  if (paid.organisation) return 'member';
+  const row = await db
+    .prepare('SELECT 1 AS found FROM team_member WHERE teamId = ? AND userId = ? LIMIT 1')
+    .bind(paid.id, account)
+    .first();
+  return row ? 'member' : 'outside';
 }
 
 async function paidFor(db: D1Database, owner: string): Promise<Paid | null> {
@@ -142,12 +173,14 @@ export async function sendBillingNotice(
     .bind(notice.payer)
     .first<Reader & { verified: number; name: string | null }>();
   const dayFor = (reader: Reader) => dayIn(notice.endsAt, readerTimeZone(env, reader.timeZone));
+  // No account left: it was closed, and its places no longer say whose they were.
+  const was = payer ? await payerWas(db, paid, notice.payer) : 'closed';
   let to: Reader[];
   let letter: (reader: Reader) => ReturnType<typeof compose>;
   if (notice.kind === 'stopped') {
     // Someone whose account is closed was told as it closed (`billingLeavingStep`).
     to = payer?.verified ? [payer] : [];
-    letter = (reader) => cardStoppedEmail(env.BASE_URL, paid, dayFor(reader));
+    letter = (reader) => cardStoppedEmail(env.BASE_URL, paid, dayFor(reader), was);
   } else {
     const { results } = await db
       .prepare(ADMINS[paid.organisation ? 'organisation' : 'team'])
@@ -157,6 +190,7 @@ export async function sendBillingNotice(
     letter = (reader) =>
       cardNeededEmail(env.BASE_URL, paid, dayFor(reader), {
         payer: payer?.name ?? null,
+        was,
         free: notice.free,
         reminder: notice.kind === 'reminder',
       });
@@ -236,7 +270,7 @@ export const billingLeavingStep = (env: Env): LeavingStep => ({
           const day = dayIn(endsAt, readerTimeZone(env, reader.timeZone));
           await sendEmail(env, {
             to: reader.email,
-            ...cardStoppedEmail(env.BASE_URL, paid, day, true),
+            ...cardStoppedEmail(env.BASE_URL, paid, day, 'closed'),
           });
         } catch {
           console.error('[billing] a closing payer’s email failed');

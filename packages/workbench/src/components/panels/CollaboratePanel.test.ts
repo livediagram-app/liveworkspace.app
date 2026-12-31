@@ -93,6 +93,14 @@ describe('commentRowsFromElements', () => {
     expect(row!.latestAuthorColor).toBe('#a855f7');
   });
 
+  it('says the assistant when an AI wrote the latest comment', () => {
+    const ai = { ...mkComment('hi', 100), ai: true as const, agent: 'Claude Code' };
+    expect(commentRowsFromElements([mkShape('a', [ai])])[0]!.latestAgent).toBe('Claude Code');
+    expect(
+      commentRowsFromElements([mkShape('a', [mkComment('hi', 1)])])[0]!.latestAgent,
+    ).toBeNull();
+  });
+
   it('falls back to "Untitled" when the element has no label', () => {
     const el = mkShape('a', [mkComment('hi', 100)]);
     expect(commentRowsFromElements([el])[0]!.label).toBe('Untitled');
