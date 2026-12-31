@@ -4,7 +4,7 @@ import { cardWriteMarks, cellWriteMarks } from '@/lib/peer-write-marks';
 import { elementBounds } from '@liveplanner/project';
 import { isPeerDragging } from '@/hooks/collab/peer-drag-previews';
 import { noteStatusWrite } from '@/lib/write-up-trigger';
-import { leaveArchivedElsewhere } from '@liveworkspace/workbench/lib/archived';
+import { useOpenFilePutAway } from '@liveworkspace/workbench/hooks/persistence/useOpenFilePutAway';
 import { usePlanPresence } from '@/hooks/plan/usePlanPresence';
 import { usePlanItems } from '@/hooks/plan/usePlanItems';
 import { usePlanCopyFollow } from '../usePlanCopyFollow';
@@ -73,7 +73,7 @@ export function useEditorPlanData(
   collaborationSlice: EditorCollaborationSlice,
   persistenceSlice: EditorPersistenceSlice,
 ) {
-  const { accountUserId, embedMode, workbench, workbenchMode } = env;
+  const { accountUserId, embedMode, surface, workbench, workbenchMode } = env;
   const { activeId, selectionStore, sessionTabScope, setActiveId, setSelectedId } = selectionSlice;
   const {
     applyRemoteOp,
@@ -294,6 +294,15 @@ export function useEditorPlanData(
     },
     isDragging: isPeerDragging,
   });
+  // Shown inside another page: a share link's embed, a live embed's frame, or the Inbox's card page.
+  const embed = embedMode || surface === 'inbox-card';
+  // Archived or deleted elsewhere while open (liveworkspace one-explorer.md "Archived from elsewhere while open"): an
+  // embed stays and says the file isn't available; the full editor leaves for the Explorer, or shows its deleted card.
+  const putAway = useOpenFilePutAway({
+    app: 'liveplanner',
+    embed,
+    trashed: projectTrashed.trashed,
+  });
   useRoomConnection({
     preRoomOutbox: realtime.preRoomOutbox,
     onAdderKey: participant.setAdderKey,
@@ -302,8 +311,7 @@ export function useEditorPlanData(
     // space leaves for the Explorer's archived toast, anyone else for the Explorer saying it was archived.
     onItemArchived: () => {
       if (projectId)
-        leaveArchivedElsewhere(
-          'liveplanner',
+        putAway.archivedElsewhere(
           { id: projectId, title: lastSavedNameRef.current || null },
           realtime.isOwner || (projectTeamId !== null && sessionShareCode === null),
         );
@@ -313,7 +321,9 @@ export function useEditorPlanData(
     projectServerStored: realtime.projectServerStored,
     // A workbench session that ended stops the room (blueprint "The workbench page" step 6).
     // A Community visitor never joins the room: no cursors, no presence (docs/specs/025-community/community.md).
-    enabled: realtime.sessionCommunity === null && !workbench?.ended,
+    // A file put away under an embed leaves its room for good.
+    enabled: realtime.sessionCommunity === null && !workbench?.ended && !putAway.unavailable,
+    embed: embedMode,
     onWorkbenchEnded: workbench ? () => workbench.end('revoked') : undefined,
     projectTeamId,
     selfParticipant,
@@ -525,6 +535,8 @@ export function useEditorPlanData(
     }
   }, [tabs, activeId, setActiveId]);
   return {
+    // An embed whose file was archived or deleted: the page shows nothing of it.
+    embedUnavailable: putAway.unavailable,
     activeTab,
     addCustomColour,
     broadcastCursor,

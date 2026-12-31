@@ -13,9 +13,17 @@ const HELD_BACK_NOTICE_MS = 4000;
 export const HELD_BACK_NOTICE =
   'As a participant you can add and write, move stickies, and remove what you added.';
 
-export function useParticipantSession(level: AccessLevel, notify?: (message: string) => void) {
+export function useParticipantSession(
+  level: AccessLevel,
+  notify?: (message: string) => void,
+  // A diagram kept in GitHub: read-only at `level`, and still commented on.
+  commentsOpen = false,
+) {
   const [adderKey, setAdderKey] = useState<string | null>(null);
-  const can = useMemo(() => resolveEditorCapabilities({ level, adderKey }), [level, adderKey]);
+  const can = useMemo(
+    () => resolveEditorCapabilities({ level, adderKey, commentsOpen }),
+    [level, adderKey, commentsOpen],
+  );
   const participating = level === 'participate';
   const lastNoticeRef = useRef(0);
   // The tab a commit would make, or null to drop it. Stamps the adder on what a Participant adds.

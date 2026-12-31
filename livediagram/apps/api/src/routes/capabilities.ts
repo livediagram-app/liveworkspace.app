@@ -1,3 +1,4 @@
+import { githubKeepConfig } from '../github/github-config';
 import { DOCUMENT_FORMAT } from '@livediagram/api-schema';
 import { communityEnabled } from '../community-enabled';
 import { communityServiceConfigured } from '../community-service';
@@ -60,6 +61,9 @@ export function handleCapabilities(ctx: RouteContext): Response {
     // docs/specs/009-elements/live-status.md "Scope": the editor offers the Live Status dialog only where the room
     // checks the URLs, so a fork (polling off) never offers a binding that would show nothing.
     liveStatusEnabled: env.LIVE_STATUS_ENABLED === 'true',
+    // docs/specs/027-repositories/github-diagrams.md "The App": whether this deployment has its GitHub App's settings, so
+    // the editor offers the GitHub page only where it can connect anything.
+    githubEnabled: githubKeepConfig(env) !== null,
     ...cliCapabilities(ctx),
   });
 }

@@ -20,10 +20,11 @@
 //     and commits second in the same React batch, so the two updaters compose
 //     and undo returns to the true pre-hover layout.
 
-import type { MutableRefObject } from 'react';
+import { useEffect, useEffectEvent, type MutableRefObject } from 'react';
 import type { Element, Tab } from '@livediagram/document';
 import type { CleanupKind } from '@/lib/tab-cleanup';
 import type { CleanupVerdict } from '@/lib/tidy-verdict';
+import { registerSettle } from '@liveworkspace/workbench/lib/settle';
 import { loadTidyEngine, tidyEngine } from '@/lib/tidy-engine';
 import { useTabPreview } from '@liveworkspace/workbench/hooks/canvas/useTabPreview';
 
@@ -50,6 +51,10 @@ export function useCleanupPreview(deps: {
 }): CleanupPreviewApi {
   const { editsBlocked, activeId, tabsRef, tickTabs, previewingRef } = deps;
   const preview = useTabPreview<Element, Tab>({ tabsRef, tickTabs, previewingRef });
+
+  // A look under the pointer is no edit: off before what is unsaved is read.
+  const settle = useEffectEvent(preview.end);
+  useEffect(() => registerSettle(() => settle()), []);
 
   const previewCleanup = (kind: CleanupKind) => {
     if (editsBlocked) return;

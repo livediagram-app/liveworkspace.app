@@ -94,6 +94,7 @@ export function editorView({
     siteNotFound: siteSlice.siteNotFound,
     loadError: siteSlice.loadError,
     siteTrashed: sessionSlice.siteTrashed,
+    embedUnavailable: collaborationSlice.embedUnavailable,
     embedMode: siteSlice.embedMode,
     fitToScreen: viewportSlice.fitToScreen,
     hydrated: sessionSlice.hydrated,

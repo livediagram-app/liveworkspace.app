@@ -11,6 +11,7 @@ const calls = vi.hoisted(() => ({
   aiDraw: [] as unknown[],
   find: [] as unknown[],
   check: [] as unknown[],
+  github: [] as { offered: boolean; ownerId: string; documentId: string | null }[],
   ctx: {} as Record<string, unknown>,
 }));
 vi.mock('@/components/trace/useTraceTool', () => ({
@@ -25,6 +26,9 @@ vi.mock('@/components/find-replace/useFindReplaceTool', () => ({
 vi.mock('@/components/diagram-check/useDiagramCheckTool', () => ({
   useDiagramCheckTool: (p: unknown) => calls.check.push(p),
 }));
+vi.mock('@/components/github/useGithubTool', () => ({
+  useGithubTool: (p: (typeof calls.github)[number]) => calls.github.push(p),
+}));
 vi.mock('./EditorContext', () => ({ useEditorContext: () => calls.ctx }));
 
 import { useDocumentToolRows } from './useDocumentToolRows';
@@ -36,6 +40,8 @@ function ctx(over: Record<string, unknown> = {}) {
     appChrome: true,
     documentId: 'd1',
     accountUserId: 'user_1',
+    selfParticipant: { id: 'user_1' },
+    workbench: null,
     sessionCommunity: null,
     isReadOnly: false,
     activeTab: TAB,
@@ -58,9 +64,28 @@ beforeEach(() => {
   calls.aiDraw.length = 0;
   calls.find.length = 0;
   calls.check.length = 0;
+  calls.github.length = 0;
 });
 
 describe('useDocumentToolRows', () => {
+  it('offers GitHub to a signed-in person, whatever their role, and no guest, embed, workbench or Community visit', () => {
+    const offered = (over: Record<string, unknown> = {}) => {
+      run(over);
+      return calls.github.at(-1)!.offered;
+    };
+    expect(offered()).toBe(true);
+    expect(offered({ isReadOnly: true, can: { level: 'view' } })).toBe(true);
+    expect(offered({ accountUserId: null })).toBe(false);
+    expect(offered({ appChrome: false })).toBe(false);
+    expect(offered({ workbench: {} })).toBe(false);
+    expect(offered({ sessionCommunity: { slug: 'x' } })).toBe(false);
+  });
+  it('comes back from GitHub to a diagram on the server only', () => {
+    run();
+    expect(calls.github.at(-1)).toMatchObject({ ownerId: 'user_1', documentId: 'd1' });
+    run({}, true);
+    expect(calls.github.at(-1)!.documentId).toBeNull();
+  });
   it('offers an Editor every tool, Replace included', () => {
     run();
     expect(calls.trace.at(-1)).toEqual({ offered: true });

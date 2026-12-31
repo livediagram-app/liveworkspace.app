@@ -3,23 +3,23 @@
 // the callback spends it before anything else, then checks, as that person, which of the installation's repositories
 // they can reach, revokes their token, checks the installation is the App's own and not suspended, and saves the
 // connection. Nothing here stores or logs a token, a code or a state.
-import { base64url } from '../../github/app-auth';
 import {
   appInstallation,
+  connectStateHash as stateHash,
   exchangeCode,
+  newStateSecret,
   revokeUserToken,
+  stateCookieName,
   userInstallationRepositories,
   type GithubRepository,
-} from '../../github/github-api';
+} from '@liveworkspace/github-app';
 import {
-  GITHUB_WEB,
   PLANS_PER_REPOSITORY_MAX,
   REPOSITORIES_MAX,
   type GithubConfig,
 } from '../../github/github-config';
 import { plansOfRepository, rewriteLinks } from '../../github/github-links';
 import type { ItemPerson } from '@liveplanner/items';
-import { sha256Hex } from '../automations/automation-incoming';
 import {
   addConnectState,
   claimConnectState,
@@ -29,17 +29,9 @@ import {
   type GithubConnection,
 } from './github-store';
 
-const STATE_BYTES = 32;
-
-// The state travels through GitHub in an address anyone can be sent, so on its own it says only which plan asked.
-// The binder is a second secret that never leaves the browser that started the connect (an HttpOnly cookie the api
-// sets, read back by the callback): whoever finishes on GitHub must be in that browser, or the plan would take the
-// installation of anyone the link was sent to.
-const stateHash = (secret: string, binder: string) => sha256Hex(`${secret}.${binder}`);
-
 /** The name of the cookie that carries a state's binder: one per state, so two connects at once keep their own. */
-export const connectCookieName = async (secret: string): Promise<string> =>
-  `lp_github_connect_${(await sha256Hex(secret)).slice(0, 16)}`;
+export const connectCookieName = (secret: string): Promise<string> =>
+  stateCookieName('lp_github_connect_', secret);
 
 /** A new state for `planId`: the address's `{plan id}.{secret}`, the binder for the starter's browser (and the
  *  cookie it goes in), and the hash of both kept with `person`. */
@@ -50,12 +42,12 @@ export async function startConnect(
   person: ItemPerson,
   now: number,
 ): Promise<{ url: string; cookie: { name: string; value: string } }> {
-  const secret = base64url(crypto.getRandomValues(new Uint8Array(STATE_BYTES)));
-  const binder = base64url(crypto.getRandomValues(new Uint8Array(STATE_BYTES)));
+  const secret = newStateSecret();
+  const binder = newStateSecret();
   await addConnectState(db, await stateHash(secret, binder), JSON.stringify(person), now);
   const state = encodeURIComponent(`${planId}.${secret}`);
   return {
-    url: `${GITHUB_WEB}/apps/${encodeURIComponent(config.slug)}/installations/new?state=${state}`,
+    url: `${config.web}/apps/${encodeURIComponent(config.slug)}/installations/new?state=${state}`,
     cookie: { name: await connectCookieName(secret), value: binder },
   };
 }
@@ -106,7 +98,7 @@ async function reachable(
   const token = await exchangeCode(config, code);
   if (!token) return 'exchange';
   try {
-    return await userInstallationRepositories(token, installationId);
+    return await userInstallationRepositories(config, token, installationId);
   } finally {
     await revokeUserToken(config, token);
   }

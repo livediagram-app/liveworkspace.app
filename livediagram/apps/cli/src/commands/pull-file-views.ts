@@ -2,6 +2,7 @@
 // `document view`, `tab ls` and `tab view` render it with the views the api renders, with each tab's pulled revision;
 // any other verb given one exits 2. No host, profile or credential is read.
 
+import { PULL_FILE_SUFFIX, type PullFile, parsePullFile } from '@livediagram/repository-link';
 import { resolveTab, tabListOf, type Verb } from '@livediagram/agent-verbs';
 import { ApiError } from '@liveworkspace/api-client';
 import { headerFactsOf, overviewView, renderView } from '@livediagram/document-views';
@@ -9,7 +10,6 @@ import { INVALID_VIEW_VALUE_ERROR, TAB_VIEW_NAMES, VIEW_REQUIRED } from '@livedi
 import type { CliIo } from '../io';
 import { CliError } from '../output/cli-error';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
-import { parsePullFile, PULL_FILE_SUFFIX, type PullFile } from '../sync/pull-file';
 
 const READABLE = ['document.view', 'tab.ls', 'tab.view'];
 

@@ -1,14 +1,8 @@
 // The repository link's constants (docs/specs/027-repositories/blueprints/repository-link.md "Constants and
-// configuration"). `WAIT_SETTLE_MS` is `wait --for change`'s, reused by `sync --watch` (commands/wait.ts).
+// configuration"); the link file's own are @livediagram/repository-link's. `WAIT_SETTLE_MS` is `wait --for change`'s, reused by `sync --watch` (commands/wait.ts).
 
-export const LINK_FILE_NAME = 'livediagram.toml';
-export const MIRROR_DEFAULT_LEVEL = 'index';
-export const MIRROR_DEFAULT_DIR = 'diagrams';
-export const INDEX_FILE_NAME = 'INDEX.md';
 // As read-copy keys (CLI76), RL8.
 export const LINK_ID_HEX = 16;
-// RL3.
-export const LINK_ID_MAX = 128;
 export const SYNC_LOCK_WAIT_MS = 30_000;
 // RL18.
 export const SYNC_LOCK_POLL_MS = 250;

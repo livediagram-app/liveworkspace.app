@@ -264,6 +264,11 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Document|Deleted|': 'A document was deleted.',
   'Document|Duplicated|': 'A document was duplicated into a new one.',
   'Document|Duplicated|Copy': 'A document was duplicated into a new one.',
+  // Diagrams kept in GitHub (docs/specs/027-repositories/github-diagrams.md "Limits", in the livediagram folder).
+  'Github|Locked|Opened': 'Someone locked a diagram kept in GitHub, which opened a pull request.',
+  'Github|Locked|Updated':
+    'Someone locked a diagram kept in GitHub, which updated the pull request already waiting.',
+  'Github|Locked|NoChange': 'Someone locked a diagram kept in GitHub without changing it.',
   // Automations (docs/specs/013-workspace/automations.md "Telemetry", in the livediagram folder).
   'Document|Created|AutomationRule':
     'Someone saved a new automation rule on the Automations screen.',
@@ -2683,6 +2688,11 @@ export const EXACT: Readonly<Record<string, string>> = {
 };
 
 export const BY_ACTION: Readonly<Record<string, string>> = {
+  'Github|Connected': 'Someone came back from GitHub with their repositories connected.',
+  'Github|Disconnected': 'Someone disconnected GitHub, which unlocked the diagrams it kept.',
+  'Github|Unlocked': 'Someone unlocked a diagram kept in GitHub to edit it.',
+  'Github|Locked': 'Someone locked a diagram kept in GitHub after editing it.',
+  'Github|GaveUp': 'Someone gave up their edits to a diagram kept in GitHub.',
   ...SNAPSHOT_BY_ACTION,
   ...SEND_TO_PLAN_BY_ACTION,
   ...WALKTHROUGH_BY_ACTION,
@@ -3061,6 +3071,7 @@ export const API_OPERATIONS: Readonly<Record<string, string>> = {
   DeleteShareLink: 'deleting a share link',
   DeleteTab: 'deleting a tab',
   DeleteTeam: 'deleting a team',
+  DisconnectGithub: 'disconnecting GitHub',
   DismissShared: "removing a shared document from a visitor's shared list",
   DismissTimelineEvent: 'clearing one entry from the activity timeline',
   DismissTimelineEvents: 'clearing entries from the activity timeline',
@@ -3079,11 +3090,14 @@ export const API_OPERATIONS: Readonly<Record<string, string>> = {
   ListTeams: "listing an account's teams",
   ListTemplates: 'listing available templates, from an AI tool connected over MCP',
   ListTokens: "listing an account's API tokens",
+  LoadGithub: 'reading where a diagram kept in GitHub stands',
+  LoadGithubAccount: "loading a person's GitHub connections",
   LoadSelf: "loading a visitor's own profile details",
   LoadShared: 'opening a document through a share link',
   LoadTab: "loading a tab's contents",
   LoadTeam: "loading a team's details",
   LoadTeamLibrary: "loading a team's shared document library",
+  MoveGithub: 'unlocking, locking or giving up a diagram kept in GitHub',
   NotifyAssignedAction: 'emailing someone about an action assigned to them',
   OauthExchange: 'connecting an AI tool over MCP',
   ReadDocument: 'reading a document, from an AI tool connected over MCP',
@@ -3100,6 +3114,7 @@ export const API_OPERATIONS: Readonly<Record<string, string>> = {
   SetFolder: 'moving a document into, or out of, a folder',
   SetSharePassword: 'setting a password on a share link',
   ShareDocument: 'generating a share link, from an AI tool connected over MCP',
+  StartGithub: 'starting the trip to GitHub to connect or sign in',
   StyleDocument: 'changing a document’s theme, font or finish, from an AI tool connected over MCP',
   UpdateDocument: 'updating a document, from an AI tool connected over MCP',
   UpdateFolder: 'renaming or updating a folder',

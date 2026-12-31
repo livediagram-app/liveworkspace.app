@@ -11,6 +11,7 @@ import {
   workbenchNameOf,
   workbenchOriginOf,
 } from '@livediagram/agent-verbs';
+import type { LinkFile } from '@livediagram/repository-link';
 import { DOCUMENT_FORMAT } from '@livediagram/api-schema';
 import type { Tab } from '@livediagram/document';
 import { fileReadCopies } from '@liveworkspace/cli-kit/app/read-copies';
@@ -29,7 +30,6 @@ import { watch, type WatchInput } from './commands/watch';
 import { route } from './dispatch/route';
 import { resourceHelp, topHelp, verbHelp } from './help/help';
 import type { CliIo } from './io';
-import type { LinkFile } from './link/link-file';
 import { inCliWords } from './output/tool-names';
 import { PRODUCT } from './product';
 

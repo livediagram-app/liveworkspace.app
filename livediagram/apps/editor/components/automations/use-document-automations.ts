@@ -18,8 +18,8 @@ import { useDocumentItemView } from './document-item';
 
 // The editor context's parts this reads (EditorContext).
 export type DocumentAutomationsContext = {
-  can: { level: string };
-  isStructureReadOnly: boolean;
+  sessionLevel: string;
+  isSessionReadOnly: boolean;
   hydrated: boolean;
   embedMode: boolean;
   workbench: unknown;
@@ -76,8 +76,8 @@ export function useDocumentAutomations(
   );
   const badges = useMemo(() => automationsBadges(signedIn, isOffline), [signedIn, isOffline]);
   const gateInput = {
-    level: ctx.can.level,
-    structureReadOnly: ctx.isStructureReadOnly,
+    level: ctx.sessionLevel,
+    structureReadOnly: ctx.isSessionReadOnly,
     offline: isOffline,
     hydrated: ctx.hydrated,
     // A workbench frame reaches no Automations route (its allow-list confines them), so it reads no rules either.

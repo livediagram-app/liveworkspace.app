@@ -62,6 +62,9 @@ export function useTabDrafts<T extends DraftTab>(opts: {
   loadedTabIds: ReadonlySet<string>;
   applyLoaded: (apply: (tabs: T[]) => T[]) => void;
   toast: { info: (message: string) => void; warning: (message: string) => void };
+  // Set while the item takes nobody's edits for now (kept in GitHub and locked): a draft goes there instead of on
+  // screen, one overtaken since included.
+  whileShut?: ((draft: T) => void) | null;
 }): void {
   const latest = useLatest(opts);
   // Bumped when a load puts a draft back or drops one, so the effects below act once the item is known.
@@ -80,22 +83,32 @@ export function useTabDrafts<T extends DraftTab>(opts: {
   );
 
   const { hydrated, itemId, selfId, mayEdit, loadedTabIds } = opts;
+  const shut = !!opts.whileShut;
   useEffect(() => {
     if (!itemId || dropped.current.length === 0) return;
     const said = dropped.current;
     dropped.current = [];
     for (const event of said) {
       if (event.itemId !== itemId || event.ownerId !== selfId) continue;
+      const { whileShut } = latest.current;
+      if (whileShut && event.tab) {
+        whileShut(event.tab as T);
+        continue;
+      }
       latest.current.toast.warning(draftDroppedMessage(event.name));
     }
   }, [replays, itemId, selfId, latest]);
   useEffect(() => {
-    if (!hydrated || !itemId || !mayEdit) return;
+    if (!hydrated || !itemId || (!mayEdit && !shut)) return;
     const o = latest.current;
     for (const tab of o.tabsRef.current) {
       if (!loadedTabIds.has(tab.id)) continue;
       const draft = o.drafts.takeReplay(selfId, itemId, tab.id);
       if (!draft) continue;
+      if (o.whileShut) {
+        o.whileShut(draft);
+        continue;
+      }
       const baseline = o.lastSavedTabsRef.current;
       // A tab edited since it loaded keeps those edits: the draft goes, so no later load brings it back over them.
       if (withDraft(o.tabsRef.current, baseline, draft) === o.tabsRef.current) {
@@ -105,5 +118,5 @@ export function useTabDrafts<T extends DraftTab>(opts: {
       o.applyLoaded((tabs) => withDraft(tabs, baseline, draft));
       o.toast.info(draftRestoredMessage(typeof draft.name === 'string' ? draft.name : null));
     }
-  }, [replays, hydrated, itemId, selfId, mayEdit, loadedTabIds, latest]);
+  }, [replays, hydrated, itemId, selfId, mayEdit, shut, loadedTabIds, latest]);
 }

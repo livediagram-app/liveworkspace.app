@@ -1,4 +1,4 @@
-import { leaveArchivedElsewhere } from '@liveworkspace/workbench/lib/archived';
+import { useOpenFilePutAway } from '@liveworkspace/workbench/hooks/persistence/useOpenFilePutAway';
 import { usePeerEditReveals } from '@liveworkspace/workbench/hooks/collab/usePeerEditReveals';
 import { elementBounds } from '@liveknowledge/document';
 import { isPeerDragging } from '@/hooks/collab/peer-drag-previews';
@@ -71,8 +71,16 @@ export function useEditorCollaboration({
 }) {
   // Unmemoised by the React Compiler, as the one hook it was cut from was (see ../useEditorState.ts).
   'use no memo';
-  const { workbenchMode, workbench, accountUserId, tabs, applyRemoteOp, tickTabs, commitTabs } =
-    documentSlice;
+  const {
+    embedMode,
+    workbenchMode,
+    workbench,
+    accountUserId,
+    tabs,
+    applyRemoteOp,
+    tickTabs,
+    commitTabs,
+  } = documentSlice;
   const {
     sessionTabScope,
     activeId,
@@ -218,6 +226,13 @@ export function useEditorCollaboration({
     // An agent's article write, relayed by the api, is named as the agent (peer-activity.md "Whose changes").
     nameAgent: agentRowName,
   });
+  // Archived or deleted elsewhere while open (liveworkspace one-explorer.md "Archived from elsewhere while open"): an
+  // embed stays and says the file isn't available; the full editor leaves for the Explorer, or shows its deleted card.
+  const putAway = useOpenFilePutAway({
+    app: 'liveknowledge',
+    embed: embedMode,
+    trashed: documentTrashed.trashed,
+  });
   useRoomConnection({
     preRoomOutbox: realtime.preRoomOutbox,
     hydrated,
@@ -225,15 +240,16 @@ export function useEditorCollaboration({
     documentServerStored: realtime.documentServerStored,
     // A workbench session that ended stops the room (blueprint "The workbench page" step 6).
     // A Community visitor never joins the room: no cursors, no presence (blueprints/community.md).
-    enabled: realtime.sessionCommunity === null && !workbench?.ended,
+    // A file put away under an embed leaves its room for good.
+    enabled: realtime.sessionCommunity === null && !workbench?.ended && !putAway.unavailable,
+    embed: embedMode,
     onWorkbenchEnded: workbench ? () => workbench.end('revoked') : undefined,
     onRoomFull: () => toast.warning(ROOM_FULL_NOTICE),
     // Archived from anywhere (liveworkspace one-explorer.md "Archived from elsewhere while open"): whoever is in its
     // space leaves for the Explorer's archived toast, anyone else for the Explorer saying it was archived.
     onItemArchived: () => {
       if (documentId)
-        leaveArchivedElsewhere(
-          'liveknowledge',
+        putAway.archivedElsewhere(
           { id: documentId, title: lastSavedNameRef.current || null },
           realtime.isOwner || (documentTeamId !== null && sessionShareCode === null),
         );
@@ -450,6 +466,8 @@ export function useEditorCollaboration({
   }, [tabs, activeId, setActiveId]);
 
   return {
+    // An embed whose file was archived or deleted: the page shows nothing of it.
+    embedUnavailable: putAway.unavailable,
     revealChangesetRef,
     changesetFeed,
     releaseSelectionLock,

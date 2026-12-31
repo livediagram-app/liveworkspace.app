@@ -24,6 +24,7 @@ import type {
   StandingGrant,
 } from '@liveworkspace/index-app';
 import type { notifyActionAssigned, notifyMentioned } from './email/notifications';
+import type { SyncAnswer, SyncFacts, SyncTexts } from './document-room/github/keep-sync';
 import type { DocumentCopy, DocumentOutline } from './document-room/document-content';
 import type { DocumentFileImport } from './document-room/document-file';
 import type { RouteIdentity } from './document-room/document-route';
@@ -82,6 +83,10 @@ export type DocumentRoomClient = {
   // An old livediagram.app document's part, written with its own times (the migration door, docs/migration.md).
   importMigrated(payload: MigrationRoomPayload): Promise<MigrationDoorAnswer>;
   // The document is gone for good: end every session and drop everything it stored.
+  // Kept in GitHub (document-room/github/keep-room.ts): what a sync read of the diagram's file, and the repository
+  // letting it go. Asked by the installation's own object alone (github/github-installation.ts).
+  githubSync(facts: SyncFacts, texts: SyncTexts): Promise<SyncAnswer>;
+  githubRelease(repositoryId: number): Promise<void>;
   purge(): Promise<void>;
   // Share links revoked or rescoped elsewhere (the index): their sessions end now, or reload into what the link
   // opens now.
@@ -185,6 +190,8 @@ export function documentRoom(
     anonymise: (personId, guestIds = []) => room.anonymise(documentId, personId, guestIds),
     notifyAction: (input) => room.notifyAction(documentId, input),
     notifyMention: (input) => room.notifyMention(documentId, input),
+    githubSync: (facts, texts) => room.githubSync(documentId, facts, texts),
+    githubRelease: (repositoryId) => room.githubRelease(documentId, repositoryId),
     sharedTabCopy: (tabId) => room.sharedTabCopy(documentId, tabId),
     shareJoined: (tabId, member, seen) => room.shareJoined(documentId, tabId, member, seen),
     receiveShares: (from, messages) => room.receiveShares(documentId, from, messages),
@@ -244,6 +251,8 @@ type DocumentRoomRpc = {
   anonymise(documentId: string, personId: string, guestIds: readonly string[]): Promise<number>;
   notifyAction(documentId: string, input: ActionNotice): Promise<boolean>;
   notifyMention(documentId: string, input: MentionNotice): Promise<boolean>;
+  githubSync(documentId: string, facts: SyncFacts, texts: SyncTexts): Promise<SyncAnswer>;
+  githubRelease(documentId: string, repositoryId: number): Promise<void>;
   sharedTabCopy(documentId: string, tabId: string): Promise<SharedTabCopy | null>;
   shareJoined(
     documentId: string,

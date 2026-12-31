@@ -62,6 +62,18 @@ export const articles: Article[] = [
     apps: ['livediagram'],
   },
   {
+    slug: 'diagrams-in-github',
+    title: 'Diagrams Kept in GitHub',
+    description:
+      'Put a repository in charge of its diagrams: they lock here, and every change goes in as a pull request.',
+    keywords:
+      'github git repository repo pull request pr merge review branch main locked lock unlock read only kept in github clash conflict in review connect disconnect app push access livediagram.toml in_charge source of truth docs as code file problem',
+    category: 'Account and Data',
+    categorySlug: 'account-and-data',
+    group: 'Your Data',
+    apps: ['livediagram'],
+  },
+  {
     slug: 'download-your-data',
     title: 'Download Your Data',
     description: 'Everything you own in every app, or a team you run, as one zip.',

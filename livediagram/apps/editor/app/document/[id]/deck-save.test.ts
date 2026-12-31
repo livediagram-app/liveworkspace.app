@@ -24,6 +24,8 @@ describe('deckSaveFailureMessage', () => {
     );
     expect(deckSaveFailureMessage(new TypeError('Failed to fetch'))).toBe(DECK_SAVE_FAILED_MESSAGE);
     expect(deckSaveFailureMessage(new DocumentTrashedError('d1'))).toBeNull();
+    // Locked in GitHub: said with the rest of what was not saved.
+    expect(deckSaveFailureMessage(new ApiError('save', 423, 'kept_in_github'))).toBeNull();
   });
 });
 

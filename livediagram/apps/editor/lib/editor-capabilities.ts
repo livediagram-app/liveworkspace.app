@@ -19,6 +19,9 @@ export type EditorCapabilities = {
   level: AccessLevel;
   // Session tools: dots, estimates, temperature checks, the Done check, quizzes, ideas.
   takePart: boolean;
+  // Comment, reply, resolve and react: whoever takes part, and also an Editor or a Participant of a diagram kept in
+  // GitHub, which is otherwise read-only for them (docs/specs/027-repositories/github-diagrams.md).
+  comment: boolean;
   // Add a sticky, text or image, or grow a mind map (PARTICIPANT_ADDABLE_TYPES, `addableOn`).
   addContent: boolean;
   // Every content flag is an Editor's beyond this point; for a Participant it follows the participant rule.
@@ -39,12 +42,15 @@ export function resolveEditorCapabilities(input: {
   level: AccessLevel;
   // This Participant's adder key, from its room ticket; null until one is held.
   adderKey: string | null;
+  // A diagram kept in GitHub: only looked at (`level` is view), and still commented on.
+  commentsOpen?: boolean;
 }): EditorCapabilities {
-  const { level, adderKey } = input;
+  const { level, adderKey, commentsOpen = false } = input;
   if (level === 'edit') {
     return {
       level,
       takePart: true,
+      comment: true,
       addContent: true,
       writeText: always,
       move: always,
@@ -57,6 +63,7 @@ export function resolveEditorCapabilities(input: {
     return {
       level,
       takePart: false,
+      comment: commentsOpen,
       addContent: false,
       writeText: never,
       move: never,
@@ -69,6 +76,7 @@ export function resolveEditorCapabilities(input: {
   return {
     level,
     takePart: true,
+    comment: true,
     // Nothing added without a key could be proven the Participant's later, so the room refuses it (SR5).
     addContent: adderKey !== null,
     writeText: (el) => !isLocked(el) && participantWritesOn(el),

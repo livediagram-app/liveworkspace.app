@@ -1,3 +1,4 @@
+import { useSettle } from '@liveworkspace/workbench/hooks/ui/useSettle';
 import { useState, type ReactNode } from 'react';
 import { Button, BackBar } from '@livediagram/ui';
 import { FileTypes } from '@liveworkspace/workbench/components/dialogs/FormatCard';
@@ -48,6 +49,9 @@ export function TextImportPanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<ImportImageProgress | null>(null);
+
+  // Not part of the diagram until it is imported: its text alone, to copy.
+  useSettle(() => (busy ? undefined : text));
 
   const run = async (runner: (onProgress: ProgressListener) => Promise<ImportOutcome>) => {
     if (busy) return;

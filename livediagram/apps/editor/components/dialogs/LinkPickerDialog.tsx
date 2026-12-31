@@ -1,3 +1,4 @@
+import { useSettle } from '@liveworkspace/workbench/hooks/ui/useSettle';
 import { isComposingKey } from '@liveworkspace/ui';
 import { useId, useState } from 'react';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
@@ -114,6 +115,14 @@ export function LinkPickerDialog({
     if (urlOnly?.validate(url)) return;
     commit({ kind: 'url', url });
   };
+  useSettle(() => {
+    if (mode !== 'url' || !typed || (currentLink?.kind === 'url' && typed === currentLink.url))
+      return undefined;
+    const url = normaliseUrl(typed);
+    if (!url || urlOnly?.validate(url)) return typed;
+    commit({ kind: 'url', url });
+    return undefined;
+  });
 
   const linkedTabId =
     currentLink?.kind === 'tab' || currentLink?.kind === 'element' ? currentLink.tabId : null;

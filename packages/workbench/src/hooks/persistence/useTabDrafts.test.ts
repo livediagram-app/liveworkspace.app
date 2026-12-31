@@ -74,7 +74,14 @@ describe('useTabDrafts', () => {
     discarded.length = 0;
   });
 
-  function mount(over: { mayEdit?: boolean; loaded?: string[]; itemId?: string | null } = {}) {
+  function mount(
+    over: {
+      mayEdit?: boolean;
+      loaded?: string[];
+      itemId?: string | null;
+      whileShut?: (draft: Tab) => void;
+    } = {},
+  ) {
     const tabsRef = { current: [storedTab] };
     const lastSavedTabsRef = { current: [storedTab] };
     const applied: Tab[][] = [];
@@ -94,6 +101,7 @@ describe('useTabDrafts', () => {
       loadedTabIds: new Set(over.loaded ?? ['t1']) as ReadonlySet<string>,
       applyLoaded,
       toast,
+      whileShut: over.whileShut ?? null,
     };
     const hook = renderHook((p: typeof props) => useTabDrafts(p), { initialProps: props });
     const emit = (e: Partial<TabDraftEvent>) =>
@@ -132,6 +140,19 @@ describe('useTabDrafts', () => {
     emit({});
     expect(applyLoaded).not.toHaveBeenCalled();
     expect(replays.has('me/d1/t1')).toBe(true);
+  });
+
+  it('while the item takes no edits, a draft goes to whoever keeps it, one overtaken too', () => {
+    const whileShut = vi.fn();
+    const { emit, applyLoaded, toast } = mount({ mayEdit: false, whileShut });
+    replays.set('me/d1/t1', draftTab);
+    emit({});
+    expect(whileShut).toHaveBeenCalledWith(draftTab);
+    emit({ kind: 'stale', name: 'Board', tab: storedTab });
+    expect(whileShut).toHaveBeenLastCalledWith(storedTab);
+    expect(applyLoaded).not.toHaveBeenCalled();
+    expect(toast.info).not.toHaveBeenCalled();
+    expect(toast.warning).not.toHaveBeenCalled();
   });
 
   it('no item, nothing taken', () => {

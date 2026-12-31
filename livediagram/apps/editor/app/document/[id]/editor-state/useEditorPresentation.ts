@@ -53,7 +53,7 @@ export function useEditorPresentation({
   const { isReadOnly, sessionShareCode } = fromCollaboration;
   const { documentPresentation, setDocumentPresentation, setUserPreferences, userPreferences } =
     fromPersistence;
-  const { loadAllTabs, receiveDeckSlidesRef, receiveStoredDeckRef } = fromRoom;
+  const { loadAllTabs, receiveDeckSlidesRef, receiveStoredDeckRef, unsavedDeckRef } = fromRoom;
   const { canvasMainRef, fitToBounds, viewport } = fromViewport;
 
   // Slide deck (docs/specs/012-collaboration/presentation-mode.md). Owns the deck, the panel's editing verbs, and the
@@ -97,6 +97,20 @@ export function useEditorPresentation({
   useAssignRef(receiveDeckSlidesRef, slideDeck.receiveSlides);
   // And from the stored deck a resync reads back, when the room could no longer replay that op.
   useAssignRef(receiveStoredDeckRef, slideDeck.receiveStoredDeck);
+  // And what of it was not saved, when a diagram kept in GitHub locks (hooks/github/useLateEdits.ts).
+  useAssignRef(unsavedDeckRef, {
+    unsaved: () => {
+      const waiting = slideDeck.waitingDeck();
+      if (waiting) return waiting;
+      const queued = deckSavesRef.current?.unsaved();
+      return queued ? { presentation: queued.serialised } : null;
+    },
+    drop: () => {
+      if (!slideDeck.waitingDeck() && !deckSavesRef.current?.unsaved()) return;
+      deckSavesRef.current?.drop();
+      slideDeck.dropWaitingDeck();
+    },
+  });
   // Seed the deck once the document's stored blob arrives. Triggered only when a stored deck appears or
   // the document changes: hydrating on every deck edit would fight the editing verbs, so the blob itself
   // is read at that moment (an effect event), not depended on.

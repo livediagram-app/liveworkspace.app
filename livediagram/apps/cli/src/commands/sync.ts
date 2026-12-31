@@ -2,13 +2,13 @@
 // blueprint "One sync pass", "`sync --watch`"): one pass of each link, its lines and the highest exit; `--watch`
 // keeps syncing until Ctrl-C.
 
+import type { LinkFile } from '@livediagram/repository-link';
 import { posix } from 'node:path';
 import type { VerbContext } from '@livediagram/agent-verbs';
 import { debugLog } from '@liveworkspace/cli-kit/debug';
 import type { CliIo } from '../io';
 import { CliError } from '../output/cli-error';
 import { EXIT, type ExitCode } from '@liveworkspace/cli-kit/exit-codes';
-import type { LinkFile } from '../link/link-file';
 import { runSyncPass } from '../link/sync-run';
 import { watchLink } from '../link/sync-watch';
 import { PRODUCT } from '../product';

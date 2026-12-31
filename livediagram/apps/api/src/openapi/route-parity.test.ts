@@ -30,6 +30,17 @@ describeRouteParity({
     env: (trap) => ({
       PERSON_STORE: trap('PERSON_STORE'),
       AI: { run: async () => null },
+      // Diagrams kept in GitHub (docs/specs/027-repositories/github-diagrams.md): the feature configured, its
+      // storage trapped (the room's own `GITHUB_KEEP` too). GitHub itself is the trapped `fetch`.
+      GITHUB_INSTALLATION: trap('GITHUB_INSTALLATION'),
+      GITHUB_KEEP: trap('GITHUB_KEEP'),
+      GITHUB_APP_ID: '1',
+      GITHUB_APP_SLUG: 'probe',
+      GITHUB_APP_PRIVATE_KEY: 'probe-key',
+      GITHUB_APP_CLIENT_ID: 'probe',
+      GITHUB_APP_CLIENT_SECRET: 'probe-key',
+      GITHUB_WEBHOOK_SECRET: 'probe-key',
+      GITHUB_TOKEN_KEY: btoa('0'.repeat(32)),
     }),
     answer: answerDocumentRequest,
   }),

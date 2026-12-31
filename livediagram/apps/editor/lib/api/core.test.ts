@@ -1,4 +1,5 @@
 import type { Tab } from '@livediagram/document';
+import { onGithubRefusal } from '../github-keep-store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BUILD_ID_HEADER, DOCUMENT_FORMAT, DOCUMENT_FORMAT_HEADER } from '@livediagram/api-schema';
 import {
@@ -280,6 +281,30 @@ describe('tabForWire — tab kind', () => {
 
 // docs/specs/016-platform/new-version-prompt.md: every response's format header is noted, so an open
 // editor learns of a newer server from traffic it already has.
+describe('a write refused because GitHub keeps the diagram', () => {
+  it('is told of, by diagram', async () => {
+    const told = vi.fn();
+    const off = onGithubRefusal(told);
+    const answer = (status: number, path: string) => {
+      const res = new Response('{}', { status });
+      Object.defineProperty(res, 'url', { value: `https://x.test${path}` });
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => res),
+      );
+    };
+    answer(423, '/api/documents/d1/tabs/t1');
+    await apiFetch(`${API_BASE}/documents/d1/tabs/t1`, { method: 'PUT' });
+    answer(423, '/api/folders');
+    await apiFetch(`${API_BASE}/folders`);
+    answer(409, '/api/documents/d1');
+    await apiFetch(`${API_BASE}/documents/d1`);
+    expect(told.mock.calls).toEqual([['d1']]);
+    off();
+    vi.unstubAllGlobals();
+  });
+});
+
 describe('apiFetch and the document format header', () => {
   afterEach(() => {
     resetServerReleaseForTests();

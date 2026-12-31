@@ -1,8 +1,7 @@
+import { type MirrorFile, tabHashes } from '@livediagram/repository-link';
 import { describe, expect, it } from 'vitest';
 import type { OverviewView } from '@livediagram/api-schema';
 import type { Tab } from '@livediagram/document';
-import { tabHashes } from '../sync/pull-file';
-import type { MirrorFile } from './mirror-file';
 import type { TabHashes } from './mirror-scan';
 import type { EnvelopeFields, RemoteFact } from './remote';
 import { envelopeDiffers, isLocallyChanged, syncStateOf } from './sync-state';

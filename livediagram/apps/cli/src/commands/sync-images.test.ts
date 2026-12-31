@@ -1,7 +1,7 @@
+import { parsePullFile } from '@livediagram/repository-link';
 import { describe, expect, it } from 'vitest';
 import type { Element } from '@livediagram/document';
 import { run } from '../main';
-import { parsePullFile } from '../sync/pull-file';
 import { fakeIo, TOKEN, type FakeIo } from '../testing/fake-io';
 import { box, hostDoc, linkHost, type HostDoc } from '../testing/link-host';
 import { image } from '../testing/review-fixtures';
