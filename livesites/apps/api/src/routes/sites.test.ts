@@ -1,170 +1,38 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SiteDTO } from '../types';
+import { describeItemRoute, itemRoute } from '@liveworkspace/api-core/testing/item-route-suite';
+import { describe, expect, it } from 'vitest';
+
 import { sqliteD1, testShareLink, type SqliteD1 } from '../test-sqlite-d1';
 import type { SiteGrant } from '../index-service';
 import { makeTestRouteContext } from './test-route-context';
 import { handleSites } from './sites';
+
+const route = {
+  item: 'site',
+  sqliteD1,
+  makeTestRouteContext,
+  handleItems: handleSites,
+  shareLink: (
+    db: SqliteD1,
+    item: string,
+    code: string,
+    level: 'view' | 'participate' | 'edit',
+    tabId?: string,
+  ) => testShareLink(db, item, code, level, 'never', tabId),
+  shape: 'square',
+};
+
+describeItemRoute({ ...route, tabKind: 'pages', trashedGrants: true, unnamedOwnerStarts: false });
+
+const { call, seeded } = itemRoute(route);
 
 // /api/sites/<id> on the index's grants (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Grants"): a site answers
 // whoever holds a grant on it, as the grant says (level, tab), and answers anyone else as missing. Real SQLite
 // (test-sqlite-d1.ts), whose stand-in index grants as the real one does: the owner and the site's team edit, a
 // share link grants its level on its tab.
 
-const box = (id: string) => ({
-  id,
-  type: 'shape',
-  shape: 'square',
-  x: 0,
-  y: 0,
-  width: 100,
-  height: 60,
-});
-
-type Opts = Parameters<typeof makeTestRouteContext>[2];
-const call = (db: SqliteD1, method: string, path: string, opts: Opts = {}) =>
-  handleSites(makeTestRouteContext(method, path, { env: db.env, owner: 'owner', ...opts }));
-
-async function siteItem(db = sqliteD1(), teamId: string | null = null): Promise<SqliteD1> {
-  const res = await call(db, 'POST', '/api/sites', {
-    body: {
-      id: 'P',
-      name: 'Roadmap',
-      tabs: [
-        { id: 't1', name: 'Pricing', elements: [box('a')] },
-        { id: 't2', name: 'Roadmap', elements: [] },
-      ],
-    },
-  });
-  expect(res.status).toBe(201);
-  if (teamId) db.sql.prepare("UPDATE site SET team_id = ? WHERE id = 'P'").run(teamId);
-  return db;
-}
-
-const read = async (res: Response) => (await res.json<{ site: SiteDTO }>()).site;
-
-beforeEach(() => {
-  vi.spyOn(console, 'info').mockImplementation(() => {});
-  vi.spyOn(console, 'warn').mockImplementation(() => {});
-});
-afterEach(() => vi.restoreAllMocks());
-
-describe('a site read', () => {
-  it('answers its owner, with the owner id', async () => {
-    const db = await siteItem();
-    const res = await call(db, 'GET', '/api/sites/P');
-    expect(res.status).toBe(200);
-    const doc = await read(res);
-    expect(doc).toMatchObject({ id: 'P', name: 'Roadmap', ownerId: 'owner' });
-    expect(doc.tabs.map((t) => t.name)).toEqual(['Pricing', 'Roadmap']);
-  });
-
-  it('answers anyone without a grant as missing (no existence leak)', async () => {
-    const db = await siteItem();
-    expect((await call(db, 'GET', '/api/sites/P', { owner: 'stranger' })).status).toBe(404);
-    expect((await call(db, 'GET', '/api/sites/nope')).status).toBe(404);
-  });
-
-  it("answers a joined team member, who is not told the owner's id", async () => {
-    const db = await siteItem(sqliteD1(), 'team1');
-    const res = await call(db, 'GET', '/api/sites/P', {
-      owner: 'user_bob',
-      teams: [{ id: 'team1', name: 'T', role: 'member' }],
-    });
-    expect(res.status).toBe(200);
-    expect((await read(res)).ownerId).not.toBe('owner');
-  });
-
-  it('names no space to whoever’s own it is in, and its id to somebody else in it alone', async () => {
-    const db = await siteItem(sqliteD1(), 'my_owner');
-    const own = { id: 'my_owner', name: 'My Space', role: 'admin' as const, own: true as const };
-    const told = async (method: string, opts: Partial<Parameters<typeof call>[3]>) =>
-      (await read(await call(db, method, '/api/sites/P', opts))).teamId;
-    for (const teams of [[own], []]) {
-      expect(await told('GET', { teams })).toBeNull();
-      expect(await told('PUT', { teams, body: { name: 'Renamed' } })).toBeNull();
-    }
-    const { own: _own, ...theirs } = own;
-    const bob = { owner: 'user_bob', teams: [theirs] };
-    expect(await told('GET', bob)).toBe('my_owner');
-    expect(await told('PUT', { ...bob, body: { name: 'Again' } })).toBe('my_owner');
-    testShareLink(db, 'P', 'CODE2345', 'view');
-    const visitor = { owner: 'guest_v', headers: { 'X-Share-Code': 'CODE2345' } };
-    expect(await told('GET', visitor)).toBeNull();
-  });
-
-  it("answers a link visitor, who is not told the owner's id", async () => {
-    const db = await siteItem();
-    testShareLink(db, 'P', 'CODE2345', 'view');
-    const res = await call(db, 'GET', '/api/sites/P', {
-      owner: 'guest_v',
-      headers: { 'X-Share-Code': 'CODE2345' },
-    });
-    expect(res.status).toBe(200);
-    expect((await read(res)).ownerId).not.toBe('owner');
-  });
-
-  it("starts a site the index made but nothing has written, as its grant's person's", async () => {
-    const db = sqliteD1();
-    const grant: SiteGrant = {
-      item: 'N',
-      level: 'edit',
-      tab: null,
-      sub: 'user_new',
-      team: null,
-      exp: Math.floor(Date.now() / 1000) + 600,
-      shareCode: null,
-      token: 'g',
-    };
-    const res = await call(db, 'GET', '/api/sites/N', { owner: 'user_new', grant });
-    expect(res.status).toBe(200);
-    expect(await read(res)).toMatchObject({ id: 'N', name: 'Untitled', ownerId: 'user_new' });
-  });
-
-  it('never starts one for a link visitor', async () => {
-    const db = sqliteD1();
-    const grant: SiteGrant = {
-      item: 'N',
-      level: 'edit',
-      tab: null,
-      sub: 'link:CODE2345',
-      team: null,
-      exp: Math.floor(Date.now() / 1000) + 600,
-      shareCode: 'CODE2345',
-      token: 'g',
-    };
-    expect((await call(db, 'GET', '/api/sites/N', { owner: null, grant })).status).toBe(404);
-  });
-
-  it("starts one a signed-in link visitor opens first as the index's owner, never the visitor", async () => {
-    const db = sqliteD1();
-    const grant: SiteGrant = {
-      item: 'N',
-      level: 'view',
-      tab: null,
-      sub: 'user_visitor',
-      team: null,
-      owner: 'user_owner',
-      exp: Math.floor(Date.now() / 1000) + 600,
-      shareCode: 'CODE2345',
-      token: 'g',
-    };
-    const res = await call(db, 'GET', '/api/sites/N', { owner: 'user_visitor', grant });
-    expect(res.status).toBe(200);
-    expect(db.sql.prepare("SELECT owner_id FROM site WHERE id = 'N'").get()).toEqual({
-      owner_id: 'user_owner',
-    });
-    // A grant from before the index named the owner: a link visitor's starts nothing.
-    const older = sqliteD1();
-    const { owner: _owner, ...unnamed } = grant;
-    expect(
-      (await call(older, 'GET', '/api/sites/N', { owner: 'user_visitor', grant: unnamed })).status,
-    ).toBe(404);
-  });
-});
-
 describe('a site in the Trash', () => {
   it('answers its owner and team 410 site_trashed on every read and write, writing nothing', async () => {
-    const db = await siteItem();
+    const db = await seeded();
     const grant: SiteGrant = {
       item: 'P',
       level: 'edit',
@@ -191,109 +59,11 @@ describe('a site in the Trash', () => {
   });
 });
 
-describe('a create', () => {
-  it("refuses an id that is another person's started design", async () => {
-    const db = await siteItem();
-    const res = await call(db, 'POST', '/api/sites', {
-      owner: 'stranger',
-      body: { id: 'P', name: 'Mine now', tabs: [] },
-    });
-    expect([403, 404]).toContain(res.status);
-    expect(db.sql.prepare("SELECT owner_id, name FROM site WHERE id = 'P'").get()).toEqual({
-      owner_id: 'owner',
-      name: 'Roadmap',
-    });
-  });
-
-  it("starts as the owner the grant names, never an editor's, and stays its owner's to re-commit", async () => {
-    const db = sqliteD1();
-    const grant = (sub: string): NonNullable<NonNullable<Opts>['grant']> => ({
-      item: 'N',
-      level: 'edit',
-      tab: null,
-      sub,
-      owner: 'user_owner',
-      team: null,
-      exp: Math.floor(Date.now() / 1000) + 600,
-      shareCode: null,
-      token: 'g',
-    });
-    const body = { id: 'N', name: 'Plan', tabs: [] };
-    const first = await call(db, 'POST', '/api/sites', {
-      owner: 'user_editor',
-      grant: grant('user_editor'),
-      body,
-    });
-    expect(first.status).toBe(201);
-    expect(await read(first)).toMatchObject({ id: 'N', ownerId: 'user_owner' });
-    const again = await call(db, 'POST', '/api/sites', {
-      owner: 'user_editor',
-      grant: grant('user_editor'),
-      body,
-    });
-    expect([403, 404]).toContain(again.status);
-    const owners = await call(db, 'POST', '/api/sites', {
-      owner: 'user_owner',
-      grant: grant('user_owner'),
-      body,
-    });
-    expect(owners.status).toBe(201);
-  });
-
-  it('is the caller own re-commit when the site is already theirs', async () => {
-    const db = await siteItem();
-    const res = await call(db, 'POST', '/api/sites', {
-      body: {
-        id: 'P',
-        name: 'Roadmap',
-        tabs: [{ id: 't1', name: 'Pricing', elements: [box('b')] }],
-      },
-    });
-    expect(res.status).toBe(201);
-  });
-});
-
-describe('a view grant', () => {
-  it('reads, and never writes', async () => {
-    const db = await siteItem();
-    testShareLink(db, 'P', 'VIEW2345', 'view');
-    const who = { owner: 'guest_v', headers: { 'X-Share-Code': 'VIEW2345' } };
-    expect((await call(db, 'GET', '/api/sites/P/tabs/t1', who)).status).toBe(200);
-    const write = await call(db, 'PUT', '/api/sites/P/tabs/t1', {
-      ...who,
-      body: { id: 't1', name: 'Pricing', elements: [] },
-    });
-    expect(write.status).toBe(403);
-    const rename = await call(db, 'PUT', '/api/sites/P', { ...who, body: { name: 'Hijack' } });
-    expect(rename.status).toBe(403);
-  });
-});
-
 describe('a tab-scoped visitor', () => {
   const visitor = { owner: 'visitor-1', headers: { 'X-Share-Code': 'SCOPED23' } };
 
-  it('gets the site with every other tab locked', async () => {
-    const db = await siteItem();
-    testShareLink(db, 'P', 'SCOPED23', 'edit', 'never', 't2');
-    const doc = await read(await call(db, 'GET', '/api/sites/P', visitor));
-    expect(doc.tabs.map((t) => t.name)).toEqual(['', 'Roadmap']);
-  });
-
-  it('reads and writes its own tab only', async () => {
-    const db = await siteItem();
-    testShareLink(db, 'P', 'SCOPED23', 'edit', 'never', 't2');
-    expect((await call(db, 'GET', '/api/sites/P/tabs/t2', visitor)).status).toBe(200);
-    expect((await call(db, 'GET', '/api/sites/P/tabs/t1', visitor)).status).toBe(404);
-    const other = await call(db, 'PUT', '/api/sites/P/tabs/t1', {
-      ...visitor,
-      body: { id: 't1', name: 'Pricing', elements: [] },
-      headers: { ...visitor.headers, 'X-Allow-Empty': '1' },
-    });
-    expect(other.status).toBe(404);
-  });
-
   it('is told 404 by every Editor door on another tab, as on a read (no existence leak)', async () => {
-    const db = await siteItem();
+    const db = await seeded();
     testShareLink(db, 'P', 'SCOPED23', 'edit', 'never', 't2');
     const doors: [string, string, unknown][] = [
       ['PUT', '/api/sites/P/tabs/t1/name', { name: 'Mine' }],
@@ -312,52 +82,5 @@ describe('a tab-scoped visitor', () => {
       const res = await call(db, method, path, { ...viewer, ...(body ? { body } : {}) });
       expect(res.status, `${method} ${path}`).toBe(403);
     }
-  });
-
-  it('cannot delete the tab its link is scoped to', async () => {
-    const db = await siteItem();
-    testShareLink(db, 'P', 'SCOPED23', 'edit', 'never', 't2');
-    expect((await call(db, 'DELETE', '/api/sites/P/tabs/t2', visitor)).status).toBe(403);
-  });
-});
-
-describe('the tab autosave backstop', () => {
-  const body = (elements: unknown[]) => ({ id: 't1', name: 'Pricing', elements });
-
-  it('409s, writing nothing, when an empty body would blank a tab that has content', async () => {
-    const db = await siteItem();
-    const res = await call(db, 'PUT', '/api/sites/P/tabs/t1', { body: body([]) });
-    expect(res.status).toBe(409);
-    const tab = await call(db, 'GET', '/api/sites/P/tabs/t1');
-    expect((await tab.json<{ tab: { elements: unknown[] } }>()).tab.elements).toHaveLength(1);
-  });
-
-  it('writes the empty body the client marks intentional, and over an empty tab', async () => {
-    const db = await siteItem();
-    const marked = await call(db, 'PUT', '/api/sites/P/tabs/t1', {
-      body: body([]),
-      headers: { 'X-Allow-Empty': '1' },
-    });
-    expect(marked.status).toBe(200);
-    expect(
-      (await call(db, 'PUT', '/api/sites/P/tabs/t2', { body: { ...body([]), id: 't2' } })).status,
-    ).toBe(200);
-  });
-
-  it('is a 400 for a body that is not a JSON object, never a 500', async () => {
-    const db = await siteItem();
-    for (const path of ['/api/sites/P', '/api/sites/P/tabs/t1']) {
-      const res = await call(db, 'PUT', path, { rawBody: '[1, 2]' });
-      expect(res.status, path).toBe(400);
-    }
-  });
-});
-
-describe('a delete', () => {
-  it('is never the site own: only the index deletes (site-index-routes.ts), and the site keeps its content', async () => {
-    const db = await siteItem();
-    const res = await call(db, 'DELETE', '/api/sites/P');
-    expect(res.status).toBe(404);
-    expect(db.sql.prepare("SELECT id FROM site WHERE id = 'P'").get()).toEqual({ id: 'P' });
   });
 });
