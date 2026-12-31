@@ -3,9 +3,9 @@
 // video-and-embeds.md "In the editor", site-editor.md "Right panel"). What it is, is the same at every size, so it is
 // set on the Desktop base; its shape and an embed's height may differ at each.
 import { useState } from 'react';
-import { Button, builtMarkup, htmlProps, isComposingKey } from '@livesites/ui';
+import { Button, isComposingKey } from '@livesites/ui';
 import {
-  artSvg,
+  builtInImage,
   clock,
   clockSeconds,
   domainOf,
@@ -15,7 +15,6 @@ import {
   MEDIA_LIMITS,
   parseVideoLink,
   safeCaptionsUrl,
-  themeVariables,
   videoPoster,
   type MediaMode,
   type NodeProps,
@@ -27,7 +26,7 @@ import type { PropEditor } from '../SiteDesignPanel';
 import { setSiteEditor, siteEditorState } from '../site-editor-store';
 import { PanelSection } from '../site-ui';
 import { Field, INPUT, MoreOptions, PictureChoice, SwitchField } from '../design/fields';
-import { ImageField } from '../design/ImageField';
+import { BuiltInPreview, ImageField } from '../design/ImageField';
 import { StepSlider, stepReadout } from '../design/StepSlider';
 import {
   showAllTabs,
@@ -181,11 +180,10 @@ function Card({
         {src ? (
           <img src={src} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
         ) : (
-          <span
-            aria-hidden
-            className="block size-full [&>svg]:block [&>svg]:size-full"
-            style={themeVariables(editor.site.theme)}
-            {...htmlProps(builtMarkup(artSvg(editor.props.art ?? 'blob', editor.node.id)))}
+          <BuiltInPreview
+            site={editor.site}
+            id={builtInImage(editor.props.art).id}
+            seed={editor.node.id}
           />
         )}
       </span>
