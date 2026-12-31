@@ -1,7 +1,7 @@
-// /api/projects/<id>/community: the owner's side of Community (docs/specs/025-community/community.md
+// /api/projects/<id>/community: the Community post, for its space (docs/specs/025-community/community.md
 // "Publishing"). GET reads the plan's post, PUT publishes it or saves an Edit Listing, DELETE removes it from
 // Community. Every app answers it the same way (@liveworkspace/community/app owner-route.ts); this finds the
-// plan, checks the caller owns it, and gives the shared route what only liveplanner knows: its index, its
+// plan, checks the caller is in its space, and gives the shared route what only liveplanner knows: its index, its
 // participants, and whether the first tab has something to show (the post's card picture).
 
 import {
@@ -11,11 +11,12 @@ import {
 } from '@liveworkspace/community/app';
 import { communityOn, communityService } from '../community-service';
 import { readPlanMeta } from '../plan-room/plan-content';
+import { communityIndexAs } from '../plan-room/community-post';
 import { indexFor } from '../index-service';
 import { getParticipant } from '../person/profiles';
 import { conflict, json, noContent, notFound, signInRequired } from '../responses';
 import { firstTabHasSomethingToShow } from '../thumbnail';
-import { grantCallerOf, ownsProject, type PlanRouteContext } from './context';
+import { grantCallerOf, isMemberOfProjectSpace, type PlanRouteContext } from './context';
 
 const responses = { json, notFound, noContent, conflict, signInRequired };
 
@@ -28,9 +29,11 @@ export async function handleCommunityOwnerRoutes(ctx: PlanRouteContext): Promise
   // Switched off, or with no service to publish to, a plan has no Community post to read, publish or remove.
   if (!communityOn(env)) return notFound();
 
-  // The plan's owner alone, holding its grant (the index's word that it is theirs to manage).
+  // The plan's own space alone, holding its grant: never a share link's visitor. What each of them may do is the shared
+  // route's to decide.
   const doc = await readPlanMeta(env, id);
-  if (!doc || !(await ownsProject(ctx, { id, ownerId: doc.ownerId }))) return notFound();
+  const callerId = ctx.resolveOwner();
+  if (!doc || callerId === null || !isMemberOfProjectSpace(ctx, id)) return notFound();
   return answerCommunityOwner({
     request,
     documentId: id,
@@ -38,9 +41,11 @@ export async function handleCommunityOwnerRoutes(ctx: PlanRouteContext): Promise
     service: communityService,
     db: env.PLAN_DB,
     doc,
+    callerId,
     accountUserId: ctx.accountUserId ?? null,
     index: indexFor(env, grantCallerOf(ctx)),
-    author: async (ownerId) => communityAuthorOf(await getParticipant(env, ownerId)),
+    indexAs: communityIndexAs(env),
+    author: async (personId) => communityAuthorOf(await getParticipant(env, personId)),
     hasSomethingToShow: () => firstTabHasSomethingToShow(env, id),
     responses,
   });

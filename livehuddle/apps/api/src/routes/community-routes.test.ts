@@ -6,6 +6,10 @@
 // caching) are tested with the service; the index's share links, passwords and Trash are the index's, faked here
 // over `test_share_links`.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  communitySpaces,
+  communitySpacesSuite,
+} from '@liveworkspace/api-core/testing/community-spaces-suite';
 import { IndexError, type IndexClient } from '@liveworkspace/index-client';
 import { documentRoom } from '../document-client';
 import { accountsServiceFor, type TestAccountsService } from '../test-accounts-service';
@@ -76,6 +80,7 @@ vi.mock('../index-service', async (importOriginal) => {
     ...original,
     indexService: { ...original.indexService, requestGrant, verifyGrant },
     indexFor: (env: unknown, caller: GrantCaller) => indexDoors(env, caller),
+    indexAppClient: () => ({ communityStates: spaces.states }),
     requestGrant,
   };
 });
@@ -93,6 +98,17 @@ import { handleTabRender } from './tab-render-route';
 
 const KEY = '3f2b8c1e-9a4d-4e7f-8b21-0c5d6e7f8a9b';
 const AUTHOR = 'user_author';
+
+// Who is asking: in production the index reads it from the request's own bearer.
+let asking: string | null = null;
+// Where each canvas and person stand for the Community, as the index answers it.
+const spaces = communitySpaces({
+  sql: () => db.sql,
+  table: 'document',
+  linkColumn: 'document_id',
+  away: index.trashed,
+  password: index.password,
+});
 
 let accounts: TestAccountsService;
 let db: SqliteD1;
@@ -118,6 +134,8 @@ function indexDoors(env: unknown, caller: GrantCaller): IndexClient | null {
     };
   };
   const doors: Partial<IndexClient> = {
+    communityStanding: (id) =>
+      spaces.standing(id, caller.kind === 'delegate' ? caller.personId : asking),
     getItem: async (id) => ({ item: item(id) as never }),
     listShareLinks: async (id) => ({
       links: (
@@ -185,6 +203,7 @@ const body = {
 
 function owner(method: string, path: string, opts: { body?: unknown; clerk?: string | null } = {}) {
   const clerk = opts.clerk === undefined ? AUTHOR : opts.clerk;
+  asking = clerk ?? 'guest-1';
   return makeTestRouteContext(method, path, {
     env,
     owner: clerk ?? 'guest-1',
@@ -349,7 +368,7 @@ describe('owner routes', () => {
     expect(db.sql.prepare('SELECT title FROM community_post').get()).toEqual({ title: 'Renamed' });
 
     expect((await community('DELETE')).status).toBe(204);
-    expect(await (await community('GET')).json()).toEqual({ post: null });
+    expect(await (await community('GET')).json()).toMatchObject({ post: null });
     expect((await community('DELETE')).status).toBe(404);
     expect(await gallery()).toEqual([]);
     expect(count('SELECT COUNT(*) AS n FROM test_share_links')).toBe(0);
@@ -497,15 +516,8 @@ describe('keeping in step', () => {
     expect(await gallery()).toEqual([]);
   });
 
-  it('closes a post whose document moved into a team library or took a password, keeping it in My Shares', async () => {
+  it('closes a post whose document took a password, keeping it in My Shares', async () => {
     const post = await publish();
-    db.sql.prepare("UPDATE document SET team_id = 'team-1' WHERE id = 'd1'").run();
-    await check();
-    expect(await gallery()).toEqual([]);
-    expect(service.sql.prepare('SELECT document_state FROM posts').get()).toEqual({
-      document_state: 'closed',
-    });
-    db.sql.prepare("UPDATE document SET team_id = NULL WHERE id = 'd1'").run();
     index.password.add('d1');
     await check();
     expect(await gallery()).toEqual([]);
@@ -540,7 +552,7 @@ describe('keeping in step', () => {
     vi.stubGlobal('fetch', async () => new Response('down', { status: 503 }));
     await expect(check()).rejects.toThrow();
     expect(db.sql.prepare('SELECT sent_state FROM community_post').get()).toEqual({
-      sent_state: 'public',
+      sent_state: 'listed',
     });
     vi.stubGlobal('fetch', working);
     await check();
@@ -586,16 +598,6 @@ describe('the community link', () => {
     });
     await hideOnService(post.id);
     expect((await visit()).status).toBe(404);
-  });
-
-  it('closes the link when its document moves into a team library or the Trash', async () => {
-    const post = await publish();
-    const visit = () =>
-      handleShare(makeTestRouteContext('GET', `/api/share/${post.shareCode}`, { env: worker() }));
-    expect((await visit()).status).toBe(200);
-    db.sql.prepare("UPDATE document SET team_id = 'team-1' WHERE id = 'd1'").run();
-    expect((await visit()).status).toBe(404);
-    expect(await drawnFor(post.shareCode)).toBe('not_found');
   });
 
   it("stops drawing a hidden post's image", async () => {
@@ -821,32 +823,38 @@ describe('what a community link reveals', () => {
   });
 });
 
-describe('a document that changes hands', () => {
-  it("closes its previous owner's post, and lets the new owner publish their own", async () => {
-    const post = await publish();
-    accounts.profiles.set('user_bob', { name: 'Bob', color: '#000000', createdAt: 1 });
-    db.sql.prepare("UPDATE document SET owner_id = 'user_bob' WHERE id = 'd1'").run();
-    await check();
-
-    expect(
-      (
-        await handleShare(
-          makeTestRouteContext('GET', `/api/share/${post.shareCode}`, { env: worker() }),
-        )
-      ).status,
-    ).toBe(404);
-    expect(await gallery()).toEqual([]);
-
-    const bob = (method: string, opts: { body?: unknown } = {}) =>
-      community(method, { ...opts, clerk: 'user_bob' });
-    expect(await (await bob('GET')).json()).toEqual({ post: null });
-    const published = await bob('PUT', { body });
-    expect(published.status).toBe(201);
-    expect(service.sql.prepare('SELECT owner FROM posts').all()).toEqual([{ owner: 'user_bob' }]);
-    expect(db.sql.prepare('SELECT author_id FROM community_post').all()).toEqual([
-      { author_id: 'user_bob' },
-    ]);
-    // The previous owner's link went with their post.
-    expect(count('SELECT COUNT(*) AS n FROM test_share_links')).toBe(1);
-  });
+communitySpacesSuite({
+  noun: 'canvas',
+  owner: AUTHOR,
+  itemId: 'd1',
+  spaces,
+  away: index.trashed,
+  sql: () => db.sql,
+  service: () => service.sql,
+  table: 'document',
+  input: body,
+  ask: (method, who, input) => {
+    asking = who.id;
+    return handleDocuments(
+      makeTestRouteContext(method, '/api/documents/d1/community', {
+        env,
+        owner: who.id,
+        accountUserId: who.account === false ? null : who.id,
+        teams: (who.teams ?? []).map((id) => ({ id, name: id, role: 'member' as const })),
+        headers: who.code ? { 'X-Share-Code': who.code } : {},
+        body: method === 'PUT' ? input : undefined,
+      }),
+    );
+  },
+  check,
+  gallery,
+  open: async (code) =>
+    (
+      await handleShare(
+        makeTestRouteContext('GET', `/api/share/${code}`, {
+          env: worker(),
+          owner: 'guest-visitor',
+        }),
+      )
+    ).status,
 });

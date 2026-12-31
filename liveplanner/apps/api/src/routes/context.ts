@@ -12,7 +12,7 @@ import type { TeamClaim } from '@liveworkspace/auth-client';
 import type { WorkbenchReach } from '../auth/workbench-session';
 import type { GrantCaller, PlanGrant } from '../index-service';
 import { badRequest, forbidden, missingAuth, notFound } from '../responses';
-import type { ProjectDTO, Env, PlanEnv, ShareRole } from '../types';
+import type { Env, PlanEnv, ShareRole } from '../types';
 
 // A workbench session as the choke point resolved it (blueprint "A request bearing lvw_", "The choke point by
 // scope"): one project in the project scope, the workspace (from an optional folder) in the workspace scope.
@@ -219,14 +219,12 @@ export function requireOwner(ctx: RouteContext): string | Response {
   return ctx.resolveOwner() ?? missingAuth();
 }
 
-// Is `ctx` the plan's owner, as the plan knows it? Only the doors that show the owner more (comment authors,
-// the owner's own notices, publishing to the Community) ask; who may change or share the plan is the index's.
-export async function ownsProject(
-  ctx: RouteContext,
-  liveDoc: Pick<ProjectDTO, 'id' | 'ownerId'>,
-): Promise<boolean> {
-  const caller = ctx.resolveOwner();
-  return caller !== null && caller === liveDoc.ownerId && grantOn(ctx, liveDoc.id) !== null;
+// Is `ctx` somebody the plan is open to as its owner or a member of its space, not through a share link? The index's
+// grant says so. Only the doors that are the space's own ask (its Community post); who may do what there is decided by
+// the index and the Community's one rule (@liveworkspace/community rights.ts).
+export function isMemberOfProjectSpace(ctx: RouteContext, projectId: string): boolean {
+  const grant = grantOn(ctx, projectId);
+  return ctx.resolveOwner() !== null && grant !== null && grant.shareCode === null;
 }
 
 // The answer for a plan id no started plan holds: the 404 a never-existing id gets. The Trash is the index's, so

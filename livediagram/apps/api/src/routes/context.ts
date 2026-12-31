@@ -11,7 +11,7 @@ import { capWorkbenchRole, levelAtLeast, type AccessLevel } from '@livediagram/a
 import type { TeamClaim } from '@liveworkspace/auth-client';
 import type { WorkbenchReach } from '../auth/workbench-session';
 import { badRequest, forbidden, missingAuth, notFound } from '../responses';
-import type { DocumentDTO, Env, DocumentEnv, ShareRole } from '../types';
+import type { Env, DocumentEnv, ShareRole } from '../types';
 import type { GrantCaller, ItemGrant } from '../index-service';
 
 // A workbench session as the choke point resolved it (blueprint "A request bearing lvw_", "The choke point by
@@ -219,14 +219,12 @@ export function requireOwner(ctx: RouteContext): string | Response {
   return ctx.resolveOwner() ?? missingAuth();
 }
 
-// Is `ctx` the canvas's owner, as the canvas knows it? Only the doors that show the owner more (comment authors,
-// publishing to the Community, the owner's own notices) ask; who may change or share the canvas is the index's.
-export async function ownsDocument(
-  ctx: RouteContext,
-  liveDoc: Pick<DocumentDTO, 'id' | 'ownerId'>,
-): Promise<boolean> {
-  const caller = ctx.resolveOwner();
-  return caller !== null && caller === liveDoc.ownerId && grantOn(ctx, liveDoc.id) !== null;
+// Is `ctx` somebody the canvas is open to as its owner or a member of its space, not through a share link? The index's
+// grant says so. Only the doors that are the space's own ask (its Community post); who may do what there is decided by
+// the index and the Community's one rule (@liveworkspace/community rights.ts).
+export function isMemberOfDocumentSpace(ctx: RouteContext, documentId: string): boolean {
+  const grant = grantOn(ctx, documentId);
+  return ctx.resolveOwner() !== null && grant !== null && grant.shareCode === null;
 }
 
 // The answer for a canvas id no started canvas holds: the 404 a never-existing id gets. A canvas in the Trash never

@@ -51,7 +51,7 @@ import type { SiteDTO } from '../types';
 import { notifyMilestone } from '../email/notifications';
 import { initSite, readSiteMeta, readSiteTabs, renameSite } from '../site-room/site-content';
 import { identityOf } from '../site-room/site-route';
-import { readOwnerCommunityState } from '../site-room/community-post';
+import { readSpaceCommunityState } from '../site-room/community-post';
 import { siteRoom } from '../site-client';
 import { indexFor, indexService, linkCodeOf } from '../index-service';
 import { handleSiteIndexRoutes, handleSiteList } from './site-index-routes';
@@ -429,15 +429,15 @@ export async function handleSiteRequest(ctx: SiteRouteContext): Promise<Response
       // Redacted for every non-owner (redact-site.ts); a Community visitor sees the post's redactions
       // (docs/specs/025-community/community.md); a tab-scoped visitor
       // (docs/specs/013-workspace/tab-scoped-share-links.md) sees the other tabs locked.
-      // The owner's read carries their post's state, for the header's Public badge after a reload.
       const caller = ctx.resolveOwner();
-      const own =
-        caller !== null && caller === d.ownerId
-          ? { ...d, communityState: await readOwnerCommunityState(ctx.env) }
-          : d;
-      const reader = redactSiteForReader(own, caller);
+      const reader = redactSiteForReader(d, caller);
+      // Its space's own read carries the post's state, for the header's Public badge after a reload.
+      const seen =
+        caller !== null && grant.shareCode === null
+          ? { ...reader, communityState: await readSpaceCommunityState(ctx.env) }
+          : reader;
       const liveDoc = redactSiteForScope(
-        grant.community ? redactSiteForCommunity(reader) : reader,
+        grant.community ? redactSiteForCommunity(reader) : seen,
         grant.tabScope,
       );
       // The overview view (docs/specs/024-agents/site-views.md), after the same gate and scope.

@@ -9949,6 +9949,9 @@ importers:
       '@liveworkspace/automations':
         specifier: workspace:*
         version: link:../automations
+      '@liveworkspace/community':
+        specifier: workspace:*
+        version: link:../community
       '@liveworkspace/element-model':
         specifier: workspace:*
         version: link:../element-model

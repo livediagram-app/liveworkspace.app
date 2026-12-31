@@ -11,7 +11,7 @@ import {
   gateParticipate,
   gateRead,
   grantCallerOf,
-  ownsDocument,
+  isMemberOfDocumentSpace,
   requireOwner,
   shareAccessOf,
 } from './context';
@@ -157,15 +157,13 @@ describe('the refusals', () => {
   });
 });
 
-describe('ownsDocument', () => {
-  it('is the document’s owner holding a grant on it', async () => {
-    expect(await ownsDocument(makeCtx(), { id: 'd1', ownerId: 'user_a' })).toBe(true);
-    expect(await ownsDocument(makeCtx({ owner: 'user_b' }), { id: 'd1', ownerId: 'user_a' })).toBe(
-      false,
-    );
-    expect(await ownsDocument(makeCtx({ grant: null }), { id: 'd1', ownerId: 'user_a' })).toBe(
-      false,
-    );
+describe('isMemberOfDocumentSpace', () => {
+  it('is its owner and its space’s members, each by their own grant, never a link’s visitor', () => {
+    expect(isMemberOfDocumentSpace(makeCtx(), 'd1')).toBe(true);
+    expect(isMemberOfDocumentSpace(makeCtx({ owner: 'user_b' }), 'd1')).toBe(true);
+    expect(isMemberOfDocumentSpace(makeCtx({ grant: null }), 'd1')).toBe(false);
+    const visitor = grant({ sub: 'link:CODE', shareCode: 'CODE', level: 'edit' });
+    expect(isMemberOfDocumentSpace(makeCtx({ grant: visitor }), 'd1')).toBe(false);
   });
 });
 

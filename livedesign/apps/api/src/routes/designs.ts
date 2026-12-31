@@ -60,7 +60,7 @@ import {
   renameDesign,
 } from '../design-room/design-content';
 import { identityOf } from '../design-room/design-route';
-import { readOwnerCommunityState } from '../design-room/community-post';
+import { readSpaceCommunityState } from '../design-room/community-post';
 import { designRoom } from '../design-client';
 import { indexFor, indexService, linkCodeOf } from '../index-service';
 import { handleDesignIndexRoutes, handleDesignList } from './design-index-routes';
@@ -434,15 +434,15 @@ export async function handleDesignRequest(ctx: DesignRouteContext): Promise<Resp
       // Redacted for every non-owner (redact-design.ts); a Community visitor sees the post's redactions
       // (docs/specs/025-community/community.md); a tab-scoped visitor
       // (docs/specs/013-workspace/tab-scoped-share-links.md) sees the other tabs locked.
-      // The owner's read carries their post's state, for the header's Public badge after a reload.
       const caller = ctx.resolveOwner();
-      const own =
-        caller !== null && caller === d.ownerId
-          ? { ...d, communityState: await readOwnerCommunityState(ctx.env) }
-          : d;
-      const reader = redactDesignForReader(own, caller);
+      const reader = redactDesignForReader(d, caller);
+      // Its space's own read carries the post's state, for the header's Public badge after a reload.
+      const seen =
+        caller !== null && grant.shareCode === null
+          ? { ...reader, communityState: await readSpaceCommunityState(ctx.env) }
+          : reader;
       const liveDoc = redactDesignForScope(
-        grant.community ? redactDesignForCommunity(reader) : reader,
+        grant.community ? redactDesignForCommunity(reader) : seen,
         grant.tabScope,
       );
       // The overview view (docs/specs/024-agents/design-views.md), after the same gate and scope.

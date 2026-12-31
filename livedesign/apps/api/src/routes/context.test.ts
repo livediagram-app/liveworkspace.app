@@ -10,7 +10,7 @@ import {
   gateParticipate,
   gateRead,
   grantCallerOf,
-  ownsDesign,
+  isMemberOfDesignSpace,
   requireOwner,
   shareAccessOf,
 } from './context';
@@ -121,13 +121,13 @@ describe('the refusals', () => {
   });
 });
 
-describe('ownsDesign', () => {
-  it('is the design’s owner holding a grant on it', async () => {
-    expect(await ownsDesign(makeCtx(), { id: 'd1', ownerId: 'user_a' })).toBe(true);
-    expect(await ownsDesign(makeCtx({ owner: 'user_b' }), { id: 'd1', ownerId: 'user_a' })).toBe(
-      false,
-    );
-    expect(await ownsDesign(makeCtx({ grant: null }), { id: 'd1', ownerId: 'user_a' })).toBe(false);
+describe('isMemberOfDesignSpace', () => {
+  it('is its owner and its space’s members, each by their own grant, never a link’s visitor', () => {
+    expect(isMemberOfDesignSpace(makeCtx(), 'd1')).toBe(true);
+    expect(isMemberOfDesignSpace(makeCtx({ owner: 'user_b' }), 'd1')).toBe(true);
+    expect(isMemberOfDesignSpace(makeCtx({ grant: null }), 'd1')).toBe(false);
+    const visitor = grant({ sub: 'link:CODE', shareCode: 'CODE', level: 'edit' });
+    expect(isMemberOfDesignSpace(makeCtx({ grant: visitor }), 'd1')).toBe(false);
   });
 });
 
