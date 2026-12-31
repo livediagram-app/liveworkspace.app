@@ -1,0 +1,316 @@
+// Everything asked of one person's file (livepeople/docs/specs/015-api/api.md), answered inside their object. Each route
+// passes `gate` before it reads what is there, so a refusal says nothing about the file.
+import type { SummaryPreview } from '@livepeople/api-schema';
+import {
+  FILES_MAX,
+  isDay,
+  readConnected,
+  readDetails,
+  readName,
+  readRecord,
+  readReminder,
+  readReview,
+  RECORD_LIMITS,
+  REMINDERS_MAX,
+  FREE_REVIEWS,
+  REVIEW_STATUSES,
+  reviewAllowed,
+  reviewStatus,
+  scaleAllowed,
+  summaryEmail,
+  summaryFacts,
+  type ConnectedFile,
+  type PersonRecord,
+  type ReviewStatus,
+} from '@livepeople/people';
+import { answer, FORBIDDEN, gate, NOT_FOUND, refuse, type Answer, type Caller } from './caller';
+import { FILE_BYTES_MAX, recordFor, type HeldRecord, type PersonStore, type Table } from './store';
+
+/** `path` is what follows `/api/persons/<id>`. */
+export type Ask = { method: string; path: readonly string[]; body?: unknown };
+export type AskContext = { now: number; pro: boolean; newId: () => string };
+
+type Fields = Record<string, unknown>;
+type Asked = {
+  store: PersonStore;
+  caller: Caller;
+  id: string;
+  rest: readonly string[];
+  body: Fields;
+  context: AskContext;
+};
+type Route = (asked: Asked) => Answer;
+
+const fieldsOf = (value: unknown): Fields =>
+  typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Fields) : {};
+const invalid = (field: string) => refuse(400, 'invalid', { field });
+
+/** The id for a new row: a device's own when it made one offline. */
+function newRowId({ store, body, context }: Asked, table: Table): string | Answer {
+  if (body.id === undefined) return context.newId();
+  if (typeof body.id !== 'string' || !/^[\w-]{1,64}$/.test(body.id)) return invalid('id');
+  return store.has(table, body.id) ? refuse(409, 'exists') : body.id;
+}
+
+/** Null while there is room for one more. */
+function room(store: PersonStore, table: Table, most: number): Answer | null {
+  if (store.count(table) >= most) return refuse(409, `too_many_${table}`, { max: most });
+  return store.bytes() > FILE_BYTES_MAX ? refuse(413, 'file_full') : null;
+}
+
+const REMOVED = answer(200, { removed: true });
+
+function remove(table: Table): Route {
+  return ({ store, caller, id, context }) => {
+    const refused = gate(caller, 'edit');
+    if (refused) return refused;
+    if (!store.has(table, id)) return NOT_FOUND;
+    store.remove(table, id, context.now);
+    return REMOVED;
+  };
+}
+
+// ---------- The person ----------
+
+const readPerson: Route = ({ store, caller }) =>
+  gate(caller, 'read') ?? answer(200, store.personFor(caller, caller.level!));
+
+const changePerson: Route = ({ store, caller, body, context }) => {
+  const refused = gate(caller, 'edit');
+  if (refused) return refused;
+  const head = store.head()!;
+  const name = body.name === undefined ? head.name : readName(body.name);
+  if (!name) return invalid('name');
+  const read = readDetails(body.details ?? {});
+  if (!read.ok) return invalid(read.why);
+  const { scale } = read.details;
+  if (scale && !scaleAllowed(scale, head.details.scale, context.pro))
+    return refuse(402, 'scale_limit');
+  store.saveHead(name, { ...head.details, ...read.details }, context.now);
+  const { version, details } = store.head()!;
+  return answer(200, { version, name, details });
+};
+
+// ---------- Records ----------
+
+/** Sharing a part is a human's to decide: what an assistant sends keeps each part as it was, and a new one private. */
+function withHumanSharing(record: PersonRecord, held: PersonRecord | null, caller: Caller) {
+  if (caller.agent === null || record.kind !== 'catchup') return record;
+  const was = held?.kind === 'catchup' ? held.parts : [];
+  const shared = new Set(was.filter((part) => part.shared).map((part) => part.id));
+  return {
+    ...record,
+    parts: record.parts.map((part) => ({ ...part, shared: shared.has(part.id) })),
+  };
+}
+
+const addRecord: Route = (asked) => {
+  const { store, caller, body, context } = asked;
+  // A viewer and a stranger are answered before what they sent is read.
+  const refused = gate(caller, 'comment');
+  if (refused) return refused;
+  const read = readRecord(body.record);
+  if (!read.ok) return invalid(read.why);
+  if (read.record.kind !== 'comment' && gate(caller, 'edit')) return FORBIDDEN;
+  const id = newRowId(asked, 'records');
+  if (typeof id !== 'string') return id;
+  const full = room(store, 'records', RECORD_LIMITS.records);
+  if (full) return full;
+  store.addRecord(
+    {
+      id,
+      addedAt: context.now,
+      addedById: caller.id,
+      addedBy: { name: caller.name, agent: caller.agent },
+      record: withHumanSharing(read.record, null, caller),
+    },
+    context.now,
+  );
+  return answer(201, recordFor(store.record(id)!, caller.id));
+};
+
+/** The record at `id` when `caller` may change it, or the refusal. */
+function recordToChange({ store, caller, id }: Asked): HeldRecord | Answer {
+  const refused = gate(caller, 'comment');
+  if (refused) return refused;
+  const held = store.record(id);
+  if (!held) return NOT_FOUND;
+  const mine = held.record.kind === 'comment' && held.addedById === caller.id;
+  return gate(caller, 'edit-comment', { mine }) ?? held;
+}
+
+const saveRecord: Route = (asked) => {
+  const { store, caller, id, body, context } = asked;
+  const held = recordToChange(asked);
+  if ('status' in held) return held;
+  if (body.version !== held.version)
+    return refuse(409, 'conflict', { current: recordFor(held, caller.id) });
+  const read = readRecord(body.record);
+  if (!read.ok) return invalid(read.why);
+  if (read.record.kind !== held.record.kind) return refuse(400, 'kind_fixed');
+  store.saveRecord(id, withHumanSharing(read.record, held.record, caller), context.now);
+  return answer(200, recordFor(store.record(id)!, caller.id));
+};
+
+const removeRecord: Route = (asked) => {
+  const held = recordToChange(asked);
+  if ('status' in held) return held;
+  asked.store.remove('records', asked.id, asked.context.now);
+  return REMOVED;
+};
+
+/** Ticks one action, so the one it is assigned to can without being able to change the catchup. */
+const tickAction: Route = ({ store, caller, id, rest, body, context }) => {
+  const refused = gate(caller, 'comment');
+  if (refused) return refused;
+  const held = store.record(id);
+  const record = held?.record;
+  const action = record?.kind === 'catchup' && record.actions.find((a) => a.id === rest[1]);
+  if (!action) return NOT_FOUND;
+  const notTheirs = gate(caller, 'tick-action', { mine: action.assignee === caller.id });
+  if (notTheirs) return notTheirs;
+  const doneOn = body.doneOn ?? null;
+  if (doneOn !== null && !isDay(doneOn)) return invalid('doneOn');
+  const actions = record.actions.map((a) => (a.id === action.id ? { ...a, doneOn } : a));
+  store.saveRecord(id, { ...record, actions }, context.now);
+  return answer(200, recordFor(store.record(id)!, caller.id));
+};
+
+const previewSummary: Route = ({ store, caller, id }) => {
+  const refused = gate(caller, 'edit');
+  if (refused) return refused;
+  const record = store.record(id)?.record;
+  if (record?.kind !== 'catchup') return NOT_FOUND;
+  const none = (why: Extract<SummaryPreview, { ok: false }>['why']) =>
+    answer(200, { ok: false, why } satisfies SummaryPreview);
+  if (record.draft) return none('draft');
+  const to = store.head()!.details.email;
+  if (!to) return none('no_email');
+  const email = summaryEmail(summaryFacts(record));
+  return email
+    ? answer(200, { ok: true, to, ...email } satisfies SummaryPreview)
+    : none('nothing_to_send');
+};
+
+// ---------- Reviews ----------
+
+const addReview: Route = (asked) => {
+  const { store, caller, body, context } = asked;
+  const refused = gate(caller, 'review');
+  if (refused) return refused;
+  const read = readReview(body.content);
+  if (!read.ok) return invalid(read.why);
+  const id = newRowId(asked, 'reviews');
+  if (typeof id !== 'string') return id;
+  const used = store.count('reviews');
+  if (!reviewAllowed(used, context.pro))
+    return refuse(402, 'reviews_limit', { used, max: FREE_REVIEWS });
+  store.addReview(id, read.review, context.now);
+  return answer(201, store.review(id));
+};
+
+const isStatus = (value: unknown): value is ReviewStatus =>
+  (REVIEW_STATUSES as readonly unknown[]).includes(value);
+
+const saveReview: Route = ({ store, caller, id, body, context }) => {
+  const refused = gate(caller, 'review');
+  if (refused) return refused;
+  const held = store.review(id);
+  if (!held) return NOT_FOUND;
+  if (body.version !== held.version) return refuse(409, 'conflict', { current: held });
+  const read = readReview(body.content);
+  if (!read.ok) return invalid(read.why);
+  const to = body.status ?? held.status;
+  if (!isStatus(to)) return invalid('status');
+  // A finished review only changes by being reopened, so nothing rewrites it in passing.
+  if (held.status === 'completed' && to === 'completed') return refuse(400, 'review_completed');
+  const moved = reviewStatus(
+    { status: held.status, rating: read.review.rating, scale: held.scale },
+    to,
+    store.head()!.details.scale,
+  );
+  if (!moved.ok) return refuse(400, moved.why);
+  store.saveReview(
+    { id, status: moved.review.status, scale: moved.review.scale, content: read.review },
+    context.now,
+  );
+  return answer(200, store.review(id));
+};
+
+// ---------- Reminders and connected files ----------
+
+const addReminder: Route = (asked) => {
+  const { store, caller, body, context } = asked;
+  const refused = gate(caller, 'edit');
+  if (refused) return refused;
+  const id = newRowId(asked, 'reminders');
+  if (typeof id !== 'string') return id;
+  const reminder = readReminder({ ...body, id });
+  if (!reminder) return invalid('text');
+  const full = room(store, 'reminders', REMINDERS_MAX);
+  if (full) return full;
+  store.keep('reminders', reminder, context.now);
+  return answer(201, reminder);
+};
+
+const saveReminder: Route = ({ store, caller, id, body, context }) => {
+  const refused = gate(caller, 'edit');
+  if (refused) return refused;
+  if (!store.has('reminders', id)) return NOT_FOUND;
+  const reminder = readReminder({ ...body, id });
+  if (!reminder) return invalid('text');
+  store.keep('reminders', reminder, context.now);
+  return answer(200, reminder);
+};
+
+const connectFile: Route = (asked) => {
+  const { store, caller, body, context } = asked;
+  const refused = gate(caller, 'edit');
+  if (refused) return refused;
+  const id = newRowId(asked, 'files');
+  if (typeof id !== 'string') return id;
+  let file: ConnectedFile;
+  try {
+    const addedOn = new Date(context.now).toISOString().slice(0, 10);
+    file = readConnected({ addedOn, ...body, id });
+  } catch {
+    return invalid('file');
+  }
+  const full = room(store, 'files', FILES_MAX);
+  if (full) return full;
+  store.keep('files', file, context.now);
+  return answer(201, file);
+};
+
+// ---------- Which route ----------
+
+const ROUTES: Readonly<Record<string, Route>> = {
+  'GET ': readPerson,
+  'PATCH ': changePerson,
+  'POST records': addRecord,
+  'PUT records/:': saveRecord,
+  'DELETE records/:': removeRecord,
+  'PUT records/:/actions/:': tickAction,
+  'GET summary/:': previewSummary,
+  'POST reviews': addReview,
+  'PUT reviews/:': saveReview,
+  'DELETE reviews/:': remove('reviews'),
+  'POST reminders': addReminder,
+  'PUT reminders/:': saveReminder,
+  'DELETE reminders/:': remove('reminders'),
+  'POST files': connectFile,
+  'DELETE files/:': remove('files'),
+};
+
+export function personRequest(
+  store: PersonStore,
+  { method, path, body }: Ask,
+  caller: Caller,
+  context: AskContext,
+): Answer {
+  const pattern = path.map((part, i) => (i % 2 ? ':' : part)).join('/');
+  const route = ROUTES[`${method} ${pattern}`];
+  if (!route || !store.head()) return NOT_FOUND;
+  const [, id = '', ...rest] = path;
+  return route({ store, caller, id, rest, body: fieldsOf(body), context });
+}

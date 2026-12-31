@@ -5989,6 +5989,131 @@ importers:
         specifier: ^4.176.0
         version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
+  livepeople/apps/api:
+    dependencies:
+      '@livepeople/api-schema':
+        specifier: workspace:*
+        version: link:../../packages/api-schema
+      '@livepeople/people':
+        specifier: workspace:*
+        version: link:../../packages/people
+      '@liveworkspace/api-core':
+        specifier: workspace:*
+        version: link:../../../packages/api-core
+      '@liveworkspace/api-kit':
+        specifier: workspace:*
+        version: link:../../../packages/api-kit
+      '@liveworkspace/api-schema':
+        specifier: workspace:*
+        version: link:../../../packages/api-schema
+      '@liveworkspace/auth-client':
+        specifier: workspace:*
+        version: link:../../../packages/auth-client
+      '@liveworkspace/automations':
+        specifier: workspace:^
+        version: link:../../../packages/automations
+      '@liveworkspace/drive':
+        specifier: workspace:*
+        version: link:../../../packages/drive
+      '@liveworkspace/email':
+        specifier: workspace:*
+        version: link:../../../packages/email
+      '@liveworkspace/index-app':
+        specifier: workspace:*
+        version: link:../../../packages/index-app
+      '@liveworkspace/index-client':
+        specifier: workspace:*
+        version: link:../../../packages/index-client
+      '@liveworkspace/settings':
+        specifier: workspace:*
+        version: link:../../../packages/settings
+      '@liveworkspace/sites':
+        specifier: workspace:*
+        version: link:../../../packages/sites
+      '@liveworkspace/snapshots':
+        specifier: workspace:*
+        version: link:../../../packages/snapshots
+      '@liveworkspace/subscription':
+        specifier: workspace:^
+        version: link:../../../packages/subscription
+      '@liveworkspace/telemetry':
+        specifier: workspace:*
+        version: link:../../../packages/telemetry
+    devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../../../packages/oxlint-config
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../../../packages/vitest-config
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      oxlint:
+        specifier: ^1.98.0
+        version: 1.98.0(oxlint-tsgolint@7.1.2000)
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+      wrangler:
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
+
+  livepeople/apps/router:
+    dependencies:
+      '@liveworkspace/community-site':
+        specifier: workspace:*
+        version: link:../../../packages/community-site
+      '@liveworkspace/media':
+        specifier: workspace:*
+        version: link:../../../packages/media
+      '@liveworkspace/sites':
+        specifier: workspace:*
+        version: link:../../../packages/sites
+      '@liveworkspace/telemetry':
+        specifier: workspace:*
+        version: link:../../../packages/telemetry
+    devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
+      '@livepeople/api-schema':
+        specifier: workspace:*
+        version: link:../../packages/api-schema
+      '@liveworkspace/help-registry':
+        specifier: workspace:*
+        version: link:../../../packages/help-registry
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../../../packages/oxlint-config
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../../../packages/vitest-config
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
+      oxlint:
+        specifier: ^1.98.0
+        version: 1.98.0(oxlint-tsgolint@7.1.2000)
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+      wrangler:
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
+
   livepeople/packages/api-schema:
     dependencies:
       '@livepeople/people':
@@ -12913,10 +13038,6 @@ packages:
     resolution: {integrity: sha512-pdztM6tDPJu52CYy07frAD1XpDAvndtxPhPyehcarNv5Pyq5hutWmTVXd0XIPaI749vUIJ+vxG6KYWoVExn+lg==}
     engines: {node: '>=6.9.0'}
 
-  '@babel/helper-string-parser@7.29.15':
-    resolution: {integrity: sha512-C2FuapQ2Kh1OnVHAoLi5rD3GBJ8COb9Q609T6HEpLqaBAo560PDP5OxBE5dCI/h951MBO/+bCUYU5SZ+8ZlV+w==}
-    engines: {node: '>=6.9.0'}
-
   '@babel/helper-string-parser@7.29.20':
     resolution: {integrity: sha512-sPRQqeKNPZPktD7DhGmytVyH0Ay2SSAMww5db18ElaHSYjeQAJU6sDteBQSNRK9lJyOMPReVD5AzsFDAE2vhew==}
     engines: {node: '>=6.9.0'}
@@ -12936,11 +13057,6 @@ packages:
   '@babel/helpers@7.29.20':
     resolution: {integrity: sha512-4XQ2h72x+yjcaUL1YSrHhd/OOzR5AKC6eIVS1goz1/4oGAMzRAyAiHPUKzHPmia/HWVna43J4IC148e6jEMIUg==}
     engines: {node: '>=6.9.0'}
-
-  '@babel/parser@7.29.15':
-    resolution: {integrity: sha512-RpKWyisHoP81twtSCgmE02iU0RnPcq1DN5bBEbpUePrjA9Q3wXhufnCJrrayPpoZieqFh3zyZQqwtSK0gGccRA==}
-    engines: {node: '>=6.0.0'}
-    hasBin: true
 
   '@babel/parser@7.29.21':
     resolution: {integrity: sha512-PBD4t1z/yythmTKxpfqMBzoILri96GfWiGk/oB9N6D9dRdX+8MRgv7SWuS2JKGMgqzPv8OmCRjQndxa0y9km7Q==}
@@ -12969,10 +13085,6 @@ packages:
 
   '@babel/traverse@7.29.20':
     resolution: {integrity: sha512-yJWBUn9KwtMmRXwyAd0fSntKcxke1Mre5zP58Img03DpZnp1Rz/w4OFAn0y/7Jz3EaaonB8ENwe68URV8d8Rhg==}
-    engines: {node: '>=6.9.0'}
-
-  '@babel/types@7.29.15':
-    resolution: {integrity: sha512-/XKpKDakL//LZ66bq1XsZOswuqeI5MZqPLDu18o3XdkU1fNJ7bdPtzgnc4ZNS+bBGHV0FJG8jjb8SwcC3nNVQQ==}
     engines: {node: '>=6.9.0'}
 
   '@babel/types@7.29.20':
@@ -16463,8 +16575,6 @@ snapshots:
 
   '@babel/helper-plugin-utils@7.29.17': {}
 
-  '@babel/helper-string-parser@7.29.15': {}
-
   '@babel/helper-string-parser@7.29.20': {}
 
   '@babel/helper-validator-identifier@7.29.17': {}
@@ -16477,10 +16587,6 @@ snapshots:
     dependencies:
       '@babel/template': 7.29.17
       '@babel/types': 7.29.20
-
-  '@babel/parser@7.29.15':
-    dependencies:
-      '@babel/types': 7.29.15
 
   '@babel/parser@7.29.21':
     dependencies:
@@ -16515,11 +16621,6 @@ snapshots:
       debug: 4.4.3
     transitivePeerDependencies:
       - supports-color
-
-  '@babel/types@7.29.15':
-    dependencies:
-      '@babel/helper-string-parser': 7.29.15
-      '@babel/helper-validator-identifier': 7.29.17
 
   '@babel/types@7.29.20':
     dependencies:
@@ -18513,8 +18614,8 @@ snapshots:
 
   magicast@0.5.5:
     dependencies:
-      '@babel/parser': 7.29.15
-      '@babel/types': 7.29.15
+      '@babel/parser': 7.29.21
+      '@babel/types': 7.29.20
       source-map-js: 1.3.0
 
   manifold-3d@4.0.0: {}
