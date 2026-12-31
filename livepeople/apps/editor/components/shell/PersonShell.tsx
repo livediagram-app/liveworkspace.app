@@ -23,8 +23,10 @@ import { useEditorInbox } from '@liveworkspace/workbench/components/chrome/useEd
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { useItemShareState } from '@liveworkspace/workbench/hooks/persistence/useItemShareState';
 import { explorerHref } from '@liveworkspace/workbench/lib/explorer-href';
+import { indexClient } from '@liveworkspace/workbench/lib/index-client';
+import { useOpenItem } from '@liveworkspace/explorer/open-item';
 import dynamic from 'next/dynamic';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { track } from '@/lib/telemetry';
 import { MoreMenu, useMoreRows } from '../person/Banner';
 import { useCan, usePersonPage, VIEWS, type View } from '../person/context';
@@ -83,7 +85,9 @@ const WHO_SEES = {
   },
 } as const;
 
-function useShareState() {
+/** Who can open them. The index is asked again as the Explorer or a dialog closes, since either can move someone into a
+ *  team, and the file's own answer may be a minute behind. Where the two differ, the wider one is said. */
+function useShareState(moving: boolean) {
   const { person, as, offline, over } = usePersonPage();
   const [shareable, setShareable] = useState(!!as.shareCode);
   useItemShareState({
@@ -93,7 +97,13 @@ function useShareState() {
     shareDialogOpen: over?.kind === 'share',
     setShareable,
   });
-  return shareStateOf(shareable, { team: person.teamId !== null, offline, community: false });
+  const password = useCallback(() => as.password ?? null, [as.password]);
+  const item = useOpenItem(indexClient, person.id, as.shareCode ?? null, password, {
+    offline,
+    open: !moving && !over,
+  });
+  const team = person.teamId !== null || !!item?.teamId;
+  return shareStateOf(shareable, { team, offline, community: false });
 }
 
 function Visibility({ state, onOpen }: { state: ShareState; onOpen: () => void }) {
@@ -131,7 +141,8 @@ const FOOT =
 export function PersonShell({ children }: { children: ReactNode }) {
   const { person, as, offline, view, setView, open, over } = usePersonPage();
   const can = useCan();
-  const shareState = useShareState();
+  const [explorer, setExplorer] = useState<HTMLElement | null>(null);
+  const shareState = useShareState(explorer !== null);
   const phone = useIsMobileViewport();
   usePublishPhoneApps(
     {
@@ -147,7 +158,6 @@ export function PersonShell({ children }: { children: ReactNode }) {
     phone,
   );
   const inbox = useEditorInbox('livepeople');
-  const [explorer, setExplorer] = useState<HTMLElement | null>(null);
   const [searching, setSearching] = useState(false);
   const [settings, setSettings] = useState<{ category: string | null } | null>(null);
   const rows = useMoreRows();

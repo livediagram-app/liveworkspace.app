@@ -23,7 +23,7 @@ import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { removeThisBrowserItem } from '@liveworkspace/workbench/lib/this-browser-remove';
 import type { Item } from '@liveworkspace/index-client';
 import Link from 'next/link';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { MovablePanel } from '@/components/primitives/MovablePanel';
 import { useOfflineItemMenu } from '@/hooks/persistence/useOfflineItemMenu';
 import { useOfflineMoves } from '@/hooks/persistence/useOfflineMoves';
@@ -66,16 +66,11 @@ export function Explorer({ anchor, onClose }: { anchor: HTMLElement; onClose: ()
   const teams = useTokenTeams(signedIn);
   const { syncToCloud } = useOfflineMoves();
   const itemMenu = useOfflineItemMenu();
-  const current = useOpenItem(
-    indexClient,
-    person.id,
-    as.shareCode ?? null,
-    () => as.password ?? null,
-    {
-      offline,
-      open: true,
-    },
-  );
+  const password = useCallback(() => as.password ?? null, [as.password]);
+  const current = useOpenItem(indexClient, person.id, as.shareCode ?? null, password, {
+    offline,
+    open: true,
+  });
   const items = useThisBrowserList('livepeople');
   const inbox = useMemo(() => explorerInboxHost(viewer), [viewer]);
   const thisBrowser: ThisBrowserHost = {

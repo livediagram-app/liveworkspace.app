@@ -2,7 +2,7 @@
 import type { APIRequestContext, Page } from '@playwright/test';
 import type { PersonDTO } from '@livepeople/api-schema';
 import { expect, test } from '../fixtures';
-import { apart, signIn, someone, type Someone } from './people';
+import { apart, madePerson, signIn, someone, type Someone } from './people';
 
 async function seed<T>(request: APIRequestContext, route: string, data: unknown): Promise<T> {
   const res = await request.post(`/e2e/accounts/__seed/${route}`, { data });
@@ -72,4 +72,34 @@ test('someone made in a team says who will see it all, and only that team can op
   expect(read.body).toMatchObject({ name: 'Robin Vale', level: 'edit' });
   const outside = await apart(browser, someone('Noor', 'Haddad'));
   expect((await outside.api('GET', `persons/${id}`)).status).toBe(404);
+});
+
+test('moving someone into a team says who will see it all, and the page says so at once', async ({
+  page,
+}) => {
+  const sam = someone('Sam', 'Okafor');
+  await teamOf(page, sam);
+  const api = await signIn(page, sam);
+  const { id } = await madePerson(api);
+  await page.goto(`/person/${id}`);
+  const bar = page.getByRole('banner').first();
+  await expect(bar.getByText('Private', { exact: true })).toBeVisible();
+
+  await bar
+    .getByRole('button', { name: /Explorer|livepeople/ })
+    .first()
+    .click();
+  const panel = page.getByRole('region', { name: 'Current person' });
+  await panel.getByRole('button', { name: 'Person menu' }).click();
+  await page.getByRole('menuitem', { name: 'Change Folder' }).click();
+  const move = page.getByRole('dialog', { name: /^Move/ });
+  await move.getByText('Choose a Space').click();
+  await move.getByText('Storefront').first().click();
+  await move.getByRole('button', { name: 'Continue' }).click();
+  await expect(move).toContainText('will see all 3 records about');
+  await move.getByRole('button', { name: 'Move to the Team' }).click();
+  await expect(move).toHaveCount(0);
+
+  await page.keyboard.press('Escape');
+  await expect(bar.getByText('Team', { exact: true })).toBeVisible();
 });
