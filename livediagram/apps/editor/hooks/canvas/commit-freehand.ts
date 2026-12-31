@@ -28,8 +28,11 @@ import {
   HIGHLIGHTER_COLOR,
   HIGHLIGHTER_WIDTH,
 } from '@liveworkspace/workbench/lib/highlighter-config';
-import { simplifyPenStroke } from '@/lib/pen-smoothing';
-import { RECOGNITION_THRESHOLD, recogniseBoardStroke } from '@/lib/recognition-preview';
+import { simplifyPenStroke } from '@liveworkspace/workbench/lib/pen-smoothing';
+import {
+  RECOGNITION_THRESHOLD,
+  recogniseBoardStroke,
+} from '@liveworkspace/workbench/lib/recognition-preview';
 
 // WHAT A PEN STROKE BECOMES (docs/specs/008-canvas/two-pens.md's two pens, docs/specs/008-canvas/highlighter.md's highlighter).
 //

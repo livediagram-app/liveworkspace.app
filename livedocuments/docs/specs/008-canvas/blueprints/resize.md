@@ -90,7 +90,7 @@ snapEdge)` with `lead` from the raw pointer, so the square survives the snap; wi
 
 ## Interfaces and contracts
 
-- `packages/workbench/src/lib/resize-geometry.ts` (re-exported from `lib/canvas.ts`): `nextBounds`,
+- `packages/workbench/src/lib/resize-geometry.ts` (re-exported from `../packages/document-editor/src/lib/canvas.ts`): `nextBounds`,
   `constrainedBounds`, `leadingAxis`, `minUniformScale`, `snapLeadingAxis(candidate, handle, lead,
 snapEdge, minScale = 0)`, `unionResizeMember`, `ResizeAxis`. All pure.
 - `../packages/workbench/src/components/canvas/SelectionGripsLayer.tsx`: `SelectionGripsLayer({ onHosts,

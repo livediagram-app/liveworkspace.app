@@ -11,11 +11,15 @@ import {
   MAX_ARTICLE_TABLE_CHARS,
 } from '@livedocuments/document';
 
-import type { ArticleCap } from './article-caps-notice';
+import type { ArticleCap } from '@liveworkspace/document-editor/lib/article/article-caps-notice';
 import { tableStoredSize } from './article-table-size';
 
 // The notice and its toast live in the light module the editor imports as it mounts.
-export { ARTICLE_CAP_NOTICE, announceArticleCap, setArticleCapsToast } from './article-caps-notice';
+export {
+  ARTICLE_CAP_NOTICE,
+  announceArticleCap,
+  setArticleCapsToast,
+} from '@liveworkspace/document-editor/lib/article/article-caps-notice';
 
 const isCell = (n: PMNode) => n.type.name === 'table_cell' || n.type.name === 'table_header';
 

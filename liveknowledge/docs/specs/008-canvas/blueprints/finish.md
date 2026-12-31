@@ -383,7 +383,7 @@ is. `svgChecklistShape`, `svgLegendShape` and the empty tab window letter in the
   included) when `supportsFinish(target)`, and by `MultiStyleSections` for the first finish-taking member;
   `resolveOwnFinish(el)` picks the checked row.
 - `../packages/workbench/src/components/primitives/OptionRows.tsx`: optional `onPreview(id)` / `onPreviewEnd()`.
-- `lib/style-presets.ts`: `applyFinishToEl(el, finish | null)` (null deletes the key; other types unchanged).
+- `../packages/document-editor/src/lib/style-presets.ts`: `applyFinishToEl(el, finish | null)` (null deletes the key; other types unchanged).
 - `useStylePreview`: `previewFinish`, `commitFinish` (`'Finish'` telemetry type), plumbed through `useEditorState`,
   `EditorContextMenuHost` and `EditorContextMenu.types.ts` as `onPreviewFinish` / `onCommitFinish`.
 - `CanvasThemeDialog`: `CanvasThemeTab` gains `'finish'`; the shared `FinishPanel` (`packages/workbench/src/components/dialogs/tab-style/FinishPanel.tsx`: four tiles, two columns, four from `sm`) with help link `choosingAFinish` (`canvas/finish`); `useTabCanvas.setTabFinish` commits
@@ -513,12 +513,12 @@ per command letter.
 | determinism, seeds differ, outlines, hatching bounds/caps    | `../packages/element-model/src/sketch.test.ts`                                                               |
 | budgets                                                      | `../packages/document-model/src/sketch.perf.test.ts`                                                         |
 | export draws sketch strokes / hatching / Professional radius | `../packages/document-model/src/svg-render-finish.test.ts`                                                   |
-| variant drops shadow / peel / border per finish              | `apps/editor/components/canvas/element-variant.test.ts`                                                      |
+| variant drops shadow / peel / border per finish              | `../packages/document-editor/src/components/canvas/element-variant.test.ts`                                  |
 | menu rows commit, preview, Follow Tab clears                 | `apps/editor/components/palette/FinishSection.test.tsx`                                                      |
 | backdrops: what sits on a shape, order, finish, speed        | `../packages/element-model/src/sketch-backdrop.test.ts`                                                      |
 | Professional new arrows angled; avoidance per finish         | `../packages/workbench/src/hooks/canvas/arrow-avoidance-apply.test.ts`                                       |
 | which palette tiles take the finish                          | `packages/workbench/src/components/palette/palette-tile-finish.test.ts`                                      |
-| applyFinishToEl                                              | `apps/editor/lib/style-presets.test.ts`                                                                      |
+| applyFinishToEl                                              | `../packages/document-editor/src/lib/style-presets.test.ts`                                                  |
 | preview draws each finish, stable, in the tab's font         | `apps/editor/lib/finish-preview.test.ts`                                                                     |
 | dialog tab sets, previews, Apply to All clears               | `apps/editor/components/dialogs/CanvasThemeDialog.test.tsx`, `apps/editor/hooks/canvas/useTabCanvas.test.ts` |
 | Participant cannot write `finish`                            | `packages/document/src/participant-content.leak.test.ts`                                                     |

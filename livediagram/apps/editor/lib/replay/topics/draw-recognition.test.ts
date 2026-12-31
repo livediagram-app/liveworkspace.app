@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Tab } from '@livediagram/document';
-import { RECOGNITION_PREVIEW_DWELL_MS } from '@/lib/recognition-preview';
+import { RECOGNITION_PREVIEW_DWELL_MS } from '@liveworkspace/workbench/lib/recognition-preview';
 import { recognised } from './draw-shared';
 import {
   AGAIN,

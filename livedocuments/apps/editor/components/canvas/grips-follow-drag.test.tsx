@@ -11,7 +11,11 @@ import {
 import { createStateStore } from '@liveworkspace/workbench/lib/state-store';
 import { createSelectionStore } from '@liveworkspace/workbench/lib/selection-store';
 import { SelectionStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
-import { clearLocalPreview, resetDragPreviewForTests, setLocalPreview } from '@/lib/drag-preview';
+import {
+  clearLocalPreview,
+  resetDragPreviewForTests,
+  setLocalPreview,
+} from '@liveworkspace/document-editor/lib/drag-preview';
 import { CanvasElementsLayer } from './CanvasElementsLayer';
 
 // docs/specs/008-canvas/drag-preview.md "The handles never leave the element": what the grips layer draws for an

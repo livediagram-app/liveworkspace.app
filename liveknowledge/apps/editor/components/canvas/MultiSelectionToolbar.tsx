@@ -10,7 +10,10 @@ import {
 } from '@liveknowledge/ui';
 import { SaveToLibraryButton } from '@liveworkspace/workbench/components/library/SaveToLibraryButton';
 import type { LibrarySaveDraft } from '@liveworkspace/workbench/components/library/LibraryProvider';
-import { buildFilterGroups, SelectionFilterMenu } from '@/components/canvas/SelectionFilterMenu';
+import {
+  buildFilterGroups,
+  SelectionFilterMenu,
+} from '@liveworkspace/document-editor/components/canvas/SelectionFilterMenu';
 import { AlignMenuButton } from '@liveworkspace/workbench/components/canvas/AlignMenu';
 import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 import {

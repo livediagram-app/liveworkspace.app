@@ -15,11 +15,15 @@ import {
   chevronLayout,
 } from '@livedocuments/document';
 import { ConceptFace } from './ConceptFace';
-import { BAR_MIN_SCALE, barScale, barWidthPx } from './ConceptRowBar';
+import {
+  BAR_MIN_SCALE,
+  barScale,
+  barWidthPx,
+} from '@liveworkspace/workbench/components/canvas/ConceptRowBar';
 import { HOVER_GRACE_MS } from '@liveworkspace/workbench/hooks/ui/useGraceHover';
-import { track } from '@/lib/telemetry';
+import { workbench } from '@liveworkspace/workbench/bindings';
 
-vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
+const track = vi.spyOn(workbench, 'track');
 
 afterEach(() => {
   cleanup();
@@ -138,7 +142,7 @@ describe('chevron stage controls', () => {
   });
 
   it('records a stage edit as the menu row editor did', () => {
-    vi.mocked(track).mockClear();
+    track.mockClear();
     const { zone } = show();
     fireEvent.pointerEnter(zone(1));
     fireEvent.click(screen.getByRole('button', { name: 'Move stage left' }));

@@ -15,7 +15,7 @@ import {
   textHugPadding,
   textHugPaddingCss,
   type MeasureTextBlock,
-} from './text-hug';
+} from '@liveworkspace/document-editor/lib/text-hug';
 
 // A stand-in for the DOM measurer: every character is half the font px wide, a line is the
 // font px times the leading, and the text wraps at the width it is given.

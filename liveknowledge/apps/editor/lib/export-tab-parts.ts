@@ -16,7 +16,7 @@ import {
 import { r2 } from '@liveknowledge/document';
 import { backgroundPatternTile } from './canvas-backgrounds';
 import type { ExportImageMap } from './export-tab-images';
-import type { MotionFrameCache } from './page-motion-canvas';
+import type { MotionFrameCache } from '@liveworkspace/workbench/lib/page-motion-canvas';
 import type { PageWriting } from './article/article-export';
 
 // Shared options for the image exports (PNG / SVG / PDF). `pattern` paints the tab's backdrop pattern (grid / dots /

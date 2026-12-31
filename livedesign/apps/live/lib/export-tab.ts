@@ -50,7 +50,7 @@ import {
   withinPageFrame,
 } from '@livedesign/design';
 import { exportChartInk } from './export-chart-ink';
-import { motionFrameHref } from './page-motion-canvas';
+import { motionFrameHref } from '@liveworkspace/workbench/lib/page-motion-canvas';
 
 // Re-export so callers (the export dialog) get the loader from the same
 // `@/lib/export-tab` barrel they already import the exporters from.

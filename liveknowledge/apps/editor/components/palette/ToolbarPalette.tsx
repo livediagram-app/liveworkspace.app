@@ -8,7 +8,10 @@ import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-sca
 import { usePaletteCatalogue } from './usePaletteCatalogue';
 import type { PaletteProps } from './palette.types';
 import type { PaletteAddHandlers } from './palette-add-handlers';
-import { BrowseMemoryContext, useBrowseMemory } from './PaletteCategoryBrowser';
+import {
+  BrowseMemoryContext,
+  useBrowseMemory,
+} from '@liveworkspace/document-editor/components/palette/PaletteCategoryBrowser';
 import { setPalettePopoverOpen } from '@liveworkspace/workbench/lib/palette-popover-open';
 import { barCategoriesFor } from './bar-categories';
 import { CategoryBarButtons, CategoryBarFlyout, useCategoryBar } from './CategoryBar';

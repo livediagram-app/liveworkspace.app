@@ -3,7 +3,7 @@
 // already on the canvas move freely; only making something new is confined to the pages.
 import type { RefObject } from 'react';
 import { pageAt } from '@liveknowledge/document';
-import { pointerToCanvas } from '@/lib/canvas';
+import { pointerToCanvas } from '@liveworkspace/document-editor/lib/canvas';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import type { PagesModeView } from '@/hooks/editor/usePagesMode';
 

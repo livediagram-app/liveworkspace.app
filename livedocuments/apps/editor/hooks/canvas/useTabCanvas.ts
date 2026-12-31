@@ -28,11 +28,14 @@ import {
   newPageBackgroundOf,
   type Page,
 } from '@livedocuments/document';
-import { pageInkMemory, rememberPageInk } from '@/lib/page-ink-memory';
+import { pageInkMemory, rememberPageInk } from '@liveworkspace/workbench/lib/page-ink-memory';
 import { everyPageMessage } from '@liveworkspace/page-background/new-page-background-label';
 import { track, titleCaseType } from '@/lib/telemetry';
-import { AUTO_LAYOUT_CHOICES, type AutoLayoutChoice } from '@/lib/auto-layout-choices';
-import type { CleanupKind } from '@/lib/tab-cleanup';
+import {
+  AUTO_LAYOUT_CHOICES,
+  type AutoLayoutChoice,
+} from '@liveworkspace/document-editor/lib/auto-layout-choices';
+import type { CleanupKind } from '@liveworkspace/document-editor/lib/tab-cleanup';
 import { withTidyEngine, type TidyEngine } from '@/lib/tidy-engine';
 import { useTabTheme } from './useTabTheme';
 import { pageDesignEdits } from './usePageDesignEdits';

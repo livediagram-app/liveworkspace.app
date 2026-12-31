@@ -2,7 +2,10 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createShape, type Element } from '@livedocuments/document';
-import { setPaletteDragPreview, setPaletteDragSnap } from '@/lib/palette-drag-preview';
+import {
+  setPaletteDragPreview,
+  setPaletteDragSnap,
+} from '@liveworkspace/document-editor/lib/palette-drag-preview';
 import {
   setContainerDropTarget,
   useContainerDropTarget,

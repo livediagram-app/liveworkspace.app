@@ -28,7 +28,7 @@ import {
 } from '@livedesign/design';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
-import { SankeyView } from '@/components/canvas/SankeyView';
+import { SankeyView } from '@liveworkspace/workbench/components/canvas/SankeyView';
 import { SankeyFlowsTable } from '@liveworkspace/workbench/components/dialogs/SankeyFlowsTable';
 import { SankeyNodeStrip } from '@liveworkspace/workbench/components/dialogs/SankeyNodeStrip';
 import { DialogTabs } from '@liveworkspace/workbench/components/dialogs/DialogTabs';

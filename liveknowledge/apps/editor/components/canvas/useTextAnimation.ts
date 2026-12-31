@@ -8,9 +8,12 @@ import {
   type TextRun,
   type Element,
 } from '@liveknowledge/document';
-import { setAnimationClass } from '@/lib/animation-classes';
+import { setAnimationClass } from '@liveworkspace/document-editor/lib/animation-classes';
 import { BRAND_RAMP } from '@liveknowledge/ui';
-import { planTextAnimation, type TextAnimPlan } from './animated-words';
+import {
+  planTextAnimation,
+  type TextAnimPlan,
+} from '@liveworkspace/document-editor/components/canvas/animated-words';
 
 // The Text animation of a label (docs/specs/028-animation/element-animations.md "Text"): the class
 // and variables its content node wears, and the plan its words split by. Undefined when the element

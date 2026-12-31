@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { contrastRatio, pagesOf, type Element, type Tab } from '@livedocuments/document';
-import { applyOverlay, clearLocalPreview, localPreview } from '@/lib/drag-preview';
+import {
+  applyOverlay,
+  clearLocalPreview,
+  localPreview,
+} from '@liveworkspace/document-editor/lib/drag-preview';
 import { pageEdits } from './page-edits';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));

@@ -18,7 +18,10 @@ import {
 } from '@/app/document/[id]/EditorContext';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
-vi.mock('@/lib/text-hug', () => ({ hugsText: () => false, hugTextSize: () => ({}) }));
+vi.mock('@liveworkspace/document-editor/lib/text-hug', () => ({
+  hugsText: () => false,
+  hugTextSize: () => ({}),
+}));
 vi.mock('@/components/canvas/text-hug-measure', () => ({ measureDrawnText: () => () => ({}) }));
 
 vi.stubGlobal(

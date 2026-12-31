@@ -46,7 +46,7 @@ Banned synonyms: "document" for an article, "slide deck" for a tab of slides (it
 3. `withBackgroundPatch`, `sameFill` and `PAGE_GRADIENT_ANGLE` now live in
    `../packages/document-model/src/page-paint.ts`; the editor's paint module re-exports them and keeps only what
    draws.
-4. The tab transforms inside `apps/editor/hooks/editor/page-edits.ts` became pure functions in
+4. The tab transforms inside `../packages/workbench/src/hooks/editor/page-edits.ts` became pure functions in
    `packages/document/src/pages-edits.ts`. Each takes the tab and answers `{ tab } | { refused: PageEditRefusal }`
    (`PageEditRefusal = 'locked' | 'no_orientation' | 'size_not_offered' | 'page_limit' |
 'last_page' | 'unknown_page' | 'kind_not_offered'`; `pageAdded` answers `kind_not_offered` when the kind is not

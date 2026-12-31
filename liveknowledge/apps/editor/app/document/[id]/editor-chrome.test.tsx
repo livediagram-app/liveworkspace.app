@@ -101,7 +101,8 @@ function TreeProbe() {
     </nav>
   );
 }
-const { sameDepsButWriting, sameSlice, sameTabButWriting } = await import('./editor-chrome-equal');
+const { sameDepsButWriting, sameSlice, sameTabButWriting } =
+  await import('@liveworkspace/document-editor/lib/editor-chrome-equal');
 const { EditorTabDialogs } = await import('@/components/dialogs/EditorTabDialogs');
 const { CollaboratorsHost } = await import('@/components/dialogs/CollaboratorsHost');
 const { EditorModals } = await import('@/components/dialogs/EditorModals');

@@ -13,7 +13,7 @@ import { quickStyleBarPage } from '@/lib/quick-style-bar';
 import { useSelectionOf } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { useQuickStyle } from '@/hooks/canvas/useQuickStyle';
 import { useEditorChromeLatest } from '@/app/document/[id]/EditorContext';
-import { sameDepsButWriting } from '@/app/document/[id]/editor-chrome-equal';
+import { sameDepsButWriting } from '@liveworkspace/document-editor/lib/editor-chrome-equal';
 import {
   sameMembers,
   selectionIds,

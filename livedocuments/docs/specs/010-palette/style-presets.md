@@ -142,7 +142,7 @@ multi-selection the preset applies to every selected arrow at once.
   (`packages/workbench/src/components/palette/StylePresets.tsx`, bound to this editor's tile and shape
   silhouette in `apps/editor/components/palette/StylePresets.tsx`); shape style presets are theme-derived
   (`shapeColorPresets`), each carrying its border treatment.
-- The element transforms each preset performs live in `apps/editor/lib/style-presets.ts`
+- The element transforms each preset performs live in `../packages/document-editor/src/lib/style-presets.ts`
   (`applyColorPresetToEl` / `applyArrowPresetToEl`),
   shared so the hover preview is byte-for-byte the change the click commits. The
   granular single-field transforms live in the same file

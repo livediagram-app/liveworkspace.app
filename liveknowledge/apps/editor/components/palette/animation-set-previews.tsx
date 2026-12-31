@@ -6,9 +6,12 @@
 
 import type { CSSProperties } from 'react';
 import { createFreehand, type AnimationSetId } from '@liveknowledge/document';
-import { FreehandSvg } from '@/components/canvas/boxed-element-overlays';
-import { planTextAnimation, renderUnits } from '@/components/canvas/animated-words';
-import { ANIMATION_CLASS_PREFIX } from '@/lib/animation-classes';
+import { FreehandSvg } from '@liveworkspace/document-editor/components/canvas/boxed-element-overlays';
+import {
+  planTextAnimation,
+  renderUnits,
+} from '@liveworkspace/document-editor/components/canvas/animated-words';
+import { ANIMATION_CLASS_PREFIX } from '@liveworkspace/document-editor/lib/animation-classes';
 import { BRAND_RAMP } from '@liveknowledge/ui';
 
 // The tiles' own art wears the app's brand (brand-500), as the palette around them does.

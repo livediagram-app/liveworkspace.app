@@ -5,7 +5,7 @@ import { RemoteSelectorsStrip } from '@/components/canvas/element-badges';
 import { ElementIndicators } from '@/components/canvas/ElementIndicators';
 import { indicatorBacking } from '@liveworkspace/workbench/components/canvas/indicator-items';
 import type { useElementIndicators } from '@/components/canvas/useElementIndicators';
-import { AnnotationHoverNote } from '@/components/canvas/AnnotationMarker';
+import { AnnotationHoverNote } from '@liveworkspace/workbench/components/canvas/AnnotationMarker';
 import type { useBoxedElementAnimation } from '@/components/canvas/useBoxedElementAnimation';
 import { AnimationLayer } from '@liveworkspace/workbench/components/canvas/AnimationLayer';
 import { IconDropPreview, type useIconDropTarget } from '@/components/canvas/useIconDropTarget';

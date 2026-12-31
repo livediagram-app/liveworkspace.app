@@ -32,6 +32,7 @@ describe('View Transitions', () => {
       '../hooks',
       '../lib',
       '../../../../packages/workbench/src',
+      '../../../../packages/document-editor/src',
     ].map(here);
     const offenders: string[] = [];
     const walk = (dir: string) => {

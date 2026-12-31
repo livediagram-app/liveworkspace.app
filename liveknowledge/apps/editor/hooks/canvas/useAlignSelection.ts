@@ -14,7 +14,7 @@ import {
   useAlignSelection as useSharedAlignSelection,
   type AlignSelection,
 } from '@liveworkspace/workbench/hooks/canvas/useAlignSelection';
-import { lockedElementIds } from '@/lib/locked-element-ids';
+import { lockedElementIds } from '@liveworkspace/document-editor/lib/locked-element-ids';
 import { track } from '@/lib/telemetry';
 
 type AlignDeps = {

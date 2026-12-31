@@ -10,7 +10,10 @@ import {
 } from '@liveknowledge/document';
 import { MAP_GEOMETRY } from '@liveknowledge/document/map-geometry';
 import { MapDialog } from './MapDialog';
-import { cleanMapPatch, type MapPatch } from '@/hooks/canvas/useMapSetters';
+import {
+  cleanMapPatch,
+  type MapPatch,
+} from '@liveworkspace/document-editor/hooks/canvas/useMapSetters';
 
 // docs/specs/009-elements/map.md "The Map dialog": a draft the preview and the side panel edit; Done writes it
 // once, Cancel never.

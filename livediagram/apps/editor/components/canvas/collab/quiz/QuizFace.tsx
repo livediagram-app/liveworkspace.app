@@ -15,7 +15,7 @@ import {
   type ShapeElement,
 } from '@livediagram/document';
 import { participantKey, type Participant } from '@/lib/identity';
-import { tint } from '@/lib/element-tint';
+import { tint } from '@liveworkspace/workbench/lib/element-tint';
 import { useNow } from '@liveworkspace/workbench/hooks/ui/useNow';
 import type { QuizDraft } from '@/hooks/canvas/useQuizElements';
 import {

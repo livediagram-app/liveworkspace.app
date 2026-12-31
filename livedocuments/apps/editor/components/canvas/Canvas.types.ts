@@ -20,7 +20,12 @@ import type {
   TextAlignY,
   TextRun,
 } from '@livedocuments/document';
-import type { ArrowEnd, DragMode, QuickConnectDirection, QuickConnectKind } from '@/lib/canvas';
+import type {
+  ArrowEnd,
+  DragMode,
+  QuickConnectDirection,
+  QuickConnectKind,
+} from '@liveworkspace/document-editor/lib/canvas';
 import type { PendingDraw } from '@/lib/draw-mode';
 import type { UserPreferences } from '@/lib/user-preferences';
 import type { CanvasTool } from '@/components/palette/palette.types';
@@ -287,7 +292,7 @@ export type CanvasProps = {
   renameCurrentNonce?: number;
   onNewDocument: () => void;
   // The Explorer panel's ⋯ menu verbs beyond new / open (docs/specs/013-workspace/folders.md).
-  explorerMenuActions?: import('@/components/panels/Explorer.types').ExplorerMenuActions;
+  explorerMenuActions?: import('@liveworkspace/document-editor/components/panels/Explorer.types').ExplorerMenuActions;
   onDeselect: () => void;
   onSelect: (id: string) => void;
   // Right-click on the canvas background. Receives the cursor's

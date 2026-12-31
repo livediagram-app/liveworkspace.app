@@ -5,7 +5,7 @@
 import type { TextElement } from '@liveknowledge/document';
 import type { LabelRunStyle } from '@liveworkspace/workbench/components/label-editor/LabelEditor.types';
 import { effectiveRunStyle as plainRunStyle } from '@liveworkspace/workbench/components/label-editor/label-style';
-import { runEffectCss } from '@/components/canvas/run-effect-style';
+import { runEffectCss } from '@liveworkspace/document-editor/components/canvas/run-effect-style';
 
 export * from '@liveworkspace/workbench/components/label-editor/label-style';
 

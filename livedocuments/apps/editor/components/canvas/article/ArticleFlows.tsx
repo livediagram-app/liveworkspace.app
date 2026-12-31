@@ -35,12 +35,15 @@ import {
   useActiveArticle,
 } from '@/lib/article/article-editor-store';
 import { previewedBackground, usePageBackgroundPreview } from '@/lib/page-background-preview';
-import { ZoneBar, ZoneResizeGrips } from './ZoneBar';
+import {
+  ZoneBar,
+  ZoneResizeGrips,
+} from '@liveworkspace/document-editor/components/canvas/article/ZoneBar';
 import { useZoneDrag, type ZoneDragState } from './useZoneDrag';
 import { useObjectDropCaret } from './useObjectDropCaret';
 import { useWritingZoom } from './useWritingZoom';
 import { useTouchPagePan } from '@liveworkspace/workbench/components/canvas/article/useTouchPagePan';
-import { publishZoneClips } from '@/lib/article/zone-clip-store';
+import { publishZoneClips } from '@liveworkspace/document-editor/lib/article/zone-clip-store';
 import { lockedArticleFlows } from '@/lib/article/article-lock';
 import { selectionMoving, useCanvasGesture } from '@liveworkspace/workbench/lib/canvas-gesture';
 import { useSelectionOf } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';

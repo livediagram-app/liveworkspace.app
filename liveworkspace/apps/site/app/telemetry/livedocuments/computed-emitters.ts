@@ -458,10 +458,10 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     values: ['SettingsAppearance', 'SettingsEditor', 'SettingsAccount', 'SettingsPrivacy'],
     open: 'Settings<Category>, one per Settings category',
   },
-  'apps/editor/components/palette/PaletteCategoryBrowser.tsx UI·Searched': {
+  'packages/document-editor/src/components/palette/PaletteCategoryBrowser.tsx UI·Searched': {
     values: ['IconSearch', 'TechSearch', 'StickerSearch', 'ShapeSearch', 'DiagramSearch'],
   },
-  'apps/editor/components/palette/PaletteCategoryBrowser.tsx UI·Opened': {
+  'packages/document-editor/src/components/palette/PaletteCategoryBrowser.tsx UI·Opened': {
     values: ['IconGroup', 'TechGroup', 'StickerGroup', 'ShapeGroup', 'DiagramGroup'],
   },
   'apps/editor/components/panels/SearchPanel.tsx UI·Opened': { values: SLUGS, open: SLUG_WHY },
@@ -564,7 +564,7 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   'apps/editor/hooks/canvas/useTabTheme.ts Theme·Changed': { values: THEMES, open: THEME_WHY },
   'apps/editor/hooks/canvas/useStylePreview.ts Element·Changed': {
     // The types the element menu's generic style ops pass through it
-    // (apps/editor/lib/element-style-ops.ts): the accent edge, card slots and chip looks.
+    // (packages/document-editor/src/lib/element-style-ops.ts): the accent edge, card slots and chip looks.
     values: [
       'AccentEdge',
       'CardSlots',
@@ -582,7 +582,7 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
       'Build',
     ],
   },
-  // The element menu's whole-tab writes (apps/editor/lib/element-style-ops.ts `commitTab`).
+  // The element menu's whole-tab writes (packages/document-editor/src/lib/element-style-ops.ts `commitTab`).
   'apps/editor/components/palette/EditorContextMenuHost.tsx Element·Changed': {
     values: ['RenumberSteps', 'StepSequence'],
   },
@@ -605,28 +605,28 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   },
   // Folders, default folders, the Trash, through the Explorer's onOrganise prop (lib/explorer-organise.ts): the
   // Explorer's closed list.
-  'apps/editor/lib/explorer-organise.ts Folder·Created': {
+  'packages/document-editor/src/lib/explorer-organise.ts Folder·Created': {
     values: EXPLORER_TELEMETRY_EVENTS['Folder·Created'],
   },
-  'apps/editor/lib/explorer-organise.ts Folder·Moved': {
+  'packages/document-editor/src/lib/explorer-organise.ts Folder·Moved': {
     values: EXPLORER_TELEMETRY_EVENTS['Folder·Moved'],
   },
-  'apps/editor/lib/explorer-organise.ts Folder·Deleted': {
+  'packages/document-editor/src/lib/explorer-organise.ts Folder·Deleted': {
     values: EXPLORER_TELEMETRY_EVENTS['Folder·Deleted'],
   },
-  'apps/editor/lib/explorer-organise.ts Folder·Changed': {
+  'packages/document-editor/src/lib/explorer-organise.ts Folder·Changed': {
     values: EXPLORER_TELEMETRY_EVENTS['Folder·Changed'],
   },
-  'apps/editor/lib/explorer-organise.ts Folder·Cleared': {
+  'packages/document-editor/src/lib/explorer-organise.ts Folder·Cleared': {
     values: EXPLORER_TELEMETRY_EVENTS['Folder·Cleared'],
   },
-  'apps/editor/lib/explorer-organise.ts Trash·Restored': {
+  'packages/document-editor/src/lib/explorer-organise.ts Trash·Restored': {
     values: EXPLORER_TELEMETRY_EVENTS['Trash·Restored'],
   },
-  'apps/editor/lib/explorer-organise.ts Trash·Deleted': {
+  'packages/document-editor/src/lib/explorer-organise.ts Trash·Deleted': {
     values: EXPLORER_TELEMETRY_EVENTS['Trash·Deleted'],
   },
-  'apps/editor/lib/explorer-organise.ts Trash·Cleared': {
+  'packages/document-editor/src/lib/explorer-organise.ts Trash·Cleared': {
     values: EXPLORER_TELEMETRY_EVENTS['Trash·Cleared'],
   },
   'apps/editor/lib/explorer-share-host.ts UI·Selected': { values: ['LiveImageTab'] },

@@ -1,5 +1,5 @@
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
-import type { usePointerNoteSetters } from '@/hooks/canvas/usePointerNoteSetters';
+import type { usePointerNoteSetters } from '@liveworkspace/document-editor/hooks/canvas/usePointerNoteSetters';
 
 // The Canvas props for working on what is there (EditorCanvasHost): dragging and editing elements,
 // their labels and tables, the arrows' handles, and the per-kind setters a face calls.

@@ -1,11 +1,11 @@
 import { pageStep } from '@liveworkspace/workbench/lib/page-step';
-import { useLibraryElementInsert } from '@/hooks/canvas/useLibraryElementInsert';
+import { useLibraryElementInsert } from '@liveworkspace/document-editor/hooks/canvas/useLibraryElementInsert';
 import { useRef } from 'react';
 import { selectAllIds } from '@/lib/select-all-ids';
 import { currentPageIdNow } from '@/lib/current-page-kind';
 import { useClipboard } from '@/hooks/canvas/useClipboard';
-import { useCanvasA11y } from '@/hooks/canvas/useCanvasA11y';
-import { useNudgeSelection } from '@/hooks/canvas/useNudgeSelection';
+import { useCanvasA11y } from '@liveworkspace/document-editor/hooks/canvas/useCanvasA11y';
+import { useNudgeSelection } from '@liveworkspace/document-editor/hooks/canvas/useNudgeSelection';
 import { useAlignSelection } from '@/hooks/canvas/useAlignSelection';
 import { track } from '@/lib/telemetry';
 import { useEditorDrag } from '@/hooks/canvas/useEditorDrag';

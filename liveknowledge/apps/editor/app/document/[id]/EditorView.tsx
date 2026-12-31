@@ -24,7 +24,7 @@ import { SketchFilterDefs } from '@liveworkspace/workbench/components/canvas/Ske
 import {
   ChangesetRevealContext,
   RevealShowContext,
-} from '@/components/canvas/ChangesetRevealOverlay';
+} from '@liveworkspace/document-editor/components/canvas/ChangesetRevealOverlay';
 import { AgentFocusContext } from '@liveworkspace/workbench/components/canvas/AgentFocusOverlay';
 import { SelectionStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { SheetLinksHost } from '@liveworkspace/workbench/components/sheet-links/SheetLinkedCharts';
@@ -35,8 +35,8 @@ import { EditorCanvasHost } from '@/components/canvas/EditorCanvasHost';
 import { useCommunityEnabled } from '@liveworkspace/community-ui';
 import { API_BASE, getSessionSharePassword } from '@/lib/api-client';
 import { useAutoCopyParam } from '@liveworkspace/workbench/hooks/canvas/useAutoCopyParam';
-import { documentIsPublic } from '@/lib/community-public';
-import { useCommunityState } from '@/lib/community-state-store';
+import { documentIsPublic } from '@liveworkspace/document-editor/lib/community-public';
+import { useCommunityState } from '@liveworkspace/document-editor/lib/community-state-store';
 import { EmbedChrome } from '@/components/chrome/EmbedChrome';
 import { WorkbenchReconnectLine } from '@/components/chrome/WorkbenchChrome';
 

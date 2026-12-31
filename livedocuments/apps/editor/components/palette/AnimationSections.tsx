@@ -39,7 +39,7 @@ import {
 } from '@/components/palette/context-menu-data-rows';
 import { ConceptAnimTiles } from '@/components/palette/ElementAnimationTiles';
 import { AnimationSetTiles } from '@/components/palette/AnimationSetTiles';
-import { setAnimationState } from '@/lib/animation-set-writes';
+import { setAnimationState } from '@liveworkspace/document-editor/lib/animation-set-writes';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 
 type Handlers = Pick<

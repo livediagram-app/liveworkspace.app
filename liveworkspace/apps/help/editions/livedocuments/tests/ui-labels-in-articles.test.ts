@@ -42,6 +42,8 @@ const ACCOUNT_SITE = `${ROOT}/../liveworkspace/apps/site/components/account`;
 // The shared editor chrome (@liveworkspace/workbench): the comment thread's reactions, the Collaborators modal's
 // footer and the rest every editor renders as its own.
 const WORKBENCH_PACKAGE = `${ROOT}/../packages/workbench/src`;
+// The code only the document editors share (@liveworkspace/document-editor), beside it.
+const DOCUMENT_EDITOR_PACKAGE = `${ROOT}/../packages/document-editor/src`;
 // Snapshots (@liveworkspace/snapshots), drawn inside History in every editor's footer Tools.
 const SNAPSHOTS_PACKAGE = `${ROOT}/../packages/snapshots/src`;
 // Automations (@liveworkspace/automations-ui, the screen; @liveworkspace/automations, the kinds' names), opened from
@@ -136,6 +138,7 @@ function editorSource(): string {
   walk(TELEMETRY_SITE);
   walk(ACCOUNT_SITE);
   walk(WORKBENCH_PACKAGE);
+  walk(DOCUMENT_EDITOR_PACKAGE);
   walk(SNAPSHOTS_PACKAGE);
   for (const dir of AUTOMATIONS_PACKAGES) walk(dir);
   for (const dir of WALKTHROUGH_PACKAGES) walk(dir);

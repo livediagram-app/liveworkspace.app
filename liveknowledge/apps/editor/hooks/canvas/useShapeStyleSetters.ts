@@ -21,7 +21,7 @@ import {
   applyBorderStyleToEl,
   applyColorPresetToEl,
   applyShapeKindToEl,
-} from '@/lib/style-presets';
+} from '@liveworkspace/document-editor/lib/style-presets';
 import { track } from '@/lib/telemetry';
 
 type ShapeStyleSetterDeps = {

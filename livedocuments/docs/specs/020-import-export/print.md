@@ -69,7 +69,7 @@ carry the PDF's.
 ## Implementation
 
 `apps/editor/lib/print-pages.ts` picks the sheets (`printSheets`) and builds the print document
-(`printDocumentHtml`); `apps/editor/lib/print-frame.ts` runs the frame; `apps/editor/components/dialogs/PrintPanel.tsx`
+(`printDocumentHtml`); `../packages/document-editor/src/lib/print-frame.ts` runs the frame; `apps/editor/components/dialogs/PrintPanel.tsx`
 is the panel. See the [blueprint](blueprints/print.md).
 
 ## Non-goals

@@ -11,7 +11,7 @@ import {
   DOCUMENT_ACTION_GLYPHS as VERSION_GLYPHS,
   DOCUMENT_ACTION_SCENES as VERSION_ACTION_SCENES,
   DOCUMENT_TRIGGER_SCENES as VERSION_TRIGGER_SCENES,
-} from './document-scenes';
+} from '@liveworkspace/document-editor/components/automations/document-scenes';
 import {
   KNOWLEDGE_ACTION_GLYPHS,
   KNOWLEDGE_ACTION_SCENES,

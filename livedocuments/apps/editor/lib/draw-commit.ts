@@ -9,7 +9,7 @@ import {
   pagesOf,
   type ShapeKind,
 } from '@livedocuments/document';
-import { inheritedSizeFor } from '@/lib/canvas';
+import { inheritedSizeFor } from '@liveworkspace/document-editor/lib/canvas';
 import {
   drawnArrowEnds,
   pageJoins,

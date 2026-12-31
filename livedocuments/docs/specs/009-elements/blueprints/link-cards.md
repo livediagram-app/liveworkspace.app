@@ -24,7 +24,7 @@ Scope, by file:
 | `apps/editor/hooks/canvas/useElementLinks.ts`                                  | `applyElementLink`: sets the link, then fetches and commits `meta`                                                        |
 | `../packages/workbench/src/lib/url-safety.ts`                                  | `normaliseUrl`, `isSafeFollowUrl`                                                                                         |
 | `apps/editor/components/canvas/LinkCardView.tsx`                               | Card face: banner, favicon, title, destination, "Open link" row                                                           |
-| `apps/editor/components/canvas/element-variant.ts`                             | The card chrome: 10 px radius, 1 px border, fill                                                                          |
+| `../packages/document-editor/src/components/canvas/element-variant.ts`         | The card chrome: 10 px radius, 1 px border, fill                                                                          |
 | `apps/editor/components/canvas/BoxedElementView.tsx`                           | Excludes link cards from the corner link badge                                                                            |
 | `apps/editor/components/canvas/useBoxedElementGestures.ts`                     | Double-click → `onEditLink`                                                                                               |
 | `apps/editor/components/canvas/EditorCanvasHost.tsx`                           | `onEditLink={isReadOnly ? undefined : setLinkPickerOpenForId}`                                                            |

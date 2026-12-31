@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { TidyUpIcon } from '@livediagram/ui';
-import { LayersStackIcon } from '@/components/panels/layers-panel-icons';
+import { LayersStackIcon } from '@liveworkspace/workbench/components/panels/layers-panel-icons';
 import { MagnifierIcon } from '@/components/palette/palette-icons';
 import { formatMagnification } from '@/lib/magnifier-config';
 import { magnifierStore, type MagnifierStore } from '@/lib/magnifier-store';

@@ -6,7 +6,7 @@ import {
 } from '@liveworkspace/workbench/components/dialogs/export-tab-dialog';
 import { FormatIcon } from './export-format-icons';
 import { TextExportPanel } from '@liveworkspace/workbench/components/dialogs/TextExportPanel';
-import { ImageExportPanel } from './ImageExportPanel';
+import { ImageExportPanel } from '@liveworkspace/document-editor/components/dialogs/ImageExportPanel';
 import {
   articleLeftOutNote,
   articleTabMarkdown,
@@ -38,7 +38,7 @@ import { PrintPanel } from './PrintPanel';
 import { MarkdownFolderPanel } from './markdown-folder/MarkdownFolderPanel';
 import type { MarkdownFolderRun } from './markdown-folder/useMarkdownFolderExport';
 import { printDocumentHtml, printSheets, printTabCount, type PrintScope } from '@/lib/print-pages';
-import { printInFrame } from '@/lib/print-frame';
+import { printInFrame } from '@liveworkspace/document-editor/lib/print-frame';
 import { tabAsSeen } from '@/lib/export-as-seen';
 import { currentPageIdNow } from '@/lib/current-page-kind';
 import { OFFICE_CARDS, OFFICE_SUBTITLE, officeFormatFor } from '@/lib/office-export/summary';

@@ -13,8 +13,8 @@ Derived from [Concept graphics](../concept-graphics.md). Defaults in [DEFAULTS.m
 | `packages/design/src/shape-variants.ts`                                                              | `pyramid` + `funnel` / `inverted` variants                                   |
 | `apps/live/components/canvas/ConceptFace.tsx`                                                        | Canvas face: rows, in-place lines, the Cycle's centre label                  |
 | `apps/live/app/canvas-motion.css`                                                                    | `lvd-concept-*` keyframes                                                    |
-| `apps/live/components/palette/ConceptMenuSection.tsx`                                                | Variant tiles, a hub's Spokes; none for a kind with neither                  |
-| `apps/live/components/palette/context-menu-web-editors.tsx`                                          | The Rows editor (label + note); none for chevrons                            |
+| `../packages/workbench/src/components/palette/ConceptMenuSection.tsx`                                | Variant tiles, a hub's Spokes; none for a kind with neither                  |
+| `../packages/workbench/src/components/palette/context-menu-web-editors.tsx`                          | The Rows editor (label + note); none for chevrons                            |
 | `apps/live/components/canvas/ConceptRowBar.tsx`                                                      | `ChevronStageControls` (hover zones, bars) and `ConceptRowBar`               |
 | `../packages/workbench/src/hooks/ui/useGraceHover.ts`                                                | The hovered stage, cleared `HOVER_GRACE_MS` after the pointer leaves         |
 | `../packages/workbench/src/lib/move-row.ts`                                                          | `moveRow`, shared by the Rows editor and the stage bar                       |
@@ -227,10 +227,10 @@ In-place edits commit on blur (INP); animations are compositor-only except Flow'
 | Writes, anims offered (I3), validation           | same                                                                                         |
 | Export draws rows, notes, arcs                   | same                                                                                         |
 | Face, in-place commit                            | `apps/live/components/canvas/ConceptFace.test.tsx`                                           |
-| Menu section                                     | `apps/live/components/palette/ConceptMenuSection.test.tsx`                                   |
+| Menu section                                     | `../packages/workbench/src/components/palette/ConceptMenuSection.test.tsx`                   |
 | Chevron stage bars (hover, phone, roles, writes) | `apps/live/components/canvas/ConceptRowBar.test.tsx`                                         |
 | Timeline layout, export, rail migration          | `../packages/element-model/src/concept-timeline.test.ts`, `concept-timeline-element.test.ts` |
-| No Rows section for chevrons                     | `apps/live/components/palette/context-menu-web-editors.test.tsx`                             |
+| No Rows section for chevrons                     | `../packages/workbench/src/components/palette/context-menu-web-editors.test.tsx`             |
 | Motion budget (loops infinite, reduced motion)   | existing CSS motion-budget test                                                              |
 
 ## Constants and configuration

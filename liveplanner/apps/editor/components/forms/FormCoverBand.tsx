@@ -12,7 +12,10 @@ import { useFormImage } from './form-images';
 // A moving cover's motion, fetched only when a cover moves: every motion's drawing stays out of the form page's
 // first load (most covers are still).
 const PageMotionLayer = dynamic(
-  () => import('@/components/canvas/PageMotionLayer').then((m) => m.PageMotionLayer),
+  () =>
+    import('@liveworkspace/workbench/components/canvas/PageMotionLayer').then(
+      (m) => m.PageMotionLayer,
+    ),
   { ssr: false },
 );
 

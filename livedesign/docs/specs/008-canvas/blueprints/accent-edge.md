@@ -91,7 +91,7 @@ measurement, no effect, no subscription.
 - Row title **Accent Edge**, tiles **None**, **Left**, **Top**, **Bottom** (glyph: a square outline with the edge
   thickened), in the Border category after Pattern.
 - When an edge is set, a colour row labelled **Edge Colour** (the shared `ColourRow`), and **Match Border** while
-  `accentEdgeColor` is set. Writes go through the menu's generic `ElementStyleOps` (`apps/live/lib/element-style-ops.ts`).
+  `accentEdgeColor` is set. Writes go through the menu's generic `ElementStyleOps` (`../packages/workbench/src/lib/element-style-ops.ts`).
 
 ## Accessibility
 

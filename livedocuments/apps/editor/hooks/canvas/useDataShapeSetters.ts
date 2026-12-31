@@ -18,9 +18,9 @@ import {
   type ProgressAnim,
 } from '@livedocuments/document';
 import { track } from '@/lib/telemetry';
-import { useChartSetters } from '@/hooks/canvas/useChartSetters';
+import { useChartSetters } from '@liveworkspace/document-editor/hooks/canvas/useChartSetters';
 import { useWebComponentSetters } from '@/hooks/canvas/useWebComponentSetters';
-import { makeShapePatcher } from '@/hooks/canvas/shape-patcher';
+import { makeShapePatcher } from '@liveworkspace/document-editor/hooks/canvas/shape-patcher';
 
 // The kinds carrying masthead lines (see setPageHeading).
 const MASTHEAD_SHAPES = new Set<string>(['banner', 'card']);

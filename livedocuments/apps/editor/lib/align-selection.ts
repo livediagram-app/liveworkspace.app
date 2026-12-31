@@ -13,7 +13,7 @@ import {
   type LaidOutPage,
   type Layer,
 } from '@livedocuments/document';
-import { lockedElementIds } from '@/lib/locked-element-ids';
+import { lockedElementIds } from '@liveworkspace/document-editor/lib/locked-element-ids';
 
 /** What never moves: a locked element, everything on a locked layer or a locked page, and what a stack lays out. */
 export function alignHeldIds(

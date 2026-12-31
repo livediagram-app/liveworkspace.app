@@ -1,4 +1,4 @@
-import { shapeKindLabel } from './element-names';
+import { shapeKindLabel } from '@liveworkspace/document-editor/lib/element-names';
 import type {
   ArrowEnds,
   ComponentKind,

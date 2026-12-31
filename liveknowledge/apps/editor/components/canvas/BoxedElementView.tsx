@@ -1,7 +1,10 @@
 import { isImageMask } from '@liveknowledge/document';
 import { useIsImageCropping } from '@liveworkspace/workbench/lib/image-crop-store';
 import { memo, useRef } from 'react';
-import { useZoneClip, zoneClipPolygon } from '@/lib/article/zone-clip-store';
+import {
+  useZoneClip,
+  zoneClipPolygon,
+} from '@liveworkspace/document-editor/lib/article/zone-clip-store';
 import {
   DEFAULT_BOX_RADIUS_PX,
   cornerRadiusPx,
@@ -23,7 +26,7 @@ import {
 } from '@liveknowledge/document';
 import { renderLabel } from '@/components/canvas/element-labels';
 import { ElementFaceRouter } from '@/components/canvas/ElementFaceRouter';
-import { elementAriaLabel, elementRole } from '@/lib/element-names';
+import { elementAriaLabel, elementRole } from '@liveworkspace/document-editor/lib/element-names';
 import {
   captionBandAlignY,
   captionBandClass,
@@ -34,7 +37,7 @@ import {
   iconCaptionTextSize,
 } from '@liveworkspace/workbench/components/canvas/icon-caption-fit';
 import { useTextHug } from '@/components/canvas/useTextHug';
-import { describeVariant } from '@/components/canvas/element-variant';
+import { describeVariant } from '@liveworkspace/document-editor/components/canvas/element-variant';
 import { useElementSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { useElementFinish } from '@liveworkspace/workbench/components/canvas/CanvasFinishContext';
 import {

@@ -9,7 +9,7 @@ import {
   type TableElement,
 } from '@liveknowledge/document';
 import { AnimationLayer } from '@liveworkspace/workbench/components/canvas/AnimationLayer';
-import { useDrawingAnimation } from './drawing-animation';
+import { useDrawingAnimation } from '@liveworkspace/document-editor/components/canvas/drawing-animation';
 import { InlineTextLine } from '@liveworkspace/workbench/components/canvas/InlineTextLine';
 import { useTableAnimation } from './useTableAnimation';
 

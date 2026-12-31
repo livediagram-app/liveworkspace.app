@@ -15,7 +15,7 @@ import {
   MergeDownIcon,
   MergeUpIcon,
   PlusIcon,
-} from '@/components/panels/layers-panel-icons';
+} from '@liveworkspace/workbench/components/panels/layers-panel-icons';
 import type { MovablePanelPopoverProps } from '@/components/primitives/MovablePanel.types';
 import { HoverCard, SOLID_BRAND_DARK_CONTROL } from '@livediagram/ui';
 import { ToolFooter, ToolFooterButton } from '@liveworkspace/ui';

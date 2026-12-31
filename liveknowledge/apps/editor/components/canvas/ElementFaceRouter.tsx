@@ -3,7 +3,7 @@
 import type { TextAnimView } from './useTextAnimation';
 import { LiveTableFace } from '@liveworkspace/workbench/components/sheet-links/SheetLinkedCharts';
 import dynamic from 'next/dynamic';
-import { RetiredTabWindowFace } from './RetiredTabWindowFace';
+import { RetiredTabWindowFace } from '@liveworkspace/document-editor/components/canvas/RetiredTabWindowFace';
 import type { ReactNode } from 'react';
 import {
   PADDING_PX,
@@ -23,7 +23,7 @@ import {
   type TextSize,
 } from '@liveknowledge/document';
 import { ArticleNoteFace } from '@/components/canvas/article/ArticleNoteFace';
-import { FreehandSvg } from '@/components/canvas/boxed-element-overlays';
+import { FreehandSvg } from '@liveworkspace/document-editor/components/canvas/boxed-element-overlays';
 import { ImageElementView } from '@/components/canvas/ImageElementView';
 import { LinkCardView } from '@/components/canvas/LinkCardView';
 import { ShapeInlineIconLayout } from '@/components/canvas/shape-inline-icon-layout';

@@ -17,7 +17,7 @@ and the rows menu, and only what differs is written here.
 | `packages/document/src/stored-elements.ts`                                   | `migrateLegacyCallouts` joins `migrateStoredElements`                                                         |
 | `packages/document/src/element-normalise.ts`                                 | An agent's `callout` becomes a card on write                                                                  |
 | `../packages/workbench/src/components/canvas/web/CardFace.tsx`               | The canvas face (`card`, and `callout` before migration)                                                      |
-| `apps/editor/components/palette/CardMenuSection.tsx`                         | Header Band, Media tiles, Tags rows                                                                           |
+| `../packages/workbench/src/components/palette/CardMenuSection.tsx`           | Header Band, Media tiles, Tags rows                                                                           |
 | `apps/editor/components/palette/palette-tile-defs.tsx`, `palette-layouts.ts` | Card tile, Callout tile → card preset                                                                         |
 | `apps/editor/lib/element-telemetry.ts`                                       | `Card` tokens                                                                                                 |
 
@@ -183,16 +183,16 @@ Telemetry only: `Element·Added·Card` on create, `Element·Changed·CardSlots` 
 
 ## Testing
 
-| Rule                                                    | Test file                                                   |
-| ------------------------------------------------------- | ----------------------------------------------------------- |
-| Layout per slot combination, dropping, tags overflow    | `packages/document/src/card.test.ts`                        |
-| Writes: media, header, tags bounds (I1)                 | same                                                        |
-| Callout migration (I2), idempotent, untouched array     | same + `stored-elements.test.ts`                            |
-| Validation bounds                                       | same                                                        |
-| Export draws each slot (I3)                             | same (`svgCard`)                                            |
-| Face: slots render, lines inert until selected, commits | `apps/editor/components/canvas/web/CardFace.test.tsx`       |
-| Menu section writes                                     | `apps/editor/components/palette/CardMenuSection.test.tsx`   |
-| Callout tile places a card                              | `apps/editor/components/palette/palette-tile-defs.test.tsx` |
+| Rule                                                    | Test file                                                               |
+| ------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Layout per slot combination, dropping, tags overflow    | `packages/document/src/card.test.ts`                                    |
+| Writes: media, header, tags bounds (I1)                 | same                                                                    |
+| Callout migration (I2), idempotent, untouched array     | same + `stored-elements.test.ts`                                        |
+| Validation bounds                                       | same                                                                    |
+| Export draws each slot (I3)                             | same (`svgCard`)                                                        |
+| Face: slots render, lines inert until selected, commits | `apps/editor/components/canvas/web/CardFace.test.tsx`                   |
+| Menu section writes                                     | `../packages/workbench/src/components/palette/CardMenuSection.test.tsx` |
+| Callout tile places a card                              | `apps/editor/components/palette/palette-tile-defs.test.tsx`             |
 
 ## Constants and configuration
 

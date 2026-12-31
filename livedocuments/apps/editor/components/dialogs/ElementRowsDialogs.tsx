@@ -12,7 +12,10 @@ import {
   LegendDataEditor,
   PieDataEditor,
 } from '@/components/palette/context-menu-data-editors';
-import { ConceptSettings, hasConceptSettings } from '@/components/palette/ConceptMenuSection';
+import {
+  ConceptSettings,
+  hasConceptSettings,
+} from '@liveworkspace/workbench/components/palette/ConceptMenuSection';
 import { WebRowsEditor, webRowsTitle } from '@/components/palette/context-menu-web-editors';
 import {
   presetPxFor,

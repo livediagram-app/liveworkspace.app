@@ -13,7 +13,11 @@ import {
   type FrameHandle,
 } from '@livedocuments/document';
 import { track } from '@/lib/telemetry';
-import { pointerToCanvas, type ArrowEnd, type DragState } from '@/lib/canvas';
+import {
+  pointerToCanvas,
+  type ArrowEnd,
+  type DragState,
+} from '@liveworkspace/document-editor/lib/canvas';
 import type { EditorDragDeps } from './useEditorDrag.types';
 
 type ArrowDragHandlerDeps = {

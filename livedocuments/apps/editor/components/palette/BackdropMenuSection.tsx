@@ -8,7 +8,7 @@ import { backdropOf, type Element, type TextBackdropChoice } from '@livedocument
 import { MenuAccordionSection } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/primitives/MenuTiles';
 import { BackdropGlyph } from '@/components/canvas/quick-style-rows';
-import type { ElementStyleOps } from '@/lib/element-style-ops';
+import type { ElementStyleOps } from '@liveworkspace/document-editor/lib/element-style-ops';
 import { applyQuickBackdrop, QUICK_BACKDROPS } from '@/lib/quick-style';
 
 const TILES: Record<TextBackdropChoice, { label: string; plate: 'drawn' | 'empty' | 'struck' }> = {

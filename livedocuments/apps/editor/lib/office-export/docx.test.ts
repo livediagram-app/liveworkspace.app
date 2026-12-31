@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { articlesOf, layOutPages, pagesOf, withArticleFlow } from '@livedocuments/document';
-import { readDocx, type DocxBlock as ReadBlock } from '../office-import/docx';
+import {
+  readDocx,
+  type DocxBlock as ReadBlock,
+} from '@liveworkspace/document-editor/lib/office-import/docx';
 import { openOfficePackage } from '@liveworkspace/office-files/package';
 import { openZip } from '@liveworkspace/office-files/zip';
 import { parseXml } from '@liveworkspace/office-files/xml';
 import { articleFlowsInOrder, buildDocx, docxLook, zoneCount } from './docx-build';
-import { docxBody, docxFootnotesXml } from './docx-body';
-import type { DocxBlock } from './docx-types';
+import {
+  docxBody,
+  docxFootnotesXml,
+} from '@liveworkspace/document-editor/lib/office-export/docx-body';
+import type { DocxBlock } from '@liveworkspace/document-editor/lib/office-export/docx-types';
 import { writeDocx } from './docx-write';
 import { everyBlockArticle, fakeDrawer } from './test-tabs';
 

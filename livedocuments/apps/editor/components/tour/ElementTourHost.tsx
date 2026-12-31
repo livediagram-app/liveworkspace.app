@@ -7,7 +7,7 @@ import {
   useEditorChromeStore,
   type EditorContextValue,
 } from '@/app/document/[id]/EditorContext';
-import { sameSlice } from '@/app/document/[id]/editor-chrome-equal';
+import { sameSlice } from '@liveworkspace/document-editor/lib/editor-chrome-equal';
 import { useSelectionOf } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { useCoarsePointer } from '@liveworkspace/workbench/hooks/ui/useCoarsePointer';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';

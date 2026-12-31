@@ -9,6 +9,9 @@ import { describe, expect, it } from 'vitest';
 
 const HERE = __dirname;
 const APP = join(HERE, '..', '..');
+// The item and the pictures both document editors share (@liveworkspace/document-editor/components/automations).
+const SHARED_SPEC = '@liveworkspace/document-editor/components/automations/';
+const SHARED = join(APP, '../../../packages/document-editor/src/components/automations');
 // A re-export (`export { x } from '…'`) loads its module as surely as an import does; a type-only one loads nothing.
 const staticImports = (src: string) =>
   [...src.matchAll(/^(?:import|export)\s+(?!type\b)[^;]*?from\s+'([^']+)'/gms)].map((m) => m[1]!);
@@ -16,10 +19,12 @@ const staticImports = (src: string) =>
 function local(from: string, spec: string): string | null {
   const base = spec.startsWith('@/components/automations/')
     ? join(HERE, spec.slice('@/components/automations/'.length))
-    : spec.startsWith('.')
-      ? join(dirname(from), spec)
-      : null;
-  if (!base || !base.startsWith(HERE)) return null;
+    : spec.startsWith(SHARED_SPEC)
+      ? join(SHARED, spec.slice(SHARED_SPEC.length))
+      : spec.startsWith('.')
+        ? join(dirname(from), spec)
+        : null;
+  if (!base || !(base.startsWith(HERE) || base.startsWith(SHARED))) return null;
   for (const ext of ['.ts', '.tsx']) if (existsSync(base + ext)) return base + ext;
   throw new Error(`unresolved ${spec} from ${from}`);
 }
@@ -40,8 +45,8 @@ function reached(entries: string[]) {
   for (const entry of entries) walk(entry);
   return {
     files: [...files]
-      .filter((f) => f.startsWith(HERE))
-      .map((f) => relative(HERE, f))
+      .filter((f) => f.startsWith(HERE) || f.startsWith(SHARED))
+      .map((f) => relative(f.startsWith(HERE) ? HERE : SHARED, f))
       .sort(),
     packages: [...packages].sort(),
   };

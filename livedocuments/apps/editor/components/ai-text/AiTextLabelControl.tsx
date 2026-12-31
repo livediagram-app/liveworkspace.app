@@ -7,7 +7,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { LabelSuggestion } from '@liveworkspace/workbench/components/label-editor/useLabelSuggestion';
 import { HoverCard } from '@livedocuments/ui';
-import { noFocusSteal } from '@/components/rich-text/ToolbarDropdown';
+import { noFocusSteal } from '@liveworkspace/document-editor/components/rich-text/ToolbarDropdown';
 import { TOOLBAR_CONTROL_REST } from '@liveworkspace/workbench/components/chrome/toolbar-surface';
 import { track } from '@/lib/telemetry';
 import { AiTextButtonFace } from './AiTextButtonFace';

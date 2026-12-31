@@ -7,7 +7,7 @@ import {
   longSentenceRanges,
   nextLongSentence,
   selectNextLongSentence,
-} from './article-long-sentences';
+} from '@liveworkspace/document-editor/lib/article/article-long-sentences';
 
 // docs/specs/007-editor/article-pages.md "Word Count": picking the line selects the next sentence over 30 words.
 const LONG_A = `Alpha ${'word '.repeat(30)}end.`;

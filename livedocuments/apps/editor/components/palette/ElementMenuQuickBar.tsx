@@ -12,7 +12,7 @@ import { Tooltip } from '@livedocuments/ui';
 import { RemoveIcon } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 import { useLibrary } from '@liveworkspace/workbench/components/library/LibraryProvider';
 import { SaveToLibraryButton } from '@liveworkspace/workbench/components/library/SaveToLibraryButton';
-import { libraryDraftOf } from '@/lib/library-draft';
+import { libraryDraftOf } from '@liveworkspace/document-editor/lib/library-draft';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 
 // The Resources options offered on `target`, in order: what attaches to it (elementResourceOptions).

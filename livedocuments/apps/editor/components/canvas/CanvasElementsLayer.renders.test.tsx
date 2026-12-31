@@ -30,8 +30,11 @@ vi.mock('./BoxedElementView', () => ({
     return <span data-boxed-stub={element.id} data-ride-id={element.id} />;
   }),
 }));
-vi.mock('./ArrowView', async (importOriginal) => {
-  const real = await importOriginal<typeof import('./ArrowView')>();
+vi.mock('@liveworkspace/document-editor/components/canvas/ArrowView', async (importOriginal) => {
+  const real =
+    await importOriginal<
+      typeof import('@liveworkspace/document-editor/components/canvas/ArrowView')
+    >();
   return {
     ...real,
     ArrowView: memo(function ArrowStub({ arrow }: Parameters<typeof real.arrowViewPropsEqual>[0]) {
@@ -55,18 +58,24 @@ vi.mock('./selection-aware-views', async (importOriginal) => {
 });
 // Each element's slot in the list: its count shows whether a layer render walked the board.
 const slotRenders = { count: 0 };
-vi.mock('./PreviewedElement', async (importOriginal) => {
-  const real = await importOriginal<typeof import('./PreviewedElement')>();
-  const { memo } = await import('react');
-  return {
-    ...real,
-    // The real memo, counting the slots it lets through.
-    PreviewedElement: memo((props: Parameters<typeof real.PreviewedElementRow>[0]) => {
-      slotRenders.count += 1;
-      return real.PreviewedElementRow(props);
-    }, real.samePreviewedRow),
-  };
-});
+vi.mock(
+  '@liveworkspace/document-editor/components/canvas/PreviewedElement',
+  async (importOriginal) => {
+    const real =
+      await importOriginal<
+        typeof import('@liveworkspace/document-editor/components/canvas/PreviewedElement')
+      >();
+    const { memo } = await import('react');
+    return {
+      ...real,
+      // The real memo, counting the slots it lets through.
+      PreviewedElement: memo((props: Parameters<typeof real.PreviewedElementRow>[0]) => {
+        slotRenders.count += 1;
+        return real.PreviewedElementRow(props);
+      }, real.samePreviewedRow),
+    };
+  },
+);
 // The grips layer is re-created on every layer render, so its count is the layer's.
 const layerRenders = { count: 0 };
 vi.mock(
@@ -85,7 +94,11 @@ vi.mock(
     };
   },
 );
-import { clearLocalPreview, resetDragPreviewForTests, setLocalPreview } from '@/lib/drag-preview';
+import {
+  clearLocalPreview,
+  resetDragPreviewForTests,
+  setLocalPreview,
+} from '@liveworkspace/document-editor/lib/drag-preview';
 
 const { CanvasElementsLayer } = await import('./CanvasElementsLayer');
 const { createSelectionStore } = await import('@liveworkspace/workbench/lib/selection-store');

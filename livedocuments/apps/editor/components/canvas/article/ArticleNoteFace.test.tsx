@@ -9,7 +9,7 @@ import {
   type ArticleNoteElement,
   type ElementAction,
 } from '@livedocuments/document';
-import { describeVariant } from '@/components/canvas/element-variant';
+import { describeVariant } from '@liveworkspace/document-editor/components/canvas/element-variant';
 import { ArticleNoteFace } from './ArticleNoteFace';
 
 afterEach(() => cleanup());

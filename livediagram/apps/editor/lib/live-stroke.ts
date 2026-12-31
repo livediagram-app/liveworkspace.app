@@ -11,7 +11,7 @@ import {
   type PenStroke,
   type RecognisedShape,
 } from '@livediagram/document';
-import { adjustRecognised, shiftRatio } from './recognition-preview';
+import { adjustRecognised, shiftRatio } from '@liveworkspace/workbench/lib/recognition-preview';
 import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 
 type Point = { x: number; y: number };

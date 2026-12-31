@@ -51,7 +51,7 @@ import {
   TABLE_CELL_EDITOR_SELECTOR,
 } from '@/lib/clipboard-payload';
 import { offShutLayers } from '@/lib/shut-layers';
-import { pasteTranslation } from '@/lib/paste-placement';
+import { pasteTranslation } from '@liveworkspace/workbench/lib/paste-placement';
 import { track } from '@/lib/telemetry';
 import { trackDuplicated } from '@/lib/element-telemetry';
 import type { useToast } from '@/hooks/ui/useToast';

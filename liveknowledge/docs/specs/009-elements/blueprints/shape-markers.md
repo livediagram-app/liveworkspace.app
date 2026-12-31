@@ -18,7 +18,7 @@ Scope, by file:
 | `apps/editor/components/palette/context-menu-rows.tsx`         | `MarkerTiles`: None + five tiles, the Size row                             |
 | `apps/editor/components/palette/ElementAppearanceSections.tsx` | Single-element gate `showMarkers`, Text flyout placement                   |
 | `apps/editor/components/palette/MultiSelectionContextMenu.tsx` | Multi-selection gate `markerSrc`                                           |
-| `apps/editor/lib/style-presets.ts`                             | `applyMarkerToEl`, `applyMarkerSizeToEl`                                   |
+| `../packages/document-editor/src/lib/style-presets.ts`         | `applyMarkerToEl`, `applyMarkerSizeToEl`                                   |
 | `apps/editor/hooks/canvas/useStylePreview.ts`                  | `previewMarker` / `commitMarker`, `previewMarkerSize` / `commitMarkerSize` |
 | `apps/editor/hooks/canvas/useShapeStyleSetters.ts`             | `setMarkerSelected`, `setMarkerSizeSelected`                               |
 | `apps/editor/lib/editor-commands-selection.ts`                 | Command-palette "Add … Marker" / "Clear Marker" [QE12]                     |

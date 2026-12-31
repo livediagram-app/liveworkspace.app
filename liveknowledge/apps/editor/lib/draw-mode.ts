@@ -1,4 +1,4 @@
-import { shapeKindLabel } from './element-names';
+import { shapeKindLabel } from '@liveworkspace/document-editor/lib/element-names';
 import type { ArrowEnds, EmbedProvider, ShapeKind, TextPresetId } from '@liveknowledge/document';
 import { EMBED_PROVIDER_LABEL, TEXT_PRESETS } from '@liveknowledge/document';
 

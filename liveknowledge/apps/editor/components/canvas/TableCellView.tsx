@@ -1,5 +1,5 @@
 import type { CSSProperties, PointerEvent as ReactPointerEvent, RefObject } from 'react';
-import { renderUnits } from './animated-words';
+import { renderUnits } from '@liveworkspace/document-editor/components/canvas/animated-words';
 import type { TextAnimView } from './useTextAnimation';
 import {
   tableCellFontPx,
@@ -15,7 +15,7 @@ import {
   type TablePatch,
 } from '@liveknowledge/document';
 import { CellLinkIcon } from '@liveworkspace/workbench/components/canvas/table-icons';
-import { TableCellEditor } from '@/components/canvas/TableCellEditor';
+import { TableCellEditor } from '@liveworkspace/document-editor/components/canvas/TableCellEditor';
 import { describeLink } from '@/lib/link-label';
 import { HoverCard } from '@liveknowledge/ui';
 

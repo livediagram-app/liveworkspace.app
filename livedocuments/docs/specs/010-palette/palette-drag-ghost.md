@@ -26,7 +26,7 @@ drag image (a snapshot of the tile) and no on-canvas feedback.
 
 ## Implementation
 
-- `lib/palette-drag-preview.ts`: a tiny module store
+- `../packages/document-editor/src/lib/palette-drag-preview.ts`: a tiny module store
   (`{ kind, iconId?, width, height } | null`) with `useSyncExternalStore`
   access, plus `suppressNativeDragImage(e)`. Drag state is inherently global
   - transient, so a subscribable module store fits better than threading it

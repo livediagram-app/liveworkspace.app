@@ -8,23 +8,23 @@ product binds them to its element union and its menus. Paths starting `../` are 
 
 Scope, by file:
 
-| File                                                               | Role                                                                                                                                                                                                                                             |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `../packages/element-model/src/image-frame.ts`                     | `ImageCrop`, `ImageMask`, `IMAGE_MASKS`, `isImageCrop`, `isImageMask`, `cleanImageCrop`, `imageLayout`, `imageMaskPath`, `imageDrawsCover`, `MASK_LABEL`, `withImageMask`, `withImageGreyscale`; re-exported by `packages/document/src/index.ts` |
-| `packages/document/src/element-types.ts`                           | `crop`, `mask`, `greyscale` on `ImageElement`                                                                                                                                                                                                    |
-| `packages/document/src/element-fields.ts`                          | The three fields on the image's field list                                                                                                                                                                                                       |
-| `packages/document/src/validate.ts`                                | `IMAGE_FIELD_CHECKS` rows for the three fields                                                                                                                                                                                                   |
-| `../packages/element-model/src/svg-render-image-icon.ts`           | `svgImageShape`: layout, mask clip, greyscale filter                                                                                                                                                                                             |
-| `../packages/document-model/src/svg-render-describe.ts`            | The image `ExportShape` carries the element's crop / mask / greyscale through                                                                                                                                                                    |
-| `../packages/workbench/src/lib/image-canvas-draw.ts`               | `drawPictureOnCanvas`: the same layout and clip on a 2D canvas, for `apps/editor/lib/export-tab-canvas-draw.ts`                                                                                                                                  |
-| `../packages/workbench/src/lib/image-greyscale.ts`                 | `canvasFilters`, `greyCopy`: the canvas filter, else a grey copy of the pixels                                                                                                                                                                   |
-| `apps/editor/components/canvas/ImageElementView.tsx`               | The canvas face: laid-out `<img>`, `clip-path`, `filter`                                                                                                                                                                                         |
-| `../packages/workbench/src/lib/image-crop-store.ts`                | The one image being cropped (`startImageCrop`, `endImageCrop`, `useIsImageCropping`, `useImageCropId`)                                                                                                                                           |
-| `../packages/workbench/src/lib/image-crop-math.ts`                 | `cropSessionStart`, `panPicture`, `dragFrame`, `zoomPicture`, `fitAspect`, `cropSessionResult`                                                                                                                                                   |
-| `../packages/workbench/src/components/canvas/ImageCropOverlay.tsx` | The veil, frame, handles and gestures, in the grips layer                                                                                                                                                                                        |
-| `../packages/workbench/src/components/canvas/ImageCropBar.tsx`     | Aspect, Zoom, Reset, Cancel, Done                                                                                                                                                                                                                |
-| `apps/editor/hooks/canvas/useEditorImages.ts`                      | `commitImageCrop` on `imageContext` (Editors only)                                                                                                                                                                                               |
-| `apps/editor/components/palette/ImagePictureControls.tsx`          | Mask tiles and the Greyscale toggle; Crop Image sits in `ElementContentSections.tsx`                                                                                                                                                             |
+| File                                                                          | Role                                                                                                                                                                                                                                             |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `../packages/element-model/src/image-frame.ts`                                | `ImageCrop`, `ImageMask`, `IMAGE_MASKS`, `isImageCrop`, `isImageMask`, `cleanImageCrop`, `imageLayout`, `imageMaskPath`, `imageDrawsCover`, `MASK_LABEL`, `withImageMask`, `withImageGreyscale`; re-exported by `packages/document/src/index.ts` |
+| `packages/document/src/element-types.ts`                                      | `crop`, `mask`, `greyscale` on `ImageElement`                                                                                                                                                                                                    |
+| `packages/document/src/element-fields.ts`                                     | The three fields on the image's field list                                                                                                                                                                                                       |
+| `packages/document/src/validate.ts`                                           | `IMAGE_FIELD_CHECKS` rows for the three fields                                                                                                                                                                                                   |
+| `../packages/element-model/src/svg-render-image-icon.ts`                      | `svgImageShape`: layout, mask clip, greyscale filter                                                                                                                                                                                             |
+| `../packages/document-model/src/svg-render-describe.ts`                       | The image `ExportShape` carries the element's crop / mask / greyscale through                                                                                                                                                                    |
+| `../packages/workbench/src/lib/image-canvas-draw.ts`                          | `drawPictureOnCanvas`: the same layout and clip on a 2D canvas, for `apps/editor/lib/export-tab-canvas-draw.ts`                                                                                                                                  |
+| `../packages/workbench/src/lib/image-greyscale.ts`                            | `canvasFilters`, `greyCopy`: the canvas filter, else a grey copy of the pixels                                                                                                                                                                   |
+| `apps/editor/components/canvas/ImageElementView.tsx`                          | The canvas face: laid-out `<img>`, `clip-path`, `filter`                                                                                                                                                                                         |
+| `../packages/workbench/src/lib/image-crop-store.ts`                           | The one image being cropped (`startImageCrop`, `endImageCrop`, `useIsImageCropping`, `useImageCropId`)                                                                                                                                           |
+| `../packages/workbench/src/lib/image-crop-math.ts`                            | `cropSessionStart`, `panPicture`, `dragFrame`, `zoomPicture`, `fitAspect`, `cropSessionResult`                                                                                                                                                   |
+| `../packages/workbench/src/components/canvas/ImageCropOverlay.tsx`            | The veil, frame, handles and gestures, in the grips layer                                                                                                                                                                                        |
+| `../packages/workbench/src/components/canvas/ImageCropBar.tsx`                | Aspect, Zoom, Reset, Cancel, Done                                                                                                                                                                                                                |
+| `apps/editor/hooks/canvas/useEditorImages.ts`                                 | `commitImageCrop` on `imageContext` (Editors only)                                                                                                                                                                                               |
+| `../packages/document-editor/src/components/palette/ImagePictureControls.tsx` | Mask tiles and the Greyscale toggle; Crop Image sits in `ElementContentSections.tsx`                                                                                                                                                             |
 
 ## Domain and naming
 
@@ -113,7 +113,7 @@ An SVG path `d` in the box's px, every coordinate rounded to 2 decimals:
 - `startImageCrop(id)` sets the store; the store holds one id or null. `ImageCropOverlay` mounts in
   `BoxGripsPortal` from `ElementFaceRouter` while `useImageCropId() === element.id` and the image has a picture.
   `BoxedElementView` passes `showHandles && !cropping`. `useCanvasSelectionView` reads `useImageCropId()` and hands
-  `cropping: id !== null` to `deriveCanvasSelection` (`lib/canvas-selection.ts`), which turns `showPlus` and
+  `cropping: id !== null` to `deriveCanvasSelection` (`../packages/document-editor/src/lib/canvas-selection.ts`), which turns `showPlus` and
   `showPopover` off while it is set; the store ending turns them back on, whichever way it ends.
 - Ends (`endImageCrop()`): Done / Enter (apply), Cancel / Escape (none), Ctrl or Cmd+Z / Y (none; the key is not
   consumed, so the editor's undo or redo runs), a pointer down outside the overlay and
@@ -184,18 +184,18 @@ server.
 
 ## Testing
 
-| Rule                              | Test                                                                    |
-| --------------------------------- | ----------------------------------------------------------------------- |
-| Guards, clean, layout, mask paths | `../packages/element-model/src/image-frame.test.ts`                     |
-| Validation of the three fields    | `../packages/document-model/src/image-frame-fields.test.ts`             |
-| SVG export: clip, crop, greyscale | `../packages/document-model/src/image-frame-fields.test.ts`             |
-| Crop math                         | `../packages/workbench/src/lib/image-crop-math.test.ts`                 |
-| PNG / PDF painter                 | `../packages/workbench/src/lib/image-canvas-draw.test.ts`               |
-| Canvas face                       | `apps/editor/components/canvas/ImageElementView.test.tsx`               |
-| Menu controls, roles              | `apps/editor/components/palette/ImagePictureControls.test.tsx`          |
-| Crop Image tile, locked           | `apps/editor/components/palette/EditorContextMenu.image-crop.test.tsx`  |
-| Overlay keys and Done / Cancel    | `../packages/workbench/src/components/canvas/ImageCropOverlay.test.tsx` |
-| Editor-only commit                | `apps/editor/hooks/canvas/useEditorImages.test.ts`                      |
+| Rule                              | Test                                                                               |
+| --------------------------------- | ---------------------------------------------------------------------------------- |
+| Guards, clean, layout, mask paths | `../packages/element-model/src/image-frame.test.ts`                                |
+| Validation of the three fields    | `../packages/document-model/src/image-frame-fields.test.ts`                        |
+| SVG export: clip, crop, greyscale | `../packages/document-model/src/image-frame-fields.test.ts`                        |
+| Crop math                         | `../packages/workbench/src/lib/image-crop-math.test.ts`                            |
+| PNG / PDF painter                 | `../packages/workbench/src/lib/image-canvas-draw.test.ts`                          |
+| Canvas face                       | `apps/editor/components/canvas/ImageElementView.test.tsx`                          |
+| Menu controls, roles              | `../packages/document-editor/src/components/palette/ImagePictureControls.test.tsx` |
+| Crop Image tile, locked           | `apps/editor/components/palette/EditorContextMenu.image-crop.test.tsx`             |
+| Overlay keys and Done / Cancel    | `../packages/workbench/src/components/canvas/ImageCropOverlay.test.tsx`            |
+| Editor-only commit                | `apps/editor/hooks/canvas/useEditorImages.test.ts`                                 |
 
 ## Constants and configuration
 

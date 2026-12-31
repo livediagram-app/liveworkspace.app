@@ -396,6 +396,11 @@ document itself is one package, `@liveworkspace/document-model`, above the share
   product adds never appears in the other's.
 - Each product's document package re-exports the whole model from its index, its own names taking the place of the
   shared ones they bind.
+- **The editor code over it is one package too.** `@liveworkspace/document-editor` holds the canvas components, hooks
+  and palette sections both document editors run over this model. It takes the shared types, so either product's
+  elements and tabs pass straight in, and it sends telemetry through the `track` each editor binds to the workbench.
+  Code that reads a product's own fields (pages, knowledge fields, a flashcard's writing) stays in that editor, and
+  code editors outside these two also run goes to `@liveworkspace/workbench`.
 
 ### The shared design model
 

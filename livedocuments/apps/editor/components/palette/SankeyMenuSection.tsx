@@ -55,7 +55,7 @@ import {
   lucideRoute,
 } from '@liveworkspace/icons/lucide';
 import { MENU_CELL_INPUT } from '@liveworkspace/workbench/components/palette/menu-editor-classes';
-import type { SankeySetters } from '@/hooks/canvas/useSankeySetters';
+import type { SankeySetters } from '@liveworkspace/document-editor/hooks/canvas/useSankeySetters';
 import {
   AlignGlyph,
   BandGlyph,

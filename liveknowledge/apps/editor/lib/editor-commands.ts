@@ -12,7 +12,7 @@ import {
   AUTO_LAYOUT_CHOICES,
   AUTO_LAYOUT_STYLE_IDS,
   type AutoLayoutChoice,
-} from './auto-layout-choices';
+} from '@liveworkspace/document-editor/lib/auto-layout-choices';
 import type { ShapeMarker } from '@liveknowledge/document';
 import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 import type { CommandSearchItem } from './search';

@@ -31,7 +31,7 @@ import {
   withContainer,
   type AnimationSetId,
 } from '@livedocuments/document';
-import { withSetAnimation } from '@/lib/animation-set-writes';
+import { withSetAnimation } from '@liveworkspace/document-editor/lib/animation-set-writes';
 import type {
   ArrowFlow,
   ArrowThickness,
@@ -85,7 +85,7 @@ import {
   applyHeaderFillToEl,
   applyTextColorToEl,
   applyTextSizeToEl,
-} from '@/lib/style-presets';
+} from '@liveworkspace/document-editor/lib/style-presets';
 import type { ShapeColorPreset } from '@/lib/themes';
 import { track } from '@/lib/telemetry';
 import { useTabPreview } from '@liveworkspace/workbench/hooks/canvas/useTabPreview';
