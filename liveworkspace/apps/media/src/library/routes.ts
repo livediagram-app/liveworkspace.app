@@ -35,7 +35,7 @@ import {
   readLegacy,
 } from './legacy';
 import { copyPictures } from './pictures';
-import { galleryNamed, isIn, seesIn } from '../own-space/gallery';
+import { answeredOwner, galleryNamed, isIn, seesIn } from '../own-space/gallery';
 import { isOwnTo, mayTidy, readerOf, scopeOfGallery, sees, type Reader } from './reader';
 import {
   copiedLegacy,
@@ -221,7 +221,8 @@ async function place(env: Env, bucket: R2Bucket, app: MediaApp, body: Body): Pro
       bucket,
       app,
       rowImages(row),
-      (image) => isIn(from, image),
+      // One a single person sees there goes only with what that person saved: naming its id brings it to nobody.
+      (image) => isIn(from, image) && [from.space, row.created_by].includes(answeredOwner(image)),
       reader.own,
       reader.owner,
     );

@@ -6,8 +6,8 @@
 import type { MediaApp } from '@liveworkspace/media';
 import { parsePositiveCap, type Env } from '../env';
 import { copyPicture } from '../copy-picture';
-import { imageRow, type Caps } from '../images';
-import type { Gallery } from '../own-space/gallery';
+import { imageRow, shareImage, type Caps } from '../images';
+import { seesIn, type Gallery } from '../own-space/gallery';
 import { ownLimits } from '../tier';
 
 type CopyOutcome = { copies: Map<string, string> } | { full: true };
@@ -35,7 +35,11 @@ export async function copyPictures(
     if (!row || !from(row)) continue;
     const copy = await copyPicture(env, bucket, app, row, to, caps);
     if (copy === 'full') return { full: true };
-    if (copy) copies.set(id, copy);
+    if (!copy) continue;
+    copies.set(id, copy);
+    // The gallery had those bytes as a picture only one person sees: anything added there is everyone's, as an upload is.
+    const held = to.converted ? await imageRow(env, copy) : null;
+    if (held && !seesIn(to, held)) await shareImage(env, copy, to, row.original_name);
   }
   return { copies };
 }

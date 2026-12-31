@@ -1,7 +1,7 @@
 // Who sees what in a person's own space before and after it is converted (liveworkspace/docs/specs/006-media/media.md "A
 // person's own space"): the same answers for everyone. A picture from a personal gallery stays that person's to browse,
 // an admin of the space included; one added since is everyone's there.
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { libraryActorOf } from '@liveworkspace/media';
 import { BY_SHA_SQL, LIST_SQL } from '../images';
 import { LIST_SQL as LIBRARY_SQL } from '../library/store';
@@ -10,6 +10,9 @@ import { ADA, BEA, OWN, ownWorld, SPACE, type Claim, type OwnWorld } from './tes
 let w: OwnWorld;
 beforeEach(() => {
   w = ownWorld();
+});
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 const mine: Claim = { id: SPACE, name: 'Ada’s Space', role: 'admin', own: true };
@@ -179,6 +182,32 @@ describe('deleting', () => {
   });
 });
 
+describe('two uploads of the same bytes at once', () => {
+  it('are one picture, everyone’s in the space, whichever lands first', async () => {
+    await w.own('convert');
+    const prepare = w.env.MEDIA_DB.prepare.bind(w.env.MEDIA_DB);
+    let first: string | undefined;
+    vi.spyOn(w.env.MEDIA_DB, 'prepare').mockImplementation((query) => {
+      if (!query.startsWith('INSERT OR IGNORE INTO images') || first) return prepare(query);
+      // Ada's from before the space was one, back in the moment before Bea's lands.
+      first = 'ada_first';
+      w.sql
+        .prepare(
+          `INSERT INTO images (id, owner, app, content_type, byte_size, width, height, sha256, created_at, private_to)
+           VALUES (?, ?, 'livediagram.app', 'image/png', 40, 1, 1, ?, 1, ?)`,
+        )
+        .run(first, OWN, hash, ADA);
+      return prepare(query);
+    });
+    const hash = await sha(77);
+    const { image, deduped } = await w.upload(OWN, BEA, { bytes: 77, name: 'hers.png' });
+    expect([image.id, image.originalName, deduped]).toEqual(['ada_first', 'hers.png', false]);
+    expect(w.row('ada_first')).toMatchObject({ owner: OWN, private_to: null });
+    // The bytes that lost are not left behind.
+    expect(w.objects.size).toBe(0);
+  });
+});
+
 describe('the Library', () => {
   const BOX = { id: 'a', type: 'shape', shape: 'square', x: 0, y: 0, width: 40, height: 20 };
   const save = (person: string, claims: Claim[], body: object) =>
@@ -285,7 +314,26 @@ describe('the Library', () => {
     const stays = idOf(await save(BEA, [inIt('member')], { ...space, elements: [image] }));
     expect(await elements(pasted, BEA, [inIt('member')])).toBe(p);
     expect(await w.sees(OWN, BEA)).toEqual([copy]);
-    expect(stays).toBeTruthy();
+    const hers = await w.sees(BEA);
+    expect(await elements(stays, BEA, [inIt('member')])).toBe(p);
+    expect(await w.sees(BEA)).toEqual(hers);
+    // What Ada saves for everyone there brings its pictures with it.
+    const shared = idOf(await save(ADA, [mine], { ...own, elements: [image] }));
+    const brought = await elements(shared, BEA, [inIt('member')]);
+    expect(w.row(brought)).toMatchObject({ owner: BEA });
+  });
+
+  it('is the space’s from then on, a picture of Ada’s whose bytes Bea saves there from her own', async () => {
+    const p = (await w.upload(ADA, undefined, { bytes: 200 })).image.id;
+    await w.own('convert');
+    expect(await w.sees(OWN, BEA)).toEqual([]);
+    const q = (await w.upload(BEA, undefined, { bytes: 200, name: 'hers.png' })).image.id;
+    const elements = [{ ...BOX, type: 'image', imageId: q }];
+    const item = idOf(await save(BEA, [inIt('member')], { ...space, elements }));
+    expect(w.row(p)).toMatchObject({ owner: OWN, private_to: null, original_name: 'hers.png' });
+    expect((await w.library('place', BEA, [inIt('member')], { id: item })).body).toMatchObject({
+      elements,
+    });
   });
 
   it('counts both forms against the most a Library holds', async () => {
@@ -301,6 +349,17 @@ describe('the Library', () => {
     await w.own('convert');
     expect((await save(ADA, [mine], own)).status).toBe(409);
     expect((await save(BEA, [inIt('admin')], space)).status).toBe(409);
+  });
+
+  it('is her own by its id too, and missing to someone who isn’t in it', async () => {
+    await w.own('convert');
+    const { body } = await save(ADA, [mine], space);
+    expect(body.item).toMatchObject({ scope: 'personal', teamId: null });
+    expect((await w.saved(BEA, [inIt('member')])).items).toHaveLength(1);
+    const folder = { ...space, from: 'Shapes', to: 'Icons' };
+    expect((await w.library('rename-folder', BEA, [], folder)).status).toBe(404);
+    expect((await w.library('rename-folder', BEA, [inIt('member')], folder)).status).toBe(403);
+    expect((await w.library('rename-folder', ADA, [mine], folder)).body).toEqual({ renamed: 1 });
   });
 
   it('names the actor’s own space to the service', () => {
