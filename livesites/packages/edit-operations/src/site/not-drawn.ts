@@ -17,15 +17,18 @@ export function notDrawn(variant: SectionVariant | undefined, given: SectionCont
   if (!variant) return '';
   const shown = extractContent(variant.build(fillFromSample(variant.kind, given)));
   const { items: more, ...left } = leftoverContent(given, shown);
-  const parts = Object.keys(left).map((k) => (k === 'moreBody' ? 'body' : k));
+  const parts: string[] = Object.keys(left);
+  const drawn = shown.items ?? [];
   const missing = ITEM_PARTS.filter((part) =>
-    (given.items ?? []).slice(0, shown.items?.length ?? 0).some((item, i) => {
-      const seen = shown.items![i]!;
+    given.items?.some((item, i) => {
+      const seen = drawn[i];
+      // An item past the layout's room is counted below, not picked over part by part.
+      if (!seen) return false;
       // An item may hold a link its kind never draws, and a footer column draws its text as its lines.
-      if (part === 'link') return !!item.link && !(seen.link && drawsItemLinks(variant.kind));
+      if (part === 'link') return !!item.link && !drawsItemLinks(variant.kind);
       if (part === 'text' && seen.points) return false;
       const v = item[part];
-      return (Array.isArray(v) ? v.length > 0 : !!v) && seen[part] === undefined;
+      return !!v && !(Array.isArray(v) && !v.length) && seen[part] === undefined;
     }),
   );
   if (missing.length) parts.push(`items' ${missing.join(', ')}`);

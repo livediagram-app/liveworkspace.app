@@ -9,9 +9,9 @@ import {
   groupItems,
   sampleContent,
 } from '@livesites/templates/site';
-import { findNode, isConnectedKind } from '@livesites/design/site';
+import { findNode, isConnectedKind, walkNodes } from '@livesites/design/site';
 import { applySiteChanges } from './index';
-import { notDrawn } from './not-drawn';
+import { linkNotDrawn, notDrawn } from './not-drawn';
 
 const links = { formHref: (code: string) => `https://liveplanner.app/form/${code}` };
 const apply = (changes: SiteChange[]) =>
@@ -125,6 +125,47 @@ describe('what a layout can’t draw', () => {
     const picture = item.children!.find((n) => n.name === SLOTS.itemImage)!;
     expect(findNode(base.section.root, picture.id)).toBeTruthy();
     expect(at(() => picture.id)).toMatch(/draws no link: set it on the project \(node \S+\)$/);
+  });
+
+  it('counts items with no room, and names a section’s own part and a list', () => {
+    const add = (variant: string, content: object): SiteChange => ({
+      op: 'add_section',
+      page: '/work',
+      variant,
+      content,
+    });
+    expect(run([add('hero.split', { heading: 'Hi', items: [{ title: 'One' }] })]).last).toMatch(
+      /; hero\.split does not draw: 1 of its items$/,
+    );
+    expect(
+      run([add('work.grid', { note: 'Small print', items: [{ title: 'One' }] })]).last,
+    ).toMatch(/; work\.grid does not draw: note$/);
+    const points = (list: string[]) =>
+      run([add('work.grid', { items: [{ title: 'One', points: list }] })]).last;
+    expect(points(['Oak'])).toMatch(/; work\.grid does not draw: items' points$/);
+    expect(points([])).not.toContain('does not draw');
+  });
+
+  it('is nothing for a footer column’s text, drawn as its lines, or a section with no layout', () => {
+    const footer = SECTION_VARIANTS.find((v) => v.id === 'footer.columns')!;
+    expect(notDrawn(footer, { items: [{ title: 'Visit', text: 'Mill Lane\nYork' }] })).toBe('');
+    expect(notDrawn(undefined, { heading: 'Hi' })).toBe('');
+  });
+
+  it('is said by set_node outside a project too, and never for a button', () => {
+    const { section } = run([
+      {
+        op: 'add_section',
+        page: '/work',
+        variant: 'hero.split',
+        content: { heading: 'Hi', buttons: [{ text: 'Go' }] },
+      },
+    ]);
+    const named = (name: string) => [...walkNodes(section.root)].find((n) => n.name === name)!;
+    expect(linkNotDrawn('hero', section.root, named(SLOTS.heading))).toBe(
+      '; a text here draws no link',
+    );
+    expect(linkNotDrawn('hero', section.root, named(SLOTS.button))).toBe('');
   });
 
   it('is nothing for a layout’s own sample', () => {
