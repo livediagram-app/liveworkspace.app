@@ -48,6 +48,7 @@ import { SIDEBAR_LABELS } from '../../views';
 import { siteOf } from '../../words';
 import { ThisBrowserPill } from '../ThisBrowser';
 import { CourseTags, DueTag, courseWords } from './InboxRowTags';
+import { cardName } from './inbox-entry-place';
 import { useExplorer } from '../context';
 import { useExtras } from '../extras';
 import {
@@ -178,7 +179,7 @@ export function entryFacts(e: InboxEntry, viewerId: string | null): EntryFacts {
         where: card
           ? [
               ...(card.board ? [card.board.tabName, card.board.title] : []),
-              ...(card.id ? [[cardNumber(card), card.title].filter(Boolean).join(' ')] : []),
+              ...(card.id ? [cardName(card)] : []),
             ].filter(Boolean)
           : [r.tabName].filter(Boolean),
         cardType: card ? { type: card.type, label: card.typeLabel || 'Card' } : null,

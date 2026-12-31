@@ -64,6 +64,7 @@ export function useCollabDeepLink({
   openComments,
   focusCell,
   openItem,
+  canShowTab,
 }: {
   link: MutableRefObject<CollabDeepLink | null>;
   hydrated: boolean;
@@ -78,6 +79,8 @@ export function useCollabDeepLink({
   focusCell: (elementId: string, cell: string) => void;
   // `threadId`: one of the card's comment threads to open on it.
   openItem: (itemId: string, threadId?: string) => void;
+  // Whether the project has this tab and this session may show it.
+  canShowTab: (tabId: string) => boolean;
 }): (target: CollabDeepLink) => void {
   const consumed = useRef(false);
   // An arrival asked for in the editor (the Actions board's links, docs/specs/026-plan/linked-boards.md): the same
@@ -116,21 +119,23 @@ export function useCollabDeepLink({
   const openCard = useEffectEvent((itemId: string, threadId?: string) =>
     openItem(itemId, threadId),
   );
+  const tabShows = useEffectEvent((tabId: string) => canShowTab(tabId));
 
   useEffect(() => {
     const target = askedLink.current ?? link.current;
     if (!target || consumed.current || !hydrated) return;
     // A card with no board lands on whichever tab the project opens on.
-    if (target.at && activeId !== target.at.tabId) return;
+    // Nor does one whose tab is gone or out of the share's scope: the card needs no board to open.
+    const onTab = !target.at || activeId === target.at.tabId;
+    if (!onTab && !(target.itemId && target.at && !tabShows(target.at.tabId))) return;
     if (activeTabLoadState === 'loading') return;
     // Either the tab loaded (find the element) or it errored (nothing to
     // find); both consume the link so it can't fire on a later tab.
     consumed.current = true;
-    if (activeTabLoadState !== 'ready') return;
-    // The item panel draws the card once the item store has it; a card deleted since the Inbox
-    // loaded draws nothing.
+    // The item panel draws the card once the item store has it; one that can't be shown says so
+    // (useArrivedCard).
     if (target.itemId) openCard(target.itemId, target.threadId ?? undefined);
-    if (!target.at) return;
+    if (activeTabLoadState !== 'ready' || !target.at || !onTab) return;
     const { elementId } = target.at;
     let el = elements.find((e) => e.id === elementId);
     // No element by that id: a Sheet cell's thread key, the Sheet then the cell.

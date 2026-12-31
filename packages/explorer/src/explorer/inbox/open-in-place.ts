@@ -22,9 +22,28 @@ export function sameDocument(href: string, here: Location | URL): boolean {
   );
 }
 
+// The address `href` loads on this page, or null when it is another page's. One with no query is this page's whatever
+// query the page has: the page's share code stays (the person may reach the item by it alone), any other is dropped.
+function landingOn(href: string, here: Location): string | null {
+  if (sameDocument(href, here)) return new URL(href, here.href).href;
+  let to: URL;
+  try {
+    to = new URL(href, here.href);
+  } catch {
+    return null;
+  }
+  if (to.search !== '') return null;
+  const code = new URLSearchParams(here.search).get('s');
+  const page = new URL(here.href);
+  page.search = '';
+  if (!sameDocument(to.href, page)) return null;
+  if (code) to.search = `?s=${encodeURIComponent(code)}`;
+  return to.href;
+}
+
 type Win = Pick<Window, 'location' | 'history'>;
 
-/** A plain click on the pane's Open link (not one opening a new tab or window) whose address is this page's: loads it
+/** A plain click on a link to a row's place, the pane's Open or a dashboard's row (not one opening a new tab or window) whose address is this page's: loads it
  *  in full. The address replaces the current history entry, as the editors' own tab switches do, since the editors
  *  never follow a Back that only moves the fragment. Answers whether it did; any other click is left to the link. */
 export function openInPlace(
@@ -37,9 +56,9 @@ export function openInPlace(
 ): boolean {
   if (event.defaultPrevented || event.button !== 0) return false;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
-  if (!sameDocument(href, win.location)) return false;
+  const to = landingOn(href, win.location);
+  if (to === null) return false;
   event.preventDefault();
-  const to = new URL(href, win.location.href).href;
   if (to !== win.location.href) win.history.replaceState(null, '', to);
   win.location.reload();
   return true;
