@@ -111,7 +111,7 @@ batch and nothing is written; the answer names the change (1 first) and why.
   picture's `/api/images/<id>?d=<site>`), and `null` puts back the automatic favicon or no picture; a page's
   `socialImage: null` goes back to the site's. The size is not known here: a picture of another shape is cut from the
   middle as it is published, and one too small is a warning `publish_site` answers
-  ([Publishing](../040-publishing/publishing.md) "SEO and social"). `read_site` names both, and each page with its own.
+  ([Publishing](../040-publishing/publishing.md) "SEO and social"). `read_site` names both once either is set, and each page with its own.
 - **Naming**: a page ref reads an id first, then a route, then a place, then a title; a section ref an id, then
   `header` or `footer`. An unknown one is refused (`page_unknown`, `section_unknown`, `node_unknown`) naming what is
   there. A page or section a change in the same call added is named by the id its line answered, or by the

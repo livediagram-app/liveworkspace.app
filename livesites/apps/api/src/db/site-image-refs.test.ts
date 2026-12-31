@@ -32,6 +32,15 @@ describe("a site's pictures in the reference index", () => {
     ]);
   });
 
+  it('counts a favicon and a page’s social picture nothing on the site draws', () => {
+    const only = {
+      sections: [],
+      pages: [{ id: 'p', seo: { image: '/api/images/img_p?d=site1' } }],
+      settings: { favicon: '/api/images/img_f?d=site1' },
+    };
+    expect(tabImageRefIds({ site: only }).sort()).toEqual(['img_f', 'img_p']);
+  });
+
   it("adds them to the elements' own", () => {
     const elements = [{ type: 'image', imageId: 'img_z' }];
     expect(tabImageRefIds({ elements, site })).toEqual([

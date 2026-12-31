@@ -234,6 +234,32 @@ describe('the host', () => {
     expect(transform).toHaveBeenCalledWith({ width: 1080, fit: 'scale-down' });
   });
 
+  it('cuts a favicon square and a shared picture to its card, whatever the browser accepts', async () => {
+    const transform = vi.fn(() => ({
+      output: async ({ format }: { format: string }) => ({
+        response: () => new Response(format),
+        contentType: () => format,
+      }),
+    }));
+    const env = testEnv(KV, FILES, { IMAGES: { input: () => ({ transform }) } });
+    const ask = { headers: { Accept: 'image/avif,image/webp' } };
+    const icon = await get(`${BAKERY}/_media/${SHA}/icon`, ask, env);
+    expect(icon.headers.get('content-type')).toBe('image/png');
+    expect(icon.headers.get('cache-control')).toBe('public, max-age=31536000, immutable');
+    expect(transform).toHaveBeenLastCalledWith({ width: 180, height: 180, fit: 'cover' });
+    const card = await get(`${BAKERY}/_media/${SHA}/card`, ask, env);
+    expect(card.headers.get('content-type')).toBe('image/jpeg');
+    expect(transform).toHaveBeenLastCalledWith({
+      width: 1200,
+      height: 630,
+      fit: 'cover',
+      background: '#ffffff',
+    });
+    // With no Images binding the original stands in, and no other word is a shape.
+    expect((await get(`${BAKERY}/_media/${SHA}/icon`)).status).toBe(200);
+    expect((await get(`${BAKERY}/_media/${SHA}/poster`)).status).toBe(404);
+  });
+
   it('serves the original, uncached and tagged so, when Images refuses a resize', async () => {
     const put = vi.fn(async () => undefined);
     vi.stubGlobal('caches', { default: { match: async () => undefined, put } });
