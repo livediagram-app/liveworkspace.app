@@ -41,7 +41,7 @@ export function LegalPage({
   highlights: LegalHighlight[];
   sections: LegalSection[];
 }) {
-  const apps = listedApps();
+  const apps = listedApps('elsewhere');
   const shared = sections.filter((section) => !section.app);
   const perApp = apps.flatMap((app) => {
     const own = sections.filter((section) => section.app === app.id);

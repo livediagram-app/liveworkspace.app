@@ -20,7 +20,7 @@ A Cron Trigger runs at minute 7 of every hour (`"7 * * * *"`), in production and
 
 1. **Check.** Every service with a check of its own is checked at once, with a 10 second timeout each. A Worker may
    wait on at most six answers at a time, so the checks go out six at a time and each is timed from when its own
-   request leaves, never from when it was queued. That is 27 requests in all, well under the 50 subrequests a free
+   request leaves, never from when it was queued. That is 31 requests in all, well under the 50 subrequests a free
    Worker may make per run (a test keeps it under 40).
 2. **Judge.** Each answer is **up** (the answer expected, in 1.5 s or less), **slow** (expected, after more than
    1.5 s) or **down** (no answer in 10 s, a network error, or the wrong answer), with its HTTP code, how long it took
@@ -167,9 +167,16 @@ order, so livesites's group is last
 ([livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md)). A held app
 ([Registered before launch](../002-architecture/integrating-an-app.md#registered-before-launch)) is not on the page
 until it launches; none is held today (livesites's row went into `APP_SITES` at its registration, so its group showed,
-down, until its Workers first deployed at its launch). One round probes 30 services in production (29 on
-staging, which has no public MCP host; 27 and 26 before livesites) and stores 44 checks, under a Worker's 50
-subrequests.
+down, until its Workers first deployed at its launch). One round probes 31 services in production (30 on
+staging, which has no public MCP host) and stores 45 checks, under a Worker's 50 subrequests. The page shows the group of
+every app listed `elsewhere` ([Hidden in some places](../002-architecture/integrating-an-app.md#hidden-in-some-places)),
+so livesites's is on it, though the site's header, switcher and footer leave livesites out.
+
+livesites has one row the other apps don't: **Published sites** (`livesites:published-sites`), the Worker that serves
+`www.livesites.app/live/<name>`. It is checked at `HEAD <app>/live/status/_host/host.css`, the stylesheet that Worker
+answers at every address, whether or not a site has that name, so it reads no storage, needs no secret and doesn't depend
+on anyone's site staying published. A day before a service was first checked has no checks, so its bar reads **No data**,
+never down, and it counts for nothing in the group's uptime.
 
 ## The database
 
@@ -178,8 +185,8 @@ subrequests.
 
 | Table       | Rows                                    | Kept                  |
 | ----------- | --------------------------------------- | --------------------- |
-| `checks`    | one per service per hour (44 an hour)   | 90 days, about 95,000 |
-| `daily`     | one per service per UTC day             | 90 days, about 3,960  |
+| `checks`    | one per service per hour (45 an hour)   | 90 days, about 97,000 |
+| `daily`     | one per service per UTC day             | 90 days, about 4,050  |
 | `incidents` | one per outage (a spell of down checks) | 90 days after closing |
 | `snapshots` | two: `latest` and `history`             | replaced every run    |
 
@@ -215,7 +222,7 @@ Measured locally (`wrangler dev`, D1's own `rows_read` and `rows_written`, Octob
   most of the reads are the 3,115 `daily` rows the snapshot is built from. In production each run also prunes the
   hour's 35 checks from 90 days before, and once a day 35 days, so about 110 rows written a run. That is about
   93,000 rows read and 2,600 written a day per environment, well inside D1's free allowance.
-- **Rows**: 44 checks an hour, 1,056 a day, about 95,000 kept; 44 `daily` rows a day, 3,960 kept (35 when measured).
+- **Rows**: 45 checks an hour, 1,080 a day, about 97,000 kept; 45 `daily` rows a day, 4,050 kept (35 when measured).
 - **Speed**: the `daily` read adds its `p50` column, from the same rows: no extra query or row read. About 25
   bytes a service in the stored answer (under 1 KB for every service). The page works out the levels and roll-ups
   from those numbers (fewer than 40 services, no sums over days), with no request of its own.

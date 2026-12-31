@@ -11,6 +11,7 @@ const APPS = new Set([
   'livedesign',
   'livehuddle',
   'liveknowledge',
+  'livesites',
 ]);
 const KINDS = new Set(['element', 'text', 'thread', 'action']);
 const TEXT_MAX = 2000;

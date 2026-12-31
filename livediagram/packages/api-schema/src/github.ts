@@ -112,6 +112,7 @@ export type GithubLateResponse = { kept: 'history' | 'same' | 'open' };
 /** Why a diagram a repository lists did not lock. */
 export const GITHUB_NOT_KEPT_REASONS = [
   'no_access',
+  'needs_pro',
   'no_file',
   'file_problem',
   'other_repository',
@@ -146,6 +147,8 @@ export type GithubRepositoryView = {
     state?: GithubKeepState;
     pull?: number;
     reason?: GithubNotKeptReason;
+    // The space that needs Pro (`p:<id>` or `t:<id>`), which the page's offer is for (`needs_pro`).
+    space?: string;
   }[];
 };
 

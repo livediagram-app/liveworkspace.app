@@ -35,29 +35,29 @@ describe('the blog’s lookups', () => {
     expect(isBlogApp('liveworkspace')).toBe(false);
   });
 
-  it('lists an app held until launch only in a local stack', () => {
-    const six = [
+  it('lists every app in every environment, livesites too', () => {
+    const all = [
       'livediagram',
       'liveplanner',
       'livedocuments',
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesites',
     ];
-    expect(blogAppsIn('production')).toEqual(six);
-    expect(blogAppsIn('staging')).toEqual(six);
-    expect(blogAppsIn('development')).toEqual([...six, 'livesites']);
+    for (const env of ['production', 'staging', 'development'])
+      expect(blogAppsIn(env), env).toEqual(all);
   });
 
-  it('files every guide under a topic, and every topic and launched app has a guide', () => {
-    // An app held until launch (livesites) has no guides yet, and no filter page where it is held.
-    for (const app of blogAppsIn('production'))
+  it('files every guide under a topic, and every topic and every app but livesites has a guide', () => {
+    // livesites has no guides yet, so its filter page says they are on their way (site.md "The Blog").
+    for (const app of blogAppsIn('production').filter((a) => a !== 'livesites'))
       expect(articlesForApp(app).length, app).toBeGreaterThan(0);
     for (const topic of BLOG_TOPICS) expect(articlesForTopic(topic.id).length).toBeGreaterThan(0);
   });
 
   it('dates a list by its newest change, and writes days the same in every locale', () => {
-    expect(lastChanged(BLOG_ARTICLES)).toBe('2026-12-30');
+    expect(lastChanged(BLOG_ARTICLES)).toBe('2026-12-31');
     expect(lastChanged([])).toBe('');
     expect(longDate('2026-12-29')).toBe('29 December 2026');
     expect(longDate('2027-01-06')).toBe('6 January 2027');

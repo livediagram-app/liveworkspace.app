@@ -1,3 +1,4 @@
+import { describeFrontDoor } from '@liveworkspace/api-core/testing/front-door-suite';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Mock the async deps the request path touches before dispatch, so the worker's front-door gates run alone.
@@ -28,7 +29,6 @@ vi.mock('./routes/share', () => ({
 }));
 
 import worker from './index';
-import type { RouteContext } from './routes/context';
 import type { Env } from './types';
 
 function env(): Env {
@@ -37,6 +37,14 @@ function env(): Env {
 function get(path: string, headers: Record<string, string> = {}): Request {
   return new Request(`https://api.test${path}`, { method: 'GET', headers });
 }
+
+describeFrontDoor({
+  item: 'document',
+  worker,
+  resolveApiTokenMock,
+  handleItemsMock: handleDocumentsMock,
+  app: 'livehuddle',
+});
 
 // A guest is who their guest token says (liveworkspace/docs/specs/003-accounts/accounts.md "Guests"); nothing a request names in a
 // header makes anyone a guest.
@@ -96,43 +104,6 @@ describe('read-only API token enforcement (docs/specs/015-api/public-api-and-tok
   });
 
   const RO = { Authorization: `Bearer ${LVD}` };
-  const req = (method: string) =>
-    new Request('https://api.test/api/documents', { method, headers: RO });
-
-  it('403s a POST from a read-only token', async () => {
-    const res = await worker.fetch(req('POST'), env());
-    expect(res.status).toBe(403);
-    expect(await res.json()).toEqual({ error: 'read_only_token' });
-  });
-
-  it('403s a PUT from a read-only token', async () => {
-    const res = await worker.fetch(
-      new Request('https://api.test/api/documents/d1', { method: 'PUT', headers: RO }),
-      env(),
-    );
-    expect(res.status).toBe(403);
-  });
-
-  it('403s a DELETE from a read-only token', async () => {
-    const res = await worker.fetch(
-      new Request('https://api.test/api/documents/d1', { method: 'DELETE', headers: RO }),
-      env(),
-    );
-    expect(res.status).toBe(403);
-  });
-
-  it('403s a PATCH from a read-only token', async () => {
-    const res = await worker.fetch(
-      new Request('https://api.test/api/preferences', {
-        method: 'PATCH',
-        headers: { ...RO, 'Content-Type': 'application/json' },
-        body: '{"title":"x"}',
-      }),
-      env(),
-    );
-    expect(res.status).toBe(403);
-    expect(await res.json()).toEqual({ error: 'read_only_token' });
-  });
 
   it('403s the share-link list, which holds every code and the password', async () => {
     // A read-only token must not be able to lift an edit link.
@@ -142,19 +113,6 @@ describe('read-only API token enforcement (docs/specs/015-api/public-api-and-tok
     );
     expect(res.status).toBe(403);
     expect(await res.json()).toEqual({ error: 'read_only_token' });
-  });
-
-  it('lets a read-only token revoke itself, and only itself', async () => {
-    const self = await worker.fetch(
-      new Request('https://api.test/api/tokens/current', { method: 'DELETE', headers: RO }),
-      env(),
-    );
-    expect(self.status).not.toBe(403);
-    const other = await worker.fetch(
-      new Request('https://api.test/api/tokens/tok-other', { method: 'DELETE', headers: RO }),
-      env(),
-    );
-    expect(other.status).toBe(403);
   });
 
   // livehuddle has no workbenches, MCP server or CLI (docs/specs/002-project-scope/not-in-livehuddle.md): their
@@ -174,97 +132,6 @@ describe('read-only API token enforcement (docs/specs/015-api/public-api-and-tok
     } finally {
       vi.unstubAllGlobals();
     }
-  });
-
-  it('lets a GET through (reads are allowed)', async () => {
-    const res = await worker.fetch(req('GET'), env());
-    expect(res.status).not.toBe(403);
-  });
-
-  it('does NOT block a full (read+write) token', async () => {
-    resolveApiTokenMock.mockResolvedValue({
-      ownerId: 'user_rw',
-      tokenId: 'tok-rw',
-      readOnly: false,
-    });
-    const res = await worker.fetch(req('POST'), env());
-    expect(res.status).not.toBe(403);
-  });
-});
-
-// An `lwt_` bearer is a claim to be a token; one that resolves to no live row (unknown, revoked or expired) is
-// refused at the front door with 401 `invalid_token`, never treated as a guest or as nobody
-// (docs/specs/015-api/public-api-and-tokens.md §3.3).
-describe('worker refusal of an unknown API token', () => {
-  const TOKEN = `lwt_${'x'.repeat(43)}`;
-  beforeEach(() => resolveApiTokenMock.mockResolvedValue(null));
-
-  it('401s an lwt_ bearer that resolves to no live token, on owner-scoped and token routes alike', async () => {
-    for (const path of ['/api/documents', '/api/tokens/current', '/api/teams']) {
-      const res = await worker.fetch(get(path, { Authorization: `Bearer ${TOKEN}` }), env());
-      expect(res.status, path).toBe(401);
-      expect(await res.json(), path).toEqual({ error: 'invalid_token' });
-      expect(res.headers.get('WWW-Authenticate'), path).toBe('Bearer error="invalid_token"');
-    }
-  });
-
-  it('refuses a token cut short or mistyped as a token, not as a request with no credential', async () => {
-    for (const bearer of ['lwt_', 'lwt_notreal', `lwt_${'x'.repeat(12)}`]) {
-      const res = await worker.fetch(
-        get('/api/documents', { Authorization: `Bearer ${bearer}` }),
-        env(),
-      );
-      expect(res.status, bearer).toBe(401);
-      expect(await res.json(), bearer).toEqual({ error: 'invalid_token' });
-    }
-  });
-
-  it('leaves a bearer that is not token-shaped to the account path', async () => {
-    const res = await worker.fetch(
-      get('/api/documents', { Authorization: 'Bearer eyJ.jwt.sig' }),
-      env(),
-    );
-    expect(res.status).not.toBe(401);
-  });
-});
-
-// Room-ticket mints skip the per-owner write budget (autosave shares it), but
-// each is a D1 write, so they have their own bucket keyed on the network.
-describe('worker room-ticket throttle', () => {
-  beforeEach(() => resolveApiTokenMock.mockResolvedValue(null));
-
-  it('429s a mint once the per-network bucket is spent, keyed on the /64', async () => {
-    const limit = vi.fn(async () => ({ success: false }));
-    const res = await worker.fetch(
-      new Request('https://api.test/api/documents/d1/room-ticket', {
-        method: 'POST',
-        headers: { 'CF-Connecting-IP': '2001:db8:0:1::9' },
-      }),
-      { WRITE_RATE_LIMITER: { limit } } as unknown as Env,
-    );
-    expect(res.status).toBe(429);
-    expect(limit).toHaveBeenCalledWith({ key: 'room-ticket:2001:0db8:0000:0001::/64' });
-  });
-
-  // api.md "Rate limiting" (Work Tracker 1103): an MCP server's mint arrives over the service binding with no
-  // CF-Connecting-IP, so it keys on its token, never on the `anonymous` bucket every MCP view would share.
-  it('keys a token’s mint on the token, with no client address', async () => {
-    resolveApiTokenMock.mockResolvedValue({
-      ownerId: 'user_1',
-      tokenId: 'tok-mcp',
-      readOnly: false,
-    });
-    const limit = vi.fn(async () => ({ success: false }));
-    const res = await worker.fetch(
-      new Request('https://api.test/api/documents/d1/room-ticket?cap=view', {
-        method: 'POST',
-        headers: { Authorization: `Bearer lwt_${'x'.repeat(43)}` },
-      }),
-      { WRITE_RATE_LIMITER: { limit } } as unknown as Env,
-    );
-    expect(res.status).toBe(429);
-    expect(limit).toHaveBeenCalledWith({ key: 'room-ticket:token:tok-mcp' });
-    expect(limit).not.toHaveBeenCalledWith({ key: 'room-ticket:anonymous' });
   });
 });
 
@@ -297,98 +164,5 @@ describe('carried-over lvd_ API tokens', () => {
     );
     expect(res.status).toBe(401);
     expect(resolveApiTokenMock).not.toHaveBeenCalled();
-  });
-});
-
-// The body cap (docs/specs/015-api/api.md "Rate limiting") holds whatever the headers say: a chunked body declares
-// no Content-Length (Number(null) is 0, which used to pass), so the gate counts the bytes it reads.
-describe('the write body cap', () => {
-  // A body of `chunks` pieces of `size` bytes that declares no length, as a chunked upload does.
-  const chunkedPut = (chunks: number, size: number, extra: Record<string, string> = {}) => {
-    let sent = 0;
-    const body = new ReadableStream<Uint8Array>({
-      pull(controller) {
-        if (sent === chunks) return controller.close();
-        sent++;
-        controller.enqueue(new TextEncoder().encode('x'.repeat(size)));
-      },
-    });
-    return new Request('https://api.test/api/documents/doc1', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', ...extra },
-      body,
-      duplex: 'half',
-    } as RequestInit);
-  };
-
-  beforeEach(() => {
-    resolveApiTokenMock.mockResolvedValue(null);
-    handleDocumentsMock.mockClear();
-  });
-
-  it('refuses a chunked body past MAX_BODY_BYTES with 413 before any route reads it', async () => {
-    const request = chunkedPut(9, 1024 * 1024);
-    expect(request.headers.get('content-length')).toBeNull();
-    const res = await worker.fetch(request, env());
-    expect(res.status).toBe(413);
-    expect(await res.json()).toEqual({ error: 'payload_too_large' });
-    expect(handleDocumentsMock).not.toHaveBeenCalled();
-  });
-
-  it('still refuses a declared Content-Length past the cap without reading', async () => {
-    const res = await worker.fetch(
-      new Request('https://api.test/api/documents/doc1', {
-        method: 'PUT',
-        headers: { 'Content-Length': String(9 * 1024 * 1024) },
-        body: '{}',
-      }),
-      env(),
-    );
-    expect(res.status).toBe(413);
-    expect(handleDocumentsMock).not.toHaveBeenCalled();
-  });
-
-  it('hands a body under the cap to the route unchanged, chunked or not', async () => {
-    const seen: string[] = [];
-    handleDocumentsMock.mockImplementation((async (ctx: RouteContext) => {
-      seen.push(await ctx.request.text());
-      return new Response(null, { status: 204 });
-    }) as never);
-    const chunked = await worker.fetch(chunkedPut(3, 4), env());
-    const declared = await worker.fetch(
-      new Request('https://api.test/api/documents/doc1', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: 'Roadmap' }),
-      }),
-      env(),
-    );
-    expect([chunked.status, declared.status]).toEqual([204, 204]);
-    expect(seen).toEqual(['x'.repeat(12), JSON.stringify({ name: 'Roadmap' })]);
-    handleDocumentsMock.mockImplementation(async () => new Response(null, { status: 204 }));
-  });
-});
-
-// docs/specs/015-api/api.md "Rate limiting": 10 wrong share codes a minute from one network; one that opens never counts.
-describe('wrong share codes', () => {
-  it('refuses the 11th from one network, any code after it, and never a team opening a good link', async () => {
-    let wrong = 0;
-    const limit = vi.fn(async (_: { key: string }) => ({ success: ++wrong <= 10 }));
-    const open = (code: string, ip: string) =>
-      worker.fetch(
-        new Request(`https://api.test/api/share/${code}`, { headers: { 'CF-Connecting-IP': ip } }),
-        { SHARE_RATE_LIMITER: { limit } } as unknown as Env,
-      );
-    for (let i = 0; i < 20; i++) expect((await open('REAL', '203.0.113.7')).status).toBe(200);
-    expect(limit).not.toHaveBeenCalled();
-    for (let i = 1; i <= 10; i++) expect((await open(`WRONG${i}`, '203.0.113.7')).status).toBe(404);
-    for (const code of ['WRONG11', 'REAL']) {
-      const res = await open(code, '203.0.113.7');
-      expect(res.status).toBe(429);
-      expect(res.headers.get('Retry-After')).toBe('60');
-      expect(await res.json()).toEqual({ error: 'rate_limited' });
-    }
-    expect(limit).toHaveBeenLastCalledWith({ key: 'share-code:203.0.113.7' });
-    expect((await open('REAL', '198.51.100.1')).status).toBe(200);
   });
 });

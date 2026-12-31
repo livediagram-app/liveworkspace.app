@@ -824,9 +824,21 @@ Each step is its own PR, and both products build and pass their tests after ever
      check of a browser's token (`person-identity`), and two whole routes, an agent's presence
      (`routes/agent-presence`) and linking a tab into another item (`routes/tab-link`). The modules that decide access
      are held at full coverage in api-core's `vitest.config.ts`. A product keeps its telemetry call in its binding, so
-     the emitter scan still finds it. Left, largest first: the item room's, index's, manifest's, changesets' and
-     connected tabs' tests; then `index-adapters`, `item-views-route`, the email templates, `comments`, the changeset
-     request, submit and revert modules, `tab-row`, `comment-routes` and `items`.
+     the emitter scan still finds it.
+   - Ninth slice, the largest tests still repeated, one suite each in `api-core/testing`: the manifest and its schemas
+     (`manifest-suite`), the Worker's front door (`front-door-suite`, `workbench-workspace-suite`), signing in
+     (`auth-routes-suite`), closing an account (`account-suite`), the item room's tickets and trust headers
+     (`room-routes-suite`), connected tabs, the comment routes and the index's older doors (`connected-tabs-suite`,
+     `comment-routes-suite`, `index-adapters-suite`), views over REST (`views-route-suite`) and changesets end to end
+     (`changesets-routes-suite`). A product keeps its mocks, the one call and its own cases, and
+     the bindings say where it differs.
+   - Tenth slice, two modules that decide no route's access: a stored tab row's two mappers (`tab-row`) and an element's
+     comments (`comments`: who wrote one, whose words a save may change, whose ids a reader sees, the listing). What
+     differs is bound: whether an empty profile name is kept (livediagram, liveplanner and livehuddle) or reads as none,
+     whether comments carry an agent's marks (not livehuddle's), and where threads sit (a Sheet's cells too in
+     liveplanner). The comments module is held at full coverage in api-core's own test, and each product tests its
+     bindings. Left, largest first: `index-adapters`, the email templates, `item-views-route`, `comment-routes`, the
+     changeset request, submit, revert and after modules, `room-op`, then the item room's and the item routes' tests.
 
 6. **Avatar mode out of livediagram's editor**, so a second product (livehuddle) can walk the same characters.
    `@liveworkspace/avatar` (`packages/avatar` then) held the parts of Avatar mode that read no element union: the sprite

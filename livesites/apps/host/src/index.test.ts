@@ -309,6 +309,14 @@ describe('the host', () => {
     expect(res.headers.get('content-type')).toBe('text/css; charset=utf-8');
   });
 
+  // The address the status page checks (liveworkspace/docs/specs/009-status/status.md "Where the checks go").
+  it('answers its stylesheet with no site of that name and nothing in storage', async () => {
+    const url = 'https://www.livesites.app/live/status/_host/host.css';
+    const res = await get(url, { method: 'HEAD' }, testEnv({}, {}));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cross-origin-resource-policy')).toBeNull();
+  });
+
   it('redirects a bare /live/<name> to its slash, so relative paths resolve', async () => {
     const res = await get(`${BAKERY}?x=1`);
     expect(res.status).toBe(301);

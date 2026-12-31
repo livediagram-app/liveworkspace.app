@@ -761,7 +761,7 @@ key, and the dashboard's app picker and All Apps view, which read `TELEMETRY_APP
 for its launch. No app is held today. liveknowledge was never held: it joined `TELEMETRY_APPS` at its registration,
 with a dashboard started from livedocuments' (its fork emits the same events today), checked against its own
 api-schema's vocabulary (`@liveknowledge/api-schema`); its checks read no help edition, as it has none yet. livesites
-was never held either: it joined `TELEMETRY_APPS` at its registration
+was never held either, so the app picker and All Apps have counted it since: it joined `TELEMETRY_APPS` at its registration
 ([livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md)), with a
 dashboard at `apps/site/app/telemetry/livesites/` started from livedesign's, checked against its own api-schema's
 vocabulary (`@livesites/api-schema`) and its settings catalogue (`@liveworkspace/settings/catalogues/livesites`). Its

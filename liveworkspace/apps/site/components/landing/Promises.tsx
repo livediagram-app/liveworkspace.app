@@ -206,7 +206,7 @@ function ExplorerArt() {
         Launch
       </div>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        {listedApps().flatMap((app) => {
+        {listedApps('elsewhere').flatMap((app) => {
           const item = EXPLORER_ITEMS[app.id];
           return item
             ? [
@@ -277,7 +277,7 @@ function AccountArt() {
         />
       </svg>
       <div className="flex flex-col gap-2.5">
-        {listedApps().map((app) => (
+        {listedApps('elsewhere').map((app) => (
           <div
             key={app.id}
             className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold shadow-sm dark:border-slate-700 dark:bg-slate-900"

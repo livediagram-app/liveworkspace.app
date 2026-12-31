@@ -6,7 +6,7 @@
 
 import {
   APP_SITES,
-  listedAppSitesIn,
+  listedAppSites,
   LOCAL_PORTS,
   PLATFORM_SITE,
   possessive,
@@ -212,8 +212,8 @@ function platformGroup(env: StatusEnvironment): ServiceGroup {
   };
 }
 
-// What each app adds to the page: the services every app has, and livediagram's
-// Community pages. Exported for a held app's group, which `statusGroups` leaves off the page until launch.
+// What each app adds to the page: the services every app has, livediagram's Community pages and livesites's published
+// sites. Exported for a held app's group, which `statusGroups` leaves off the page until launch.
 export function appGroup(site: Site, env: StatusEnvironment): ServiceGroup {
   const g = site.id.replace(/\.app$/, '');
   const origin = appOrigin(site, env);
@@ -269,6 +269,19 @@ export function appGroup(site: Site, env: StatusEnvironment): ServiceGroup {
     });
     throughRouter.push(`${g}:community-pages`);
   }
+  if (site.id === 'livesites.app') {
+    services.push({
+      id: `${g}:published-sites`,
+      name: 'Published sites',
+      description: 'The websites people publish, at their livesites.app addresses.',
+      icon: 'globe',
+      label: 'HEAD /live/…/host.css',
+      // The Worker that serves them answers its own stylesheet under any name, published or not, reading no storage and
+      // no optional setting, so no one's site and no missing secret can make this read as down.
+      check: reach(`${origin}/live/status/_host/host.css`),
+    });
+    throughRouter.push(`${g}:published-sites`);
+  }
   services.push({
     id: `${g}:router`,
     name: 'Router',
@@ -285,16 +298,16 @@ export function appGroup(site: Site, env: StatusEnvironment): ServiceGroup {
   return { id: g, site, title: site.name, blurb: `${site.pitch}.`, services };
 }
 
-/** Every group the service checks: liveworkspace first, then every app in the shared order, held ones included, so
- *  an app unlisted until launch is watched there before it is listed. */
+/** Every group the service checks: liveworkspace first, then every app in the shared order, one the page would hide
+ *  included, so its history is there the day it shows. */
 export function statusGroups(env: StatusEnvironment): ServiceGroup[] {
   return [platformGroup(env), ...APP_SITES.map((site) => appGroup(site, env))];
 }
 
-/** The groups the page shows: statusGroups less an app held in `env` (liveworkspace/docs/specs/002-architecture/
- *  integrating-an-app.md "Unlisted until launch"), which the page never names. */
+/** The groups the page shows: statusGroups less an app hidden `elsewhere` in `env` (none today; liveworkspace/docs/specs/
+ *  002-architecture/integrating-an-app.md "Hidden in some places"). */
 export function shownStatusGroups(env: StatusEnvironment): ServiceGroup[] {
-  const listed = new Set(listedAppSitesIn(env).map((site) => site.id));
+  const listed = new Set(listedAppSites('elsewhere', env).map((site) => site.id));
   return statusGroups(env).filter((g) => g.site.id === PLATFORM_SITE.id || listed.has(g.site.id));
 }
 

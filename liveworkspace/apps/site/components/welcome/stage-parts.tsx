@@ -23,9 +23,9 @@ export const ALL_WELCOME_APPS: readonly BrandApp[] = [
 ];
 
 /** The apps the welcome shows (the step bar's colours and the Start step's row): every listed one, so an app held in
- *  this build's environment (UNLISTED_APPS) is left out. */
+ *  this build's environment is left out. */
 export const WELCOME_APPS: readonly BrandApp[] = ALL_WELCOME_APPS.filter((app) =>
-  isListedApp(`${app}.app` as SiteId),
+  isListedApp(`${app}.app` as SiteId, 'elsewhere'),
 );
 
 /** An app's lit colour, light and dark: its prism's `vivid` stop. */

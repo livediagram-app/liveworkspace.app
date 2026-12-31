@@ -104,7 +104,9 @@ app's; the search is the gallery's). The app whose address the page is on is the
 
 `@liveworkspace/sites` (`packages/sites`) holds the list: each site's name, URL, one-line pitch and
 accent colour. Every app's switcher reads it, so adding an app is one row there, not an edit in each
-app. It lists livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites (`APP_SITES`; livehuddle's
+app. **livesites is hidden here for now**, on staging and in production: the switcher asks for the `switcher` place
+([Hidden in some places](../002-architecture/integrating-an-app.md#hidden-in-some-places)), so on livesites's own pages
+the preview pane still names it and the list does not. A local stack lists it. It lists livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites (`APP_SITES`; livehuddle's
 row, pitch "Meet up in shared Spaces", emerald `#10b981`, deep `#047857`, light `#34d399`, since its launch;
 liveknowledge's, pitch "A team knowledgebase, for people and for AI", lime `#84cc16`, deep `#3f6212`, light `#a3e635`,
 since its registration; livesites's, pitch "Build and publish websites from your work", cyan `#06b6d4`, deep `#155e75`,

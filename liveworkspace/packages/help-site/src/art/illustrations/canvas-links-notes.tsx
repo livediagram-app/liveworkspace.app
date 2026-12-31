@@ -188,6 +188,7 @@ const LINK_APPS: readonly (readonly [ArtApp, string])[] = [
   ['livedesign', 'Design'],
   ['livehuddle', 'Space'],
   ['liveknowledge', 'Knowledgebase'],
+  ['livesites', 'Site'],
 ];
 
 /** One place on the Link screen: its icon plate, its name over its line, and Current on the one it goes to now. */
@@ -279,9 +280,9 @@ export function LinkElementDialogScene({ product }: { product: ArtApp }) {
   const ix = dx + 12;
   const colW = (dw - 24 - 8) / 2;
   return (
-    <Scene w={440} h={324}>
+    <Scene w={440} h={362}>
       <Shape x={16} y={30} w={76} h={44} kind="rect" label="Spec" />
-      <Dialog x={dx} y={12} w={dw} h={300} title="Resources" sceneW={440} sceneH={324}>
+      <Dialog x={dx} y={12} w={dw} h={338} title="Resources" sceneW={440} sceneH={362}>
         {/* The back bar: back to Resources, on Link */}
         <rect
           x={ix}
@@ -338,13 +339,13 @@ export function LinkElementDialogScene({ product }: { product: ArtApp }) {
         ))}
         {/* Remove Link, last */}
         <path
-          d={`M${ix + 6} 290 l8 -8 M${ix + 4} 284 l2 2 M${ix + 14} 294 l-2 -2`}
+          d={`M${ix + 6} 328 l8 -8 M${ix + 4} 322 l2 2 M${ix + 14} 332 l-2 -2`}
           fill="none"
           className="stroke-slate-400"
           strokeWidth={1.4}
           strokeLinecap="round"
         />
-        <Label x={ix + 22} y={289} size={10} weight={600} tone="body">
+        <Label x={ix + 22} y={327} size={10} weight={600} tone="body">
           Remove Link
         </Label>
       </Dialog>

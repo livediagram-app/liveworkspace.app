@@ -121,8 +121,8 @@ export function workerSteps(
   }
   if (worker.build) {
     const hosted = `${worker.product}/apps/api/scripts/hosted-vars.mjs`;
-    // The environment it is built for: production's builds leave out the apps held there (UNLISTED_APPS in
-    // @liveworkspace/sites; liveworkspace/docs/specs/002-architecture/integrating-an-app.md "Unlisted until launch").
+    // The environment it is built for: its headers, switchers and footers leave out the apps hidden there (HIDDEN_PLACES in
+    // @liveworkspace/sites; liveworkspace/docs/specs/002-architecture/integrating-an-app.md "Hidden in some places").
     const extraEnv = {
       NEXT_PUBLIC_BUILD_ID: ref,
       NEXT_PUBLIC_DEPLOY_ENV: environment,

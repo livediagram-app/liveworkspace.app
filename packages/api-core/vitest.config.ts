@@ -9,6 +9,8 @@ export default defineProject({
       thresholds: {
         // A gap here hands a request somebody else's identity.
         'src/person-identity.ts': WHOLE,
+        // A gap here lets a save relabel or reword somebody else's comment, or shows a reader other people's ids.
+        'src/comments.ts': WHOLE,
         // A gap here lets a caller graft in a tab they cannot edit, or put one into an item they cannot.
         'src/routes/tab-link.ts': WHOLE,
         // A gap here shows a stranger's agent to the room, or shows one at a level it does not hold.

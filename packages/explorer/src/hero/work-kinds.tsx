@@ -4,7 +4,7 @@
 // help centre draws a product's work with. One table for every app, so every app's set is laid out alike.
 
 import { type App } from '@liveworkspace/index-client';
-import { LISTED_APP_NAMES } from '@liveworkspace/sites';
+import { listedAppNames } from '@liveworkspace/sites';
 import {
   MiniAllHands,
   MiniArticle,
@@ -307,8 +307,9 @@ function allTileOf(app: App): WorkTile {
  *  apps together have too few, the other apps' best fill the gap, last and marked `extra`. Grouped by app in the
  *  apps' order, best first. */
 export function workTiles(apps: readonly App[] | null): WorkTile[] {
-  if (apps === null) return LISTED_APP_NAMES.map(allTileOf);
-  const picked = LISTED_APP_NAMES.filter((a) => apps.includes(a));
+  const listed = listedAppNames('elsewhere');
+  if (apps === null) return listed.map(allTileOf);
+  const picked = listed.filter((a) => apps.includes(a));
   const want = picked.length > LEAST_TILES ? MOST_TILES : LEAST_TILES;
   const lists = picked.map(bestOf);
   const taken = picked.map(() => 0);
@@ -320,7 +321,8 @@ export function workTiles(apps: readonly App[] | null): WorkTile[] {
         count++;
       }
   const tiles = lists.flatMap((list, i) => list.slice(0, taken[i]));
-  const extras = LISTED_APP_NAMES.filter((a) => !picked.includes(a))
+  const extras = listed
+    .filter((a) => !picked.includes(a))
     .map(allTileOf)
     .slice(0, Math.max(0, want - tiles.length))
     .map((tile) => ({ ...tile, extra: true }));

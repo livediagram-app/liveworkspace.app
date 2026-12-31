@@ -289,27 +289,41 @@ person sees lists it.
   A list that draws something per app (the front door's window onto its work, the Explorer hero's pictures) carries
   the app's own drawing; until it has one, the Explorer hero leaves it out.
 
-### Unlisted until launch
+### Hidden in some places
 
-An app can also be **unlisted until launch** (owner, 2026-12-28: "in production where I also need to be able to
-deploy, I just don't want any links to it from liveworkspace or the app switcher"; and 2026-12-29, on staging too:
-"don't link to it from the app switcher or liveworkspace homepage or footer, this way we can test it thoroughly
-without lots of traffic reaching it before us"): it deploys to staging and production and runs in full on its own
-address in each, reached by typing that address, but neither lists it. Only a local stack does. Staging's and
-production's builds hold it out of every list above, exactly as a held app is held.
+An app that is live can still be **kept out of some places that list the apps** while it is not promoted. The rule asks
+where the list is, one of four **places**:
 
-- **In code:** its site id is in `UNLISTED_APPS` (`@liveworkspace/sites`). Every build reads the environment it
-  is for from `NEXT_PUBLIC_DEPLOY_ENV`, set by `deploy-group.mjs` (`staging` or `production`; unset in a local stack
-  and a fork's deploy, which list it). Its row stays in `APP_SITES`, so everything that makes it work (token
-  audiences, routing, the Drive's Open, its own brand on its own pages) is unchanged; every list a person sees reads
-  `LISTED_APP_SITES` (and `LISTED_APP_NAMES`) instead, which leave it out on staging and in production. The lists that keep their
-  own rows (the welcome's apps, the Start a Project kits, the Community's menus, the help centre's
-  Pick an App, other products' Together cards and the create-beside menu) filter through `isListedApp`. The one MCP's approval
-  page is not such a list: it offers every app the MCP serves, an unlisted one too
-  ([mcp.md](../021-mcp/mcp.md#sign-in-and-per-app-consent)).
-- **Launch** is one line: its id leaves `UNLISTED_APPS`, and staging and production list it. As every site and Worker that lists apps
+| Place       | What it is                                                                                                             |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `header`    | A site's header, its phone menu included, and the logo of the app a visitor came from beside liveworkspace's           |
+| `switcher`  | The [site switcher](../010-site/site-switcher.md) on the logo, its phone card included                                 |
+| `footer`    | A site's footer, liveworkspace.app's and the help centre's                                                             |
+| `elsewhere` | Every other list: the front door, status, telemetry, the help centre's menus, the Explorer, the Community, emails, ... |
+
+A filter or a picker inside a header (the Explorer's Which apps, the help search's app switch) chooses what a page shows
+rather than which site to go to, so it is `elsewhere`.
+
+- **Today:** livesites is hidden in `header`, `switcher` and `footer`, and shown everywhere else (Thomas, 2026-12-30:
+  "The only places that we should be hiding it right now is in the headers, app switches, and also the footer. So it
+  should everywhere else should be comparable with other apps"). Until then it was held out of every list. Every list and
+  what it shows is in
+  [livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md#where-livesites-is-listed).
+- **In code:** `HIDDEN_PLACES` (`@liveworkspace/sites`) names each such app's places, and it is the only switch. A list
+  asks `listedAppSites(place)`, `listedAppNames(place)` or, when it keeps rows of its own, `isListedApp(app, place)`.
+  The place has no default, so a new list has to say what it is. The app's row stays in `APP_SITES`, so everything that
+  makes it work (token audiences, routing, the Drive's Open, its own brand on its own pages) is unchanged.
+- **Where it applies:** staging and production. Every build reads the environment it is for from
+  `NEXT_PUBLIC_DEPLOY_ENV`, set by `deploy-group.mjs` (`staging` or `production`), and a Worker hands in its own
+  `ENVIRONMENT`. It is unset in a local stack and a fork's deploy, which hide nothing; start a local stack with
+  `NEXT_PUBLIC_DEPLOY_ENV=production` to see what production shows.
+- **Showing it in those places** is one line: its row leaves `HIDDEN_PLACES`. As every site and Worker that lists apps
   depends on `@liveworkspace/sites`, that change rebuilds and redeploys each of them.
-- **Today:** livesites, until its production launch.
+- **A list can't forget an app.** `packages/sites/src/app-lists-guard.test.ts` reads the repository for lists that name
+  four or more of the apps, and fails on one that leaves an app out unless the test's own table marks that app hidden
+  there, with the reason (the app has no such feature, say). A mark that is no longer needed fails too.
+- The one MCP's approval page offers every app the MCP serves, whatever this rule says
+  ([mcp.md](../021-mcp/mcp.md#sign-in-and-per-app-consent)).
 
 **liveknowledge** (`liveknowledge.app`, port block 3600, its item a **Knowledgebase**, its index kind
 `knowledgebase`) was registered listed, never held, by
@@ -330,7 +344,7 @@ apiNoun is `site` and its editor route `/site/<id>`. Its API resource (`https://
 until its launch change lifted the hold and folded it into the one MCP and the one CLI. It is a help scope of its own
 ([help-centre.md](../017-help/help-centre.md#livesites)).
 
-No app is held in both environments today; livesites is unlisted until launch ([above](#unlisted-until-launch)). **livehuddle** (`livehuddle.app`, port block 3500, its item a **Space**, its index kind
+No app is held today; livesites is hidden in three places ([above](#hidden-in-some-places)). **livehuddle** (`livehuddle.app`, port block 3500, its item a **Space**, its index kind
 `space`) was registered this way, by
 [livehuddle's platform registration](../../../../livehuddle/docs/specs/016-platform/platform-registration.md), and
 launched with Work Tracker #189: its row is in `APP_SITES`. Its telemetry was held until its dashboard was built

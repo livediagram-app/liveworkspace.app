@@ -55,7 +55,7 @@ import { createIndexClient } from '@liveworkspace/index-client';
 import { useSearchShortcut } from '@liveworkspace/explorer/search-shortcut';
 import { BrandMark } from '@livediagram/ui';
 import {
-  LISTED_APP_NAMES,
+  listedAppNames,
   isAppName,
   PLATFORM_SITE,
   siteOfApp,
@@ -130,6 +130,9 @@ import { ExplorerUnreachable } from './ExplorerUnreachable';
 import { explorerPath, linkKeeping } from './explorer-link';
 import { useExplorerIdentity } from './useExplorerIdentity';
 import { takeInviteFromAddress } from '@/lib/invited-address';
+
+// The apps New offers. One array, so a render never hands the Explorer a new one.
+const NEW_APPS = listedAppNames('elsewhere');
 
 /** The account the Explorer last sent this tab to a due welcome for. */
 const WELCOME_DETOUR_KEY = 'lw.welcome-detour';
@@ -465,7 +468,7 @@ export function ExplorerShell() {
             // In no app the hero offers every app's kinds over the dots, and New every app's (newApps); in an app
             // that app's, though the lists hold every app's items either way.
             inApp={arrived.app !== null}
-            newApps={LISTED_APP_NAMES}
+            newApps={NEW_APPS}
             renderThumbnail={renderPreview}
             drive={drive}
             prefetchThumbnail={prefetchPreview}

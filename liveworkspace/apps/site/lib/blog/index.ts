@@ -9,6 +9,7 @@ import { clientOnboarding } from './articles/client-onboarding';
 import { connectClaude } from './articles/connect-claude-to-project-board';
 import { contentCalendar } from './articles/content-calendar';
 import { customerJourneyMap } from './articles/customer-journey-map';
+import { diagramVersionControl } from './articles/diagram-version-control';
 import { erDiagram } from './articles/er-diagram';
 import { fishboneDiagram } from './articles/fishbone-diagram';
 import { ganttChart } from './articles/gantt-chart';
@@ -83,6 +84,7 @@ export const BLOG_TOPICS: readonly BlogTopic[] = [
 
 /** Every guide, newest first: the first is the blog's lead guide. */
 export const BLOG_ARTICLES: readonly BlogArticle[] = [
+  diagramVersionControl,
   moveFromLucidchart,
   terraformDiagram,
   openVisioFile,
@@ -125,12 +127,12 @@ export const BLOG_ARTICLES: readonly BlogArticle[] = [
   moveWiki,
 ];
 
-/** The apps the blog lists in `environment` (this build's when left out), in the order every app list is drawn (the brand's): an app held until
- *  launch (`@liveworkspace/sites` UNLISTED_APPS) has no chip, filter page, share card or sitemap row in staging and
- *  production, like every other list a person sees. */
+/** The apps the blog lists in `environment` (this build's when left out), in the order every app list is drawn (the brand's): an app
+ *  hidden `elsewhere` (`@liveworkspace/sites` HIDDEN_PLACES; none today) has no chip, filter page, share card or
+ *  sitemap row. */
 export const blogAppsIn = (environment?: string): BrandApp[] =>
   (Object.keys(BRAND_APPS) as BrandApp[]).filter((app) =>
-    isListedApp(`${app}.app` as SiteId, environment),
+    isListedApp(`${app}.app` as SiteId, 'elsewhere', environment),
   );
 
 /** The apps this build's blog lists (its NEXT_PUBLIC_DEPLOY_ENV). */

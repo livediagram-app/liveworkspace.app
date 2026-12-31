@@ -58,7 +58,8 @@ Scope, by file:
 | each app      | `editor`          | reach `HEAD <app>/icon.svg`                                                   |
 | each app      | `marketing`       | reach `HEAD <app>/robots.txt`                                                 |
 | livediagram   | `community-pages` | reach `HEAD <app>/community/`                                                 |
-| each app      | `router`          | derived `any` from `api`, `editor`, `marketing` (and `community-pages`)       |
+| livesites     | `published-sites` | reach `HEAD <app>/live/status/_host/host.css` (its own Worker, no storage)    |
+| each app      | `router`          | derived `any` from `api`, `editor`, `marketing` (and an app's own row)        |
 
 `appOrigin(site, env)`: development `http://localhost:<LOCAL_PORTS[site]>`; staging `https://staging.<site>`;
 production `https://www.<site>`. `mcpOrigin(env)`: development `http://localhost:3013` (the one MCP), staging none, production `https://mcp.liveworkspace.app`.

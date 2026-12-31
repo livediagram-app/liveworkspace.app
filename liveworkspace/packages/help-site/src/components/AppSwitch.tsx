@@ -2,12 +2,7 @@
 
 import { useMemo, useRef, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
-import {
-  LISTED_APP_ORDER,
-  isAppId,
-  type AppId,
-  type HelpScope,
-} from '@liveworkspace/help-registry';
+import { listedAppOrder, isAppId, type AppId, type HelpScope } from '@liveworkspace/help-registry';
 import { switchHref, withQuery } from '@liveworkspace/help-registry/hrefs';
 import { useClickOutside, useMenu, useMenuButton } from '@liveworkspace/ui';
 import { useHelpClient } from '../client';
@@ -31,6 +26,9 @@ import { CheckIcon, ChevronDownIcon } from './chrome-icons';
 /** The element whose `data-help-applies` lists the apps the page applies to, comma separated. */
 export const HELP_APPLIES_ATTR = 'data-help-applies';
 
+// It chooses whose guides are shown, so it is no app switcher: it lists every app the help centre serves.
+const SWITCHED = listedAppOrder('elsewhere');
+
 const noQuery = () => '';
 
 /** The page's apps as its layout wrote them (`[data-help-applies]`), or null on a page that names none. A string, so
@@ -48,7 +46,7 @@ const guides = (n: number | undefined) =>
 function AllAppsMark({ cell }: { cell: number }) {
   return (
     <span aria-hidden className="grid shrink-0 grid-cols-2 gap-0.5">
-      {LISTED_APP_ORDER.slice(0, 4).map((a) => (
+      {SWITCHED.slice(0, 4).map((a) => (
         <AppMark key={a} app={a} size={cell} />
       ))}
     </span>
@@ -180,7 +178,7 @@ export function AppSwitch({
             />
             {row('all')}
             {heading('Apps')}
-            {LISTED_APP_ORDER.map((a) => row(a))}
+            {SWITCHED.map((a) => row(a))}
           </div>
         </>
       )}

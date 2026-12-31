@@ -78,7 +78,7 @@ const TIP =
 const GLOW = 'pointer-events-none absolute size-[46%] bg-radial-[closest-side] to-transparent';
 
 export function HubArt() {
-  const placed = listedApps().flatMap((app) => {
+  const placed = listedApps('elsewhere').flatMap((app) => {
     const place = PLACES[app.id];
     return place ? [{ app, place }] : [];
   });

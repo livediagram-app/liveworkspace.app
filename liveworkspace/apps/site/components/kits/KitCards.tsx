@@ -16,7 +16,7 @@ import { appName, filesLine } from './kit-words';
 // The kits the page offers: each as this build's environment offers it, its parts in an app held here left out
 // (kits.md "Held apps"), so the page never shows or names livesites where it is held.
 export const KITS: readonly Kit[] = ALL_KITS.map((kit) =>
-  kitOffered(kit, (app) => isListedApp(app)),
+  kitOffered(kit, (app) => isListedApp(app, 'elsewhere')),
 );
 
 /** An offered kit by id, or null for one this page does not offer. */

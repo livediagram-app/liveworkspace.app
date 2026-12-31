@@ -96,7 +96,7 @@ const MADE: Made[] = [
 ];
 
 export function AiChatArt() {
-  const apps = new Map<SiteId, ListedApp>(listedApps().map((app) => [app.id, app]));
+  const apps = new Map<SiteId, ListedApp>(listedApps('elsewhere').map((app) => [app.id, app]));
   const made = MADE.flatMap((m) => {
     const app = apps.get(m.id);
     return app ? [{ ...m, app }] : [];

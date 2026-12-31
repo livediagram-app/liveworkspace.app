@@ -12,7 +12,7 @@ import type { AppTourSite } from './AppTour';
 // liveworkspace/docs/specs/010-site/site.md "The front door" item 2 and docs/specs/006-media/tours.md "On
 // liveworkspace.app's apps": each app's section shows its tour, playable with sound, and says in the page what it shows.
 const html = renderToStaticMarkup(<Apps />);
-const LISTED = listedApps().map((a) => a.name);
+const LISTED = listedApps('elsewhere').map((a) => a.name);
 // The apps with a tour; one whose tour is not cut yet shows a scene in its place (SCENES).
 const SITES = LISTED.filter((name): name is AppTourSite => name in TOURS);
 const WAITING = LISTED.filter((name) => !(name in TOURS));
