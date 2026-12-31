@@ -179,7 +179,8 @@ function AnchoredPanel({
     };
   }, [anchor, width, align, placement]);
 
-  useFocusTrap(ref, true);
+  // Its anchor may land a render after it: until then it is hidden, and nothing in it could take the focus.
+  useFocusTrap(ref, anchor !== null);
   const { withinAbove } = usePopoverLayer(ref, (e) => {
     if (e.key !== 'Escape') return;
     e.preventDefault();
@@ -197,15 +198,19 @@ function AnchoredPanel({
         ref={ref}
         role="dialog"
         aria-labelledby={titleId}
+        // Holds the focus itself with nothing in it to press, and on a touch screen (useFocusTrap).
+        tabIndex={-1}
         data-responsive-popover=""
-        className={`fixed z-[var(--z-modal)] animate-fade-in overflow-y-auto rounded-2xl border border-slate-200 bg-white ${bare ? '' : 'p-5'} shadow-xl shadow-slate-900/15 dark:border-slate-700 dark:bg-slate-900`}
+        className={`fixed z-[var(--z-modal)] animate-fade-in overflow-y-auto rounded-2xl border border-slate-200 bg-white outline-none ${bare ? '' : 'p-5'} shadow-xl shadow-slate-900/15 dark:border-slate-700 dark:bg-slate-900`}
         style={{
           left: place?.left ?? -9999,
           top: place?.top,
           bottom: place?.bottom,
           width: place?.width ?? width,
           maxHeight: place?.maxHeight,
-          visibility: place ? 'visible' : 'hidden',
+          // Not measured yet, it stands off the window's edge rather than hidden: the browser gives a hidden control no
+          // focus, so the first one, or a field that asks for it, would lose it to the page.
+          visibility: anchor ? 'visible' : 'hidden',
         }}
       >
         {/* Its own surface even when opened from a dialog drawn inside Tools: its headers draw in full. */}
