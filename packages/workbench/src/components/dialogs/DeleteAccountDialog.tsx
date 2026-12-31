@@ -12,7 +12,7 @@
 // Then `deleteAccount()` ends this app's session, and `onDeleted` goes to liveworkspace.app's Sorry to See You Go page
 // (`goodbyeUrlFor` in @liveworkspace/sites; Work Tracker 1759).
 
-import { ownSpaceName } from '@liveworkspace/ui/own-space';
+import { isSharedSpace, MY_WORK_NAME, useSpacesHere } from '@liveworkspace/ui/own-space';
 import { intoView } from '../../lib/into-view';
 import {
   Button,
@@ -115,6 +115,11 @@ export function DeleteAccountDialog({
   useModalGuard(open);
   const { user, deleteAccount: endSession } = useDeferredAuth();
   const expectedEmail = user?.email ?? '';
+  // With other people in it their own space stays theirs, plan and all, but for one still called My Work, which closes
+  // for everyone (liveworkspace/docs/specs/003-accounts/own-space.md "Closing an account").
+  const spaces = useSpacesHere();
+  const ownName = spaces.own?.name ?? MY_WORK_NAME;
+  const ownStays = spaces.own?.converted === true && isSharedSpace(spaces, null);
 
   const [step, setStep] = useState<Step>('confirm');
   const [typed, setTyped] = useState('');
@@ -259,11 +264,18 @@ export function DeleteAccountDialog({
                 </li>
                 <li>your folders, settings and API tokens</li>
                 <li>any team you run on your own</li>
-                <li>any paid plan for {ownSpaceName()} or those teams, which ends straight away</li>
+                <li>
+                  any paid plan for {ownStays ? 'those teams' : `${ownName} or those teams`}, which
+                  ends straight away
+                </li>
               </ul>
+              {ownStays ? (
+                <p>What is in {ownName} stays with the other people in it, your work included.</p>
+              ) : null}
               <p>
-                If your card pays for a team or an organisation other people are in, it isn’t
-                charged again. They keep what you paid for until it runs out.
+                If your card pays for {ownStays ? `${ownName}, ` : ''}a team or an organisation
+                other people are in, it isn’t charged again. They keep what you paid for until it
+                runs out.
               </p>
               <p>
                 You will be signed out of every app.{' '}

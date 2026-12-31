@@ -1109,6 +1109,26 @@ describe("a site's link", () => {
     expect(claims).toMatchObject({ level: 'view', site: true, link: code });
   });
 
+  // own-space.md: the id of a space made for a person names them, and a site's visitor may be anyone.
+  it('shows a file in a converted own space, and never says whose space it is', async () => {
+    const ada = await person('user_a', { teams: [{ id: 'my_user_a', own: true }] });
+    h.db.sql.exec(
+      `INSERT INTO own_spaces (person_id, space_id, converted_at) VALUES ('user_a', 'my_user_a', 1)`,
+    );
+    const item = await makeItem(ada.auth);
+    expect(h.db.sql.prepare('SELECT team_id FROM items WHERE id = ?').get(item.id)).toEqual({
+      team_id: 'my_user_a',
+    });
+    const { code } = await share(ada.auth, item.id, { siteId: 'site-1' } as never);
+    for (const res of [
+      await call(`/share/${code}`),
+      await call(`/items/${item.id}`, { headers: { 'X-Share-Code': code } }),
+    ]) {
+      expect(res.status).toBe(200);
+      expect(await res.text()).not.toContain('my_user_a');
+    }
+  });
+
   it('takes no copy, and closes behind a password, a revoke and an archive', async () => {
     const ada = await person('user_a');
     const bob = await person('user_b');

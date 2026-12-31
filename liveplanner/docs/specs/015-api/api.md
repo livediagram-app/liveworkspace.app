@@ -435,7 +435,7 @@ description, replyTo?, siteId, siteName }`. `owner` is the person who chose the 
 `sendTo.chosenBy`, else the site's owner; livesites's section library, "Who chose the plan"), who must still edit the
 whole plan (the index's delegate grant for them: edit, no tab, not in the Trash), else 403 `not_editor`, and livesites
 emails the message to the site's owner instead. The grant is asked with the teams accounts has them in at that moment
-(someone else's My Work they were added to among them), on every message and with nothing remembered: a plan in a
+(somebody's own space they were added to among them), on every message and with nothing remembered: a plan in a
 team's space takes cards while its chooser is in that space, and none from the next message after they leave or are
 removed. When accounts or the index can't say, no card is made and the answer is 503 `not_checked`, never 403: livesites
 emails the message instead, so `not_checked` is only ever answered before the plan's object is asked, and no other

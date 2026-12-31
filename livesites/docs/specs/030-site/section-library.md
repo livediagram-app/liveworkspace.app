@@ -206,7 +206,7 @@ owner is asked for. A form saved before the stamp existed has none, and is read 
 
 - When a message arrives, its card is written for the chooser only while they can still edit that plan whole (the
   plan's grant for them, which liveplanner checks on every card): a plan of their own, one in a team's space while they
-  are in that team, or one in a My Work shared with them. An Editor who made a plan for the answers (below)
+  are in that team, or one in somebody's own space they were added to. An Editor who made a plan for the answers (below)
   is that plan's chooser, so their own plan is never refused for not being the site owner's.
 - When the chooser can't (they left the plan, it was trashed, they left the team), no card is made: the message is
   emailed to the site owner's verified account email instead, as an Email form's is, saying the plan couldn't be

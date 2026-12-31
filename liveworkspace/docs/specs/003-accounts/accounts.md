@@ -2009,6 +2009,11 @@ app's token, and Sign Out signs out of the app (Work Tracker 1228). Whichever do
 liveworkspace.app's Sorry to See You Go page (`/goodbye`, [site.md](../010-site/site.md#sorry-to-see-you-go-goodbye);
 Work Tracker 1759).
 
+The dialog says first what goes, and what a paid plan does. With other people in the person's own space it says that
+space stays with them, and that their card isn't charged for it again
+([Whose card pays](../019-subscription/subscription.md#whose-card-pays)); alone in it, or while it is a My Work not
+converted yet, that its plan ends straight away with it.
+
 An app's server asks (`POST /api/auth/delete-account`, with its client credentials, the person's access token and the
 code emailed to them, `src/delete-account.ts`), and the account closes for every app at once. Without the right code
 nothing happens: the code is sent and checked first, by the same app's server
