@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { APP_SITES, PLATFORM_SITE } from '@liveworkspace/sites';
 
 // The Explorer's header (liveworkspace/docs/specs/010-site/site.md "The Explorer", The header): in no app it carries
@@ -22,6 +22,13 @@ vi.mock('@/components/HeaderMenus', async (original) => {
   return original();
 });
 
+// The header's code is in before the tests: its first import takes seconds, which on a busy machine outlasts a test's
+// own limit, and the import again after `resetModules` takes a fraction of one. As on an app's address, so the header
+// asks for no menus here; the first test is still the first to see them fetched.
+beforeAll(async () => {
+  page.app = 'livediagram';
+  await Promise.all([import('./ExplorerHeader'), vi.importActual('@/components/HeaderMenus')]);
+}, 60_000);
 beforeEach(() => {
   page.app = null;
 });
