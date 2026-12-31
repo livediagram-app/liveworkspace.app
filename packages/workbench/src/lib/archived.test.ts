@@ -9,6 +9,7 @@ import {
   isArchivedLoadError,
   leaveArchivedElsewhere,
   leaveArchivedItem,
+  putAwayAnswer,
   takeArchivedHandoff,
 } from './archived';
 
@@ -139,5 +140,18 @@ describe('leaving an archived open file for the Explorer', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+// one-explorer.md "Put away while open in an embed" (Work Tracker 2121).
+describe('what an open file does once it is put away elsewhere', () => {
+  it('keeps an embed where it is, archived or deleted', () => {
+    expect(putAwayAnswer('archived', true)).toBe('unavailable');
+    expect(putAwayAnswer('trashed', true)).toBe('unavailable');
+  });
+
+  it('leaves the full editor as it was: the Explorer when archived, the deleted card when deleted', () => {
+    expect(putAwayAnswer('archived', false)).toBe('explorer');
+    expect(putAwayAnswer('trashed', false)).toBe('deleted-card');
   });
 });
