@@ -122,7 +122,7 @@ Views (`ExplorerView`) and their addresses under `basePath`. A list view's `q` i
 | `{ kind: 'recent', q? }`              | `/explorer/recent`              | By last opened                                                                                    |
 | `{ kind: 'shared', q? }`              | `/explorer/shared`              | Shared With Me: items reached through a link                                                      |
 | `{ kind: 'trash' }`                   | `/explorer/trash`               | The Trash, grouped by owner: Restore, Delete permanently, Empty Trash                             |
-| `{ kind: 'archived' }`                | `/explorer/archived`            | Archived: closed documents, out of every other list; Change Folder moves one out                  |
+| `{ kind: 'archived' }`                | `/explorer/archived`            | Archived: closed documents, out of every other list; Bring Back puts one back                     |
 | `{ kind: 'inbox' }`                   | `/explorer/inbox`               | `GET /inbox`: actions, cards, forms and threads, each linking to its app                          |
 | `{ kind: 'invites' }`                 | `/explorer/invites`             | The team invitations waiting for you, each with Accept and Decline                                |
 | `{ kind: 'gallery' }`                 | `/explorer/images`              | The Image Gallery, from the host's `gallery`                                                      |

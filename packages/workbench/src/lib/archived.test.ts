@@ -3,7 +3,6 @@ import { writeThisBrowser } from '@liveworkspace/explorer/this-browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   archivedByIndex,
-  archivedChangeFolderHref,
   archivedInThisBrowser,
   arrivedArchived,
   forgetArchivedArrival,
@@ -31,22 +30,6 @@ const item = (id: string, archivedAt: number | null) => ({
 });
 
 describe('archived files in an editor', () => {
-  it('sends Change Folder to the Explorer’s Archived, naming the file', () => {
-    expect(archivedChangeFolderHref('a b')).toBe('/explorer/archived?move=a%20b');
-    expect(archivedChangeFolderHref('d1', 'https://x.app')).toBe(
-      'https://x.app/explorer/archived?move=d1',
-    );
-  });
-
-  it('sends one archived in this browser alone to the app’s action page, back to liveworkspace.app’s Offline', () => {
-    vi.stubGlobal('location', { host: 'staging.livediagram.app' });
-    expect(archivedChangeFolderHref('d1', 'https://staging.livediagram.app', true)).toBe(
-      'https://staging.livediagram.app/offline-action?do=move&id=d1&return=' +
-        encodeURIComponent('https://staging.liveworkspace.app/explorer/offline'),
-    );
-    vi.unstubAllGlobals();
-  });
-
   it('reads this browser’s mark, and nothing for an address with no file', () => {
     writeThisBrowser('livedesign', [item('kept', 5), item('live', null)]);
     expect(archivedInThisBrowser('livedesign', 'kept')).toBe(true);

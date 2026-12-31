@@ -19,35 +19,15 @@ import {
 } from '@liveworkspace/ui';
 import { notFoundTitle, type NotFoundReason } from '../../lib/not-found-reason';
 import { lucideFolder, lucideLogIn, lucideUnlink } from '@liveworkspace/icons/lucide';
+import type { ArchivedFile } from '../../hooks/persistence/useArchivedFile';
 import { RequestAccess } from '../request-access/RequestAccess';
+import { ArchivedCard } from './ArchivedCard';
 
 const FolderIcon = lucideGlyph(lucideFolder, 16);
 // A share link that no longer opens anything: the tile's glyph, at the size and weight of the CircleXIcon it stands in for.
 const UnlinkIcon = lucideGlyph(lucideUnlink, 28);
 // The Sign In button's glyph, beside the Open Explorer folder.
 const SignInIcon = lucideGlyph(lucideLogIn, 16);
-
-// Lucide's archive box, drawn as the Explorer's Archived row draws it, so the card and the row read as one place.
-function ArchiveBoxIcon({ size = 24 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <rect x="2" y="3" width="20" height="5" rx="1" />
-      <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />
-      <path d="M10 12h4" />
-    </svg>
-  );
-}
 
 const capitalised = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
@@ -67,10 +47,9 @@ export type NotFoundProps = {
   onOpenExplorer?: () => void;
   // Where Sign In goes for the `sign-in` case: the sign-in page, returning to this address.
   signInHref?: string;
-  // The file is in its owner's Archived (liveworkspace/docs/specs/004-index/one-explorer.md "Archived"): the index
-  // refused its grant as `archived`, or this browser holds it archived. The card says so and offers Change Folder,
-  // which moves it out; without `onChangeFolder` (an embed) only Open Explorer is offered.
-  archived?: { onChangeFolder?: () => void } | null;
+  // The file is in its space's Archive (liveworkspace/docs/specs/004-index/one-explorer.md "The editor's archived card"):
+  // the index refused its grant as `archived`, or this browser holds it archived. The card is ArchivedCard's.
+  archived?: ArchivedFile | null;
   // Request Access (liveworkspace/docs/specs/004-index/request-access.md "On screen"): the item the address names,
   // passed only on the app's own address with someone signed in. On the `missing` case the card then offers Request
   // Access beside its other buttons and its hint says so; an embed never shows it here (its own card does).
@@ -122,45 +101,9 @@ export function NotFound({
   archived = null,
   requestAccess = null,
 }: NotFoundProps) {
-  const Noun = capitalised(noun);
   const asking = !embed && reason === 'missing' && requestAccess ? requestAccess : null;
   const shareHint = shareHintOf(reason, noun, asking !== null, !!signInHref);
-  if (archived) {
-    return (
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
-        <div className="pointer-events-auto flex max-w-md animate-pop-in flex-col items-center rounded-xl border border-slate-200 bg-white px-8 py-10 text-center shadow-lg shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-            <ArchiveBoxIcon />
-          </div>
-          <h1 className="mt-4 text-xl font-semibold text-slate-900 dark:text-slate-100">
-            {`${Noun} Archived`}
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-            {`This ${noun} is archived, so it can’t be opened or edited. Move it out of Archived with Change Folder to work on it again.`}
-          </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-            {onOpenExplorer ? (
-              <Button size="md" variant="secondary" onClick={onOpenExplorer}>
-                <FolderIcon />
-                Open Explorer
-              </Button>
-            ) : null}
-            {archived.onChangeFolder ? (
-              <Button
-                size="md"
-                onClick={archived.onChangeFolder}
-                className="shadow-sm"
-                title={`Choose where this ${noun} goes, out of Archived`}
-              >
-                <FolderIcon />
-                Change Folder
-              </Button>
-            ) : null}
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (archived) return <ArchivedCard noun={noun} file={archived} onOpenExplorer={onOpenExplorer} />;
   // A dead link and ended access are not a missing address: no "404" line, and a dead link's tile is the link itself.
   const deadLink = reason === 'dead-link';
   const quiet = deadLink || reason === 'access-ended';
