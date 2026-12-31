@@ -1,6 +1,5 @@
 import type { BrandApp } from '@liveworkspace/brand';
-import { AppLogo, AppMark, brandAppOf } from '@/components/landing/AppLogo';
-import { listedApps, type ListedApp } from '@/lib/apps';
+import { AppLogo, AppMark } from '@/components/landing/AppLogo';
 import {
   BLOG_APPS,
   BLOG_PATH,
@@ -10,27 +9,12 @@ import {
   readMinutes,
   type BlogArticle,
 } from '@/lib/blog';
+import { AppNames, CARD, listedApp, TITLE_HOVER } from './GuideCardParts';
 import { GuideArt } from './GuideArt';
+import { BlogSearchField } from './search/BlogSearch';
 
-// The blog's shared pieces (liveworkspace/docs/specs/010-site/site.md "The Blog"): the hero with its app filters,
-// an app's name in its own colours, and a guide's card in its three sizes (lead, grid, Read Next).
-
-export function listedApp(app: BrandApp): ListedApp | undefined {
-  return listedApps('elsewhere').find((listed) => brandAppOf(listed.id) === app);
-}
-
-/** The apps a guide uses, each its logo and name. */
-export function AppNames({ apps }: { apps: readonly BrandApp[] }) {
-  return (
-    // The apps' logos read as words, so an agent's Markdown leaves them out (the guide names its apps in its words).
-    <span data-agent-skip="" className="flex flex-wrap gap-x-4 gap-y-1.5">
-      {apps.map((app) => {
-        const listed = listedApp(app);
-        return listed ? <AppLogo key={app} app={listed} size="xs" /> : null;
-      })}
-    </span>
-  );
-}
+// The blog's shared pieces (liveworkspace/docs/specs/010-site/site.md "The Blog"): the hero with its search and
+// app filters, and a guide's card in its three sizes (lead, grid, Read Next).
 
 const CHIP =
   'relative inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-600';
@@ -39,7 +23,7 @@ const CHIP_OFF =
 const CHIP_ON =
   'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900';
 
-/** The blog's hero: its eyebrow, heading and line, and a row of filters, All Guides then each app. */
+/** The blog's hero: its eyebrow, heading and line, the search under the line, and a row of filters, All Guides then each app. */
 export function BlogHero({
   eyebrow = 'Blog',
   title,
@@ -68,9 +52,12 @@ export function BlogHero({
               {title}
             </h1>
           </div>
-          <p className="text-lg leading-relaxed text-pretty text-slate-600 sm:text-xl dark:text-slate-300">
-            {lede}
-          </p>
+          <div className="flex flex-col gap-6">
+            <p className="text-lg leading-relaxed text-pretty text-slate-600 sm:text-xl dark:text-slate-300">
+              {lede}
+            </p>
+            <BlogSearchField />
+          </div>
         </div>
         <nav aria-label="Guides by app" data-agent-skip="" className="mt-10">
           <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
@@ -117,11 +104,6 @@ export function BlogHero({
 
 const meta = (article: BlogArticle, dated: boolean) =>
   `${dated ? `${longDate(article.updated)} · ` : ''}${readMinutes(article)} min read`;
-
-const CARD =
-  'group block overflow-hidden rounded-3xl border border-slate-200 bg-white transition-[border-color,box-shadow] hover:border-slate-300 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:hover:shadow-none';
-const TITLE_HOVER =
-  'group-hover:underline group-hover:decoration-slate-300 group-hover:underline-offset-4 dark:group-hover:decoration-slate-600';
 
 /** The lead guide: its picture beside its words, the width of the page. */
 export function LeadGuide({ article }: { article: BlogArticle }) {

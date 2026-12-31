@@ -45,6 +45,9 @@ export type CommandItem = { kind: 'command'; id: string; name: string };
 // A help-centre article result. Picking it opens the article (in a new tab); `href` is the absolute /help path and
 // `leaf` the article's telemetry id (help-registry's articleTelemetryId: unique per article, slash-free).
 export type HelpItem = { kind: 'help'; id: string; name: string; href: string; leaf: string };
+// A liveworkspace Blog article (liveworkspace/docs/specs/010-site/site.md "Searching the Blog"), or the row for all of a
+// search's. Picking it opens `href`, on liveworkspace.app, in a new tab, as a help article opens.
+export type BlogItem = { kind: 'blog'; id: string; name: string; href: string };
 // A Settings row result. Picking it opens the Settings dialog on that row's category with the row itself
 // highlighted: the setting IS the destination, so the search does not just dump you at the dialog's front door.
 export type SettingItem = {
@@ -82,6 +85,7 @@ export type EditorSearchItem<K extends string, T extends string, Add> =
   | PaletteItem<Add>
   | CommandItem
   | HelpItem
+  | BlogItem
   | SettingItem;
 
 // The groups every editor's search has, beside its own files' group (named by the editor).
@@ -95,6 +99,7 @@ export type SharedSearchGroupKey =
   | 'palette'
   | 'commands'
   | 'help'
+  | 'blog'
   | 'settings';
 
 export type EditorSearchGroup<GK extends string, Item> = {
@@ -133,6 +138,9 @@ export type HelpSearchItem = {
   href: string;
   leaf: string;
 };
+
+// A blog result as the shared hook hands it over (@liveworkspace/explorer/blog-search): already matched, ranked and cut.
+export type BlogSearchItem = { id: string; title: string; href: string };
 
 // What the search walks inside a tab: its elements, each with an id and a type (a label and, for a table, cells
 // read when present).

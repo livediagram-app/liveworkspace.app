@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { KITS } from '@liveworkspace/index-client';
-import { categoryCounts, filterKits, markedStretches, searchWords } from './kit-search';
+import { markedStretches } from '@/lib/marked-stretches';
+import { categoryCounts, filterKits, searchWords } from './kit-search';
 import { showsLine } from './kit-words';
 
 // Choose a Kit's search (liveworkspace/docs/specs/010-site/site.md "Choose a Kit") and a Site's Shows line.

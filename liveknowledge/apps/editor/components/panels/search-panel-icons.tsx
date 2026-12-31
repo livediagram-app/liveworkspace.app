@@ -1,5 +1,6 @@
 import { AppMark } from '@liveworkspace/explorer/item-search';
 import {
+  lucideBookOpen,
   lucideCircle,
   lucideCircleHelp,
   lucideFolder,
@@ -32,6 +33,7 @@ const KIND_PRIMS: Partial<Record<SearchResultItem['kind'], readonly IconPrim[]>>
   command: lucideZap,
   setting: lucideSlidersHorizontal,
   help: lucideCircleHelp,
+  blog: lucideBookOpen,
 };
 
 export function SearchResultIcon({ item }: { item: SearchResultItem }) {

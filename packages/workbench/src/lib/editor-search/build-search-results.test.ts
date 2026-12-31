@@ -278,6 +278,23 @@ describe('buildEditorSearchResults', () => {
     ]);
   });
 
+  it('lists the blog last, under help, on a non-empty query only', () => {
+    const blogItems = [{ id: 'blog:okrs', title: 'OKRs', href: 'https://w/blog/okrs' }];
+    const helpItems = [{ id: 'h', title: 'Goals', keywords: 'okrs', href: '/help/g/', leaf: 'g' }];
+    const groups = buildEditorSearchResults(
+      { ...base, query: 'okrs', blogItems, helpItems },
+      CONFIG,
+    );
+    expect(groups.map((g) => g.key)).toEqual(['help', 'blog']);
+    expect(groups[1]).toEqual({
+      key: 'blog',
+      label: 'Blog',
+      items: [{ kind: 'blog', id: 'blog:okrs', name: 'OKRs', href: 'https://w/blog/okrs' }],
+    });
+    expect(buildEditorSearchResults({ ...base, query: ' ', blogItems }, CONFIG)).toEqual([]);
+    expect(buildEditorSearchResults({ ...base, query: 'x', blogItems: [] }, CONFIG)).toEqual([]);
+  });
+
   it('ranks palette picks by the name, a word found across name and keywords last', () => {
     const paletteItems = [
       { id: 'entity', name: 'Entity', keywords: 'table database', add: 'entity' },

@@ -4,6 +4,7 @@ import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import type { App, IndexClient } from '@liveworkspace/index-client';
+import { useBlogSearch } from '@liveworkspace/explorer/blog-search';
 import { appLabel, everyAppResults, useItemSearch } from '@liveworkspace/explorer/item-search';
 import {
   appAskSend,
@@ -117,6 +118,8 @@ type SearchPanelProps = {
   // own app). Without it the panel finds only what its host lists.
   workspace?: { client: IndexClient };
   onSelectWorkspaceItem?: (item: { id: string; app: App; sharedVia: string | null }) => void;
+  // Lists matching liveworkspace Blog articles, last (liveworkspace/docs/specs/010-site/site.md "Searching the Blog").
+  searchBlog?: boolean;
   // Ask from Search (liveworkspace/docs/specs/020-ask/ask.md "Ask from Search"): the signed-in account the app's Ask
   // route asks as (null for a guest, who is told to sign in), or a door of the host's own. Without it the panel has
   // no Ask AI mode.
@@ -166,6 +169,7 @@ export function SearchPanel({
   lead,
   onQueryChange,
   onSelectWorkspaceItem,
+  searchBlog = false,
   askAi,
   onClose,
 }: SearchPanelProps) {
@@ -181,6 +185,7 @@ export function SearchPanel({
     for (const d of teamDocuments ?? []) shown.add(d.id);
     return everyAppResults(found.items, shown);
   }, [found, trimmed, liveDocs, shared, teamDocuments]);
+  const { results: blogItems, pending: blogPending } = useBlogSearch(searchBlog, trimmed);
   const inputRef = useRef<HTMLInputElement>(null);
   const searchedRef = useRef(false);
   const openedRef = useRef(false);
@@ -240,6 +245,7 @@ export function SearchPanel({
         helpItems,
         settingItems,
         workspaceItems,
+        blogItems,
       }),
     [
       query,
@@ -256,6 +262,7 @@ export function SearchPanel({
       helpItems,
       settingItems,
       workspaceItems,
+      blogItems,
     ],
   );
 
@@ -326,6 +333,13 @@ export function SearchPanel({
     if (item.kind === 'help') {
       window.open(item.href, '_blank', 'noopener,noreferrer');
       track('UI', 'Opened', item.leaf);
+      onClose();
+      return;
+    }
+    // A blog article opens as a help article does; it lives on liveworkspace.app.
+    if (item.kind === 'blog') {
+      window.open(item.href, '_blank', 'noopener,noreferrer');
+      track('Search', 'Selected', 'Blog');
       onClose();
       return;
     }
@@ -446,7 +460,7 @@ export function SearchPanel({
         {/* How many it found, said once the reader pauses on a query. */}
         <p aria-live="polite" className="sr-only">
           {ask.mode === 'search'
-            ? query.trim()
+            ? query.trim() && !(blogPending && total === 0)
               ? `${total} ${total === 1 ? 'result' : 'results'}`
               : ''
             : ''}
@@ -538,15 +552,19 @@ export function SearchPanel({
             </div>
           ) : null}
           {groups.length === 0 && lead ? null : groups.length === 0 ? (
-            query.trim() ? (
+            query.trim() && blogPending ? (
+              <p className="px-3 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+                Searching…
+              </p>
+            ) : query.trim() ? (
               // The shared empty state (docs/specs/004-interface-design/empty-states.md), naming what is searched.
               <NoMatches
                 size="regular"
                 className="py-6"
                 things={
                   tabs
-                    ? 'knowledgebases, pages, elements or help articles'
-                    : 'knowledgebases, folders or help articles'
+                    ? 'knowledgebases, pages, elements, help or blog articles'
+                    : 'knowledgebases, folders, help or blog articles'
                 }
                 query={query}
                 onClear={() => {
@@ -625,6 +643,12 @@ export function SearchPanel({
                         {/* Which app it opens in: the app's name in its colour (its deep shade on light, its
                             accent on dark), beside its logo. */}
                         {item.kind === 'workspace' ? <AppWord app={item.app} /> : null}
+                        {/* The blog's word on each article, so none passes for help or a file. */}
+                        {item.kind === 'blog' && item.id !== 'blog:all' ? (
+                          <span className="shrink-0 text-[10px] text-slate-500 dark:text-slate-400">
+                            Blog
+                          </span>
+                        ) : null}
                         {item.kind === 'tab' && item.isCurrent ? (
                           <span className="shrink-0 text-[10px] text-slate-500 dark:text-slate-400">
                             current

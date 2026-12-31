@@ -1,4 +1,4 @@
-import { QUERY_MAX } from '@liveworkspace/help-registry/hrefs';
+import { queryFromLocation } from '@liveworkspace/help-registry/query';
 
 // The search box's text, shared with the app switch (liveworkspace/docs/specs/017-help/help-centre.md "A search
 // survives the move"): the box publishes what the reader typed, the switch's links carry it as `?q=`, and the page a
@@ -21,22 +21,6 @@ export function setSearchQuery(query: string): void {
 export function subscribeSearchQuery(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
-}
-
-/** The query a page opens with: its `?q=`, capped, or '' when there is none. */
-export function queryFromLocation(search: string): string {
-  const q = new URLSearchParams(search).get('q');
-  return q ? q.slice(0, QUERY_MAX) : '';
-}
-
-/** The page's address with `q` set to the box's text, or removed when the box is empty: kept in step so a reload
- *  or a shared link opens the same search. */
-export function locationWithQuery(href: string, query: string): string {
-  const url = new URL(href);
-  const q = query.trim().slice(0, QUERY_MAX);
-  if (q) url.searchParams.set('q', q);
-  else url.searchParams.delete('q');
-  return url.toString();
 }
 
 let arrival: { path: string; q: string } | undefined;

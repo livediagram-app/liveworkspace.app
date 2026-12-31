@@ -5,7 +5,7 @@
 
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { IndexClient, Item } from '@liveworkspace/index-client';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { THIS_BROWSER_DESCRIPTION } from '@liveworkspace/workbench/components/primitives/ThisBrowserPill';
 import { SearchPanel } from './SearchPanel';
 
@@ -146,5 +146,84 @@ describe('SearchPanel', () => {
     });
     await vi.waitFor(() => expect(listItems).toHaveBeenCalled());
     expect(screen.queryByRole('group', { name: 'Every App' })).toBeNull();
+  });
+
+  // Work Tracker 2124 (liveworkspace/docs/specs/010-site/site.md "Searching the Blog").
+  describe('the Blog group', () => {
+    const guide = (slug: string, title: string, words = 'retro') => ({
+      slug,
+      title,
+      description: '',
+      keywords: '',
+      words,
+      apps: ['liveplanner'],
+      updated: '2026-12-29',
+      minutes: 5,
+    });
+    const show = (searchBlog: boolean, onClose = vi.fn()) => {
+      render(
+        <SearchPanel
+          documents={[{ id: 'mine', name: 'Retro notes' }]}
+          folders={[]}
+          onSelectDocument={vi.fn()}
+          helpItems={[
+            { id: 'h', title: 'Run a retro', keywords: '', href: '/help/r/', leaf: 'retro' },
+          ]}
+          searchBlog={searchBlog}
+          onClose={onClose}
+        />,
+      );
+      return screen.getByRole('combobox', { name: 'Search' });
+    };
+    // On the app's own domain: a page on this machine asks no live site (blogOriginFor).
+    beforeEach(() => vi.stubGlobal('location', { host: 'www.livediagram.app' }));
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('comes after the person’s files and help, marked Blog, and opens in a new tab', async () => {
+      const fetch = vi.fn(async () => ({
+        ok: true,
+        json: async () => [
+          guide('a', 'Sprint Retrospective'),
+          guide('b', 'Retro Board'),
+          guide('c', 'Postmortem'),
+          guide('d', 'Planning'),
+        ],
+      }));
+      const open = vi.fn();
+      vi.stubGlobal('fetch', fetch);
+      vi.stubGlobal('open', open);
+      const onClose = vi.fn();
+      const field = show(true, onClose);
+      expect(fetch).not.toHaveBeenCalled();
+      fireEvent.change(field, { target: { value: 'retro' } });
+      const blog = await screen.findByRole('group', { name: 'Blog' });
+      expect(fetch).toHaveBeenCalledExactlyOnceWith(
+        'https://www.liveworkspace.app/blog/search-index.json',
+      );
+      const groups = screen.getAllByRole('group').map((g) => g.getAttribute('aria-label'));
+      expect(groups.slice(-2)).toEqual(['Help', 'Blog']);
+      const rows = within(blog).getAllByRole('option');
+      expect(rows.map((r) => r.textContent)).toEqual([
+        'Retro BoardBlog',
+        'Sprint RetrospectiveBlog',
+        'PostmortemBlog',
+        'All 4 Blog Articles',
+      ]);
+      fireEvent.click(rows[0]!);
+      expect(open).toHaveBeenCalledWith(
+        'https://www.liveworkspace.app/blog/b',
+        '_blank',
+        'noopener,noreferrer',
+      );
+      expect(onClose).toHaveBeenCalled();
+    });
+
+    it('is not asked for unless the host lists the blog', () => {
+      const fetch = vi.fn();
+      vi.stubGlobal('fetch', fetch);
+      fireEvent.change(show(false), { target: { value: 'retro' } });
+      expect(fetch).not.toHaveBeenCalled();
+      expect(screen.queryByRole('group', { name: 'Blog' })).toBeNull();
+    });
   });
 });
