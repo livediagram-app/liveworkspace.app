@@ -854,7 +854,30 @@ Each step is its own PR, and both products build and pass their tests after ever
      whether comments carry an agent's marks (not livehuddle's), and where threads sit (a Sheet's cells too in
      liveplanner). The comments module is held at full coverage in api-core's own test, and each product tests its
      bindings. Left, largest first: `index-adapters`, the email templates, `item-views-route`, `comment-routes`, the
-     changeset request, submit, revert and after modules, `room-op`, then the item room's and the item routes' tests.
+     changeset request, submit, write, revert and after modules, `room-op`, then the tests of the room's routes, its
+     grants, its Participants and the team notices.
+
+   - Eleventh slice, the item room's own tests. `room-kit` holds the fakes a room is driven through and a product's
+     ways into it (`roomKit`: how it makes a room, its argument order for a session, whether a hello names one), and
+     the suites run over it: `room-fanout-suite`, `room-roles-suite`, `room-order-suite`, `room-scope-suite`,
+     `room-agents-suite` and, where a room has a facilitator, `room-facilitator-suite`. `room-client-suite` covers the
+     Worker's calls into the room. Bound, not unified: which presence kinds a Viewer's session may send, what the
+     ledger keeps (answers, comments or notes), who may free a selection, whether a Viewer's selection holds, and
+     whether a workbench opens the item.
+     The item's own store is tested the same way: `item-store-kit` runs the real Worker over one room and one SQLite
+     database per item (`itemStoreKit`, `roomNamespace`), under `item-store-suite`, `item-speed-suite`,
+     `item-internal-suite` and `tab-sharing-suite`. Bound: who may link a tab between two items (the owner of both, or
+     whoever edits both), what the item keeps beside its tabs, and how many calls a push takes.
+     An item's Community post is tested through `community-kit` (the index stood in for the service's half) and
+     `community-suite`. Bound: the category and body a product posts, whether publishing reads the first tab, whether a
+     link's answer is the item whole, and the product's own drawing and component routes.
+     The editor's whole-tab save is tested through `tab-save-kit` and `tab-save-suite`. Bound: what the schema gate
+     refuses, what a token is told to do instead, who holds a tab-scoped link, and whether the item places images,
+     keeps a component library, merges pages or keeps a connected tab's file name.
+     The item's rules run through `automation-world` (one real room on node:sqlite, driven as the Worker drives it),
+     under `automation-runs-suite` and `automation-events-suite`; each product's `test-automation-world.ts` binds its
+     room to it. Bound: what else a session needs to join, the templates and version steps a rule has, how an agent
+     writes, and the moments only one product has. liveplanner's own world and engine tests stay its own.
 
 6. **Avatar mode out of livediagram's editor**, so a second product (livehuddle) can walk the same characters.
    `@liveworkspace/avatar` (`packages/avatar` then) held the parts of Avatar mode that read no element union: the sprite
