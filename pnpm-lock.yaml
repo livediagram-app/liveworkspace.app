@@ -11205,6 +11205,9 @@ importers:
       '@liveworkspace/drive':
         specifier: workspace:*
         version: link:../drive
+      '@liveworkspace/help-registry':
+        specifier: workspace:*
+        version: link:../help-registry
       '@liveworkspace/index-client':
         specifier: workspace:*
         version: link:../index-client

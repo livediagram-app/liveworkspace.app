@@ -65,6 +65,8 @@ describe('EditorSearchPanel', () => {
       sharedVia: string | null;
     }) => void;
     expect((panelProps.current?.workspace as { client: unknown } | undefined)?.client).toBeTruthy();
+    // The blog's articles too (Work Tracker 2124).
+    expect(panelProps.current?.searchBlog).toBe(true);
     pick({ id: 'x 1', app: 'liveplanner', sharedVia: null });
     expect(assign).toHaveBeenCalledWith(expect.stringContaining('x%201'));
     expect(assign.mock.calls[0]![0]).toMatch(/^https:\/\/www\.liveplanner\.app\//);

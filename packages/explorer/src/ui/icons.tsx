@@ -204,6 +204,15 @@ export const SearchIcon = lucide(
   14,
 );
 
+/** The liveworkspace Blog, as the site's header draws it (lucide book-open). */
+export const BlogIcon = lucide(
+  <>
+    <path d="M12 5v16" />
+    <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />
+  </>,
+  13,
+);
+
 // A settings section, in the Search panel (the apps' Settings sliders).
 export const SettingsGlyphIcon = lucide(
   <path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4" />,
