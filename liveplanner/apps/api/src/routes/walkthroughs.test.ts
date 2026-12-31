@@ -112,7 +112,7 @@ describe('with Pro on', () => {
     resolvePlanGrant.mockResolvedValue(PERSONAL);
     const env = world(true);
     expect((await start(env, 'user_ada', 11 * MINUTE)).status).toBe(201);
-    expect(calls).toEqual([{ method: 'POST', itemOwner: 'p:user_host', claimed: null }]);
+    expect(calls).toEqual([{ method: 'POST', itemOwner: 't:my_user_host', claimed: null }]);
   });
 
   it('never passes on an owner or a tier the request claims', async () => {

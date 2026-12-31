@@ -7,6 +7,7 @@
 
 import type { Element, Tab } from './index';
 import type { ElementAction } from '@liveworkspace/element-model/element-action';
+import { commentAuthor } from '@liveworkspace/model-core/comment-author';
 import type { CommentMention } from '@liveworkspace/model-core/comment-mentions';
 import type { CommentReaction } from '@liveworkspace/model-core/comment-reactions';
 import { isComment, keepLocalTicks } from './element-deltas';
@@ -145,7 +146,7 @@ function elementOpForTheWire(op: unknown): unknown {
 // that sent it, the identity everyone already sees on that person's cursor
 // (docs/specs/012-collaboration/collab-race-hardening.md). The room holds no verified identity (docs/specs/015-api/public-api-and-tokens.md §6); this makes
 // the comment's name agree with the session it came from rather than with
-// whatever the frame said. Run after `opForTheWire`, which has already taken
+// whatever the frame said, and with Anonymous when the session shows no name. Run after `opForTheWire`, which has already taken
 // any author id out.
 //
 // A reaction (docs/specs/012-collaboration/comment-reactions.md) is stamped the same way: the name the session
@@ -176,7 +177,7 @@ export function stampCommentAuthor(
     ...o,
     delta: {
       ...o.delta,
-      comment: { ...o.delta.comment, authorName: presence.name, authorColor: presence.color },
+      comment: { ...o.delta.comment, ...commentAuthor(presence) },
     },
   };
 }

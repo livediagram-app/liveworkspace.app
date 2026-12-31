@@ -59,9 +59,9 @@ export function documentListText({
 
 export const documentLs = defineVerb({
   id: 'document.ls',
-  summary: 'Documents in the personal library and joined teams, newest first',
+  summary: 'Documents in your own space and joined teams, newest first',
   description:
-    'Lists the documents the token can reach: the personal library and every joined team, newest saved first. A query keeps the documents whose name, or whose folder\u2019s name, holds each of its words.',
+    'Lists the documents the token can reach: your own space and every joined team, newest saved first. A query keeps the documents whose name, or whose folder\u2019s name, holds each of its words.',
   behaviour: 'read',
   input: z.object({
     query: z

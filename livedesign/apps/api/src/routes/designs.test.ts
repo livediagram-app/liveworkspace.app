@@ -74,6 +74,24 @@ describe('a design read', () => {
     expect((await read(res)).ownerId).not.toBe('owner');
   });
 
+  it('names no space to whoever’s own it is in, and its id to somebody else in it alone', async () => {
+    const db = await design(sqliteD1(), 'my_owner');
+    const own = { id: 'my_owner', name: 'My Space', role: 'admin' as const, own: true as const };
+    const told = async (method: string, opts: Partial<Parameters<typeof call>[3]>) =>
+      (await read(await call(db, method, '/api/designs/P', opts))).teamId;
+    for (const teams of [[own], []]) {
+      expect(await told('GET', { teams })).toBeNull();
+      expect(await told('PUT', { teams, body: { name: 'Renamed' } })).toBeNull();
+    }
+    const { own: _own, ...theirs } = own;
+    const bob = { owner: 'user_bob', teams: [theirs] };
+    expect(await told('GET', bob)).toBe('my_owner');
+    expect(await told('PUT', { ...bob, body: { name: 'Again' } })).toBe('my_owner');
+    testShareLink(db, 'P', 'CODE2345', 'view');
+    const visitor = { owner: 'guest_v', headers: { 'X-Share-Code': 'CODE2345' } };
+    expect(await told('GET', visitor)).toBeNull();
+  });
+
   it("answers a link visitor, who is not told the owner's id", async () => {
     const db = await design();
     testShareLink(db, 'P', 'CODE2345', 'view');

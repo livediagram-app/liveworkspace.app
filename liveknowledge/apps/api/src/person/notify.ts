@@ -5,10 +5,10 @@
 // keeps none of it. None of these throws: without the accounts Worker or the index, or when one can't be
 // reached, each answers as though there were nobody (and logs).
 
+import { readSpacePeople } from '@liveworkspace/index-app';
 import {
   claimMilestone,
   notificationRecipients,
-  readTeamPeople,
   type Milestone,
   type TeamPerson,
 } from '@liveworkspace/auth-client';
@@ -72,7 +72,7 @@ export async function askRecipients(
 export async function readTeam(env: Env, teamId: string): Promise<TeamPerson[] | null> {
   const credentials = accountCredentials(env);
   if (!credentials) throw new Error('no accounts Worker');
-  return (await readTeamPeople(credentials, teamId))?.members ?? null;
+  return await readSpacePeople(credentials, teamId);
 }
 
 // A team's joined and invited people, or null for no such team (or no accounts Worker).

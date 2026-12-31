@@ -16,7 +16,7 @@ vi.mock(
   async () => (await import('../plan-room/test-accounts-mock')).accountsMock,
 );
 
-const ME = `p:${OWNER}`;
+const ME = `t:my_${OWNER}`;
 let w: RoadmapWorld;
 let fake: FakeSubscription;
 
@@ -142,7 +142,7 @@ describe('the owner’s roadmaps', () => {
   });
 
   it('holds a Free team’s plan to Free though its owner and the person publishing have Pro', async () => {
-    await world({ [ME]: 'pro', 'p:user_2abcdefghijklmnopqrstuvwxyz1': 'pro' });
+    await world({ [ME]: 'pro', 't:my_user_2abcdefghijklmnopqrstuvwxyz1': 'pro' });
     setPlanOwner(plan().db, 'A', OWNER, 'team_1');
     const over = await w.as('team', 'PUT', '/roadmaps/b1', settingsOf());
     expect(over.status).toBe(409);
@@ -157,7 +157,7 @@ describe('the owner’s roadmaps', () => {
       ...settingsOf(),
       tier: 'pro',
       limit: 99,
-      owner: 'p:user_ada',
+      owner: 't:my_user_ada',
     });
     expect(claimed.status).toBe(409);
     const headed = await plan().room.route(
@@ -167,7 +167,7 @@ describe('the owner’s roadmaps', () => {
         headers: {
           'Content-Type': 'application/json',
           'X-Tier': 'pro',
-          'X-Owner-Scope': 'p:user_ada',
+          'X-Owner-Scope': 't:my_user_ada',
         },
         body: JSON.stringify(settingsOf()),
       }),
@@ -267,11 +267,27 @@ describe('the owner’s roadmaps', () => {
     const second = (await (await publish('b2')).json<RoadmapResponse>()).roadmap.code;
     // The new owner is Free: one holds a place and answers; the other holds none, its row and link kept.
     await plan().room.takeHead({ owner: 'user_ada', team: null });
-    await vi.waitFor(() => expect(counted('p:user_ada')).toEqual(['A:b1']));
+    await vi.waitFor(() => expect(counted('t:my_user_ada')).toEqual(['A:b1']));
     expect(counted()).toEqual([]);
     expect(await roadmapsOf(w.planEnv(), 'A')).toHaveLength(2);
     await vi.waitFor(async () => expect((await read(second)).status).toBe(404));
     expect((await read(first)).status).toBe(200);
+  });
+
+  it('moves no place when the plan’s space only takes a name', async () => {
+    await world({ [ME]: 'pro' });
+    const code = (await (await publish('b1')).json<RoadmapResponse>()).roadmap.code;
+    await publish('b2');
+    const held = [...fake.gauges].map(([key, places]) => [key, [...places].sort()]);
+    const calls = fake.calls.length;
+    await plan().room.takeHead({ owner: OWNER, team: `my_${OWNER}` });
+    // And a grant signed before it did never takes the name off again.
+    await plan().room.takeHead({ owner: OWNER, team: null });
+    expect(plan().db.prepare('SELECT team_id FROM plan').get()).toEqual({ team_id: `my_${OWNER}` });
+    await new Promise((done) => setTimeout(done, 0));
+    expect(fake.calls).toHaveLength(calls);
+    expect([...fake.gauges].map(([key, places]) => [key, [...places].sort()])).toEqual(held);
+    expect((await read(code)).status).toBe(200);
   });
 
   it('never serves two on a limit of one by deleting a board, publishing another and undoing the delete', async () => {

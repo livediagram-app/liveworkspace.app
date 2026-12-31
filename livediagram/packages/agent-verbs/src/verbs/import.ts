@@ -6,6 +6,7 @@
 import { z } from 'zod';
 import { creationIntentOf, type DocumentResponse } from '@livediagram/api-schema';
 import { truncateName } from '@livediagram/document';
+import { ownSpaceName } from '@liveworkspace/agent-verbs/spaces';
 import { defineVerb, VerbRefusal, type VerbContext } from '../define';
 import { readLibraries } from '../find-documents';
 import { folderChoices, resolveFolderRef, type FolderChoice } from '../folders';
@@ -22,8 +23,6 @@ const HINT =
 export const CLI_PICTURES_NEXT =
   'add the picture with livediagram image add <file>, then set the frame’s imageId with livediagram element set.';
 
-// Where an import lands when the person names no folder and the api files it at the root.
-const ROOT_FOLDER = 'My Work';
 // Said when the default folder the api filed it in is not among the person's folders as read.
 const UNNAMED_DEFAULT_FOLDER = 'your default folder';
 
@@ -38,7 +37,8 @@ async function folderLabel(
   filed: string | null | undefined,
 ): Promise<string> {
   if (asked) return asked.path;
-  if (!filed) return ROOT_FOLDER;
+  // At the top of their own space, by its name.
+  if (!filed) return ownSpaceName(ctx.api);
   const found = folderChoices(await readLibraries(ctx.api)).find((c) => c.id === filed);
   return found?.path ?? UNNAMED_DEFAULT_FOLDER;
 }

@@ -26,6 +26,8 @@ type StateRow = {
   trashed_at: number | null;
   archived_at: number | null;
   password: number;
+  // In a space somebody has as their own (own-spaces.ts): no team's, by the rule before the spaces'.
+  own: number;
 };
 
 // One post's state from its item's row (null: no such item) and whether its link is still the item's.
@@ -43,7 +45,7 @@ function communityStateOf(
   // A guest's post (only the migration made those) follows its guest into the account it became, which the index
   // re-owns the item to, so only an account's post is away once its item is someone else's.
   if (!ask.spaces && row.owner_id !== ask.owner && !ask.owner.startsWith('guest_')) return 'away';
-  if ((!ask.spaces && row.team_id !== null) || row.password === 1) return 'closed';
+  if ((!ask.spaces && row.team_id !== null && row.own !== 1) || row.password === 1) return 'closed';
   return 'public';
 }
 
@@ -61,7 +63,8 @@ async function communityStatesOf(
         `SELECT i.id, i.app, i.owner_id, i.team_id, i.trashed_at, i.archived_at,
                 -- Behind a password or a sign-in rule, a post's public link opens nothing (access.ts linkAccess).
                 (EXISTS (SELECT 1 FROM share_passwords sp WHERE sp.item_id = i.id)
-                  OR EXISTS (SELECT 1 FROM share_sign_in ss WHERE ss.item_id = i.id)) AS password
+                  OR EXISTS (SELECT 1 FROM share_sign_in ss WHERE ss.item_id = i.id)) AS password,
+                EXISTS (SELECT 1 FROM own_spaces o WHERE o.space_id = i.team_id) AS own
            FROM items i WHERE i.id IN (SELECT value FROM json_each(?))`,
       )
       .bind(ids),

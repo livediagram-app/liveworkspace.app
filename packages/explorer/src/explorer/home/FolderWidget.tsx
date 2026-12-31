@@ -53,7 +53,7 @@ export default function FolderWidget({
   onRemove: () => void;
   className?: string;
 }) {
-  const { client, overlay, epoch, folders, teamName, navigate, only } = useExplorer();
+  const { client, overlay, epoch, folders, spaceName, navigate, only } = useExplorer();
   const folder = folders.byId.get(folderId) ?? null;
   const gone = !folder && !folders.loading && !folders.error;
   const wide = look === 'wide';
@@ -76,7 +76,7 @@ export default function FolderWidget({
   const max = rowsOf('folder', look);
   const shown = useMemo(() => folderShown(state.items, max), [state.items, max]);
   const inside = folder ? folders.childrenOf(folder.id, folder.teamId).length : 0;
-  const space = folder ? (folder.teamId ? (teamName(folder.teamId) ?? 'Team') : 'My Work') : null;
+  const space = folder ? spaceName(folder.teamId) : null;
   const view = folder ? folderView(folder.id, folder.teamId) : null;
   const loading = !gone && (folders.loading || (state.loading && state.items.length === 0));
   const title = folder?.name ?? 'Folder';

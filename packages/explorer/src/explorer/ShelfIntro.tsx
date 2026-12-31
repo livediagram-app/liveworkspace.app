@@ -84,7 +84,7 @@ export function ShelfIntro({
 }
 
 /** Archived's band: what it is for, the way out (Bring Back), and how many it holds ("12+" while more wait). `space`:
- *  the team's name whose Archive it is; null for one's own; left out for every space's at once. */
+ *  the space's name whose Archive it is; null where the reader is alone in it; left out for every space's at once. */
 export function ArchivedIntro({
   words,
   count,

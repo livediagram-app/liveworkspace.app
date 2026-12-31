@@ -104,7 +104,7 @@ export function emptyCopy(
         cta: true,
       };
     case 'team':
-      // Someone's shared My Work is opened as a team, but is no team to the people added to it.
+      // A space made for somebody is no team to the people added to it.
       if (myWorkOwner(view.id) !== null)
         return {
           icon: <MyWorkIcon />,

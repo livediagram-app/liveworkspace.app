@@ -128,14 +128,14 @@ describe('the New menu’s rows', () => {
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
   });
 
-  it('says a team’s New is shared with it, and its folder seen by the whole team', async () => {
+  it('says a team’s New is shared with it, and its folder seen by everyone in it', async () => {
     renderExplorer({ kind: 'team', id: 'team1', tab: 'files' });
     // A team's Files tab names its button New; the menu is Create, as everywhere.
     fireEvent.click(await screen.findByRole('button', { name: 'New' }));
     const menu = await screen.findByRole('menu', { name: 'Create' });
     expect(rowsOf(menu)).toEqual([
-      ['New Plan', 'Shared with everyone in the team'],
-      ['New Folder', 'A folder the whole team sees'],
+      ['New Plan', 'Shared with everyone in the space'],
+      ['New Folder', 'A folder everyone in the space sees'],
       ['New Project', 'Connected files across many apps'],
     ]);
   });

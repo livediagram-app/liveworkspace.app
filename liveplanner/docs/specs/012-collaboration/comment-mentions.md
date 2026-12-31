@@ -18,7 +18,7 @@ almost certainly cannot.
 The editor reads them from `GET /api/teams/<teamId>/members` (the team as liveworkspace keeps it, for a caller
 whose token names the team), the same list the Assign Action picker uses.
 
-- On a **personal project** or for a **guest** there is nobody to mention.
+- In a space **nobody else is in**, or for a **guest**, there is nobody to mention.
   Typing `@` then shows one quiet row, "Mention teammates on a team project",
   and nothing is inserted.
 - An **invited** member (no account yet) can be mentioned. They are keyed by

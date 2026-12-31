@@ -1,24 +1,23 @@
 // The spaces a person is in, as everything about Pro lists them (liveworkspace/docs/specs/019-subscription/
 // subscription.md "What people see"): My Work first, then the rest by the service's order. Each pays for its own
 // members, so they are one list with one set of rules. Plain data from the person's own subscription.
-import type {
-  MeResponse,
-  OwnerScope,
-  PriceList,
-  SubscriptionSummary,
-  TeamRequests,
+import { MY_WORK_NAME, spacesHere } from '@liveworkspace/ui/own-space';
+import {
+  sameSpace,
+  type MeResponse,
+  type OwnerScope,
+  type PriceList,
+  type SubscriptionSummary,
+  type TeamRequests,
 } from '@liveworkspace/subscription';
 import { membersTotal } from './price';
 
-/** What the person's own space is called, everywhere. */
-export const MY_WORK = 'My Work';
-
 export type Space = {
   owner: OwnerScope;
-  /** Null for the person's own My Work. */
+  /** Null for the person's own space. */
   teamId: string | null;
   name: string;
-  /** The person's own My Work. */
+  /** The person's own space. */
   mine: boolean;
   /** Whether they may subscribe it and see its bills. */
   admin: boolean;
@@ -33,9 +32,11 @@ export function myWorkSpace(me: MeResponse): Space {
   return {
     owner: personal.owner,
     teamId: null,
-    name: MY_WORK,
+    // As the page says it everywhere, which hears of a rename first; else as the service does.
+    name: spacesHere().own?.name ?? personal.name ?? MY_WORK_NAME,
     mine: true,
-    admin: true,
+    // Once it is an ordinary space another admin can have made them a member of it.
+    admin: personal.role !== 'member',
     members: personal.members,
     summary: personal,
     paidBy: null,
@@ -62,7 +63,7 @@ export function spacesOf(me: MeResponse): Space[] {
  *  first the person could subscribe. */
 export function initialSpace(spaces: readonly Space[], owner?: OwnerScope | null): Space | null {
   return (
-    (owner ? spaces.find((space) => space.owner === owner) : undefined) ??
+    (owner ? spaces.find((space) => sameSpace(space.owner, owner)) : undefined) ??
     spaces.find((space) => space.admin && space.summary.tier === 'free') ??
     spaces[0] ??
     null

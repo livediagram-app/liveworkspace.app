@@ -10,7 +10,11 @@ import {
   sameArticleValue,
   type ArticleBlock,
 } from '@liveworkspace/article/article-flow';
-import { applyArticleOps, diffArticleFlow, type ArticleOp } from './article-flow-ops';
+import {
+  applyArticleOps,
+  diffArticleFlow,
+  type ArticleOp,
+} from '@liveworkspace/article/article-flow-ops';
 import { withArticleFlow } from './article-pages';
 import type { Tab } from './index';
 import { pagesOf } from './page';

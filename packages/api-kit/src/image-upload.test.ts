@@ -136,12 +136,12 @@ describe('imageUploadAllowance', () => {
     expect(none).toMatchObject({ maxBytes: 25_000_000, itemOwner: null });
   });
 
-  it('names a person’s item by its owner', async () => {
-    const { env } = service({ 'p:user_host': 'pro' });
+  it('names a person’s item by the space it is in', async () => {
+    const { env } = service({ 't:my_user_host': 'pro' });
     const allowance = await imageUploadAllowance(env, 'livediagram.app', person(), async () =>
       grant({ team: null }),
     );
-    expect(allowance).toMatchObject({ maxBytes: 25_000_000, itemOwner: 'p:user_host' });
+    expect(allowance).toMatchObject({ maxBytes: 25_000_000, itemOwner: 't:my_user_host' });
   });
 });
 

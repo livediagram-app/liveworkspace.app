@@ -102,13 +102,13 @@ async function tellAdmins(
   for (const { space } of stopped) {
     try {
       const { results } = await env.AUTH_DB.prepare(
-        `SELECT u.id, u.email, t.name AS space FROM team t
+        `SELECT u.id, u.email, t.name AS space, t.madeForPerson FROM team t
          JOIN team_member m ON m.teamId = t.id AND m.status = 'joined' AND m.role = 'admin'
          JOIN "user" u ON u.id = m.userId
          WHERE t.id = ?1 AND t.deletedAt IS NULL AND u.id <> ?2 LIMIT 50`,
       )
         .bind(space, leaving.userId)
-        .all<{ id: string; email: string; space: string }>();
+        .all<{ id: string; email: string; space: string; madeForPerson: number }>();
       await sendDriveStoppedEmails(env, results, {
         spaceId: space,
         name,

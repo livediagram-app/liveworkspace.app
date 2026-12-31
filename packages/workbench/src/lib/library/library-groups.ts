@@ -3,6 +3,7 @@
 // name), each folder its items newest first. A search keeps a whole folder or group whose name matches, else the items
 // whose title does.
 
+import { spacesHere } from '@liveworkspace/ui/own-space';
 import type { LibraryItemSummary, LibraryTeam } from '@liveworkspace/media';
 
 export type LibraryFolder = { name: string; items: LibraryItemSummary[] };
@@ -17,7 +18,11 @@ export type LibraryGroup = {
   folders: LibraryFolder[];
 };
 
-export const PERSONAL_LABEL = 'Personal';
+/** What the reader's own Library is headed: their space's name once it is an ordinary space. */
+export const personalLabel = (): string => {
+  const { own } = spacesHere();
+  return own?.converted ? own.name : 'Personal';
+};
 
 const byNewest = (a: LibraryItemSummary, b: LibraryItemSummary) => b.createdAt - a.createdAt;
 
@@ -62,7 +67,7 @@ export function libraryGroups(
       key: 'personal',
       scope: 'personal',
       teamId: null,
-      label: PERSONAL_LABEL,
+      label: personalLabel(),
       role: null,
       folders: foldersOf(personal),
     });
@@ -93,7 +98,9 @@ export function canTidy(
   legacyWritable = true,
 ): boolean {
   if (item?.legacy && !legacyWritable) return false;
-  return group.scope === 'personal' || group.role === 'admin';
+  // Its own space's admins can have made the reader a member of it.
+  if (group.scope === 'personal') return spacesHere().own?.role !== 'member';
+  return group.role === 'admin';
 }
 
 // The folders a destination already has, for the Save dialog's suggestions.

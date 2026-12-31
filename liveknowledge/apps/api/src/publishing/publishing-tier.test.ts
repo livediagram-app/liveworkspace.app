@@ -33,7 +33,7 @@ vi.mock('./published-snapshot', async (original) => {
 });
 
 const PUBLISHING = '/api/documents/kb/publishing';
-const ME = `p:${OWNER}`;
+const ME = `t:my_${OWNER}`;
 const PRO = { [ME]: 'pro' } as const;
 const GAUGE = 'publicKnowledgebases';
 let kit: Kit;

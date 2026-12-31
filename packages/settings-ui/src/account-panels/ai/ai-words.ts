@@ -1,6 +1,7 @@
 // What Settings › AI says (liveworkspace/docs/specs/003-accounts/ai-keys.md "Settings", "Refusals in words"): every
 // sentence that names a company, a cost or a refusal, in one place, so the words match what each provider and
 // liveworkspace really do and a test can read them. Pure; nothing here ever holds a key.
+import { ownSpaceName } from '@liveworkspace/ui/own-space';
 import { TIER_LIMITS } from '@liveworkspace/subscription';
 import { AI_KEY_HELP } from '../../ai-source/KeyHelpLinks';
 import type { AiKeyHealthState, AiProviderId } from './ai-keys';
@@ -88,11 +89,15 @@ export const aiOnWords = (pro: boolean): string =>
   `A space with its own key uses it. Everywhere else, built-in AI answers: ${builtInWords(pro).choice.replace(/^I/, 'i')}`;
 
 /** Who may use a space's key and who pays for it, said in place before one is saved and on the saved one (ai-keys.md "What
- *  adding a key says"). `alone`: a My Work nobody else has been added to. */
-export function whoCanUse(provider: AiProviderId, alone: boolean): { title: string; body: string } {
+ *  adding a key says"). `alone`: the person's own space, `space` by name, with nobody else in it. */
+export function whoCanUse(
+  provider: AiProviderId,
+  alone: boolean,
+  space: string = ownSpaceName(),
+): { title: string; body: string } {
   return {
     title: alone
-      ? 'Only you are in My Work now. Anyone you add later can use this key too, in every app.'
+      ? `Only you are in ${space} now. Anyone you add later can use this key too, in every app.`
       : 'Everyone in this space, and anyone who joins later, can use this key in every app.',
     body: `${COMPANY[provider]} bills the key’s owner for everything the key runs.`,
   };

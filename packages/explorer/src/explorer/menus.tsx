@@ -30,7 +30,6 @@ import {
 import { useExplorer } from './context';
 import { kindWords } from '../words';
 import { MY_WORK, rowsAbove } from './sidebar/expansion';
-import { SIDEBAR_LABELS } from '../views';
 import { VisibilityBadge } from './badges';
 import { useExtras } from './extras';
 import { useContainingPlace, useOpenContainingFolder } from './containing-folder';
@@ -298,7 +297,7 @@ export function MyWorkMenu({
   // Where the new folder's name is typed: wherever the folder is listed by default (the sidebar types it in its row).
   onRename?: (folderId: string) => void;
 }) {
-  const { folders, navigate, expansion, openDialog, setRenamingId } = useExplorer();
+  const { folders, navigate, expansion, openDialog, setRenamingId, spaceName } = useExplorer();
   const rename = onRename ?? setRenamingId;
   // Use as Default loads as the menu opens (lazy-dialogs.ts).
   useEffect(() => preloadMenuDialogs('folder'), []);
@@ -307,8 +306,8 @@ export function MyWorkMenu({
     fn();
   };
   return (
-    <PortalMenu anchor={anchor} onClose={onClose} label={`Actions for ${SIDEBAR_LABELS.myWork}`}>
-      <MenuHeader title={SIDEBAR_LABELS.myWork} />
+    <PortalMenu anchor={anchor} onClose={onClose} label={`Actions for ${spaceName(null)}`}>
+      <MenuHeader title={spaceName(null)} />
       <MenuActionRow
         label="Open"
         icon={<OpenIcon />}

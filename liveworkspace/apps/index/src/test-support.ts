@@ -80,7 +80,8 @@ export function useHarness(overrides: Partial<Env> = {}) {
 }
 
 type TokenOptions = {
-  teams?: { id: string; name?: string; role?: 'admin' | 'member' }[];
+  // `own`: their own space, once it is an ordinary one (own-spaces.ts).
+  teams?: { id: string; name?: string; role?: 'admin' | 'member'; own?: true }[];
   guest?: boolean;
   aud?: string;
   exp?: string;
@@ -104,6 +105,7 @@ export function token(sub: string, options: TokenOptions = {}): Promise<string> 
       id: t.id,
       name: t.name ?? t.id,
       role: t.role ?? 'member',
+      ...(t.own ? { own: true } : {}),
     }));
   }
   return new SignJWT(claims)

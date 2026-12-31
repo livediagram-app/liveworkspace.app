@@ -46,8 +46,8 @@ export default function GoodbyePage() {
           Sorry to see you go
         </h1>
         <p className="mt-3 text-center text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-          Your liveworkspace account is deleted, along with everything you owned in every app. Thank
-          you for the time you spent with us.
+          Your liveworkspace account is deleted, along with everything that was only yours in every
+          app. Thank you for the time you spent with us.
         </p>
 
         <div className="mt-7 flex flex-col divide-y divide-slate-100 border-t border-slate-100 dark:divide-slate-700/70 dark:border-slate-700/70">

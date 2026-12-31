@@ -1,7 +1,7 @@
 import { parseLinkFile } from '@livediagram/repository-link';
 import { describe, expect, it } from 'vitest';
 import { fakeIo } from '../testing/fake-io';
-import { hostDoc, linkContext, linkHost } from '../testing/link-host';
+import { hostDoc, linkContext, linkHost, type LinkHost } from '../testing/link-host';
 import { isCovered, readCoverage } from './coverage';
 
 // Coverage (docs/specs/027-repositories/blueprints/repository-link.md "Coverage"): the covered folder's subtree in
@@ -25,12 +25,13 @@ const docs = [
   hostDoc('d-gone', 'Trashed', { folderId: 'games', state: 'trashed' }),
 ];
 
-function setup(covers: string, logs: string[] = []) {
-  const io = fakeIo({
-    routes: [linkHost(docs, folders, [{ id: 'team-1', name: 'Platform team' }]).route],
-  });
+function setup(covers: string, logs: string[] = [], own: LinkHost['own'] = null) {
+  const host = linkHost(docs, folders, [{ id: 'team-1', name: 'Platform team' }]);
+  host.own = own;
+  const io = fakeIo({ routes: [host.route] });
   return {
     io,
+    asked: host.asked,
     run: () =>
       readCoverage(
         linkContext(io, (l) => logs.push(l)),
@@ -60,6 +61,18 @@ describe('readCoverage', () => {
       }),
     ]);
     expect(logs).toEqual(['coverage 2 covered folder found']);
+  });
+
+  it('names their own space in INDEX.md by its name, asking for the teams once', async () => {
+    const own = { id: 'my_user_ada', name: 'Ada’s Space' };
+    const { run, asked } = setup('folder = "games"\ndocuments = ["d-root"]', [], own);
+    const { documents } = await run();
+    expect(documents.map((d) => [d.id, d.indexFolder, d.library])).toEqual([
+      ['d-home', 'Ada’s Space/Minigames/Screens', 'personal'],
+      ['d-top', 'Ada’s Space/Minigames', 'personal'],
+      ['d-root', 'Ada’s Space', 'personal'],
+    ]);
+    expect(asked.filter((a) => a.endsWith(' /teams'))).toHaveLength(1);
   });
 
   it('finds a team folder, and covers listed documents anywhere, once', async () => {

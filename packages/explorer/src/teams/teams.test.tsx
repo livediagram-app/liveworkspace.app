@@ -1086,12 +1086,12 @@ describe('the team rules', () => {
 
   it('never calls someone’s My Work a team, leaving it or removed from it', () => {
     const name = 'Ada’s My Work';
-    expect(removalCopy('self', 'You', name, false, true)).toEqual({
+    expect(removalCopy('self', 'You', name, false, 'My Work')).toEqual({
       title: 'Leave My Work?',
       message: 'You’ll lose access to Ada’s My Work in every app. You can be invited back.',
       confirm: 'Leave My Work',
     });
-    expect(removalCopy('member', 'Bea', 'My Work', false, true).message).toBe(
+    expect(removalCopy('member', 'Bea', 'My Work', false, 'My Work').message).toBe(
       'Bea loses access to My Work in every app. You can invite them back.',
     );
   });

@@ -1,4 +1,5 @@
-// Someone's My Work with other people in it (liveworkspace/docs/specs/003-accounts/accounts.md "Sharing My Work"): a
+// The My Work of an account that isn't converted yet (own-space.ts), once other people are in it
+// (liveworkspace/docs/specs/003-accounts/accounts.md "Sharing My Work"): a
 // team row whose id is made from its owner's (`my_<accountId>`), so invitations, the join link, roles, removal, the
 // audit log and the member limit are a team's by the same code. There is none until its owner accepts the warning,
 // and nobody can be added to a My Work without one.
@@ -14,10 +15,8 @@ import {
   REV,
   teamEvent,
 } from './shared.ts';
+import { readOwnSpace } from './own-space.ts';
 import { getTeamAuthority, OPEN_MEMBERS } from './reads.ts';
-
-/** Whether a team row (its alias) is no one's My Work, as SQL: for the lists and settings only a team made as one has. */
-export const NOT_MY_WORK = (alias: string) => `substr(${alias}.id, 1, 3) <> 'my_'`;
 
 /** A My Work's name to everyone but its owner, from the account id bound as `?1`: the owner's name as it is now. */
 const NAME = `(SELECT substr(COALESCE(NULLIF(p.name, ''), NULLIF(u.name, ''), 'Someone'), 1, 68) || '’s My Work'
@@ -35,7 +34,7 @@ export function renameMyWorkStatements(
     db
       .prepare(
         `UPDATE team SET name = ${NAME}, updatedAt = ?2, rev = ${REV}
-         WHERE id = ?3 AND deletedAt IS NULL AND name IS NOT ${NAME} AND ${NAME} IS NOT NULL`,
+         WHERE id = ?3 AND madeForPerson = 0 AND deletedAt IS NULL AND name IS NOT ${NAME} AND ${NAME} IS NOT NULL`,
       )
       .bind(ownerId, now, myWorkId(ownerId)),
   ];
@@ -47,9 +46,11 @@ export interface MyWork {
   invited: number;
 }
 
-/** The caller's own My Work once they have shared it, with who is in it and who is asked; null until then. */
+/** The caller's own space while they are in it with, or have asked, others, or their My Work once they have shared it; null
+ *  until then. What a page from before own spaces reads. */
 export async function myWorkOf(db: D1Database, ownerId: string): Promise<MyWork | null> {
-  const id = myWorkId(ownerId);
+  const own = await readOwnSpace(db, ownerId);
+  const id = own?.space_id ?? myWorkId(ownerId);
   const row = await db
     .prepare(
       `SELECT ${OPEN_MEMBERS} AS open,
@@ -58,7 +59,9 @@ export async function myWorkOf(db: D1Database, ownerId: string): Promise<MyWork 
     )
     .bind(id, id)
     .first<{ open: number; members: number }>();
-  return row ? { id, members: row.members, invited: row.open - row.members } : null;
+  // Theirs alone, it reads as one not shared: such a page then warns before anyone is added, as it should.
+  if (!row || (own && row.open <= 1)) return null;
+  return { id, members: row.members, invited: row.open - row.members };
 }
 
 /**
@@ -75,6 +78,9 @@ export async function shareMyWork(
   if (accepted !== true) return fail(400, 'warning_not_accepted');
   const held = await myWorkOf(db, actor.id);
   if (held) return ok(held);
+  // An ordinary space needs no record: it is one.
+  const own = await readOwnSpace(db, actor.id);
+  if (own) return ok({ id: own.space_id, members: 1, invited: 0 });
   const id = myWorkId(actor.id);
   const memberId = crypto.randomUUID();
   try {
@@ -134,6 +140,8 @@ export async function myWorkRefusal(
   const owner = myWorkOwner(id);
   if (!owner) return null;
   const me = await getTeamAuthority(db, id, actorId);
+  // An ordinary space, or one whose space for them is another by now.
+  if (me?.madeForPerson || (!me && (await readOwnSpace(db, owner)))) return null;
   // Its AI key is its owner's to set before they share it too (ai-keys.md "What a key is"): it adds nobody.
   if (!me && owner === actorId && sub === 'ai-key') return null;
   if (!me) return owner === actorId ? fail(409, 'my_work_not_shared') : fail(404, 'not_found');
@@ -141,6 +149,9 @@ export async function myWorkRefusal(
   return fixed ? fail(409, 'my_work_fixed') : null;
 }
 
-/** Whether a member row is the owner's own in their My Work: never removed, demoted or left. */
-export const isMyWorkOwner = (teamId: string, userId: string | null): boolean =>
-  userId !== null && myWorkOwner(teamId) === userId;
+/** Whether a member row is the owner's own in their My Work from before it was an ordinary space: never removed, demoted or
+ *  left. `madeForPerson` is the team's. */
+export const isMyWorkOwner = (
+  team: { id: string; madeForPerson: boolean },
+  userId: string | null,
+): boolean => userId !== null && !team.madeForPerson && myWorkOwner(team.id) === userId;

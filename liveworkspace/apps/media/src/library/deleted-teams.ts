@@ -86,14 +86,15 @@ async function askAccounts(
 }
 
 // One deleted team's Library items, with their picture references, then the pictures of its gallery nothing places,
-// rows and bytes.
+// rows and bytes. What only one person saw there is not the team's to lose: they may still have an account (one that
+// closes takes its own, own-space/forget.ts).
 async function deleteTeamLibrary(
   env: Env,
   bucket: R2Bucket | undefined,
   teamId: string,
 ): Promise<{ items: number; pictures: number }> {
   const { results } = await env.MEDIA_DB.prepare(
-    `SELECT id FROM library_items WHERE scope = 'team' AND scope_id = ?`,
+    `SELECT id FROM library_items WHERE scope = 'team' AND scope_id = ? AND private_to IS NULL`,
   )
     .bind(teamId)
     .all<{ id: string }>();

@@ -54,7 +54,7 @@ export function SpaceLogoDialog({
   onClose,
   onSaved,
 }: {
-  kind: 'team' | 'organisation';
+  kind: 'team' | 'space' | 'organisation';
   /** The team's or organisation's name: the preview's label and the initials with no logo. */
   name: string;
   /** The logo now, or null. */
@@ -71,8 +71,8 @@ export function SpaceLogoDialog({
   const [busy, setBusy] = useState<'save' | 'remove' | 'read' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [over, setOver] = useState(false);
-  const title = kind === 'team' ? 'Team Logo' : 'Organisation Logo';
-  const who = kind === 'team' ? 'team' : 'organisation';
+  const title = { team: 'Team Logo', space: 'Space Logo', organisation: 'Organisation Logo' }[kind];
+  const organisation = kind === 'organisation';
 
   // The picked picture's object URL goes when it is replaced or the dialog closes.
   useEffect(() => {
@@ -143,7 +143,7 @@ export function SpaceLogoDialog({
   return (
     <Dialog onClose={onClose} ariaLabel={title} titleId={titleId} size="sm">
       <HeroDialogHeader
-        art={kind === 'team' ? teamHeroArt : organisationHeroArt}
+        art={organisation ? organisationHeroArt : teamHeroArt}
         titleId={titleId}
         title={title}
         subtitle={
@@ -151,7 +151,7 @@ export function SpaceLogoDialog({
             ? 'Drag to move it, zoom or pad it to fit. The rounded square is what shows.'
             : `A square picture for ${name}, at the top of its page and beside its name.`
         }
-        help={<ExplorerHelp article={kind === 'team' ? 'teams' : 'organisations'} />}
+        help={<ExplorerHelp article={organisation ? 'organisations' : 'teams'} />}
         onClose={onClose}
       />
       <input
@@ -239,9 +239,9 @@ export function SpaceLogoDialog({
               <span
                 aria-hidden
                 className={`inline-flex size-14 shrink-0 items-center justify-center rounded-2xl text-xl font-bold text-white shadow-sm ${
-                  kind === 'team'
-                    ? 'bg-gradient-to-br from-brand-500 to-brand-700'
-                    : 'bg-gradient-to-br from-slate-600 to-slate-800 dark:from-slate-500 dark:to-slate-700'
+                  organisation
+                    ? 'bg-gradient-to-br from-slate-600 to-slate-800 dark:from-slate-500 dark:to-slate-700'
+                    : 'bg-gradient-to-br from-brand-500 to-brand-700'
                 }`}
               >
                 {initialsOf(name)}
@@ -250,7 +250,9 @@ export function SpaceLogoDialog({
             <span className="flex min-w-0 flex-1 flex-col gap-2">
               <span className={`text-[12.5px] leading-[18px] ${MUTED}`}>
                 {current
-                  ? `This is ${name}’s logo. Adjust its padding and background, replace it, or remove it to show the ${who}’s initials.`
+                  ? `This is ${name}’s logo. Adjust its padding and background, replace it, or remove it${
+                      kind === 'space' ? '' : ` to show the ${kind}’s initials`
+                    }.`
                   : 'Drop a picture here, or choose one. PNG, JPEG, WebP or SVG, up to 5 MB.'}
               </span>
               <span className="flex flex-wrap gap-2">

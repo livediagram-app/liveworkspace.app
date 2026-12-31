@@ -5,7 +5,8 @@
 // (liveworkspace/docs/specs/004-index/one-explorer.md). The editor's panel uses these.
 
 import { useEffect, useState } from 'react';
-import { teamsOfToken } from '@liveworkspace/index-client/browser';
+import { ownSpaceOfToken, teamsOfToken } from '@liveworkspace/index-client/browser';
+import { sayTokenOwnSpace } from '@liveworkspace/ui/own-space';
 import type {
   ExplorerView,
   HelpHref,
@@ -75,7 +76,10 @@ export function useTokenTeams(signedIn: boolean | undefined): TeamRef[] {
     let live = true;
     currentBearer()
       .then((token) => {
-        if (live) setTeams(teamsOfToken(token));
+        if (!live) return;
+        setTeams(teamsOfToken(token));
+        // Their own space's name, everywhere the page says it.
+        sayTokenOwnSpace(ownSpaceOfToken(token));
       })
       // A session that could not hand out a token names no teams; the list stays as it was.
       .catch(() => {});

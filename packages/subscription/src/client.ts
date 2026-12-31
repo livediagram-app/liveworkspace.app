@@ -7,7 +7,7 @@
 
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 import { proEnabled } from './flag';
-import { isOwnerScope, type OwnerScope } from './owner';
+import { isOwnerScope, sameSpace, type OwnerScope } from './owner';
 import {
   limitsFor,
   readTier,
@@ -160,10 +160,10 @@ function limitFrom(key: LimitKey, sent: unknown, own: Limits[LimitKey]): Limits[
 
 /**
  * The service's answer for `owner` as an entitlement, or null when it is not one: another owner's, no tier, no
- * seats, no limits. Each limit is checked on its own (`limitFrom`).
+ * seats, no limits. A service from before spaces were converted names `t:my_<x>` as `p:<x>`: that is the same space. Each limit is checked on its own (`limitFrom`).
  */
 function entitlementFrom(owner: OwnerScope, value: unknown): Entitlement | null {
-  if (!isRecord(value) || value.owner !== owner || !isOwnerScope(value.owner)) return null;
+  if (!isRecord(value) || !isOwnerScope(value.owner) || !sameSpace(value.owner, owner)) return null;
   const tier = readTier(value.tier);
   if (tier === null || !isRecord(value.limits)) return null;
   const { seats, limits: sent } = value;

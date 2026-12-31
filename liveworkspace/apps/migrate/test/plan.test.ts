@@ -695,4 +695,37 @@ describe('plan, catch-up run', () => {
     // Old favourites are not carried: the index has no favourites table since Favourites were removed.
     expect(report.tables.index).not.toHaveProperty('favourites');
   });
+
+  // own-space.md: no route or race makes another row in the form from before, this one included.
+  it('writes a converted account’s own work in its own space, a second run too, and anyone else’s as before', async () => {
+    const ledgerPath = join(tempDir('ledger'), 'ledger.sqlite');
+    const old = scenario();
+    const mine = (sql: string) =>
+      sql.replace('$', "owner_id = 'user_ali' AND (team_id IS NULL OR team_id NOT LIKE 'team%')");
+    const dbs = seedNewSide();
+    dbs.index.exec("INSERT INTO own_spaces VALUES ('user_ali', 'my_user_ali', 1)");
+    const settled = (table: string) =>
+      expect(
+        all(dbs.index, mine(`SELECT DISTINCT team_id, scope FROM ${table} WHERE $`)),
+        table,
+      ).toEqual([{ team_id: 'my_user_ali', scope: 't:my_user_ali' }]);
+    const first = await planScenario(old);
+    runSql(first.outDir, first.manifest, dbs);
+    recordApplied(first.outDir, first.manifest, ledgerPath);
+    settled('items');
+    settled('folders');
+    const others =
+      "SELECT COUNT(*) AS n FROM items WHERE team_id IS NULL AND scope = 'p:' || owner_id";
+    expect(all<{ n: number }>(dbs.index, others)[0]!.n).toBeGreaterThan(0);
+
+    old.exec(
+      `UPDATE documents SET name = 'Roadmap v2', saved_at = ${NOW - DAY} WHERE id = 'doc-diagram'`,
+    );
+    const second = await planScenario(old, { ledgerPath });
+    runSql(second.outDir, second.manifest, dbs);
+    expect(all(dbs.index, "SELECT title FROM items WHERE id = 'doc-diagram'")).toEqual([
+      { title: 'Roadmap v2' },
+    ]);
+    settled('items');
+  });
 });

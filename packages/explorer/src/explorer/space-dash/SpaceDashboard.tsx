@@ -51,6 +51,8 @@ import { ProCard } from './ProCard';
 import { StatsRow, type Stat, type StatViz } from './StatsRow';
 import { avatarFill } from '@liveworkspace/account-menu/initials';
 import { TrashCard } from './TrashCard';
+import { useSharedSpace } from '@liveworkspace/ui/own-space';
+import { CARD_LINES, CARD_NAMES } from './card-words';
 import { useDashTeam } from './team-context';
 import { countWords, editorName, peopleRows, trashLine, type Doing } from './dash-model';
 import { useDashGallery, useSpaceDash } from './useSpaceDash';
@@ -99,6 +101,10 @@ const AddWidgetDialog = lazy(() =>
 export function SpaceDashboard({ team }: { team: string | null }) {
   const { viewerId, onCreate, client, onWorkspace } = useExplorer();
   const dashTeam = useDashTeam();
+  // The space whose people it shows: any but the reader's own while they are alone in it, whose Dashboard has a row of
+  // stats in their place. Its page read them (DashTeamContext).
+  const ownShared = useSharedSpace(null);
+  const peopleOf = team ?? (ownShared ? (dashTeam?.details.team.id ?? null) : null);
   const { dash, dueTaken, error, retry } = useSpaceDash(team);
   const { hasInbox } = useExplorer();
   // Where this Dashboard's Inbox-based widgets narrow to: this space (owner, 2026-12-13).
@@ -170,7 +176,7 @@ export function SpaceDashboard({ team }: { team: string | null }) {
 
   // A team's people and what each is doing, from the same read's edits and events.
   const people = useMemo(() => {
-    if (!dashTeam || !team) return null;
+    if (!dashTeam || !peopleOf) return null;
     const doings: Doing[] = [
       ...(dash?.recent ?? []).map((r) => ({
         at: r.editedAt,
@@ -184,7 +190,7 @@ export function SpaceDashboard({ team }: { team: string | null }) {
       })),
     ];
     return peopleRows(dashTeam.details.members, doings, now);
-  }, [dashTeam, team, dash, now]);
+  }, [dashTeam, peopleOf, dash, now]);
   const isSelf = (row: { member: { id: string; userId: string | null } }) =>
     row.member.id === dashTeam?.details.team.myMemberId ||
     (row.member.userId !== null && row.member.userId === viewerId);
@@ -192,6 +198,7 @@ export function SpaceDashboard({ team }: { team: string | null }) {
   // The space's tabs each part leads to.
   const space = { team };
   const files = filesViewOf(space);
+  const alone = !useSharedSpace(team);
   const images: ExplorerView = team ? { kind: 'gallery', team } : { kind: 'gallery' };
   const usageSummary = useSpaceUsage(team);
   const usage: ExplorerView | null = usageSummary
@@ -199,8 +206,9 @@ export function SpaceDashboard({ team }: { team: string | null }) {
       ? { kind: 'team', id: team, tab: 'usage' }
       : { kind: 'usage' }
     : null;
-  const audit: ExplorerView | null =
-    team && dashTeam?.admin ? { kind: 'team', id: team, tab: 'audit' } : null;
+  const audit: ExplorerView | null = dashTeam?.admin
+    ? { kind: 'team', id: dashTeam.details.team.id, tab: 'audit' }
+    : null;
   const limit = usageSummary?.limits.imageStorageBytes ?? null;
   // How long this space's Trash keeps what is deleted now: its owner's tier's with Pro on, else the longest.
   const keepDays = usageSummary?.limits.trashDays ?? TRASH_DAYS_MAX;
@@ -235,7 +243,7 @@ export function SpaceDashboard({ team }: { team: string | null }) {
       viz: dash ? shareRing(dash.changed.count, dash.items.count) : undefined,
     },
   ];
-  if (people && team) {
+  if (people && peopleOf) {
     const editing = people.filter((p) => p.editing).length;
     const invited = (dashTeam?.details.members ?? []).filter(
       (m) => m.status === 'invited' && !m.expired,
@@ -246,7 +254,7 @@ export function SpaceDashboard({ team }: { team: string | null }) {
       value: people.length.toLocaleString(),
       line: editing > 0 ? `${editing} editing now` : invited > 0 ? `${invited} invited` : null,
       good: editing > 0,
-      to: { kind: 'team', id: team, tab: 'people' },
+      to: { kind: 'team', id: peopleOf, tab: 'people' },
       // Their faces, those editing now first (peopleRows' order), four at most.
       viz: {
         kind: 'faces',
@@ -282,14 +290,14 @@ export function SpaceDashboard({ team }: { team: string | null }) {
   // Left out against an index older than them (no field in its answer).
   const showLinks = !dash || Boolean(dash.links);
   const showTrash = !dash || Boolean(trash);
-  // What this space can show: People only in a team (owner, 2026-12-12), the images where it keeps a gallery.
+  // What this space can show: People where others can be, the images where it keeps a gallery.
   const spaceFree = useSpaceFree(team);
   const can: Record<SpaceCardId, boolean> = {
     changed: true,
     links: showLinks,
     images: showImages,
     storage: showImages,
-    people: Boolean(people && team),
+    people: Boolean(people && peopleOf),
     trash: showTrash,
     activity: true,
     live: !dash || Boolean(dash.live),
@@ -303,12 +311,12 @@ export function SpaceDashboard({ team }: { team: string | null }) {
     pinned: !rawShown || Boolean(dash?.pins),
     used: !rawShown || Boolean(dash?.used),
     // Only while the space is on Free, with Pro switched on: nothing to remove or add back otherwise.
-    // A team's: its admins only (owner, 2026-12-12), so a member can neither see it nor add it back.
-    pro: spaceFree && (!team || Boolean(dashTeam?.admin)),
+    // Its admins only (owner, 2026-12-12), so a member can neither see it nor add it back.
+    pro: spaceFree && ((!team && !dashTeam) || Boolean(dashTeam?.admin)),
   };
   const fallback = useMemo(
-    () => defaultSpaceColumns(Boolean(team), showImages),
-    [team, showImages],
+    () => defaultSpaceColumns(peopleOf !== null, showImages),
+    [peopleOf, showImages],
   );
   const layoutState = useSpaceLayout(team, fallback);
   const { editing } = layoutState;
@@ -373,7 +381,7 @@ export function SpaceDashboard({ team }: { team: string | null }) {
             links={dash?.links ?? null}
             loading={loading}
             failed={failed}
-            mine={!team}
+            alone={alone}
             now={now || null}
           />
         );
@@ -389,9 +397,9 @@ export function SpaceDashboard({ team }: { team: string | null }) {
           />
         );
       case 'people':
-        return people && team ? (
+        return people && peopleOf ? (
           <PeopleCard
-            teamId={team}
+            teamId={peopleOf}
             rows={people}
             loading={false}
             now={now || null}
@@ -621,8 +629,8 @@ export function SpaceDashboard({ team }: { team: string | null }) {
             Couldn’t load this dashboard.
           </Callout>
         ) : null}
-        {/* A team's Dashboard has no stats row (owner, 2026-12-12: its cards say the same, better). */}
-        {team ? null : (
+        {/* A Dashboard with people has no stats row (owner, 2026-12-12: its cards say the same, better). */}
+        {peopleOf ? null : (
           <div className={FAN_PIECE} style={fanIndex(0)}>
             <StatsRow stats={failed ? stats.filter((s) => s.value !== null) : stats} />
           </div>
@@ -696,42 +704,6 @@ export function SpaceDashboard({ team }: { team: string | null }) {
   );
 }
 
-const CARD_NAMES: Record<SpaceCardId, string> = {
-  changed: 'Recently Changed',
-  links: 'Shared by Link',
-  images: 'Most Used Images',
-  storage: 'Image Storage',
-  people: 'People',
-  trash: 'Trash',
-  activity: 'Activity',
-  live: 'Live Now',
-  waiting: 'Waiting on Me',
-  due: 'Due Soon',
-  calls: 'Calls',
-  pinned: 'Pinned',
-  forms: 'Form Responses',
-  automations: 'Automations',
-  used: 'Most Used',
-  pro: 'Upgrade to Pro',
-};
-const CARD_LINES: Record<SpaceCardId, string> = {
-  changed: 'The files changed last, and who changed them.',
-  links: 'Files open to anyone with their link, the riskiest first.',
-  images: 'The images used most here.',
-  storage: 'How much image storage this space uses.',
-  people: 'Who is in the team, and what each is doing.',
-  trash: 'What is in the Trash, and what leaves it soonest.',
-  activity: 'The latest edits, comments and shares.',
-  live: 'What is being worked on right now, and who by.',
-  waiting: 'Mentions, questions, actions and requests that need you.',
-  due: 'Your cards due in the next seven days, and any past due.',
-  calls: 'Calls going on in this work, and the ones you’re invited to.',
-  pinned: 'Your pinned files here, in your order.',
-  forms: 'New responses to forms on your plans.',
-  automations: 'What your Automations told you lately.',
-  used: 'What you open most here over two weeks.',
-  pro: 'What Pro adds here, and how to upgrade.',
-};
 const NONE_RECENT: never[] = [];
 const NONE_LIVE: never[] = [];
 const NONE_CALLS: never[] = [];

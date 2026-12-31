@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { itemScopeOf, type Item, type ItemScope } from '@liveworkspace/index-client';
 import type { ProjectListItem } from '@/lib/api-client';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
+import { listedSpaceId } from '@liveworkspace/ui/own-space';
 
 // One page: the pickers show the most recent few, and search filters what is here.
 const PLAN_LIST_LIMIT = 100;
@@ -23,7 +24,7 @@ function planListItem(item: Item): ProjectListItem {
     savedAt: item.updatedAt,
     shareCode: item.sharedVia,
     ownerId: item.ownerId,
-    teamId: item.teamId,
+    teamId: listedSpaceId(item),
     createdAt: item.createdAt,
   };
 }
@@ -90,7 +91,8 @@ export function usePlanScope(
     indexClient
       .getItem(projectId)
       .then(({ item }) => {
-        if (live) setRead({ id: projectId, scope: itemScopeOf(item) });
+        if (live)
+          setRead({ id: projectId, scope: itemScopeOf({ ...item, teamId: listedSpaceId(item) }) });
       })
       .catch(() => {
         if (live) setRead({ id: projectId, scope: null });

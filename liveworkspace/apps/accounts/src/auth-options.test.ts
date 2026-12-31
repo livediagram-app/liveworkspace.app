@@ -167,7 +167,7 @@ describe('Google sign-in pictures', () => {
 });
 
 describe("an account's first name", () => {
-  function options(named: string[]) {
+  function options(named: string[], written: string[] = []) {
     return authOptions(
       {
         baseUrl: 'https://liveworkspace.app',
@@ -179,6 +179,9 @@ describe("an account's first name", () => {
         sendCode: async () => {},
         onFirstNamed: async (userId) => {
           named.push(userId);
+        },
+        onNameWritten: async (userId) => {
+          written.push(userId);
         },
       },
       undefined,
@@ -204,5 +207,18 @@ describe("an account's first name", () => {
     await update.before({ image: null } as never, as('') as never);
     await update.before({ givenName: 'Ava', familyName: 'P' } as never, null);
     expect(named).toEqual(['user_new']);
+  });
+
+  // The space's new name is read from the database, so it is only asked for once the row has it.
+  it('names their space after the name is written, and only then', async () => {
+    const written: string[] = [];
+    const update = options([], written);
+    await update.before({ givenName: 'Avery', familyName: 'Planner' } as never, as('') as never);
+    expect(written).toEqual([]);
+    await update.after({ name: 'Avery Planner' } as never, as('') as never);
+    await update.after({ name: 'Ava P' } as never, as('Avery Planner') as never);
+    await update.after({ name: '' } as never, as('') as never);
+    await update.after({ name: 'Ava P' } as never, null);
+    expect(written).toEqual(['user_new']);
   });
 });

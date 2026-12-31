@@ -9,18 +9,18 @@ import {
   type SpendMeter,
   type SpendResult,
 } from '@liveworkspace/subscription';
-import { ENTITLED_LIMIT, limitBinds, meterResult, type MeterRow } from './limits';
+import { ENTITLED_LIMIT, limitBinds, meterResult, OWNER, type MeterRow } from './limits';
 
 const SPEND = `${ENTITLED_LIMIT}
 INSERT INTO spend_counters (owner, meter, month, used, updated_at)
-SELECT ?4, ?6, ?7, ?8, ?5 FROM ent WHERE ent.lim < 0 OR ?8 <= ent.lim
+SELECT ${OWNER}, ?6, ?7, ?8, ?5 FROM ent WHERE ent.lim < 0 OR ?8 <= ent.lim
 ON CONFLICT (owner, meter, month) DO UPDATE SET used = used + excluded.used, updated_at = excluded.updated_at
   WHERE (SELECT lim FROM ent) < 0 OR spend_counters.used + excluded.used <= (SELECT lim FROM ent)
 RETURNING used, (SELECT paid FROM ent) AS paid, (SELECT lim FROM ent) AS lim`;
 
 // Only after a refusal: what the owner has used and may use, to say so.
 const REFUSED = `${ENTITLED_LIMIT}
-SELECT COALESCE((SELECT used FROM spend_counters WHERE owner = ?4 AND meter = ?6 AND month = ?7), 0) AS used,
+SELECT COALESCE((SELECT used FROM spend_counters WHERE owner = ${OWNER} AND meter = ?6 AND month = ?7), 0) AS used,
   paid, lim FROM ent`;
 
 /** Spends `amount` from an owner's meter for this month, or refuses when that would pass the limit (a limit of 0

@@ -10,6 +10,7 @@ import type { FrontDoor } from './front-door';
 import { heldTargets } from '@liveworkspace/api-kit/changeset-plans';
 import { changesetLog } from '@liveworkspace/api-kit/changeset-log';
 import { planRevert } from './plans';
+import type { GalleryTeamClaim } from '@liveworkspace/media';
 import { scopedPictureRefusal } from './scoped-pictures';
 import { readStoredTab } from './stored-tab';
 import { SUBMIT_ATTEMPTS, writtenFooter, type SubmitResult } from './submit';
@@ -28,6 +29,8 @@ type RevertArgs = {
   frontDoor: FrontDoor;
   // A tab-scoped grant's: it places only its own tab's pictures (scoped-pictures.ts).
   tabScoped?: boolean;
+  // The author's teams, as their token names them: a tab-scoped grant places its author's own pictures.
+  teams: readonly GalleryTeamClaim[] | null;
   waitUntil?: (promise: Promise<unknown>) => void;
 };
 
@@ -64,7 +67,7 @@ export async function revertChangeset(args: RevertArgs): Promise<SubmitResult> {
     }
     const next = { ...stored.tab, elements: plan.elements };
     if (args.tabScoped) {
-      const refused = await scopedPictureRefusal(env, args.author.id, stored.tab, next);
+      const refused = await scopedPictureRefusal(env, args.author.id, args.teams, stored.tab, next);
       if (refused) return refused;
     }
     const outcome = await writeChangeset(env, {

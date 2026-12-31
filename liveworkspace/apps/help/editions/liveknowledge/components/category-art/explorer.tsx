@@ -2,7 +2,7 @@ import { Label } from '@liveworkspace/help-site/art/primitives';
 import { Card, Stage, Window } from '@liveworkspace/help-site/art/parts';
 import { Lines } from '../illustrations/kit';
 
-const PLACES = ['Home', 'My Work', 'Recent', 'Shared With You', 'Team Spaces'] as const;
+const PLACES = ['Home', 'Ada’s Space', 'Recent', 'Shared With You', 'Team Spaces'] as const;
 const KNOWLEDGEBASES = [
   'Team Handbook',
   'Platform Runbook',
@@ -24,8 +24,8 @@ function Book({ x, y }: { x: number; y: number }) {
   );
 }
 
-// Explorer: the one library every liveworkspace app shares, here holding knowledgebases. The sidebar with My Work
-// open, and a grid of knowledgebases, each card a book and its name.
+// Explorer: the one library every liveworkspace app shares, here holding knowledgebases. The sidebar with a person’s
+// own space open, and a grid of knowledgebases, each card a book and its name.
 export function ExplorerArt() {
   return (
     <Stage>

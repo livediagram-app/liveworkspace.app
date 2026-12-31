@@ -8,6 +8,7 @@
 // to, and nothing to press. It is part of Pro ("Pro"): a space on Free sees the card with the outline Pro badge and
 // Upgrade to Pro in place of Connect, and a sync whose space went back to Free is paused, with Upgrade to Pro and
 // Disconnect. Its own chunk: only a People tab draws it.
+import { isOwnSpace, spacesHere } from '@liveworkspace/ui/own-space';
 import {
   useCallback,
   useEffect,
@@ -28,7 +29,13 @@ import {
 } from '@liveworkspace/ui';
 import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { personScope, teamScope } from '@liveworkspace/subscription';
-import { ProBadge, UPGRADE_LABEL, useUpgrade } from '@liveworkspace/subscription-ui';
+import {
+  ProBadge,
+  spacesOf,
+  UPGRADE_LABEL,
+  useSubscription,
+  useUpgrade,
+} from '@liveworkspace/subscription-ui';
 import {
   driveTeamFolderName,
   DRIVE_TEAM_FOLDER_NAME_MAX,
@@ -171,6 +178,7 @@ export function TeamDriveCard({
 }) {
   const client = host.team;
   const upgrade = useUpgrade();
+  const load = useSubscription();
   const outcome = useReturnOutcome();
   const [row, setRow] = useState<TeamDriveRow>({ kind: 'checking' });
   const [reads, setReads] = useState(0);
@@ -274,9 +282,13 @@ export function TeamDriveCard({
   const needsPro = teamDriveNeedsPro(row);
   // The upgrade dialog, this space chosen, pointed at this row (the pricing page where none is mounted).
   const upgradeTeam = () => {
+    // As the subscription names the space; a My Work that isn't an ordinary space is still its owner's.
+    const named = isOwnSpace(spacesHere(), teamId) ? null : teamId;
+    const space =
+      load.status === 'ready' ? spacesOf(load.me).find((s) => s.teamId === named) : undefined;
     const owner = myWorkOwner(teamId);
     upgrade.openUpgrade({
-      owner: owner ? personScope(owner) : teamScope(teamId),
+      owner: space?.owner ?? (owner ? personScope(owner) : teamScope(teamId)),
       limit: 'driveSync',
     });
   };

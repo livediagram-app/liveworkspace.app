@@ -172,7 +172,7 @@ describe('the service’s answer', () => {
   it('says whose Drive, by name, yours, or nobody’s it can name', () => {
     expect(whoseDrive({ name: 'Ann', you: true })).toBe('your Google Drive');
     expect(whoseDrive({ name: '', you: false })).toBe('another person’s Google Drive');
-    expect(sharingDriveText({ name: 'Me', you: true })).toBe(
+    expect(sharingDriveText({ name: 'Me', you: true }, 'My Work')).toBe(
       'Google Drive sync is on: everything in My Work, what they add included, is copied to your Google Drive.',
     );
   });

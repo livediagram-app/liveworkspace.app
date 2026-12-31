@@ -3,7 +3,7 @@
 // liveplanner's here, the app the harness holds a key for; the targets are any app's.
 import { ITEM_SCOPES_MAX } from '@liveworkspace/index-client';
 import { describe, expect, it } from 'vitest';
-import { body, call, makeItem, person, useHarness } from './test-support';
+import { body, call, h, makeItem, person, useHarness } from './test-support';
 
 useHarness({ INDEX_KEY_MEDIA: 'media-key' });
 
@@ -53,6 +53,22 @@ describe('POST /app/items/:id/embed-scopes', () => {
     const otherTeam = await makeItem(ada.auth, { app: 'livediagram', teamId: 'team2' });
     const res = await ask(host.id, { ids: [bosTeam.id, adasOwn.id, otherTeam.id] });
     expect(await idsOf(res)).toEqual([bosTeam.id]);
+  });
+
+  it('takes both forms of one own space as one, as a put back that leaves some behind has them', async () => {
+    const space = { id: 'my_user_a', name: 'Ada’s Space' };
+    const ada = await person('user_a', { teams: [{ ...space, own: true }] });
+    const bo = await person('user_b', { teams: [space] });
+    const old = await makeItem(ada.auth);
+    h.db.sql.exec(
+      `INSERT INTO own_spaces (person_id, space_id, converted_at) VALUES ('user_a', 'my_user_a', 1)`,
+    );
+    const since = await makeItem(ada.auth);
+    const bos = await makeItem(bo.auth, { teamId: space.id });
+    const bosOwn = await makeItem(bo.auth);
+    const ids = [old.id, since.id, bos.id, bosOwn.id];
+    expect(await idsOf(await ask(old.id, { ids }))).toEqual([since.id, bos.id].sort());
+    expect(await idsOf(await ask(since.id, { ids }))).toEqual([old.id, bos.id].sort());
   });
 
   it('leaves out an item in the Trash', async () => {

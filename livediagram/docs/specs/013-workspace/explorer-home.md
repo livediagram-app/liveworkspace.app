@@ -8,7 +8,7 @@ answers the question a returning person brings, in one screen: "what was I worki
 ## What livediagram gives it
 
 - **Its words.** On livediagram's address the hero greets by the reader's local hour, then asks "what are you
-  drawing today?" (`heroWords` for the Canvas kind), its status pill counts canvases in every space the person is in (My Work and each team, each canvas once), and its search field's button
+  drawing today?" (`heroWords` for the Canvas kind), its status pill counts canvases in every space the person is in (their [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md) and each team, each canvas once), and its search field's button
   is **New Canvas**, the `/new` flow ([Explorer structure](explorer-structure.md#what-livediagram-lends-it)).
 - **What it makes.** The hero shows livediagram's four kinds of work, a **Flowchart**, a **Mind Map**, a
   **Whiteboard** and a **Workshop**, each a small picture in livediagram's blue that opens its mode's start on the

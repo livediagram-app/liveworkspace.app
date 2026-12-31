@@ -29,9 +29,13 @@ function verifierFor(env: Env): Verify | null {
 const bearerOf = (request: Request): string | null =>
   request.headers.get('Authorization')?.match(/^Bearer\s+(\S+)$/i)?.[1] ?? null;
 
+/** A space a person is in, as their token has it: `own`, the one that is their own (own-space.md), which a token from
+ *  before they had one doesn't name. */
+export type CallerSpace = { id: string; admin: boolean; own?: true };
+
 /** Who a request's access token names, with the spaces it says they are in, or null: no token, a guest's, or one that
  *  doesn't check out. The spaces can be as old as the token: enough to know which to ask about, never who may act. */
-export type Caller = { id: string; spaces: { id: string; admin: boolean }[] };
+export type Caller = { id: string; spaces: CallerSpace[] };
 
 export async function callerOf(request: Request, env: Env): Promise<Caller | null> {
   const token = bearerOf(request);
@@ -40,7 +44,11 @@ export async function callerOf(request: Request, env: Env): Promise<Caller | nul
   if (!verify) return null;
   const claims = await verify(token);
   if (claims?.kind !== 'account') return null;
-  const spaces = (claims.teams ?? []).map((t) => ({ id: t.id, admin: t.role === 'admin' }));
+  const spaces = (claims.teams ?? []).map((t) => ({
+    id: t.id,
+    admin: t.role === 'admin',
+    ...(t.own ? { own: true as const } : {}),
+  }));
   return { id: claims.userId, spaces };
 }
 

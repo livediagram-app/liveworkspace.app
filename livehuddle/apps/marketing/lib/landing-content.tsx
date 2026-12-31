@@ -516,7 +516,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Your Spaces, your way',
         title: 'A copy in your Google Drive',
         description:
-          'With Pro, connect Google Drive for My Work or a team and every Space in it is kept as a file in your own Drive, in folders that match.',
+          'With Pro, connect Google Drive for your own space or a team and every Space in it is kept as a file in your own Drive, in folders that match.',
       },
       {
         art: <CommunitySpaceArt />,

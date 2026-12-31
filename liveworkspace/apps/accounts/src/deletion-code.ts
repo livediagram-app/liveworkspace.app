@@ -7,6 +7,8 @@
 // `verification` table under an identifier of its own, so nothing new is stored. Unlike the email-otp plugin's check
 // (a read, then a separate write), each try is counted in one atomic write, so guesses sent at once each take a try.
 import { clientApp } from './clients.ts';
+import { OWN_SPACE_UNAVAILABLE } from './own-spaces/settle.ts';
+import { readOwnSpace } from './teams/own-space.ts';
 import { introspectCaller, type CallerConfig } from './app-caller.ts';
 
 export const DELETION_CODE_PATH = '/delete-account/code';
@@ -134,6 +136,9 @@ export interface DeletionCodeConfig extends CallerConfig {
   // Checking and closing: per account, since the caller is always an app's server.
   checkLimiter?: RateLimit;
   send: (to: string, code: string, app: Awaited<ReturnType<typeof clientApp>>) => Promise<void>;
+  // What the app is about to delete as the person's own is made their space's first, when others are in it
+  // (own-spaces/settle.ts). False when it can't be now: nothing may be deleted.
+  readyToClose?: (userId: string) => Promise<boolean>;
 }
 
 const answer = (body: unknown, status = 200) =>
@@ -180,7 +185,8 @@ export async function sendDeletionCodeTo(
   return answer({ sent: true });
 }
 
-/** `POST /api/auth/delete-account/check`: whether the code is right, keeping it for the close. */
+/** `POST /api/auth/delete-account/check`: whether the code is right, keeping it for the close. `ownSpace`: they have a
+ *  space of their own, so which files go is for accounts and the index to say, whatever the caller's token names. */
 export async function checkDeletionCodeRoute(
   request: Request,
   db: D1Database,
@@ -194,5 +200,9 @@ export async function checkDeletionCodeRoute(
   const checked = await checkDeletionCode(db, caller.userId, String(caller.body.code ?? ''), {
     spend: false,
   });
-  return checked === 'ok' ? answer({ ok: true }) : answer({ error: checked }, 403);
+  if (checked !== 'ok') return answer({ error: checked }, 403);
+  if (config.readyToClose && !(await config.readyToClose(caller.userId)))
+    return answer({ error: OWN_SPACE_UNAVAILABLE }, 503);
+  const own = await readOwnSpace(db, caller.userId);
+  return answer({ ok: true, ...(own && { ownSpace: true }) });
 }

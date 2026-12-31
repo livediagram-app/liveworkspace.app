@@ -39,7 +39,7 @@ export * from './page-ink';
 export * from './text-contrast';
 export * from './paginate';
 export * from './tab-writing';
-export * from './article-flow-ops';
+export * from '@liveworkspace/article/article-flow-ops';
 export * from './article-pages';
 export * from './knowledgebase-page';
 export * from './page-title';

@@ -203,7 +203,7 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     apps: EVERY_APP,
     info: [
       'Add your own Claude or OpenAI key to a space.',
-      'Set it for My Work or any space you run.',
+      'Set it for your own space or any other you run.',
       'Free on every plan. Only a rule’s AI steps still spend AI credits.',
     ],
     unit: 'free',

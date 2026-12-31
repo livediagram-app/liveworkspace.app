@@ -16,7 +16,7 @@ invited, except yourself. That is exactly the Assign Action picker's rule
 who can open the design and read the thread, and a teammate on another team
 almost certainly cannot.
 
-- On a **personal design** or for a **guest** there is nobody to mention.
+- In a space **nobody else is in**, or for a **guest**, there is nobody to mention.
   Typing `@` then shows one quiet row, "Mention teammates on a team design",
   and nothing is inserted.
 - An **invited** member (no account yet) can be mentioned. They are keyed by

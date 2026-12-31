@@ -258,7 +258,7 @@ describe('the plan’s snapshots as a rule’s kit reads them', () => {
         author: null,
         keep: null,
       });
-    const owner = 'p:user_pro_rule' as const;
+    const owner = 't:my_user_pro_rule' as const;
     const env: PlanEnv = {
       ...roomEnv,
       PRO_ENABLED: 'true',

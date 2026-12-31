@@ -5,6 +5,7 @@
 // (placementDefaultKeysFor: kind, then template, then mode, then the app's). A mode-only app (filesByModeOnly,
 // livediagram) offers its modes alone: no app entry, no template families. These are the entries' words.
 
+import { ownSpaceName } from '@liveworkspace/ui/own-space';
 import {
   filesByModeOnly,
   placementDefaultKey,
@@ -99,7 +100,7 @@ export function folderDeleteConfirmation(input: {
       ? `${quoted(input.parentName)}`
       : input.teamName !== null
         ? `the top of ${input.teamName}`
-        : 'My Work';
+        : ownSpaceName();
   const lines = [
     `Its ${input.kind.lowerMany} and subfolders move to ${to}. Nothing in it is deleted.`,
   ];

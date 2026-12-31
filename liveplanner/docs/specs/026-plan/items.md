@@ -1243,14 +1243,16 @@ Items follow the project's access ([Auth and guest access](../014-identity/auth-
   every card (a board or plan view on it); from any other tab the card would land on boards outside its reach, so
   the api refuses it (403), before it looks at any id the create names, so a taken id on another tab answers
   exactly as a free one does and never shows that the card exists.
-- **Who a card can be assigned to**: you, the joined members of **the plan's team** (the team whose library holds
-  it, and only when your sign-in names that team; by their profile name, else their invite address's local part),
-  fetched once a project has Plan content, and the plan's **custom assignees**. People from your other teams are
-  never offered: a plan in My Work, one shared with you from someone else's My Work, one kept Offline or a
-  guest's offers only you and custom assignees. A guest, who has no teams, never has its teams asked for (the
-  request could only fail). A card already assigned to someone outside that list keeps them, shown in its picker
-  (and, as a held assignee, in the plan's other pickers; see "Where the list comes from" below). Comment
-  @-mentions draw on the same team ([Comment mentions](../012-collaboration/comment-mentions.md)), so no name from
+- **Who a card can be assigned to**: you, the joined members of **the plan's space** (the team whose library holds
+  it, only when your sign-in names that team, or your
+  [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md) while others are in it; by their profile
+  name, else their invite address's local part), fetched once a project has Plan content, and the plan's **custom
+  assignees**. People from your other teams are never offered: a plan in your own space while you are alone in it, one
+  you reached through a share link, one kept Offline or a guest's offers only you and custom assignees. A guest, who has
+  no teams, never has its teams asked for (the request could only fail). A card already assigned to someone outside that
+  list keeps them, shown in its picker (and, as a held assignee, in the plan's other pickers; see "Where the list comes
+  from" below). Comment @-mentions draw on the same space
+  ([Comment mentions](../012-collaboration/comment-mentions.md)), so no name from
   another team shows anywhere in the plan.
 - **Custom assignees**: a name for someone outside the plan's team (a contractor, a client, a person not on the plan),
   so their work can be tracked like anyone's. The Assignee picker ends with **+ Custom Assignee**; choosing it opens

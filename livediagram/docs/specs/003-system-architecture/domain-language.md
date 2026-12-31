@@ -187,7 +187,7 @@ keeps its name.
 ## Offline
 
 **Offline** is the name for the place a canvas saved only in this browser lives
-([Offline Mode](../006-document/offline-mode.md)): its Space in the sidebar, beside My Work and the teams, its view and folders, its tile on
+([Offline Mode](../006-document/offline-mode.md)): its Space in the sidebar, beside the person's [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md) and the teams, its view and folders, its tile on
 Home, and the pill on its Explorer rows and cards (Archived, the Trash, Most Used and Recent, the Inbox, the editor's
 Explorer panel), and the editor's badge on such a canvas (the pill at the top of an open canvas, and the editor's own
 copy). The Explorer first called the place "This Browser", then "Browser Storage" (the owner's rename of 2026-11-10,

@@ -6,13 +6,11 @@
 // rule (`silently`); what it changed starts the knowledgebase's own triggers (Page Verified, Page Owner Changed).
 import { silently } from '@liveworkspace/automations/room';
 import type { KnowledgeFields } from '@liveknowledge/knowledge';
-import { accountsTeamReader, createTeamAccess } from '@liveworkspace/index-app';
-import { accountCredentials } from '../auth/accounts';
 import {
   queueFieldsChanged,
   type KnowledgeWho,
 } from '../document-room/automations/knowledge-events';
-import { requestGrant } from '../index-service';
+import { itemReaders } from '../person/push';
 import { relayPages } from '../room-client';
 import type { DocumentEnv } from '../types';
 import { readPageKnowledge, writePageKnowledge, type StoredPageKnowledge } from './page-knowledge';
@@ -77,22 +75,11 @@ export async function savePageFields<Refusal>(
   return { kind: 'busy' };
 }
 
-const teamAccess = createTeamAccess();
-
-/** Whether a person may own a page: they can open the knowledgebase. Its own owner can; anyone else is asked of
- *  the index, as that person with the teams accounts has them in now (the index takes the teams an app names). */
-export async function personCanOpen(
+/** Whether a person may own a page: they can open the knowledgebase now, by the check every email about it makes
+ *  (person/push.ts `itemReaders`). Whoever made it is one of its space's people like anyone else, so once they are out of
+ *  that space they own none of its pages. */
+export const personCanOpen = (
   env: DocumentEnv,
-  document: { id: string; ownerId: string },
+  document: { id: string; ownerId: string; teamId: string | null },
   person: string,
-): Promise<boolean> {
-  if (person === document.ownerId) return true;
-  const teams = await teamAccess.teamsOf(accountsTeamReader(accountCredentials(env)), person, null);
-  const outcome = await requestGrant(
-    env,
-    { kind: 'delegate', personId: person, teams: teams.map((t) => t.id) },
-    document.id,
-    null,
-  );
-  return outcome.ok;
-}
+): Promise<boolean> => itemReaders.mayRead(env, document, person);

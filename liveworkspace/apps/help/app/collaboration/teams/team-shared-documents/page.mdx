@@ -12,12 +12,12 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="collaboration/teams/team-shared-documents" title="Team Shared Library" description="A shared library of work and folders that everyone on the team can manage." categoryTitle="Collaboration" categorySlug="collaboration" parentArticle={{ title: "Teams", slug: "teams" }} subArticles={getSubArticles("teams").filter((a) => a.slug !== "team-shared-documents")}>
 
-Every team has a shared library: a folder tree plus the items in it, which all joined members can see and manage. It works just like your own My Work, only shared. Open a team from the **Spaces** group of the Explorer sidebar to see it.
+Every team has a shared library: a folder tree plus the items in it, which all joined members can see and manage. It works just like your own space. Open a team from the **Spaces** group of the Explorer sidebar to see it.
 
 <AppNote app="livedocuments">
   The library is liveworkspace's, so it holds items from every app: a team's folder can keep a
   document beside items from other apps. Choose **All** at the top of the page to see them all. See
-  [My Work](/help/explorer/personal-space/).
+  [your own space](/help/explorer/personal-space/).
 </AppNote>
 
 <ForApps app="livediagram,livehuddle">
@@ -43,7 +43,7 @@ There are no per-folder or per-member permissions inside a team: everyone who ha
 
 <ForApps app="livediagram,livehuddle">
 
-Members open a team <Noun /> directly from the library and don't need a link. Any member can also [share a team <Noun /> to the Community](/help/collaboration/sharing/community/#from-a-team-or-a-shared-my-work), unless the team's organisation has turned that off. Deleting a team <Noun /> puts it in the team's Trash, the **Trash** tab of the team's page, which every joined member can see.
+Members open a team <Noun /> directly from the library and don't need a link. Any member can also [share a team <Noun /> to the Community](/help/collaboration/sharing/community/#from-a-space-other-people-are-in), unless the team's organisation has turned that off. Deleting a team <Noun /> puts it in the team's Trash, the **Trash** tab of the team's page, which every joined member can see.
 
 </ForApps>
 
@@ -51,7 +51,7 @@ Members open a team <Noun /> directly from the library and don't need a link. An
 
 ## Moving Items In and Out
 
-A <Noun /> lives in exactly one place: your own My Work, or one team's library. **Change Folder** in its menu opens a picker of every place you can file it: pick a space first (**My Work**, or one of your teams), then browse into the folder you want. Moving a <Noun /> into or out of a team needs you to be a member of that team.
+A <Noun /> lives in exactly one space: your own, or one team's. **Change Folder** in its menu opens a picker of every place you can file it: pick a space first (your own, or one of your teams), then browse into the folder you want. Moving a <Noun /> into or out of a team needs you to be a member of that team.
 
 <AppNote app="livedocuments">Press **Move Here** to finish.</AppNote>
 
@@ -59,12 +59,12 @@ A <Noun /> lives in exactly one place: your own My Work, or one team's library. 
 
 Within a team, a <Noun /> sits either in a folder or at the team's root, listed beside its folders.
 
-- **Moving a <Noun /> into a team** files it in that team's library and removes it from your personal lists. Only the <Noun />'s owner can move a personal <Noun /> into a team. Its pictures [go with it](/help/explorer/image-gallery/), into the team's gallery.
-- **Moving a <Noun /> out of a team** into your own personal library transfers ownership to you, the mover, since personal folders are tied to their owner. (If the owner is the one moving it out, ownership stays with them.)
+- **Moving a <Noun /> into a team** files it in that team's library and takes it out of the space it was in. You need to be in both. Its pictures [go with it](/help/explorer/image-gallery/), into the team's gallery.
+- **Moving a <Noun /> out of a team** into your own space makes it yours, whoever made it.
 - **Moving a <Noun /> to another team** needs you to be a member of both teams. Its owner stays the same, but an owner who is not in the new team no longer answers as owner there: the team's members run it.
 - **Re-foldering within the team** can be done by any joined member.
 
-The picker lets you file a <Noun /> anywhere you have access from one place. A <Noun /> already in a folder opens the picker where it is, that folder selected. On a team's own page the picker opens on that team, with My Work and your other teams one step back (**‹ Back** to **Choose a Space**), so a team <Noun /> can always be moved back to your personal tree.
+The picker lets you file a <Noun /> anywhere you have access from one place. A <Noun /> already in a folder opens the picker where it is, that folder selected. On a team's own page the picker opens on that team, with your own space and your other teams one step back (**‹ Back** to **Choose a Space**), so a team <Noun /> can always be moved back to your own space.
 
 </ForApps>
 
@@ -87,7 +87,7 @@ The <Noun plural /> and folders they created in the library stay with the team, 
 
 <ForApps app="livediagram,livehuddle">
 
-**When a team is deleted.** Deleting a team removes it and its member list for everyone. Each of its <Noun plural /> goes to whoever made it, or to the person who deleted the team if the maker's account is closed: it lands in their My Work, out of its folder, and one in the team's Trash goes to their Trash. Links you shared keep working. The team's folders go, and so does its Library, but its <Noun plural /> keep the pictures they show. A picture in the team's gallery that nothing uses is deleted for good by a daily clean-up.
+**When a team is deleted.** Deleting a team removes it and its member list for everyone. Each of its <Noun plural /> goes to whoever made it, or to the person who deleted the team if the maker's account is closed: it lands in their own space, out of its folder, and one in the team's Trash goes to their Trash. Links you shared keep working. The team's folders go, and so does its Library, but its <Noun plural /> keep the pictures they show. A picture in the team's gallery that nothing uses is deleted for good by a daily clean-up.
 
 A <Noun /> in a team library shows a **Team** badge in the editor instead of "Private", since every joined member can open it. If you also share that <Noun /> with a link, it reads **Shared** as normal: share links and team membership are separate, independent grants.
 
@@ -97,7 +97,7 @@ A <Noun /> in a team library shows a **Team** badge in the editor instead of "Pr
 
 <ForApps app="livediagram,livedocuments,livehuddle">
 
-Use <Per livediagram={<strong>New Canvas</strong>} livedocuments={<><strong>New</strong>, then <strong>New Document</strong>,</>} livehuddle={<strong>New Space</strong>} all={<strong>New</strong>} /> from inside a team folder so the new <Noun /> lands in the folder you are browsing<Per livediagram=" rather than in your default folder (the root of My Work, unless you have chosen another in Default Folders)" livehuddle=" rather than at the root of your My Work" all="" />.
+Use <Per livediagram={<strong>New Canvas</strong>} livedocuments={<><strong>New</strong>, then <strong>New Document</strong>,</>} livehuddle={<strong>New Space</strong>} all={<strong>New</strong>} /> from inside a team folder so the new <Noun /> lands in the folder you are browsing<Per livediagram=" rather than in your default folder (the top of your own space, unless you have chosen another in Default Folders)" livehuddle=" rather than at the top of your own space" all="" />.
 
 </ForApps>
 

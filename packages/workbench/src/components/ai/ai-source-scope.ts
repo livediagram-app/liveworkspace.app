@@ -7,10 +7,12 @@
 
 import { useEffect, useSyncExternalStore } from 'react';
 import { itemSpaceId } from '@liveworkspace/api-schema/my-work';
+import { useSpacesHere, type SpacesHere } from '@liveworkspace/ui/own-space';
 import { watchAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
-import { bearerSettingsRequest, type SettingsRequest } from '@liveworkspace/settings-ui/request';
 import type { AiKeysAnswer } from '@liveworkspace/settings-ui/ai-source';
-import { workbench } from '../../bindings';
+import { accountDoor, useSpacesRead } from './spaces-read';
+
+export { accountDoor };
 
 export type AiSourceScope = {
   // The item's team, for its No AI switch; null for an item in no team, or before one exists.
@@ -19,10 +21,20 @@ export type AiSourceScope = {
   spaceId: string | null;
   // A signed-in account (a guest sees no line: the features are for accounts).
   signedIn: boolean;
+  // The person is in the item's space: they opened it without a link.
+  inSpace: boolean;
+  // And that space is their own.
+  ownSpace: boolean;
 };
 
 // The open editor's scope: one per page, so a module value with its listeners, not a provider around the tree.
-const NONE: AiSourceScope = { teamId: null, spaceId: null, signedIn: false };
+const NONE: AiSourceScope = {
+  teamId: null,
+  spaceId: null,
+  signedIn: false,
+  inSpace: false,
+  ownSpace: false,
+};
 let scope: AiSourceScope = NONE;
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
@@ -34,7 +46,9 @@ const setScope = (next: AiSourceScope) => {
   if (
     next.teamId === scope.teamId &&
     next.spaceId === scope.spaceId &&
-    next.signedIn === scope.signedIn
+    next.signedIn === scope.signedIn &&
+    next.inSpace === scope.inSpace &&
+    next.ownSpace === scope.ownSpace
   )
     return;
   scope = next;
@@ -51,9 +65,22 @@ export function sayItemOwner(itemId: string, ownerId: string): void {
   for (const listener of listeners) listener();
 }
 
+/** The space of an item, for the person reading it: the one it names; the person's own for theirs, and for one somebody
+ *  else made in it; and its owner's My Work for one they were let into before that was an ordinary space. */
+export function spaceOfOpenItem(
+  { own, myWorksOf }: Pick<SpacesHere, 'own' | 'myWorksOf'>,
+  at: { teamId: string | null; ownerId: string | null; accountId: string | null; inSpace: boolean },
+): string | null {
+  const { teamId, ownerId, accountId, inSpace } = at;
+  if (teamId !== null || !inSpace || !accountId) return itemSpaceId({ teamId, ownerId });
+  if (ownerId === null || ownerId === accountId)
+    return own?.id ?? itemSpaceId({ ownerId: accountId });
+  return own?.converted && !myWorksOf.has(ownerId) ? own.id : itemSpaceId({ ownerId });
+}
+
 /** Says, once for an editor, the team its item is in, whose item it is and whether the person is signed in; cleared as
- *  it goes. `own`: the item is the person's (`accountId`) and kept on the server; otherwise its fetch says whose it is
- *  (`sayItemOwner`). Also starts the page's No AI flag (`@liveworkspace/settings-ui/ai-enabled`) for a signed-in person,
+ *  it goes. `own`: they are in its space (they opened it without a link) and it is kept on the server; its fetch says
+ *  whose it is (`sayItemOwner`), which being in its space doesn't. Also starts the page's No AI flag (`@liveworkspace/settings-ui/ai-enabled`) for a signed-in person,
  *  so every AI entry point in the editor follows the account's choice. */
 export function useAiSourceScope({
   itemId,
@@ -71,28 +98,28 @@ export function useAiSourceScope({
     () => (owned && owned.itemId === itemId ? owned.ownerId : null),
     () => null,
   );
-  const ownerId = own ? accountId : fetched;
+  const here = useSpacesHere();
+  const spaceId = spaceOfOpenItem(here, { teamId, ownerId: fetched, accountId, inSpace: own });
   const signedIn = accountId !== null;
+  const ownSpace =
+    own &&
+    signedIn &&
+    teamId === null &&
+    (spaceId === here.own?.id || (fetched ?? accountId) === accountId);
   useEffect(() => {
-    setScope({ teamId, spaceId: itemSpaceId({ teamId, ownerId }), signedIn });
+    setScope({ teamId, spaceId, signedIn, inSpace: own, ownSpace });
     return () => setScope(NONE);
-  }, [teamId, ownerId, signedIn]);
-  // In a team's item, the team's switch and its organisation's count too (ai-keys.md "No AI for a team or an
-  // organisation").
-  useEffect(() => watchAiEnabled(signedIn ? accountDoor() : null, teamId), [signedIn, teamId]);
+  }, [teamId, spaceId, signedIn, own, ownSpace]);
+  // In a space's item, the space's switch and its organisation's count too (ai-keys.md "No AI for a team or an
+  // organisation"): the person's own has one once it is an ordinary space.
+  const switchOf = teamId ?? (here.own?.converted && spaceId === here.own.id ? spaceId : null);
+  useEffect(() => watchAiEnabled(signedIn ? accountDoor() : null, switchOf), [signedIn, switchOf]);
+  useSpacesRead(signedIn && own);
 }
 
 /** The scope the open editor said. */
 export const useEditorAiScope = (): AiSourceScope =>
   useSyncExternalStore(subscribe, getScope, getScope);
-
-// One door for the page, made when it is first used.
-let door: SettingsRequest | null = null;
-export const accountDoor = (): SettingsRequest =>
-  (door ??= bearerSettingsRequest({
-    baseUrl: '/api/workspace/account',
-    token: () => workbench.api.currentBearer(),
-  }));
 
 /** The team the open item is in, as a request says it beside the item: null for one in no team, or a guest. */
 export const editorAiTeamId = (): string | null => (scope.signedIn ? scope.teamId : null);

@@ -11,7 +11,8 @@ import type { RouteContext } from './context';
 import { accountsUrl, type Env } from './env';
 import { fail, json } from './http';
 import { isArchived } from './archive';
-import { spaceIdOf } from './my-work';
+import { isInOwnSpace, spaceIdOf } from './my-work';
+import { isOwnSpace } from './own-spaces';
 import type { ItemRow } from './rows';
 
 export type CommunitySpace = {
@@ -80,7 +81,9 @@ export async function communitySpacesNow(
  *  accounts says its organisation lets it publish. Asked as the link is opened, so the switch closes it at once. */
 export async function publicLinkOpens(env: Env, row: Pick<ItemRow, 'team_id'>): Promise<boolean> {
   if (row.team_id === null) return true;
-  return (await communitySpacesNow(env, [row.team_id]))?.get(row.team_id)?.off === false;
+  const space = (await communitySpacesNow(env, [row.team_id]))?.get(row.team_id);
+  // While accounts can't say: open in someone's own space, which is in no organisation that could close it.
+  return space ? !space.off : isOwnSpace(env, row.team_id);
 }
 
 /** `GET /items/:id/community`: where the item and the caller stand, for its owner and its space's members alone. */
@@ -93,7 +96,7 @@ export async function handleItemCommunity(ctx: RouteContext, id: string): Promis
   if (!person) return fail(403, 'forbidden');
   const putAway = row.trashed_at !== null || isArchived(row);
   // Their own My Work is theirs, in no organisation: nobody to ask.
-  if (row.team_id === null && row.owner_id === person.id) {
+  if (isInOwnSpace(row, person)) {
     return json({
       joined: true,
       admin: true,

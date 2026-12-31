@@ -39,8 +39,8 @@ function clientOf(answers: Record<string, Entitlement | 'unknown' | Error>, enab
 
 describe('trashDaysOf', () => {
   it('keeps 7 days on Free and 30 on Pro, My Work and any other space', () => {
-    expect(trashDaysOf(freeEntitlement('p:user_a'))).toBe(7);
-    expect(trashDaysOf(pro('p:user_a'))).toBe(30);
+    expect(trashDaysOf(freeEntitlement('t:my_user_a'))).toBe(7);
+    expect(trashDaysOf(pro('t:my_user_a'))).toBe(30);
     expect(trashDaysOf(team('t:team1'))).toBe(30);
   });
 
@@ -50,7 +50,7 @@ describe('trashDaysOf', () => {
   });
 
   it('keeps 30 days when the service sends no Trash limit (one deployed before it had one)', () => {
-    const old = freeEntitlement('p:user_a');
+    const old = freeEntitlement('t:my_user_a');
     expect(
       trashDaysOf({ ...old, limits: { ...old.limits, trashDays: undefined as unknown as number } }),
     ).toBe(30);
@@ -60,7 +60,7 @@ describe('trashDaysOf', () => {
 describe('trashKeyOf', () => {
   it('keys a space by its owner: the team for a team item, else the account', () => {
     expect(trashKeyOf({ owner: 'user_a', team: 't1' })).toBe('t:t1');
-    expect(trashKeyOf({ owner: 'user_a', team: null })).toBe('p:user_a');
+    expect(trashKeyOf({ owner: 'user_a', team: null })).toBe('t:my_user_a');
     expect(trashKeyOf({ owner: 'guest_x' })).toBe('guest');
     expect(trashKeyOf({})).toBe('nobody');
   });
@@ -69,8 +69,8 @@ describe('trashKeyOf', () => {
 describe('trashDaysForHeads', () => {
   it('reads each space’s tier once, however many items it holds', async () => {
     const client = clientOf({
-      'p:user_free': freeEntitlement('p:user_free'),
-      'p:user_pro': pro('p:user_pro'),
+      't:my_user_free': freeEntitlement('t:my_user_free'),
+      't:my_user_pro': pro('t:my_user_pro'),
       't:team1': team('t:team1'),
     });
     const days = await trashDaysForHeads(client, [
@@ -82,8 +82,8 @@ describe('trashDaysForHeads', () => {
       { owner: 'user_pro', team: 'team1' },
     ]);
     expect(Object.fromEntries(days)).toEqual({
-      'p:user_free': 7,
-      'p:user_pro': 30,
+      't:my_user_free': 7,
+      't:my_user_pro': 30,
       't:team1': 30,
     });
     expect(client.confirmedEntitlement).toHaveBeenCalledTimes(3);
@@ -97,18 +97,18 @@ describe('trashDaysForHeads', () => {
   });
 
   it('keeps 30 days for everyone with Pro off, and asks nothing', async () => {
-    const client = clientOf({ 'p:user_a': freeEntitlement('p:user_a') }, false);
+    const client = clientOf({ 't:my_user_a': freeEntitlement('t:my_user_a') }, false);
     const days = await trashDaysForHeads(client, [{ owner: 'user_a' }, { owner: 'guest_1' }]);
-    expect(Object.fromEntries(days)).toEqual({ 'p:user_a': 30, guest: 30 });
+    expect(Object.fromEntries(days)).toEqual({ 't:my_user_a': 30, guest: 30 });
     expect(client.confirmedEntitlement).not.toHaveBeenCalled();
   });
 
   it('says unknown where the service could not confirm the tier, or failed', async () => {
-    const client = clientOf({ 'p:user_b': new Error('down') });
+    const client = clientOf({ 't:my_user_b': new Error('down') });
     const days = await trashDaysForHeads(client, [{ owner: 'user_a' }, { owner: 'user_b' }]);
     expect(Object.fromEntries(days)).toEqual<Record<string, TrashDays>>({
-      'p:user_a': 'unknown',
-      'p:user_b': 'unknown',
+      't:my_user_a': 'unknown',
+      't:my_user_b': 'unknown',
     });
   });
 

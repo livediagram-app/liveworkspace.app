@@ -3,6 +3,7 @@
 // The marks an item carries in rows, cards and its menu header (liveplanner's project-badges.tsx): the
 // visibility badge (Public, Shared, Team, Private), Made by AI, the folder chip, which app it belongs to; and a Plan card's status chip on its Inbox rows.
 
+import { useSharedSpace } from '@liveworkspace/ui/own-space';
 import { memo, type MouseEvent } from 'react';
 import { BrandGlyph } from '@liveworkspace/brand';
 import type { App, CardColumn, Item } from '@liveworkspace/index-client';
@@ -27,6 +28,7 @@ export function VisibilityBadge({
 }: {
   item: Pick<Item, 'sharedVia' | 'teamId'> & { hasLinks?: boolean; summary?: Item['summary'] };
 }) {
+  const shared = useSharedSpace(item.teamId);
   // Public wins: listed where anyone can find it (livediagram's Community) is the widest audience there is.
   if (item.summary?.public === true) {
     return (
@@ -57,11 +59,11 @@ export function VisibilityBadge({
       </Chip>
     );
   }
-  if (item.teamId) {
+  if (shared) {
     return (
       <Chip
         caps
-        title="Team: every member of the team can open it."
+        title="Team: everyone in its space can open it."
         className={`${BADGE} ${VISIBILITY_TONE.team.chip}`}
         icon={<TeamBadgeGlyph />}
       >

@@ -6,6 +6,7 @@ import { sendBillingNotice, type BillingNotice } from '@liveworkspace/auth-clien
 import { accountCredentials } from '@liveworkspace/auth-client/api-tokens';
 import { NOTICE_TIMEOUT_MS, NOTICES_PER_RUN, REMIND_BEFORE_MS } from '../config';
 import { accountsUrl, type Env } from '../env';
+import { atAccounts } from '../spaces';
 import { liveUntil, type SubscriptionRow } from '../subscriptions/state';
 import { readSubscription } from '../subscriptions/store';
 import type { PayerRow } from './store';
@@ -53,7 +54,7 @@ async function send(
       credentials,
       {
         kind,
-        owner: payer.owner,
+        owner: atAccounts(payer.owner),
         payer: payer.account!,
         endsAt,
         paidUntilThen,

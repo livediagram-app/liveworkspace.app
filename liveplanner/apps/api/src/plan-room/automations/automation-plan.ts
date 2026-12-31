@@ -2,6 +2,7 @@
 // "The run"): its card types, the columns its boards name, its boards (and their saved filters), its Form tabs and its people
 // (whom a card holds, the owner and the team's joined members, each by the hashed id cards carry), read once per wake
 // or per request. The people from accounts are best-effort: without the accounts Worker they are the cards' alone.
+import { isOut, ownersSpace } from '@liveworkspace/index-app';
 import {
   boardSetupsOfTab,
   isItemPerson,
@@ -144,8 +145,12 @@ async function accountPeople(
   }
   // A team plan's maker only while they are one of its team's people, as any teammate (one-explorer-contracts.md
   // "Who gets what": never an ownerId comparison); a personal plan's owner always.
+  // Unless the space made for them has people and they are out of it: the plan's own copy of its space can be older.
+  const own = ownersSpace({ ownerId, teamId });
+  const ownerOut = own !== null && isOut(await teamPeople(env, own), ownerId);
   const mayEmail = (accountId: string) =>
-    (!teamId && accountId === ownerId) || teamTargets(team, [{ userId: accountId }], '').length > 0;
+    (!teamId && accountId === ownerId && !ownerOut) ||
+    teamTargets(team, [{ userId: accountId }], '').length > 0;
   return { people, accounts, mayEmail };
 }
 

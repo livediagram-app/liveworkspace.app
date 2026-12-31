@@ -77,7 +77,8 @@ function mount(over: Record<string, unknown>) {
     projectId: null,
     activeTabConnected: false,
     activeTabLoadState: 'ready',
-    can: { level: 'view' },
+    can: { level: 'view', addContent: false },
+    createBlocked: false,
     activeTabLocked: false,
     loadedTabIds: new Set(),
     warmTabId: null,
@@ -116,10 +117,32 @@ describe('EditorStartPanels, an empty tab', () => {
     expect(screen.getByText(/The owner can build it out/)).toBeTruthy();
   });
 
-  it('tells a Participant what they may add', () => {
+  const participant = {
+    hydrated: true,
+    activeTab: empty,
+    tabs: [empty],
+    can: { level: 'participate', addContent: true },
+  };
+
+  it('tells a Participant how to add text', () => {
     localStorage.clear();
-    mount({ hydrated: true, activeTab: empty, tabs: [empty], can: { level: 'participate' } });
-    expect(screen.getByText(/Add a sticky, text or an image/)).toBeTruthy();
+    mount(participant);
+    expect(screen.getByText(/Double-click an empty spot to add text/)).toBeTruthy();
+  });
+
+  // The line follows what a double-click does there now: nothing on a locked tab or layer, before the room has said
+  // who they are, or on a tab that is a page of its own.
+  it.each([
+    ['a locked tab', { createBlocked: true }],
+    ['a session with no adder key yet', { can: { level: 'participate', addContent: false } }],
+    ['an empty Dashboard tab', { activeTab: { ...empty, kind: 'dashboard' } }],
+    ['a Form tab not made yet', { activeTab: { ...empty, kind: 'form' } }],
+    ['a Session tab not made yet', { activeTab: { ...empty, kind: 'session' } }],
+  ])("gives a Participant the Viewer's line on %s", (_where, over) => {
+    localStorage.clear();
+    mount({ ...participant, ...over });
+    expect(screen.getByText(/The owner can build it out/)).toBeTruthy();
+    expect(screen.queryByText(/Double-click/)).toBeNull();
   });
 
   it('shows an Editor no card (their empty tab is Start Planning)', () => {

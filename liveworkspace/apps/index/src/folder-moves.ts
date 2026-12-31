@@ -26,7 +26,7 @@ import {
   type PeopleNames,
   type SpaceMembers,
 } from './accounts-access';
-import type { Person } from './auth';
+import { ownSpaceOf, type Person } from './auth';
 import { bytesToBase64Url, isId } from './codec';
 import { communitySpacesNow } from './community-spaces';
 import type { PersonContext } from './context';
@@ -40,9 +40,9 @@ import {
   mayMoveBetween,
   movedItemStatements,
   placedAfterMove,
-  type Placed,
 } from './item-moves';
-import { myWorkId, placeOf, spaceSeenBy } from './my-work';
+import { spaceSeenBy } from './my-work';
+import { placeOf, settleOwnSpace, type Place } from './own-spaces';
 import { tellPictures } from './picture-moves';
 import { directAccess, LIVE_LINK, type ItemRow } from './rows';
 import { bulkItemAuditStatement } from './team-audit';
@@ -113,10 +113,10 @@ async function versionOf(tree: Tree): Promise<string> {
 type From = { space: string | null };
 /** The space a folder is in, as the person names it: null for their own My Work. */
 const fromOf = (folder: FolderRow, person: Person): From => ({
-  space: spaceSeenBy(folder, person.id),
+  space: spaceSeenBy(folder, person),
 });
 const targetOf = (person: Person, teamId: string | null) =>
-  teamId === myWorkId(person.id) ? null : teamId;
+  teamId === ownSpaceOf(person) ? null : teamId;
 
 /** Whether naming this team moves the folder to another space. */
 export const changesSpace = (folder: FolderRow, person: Person, teamId: string | null): boolean =>
@@ -128,7 +128,7 @@ async function peopleIn(
   person: Person,
   space: string | null,
 ): Promise<Set<string> | null> {
-  const answer = await members(person.id, { team: space ?? myWorkId(person.id) });
+  const answer = await members(person.id, { team: space ?? ownSpaceOf(person) });
   // A My Work shared with nobody is its owner's alone.
   if (answer === 'not_found') return space === null ? new Set([person.id]) : null;
   return answer && new Set([person.id, ...answer.teams.flatMap((t) => t.members)]);
@@ -159,7 +159,7 @@ export async function planFolderMove(
   const db = env.INDEX_DB;
   // A Community post follows its file (007-community/community.md "Where the file is now"): it stops showing only in a
   // team whose organisation has publishing off.
-  const into = placeOf(person.id, to).teamId;
+  const into = (await placeOf(env, person, to)).teamId;
   const shut = !!into && (await communitySpacesNow(env, [into]))?.get(into)?.off === true;
   const [before, after, version, counts] = await Promise.all([
     peopleIn(members, person, from),
@@ -215,7 +215,7 @@ const stillThere = (
   db: D1Database,
   root: FolderRow,
   tree: Tree,
-  place: Placed,
+  place: Place,
   parentId: string | null,
 ): D1PreparedStatement =>
   db
@@ -252,7 +252,7 @@ const placeRows = (
   db: D1Database,
   table: 'items' | 'folders',
   rows: readonly { id: string; ownerId: string }[],
-  place: Placed,
+  place: Place,
 ): D1PreparedStatement[] =>
   chunks(rows).map((some) =>
     db
@@ -270,7 +270,7 @@ async function ownersBefore(
   files: readonly FileRow[],
   person: Person,
   moveId: string,
-  place: Placed,
+  place: Place,
   now: number,
 ): Promise<Map<string, string> | null> {
   if (files.length === 0) return new Map();
@@ -319,7 +319,7 @@ export async function moveFolder(
   const to = targetOf(person, input.teamId);
   const refused = await mayMoveBetween(env, person, fromOf(first, person).space, to);
   if (refused) return refused;
-  const place = placeOf(person.id, to);
+  let place = await placeOf(env, person, to);
   const moveId = crypto.randomUUID();
 
   let root = first;
@@ -330,6 +330,8 @@ export async function moveFolder(
       // Somebody else moved it to another space meanwhile: what this move was checked for is gone.
       if (again.scope !== first.scope) return conflict('folder_changed');
       root = again;
+      // Its new space may have been converted meanwhile.
+      place = await placeOf(env, person, to);
     }
     if (input.parentId) {
       const parent = await getFolderRow(env, input.parentId);
@@ -360,7 +362,7 @@ export async function moveFolder(
     const moved = tree.files.map((f) => ({
       id: f.id,
       fromOwnerId: f.owner_id,
-      ownerId: before?.get(f.id) ?? placedAfterMove(person.id, f, to).ownerId,
+      ownerId: before?.get(f.id) ?? placedAfterMove(person.id, f, place, to === null).ownerId,
     }));
     const folderNames = new Map(tree.folders.map((f) => [f.id, f.name]));
     if (input.name !== undefined) folderNames.set(root.id, input.name);
@@ -385,7 +387,7 @@ export async function moveFolder(
     });
     const folderRows = tree.folders.map((f) => ({
       id: f.id,
-      ownerId: placedAfterMove(person.id, f, to).ownerId,
+      ownerId: placedAfterMove(person.id, f, place, to === null).ownerId,
     }));
     const folderIds = JSON.stringify(folderRows.map((f) => f.id));
     try {
@@ -415,6 +417,13 @@ export async function moveFolder(
           ),
         ]),
         ...(moved.length > 0 ? movedItemStatements(db, moved, root.team_id, place.teamId) : []),
+        // Into a space converted since `place` was read (own-spaces.ts): the folder and its files together.
+        settleOwnSpace(db, 'folders', folderIds),
+        settleOwnSpace(
+          db,
+          'items',
+          moved.map((m) => m.id),
+        ),
       ]);
     } catch (err) {
       if (String(err).includes(CHANGED)) continue;

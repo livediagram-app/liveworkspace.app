@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import type { SessionToolsProps } from '@/components/chrome/session-tools-props';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 // The session-tools bundle (session-tools-props.ts) read off the editor, for the bottom-right
 // cluster's Session strip (docs/specs/012-collaboration/session-tools.md "The Session strip").
@@ -36,8 +37,8 @@ export function useSessionTools(): SessionToolsProps {
   const timer = activeTab.timer ?? null;
   const vote = activeTab.vote ?? null;
   // A poll only reaches other people through the realtime room (docs/specs/012-collaboration/live-poll.md).
-  // Unshared and off-team, it still runs, just for you; the composer says so rather than refusing.
-  const pollHasAudience = documentShareable || !!documentTeamId;
+  // With nobody else able to open it, it still runs, just for you; the composer says so rather than refusing.
+  const pollHasAudience = useSharedSpace(documentTeamId) !== null || documentShareable;
   return useMemo(
     () => ({
       facilitatedBy,

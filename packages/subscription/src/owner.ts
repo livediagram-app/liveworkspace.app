@@ -1,8 +1,11 @@
 // Who pays for an item (subscription.md "Who pays for an item"): its owner, written as the index writes a scope.
 
+import { myWorkId } from '@liveworkspace/api-schema/my-work';
+
 export type OwnerKind = 'person' | 'team';
 
-/** `p:<accountId>` for a person's My Work, `t:<teamId>` for any other space. */
+/** `t:<spaceId>` for a space, a person's own included (`my_<accountId>`); `p:<accountId>` for a person, which means the
+ *  space that is their own now. */
 export type OwnerScope = `p:${string}` | `t:${string}`;
 
 export type Owner = { kind: OwnerKind; id: string };
@@ -59,4 +62,12 @@ export function parsePayerScope(value: unknown): Payer | null {
 
 export function isPayerScope(value: unknown): value is PayerScope {
   return parsePayerScope(value) !== null;
+}
+
+/** Whether two scopes name one space. `p:<x>` and `t:my_<x>` do: rows, answers and pages from before the account was
+ *  converted (liveworkspace/docs/specs/003-accounts/own-space.md) say the first of the space made for x. */
+export function sameSpace(a: string | null | undefined, b: string | null | undefined): boolean {
+  const space = (scope: string) =>
+    scope.startsWith('p:') ? teamScope(myWorkId(scope.slice(2))) : scope;
+  return typeof a === 'string' && typeof b === 'string' && space(a) === space(b);
 }

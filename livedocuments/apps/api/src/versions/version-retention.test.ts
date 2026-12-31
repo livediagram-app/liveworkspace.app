@@ -193,7 +193,7 @@ describe('applyVersionRetention', () => {
     const db = setUp();
     const { env, asked } = proEnv(db);
     expect(
-      await applyVersionRetention({ ...env, PRO_ENABLED: 'false' }, `p:${account()}`),
+      await applyVersionRetention({ ...env, PRO_ENABLED: 'false' }, `t:my_${account()}`),
     ).toBeNull();
     expect(asked).toEqual([]);
     expect(await versionMaxAgeMs(db.env)).toBe(VERSION_AUTO_MAX_AGE_MS);
@@ -201,7 +201,7 @@ describe('applyVersionRetention', () => {
 
   it('writes the owner’s tier’s numbers, and answers them for the rail', async () => {
     const db = setUp();
-    const free: OwnerScope = `p:${account()}`;
+    const free: OwnerScope = `t:my_${account()}`;
     const team: OwnerScope = `t:team_keeps${++serial}`;
     const { env } = proEnv(db, { [team]: 'pro' });
     expect(await applyVersionRetention(env, free)).toEqual({ days: 7, owner: free });
@@ -228,7 +228,7 @@ describe('applyVersionRetention', () => {
     const db = setUp();
     await writeVersionRetention(db.env, versionRetentionOf(null));
     expect(await applyVersionRetention(proEnv(db).env, undefined)).toBeNull();
-    expect(await applyVersionRetention(proEnv(db, {}, false).env, `p:${account()}`)).toBeNull();
+    expect(await applyVersionRetention(proEnv(db, {}, false).env, `t:my_${account()}`)).toBeNull();
     // Still the Pro row it held: an outage never reads as Free.
     expect(await versionMaxAgeMs(db.env)).toBeNull();
   });
@@ -286,15 +286,15 @@ describe('learning the tier as requests arrive', () => {
     const owner = account();
     const waited: Promise<unknown>[] = [];
     // The Editor saving is on Pro; the document is not theirs.
-    const { env, asked } = proEnv(db, { 'p:user_editor': 'pro' });
+    const { env, asked } = proEnv(db, { 't:my_user_editor': 'pro' });
     const ctx = ctxFor(env, owner, waited);
-    expect(documentOwnerScope(ctx)).toBe(`p:${owner}`);
+    expect(documentOwnerScope(ctx)).toBe(`t:my_${owner}`);
     learnVersionRetention(ctx, NOW);
     // A burst of saves in the hour asks nothing more.
     for (let n = 1; n <= 50; n += 1) learnVersionRetention(ctx, NOW + n * 600);
     expect(waited).toHaveLength(1);
     await Promise.all(waited);
-    expect(asked).toEqual([`p:${owner}`]);
+    expect(asked).toEqual([`t:my_${owner}`]);
     expect(await versionMaxAgeMs(env)).toBe(7 * DAY);
     learnVersionRetention(ctx, NOW + VERSION_RETENTION_CHECK_MS);
     expect(waited).toHaveLength(2);

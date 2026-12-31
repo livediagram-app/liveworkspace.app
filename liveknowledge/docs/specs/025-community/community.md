@@ -74,8 +74,9 @@ viewer does not stream changes. The publish dialog says so plainly.
 
 - **Who**: a signed-in member of the document's space. A guest sees the Community tab with a one-line explanation and **Sign In to
   Share** (the editor itself never asks anyone to sign in; only publishing does). Any joined member of the
-  document's space can publish it: its owner, somebody they share their My Work with, any member of its team, unless the
-  team's organisation has publishing off. The post is in the name of whoever published it; only they edit its listing,
+  document's space can publish it, in somebody's
+  [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md) as in a team, unless the
+  space's organisation has publishing off. The post is in the name of whoever published it; only they edit its listing,
   and they or the space's admins remove it ([liveworkspace's Community](../../../../liveworkspace/docs/specs/007-community/community.md#who-may-publish-edit-and-remove)).
   Before publishing from a shared space the dialog says whose the document is.
 - **Share roles**: a share link's level never lets its visitor publish, edit a listing or remove a post. An Editor, Participant or Viewer of a

@@ -14,7 +14,7 @@ import {
 } from './api';
 import { STRIPE, type StripeConfig } from './config';
 import { readStripeCustomer, rememberOpenCheckout } from './customers';
-import { customerOfPayer } from '../../payers/store';
+import { customerOfPayer, isAnothers } from '../../payers/store';
 import { syncSubscription } from './sync';
 
 /** What a checkout tells Stripe of the subscription it makes: whose it is, whose card, and when it is first charged.
@@ -123,9 +123,12 @@ export function stripeProvider(
           if (paid) return 'already_subscribed';
         }
         // Their own customer or a new one, never the last payer's: a customer's card and invoices are its person's.
-        const customer = start.owner.startsWith('p:')
-          ? (held?.customer ?? null)
-          : await customerOfPayer(db, start.owner, start.by);
+        // A My Work's is its owner's, but for one put back after another admin's card paid for it.
+        const mine =
+          start.owner.startsWith('p:') &&
+          held?.customer &&
+          !(await isAnothers(db, start.owner, held.customer, start.by));
+        const customer = mine ? held.customer : await customerOfPayer(db, start.owner, start.by);
         const session = await call<StripeCheckoutSession>(
           'POST',
           '/checkout/sessions',

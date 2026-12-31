@@ -283,7 +283,7 @@ describe('a picture comes down with its page', () => {
 
   it('serves no picture once the site’s place was refused (publishing.md "Tiers")', async () => {
     const { kit } = await setUp();
-    proEnv(kit.db.env, fakeSubscription({ [`p:${OWNER}`]: 'pro' }));
+    proEnv(kit.db.env, fakeSubscription({ [`t:my_${OWNER}`]: 'pro' }));
     expect((await publish(kit)).status).toBe(200);
     expect((await read(kit, '/kb/handbook/media/pic-a')).status).toBe(200);
     // Its place refused (the owner back on Free): every public address is the same not-found, pictures too.

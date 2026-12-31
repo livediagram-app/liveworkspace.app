@@ -107,8 +107,7 @@ export const createDesignOutput = {
   folder: z
     .string()
     .describe(
-      'The Explorer folder it appears in: "My Work" for the root, or the name of the user\'s ' +
-        'default folder it was filed in.',
+      "The Explorer folder it appears in: the name of the user's own space (its top), or of the default folder it was filed in.",
     ),
   rev: z
     .number()

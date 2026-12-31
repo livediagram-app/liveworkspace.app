@@ -1,6 +1,7 @@
 // The place that holds an item, for an editor's door from an open item (liveworkspace/docs/specs/004-index/one-explorer.md
 // "Opening from an open item"): the editor hands over only the item's id (`/explorer?item=<id>`) and the Explorer
 // works out where it lives, from Offline's list or the index, the same way for every app.
+import { spacesHere } from '@liveworkspace/ui/own-space';
 import type { IndexClient, Item } from '@liveworkspace/index-client';
 import type { ThisBrowserItem } from './this-browser';
 import type { ExplorerView } from './views';
@@ -13,6 +14,7 @@ export type ItemViewer = { id: string; teamIds: readonly string[] };
 
 type Placed = Pick<Item, 'ownerId' | 'teamId' | 'folderId' | 'trashedAt'> & {
   archivedAt?: number | null;
+  sharedVia?: string | null;
 };
 
 /** The view that holds an item the index answered, for this person. First match wins: the Trash, its Archive, a team
@@ -35,7 +37,9 @@ export function viewOfItem(item: Placed, viewer: ItemViewer): ExplorerView {
       ? { kind: 'team', id: item.teamId, folderId: item.folderId }
       : { kind: 'team', id: item.teamId, tab: 'files' };
   }
-  if (item.ownerId !== viewer.id) return { kind: 'shared' };
+  // Someone else's file naming no space is one reached by a link, or one they made in the reader's own space.
+  if (item.ownerId !== viewer.id && (item.sharedVia || !spacesHere().own?.converted))
+    return { kind: 'shared' };
   return item.folderId ? { kind: 'folder', id: item.folderId } : { kind: 'all' };
 }
 

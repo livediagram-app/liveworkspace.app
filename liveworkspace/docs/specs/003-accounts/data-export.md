@@ -20,12 +20,14 @@ liveworkspace/packages/app-doors             @liveworkspace/app-doors: the calls
   answer the accounts session on liveworkspace.app and an account's app bearer in every app's Settings, as API
   tokens do ([accounts.md "Every account setting in every app"](accounts.md#every-account-setting-in-every-app)); an
   API token, a guest or no session is refused. The emailed download link still needs the liveworkspace session.
-- **What I own, never what is shared with me.** A personal export holds the person's own items (the index's personal
-  scope, in every app), the comments they wrote **inside those items**, their profile and the images in their own
-  gallery (My Work): the ones they uploaded, but for those added to a team's item, which are the team's
+- **What is in my own space, never what is shared with me.** A personal export holds everything in the person's [own
+  space](own-space.md), in every app and whoever in it made it, with what only they can see; the comments they wrote
+  **inside those items**; their profile; and the images in its gallery, but for those added to a team's item, which are
+  the team's
   ([media.md "Team galleries"](../006-media/media.md#team-galleries)).
-  An item someone else owns, shared with them through a link or a team, is never in it, and nor is a comment they
-  wrote in one.
+  An item in somebody else's space or a team, or shared with them through a link, is never in it, and nor is a comment
+  they wrote in one. A My Work [not converted yet](accounts.md#sharing-my-work) is in its owner's own export alone; once it
+  is an ordinary space its other admins may export it as they would a team.
 - **A team admin, for the team.** A team export holds every item the team owns and every comment in those items,
   every image in the team's gallery (they are the team's, so no member's own export has them), and the team's name and
   id. It holds no one's profile. Only a team's admins may start one or download it, checked against accounts'
@@ -50,7 +52,7 @@ livediagram/<Name> (<id>)/          one folder per item, by app (liveplanner/, l
   <Name>.livediagram                the item's whole file, JSON, exactly as the Drive mirror writes it
   01 <Tab>.png                      a picture of each tab, in order (up to EXPORT_TAB_PICTURES_MAX)
   <Board or Sheet>.csv              liveplanner only: each Board tab's cards and each Sheet's cells
-images/<id> <name>                  every image and PDF in the person's own gallery, or the team's, in every app,
+images/<id> <name>                  every image and PDF in their own space's gallery, or the team's, in every app,
                                     named with its type's extension (.pdf for a PDF)
 ```
 
@@ -77,7 +79,7 @@ once; the object's alarm does the work in chunks, each well inside a Worker invo
 where it stopped.
 
 1. **List.** The object reads the scope's items from the index, a page at a time, as the person or the team
-   ([Contracts > The index](#the-index)), and the images of the person's own gallery, or the team's, from the media service.
+   ([Contracts > The index](#the-index)), and the images of their own space's gallery, or the team's, from the media service.
 2. **Items.** For each item it asks the item's app through its internal door
    ([Contracts > The apps](#the-apps)) for the file, then each tab's drawing, then (liveplanner) the CSV, then the
    comments; it draws the pictures and appends each file to the zip.
@@ -172,7 +174,7 @@ effort as Drive's disconnect is).
 
 The service reads through its `INDEX` service binding, with `Authorization: Bearer <INDEX_KEY_EXPORT>`,
 `X-Index-App: export` and `X-Index-Person: <account id>`, on `GET /api/index/items` alone (any other route answers
-`404`). Lists are every app's, and narrowed to one scope: the person's personal items, or, when the request names a
+`404`). Lists are every app's, and narrowed to one scope: the person's own space, or, when the request names a
 team in `X-Index-Teams` (accounts checked the admin before the export started), that team's items. Nothing shared with
 the person is ever in them. A guest id answers `403`, a wrong key `401`.
 

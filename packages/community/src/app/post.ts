@@ -11,6 +11,7 @@
 // no longer holds it (the document went away, or the service's sweep removed it): then the post is withdrawn, its
 // link removed at the index, and its row goes once the link has.
 
+import { itemSpaceId, myWorkId } from '@liveworkspace/api-schema/my-work';
 import type {
   CommunityStanding,
   CommunityStateAnswer,
@@ -155,7 +156,9 @@ export function openCommunityCode(
 ): string | null {
   if (!post || !meta || !communityEnabled(env)) return null;
   if (post.hiddenAt !== null || post.sentState === 'withdrawn') return null;
-  const publishersOwn = meta.teamId === null && meta.ownerId === post.authorId;
+  // Their own space by either name (own-space.md): a file whose space takes its id closes no post.
+  const publishersOwn =
+    meta.ownerId === post.authorId && itemSpaceId(meta) === myWorkId(post.authorId);
   if (!publishersOwn && post.sentState !== 'listed') return null;
   return post.shareCode;
 }

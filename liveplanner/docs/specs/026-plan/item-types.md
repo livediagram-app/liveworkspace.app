@@ -1920,7 +1920,7 @@ A custom tab's **Show When**, renaming a state and a state's **Entry Rules** are
     - **Shape** (step 2, after a kind is picked): a header with **All Kinds** (a left chevron; back to Pick with
       the search as it was, focus on the tile that was picked, the list scrolled to it) and the kind as a pill (its
       icon and name, read as "Kind: Choice"; a variant's name while its option is on, "Kind: Several People"); then, when the type lacks a built-in field of this kind, **Ready to use**: a row per such
-      field (its icon, its name and what uses it: Assignee "Notifies them, and fills My Work and Workload", Labels
+      field (its icon, its name and what uses it: Assignee "Notifies them, and fills their Inbox and Workload", Labels
       "Filters, swimlanes and coloured chips", Colour "A dot on the card, and its bar on the Gantt chart", Checklist
       "Progress on the card, like 2/5", Start Date "Where its bar starts on the Gantt chart", Due Date "On the
       calendar and the Gantt chart", Estimate "Story points, summed in Workload", Priority "Urgent to Low, for sorting

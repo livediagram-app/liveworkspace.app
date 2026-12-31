@@ -192,7 +192,7 @@ describe('/me', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('Cache-Control')).toBe('no-store');
     expect(body.personal).toMatchObject({
-      owner: 'p:user_ada',
+      owner: 't:my_user_ada',
       tier: 'free',
       state: null,
       seats: 1,
@@ -222,7 +222,7 @@ describe('/me', () => {
   it('has no teams for a token without the claim', async () => {
     const { body } = await get<MeResponse>('/me', bea);
     expect(body.teams).toEqual([]);
-    expect(body.personal.owner).toBe('p:user_bea');
+    expect(body.personal.owner).toBe('t:my_user_bea');
   });
 
   it("shows each owner's own subscription and usage, a team's pooled limits and price", async () => {
@@ -302,8 +302,8 @@ describe('/me', () => {
     const { body } = await get<MeResponse>('/me', many);
     expect(body.teams).toHaveLength(50);
     expect(batch).toHaveBeenCalledTimes(1);
-    // The three owner reads, whose card pays, and the two of requests for Pro, in that one batch.
-    expect(prepare).toHaveBeenCalledTimes(6);
+    // Where the rows are, the three owner reads, whose card pays, and the two of requests for Pro, in that one batch.
+    expect(prepare).toHaveBeenCalledTimes(7);
     // And accounts for every space's members together, fifty a call, the person's own My Work first: never once a team.
     expect(accounts.state.asked).toEqual([]);
     expect(accounts.state.counted).toEqual([

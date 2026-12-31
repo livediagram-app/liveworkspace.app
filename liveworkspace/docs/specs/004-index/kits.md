@@ -108,7 +108,7 @@ pieces left on, and nothing of the parts turned off. A
 refusal shows under the button, as wide as it on a phone (Work Tracker 1235), and kept to the button's column beside
 the fields from `md`:
 
-1. **The folder.** A new folder at the top of the person's own My Work, named for the project.
+1. **The folder.** A new folder at the top of the person's own space, named for the project.
 2. **The items.** Each piece, through its app's internal door (below): a new item of the person's own, in
    that folder, made from the part's template, named "<project> <part>" (capped as every title is), its source
    `template`. The pieces that link to no other are made at once; then each that links (a Site), told of the items it
@@ -147,7 +147,7 @@ The page then shows what was made and what was not, with two ways on:
   moment ago), with their connections and passes, and the folder when nothing else is in it.
 
 A run that made nothing at all leaves nothing behind: the page takes its empty folder back at once (Remove Files with
-nothing named), so a failed start never leaves an empty "<project>" folder in My Work, and **Try Again** is a new run,
+nothing named), so a failed start never leaves an empty "<project>" folder in their own space, and **Try Again** is a new run,
 with a new folder, not a Retry into the old one.
 
 Leaving the page keeps what was made, in its folder, as any items are kept.

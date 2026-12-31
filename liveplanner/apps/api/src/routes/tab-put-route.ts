@@ -162,7 +162,14 @@ export async function writeTabSave(
       body = kept;
       // Nor does it name a picture beyond its tab (docs/specs/030-forms/forms.md "A tab-scoped Editor's pictures"):
       // the plan would then serve it to the link. Such a picture is taken out; the rest of the save lands.
-      const foreign = await foreignTabImages(env, id, scope, owner, existingTab, body);
+      const foreign = await foreignTabImages(
+        env,
+        id,
+        scope,
+        { id: owner, teams: ctx.teams ?? null },
+        existingTab,
+        body,
+      );
       body = withoutTabImageIds(body, foreign);
     }
     // A form's rounds are the server's: a save from an undo, an older tab or a peer's stale copy keeps them as stored

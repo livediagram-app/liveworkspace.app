@@ -35,6 +35,7 @@ import { handleInbox } from './inbox';
 import { handleCalendarFeed } from './calendar-feeds';
 import { createItem, handleItem, handleItemList, handleTrash } from './items';
 import { handleItemLookup } from './lookup';
+import { handleOwnSpace } from './own-spaces';
 import { handleMerge } from './merge';
 import { drainPersonMerges } from './person-merges';
 import { handlePlacementDefaults, handleRecentHidden } from './personal';
@@ -215,6 +216,7 @@ const routeLabel = createApiRouteLabel(
     'internal',
     'merge',
     'purge-person',
+    'own-space',
     'teams-deleted',
     'assistant-revoked',
     'workbench-close',
@@ -315,6 +317,9 @@ async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise
   // Accounts' team events, for the event log and the team audit log (event-push.ts).
   if (segments[0] === 'internal' && segments[1] === 'events' && segments.length === 2) {
     return handleAccountEvents(request, env, waitUntil);
+  }
+  if (segments[0] === 'internal' && segments[1] === 'own-space' && segments.length === 2) {
+    return handleOwnSpace(request, env);
   }
   if (segments[0] === 'internal' && segments[1] === 'purge-person' && segments.length === 2) {
     return handlePersonPurge(request, env, waitUntil);

@@ -4,6 +4,7 @@
 // @liveplanner/forms readFormDraft into a form, or asked once more with the check's words (draft-asks.ts). Nothing is
 // made: the route writes only its count. Every refusal's message is fixed words, never the model's; the request and
 // the reply are never logged.
+import { ownSpaceIdOf } from '@liveworkspace/api-schema/own-space';
 import {
   FORM_DRAFT_CAPPED,
   FORM_DRAFT_OFF_TOPIC,
@@ -21,7 +22,7 @@ import type {
 } from '@liveplanner/api-schema';
 import { aiSpaceOf, type AiSpace } from '@liveworkspace/auth-client/ai-space';
 import { draftAi, keyFailedResponse, keyFailureOf } from './draft-ai';
-import { itemPayer, type OwnerScope } from '@liveworkspace/subscription';
+import { itemPayer, sameSpace, type OwnerScope } from '@liveworkspace/subscription';
 import { giveBackPlanDraft, spendPlanDraft } from '../plan-draft-count';
 import { json, methodNotAllowed, notFound, signInRequired } from '../responses';
 import { reportServerEvent } from '../server-telemetry';
@@ -136,7 +137,8 @@ async function draftForm(ctx: RouteContext): Promise<Response> {
       // someone else's plan is told the month is used, never how much of it.
       const own =
         payer === null ||
-        payer === `p:${accountId}` ||
+        // Their own space, which no claim names until they are converted, or one they are in.
+        sameSpace(payer, `t:${ownSpaceIdOf(accountId, ctx.teams)}`) ||
         (ctx.teams ?? []).some((t) => payer === `t:${t.id}`);
       const body: FormDraftErrorBody = {
         error: 'form_draft_credits_used',

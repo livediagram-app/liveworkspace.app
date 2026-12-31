@@ -11,6 +11,7 @@
 // Leaving a team (or being removed) takes effect for the index when the person's token is next minted: a claim
 // is never narrowed here.
 
+import { ownSpaceIdOf } from '@liveworkspace/api-schema/own-space';
 import {
   AccountCallTimeout,
   createTeamFor,
@@ -29,6 +30,21 @@ const CACHE_MAX = 1000;
 
 export const teamIdsOf = (teams: readonly TeamClaim[] | null | undefined): string[] =>
   (teams ?? []).map((t) => t.id);
+
+// The claim with accounts' answer now over it. An own space is somebody's one: where the answer names another than the
+// claim does (an admin took them out of the last), the claim's is a space like any other for the token's life.
+function claimWith(claim: readonly TeamClaim[], current: readonly TeamClaim[]): TeamClaim[] {
+  const own = current.find((t) => t.own);
+  const merged = new Map(
+    claim.map((t) => {
+      if (!own || !t.own || t.id === own.id) return [t.id, t];
+      const { own: _was, ...space } = t;
+      return [t.id, space];
+    }),
+  );
+  for (const t of current) merged.set(t.id, t);
+  return [...merged.values()];
+}
 
 // How the teams someone is in now are read: an app with its client credentials (`accountsTeamReader`), the
 // index with the key it shares with accounts.
@@ -81,9 +97,7 @@ export function createTeamAccess() {
         return base;
       }
     }
-    const merged = new Map(base.map((t) => [t.id, t]));
-    for (const t of current) merged.set(t.id, t);
-    return [...merged.values()];
+    return claimWith(base, current);
   }
 
   // The person's teams as they are now, for a list of them (the Library's teams, libraries.md "Who may do what"): the
@@ -110,22 +124,24 @@ export function createTeamAccess() {
         return base;
       }
     }
-    const merged = new Map(base.map((t) => [t.id, t]));
     // A list is of the teams the person is in: one they only entered as its organisation's admin is left out.
-    for (const t of current) if (t.via !== 'organisation') merged.set(t.id, t);
-    return [...merged.values()];
+    return claimWith(
+      base,
+      current.filter((t) => t.via !== 'organisation'),
+    );
   }
 
   return {
     teamsOf,
     currentTeams,
-    // Whether the person is in this team now.
+    // Whether the person is in this team now. Their own space by its id always is, claimed or not (own-space.md).
     async inTeam(
       read: TeamReader | null,
       userId: string,
       claimed: readonly TeamClaim[] | null | undefined,
       teamId: string,
     ): Promise<boolean> {
+      if (teamId === ownSpaceIdOf(userId, claimed)) return true;
       return (await teamsOf(read, userId, claimed, teamId)).some((t) => t.id === teamId);
     },
     clearForTests: () => cache.clear(),

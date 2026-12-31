@@ -399,14 +399,12 @@ describe('the name and template step', () => {
   it('says a host reached through a link makes it in My Work, with both ways off and locked', async () => {
     const { client } = setup({ hostManaged: false });
     fireEvent.click(screen.getByRole('button', { name: 'Create Something New' }));
-    expect(
-      await screen.findByText('Made in your My Work and connected as a tab here.'),
-    ).toBeTruthy();
+    expect(await screen.findByText('Made in My Work and connected as a tab here.')).toBeTruthy();
     fireEvent.click(await kindTile('Slide Deck'));
     expect((await screen.findByRole('note')).textContent).toContain(
       'You reach Website Relaunch through a link',
     );
-    expect(screen.getByText('Made in your My Work')).toBeTruthy();
+    expect(screen.getByText('Made in My Work')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Tab Options/ }));
     expect(
       screen.getByRole<HTMLButtonElement>('switch', { name: 'Connect both files' }).disabled,

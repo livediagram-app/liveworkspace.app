@@ -20,7 +20,6 @@ const hostsOf = (tab: Tab) =>
   tab.elements.map((el) => ({ el, ref: `ref-${el.id}`, label: el.label ?? null }));
 const bound = {
   places: ownThread<Element>(),
-  keepsEmptyProfile: false,
   announces: () => true,
   hostsOf,
 };
@@ -602,15 +601,20 @@ describe('what a product binds', () => {
   const posted = [mkShape('a', [mkComment('c1', 'Priya', '#123456')])];
   const asPosted = { authorName: 'Priya', authorColor: '#123456' };
 
-  it('takes an empty profile as none, or keeps it as it is', () => {
-    const keeps = createItemComments<Element, Tab>({ ...bound, keepsEmptyProfile: true });
-    expect(authorOf(rewriteCommentAuthors(posted, [], blank))).toEqual(asPosted);
-    expect(authorOf(keeps.rewriteCommentAuthors(posted, [], blank))).toEqual({
-      authorName: '',
-      authorColor: '',
-    });
-    expect(authorOf(rewriteCommentAuthors(posted, [], nobody))).toEqual(asPosted);
-    expect(authorOf(keeps.rewriteCommentAuthors(posted, [], nobody))).toEqual(asPosted);
+  it('takes a profile that is empty, or only spaces, as none', () => {
+    const spaces = { id: 'w', name: '   ', color: '   ' };
+    for (const writer of [blank, spaces, nobody])
+      expect(authorOf(rewriteCommentAuthors(posted, [], writer))).toEqual(asPosted);
+  });
+
+  it("credits someone else's comment as Anonymous when the room saw it posted under no name", () => {
+    for (const name of ['', '   ']) {
+      const room = new Map([['c1', { authorName: name, authorColor: name }]]);
+      expect(authorOf(rewriteCommentAuthors(posted, [], writer, room))).toEqual({
+        authorName: 'Anonymous',
+        authorColor: '#94a3b8',
+      });
+    }
   });
 
   it('refuses a claimed name that is no text, and a colour that is none', () => {

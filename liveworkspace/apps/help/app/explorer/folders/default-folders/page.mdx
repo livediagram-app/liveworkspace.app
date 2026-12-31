@@ -5,13 +5,13 @@ import { helpMetadata } from '@/lib/seo';
 export const metadata = helpMetadata({
   title: 'Default Folders',
   description:
-    'Send new work to a folder you choose instead of My Work, set from a folder menu or Settings.',
+    'Send new work to a folder you choose instead of the top of your own space, set from a folder menu or Settings.',
   path: '/help/explorer/folders/default-folders/',
 });
 
 <ArticleLayout path="explorer/folders/default-folders" title="Default Folders" description="Choose where new work lands when you create it without picking a place." categoryTitle="Explorer" categorySlug="explorer" parentArticle={{ title: 'Folders', slug: 'folders' }} subArticles={getSubArticles('folders').filter((a) => a.slug !== 'default-folders')}>
 
-A **default folder** is where your new <Noun plural /> go when you create one without choosing a place. With none set, they land in My Work. Your defaults are your own: teammates choose theirs. The liveworkspace index keeps them for your account or guest identity, so they follow you to any browser, and it files each new <Noun /> by them.
+A **default folder** is where your new <Noun plural /> go when you create one without choosing a place. With none set, they land at the top of [your own space](/help/explorer/personal-space/). Your defaults are your own: teammates choose theirs. The liveworkspace index keeps them for your account or guest identity, so they follow you to any browser, and it files each new <Noun /> by them.
 
 ## Setting a default from a folder
 
@@ -41,9 +41,9 @@ Tick **<Noun plural capital />**. There is one default, for every new <Noun />.
 
 </NotFor>
 
-Each entry points at one folder, so ticking it here moves it from wherever it was; unticking it sends those <Noun plural /> back to My Work. One folder can hold several entries.
+Each entry points at one folder, so ticking it here moves it from wherever it was; unticking it sends those <Noun plural /> back to your own space. One folder can hold several entries.
 
-**My Work** has the same menu: a ticked entry there means those <Noun plural /> land in My Work. Choosing it when unticked clears that default.
+Your own space has the same menu: a ticked entry there means those <Noun plural /> land at its top. Choosing it when unticked clears that default.
 
 You can use a team's folders too, as long as you are a member of the team. A team's own top level cannot be a default: create inside the team to put a <Noun /> there.
 
@@ -53,7 +53,7 @@ A default folder shows a small mark after its name, in the sidebar, the Explorer
 
 ## When You Create Something
 
-**New <Noun capital />** never asks where a <Noun /> goes: it is filed in your default folder, or in My Work when you have none.<ForApps app="livediagram"> A canvas is filed in the default folder for the mode it opens in (**Diagrams**, **Drawings** or **Workshops**), or in My Work when that has none.</ForApps>
+**New <Noun capital />** never asks where a <Noun /> goes: it is filed in your default folder, or in your own space when you have none.<ForApps app="livediagram"> A canvas is filed in the default folder for the mode it opens in (**Diagrams**, **Drawings** or **Workshops**), or in your own space when that has none.</ForApps>
 
 - Starting from inside a folder or a team keeps you there: that folder wins over your defaults.
 - To file one <Noun /> somewhere else, use **Change Folder** on it afterwards.
@@ -68,9 +68,9 @@ A default folder shows a small mark after its name, in the sidebar, the Explorer
 
 ## In Settings
 
-**Settings > Explorer > Default Folders** (**Where New <Noun plural capital /> Go**) shows the folder each entry sends new <Noun plural /> to, or My Work. **Change** picks a folder; **Clear** sends those <Noun plural /> back to My Work.
+**Settings > Explorer > Default Folders** (**Where New <Noun plural capital /> Go**) shows the folder each entry sends new <Noun plural /> to, or your own space. **Change** picks a folder; **Clear** sends those <Noun plural /> back to your own space.
 
-If a default folder has been deleted, or belongs to a team you have left, the row says "A folder you can no longer reach, using My Work" (or the folder they fall back to), and those <Noun plural /> go there instead. Deleting a folder that is one of your defaults warns you first.
+If a default folder has been deleted, or belongs to a team you have left, the row says it is a folder you can no longer reach, and names where they go for now, your own space or the folder they fall back to. Deleting a folder that is one of your defaults warns you first.
 
 <Tip>
   Defaults only decide where a new <Noun /> starts. Moving a <Noun /> later, or changing a default,

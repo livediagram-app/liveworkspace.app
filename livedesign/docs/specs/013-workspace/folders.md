@@ -22,7 +22,7 @@ by project / customer / topic.
 Folders give a lightweight organisational layer. Nested folders let
 people build a "Projects / Customer / Engagement" hierarchy when
 they want it; for users who don't, everything sits at the root of
-My Work. Expand-on-demand so the Explorer stays compact.
+their [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md). Expand-on-demand so the Explorer stays compact.
 
 ## Scope
 
@@ -39,9 +39,9 @@ In scope:
   centred modal (`MoveToFolderDialog`) around the **shared placement
   browser** (the shared Explorer's `PlacementBrowser`,
   [Save Locations](../006-design/save-locations.md#the-folder-browser)), so the product has exactly
-  one way to choose where a design lives. Spaces first (My Work +
-  each team, [Team shared designs](team-shared-designs.md), on an overview that is shown even when My
-  designs is the only space, so the choice is deliberate and the screen has
+  one way to choose where a design lives. Spaces first (the person's own space +
+  each team, [Team shared designs](team-shared-designs.md), on an overview that is shown even when their
+  own space is the only one, so the choice is deliberate and the screen has
   room for a create-team option; only team-scoped surfaces skip it and
   open straight inside their team), then the folder drill-down with a
   "here" card at every level, an inline New Folder tile, and a
@@ -60,7 +60,7 @@ In scope:
   stays disabled until the choice changes, and double-clicking a
   destination card commits the move in one gesture. Shared by the
   /explorer page, the editor's Explorer, and the team library,
-  and every design-move surface offers every space (My Work + each
+  and every design-move surface offers every space (the person's own space + each
   team, [Team shared designs](team-shared-designs.md)), so a design is never trapped in a scope; only folder
   moves stay scoped to their own tree. It replaced the earlier
   filterable indented-tree modal, which itself outgrew an anchored
@@ -76,7 +76,7 @@ Every Explorer section is its own page under `/explorer` (the chrome, meaning he
 | Inbox ([Inbox](inbox.md))                                      | `/explorer/inbox`                                                  |
 | Shared With Me                                                 | `/explorer/shared`                                                 |
 | Recent designs                                                 | `/explorer/recent` (no sidebar row)                                |
-| My Work, the root of the personal tree                         | `/explorer/all`                                                    |
+| The person's own space, at its root                            | `/explorer/all`                                                    |
 | Search results ([Explorer filters](explorer-filters.md#views)) | `/explorer/search` (no sidebar row)                                |
 | Retired: Unsorted and Dynamic                                  | `/explorer/unsorted`, `/explorer/dynamic`, opening `/explorer/all` |
 | Retired: Generated                                             | `/explorer/generated`, opening `/explorer/search?q=made-by:ai`     |
@@ -105,7 +105,7 @@ A folder is `{ id, name, parentId, teamId, ownerId, createdAt, updatedAt }` in t
 item's `folderId` and `teamId`, and how it came to exist its `source`.
 
 - `folder_id IS NULL` means the design sits at the root of its space
-  (My Work, or its team). The root has no row in the folders
+  (the person's own space, or its team). The root has no row in the folders
   table, so it can't be renamed or deleted.
 - `source` records how the design came to exist: NULL
   for one a person made in the editor; `'mcp'` for one an external AI tool
@@ -154,8 +154,8 @@ designs wherever they are filed.
 ### Deleting a folder
 
 - A deleted folder's **direct designs and direct subfolders move to
-  its parent**: the folder it sat in, or the root of its space (My
-  designs, or the team's root) when it sat at the top. Its subfolders
+  its parent**: the folder it sat in, or the root of its space (the
+  person's own space, or the team's root) when it sat at the top. Its subfolders
   keep their own contents, so a whole branch moves up one level intact.
 - Designs in the [Trash](trash.md) that were in the folder move with
   the rest, so a later restore lands in the parent.
@@ -167,7 +167,7 @@ designs wherever they are filed.
 - The same rule holds for personal and team folders.
 - The delete confirmation names where the contents go: "Its designs
   and subfolders move to <parent>.", <parent> being the parent
-  folder's name, "My Work", or "the team's root". When the folder
+  folder's name, the own space's ("Ada’s Space", or My Work for a guest), or "the team's root". When the folder
   is one of the reader's [default folders](default-folders.md), it adds
   the default-folder line ([Deleting a default
   folder](default-folders.md#deleting-a-default-folder)).
@@ -185,7 +185,7 @@ moving a design between them, are the index's routes, which the shared Explorer 
 ### Placement on create
 
 A design is placed by the write that creates it. `POST /api/designs` carries the
-**placement** beside `id` and `name`: `teamId` (absent or null = My Work, a string =
+**placement** beside `id` and `name`: `teamId` (absent or null = the person's own space, a string =
 that team's library) and `folderId` (a string = that folder; `null` = the root of that space,
 chosen on purpose; absent = no folder chosen). There is no second placement request
 after a create, so a design never exists, even for a moment, in a place the caller did not ask
@@ -193,13 +193,13 @@ for.
 
 - **Chosen or not.** A placement is **chosen** when the body names a team or carries the
   `folderId` key at all, `null` included. `folderId: null` with no team is the **explicit root**
-  of My Work. A body with neither is **no choice**: the design lands at the root of My
-  designs unless a [default folder](default-folders.md) answers for its `intent`. A `teamId: null`
+  of the person's own space. A body with neither is **no choice**: the design lands at the root of their
+  own space unless a [default folder](default-folders.md) answers for its `intent`. A `teamId: null`
   alone is no choice, like an absent one.
 
 - **Resolution order.** The space first, then the folder: a chosen placement (a folder, or a
   space's root chosen on purpose), else the person's [default folder](default-folders.md) for the
-  create's `intent`, else the root of My Work. The index resolves it (`POST /items`,
+  create's `intent`, else the root of their own space. The index resolves it (`POST /items`,
   `placementDefaultKeysFor`).
 - **Defaults.** Only a create that carries an `intent` and whose placement is no choice consults
   the defaults. A dangling default is skipped, never a rejection
@@ -208,8 +208,8 @@ for.
   into a team, and only when it is a **joined** member of that team. A guest token
   never counts. A guest, an invited-but-not-joined member, or an unknown team is
   refused with `team_forbidden`.
-- **Folder.** The folder must exist and belong to the resolved space: in My Work the
-  caller's own personal folder, in a team a folder of that team.
+- **Folder.** The folder must exist and belong to the resolved space: in the caller's
+  own space one of its folders, in a team a folder of that team.
   - A folder that does not exist, or one the caller cannot see (another person's personal
     folder, a folder of a team the caller has not joined), is `folder_not_found`: the answer
     never reveals that someone else's folder exists.
@@ -228,7 +228,7 @@ for.
   | `intent_invalid`        | 400    | `intent` is present but not `{ mode, tabKind? }` of known values |
 
 - **One write.** The folder and team are written by the same index write that files the
-  design; the caller is the owner, in a team as in My Work.
+  design; the caller is the owner, in a team as in their own space.
 - **A re-commit keeps its place.** A create naming an id the caller already owns is the editor
   re-committing it: the stored placement stands and the body's placement is not applied
   (moving is the index's item move). A malformed placement is still
@@ -246,7 +246,7 @@ for.
 
 What a caller does with a rejection is its own: `/new` shows it
 ([New design route](../007-editor/new-design-route.md#placement-rides-the-create)), an Offline
-Mode sync files the design at the root of My Work on a refused folder, saying so in its log
+Mode sync files the design at the root of the person's own space on a refused folder, saying so in its log
 ([Offline Mode](../006-design/offline-mode.md)).
 
 ## Explorer UI: two surfaces
@@ -282,7 +282,7 @@ toggle ([Live app](../007-editor/live-app.md)).
 - A "Current Design" card sits at the top. Beneath it, the panel shows
   the sidebar's three groups, Overview, Spaces and More, built from the
   same rows ([Explorer structure: the editor's Explorer](explorer-structure.md#the-editors-explorer)).
-  In the panel, My Work, each folder and each team expand to show
+  In the panel, the person's own space, each folder and each team expand to show
   their folders, then their designs, as rows; expansion is local state
   (not persisted) and starts collapsed so the panel stays compact.
 - A folder with nothing inside shows no expand chevron (its gutter stays,
@@ -307,7 +307,7 @@ toggle ([Live app](../007-editor/live-app.md)).
   and teams with their folders; see the move-picker note above).
   Picking one moves the design in the index.
 - **Drag-and-drop**: design rows are HTML5-draggable. Drop targets
-  are personal folder rows (any nested depth) and the My Work
+  are personal folder rows (any nested depth) and the own space's
   row, which files the design at the root. Drag-over highlights the target with a brand-blue ring so
   the user sees where the design will land. A drop takes the same
   path as the move picker, so the move travels through the same index
@@ -343,14 +343,14 @@ it stays in view as the dashboard scrolls; Settings opens the same synced
 `UserPreferences` dialog the editor uses ([User preferences](../007-editor/user-preferences.md)).
 
 - **Sidebar (left, fixed width):** the navigation tree of [Explorer structure](explorer-structure.md):
-  Overview (Home, Inbox, Shared With Me), Spaces (My Work with
+  Overview (Home, Inbox, Shared With Me), Spaces (the person's own space with
   its root folders beneath it, each team with its
   folders, Offline and its local folders while it holds anything, New Team), and More (Tags, Library, Trash). Each folder
   row carries an ellipsis menu with Rename, New subfolder, Change Folder,
   Use as Default for ([Default folders](default-folders.md#use-as-default-for)), Delete. The Image gallery (under Library) degrades to an empty state
   when the api worker reports 503, e.g. a deployment without R2.
 - **Right pane:**
-  - Breadcrumb showing the path from "My Work" through every
+  - Breadcrumb showing the path from the space's name ("Ada’s Space") through every
     ancestor of the focused folder. Each segment is a button that
     jumps the focus.
   - List view with four columns: Name, Updated, Visibility, action.
@@ -376,7 +376,7 @@ it stays in view as the dashboard scrolls; Settings opens the same synced
 - **Drag-and-drop:** any design the reader can move (their own, a
   team's, one in this browser) drags from its list row or card; a
   design shared with them does not, nor one being renamed. It drops on
-  a sidebar folder, My Work (the root), a team or team folder, or a
+  a sidebar folder, the person's own space (its root), a team or team folder, or a
   folder row or card in the pane. The drop takes the move picker's path,
   so it moves within a space or across spaces exactly
   as a pick does, with the same rollback and telemetry, but no toast: the
@@ -398,13 +398,13 @@ it stays in view as the dashboard scrolls; Settings opens the same synced
   - Each names the design or folder it failed on, quoted and cut to fit
     ([Toasts](../004-interface-design/toasts.md#naming-what-it-acted-on));
     "the design" / "the folder" stands in for a blank or unknown name.
-  - A design into a folder of My Work: the row goes back to its
+  - A design into a folder of the person's own space: the row goes back to its
     folder; "Could not move “Roadmap”. Try again."
-  - A design into a team: the row comes back to My Work; "Couldn’t
+  - A design into a team: the row comes back to the person's own space; "Couldn’t
     move “Roadmap” to the team. Try again."
   - A team design to another folder of its team: "Could not move
     “Roadmap”. Try again."
-  - A team design out of its team, to My Work or another team:
+  - A team design out of its team, to the person's own space or another team:
     "Couldn’t move “Roadmap” out of the team. Try again."
   - A folder under another folder: "Could not move “Plans”. Try again."
   - A folder made from the picker's New Folder tile: "Could not create
@@ -436,7 +436,7 @@ it stays in view as the dashboard scrolls; Settings opens the same synced
 
 Empty states:
 
-- No folders and no designs: My Work shows its empty state.
+- No folders and no designs: the person's own space shows its empty state.
   With designs but no folders, it lists the designs.
 
 ## Non-goals for V1

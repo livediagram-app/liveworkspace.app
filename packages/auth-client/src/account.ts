@@ -40,6 +40,9 @@ export interface TeamClaim {
   // A team reached only as its organisation's admin, never joined (liveworkspace/docs/specs/003-accounts/
   // organisations.md "Entering a team you are not in"): in accounts' "now" answers, never in a minted token.
   via?: 'organisation';
+  // The account's own space (liveworkspace/docs/specs/003-accounts/own-space.md): the one a request naming none means.
+  // On one team at most, and absent until the account is converted.
+  own?: true;
 }
 
 export interface TokenAccount {

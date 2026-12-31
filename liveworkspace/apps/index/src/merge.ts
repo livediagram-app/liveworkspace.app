@@ -12,6 +12,7 @@ import { PINS_MAX } from '@liveworkspace/index-client';
 import { archiveScopeOf, isMergeCaller, privateArchiveScope } from './auth';
 import { sendDriveSignals } from './drive';
 import { myWorkId } from './my-work';
+import { ownSpaceRow, settleOwnerSpace } from './own-spaces';
 import { isId } from './codec';
 import type { Env } from './env';
 import { badRequest, json, notFound, readObject, unauthorized } from './http';
@@ -47,9 +48,9 @@ export async function handleMerge(
     recordPersonMerges(db, guest, user, Date.now(), legacy),
     db
       .prepare(
-        `UPDATE items SET owner_id = ?, scope = CASE WHEN scope = ? THEN ?
-           WHEN team_id IS NOT NULL THEN scope WHEN archived_at IS NOT NULL THEN ? ELSE ? END
-         WHERE owner_id = ?`,
+        `UPDATE items SET owner_id = ?1, team_id = NULL, scope = CASE WHEN scope = ?2 THEN ?3
+           WHEN archived_at IS NOT NULL THEN ?4 ELSE ?5 END
+         WHERE owner_id = ?6 AND (team_id IS NULL OR team_id = ?7)`,
       )
       // The guest's archived items stay archived: what was theirs alone is the account's alone, the rest in its My Work's
       // Archive (blueprints/archive.md "Which Archive").
@@ -60,13 +61,14 @@ export async function handleMerge(
         archiveScopeOf(personal),
         personal,
         guest,
+        myWorkId(guest),
       ),
     db
       .prepare(
-        `UPDATE folders SET owner_id = ?, scope = CASE WHEN team_id IS NULL THEN ? ELSE scope END
-         WHERE owner_id = ?`,
+        `UPDATE folders SET owner_id = ?1, team_id = NULL, scope = ?2
+         WHERE owner_id = ?3 AND (team_id IS NULL OR team_id = ?4)`,
       )
-      .bind(user, personal, guest),
+      .bind(user, personal, guest, myWorkId(guest)),
     db
       .prepare(
         `INSERT INTO opens (person_id, item_id, last_opened_at, hidden)
@@ -152,13 +154,23 @@ export async function handleMerge(
     ...recordPersonAlias(db, guest, user, Date.now()),
     // An earlier merge into the guest that the apps have not heard of yet reaches them as a merge into the user.
     ...redirectPersonMerges(db, guest, user),
+    // Into the account's own space, once it has one (own-spaces.ts), whoever else is in it.
+    settleOwnerSpace(db, 'folders', user),
+    settleOwnerSpace(db, 'items', user),
+    // The guest's own ends here.
+    db.prepare('DELETE FROM own_space_undo WHERE person_id = ?').bind(guest),
+    db.prepare('DELETE FROM own_spaces WHERE person_id = ?').bind(guest),
   ]);
   const items = (results[1] as D1Result).meta.changes ?? 0;
   const folders = (results[2] as D1Result).meta.changes ?? 0;
   // The account's own tree grew: My Work's Drive sync, if any, catches up with a whole read (the guest's items moved in
   // with their updatedAt untouched, too many to name).
   if ((items > 0 || folders > 0) && env.DRIVE)
-    waitUntil(sendDriveSignals(env, [myWorkId(user)], Date.now(), { full: true }));
+    waitUntil(
+      ownSpaceRow(env, user).then((held) =>
+        sendDriveSignals(env, [held?.space_id ?? myWorkId(user)], Date.now(), { full: true }),
+      ),
+    );
   waitUntil(
     drainPersonMerges(env).catch((err: unknown) => {
       console.warn('[index] person merges failed', { error: String(err) });

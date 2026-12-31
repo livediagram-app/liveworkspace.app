@@ -228,7 +228,8 @@ hand-off.
 2. `INDEX_URL` and `INDEX_MERGE_KEY` set (else logged once, `false`): `POST ${INDEX_URL}/internal/merge { guestId,
 userId[, legacy: true] }` with the merge key, 5 s, through the `INDEX` binding.
 3. `true` only when the index answered `2xx`: then the guest cookie is cleared (`Max-Age=0`) beside the session's.
-   Otherwise the cookie stays and the next sign-in tries again.
+   Otherwise the cookie stays and the next sign-in tries again. The guest's own space, if it has a row, ends then
+   (`endGuestSpaces`): its work is in the account's own space ([own-space.md](../own-space.md#guests)).
 
 ### A returning guest of the old livediagram.app (`POST /api/account/internal/legacy-guests/claim`)
 

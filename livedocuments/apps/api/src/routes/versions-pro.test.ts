@@ -97,7 +97,7 @@ describe('the version list with Pro', () => {
     const owner = account();
     const reader = account();
     // The reader is on Pro; the document is not theirs.
-    const { asked, vars } = service({ [`p:${reader}`]: 'pro' });
+    const { asked, vars } = service({ [`t:my_${reader}`]: 'pro' });
     const db = await setUp(vars, owner);
     const listed = await list(
       db,
@@ -105,8 +105,8 @@ describe('the version list with Pro', () => {
       { owner },
       { 'X-Subscription-Tier': 'pro', 'X-Tier': 'pro' },
     );
-    expect(listed.retention).toEqual({ days: 7, owner: `p:${owner}` });
-    expect(asked).toEqual([`p:${owner}`]);
+    expect(listed.retention).toEqual({ days: 7, owner: `t:my_${owner}` });
+    expect(asked).toEqual([`t:my_${owner}`]);
     expect(db.sql.prepare('SELECT max_age_ms FROM version_retention').get()).toEqual({
       max_age_ms: 7 * 24 * 60 * 60 * 1000,
     });

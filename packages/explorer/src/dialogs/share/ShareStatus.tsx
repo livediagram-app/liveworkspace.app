@@ -48,8 +48,8 @@ export function shareStatusText({
   const withPassword = password ? ', with the password' : '';
   if (team) {
     return passes > 0
-      ? `Shared: every member of the team can open this ${word}, and ${holdersOf(signIn)} holding ${holders} can get in${withPassword}.`
-      : `Team: every member of the team can open this ${word}.`;
+      ? `Shared: everyone in its space can open this ${word}, and ${holdersOf(signIn)} holding ${holders} can get in${withPassword}.`
+      : `Team: everyone in its space can open this ${word}.`;
   }
   return passes > 0
     ? `Shared: ${holdersOf(signIn)} holding ${holders} can get in${withPassword}.`

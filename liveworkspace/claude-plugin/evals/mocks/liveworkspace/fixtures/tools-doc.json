@@ -25,12 +25,12 @@
     },
     {
       "name": "list_doc_images",
-      "does": "List the pictures in the user’s own image gallery (My Work), and with documentId those of the document’s space, newest first: id, name, width, height, size, when and gallery.",
+      "does": "List the pictures in the image gallery of the user’s own space, and with documentId those of the document’s space, newest first: id, name, width, height, size, when and gallery.",
       "readOnly": true
     },
     {
       "name": "upload_doc_image",
-      "does": "Add a picture to the image gallery of the space the document is in (documentId), or else the user’s own (My Work), so an image element can show it.",
+      "does": "Add a picture to the image gallery of the space the document is in (documentId), or else of the user’s own space, so an image element can show it.",
       "readOnly": false
     },
     {
@@ -40,7 +40,7 @@
     },
     {
       "name": "find_docs",
-      "does": "Search the user’s documents by name — their personal library AND the shared libraries of every team they belong to.",
+      "does": "Search the user’s documents by name: their own space AND the shared libraries of every team they belong to.",
       "readOnly": true
     },
     {

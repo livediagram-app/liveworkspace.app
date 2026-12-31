@@ -12,6 +12,7 @@ export function describeChangesetScopedImages<Ctx>(f: {
   handleItems: (ctx: Ctx) => Promise<Response>;
   makeTestRouteContext(method: string, path: string, opts: Record<string, unknown>): Ctx;
 }): void {
+  type Teams = { id: string; name: string; role: string; own?: true }[];
   const OWNER = 'user_owner';
   const MINE = 'a1b2c3d4-0000-4000-8000-00000000000a';
   const THEIRS = 'a1b2c3d4-0000-4000-8000-00000000000b';
@@ -51,12 +52,13 @@ export function describeChangesetScopedImages<Ctx>(f: {
     db.sql
       .prepare('INSERT INTO image_owners (image_id, owner_id) VALUES (?, ?), (?, ?), (?, ?)')
       .run(MINE, 'user_v', THEIRS, OWNER, ON_TAB, OWNER);
-    const post = (path: string, tab: string | null, body: unknown) =>
+    const send = (method: string, path: string, tab: string | null, body: unknown, teams?: Teams) =>
       f.handleItems(
-        f.makeTestRouteContext('POST', `/api/${f.item}s/D/${path}`, {
+        f.makeTestRouteContext(method, `/api/${f.item}s/D/${path}`, {
           env: db.env,
           owner: 'user_v',
           verifiedUserId: 'user_v',
+          ...(teams ? { teams } : {}),
           body,
           grant: {
             item: 'D',
@@ -70,11 +72,26 @@ export function describeChangesetScopedImages<Ctx>(f: {
           },
         }),
       );
-    const place = (imageId: string, tab: string | null, query = '') =>
-      post(`tabs/t1/changesets${query}`, tab, {
-        operations: [{ op: 'set', target: 'f', fields: { imageId } }],
-      });
-    const revert = (id: string, tab: string | null) => post(`changesets/${id}/revert`, tab, {});
+    const place = (imageId: string, tab: string | null, query = '', teams?: Teams) =>
+      send(
+        'POST',
+        `tabs/t1/changesets${query}`,
+        tab,
+        { operations: [{ op: 'set', target: 'f', fields: { imageId } }] },
+        teams,
+      );
+    const revert = (id: string, tab: string | null, teams?: Teams) =>
+      send('POST', `changesets/${id}/revert`, tab, {}, teams);
+    const save = (imageId: string, teams?: Teams) =>
+      send(
+        'PUT',
+        'tabs/t1',
+        't1',
+        { id: 't1', name: 'Board', elements: [image('k', ON_TAB), image('f', imageId)] },
+        teams,
+      );
+    const owned = (imageId: string, owner: string) =>
+      db.sql.prepare('UPDATE image_owners SET owner_id = ? WHERE image_id = ?').run(owner, imageId);
     const shown = () =>
       (
         JSON.parse(
@@ -83,7 +100,7 @@ export function describeChangesetScopedImages<Ctx>(f: {
           elements: { id: string; imageId?: string }[];
         }
       ).elements.find((e) => e.id === 'f')?.imageId;
-    return { place, revert, shown };
+    return { place, revert, save, owned, shown };
   }
 
   describe("a tab-scoped Editor's changeset placing a picture", () => {
@@ -103,6 +120,36 @@ export function describeChangesetScopedImages<Ctx>(f: {
       expect(shown()).toBe(MINE);
       expect((await place(THEIRS, null)).status).toBe(200);
       expect(shown()).toBe(THEIRS);
+    });
+
+    // The writer's own space (liveworkspace/docs/specs/006-media/media.md "A person's own space") is what their token
+    // says is theirs: the one made for them no longer is, once they were taken out of it.
+    it("places what is in the writer's own space, and nothing of one they were taken out of", async () => {
+      const made = [{ id: 'my_user_v', name: 'V', role: 'admin', own: true as const }];
+      const moved = [{ ...made[0]!, id: 'new' }];
+      for (const [owner, teams, theirs] of [
+        ['team:my_user_v', undefined, true],
+        ['team:my_user_v', made, true],
+        ['team:my_user_v', moved, false],
+        ['team:new', moved, true],
+        ['user_v', moved, true],
+      ] as const) {
+        const { place, revert, owned } = await setUp();
+        owned(THEIRS, owner);
+        const said = `${owner} ${teams?.[0]?.id}`;
+        const claim = teams && [...teams];
+        expect((await place(THEIRS, 't1', '?dryRun=1', claim)).status, said).toBe(
+          theirs ? 200 : 403,
+        );
+        expect((await place(THEIRS, null)).status).toBe(200);
+        const { changeset } = await (await place(MINE, null)).json<{ changeset: { id: string } }>();
+        expect((await revert(changeset.id, 't1', claim)).status, said).toBe(theirs ? 200 : 403);
+        // A save, on a copy no changeset has changed since.
+        const fresh = await setUp();
+        fresh.owned(THEIRS, owner);
+        expect((await fresh.save(THEIRS, claim)).status, said).toBe(200);
+        expect(fresh.shown() === THEIRS, said).toBe(theirs);
+      }
     });
 
     it('refuses a revert that would bring one back', async () => {

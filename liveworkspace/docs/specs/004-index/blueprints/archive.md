@@ -25,14 +25,17 @@ Scope, by file:
 
 ## Domain and naming
 
-| Term                  | Identifier                                     | Meaning                                                               |
-| --------------------- | ---------------------------------------------- | --------------------------------------------------------------------- |
-| Archived              | `items.archived_at`, `archivedAt`              | Put away in its space's Archive since then; null for every other item |
-| Archive scope         | `a:t:<team>`, `a:p:<owner>` (`archiveScopeOf`) | A space's Archive: in no scope a live list reads                      |
-| Private archive scope | `a:<owner>` (`privateArchiveScope`)            | What only its owner sees in their My Work's Archive ("Which Archive") |
-| With Archives         | `withArchives(person, scopes)`                 | Spaces and their Archives: what Search, the Trash and the export read |
-| Archived view         | `view=archived`                                | `archivesOf` the spaces asked, not in the Trash                       |
-| Refusal               | `409 archived`                                 | Grant, open, copy, Hide from Recent, share, share password            |
+| Term                  | Identifier                                     | Meaning                                                                 |
+| --------------------- | ---------------------------------------------- | ----------------------------------------------------------------------- |
+| Archived              | `items.archived_at`, `archivedAt`              | Put away in its space's Archive since then; null for every other item   |
+| Archive scope         | `a:t:<team>`, `a:p:<owner>` (`archiveScopeOf`) | A space's Archive: in no scope a live list reads                        |
+| Private archive scope | `a:<owner>` (`privateArchiveScope`)            | What only its owner sees in their own space's Archive ("Which Archive") |
+| With Archives         | `withArchives(person, scopes)`                 | Spaces and their Archives: what Search, the Trash and the export read   |
+| Archived view         | `view=archived`                                | `archivesOf` the spaces asked, not in the Trash                         |
+| Refusal               | `409 archived`                                 | Grant, open, copy, Hide from Recent, share, share password              |
+
+A person's own space is a team here: its Archive is `a:t:my_<id>`, and converting an account moves `a:p:<id>` there. It never
+moves `a:<id>`, which stays theirs alone.
 
 `archived_at IS NOT NULL` and a scope that starts `a:` always hold together: the archive and the bring back each write
 both in one statement. No id holds a `:`, so the three kinds of archive scope can never be taken for each other.
@@ -42,7 +45,7 @@ both in one statement. No id holds a `:`, so the three kinds of archive scope ca
 | `items.scope` | `team_id` | Whose                         | How it got there                                                                      | Who reaches it (`spaceIdOf`, `directAccess`) |
 | ------------- | --------- | ----------------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------- |
 | `a:t:<team>`  | the team  | the team's Archive            | archived in the team                                                                  | everyone in the team                         |
-| `a:p:<owner>` | null      | the Archive of their My Work  | archived in their My Work                                                             | its owner and everyone in their My Work      |
+| `a:p:<owner>` | null      | the Archive of their My Work  | archived in a My Work not converted yet                                               | its owner and everyone in their My Work      |
 | `a:<owner>`   | null      | theirs alone, in that Archive | archived before each space had one, or given back by a deleted team (`archivedAlone`) | its owner alone                              |
 
 `auth.ts` makes them (`archiveScopeOf`, `privateArchiveScope`) and `archivesOf(person, scopes)` names the ones a read
@@ -121,7 +124,7 @@ brings it back, with the same membership and folder checks as any move. `scope` 
 `archived_at` null; a `moved` event with `unarchived: '1'`, in its team's audit log. Naming neither keeps the archive
 scope whatever the title. The app is told `POST /items/:id/standing {archived: false, trashed, at}` (`trashed` as the row
 has it), so its clock starts again. At the unarchive door (`?from=archived`) `unarchiveTo` reads the body:
-`teamId: null` or none is the item's own space, or the caller's My Work beside a folder of it; `personal` is their My Work.
+`teamId: null` or none is the item's own space, or the caller's own beside a folder of it; `personal` is their own space.
 
 ### What comes back
 
@@ -251,7 +254,7 @@ No new index: every live list is driven by scope, and an archive scope is a scop
 ## Security and trust
 
 The archive only removes reach (its links): everyone in the space reached the item before and does after, and what was
-its maker's alone stays so. Bringing back a file that is theirs alone shows it to the people in their My Work; the
+its maker's alone stays so. Bringing back a file that is theirs alone shows it to the people in their own space; the
 Archive says which those are before they do. `409 archived` is answered only after `loadItem`, so it never tells a stranger
 an item exists.
 

@@ -6,21 +6,23 @@ the person's meetings. It is read-only: nothing a calendar app does changes a ca
 
 Two kinds: a **plan's feed** (one plan's card dates, Subscribe to Calendar in the tab menu) and the **My Work feed**
 (the open cards assigned to the person across every plan they own or reach through a team, Subscribe to Calendar in
-the Inbox). Both work the same way: a private link, made, reset and turned off by its person, checked on every fetch.
+the Inbox). "My Work" here is the feed's name, not a space: a person's
+[own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md) goes by its own name. Both work the same
+way: a private link, made, reset and turned off by its person, checked on every fetch.
 
 With [Pro on](../../../../liveworkspace/docs/specs/019-subscription/subscription.md), calendar feeds are **Pro's**
 (owner, 2026-12-10, Work Tracker 1666): Free has none ("Tiers" below).
 
 ## Domain language
 
-| Term              | Meaning                                                                                 | Not                     |
-| ----------------- | --------------------------------------------------------------------------------------- | ----------------------- |
-| **calendar feed** | One person's subscription to one plan's card dates (or, on My Work, to their own cards) | calendar sync, export   |
-| **My Work feed**  | The calendar feed of the open cards assigned to the person, across plans                | personal feed, my feed  |
-| **feed link**     | The feed's private address, the one thing a calendar app is given                       | share link, invite      |
-| **feed token**    | The secret in the feed link (`lpf_…`); the whole proof a fetch carries                  | API token, `lwt_` token |
-| **feed options**  | What the feed shows: which card types, only my cards, include done cards                | filters, settings       |
-| **Reset Link**    | A new feed token for the same feed; the old link stops answering at once                | regenerate, rotate      |
+| Term              | Meaning                                                                                           | Not                     |
+| ----------------- | ------------------------------------------------------------------------------------------------- | ----------------------- |
+| **calendar feed** | One person's subscription to one plan's card dates (or, for the My Work feed, to their own cards) | calendar sync, export   |
+| **My Work feed**  | The calendar feed of the open cards assigned to the person, across plans                          | personal feed, my feed  |
+| **feed link**     | The feed's private address, the one thing a calendar app is given                                 | share link, invite      |
+| **feed token**    | The secret in the feed link (`lpf_…`); the whole proof a fetch carries                            | API token, `lwt_` token |
+| **feed options**  | What the feed shows: which card types, only my cards, include done cards                          | filters, settings       |
+| **Reset Link**    | A new feed token for the same feed; the old link stops answering at once                          | regenerate, rotate      |
 
 ## Who may have one
 
@@ -258,10 +260,10 @@ the Web ([public-roadmap.md](public-roadmap.md) "Tiers"):
   spans plans and is the person's own: their own tier. A guest's plan has Free's none, and nobody is offered an
   upgrade there (no feed needs a guest anyway).
 - **Decided on the server**, from the entitlement the api reads (the room's tier for a plan's feed, the person's own
-  for My Work), never the browser's word. The browser's mark and panel only show what the api says.
+  for the My Work feed), never the browser's word. The browser's mark and panel only show what the api says.
 - **Making a feed on Free** (`POST`, a new link or Reset Link) is refused with 403 `calendar_feed_needs_pro` (body:
   `limit: 'calendarFeeds'`, and `owner` or `guest: true`), and nothing is made. Refused, the api asks for the owner's
-  limits once more first (the room's `recheck`, the client's fresh read for My Work), so a press straight after an
+  limits once more first (the room's `recheck`, the client's fresh read for the My Work feed), so a press straight after an
   upgrade is not refused on the old tier.
 - **Changing or turning off a feed** (`PUT`, `DELETE`) is never refused by a tier, as changing or unpublishing a
   published roadmap never is.
@@ -270,7 +272,7 @@ the Web ([public-roadmap.md](public-roadmap.md) "Tiers"):
   shows no cards and raises no error. The feed's row, its token and its options are kept. A Pro owner who lapses to
   Free sees their calendar empty from the next fetch after the api learns it (the entitlement is at most a minute
   old); regaining Pro answers in full again on the next fetch, on the same link, with nothing to set up again. The
-  paused answer reads nothing else: no cards, and for My Work not the person's teams.
+  paused answer reads nothing else: no cards, and for the My Work feed not the person's teams.
 - This differs on purpose from a published site, which keeps answering after its owner lapses ("An owner over a new
   limit keeps what they have"): a site holds a counted place, a feed holds none, and the owner asked that Free
   accounts have no feeds. Nothing is lost either way.
@@ -283,7 +285,7 @@ Only with Pro on, and only while the api says the owner's tier has no calendar f
 above the dialog's state, as Publish to the Web's notice:
 
 - **Off**: "Subscribe to Calendar comes with Pro." The owner (or an admin of the owning team) also reads "Pro keeps
-  this plan's dates in your calendar." ("your cards" on My Work) with **Upgrade to Pro**; another member of the team reads "An admin can move this space to Pro." with **Ask an Admin**; anyone else reads the sentence alone. Make Calendar Link stays on: the tier may
+  this plan's dates in your calendar." ("your cards" for the My Work feed) with **Upgrade to Pro**; another member of the team reads "An admin can move this space to Pro." with **Ask an Admin**; anyone else reads the sentence alone. Make Calendar Link stays on: the tier may
   be from before an upgrade, so a press asks the api, which answers 403 `calendar_feed_needs_pro` while it still
   holds, and the dialog stays as it was with the panel.
 - **On** (a feed made earlier, now paused): "Your calendar link is paused. Made <date>." in place of "is on", and the

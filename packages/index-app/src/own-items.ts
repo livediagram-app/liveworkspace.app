@@ -2,6 +2,7 @@
 // "Deleting an account"), which has each item's Durable Object drop its content. Team items stay with the team.
 // Several products' account routes share it.
 
+import type { OwnClaim } from '@liveworkspace/api-schema/own-space';
 import type { App, IndexClient } from '@liveworkspace/index-client';
 import { ROOM_PURGE_CONCURRENCY } from './purge';
 
@@ -11,18 +12,30 @@ export const OWN_PURGE_PAGES = 5;
 export const OWN_PURGE_PAGE = 200;
 
 /**
+ * Whether what is the person's own to delete is the index's to work out as their account closes: their own space is one
+ * others may be in (liveworkspace/docs/specs/003-accounts/own-space.md "Closing an account"), and then its files stay
+ * theirs, whoever made them. Only accounts knows, and it tells the index which spaces go.
+ */
+const closesWithItsSpaces = (teams: readonly OwnClaim[] | null | undefined): boolean =>
+  teams?.some((team) => team.own) ?? false;
+
+/**
  * The person's own items in `app` (live and in the Trash), deleted for good, ROOM_PURGE_CONCURRENCY at a time.
  * Answers how many went and whether some are left; a delete the index refuses fails the purge once its batch
  * has settled, so nothing is left in flight.
  *
  * Each listing (live, then the Trash) is walked by its cursor, OWN_PURGE_PAGES pages in all: re-reading the first
  * page stopped at a page holding none of the person's own (as if nothing were left, though later pages held some).
+ *
+ * `teams` is their claim: once it names their own space nothing is deleted here (`closesWithItsSpaces`).
  */
 export async function purgeOwnItems(
   client: IndexClient,
   app: App,
   ownerId: string | null | undefined,
+  teams: readonly OwnClaim[] | null | undefined,
 ): Promise<{ count: number; more: boolean }> {
+  if (closesWithItsSpaces(teams)) return { count: 0, more: false };
   const query = { app, team: 'personal' } as const;
   const listings = [
     (limit: number, cursor?: string) =>

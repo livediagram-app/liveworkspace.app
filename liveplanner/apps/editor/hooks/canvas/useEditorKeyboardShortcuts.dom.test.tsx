@@ -133,7 +133,7 @@ describe('a canvas chord a role may not run', () => {
   );
 });
 
-// docs/specs/013-workspace/share-roles.md "The Participant palette": each tile works as an Editor's does, its key too.
+// docs/specs/013-workspace/share-roles.md "What a Participant adds with": no plain key adds anything.
 describe('plain letter and digit keys', () => {
   it('add nothing for any role: the canvas tool and element-add keys went with the palette', () => {
     for (const role of [

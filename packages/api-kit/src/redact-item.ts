@@ -10,9 +10,40 @@
 // it. Every non-owner reader already behaves as though `ownerId` might be blank (the client reads it only to work
 // out `isOwner`), so redacting changes what a non-owner RECEIVES, not what they can do.
 
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
+import { teamIdSeenBy, type OwnClaim } from '@liveworkspace/api-schema/own-space';
+
+/** A caller's teams claim, as far as naming a space needs it. */
+type CallerTeams = readonly OwnClaim[] | null | undefined;
+
+/** An item's space as `caller` is told of it: null for their own (@liveworkspace/api-schema own-space.ts), its id where
+ *  they are in it. The id of the space made for a person names that person, so somebody outside it (a link visitor) is
+ *  told of none, as before such a space had an id. */
+function spaceTold(
+  item: { ownerId: string; teamId: string | null },
+  caller: string | null,
+  teams: CallerTeams,
+): string | null {
+  const teamId = teamIdSeenBy(item, caller, teams);
+  const inIt = teams?.some((team) => team.id === teamId) ?? false;
+  return myWorkOwner(teamId) !== null && !inIt ? null : teamId;
+}
+
+/** The item with its space as `caller` is told of it: what every answer that isn't redacted further (a create's) goes
+ *  through. The item itself when that changes nothing. */
+export function withSpaceTold<T extends { ownerId: string; teamId: string | null }>(
+  item: T,
+  caller: string | null,
+  teams: CallerTeams,
+): T {
+  const teamId = spaceTold(item, caller, teams);
+  return teamId === (item.teamId ?? null) ? item : { ...item, teamId };
+}
+
 /** The fields the reader redaction blanks. */
 export type ReaderRedactable = {
   ownerId: string;
+  teamId: string | null;
   shareCode: string | null;
   communityState?: unknown;
 };
@@ -21,12 +52,18 @@ export type ReaderRedactable = {
  * The item untouched for its owner (`caller` is the request's resolved owner: account id, API-token owner, or the
  * guest header, the value the access gates compare against), and for everyone else, a null caller included, a copy
  * with `ownerId` blanked and `shareCode` and `communityState` nulled. Blank rather than absent so the wire type stays
- * `ownerId: string`; null is the type's existing "no link" value.
+ * `ownerId: string`; null is the type's existing "no link" value. `teams` is the caller's claim, for how they are told of
+ * its space (`withSpaceTold`), its owner included.
  */
-export function redactItemForReader<T extends ReaderRedactable>(item: T, caller: string | null): T {
+export function redactItemForReader<T extends ReaderRedactable>(
+  item: T,
+  caller: string | null,
+  teams: CallerTeams,
+): T {
+  const told = withSpaceTold(item, caller, teams);
   return caller && caller === item.ownerId
-    ? item
-    : { ...item, ownerId: '', shareCode: null, communityState: null };
+    ? told
+    : { ...told, ownerId: '', shareCode: null, communityState: null };
 }
 
 /** The fields the Community redaction drops. */

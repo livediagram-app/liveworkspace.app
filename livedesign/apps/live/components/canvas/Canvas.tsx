@@ -274,6 +274,7 @@ function CanvasView(props: CanvasProps) {
     setMarquee,
     spotlight,
     beginPendingDrawGesture: beginPendingDrawOrPolygon,
+    offPage,
     interceptPress: (e) => formatPagePress(e) || pathTool.beginEditPress(e),
     onEraseStart: props.onEraseStart,
     onCanvasContextMenu,

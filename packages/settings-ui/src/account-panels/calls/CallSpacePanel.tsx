@@ -4,6 +4,7 @@
 // opens in every app. A new Meeting for each call (Work Tracker 1937; the default and first since Work Tracker 2032), a
 // new Space for each call, or one of the person's own or their teams' livehuddle Spaces, each with its preview. A choice that can't be used any more shows as Unavailable until another is made.
 // Drawn in place wherever a signed-in account opens Settings, its own chunk.
+import { useOwnSpaceName } from '@liveworkspace/ui/own-space';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CALL_ROOMS, CALL_SPACE_MEETING, type Item } from '@liveworkspace/index-client';
 import { siteOfApp, siteUrlHere } from '@liveworkspace/sites';
@@ -82,6 +83,7 @@ export function CallSpacePanel({
   const [answer, setAnswer] = useState<{ request: object; load: Load } | null>(null);
   const load = answer?.request === request ? answer.load : LOADING;
   const [query, setQuery] = useState('');
+  const ownName = useOwnSpaceName();
   const [all, setAll] = useState(false);
 
   useEffect(() => {
@@ -310,7 +312,7 @@ export function CallSpacePanel({
                         <bdi>{space.title || 'Untitled'}</bdi>
                       </span>
                       <span className="block text-xs text-slate-600 dark:text-slate-400">
-                        {space.teamId ? 'Team Space' : 'Your Space'}
+                        {space.teamId ? 'Team Space' : ownName}
                       </span>
                     </span>
                   </Choice>

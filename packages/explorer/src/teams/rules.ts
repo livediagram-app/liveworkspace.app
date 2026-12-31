@@ -67,16 +67,19 @@ export function removalOf(m: TeamMember, self: boolean): Removal {
 const WORK_GOES =
   'Work kept in the team goes to whoever made it, or to you if their account is closed.';
 
+export type SpaceWord = 'Team' | 'Space' | 'My Work';
+
 /** The question asked before a removal, and its button. */
 export function removalCopy(
   kind: Removal,
   name: string,
   teamName: string,
   alone = false,
-  myWork = false,
+  // What the space is called to somebody leaving it: a team, a space made for a person, or a My Work that isn't one yet.
+  word: SpaceWord = 'Team',
 ): { title: string; message: string; confirm: string } {
-  // Someone's My Work is no team, and its name already says whose work it is.
-  const access = myWork ? teamName : `${teamName}’s work`;
+  // A My Work's name already says whose work it is.
+  const access = word === 'My Work' ? teamName : `${teamName}’s work`;
   switch (kind) {
     case 'self':
       return alone
@@ -86,9 +89,9 @@ export function removalCopy(
             confirm: 'Leave and Delete',
           }
         : {
-            title: myWork ? 'Leave My Work?' : 'Leave Team?',
+            title: `Leave ${word}?`,
             message: `You’ll lose access to ${access} in every app. You can be invited back.`,
-            confirm: myWork ? 'Leave My Work' : 'Leave Team',
+            confirm: `Leave ${word}`,
           };
     case 'invite':
       return {

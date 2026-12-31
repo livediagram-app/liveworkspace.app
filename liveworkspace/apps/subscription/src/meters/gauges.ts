@@ -7,20 +7,21 @@ import {
   type GaugeResult,
   type OwnerScope,
 } from '@liveworkspace/subscription';
-import { ENTITLED_LIMIT, limitBinds, meterResult, type MeterRow } from './limits';
+import { ENTITLED_LIMIT, limitBinds, meterResult, OWNER, type MeterRow } from './limits';
+import { namedSql } from '../spaces';
 
-// What an owner holds of a gauge now: ?4 is the owner, ?6 the gauge.
-const HELD = `(SELECT COUNT(*) FROM gauge_entries WHERE owner = ?4 AND gauge = ?6)`;
+// What an owner holds of a gauge now: ?6 is the gauge.
+const HELD = `(SELECT COUNT(*) FROM gauge_entries WHERE owner = ${OWNER} AND gauge = ?6)`;
 
 // Adds the entry only while the owner is under the limit. An entry already there conflicts and is left as it is.
 const ADD = `${ENTITLED_LIMIT}
 INSERT INTO gauge_entries (owner, gauge, key, created_at)
-SELECT ?4, ?6, ?7, ?5 FROM ent WHERE ent.lim < 0 OR ${HELD} < ent.lim
+SELECT ${OWNER}, ?6, ?7, ?5 FROM ent WHERE ent.lim < 0 OR ${HELD} < ent.lim
 ON CONFLICT (owner, gauge, key) DO NOTHING`;
 
 const STATE = `${ENTITLED_LIMIT}
 SELECT ${HELD} AS used, paid, lim,
-  EXISTS (SELECT 1 FROM gauge_entries WHERE owner = ?4 AND gauge = ?6 AND key = ?7) AS present
+  EXISTS (SELECT 1 FROM gauge_entries WHERE owner = ${OWNER} AND gauge = ?6 AND key = ?7) AS present
 FROM ent`;
 
 type State = MeterRow & { present: number };
@@ -63,7 +64,9 @@ export async function removeFromGauge(
 ): Promise<GaugeResult> {
   const [, after] = await db.batch<State>([
     db
-      .prepare('DELETE FROM gauge_entries WHERE owner = ? AND gauge = ? AND key = ?')
+      .prepare(
+        `DELETE FROM gauge_entries WHERE owner = ${namedSql('?1')} AND gauge = ?2 AND key = ?3`,
+      )
       .bind(owner, gauge, key),
     stateAfter(db, owner, gauge, key, now),
   ]);

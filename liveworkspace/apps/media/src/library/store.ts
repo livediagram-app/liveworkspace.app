@@ -5,11 +5,13 @@
 import {
   LIBRARY_ITEMS_PER_SCOPE_MAX,
   LIBRARY_REF_APP,
-  type LibraryActor,
   type LibraryItemSummary,
   type LibraryScope,
 } from '@liveworkspace/media';
+import { myWorkId, myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import type { Env } from '../env';
+import type { Gallery } from '../own-space/gallery';
+import { isOwnTo, scopeOfGallery, type Reader } from './reader';
 
 export type LibraryRow = {
   id: string;
@@ -26,6 +28,8 @@ export type LibraryRow = {
   app: string;
   created_by: string;
   legacy_ref: string | null;
+  // The one account that sees it (migrations/0011_own_spaces.sql), or null for everyone in its space.
+  private_to: string | null;
   created_at: number;
   updated_at: number;
 };
@@ -33,7 +37,7 @@ export type LibraryRow = {
 type SummaryRow = Omit<LibraryRow, 'elements' | 'images' | 'created_by' | 'legacy_ref'>;
 
 const SUMMARY_COLUMNS =
-  'id, scope, scope_id, folder, title, width, height, kinds, preview, app, created_at, updated_at';
+  'id, scope, scope_id, folder, title, width, height, kinds, preview, app, private_to, created_at, updated_at';
 
 function parseList(json: string): string[] {
   try {
@@ -44,11 +48,14 @@ function parseList(json: string): string[] {
   }
 }
 
-export function rowToSummary(row: SummaryRow): LibraryItemSummary {
+/** An item as its reader is shown it: what is in their own space is Personal to them, as it always was, and its space's
+ *  to everyone else in it. */
+export function rowToSummary(row: SummaryRow, reader: Reader): LibraryItemSummary {
+  const team = row.scope === 'team' && !isOwnTo(reader, row);
   return {
     id: row.id,
-    scope: row.scope,
-    teamId: row.scope === 'team' ? row.scope_id : null,
+    scope: team ? 'team' : 'personal',
+    teamId: team ? row.scope_id : null,
     folder: row.folder,
     title: row.title,
     width: row.width,
@@ -75,20 +82,18 @@ export function rowElements(row: Pick<LibraryRow, 'id' | 'elements'>): unknown[]
 
 export const rowImages = (row: Pick<LibraryRow, 'images'>): string[] => parseList(row.images);
 
-// The scope's id a row of `scope` has for this actor: their owner for Personal, the team for a team.
-export const scopeIdOf = (actor: LibraryActor, scope: LibraryScope, teamId: string | null) =>
-  scope === 'personal' ? actor.owner : (teamId ?? '');
+// Every item its reader sees, newest first (reader.ts `sees`, as SQL): what is kept under their own name, each space's
+// they are in, and what is theirs alone in the space made for them, whoever's own that is now.
+export const LIST_SQL = `SELECT ${SUMMARY_COLUMNS} FROM library_items
+  WHERE (scope = 'personal' AND scope_id = ?1)
+     OR (scope = 'team' AND scope_id IN (SELECT value FROM json_each(?2))
+       AND (private_to IS NULL OR private_to = ?1))
+     OR (scope = 'team' AND scope_id = ?3 AND private_to = ?1)
+  ORDER BY created_at DESC, id`;
 
-// Every item the actor can see, newest first: their Personal library and each of their teams'.
-export async function listRows(env: Env, actor: LibraryActor): Promise<SummaryRow[]> {
-  const teams = actor.teams.map((t) => t.id);
-  const { results } = await env.MEDIA_DB.prepare(
-    `SELECT ${SUMMARY_COLUMNS} FROM library_items
-      WHERE (scope = 'personal' AND scope_id = ?1)
-         OR (scope = 'team' AND scope_id IN (SELECT value FROM json_each(?2)))
-      ORDER BY created_at DESC, id`,
-  )
-    .bind(actor.owner, JSON.stringify(teams))
+export async function listRows(env: Env, reader: Reader): Promise<SummaryRow[]> {
+  const { results } = await env.MEDIA_DB.prepare(LIST_SQL)
+    .bind(reader.owner, JSON.stringify(reader.spaces), myWorkId(reader.owner))
     .all<SummaryRow>();
   return results;
 }
@@ -99,19 +104,36 @@ export function getRow(env: Env, id: string): Promise<LibraryRow | null> {
     .first<LibraryRow>();
 }
 
+// An old shape library's item as this reader's copy of it, in either form.
 export function getRowByLegacy(
   env: Env,
-  owner: string,
+  reader: Reader,
   legacyRef: string,
 ): Promise<LibraryRow | null> {
   return env.MEDIA_DB.prepare(
-    `SELECT * FROM library_items WHERE scope = 'personal' AND scope_id = ? AND legacy_ref = ?`,
+    `SELECT * FROM library_items
+      WHERE legacy_ref = ?1 AND ((scope = 'personal' AND scope_id = ?2)
+         OR (scope = 'team' AND scope_id IN (SELECT value FROM json_each(?3)) AND private_to = ?2))`,
   )
-    .bind(owner, legacyRef)
+    .bind(
+      legacyRef,
+      reader.owner,
+      JSON.stringify([myWorkId(reader.owner), ...(reader.ownSpace ? [reader.ownSpace] : [])]),
+    )
     .first<LibraryRow>();
 }
 
 export type NewRow = Omit<LibraryRow, 'created_at' | 'updated_at'>;
+
+// The Library a row goes into, in both its forms: a space, and the account it was made for, if any.
+function formsOfScope(row: Pick<LibraryRow, 'scope' | 'scope_id'>): [string, string | null] {
+  return row.scope === 'team'
+    ? [row.scope_id, myWorkOwner(row.scope_id)]
+    : [myWorkId(row.scope_id), row.scope_id];
+}
+const HELD = (space: string, old: string) =>
+  `(SELECT COUNT(*) FROM library_items WHERE scope = 'team' AND scope_id = ${space})
+     + (SELECT COUNT(*) FROM library_items WHERE scope = 'personal' AND scope_id = ${old})`;
 
 const refStatement = (env: Env, id: string, images: readonly string[]) =>
   env.MEDIA_DB.prepare(
@@ -132,9 +154,8 @@ export async function insertRows(
   if (!first) return true;
   const now = Date.now();
   const db = env.MEDIA_DB;
-  const count = db
-    .prepare('SELECT COUNT(*) AS n FROM library_items WHERE scope = ? AND scope_id = ?')
-    .bind(first.scope, first.scope_id);
+  const forms = formsOfScope(first);
+  const count = db.prepare(`SELECT ${HELD('?1', '?2')} AS n`).bind(...forms);
   const held = (await count.first<{ n: number }>())?.n ?? 0;
   if (held + rows.length > LIBRARY_ITEMS_PER_SCOPE_MAX) return false;
   const statements: D1PreparedStatement[] = [];
@@ -143,11 +164,11 @@ export async function insertRows(
       db
         .prepare(
           `INSERT INTO library_items (id, scope, scope_id, folder, title, width, height, kinds, elements, images,
-             preview, app, created_by, legacy_ref, created_at, updated_at)
-           SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?15
-           WHERE (SELECT COUNT(*) FROM library_items WHERE scope = ?2 AND scope_id = ?3) < ?16
+             preview, app, created_by, legacy_ref, created_at, updated_at, private_to)
+           SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?15, ?18
+           WHERE ${HELD('?19', '?20')} < ?16
              AND (?17 IS NULL OR NOT EXISTS
-               (SELECT 1 FROM library_legacy_copies WHERE owner = ?3 AND legacy = ?17))`,
+               (SELECT 1 FROM library_legacy_copies WHERE owner = ?13 AND legacy = ?17))`,
         )
         .bind(
           row.id,
@@ -168,6 +189,8 @@ export async function insertRows(
           now - i,
           LIBRARY_ITEMS_PER_SCOPE_MAX,
           unlessCopied,
+          row.private_to,
+          ...forms,
         ),
       refStatement(env, row.id, rowImages(row)),
     );
@@ -191,18 +214,33 @@ export async function renameRow(env: Env, id: string, title: string): Promise<Li
     .first<LibraryRow>();
 }
 
+/** Which items a folder's rename takes: what everyone sees in the space `everyones` (null: none), and with `mine`, a
+ *  person renaming in their own Library, what is theirs alone in `spaces` or kept under their own name. */
+export type FolderOf = {
+  everyones: string | null;
+  mine: { person: string; spaces: string[] } | null;
+};
+
 export async function renameFolderRows(
   env: Env,
-  scope: LibraryScope,
-  scopeId: string,
+  of: FolderOf,
   from: string,
   to: string,
 ): Promise<number> {
   const result = await env.MEDIA_DB.prepare(
-    `UPDATE library_items SET folder = ?4, updated_at = ?5
-      WHERE scope = ?1 AND scope_id = ?2 AND folder = ?3`,
+    `UPDATE library_items SET folder = ?2, updated_at = ?6
+      WHERE folder = ?1 AND ((scope = 'team' AND scope_id = ?3 AND private_to IS NULL)
+         OR (scope = 'personal' AND scope_id = ?4)
+         OR (scope = 'team' AND scope_id IN (SELECT value FROM json_each(?5)) AND private_to = ?4))`,
   )
-    .bind(scope, scopeId, from, to, Date.now())
+    .bind(
+      from,
+      to,
+      of.everyones,
+      of.mine?.person ?? null,
+      JSON.stringify(of.mine?.spaces ?? []),
+      Date.now(),
+    )
     .run();
   return result.meta.changes ?? 0;
 }
@@ -238,12 +276,20 @@ export const markCopiedStatement = (env: Env, owner: string, legacy: string, las
      SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM library_items WHERE id = ?)`,
   ).bind(owner, legacy, Date.now(), lastRowId);
 
-// A guest signed up: their Personal items, and the shape libraries they had copied, move to the account.
-export async function mergeOwnerItems(env: Env, from: string, to: string): Promise<number> {
+// A guest signed up: their Personal items, and the shape libraries they had copied, move to the account, whose own
+// gallery `own` is. In its space they are the account's alone to see, as they were.
+export async function mergeOwnerItems(
+  env: Env,
+  from: string,
+  to: string,
+  own: Gallery,
+): Promise<number> {
+  const into = scopeOfGallery(own);
   const [moved] = await env.MEDIA_DB.batch([
     env.MEDIA_DB.prepare(
-      `UPDATE library_items SET scope_id = ?2 WHERE scope = 'personal' AND scope_id = ?1`,
-    ).bind(from, to),
+      `UPDATE library_items SET scope = ?2, scope_id = ?3, private_to = ?4
+        WHERE scope = 'personal' AND scope_id = ?1`,
+    ).bind(from, into.scope, into.scopeId, into.scope === 'team' ? to : null),
     env.MEDIA_DB.prepare(
       `UPDATE OR IGNORE library_legacy_copies SET owner = ?2 WHERE owner = ?1`,
     ).bind(from, to),
@@ -252,12 +298,16 @@ export async function mergeOwnerItems(env: Env, from: string, to: string): Promi
   return moved?.meta.changes ?? 0;
 }
 
-// An account deleted: its Personal items go, with their picture references. Items it saved to a team stay.
+// An account deleted: its Personal items go, with their picture references, and so does what only it could see in a
+// space. Items it saved to a team stay.
 export async function deleteOwnerItems(env: Env, owner: string): Promise<number> {
   const { results } = await env.MEDIA_DB.prepare(
-    `SELECT id FROM library_items WHERE scope = 'personal' AND scope_id = ?`,
+    `SELECT id FROM library_items
+      WHERE (scope = 'personal' AND scope_id = ?1)
+         OR (scope = 'team' AND private_to = ?1 AND scope_id IN
+           (SELECT ?2 UNION SELECT space_id FROM own_spaces WHERE person_id = ?1))`,
   )
-    .bind(owner)
+    .bind(owner, myWorkId(owner))
     .all<{ id: string }>();
   const ids = results.map((r) => r.id);
   await deleteRows(env, ids);

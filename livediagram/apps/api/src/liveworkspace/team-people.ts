@@ -3,7 +3,8 @@
 // (db/image-grants.ts). Never throws: without the accounts Worker, or when it can't be reached, there is nobody
 // (and it logs).
 
-import { readTeamPeople, type TeamPerson } from '@liveworkspace/auth-client';
+import type { TeamPerson } from '@liveworkspace/auth-client';
+import { readSpacePeople } from '@liveworkspace/index-app';
 import { accountCredentials } from '../auth/accounts';
 import type { Env } from '../types';
 
@@ -12,7 +13,7 @@ export async function teamPeople(env: Env, teamId: string): Promise<TeamPerson[]
   const credentials = accountCredentials(env);
   if (!credentials) return null;
   try {
-    return (await readTeamPeople(credentials, teamId))?.members ?? null;
+    return await readSpacePeople(credentials, teamId);
   } catch (error) {
     console.warn('[teams] people_failed', { error: String(error) });
     return null;

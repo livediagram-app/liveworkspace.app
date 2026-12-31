@@ -12,6 +12,7 @@
 // Then `deleteAccount()` ends this app's session, and `onDeleted` goes to liveworkspace.app's Sorry to See You Go page
 // (`goodbyeUrlFor` in @liveworkspace/sites; Work Tracker 1759).
 
+import { isSharedSpace, MY_WORK_NAME, useSpacesHere } from '@liveworkspace/ui/own-space';
 import { intoView } from '../../lib/into-view';
 import {
   Button,
@@ -66,6 +67,8 @@ function refusalOf(result: Exclude<AccountDeletion, 'deleted'>, appName?: string
       return 'Too many attempts. Wait a minute and try again.';
     case 'account_not_closed':
       return `Your ${appName ? `${appName} ` : ''}data was deleted, but closing your liveworkspace account failed. Try again.`;
+    case 'own_space_unavailable':
+      return 'Other people are in your space, and it couldn’t be left to them just now. Nothing was deleted. Try again in a moment.';
     case 'failed':
       return 'Could not delete server-side data. Try again.';
   }
@@ -112,6 +115,15 @@ export function DeleteAccountDialog({
   useModalGuard(open);
   const { user, deleteAccount: endSession } = useDeferredAuth();
   const expectedEmail = user?.email ?? '';
+  // With other people in it their own space stays theirs, plan and all, but for one still called My Work, which closes
+  // for everyone (liveworkspace/docs/specs/003-accounts/own-space.md "Closing an account").
+  const spaces = useSpacesHere();
+  const ownName = spaces.own?.name ?? MY_WORK_NAME;
+  const ownStays = spaces.own?.converted === true && isSharedSpace(spaces, null);
+  // Who is in the spaces isn't read yet, or never is on this page: nothing may be said to go that might stay.
+  const whoUnknown = spaces.members === null;
+  // A shared My Work not converted yet closes for everyone in it, so it is no "space other people are in".
+  const sharedMyWork = spaces.own?.converted === false && isSharedSpace(spaces, null);
 
   const [step, setStep] = useState<Step>('confirm');
   const [typed, setTyped] = useState('');
@@ -253,14 +265,27 @@ export function DeleteAccountDialog({
                   every canvas, plan, document, design, space, knowledgebase and site in
                   livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and
                   livesites, including the Trash
+                  {sharedMyWork ? null : ', apart from what is in a space other people are in'}
                 </li>
                 <li>your folders, settings and API tokens</li>
                 <li>any team you run on your own</li>
-                <li>any paid plan for My Work or those teams, which ends straight away</li>
+                <li>
+                  any paid plan for{' '}
+                  {whoUnknown
+                    ? 'those teams, or for a space nobody else is in'
+                    : ownStays
+                      ? 'those teams'
+                      : `${ownName} or those teams`}
+                  , which ends straight away
+                </li>
               </ul>
+              {ownStays ? (
+                <p>What is in {ownName} stays with the other people in it, your work included.</p>
+              ) : null}
               <p>
-                If your card pays for a team or an organisation other people are in, it isn’t
-                charged again. They keep what you paid for until it runs out.
+                If your card pays for {ownStays ? `${ownName}, ` : ''}
+                {whoUnknown ? 'a space, ' : ''}a team or an organisation other people are in, it
+                isn’t charged again. They keep what you paid for until it runs out.
               </p>
               <p>
                 You will be signed out of every app.{' '}

@@ -22,7 +22,9 @@ scrolled away, can tell which one it was: "“Roadmap” deleted", "“Roadmap�
   ceiling; where they would not, the advice is dropped first ("Could not add “Onboarding” to “Roadmap”.").
 - **A blank or unknown name falls back to the generic word**: "Document deleted", "Could not move the document. Try
   again.", "moved to the team library". The surface never shows empty quotes.
-- **Where it went is named too**: the folder, or My Work. A team is named when the surface knows it, else "the
+- **Where it went is named too**: the folder, or the person's
+  [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md) by its name ("Ada’s Space", or My Work for
+  a guest). A team is named when the surface knows it, else "the
   team library".
 - The wording lives in one place per family, so every surface says the same: `apps/editor/lib/write-failure-copy.ts`
   (a failed document write). The Explorer's toasts (delete, restore, move, duplicate, a failed folder write) are the

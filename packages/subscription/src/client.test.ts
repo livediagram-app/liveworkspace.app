@@ -227,6 +227,15 @@ describe('an entitlement', () => {
     expect(await client.entitlement(ADA)).toEqual(freeEntitlement(ADA));
   });
 
+  it('is the space’s from a service that still names it by its person, kept by the name it was asked for', async () => {
+    const { client, cache } = setup(() => Response.json(pro(ADA)));
+    expect(await client.entitlement('t:my_user_ada')).toMatchObject({
+      owner: 't:my_user_ada',
+      tier: 'pro',
+    });
+    expect([...cache.keys()]).toEqual(['t:my_user_ada']);
+  });
+
   it('is Free when the answer is not one, another owner’s included', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const answers: unknown[] = [

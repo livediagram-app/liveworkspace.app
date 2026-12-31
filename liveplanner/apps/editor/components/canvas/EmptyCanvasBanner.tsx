@@ -5,19 +5,28 @@ import {
   EmptyCanvasArtFrame,
   EmptyCanvasCard,
 } from '@liveworkspace/workbench/components/canvas/EmptyCanvasCard';
+import { isTouchFirstSync } from '@liveworkspace/workbench/lib/responsive';
+
+// A Participant's line. liveplanner shows no palette (plan-mode.md "No palette"), so a double-click is the one way
+// they add to an empty tab, and it adds text. A finger's double-tap zooms instead (canvas-and-palette.md "Double-tap
+// to zoom"), so a touch-first screen says where text can be added from.
+export const EMPTY_CARD_ADD_TEXT_LINE = 'Nothing here yet. Double-click an empty spot to add text.';
+export const EMPTY_CARD_TOUCH_LINE =
+  'Nothing here yet. You can add text to it from a computer, and your view updates live.';
 
 // liveplanner's empty-canvas card (docs/specs/026-plan/plan-mode.md "Starting a board"): the card every editor shares
 // (@liveworkspace/workbench EmptyCanvasCard), shown to a Participant or Viewer on an empty tab. An Editor gets Start
-// Planning instead. A Viewer reads the passive line; a Participant, who adds stickies, text and images
-// (share-roles.md), is pointed at them.
+// Planning instead. A Viewer reads the passive line, and so does a Participant on a tab that takes nothing from them;
+// otherwise a Participant reads how they add text here.
 export function EmptyCanvasBanner({
   tabId,
   tabName,
-  participant,
+  canAddText,
 }: {
   tabId: string;
   tabName: string;
-  participant: boolean;
+  // A Participant whose double-click adds text to this tab now.
+  canAddText: boolean;
 }) {
   return (
     <EmptyCanvasCard
@@ -25,9 +34,11 @@ export function EmptyCanvasBanner({
       tabName={tabName}
       art={<BoardArt />}
       line={
-        participant
-          ? 'Nothing here yet. Add a sticky, text or an image from the Palette to get it going.'
-          : EMPTY_CARD_VIEWER_LINE
+        !canAddText
+          ? EMPTY_CARD_VIEWER_LINE
+          : isTouchFirstSync()
+            ? EMPTY_CARD_TOUCH_LINE
+            : EMPTY_CARD_ADD_TEXT_LINE
       }
     />
   );

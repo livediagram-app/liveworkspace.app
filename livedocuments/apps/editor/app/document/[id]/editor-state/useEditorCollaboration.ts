@@ -41,6 +41,7 @@ import {
   onTabDraft,
 } from '@/lib/api-client';
 import { agentRowName } from '@liveworkspace/workbench/lib/agent-presence-rows';
+import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
 
 // This editor's tab calls' draft doors, for the shared drafts hook (read when called).
 const TAB_DRAFT_DOORS: TabDraftDoors<Tab> = {
@@ -408,16 +409,17 @@ export function useEditorCollaboration({
       activeId,
       canvasTool,
     });
+  const sharedSpace = useSharedSpace(documentTeamId);
   // Our drags, live for collaborators (docs/specs/008-canvas/drag-preview.md), whenever the room is open.
   useDragPreviewBroadcast({
     roomRef,
-    live: hydrated && !!documentId && (documentShareable || !!documentTeamId),
+    live: hydrated && !!documentId && (documentShareable || !!sharedSpace),
     activeId,
   });
   // Where we are writing in an article, live for collaborators (docs/specs/007-editor/article-pages.md).
   useArticleCaretBroadcast({
     roomRef,
-    live: hydrated && !!documentId && (documentShareable || !!documentTeamId),
+    live: hydrated && !!documentId && (documentShareable || !!sharedSpace),
     activeId,
   });
   // The paragraph we are typing in, held for us (docs/specs/007-editor/article-pages.md "Holding a paragraph"):

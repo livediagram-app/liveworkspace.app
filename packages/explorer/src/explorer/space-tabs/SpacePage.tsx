@@ -2,7 +2,8 @@
 
 // A space's page with its tabs (liveworkspace/docs/specs/004-index/one-explorer.md "A space's tabs"): the space's
 // header, its tabs and the open tab's content under them. A team's is the team's page (TeamPage, with its own header
-// and People, Usage and Audit Log); My Work's and Offline's are drawn here.
+// and People, Usage and Audit Log), and so is the reader's own space once it is an ordinary one (own-space.md); a My Work
+// that isn't yet, and Offline's, are drawn here.
 
 import { lazy, Suspense, type ReactNode } from 'react';
 import type { TrashSpace } from '../../drag/drag';
@@ -17,6 +18,7 @@ import { BrowserIcon } from '../host';
 import { TeamPage } from '../TeamPane';
 import { useExplorer } from '../context';
 import { useTeams } from '../../teams/context';
+import { isOwnSpace, MY_WORK_NAME, useSpacesHere } from '@liveworkspace/ui/own-space';
 import { LazyDriveSyncPill } from '../../drive/drive-context';
 import { filesCountOf, type FilesCountNote, type SpaceTab } from './space';
 import { SpaceShell } from './SpaceShell';
@@ -38,6 +40,13 @@ export function SpacePage({
   const { client } = useExplorer();
   // A count kept for the page wins; else what the list says (reading, or nothing).
   const count = filesCountOf(client, space, filesCount) ?? filesCount;
+  const { own } = useSpacesHere();
+  if ('team' in space && own?.converted && isOwnSpace({ own }, space.team))
+    return (
+      <TeamPage teamId={own.id} own={own} tab={tab} filesCount={count}>
+        {children}
+      </TeamPage>
+    );
   if ('team' in space && space.team)
     return (
       <TeamPage teamId={space.team} tab={tab} filesCount={count}>
@@ -71,7 +80,7 @@ function OwnSpacePage({
       space={space}
       tab={tab}
       filesCount={filesCount}
-      title={offline ? SIDEBAR_LABELS.thisBrowser : SIDEBAR_LABELS.myWork}
+      title={offline ? SIDEBAR_LABELS.thisBrowser : MY_WORK_NAME}
       titleAfter={
         offline ? null : (
           <>

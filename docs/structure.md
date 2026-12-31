@@ -348,12 +348,13 @@ Each step is its own PR, and both products build and pass their tests after ever
    - `document`, article slice: `@liveworkspace/article` (`packages/article`) holds livedocuments' and liveknowledge's
      article writing, which neither copy could change alone: the blocks and runs (`article-flow`), footnotes, tables,
      headers and footers, the table of contents, and Markdown read and written (`article-markdown`,
-     `article-markdown-io`), 7 modules and their tests. The copies differed only where one side was ahead: liveknowledge's
+     `article-markdown-io`), 7 modules and their tests, joined later by the block ops two people's writing merges with
+     (`article-flow-ops`, the linear one livedocuments had). The copies differed only where one side was ahead: liveknowledge's
      page links (a run's `page`, written `[[Title]]`) and its cache of a flow read under a draft's id, livedocuments'
      footnotes numbered on through a multi-article file; the shared copy has all three, and liveknowledge's Markdown export
      now numbers its footnotes on too. livedocuments' `newFlashcardFlow` stayed behind, in its `article-pages.ts`. Each
      product's index re-exports the modules, so no caller changed; the tests that reach a product's ops, style or
-     Participant rules stayed in the product (`article-flow-block-ops`, `article-table-ops`, `article-bands-room`).
+     Participant rules stayed in the product (`article-table-ops`, `article-bands-room`).
      The editors' ProseMirror side of the footnotes (numbering, the breaks above the notes, putting one in and taking
      one out, the reference's node view) is one copy too, `@liveworkspace/article/article-footnote-editor`, imported
      by path so the document packages that re-export the index carry no ProseMirror; it reads the `footnote` and

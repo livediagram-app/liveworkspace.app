@@ -551,6 +551,29 @@ describe('Settings › AI, keys by space', () => {
   const row = (id: string) => container.querySelector(`[data-ai-space="${id}"]`)!;
   const now = (id: string) => row(id).querySelector('[data-ai-space-now]')?.textContent;
 
+  it('names the person’s own space once it is an ordinary one, with its switch, its admins’ to change', async () => {
+    const own = { ...mine({ ...SET, hint: '' }), name: 'Ada’s Space', noAi: false };
+    state = { ...state, myWork: { ...own, canManage: true }, teams: [] };
+    await render();
+    expect(text('#ai-in-use-now')).toBe('In Use Now, in Ada’s Space');
+    expect(row('my_user_ada').textContent).toContain('This key covers Ada’s Space only.');
+    expect(row('my_user_ada').querySelector('[role=switch]')).not.toBeNull();
+    expect(container.textContent).not.toContain('My Work');
+  });
+
+  it('gives a member of their own space nothing to change', async () => {
+    const own = {
+      ...mine({ ...SET, hint: '' }),
+      name: 'Ada’s Space',
+      canManage: false,
+      noAi: false,
+    };
+    state = { ...state, myWork: own, teams: [] };
+    await render();
+    expect(row('my_user_ada').textContent).toContain('You’re a Member');
+    expect(row('my_user_ada').querySelector('button, [role=switch]')).toBeNull();
+  });
+
   it('lists My Work first and each other space, who you are in it, and what answers you there', async () => {
     state = { ...state, myWork: mine(SET), teams: teams() };
     await render();

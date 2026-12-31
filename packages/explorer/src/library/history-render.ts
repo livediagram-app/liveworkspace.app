@@ -2,6 +2,7 @@
 // "The dialog"): who did it, the detail ("Was “Q3”", "To Launches", the share level), and a comment's or action's
 // words to quote beneath.
 
+import { ownSpaceName } from '@liveworkspace/ui/own-space';
 import type { ItemEvent } from '@liveworkspace/index-client';
 import { agentForPerson } from '@liveworkspace/ui/agent-for-person';
 import { quoted } from '../quoted';
@@ -48,7 +49,7 @@ export function eventWords(
     case 'renamed':
       return { detail: detail.from ? `Was ${quoted(detail.from)}` : null, quote: null };
     case 'moved': {
-      const place = detail.folderName ?? (detail.teamId ? teamName(detail.teamId) : 'My Work');
+      const place = detail.folderName ?? (detail.teamId ? teamName(detail.teamId) : ownSpaceName());
       return { detail: place ? `To ${place}` : null, quote: null };
     }
     case 'shared':
