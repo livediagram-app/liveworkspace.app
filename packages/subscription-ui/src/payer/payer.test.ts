@@ -62,10 +62,27 @@ describe('the notice', () => {
     const notice = ending({ left: true, addCard: true, chargedFrom: DAY })!;
     expect(notice.title).toBe(`Pro Ends on ${formatDay(DAY)}`);
     expect(notice.body).toContain('has left, so their card won’t be charged again');
-    expect(notice.body).toContain(`you pay nothing until ${formatDay(DAY)}`);
+    expect(notice.body).toContain(
+      `nothing is charged today, and the first payment is on ${formatDay(DAY)}.`,
+    );
     expect(ending({ left: true, addCard: true })!.body).toContain('it’s charged today');
     expect(ending({ left: true, name: null })!.body).toBe(
       'The person who paid has left, so their card won’t be charged again.',
+    );
+  });
+
+  it('says of an organisation’s payer that they stopped being its admin, never that they left', () => {
+    const said = (over: Partial<SpacePayer>) =>
+      payerNotice(paid({ ...other, left: true, ...over }, { state: 'cancelling' }), null, true)!
+        .body;
+    expect(said({})).toBe(
+      'Ada Byron paid for it and is no longer one of its admins, so their card won’t be charged again.',
+    );
+    expect(said({ name: null })).toBe(
+      'The person who paid is no longer one of its admins, so their card won’t be charged again.',
+    );
+    expect(said({ who: 'you', name: null })).toBe(
+      'You paid for it and stopped being one of its admins, so your card won’t be charged again.',
     );
   });
 

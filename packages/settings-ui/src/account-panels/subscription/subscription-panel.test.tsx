@@ -576,6 +576,15 @@ describe('Settings › Subscription, every other space', () => {
     await waitFor(() => expect(calls.some((call) => call.path === '/portal')).toBe(true));
   });
 
+  it('tells one who stayed, no longer its admin, how to stop only where they are no admin at all', async () => {
+    const you = { ...ada, who: 'you', name: null, manage: true } as const;
+    // The space's organisation is theirs to run, so they are its admin still, and are offered what an admin is.
+    const { row } = await paidBy(you, 'admin');
+    expect(row.textContent).toContain('Your card pays for this space');
+    expect(row.textContent).not.toContain('to stop paying');
+    expect(within(row).getByRole('button', { name: 'Manage Billing: Garden' })).toBeTruthy();
+  });
+
   it('after the payer leaves: the day Pro ends, and Add a Card opens a checkout, with the terms', async () => {
     const { row, calls } = await paidBy(
       { ...ada, left: true, addCard: true, chargedFrom: ENDS },
@@ -585,7 +594,7 @@ describe('Settings › Subscription, every other space', () => {
     const notice = within(row).getByRole('status');
     expect(notice.textContent).toContain(`Pro Ends on ${formatDay(ENDS)}`);
     expect(notice.textContent).toContain(
-      `Ada Byron paid for it and has left, so their card won’t be charged again. Add a card to keep Pro: you pay nothing until ${formatDay(ENDS)}.`,
+      `Ada Byron paid for it and has left, so their card won’t be charged again. Add a card to keep Pro: nothing is charged today, and the first payment is on ${formatDay(ENDS)}.`,
     );
     expect(notice.querySelector('[data-terms-consent]')).not.toBeNull();
     // Its seats stay as they were paid for, so they are not said to be catching up.

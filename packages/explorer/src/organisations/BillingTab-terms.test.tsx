@@ -101,6 +101,9 @@ describe('an organisation whose card is another admin’s', () => {
       payer: { ...payer, left: true, addCard: true, chargedFrom: ends },
     });
     expect(tab.querySelector('[data-terms-consent]')).not.toBeNull();
+    // They may still be in its teams: only their part in running it is over.
+    expect(tab.textContent).toContain('Ada Byron paid for it and is no longer one of its admins');
+    expect(tab.textContent).not.toContain('has left');
     fireEvent.click(screen.getByRole('button', { name: 'Add a Card: Northwind' }));
     expect(billing.checkout).toHaveBeenCalledWith('o:org_north');
   });

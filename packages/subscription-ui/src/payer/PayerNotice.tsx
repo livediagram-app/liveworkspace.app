@@ -13,19 +13,22 @@ export const ADD_CARD_LABEL = 'Add a Card';
 export function PayerNotice({
   paid,
   graceEnds,
+  organisation = false,
   name,
   busy,
   onAddCard,
 }: {
   paid: Paid;
   graceEnds?: number | null;
+  /** Whether it is an organisation's own billing rather than a space's. */
+  organisation?: boolean;
   /** The space's or the organisation's name, so the button names it in a list of spaces. */
   name: string;
   busy: boolean;
   /** Opens the checkout. Null where nothing can be bought here. */
   onAddCard: (() => void) | null;
 }) {
-  const words = payerNotice(paid, graceEnds);
+  const words = payerNotice(paid, graceEnds, organisation);
   if (!words) return null;
   const add = paid.payer?.addCard === true && onAddCard !== null;
   return (

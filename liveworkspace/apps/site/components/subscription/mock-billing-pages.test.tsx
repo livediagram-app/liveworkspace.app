@@ -93,7 +93,7 @@ describe('the mock checkout', () => {
     serve(() => ({ body: { ...TEAM_CHECKOUT, startsAt: RENEWS } }));
     window.history.replaceState(null, '', '/subscription/checkout?session=chk_1');
     render(<MockCheckoutPage />);
-    const line = await screen.findByText(/Nothing to pay today/);
+    const line = await screen.findByText(/Nothing is charged today/);
     expect(line.textContent).toContain(`The first payment is on ${formatDay(RENEWS)}`);
   });
 
@@ -176,6 +176,37 @@ describe('the mock checkout', () => {
       screen.getByRole('button', { name: 'Pay and Subscribe' }).getAttribute('aria-busy'),
     ).toBeNull();
     expect(left.to).toEqual([]);
+  });
+
+  it.each([
+    [409, 'already_subscribed', 'Someone has already added a card for'],
+    [403, 'not_team_admin', 'you are no longer one'],
+  ])(
+    'says why it was refused, never that the connection failed (%i)',
+    async (status, error, said) => {
+      window.history.replaceState(null, '', '/subscription/checkout?session=chk_1');
+      serve((call) =>
+        call.method === 'POST' ? { status, body: { error } } : { body: TEAM_CHECKOUT },
+      );
+      render(<MockCheckoutPage />);
+      fireEvent.click(await screen.findByRole('button', { name: 'Pay and Subscribe' }));
+      const alert = await screen.findByRole('alert');
+      expect(alert.textContent).toContain(said);
+      expect(alert.textContent).toContain('Nothing was charged');
+      expect(alert.textContent).not.toContain('connection');
+    },
+  );
+
+  it('says it has closed when another was opened for the space meanwhile', async () => {
+    window.history.replaceState(null, '', '/subscription/checkout?session=chk_1');
+    serve((call) =>
+      call.method === 'POST'
+        ? { status: 404, body: { error: 'not_found' } }
+        : { body: TEAM_CHECKOUT },
+    );
+    render(<MockCheckoutPage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Pay and Subscribe' }));
+    expect(await screen.findByRole('heading', { name: 'This Checkout Has Closed' })).toBeTruthy();
   });
 
   it('an unknown, used or missing session says the checkout has closed', async () => {

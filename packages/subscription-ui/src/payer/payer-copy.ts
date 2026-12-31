@@ -42,8 +42,13 @@ export function askPayer(payer: SpacePayer, space: string): string {
 export type PayerNoticeWords = { title: string; body: string; tone: 'info' | 'warning' };
 
 /** The notice for an admin who doesn't pay, one who paid until they left among them, while what is paid for is ending
- *  or its payment failed; null otherwise. */
-export function payerNotice(paid: Paid, graceEnds?: number | null): PayerNoticeWords | null {
+ *  or its payment failed; null otherwise. `organisation`: it is one's own billing, which only its admins pay for, so whoever
+ *  paid stopped being one and may still be in its spaces. */
+export function payerNotice(
+  paid: Paid,
+  graceEnds?: number | null,
+  organisation = false,
+): PayerNoticeWords | null {
   const { payer, state, periodEnd } = paid;
   if (!payer) return null;
   // Someone who paid, left and came back reads it as theirs.
@@ -61,12 +66,13 @@ export function payerNotice(paid: Paid, graceEnds?: number | null): PayerNoticeW
   }
   if (state !== 'cancelling') return null;
   const day = periodEnd !== null ? formatDay(periodEnd) : null;
+  const left = organisation ? 'is no longer one of its admins' : 'has left';
   const why = returned
-    ? 'You paid for it and left, so your card won’t be charged again.'
+    ? `You paid for it and ${organisation ? 'stopped being one of its admins' : 'left'}, so your card won’t be charged again.`
     : payer.left
       ? payer.name
-        ? `${who} paid for it and has left, so their card won’t be charged again.`
-        : `${who} has left, so their card won’t be charged again.`
+        ? `${who} paid for it and ${left}, so their card won’t be charged again.`
+        : `${who} ${left}, so their card won’t be charged again.`
       : `${who} cancelled it, so it won’t renew.`;
   if (payer.takenOn)
     return {
@@ -78,7 +84,7 @@ export function payerNotice(paid: Paid, graceEnds?: number | null): PayerNoticeW
     ? ''
     : payer.chargedFrom === null
       ? ` Add a card to keep ${pro}: it’s charged today, for a month.`
-      : ` Add a card to keep ${pro}: you pay nothing until ${formatDay(payer.chargedFrom)}.`;
+      : ` Add a card to keep ${pro}: nothing is charged today, and the first payment is on ${formatDay(payer.chargedFrom)}.`;
   return {
     tone: 'info',
     title: day ? `${pro} Ends on ${day}` : `${pro} Is Ending`,

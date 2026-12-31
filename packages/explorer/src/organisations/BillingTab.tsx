@@ -153,6 +153,7 @@ export function BillingTab({
       {/* Somebody else's card paid, and is not charged again (subscription.md "Whose card pays"). */}
       <PayerNotice
         paid={billing}
+        organisation
         name={billing.name}
         busy={opening}
         onAddCard={host ? () => leave('checkout') : null}

@@ -61,6 +61,16 @@ export function actionRefused(error: unknown): string {
   return REFUSED[code] ?? 'That didn’t go through. Check your connection and try again.';
 }
 
+/** Why paying at the mock checkout did not happen. The one that can't be tried again: a card is on it already. */
+export function payRefused(error: unknown, name: string): string {
+  const code = error instanceof SubscriptionRequestError ? error.code : '';
+  if (code === 'already_subscribed')
+    return `Someone has already added a card for ${name}, so there’s nothing left to pay. Nothing was charged to yours.`;
+  if (code === 'not_team_admin')
+    return `Only an admin of ${name} can pay for it, and you are no longer one. Nothing was charged.`;
+  return 'That didn’t go through. Check your connection and try again. Nothing was charged.';
+}
+
 /** Under the subscription, beside Cancel or Resume: what pressing it means from the state it is in. */
 export function cancelNote(summary: SubscriptionSummary): string {
   if (summary.state === 'cancelling') return 'Changed your mind? Resume, and it renews as before.';

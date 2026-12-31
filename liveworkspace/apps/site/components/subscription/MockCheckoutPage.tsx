@@ -13,6 +13,7 @@ import { TermsConsent } from '@liveworkspace/subscription-ui/terms-consent';
 import { Button, buttonClassName, ButtonContent, lucideGlyph, Spinner } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { useLocationSearch } from '@/lib/location-search';
+import { payRefused } from './billing-copy';
 import { BillingCard, BillingLoading, BillingMessage, BillingShell } from './BillingShell';
 import { isGone, leaveTo, mockBilling, sessionFrom } from './mock-client';
 
@@ -33,7 +34,7 @@ export function MockCheckoutPage() {
   const session = sessionFrom(useLocationSearch());
   const [loaded, setLoaded] = useState<Load>({ kind: 'loading' });
   const [acting, setActing] = useState<MockCheckoutAction | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<unknown>(null);
 
   useEffect(() => {
     if (!session) return;
@@ -53,13 +54,15 @@ export function MockCheckoutPage() {
   const act = (action: MockCheckoutAction) => {
     if (!session) return;
     setActing(action);
-    setFailed(false);
+    setFailed(null);
     mockBilling.actOnMockCheckout(session, action).then(
       // The page stays busy until the browser has left.
       ({ url }) => leaveTo(url),
-      () => {
+      (error: unknown) => {
         setActing(null);
-        setFailed(true);
+        // Closed meanwhile: another checkout was opened for the space, as at Stripe.
+        if (isGone(error)) setLoaded({ kind: 'gone' });
+        else setFailed(error);
       },
     );
   };
@@ -77,8 +80,8 @@ export function MockCheckoutPage() {
             </a>
           }
         >
-          A checkout link works once, and for a short while. Start again from Upgrade to Pro, in the
-          app or on the pricing page.
+          A checkout link works once, for a short while, and only until another is opened for the
+          same space. Start again from Upgrade to Pro, in the app or on the pricing page.
         </BillingMessage>
       ) : load.kind === 'error' ? (
         <BillingMessage
@@ -113,7 +116,8 @@ function CheckoutCard({
 }: {
   checkout: MockCheckout;
   acting: MockCheckoutAction | null;
-  failed: boolean;
+  /** What the last try was refused with, or null. */
+  failed: unknown;
   onPay: () => void;
   onCancel: () => void;
 }) {
@@ -173,8 +177,8 @@ function CheckoutCard({
             data-checkout-starts=""
             className="text-sm leading-relaxed font-medium text-slate-900 dark:text-white"
           >
-            Nothing to pay today. The first payment is on {starts}, when the month already paid for
-            ends.
+            Nothing is charged today. The first payment is on {starts}, when the month already paid
+            for ends.
           </p>
         ) : null}
         <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
@@ -191,7 +195,7 @@ function CheckoutCard({
         </Callout>
         {failed ? (
           <Callout tone="error" size="md" role="alert">
-            That didn’t go through. Check your connection and try again. Nothing was charged.
+            {payRefused(failed, checkout.ownerName)}
           </Callout>
         ) : null}
         <div className="mt-auto flex flex-col gap-2.5 pt-2">
