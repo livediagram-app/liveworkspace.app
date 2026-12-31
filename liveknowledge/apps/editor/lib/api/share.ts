@@ -55,8 +55,8 @@ async function _apiLoadShared(
       documentGrantRefusal(id, share),
       documentGrantRefusalDomains(id, share),
     );
-  // A community link is a view link to every tab, so only such a link can be one: its post is asked beside the read.
-  const maybeCommunity = grant.level === 'view' && grant.tabId === null;
+  // A community link and a website's link (which may hold one tab) are view links, so only a view link is asked about.
+  const maybeCommunity = grant.level === 'view';
   const [res, community] = await Promise.all([
     apiFetch(`${API_BASE}/documents/${encodeURIComponent(id)}`, {
       headers: await apiHeaders(ownerId, { share: code }),
