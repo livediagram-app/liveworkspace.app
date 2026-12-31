@@ -94,7 +94,9 @@ function Row({
       <span className="flex w-[76px] shrink-0 justify-center">{children}</span>
       <div className="min-w-0 flex-1 leading-snug">
         <p className="font-semibold text-slate-900 dark:text-slate-100">{name}</p>
-        <p className="truncate text-[13px] text-slate-600 dark:text-slate-400">{line}</p>
+        <p className="line-clamp-2 text-[13px] text-pretty text-slate-600 dark:text-slate-400">
+          {line}
+        </p>
       </div>
       {action ? (
         <Button

@@ -109,7 +109,7 @@ export function PictureCrop({
         onPointerCancel={endDrag}
         onKeyDown={onKeyDown}
         style={{ aspectRatio: PICTURE_NEEDS[kind].aspect }}
-        className={`relative mx-auto w-full cursor-grab touch-none overflow-hidden rounded-xl bg-slate-100 ring-1 ring-slate-900/10 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 active:cursor-grabbing dark:bg-slate-800 dark:ring-white/12 ${kind === 'favicon' ? 'max-w-60' : ''}`}
+        className={`relative mx-auto w-full cursor-grab touch-none overflow-hidden rounded-xl bg-slate-100 ring-1 ring-slate-900/10 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 active:cursor-grabbing dark:bg-slate-800 dark:ring-white/12 ${kind === 'favicon' ? 'max-w-44' : ''}`}
       >
         <img
           src={picture.url}

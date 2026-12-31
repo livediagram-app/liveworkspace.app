@@ -100,7 +100,7 @@ describe("a page's social picture", () => {
       h.onSelect!({ id: 'g1', width: 300, height: 200, originalName: 'tiny.png' }),
     );
     expect(screen.getByRole('alert').textContent).toContain('tiny.png is too small');
-    press('Choose Another');
+    press('Choose Its Own');
     await act(async () =>
       h.onSelect!({ id: 'g2', width: 1600, height: 1600, originalName: 'big.png' }),
     );

@@ -126,9 +126,8 @@ export function UploadButton({
         ref={input}
         type="file"
         accept={UPLOAD_ACCEPT_ATTR}
-        aria-label={label}
-        tabIndex={-1}
-        className="sr-only"
+        // The button is the one control: the field itself is out of sight and of every reader's way.
+        hidden
         onChange={(e) => {
           const file = e.currentTarget.files?.[0];
           // The same file may be chosen again after a problem.

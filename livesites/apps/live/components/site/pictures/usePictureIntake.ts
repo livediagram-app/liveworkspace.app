@@ -4,7 +4,7 @@
 // measured, then refused as too small, held for a crop, or saved. A file is measured before it is uploaded, so one
 // that is refused or cropped never reaches the gallery itself. Nothing is changed until `save`.
 import { useEffect, useRef, useState } from 'react';
-import { ACCEPTED_IMAGE_TYPES } from '@livesites/api-schema';
+import { ACCEPTED_IMAGE_TYPES, type ImageSummary } from '@livesites/api-schema';
 import {
   pictureFits,
   pictureTooSmall,
@@ -52,7 +52,8 @@ export function usePictureIntake({
   kind: SitePictureKind;
   ownerId: string | null;
   siteId: string | null;
-  save: (address: string, target: PictureTarget) => void;
+  /** `uploaded`: the gallery's record of it, when it was uploaded just now. */
+  save: (address: string, target: PictureTarget, uploaded?: ImageSummary) => void;
 }): PictureIntake {
   const [state, setState] =
     useState<Pick<PictureIntake, 'busy' | 'tooSmall' | 'error' | 'crop'>>(NOTHING);
@@ -89,10 +90,10 @@ export function usePictureIntake({
     });
   };
 
-  const done = (address: string, target: PictureTarget) => {
+  const done = (address: string, target: PictureTarget, uploaded?: ImageSummary) => {
     letGo();
     setState(NOTHING);
-    save(address, target);
+    save(address, target, uploaded);
   };
 
   /** A measured picture: refused, held for its crop, or `fits`. */
@@ -139,8 +140,8 @@ export function usePictureIntake({
           target,
           mine,
           async () => {
-            const { address } = await upload(file);
-            if (mine()) done(address, target);
+            const { image, address } = await upload(file);
+            if (mine()) done(address, target, image);
           },
         );
       // A type the browser didn't name, or a file it can't read: the upload's own checks say what it is, or why not.
@@ -151,7 +152,7 @@ export function usePictureIntake({
         () => shownPicture(ownerId, address),
         target,
         mine,
-        () => done(address, target),
+        () => done(address, target, image),
       );
     });
   };
@@ -197,8 +198,8 @@ export function usePictureIntake({
         const file = await cropPictureFile(crop.url, part, kind, crop.name);
         if (!mine()) return;
         if (!file) throw new ImageUploadError(UNCROPPABLE);
-        const { address } = await upload(file);
-        if (mine()) done(address, crop.target);
+        const { image, address } = await upload(file);
+        if (mine()) done(address, crop.target, image);
       },
       { crop },
     );

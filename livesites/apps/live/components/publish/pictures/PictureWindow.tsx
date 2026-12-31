@@ -2,7 +2,7 @@
 // The window a Site Pictures row opens (docs/specs/040-publishing/publishing.md "Site Pictures"): beside the panel on a
 // desktop, level with the section, and a sheet over it on a phone. Its header names it and says when the change is
 // seen, with Help and close; its content scrolls inside.
-import { useId, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { HeaderCloseWell, ResponsivePopover } from '@liveworkspace/ui';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import type { HelpArticleKey } from '@/lib/help-articles';
@@ -26,6 +26,15 @@ export function PictureWindow({
   children: ReactNode;
 }) {
   const titleId = useId();
+  const body = useRef<HTMLDivElement>(null);
+  // Back from the image picker, which hands the focus to the panel behind as it closes: it belongs here.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const el = body.current;
+      if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   return (
     <ResponsivePopover
       open
@@ -36,7 +45,12 @@ export function PictureWindow({
       placement="side"
       bare
     >
-      <div data-picture-window="" className="text-sm text-slate-900 dark:text-slate-100">
+      <div
+        ref={body}
+        tabIndex={-1}
+        data-picture-window=""
+        className="text-sm text-slate-900 outline-none dark:text-slate-100"
+      >
         <div className="flex items-start justify-between gap-3 px-5 pt-3 pb-4 sm:pt-5">
           <div className="min-w-0">
             <h3 id={titleId} className="text-lg font-bold text-slate-900 dark:text-slate-50">

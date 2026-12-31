@@ -30,6 +30,7 @@ import {
   otherPagesWords,
   sharedCardWords,
   sitePictureChoices,
+  withUploaded,
 } from './picture-words';
 
 export function SocialPictureWindow({
@@ -45,12 +46,20 @@ export function SocialPictureWindow({
   const labels = useId();
   // What the image picker is open for: the site's (null) or a page's own.
   const [picking, setPicking] = useState<{ target: PictureTarget } | null>(null);
-  const { gallery } = useImageGallery(ownerId, siteId, !uploadOnly);
+  const { gallery, setGallery } = useImageGallery(ownerId, siteId, !uploadOnly);
   const save = (src: string | null, target: PictureTarget) => {
     commit((s) => (target ? setPageSocialPicture(s, target, src) : setSocialPicture(s, src)));
     track('Element', 'Changed', target ? 'SitePageSocialPicture' : 'SiteSocialPicture');
   };
-  const intake = usePictureIntake({ kind: 'social', ownerId, siteId, save });
+  const intake = usePictureIntake({
+    kind: 'social',
+    ownerId,
+    siteId,
+    save: (address, target, uploaded) => {
+      setGallery((list) => withUploaded(list, uploaded));
+      save(address, target);
+    },
+  });
   const { socialImage } = site.settings;
   const choices = sitePictureChoices(site, 'social');
   const own = pagesWithOwnPicture(site);

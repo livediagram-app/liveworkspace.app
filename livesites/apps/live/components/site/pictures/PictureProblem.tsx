@@ -17,7 +17,8 @@ export function PictureProblem({
 }: {
   kind: SitePictureKind;
   intake: PictureIntake;
-  onChooseAnother: (target: PictureTarget) => void;
+  /** Absent where the button that chooses one is right under the notice. */
+  onChooseAnother?: (target: PictureTarget) => void;
 }) {
   const { tooSmall, error } = intake;
   if (tooSmall) {
@@ -28,7 +29,11 @@ export function PictureProblem({
         size="md"
         role="alert"
         title={`${tooSmall.name} is too small`}
-        action={{ label: 'Choose Another', onSelect: () => onChooseAnother(tooSmall.target) }}
+        action={
+          onChooseAnother
+            ? { label: 'Choose Another', onSelect: () => onChooseAnother(tooSmall.target) }
+            : undefined
+        }
       >
         It is {tooSmall.width} by {tooSmall.height}. {A[kind]} needs {min.width} by {min.height} or
         more, or it blurs. Yours hasn’t changed.

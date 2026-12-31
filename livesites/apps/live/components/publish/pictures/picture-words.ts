@@ -6,6 +6,7 @@ import {
   type Site,
   type SitePictureKind,
 } from '@livesites/design/site';
+import type { ImageSummary } from '@livesites/api-schema';
 import type { PublishStatus } from '@livesites/api-schema/publish';
 import { siteNameOf } from '@livesites/site-build';
 
@@ -78,6 +79,15 @@ export function sharedCardWords(
     title: siteNameOf(site),
     description: home?.seo?.description ?? site.settings.description ?? '',
   };
+}
+
+/** The gallery with a picture uploaded just now, so its name and size and All's count need no second read. */
+export function withUploaded(
+  gallery: ImageSummary[] | null,
+  uploaded: ImageSummary | undefined,
+): ImageSummary[] | null {
+  if (!gallery || !uploaded || gallery.some((g) => g.id === uploaded.id)) return gallery;
+  return [uploaded, ...gallery];
 }
 
 /** "24 KB", "1.8 MB". */

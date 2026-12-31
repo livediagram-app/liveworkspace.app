@@ -20,7 +20,7 @@ import {
   UploadButton,
 } from './PictureChoices';
 import { PictureWindow } from './PictureWindow';
-import { fileSizeWords, offeredPictures, sitePictureChoices } from './picture-words';
+import { fileSizeWords, offeredPictures, sitePictureChoices, withUploaded } from './picture-words';
 
 export type PictureWindowProps = {
   site: Site;
@@ -50,12 +50,20 @@ export function FaviconWindow({
 }: PictureWindowProps) {
   const labels = useId();
   const [picking, setPicking] = useState(false);
-  const { gallery } = useImageGallery(ownerId, siteId, !uploadOnly);
+  const { gallery, setGallery } = useImageGallery(ownerId, siteId, !uploadOnly);
   const choose = (src: string | null) => {
     commit((s) => setFavicon(s, src));
     track('Element', 'Changed', src ? 'SiteFavicon' : 'SiteFaviconAutomatic');
   };
-  const intake = usePictureIntake({ kind: 'favicon', ownerId, siteId, save: choose });
+  const intake = usePictureIntake({
+    kind: 'favicon',
+    ownerId,
+    siteId,
+    save: (address, _target, uploaded) => {
+      setGallery((list) => withUploaded(list, uploaded));
+      choose(address);
+    },
+  });
   const { favicon } = site.settings;
   const choices = sitePictureChoices(site, 'favicon');
   const uploaded = !!favicon && !choices.some((c) => c.src === favicon);

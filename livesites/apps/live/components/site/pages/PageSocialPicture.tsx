@@ -69,7 +69,7 @@ export function PageSocialPicture({
         Social Picture
         {own || offline ? null : <span>uses the site’s</span>}
       </p>
-      <PictureProblem kind="social" intake={intake} onChooseAnother={() => pick(true)} />
+      <PictureProblem kind="social" intake={intake} />
       {intake.crop ? (
         <PictureCrop
           key={intake.crop.url}

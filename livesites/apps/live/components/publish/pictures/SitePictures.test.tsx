@@ -16,7 +16,6 @@ const h = vi.hoisted(() => ({
   sizes: {} as Record<string, { width: number; height: number } | null>,
   upload: vi.fn(),
   crop: vi.fn<typeof import('@/components/site/pictures/picture-file').cropPictureFile>(),
-  gallery: [] as unknown[],
   pickerProps: null as null | { onSelect: (i: unknown) => void; onClose: () => void },
 }));
 
@@ -27,7 +26,15 @@ vi.mock('@/app/site/[id]/EditorContext', () => ({
 vi.mock('@/components/site/useSite', () => ({
   useSite: () => ({ site: h.store.use(), canEdit: h.canEdit, commit: h.store.commit }),
 }));
-vi.mock('@/hooks/ui/useImageGallery', () => ({ useImageGallery: () => ({ gallery: h.gallery }) }));
+vi.mock('@/hooks/ui/useImageGallery', async () => {
+  const { useState } = await import('react');
+  return {
+    useImageGallery: () => {
+      const [gallery, setGallery] = useState<unknown[] | null>([]);
+      return { gallery, setGallery };
+    },
+  };
+});
 vi.mock('@/components/site/pictures/site-pictures', async (original) => ({
   ...(await original<typeof import('@/components/site/pictures/site-pictures')>()),
   useShownPicture: (_o: string, src?: string) => (src ? `blob:${src}` : null),
@@ -73,11 +80,16 @@ beforeEach(() => {
     [`blob:${HERO}`]: { width: 1600, height: 900 },
     [`blob:${LOGO}`]: { width: 400, height: 400 },
   };
-  h.gallery = [];
   h.pickerProps = null;
   h.upload.mockReset();
   h.upload.mockImplementation(async (_o: string, _s: string, file: File) => ({
-    image: { id: `up-${file.name}`, width: 512, height: 512 },
+    image: {
+      id: `up-${file.name}`,
+      originalName: file.name,
+      width: 512,
+      height: 512,
+      byteSize: 24_576,
+    },
   }));
   h.crop.mockReset();
   h.crop.mockImplementation(async () => new File(['c'], 'cut.png', { type: 'image/png' }));
@@ -156,9 +168,6 @@ describe('the Favicon window', () => {
   });
 
   it('uploads a square file and shows its name and size, with Replace', async () => {
-    h.gallery = [
-      { id: 'up-icon.png', originalName: 'icon.png', width: 512, height: 512, byteSize: 24_576 },
-    ];
     show();
     press('Change Favicon');
     await screen.findByRole('dialog', { name: 'Favicon' });
@@ -167,6 +176,7 @@ describe('the Favicon window', () => {
     expect(screen.getByText('icon.png')).toBeTruthy();
     expect(screen.getByText('512 by 512 · 24 KB')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Replace' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^All 1/ })).toBeTruthy();
   });
 
   it('refuses a small one, naming both sizes, uploads nothing and changes nothing', async () => {

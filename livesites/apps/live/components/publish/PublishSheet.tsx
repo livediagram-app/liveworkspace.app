@@ -110,6 +110,8 @@ function SideSheet({
       const focus = document.activeElement;
       // A menu or dialog opened over the sheet takes its own Escape.
       if (el && focus && focus !== document.body && !el.contains(focus)) return;
+      // So does a window beside it (Site Pictures), wherever the focus is: a press on its blank part leaves it nowhere.
+      if (document.querySelector('[data-picture-window]')) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       closePublish();
