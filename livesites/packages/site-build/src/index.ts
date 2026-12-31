@@ -8,7 +8,6 @@ export { initialFaviconSvg } from './seo';
 export { videoAddresses } from './videos';
 export { mediaUses, stillAddresses, videoFiles, impersonates } from './media/media';
 export { EMBED_GONE_MESSAGE } from './media/script';
-export { unesc } from './html';
 export { CONNECTED_KIND_WORDS } from './connected/plan';
 export { fingerprints, countChanges } from './fingerprint';
 export { validateName, nameFrom, NAME_REFUSAL_TEXT, type NameRefusal } from './address';

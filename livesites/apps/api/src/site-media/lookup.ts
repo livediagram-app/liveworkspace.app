@@ -23,7 +23,7 @@ import {
   type EmbedApp,
   type VideoLink,
 } from '@livesites/design/site';
-import { impersonates, unesc } from '@livesites/site-build';
+import { impersonates } from '@livesites/site-build';
 import { SITE_MEDIA_WORDS, type FoundPage, type SiteMediaFound } from '@livesites/api-schema';
 
 export const MEDIA_USER_AGENT = 'livesites-embed/1.0 (+https://www.livesites.app)';
@@ -127,11 +127,9 @@ export async function pageInfo(url: string, options: LookupOptions = {}): Promis
   const out = await unfurl(new URL(url), MEDIA_USER_AGENT, options);
   if ('disallowed' in out) return null;
   const { result, page } = out;
-  // The unfurl reads a page's head as written, references and all.
-  const read = (v: unknown) => (typeof v === 'string' ? unesc(v) : v);
-  const title = text(read(result.title), 200);
-  const line = text(read(result.description), 300);
-  const poster = stillUrl(read(result.image));
+  const title = text(result.title, 200);
+  const line = text(result.description, 300);
+  const poster = stillUrl(result.image);
   return {
     page: {
       url: result.url,
