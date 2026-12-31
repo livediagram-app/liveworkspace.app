@@ -12,8 +12,23 @@ As in every app. A person in your own space is only yours. One in a team's space
 
 - A participant changes and removes only comments of their own.
 - Only an owner or editor sees the summary email's preview.
-- **Links need sign-in.** A person has no link that opens for anyone, and no Community post.
+- **Links need sign-in.** A person has no link that opens for anyone, and no Community post. The index holds this for
+  every person, with no rule to set or turn off, so a link names nobody to a visitor who is signed out.
 - **Before sharing or moving to a team** the dialog says plainly that every record becomes visible, how many there are, and to
   whom. The platform says it, so it is the same in every Explorer: the Share dialog above Create Pass, and a step before
   a move or a drop onto a team (`packages/explorer/src/dialogs/shows-a-team.ts`).
 - The Share dialog's Require Sign In reads on and is held, and its words never mention embeds or guests: there are none.
+
+## Kept private everywhere
+
+One rule in the platform (`isPrivateFile`, `packages/index-client/src/connections.ts`) holds a person's file and its name
+back at every door the apps share. The index refuses each as `private_file`:
+
+- a public link, and turning Require Sign In off;
+- connecting it into another file, or another file into it as a tab;
+- sending it on to a plan, a knowledgebase, a diagram or a document, and Write It Up;
+- starting a call about it, which would name a Space after them.
+
+An agent's card made from a person is not stamped with them. A message a rule posts names the file "A person in livepeople"
+unless whoever wrote the rule put the name in its words. A file connected from a person says the same on its share list.
+Moving a folder that holds people into a team says how many go and what the team will read.

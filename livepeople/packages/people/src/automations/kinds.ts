@@ -6,6 +6,7 @@ import {
   defineEventTrigger,
   defineItemKinds,
   kindsOf,
+  type ActionKind,
   type ItemKinds,
   type TriggerKind,
   type ValueKind,
@@ -125,9 +126,27 @@ const TRIGGERS_KEPT = new Set([
 const CONDITIONS_KEPT = new Set(['who', 'weekday']);
 const VALUES_KEPT = new Set(['item.name', 'item.url']);
 
+// What a rule sends outside the file is a person's to set up, never an assistant's or a script's: it could write a
+// private note into the words. A token's rule may still email whoever keeps the file, or whoever started it.
+const onlyByAPerson = (step: ActionKind): ActionKind =>
+  step.kind === 'notify'
+    ? { ...step, needsPerson: true, format: `${step.format} (only a person saves it)` }
+    : step.kind === 'email'
+      ? {
+          ...step,
+          needsPerson: (a) => !('owner' in emailTo(a) || 'trigger' in emailTo(a)),
+          format: `${step.format} (only a person saves one to anyone but the owner or whoever started it)`,
+        }
+      : step;
+const emailTo = (action: object): object => (action as { to?: object }).to ?? {};
+const STEPS_KEPT = new Set(['take_snapshot', 'revert_snapshot', 'email', 'notify', 'wait', 'if']);
+
 export const KINDS: ItemKinds = kindsOf(INPUT, {
   triggers: [...TRIGGERS, ...shared.triggers.filter((t) => TRIGGERS_KEPT.has(t.kind))],
   conditions: shared.conditions.filter((c) => CONDITIONS_KEPT.has(c.kind)),
-  actions: [emailSummary, ...shared.actions.filter((a) => a.kind !== 'ai' && a.kind !== 'add_tab')],
+  actions: [
+    emailSummary,
+    ...shared.actions.filter((a) => STEPS_KEPT.has(a.kind)).map(onlyByAPerson),
+  ],
   values: [...VALUES, ...shared.values.filter((v) => VALUES_KEPT.has(v.name))],
 });

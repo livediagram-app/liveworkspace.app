@@ -85,15 +85,10 @@ describe('a person’s file', () => {
         grant,
       );
       expect(res.status).toBe(400);
-      expect(await body(res)).toEqual({ error: 'not_connectable' });
+      expect(await body(res)).toEqual({ error: 'private_file' });
     }
     const own = await grantFor(ada.auth, target.id);
-    const back = await connect(
-      ada.auth,
-      target.id,
-      { targetId: host.id, tabId: 'tab-9', both: true },
-      own,
-    );
+    const back = await connect(ada.auth, target.id, { targetId: host.id, tabId: 'tab-9' }, own);
     expect(back.status).toBe(400);
     expect(rows('share_links')).toEqual([]);
     expect(rows('connections')).toEqual([]);

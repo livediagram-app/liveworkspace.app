@@ -68,13 +68,17 @@ export function parseTabConnectionText(text: string | null | undefined): TabConn
 export const tabConnectionText = (connection: TabConnection): string =>
   JSON.stringify({ id: connection.id, app: connection.app, itemId: connection.itemId });
 
-// Whether an app's items may be connected into another file. A person's file (livepeople) never may: its pass would open
-// every private note to whoever opens the host, with no word said first, and its tab would name them.
-export const isConnectable = (app: App): boolean => app !== 'livepeople';
+// Whether an app's items are private files about someone (livepeople's people). Such a file is opened only by its owner,
+// its team and accounts holding its link, and neither it nor its name goes anywhere else by the platform's own doing:
+// its links always ask for an account and none is public, and it is never connected, sent on, written up or called
+// about. Each is refused as `private_file` (livepeople/docs/specs/013-workspace/sharing.md "Kept private everywhere").
+export const isPrivateFile = (app: App): boolean => app === 'livepeople';
+/** What names a private file where its own name may not go: another file's share list, a connection's message. */
+export const PRIVATE_FILE_NAME = 'A person in livepeople';
 
 // The roles a connection to one of `app`'s items may grant (the Connect picker's order), and the one it starts at.
 export const connectionLevels = (app: App): readonly Level[] =>
-  isConnectable(app) ? APP_LINK_LEVELS[app] : [];
+  isPrivateFile(app) ? [] : APP_LINK_LEVELS[app];
 export const connectionDefaultLevel = (app: App): Level =>
   linkLevelOffered(app, CONNECTION_DEFAULT_LEVEL)
     ? CONNECTION_DEFAULT_LEVEL

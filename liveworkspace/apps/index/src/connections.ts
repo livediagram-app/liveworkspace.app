@@ -7,7 +7,7 @@ import {
   CONNECTION_LOCKED,
   connectionDefaultLevel,
   connectionLevels,
-  isConnectable,
+  isPrivateFile,
   isConnectionId,
   ITEM_GRANT_HEADER,
   itemConnectedTabsPath,
@@ -162,12 +162,16 @@ export async function makeConnection(ctx: RouteContext, hostId: string): Promise
   const host = await hostForConnect(ctx, person, hostId);
   if (host instanceof Response) return host;
 
+  // A person's file has no tab to hold one, and the target's share list would name them.
+  if (isPrivateFile(host.app)) return badRequest('private_file');
+
   // The target: live, and the person may share it (its owner or a joined member of its team).
   const self: Caller = { person, share: null };
   const loaded = await loadItem(env, input.targetId, self, 'edit', { manage: true });
   if (loaded instanceof Response) return loaded;
   const target = loaded.row;
   if (target.trashed_at !== null || target.archived_at !== null) return notFound();
+  if (isPrivateFile(target.app)) return badRequest('private_file');
   return connectTo(ctx, person, host, target, input);
 }
 
@@ -183,9 +187,6 @@ export async function connectTo(
   const { env } = ctx;
   const hostId = host.id;
   const self: Caller = { person, share: null };
-  // Both ways shares the host too.
-  if (!isConnectable(target.app) || (input.both && !isConnectable(host.app)))
-    return badRequest('not_connectable');
   const level = input.level ?? connectionDefaultLevel(target.app);
   if (!connectionLevels(target.app).includes(level)) return badRequest('level_not_offered');
   // Both ways shares the host too, so the person must manage it.

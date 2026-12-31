@@ -3,6 +3,8 @@
 // member of its team. Revoking a link also tells the item at once, so its holders are dropped.
 
 import {
+  isPrivateFile,
+  PRIVATE_FILE_NAME,
   APP_DEFAULT_LINK_LEVEL,
   isApp,
   isLevel,
@@ -102,7 +104,8 @@ const toListedLink = (row: PassRow): ShareLink => ({
         connection: {
           hostItemId: row.host_item_id,
           hostApp: row.host_app,
-          hostTitle: row.host_title ?? '',
+          // The host's name is its own readers' to see where it is a person's file.
+          hostTitle: isPrivateFile(row.host_app) ? PRIVATE_FILE_NAME : (row.host_title ?? ''),
         },
       }
     : {}),
@@ -252,7 +255,7 @@ export async function handleItemShare(ctx: RouteContext, id: string): Promise<Re
     return json({
       links: (links!.results as PassRow[]).map(toListedLink),
       passwordSet: password!.results.length > 0,
-      signIn: ruleOf(signIn!.results[0] as SignInColumns | undefined),
+      signIn: ruleOf(row.app, signIn!.results[0] as SignInColumns | undefined),
       suggestedDomain: suggestedDomainOf(row, caller.person),
       teamName: teamNameOf(row, caller.person),
     });
@@ -263,6 +266,7 @@ export async function handleItemShare(ctx: RouteContext, id: string): Promise<Re
     if (!body) return badRequest();
     if (body.level !== undefined && !isLevel(body.level)) return badRequest('invalid_level');
     const isPublic = body.public === true;
+    if (isPublic && isPrivateFile(row.app)) return badRequest('private_file');
     // A level the item's app no longer offers (livehuddle's Viewer) is refused, never mapped; a public link is
     // always `view`, outside the table.
     if (body.level !== undefined && !isPublic && !linkLevelOffered(row.app, body.level as Level))

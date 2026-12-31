@@ -429,6 +429,22 @@ describe('a token', () => {
       steps: [{ kind: 'email_summary' }],
     });
     expect(rule).toMatchObject({ status: 403, body: { error: 'automation_needs_a_person' } });
+    // Nor write a private note into an email of its own to anyone but whoever keeps the file.
+    const mail = (to: object) => ({
+      name: 'M',
+      on: true,
+      timeZone: 'UTC',
+      conditions: [],
+      trigger: { kind: 'manual' },
+      steps: [{ kind: 'email', to, subject: 's', body: 'b' }],
+    });
+    const out = mail({ addresses: ['someone@example.com'] });
+    expect(await send(token, 'POST', 'persons/p1/automations', out)).toMatchObject({
+      status: 403,
+      body: { error: 'automation_needs_a_person' },
+    });
+    const home = await send(token, 'POST', 'persons/p1/automations', mail({ owner: true }));
+    expect(home.status).toBe(201);
   });
   it('puts a person in the Archive and brings them back, but never into a team', async () => {
     const door = (who: string, to: string, body = {}) =>

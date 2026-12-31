@@ -68,7 +68,7 @@ export function connectErrorWords(error: unknown, hostKind: string): string {
       return 'You can no longer share this file.';
     case 'level_not_offered':
       return 'Its app does not offer that role.';
-    case 'not_connectable':
+    case 'private_file':
       return 'A person’s file is private, so it can’t be connected.';
     case 'connection_self':
       return `A ${hostKind} cannot connect to itself.`;

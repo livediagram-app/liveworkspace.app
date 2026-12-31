@@ -6,7 +6,7 @@
 // shows (a file renamed in another tab, Work Tracker 1460): the rows held stay while it reads and when it fails. An
 // unmount or a newer read aborts the one in flight.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { isConnectable, type IndexClient, type Item } from '@liveworkspace/index-client';
+import { isPrivateFile, type IndexClient, type Item } from '@liveworkspace/index-client';
 import { useReturnCount } from '@liveworkspace/explorer/return-to-tab';
 
 // IDX35: enough to fill the start panel twice without paging.
@@ -37,7 +37,7 @@ export function useRecentFiles(
       .then(
         (page) => {
           if (abort.signal.aborted) return;
-          const items = page.items.filter((item) => item.id !== hostId && isConnectable(item.app));
+          const items = page.items.filter((item) => item.id !== hostId && !isPrivateFile(item.app));
           setAnswer({ key, files: { state: 'ready', items } });
         },
         () => {

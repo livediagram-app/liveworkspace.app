@@ -12,6 +12,7 @@
 // can open its plan, so no plan's name or card's progress reaches anyone who could not see them.
 
 import {
+  isPrivateFile,
   ITEM_GRANT_HEADER,
   planSendDescription,
   planSendDoorPath,
@@ -185,6 +186,7 @@ async function sendToPlan(ctx: RouteContext, planId: string): Promise<Response> 
   // The source: the person's own read, any level, every app.
   const source = await loadItem(env, sourceId, { person, share: null }, 'view');
   if (source instanceof Response) return source.status === 403 ? notFound() : source;
+  if (isPrivateFile(source.row.app)) return badRequest('private_file');
   if (places.some((p) => p.app !== source.row.app)) return badRequest();
 
   const held = await env.INDEX_DB.prepare(
@@ -542,7 +544,7 @@ export async function handleAgentPlanSends(
     if (loaded instanceof Response) {
       await loaded.body?.cancel();
       sources.set(id, null);
-    } else sources.set(id, loaded.row);
+    } else sources.set(id, isPrivateFile(loaded.row.app) ? null : loaded.row);
   }
   const now = Date.now();
   const rows: SendInsertRow[] = [];

@@ -2,10 +2,15 @@
 
 Rules are the platform's (`@liveworkspace/automations`). livepeople adds what starts one: a catchup finished, a performance
 entry added, an action created, an action overdue, the day before a catchup, and a review's period ending. It keeps the
-shared ones: a schedule, by hand, an incoming webhook, a version saved, someone joining, and a request for access.
+shared ones: a schedule, by hand, an incoming webhook, a snapshot taken, someone joining, and a request for access.
 
 - A step can use the item's name and link, and an action's text and due day. No note, sentiment, rating or theme is ever
   offered to a rule, and no step sends a record to a model.
+- A step can take or go back to a snapshot, email, post through a connection someone added, wait, or branch. None writes in
+  another app's file.
+- **Only a person sets up what goes out of the file.** An assistant or a script can't save a rule that posts through a
+  connection, or emails anyone but whoever keeps the file or whoever started the rule: it could write a private note
+  into the words.
 - What falls due is looked at once a day, at 08:00 UTC, and only on a day something does. A day already past when it was
   written down starts nothing.
 - Nothing starts for a file in the Trash or the archive.

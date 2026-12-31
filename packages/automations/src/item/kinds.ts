@@ -104,8 +104,8 @@ export interface ActionKind<Action extends ItemPart = ItemPart> extends KindBase
   summary?(action: Action, names: ItemNames): string;
   // Nothing may follow it.
   last?: true;
-  // Only a person saves it, never an API token.
-  needsPerson?: true;
+  // Only a person saves it, never an API token: always, or by what the step holds (an email to typed-in addresses).
+  needsPerson?: true | ((action: ItemPart) => boolean);
   // The rule's top level only.
   top?: true;
 }

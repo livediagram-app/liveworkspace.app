@@ -1,14 +1,14 @@
 // Files that are private notes about someone (livepeople's people), and what is said before one goes into a team
 // (livepeople/docs/specs/013-workspace/sharing.md "Before it is shared").
 
-import type { Item } from '@liveworkspace/index-client';
+import { isPrivateFile, type Item } from '@liveworkspace/index-client';
 import { isolated } from '../quoted';
 
 type Place = { teamId: string | null };
 
 /** Whether moving this file there shows a private record to people who couldn't open it. */
 export const showsATeam = (item: Pick<Item, 'app' | 'teamId'>, to: Place): boolean =>
-  item.app === 'livepeople' && to.teamId !== null && to.teamId !== item.teamId;
+  isPrivateFile(item.app) && to.teamId !== null && to.teamId !== item.teamId;
 
 /** How many records the index says are in the file, or null where it doesn't know. */
 export const recordsIn = (item: { summary?: Item['summary'] }): number | null => {
@@ -35,3 +35,7 @@ export const passShows = (name: string, records: number | null) => ({
 /** The one sentence said wherever a person is about to go into a team. */
 export const teamWillSee = (name: string, team: string, records: number | null) =>
   `Everyone in ${isolated(team)}, now and in future, will see ${howMuch(records)} about ${isolated(name)}: ${WHOLE_FILE}`;
+
+/** The same, for a folder holding some. */
+export const folderWillShow = (people: number, team: string) =>
+  `${people === 1 ? '1 person goes' : `${people.toLocaleString()} people go`} with it. Everyone in ${isolated(team)}, now and in future, will see everything about ${people === 1 ? 'them' : 'each of them'}: ${WHOLE_FILE}`;

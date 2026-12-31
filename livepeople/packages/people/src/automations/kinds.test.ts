@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readItemRule } from '@liveworkspace/automations/item';
+import { readItemRule, ruleNeedsPerson } from '@liveworkspace/automations/item';
 import { KINDS, SUMMARY_STEP } from './kinds';
 
 const check = (trigger: object, step: object) => {
@@ -35,6 +35,31 @@ describe('what a rule in a person’s file can do', () => {
     expect(names(KINDS.actions)).not.toContain('ai');
     expect(KINDS.unavailable('ai')?.reason).toContain('AI');
     expect(names(KINDS.conditions)).not.toContain('tab');
+  });
+  it('writes nothing into another app’s file', () => {
+    expect(names(KINDS.actions).toSorted()).toEqual(
+      [
+        'email',
+        SUMMARY_STEP,
+        'if',
+        'notify',
+        'revert_snapshot',
+        'take_snapshot',
+        'wait',
+      ].toSorted(),
+    );
+  });
+  it('lets only a person set up what goes out of the file', () => {
+    const asks = (step: object) => ruleNeedsPerson({ steps: [step] as never }, KINDS);
+    const email = (to: object) => ({ kind: 'email', to, subject: 's', body: 'b' });
+    expect(asks(email({ addresses: ['someone@example.com'] }))).toBe(true);
+    expect(asks(email({ person: 'user_1' }))).toBe(true);
+    expect(asks({ kind: 'notify', via: 'slack', webhook: 'w', text: 't' })).toBe(true);
+    expect(asks({ kind: 'if', conditions: [], then: [email({ person: 'u' })], else: [] })).toBe(
+      true,
+    );
+    expect(asks(email({ owner: true }))).toBe(false);
+    expect(asks({ kind: 'take_snapshot', name: 'x' })).toBe(false);
   });
   it('offers no value that would say how someone is doing', () => {
     expect(KINDS.values.map((v) => v.name).sort((a, b) => a.localeCompare(b, 'en-US'))).toEqual([

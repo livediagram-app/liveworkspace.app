@@ -11,7 +11,7 @@
 
 import {
   CONNECTIONS_PER_ITEM,
-  isConnectable,
+  isPrivateFile,
   itemConnectedTabPath,
   itemConnectedTabsPath,
   levelAtLeast,
@@ -58,8 +58,8 @@ async function fileOf(env: Env, person: Person, id: string): Promise<File | Resp
   if (loaded instanceof Response) return loaded;
   const { row, access } = loaded;
   if (row.trashed_at !== null || row.archived_at !== null) return notFound();
-  // A person's file takes no tab and goes in none (isConnectable).
-  const whole = access.tabId === null && !access.public && isConnectable(row.app);
+  // A person's file takes no tab and goes in none (isPrivateFile).
+  const whole = access.tabId === null && !access.public && !isPrivateFile(row.app);
   const canEdit = levelAtLeast(access.level, 'edit') && whole;
   return { row, canEdit, whole };
 }
