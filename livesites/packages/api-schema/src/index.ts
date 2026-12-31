@@ -312,6 +312,7 @@ export * from '@liveworkspace/api-schema/catalogues';
 export * from './comment-threads';
 export * from '@liveworkspace/api-schema/agent-presence';
 export * from './site-paths';
+export * from './site-picture';
 export * from '@liveworkspace/api-schema/http-errors';
 export * from './oauth-clients';
 // Workbench embeds (docs/specs/013-workspace/workbench-embeds.md).

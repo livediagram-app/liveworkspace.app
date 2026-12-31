@@ -30,7 +30,6 @@ export * from './animation';
 export * from './animation-runtime';
 export * from './render-page';
 export * from './contact';
-export * from './site-thumbnail';
 export * from './connected';
 export * from './connected-html';
 export * from './connected-docs';

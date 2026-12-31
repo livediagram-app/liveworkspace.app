@@ -729,20 +729,37 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'sites',
     tag: 'Sites',
     summary:
-      'One tab drawn by the shared renderer (images inlined when the host stores them). Read-gated like the tab; never cached.',
+      'One tab as SVG (images inlined when the host stores them): a site as its page, else its drawn elements. Read-gated like the tab; never cached.',
     query: [
       {
         name: 'page',
         required: false,
         description:
-          'One page of a Pages tab alone: its id, its place counted from 1, or its name; 404 when the tab has no such page.',
+          'One page alone: its id, its place counted from 1, its name, or the route of a site’s page; 404 when there is no such page. A site draws its home page without it.',
+      },
+      {
+        name: 'section',
+        required: false,
+        description:
+          'One section of a site alone: its id, header or footer; 404 when it has none such.',
+      },
+      {
+        name: 'breakpoint',
+        required: false,
+        description: 'The width a site is drawn at: desktop (the default), tablet or phone.',
+      },
+      {
+        name: 'for',
+        required: false,
+        description:
+          'What the drawing is for, which sets how large its pictures may be: png (to be rasterised) or view. A site only.',
       },
     ],
     auth: 'guest-or-account',
     tokenUsable: true,
     responseSchema: { type: 'string' },
     responseMediaType: 'image/svg+xml',
-    statuses: [200, 401, 403, 404, 410],
+    statuses: [200, 400, 401, 403, 404, 410, 422],
   },
   {
     method: 'PUT',
