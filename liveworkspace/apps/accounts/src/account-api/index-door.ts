@@ -3,6 +3,11 @@
 import { matchesServiceKey, serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import { emailDomainOf } from '@liveworkspace/index-client';
 import { verifiedEmails } from '../account-apps.ts';
+import {
+  communityOrganisations,
+  communitySpaces,
+  MAX_COMMUNITY_SPACES,
+} from '../community-publishing.ts';
 import { deletedTeams, MAX_DELETED_TEAM_IDS, whoDeleted } from '../deleted-team-work.ts';
 import type { Env } from '../env.ts';
 import { USER_ID } from '../ids.ts';
@@ -160,6 +165,36 @@ export async function handleIndexSpaceMembers(request: Request, env: Env): Promi
   );
   return json({ admin, teams: teams.map((t, i) => ({ ...t, members: members[i] })) });
 }
+
+// POST /api/account/index/community-spaces {teamIds, userId?}: up to MAX_COMMUNITY_SPACES teams' (and shared My Works')
+// organisation and whether it has Community publishing off, and, for `userId`, whether they are in each now and run it
+// (liveworkspace/docs/specs/007-community/community.md "Who may publish, edit and remove"). A team that is not there is
+// left out.
+export async function handleIndexCommunitySpaces(request: Request, env: Env): Promise<Response> {
+  const refused = await refuseIndexCall(request, env);
+  if (refused) return refused;
+  const { teamIds, userId } = await readBody(request);
+  if (!isIdList(teamIds)) return error(400, 'team_ids_required');
+  if (userId !== undefined && (typeof userId !== 'string' || !USER_ID.test(userId)))
+    return error(400, 'invalid_user');
+  return json({ spaces: await communitySpaces(env.AUTH_DB, teamIds, userId ?? null) });
+}
+
+// POST /api/account/community/organisations {organisations}: whether each has Community publishing off, for the
+// Community service (organisations.md "Community publishing"). Open to any caller: it takes ids nobody can guess and
+// answers a yes or no.
+export async function handleCommunityOrganisations(request: Request, env: Env): Promise<Response> {
+  if (request.method !== 'POST') return error(404, 'not_found');
+  const { organisations } = await readBody(request);
+  if (!isIdList(organisations)) return error(400, 'organisations_required');
+  return json({ organisations: await communityOrganisations(env.AUTH_DB, organisations) });
+}
+
+const isIdList = (value: unknown): value is string[] =>
+  Array.isArray(value) &&
+  value.length > 0 &&
+  value.length <= MAX_COMMUNITY_SPACES &&
+  value.every((id) => typeof id === 'string' && id.length > 0 && id.length <= 128);
 
 // The index's doors: a POST with the key it shares with accounts, or a refusal.
 async function refuseIndexCall(request: Request, env: Env): Promise<Response | null> {

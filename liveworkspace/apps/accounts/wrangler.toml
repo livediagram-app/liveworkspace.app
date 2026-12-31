@@ -121,6 +121,13 @@ service = "liveworkspace-export"
 binding = "SUBSCRIPTION"
 service = "liveworkspace-subscription"
 
+# The Community service, nudged when an organisation turns Community publishing off or on
+# (src/community-publishing.ts), which carries no key: the service asks this Worker what is true. Without the binding
+# the service's sweep finds the change.
+[[services]]
+binding = "COMMUNITY"
+service = "liveworkspace-community"
+
 [[d1_databases]]
 binding = "AUTH_DB"
 database_name = "liveworkspace-accounts"
@@ -250,6 +257,10 @@ service = "liveworkspace-export-staging"
 [[env.staging.services]]
 binding = "SUBSCRIPTION"
 service = "liveworkspace-subscription-staging"
+
+[[env.staging.services]]
+binding = "COMMUNITY"
+service = "liveworkspace-community-staging"
 
 [[env.staging.d1_databases]]
 binding = "AUTH_DB"
