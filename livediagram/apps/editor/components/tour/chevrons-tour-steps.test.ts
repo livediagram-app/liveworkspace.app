@@ -85,7 +85,9 @@ describe('chevronsTourSteps', () => {
     const steps = chevronsTourSteps(ctxOf());
     const sel = (id: string) => steps.find((s) => s.id === id)!.selector!(api());
     expect(sel('notes')).toBe('[data-element-id="ch"] [data-concept-note="0"]');
-    expect(sel('add')).toBe('[data-quick-ring] button[aria-label="Add Stage"]');
+    expect(sel('add')).toBe(
+      '[data-next-ghost][aria-label="Add Stage"], [data-quick-ring] button[aria-label="Add Stage"]',
+    );
     const a = api();
     await steps.find((s) => s.id === 'animate')!.prepare!(a);
     expect(a.previewConcept).toHaveBeenCalledWith('pulse');
