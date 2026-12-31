@@ -529,6 +529,42 @@ pagesNeeded)` (adds pages like the last; removes trailing pages with no elements
   `tabIndex=0`; arrow keys resize by `GRIP_KEY_STEP` (Shift: ten), one `zoneAction` size edit each;
   a pointer drag previews, and Escape (capture) or `pointercancel` ends it with no edit.
 
+### Zones on the clipboard
+
+Spec "Drawings on the clipboard". The cause of a cut drawing never coming back: its elements are the tab's, found by
+where the zone stands (`at`), and leave with the block (`withZoneContentsRemoved`), while the copied markup was an empty
+`div.article-zone` the schema reads as nothing (`parseDOM: []`, so no pasted page could make a zone).
+
+- **The writing's side**, `@liveworkspace/article/article-zone-clipboard`, bound in `lib/article/article-zone-clipboard.ts`
+  (`articleZoneClipboard`). `zoneClipboard(host, serializer, base, schema)` → `props` for the view and `take(view)`.
+  - Copy: `clipboardSerializer` wraps the list-keeping one and puts `data-zone-copy` on each `.article-zone`: JSON
+    `{ v: 1, app, copy: { zone, wrap, align, roomAbove, box }, elements? | kept? }`. `elements` is the canvas's own
+    clipboard text (`serialiseElements`); `kept` names a copy past `MAX_CLIPBOARD_ELEMENTS` or `MAX_CLIPBOARD_BYTES`
+    (counted over all its zones), held in the module until the next copy with a zone.
+  - Paste: `clipboardParser` is the schema's rules after one for `div.article-zone[data-zone]`. It reads the envelope
+    (`readZoneCopy`), keeps it by a stand-in block id (`pasted-<uuid>`) and makes the zone. `transformPasted` takes out
+    each zone that can't go in and says the first reason (`zoneRefusalText`, through `sayInArticle`); a paste with
+    nothing left does nothing, so what was picked stays. `handlePaste` writes what was typed first (`flush`), and puts a
+    zone pasted on a picked zone after it.
+  - `take`, asked after every change of the writing (nothing to do unless a paste was just read), gives each new zone its
+    own id and a size that fits the text (two thirds of its width when beside it), and puts the caret in the text block
+    after it, made when there is none.
+- **The tab's side**, `@liveworkspace/document-editor/hooks/article/useZonePaste` over `lib/article/zone-paste.ts` (no
+  ProseMirror), given `ZONE_MODEL` (`lib/article/article-zone-model.ts`), this product's reading of zones.
+  - `contents`: `zoneMemberIds` in the zone's box, margin note markers left out, an arrow's end on anything else made free
+    at `endpointPosition`; then `stripIdentity`.
+  - `refuse`: `role` (not `reshape`), `full` (`MAX_ELEMENTS_PER_TAB`), `layers`; `table` is asked first, of the view.
+  - `land`: with `handle.placedZones()` (the writing taken as written, every zone measured), one `commitTabs`: contents
+    of zones the paste replaced removed (each `markZoneReleased`, so the intake leaves them), pages grown, the writing
+    written, `withZonesSettled`, then the copies (`duplicateElements`, made once outside the updater, against no
+    outside ids) through `withElementsIntoZone`, off shut layers.
+- A cut that took a zone is written at once (`tookZone`), so its elements have gone, as a step of their own, before a
+  paste can stand a zone in the same place.
+- Telemetry: `Element·Added·ArticleDrawing` or `ArticleObject` for each zone pasted.
+- Security: the clipboard is not trusted. The envelope is `JSON.parse`d behind a length cap, each field checked, numbers
+  finite and sides held to a stored zone's; elements go through `parseElementsPayload` (`isValidElement`, both caps) and
+  only those standing in the copied box come in. No pasted markup reaches the page, and no id in it is ever looked up.
+
 ### Margin notes
 
 - `addNote(flow, kind)`: `id = crypto.randomUUID()`; `handle.markNote(id, kind)` adds the `note`
@@ -812,7 +848,8 @@ ops): ArticleFlow` (never empty). For any `a`, `b`: `applyArticleOps(a, diffArti
   tapped card) or Escape closes it; a touch `pointerout` or `pointerleave` starts no grace. Open closes it.
 - **Paste**: HTML is parsed through `articleSchema` only: headings, paragraphs, quotes, `pre`,
   `hr`, `br`, lists and `strong b i em u s del strike code sup sub a[href]` survive; `color`,
-  `highlight` and `note` marks have no `parseDOM` (never from a paste); zones never parse. Google
+  `highlight` and `note` marks have no `parseDOM` (never from a paste); a zone parses only through
+  the view's own `clipboardParser` ("Zones on the clipboard"), never through the schema. Google
   Docs' `<b style="font-weight:normal">` wrapper is not bold.
 - **CSS injection**: colours reach style attributes only as validated hex (`isArticleHex`,
   `safeMarkColor`); fonts resolve through the catalogue (`resolveFontStack`), stored ids match
@@ -955,6 +992,9 @@ ended`, `articles turned into pages`. Page-level edits log `[page] …` (Pages
 | Article pages read, flow fallback, kept together                                                                                                                                                                   | `packages/document/src/page.test.ts` "page kinds"                                                                                                                                                                                                                                        |
 | Blocks to editor and back, identity kept                                                                                                                                                                           | `apps/editor/lib/article/article-convert.test.ts`                                                                                                                                                                                                                                        |
 | Pasted Markdown, safe links only, plain text                                                                                                                                                                       | `../packages/article/src/article-markdown.test.ts`                                                                                                                                                                                                                                       |
+| Zones on the clipboard: carried, read, refused with a reason, fitted, kept in the window past the caps; hostile text within its budget                                                                             | `../packages/article/src/article-zone-clipboard.test.ts`                                                                                                                                                                                                                                 |
+| What a copy takes off the tab and where a paste puts it: new ids, replaced zones, layers, a narrow window                                                                                                          | `../packages/document-editor/src/hooks/article/useZonePaste.test.tsx`                                                                                                                                                                                                                    |
+| A drawing cut, copied and pasted through the mounted editor, undone and redone; another page; words round it; each refusal                                                                                         | `apps/editor/components/canvas/article/article-zone-paste.test.tsx`, `apps/editor/e2e/article-paste.spec.ts`                                                                                                                                                                             |
 | A late new-article caret leaves focus the person moved (a menu's trigger, the surface and the writing excepted)                                                                                                    | `apps/editor/lib/article/article-late-focus.test.ts`                                                                                                                                                                                                                                     |
 | Copied list items wrapped in their `<ul>` or `<ol>` by level, pasted back with kind and level kept, a long list within its budget                                                                                  | `apps/editor/lib/article/article-clipboard-lists.test.ts`                                                                                                                                                                                                                                |
 | A footnote removed beside its reference, from its note (empty, whole text selected, Backspace at its start) and by its Remove button, one edit each                                                                | `apps/editor/lib/article/article-footnotes.test.ts`, `../packages/document-editor/src/lib/article/article-footnote-notes.test.ts`                                                                                                                                                        |

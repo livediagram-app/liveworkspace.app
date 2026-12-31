@@ -358,6 +358,9 @@ Each step is its own PR, and both products build and pass their tests after ever
      one out, the reference's node view) is one copy too, `@liveworkspace/article/article-footnote-editor`, imported
      by path so the document packages that re-export the index carry no ProseMirror; it reads the `footnote` and
      `table_row` nodes by name, as each product's writing schema differs in its other marks.
+     So is how a drawing or an object travels on the clipboard with the writing, `@liveworkspace/article/article-zone-clipboard`;
+     what it takes off the tab and puts back is `@liveworkspace/document-editor`'s `useZonePaste` and `zone-paste`, since
+     that reads elements.
    - `document`, the union slice: `@liveworkspace/document-model` (`packages/document-model`) holds what livedocuments'
      and liveknowledge's document packages share, the element union itself included, about 75 modules and 128 tests.
      Their unions held the same kinds, and differed only by optional fields: livedocuments' `container`,

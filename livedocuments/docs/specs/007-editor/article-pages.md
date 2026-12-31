@@ -205,7 +205,8 @@ or Code into text, keeps its line breaks.
   removes it; a table before it takes the caret to the end of its last cell, an empty block going). **Delete** at the end joins the next block in the same way.
 - **A block selected whole** (a drawing or object zone, a contents block, a divider or a page break): a printable key
   does nothing, **Space** included, so typing never replaces or removes it. Backspace or Delete removes it, Enter
-  starts a paragraph beside it, and a paste still goes in its place. Selected text is typed over as in any editor, a
+  starts a paragraph beside it, and a paste still goes in its place (a drawing or object pasted on one goes after it,
+  so ⌘C then ⌘V makes a second). Selected text is typed over as in any editor, a
   footnote's reference selected on its own included, being part of the text. A block just put in is never left
   selected this way: the caret goes to the text after it, a new paragraph where none follows.
 - **Tab** / **Shift+Tab** in a list item move it a level in or out; Tab at the start of a
@@ -235,7 +236,8 @@ or Code into text, keeps its line breaks.
   Word or Google Docs, or a Markdown pipe table) becomes a table block (see "Tables"). Pasted images go into object zones;
   a picture the clipboard carries beside writing (Excel and Word add one of what was copied) is left, and the writing is
   pasted. A paste of
-  canvas elements (copied from a canvas) lands as a drawing zone holding them. A whole Word
+  canvas elements (copied from a canvas) lands as a drawing zone holding them. A drawing or object zone copied with the
+  writing brings what is in it ("Drawings on the clipboard"). A whole Word
   document (from Word or Google Docs) comes in through the tab's Import as an article of its own
   ([Word and PowerPoint import](../020-import-export/office-import.md)).
 - **Copying lists**: copied list items keep their list. The rich copy wraps each run of bulleted or numbered items in
@@ -454,8 +456,9 @@ laid out with it, holding ordinary canvas elements that move with it.
   for someone who may edit.
 - **Selecting a zone**: a press on a drawing zone's empty area selects the zone (outlined); the
   arrow keys then move the caret off it, Backspace / Delete remove it (its elements with it), ⌘X
-  cuts it the same way. Copying a zone's elements is done on the canvas: select them and ⌘C, then
-  paste them into the writing (they come in as a zone of their own). A press on an element in a
+  cuts it and ⌘C copies it, with everything in it ("Drawings on the clipboard"). A zone's elements can be copied on
+  their own too: select them on the canvas and ⌘C, then paste them into the writing (they come in as a zone of their
+  own). A press on an element in a
   zone selects the element as on any canvas.
 - **Into the writing** (palette, slash menu, Insert, paste):
   - A palette tile **pressed** puts its element at the caret (or, with no caret in the article,
@@ -468,6 +471,31 @@ laid out with it, holding ordinary canvas elements that move with it.
   - The new zone, and its element, are selected; the zone bar shows.
 - **Loose elements** (on an article page but in no zone) stay fixed to their page in front of the
   text, as on an infographic page; they never move with the writing.
+
+### Drawings on the clipboard
+
+A drawing or an object (a picture, a chart, a sticky note) is part of the writing, so it is cut, copied and pasted with
+it, on its own or among the words around it.
+
+- **Cut and paste** brings it back where the caret is, with everything in it as it was arranged, its size, and its wrap
+  and place across the text. **Copy and paste** makes a second one: every paste makes new elements, and arrows, links
+  and attached badges inside it join the copies, so changing one never changes another. It can be pasted as many
+  times as wanted.
+- What the canvas's own copy leaves behind is left behind here too: comments and assigned actions stay with the
+  original. An arrow that ran from the drawing to something outside it keeps its place, its outer end free.
+- Pasted into another page or document of livedocuments it works the same. The clipboard carries the drawing itself, never a
+  pointer to where it came from, so nothing is ever fetched for it. Pictures in it follow the canvas's paste.
+- One wider or taller than the text it is pasted into is scaled down to fit, never cut off.
+- The caret goes after it. The paste is one step to undo, and so is the cut.
+- **When it can't be pasted, a notice says why** and any words copied with it still go in: "You can’t paste a drawing
+  from another app here." (the apps' elements differ), "A table can’t hold a drawing. Paste it above or below the
+  table.", "There’s no room left here for a drawing. Delete something first, then paste again." (the tab's element
+  limit), "Every layer is hidden or locked, so a drawing can’t be pasted. Open one first.", "Only an editor can paste a
+  drawing here.", "We couldn’t read the drawing you pasted. Copy it again, then paste.". For an object it says object.
+- A copy past what the clipboard takes (2,000 elements, or 4 MB) says so and pastes in the same window only, as on the
+  canvas; elsewhere: "That copy was too big to leave its window. Paste it there, or copy less."
+- **Paste as plain text** pastes the words alone: a drawing has none.
+- A flashcard holds text only, so a drawing pasted on one is left out and the card says so ([Flashcards](flashcards.md)).
 
 ## Tables
 
