@@ -594,7 +594,7 @@ index as the caller; `@liveworkspace/index-app` `archive-doors.ts`). Both are de
   team, or `teamId: 'personal'`). Returns `{ unarchived, id, name, library, url }`, `library` as `find_documents` names it. A knowledgebase that is not archived is refused 409
   `not_archived` and stays where it is.
 - **`find_documents` with `archived: true`** lists only the archived documents of every space the user is in, `library` naming each
-  one's; **`archivedIn`** (`personal`, or a team's id or name) those of one space (`&team=<id>` in place of `team=all`; `GET /api/documents?team=all&archived=1`,
+  one's; **`archivedIn`** (a team's id or name; for the user's own space `personal`, My Work, its name or its id; a name two spaces have is refused, with both ids) those of one space (`&team=<id>` in place of `team=all`; `GET /api/documents?team=all&archived=1`,
   the index's `view=archived`), each marked `archived: true`. Without it, an archived document is never listed.
 - While archived, every tool that opens or changes the document (`read_document`, `update_document` and the rest) is
   refused 409 `archived`, in words that name `unarchive_document` (`@liveworkspace/agent-verbs/api-refusal`). So is `delete_document`, whether it deletes the document or one of its page: a refusal the api names by code (`archived`, `trashed`, `not_owner`,

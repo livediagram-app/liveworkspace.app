@@ -475,7 +475,7 @@ index as the caller; `@liveworkspace/index-app` `archive-doors.ts`). Both are de
   team, or `teamId: 'personal'`). Returns `{ unarchived, id, name, library, url }`, `library` as `find_projects` names it. A plan that is not archived is refused 409
   `not_archived` and stays where it is.
 - **`find_projects` with `archived: true`** lists only the archived plans of every space the user is in, `library` naming each
-  one's; **`archivedIn`** (`personal`, or a team's id or name) those of one space (`&team=<id>` in place of `team=all`; `GET /api/projects?team=all&archived=1`,
+  one's; **`archivedIn`** (a team's id or name; for the user's own space `personal`, My Work, its name or its id; a name two spaces have is refused, with both ids) those of one space (`&team=<id>` in place of `team=all`; `GET /api/projects?team=all&archived=1`,
   the index's `view=archived`), each marked `archived: true`. Without it, an archived plan is never listed.
 - While archived, every tool that opens or changes the plan (`read_project`, `update_project` and the rest) is
   refused 409 `archived`, in words that name `unarchive_project` (`@liveworkspace/agent-verbs/api-refusal`). So is `delete_project`, whether it deletes the plan or one of its tab: a refusal the api names by code (`archived`, `trashed`, `not_owner`,

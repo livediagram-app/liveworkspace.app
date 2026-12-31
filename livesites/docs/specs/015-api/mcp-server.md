@@ -536,7 +536,7 @@ index as the caller; `@liveworkspace/index-app` `archive-doors.ts`). Both are de
   team, or `teamId: 'personal'`). Returns `{ unarchived, id, name, library, url }`, `library` as `find_sites` names it. A site that is not archived is refused 409
   `not_archived` and stays where it is.
 - **`find_sites` with `archived: true`** lists only the archived sites of every space the user is in, `library` naming each
-  one's; **`archivedIn`** (`personal`, or a team's id or name) those of one space (`&team=<id>` in place of `team=all`; `GET /api/sites?team=all&archived=1`,
+  one's; **`archivedIn`** (a team's id or name; for the user's own space `personal`, My Work, its name or its id; a name two spaces have is refused, with both ids) those of one space (`&team=<id>` in place of `team=all`; `GET /api/sites?team=all&archived=1`,
   the index's `view=archived`), each marked `archived: true`. Without it, an archived site is never listed.
 - While archived, every tool that opens or changes the site (`read_site`, `change_site` and the rest) is
   refused 409 `archived`, in words that name `unarchive_site` (`@liveworkspace/agent-verbs/api-refusal`). So is `delete_site`, whether it deletes the site or one of its tab: a refusal the api names by code (`archived`, `trashed`, `not_owner`,
