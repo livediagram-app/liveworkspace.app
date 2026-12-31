@@ -1,9 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
-
-vi.mock('./image-result', () => ({
-  imageResult: () => ({ content: [{ type: 'text', text: 'stub image' }] }),
-  tabSvg: async () => ({ svg: '<svg viewBox="0 0 10 10"></svg>', leftOut: 0 }),
-}));
+import { describe, expect, it } from 'vitest';
 
 import { connectTestClient } from './mcp-test-client';
 

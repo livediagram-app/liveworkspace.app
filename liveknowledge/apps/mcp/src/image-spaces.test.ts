@@ -2,11 +2,8 @@
 // Tracker 2141): which gallery each tool asks the api for, by a member, an admin and someone outside the space.
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { Env } from '@liveworkspace/mcp-kit/env';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { registerTools } from './tools';
-
-// resvg's wasm does not load here.
-vi.mock('@liveworkspace/mcp-kit/render', () => ({ svgToPngBase64: async () => 'cG5n' }));
 
 type Result = { isError?: boolean; content: { text?: string }[] };
 type Handler = (args: unknown, extra: unknown) => Promise<Result>;
