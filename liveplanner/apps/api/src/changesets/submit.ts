@@ -1,9 +1,19 @@
-import { restoreHiddenPeople } from '@liveworkspace/api-kit/hidden-people';
-import { nextOrderIndex } from '@liveworkspace/api-kit/tab-order';
 import type { AgentCommentStamp } from '@liveworkspace/index-app';
-import type { ChangesetResponse, ChangesetWritten, EditRejection } from '@liveplanner/api-schema';
-import { migrateIncomingTab, tabKindOf, type Tab } from '@liveplanner/project';
-import { applyStyle } from './style';
+import { restoreHiddenPeople } from '@liveworkspace/api-kit/hidden-people';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
+import { changesetLog } from '@liveworkspace/api-kit/changeset-log';
+import {
+  createChangesetSubmit,
+  type SubmitArgs as SharedArgs,
+} from '@liveworkspace/api-core/changesets/submit';
+import type { EditRejection } from '@liveplanner/api-schema';
+import {
+  migrateIncomingTab,
+  tabKindOf,
+  type Element,
+  type Finish,
+  type Tab,
+} from '@liveplanner/project';
 import {
   applyEditOperations,
   applyReplace,
@@ -12,266 +22,112 @@ import {
   type ApplySuccess,
 } from '@liveplanner/edit-operations';
 import { rewriteCommentAuthors, withoutNewElementComments } from '../comments';
-import { lastChangesetRev } from '../db';
-import { capStoredName } from '@liveworkspace/api-kit/stored-name';
-import { personTagFor } from '@liveworkspace/api-kit/person-tag';
-import { readRoomSelections, type RoomSelection } from '../room-client';
-import type { ProjectDTO, PlanEnv } from '../types';
-import { makeTemplateSheets } from './template-sheets';
-import { unboundSheetFrameIssue } from './sheet-frames';
-import { afterChangeset } from './after';
-import { checkBase, type BaseOutcome } from './plans';
-import type { FrontDoor } from './front-door';
-import { heldTargets } from '@liveworkspace/api-kit/changeset-plans';
-import { changesetLog, engineLog } from '@liveworkspace/api-kit/changeset-log';
-import { engineRefusal, type ParsedChangeset } from './request';
-import { readStoredTab, withRev, type StoredTab } from './stored-tab';
+import { lastChangesetRev, type ChangesetRecord } from '../db';
 import { structureChange, structureRefusal } from '../tab-structure';
+import type { ProjectDTO, PlanEnv } from '../types';
+import { afterChangeset } from './after';
+import type { FrontDoor } from './front-door';
+import { checkBase } from './plans';
+import { engineRefusal, type ChangesetBody } from './request';
+import { readSelections } from './selections';
+import { unboundSheetFrameIssue } from './sheet-frames';
+import { readStoredTab, type StoredTab } from './stored-tab';
+import { applyStyle } from './style';
+import { makeTemplateSheets } from './template-sheets';
 import { writeChangeset, type Author } from './write';
 
-// The changeset pipeline (docs/specs/024-agents/agent-changesets.md "The write path"; blueprint "The
-// pipeline"): read, compile, check the base, check held, then write at the revision read. A lost
-// race repeats once from the read, so the second attempt compiles against the winner's tab.
+// The changeset pipeline (docs/specs/024-agents/agent-changesets.md "The write path"; blueprint "The pipeline").
 
-export const SUBMIT_ATTEMPTS = 2;
-// Longer than any id an editor or agent mints, short enough to keep keys sane (CS31).
-const TAB_ID_MAX = 128;
+export { SUBMIT_ATTEMPTS, type SubmitResult } from '@liveworkspace/api-core/changesets/submit';
 
-type SubmitArgs = {
-  env: PlanEnv;
-  project: ProjectDTO;
-  tabId: string;
-  request: ParsedChangeset;
-  dryRun: boolean;
-  author: Author;
-  tokenId: string | null;
-  // What an agent's new comments are stamped with (inbox-reading.md "AI comments"); null for a person.
-  agentComments?: AgentCommentStamp | null;
+type SubmitArgs = SharedArgs<PlanEnv, 'project', ProjectDTO, ChangesetBody, FrontDoor> & {
   // The one tab a tab-scoped grant reaches: its structure stays as stored (tab-structure.ts).
   scope?: string | null;
-  frontDoor: FrontDoor;
-  waitUntil?: (promise: Promise<unknown>) => void;
 };
 
-export type SubmitResult = { status: number; body: unknown };
-
-type Where = { projectId: string; tabId: string };
-
-export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
-  const { env, project, tabId, request } = args;
-  const where: Where = { projectId: project.id, tabId };
-  if (tabId.length > TAB_ID_MAX) {
-    return refusal(422, 'invalid_value', `a tab id holds at most ${TAB_ID_MAX} characters`);
-  }
-  for (let attempt = 1; attempt <= SUBMIT_ATTEMPTS; attempt += 1) {
-    const [stored, prevRev, selections] = await Promise.all([
-      readStoredTab(env, project.id, tabId),
-      lastChangesetRev(env, tabId),
-      args.tokenId ? readSelections(env, project.id, tabId, args.author.id) : null,
-    ]);
-    // Only a replace makes a missing tab, and never a tab-scoped grant's: its tab gone reads as missing, so a replace
-    // cannot bring it back under a name of the caller's choosing (docs/specs/013-workspace/tab-scoped-share-links.md).
-    if (!stored && (request.body.kind !== 'replace' || args.scope)) {
-      return { status: 404, body: { error: 'not_found' } };
-    }
+export const { submitChangeset, writtenFooter } = createChangesetSubmit<
+  PlanEnv,
+  'project',
+  ProjectDTO,
+  Element,
+  Tab,
+  ChangesetBody,
+  FrontDoor,
+  SubmitArgs,
+  ApplySuccess,
+  EditRejection,
+  Finish,
+  never,
+  never,
+  ChangesetRecord,
+  object
+>({
+  noun: 'project',
+  tabsOf: (project) => project.tabs,
+  readStoredTab,
+  lastChangesetRev,
+  readSelections,
+  checkBase,
+  engineRefusal,
+  formatResultLines,
+  footer: (parts) => formatResultFooter(parts),
+  writeChangeset,
+  after: afterChangeset,
+  prepare: null,
+  // Only a replace makes a missing tab, and never a tab-scoped grant's: its tab gone reads as missing, so a replace
+  // cannot bring it back under a name of the caller's choosing (docs/specs/013-workspace/tab-scoped-share-links.md).
+  mayNotCreateTab: (args) => Boolean(args.scope),
+  newTabRefusal: () => null,
+  storedTabRefusal: (stored, where) => {
     // A Session tab is run in the editor (docs/specs/026-plan/session-tabs.md "Agents and export"): its queue is the
     // plan's cards, changed through the card tools, and nothing an agent draws on it would show.
-    if (stored && tabKindOf(stored.tab) === 'session') {
-      changesetLog('info', '[changeset] session-tab', where);
-      return refusal(
-        422,
-        'invalid_value',
-        'A Session tab is run in the editor: change its cards with the card tools instead.',
-      );
-    }
-    const compiled = compile(args, stored, selections);
-    if ('errors' in compiled) return rejected(args, stored, compiled.errors, where);
+    if (tabKindOf(stored.tab) !== 'session') return null;
+    changesetLog('info', '[changeset] session-tab', where);
+    return invalid(
+      'A Session tab is run in the editor: change its cards with the card tools instead.',
+    );
+  },
+  applyReplace: (stored, body, options) =>
+    applyReplace(stored, body.replace, {
+      ...options,
+      ...(body.tabKind ? { kind: body.tabKind } : {}),
+    }),
+  applyEdit: (stored, body, options) =>
+    body.kind === 'style'
+      ? applyStyle(stored, body.style)
+      : applyEditOperations(stored, body.operations, options),
+  compiledRefusal: async (args, stored, compiled, where) => {
     // A Sheet always names a sheet the plan holds (sheet-store.md "A Sheet element always names its sheet").
     const unbound = await unboundSheetFrameIssue(
-      env,
-      project.id,
+      args.env,
+      args.project.id,
       compiled.tab.elements,
       stored?.tab.elements ?? [],
     );
     if (unbound) {
       changesetLog('info', '[changeset] unbound-sheet', where);
-      return refusal(422, 'invalid_value', unbound);
+      return invalid(unbound);
     }
-    if (args.scope) {
-      const why = structureChange(stored ? stored.tab : null, compiled.tab, args.scope);
-      if (why) return structureRefusal(why, where);
-    }
-    const base = checkBase(
-      request.base,
-      withRev(stored),
-      compiled.targets,
-      compiled.createdIds,
-      request.strict,
-    );
-    if (!base.ok) return baseRefusal(args, base, where);
-    if (args.tokenId) {
-      const held = heldTargets(compiled.targets, selections);
-      if (held.length > 0) {
-        changesetLog('info', '[changeset] held', { ...where, held: held.length });
-        args.waitUntil?.(afterChangeset.telemetry(env, 'Held', args.frontDoor));
-        return { status: 409, body: { error: 'elements_held', held } };
-      }
-    }
-    const warnings = [...base.warnings, ...compiled.warnings.map((w) => w.code)];
-    const lines = formatResultLines(compiled.results);
-    if (args.dryRun) {
-      changesetLog('info', '[changeset] dry-run', { ...where, targets: compiled.targets.length });
-      const footer = formatResultFooter({ dryRun: true, rev: stored?.rev ?? 0 });
-      return answer({
-        dryRun: true,
-        changeset: null,
-        results: compiled.results,
-        text: [...lines, footer].join('\n'),
-        warnings,
-      });
-    }
-    const ruled = withServerRules(compiled.tab, stored, args.author, args.agentComments);
+    if (!args.scope) return null;
+    const why = structureChange(stored ? stored.tab : null, compiled.tab, args.scope);
+    return why ? structureRefusal(why, where) : null;
+  },
+  withServerRules,
+  finishTab: async (args, ruled) =>
     // A template's Sheets a replace lands (sheet-store.md "Template starts"), made before the tab is written.
-    const next =
-      request.body.kind === 'replace'
-        ? await makeTemplateSheets(env, project.id, ruled, {
-            id: args.author.id ?? '',
-            name: args.author.name,
-            color: args.author.color,
-          })
-        : ruled;
-    const outcome = await writeChangeset(env, {
-      projectId: project.id,
-      tabId,
-      stored,
-      next,
-      // A new tab goes one past the highest place held, not at the count (docs/specs/006-project/per-tab-storage.md
-      // "New tabs and the tab order"): after a middle tab's delete the count is the last tab's own place.
-      orderIndex: stored?.orderIndex ?? nextOrderIndex(project.tabs),
-      author: args.author,
-      tokenId: args.tokenId,
-      summary: request.summary,
-      baseRev: request.base?.rev ?? null,
-      rebasedOver: base.rebasedOver,
-      prevRev,
-      results: compiled.results,
-      textFor: (written) => [...lines, writtenFooter(written, project.id)].join('\n'),
-      revertOf: null,
-    });
-    if (outcome.kind === 'stale') {
-      changesetLog('warn', '[changeset] lost-race', { ...where, attempt });
-      continue;
-    }
-    if (outcome.kind === 'too_large')
-      return refusal(413, 'too_large', 'the changeset or the tab it leaves is over the cap');
-    if (outcome.kind === 'unchanged') {
-      // Nothing to write, record or relay (CS11).
-      return answer({
-        dryRun: false,
-        changeset: null,
-        results: compiled.results,
-        text: [...lines, 'nothing changed'].join('\n'),
-        warnings,
-      });
-    }
-    changesetLog('info', '[changeset] applied', {
-      ...where,
-      changesetId: outcome.written.id,
-      rev: outcome.written.rev,
-      rebasedOver: outcome.written.rebasedOver,
-      ...outcome.record.counts,
-      agent: args.tokenId !== null,
-    });
-    args.waitUntil?.(
-      afterChangeset.run(env, {
-        project,
-        author: args.author,
-        next,
-        stored: stored?.tab ?? null,
-        agent: args.tokenId !== null,
-        frontDoor: args.frontDoor,
-        action: 'Applied',
-      }),
-    );
-    return answer({
-      dryRun: false,
-      changeset: outcome.written,
-      results: compiled.results,
-      text: outcome.text,
-      warnings,
-    });
-  }
-  return refusal(409, 'tab_busy', 'the tab kept changing; read it again and resubmit');
-}
-
-export function writtenFooter(written: ChangesetWritten, projectId: string): string {
-  return formatResultFooter({
-    dryRun: false,
-    previousRev: written.previousRev,
-    rev: written.rev,
-    rebasedOver: written.rebasedOver,
-    changesetId: written.id,
-    projectId,
-  });
-}
-
-// The selections on the tab, the agent owner's own marked by their person tag.
-async function readSelections(
-  env: PlanEnv,
-  projectId: string,
-  tabId: string,
-  ownerId: string,
-): Promise<RoomSelection[] | null> {
-  return readRoomSelections(env, projectId, tabId, await personTagFor(projectId, ownerId));
-}
-
-function compile(
-  args: SubmitArgs,
-  stored: StoredTab | null,
-  selections: readonly RoomSelection[] | null,
-): ApplySuccess | { errors: EditRejection[] } {
-  const options = {
-    // What the owner has selected: what `selected` reads; null when the room was not read.
-    selected: selections ? selections.filter((s) => s.mine).flatMap((s) => s.elementIds) : null,
-    log: engineLog({ projectId: args.project.id, tabId: args.tabId }),
-  };
-  const body = args.request.body;
-  if (body.kind === 'replace') {
-    return applyReplace(stored?.tab ?? null, body.replace, {
-      ...options,
-      tabId: args.tabId,
-      name: body.name ?? 'Tab',
-      ...(body.theme ? { themeId: body.theme } : {}),
-      ...(body.finish ? { finish: body.finish } : {}),
-      ...(body.tabKind ? { kind: body.tabKind } : {}),
-    });
-  }
-  if (!stored)
-    return { errors: [{ code: 'target_not_found', details: ['the tab does not exist'] }] };
-  if (body.kind === 'style') return applyStyle(stored.tab, body.style);
-  return applyEditOperations(stored.tab, body.operations, options);
-}
-
-// The engine refused. When the base is behind, a conflict over what the agent read wins: that is
-// what the agent must re-read for (CS13).
-function rejected(
-  args: SubmitArgs,
-  stored: StoredTab | null,
-  errors: EditRejection[],
-  where: Where,
-): SubmitResult {
-  const base = args.request.base;
-  if (base && stored && base.rev < stored.rev) {
-    const early = checkBase(base, withRev(stored), [], [], args.request.strict);
-    if (!early.ok) return baseRefusal(args, early, where);
-  }
-  changesetLog('info', '[changeset] rejected', {
-    ...where,
-    codes: errors.map((e) => e.code).join(','),
-  });
-  const r = engineRefusal(errors);
-  return { status: r.status, body: r.body };
-}
+    args.request.body.kind === 'replace'
+      ? makeTemplateSheets(args.env, args.project.id, ruled, {
+          id: args.author.id ?? '',
+          name: args.author.name,
+          color: args.author.color,
+        })
+      : ruled,
+  lint: () => ({}),
+  noLint: {},
+  answerFields: () => ({}),
+  writeFields: () => ({}),
+  fields: null,
+});
 
 // The rules every tab write meets (CS30): migrated elements, a created tab's name capped, new
 // comments credited to the author whatever the body claimed.
@@ -295,28 +151,6 @@ function withServerRules(
   return { ...migrated, name, elements };
 }
 
-function baseRefusal(
-  args: SubmitArgs,
-  outcome: Exclude<BaseOutcome, { ok: true }>,
-  where: Where,
-): SubmitResult {
-  if (outcome.status === 409 || outcome.status === 412) {
-    changesetLog('info', '[changeset] conflict', {
-      ...where,
-      conflicts: outcome.status === 409 ? outcome.conflicts.length : 0,
-      strict: args.request.strict,
-    });
-    if (args.tokenId)
-      args.waitUntil?.(afterChangeset.telemetry(args.env, 'Conflicted', args.frontDoor));
-  }
-  const { ok: _ok, status, ...body } = outcome;
-  return { status, body };
-}
-
-function refusal(status: number, error: string, message: string): SubmitResult {
-  return { status, body: { error, message } };
-}
-
-function answer(body: ChangesetResponse): SubmitResult {
-  return { status: 200, body };
+function invalid(message: string) {
+  return { status: 422, body: { error: 'invalid_value', message } };
 }
