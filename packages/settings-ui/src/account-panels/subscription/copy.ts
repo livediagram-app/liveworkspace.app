@@ -200,6 +200,29 @@ export function lapsedChanges(space: Pick<Space, 'summary' | 'members' | 'mine'>
           },
         ]
       : []),
+    // Reviews already started stay and can be finished; a scale of one's own stays in use (livepeople/docs/specs/).
+    ...(summary.limits.personReviews !== null
+      ? [
+          {
+            key: 'person-reviews',
+            name: 'Performance Reviews',
+            what: `Every review stays, and can be finished. Starting one past ${summary.limits.personReviews} for a person waits until ${back}.`,
+            state: 'Paused' as const,
+            waiting: false,
+          },
+        ]
+      : []),
+    ...(summary.limits.ownRatingScale === false
+      ? [
+          {
+            key: 'rating-scale',
+            name: 'Custom Rating Scales',
+            what: `Scales in use stay. Changing one to anything but 1 to 5 waits until ${back}.`,
+            state: 'Paused' as const,
+            waiting: false,
+          },
+        ]
+      : []),
     // Work Tracker 1973, 2069: a space keeps its Drive connection and folder; copying waits.
     ...(summary.limits.driveSync === false
       ? [

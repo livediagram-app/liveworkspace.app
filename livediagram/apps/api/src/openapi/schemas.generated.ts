@@ -2438,7 +2438,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "livedesign.app",
       "livehuddle.app",
       "liveknowledge.app",
-      "livesites.app"
+      "livesites.app",
+      "livepeople.app"
     ],
     "type": "string"
   },
@@ -9077,7 +9078,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "livedesign",
       "livehuddle",
       "liveknowledge",
-      "livesites"
+      "livesites",
+      "livepeople"
     ],
     "type": "string"
   },

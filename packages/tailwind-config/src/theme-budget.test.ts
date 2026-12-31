@@ -111,6 +111,7 @@ it('finds the products’ palettes', () => {
     'livedocuments',
     'livehuddle',
     'liveknowledge',
+    'livepeople',
     'liveplanner',
     'livesites',
   ]);

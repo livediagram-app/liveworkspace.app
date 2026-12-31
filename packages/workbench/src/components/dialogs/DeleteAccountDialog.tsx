@@ -250,9 +250,9 @@ export function DeleteAccountDialog({
               </p>
               <ul className="list-disc space-y-1 pl-5">
                 <li>
-                  every canvas, plan, document, design, space, knowledgebase and site in
-                  livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and
-                  livesites, including the Trash
+                  every canvas, plan, document, design, space, knowledgebase, site and person in
+                  livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge,
+                  livesites and livepeople, including the Trash
                 </li>
                 <li>your folders, settings and API tokens</li>
                 <li>any team you run on your own</li>
