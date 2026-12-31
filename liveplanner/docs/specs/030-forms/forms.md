@@ -1404,8 +1404,9 @@ be told later.
 ### The Summary in rounds
 
 - **The head** holds the **Round** picker: every round, newest first, each with its dates and "Current" on the last, then
-  **All Rounds**. It opens on the current round. Under it, the round's dates and how many responses it has, and what it
-  is compared with ("Compared with February"). **Rename Round** and **Start New Round** are an Editor's.
+  **All Rounds**. The picked one reads shorter, so dates and counts never cut it off: its name alone (and "Current"), or
+  "All Rounds". It opens on the current round. Under it, the round's dates and how many responses it has, and what it is
+  compared with ("Compared with February"). **Rename Round** and **Start New Round** are an Editor's.
 - **Each question's change since the round before**, on a line under its figures: an arrow and the change in words, then
   how many answered in each round, always, so a small round never passes for a big one:
   - **NPS**: "Up 15, from 20 to 35". **Rating** and **Number**: the average's ("Down 0.4, from 4.2 to 3.8").

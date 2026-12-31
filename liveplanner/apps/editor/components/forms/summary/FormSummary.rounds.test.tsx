@@ -208,15 +208,18 @@ describe('a form in rounds', () => {
     respond(7, 5);
     show(two());
     expect(screen.getByText(/1 response names no round, so it is only in All Rounds/)).toBeTruthy();
-    expect(
+    const options = () =>
       within(picker())
         .getAllByRole('option')
-        .map((o) => o.textContent),
-    ).toEqual([
-      `February · Current · Since ${DAY_MONTH_YEAR.format(JAN)} · 1 response`,
-      `January · ${DAY_MONTH_YEAR.format(DEC)} to ${DAY_MONTH_YEAR.format(JAN)} · 1 response`,
-      'All Rounds · 3 responses',
-    ]);
+        .map((o) => o.textContent);
+    const current = `February · Current · Since ${DAY_MONTH_YEAR.format(JAN)} · 1 response`;
+    const january = `January · ${DAY_MONTH_YEAR.format(DEC)} to ${DAY_MONTH_YEAR.format(JAN)} · 1 response`;
+    // The picked one says no more than its name: its dates and count are below the picker.
+    expect(options()).toEqual(['February · Current', january, 'All Rounds · 3 responses']);
+    fireEvent.change(picker(), { target: { value: '1' } });
+    expect(options()).toEqual([current, 'January', 'All Rounds · 3 responses']);
+    fireEvent.change(picker(), { target: { value: 'all' } });
+    expect(options()).toEqual([current, january, 'All Rounds']);
     fireEvent.change(picker(), { target: { value: '1' } });
     expect(card('How likely?').getByText('100')).toBeTruthy();
     // The first round has nothing before it.

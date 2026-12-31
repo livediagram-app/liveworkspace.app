@@ -2,7 +2,7 @@
 
 // The Summary's round picker (docs/specs/030-forms/forms.md "The Summary in rounds"): every round newest first with its
 // dates and count, then All Rounds, in the shared select, so a phone's own picker, the keyboard and a long name all
-// just work. Renaming the picked round is an Editor's, beside it.
+// just work. The picked one reads shorter, its dates and count being right below. Renaming it is an Editor's, beside it.
 import { useId, useState } from 'react';
 import type { FormDefinition, FormRound, RoundPick } from '@liveplanner/forms';
 import { Select, Tooltip, lucideGlyph } from '@liveplanner/ui';
@@ -13,12 +13,12 @@ import { responsesText, roundDates } from './round-words';
 
 const PencilIcon = lucideGlyph(lucidePencil, 15);
 
-const optionText = (rounds: readonly FormRound[], number: number, count: number) =>
+// The picked round says its name alone (and that it is current): a closed picker has no room for more.
+const optionText = (rounds: readonly FormRound[], number: number, count: number, picked: boolean) =>
   [
     rounds[number - 1]!.name,
     number === rounds.length ? 'Current' : '',
-    roundDates(rounds, number),
-    responsesText(count),
+    ...(picked ? [] : [roundDates(rounds, number), responsesText(count)]),
   ]
     .filter(Boolean)
     .join(' · ');
@@ -62,11 +62,13 @@ export function RoundPicker({
         {rounds
           .map((_, i) => (
             <option key={i} value={i + 1}>
-              {optionText(rounds, i + 1, counts[i]!)}
+              {optionText(rounds, i + 1, counts[i]!, pick === i + 1)}
             </option>
           ))
           .reverse()}
-        <option value="all">All Rounds · {responsesText(total)}</option>
+        <option value="all">
+          {pick === 'all' ? 'All Rounds' : `All Rounds · ${responsesText(total)}`}
+        </option>
       </Select>
       {actions && pick !== 'all' ? (
         <Tooltip label="Rename Round">
