@@ -89,6 +89,7 @@ describeWorkspaceSession({
     ['GET', 'drive'],
     ['GET', 'community'],
     ['POST', 'documents/any-doc/community'],
+    ['GET', 'forms/abc'],
   ],
 });
 
@@ -98,6 +99,14 @@ describe('a workspace session at the front door', () => {
     resolveWorkbenchSessionMock.mockReset();
     resolveWorkbenchSessionMock.mockResolvedValue({ ok: true, workbench: SESSION });
     vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  it('refuses the guest header but lets a share link reach the route', async () => {
+    const guest = await call('GET', 'documents/any-doc', { 'X-Owner-Id': 'guest-1' });
+    const link = await call('GET', 'documents/any-doc', { 'X-Share-Code': 'CODE2345' });
+
+    expect(guest.status).toBe(403);
+    expect(link.status).toBe(204);
   });
 
   it('keeps a view session to browsing and reading', async () => {

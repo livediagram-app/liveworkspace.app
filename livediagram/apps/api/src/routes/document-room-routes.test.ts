@@ -114,7 +114,7 @@ describeRoomRoutes({
   noteTokenRoom,
   SPOOFED,
   room: 'DOCUMENT_ROOM',
-  workbench: false,
+  workbench: true,
   tokenTickets: false,
   communityPosts: true,
   app: 'livediagram',

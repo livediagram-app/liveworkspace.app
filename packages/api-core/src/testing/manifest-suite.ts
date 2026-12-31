@@ -299,7 +299,7 @@ export function describeManifest(
   });
 
   describe('generated component schemas are up to date', () => {
-    it('match a fresh generation from @livedesign/api-schema', async () => {
+    it(`match a fresh generation from @${app}/api-schema`, async () => {
       // Computed URL so tsc doesn't try to resolve the JS build script (it has no
       // types); the script imports the heavy generator, kept out of the worker
       // bundle. Regenerate with `pnpm --filter @livedesign/api gen:openapi`.
