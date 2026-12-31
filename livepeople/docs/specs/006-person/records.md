@@ -12,7 +12,7 @@ A person's file holds records on one timeline, newest first by date, then by whe
 - **Sentiment** is Rough, Tough, Okay, Good or Great, or not set.
 - **A catchup can be a draft.** Save Draft keeps it, Finish Catchup finishes it. A draft counts towards nothing: not the
   rhythm, the mood line, a review or an automation, so its email can't be sent half written.
-- **A performance entry can be saved from a catchup.** It is its own record, dated that day, and the catchup names it.
+- **A performance entry can be saved from a catchup.** It is its own record, dated that day, and names the catchup it came from.
 - Every record keeps who added it and, through MCP or the CLI, which assistant did, and shows both.
 - **Private by default.** A catchup's notes are in sections. Each can be marked to share, and only a marked one can ever be
   in the [summary email](../013-workspace/automations.md).

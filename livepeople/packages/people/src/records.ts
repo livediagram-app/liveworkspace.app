@@ -2,6 +2,19 @@
 // through: the editor's saves, MCP, the CLI and an import. It builds each record from the fields it knows, so nothing
 // else is ever stored.
 import { isDay } from './dates';
+import {
+  attempt,
+  check,
+  isBoolean,
+  isFields,
+  isId,
+  orNull,
+  rows,
+  upTo,
+  written,
+  Wrong,
+} from './read';
+import type { Fields } from './read';
 
 export const RECORD_KINDS = ['catchup', 'performance', 'meeting', 'comment'] as const;
 export type RecordKind = (typeof RECORD_KINDS)[number];
@@ -30,7 +43,8 @@ export type Action = {
   id: string;
   text: string;
   due: string | null;
-  done: boolean;
+  /** The day it was finished, or null while it is open. */
+  doneOn: string | null;
   assignee: string | null;
 };
 
@@ -53,6 +67,8 @@ export type Performance = {
   good: boolean;
   text: string;
   themes: string[];
+  /** The catchup it was saved from, or null. */
+  catchup: string | null;
 };
 export type Meeting = { kind: 'meeting'; date: string; title: string; text: string };
 export type Comment = { kind: 'comment'; date: string; text: string };
@@ -60,51 +76,12 @@ export type PersonRecord = Catchup | Performance | Meeting | Comment;
 
 export type RecordRead = { ok: true; record: PersonRecord } | { ok: false; why: string };
 
-/** The only thing the readers throw: the field that is wrong. */
-class Wrong extends Error {}
-
-type Fields = Record<string, unknown>;
-const isFields = (value: unknown): value is Fields =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
-function check<T>(field: string, value: unknown, is: (value: unknown) => value is T): T {
-  if (!is(value)) throw new Wrong(field);
-  return value;
-}
-const orNull =
-  <T>(is: (value: unknown) => value is T) =>
-  (value: unknown): value is T | null =>
-    value === null || is(value);
-
-const upTo =
-  (max: number) =>
-  (value: unknown): value is string =>
-    typeof value === 'string' && value.length <= max;
-const written =
-  (max: number) =>
-  (value: unknown): value is string =>
-    upTo(max)(value) && value.trim() !== '';
-const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean';
-const isId = written(64);
-const isTime = (value: unknown): value is string =>
+export const isTime = (value: unknown): value is string =>
   typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
-const isMinutes = (value: unknown): value is number =>
+export const isMinutes = (value: unknown): value is number =>
   Number.isInteger(value) && (value as number) >= 1 && (value as number) <= RECORD_LIMITS.minutes;
 const isSentiment = (value: unknown): value is Sentiment =>
   (SENTIMENTS as readonly unknown[]).includes(value);
-
-/** A list of rows with an id each, no id twice. */
-function rows<T extends { id: string }>(
-  field: string,
-  value: unknown,
-  max: number,
-  read: (row: Fields) => T,
-): T[] {
-  if (!Array.isArray(value) || value.length > max) throw new Wrong(field);
-  const list = value.map((row) => read(check(field, row, isFields)));
-  if (new Set(list.map(({ id }) => id)).size !== list.length) throw new Wrong(field);
-  return list;
-}
 
 function readThemes(value: unknown): string[] {
   if (!Array.isArray(value) || value.length > RECORD_LIMITS.themes) throw new Wrong('themes');
@@ -115,7 +92,7 @@ const readAction = (row: Fields): Action => ({
   id: check('actions', row.id, isId),
   text: check('actions', row.text, written(RECORD_LIMITS.actionText)),
   due: check('actions', row.due ?? null, orNull(isDay)),
-  done: check('actions', row.done ?? false, isBoolean),
+  doneOn: check('actions', row.doneOn ?? null, orNull(isDay)),
   assignee: check('actions', row.assignee ?? null, orNull(isId)),
 });
 
@@ -153,6 +130,7 @@ const READERS: Readonly<Record<RecordKind, (fields: Fields, date: string) => Per
     good: check('good', f.good, isBoolean),
     text: check('text', f.text ?? '', upTo(RECORD_LIMITS.text)),
     themes: readThemes(f.themes ?? []),
+    catchup: check('catchup', f.catchup ?? null, orNull(isId)),
   }),
   meeting: (f, date) => ({
     kind: 'meeting',
@@ -172,11 +150,9 @@ const isKind = (value: unknown): value is RecordKind =>
 
 export function readRecord(value: unknown): RecordRead {
   if (!isFields(value) || !isKind(value.kind)) return { ok: false, why: 'kind' };
-  try {
-    return { ok: true, record: READERS[value.kind](value, check('date', value.date, isDay)) };
-  } catch (error) {
-    return { ok: false, why: (error as Wrong).message };
-  }
+  const { kind } = value;
+  const read = attempt(() => READERS[kind](value, check('date', value.date, isDay)));
+  return read.ok ? { ok: true, record: read.value } : read;
 }
 
 /** Newest first by date, then by when it was added. */

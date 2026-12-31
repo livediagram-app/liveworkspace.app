@@ -11,7 +11,7 @@ const catchup = {
   headline: 'Settled in',
   themes: ['Staff Path'],
   parts: [{ id: 'p1', heading: 'Plan', text: 'Dates', shared: true }],
-  actions: [{ id: 'a1', text: 'Agree dates', due: '2027-01-12', done: false, assignee: null }],
+  actions: [{ id: 'a1', text: 'Agree dates', due: '2027-01-12', doneOn: null, assignee: null }],
 };
 const ok = (value: unknown) => {
   const read = readRecord(value);
@@ -34,6 +34,7 @@ describe('reading a record', () => {
         good: true,
         text: 'No incidents',
         themes: [],
+        catchup: 'c1',
       },
       { kind: 'meeting', date: '2026-12-08', title: 'Go or no-go', text: '' },
       { kind: 'comment', date: '2026-11-24', text: 'Kind to Ella' },
@@ -55,7 +56,7 @@ describe('reading a record', () => {
       headline: '',
       themes: [],
       parts: [{ id: 'p', heading: '', text: 'x', shared: false }],
-      actions: [{ id: 'a', text: 'y', due: null, done: false, assignee: null }],
+      actions: [{ id: 'a', text: 'y', due: null, doneOn: null, assignee: null }],
     });
   });
   it('fills in what the other kinds leave out', () => {
@@ -68,6 +69,7 @@ describe('reading a record', () => {
       good: false,
       text: '',
       themes: [],
+      catchup: null,
     });
     expect(ok({ kind: 'meeting', date, title: 'x' })).toMatchObject({ text: '' });
   });
@@ -95,7 +97,7 @@ describe('reading a record', () => {
       [{ ...action, id: '' }],
       [{ ...action, text: ' ' }],
       [{ ...action, due: 'soon' }],
-      [{ ...action, done: 1 }],
+      [{ ...action, doneOn: 1 }],
       [{ ...action, assignee: 4 }],
       [action, action],
       Array(51).fill(action),
