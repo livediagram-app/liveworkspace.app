@@ -422,13 +422,20 @@ caretOf(state))` (editable only), and `setActiveArticle({ handle, pageId, select
      `zonePlanFor(els, all, textWidth, textHeight)` (one non-drawing box: an object zone of its size, scaled to
      the text area, `zoneHeightMax` tall at most, and `align: 'left'` (every new object); else a drawing zone the text width, `max(ARTICLE_DRAWING_MIN_HEIGHT, h + 2 *
 ARTICLE_DRAWING_PAD)` tall), `handle.insertZone(spec, centre)` (the spec carries the plan's `align`), `withZoneLanded`,
-     `withElementsIntoZone` (centred, scaled about the box corner). `ArticleDrawing` /
+     `withElementsIntoZone` (centred, scaled about the box corner). A drawing's box is all of it as drawn
+     (`drawnExtent`, `@liveworkspace/element-model`: turned corners, arrows' lines), and its scale the least of 1, the text
+     width and the zone's most height over it (both less the room to spare). `ArticleDrawing` /
      `ArticleObject`.
   5. `withZonesFitted` per article that holds a zone block (one without is skipped before its text box is
      measured, and the function itself answers the same tab for one): an object zone takes its object's size
      (capped to the text area) and pins it to its corner; an object zone with no object leaves the writing; a
      drawing zone grows right and down to keep members `ARTICLE_DRAWING_PAD` inside, never past
-     `zoneHeightMax(textHeight)` (one page's text area, at most `ARTICLE_ZONE_MAX`), never shrinks. The intake
+     `zoneHeightMax(textHeight)` (one page's text area, at most `ARTICLE_ZONE_MAX`), never shrinks. Only the drawings in `drawingsToGrow(was, now)`
+     (`lib/article/article-zone-model.ts` over `@liveworkspace/document-editor`'s `zone-room.ts`) may grow: ones new to the writing, and ones
+     whose elements reach further right or down in them than before this edit, both read off the stored page
+     (`storedPageTab`). In the narrow view the room to spare is `ARTICLE_DRAWING_PAD` at the zone's drawn scale (`zoneDrawnAt`):
+     24 px unscaled there stored as about 53 px, which is how a drawing nobody touched grew on a phone. With the
+     elements unchanged (typing) nothing is measured. The intake
      lays the pages out once per settle and hands them in (`laid`), so fitting N articles is O(N) page work,
      not N layouts of every page.
   6. **Nothing to settle, no tick**: when no object was dragged out, no zone left the writing, nothing was
@@ -504,7 +511,7 @@ where the zone stands (`at`), and leave with the block (`withZoneContentsRemoved
     (`readZoneCopy`), keeps it by a stand-in block id (`pasted-<uuid>`) and makes the zone. `transformPasted` takes out
     each zone that can't go in and says the first reason (`zoneRefusalText`, through `sayInArticle`); a paste with
     nothing left does nothing, so what was picked stays. `handlePaste` writes what was typed first (`flush`), and puts a
-    zone pasted on a picked zone after it.
+    zone pasted on a picked zone after it (`placeZones`).
   - `take`, asked after every change of the writing (nothing to do unless a paste was just read), gives each new zone its
     own id and a size that fits the text (two thirds of its width when beside it), and puts the caret in the text block
     after it, made when there is none.
@@ -517,6 +524,13 @@ where the zone stands (`at`), and leave with the block (`withZoneContentsRemoved
     of zones the paste replaced removed (each `markZoneReleased`, so the intake leaves them), pages grown, the writing
     written, `withZonesSettled`, then the copies (`duplicateElements`, made once outside the updater, against no
     outside ids) through `withElementsIntoZone`, off shut layers.
+- **Elements copied from a canvas** are `useClipboard`'s to read (their payload, or this window's own copy too big for the
+  clipboard): with the paste in an article's writing it hands them to `handle.pasteCanvas(elements)`, false for writing
+  only read. `useZonePaste`'s `fromCanvas` (`canvasContents`) makes them a `ZoneCopy` over `zonePlanFor`: an object's box is its own, a
+  drawing's the planned zone over its scale, centred on them. `zoneClipboard`'s `put` then admits it as any pasted zone
+  (the same refusals and words) and `placeZones` stands it: after a picked zone, under a title, a heading or code, in an
+  empty paragraph's place, else at the caret, splitting its block. A paste of zones alone from the writing is placed by it too. `take` and `land` do the rest, so it is one step to undo. An arrow's
+  end on something left behind comes free where that stands on this tab; one ending nowhere is left out.
 - A cut that took a zone is written at once (`tookZone`), so its elements have gone, as a step of their own, before a
   paste can stand a zone in the same place.
 - **The narrow view**: the copy and the text area are the stored page's (`storedPageTab`), and a pasted zone stands clear of every zone's box, stored and drawn, since an element is its zone's by place in both.
@@ -943,6 +957,8 @@ ended`, `articles turned into pages`. Page-level edits log `[page] …` (Pages
 | Zones on the clipboard: carried, read, refused with a reason, fitted, kept in the window past the caps; hostile text within its budget                                                                             | `../packages/article/src/article-zone-clipboard.test.ts`                                                                      |
 | What a copy takes off the tab and where a paste puts it: new ids, replaced zones, layers, a narrow window                                                                                                          | `../packages/document-editor/src/hooks/article/useZonePaste.test.tsx`                                                         |
 | A drawing cut, copied and pasted through the mounted editor, undone and redone; another page; words round it; each refusal                                                                                         | `apps/editor/components/canvas/article/article-zone-paste.test.tsx`, `apps/editor/e2e/article-paste.spec.ts`                  |
+| Shapes copied from a canvas: each caret place, far apart, refusals, roles, one undo                                                                                                                                | `article-canvas-paste.test.tsx`, `article-zone-plan.test.ts`                                                                  |
+| A drawing grows only for what an edit did to it, at any width                                                                                                                                                      | `useArticleIntake.zones.test.ts`, `useArticleIntake.narrow.test.ts`, `zone-room.test.ts`                                      |
 | Writing synced as block ops, frames, never in tab-meta, merge keeps ours                                                                                                                                           | `apps/editor/app/document/[id]/tab-broadcast-ops.test.ts` "articles"                                                          |
 | A peer's block ops applied, malformed frames ignored, late writing for a removed article dropped, removal                                                                                                          | `apps/editor/app/document/[id]/room-op-apply.test.ts` "documents"                                                             |
 | Caret by block and offset                                                                                                                                                                                          | `apps/editor/lib/article/article-caret.test.ts`                                                                               |

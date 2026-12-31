@@ -211,7 +211,8 @@ or Code into text, keeps its line breaks.
   Word or Google Docs, or a Markdown pipe table) becomes a table block (see "Tables"). Pasted images go into object zones;
   a picture the clipboard carries beside writing (Excel and Word add one of what was copied) is left, and the writing is
   pasted. A paste of
-  canvas elements (copied from a canvas) lands as a drawing zone holding them. A drawing or object zone copied with the
+  canvas elements (copied from a canvas) lands as a drawing zone holding them, where the caret is ("Drawings on the
+  clipboard"). A drawing or object zone copied with the
   writing brings what is in it ("Drawings on the clipboard"). A whole Word
   document (from Word or Google Docs) comes in through the tab's Import as an article of its own
   ([Word import](../020-import-export/office-import.md)).
@@ -365,8 +366,10 @@ laid out with it, holding ordinary canvas elements that move with it.
   and the arrows between them, worked on with the canvas's own tools. It is a size of its own (by
   default the text width x 240 px) with grips on its bottom edge (taller or shorter), its right
   edge (wider or narrower, up to the text width, a wrapped zone two thirds of it) and its
-  bottom-right corner (both); it grows to keep its elements inside it with 24 px to spare, and never
-  shrinks past them. It is never taller than a page's text area, by its grips or by growing. On a touch screen each grip takes a finger within 44 px, as the bar's controls do. Each grip is a focus stop: the arrow keys grow or shrink the zone a step
+  bottom-right corner (both); it grows to keep its elements inside it with 24 px to spare when
+  something done to it needs the room (a shape added, moved or made bigger), and never
+  shrinks past them. Typing or pasting words beside it, or opening the page in a narrow window, never changes its
+  size: only the person who changes a drawing makes it bigger, and only for that change. It is never taller than a page's text area, by its grips or by growing. On a touch screen each grip takes a finger within 44 px, as the bar's controls do. Each grip is a focus stop: the arrow keys grow or shrink the zone a step
   (Shift: ten steps), one edit each; Escape during a grip drag puts the zone back as it was.
 - **An object in the writing connects to nothing**: no quick-connect pluses show on an element of
   an article page that is not a drawing element.
@@ -431,6 +434,11 @@ it, on its own or among the words around it.
   and place across the text. **Copy and paste** makes a second one: every paste makes new elements, and arrows, links
   and attached badges inside it join the copies, so changing one never changes another. It can be pasted as many
   times as wanted.
+- **Shapes copied from a canvas** paste the same way, as a drawing of their own (one picture, chart or sticky note as an
+  object). In a paragraph, a quote or a list the drawing goes where the caret is, the words after it carrying on below;
+  at either end it goes before or after, and an empty paragraph gives it its place. In a title, a heading or code it goes
+  just under, never through it. Shapes that stood too far apart for the page are scaled down together until all of them
+  fit, arrows and all, so none is cut off. What is already on the page stays where it is in the writing, with what is in it.
 - What the canvas's own copy leaves behind is left behind here too: comments and assigned actions stay with the
   original. An arrow that ran from the drawing to something outside it keeps its place, its outer end free.
 - Pasted into another page or document of liveknowledge it works the same. The clipboard carries the drawing itself, never a
