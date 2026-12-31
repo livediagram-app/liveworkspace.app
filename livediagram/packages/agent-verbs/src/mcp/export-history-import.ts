@@ -193,7 +193,7 @@ export const importDocumentOutput = {
   folder: z
     .string()
     .describe(
-      'The Explorer folder it appears in: "My Work" (the top of the user’s own space), or the user’s default folder.',
+      'The Explorer folder it appears in: the name of the user’s own space (its top), or the user’s default folder.',
     ),
   url,
   notes,

@@ -8,7 +8,7 @@
 // by it; each product binds them to its summary and folder types (its find-<collection>.ts).
 import { ApiError, type ApiClient } from '@liveworkspace/api-client';
 import type { AgentProduct } from './product';
-import { spaceNamed } from './spaces';
+import { isPersonal, PERSONAL, readSpaces, spaceNamed, type NamedSpace } from './spaces';
 
 // A file as the api lists it: the fields the sweep reads. Each product's summary type is this, and more.
 export type FileSummary = { id: string; name: string; savedAt: number; teamId?: string | null };
@@ -39,8 +39,6 @@ export type FoundFile = {
 // `archivedIn`, in one space alone (a team's id or name, or `personal`).
 export type SearchOptions = { archived?: boolean; archivedIn?: string };
 
-type TeamsAnswer = { teams: { id: string; name: string }[] };
-
 export function createFind<S extends FileSummary, F, C extends string>(
   product: Pick<AgentProduct<string, C>, 'collection'>,
 ) {
@@ -55,9 +53,9 @@ export function createFind<S extends FileSummary, F, C extends string>(
   // back when the teams surface is unavailable (an older api, a race with a membership removal), so failures
   // collapse to "no team files", never an error.
   async function readTeams(api: ApiClient): Promise<Team[]> {
-    let teams: TeamsAnswer['teams'];
+    let teams: NamedSpace[];
     try {
-      ({ teams } = await api.json<TeamsAnswer>('/teams'));
+      ({ joined: teams } = await readSpaces(api));
     } catch {
       return [];
     }
@@ -119,8 +117,8 @@ export function createFind<S extends FileSummary, F, C extends string>(
   // file names its team by id.
   async function teamNames(api: ApiClient): Promise<Map<string, string>> {
     try {
-      const { teams } = await api.json<TeamsAnswer>('/teams');
-      return new Map(teams.map((t) => [t.id, t.name]));
+      const { joined } = await readSpaces(api);
+      return new Map(joined.map((t) => [t.id, t.name]));
     } catch {
       return new Map();
     }
@@ -143,7 +141,9 @@ export function createFind<S extends FileSummary, F, C extends string>(
     const space =
       options.archivedIn === undefined
         ? 'all'
-        : (await spaceNamed(api, options.archivedIn, `find_${collection}`)).id;
+        : isPersonal(options.archivedIn)
+          ? PERSONAL
+          : (await spaceNamed(api, options.archivedIn, `find_${collection}`)).id;
     const sweep = async () => {
       const [personal, teams] = await Promise.all([readPersonal(api), fetchTeamLibraries(api)]);
       return matchFiles(listOf(personal), teams, query, limit);

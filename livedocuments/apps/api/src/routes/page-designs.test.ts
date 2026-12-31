@@ -5,6 +5,7 @@ import {
   SAVED_DESIGN_HEIGHT,
   SAVED_DESIGN_WIDTH,
 } from '@livedocuments/document';
+import type { RouteContext } from './context';
 import { makeTestRouteContext } from './test-route-context';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import { mediaServiceFor } from '../test-media-service';
@@ -30,7 +31,8 @@ afterEach(() => {
 });
 
 const TEAM = { id: 'team_1', name: 'Brand', role: 'member' as const };
-type Who = { owner?: string; teams?: (typeof TEAM)[]; token?: { id: string } };
+type TeamClaim = NonNullable<RouteContext['teams']>[number];
+type Who = { owner?: string; teams?: TeamClaim[]; token?: { id: string } };
 const ctxOf = (method: string, path: string, who: Who, body?: unknown) => {
   const ctx = makeTestRouteContext(method, path, {
     owner: who.owner ?? 'user_ada',
@@ -87,6 +89,14 @@ describe('/api/page-designs', () => {
     expect(await designs({ token: { id: 'tok_1' } })).toHaveLength(1);
     // Someone else sees none of Ada's.
     expect(await designs({ owner: 'user_other' })).toEqual([]);
+  });
+
+  it('names the own space a design is saved to, once it has a name', async () => {
+    await saveDesign({}, {});
+    const own: TeamClaim = { id: 'my_user_ada', name: 'Ada’s Space', role: 'admin', own: true };
+    expect((await designs({ teams: [own] })).map((d) => [d.scope, d.team])).toEqual([
+      ['personal', 'Ada’s Space'],
+    ]);
   });
 
   it('keeps a saved design out of the Library’s element list, and refuses one mixed with elements', async () => {

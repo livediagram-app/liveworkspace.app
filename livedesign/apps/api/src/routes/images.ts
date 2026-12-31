@@ -2,7 +2,7 @@
 // images live in liveworkspace's media service (liveworkspace/docs/specs/006-media/media.md, src/media.ts): this route keeps
 // who may do what, and the service keeps the bytes, the dedupe and the caps.
 
-import { ownSpaceIdOf } from '@liveworkspace/api-schema/own-space';
+import { ownSpaceIdOf, ownSpaceOf } from '@liveworkspace/api-schema/own-space';
 import {
   ACCEPTED_IMAGE_TYPES,
   IMAGE_SOURCE_HEADER,
@@ -167,10 +167,10 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
     return json({
       image: imageSummary(image),
       deduped,
-      // Their own space's gallery is the one that names no team, as it always was.
+      // Their own space's gallery is the one that names no team, as it always was: `own` says its name.
       ...(gallery.team && gallery.team.id !== ownSpaceIdOf(owner, ctx.teams)
         ? { team: { id: gallery.team.id, name: gallery.team.name } }
-        : {}),
+        : { own: ownSpaceOf(ctx.teams) ?? undefined }),
       // In the owner's gallery of the My Work the item is in, which its uploader never opens.
       ...(gallery.shared ? { shared: true } : {}),
     });
@@ -350,6 +350,7 @@ async function galleryCallerOf(ctx: RouteContext): Promise<GalleryCaller | Respo
     person: owner,
     own: await mediaOwner(owner),
     team: teamParam(ctx),
+    space: ownSpaceOf(ctx.teams),
     teams: teamsOf(ctx, owner),
   };
 }

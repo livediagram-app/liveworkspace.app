@@ -68,7 +68,8 @@ const upload = (path: string, owner: string, teams: TeamClaim[]) =>
     body: PNG,
   });
 
-type Uploaded = { image: { id: string }; team?: { id: string; name: string } };
+type Space = { id: string; name: string };
+type Uploaded = { image: { id: string }; team?: Space; own?: Space };
 
 describe("a team's gallery, by role", () => {
   it('a member uploads to it, and every member lists and reads it; an outsider gets 404', async () => {
@@ -127,10 +128,15 @@ describe("a team's gallery, by role", () => {
     const again = await (await upload('/api/images?d=d1', 'user_ada', [own])).json<Uploaded>();
     expect(again.image.id).toBe(before);
     expect(again.team).toBeUndefined();
+    // Named as theirs, for what an assistant or a CLI is told of where it went.
+    expect(again.own).toEqual({ id: 'my_user_ada', name: 'Ada’s Space' });
+    const mine = await (await call('GET', '/api/images', 'user_ada', [own])).json<Uploaded>();
+    expect(mine.own).toEqual({ id: 'my_user_ada', name: 'Ada’s Space' });
     // Somebody else in it is told the space their upload went to.
     const { own: _own, ...theirs } = own;
     const bob = await (await upload('/api/images?d=d1', 'user_bob', [theirs])).json<Uploaded>();
     expect(bob.team?.id).toBe('my_user_ada');
+    expect(bob.own).toBeUndefined();
   });
 
   it("an upload for a team's document goes to the team; a Viewer's or a personal one stays the uploader's", async () => {

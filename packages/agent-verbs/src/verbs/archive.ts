@@ -13,7 +13,7 @@ import type { FoundFile, SearchOptions } from '../find';
 import { createFolderRefs, folderChoices, type FolderLibraries } from '../folders';
 import { resourceOf, wordOf, wordsOf, type AgentProduct } from '../product';
 import { REF_MIN_PREFIX, shortestUniquePrefixes } from '../refs';
-import { isPersonal, PERSONAL, spaceNamed } from '../spaces';
+import { isOwn, ownSpace, ownSpaceName, PERSONAL, spaceNamed } from '../spaces';
 
 // The most the Archived list is read for a name: one page at the index (LIST_LIMIT_MAX).
 export const ARCHIVED_READ_MAX = 200;
@@ -98,12 +98,13 @@ export function createArchiveVerbs({
       return {
         folderId: null,
         teamId: null,
-        where: file.library === PERSONAL ? 'My Work' : file.library,
+        where: file.library === PERSONAL ? await ownSpaceName(api) : file.library,
       };
     if (input.folder !== undefined) {
       const libraries = await readLibraries(api);
       const folder = resolveFolderRef(folderChoices(libraries), input.folder, '--folder');
-      if (input.team !== undefined && !isPersonal(input.team) && folder.teamId === null)
+      const elsewhere = async (team: string) => !isOwn(team, await ownSpace(api));
+      if (folder.teamId === null && input.team !== undefined && (await elsewhere(input.team)))
         throw new VerbRefusal({
           status: 400,
           code: 'usage',

@@ -217,7 +217,7 @@ file or the space. "The file" is each app's own item (`documentId`, `designId`, 
 
 - **`upload_image`** takes the file the picture is for and files it in that file's space, under the space's Image
   Storage. A file in a space made for somebody else files it there. With no file, or one the person can't add to, it goes to
-  their own space, which the answer calls "My Work". The answer says where it went: `gallery`, a space's name or "My Work", with `teamId` for a space. Images
+  their own space. The answer says where it went: `gallery`, the space's name ([their own by its name](#a-persons-own-space-by-its-name) too), with `teamId` for any space but their own. Images
   a page's Markdown names by URL are filed for that page's file the same way.
 - **`list_images`** takes the file, and lists its space's pictures with the person's own, or `teamId` for one space's
   alone. Each picture says its `gallery`.
@@ -232,6 +232,21 @@ file or the space. "The file" is each app's own item (`documentId`, `designId`, 
 - **liveplanner is different on purpose.** Its `upload_image` always takes the plan, which keeps the grant that lets
   everyone on it see the picture, and the picture stays in the uploader's gallery, as its editor does. It has no list or
   delete.
+
+### A person's own space, by its name
+
+An assistant and a CLI are told the name a person's own space has, such as "Ada’s Space"
+([own-space.md](../003-accounts/own-space.md#its-name)), wherever they are told where something is or went: a new file at its top, a picture's `gallery`, an
+unarchived file, a saved Page Design's `whose`, and the folder a repository's `INDEX.md` gives.
+
+- **"My Work"** is said for a guest, for an account not converted yet, by an api from before the name was answered, and
+  when the name can't be read. A name that can't be read never fails what was asked.
+- **`library`** still answers `personal` for a file of theirs, as scripts and older clients read it.
+- **As input**, `personal`, no space at all, "My Work", the space's name (case ignored, `'` or `’` alike) and its id all
+  mean it. A name another space they are in has too is refused as ambiguous, listing both ids. A space really called
+  "Personal" or "My Work" is reached by its id.
+- **Somebody else's own space** is a space like any other: its own name, for someone in it. Its id is never answered as
+  the caller's, and is refused for anyone outside it.
 
 ### Nothing an app's MCP offers is lost
 

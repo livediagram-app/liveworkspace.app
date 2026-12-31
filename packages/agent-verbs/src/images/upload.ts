@@ -314,6 +314,7 @@ export async function uploadToGallery(
     deduped: boolean;
     team?: { id: string; name?: string };
     shared?: boolean;
+    own?: { id: string; name: string };
   };
   try {
     answer = await api.json(path, {

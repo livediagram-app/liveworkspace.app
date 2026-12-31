@@ -27,7 +27,7 @@ export type GalleryImage = {
   height: number;
   size: number;
   uploadedAt: string;
-  // The gallery it is in: a space's name, or My Work; `teamId` is the space's id.
+  // The gallery it is in: its space's name; `teamId` is that space's id, unless it is the person's own.
   gallery?: string;
   teamId?: string;
 };

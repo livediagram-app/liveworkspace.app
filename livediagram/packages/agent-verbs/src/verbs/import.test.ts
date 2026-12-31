@@ -106,7 +106,7 @@ describe('document import', () => {
       '+ document new-2 "Checkout" · 1 tab · from mermaid · in My Work · https://www.livediagram.app/document/new-2',
     ]);
     expect(documentImport.quiet!(out)).toEqual(['new-2']);
-    expect(api.calls).toEqual(['/documents']);
+    expect(api.calls).toEqual(['/documents', '/teams']);
   });
 
   it('lands an Excalidraw drawing in Draw under the name given, its pictures noted with the CLI’s next step', async () => {

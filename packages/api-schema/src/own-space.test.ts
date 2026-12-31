@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isGuestSpace, otherSpaces, ownSpaceIdOf, teamIdSeenBy } from './own-space';
+import { isGuestSpace, otherSpaces, ownSpaceIdOf, ownSpaceOf, teamIdSeenBy } from './own-space';
 
 const own = { id: 'my_user_ada', own: true as const };
 const garden = { id: 'garden' };
@@ -9,6 +9,16 @@ describe('someone’s own space', () => {
     expect(ownSpaceIdOf('user_ada', [garden, { id: 'new', own: true }])).toBe('new');
     expect(ownSpaceIdOf('user_ada', [garden])).toBe('my_user_ada');
     expect(ownSpaceIdOf('user_ada', null)).toBe('my_user_ada');
+  });
+
+  it('is answered by its name, or as none before they convert', () => {
+    const named = { ...own, name: 'Ada’s Space', role: 'admin' };
+    expect(ownSpaceOf([{ id: 'garden', name: 'Garden' }, named])).toEqual({
+      id: 'my_user_ada',
+      name: 'Ada’s Space',
+    });
+    expect(ownSpaceOf([{ id: 'my_user_bea', name: 'Bea’s Space' }])).toBeNull();
+    expect(ownSpaceOf(null)).toBeNull();
   });
 
   it('is left out of the others', () => {

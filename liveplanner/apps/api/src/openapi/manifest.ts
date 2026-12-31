@@ -2840,10 +2840,22 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/teams',
     segment: 'teams',
     tag: 'Teams',
-    summary: "List the caller's teams.",
+    summary: "List the caller's teams, with their own space by its name beside them.",
     auth: 'clerk',
     tokenUsable: true,
-    responseSchema: listOf('teams', 'TeamListItem'),
+    responseSchema: {
+      type: 'object',
+      properties: {
+        teams: { type: 'array', items: ref('TeamListItem') },
+        // The caller's own space, which `teams` leaves out; null until it has a name of its own.
+        own: {
+          type: ['object', 'null'],
+          properties: { id: { type: 'string' }, name: { type: 'string' } },
+          required: ['id', 'name'],
+        },
+      },
+      required: ['teams', 'own'],
+    },
     statuses: [200, 401],
   },
   {

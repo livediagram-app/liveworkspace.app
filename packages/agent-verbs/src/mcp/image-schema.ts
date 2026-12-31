@@ -40,10 +40,7 @@ const galleryImage = {
   height: z.number().describe('Its height in pixels.'),
   size: z.number().describe('Its size in bytes.'),
   uploadedAt: z.string().describe('When it was uploaded, ISO 8601.'),
-  gallery: z
-    .string()
-    .optional()
-    .describe('The gallery it is in: a space’s name, or My Work for the user’s own.'),
+  gallery: z.string().optional().describe('The name of the space it is in.'),
   teamId: z.string().optional().describe('That space’s id.'),
 };
 

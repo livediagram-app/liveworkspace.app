@@ -185,6 +185,18 @@ the size read from its header (`imageDimensions`). A picture the renderer can't 
 to the as-stored rule. Logs: `[mcp] view_image` with `{ app, outcome, bytes, width, height, sent }`, never the id's
 item or the token.
 
+## The own space's name
+
+- **The api.** `GET /api/teams` in each app with an MCP answers `own: { id, name } | null` beside `teams`, which leaves
+  it out; `null` is an account not converted, and an api without the field reads the same. It is `ownSpaceOf` over the
+  caller's teams claim, so it costs no read. `GET` and `POST /api/images` carry the same `own` when the gallery
+  answered is the person's own (left out when not converted), and `GET /api/page-designs` names it as `team` on a
+  `personal` design.
+- **The clients.** `readSpaces` (`packages/agent-verbs/src/spaces.ts`) is the one reader of `/teams`. It remembers
+  `own` for the api client that read it, so a verb that has listed the teams asks nothing more; `ownSpaceName` reads it
+  when nothing has, and says "My Work" when it can't.
+- **Older clients** read `teams` alone and go on saying "My Work".
+
 ## The eval
 
 - `snapshot.mjs` builds each app's server in a vitest run of its own (its `./image-result` stubbed) and writes

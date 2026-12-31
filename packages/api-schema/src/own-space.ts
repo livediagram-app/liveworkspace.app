@@ -13,6 +13,14 @@ type Teams<T extends OwnClaim> = readonly T[] | null | undefined;
 export const ownSpaceIdOf = (personId: string, teams: Teams<OwnClaim>): string =>
   teams?.find((team) => team.own)?.id ?? myWorkId(personId);
 
+/** The person's own space by its name, as an answer about their spaces gives it: null until they are converted. */
+export const ownSpaceOf = (
+  teams: Teams<OwnClaim & { name: string }>,
+): { id: string; name: string } | null => {
+  const own = teams?.find((team) => team.own);
+  return own ? { id: own.id, name: own.name } : null;
+};
+
 /** The spaces in a claim beside the person's own: what a list of someone's teams shows. */
 export const otherSpaces = <T extends OwnClaim>(teams: Teams<T>): T[] =>
   (teams ?? []).filter((team) => !team.own);

@@ -88,10 +88,21 @@ describe('create_design intent', () => {
 });
 
 describe('create_design folder', () => {
-  it('reports My Work when the design landed at the root', async () => {
-    const { run, requested } = harness({ folderId: null, teamId: null });
+  it('says the name of their own space when the design landed at the root', async () => {
+    const own = { id: 'my_user_ada', name: 'Ada’s Space' };
+    const { run, requested } = harness(
+      { folderId: null, teamId: null },
+      { '/teams': { teams: [], own } },
+    );
+    expect((await run([elements])).structuredContent.folder).toBe('Ada’s Space');
+    expect(requested.filter((r) => r.startsWith('GET') && !r.includes('/tabs/'))).toEqual([
+      'GET /teams',
+    ]);
+  });
+
+  it('reports My Work, the design made, when that name can’t be read', async () => {
+    const { run } = harness({ folderId: null, teamId: null });
     expect((await run([elements])).structuredContent.folder).toBe('My Work');
-    expect(requested.filter((r) => r.startsWith('GET') && !r.includes('/tabs/'))).toEqual([]);
   });
 
   it('names the personal default folder it landed in', async () => {

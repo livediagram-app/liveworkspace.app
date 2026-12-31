@@ -9,7 +9,7 @@
 // (@liveworkspace/api-kit image-gallery, liveworkspace/docs/specs/006-media/media.md "Team galleries", Work Tracker
 // 1612), never another app's api, which would refuse liveplanner's token.
 
-import { ownSpaceIdOf } from '@liveworkspace/api-schema/own-space';
+import { ownSpaceIdOf, ownSpaceOf } from '@liveworkspace/api-schema/own-space';
 import {
   IMAGE_GRANT_CHECK_MAX,
   levelAtLeast,
@@ -228,10 +228,10 @@ async function upload(ctx: RouteContext, media: MediaClient): Promise<Response> 
   return json({
     image: imageSummary(image),
     deduped,
-    // Their own space's gallery is the one that names no team, as it always was.
+    // Their own space's gallery is the one that names no team, as it always was: `own` says its name.
     ...(held && held.id !== ownSpaceIdOf(owner, ctx.teams)
       ? { team: { id: held.id, name: held.name } }
-      : {}),
+      : { own: ownSpaceOf(ctx.teams) ?? undefined }),
   });
 }
 
@@ -437,6 +437,7 @@ async function galleryCallerOf(ctx: RouteContext): Promise<GalleryCaller | Respo
     person: owner,
     own: await mediaOwner(owner),
     team: teamParam(ctx),
+    space: ownSpaceOf(ctx.teams),
     teams: teamsOf(ctx, owner),
   };
 }

@@ -102,6 +102,18 @@ describe('galleryListAnswer', () => {
     expect(pro).toMatchObject({ body: { storage: { used: 1, limit: 2 } } });
   });
 
+  it('names the own space its own gallery is, never on a team’s, reading nothing for it', async () => {
+    const { media } = service({ ada: [], 'team:t1': [] });
+    const own = { id: 'my_user_ada', name: 'Ada’s Space' };
+    const ada = { ...caller(), space: own };
+    expect(await galleryListAnswer({ media, caller: ada })).toMatchObject({ body: { own } });
+    expect(ada.asked).toEqual([]);
+    const team = await galleryListAnswer({ media, caller: { ...caller('t1', ADMIN), space: own } });
+    expect(team).not.toHaveProperty('body.own');
+    const before = await galleryListAnswer({ media, caller: { ...caller(), space: null } });
+    expect(before).not.toHaveProperty('body.own');
+  });
+
   it("lists a team's for an admin and a member, saying which may delete; 404 for anyone else", async () => {
     const { media } = service({ 'team:t1': [image('t1a')] });
     const heard: [string, string][] = [];

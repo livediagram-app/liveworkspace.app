@@ -30,6 +30,8 @@ export type GalleryCaller = {
   own: string;
   // `?team=`, or null (always null for a workbench session, which reaches its one item only).
   team: string | null;
+  // Their own space by its name, for the answer to name their own gallery by; null or absent before they convert.
+  space?: { id: string; name: string } | null;
   // The caller's teams, read only when a team is in question.
   teams: GalleryTeamsReader;
 };
@@ -65,7 +67,7 @@ function serviceAnswer(failed: { status: number; body: Record<string, unknown> }
 
 /**
  * `GET /api/images`: the caller's own gallery, every app's pictures, newest first, or with `?team=` the team's, for a
- * member (404 for anyone else), with `space: { id, name, admin }` so the Explorer offers Delete to admins alone. With
+ * member (404 for anyone else), with `space: { id, name, admin }` so the Explorer offers Delete to admins alone. Their own says its space's name as `own`. With
  * Pro on, `storage`. A picture only one person sees (media.md "A person's own space") is listed for them alone. `pickerItem` (an editor's picker on an item, `?d=`) adds that item's team's pictures, for a
  * member, as `team`. `onListed` hears each listed image's owner (an app's owner cache).
  */
@@ -106,6 +108,7 @@ export async function galleryListAnswer({
     images: images.map(gallerySummary),
     ...galleryStorageOf(listed.value),
     ...(team ? { team } : {}),
+    ...(!gallery.team && caller.space ? { own: caller.space } : {}),
     // The team gallery's own: its name, and whether the caller is an admin (who alone deletes).
     ...(gallery.team
       ? { space: { id: gallery.team.id, name: gallery.team.name, admin: gallery.team.admin } }

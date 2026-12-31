@@ -3,7 +3,7 @@
 // (assigned-actions.md, comment-mentions.md). Making a team is the one write: liveworkspace makes it for the
 // person signed in (team-create.ts, @liveworkspace/index-app makeTeamFor).
 
-import { otherSpaces } from '@liveworkspace/api-schema/own-space';
+import { otherSpaces, ownSpaceOf } from '@liveworkspace/api-schema/own-space';
 import type { TeamListItem, TeamMember } from '@liveplanner/api-schema';
 import { accountsTeamReader, createTeamAccess } from '@liveworkspace/index-app';
 import { accountCredentials } from '../auth/accounts';
@@ -37,7 +37,7 @@ export async function handleTeams(ctx: RouteContext): Promise<Response> {
       myRole: t.role,
       memberCount: 0,
     }));
-    return json({ teams: list });
+    return json({ teams: list, own: ownSpaceOf(ctx.teams) });
   }
   if (segments.length === 4 && segments[3] === 'library') {
     const teamId = segments[2]!;

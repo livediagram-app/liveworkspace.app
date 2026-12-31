@@ -45,6 +45,7 @@ import {
   deleteRefusal,
   namedDeleteRefusal,
   savedDesigns,
+  whoseDesign,
   searchDocuments,
   withSavedDesigns,
 } from '@livedocuments/agent-verbs';
@@ -125,7 +126,7 @@ export function registerTools(server: McpServer, env: Env): void {
             savedDesigns: saved.map((d) => ({
               id: d.id,
               title: d.title,
-              whose: d.scope === 'personal' ? 'My Work' : (d.team ?? 'a team'),
+              whose: whoseDesign(d),
             })),
           }
         : {}),

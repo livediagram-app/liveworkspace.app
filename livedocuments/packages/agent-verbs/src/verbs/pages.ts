@@ -18,7 +18,7 @@ import {
 import { resolveTab } from '../addressing';
 import { HELD_RETRY_INTERVAL_MS, writeFlags } from '../write';
 import { columns, documentOf, tabPath } from './shared';
-import { savedDesigns } from '../pages/saved-designs';
+import { savedDesigns, whoseDesign } from '../pages/saved-designs';
 import { styleTabs } from '../pages/style-tabs';
 import { changePagesShape, listLayoutsShape } from '../mcp/pages-schema';
 import { layoutsInCategory } from '@livedocuments/templates';
@@ -171,7 +171,7 @@ export const pageDesigns = defineVerb({
     designs: (await savedDesigns(ctx.api)).map((d) => ({
       id: d.id,
       title: d.title,
-      whose: d.scope === 'personal' ? 'My Work' : (d.team ?? 'a team'),
+      whose: whoseDesign(d),
     })),
   }),
   text: ({ designs }) => columns(designs.map((d) => [d.id, d.whose, JSON.stringify(d.title)])),
