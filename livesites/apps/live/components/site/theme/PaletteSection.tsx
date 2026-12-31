@@ -2,41 +2,26 @@
 // Palette (docs/specs/030-site/theme-studio.md "Palette"): the six roles as swatches opening the one colour picker, each
 // with a lock; From a Photo, proposing a palette from a picture's colours; and the contrast check, with Fix and Fix All.
 import { useRef, useState } from 'react';
-import {
-  lucideCircleCheck,
-  lucideImagePlus,
-  lucideLock,
-  lucideLockOpen,
-  lucideTriangleAlert,
-} from '@liveworkspace/icons/lucide';
+import { lucideImagePlus, lucideLock, lucideLockOpen } from '@liveworkspace/icons/lucide';
 import { Button, HoverCard, lucideGlyph } from '@livesites/ui';
 import {
-  checkPalette,
-  fixContrast,
-  fixPalette,
   PALETTE_ROLE_LABELS,
   PALETTE_ROLES,
   paletteFromPixels,
+  withReadableDark,
   type PaletteRole,
+  type Site,
   type SiteTheme,
 } from '@livesites/design/site';
 import { track } from '@/lib/telemetry';
 import { ColourSwatchButton } from '@/components/colour/ColourSwatchButton';
+import { ContrastCheck } from './ContrastCheck';
 import { useApplyTheme } from '../useShuffle';
-import {
-  editColour,
-  editTheme,
-  pickedHex,
-  ratioText,
-  smallSize,
-  toggleLock,
-} from './theme-studio-helpers';
+import { editColour, editTheme, pickedHex, smallSize, toggleLock } from './theme-studio-helpers';
 
 const Lock = lucideGlyph(lucideLock, 14);
 const Unlock = lucideGlyph(lucideLockOpen, 14);
 const Photo = lucideGlyph(lucideImagePlus, 16);
-const Pass = lucideGlyph(lucideCircleCheck, 16);
-const Warn = lucideGlyph(lucideTriangleAlert, 14);
 
 /** A picture's pixels, drawn small. */
 async function readPixels(file: File): Promise<Uint8ClampedArray | null> {
@@ -61,12 +46,15 @@ async function readPixels(file: File): Promise<Uint8ClampedArray | null> {
 }
 
 export function PaletteSection({
-  theme,
+  site,
   setTheme,
+  commit,
 }: {
-  theme: SiteTheme;
+  site: Site;
   setTheme: (fn: (t: SiteTheme) => SiteTheme) => void;
+  commit: (fn: (s: Site) => Site) => void;
 }) {
+  const { theme } = site;
   const locks = theme.locks ?? [];
   const apply = useApplyTheme();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -89,7 +77,9 @@ export function PaletteSection({
       setPhotoProblem('That picture could not be read. Try another.');
       return;
     }
-    apply(editTheme(theme, { palette }), 'Photo palette');
+    // A dark pair made for the old colours goes with them.
+    const { dark: _dark, ...rest } = editTheme(theme, { palette });
+    apply(withReadableDark(rest), 'Photo palette');
     track('Theme', 'Changed', 'SitePhoto');
   };
 
@@ -145,7 +135,7 @@ export function PaletteSection({
           </p>
         ) : null}
       </div>
-      <ContrastCheck theme={theme} setTheme={setTheme} />
+      <ContrastCheck site={site} commit={commit} />
     </div>
   );
 }
@@ -208,78 +198,5 @@ function RoleRow({
         </button>
       </HoverCard>
     </li>
-  );
-}
-
-function ContrastCheck({
-  theme,
-  setTheme,
-}: {
-  theme: SiteTheme;
-  setTheme: (fn: (t: SiteTheme) => SiteTheme) => void;
-}) {
-  const locks = theme.locks ?? [];
-  const failing = checkPalette(theme.palette).filter((r) => !r.pass);
-  if (!failing.length) {
-    return (
-      <p
-        role="status"
-        className="flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400"
-      >
-        <Pass />
-        All Text Passes Contrast
-      </p>
-    );
-  }
-  const fixAll = fixPalette(theme.palette, locks);
-  return (
-    <div role="status" className="space-y-1.5">
-      {failing.map((r) => {
-        const fixed = fixContrast(theme.palette, r, locks);
-        const can = fixed !== theme.palette;
-        return (
-          <div key={`${r.fg}-${r.bg}`} className="flex items-center gap-2 text-xs">
-            <span className="shrink-0 text-amber-600 dark:text-amber-400">
-              <Warn />
-            </span>
-            <span className="min-w-0 flex-1 text-slate-700 dark:text-slate-200">
-              {r.label}{' '}
-              <span className="tabular-nums text-slate-500 dark:text-slate-400">
-                {ratioText(r.ratio)}, needs {r.min}:1
-              </span>
-            </span>
-            <Button
-              variant="ghost"
-              size="xs"
-              disabled={!can}
-              className="min-h-11 cursor-pointer md:min-h-7"
-              aria-label={`Fix ${r.label}`}
-              onClick={() => {
-                setTheme((t) =>
-                  editTheme(t, { palette: fixContrast(t.palette, r, t.locks ?? []) }),
-                );
-                track('Theme', 'Changed', 'SitePalette');
-              }}
-            >
-              Fix
-            </Button>
-          </div>
-        );
-      })}
-      {failing.length > 1 ? (
-        <Button
-          variant="secondary"
-          size="xs"
-          disabled={fixAll === theme.palette}
-          className="min-h-11 cursor-pointer md:min-h-7"
-          onClick={() => {
-            setTheme((t) => editTheme(t, { palette: fixPalette(t.palette, t.locks ?? []) }));
-            track('Theme', 'Changed', 'SitePalette');
-          }}
-        >
-          Fix All
-        </Button>
-      ) : null}
-    </div>
   );
 }
