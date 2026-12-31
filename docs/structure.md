@@ -37,6 +37,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ diagram-lint             the numbers, line formats and ring test livediagram's and livedocuments' diagram lint judge by, and the fixes livedocuments' and liveknowledge's findings end with (`pages-fixes`); and, whole, the lint of the shared document elements (`document`)
 │  ├─ design-model             the model livedesign and livesites share: the element union (generic over the product's item link), its factories, components, layers, validation, stored-data repairs, realtime ops, wireframe devices, page backgrounds and SVG export; each product's design package re-exports it with its pages and its own fields
 │  ├─ document-editor          the editor code livedocuments and liveknowledge share over that model: canvas components, hooks, palette sections, Word import and export, and the writing editor's helpers; each editor imports a module by its path, and binds nothing but its telemetry
+│  ├─ editor-suites            the tests the editors ran word for word over their own modules, each one suite an editor calls with those modules (`describeThemes({ … })`); a package apart from `workbench`, so no stylesheet or telemetry scan reads a test
 │  ├─ document-model           the model livedocuments and liveknowledge share: the element union, its factories, themes, layers, validation, stored-data repairs, realtime ops and SVG export; each product's document package re-exports it with its pages and its own fields
 │  ├─ document-views           the agent views of a document that read no element union (budgets, elision, fields), for livediagram and livedocuments; the views' names and JSON forms (`tab-views`); and, whole, the views of the shared document elements (`document`)
 │  ├─ drive                    the Drive mirror's contract: cadence, formats, the plan, wire shapes, backoff, and the in-memory Google (Drive v3 and OAuth) its tests and the mirror's run against (`fake-google`)
@@ -722,6 +723,13 @@ Each step is its own PR, and both products build and pass their tests after ever
      `components/canvas/image-placeholder-tone.ts`), `useSplitView`, `useAddCustomColour`, and a page's animated
      background (`PageMotionLayer`, its export frame and `styles/motion-page.css`). Still per editor: the arrow drag
      handlers and format painter, which lean on each product's own model functions, and `canvas-motion.css`.
+   - Fifteenth slice, the tests every editor repeated over its own modules, and more of what they test.
+     `@liveworkspace/editor-suites` (`packages/editor-suites`) holds one suite per test file, as `api-core`'s
+     `testing/` does for the api Workers: a product's test file keeps its mocks and its own cases, and calls the suite
+     with its modules, so every case still runs in every editor against that editor's code. The suites cover the
+     themes, the room connector, the tab-by-tab load, the editor page's pure parts, the element style setters, the
+     presence rows, autosave, the canvas pinch and wheel, the image element and the text box that hugs its words. A
+     suite says `item` where a product says its own noun, which it is handed (`noun: 'document'`).
 5. **`api-core`** out of the two `apps/api` Workers.
    - First slices, the plumbing every product's api, MCP and CLI had in its own copy, each one copy
      now with the product's own names handed in:
