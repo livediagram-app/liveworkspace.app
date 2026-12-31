@@ -17,7 +17,7 @@ import {
   forgetPutAwayGrant,
   itemAgentOf,
 } from '@liveworkspace/index-app';
-import { capStoredName } from '../names';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import { MAX_TAB_BYTES, TabTooLargeError, logTabRefused, tabDataBytes } from '../limits';
 import {
   INDEX_GRANT_HEADER,

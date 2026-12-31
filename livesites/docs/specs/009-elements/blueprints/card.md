@@ -3,14 +3,14 @@
 | File                                                        | Role                                                                                                          |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `../packages/element-model/src/card.ts`                     | `CardMedia`, bounds, `cardLayout`, `cardTagWidth`, `withCardMedia`, `withCardHeader`, `migrateLegacyCallouts` |
-| `packages/design/src/shape-kind.ts`                         | `'card'` in `ShapeKind` / `SHAPE_KINDS`                                                                       |
+| `../packages/design-model/src/shape-kind.ts`                | `'card'` in `ShapeKind` / `SHAPE_KINDS`                                                                       |
 | `../packages/element-model/src/web-components.ts`           | `'card'` in `WebComponentShape`; `tags` in `WebRows`                                                          |
 | `packages/design/src/element-types.ts`, `element-fields.ts` | `cardMedia`, `cardHeader`, `tags`                                                                             |
-| `packages/design/src/validate-shape.ts`                     | Bounds for the three fields                                                                                   |
-| `packages/design/src/shape-factory.ts`                      | Default size, starting content, the Callout preset                                                            |
-| `packages/design/src/colors.ts`                             | `card` in `RADIUS_SHAPES`; `acceptsInlineIcon` true                                                           |
+| `../packages/design-model/src/validate-shape.ts`            | Bounds for the three fields                                                                                   |
+| `../packages/design-model/src/shape-factory.ts`             | Default size, starting content, the Callout preset                                                            |
+| `../packages/design-model/src/colors.ts`                    | `card` in `RADIUS_SHAPES`; `acceptsInlineIcon` true                                                           |
 | `../packages/element-model/src/svg-render-card.ts`          | `svgCard`: the headless body                                                                                  |
-| `packages/design/src/stored-elements.ts`                    | `migrateLegacyCallouts` joins `migrateStoredElements`                                                         |
+| `../packages/design-model/src/stored-elements.ts`           | `migrateLegacyCallouts` joins `migrateStoredElements`                                                         |
 
 ## Domain and naming
 
@@ -150,13 +150,13 @@ card; the in-place lines are inert unless the card is selected.
 
 ## Testing
 
-| Rule                                                 | Test file                          |
-| ---------------------------------------------------- | ---------------------------------- |
-| Layout per slot combination, dropping, tags overflow | `packages/design/src/card.test.ts` |
-| Writes: media, header, tags bounds (I1)              | same                               |
-| Callout migration (I2), idempotent, untouched array  | same + `stored-elements.test.ts`   |
-| Validation bounds                                    | same                               |
-| Export draws each slot (I3)                          | same (`svgCard`)                   |
+| Rule                                                 | Test file                                   |
+| ---------------------------------------------------- | ------------------------------------------- |
+| Layout per slot combination, dropping, tags overflow | `../packages/design-model/src/card.test.ts` |
+| Writes: media, header, tags bounds (I1)              | same                                        |
+| Callout migration (I2), idempotent, untouched array  | same + `stored-elements.test.ts`            |
+| Validation bounds                                    | same                                        |
+| Export draws each slot (I3)                          | same (`svgCard`)                            |
 
 ## Constants and configuration
 

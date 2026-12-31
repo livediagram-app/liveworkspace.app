@@ -18,7 +18,7 @@ Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS
 | File                                                                                                                                                                         | Role                                                                                                                                 |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `../packages/api-schema/src/access-levels.ts`                                                                                                                                | `ACCESS_LEVELS`, `AccessLevel`, the ladder, `parseStoredLevel`, `LEVEL_TELEMETRY_TYPE`                                               |
-| `packages/design/src/participant-content.ts`                                                                                                                                 | The participant content rule: `applyParticipantOp`, `participantTabChange`, field sets                                               |
+| `../packages/design-model/src/participant-content.ts`                                                                                                                        | The participant content rule: `applyParticipantOp`, `participantTabChange`, field sets                                               |
 | `packages/design/src/element-types.ts`, `validate.ts`                                                                                                                        | `addedBy?: string` on `StickyElement` and `TextElement`; validated                                                                   |
 | `apps/api/src/routes/context.ts`                                                                                                                                             | `gateEdit`, `gateParticipate` on the index's grant                                                                                   |
 | `apps/api/src/adder-key.ts`                                                                                                                                                  | `adderKeyFor(designId, ownerId)`                                                                                                     |
@@ -205,7 +205,7 @@ export function levelAtLeast(level: AccessLevel, min: AccessLevel): boolean;
 export const LEVEL_TELEMETRY_TYPE: Record<AccessLevel, 'View' | 'Participate' | 'Edit'>;
 ```
 
-`packages/design/src/participant-content.ts` (the field sets, `PARTICIPANT_ADDABLE_TYPES = ['sticky', 'text',
+`../packages/design-model/src/participant-content.ts` (the field sets, `PARTICIPANT_ADDABLE_TYPES = ['sticky', 'text',
 'image']`, `PARTICIPANT_TEXT_FIELDS`, `PARTICIPANT_PLACE_TYPES`, `PARTICIPANT_PLACE_FIELDS`,
 `PARTICIPANT_STICKY_FIELDS` and `PARTICIPANT_IMAGE_FIELDS`, are module constants):
 
@@ -405,7 +405,7 @@ The Share dialog is a lazy chunk; a third card adds no request. A Participant's 
 | Ladder, `parseStoredLevel`, telemetry types                                      | `../packages/api-schema/src/access-levels.test.ts`                                                          |
 | Op classes                                                                       | `packages/api-schema/src/room-messages.test.ts`                                                             |
 | Every row of the participant rule, every refusal and correction                  | `packages/design/src/participant-content.test.ts`                                                           |
-| `addedBy` validation                                                             | `packages/design/src/validate.test.ts`                                                                      |
+| `addedBy` validation                                                             | `../packages/design-model/src/validate.test.ts`                                                             |
 | Write: applied, unchanged, refused, CAS retry, 404, 409, 413                     | `apps/api/src/participant-write.test.ts`                                                                    |
 | Room: op gate per level; participant path; adder header                          | `apps/api/src/room-op-gate.test.ts`, `design-room-participant.test.ts`, `routes/design-room-routes.test.ts` |
 | Pending cap                                                                      | `apps/api/src/room-participant.test.ts`                                                                     |

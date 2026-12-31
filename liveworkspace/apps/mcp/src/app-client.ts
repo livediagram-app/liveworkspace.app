@@ -1,6 +1,8 @@
 // Calls one app's MCP Worker as the person (liveworkspace/docs/specs/021-mcp/mcp.md "How it works"): plain
 // JSON-RPC over its service binding, carrying the person's own Bearer token, which works on every app. Its tool
 // list is kept per isolate for ten minutes.
+import { SIGN_IN_NOT_CONFIGURED_WORDS } from '@liveworkspace/mcp-kit/tool-result';
+import type { Caller } from './app-refusal';
 import type { AppSpec } from './apps';
 import {
   buildAppCatalogue,
@@ -10,15 +12,6 @@ import {
   type ListedTool,
 } from './catalogue';
 import type { Env } from './env';
-
-/** An app refused the token: the whole request answers 401 so the client signs in again. */
-export class TokenRefused extends Error {
-  readonly app: string;
-  constructor(app: string) {
-    super(`${app} refused the token`);
-    this.app = app;
-  }
-}
 
 /** An app answered a JSON-RPC error: its code and message, so a prompt or resource read can pass them on as they are. */
 export class AppRpcError extends Error {
@@ -54,20 +47,20 @@ let nextId = 1;
 export async function appRpc(
   env: Env,
   spec: AppSpec,
-  token: string,
+  caller: Caller,
   method: string,
   params: Record<string, unknown>,
 ): Promise<Record<string, unknown>> {
   const response = await env[spec.binding].fetch(`https://${spec.app}.internal/mcp`, {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${caller.token}`,
       'Content-Type': 'application/json',
       Accept: 'application/json, text/event-stream',
     },
     body: JSON.stringify({ jsonrpc: '2.0', id: nextId++, method, params }),
   });
-  if (response.status === 401) throw new TokenRefused(spec.app);
+  if (response.status === 401) throw await caller.refusedBy(spec.app);
   const body = (await response.json().catch(() => null)) as {
     result?: Record<string, unknown>;
     error?: { code?: unknown; message?: string };
@@ -85,10 +78,10 @@ export async function appRpc(
 }
 
 /** The app's tools under the one MCP's names, read once per isolate and kept ten minutes. */
-export async function appCatalogue(env: Env, spec: AppSpec, token: string): Promise<AppCatalogue> {
+export async function appCatalogue(env: Env, spec: AppSpec, caller: Caller): Promise<AppCatalogue> {
   const kept = catalogues.get(spec.app);
   if (kept && Date.now() - kept.at < CATALOGUE_TTL_MS) return kept.catalogue;
-  const result = await appRpc(env, spec, token, 'tools/list', {});
+  const result = await appRpc(env, spec, caller, 'tools/list', {});
   const tools = Array.isArray(result.tools) ? (result.tools as ListedTool[]) : [];
   const catalogue = buildAppCatalogue(spec, tools);
   catalogues.set(spec.app, { at: Date.now(), catalogue });
@@ -99,12 +92,12 @@ export async function appCatalogue(env: Env, spec: AppSpec, token: string): Prom
 export async function appGuide(
   env: Env,
   spec: AppSpec,
-  token: string,
+  caller: Caller,
   rewrite: (text: string) => string,
 ): Promise<string> {
   const kept = guides.get(spec.app);
   if (kept && Date.now() - kept.at < CATALOGUE_TTL_MS) return kept.guide;
-  const result = await appRpc(env, spec, token, 'initialize', {
+  const result = await appRpc(env, spec, caller, 'initialize', {
     protocolVersion: '2025-06-18',
     capabilities: {},
     clientInfo: { name: 'liveworkspace-mcp', version: '1.0.0' },
@@ -159,14 +152,17 @@ function guidedText(text: string, rewrite: (text: string) => string): string {
 export async function callAppTool(
   env: Env,
   spec: AppSpec,
-  token: string,
+  caller: Caller,
   appTool: string,
   args: Record<string, unknown>,
   rewrite: (text: string) => string,
 ): Promise<ToolResult> {
-  const result = await appRpc(env, spec, token, 'tools/call', { name: appTool, arguments: args });
+  const result = await appRpc(env, spec, caller, 'tools/call', { name: appTool, arguments: args });
   const content = Array.isArray(result.content) ? (result.content as ToolResult['content']) : [];
   const refusal = result.isError === true;
+  // The app's api has no accounts client: that app is out, in the words a wrong 401 of its gets.
+  if (refusal && content.some((part) => part.text === SIGN_IN_NOT_CONFIGURED_WORDS))
+    throw caller.unavailable(spec.app);
   const out: ToolResult = {
     ...result,
     content: content.map((part) =>

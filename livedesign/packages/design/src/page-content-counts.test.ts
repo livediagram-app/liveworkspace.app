@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import {
-  elementAnchorPoint,
-  elementIdsOnPage,
-  elementPageTones,
-  pageContentCounts,
-} from './page-content';
-import { createPinnedArrow } from './factories';
+import { elementAnchorPoint, elementIdsOnPage, pageContentCounts } from './page-content';
+import { createPinnedArrow } from '@liveworkspace/design-model/factories';
 import { layOutPages, pageAt, type LaidOutPage, type Page } from './page';
 import type { Element } from './index';
 
@@ -97,20 +92,5 @@ describe('pageContentCounts', () => {
       ...[0, 1, 2].map(() => cpuMsOf(() => void pageContentCounts(elements, laidOut))),
     );
     expect(ms).toBeLessThan(cpuBudgetMs(15));
-  });
-});
-
-describe('elementPageTones', () => {
-  it('finds the same page under each element as a search of the row does', () => {
-    const { elements, laidOut } = design(12, 600, 4);
-    const filled: LaidOutPage[] = laidOut.map((p, i) =>
-      i % 2 ? { ...p, background: { fill: { kind: 'solid', color: '#0f172a' } } } : p,
-    );
-    const tones = elementPageTones(elements, filled);
-    for (const el of elements) {
-      const page = naivePageOf(elements, filled, el);
-      expect(tones.has(el.id)).toBe(!!page?.background?.fill);
-    }
-    expect(tones.size).toBeGreaterThan(0);
   });
 });

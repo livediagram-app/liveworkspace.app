@@ -28,18 +28,16 @@ Derived from [Wireframe pages](../wireframe-pages.md). The page machinery it ext
 
 ## Where the code lives
 
-| File                                               | Role                                                                                                             |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `packages/design/src/wireframe-device.ts` (+ test) | Devices, groups, gutters, geometry (`deviceGeometry`), the safe area, paths, `wireframeAddress`                  |
-| `packages/design/src/wireframe-device-svg.ts`      | The frame under the screen, in each device and look; re-exports the two below                                    |
-| `packages/design/src/wireframe-frame-paint.ts`     | Each look's paint and finish (Theme, Outline, Sketch, Marker) and the parts a frame is built from                |
-| `packages/design/src/wireframe-frame-over.ts`      | What is drawn over the screen: the camera in it, the status bar and home indicator                               |
-| `packages/design/src/wireframe-page.ts`            | The page-level answers every caller asks once: geometry, screen, content box, clip, frame                        |
-| `packages/design/src/inspect-element.ts` (+ test)  | Inspect's reading of an element (`inspectElement`) and its CSS and plain values                                  |
-| `packages/design/src/inspect-spacing.ts` (+ test)  | The spacing lines to neighbours, containers and the screen edge; between two elements                            |
-| `packages/design/src/page-link.ts` (+ test)        | Screen links: the stored shape, `isWellFormedLinkField`, `resolveScreenLink`, `screenName`, `describeScreenLink` |
-| `packages/design/src/validate.ts`                  | The `link` field check in `COMMON_FIELD_CHECKS` (`SCREEN_LINK_RULE`)                                             |
-| `apps/live/lib/editor-capabilities.ts`             | `linkScreens`, `playPrototype`                                                                                   |
+| File                                                        | Role                                                                                                             |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `../packages/design-model/src/wireframe-device.ts` (+ test) | Devices, groups, gutters, geometry (`deviceGeometry`), the safe area, paths, `wireframeAddress`                  |
+| `../packages/design-model/src/wireframe-device-svg.ts`      | The frame under the screen, in each device and look; re-exports the two below                                    |
+| `../packages/design-model/src/wireframe-frame-paint.ts`     | Each look's paint and finish (Theme, Outline, Sketch, Marker) and the parts a frame is built from                |
+| `../packages/design-model/src/wireframe-frame-over.ts`      | What is drawn over the screen: the camera in it, the status bar and home indicator                               |
+| `../packages/design-model/src/wireframe-page.ts`            | The page-level answers every caller asks once: geometry, screen, content box, clip, frame                        |
+| `../packages/design-model/src/page-link.ts` (+ test)        | Screen links: the stored shape, `isWellFormedLinkField`, `resolveScreenLink`, `screenName`, `describeScreenLink` |
+| `../packages/design-model/src/validate.ts`                  | The `link` field check in `COMMON_FIELD_CHECKS` (`SCREEN_LINK_RULE`)                                             |
+| `apps/live/lib/editor-capabilities.ts`                      | `linkScreens`, `playPrototype`                                                                                   |
 
 ## Behaviour and state
 
@@ -138,13 +136,11 @@ The frame is the app's own markup, never content; nothing on the page reaches it
 
 ## Testing
 
-| Rule                                                                                                                                        | Test                                                               |
-| ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Devices, turning, the iPhone Duo, the address; parsing, screen, safe area, clip, frame and export; adding, the +, device edits and refusals | `packages/design/src/wireframe-device.test.ts`                     |
-| Inspect's reading: size, position, colours, border, radius, text; CSS and plain values                                                      | `packages/design/src/inspect-element.test.ts`                      |
-| Spacing to neighbours, containers and the screen edge; between two elements                                                                 | `packages/design/src/inspect-spacing.test.ts`                      |
-| Screen links: shape, transitions, resolution, a deleted page reading as broken, naming, the `link` check                                    | `packages/design/src/page-link.test.ts`                            |
-| A Participant sets a screen link on its own element only; a malformed one is refused                                                        | `packages/design/src/participant-content.test.ts` ("screen links") |
+| Rule                                                                                                                                        | Test                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Devices, turning, the iPhone Duo, the address; parsing, screen, safe area, clip, frame and export; adding, the +, device edits and refusals | `../packages/design-model/src/wireframe-device.test.ts`                     |
+| Screen links: shape, transitions, resolution, a deleted page reading as broken, naming, the `link` check                                    | `../packages/design-model/src/page-link.test.ts`                            |
+| A Participant sets a screen link on its own element only; a malformed one is refused                                                        | `../packages/design-model/src/participant-content.test.ts` ("screen links") |
 
 ## Constants and configuration
 

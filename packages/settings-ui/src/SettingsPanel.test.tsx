@@ -1,15 +1,21 @@
 // @vitest-environment jsdom
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { SettingsBlob } from '@liveworkspace/settings';
 import type { StoredValue } from '@liveworkspace/settings/catalogue';
 import { axeViolations } from '@liveworkspace/vitest-config/axe';
 import { groupCategories } from './groups';
 import type { SettingsCategory, SettingsRow } from './model';
 import { useSettingsScope, type SettingsScope } from './scope';
-import { createSettingsStore, type SettingsRequest } from './store';
+import {
+  createSettingsStore,
+  loadAppCatalogue,
+  STORED_APP_IDS,
+  type SettingsRequest,
+} from './store';
 import { SettingsPanel } from './SettingsPanel';
+import { loadCatalogueView } from './settings-panel-preload';
 import { fixtureCategories } from './test/fixture';
 import { renderWithKit } from './test/kit';
 
@@ -18,6 +24,12 @@ import { renderWithKit } from './test/kit';
 // (the settings two or more apps have, once) and every app, under the rail's Account, Apps and Developers labels, each
 // row marked with the logos of the apps it applies to; signed in, the app's side is the same, kept to the rows that
 // apply to it, with no logos.
+
+// The signed-in view and each app's catalogue are chunks of their own: in before the tests, since their first import can
+// outlast a wait's one second on a busy machine.
+beforeAll(async () => {
+  await Promise.all([loadCatalogueView(), ...STORED_APP_IDS.map(loadAppCatalogue)]);
+}, 60_000);
 
 type Call = { path: string; method: string; body: unknown };
 

@@ -27,6 +27,7 @@ export function MetricStackCard({
   highlightFromIndex,
   previousCounts,
   against,
+  note = null,
   expanded,
   onToggle,
 }: {
@@ -39,6 +40,8 @@ export function MetricStackCard({
   // that span's name, for the trend arrow; null when there's none.
   previousCounts: (number | null)[];
   against: string | null;
+  // One more line under the blurb: when a count that is new began.
+  note?: string | null;
   expanded: boolean;
   // Hands back the head element, which gets focus back when the modal closes.
   onToggle: (anchor: HTMLElement) => void;
@@ -76,6 +79,7 @@ export function MetricStackCard({
       <p className="mt-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
         {stack.blurb}
         {caption ? <span className="text-slate-500 dark:text-slate-400"> {caption}</span> : null}
+        {note ? ` ${note}` : null}
       </p>
       {/* Legend: which line is which, with each member's window count. A
           stack too big to draw one line per member shows its busiest

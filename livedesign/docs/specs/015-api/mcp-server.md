@@ -1242,7 +1242,7 @@ Worker (no DOM, no React).
   `defaultTextColor` theme resolution). The PNG/PDF paths are Canvas/DOM-bound
   and are **not** reusable.
 - **Extract a shared renderer.** Move the SVG-building logic into a new pure
-  `packages/design/src/svg-render.ts` (`renderElementsToSvg(tab): string`),
+  `../packages/design-model/src/svg-render.ts` (`renderElementsToSvg(tab): string`),
   consumed by **both** the existing in-app export (dedup: the editor stops
   carrying its own copy) and the MCP worker. This is the reuse rule applied: one
   renderer, two callers.
@@ -1415,7 +1415,7 @@ failed: production counted no successful `view_tab` in the five days after the v
 
 1. **`apps/mcp` skeleton**: Hono, MCP SDK, the api reached over the one MCP's service binding,
    `/health`.
-2. **Shared SVG renderer**: extract `packages/design/src/svg-render.ts` from
+2. **Shared SVG renderer**: extract `../packages/design-model/src/svg-render.ts` from
    `export-tab.ts`, repoint the in-app export to it (no behaviour change), add
    `@resvg/resvg-wasm` rasterisation in the worker.
 3. **Tools, read-first**: `find_designs`, `read_design` (+ schema resource).

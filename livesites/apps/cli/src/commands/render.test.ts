@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { run } from '../main';
 import { fakeIo, NOW, TOKEN, type FakeIo, type Route } from '../testing/fake-io';
-import { svgSize } from '../render/png';
+import { svgSize } from '@liveworkspace/cli-kit/png';
 
 // `tab render` and `export --format png` (docs/specs/015-api/blueprints/cli.md "Previews", CLI30,
 // CLI31): real PNGs from the shared renderer, on a fake host.

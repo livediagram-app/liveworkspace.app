@@ -56,8 +56,10 @@ vi.mock('./PricingNewSpace', () => ({
 const aiKey = vi.hoisted(() => ({ answer: { ok: true, data: { key: null } } as unknown }));
 vi.mock('@/lib/account-api', () => ({ accountApi: vi.fn(async () => aiKey.answer) }));
 
+// The dialogs' chunks are in before the tests, Choose a Space's (GetPro.tsx) too: a first import can outlast a wait's
+// one second on a busy machine.
 beforeAll(async () => {
-  await preloadUpgradeDialog();
+  await Promise.all([preloadUpgradeDialog(), import('./PricingSpaceDialog')]);
 }, 60_000);
 beforeEach(() => setProForTests(true));
 afterEach(() => {

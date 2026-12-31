@@ -1,14 +1,13 @@
 // The audience numbers split into kinds (liveworkspace/docs/specs/008-telemetry/telemetry.md "How people sign in" and
-// "Likely real and likely bots"): sign-ups and sign-ins by the method used, and new visitors into likely real and
-// likely bots. Each comes from an event of its own sent beside the one its total counts, so a total never changes, and
-// what was counted before an event began is simply in no kind: the dashboard shows it as Not Known.
+// "Likely real and likely bots"): new liveworkspace accounts and sign-ins to one by the method used, and new visitors
+// into likely real and likely bots. Each comes from an event of its own, so a total never changes. The methods are
+// counted by the accounts Worker, once an account and once a real sign-in, so they have a total of their own and not the
+// sign-ups' and sign-ins', which are per app. They are the one split liveworkspace.app has too.
 //
 // Kept apart from the five numbers in audience.ts, and sparse: an app is here only for the kinds it sent.
 
-import {
-  METHOD_NOT_KNOWN,
-  SIGN_IN_METHOD_TOKENS,
-} from '@liveworkspace/auth-client/sign-in-methods';
+import { METHOD_NOT_KNOWN } from '@liveworkspace/auth-client/sign-in-methods';
+import { ACCOUNT_METHOD_EVENTS } from './account-methods';
 import { isTelemetrySender, type TelemetrySender } from './apps';
 import { VISITOR_KINDS } from './visitor-kinds';
 
@@ -29,8 +28,14 @@ export type AudienceSplit = { split: TelemetrySplitKey; kind: string };
 
 const SPLITS: ReadonlyMap<string, { split: TelemetrySplitKey; kinds: readonly string[] }> = new Map(
   [
-    ['Session|SignedUpWith', { split: 'signUps', kinds: SIGN_IN_METHOD_TOKENS }],
-    ['Session|SignedInWith', { split: 'signIns', kinds: SIGN_IN_METHOD_TOKENS }],
+    [
+      'Session|AccountCreated',
+      { split: 'signUps', kinds: ACCOUNT_METHOD_EVENTS['Session·AccountCreated'] },
+    ],
+    [
+      'Session|AccountSignedIn',
+      { split: 'signIns', kinds: ACCOUNT_METHOD_EVENTS['Session·AccountSignedIn'] },
+    ],
     ['Participant|Judged', { split: 'newVisitors', kinds: VISITOR_KINDS.map((k) => k.token) }],
   ],
 );

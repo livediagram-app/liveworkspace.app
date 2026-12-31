@@ -8,10 +8,10 @@
 // the tabs draw after an import; a file without it reads as a site without one. Its Automations rules
 // (docs/specs/013-workspace/automations.md) ride as `automations` when it has any.
 
-import type { CanvasComponent } from './components';
-import { isValidCanvasComponent } from './component-validate';
-import { remapComponentTabLinks, remapTabLinks } from './duplicate';
-import type { Tab } from './index';
+import { remapComponentTabLinks } from '@liveworkspace/design-model/components';
+import { remapTabLinks } from '@liveworkspace/model-core/id-remap';
+import { isValidCanvasComponent, type CanvasComponent } from './element-types';
+import type { Tab } from './tab-type';
 
 export const SITE_ENVELOPE_KIND = 'livesites.site';
 export const SITE_SCHEMA_VERSION = 1;

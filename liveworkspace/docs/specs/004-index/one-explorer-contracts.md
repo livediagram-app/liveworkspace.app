@@ -778,6 +778,7 @@ updatedAt}`; 409 `folder_exists`, `cycle`. Deleting moves children (folders and 
   folder is reached as its items are ("Teams" below): a team the token's claim does not hold yet (joined since, or
   entered as its organisation's admin) is asked of accounts, for every folder route, the previews, a listing's
   `folder` and the placement defaults alike.
+- `GET /folders/:id/move` and `PATCH /folders/:id` with a `teamId`: a folder to another space, below.
 - `GET /folders/previews?ids=a,b,…&app=`: what folder cards show of their insides: for each of up to 60 folders
   the person reaches, `{folderId, itemCount, items}` with its 4 newest live items (of `app`, when given) and a count
   that stops at 1000. One batch however many folders; folders out of reach are left out. Each also carries `apps`,
@@ -815,6 +816,49 @@ updatedAt}`; 409 `folder_exists`, `cycle`. Deleting moves children (folders and 
   left) is never dropped. It reads as the app's own key: a create tries it after the app's key, in the list's order,
   and the Explorer shows it as the app's entry while that holds none. Clearing the app's entry clears its retired
   keys too, so the entry says what a create does; setting it leaves them, since the app's key wins.
+
+### Moving a folder to another space
+
+A folder moves with its subfolders and every live file in them. **Each file moves as one moved on its own does, by the
+same code** (`item-moves.ts`), so its access after can't differ:
+
+- **Who may.** Someone in both spaces: joined members of each team, or its owner for a My Work. A token's claim can be
+  older than a removal, so a move between spaces (one file's too) asks accounts who is in each now; while accounts can't
+  say, the claim stands, as everywhere. Not in the space it is in: 404. Not in the one it goes to: 403
+  `not_team_member`. The parent named must be a folder of the space it goes to (404 `folder_not_found`). There is no
+  limit by plan or by a space's settings on what is moved into a space; if one is made, it belongs in `item-moves.ts`,
+  where a file and a folder both meet it.
+- **What it becomes.** Between teams a file keeps its owner. Out of a team into a My Work, it is that My Work's owner's;
+  out of a My Work into a team, the mover's. Whoever reached it only by being in the space it left no longer does.
+- **What goes with it.** Share links and who was let in by one, passwords and sign-in rules stay. A Community post comes
+  down where the file changed owner. Courses are asked of the new space. A Space made by Call is kept.
+- **What doesn't.** What is in the Trash stays in the Trash of the space it is in; restored there, it comes back at the
+  top (in its folder, if the folder is back by then).
+
+`GET /folders/:id/move?team=<id or personal>` is the plan, with the same checks and refusals: `{plan: {files, folders,
+trashed, tooLarge, blocked, blockedCount, gains, loses, linked, posts, version}}`. `gains` and `loses` are `{count,
+names}` (the first 6), from who is in each space now; null while accounts can't say. `blocked` is each file that may not
+move (`{id, app, title, reason}`, the first 50): `other_app`, an app acting for a person holds another app's file, or
+`no_access`. 400 `invalid_team` for the space it is already in.
+
+`PATCH /folders/:id` `{teamId, parentId?, name?, expect?, undo?}` moves it and answers `{folder, moved: {id, files,
+folders}}`. A `teamId` it is already in is a move inside the space, so a request sent again changes nothing.
+
+- **All or nothing.** Everything is checked, then written in one database transaction, so a failure at any point, or a
+  Worker stopped part way, leaves the folder whole where it was and nothing has to be finished or cleaned up. The
+  transaction first checks that the folder still holds exactly what was checked; a file added, moved or trashed meanwhile
+  is read again (three times, then 409 `folder_changed`).
+- `expect` is the plan's `version` (what is in the folder, at every level): 409 `folder_changed` once that is stale, so
+  nobody moves a file they weren't told of.
+- 409 `folder_blocked` (with `blocked` and `blockedCount`) and 409 `folder_too_large` (over `FOLDER_MOVE_FILES_MAX`,
+  5,000 live files, or `FOLDER_MOVE_FOLDERS_MAX`, 2,000 subfolders) move nothing.
+- **The record.** A `moved` event for each file (`folderName` its own folder's, `teamId`, `fromTeamId`, `moveId`, and
+  `fromOwnerId` where it changed owner), in the audit log of each team involved, as for one file.
+- **Undo.** `undo` is a move's `id`, sent with the space and folder it came from: the same move back, with each file its
+  old owner's again. Only for the person who made it, for an hour, and only while every file in the folder came with that
+  move: a file somebody added since was never in the other space, so it is 409 `folder_changed`.
+- **Filing meanwhile.** Whatever files something in a folder checks, in its own write, that the folder is still in that
+  space: a new file lands at the top of its own space instead, and a move answers 404 `folder_not_found`.
 
 ## A shared My Work
 
@@ -1542,7 +1586,7 @@ copy for a year, so the sweep never cuts it short.
 
 - The index records `created` (with `source` when an AI or import made it, `agent` and `via` when an agent's API
   create named itself, as `POST /items` `agent` says, `copiedFrom` for a copy),
-  `renamed` (`from`), `moved` (`folderName`, `teamId`, and `fromTeamId` when it changed team), `trashed`, `restored`,
+  `renamed` (`from`), `moved` (`folderName`, `teamId`, and `fromTeamId` when it changed team; `moveId` and `fromOwnerId` when its folder did), `trashed`, `restored`,
   `shared` (`level`) and `unshared` in the same batch as the change. An approval request, decision or
   cancel records `approval_requested`, `approval_approved`, `approval_changes_requested` or `approval_cancelled`
   ([approvals.md](approvals.md#history-and-the-team-audit-log)). An empty item its app tidies away

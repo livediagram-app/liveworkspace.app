@@ -3495,6 +3495,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       {
         "additionalProperties": false,
+        "description": "A link to another design, its name cached so the picker and the badge show it without a round-trip.",
         "properties": {
           "designId": {
             "type": "string"
@@ -3994,7 +3995,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "type": "number"
       },
       "packedPoints": {
-        "description": "The stroke's points, normalised into its box, and a pen's pressure at each when it reported one, packed into one block: base64 of a version byte, a flags byte and a little-endian record per point (x u16, y u16, optional pressure u8). See docs/specs/006-design/stroke-points.md.",
+        "description": "The stroke's points, normalised into its box, and a pen's pressure at each when it reported one, packed into one block: base64 of a version byte, a flags byte and a little-endian record per point (x u16, y u16, optional pressure u8). See stroke-points.md.",
         "format": "byte",
         "type": "string"
       },
@@ -6118,6 +6119,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   },
   "Page": {
     "additionalProperties": false,
+    "description": "A page: a logo page is always the `logo` size and never patterned; a photo page is the `photo` size with its sheet's sides in `fit`, never painted (its picture is `Tab.photos[id]`); a model page is never painted.",
     "properties": {
       "background": {
         "$ref": "#/components/schemas/PageBackground"
@@ -9478,9 +9480,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     },
     "required": [
+      "elements",
       "id",
-      "name",
-      "elements"
+      "name"
     ],
     "type": "object"
   },

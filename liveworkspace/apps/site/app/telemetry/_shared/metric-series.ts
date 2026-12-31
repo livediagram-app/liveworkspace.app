@@ -35,6 +35,8 @@ export type Metric = {
   // Its own colour and dash in a stack, for one that has the same elsewhere (split-lines.ts). A shade of its
   // category's colour otherwise.
   line?: KindLine;
+  // Left out of its stack while nothing in the 30 days counts it.
+  hideEmpty?: boolean;
 };
 
 // A chart stack (docs/specs/017-telemetry/telemetry.md): one head card plotting its members together, which
@@ -55,6 +57,9 @@ export type MetricStack = {
   // A Detail tab that goes deeper than the stack can (Page Views by App -> Pages),
   // linked from a full-width footer in the stack's modal.
   seeAlso?: { tab: DetailKey; label: string };
+  // Counted from a day the 30 days may still reach behind, which its blurb then names and its changes wait for
+  // (methods-began.ts).
+  since?: 'methods';
   // How the head's number going up reads. Unset means good; a stack that
   // mixes good and bad members (sign-ups beside deletions) says neutral.
   rising?: Rising;

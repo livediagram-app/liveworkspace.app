@@ -1,33 +1,53 @@
-// How a sign-in was made (liveworkspace/docs/specs/003-accounts/sign-in.md "Counting how people sign in"): a real Better
-// Auth over an in-memory D1 with GitHub and Google stubbed, for a new and a returning account by each method, an app
-// opened from a session already here, connecting a provider, and a failure at each point.
+// How people sign in, counted (liveworkspace/docs/specs/003-accounts/sign-in.md "Counting how people sign in"): a real
+// Better Auth over an in-memory D1 with GitHub and Google stubbed, and the batches the telemetry service is sent, for a
+// new and a returning account by each method, from an app and on liveworkspace.app itself, a second app opened from the
+// session already here, connecting a provider, the client registrar, and a failure at each point.
 import { betterAuth } from 'better-auth';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
 import { allAppOrigins, type Auth } from './auth.ts';
 import { authOptions } from './auth-options.ts';
 import { RESOURCES } from './resources.ts';
-import {
-  keepSignInNotes,
-  methodOfRoute,
-  noteSignIn,
-  SIGN_IN_NOTE_TTL_MS,
-  takeSignInMethod,
-  waitingSignInNotes,
-  type SignInNote,
-} from './sign-in-method.ts';
-import { testD1 } from './test-d1.ts';
+import { countNewAccount, countSignIn, methodOfRoute, type SignInCount } from './sign-in-method.ts';
+import { reportSignInMethod } from './sign-in-report.ts';
+import { flushServerEvents, flushServerEventsAfter, waitingServerEvents } from './telemetry.ts';
+import type { Env } from './env.ts';
+import { registerClient } from './clients.ts';
+import { addClient, testD1 } from './test-d1.ts';
 
 const BASE = 'https://liveworkspace.app';
-const DIAGRAM = 'livediagram-client';
+const RESOURCE = 'https://liveplanner.app/api';
+const CALLBACK = 'https://liveplanner.app/auth/callback';
 const PLANNER = 'liveplanner-client';
+const DRIVE = 'a-service-client';
+const SECRET = 'test-secret-that-is-at-least-32-characters';
 const JSON_HEADERS = { 'content-type': 'application/json', origin: BASE };
 
 let db: D1Database;
 let sql: DatabaseSync;
 let auth: Auth;
 let codes: Map<string, string>;
-let onSession: (session: { id: string }, how: SignInNote) => void;
+let env: Env;
+let onSignIn: (what: SignInCount) => void;
+// What reached the telemetry service: each event's app, action and method.
+let sent: [string, string, string][];
+let bodies: string[];
+
+// The telemetry service: it takes liveworkspace.app's batch and liveplanner's with the one key there is.
+async function telemetry(request: Request): Promise<Response> {
+  expect(request.headers.get('X-Telemetry-Key')).toBe('lp-key');
+  const text = await request.text();
+  bodies.push(text);
+  const { app, events } = JSON.parse(text) as {
+    app: string;
+    events: { category: string; action: string; type: string }[];
+  };
+  for (const e of events) {
+    expect(e.category).toBe('Session');
+    sent.push([app, e.action, e.type]);
+  }
+  return new Response(null, { status: 204 });
+}
 
 // Google's answer is an id token it signed; only its claims are read here (Better Auth fetched it from Google itself).
 const googleIdToken = () => {
@@ -43,7 +63,30 @@ const googleIdToken = () => {
 beforeEach(() => {
   ({ db, sql } = testD1());
   codes = new Map();
-  onSession = (session, how) => noteSignIn(session.id, how);
+  sent = [];
+  bodies = [];
+  addClient(sql, PLANNER, 'liveplanner.app');
+  addClient(sql, DRIVE, null);
+  sql
+    .prepare('UPDATE oauthClient SET redirectUris = ?, disabled = 0, skipConsent = 1')
+    .run(JSON.stringify([CALLBACK]));
+  const now = new Date().toISOString();
+  sql
+    .prepare(
+      'INSERT INTO oauthResource (id, identifier, name, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?)',
+    )
+    .run('r1', RESOURCE, RESOURCE, now, now);
+  env = {
+    ENVIRONMENT: 'production',
+    AUTH_DB: db,
+    BASE_URL: BASE,
+    BETTER_AUTH_SECRET: SECRET,
+    ADMIN_TOKEN: 'admin',
+    TELEMETRY_URL: `${BASE}/api/telemetry`,
+    TELEMETRY_KEY_LIVEPLANNER: 'lp-key',
+    TELEMETRY: { fetch: telemetry },
+  } as unknown as Env;
+  onSignIn = (what) => reportSignInMethod(env, db, what);
   vi.stubGlobal('fetch', async (input: string | URL | Request) => {
     const url = input instanceof Request ? input.url : String(input);
     if (url === 'https://github.com/login/oauth/access_token')
@@ -60,7 +103,7 @@ beforeEach(() => {
     authOptions(
       {
         baseUrl: BASE,
-        secret: 'test-secret-that-is-at-least-32-characters',
+        secret: SECRET,
         resources: RESOURCES.production,
         turnstileSecretKey: 'turnstile',
         adminToken: 'admin',
@@ -68,7 +111,7 @@ beforeEach(() => {
         github: { clientId: 'github-id', clientSecret: 'github-secret' },
         appOrigins: allAppOrigins('production'),
         sendCode: async (email, code) => void codes.set(email, code),
-        onSession: (session, how) => onSession(session, how),
+        onSignIn: (what) => onSignIn(what),
       },
       db,
     ),
@@ -76,7 +119,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await flush();
+  await flushServerEvents({});
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -88,13 +131,43 @@ const cookiesOf = (response: Response) =>
     .join('; ');
 
 // What index.ts does after the response.
-async function flush(database = db) {
+async function flush(with_: Env = env) {
   const kept: Promise<unknown>[] = [];
-  keepSignInNotes(database, { waitUntil: (p) => void kept.push(p) });
+  flushServerEventsAfter(with_, { waitUntil: (p) => void kept.push(p) });
   await Promise.all(kept);
 }
 
-async function withEmail() {
+// An app's authorize request, from a browser with these cookies.
+const authorize = (clientId: string, cookie = '') =>
+  auth.handler(
+    new Request(
+      `${BASE}/api/auth/oauth2/authorize?${new URLSearchParams({
+        client_id: clientId,
+        redirect_uri: CALLBACK,
+        response_type: 'code',
+        scope: 'openid profile email',
+        state: 'state-1',
+        code_challenge: 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
+        code_challenge_method: 'S256',
+      })}`,
+      { redirect: 'manual', headers: { cookie } },
+    ),
+  );
+
+// The signed query authorize puts on the sign-in page's address when nobody is signed in, as the page sends it back
+// (site lib/accounts.ts signedOAuthQuery): what says which app a sign-in is for.
+async function queryOf(clientId: string): Promise<string> {
+  const location = (await authorize(clientId)).headers.get('location') ?? '';
+  const params = new URL(location, BASE).searchParams;
+  expect(params.get('sig')).toBeTruthy();
+  const allowed = new Set(params.getAll('ba_param'));
+  const out = new URLSearchParams();
+  for (const [key, value] of params)
+    if (key === 'sig' || key === 'ba_param' || allowed.has(key)) out.append(key, value);
+  return out.toString();
+}
+
+async function withEmail(clientId: string | null = null) {
   const email = 'ada@example.com';
   await auth.handler(
     new Request(`${BASE}/api/auth/email-otp/send-verification-otp`, {
@@ -107,18 +180,31 @@ async function withEmail() {
     new Request(`${BASE}/api/auth/sign-in/email-otp`, {
       method: 'POST',
       headers: JSON_HEADERS,
-      body: JSON.stringify({ email, otp: codes.get(email) }),
+      body: JSON.stringify({
+        email,
+        otp: codes.get(email),
+        ...(clientId && { oauth_query: await queryOf(clientId) }),
+      }),
     }),
   );
 }
 
 // Better Auth's own start and callback, `route` being the sign-in page's or Settings' (link-social).
-async function withProvider(provider: string, route = 'sign-in/social', cookie = '') {
+async function withProvider(
+  provider: string,
+  clientId: string | null = null,
+  { route = 'sign-in/social', cookie = '' } = {},
+) {
   const started = await auth.handler(
     new Request(`${BASE}/api/auth/${route}`, {
       method: 'POST',
       headers: { ...JSON_HEADERS, cookie },
-      body: JSON.stringify({ provider, callbackURL: '/x', errorCallbackURL: '/x' }),
+      body: JSON.stringify({
+        provider,
+        callbackURL: '/x',
+        errorCallbackURL: '/x',
+        ...(clientId && { oauth_query: await queryOf(clientId) }),
+      }),
     }),
   );
   const to = new URL(((await started.json()) as { url: string }).url);
@@ -132,155 +218,172 @@ async function withProvider(provider: string, route = 'sign-in/social', cookie =
 
 const WAYS = [
   ['Email', withEmail],
-  ['Google', () => withProvider('google')],
-  ['GitHub', () => withProvider('github')],
+  ['Google', (clientId: string | null) => withProvider('google', clientId)],
+  ['GitHub', (clientId: string | null) => withProvider('github', clientId)],
 ] as const;
+const PLACES = [
+  ['liveplanner.app', PLANNER],
+  ['liveworkspace.app', null],
+] as const;
+const CASES = WAYS.flatMap(([method, way]) =>
+  PLACES.map(([app, clientId]) => ({ method, way, app, clientId })),
+);
 
-const newestSession = () =>
-  sql.prepare('SELECT id, userId FROM session ORDER BY rowid DESC LIMIT 1').get() as {
-    id: string;
-    userId: string;
-  };
-const notes = () =>
-  sql.prepare("SELECT value FROM verification WHERE identifier LIKE 'sign-in-method:%'").all();
-
-// The session made for a sign-in that started at an app's authorize request, noted against that app's client.
-async function arrive(way: () => Promise<Response>, clientId: string | null = DIAGRAM) {
-  onSession = (session, how) => noteSignIn(session.id, { ...how, clientId });
-  const response = await way();
-  expect(response.ok || response.status === 302).toBe(true);
+// One sign-in, seen through to the session, and what it counted.
+async function signIn(
+  way: (clientId: string | null) => Promise<Response>,
+  clientId: string | null,
+) {
+  sent = [];
+  const response = await way(clientId);
+  expect(response.status).toBeLessThan(400);
   expect(cookiesOf(response)).toContain('session_token');
+  // Nothing is sent before the response.
+  expect(sent).toEqual([]);
   await flush();
-  const { id, userId } = newestSession();
-  return { sessionId: id, userId };
+  return { cookie: cookiesOf(response), counted: sent };
 }
 
-describe('how a sign-in was made', () => {
-  it.each(WAYS)('is %s, for a new account and for a returning one', async (method, way) => {
-    const first = await arrive(way);
-    expect(await takeSignInMethod(db, { ...first, clientId: DIAGRAM })).toBe(method);
-    const second = await arrive(way);
-    expect(second.sessionId).not.toBe(first.sessionId);
-    expect(second.userId).toBe(first.userId);
-    expect(await takeSignInMethod(db, { ...second, clientId: DIAGRAM })).toBe(method);
-  });
+describe('what is counted', () => {
+  it.each(CASES)(
+    'is a new account once, then each sign-in once: $method on $app',
+    async ({ method, way, app, clientId }) => {
+      expect((await signIn(way, clientId)).counted).toEqual([[app, 'AccountCreated', method]]);
+      expect((await signIn(way, clientId)).counted).toEqual([[app, 'AccountSignedIn', method]]);
+      expect((await signIn(way, clientId)).counted).toEqual([[app, 'AccountSignedIn', method]]);
+      expect(sql.prepare('SELECT COUNT(*) AS n FROM "user"').get()).toEqual({ n: 1 });
+    },
+  );
+
+  it.each(CASES)(
+    'adds nothing for a second app opened from that session: $method on $app',
+    async ({ way, clientId }) => {
+      const { cookie } = await signIn(way, clientId);
+      sent = [];
+      for (let visit = 0; visit < 2; visit++) {
+        const opened = await authorize(PLANNER, cookie);
+        // Straight back to the app with a code: no sign-in page, so no method.
+        expect(opened.headers.get('location')).toMatch(/^https:\/\/liveplanner\.app\/.*code=/);
+        await flush();
+      }
+      expect(sent).toEqual([]);
+    },
+  );
 
   it('is the method used, not another one the account has connected', async () => {
-    await arrive(() => withProvider('google'));
-    await arrive(() => withProvider('github'));
-    const byEmail = await arrive(withEmail);
+    await signIn((id) => withProvider('google', id), null);
+    expect((await signIn((id) => withProvider('github', id), null)).counted).toEqual([
+      ['liveworkspace.app', 'AccountSignedIn', 'GitHub'],
+    ]);
+    expect((await signIn(withEmail, PLANNER)).counted).toEqual([
+      ['liveplanner.app', 'AccountSignedIn', 'Email'],
+    ]);
     expect(sql.prepare('SELECT providerId FROM account ORDER BY providerId').all()).toEqual([
       { providerId: 'github' },
       { providerId: 'google' },
     ]);
-    expect(await takeSignInMethod(db, { ...byEmail, clientId: DIAGRAM })).toBe('Email');
   });
 
-  it('is Already Signed In for another app, and for the same app again', async () => {
-    const session = await arrive(withEmail);
-    expect(await takeSignInMethod(db, { ...session, clientId: PLANNER })).toBe('AlreadySignedIn');
-    // Opening another app first takes nothing from the one signed in to.
-    expect(await takeSignInMethod(db, { ...session, clientId: DIAGRAM })).toBe('Email');
-    expect(await takeSignInMethod(db, { ...session, clientId: DIAGRAM })).toBe('AlreadySignedIn');
+  it('is liveworkspace.app’s for a client that is no app’s', async () => {
+    expect((await signIn(withEmail, DRIVE)).counted).toEqual([
+      ['liveworkspace.app', 'AccountCreated', 'Email'],
+    ]);
   });
 
-  it('is Already Signed In for every app after signing in on liveworkspace.app itself', async () => {
-    const session = await arrive(withEmail, null);
-    expect(await takeSignInMethod(db, { ...session, clientId: DIAGRAM })).toBe('AlreadySignedIn');
-  });
-
-  it('is Already Signed In once the note has had its hour, and once it is swept', async () => {
-    const session = await arrive(withEmail);
-    const later = Date.now() + SIGN_IN_NOTE_TTL_MS + 60_000;
-    const read = () => takeSignInMethod(db, { ...session, clientId: DIAGRAM }, later);
-    expect(await read()).toBe('AlreadySignedIn');
-    sql.exec('DELETE FROM verification');
-    expect(await read()).toBe('AlreadySignedIn');
-  });
-
-  it('counts the method once when two arrive together', async () => {
-    const session = await arrive(withEmail);
-    const both = [0, 1].map(() => takeSignInMethod(db, { ...session, clientId: DIAGRAM }));
-    expect((await Promise.all(both)).sort()).toEqual(['AlreadySignedIn', 'Email']);
-  });
-
-  it('takes no note of connecting a provider in Settings', async () => {
-    const signedIn = await withEmail();
+  it.each(['github', 'google'])('is nothing for connecting %s in Settings', async (provider) => {
+    const { cookie } = await signIn(withEmail, null);
+    sent = [];
+    await withProvider(provider, null, { route: 'link-social', cookie });
     await flush();
-    const before = notes();
-    await withProvider('github', 'link-social', cookiesOf(signedIn));
     expect(
-      sql.prepare("SELECT 1 AS n FROM account WHERE providerId = 'github'").all(),
-    ).toHaveLength(1);
-    expect(waitingSignInNotes()).toEqual([]);
-    expect(notes()).toEqual(before);
+      sql.prepare('SELECT COUNT(*) AS n FROM account WHERE providerId = ?').get(provider),
+    ).toEqual({ n: 1 });
+    expect(sent).toEqual([]);
   });
 
-  it('keeps only the method and the app, for an hour', async () => {
-    const session = await arrive(() => withProvider('github'));
-    const row = sql
-      .prepare("SELECT * FROM verification WHERE identifier LIKE 'sign-in-method:%'")
-      .get() as Record<string, string>;
-    expect(row.value).toBe(`GitHub ${DIAGRAM}`);
-    expect(Date.parse(row.expiresAt!) - Date.parse(row.createdAt!)).toBe(SIGN_IN_NOTE_TTL_MS);
-    expect(JSON.stringify(row)).not.toMatch(/ada|1001/i);
-    expect(JSON.stringify(row)).not.toContain(session.userId);
-  });
-});
-
-describe('when counting fails', () => {
-  const broken = {
-    prepare: () => {
-      throw new Error('ada@example.com user_1');
-    },
-    batch: () => {
-      throw new Error('ada@example.com user_1');
-    },
-  } as unknown as D1Database;
-
-  it.each(WAYS)('signs in with %s all the same when the note can’t be taken', async (_, way) => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    onSession = () => {
-      throw new Error('ada@example.com user_1');
-    };
-    const response = await way();
-    expect(cookiesOf(response)).toContain('session_token');
-    expect(warn).toHaveBeenCalledWith('[sign-in-method] not noted');
-    expect(JSON.stringify(warn.mock.calls)).not.toMatch(/ada|user_1/);
-  });
-
-  it('is Not Known when the note couldn’t be written, read or spent, and names nobody', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    await withEmail();
-    await flush(broken);
-    expect(notes()).toEqual([]);
-    const { id: sessionId, userId } = newestSession();
-    const asked = { sessionId, userId, clientId: DIAGRAM };
-    expect(await takeSignInMethod(db, asked)).toBe('Unknown');
-    expect(await takeSignInMethod(broken, asked)).toBe('Unknown');
-    expect(JSON.stringify(warn.mock.calls)).not.toMatch(/ada|user_1/);
-  });
-
-  it('never throws when the write can’t be kept alive', () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    noteSignIn('sess_1', { method: 'Email', clientId: null });
-    const waitUntil = () => {
-      throw new Error('gone');
-    };
-    expect(() => keepSignInNotes(db, { waitUntil })).not.toThrow();
-  });
-
-  it('is Not Known for a session that isn’t this account’s', async () => {
-    const { sessionId } = await arrive(withEmail);
-    expect(await takeSignInMethod(db, { sessionId, userId: 'user_b', clientId: DIAGRAM })).toBe(
-      'Unknown',
+  it('is nothing for the client registrar, whose account and session are nobody’s', async () => {
+    const response = await registerClient(
+      new Request(`${BASE}/api/auth/internal/clients`, {
+        method: 'POST',
+        headers: { ...JSON_HEADERS, authorization: 'Bearer admin' },
+        body: JSON.stringify({
+          name: 'liveplanner',
+          redirectUris: [CALLBACK],
+          resource: RESOURCE,
+          app: 'liveplanner.app',
+        }),
+      }),
+      env,
+      auth,
     );
+    expect(response.status).toBeLessThan(300);
+    expect(sql.prepare('SELECT COUNT(*) AS n FROM "user"').get()).toEqual({ n: 1 });
+    expect(waitingServerEvents()).toEqual([]);
+  });
+
+  it('sends only the app and the method’s name, and stores neither', async () => {
+    await signIn((id) => withProvider('github', id), PLANNER);
+    expect(bodies.map((b) => JSON.parse(b))).toEqual([
+      {
+        app: 'liveplanner.app',
+        events: [{ category: 'Session', action: 'AccountCreated', type: 'GitHub' }],
+      },
+    ]);
+    expect(
+      sql.prepare("SELECT 1 FROM verification WHERE identifier LIKE 'sign-in-method%'").all(),
+    ).toEqual([]);
   });
 });
 
-it('reads the method from the route that made the session, and nothing else', () => {
+describe('when counting fails or is off', () => {
+  it.each(WAYS)('signs in with %s all the same when it can’t be counted', async (_, way) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    onSignIn = () => {
+      throw new Error('ada@example.com user_1');
+    };
+    expect((await signIn(way, null)).counted).toEqual([]);
+    expect(warn).toHaveBeenCalledWith('[sign-in-method] not counted');
+    expect(JSON.stringify(warn.mock.calls)).not.toMatch(/ada|user_1/);
+  });
+
+  it('counts for liveworkspace.app when the client or its app can’t be read', async () => {
+    const seen: SignInCount[] = [];
+    await countSignIn(
+      { count: (what) => void seen.push(what), clientId: () => Promise.reject(new Error('gone')) },
+      { userId: 'user_1' },
+      { path: '/sign-in/email-otp' },
+    );
+    expect(seen).toEqual([{ action: 'AccountSignedIn', method: 'Email', clientId: null }]);
+    const broken = {
+      prepare: () => {
+        throw new Error('down');
+      },
+    } as unknown as D1Database;
+    reportSignInMethod(env, broken, { ...seen[0]!, clientId: PLANNER });
+    await flush();
+    expect(sent).toEqual([['liveworkspace.app', 'AccountSignedIn', 'Email']]);
+  });
+
+  it('signs in and sends nothing with telemetry off, or with no key to send it with', async () => {
+    env = { ...env, TELEMETRY_URL: '' } as Env;
+    expect((await signIn(withEmail, null)).counted).toEqual([]);
+    expect(waitingServerEvents()).toEqual([]);
+    env = { ...env, TELEMETRY_URL: BASE, TELEMETRY_KEY_LIVEPLANNER: undefined } as Env;
+    expect((await signIn(withEmail, null)).counted).toEqual([]);
+  });
+
+  it('does nothing where nothing is counted', async () => {
+    const clientId = vi.fn(async () => null);
+    await countNewAccount({ clientId }, { id: 'user_1' }, { path: '/callback/:id' });
+    await countSignIn({ clientId }, { userId: 'user_1' }, { path: '/callback/:id' });
+    expect(clientId).not.toHaveBeenCalled();
+  });
+});
+
+it('reads the method from the route, Not Known for a way in the list doesn’t have', () => {
   expect(methodOfRoute({ path: '/sign-in/social', body: { provider: 'google' } })).toBe('Google');
   expect(methodOfRoute({ path: '/callback/:id', params: { id: 'apple' } })).toBe('Unknown');
+  expect(methodOfRoute({ path: '/callback/:id' })).toBe('Unknown');
   expect(methodOfRoute({ path: '/anything' })).toBe('Unknown');
-  expect(methodOfRoute(null)).toBe('Unknown');
+  expect(methodOfRoute(null)).toBeNull();
 });

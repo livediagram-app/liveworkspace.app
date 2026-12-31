@@ -3,7 +3,7 @@ import {
   DARK_CANVAS_BACKGROUND_COLOR,
   DEFAULT_BACKGROUND_COLOR,
 } from '@liveworkspace/model-core/canvas-colors';
-import { contrastRatio } from './colors';
+import { contrastRatio } from '@liveworkspace/design-model/colors';
 import { WHITEBOARD_BOARD, WHITEBOARD_INK, nearestBorderStroke } from './whiteboard';
 
 describe('whiteboard tokens', () => {

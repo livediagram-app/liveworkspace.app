@@ -118,6 +118,7 @@ export { useEscape } from './useEscape';
 export { usePageRestore } from './usePageRestore';
 export { isComposingKey } from './composing-key';
 export { trapTab, useFocusTrap, type FocusTrapInitial } from './useFocusTrap';
+export { placeFocus } from './focus-origin';
 export {
   useSheetDrag,
   sheetRelease,

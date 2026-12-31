@@ -39,7 +39,11 @@ export function catchUpComments(
     if (!card) continue;
     for (const c of thread.comments) {
       if (c.createdAt < since || (ownerId && c.authorId === ownerId)) continue;
-      out.push({ itemId: card.itemId, at: c.createdAt, by: c.authorName });
+      out.push({
+        itemId: card.itemId,
+        at: c.createdAt,
+        by: { name: c.authorName, color: c.authorColor },
+      });
     }
   }
   return out;

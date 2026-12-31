@@ -293,6 +293,34 @@ describe('AI comments', () => {
   });
 });
 
+// liveworkspace/docs/specs/022-interface-design/linked-text.md
+describe('links in comments', () => {
+  it('links the addresses in the pane’s thread, and keeps a row’s preview plain', async () => {
+    const index = withItem();
+    index.inbox.threads.push(thread({ latestText: 'At https://example.com/b' }));
+    const loadThread = vi.fn(async (): Promise<InboxComment[]> => [
+      { id: 'c1', authorName: 'Ada', text: 'See https://example.com/a.', at: NOW - 30 * MIN },
+      { id: 'c2', authorName: 'Ada', text: '[no](javascript:alert(1))', at: NOW - 20 * MIN },
+    ]);
+    renderInbox(index, { inbox: { actions: host({ loadThread }) } });
+    await ready();
+    const link = await within(pane()).findByRole('link', { name: 'https://example.com/a' });
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(pane().querySelectorAll('[data-inbox-comment] a')).toHaveLength(1);
+    expect(list().querySelector('a')).toBeNull();
+  });
+
+  it('links the latest comment where the thread can’t be read, but not an address the index cut', async () => {
+    const index = withItem();
+    const cut = `https://example.com/b https://example.com/${'c'.repeat(600)}`.slice(0, 500);
+    index.inbox.threads.push(thread({ latestText: cut }));
+    renderInbox(index, { inbox: { actions: host() } });
+    await ready();
+    await within(pane()).findByRole('link', { name: 'https://example.com/b' });
+    expect(pane().querySelectorAll('[data-inbox-comment] a')).toHaveLength(1);
+  });
+});
+
 describe('share roles', () => {
   it('offers a Viewer no Reply or Resolve, and says so; a Participant both', async () => {
     const viewer = withItem('view');

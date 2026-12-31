@@ -166,9 +166,9 @@ describe('the options a product binds', () => {
 });
 
 describe('counting a completed sign-in', () => {
-  const access = (claims: Record<string, unknown>) =>
+  const access = () =>
     Response.json({
-      access_token: jwt({ sub: 'user_1', ...claims }),
+      access_token: jwt({ sub: 'user_1' }),
       refresh_token: 'r2',
       id_token: jwt({ sub: 'user_1' }),
       expires_in: 60,
@@ -177,7 +177,7 @@ describe('counting a completed sign-in', () => {
   // A clicked sign-in, or a silent bounce, back at the callback with its own cookie.
   async function signIn(
     reportSignIn: Parameters<typeof createAppAuth>[0]['reportSignIn'],
-    { silent = false, waitUntil = (_p: Promise<unknown>) => {}, claims = {} } = {},
+    { silent = false, waitUntil = (_p: Promise<unknown>) => {} } = {},
   ) {
     const auth = routes({ reportSignIn });
     const out = await call(
@@ -186,7 +186,7 @@ describe('counting a completed sign-in', () => {
     );
     const state = new URL(out.headers.get('Location')!).searchParams.get('state')!;
     const cookie = out.headers.getSetCookie().map((c) => c.split(';')[0]);
-    fetchMock.mockResolvedValueOnce(access(claims));
+    fetchMock.mockResolvedValueOnce(access());
     const request = new Request(`${APP}/api/auth/callback?code=c&state=${state}`, {
       headers: { Cookie: cookie.join('; ') },
     });
@@ -197,13 +197,11 @@ describe('counting a completed sign-in', () => {
     res.headers.getSetCookie().some((c) => c.startsWith('x_refresh=r2'));
 
   it.each([false, true])(
-    'hands over the session the tokens came from (silent: %s)',
+    'is reported once, with the account and the callback’s request (silent: %s)',
     async (silent) => {
       const report = vi.fn(async () => null);
-      await signIn(report, { silent, claims: { sid: 'sess_1' } });
-      expect(report).toHaveBeenCalledWith(ENV, 'user_1', expect.any(Request), 'sess_1');
       await signIn(report, { silent });
-      expect(report).toHaveBeenLastCalledWith(ENV, 'user_1', expect.any(Request), null);
+      expect(report.mock.calls).toEqual([[ENV, 'user_1', expect.any(Request)]]);
     },
   );
 

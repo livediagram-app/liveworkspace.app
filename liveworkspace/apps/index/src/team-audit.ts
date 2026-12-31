@@ -66,15 +66,26 @@ export function itemAuditStatement(
       )
       .bind(eventId);
   }
+  return bulkItemAuditStatement(db, [eventId], teams)[0] ?? null;
+}
+
+/** The same for many items' events at once (a folder's move, folder-moves.ts), each in every team named. */
+export function bulkItemAuditStatement(
+  db: Db,
+  eventIds: readonly string[],
+  teams: readonly (string | null)[],
+): D1PreparedStatement[] {
   const named = [...new Set(teams.filter((t): t is string => t !== null))];
-  if (named.length === 0) return null;
-  return db
-    .prepare(
-      `INSERT OR IGNORE INTO team_audit_events (${COLUMNS})
-       SELECT t.value, ${FROM_EVENT}
-       FROM json_each(?) t JOIN events e ON e.id = ?`,
-    )
-    .bind(JSON.stringify(named), eventId);
+  if (named.length === 0) return [];
+  return [
+    db
+      .prepare(
+        `INSERT OR IGNORE INTO team_audit_events (${COLUMNS})
+         SELECT t.value, ${FROM_EVENT}
+         FROM json_each(?) t CROSS JOIN json_each(?) n CROSS JOIN events e ON e.id = n.value`,
+      )
+      .bind(JSON.stringify(named), JSON.stringify(eventIds)),
+  ];
 }
 
 /**

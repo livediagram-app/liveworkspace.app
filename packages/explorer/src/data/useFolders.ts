@@ -10,6 +10,7 @@ import type { Folder, IndexClient } from '@liveworkspace/index-client';
 import { LIST_LIMIT_MAX } from '@liveworkspace/index-client';
 import type { OrganiseTelemetry } from '../types';
 import { failureText, isAbort } from './errors';
+import { sendSpaceMove, type SpaceMoveResult } from './folder-space-move';
 import { quoted } from '../quoted';
 import { compareNames } from './name-order';
 
@@ -27,6 +28,14 @@ export type FolderStore = {
   }) => Promise<Folder | null>;
   rename: (id: string, name: string) => Promise<boolean>;
   move: (id: string, parentId: string | null) => Promise<boolean>;
+  /** Moves a folder, and everything in it, to another space: shown only once the index has moved it, whole. */
+  moveToSpace: (
+    id: string,
+    to: { teamId: string | null; parentId: string | null },
+    names: { from: string; to: string },
+    // The plan the person agreed to, or the move this one undoes.
+    held?: { expect?: string; undo?: string },
+  ) => Promise<SpaceMoveResult>;
   remove: (id: string) => Promise<boolean>;
   reload: () => void;
 };
@@ -246,6 +255,29 @@ export function useFolderStore(
     [client, patchOne, onOrganise, folderNamed],
   );
 
+  const moveToSpace = useCallback<FolderStore['moveToSpace']>(
+    async (id, to, names, held = {}) => {
+      const result = await sendSpaceMove(client, id, { ...to, ...held }, names);
+      if (!result.ok) return result;
+      setFolders((all) => {
+        const known = new Map(all.map((f) => [f.id, f]));
+        return all.map((f) =>
+          f.id === id
+            ? result.folder
+            : isWithin(known, f.id, id)
+              ? { ...f, teamId: result.folder.teamId }
+              : f,
+        );
+      });
+      onOrganise?.('Folder·Moved', null);
+      // The files moved with it, and a subfolder made there meanwhile did too.
+      setAttempt((n) => n + 1);
+      onTreeChanged();
+      return result;
+    },
+    [client, onOrganise, onTreeChanged],
+  );
+
   // The index moves a deleted folder's children (folders and items) up a level; the tree does the same at
   // once, and the lists reload once it is done, since items moved too.
   const remove = useCallback<FolderStore['remove']>(
@@ -285,8 +317,20 @@ export function useFolderStore(
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   return useMemo(
-    () => ({ folders, byId, childrenOf, loading, error, create, rename, move, remove, reload }),
-    [folders, byId, childrenOf, loading, error, create, rename, move, remove, reload],
+    () => ({
+      folders,
+      byId,
+      childrenOf,
+      loading,
+      error,
+      create,
+      rename,
+      move,
+      moveToSpace,
+      remove,
+      reload,
+    }),
+    [folders, byId, childrenOf, loading, error, create, rename, move, moveToSpace, remove, reload],
   );
 }
 

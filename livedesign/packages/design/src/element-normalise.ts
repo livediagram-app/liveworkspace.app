@@ -15,11 +15,11 @@ import { CODE_LANGUAGES } from '@liveworkspace/element-model/data-shapes';
 import { isCodeThemeId } from '@liveworkspace/model-core/code-themes';
 import { normaliseChart } from '@liveworkspace/element-model/chart-normalise';
 import { settleChips } from '@liveworkspace/element-model/attachment';
-import { createShape } from './shape-factory';
-import { createSticky, createTable, createText } from './factories';
-import { migrateStoredElementsUnsettled } from './stored-elements';
+import { createShape } from '@liveworkspace/design-model/shape-factory';
+import { createSticky, createTable, createText } from '@liveworkspace/design-model/factories';
+import { migrateStoredElementsUnsettled } from '@liveworkspace/design-model/stored-elements';
 import { normalizeTable } from '@liveworkspace/element-model/table';
-import { coerceShapeKind } from './validate';
+import { coerceShapeKind } from '@liveworkspace/design-model/validate';
 import type { Element as DocElement, TableElement } from './index';
 import { isRecord } from '@liveworkspace/model-core/is-record';
 import {
@@ -40,7 +40,7 @@ import {
   isConceptShape,
   type ConceptShape,
 } from '@liveworkspace/element-model/concept';
-import { cutText } from './text-cut';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { withLinkObject } from '@liveworkspace/element-model/link-text';
 
 type Raw = Record<string, unknown>;

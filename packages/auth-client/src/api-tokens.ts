@@ -57,6 +57,12 @@ function checkerFor(credentials: ClientCredentials): Check {
 // liveworkspace couldn't answer, so a token can be neither accepted nor refused: the caller answers 503.
 export class AccountsUnavailable extends Error {}
 
+// This deployment has no accounts client, so it can tell no good token from a bad one: a fault of its own, never the
+// token's. The caller answers 503 with this code (@liveworkspace/api-kit/bearer-credentials).
+export class AccountsNotConfigured extends AccountsUnavailable {
+  readonly code = 'sign_in_not_configured';
+}
+
 export type ResolvedApiToken = {
   ownerId: string;
   tokenId: string;
@@ -69,16 +75,19 @@ export type ResolvedApiToken = {
 };
 
 // The auth hot path: the account behind a presented token, or null when liveworkspace doesn't know
-// it (unknown, revoked or expired all read as "not authenticated"). No database read or write.
+// it (unknown, revoked or expired all read as "not authenticated"). No database read or write. `fresh` asks
+// liveworkspace past the kept answer, which may be from before a revoke.
 export async function resolveApiToken(
   env: AccountsEnv,
   token: string,
+  options: { fresh?: boolean } = {},
 ): Promise<ResolvedApiToken | null> {
   const credentials = accountCredentials(env);
-  if (!credentials) return null;
+  if (!credentials) throw new AccountsNotConfigured();
   let account: TokenAccount | null;
   try {
-    account = await checkerFor(credentials)(token);
+    const check = options.fresh ? createTokenChecker(credentials) : checkerFor(credentials);
+    account = await check(token);
   } catch (err) {
     console.error('[tokens] liveworkspace unreachable', err);
     throw new AccountsUnavailable();

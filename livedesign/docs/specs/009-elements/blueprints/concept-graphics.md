@@ -223,7 +223,7 @@ In-place edits commit on blur (INP); animations are compositor-only except Flow'
 
 | Rule                                             | Test file                                                                                    |
 | ------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| Bounds (I1), ramp, layouts per kind (I2)         | `packages/design/src/concept.test.ts`                                                        |
+| Bounds (I1), ramp, layouts per kind (I2)         | `../packages/design-model/src/concept.test.ts`                                               |
 | Writes, anims offered (I3), validation           | same                                                                                         |
 | Export draws rows, notes, arcs                   | same                                                                                         |
 | Face, in-place commit                            | `apps/live/components/canvas/ConceptFace.test.tsx`                                           |

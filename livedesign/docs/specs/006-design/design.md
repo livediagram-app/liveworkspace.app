@@ -7,13 +7,13 @@ editor mode, Pages ([Pages mode](../007-editor/pages-mode.md)): a run of pages o
 
 ## Domain language
 
-| Term            | Means                                                                                              |
-| --------------- | -------------------------------------------------------------------------------------------------- |
-| **design**      | The top-level container: its name, owner, location, share links and tabs.                          |
-| **tab**         | One tab of a design, with its own pages, layers and elements.                                      |
-| **page**        | One page of a tab: a logo, a wireframe or a photo ([Pages mode](../007-editor/pages-mode.md)).     |
-| **tab kind**    | What a tab is (`TabKind`, `packages/design/src/tab-kind.ts`); livedesign has one, the general tab. |
-| **editor mode** | How a tab is worked on: always Pages; a stored livediagram mode reads as Pages.                    |
+| Term            | Means                                                                                                       |
+| --------------- | ----------------------------------------------------------------------------------------------------------- |
+| **design**      | The top-level container: its name, owner, location, share links and tabs.                                   |
+| **tab**         | One tab of a design, with its own pages, layers and elements.                                               |
+| **page**        | One page of a tab: a logo, a wireframe or a photo ([Pages mode](../007-editor/pages-mode.md)).              |
+| **tab kind**    | What a tab is (`TabKind`, `../packages/design-model/src/tab-kind.ts`); livedesign has one, the general tab. |
+| **editor mode** | How a tab is worked on: always Pages; a stored livediagram mode reads as Pages.                             |
 
 - As a term, "diagram" names nothing the person sees: it survives in code as the general tab kind's
   stored value (`'diagram'`) and in legacy names.
@@ -51,7 +51,7 @@ What can still arrive under the old name is read as a design:
 
 - **Element links** in exported files, offline designs and old clients, `{ kind: 'diagram', diagramId, name }` (and
   the half-renamed `{ kind: 'diagram', designId }`), are upgraded by `upgradeLegacyLinks`
-  (`packages/design/src/legacy-links.ts`), run by `migrateStoredTab`. A link is told apart from a tab, whose kind
+  (`../packages/design-model/src/legacy-links.ts`), run by `migrateStoredTab`. A link is told apart from a tab, whose kind
   `'diagram'` is the tab kind, by its id field.
 - **The offline store** keeps its records in the `designs` object store, moving any it finds in `diagrams`
   ([Offline Mode](offline-mode.md)).

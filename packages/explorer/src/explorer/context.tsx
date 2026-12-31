@@ -74,7 +74,12 @@ import type {
 
 export type DialogTarget =
   | { kind: 'move-item'; item: Item }
-  | { kind: 'move-folder'; folderId: string }
+  // `to`: dropped on a place in another space, so it opens on what moving it there does.
+  | {
+      kind: 'move-folder';
+      folderId: string;
+      to?: { folderId: string | null; teamId: string | null };
+    }
   | { kind: 'share'; item: Item }
   | { kind: 'delete-folder'; folderId: string }
   // Delete Forever from an item's menu in the Trash: always confirmed.

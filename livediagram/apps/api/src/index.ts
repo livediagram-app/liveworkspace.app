@@ -23,6 +23,7 @@ import { handleLocalParts, LOCAL_PARTS_MAX_BYTES } from './routes/migration';
 import { CORS_HEADERS, forbidden, json, notFound, payloadTooLarge, rateLimited } from './responses';
 import { reportServerEvent } from './server-telemetry';
 import {
+  asksAfresh,
   createTokenBearer,
   createWorkbenchBearer,
 } from '@liveworkspace/api-kit/bearer-credentials';
@@ -161,6 +162,7 @@ async function routeApiRequest(
       env,
       bearerTokenOf(request.headers.get('Authorization')),
       url.pathname,
+      asksAfresh(request),
     );
     if (!read.ok) return read.response;
     tokenAuth = read.value;

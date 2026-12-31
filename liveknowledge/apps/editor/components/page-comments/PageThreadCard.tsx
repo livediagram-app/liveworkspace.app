@@ -16,6 +16,7 @@ import {
   EditedCommentMark,
 } from '@liveworkspace/workbench/components/comments/CommentMarks';
 import { AiCommentMarks } from '@liveworkspace/ui/ai-comment-marks';
+import { LinkedText } from '@liveworkspace/ui/linked-text';
 import {
   Button,
   ConfirmPopover,
@@ -147,7 +148,7 @@ function CommentItem({
           </div>
         ) : (
           <p className="mt-0.5 whitespace-pre-wrap break-words text-sm leading-6 text-slate-700 dark:text-slate-200">
-            {comment.text}
+            <LinkedText text={comment.text} />
           </p>
         )}
       </div>

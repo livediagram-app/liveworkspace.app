@@ -5,7 +5,7 @@
 // packages/document/src/page.ts (pagesOf, pageDimensions, layOutPages) at the production schema level, cut down to
 // the geometry. No product today knows all five page kinds: livedocuments' page.ts reads a logo or wireframe page as
 // A4 and livedesign's reads an article or slide that way, so neither would put a mixed tab's pages where they were. The
-// wireframe devices' frames are livedesign's wireframe-device.ts, which is the old file unchanged (a leaf module with
+// wireframe devices' frames are @liveworkspace/design-model's wireframe-device.ts, which is the old file unchanged (a leaf module with
 // no imports).
 import {
   DEFAULT_WIREFRAME_DEVICE,
@@ -13,7 +13,7 @@ import {
   deviceGeometry,
   isWireframeDeviceId,
   type WireframeDeviceId,
-} from '../../../../livedesign/packages/design/src/wireframe-device.ts';
+} from '../../../../packages/design-model/src/wireframe-device.ts';
 
 type PageRect = { pageId: string; x: number; y: number; width: number; height: number };
 

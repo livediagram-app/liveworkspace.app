@@ -102,6 +102,14 @@ describe('History', () => {
     expect(dialog.querySelector('[data-app-mark="liveplanner"]')).toBeTruthy();
   });
 
+  it('links an address in a comment it quotes (linked-text.md)', async () => {
+    const events = [mine(1, { type: 'commented', detail: { text: 'See https://example.com/a.' } })];
+    page(createFakeIndex({ items: [makeItem(1)], events }));
+    const dialog = await openHistory();
+    const link = await within(dialog).findByRole('link', { name: 'https://example.com/a' });
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
   it('folds a run of one kind by one person, and deals it out on request', async () => {
     const events = [
       mine(1, { type: 'renamed', detail: { from: 'B' } }),

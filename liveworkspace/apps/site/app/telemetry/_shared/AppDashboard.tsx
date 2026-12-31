@@ -18,6 +18,7 @@ import { ActiveView, prefetchViews } from './ActiveView';
 import { detailTabs } from './detail-tabs';
 import type { DetailKey, ViewKey } from './view-keys';
 import { TelemetryAppProvider, type TelemetryAppConfig } from './app';
+import { MethodsCountedProvider, methodsCounted } from './methods-counted';
 import { dropRetiredEvents } from './retired-events';
 import { prefersReducedMotion } from '@liveworkspace/ui';
 
@@ -45,6 +46,7 @@ export function AppDashboard({
   const views = useMemo<View[]>(() => [DASHBOARD, ...detailTabs(app), SEARCH], [app]);
   // Retired features never render (see the app's retired-events.ts).
   const summary = useMemo(() => dropRetiredEvents(raw, app.isRetired), [raw, app]);
+  const methods = useMemo(() => methodsCounted(raw), [raw]);
   const [view, setView] = useState<ViewKey>('dashboard');
   // A stack's See also names the tab that goes deeper: switch to it, and bring its top under the sticky bar (the
   // link sat somewhere down the Dashboard, and the new tab would open scrolled that far). The scroll waits for the
@@ -112,7 +114,9 @@ export function AppDashboard({
           (shownWindow !== active ? 'opacity-60' : '')
         }
       >
-        <ActiveView view={view} summary={summary} active={shownWindow} onOpenTab={openTab} />
+        <MethodsCountedProvider value={methods}>
+          <ActiveView view={view} summary={summary} active={shownWindow} onOpenTab={openTab} />
+        </MethodsCountedProvider>
       </div>
     </TelemetryAppProvider>
   );

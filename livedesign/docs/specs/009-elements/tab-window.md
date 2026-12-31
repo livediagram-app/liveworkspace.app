@@ -19,7 +19,7 @@ livehuddle and livedocuments had already retired it), and nothing in livedesign 
 
 A design saved with a window keeps it, so nobody's page loses something silently. It is a model kind still:
 
-- It validates and loads as before (`packages/design/src/validate.ts`, `element-types.ts`), keeping `windowTabId`, its
+- It validates and loads as before (`../packages/design-model/src/validate.ts`, `element-types.ts`), keeping `windowTabId`, its
   size and its place. A collaborator on an older client sees and edits the same element.
 - On the canvas it is a still frame: the window's ground and hairline (`TAB_WINDOW_EMPTY`, `TAB_WINDOW_HAIRLINE`) with
   the name of the tab it showed, or "Tab Window" when that tab is gone
@@ -45,7 +45,7 @@ as no element kind.
 
 ## Testing
 
-- `packages/design/src/tab-window.test.ts`: the frame an export draws, with and without a tab name.
+- `../packages/design-model/src/tab-window.test.ts`: the frame an export draws, with and without a tab name.
 - `apps/live/components/canvas/RetiredTabWindowFace.test.tsx`: a stored window loads and draws as a named frame with no
   controls, and as "Tab Window" when its tab is gone.
 - `apps/live/lib/palette-search.test.ts`, `packages/edit-operations/src/element-format.test.ts` and

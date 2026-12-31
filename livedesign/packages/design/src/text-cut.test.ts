@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cutText } from './text-cut';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { CARD_TAG_MAX, clampCardTag } from '@liveworkspace/element-model/card';
 import { COMPONENT_NAME_MAX, clampComponentName } from './components';
 import { SANKEY_NAME_MAX, cleanSankeyName } from '@liveworkspace/element-model/sankey-model';

@@ -21,7 +21,7 @@ import {
 import { elementAnchorPoint, elementIdsOnPage, withContentFittedToPage } from './page-content';
 import { clampPageSide, FIT_PAGE_MAX_SIDE } from '@liveworkspace/model-core/page-fit';
 import { isBoxed, type Element, type Tab } from './index';
-import { cutText } from './text-cut';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 // Two things this close (canvas px, edge to edge) belong together.
 const PAGINATE_CLUSTER_GAP = 120;

@@ -8,7 +8,9 @@
 // Cmd/Ctrl+Z puts it back (drop-said.tsx, one-explorer.md "A drop moves quietly"); a refusal still shows its error and
 // the item goes back. Anything that drags also drops on the Trash,
 // which wakes as a target for the whole drag: an item through its own Delete (with its Undo), one of the person's
-// folders through Delete Folder (with its confirmation). Folders are not moved by dragging. An item kept only in this
+// folders through Delete Folder (with its confirmation). A folder drags onto the same places as an item: in its own space
+// it moves as quietly; onto another space it opens Move Folder on what that does, and nothing moves until the person
+// says so (one-explorer.md "Move Folder"). An item kept only in this
 // browser (Offline, Home's Most Used and Recent) drags too, and each target means what it can for something the account
 // doesn't hold (liveworkspace/docs/specs/004-index/one-explorer.md "Offline on Home"): the Trash deletes it for good after
 // a confirmation where the host can, and a place asks to sync it to the account first.
@@ -40,7 +42,9 @@ import {
 } from '../this-browser';
 import { SIDEBAR_LABELS } from '../views';
 import { useDragPayload, useDragStore, type Payload } from './store';
-import { quoted } from '../quoted';
+import { isWithin } from '../data/useFolders';
+import { isolated, quoted } from '../quoted';
+import { useLatest } from '../ui/useLatest';
 import { DROP_SAID, useSayDrop } from './drop-said';
 
 export const ITEM_DRAG_MIME = 'application/x-liveworkspace-item';
@@ -82,10 +86,10 @@ export function useItemDrag(item: Item, renaming = false): SourceProps {
   };
 }
 
-/** What a folder card or row spreads to drag it to the Trash: one of the person's own, not being renamed. */
+/** What a folder card or row spreads to drag it (to a folder or space, or the Trash): not while being renamed. */
 export function useFolderDrag(folder: Folder | null, renaming = false): SourceProps {
   const store = useDragStore();
-  if (!folder || renaming || folder.teamId) return {};
+  if (!folder || renaming) return {};
   return {
     draggable: true,
     onDragStart: (e) => {
@@ -270,8 +274,45 @@ function useDropMove() {
   );
 }
 
+/** Moves a dropped folder: quietly in its own space, as an item; to another, through Move Folder's second step. */
+function useDropFolder() {
+  const { folders, openDialog, teamName } = useExplorer();
+  const say = useSayDrop();
+  const latest = useLatest(folders.byId);
+  // Into itself or below, or where it already is, a drop moves nothing.
+  const takes = (folder: Folder, to: DropPlace) =>
+    !(folder.teamId === to.teamId && folder.parentId === to.folderId) &&
+    !(to.folderId && isWithin(folders.byId, to.folderId, folder.id));
+  const move = async (dragged: Folder, to: DropPlace) => {
+    const folder = folders.byId.get(dragged.id);
+    if (!folder || !takes(folder, to)) return;
+    if (folder.teamId !== to.teamId)
+      return openDialog({ kind: 'move-folder', folderId: folder.id, to });
+    const from = folder.parentId;
+    const placeOf = (id: string | null) =>
+      isolated(
+        id
+          ? (folders.byId.get(id)?.name ?? 'the folder')
+          : folder.teamId
+            ? (teamName(folder.teamId) ?? 'the team')
+            : SIDEBAR_LABELS.myWork,
+      );
+    if (!(await folders.move(folder.id, to.folderId))) return;
+    const name = quoted(folder.name);
+    say(DROP_SAID.moved(name, placeOf(to.folderId)), () => {
+      const now = latest.current.get(folder.id);
+      // Back only while it is still where it was dropped.
+      if (!now || now.teamId !== to.teamId || now.parentId !== to.folderId) return;
+      void folders
+        .move(folder.id, from)
+        .then((ok) => ok && say(DROP_SAID.back(name, placeOf(from)), null));
+    });
+  };
+  return { takes, move };
+}
+
 /**
- * A place that takes a dragged item: a folder, My Work, or a team (null takes nothing). While an item is over it,
+ * A place that takes a dragged item or folder: a folder, My Work, or a team (null takes nothing). While an item is over it,
  * `over` is true for the highlight; `onLongHover` runs once when the drag rests there DRAG_HOVER_OPEN_MS (a closed
  * row opens under it), and again only after the drag has left and come back.
  */
@@ -281,6 +322,7 @@ export function useDropTarget(
 ): { over: boolean; handlers: DropHandlers | Record<string, never> } {
   const store = useDragStore();
   const move = useDropMove();
+  const dropFolder = useDropFolder();
   const local = useThisBrowserDrop();
   const accepts = (e: DragEvent) => {
     if (to === null) return false;
@@ -295,6 +337,7 @@ export function useDropTarget(
       );
     return (
       (kind === 'item' && hasType(e, ITEM_DRAG_MIME)) ||
+      (kind === 'folder' && hasType(e, FOLDER_DRAG_MIME)) ||
       (kind === 'local' && hasType(e, THIS_BROWSER_DRAG_MIME))
     );
   };
@@ -316,6 +359,20 @@ export function useDropTarget(
     () => store.get() !== null,
     () => false,
   );
+  // A folder over a place it can't go shows no target, but a drag resting there still opens it (its own space, say).
+  const stays = useSyncExternalStore(
+    store.subscribe,
+    () => {
+      const held = store.get();
+      return (
+        held?.kind === 'folder' &&
+        to !== null &&
+        !isLocalPlace(to) &&
+        !dropFolder.takes(held.folder, to)
+      );
+    },
+    () => false,
+  );
   const { over, reset } = hover;
   useEffect(() => {
     if (!dragging && over) {
@@ -327,7 +384,7 @@ export function useDropTarget(
 
   if (to === null) return { over: false, handlers: {} };
   return {
-    over: hover.over,
+    over: hover.over && !stays,
     handlers: {
       onDragEnter: (e) => void hover.enter(e),
       onDragOver: (e) => {
@@ -358,6 +415,7 @@ export function useDropTarget(
         if (isLocalPlace(to)) {
           if (payload?.kind === 'local') local.toLocal(payload.item, to.local);
         } else if (payload?.kind === 'item') void move(payload.item, to);
+        else if (payload?.kind === 'folder') void dropFolder.move(payload.folder, to);
         else if (payload?.kind === 'local') local.toPlace(payload.item, to);
       },
     },
