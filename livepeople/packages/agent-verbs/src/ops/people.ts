@@ -265,7 +265,7 @@ export const renamePerson = defineOp({
   cli: {
     positionals: ['person', 'name'],
     examples: [
-      'livepeople person rename "Priya Nair" "Priya Nair"',
+      'livepeople person rename "Priya Nair" "Priya Shah"',
       'livepeople person rename 4f3a Sam',
     ],
     prints: 'their name and id',

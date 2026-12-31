@@ -155,7 +155,7 @@ export const notifier = createNotifier<Env, Email>({
   teamPeople,
   indexGrants: canOpen,
   addresses: (env, ids) => accountAddresses(accountCredentials(env), ids),
-  settings: { join: 'notifyInviteResponse' },
+  settings: { join: 'notifyPersonJoin' },
   emails: {
     milestone: never,
     firstShare: never,

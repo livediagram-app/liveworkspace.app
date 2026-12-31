@@ -30,7 +30,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       FREE_FAQ,
       {
         q: 'Do I need an account?',
-        a: 'Yes. These are private records, so each one belongs to someone who has signed in. An account is free and works in every liveworkspace app.',
+        a: 'Yes, to keep people in your account, share them or be reminded. An account is free and works in every liveworkspace app. Someone kept only in your own browser doesn’t need one, but has no backup and can’t be shared.',
       },
       {
         q: 'How do I add someone?',

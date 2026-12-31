@@ -50,7 +50,7 @@ export function PersonAutomations({ children }: { children: ReactNode }) {
     [level, offline, signedIn, ownerId, scopeInput],
   );
   const badges = useMemo(
-    () => [...(signedIn ? [] : ['Sign In']), ...(offline ? ['Sync'] : [])],
+    () => [...(signedIn ? [] : ['Sign In']), ...(offline ? ['Sync Person'] : [])],
     [signedIn, offline],
   );
   const gate = useAutomationsGate({

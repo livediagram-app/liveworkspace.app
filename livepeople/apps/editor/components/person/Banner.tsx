@@ -238,9 +238,7 @@ export function useMoreRows(): Row[][] {
           ]),
       row('Export', <Icon.Export key="i" />, { kind: 'export' }),
     ],
-    can('delete')
-      ? [row(offline ? 'Delete' : 'Move to Trash', <Icon.Trash key="i" />, { kind: 'trash' })]
-      : [],
+    can('delete') ? [row('Delete Person', <Icon.Trash key="i" />, { kind: 'trash' })] : [],
   ].filter((group) => group.length > 0);
 }
 

@@ -33,7 +33,7 @@ for (const { role, comment, meeting, sees } of ROLES) {
     );
     // Only its owner may pass it on or put it in the Trash.
     await guest.page.getByRole('button', { name: 'More Options' }).first().click();
-    await expect(guest.page.getByText('Move to Trash')).toHaveCount(0);
+    await expect(guest.page.getByText('Delete Person')).toHaveCount(0);
 
     const as = { 'X-Share-Code': code };
     expect((await guest.api('POST', `persons/${id}/records`, COMMENT, as)).status).toBe(comment);

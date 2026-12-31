@@ -64,7 +64,7 @@ export const teamPeople = (env: Env, teamId: string): Promise<TeamPerson[] | nul
     async (credentials) => (await readTeamPeople(credentials, teamId))?.members ?? null,
   );
 
-export type NotifySetting = 'notifyActionAssigned' | 'notifyCatchupDue' | 'notifyInviteResponse';
+export type NotifySetting = 'notifyActionAssigned' | 'notifyCatchupDue' | 'notifyPersonJoin';
 
 /** Who of `ids` wants this email, with their address. */
 export const recipientsOf = async (
