@@ -117,8 +117,8 @@ function readTab(value: unknown): string | null | undefined | typeof INVALID {
 
 // The app ends the sessions a link admitted: at once when it is revoked, and when it is rescoped (another level or
 // tab), so its visitors reload into what the link now opens rather than keep the old reach until their grant lapses.
-function tellRevoked(
-  ctx: RouteContext,
+export function tellRevoked(
+  ctx: Pick<RouteContext, 'env' | 'waitUntil'>,
   row: ItemRow,
   codes: string[],
   reason: 'revoked' | 'rescoped' = 'revoked',
@@ -147,7 +147,10 @@ const postIsSpaces = (row: ItemRow, person: Person | null): boolean =>
   !person?.app && (row.team_id !== null || row.owner_id !== person?.id);
 
 // Whose audit log a post's link is in: its team's, or a shared My Work's.
-const postAuditTeams = (row: ItemRow, person: Person | null): (string | null)[] => [
+export const postAuditTeams = (
+  row: ItemRow,
+  person: Pick<Person, 'id' | 'teams'> | null,
+): (string | null)[] => [
   row.team_id ??
     (person && (row.owner_id !== person.id || person.teams.includes(myWorkId(person.id)))
       ? myWorkId(row.owner_id)
@@ -413,11 +416,8 @@ export async function handleShareCode(ctx: RouteContext): Promise<Response> {
     if (link.public && postIsSpaces(loaded.row, caller.person)) return fail(403, 'community_link');
     // Its app taking away what its post left behind did it for nobody.
     const byApp = !!caller.person.app && ctx.url.searchParams.get('by') === 'app';
+    // Recorded before the delete and only while the link is there, so of two removals at one moment one is said.
     await db.batch([
-      db.prepare('DELETE FROM share_links WHERE code = ?').bind(link.code),
-      db
-        .prepare('DELETE FROM shared_with WHERE item_id = ? AND share_code = ?')
-        .bind(link.item_id, link.code),
       ...eventStatements(db, {
         itemId: link.item_id,
         type: 'unshared',
@@ -429,7 +429,12 @@ export async function handleShareCode(ctx: RouteContext): Promise<Response> {
             }
           : {}),
         at: Date.now(),
+        when: { sql: 'EXISTS (SELECT 1 FROM share_links WHERE code = ?)', args: [link.code] },
       }),
+      db.prepare('DELETE FROM share_links WHERE code = ?').bind(link.code),
+      db
+        .prepare('DELETE FROM shared_with WHERE item_id = ? AND share_code = ?')
+        .bind(link.item_id, link.code),
     ]);
     tellRevoked(ctx, loaded.row, [link.code]);
     return noContent();

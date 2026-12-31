@@ -93,11 +93,16 @@ describe("a team item's events", () => {
       'shared Budget 2',
       'unshared Budget 2',
       'trashed Budget 2',
+      // Its Community post's link, which Revoke All left, goes as it is restored: nobody asked for that.
+      'unshared Budget 2',
       'restored Budget 2',
       'deleted Budget 2',
     ]);
     const rows = log('team_au');
-    expect(rows.every((r) => r.actor_id === 'user_au1' && r.item_id === item.id)).toBe(true);
+    expect(rows.map((r) => r.actor_id)).toEqual(
+      rows.map((_, at) => (at === 4 ? null : 'user_au1')),
+    );
+    expect(rows.every((r) => r.item_id === item.id)).toBe(true);
     expect(rows.every((r) => r.app === 'liveplanner')).toBe(true);
     expect(rows.map((r) => (r.detail ? JSON.parse(r.detail) : null)).slice(0, 2)).toEqual([
       { level: 'view' },

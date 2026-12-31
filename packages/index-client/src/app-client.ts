@@ -192,6 +192,10 @@ export function createIndexAppClient({ app, key, baseUrl, fetch: doFetch }: Inde
       ).gone,
     communityStates: async (posts: readonly CommunityStateAsk[]): Promise<CommunityStateAnswer[]> =>
       (await post<{ states: CommunityStateAnswer[] }>('/community/states', { posts })).states,
+    // `by` took down the Community post `code` opens (My Shares): its link goes, in their name in its space's audit log.
+    // `by` must be the signed-in account this server verified. False when the link had already gone.
+    communityPostRemoved: async (code: string, by: string): Promise<boolean> =>
+      (await post<{ removed: boolean }>('/community/removed', { code, by })).removed,
     // The team and owner of up to ITEM_SCOPES_MAX of this app's items (a shared tab's drain): ids the index does not
     // know as this app's are left out. Read only.
     itemScopes: async (ids: readonly string[]): Promise<ItemScopeAnswer[]> =>
