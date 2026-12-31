@@ -1,133 +1,38 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describeParticipantWrites } from '@liveworkspace/api-core/testing/room-participant-suite';
+import {
+  frames,
+  ops,
+  participantRoom,
+  send,
+  sticky,
+  storedElements,
+  tabStore,
+} from '@liveworkspace/api-core/testing/room-participant-kit';
+import { describe, expect, it, vi } from 'vitest';
 
 // A Participant in the room (docs/specs/013-workspace/share-roles.md "Integrity"): it edits text only. Its element
 // ops and article frames go through the participant rules against what the document holds and only the rules' result reaches
 // anyone; everything else from a Participant is dropped.
 
-const { store } = vi.hoisted(() => {
-  const store: { data: string | null; rev: number; writes: number } = {
-    data: '',
-    rev: 0,
-    writes: 0,
-  };
-  return { store };
-});
-vi.mock('./db', async (orig) => ({
-  ...(await orig<typeof import('./db')>()),
-  getTabRow: async () =>
-    store.data === null ? null : { data: store.data, rev: store.rev, updatedAt: 0 },
-  swapTabData: async (
-    _env: unknown,
-    _d: string,
-    _t: string,
-    expected: { rev: number },
-    next: string,
-  ) => {
-    if (store.rev !== expected.rev) return false;
-    store.data = next;
-    store.rev++;
-    store.writes++;
-    return true;
-  },
-}));
+vi.mock('./db', async (original) =>
+  (await import('@liveworkspace/api-core/testing/room-participant-kit')).withTabStore(
+    await original<typeof import('./db')>(),
+  ),
+);
 
 import { DocumentRoom } from './document-room/document-room';
 
-const box = { x: 0, y: 0, width: 100, height: 80 };
-const sticky = (id: string, extra: Record<string, unknown> = {}) => ({
-  id,
-  type: 'sticky',
-  ...box,
-  label: 'x',
-  ...extra,
-});
-const shape = (id: string, extra: Record<string, unknown> = {}) => ({
-  id,
-  type: 'shape',
+const participant = {
+  item: 'document',
+  makeRoom: (state: DurableObjectState, env: never) => new DocumentRoom(state, env),
   shape: 'rectangle',
-  ...box,
-  label: 'Column',
-  ...extra,
-});
+};
 
-type Socket = { sent: string[]; attachment: unknown };
+describeParticipantWrites({ ...participant, writesWords: true });
 
-function socket(attachment: Record<string, unknown>): Socket {
-  return { sent: [], attachment };
-}
+const { newRoom, shape } = participantRoom(participant);
 
-function newRoom() {
-  const sockets: Socket[] = [];
-  const kv = new Map<string, unknown>();
-  const state = {
-    acceptWebSocket: () => {},
-    // Every socket through one WebSocket object each, since the room compares them by identity.
-    getWebSockets: () => sockets.map(wsOf),
-    storage: {
-      get: (k: string) => Promise.resolve(kv.get(k)),
-      put: (k: string, v: unknown) => Promise.resolve(void kv.set(k, v)),
-      delete: (k: string) => Promise.resolve(kv.delete(k)),
-      list: ({ prefix }: { prefix: string }) =>
-        Promise.resolve(new Map([...kv].filter(([k]) => k.startsWith(prefix)))),
-      setAlarm: () => Promise.resolve(),
-      deleteAlarm: () => Promise.resolve(),
-    },
-    blockConcurrencyWhile: (fn: () => Promise<void>) => fn(),
-    waitUntil: () => {},
-  };
-  const room = new DocumentRoom(state as unknown as DurableObjectState, {} as never);
-  const join = (id: string, role: 'view' | 'participate' | 'edit') => {
-    const s = socket({
-      presenceId: id,
-      verifiedRole: role,
-      presence: { id, key: `key-${id}`, name: id, color: '#abc', role },
-      documentId: 'd1',
-    });
-    sockets.push(s);
-    return s;
-  };
-  return { room, join };
-}
-
-function asWs(s: Socket): WebSocket {
-  return {
-    send: (d: string) => void s.sent.push(d),
-    serializeAttachment: (v: unknown) => void (s.attachment = v),
-    deserializeAttachment: () => s.attachment,
-    __socket: s,
-  } as unknown as WebSocket;
-}
-
-// The room compares sockets by identity, so every frame from one fake must come through one WebSocket object.
-const wsCache = new WeakMap<Socket, WebSocket>();
-function wsOf(s: Socket): WebSocket {
-  let ws = wsCache.get(s);
-  if (!ws) {
-    ws = asWs(s);
-    wsCache.set(s, ws);
-  }
-  return ws;
-}
-
-const frames = (s: Socket) => s.sent.map((f) => JSON.parse(f) as Record<string, unknown>);
-const ops = (s: Socket) => frames(s).filter((f) => f.kind === 'op');
-const storedTab = () => JSON.parse(store.data!) as { elements: unknown[]; articles?: unknown };
-const storedElements = () => storedTab().elements;
-const settle = () => new Promise((r) => setTimeout(r, 0));
-
-async function send(room: DocumentRoom, from: Socket, op: unknown, ref?: number) {
-  room.webSocketMessage(wsOf(from), JSON.stringify({ kind: 'op', op, ...(ref ? { ref } : {}) }));
-  await settle();
-}
-
-beforeEach(() => {
-  store.data = JSON.stringify({ elements: [shape('col'), sticky('ed')] });
-  store.writes = 0;
-});
-
-afterEach(() => {
-  vi.useRealTimers();
-});
+const storedTab = () => JSON.parse(tabStore.data!) as { elements: unknown[]; articles?: unknown };
 
 const paragraph = (text: string) => ({ id: 'b1', type: 'paragraph', runs: [{ text }] });
 const articleTab = (text: string) =>
@@ -145,7 +50,7 @@ describe('DocumentRoom: a Participant edits text only', () => {
     const op = { kind: 'update', element: shape('col', { label: 'Start doing' }) };
     await send(room, part, { kind: 'el', tabId: 't1', op }, 7);
     expect(storedElements()[0]).toMatchObject({ label: 'Start doing' });
-    expect(store.writes).toBe(1);
+    expect(tabStore.writes).toBe(1);
     expect(ops(editor)).toEqual([
       expect.objectContaining({
         from: 'P',
@@ -180,12 +85,12 @@ describe('DocumentRoom: a Participant edits text only', () => {
     const { room, join } = newRoom();
     const editor = join('E', 'edit');
     const part = join('P', 'participate');
-    const before = store.data;
+    const before = tabStore.data;
     for (const element of [sticky('ed', { x: 300, y: 40 }), sticky('ed', { fillColor: '#000' })]) {
       await send(room, part, { kind: 'el', tabId: 't1', op: { kind: 'update', element } });
     }
-    expect(store.writes).toBe(0);
-    expect(store.data).toBe(before);
+    expect(tabStore.writes).toBe(0);
+    expect(tabStore.data).toBe(before);
     expect(ops(editor)).toEqual([]);
   });
 
@@ -198,7 +103,7 @@ describe('DocumentRoom: a Participant edits text only', () => {
       tabId: 't1',
       op: { kind: 'add', element: sticky('n'), at: 2 },
     });
-    expect(store.writes).toBe(0);
+    expect(tabStore.writes).toBe(0);
     expect(storedElements()).toHaveLength(2);
     expect(ops(editor)).toEqual([]);
     expect(ops(part)).toEqual([
@@ -215,7 +120,7 @@ describe('DocumentRoom: a Participant edits text only', () => {
     const editor = join('E', 'edit');
     const part = join('P', 'participate');
     await send(room, part, { kind: 'el', tabId: 't1', op: { kind: 'remove', id: 'ed' } }, 8);
-    expect(store.writes).toBe(0);
+    expect(tabStore.writes).toBe(0);
     expect(ops(editor)).toEqual([]);
     expect(ops(part)).toEqual([
       {
@@ -228,21 +133,10 @@ describe('DocumentRoom: a Participant edits text only', () => {
     expect(frames(part)).toContainEqual(expect.objectContaining({ kind: 'cursor', ref: 8 }));
   });
 
-  it('re-hydrates the sender when the element is not saved yet', async () => {
-    const { room, join } = newRoom();
-    const part = join('P', 'participate');
-    await send(room, part, {
-      kind: 'el',
-      tabId: 't1',
-      op: { kind: 'update', element: sticky('unsaved') },
-    });
-    expect(frames(part)).toContainEqual(expect.objectContaining({ kind: 'catchup', resync: true }));
-  });
-
   it('re-hydrates the sender when the tab is gone', async () => {
     const { room, join } = newRoom();
     const part = join('P', 'participate');
-    store.data = null;
+    tabStore.data = null;
     await send(room, part, {
       kind: 'el',
       tabId: 't1',
@@ -253,7 +147,7 @@ describe('DocumentRoom: a Participant edits text only', () => {
 
   it('writes in an article: persisted, and relayed marked for an editor to grow its pages', async () => {
     const { room, join } = newRoom();
-    store.data = articleTab('Hello');
+    tabStore.data = articleTab('Hello');
     const editor = join('E', 'edit');
     const part = join('P', 'participate');
     const frame = {
@@ -272,7 +166,7 @@ describe('DocumentRoom: a Participant edits text only', () => {
 
   it("drops an article's restyle, removal or creation, and re-hydrates the sender", async () => {
     const { room, join } = newRoom();
-    store.data = articleTab('Hello');
+    tabStore.data = articleTab('Hello');
     const editor = join('E', 'edit');
     const part = join('P', 'participate');
     await send(room, part, {
@@ -290,13 +184,13 @@ describe('DocumentRoom: a Participant edits text only', () => {
       created: true,
       ops: [{ kind: 'put', block: paragraph('New') }],
     });
-    expect(store.writes).toBe(0);
+    expect(tabStore.writes).toBe(0);
     expect(ops(editor)).toEqual([]);
   });
 
   it('drops writing on a tab outside its link', async () => {
     const { room, join } = newRoom();
-    store.data = articleTab('Hello');
+    tabStore.data = articleTab('Hello');
     const editor = join('E', 'edit');
     const part = join('P', 'participate');
     (part.attachment as Record<string, unknown>).tabScope = 't9';
@@ -311,7 +205,7 @@ describe('DocumentRoom: a Participant edits text only', () => {
       tabId: 't1',
       op: { kind: 'update', element: shape('col', { label: 'Sneaky' }) },
     });
-    expect(store.writes).toBe(0);
+    expect(tabStore.writes).toBe(0);
     expect(ops(editor)).toEqual([]);
   });
 
@@ -334,7 +228,7 @@ describe('DocumentRoom: a Participant edits text only', () => {
       await send(room, part, op);
     }
     expect(ops(editor)).toEqual([]);
-    expect(store.writes).toBe(0);
+    expect(tabStore.writes).toBe(0);
   });
 
   it('lets an Editor relay content as before, with no write by the room', async () => {
@@ -344,7 +238,7 @@ describe('DocumentRoom: a Participant edits text only', () => {
     const op = { kind: 'el', tabId: 't1', op: { kind: 'remove', id: 'ed' } };
     await send(room, editor, op);
     expect(ops(part)).toEqual([expect.objectContaining({ from: 'E', op })]);
-    expect(store.writes).toBe(0);
+    expect(tabStore.writes).toBe(0);
   });
 
   it('drops every content op from a Viewer', async () => {
@@ -363,29 +257,6 @@ describe('DocumentRoom: a Participant edits text only', () => {
       ops: [{ kind: 'put', block: paragraph('x') }],
     });
     expect(ops(editor)).toEqual([]);
-    expect(store.writes).toBe(0);
-  });
-});
-
-// "A page that closes sends everything still unsaved at once": the whole change arrives in one tick.
-describe('DocumentRoom: a whole change in one burst', () => {
-  it('takes every one of 400 changes sent at once, and answers each', async () => {
-    const { room, join } = newRoom();
-    const part = join('P', 'participate');
-    const ids = Array.from({ length: 400 }, (_, i) => `n${i}`);
-    store.data = JSON.stringify({ elements: ids.map((id) => sticky(id)) });
-    ids.forEach((id, i) => {
-      const element = sticky(id, { label: `moved ${id}` });
-      const op = { kind: 'el', tabId: 't1', op: { kind: 'update', element } };
-      room.webSocketMessage(wsOf(part), JSON.stringify({ kind: 'op', op, ref: i + 1 }));
-    });
-    await settle();
-    await settle();
-    const labels = (storedElements() as { label: string }[]).map((e) => e.label);
-    expect(labels).toEqual(ids.map((id) => `moved ${id}`));
-    const answered = frames(part).flatMap((f) => (f.kind === 'cursor' && f.ref ? [f.ref] : []));
-    expect(answered).toEqual(ids.map((_, i) => i + 1));
-    // Drained together, never a write each.
-    expect(store.writes).toBeLessThanOrEqual(2);
+    expect(tabStore.writes).toBe(0);
   });
 });
