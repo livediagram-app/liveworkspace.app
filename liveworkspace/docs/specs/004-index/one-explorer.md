@@ -1421,7 +1421,8 @@ Dashboard from My Work, on a **team's** from that team.
 Seven more widgets join the set (owner, 2026-12-13), each off by default and offered by Add Widget:
 
 - **Waiting on Me**: open comments that mention the reader or an assistant's question to them, open actions on them
-  (not a card's), suggested edits on their pages and access requests, the newest first.
+  (not a card's), suggested edits on their pages and access requests, the newest first. Each opens its place as its
+  Inbox row does, a card's comment on the card.
 - **Due Soon**: the reader's open cards due in the next seven days or already past, the soonest first.
 - **Calls**: the live calls on the work the Dashboard's read holds, the busiest first, then the reader's call invites.
 - **Pinned**: the reader's own pins in the space, in their order (`GET /space-dash` `pins`).
@@ -2235,8 +2236,10 @@ Libraries and Trash, and Offline are the full Explorer's, one link away in the p
 
 - **About the open item**, on top and outside the dashboard: **This <Kind>** ("This Diagram", "This Plan"), the open
   item's card ("This <Kind>" below), across the panel; under it, side by side, **Comments Here** (open comment threads
-  and actions on it from the Explorer's one Inbox read, the newest first, each opening its place; only where the app has
-  an Inbox) and **Here Now** (its live call, who is in it and Join, from `GET /items/:id/calls`; and who else edited it
+  and actions on it from the Explorer's one Inbox read, the newest first, each opening the exact place it is on, as its
+  Inbox row does: a card's comment opens the card on that thread, whichever column and tab the card is in; only where
+  the app has an Inbox. A row about a card names it, "WI-12 Fix login", before who wrote and when, and a long card name
+  is cut with an ellipsis, never who and when; Work Tracker 2123) and **Here Now** (its live call, who is in it and Join, from `GET /items/:id/calls`; and who else edited it
   in the past hour, from the every-space Dashboard read). They make no sense on Home, so they are never in its layout,
   never moved or removed, and have no widget menu. With nothing to show each is one quiet line ("No open comments
   here", "Nobody else here now"), so the dashboard stays in sight. An item kept only in this browser has This <Kind>

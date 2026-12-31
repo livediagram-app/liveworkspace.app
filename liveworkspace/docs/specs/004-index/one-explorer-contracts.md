@@ -1883,7 +1883,9 @@ latest_at)`. A row is **who** (the newest actor who is not me, **Someone** for a
   address that differs from the page's only in its fragment, which a link would move without the editor noticing:
   Open loads that address in full instead, in place of the current history entry (as the editors' own tab switches
   are, since an editor never follows a Back that only moves the fragment), and the editor lands its deep link
-  as it lands any other. Another item, this app's or another app's, opens as a link does.
+  as it lands any other. A page opened with a share code (`?s=`) keeps it. Another item, this app's or another app's,
+  opens as a link does. Every widget row that opens a place (Comments Here, Waiting on Me, Due Soon, My Cards, Form
+  Responses) builds it by the Inbox's own rule and loads it the same way (Work Tracker 2123).
   The rest come from the host's `InboxHost.actions` (`@liveworkspace/explorer/inbox-actions`), asked per row, so no
   page shows a verb it can't carry out:
   - **Reply** (r) and **Resolve** (e) on a thread, through the owning app's comment routes: an element's thread by
