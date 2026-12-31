@@ -397,8 +397,8 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
 
 7. **Speed, last publish:** Largest Paint, Layout Shift and Response for the home page, each in its rating's colour,
    with **All Pages** listing every page's weight and estimates. Published sites only.
-8. **History:** the last three publishes, each with when, who and its weight, **Roll Back** on each kept build, and
-   **Show All** for the rest.
+8. **History:** the last three publishes, and the live one when a roll back made it an older one, each with when,
+   who and its weight, **Roll Back** on each kept build, and **Show All** for the rest.
 9. **Built with livesites:** the same setting as the footer's Design panel group, drawn the same way
    ([Section library](../030-site/section-library.md) "Built with livesites"). Shown before the first publish too.
 10. **The foot**, pinned under the scrolling body with a hairline over it: the primary button on the right,
