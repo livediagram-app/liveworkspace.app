@@ -351,11 +351,20 @@ anyone but a signed-in Editor of the whole site.
 | `PublishRules.tsx`, `PublishTimeForm.tsx` | the foot's lines, the arrow and its menu; Publish Later and Publish on a Schedule                                               |
 | `publish-rules.ts`                        | which rules the foot speaks for; a day that has gone is set again, not added to                                                 |
 | `RepublishSwitch.tsx`, `republish.ts`     | the switch in From and in Connect Content; what Connect does with it (`republishPlan`)                                          |
+| `StoppedPublishes.tsx`                    | the stops the foot's own lines don't say: one line, or a fold of several                                                        |
 | `SectionDates.tsx`                        | Show Between Dates: the window, its bar, the card                                                                               |
 | `section-tags.ts`                         | "Shows 14 January" on the canvas's faded tag; first load, plain data, no engine                                                 |
 | `rule-edit.ts`                            | a changed rule keeps a name the person gave it, and its Let This Rule's Changes setting                                         |
 | `lazy.ts`, `publish-form-panel.ts`        | the chunks' doors (`shortcuts-lazy.test.ts` holds them)                                                                         |
 
+- **`shortcutState`'s `lapsed`** comes first for a rule that is not on: an On a Date with no moment to come
+  (`nextMoment` null; for a section's dates, also a start gone by with the section still hidden). `takeOver` and
+  `turn(on)` refuse such a rule too (`TIME_PASSED`), as the time can pass between the draw and the press.
+- **`publishRulesOf`** prefers a rule with no stop, so a coming Publish Later is never hidden by one that stopped.
+  `otherStops` is every stop the two lines don't say, less those answered (rule gone, off, or an On a Date saved since
+  the stop with a day to come).
+- **`useRulesKeepUp`** (mounted by `PublishHost`) reads the list again on the room's `publish-changed` with `rules`,
+  once it has been read at all.
 - **Which breakpoints.** The dates' switch shows for a whole section only, at every breakpoint; hiding is on all.
 - **Setting a day still to come** hides the section in the same press, one undo step of its own; the rule is written
   first, so a refused save changes nothing.

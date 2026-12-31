@@ -322,7 +322,9 @@ reaches `kit.values` as `place.step`, which this stage adds to stage 3 (`PanelOu
 ### The Audit Trail
 
 `audit.column` "Tab", `audit.none` "No tab", `subjectOf` the run's `subject` (its tab's id and name),
-`audit.open` "Open Tab" through `useItem().openTab`.
+`audit.open` "Open Tab" through `useItem().openTab`. An app whose item is always one tab passes `oneTab` (livesites):
+`audit.column` is then null, no run has a subject, and the column isn't drawn. `RunSteps` puts a time trigger's line in
+the reader's clock (`readerTimes`).
 
 ## What stage 3 gained
 

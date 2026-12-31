@@ -139,7 +139,8 @@ connected section's **Change Source**.
   logo and Live. It is white with green words in the light appearance and slate with mint words in the dark one. What it read is **not edited in place** (it has no nodes to type into); its own heading
   is the person's and is edited as any words are. The section toolbar offers **Edit in livedocuments** (the source,
   a new tab), **Refresh**, **Change Source** and **Disconnect** in place of Swap Layout and Save as Component.
-- The Design panel shows **From** for a connected section: the source's logo, its name and **Live** in green (a
+- The Design panel shows **From** for a connected section: the source's logo, its whole name (on as many lines as it
+  takes) and **Live** in green (a
   failed read: "Couldn't Read" in amber, with the reason and Try Again), then the kind's own choices (the same as
   the sheet's, each written at once), and Edit in, Refresh, Change Source and Disconnect.
 - **Disconnect** takes the link off, one undo step, and turns the section into an ordinary section of the site holding

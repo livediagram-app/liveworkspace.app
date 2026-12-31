@@ -18,7 +18,8 @@ square and landscape choices, `picture-words.ts`), `PublishSpeed.tsx`, `PublishH
 `useNow`), `usePublishAction.ts` (one door call: busy, the answer taken as status, a refusal kept),
 `publish-client.ts` (the doors, the NDJSON reader), `publish-store.ts` (the status, the open flag and the running
 publish, shared by the pill and the sheet; refreshed when the site opens, on opening the sheet, after a
-publish, 3 s after the editor's last save lands, and every 30 s while a domain is not Live and the sheet is open),
+publish, 3 s after the editor's last save lands, on the room's `publish-changed`, once the room is joined again after a
+drop, and every 30 s while a domain is not Live and the sheet is open),
 `publish-words.ts` (every sentence, pure).
 
 ## Wiring
@@ -58,6 +59,11 @@ publish, 3 s after the editor's last save lands, and every 30 s while a domain i
   ([Automations blueprint](../../013-workspace/blueprints/automations.md#shortcuts)), drawn only while the site is live
   and only for someone who may keep its rules. The open form is the store's (`form`), so Escape folds it away first
   (`closePublishForm`) and the panel second.
+
+- **Keeping up.** `useRoomConnection` hands `publish-changed` to `publish-signal.ts` (`emitPublishChanged`), and says it
+  itself when a dropped socket joins again. The store reads the status again unless this session's own publish is
+  running, which ends with a status of its own. The read is numbered as every other, so one begun before the publish
+  never lands over it. `useSourcesKeepUp` reads again each source whose version differs once the live build changes.
 
 ## Look
 

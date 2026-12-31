@@ -136,7 +136,8 @@ what it needs. It is never an edit, so it starts no Edited, Then Quiet.
 | **Has Unpublished Changes** | `site_unpublished` | the site, or something it shows, differs from what is live (or, with Not, does not) |
 | **Has Problems**            | `site_problems`    | the checks that stop a publish would stop one now (or, with Not, would not)         |
 
-Each is worked out only for a rule that names it.
+Each is worked out only for a rule that names it. In a rule's sentence they read as part of it: "if the site has
+unpublished changes".
 
 A rule saved before (the fork offered the step) still holding one is the platform's
 [step an app no longer offers](../../../../liveworkspace/docs/specs/018-automations/automations.md#a-step-an-app-no-longer-offers):
@@ -188,7 +189,8 @@ acts as the rule's author, with their rights alone, through the target app's own
 and a chain stops after 3 hops or on a rule it already ran. Their values are this site's own, as every step's.
 
 **As a target**, a site takes **Publish a Site**: another app's rule publishes it exactly as Publish Site does, with the
-rights of that rule's author alone, checked by the index and again by the site. The site's History names the rule.
+rights of that rule's author alone, checked by the index and again by the site. The site's History names the rule. In
+the picker, sites with the same name each show their address, or "Not published yet".
 
 No starter of its own uses them yet.
 
@@ -223,6 +225,7 @@ over this app's kinds, with pictures of its own in the pickers:
   Addressed, Ready for Build), **Stay in the Loop** (Tell Slack When This Changes, Weekly Summary by Email, Access
   Requests to Slack), **Keep It Safe** (Snapshot Every Friday, Is This Still Current?) and **Agents** (Tell Me
   When an Agent Edits).
+- The Audit Trail has no Tab column: a site is one tab, so no run is about one of several.
 - Which AI ([ai-keys.md "In the apps"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#in-the-apps)): Describe a Rule runs on the key of the space the site is in, when it has one and the person is in that space, else built-in AI, and its dialog shows the source line with Try an Example above the box; Summarise with AI always runs on built-in AI, and its panel says so.
 - Describe a Rule offers examples a site fits ("Publish every Friday at 5 if anything changed", "Republish when an
   article changes", "Email me the link when the site goes live").
@@ -249,24 +252,39 @@ longer its own, and the place then offers a new one, or, where the rule still do
   live together, finished or not." Once on, one line in the foot says when it publishes next, with Change, Turn Off
   and Open Rule. A day that has gone leaves the foot, and the next Publish Later sets that rule again rather than adding
   one. The arrow is there only while the site is live: a rule never makes a first publish, nor puts one back.
+- **Every stopped publish shows until one goes live.** The panel keeps the last stop of each rule, another app's
+  included, so two that stopped at the same moment are both there. The foot's own Publish Later and schedule each say
+  their stop in their own line. Any other is one more line under them, with the rule's name. From two others on they
+  fold into one line, "3 other publishes were stopped", which opens to a list that scrolls inside the foot, so the
+  foot never grows past it. A stop is no longer shown once its rule is deleted or turned off, or once a one-time
+  publish has been given a new day: each is somebody's answer to it.
+- **A one-time publish whose time has passed is never turned on as it is.** A Publish Later that is off, or paused
+  because its author lost access or it kept failing, can't run once its day has gone. Its line says so in place of
+  Take Over Rule, Resume or Turn On, and offers **Pick a New Time** (Publish Later's form on tomorrow, and the rule is
+  then this person's and on) and **Publish Now**. Nothing is ever published late by itself. A section's dates in the
+  same state offer **Set New Dates**.
 - **Connected content.** "Visitors see an edit within a few minutes. Edits close together make one publish." and "It
   sends your other waiting changes too." The switch is the whole setting, so what it offers besides is **Open Rule**.
   Changing the section's source takes its rule along, once nothing else on the site shows the old one.
 - **Show Between Dates.** From and Until, each a day and a time; Until may be empty. With From still to come, the
-  section is hidden as the dates are set (visitors stop seeing one that is live with the next publish, and the window
-  says so), and stays faded on the canvas with a tag saying when it shows. Removing the
+  section is hidden as the dates are set ("It stays hidden until then. Visitors stop seeing it once you next
+  publish."), and stays faded on the canvas with a tag saying when it shows. Removing the
   dates deletes the rule and leaves the section as it stands.
 - **States.** Each place says its rule's state with an icon, words and one thing to press, never colour alone:
 
-| State              | Says                                                                                                               | Offers                      |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------ | --------------------------- |
-| On                 | when it runs next, or what it waits for                                                                            | Change, Turn Off, Open Rule |
-| Turned off         | "Off. Nothing goes out by itself."                                                                                 | Turn On, Open Rule          |
-| Paused             | "Paused after 10 failures in a row", "Nothing goes out by itself until you resume it."                             | Resume, See Why             |
-| Author lost access | "Paused: <name> can't edit this site now", "A rule publishes as whoever made it. Take it over and it runs as you." | Take Over Rule              |
-| Stopped            | "Friday's publish was stopped", the reason, "The live site is as it was."                                          | Show Me or Publish Now      |
-| Nothing to publish | "Last Friday was skipped: nothing new to publish."                                                                 | Change, Turn Off            |
-| Month's runs used  | "This month's automation runs are used", "It starts again on 1 February. Publishing by hand still works."          | Upgrade                     |
+| State              | Says                                                                                                               | Offers                       |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| On                 | when it runs next, or what it waits for                                                                            | Change, Turn Off, Open Rule  |
+| Turned off         | "Off: would publish every Friday at 17:00", "Nothing goes out by itself."                                          | Turn On, Open Rule           |
+| Its time passed    | "Set for Thursday 14 January at 09:00, which has passed", why it didn't run, "Your changes are still waiting."     | Pick a New Time, Publish Now |
+| Paused             | "Paused after 10 failures in a row", "Nothing goes out by itself until you resume it."                             | Resume, See Why              |
+| Author lost access | "Paused: <name> can't edit this site now", "A rule publishes as whoever made it. Take it over and it runs as you." | Take Over Rule               |
+| Stopped            | "Friday's publish was stopped", the reason, "The live site is as it was."                                          | Show Me or Publish Now       |
+| Nothing to publish | "Last Friday was skipped: nothing new to publish."                                                                 | Change, Turn Off             |
+| Month's runs used  | "This month's automation runs are used", "It starts again on 1 February. Publishing by hand still works."          | Upgrade                      |
+
+**It keeps up by itself.** When a rule, another person or an assistant publishes, or one is stopped, every open editor's
+panel and button say so at once, and its rules' lines with them ([Publishing](../040-publishing/publishing.md#an-open-editor-keeps-up)).
 
 On a phone every form is a bottom sheet with its buttons in reach of a thumb, and Publish with its arrow has a row of
 its own.

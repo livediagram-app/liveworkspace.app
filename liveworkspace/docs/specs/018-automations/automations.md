@@ -109,9 +109,9 @@ steps, the saver's time zone, and whether its changes may start other rules. An 
   settles, never per keystroke, and not again until a later edit. A rule's own changes are never edits, even when
   the rule lets its changes start other rules ([below](#runs-limits-and-loops)).
 - **Scheduled** reads its time as a clock ("at 9:00", "at 17:30"), and its two named times as words: "at
-  Midnight" for 0:00 and "at Noon" for 12:00. On the screen (the sentence, the time picker, "Next: Mon 09:00") a time
-  is in the reader's own clock ("at 09:00", or "at 9:00 AM" in the US); what a run writes down, and what the api, the
-  CLI and the MCP answer, read the same for everyone, as here.
+  Midnight" for 0:00 and "at Noon" for 12:00. On the screen (the sentence, the time picker, "Next: Mon 09:00", a
+  test's and a run's first line) a time is in the reader's own clock ("at 09:00", or "at 9:00 AM" in the US); what a
+  run stores, and what the api, the CLI and the MCP answer, read the same for everyone, as here.
 - **On a Date** runs once, on its day at its time in the rule's own time zone, and then never again: the rule stays in
   the list, on, with no next run. A time the clocks skip runs at the first minute after the change; one they repeat
   runs once, at the first. Missed while the item could not wake, it runs late within a day, once; later than that it is

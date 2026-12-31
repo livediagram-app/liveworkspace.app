@@ -64,8 +64,8 @@ to subdomains is a change there:
 - `publish_pictures (address TEXT PRIMARY KEY, sha TEXT NOT NULL, width INTEGER NOT NULL, height INTEGER NOT NULL, content_type TEXT NOT NULL, bytes INTEGER NOT NULL)`:
   by the address a node names, so a publish after the first reads no picture again.
 - `publish_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`: `fonts:<stylesheet>`, the font files a Theme's faces
-  came to; `waiting_since`, the first save since the last publish; `stopped`, `told` and `republished`, what a rule's
-  publish leaves for the panel and the owner ("A publish by a rule").
+  came to; `waiting_since`, the first save since the last publish; `stopped:<rule key>` (one for each rule, its last stop),
+  `told` and `republished`, what a rule's publish leaves for the panel and the owner ("A publish by a rule").
 
 A build id is `b_` and 20 base32 characters from `crypto.getRandomValues`.
 
@@ -168,7 +168,16 @@ it is live or stopped, and what waited cleared. `rule-publish.ts` `publishByRule
 4. The rules' share of the hour (`RULE_PUBLISH_PER_HOUR`, 20 of the site's 60) and the author's own rate limit.
 5. `runPublish` with an `authorReaderFor` reader behind the source check (reads-and-publish.md "Publishing"): each source
    read by a grant minted for it, at View, as the author, once it is live already or whoever put it there can open it.
-6. Stopped: `keepStopped` for the panel, and the owner emailed once for each rule and reason until a publish goes live.
+6. Stopped: `keepStopped` for the panel, under the rule's own key so two at one moment never replace each other
+   (`PublishStatus.stopped`, newest first, at most `STOPPED_SHOWN_MAX`), and the owner emailed once for each rule and
+   reason until a publish goes live.
+
+### Telling the room
+
+`env.PUBLISH_CHANGED` (the room's, absent outside one) broadcasts `{ kind: 'publish-changed' }`, which carries nothing:
+each session reads the status by its own grant. Called by `runPublish` once live, by `publishByRule` once a stop is
+kept, and by the roll back, unpublish, address and badge doors. A wake in which a rule tried to publish sends it once
+more at its end with `rules: true`, when the rules' own next times, pauses and runs are written.
 
 `status-for.ts` leaves `stopped` and `republished` out of the status for anyone but an Editor.
 

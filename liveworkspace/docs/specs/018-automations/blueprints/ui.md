@@ -324,8 +324,8 @@ export interface AutomationsSentence<
 
 /** The Audit Trail's subject column and its way to what a run was about. */
 export interface AutomationsAudit<Run> {
-  /** The column's heading: "Card", "Tab". */
-  column: string;
+  /** The column's heading: "Card", "Tab". Null: no column. */
+  column: string | null;
   /** A run about the item alone: "No card". */
   none: string;
   subjectOf: (run: Run) => { id: string; title: string } | null;

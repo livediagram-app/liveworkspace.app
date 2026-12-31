@@ -36,7 +36,7 @@ source item's room ── POST /app/items/:source/automation-steps ──▶ ind
   sends the target, `rule.timeZone` passed on when the push named one the index reads as a zone (a target without
   it counts days in UTC).
   `newIds` is a person's own attempt at a page (the index's `write-up.md` "Pressed again"), never a rule's: a rule runs once.
-- `AutomationTargetDescription`: what a target offers the picker: a plan's `boards` (id, name, columns), a
+- `AutomationTargetDescription`: what a target offers the picker: a live site's `address`, a plan's `boards` (id, name, columns), a
   knowledgebase's `pages` (id, name, parent), a document's `templates` (id, name), a Space's `tabs` (id, name).
 - Constants: `CROSS_APP_HOPS_MAX` 3, `CROSS_APP_RULE_DAY_MAX` 100, `CROSS_APP_AUTHOR_DAY_MAX` 500,
   `CROSS_APP_STEPS_MAX` 5, `CROSS_APP_NOTICE_PEOPLE_MAX` 10; `CROSS_APP_KIND_APPS` (which apps each kind targets).
@@ -147,6 +147,7 @@ src/cross-app/
   cross-app-group.ts      Add a Step's In Other Apps group: badged New, "Every step acts as you, …" under the tiles
   cross-app-art.tsx       each tile's glyph and scene
   TargetPicker.tsx        the Connect picker for a step: Recent across apps by kind, View Only rows with a lock
+  same-name.ts            the address, or Not published yet, of each site whose name another in the list has
   TargetField.tsx         the target row (Pick, Change), then its lists once read; a failed read offers Try Again
   use-cross-target.ts     a target's boards, pages, tabs or templates, read once (automationTarget), the newest 10 kept
   cross-app-panels.tsx    the five panels: pickers, field chips (Insert a Field), the live preview
