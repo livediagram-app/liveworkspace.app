@@ -67,16 +67,16 @@ export async function listImages(
   return results.map(rowToImage);
 }
 
-/** One image, as `held` holds it when a document is named (media.md "Pictures follow their file"): the picture its space
+/** One image, as `document` holds it when one is named (media.md "Pictures follow their file"): the picture its space
  *  keeps in place of `id`. A let-go one is still its old gallery's. */
 export async function getImage(
   env: Env,
   id: string,
-  held: { app: MediaApp; document: string } | null = null,
+  document: string | null = null,
 ): Promise<ImageRow | null> {
-  const row = held
-    ? await env.MEDIA_DB.prepare(`SELECT * FROM images WHERE id = ${heldSql('?2', '?3', '?1')}`)
-        .bind(id, held.app, held.document)
+  const row = document
+    ? await env.MEDIA_DB.prepare(`SELECT * FROM images WHERE id = ${heldSql('?2', '?1')}`)
+        .bind(id, document)
         .first<ImageRow>()
     : await env.MEDIA_DB.prepare('SELECT * FROM images WHERE id = ?').bind(id).first<ImageRow>();
   return row && { ...row, owner: galleryOf(row.owner) };

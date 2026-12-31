@@ -38,8 +38,8 @@ globs = ["**/*.ttf", "**/*.otf"]
 #   TELEMETRY_KEY_LIVEHUDDLE, TELEMETRY_KEY_LIVEKNOWLEDGE, TELEMETRY_KEY_LIVESITES: each app's key on the telemetry service, the same value
 #   as that app's api TELEMETRY_KEY. The service counts its own crashes and storage outages under the app that
 #   called it (liveworkspace/docs/specs/006-media/media.md "Telemetry"). An app without its key isn't counted.
-#   INDEX_KEY_MEDIA the index's INDEX_KEY_MEDIA: the one-off team gallery move asks which team each item placing a
-#   picture is (liveworkspace/docs/specs/006-media/media.md "Team galleries"). Unset, the move waits. An embedded
+#   INDEX_KEY_MEDIA the index's INDEX_KEY_MEDIA: the index says files moved with it, and this service asks the index which
+#   and where to (liveworkspace/docs/specs/006-media/media.md "Pictures follow their file"). Unset, pictures stay. An embedded
 #   file's picture asks with it whether the file stands in its host's scope (previews.md); unset, it answers 503.
 [vars]
 # Pro (liveworkspace/docs/specs/019-subscription/subscription.md "The flag"): off by default, so there are no tiers and

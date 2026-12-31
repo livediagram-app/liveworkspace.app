@@ -127,10 +127,10 @@ async function imageBytes(
   env: Env,
   bucket: R2Bucket,
   id: string,
-  held: { app: MediaApp; document: string } | null = null,
+  document: string | null = null,
 ): Promise<Response> {
   // The row and the bytes are asked for together: one wait, not two, on every image an app serves.
-  let [row, object] = await Promise.all([getImage(env, id, held), bucket.get(id)]);
+  let [row, object] = await Promise.all([getImage(env, id, document), bucket.get(id)]);
   // The document holds another picture there (media.md "Pictures follow their file"): that one's bytes.
   if (row && row.id !== id) {
     await object?.body.cancel().catch(() => {});
@@ -242,16 +242,16 @@ export async function handleApp(
     const id = segments[1];
     if (!isId(id)) return notFound();
     // The document a read is for: it may hold its space's own copy.
-    const document = url.searchParams.get('document');
-    const held = isId(document) ? { app, document } : null;
+    const named = url.searchParams.get('document');
+    const document = isId(named) ? named : null;
     // GET /app/images/<id>[?document=]: the image and whose it is.
     if (segments.length === 2 && method === 'GET') {
-      const row = await getImage(env, id, held);
+      const row = await getImage(env, id, document);
       return row ? json({ image: rowToImage(row), owner: row.owner }) : notFound();
     }
     // GET /app/images/<id>/bytes[?document=]: the bytes, for the app to serve to someone it has let in.
     if (segments.length === 3 && segments[2] === 'bytes' && method === 'GET') {
-      return imageBytes(env, bucket, id, held);
+      return imageBytes(env, bucket, id, document);
     }
     // DELETE /app/images/<id>?owner=: its owner removes it from their gallery.
     if (segments.length === 2 && method === 'DELETE') {
@@ -271,7 +271,7 @@ export async function handleApp(
     }
     // POST /app/images/<id>/release?document=: the document that claimed it no longer places it (media.md "Releases").
     if (segments.length === 3 && segments[2] === 'release' && method === 'POST') {
-      if (!isId(document)) return badRequest('invalid_document');
+      if (!document) return badRequest('invalid_document');
       return json(await releaseImage(env, bucket, app, id, document));
     }
     return notFound();
@@ -335,7 +335,7 @@ export async function handleApp(
     if (!Array.isArray(images) || images.length > HELD_MAX || !images.every(isId)) {
       return badRequest('invalid_body');
     }
-    return json({ held: await heldImages(env, app, body.document, images) });
+    return json({ held: await heldImages(env, body.document, images) });
   }
 
   if (segments[0] === 'owners') {

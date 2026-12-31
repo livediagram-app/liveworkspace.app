@@ -12,6 +12,7 @@ import {
   parseUnusedImageIds,
   withoutRetained,
   notPictureHeaders,
+  ownerSinceMoved,
 } from '@liveworkspace/media';
 import { imageUploadAllowance, readImageUpload } from '@liveworkspace/api-kit/image-upload';
 import { IMAGE_GRANT_IDS_MAX, parseImageGrantIds } from '@liveworkspace/media';
@@ -241,21 +242,26 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
   if (segments.length === 3 && request.method === 'GET') {
     const imageId = segments[2]!;
     const callerOwner = resolveOwner();
-    const imageOwner = await mediaImageOwnerFor(media, imageId, callerOwner);
+    // The item it is read for: that item may hold its space's own copy.
+    const d = url.searchParams.get('d');
+    const imageOwner = await mediaImageOwnerFor(media, imageId, callerOwner, d);
     if (imageOwner === null) return notFound();
     // A design-scope workbench session (docs/specs/013-workspace/workbench-embeds.md) never takes the owner
     // shortcut and reads through its own design only, so it cannot walk its owner's gallery by id. A workspace
     // session reaches the gallery, as the Explorer does, so it reads as its person.
     const workbench = ctx.workbench?.scope === 'design' ? ctx.workbench : null;
-    let allowed = !workbench && callerOwner === imageOwner;
     // A team's picture, read by one of its members, as an owner reads their own (media.md "Team galleries").
-    if (!allowed && !workbench && callerOwner && ctx.accountUserId) {
-      allowed =
-        (await readsTeamPicture(imageOwner, teamsOf(ctx, callerOwner))) ||
-        (await readsMyWorkPicture(imageOwner, ctx.teams, itemGrantOf(ctx)));
-    }
+    const readsItself = async (owner: string): Promise<boolean> => {
+      if (workbench) return false;
+      if (callerOwner === owner) return true;
+      if (!callerOwner || !ctx.accountUserId) return false;
+      return (
+        (await readsTeamPicture(owner, teamsOf(ctx, callerOwner))) ||
+        (await readsMyWorkPicture(owner, ctx.teams, itemGrantOf(ctx)))
+      );
+    };
+    let allowed = await readsItself(imageOwner);
     if (!allowed) {
-      const d = url.searchParams.get('d');
       if (d && (!workbench || d === workbench.designId)) {
         // The reader may read design `d` (the index's grant, a share link's included), AND that design places
         // this image AND may serve it: the image's owner owns `d`, or `d` holds a placement grant (a teammate's
@@ -279,8 +285,14 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
         }
       }
     }
+    // Its owner may have changed since it was remembered: a picture follows its file (liveworkspace/docs/specs/006-media/
+    // media.md "Pictures follow their file").
+    if (!allowed) {
+      const now = await ownerSinceMoved(media, imageId, d, imageOwner);
+      allowed = now !== null && (await readsItself(now));
+    }
     if (!allowed) return notFound();
-    const object = await media.bytes(imageId);
+    const object = await media.bytes(imageId, d);
     if (!object?.body) return notFound();
     const headers = new Headers(CORS_HEADERS);
     headers.set('Content-Type', object.contentType);

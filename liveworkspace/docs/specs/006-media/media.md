@@ -45,6 +45,9 @@ exactly the pictures its person sees in the editor and no others. A picture's ad
 the link a read tool lists, `https://www.<app>.app/api/images/<id>?p=<plan>`) is read by `@liveworkspace/media`'s
 `parsePictureAddress`, and the item parameter each app takes by `pictureItemParam`.
 
+The document a read names may hold its space's own copy in a picture's place
+([Pictures follow their file](#pictures-follow-their-file)), so every read of a picture for an item names the item.
+
 The app writes a placement grant only at a trusted moment: an Editor's write (the document's push), a copy,
 the document leaving a team ([Team galleries](#team-galleries), "Leaving a team"), or a **placement claim**. A Participant's element ops reach the document through its room, which knows no
 person, so their editor first asks the app to let the document serve the pictures those ops place
@@ -171,8 +174,8 @@ several moved together, are all in the new space by the time their pictures are 
 once, or is copied once.
 
 **No file is ever rewritten.** A picture that moves keeps its id. Where a file is given another picture (a copy, or the
-one already there), the service remembers it per file: `moved_refs` says that when document `D` of an app names picture
-`P`, it holds `Q`. An app names the document with every read (`GET /images/<id>?document=`, `/bytes?document=`), and the
+one already there), the service remembers it per file: `moved_refs` says that when document `D` names picture `P`, it
+holds `Q` (an index item's id is one across the apps, so another app that shows the file reads the same). An app names the document with every read (`GET /images/<id>?document=`, `/bytes?document=`), and the
 service answers `Q`'s bytes and owner. So the tabs, comments, versions, snapshots and an open editor's undo history all
 keep the id they had and show the right picture, an edit made during the move can't be lost or clash with it, and a
 restored version needs nothing done to it. Rewriting the file instead would have to reach every kept version and every
@@ -668,5 +671,5 @@ CI's deploy ships it ([docs/ci.md](../../../../docs/ci.md#deploys) at the reposi
 Each app's key, `MEDIA_KEY_<APP>`, is generated once per environment with the same value as that app's api Worker's
 `MEDIA_KEY`, by `corepack pnpm keys install` or a deploy's top-up (liveworkspace/docs/specs/001-platform-scope/service-keys.md); secrets survive every deploy.
 `INDEX_KEY_MEDIA` is set the same way, once per environment, with the same value as the index Worker's
-`INDEX_KEY_MEDIA`: the one-off move of pictures from before team galleries asks the index with it
-([Team galleries](#team-galleries)). Unset, the move waits.
+`INDEX_KEY_MEDIA`: the index says files moved with it, and the service asks the index with it
+([Pictures follow their file](#pictures-follow-their-file)). Unset, pictures stay where they are.

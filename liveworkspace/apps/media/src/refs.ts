@@ -32,7 +32,7 @@ export async function syncRefs(
     );
   }
   // What a document names, as it holds it: a moved file's own copy (media.md "Pictures follow their file").
-  const held = `SELECT ${heldSql('?1', '?2', 'value')} FROM json_each(?3)`;
+  const held = `SELECT ${heldSql('?2', 'value')} FROM json_each(?3)`;
   for (const { document, images } of documents) {
     const ids = JSON.stringify([...new Set(images)]);
     statements.push(
@@ -45,7 +45,7 @@ export async function syncRefs(
       db
         .prepare(
           `INSERT OR IGNORE INTO refs (app, document, image_id)
-           SELECT ?1, ?2, ${heldSql('?1', '?2', 'value')} FROM json_each(?3)`,
+           SELECT ?1, ?2, ${heldSql('?2', 'value')} FROM json_each(?3)`,
         )
         .bind(app, document, ids),
       db.prepare('DELETE FROM pending_refs WHERE app = ?1 AND document = ?2').bind(app, document),

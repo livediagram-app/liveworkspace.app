@@ -27,9 +27,9 @@ let grants: ReturnType<typeof createImageGrants> | null = null;
 function grantsFor(env: DesignEnv) {
   current = env;
   grants ??= createImageGrants({
-    lookupOwner: async (id) => {
+    lookupOwner: async (id, itemId) => {
       const media = current && mediaClient(current);
-      return media ? ((await media.get(id))?.owner ?? null) : null;
+      return media ? ((await media.get(id, itemId))?.owner ?? null) : null;
     },
     mediaOwnerOf: (personId) => mediaOwner(personId),
     teamMembers: async (teamId) =>
@@ -45,7 +45,8 @@ export function clearImageGrantCachesForTests(): void {
   current = null;
 }
 
-const sqlOf = (env: DesignEnv) => imageGrantSqlOfD1(env.DESIGN_DB);
+// For the item it is read for: a picture may be its space's own copy there.
+const sqlOf = (env: DesignEnv, designId?: string) => imageGrantSqlOfD1(env.DESIGN_DB, designId);
 
 async function designOf(env: DesignEnv, designId: string): Promise<ImageGrantItem | null> {
   const row = await env.DESIGN_DB.prepare('SELECT owner_id, team_id FROM design WHERE id = ?')
@@ -79,7 +80,12 @@ export async function servableImageIds(
   if (ids.length === 0) return new Set();
   const design = await designOf(env, designId);
   if (!design) return new Set();
-  return grantsFor(env).servableImageIds(sqlOf(env), design, ids, pendingEditKeys(env, designId));
+  return grantsFor(env).servableImageIds(
+    sqlOf(env, designId),
+    design,
+    ids,
+    pendingEditKeys(env, designId),
+  );
 }
 
 // The byte endpoint's share check: the design places image `imageId` (a tab-scoped visitor's tab only), answered
@@ -126,7 +132,7 @@ export async function grantPlacedImages(
   if (ids.length === 0) return 0;
   const design = await designOf(env, designId);
   if (!design) return 0;
-  return grantsFor(env).grantPlaced(sqlOf(env), design, ids, editorKeys, now);
+  return grantsFor(env).grantPlaced(sqlOf(env, designId), design, ids, editorKeys, now);
 }
 
 // As the design leaves team `left` for `next` (design-room/design-outbox.ts keepLeftTeamPictures): grant each of `ids`
@@ -134,10 +140,11 @@ export async function grantPlacedImages(
 // galleries"). Answers how many it granted.
 export async function grantLeavingImages(
   env: DesignEnv,
+  designId: string,
   left: string,
   next: ImageGrantItem,
   ids: readonly string[],
   now: number,
 ): Promise<number> {
-  return grantsFor(env).grantLeaving(sqlOf(env), left, next, ids, now);
+  return grantsFor(env).grantLeaving(sqlOf(env, designId), left, next, ids, now);
 }

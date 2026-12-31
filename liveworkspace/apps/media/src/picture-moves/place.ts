@@ -20,7 +20,7 @@ const oneOf = (r: string, list: string) =>
      WHERE json_extract(d.value, '$[0]') = ${r}.app AND json_extract(d.value, '$[1]') = ${r}.document)`;
 // The same for `moved_refs`, read through its key.
 const inDocs = (list: string) =>
-  `(app, document) IN (SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(${list}))`;
+  `document IN (SELECT json_extract(value, '$[1]') FROM json_each(${list}))`;
 const UNUSED = `NOT EXISTS (SELECT 1 FROM refs r WHERE r.image_id = images.id)
   AND NOT EXISTS (SELECT 1 FROM pending_refs p WHERE p.image_id = images.id)`;
 
@@ -62,9 +62,9 @@ async function point(env: Env, image: string, held: string, docs: readonly Doc[]
       .bind(held, image, list),
     db
       .prepare(
-        `INSERT INTO moved_refs (app, document, image_id, held_id)
-         SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), ?2, ?1 FROM json_each(?3) WHERE true
-         ON CONFLICT (app, document, image_id) DO UPDATE SET held_id = excluded.held_id`,
+        `INSERT INTO moved_refs (document, image_id, held_id)
+         SELECT json_extract(value, '$[1]'), ?2, ?1 FROM json_each(?3) WHERE true
+         ON CONFLICT (document, image_id) DO UPDATE SET held_id = excluded.held_id`,
       )
       .bind(held, image, list),
     db

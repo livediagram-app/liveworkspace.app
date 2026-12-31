@@ -1,13 +1,13 @@
 -- Pictures follow their file (liveworkspace/docs/specs/006-media/media.md "Pictures follow their file").
 --
 -- What a document names and what it holds, where the two differ: its content says `image_id`, and it shows `held_id`,
--- the copy its space keeps. The file itself is never rewritten.
+-- the copy its space keeps. The file itself is never rewritten. No app: a file that moves is the index's, whose ids are
+-- one set across the apps, and an app may show another's file.
 CREATE TABLE IF NOT EXISTS moved_refs (
-  app      TEXT NOT NULL,
   document TEXT NOT NULL,
   image_id TEXT NOT NULL,
   held_id  TEXT NOT NULL,
-  PRIMARY KEY (app, document, image_id)
+  PRIMARY KEY (document, image_id)
 ) WITHOUT ROWID;
 
 -- The one row that keeps the place in the index's list of moves (`after_at`, `after_id`), the one run at a time

@@ -49,7 +49,8 @@ export function imageSummary({ app: _app, ...image }: MediaImage): ImageSummary 
 // Whose image `id` is, as this api names owners, or null when the service has no such image. `caller` is the
 // person asking: a guest's own image comes back under their guest id, and anyone else's guest image under a name no
 // owner here has, so it serves nowhere but through a canvas. The service's answer is remembered per isolate (an
-// image's owner changes only when a guest signs up, and then to the account their own id already maps to), at most
+// image's owner changes when a guest signs up, to the account their own id already maps to, or when it follows its file,
+// asked again before a refusal), at most
 // OWNERS_MAX images, oldest dropped first.
 const OWNERS_MAX = 2_000;
 const owners = new Map<string, string>();
@@ -62,11 +63,15 @@ export async function mediaImageOwner(
   client: MediaClient,
   id: string,
   caller: string | null,
+  document: string | null = null,
 ): Promise<string | null> {
-  let owner = owners.get(id);
+  // A document may hold its space's own copy in its place, so it is remembered apart (media.md "Pictures follow their
+  // file").
+  const key = document ? `${id} ${document}` : id;
+  let owner = owners.get(key);
   if (owner === undefined) {
-    owner = (await client.get(id))?.owner ?? '';
-    rememberMediaOwner(id, owner);
+    owner = (await client.get(id, document))?.owner ?? '';
+    rememberMediaOwner(key, owner);
   }
   if (isGuestOwner(owner) && caller !== null && owner === (await mediaOwner(caller))) return caller;
   return owner || null;

@@ -257,7 +257,7 @@ async function loadSitePictures(
   let spent = 0;
   for (const { address, id } of own) {
     if (!servable.has(id)) continue;
-    const object = await media.bytes(id).catch(() => null);
+    const object = await media.bytes(id, siteId).catch(() => null);
     if (!object?.body) continue;
     const bytes = new Uint8Array(await new Response(object.body).arrayBuffer());
     if (spent + bytes.byteLength > IMAGE_EMBED_BUDGET_BYTES) break;
@@ -295,7 +295,7 @@ async function loadEmbeddedImages(
     tab,
     async (id) => {
       if (!servable.has(id)) return null;
-      const object = await media.bytes(id);
+      const object = await media.bytes(id, siteId);
       if (!object?.body) return null;
       return {
         bytes: await new Response(object.body).arrayBuffer(),

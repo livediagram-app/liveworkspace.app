@@ -178,7 +178,7 @@ export async function handleConnected(ctx: RouteContext): Promise<Response> {
         if (!placed.includes(image)) return notFound();
         const object = connectedFixturesOn(env)
           ? await fixtureObject(image)
-          : await mediaClient(env)?.bytes(image);
+          : await mediaClient(env)?.bytes(image, plan || item);
         if (!object?.body) return notFound();
         const headers = new Headers(CORS_HEADERS);
         headers.set('Content-Type', object.contentType);

@@ -149,7 +149,7 @@ function contextOf(
     pictures: {
       media: async (id) => {
         if (!media) return null;
-        const got = await media.bytes(id);
+        const got = await media.bytes(id, siteId);
         if (!got?.body) return null;
         const bytes = await readCappedBody(
           got.body as ReadableStream<Uint8Array>,

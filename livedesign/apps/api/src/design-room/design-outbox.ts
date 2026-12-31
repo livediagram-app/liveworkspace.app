@@ -72,7 +72,7 @@ const imagesOf = (env: DesignEnv, designId: string): RoomImages => ({
     await scanSnapshotImages(env, designId);
     return keptSnapshotImageIds(env, designId);
   },
-  leaving: (left, next, ids, now) => grantLeavingImages(env, left, next, ids, now),
+  leaving: (left, next, ids, now) => grantLeavingImages(env, designId, left, next, ids, now),
 });
 
 // The design is leaving team `left` for `next`, as a grant names them: it keeps the team's pictures it shows
