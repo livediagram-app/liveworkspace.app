@@ -243,7 +243,8 @@ the editor until a reload, and nothing says so. The client therefore checks its 
    tab they added, and the resulting element ops are broadcast as yours. A
    resync's re-read content replaces only what is on screen. A peer's arrow
    attached to an element your undo takes back (the box you added) stays, its
-   end freed where it was drawn, never naming an element that is gone.
+   end freed where it was drawn, never naming an element that is gone. A Participant may not change that arrow,
+   so its undo is held back instead ([Share roles](../013-workspace/share-roles.md#what-a-participant-changes)).
    A snapshot takes the ops when it is restored, not when they arrive: the history keeps the peer ops in
    arrival order (`@liveworkspace/workbench/lib/remote-op-log`) and the log position each snapshot was
    taken at, and Undo, Redo or a cancelled gesture applies only the ops that snapshot lacks, in order, which

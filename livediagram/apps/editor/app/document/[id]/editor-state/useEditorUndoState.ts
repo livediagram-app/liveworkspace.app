@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useRef } from 'react';
 import { stampTabKind, stampNewElementLayers, type Tab } from '@livediagram/document';
 import { settleFlowcharts } from '@livediagram/document';
+import { stampNewAdder } from '@liveworkspace/model-core/adder';
 import { settleChipsInTabs } from '@/lib/settle-tabs';
 import { lockedElementIds } from '@/lib/tab-cleanup';
 import { useReplayFreeze } from '@/lib/replay/useReplayFreeze';
@@ -18,6 +19,9 @@ export function useEditorUndoState({ fromDocument }: { fromDocument: EditorDocum
   // Read at call time by commitTabs and the checkpoint guards below, and filled where their values exist:
   // the active layer's stamp in useEditorLayers, whether a photo draft is open in useEditorEventStorming.
   const activeLayerStampRef = useRef<{ tabId: string; layerId: string } | null>(null);
+  // The Participant whose adds commitTabs stamps (@liveworkspace/model-core/adder), null for an Editor: filled in
+  // useEditorLayers, beside the active layer's.
+  const adderStampRef = useRef<string | null>(null);
   const photoDraftOpenRef = useRef(false);
   const {
     tabs,
@@ -34,6 +38,8 @@ export function useEditorUndoState({ fromDocument }: { fromDocument: EditorDocum
     applyRemoteOp,
     undo: historyUndo,
     redo: historyRedo,
+    peekUndo,
+    peekRedo,
   } = useDocumentHistory(initialTabs);
   // Watch It Built's freeze (docs/specs/007-editor/blueprints/watch-it-built.md "The freeze"): while a replay runs
   // nothing writes the document, so an editor part that commits on its own (a label on blur) cannot save, send or
@@ -90,9 +96,20 @@ export function useEditorUndoState({ fromDocument }: { fromDocument: EditorDocum
       // Badges and step numbers (docs/specs/009-elements/badge.md "Attachment"), after any chart re-layout moved
       // their hosts.
       const next = settleChipsInTabs(ts, mapped);
+      // A Participant's adds carry its key from here (docs/specs/013-workspace/share-roles.md "Undo"), whichever path
+      // made them: one sent without it comes back from the room as someone else's, and Undo then keeps it.
+      const adderKey = adderStampRef.current;
+      const added = adderKey
+        ? next.map((t) => {
+            const prev = ts.find((p) => p.id === t.id);
+            if (!prev || prev === t) return t;
+            const els = stampNewAdder(prev.elements, t.elements, adderKey);
+            return els === t.elements ? t : { ...t, elements: els };
+          })
+        : next;
       const stamp = activeLayerStampRef.current;
-      if (!stamp) return next;
-      return next.map((t) => {
+      if (!stamp) return added;
+      return added.map((t) => {
         if (t.id !== stamp.tabId) return t;
         const prev = ts.find((p) => p.id === t.id);
         const els = stampNewElementLayers(
@@ -155,6 +172,7 @@ export function useEditorUndoState({ fromDocument }: { fromDocument: EditorDocum
   );
   return {
     activeLayerStampRef,
+    adderStampRef,
     applyRemoteOp,
     applyRemoteTabs,
     canHistoryRedo,
@@ -163,6 +181,8 @@ export function useEditorUndoState({ fromDocument }: { fromDocument: EditorDocum
     takeBackElement,
     commitTabs,
     markCheckpoint,
+    peekRedo,
+    peekUndo,
     photoDraftOpenRef,
     redoHistory,
     resetTabs,

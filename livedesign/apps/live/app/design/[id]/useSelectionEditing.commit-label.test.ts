@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   textWordsWidth,
   createShape,
+  createSticky,
   createText,
   type Element,
   type Tab,
@@ -64,6 +65,14 @@ function setup(el: Element, tabLocked = false, editingId: string | null = null) 
 
 describe('commitLabel', () => {
   const cylinder = createShape('cylinder', 0, 0);
+
+  // An empty `label` key would be a step of its own, so the first undo after an add did nothing.
+  it('leaves an element with no label as it was when nothing is typed', () => {
+    const note = createSticky(0, 0);
+    const s = setup(note, false, note.id);
+    s.editing.commitLabel(note.id, '  ');
+    expect(s.saved()).toBe(note);
+  });
 
   it('saves a label without newlines or spaces at either end', () => {
     const s = setup(cylinder);

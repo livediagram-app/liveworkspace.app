@@ -28,6 +28,7 @@ export function useEditorState(opts: { surface?: EditorSurface } = {}) {
   // Read later in a callback, from a slice composed after the one that reads it (editor-late.ts).
   const late: EditorLate = {
     activeLayerStampRef: () => editingSlice.activeLayerStampRef,
+    adderStampRef: () => editingSlice.adderStampRef,
     revealChangesetRef: () => viewportSlice.revealChangesetRef,
     plan: () => planSlice.plan,
   };

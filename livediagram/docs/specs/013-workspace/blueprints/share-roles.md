@@ -98,7 +98,8 @@ An Editor's `el` op is relayed as today. A Participant's `el` op takes the parti
    guards on the row's version (`rev` with `updated_at`), which the `tabs_rev_advances` trigger advances on every
    write of `data`, so the stored body is never bound again to be compared.
 4. **Relay.** An `applied` op is sequenced from the sender to everyone but the sender when it equals what the sender
-   sent, and to everyone including the sender when the rule changed it (SR3). A `refused` op sends the sender its
+   sent, and to everyone including the sender when the rule changed the element it adds (SR3); a place the
+   rule clamped is not such a change. A `refused` op sends the sender its
    `correction` alone. A failed write sends the sender `catchup { resync: true }`.
    Every op dealt with is answered with a `cursor` frame naming its `ref`; one not stored gets none, and its save is
    tried again.
@@ -187,6 +188,17 @@ passes `guardCommit`, which runs `participantTabChange(before, after, adderKey)`
 stamped on what it adds, only when the rule would take it unchanged; anything the room would refuse or trim is
 held back. Running a session stays shut through `sessionToolsBlocked` (the baton's block, or `isReadOnly`).
 
+An add that lands through `commitTabs` itself (growing a chart or a map, a tile dragged from the palette, a double-click) does not pass `guardCommit`, so
+`commitTabs` stamps every element a Participant's commit adds (`stampNewAdder`,
+`../packages/model-core/src/adder.ts`; `useEditorUndoState`, `adderStampRef` filled in `useEditorLayers`).
+An add sent unstamped would come back to its sender from the room, be taken as a peer's op by its undo snapshots, and
+so outlive its undo. An Editor's adds are never stamped.
+
+A Participant's undo and redo: `useEditorHistory` asks `holdStep` first, which compares the tabs on screen with
+`peekUndo()` / `peekRedo()` (`strandsAttachedArrow`, `apps/editor/lib/stranded-arrow.ts`). A step that takes away an
+element an arrow left on the tab is attached to is not taken: `STEP_HELD_NOTICE` shows and the history keeps it. Any
+other step is taken, and the room puts back what it may not change.
+
 A Participant's save: the autosave runs for a Participant, but takes the participant branch
 (`relayParticipantChanges`): the ops are `diffToElementOps(before, after)` without `reorder`, sent over the socket as
 `el` ops; no tab PUT, no tab delete, no document metadata, no whole `tab`. The socket being closed fails the save,
@@ -210,7 +222,7 @@ Invariants:
 - **I1** Every level gate compares through `levelAtLeast`; no gate reads `role === 'edit'` by itself.
 - **I2** Every reader parses through `parseStoredLevel`: an unknown level reads as `view`.
 - **I3** A Participant's content change reaches storage and peers only through `applyParticipantOp`.
-- **I4** `addedBy` is written only by `applyParticipantOp`, from the room's verified adder key; an Editor's save
+- **I4** The stored `addedBy` is written only by `applyParticipantOp`, from the room's verified adder key; an Editor's save
   keeps whatever the stored element carries.
 - **I5** The baton is held only at edit.
 - **I6** The server enforces every level; `can` only decides what renders.
@@ -629,6 +641,8 @@ The Share dialog is a lazy chunk; a third card adds no request. A Participant's 
 | Every row of both tables, per level: the room's half                              | `apps/api/src/share-roles.test.ts`                                                      |
 | Every row of both tables, per level: the editor's half, `roleGates`               | `apps/editor/lib/share-roles.test.ts`                                                   |
 | Participant save branch                                                           | `apps/editor/app/document/[id]/tab-save-flow.test.ts`                                   |
+| Undo and redo of each add, per level                                              | `apps/editor/app/document/[id]/participant-undo.test.tsx`                               |
+| A step that would strand an arrow                                                 | `apps/editor/lib/stranded-arrow.test.ts`, `participant-undo.test.tsx`                   |
 | Three cards and keys                                                              | `../packages/explorer/src/dialogs/ShareDialog.test.tsx`                                 |
 | MCP default and enum                                                              | `packages/agent-verbs` MCP schema tests                                                 |
 | The shared lock: entries, dots, words, diff, collapse, a create's keep rule       | `../packages/model-core/src/person-entry-lock.test.ts`                                  |
