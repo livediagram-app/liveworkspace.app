@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ArticleBlock, ArticleFlow } from '@liveworkspace/article/article-flow';
+import type { ArticleBlock, ArticleFlow } from './article-flow';
 import { applyArticleOps, diffArticleFlow, parseArticleOps } from './article-flow-ops';
 
 // The article writing's block ops (the shared model's own reading is tested in @liveworkspace/article).

@@ -105,6 +105,7 @@ describeCommentRoutes({
   handleItems: handleDocuments,
   OWNER: 'owner',
   sql: () => sql,
+  setProfile: setTestProfile,
 });
 
 // A Participant with no profile name (a guest) signs with the name on

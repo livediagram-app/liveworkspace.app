@@ -39,7 +39,6 @@ const Panel = createSearchPanel({
   },
   ask: editorPanelAsk,
   overPage: true,
-  heldInList: true,
 });
 
 type Shared = PanelProps<Tab, PaletteAdd, SearchAskDoor, never>;

@@ -11,14 +11,14 @@ import {
   type ArticleBlock,
   type ArticleFlow,
   type ArticleStyle,
-} from '@liveworkspace/article/article-flow';
+} from './article-flow';
 import {
   MAX_ARTICLE_CELL_RUNS,
   MAX_ARTICLE_CELL_TEXT,
   tableCellOps,
   withTableCell,
   type ArticleTableCellOp,
-} from '@liveworkspace/article/article-table';
+} from './article-table';
 import { longestIncreasing } from '@liveworkspace/model-core/id-list-steps';
 
 export type ArticleOp =

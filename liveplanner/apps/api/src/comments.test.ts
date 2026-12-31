@@ -55,9 +55,13 @@ describe('what this app binds', () => {
       .comments[0];
   };
 
-  it('keeps an empty profile name as it is, and a missing one falls back to what was posted', () => {
-    expect(authorOf(guest(''))).toMatchObject({ authorName: '', authorColor: '', authorId: 'w' });
-    expect(authorOf(guest(null))).toMatchObject({ authorName: 'Priya', authorColor: '#123456' });
+  it('takes a blank or missing profile name as none: the comment keeps what it was posted under', () => {
+    for (const name of ['', '   ', null])
+      expect(authorOf(guest(name))).toMatchObject({
+        authorName: 'Priya',
+        authorColor: '#123456',
+        authorId: 'w',
+      });
   });
 
   it('takes no agent’s mark from a save', () => {

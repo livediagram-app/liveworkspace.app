@@ -93,7 +93,6 @@ const deps = {
   events,
   ask: askAiMode,
   overPage: false,
-  heldInList: false,
 };
 const SearchPanel = createSearchPanel(deps);
 
@@ -516,9 +515,8 @@ describe('SearchPanel: what one editor adds', () => {
     ...over,
   });
   const picked = vi.fn();
-  const Held = createSearchPanel({ ...deps, heldInList: true });
   const book = (group: SearchLeadGroup, onQueryChange?: (q: string) => void) => (
-    <Held
+    <SearchPanel
       items={[{ id: 'f', name: 'Launch file' }]}
       folders={[]}
       lead={group}
@@ -546,7 +544,7 @@ describe('SearchPanel: what one editor adds', () => {
     );
   });
 
-  it('brings the highlight back to the last row as the list shortens, where the editor holds it', () => {
+  it('brings the highlight back to the last row as the list shortens', () => {
     const { rerender } = render(book(lead()));
     const field = type('launch');
     fireEvent.keyDown(field, { key: 'ArrowDown' });

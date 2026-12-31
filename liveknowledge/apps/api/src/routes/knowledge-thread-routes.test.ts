@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { knowledgeKit, type Kit, type Who } from './knowledge-test-kit';
+vi.mock('../person/profiles', () => import('../test-profiles'));
+import { clearTestProfiles, setTestProfile } from '../test-profiles';
+import { knowledgeKit, OWNER, type Kit, type Who } from './knowledge-test-kit';
 
 // docs/specs/030-knowledgebase/page-comments.md: who reads and writes a page's threads, each change, and the room op
 // it sends.
@@ -19,6 +21,7 @@ vi.mock('../room-client', async (original) => ({
 
 afterEach(() => {
   vi.clearAllMocks();
+  clearTestProfiles();
 });
 
 type Comment = {
@@ -126,6 +129,15 @@ describe('pages/:tab/threads', () => {
     const res = await change(kit, 'edit-link', { op: 'start', text: 'From a guest', name: 'Sam' });
     expect(res.status).toBe(201);
     expect((await threadOf(res)).comments[0]).toMatchObject({ authorName: 'Sam (Guest)' });
+  });
+
+  it('takes a profile name of only spaces as none, for a person and for an agent', async () => {
+    const kit = await knowledgeKit();
+    setTestProfile(OWNER, '   ');
+    const signed = async (who: Who, name?: string) =>
+      (await threadOf(await change(kit, who, { op: 'start', text: 'x', name }))).comments[0];
+    expect(await signed('editor', 'Sam')).toMatchObject({ authorName: 'Sam (Guest)' });
+    expect(await signed('agent')).toMatchObject({ authorName: 'Anonymous' });
   });
 
   it.each(['viewer', 'link', 'page-link', 'viewer-agent', 'agent-read-only', 'stranger'] as const)(
