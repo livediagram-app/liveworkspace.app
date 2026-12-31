@@ -27,9 +27,7 @@ diagram is reached from the picker's Update.
 
 `POST /api/documents/<id>/pages/<tab>/describe-diagram` `{words, kind}` answers `{graph, provider}`: the words read as a
 graph on this knowledgebase's AI, in the order Ask uses ([search-and-ask.md "Which key
-answers"](../030-knowledgebase/search-and-ask.md#which-key-answers)): the knowledgebase's own key, its team's, the
-person's own, else built-in AI (Workers AI, the model Describe Structure asks). So a person or team whose own AI key is
-set has their key answer first, as their primary; without one, built-in AI answers. Nothing is written: the editor hands
+answers"](../030-knowledgebase/search-and-ask.md#which-key-answers)): the knowledgebase's own key, the key of the space it is in, else built-in AI (Workers AI, the model Describe Structure asks). So a space whose own AI key is set has its key answer first, as their primary; without one, built-in AI answers. Nothing is written: the editor hands
 the graph to the index.
 
 - **The kinds**: the platform's seven. Sequence asks for the people and systems taking part and the messages between

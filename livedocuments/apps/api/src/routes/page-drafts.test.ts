@@ -104,7 +104,9 @@ describe('POST /api/page-drafts', () => {
       '{"layout":"agenda"}',
       '{"title":"Offsite","body":["Welcome","Plans"]}',
     ];
-    const res = await draft({ teamId: 'team_1' });
+    // In team_1 by the index's grant; the team the page names never picks the key.
+    granted.grant = { ...granted.grant, team: 'team_1' };
+    const res = await draft({ teamId: 'team_9' });
     expect(res.status).toBe(200);
     const answer = await res.json<PageDraftResponse>();
     expect(answer).toMatchObject({

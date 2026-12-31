@@ -13,7 +13,7 @@ export interface CardPhotoRequest {
   column: string;
   // The AI copy: `data:image/jpeg;base64,…`, at most CARD_PHOTO_AI_MAX_BYTES.
   image: string;
-  // The plan's team, whose key applies (Ask's rule); absent for a person's own plan.
+  // The team the page says it is in. It never picks a key: the api reads the space from the item's own record.
   teamId?: string;
   // The person picked built-in AI in Ask's pill, though a key applies.
   ai?: 'built-in';

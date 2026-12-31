@@ -274,7 +274,7 @@ export async function draftRoute(route: KnowledgeRoute, course: Course): Promise
   const step = steps.find((s) => s.id === body?.step);
   if (!step) return refused('not_found');
   // No AI for the Editor, their team or its organisation (ai-keys.md "No AI"), or accounts that can't say: nothing runs.
-  const ai = await personAi(ctx.env, ctx, document.id, document.teamId, false);
+  const ai = await personAi(ctx.env, ctx, document.id, document, false);
   if (ai === 'ai-off') return json({ error: AI_OFF, message: AI_OFF_WORDS }, { status: 403 });
   if (ai === 'shared-unavailable')
     return json(

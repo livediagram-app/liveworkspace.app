@@ -140,7 +140,6 @@ export async function handleDocumentDrafts(ctx: RouteContext): Promise<Response>
       accountId,
       documentId,
       tabId,
-      teamId: idOf(body['teamId']),
       builtInChosen: body['ai'] === 'built-in',
       log: 'document-draft',
     },

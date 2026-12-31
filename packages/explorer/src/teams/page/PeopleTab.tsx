@@ -22,6 +22,7 @@ import {
   shownPeople,
   type PeopleFilter,
 } from './people';
+import { SpaceAiKeyNote } from './SpaceAiKeyNote';
 import { SpacePlaces } from './SpacePlaces';
 import { InviteLinkCard, LeaveTeam, RolesCard } from './TeamSideCards';
 
@@ -77,6 +78,7 @@ export function PeopleTab({
         {actions.admin ? (
           <>
             <SpacePlaces teamId={planOf} members={details.members} />
+            <SpaceAiKeyNote spaceId={details.team.id} members={details.members} />
             <InviteComposer
               ref={composer}
               teamId={details.team.id}

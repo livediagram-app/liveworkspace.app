@@ -19,6 +19,7 @@ const renderEditorPage = vi.hoisted(() =>
 vi.mock('../site-render-cache', () => ({ renderEditorPage }));
 
 const site = {
+  settings: { name: 'Harbour' },
   pages: [
     { id: 'home', title: 'Home', route: '/' },
     { id: 'services', title: 'Services', route: '/services' },

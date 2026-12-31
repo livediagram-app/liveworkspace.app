@@ -171,7 +171,12 @@ export function EditorView() {
   // F6 moves between the header, palette, canvas, controls and tab bar (canvas-accessibility.md).
   useRegionCycle();
   // Which team the item is in, for every AI feature's source line (ai-keys.md "The source line").
-  useAiSourceScope(ctx.designTeamId ?? null, !!ctx.accountUserId);
+  useAiSourceScope({
+    itemId: ctx.designId ?? null,
+    teamId: ctx.designTeamId ?? null,
+    own: !!ctx.isOwner && !isOffline,
+    accountId: ctx.accountUserId ?? null,
+  });
   const {
     activeId,
     activeTab,

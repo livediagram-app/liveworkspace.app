@@ -44,88 +44,73 @@ const MINE: AiKeyState = {
 const TEAMS: AiKeyState = { provider: 'openai', model: 'gpt-6.2-astra', hint: '9b9b', setAt: 2 };
 const answer = (over: Partial<AiKeysAnswer> = {}): AiKeysAnswer => ({
   available: true,
-  key: null,
   teams: [],
   providers: PROVIDERS,
   ...over,
 });
 const failed = (over: Partial<AiKeyFailure> = {}): AiKeyFailure => ({
-  source: 'account',
+  source: 'team',
   provider: 'anthropic',
   kind: 'bad-key',
   ...over,
 });
 
+const mine = (key: AiKeyState | null) => ({ id: 'my_ada', shared: false, key });
+const spaces = [
+  { id: 'team-1', name: 'Design', canManage: false, key: TEAMS },
+  { id: 'team-2', name: 'Ops', canManage: true, key: null },
+];
+
 describe('which AI the line names', () => {
-  it('is built-in AI with no key, with the action where keys can be kept', () => {
-    expect(aiSourceOf(answer(), null)).toEqual({ kind: 'built-in', canChange: true });
-    expect(aiSourceOf(answer({ available: false }), null)).toEqual({
+  it('is built-in AI with no key, with the action for the space’s admins where keys can be kept', () => {
+    expect(aiSourceOf(answer({ myWork: mine(null) }), 'my_ada')).toEqual({
+      kind: 'built-in',
+      canChange: true,
+    });
+    expect(aiSourceOf(answer({ myWork: mine(null), available: false }), 'my_ada')).toEqual({
+      kind: 'built-in',
+      canChange: false,
+    });
+    expect(aiSourceOf(answer({ teams: [{ ...spaces[1]!, canManage: false }] }), 'team-2')).toEqual({
       kind: 'built-in',
       canChange: false,
     });
   });
 
-  it('is the person’s own key, by provider and model', () => {
-    expect(aiSourceOf(answer({ key: MINE }), null)).toEqual({
+  it('is the key of the space the item is in, by provider and model, for its admins to change', () => {
+    expect(aiSourceOf(answer({ myWork: mine(MINE) }), 'my_ada')).toEqual({
       kind: 'key',
-      owner: 'you',
+      owner: 'space',
       provider: 'anthropic',
       model: 'Claude Fable 5.2',
       canChange: true,
     });
-  });
-
-  it('is the item’s team’s key first, for its admins to change', () => {
-    const teams = [
-      { id: 'team-1', name: 'Design', canManage: false, key: TEAMS },
-      { id: 'team-2', name: 'Ops', canManage: true, key: null },
-    ];
-    expect(aiSourceOf(answer({ key: MINE, teams }), 'team-1')).toEqual({
+    expect(aiSourceOf(answer({ myWork: mine(MINE), teams: spaces }), 'team-1')).toEqual({
       kind: 'key',
-      owner: 'team',
+      owner: 'space',
       provider: 'openai',
       model: 'GPT-6.2 Astra',
       canChange: false,
     });
-    // A team with no key, or one the person is not in, falls to their own.
-    expect(aiSourceOf(answer({ key: MINE, teams }), 'team-2')).toMatchObject({ owner: 'you' });
-    expect(aiSourceOf(answer({ key: MINE, teams }), 'team-9')).toMatchObject({ owner: 'you' });
   });
 
-  it('follows the member’s choice in a team’s work, under the team’s key', () => {
-    const teams = [
-      { id: 'team-1', name: 'Design', canManage: false, key: TEAMS, use: 'built-in' as const },
-      { id: 'team-2', name: 'Ops', canManage: false, key: null, use: 'built-in' as const },
-      { id: 'team-3', name: 'Sales', canManage: true, key: null, use: 'own' as const },
-    ];
-    // The team's key still answers, whatever the member picked.
-    expect(aiSourceOf(answer({ key: MINE, teams }), 'team-1')).toMatchObject({ owner: 'team' });
-    // Built-in AI picked where the team has no key: their own key is skipped there, and only there.
-    expect(aiSourceOf(answer({ key: MINE, teams }), 'team-2')).toEqual({
-      kind: 'built-in',
-      canChange: true,
-    });
-    expect(aiSourceOf(answer({ key: MINE, teams }), 'team-3')).toMatchObject({ owner: 'you' });
-    expect(aiSourceOf(answer({ key: MINE, teams }), null)).toMatchObject({ owner: 'you' });
+  it('never carries My Work’s key anywhere else: a space with none, one they are not in, or no item', () => {
+    const held = answer({ myWork: mine(MINE), teams: spaces });
+    for (const space of ['team-2', 'team-9', 'my_bea', null])
+      expect(aiSourceOf(held, space).kind).toBe('built-in');
   });
 
   it('says a failed key, whose it is, and who may fix it', () => {
-    const teams = [{ id: 'team-1', name: 'Design', canManage: true, key: TEAMS }];
-    expect(aiSourceOf(answer(), null, failed())).toMatchObject({
+    const held = answer({ myWork: mine(MINE), teams: spaces });
+    expect(aiSourceOf(held, 'my_ada', failed())).toMatchObject({
       kind: 'failed',
-      owner: 'you',
+      owner: 'space',
       provider: 'anthropic',
       canChange: true,
     });
-    expect(aiSourceOf(answer({ teams }), 'team-1', failed({ source: 'team' }))).toMatchObject({
-      owner: 'team',
-      canChange: true,
-    });
-    expect(aiSourceOf(answer({ teams }), null, failed({ source: 'team' }))).toMatchObject({
-      owner: 'team',
-      canChange: false,
-    });
-    expect(aiSourceOf(answer(), null, failed({ source: 'item', provider: null }))).toMatchObject({
+    expect(aiSourceOf(held, 'team-1', failed())).toMatchObject({ canChange: false });
+    expect(aiSourceOf(held, null, failed())).toMatchObject({ owner: 'space', canChange: false });
+    expect(aiSourceOf(held, null, failed({ source: 'item', provider: null }))).toMatchObject({
       owner: 'item',
       provider: null,
       canChange: false,
@@ -174,8 +159,8 @@ describe('the line', () => {
   it('centres each mark’s ink in its tile, not its box', () => {
     const lines: AiSourceLine[] = [
       { kind: 'built-in', canChange: true },
-      { kind: 'key', owner: 'you', provider: 'anthropic', model: 'm', canChange: true },
-      { kind: 'failed', owner: 'you', provider: 'anthropic', words: 'Refused.', canChange: true },
+      { kind: 'key', owner: 'space', provider: 'anthropic', model: 'm', canChange: true },
+      { kind: 'failed', owner: 'space', provider: 'anthropic', words: 'Refused.', canChange: true },
     ];
     for (const line of lines) {
       render(<AiSource line={line} />);
@@ -190,24 +175,24 @@ describe('the line', () => {
   it('names a key by provider and model with Change, and a team’s for its members with no action', () => {
     const key: AiSourceLine = {
       kind: 'key',
-      owner: 'you',
+      owner: 'space',
       provider: 'anthropic',
       model: 'Claude Fable 5.2',
       canChange: true,
     };
     render(<AiSource line={key} act={() => {}} />);
-    expect(host.textContent).toContain('Your Key');
+    expect(host.textContent).toContain('This Space’s Key');
     expect(host.textContent).toContain('Anthropic · Claude Fable 5.2 · No daily limits');
     expect(button()?.textContent).toBe('Change');
     render(
       <AiSource
-        line={{ ...key, owner: 'team', provider: 'openai', canChange: false }}
+        line={{ ...key, owner: 'space', provider: 'openai', canChange: false }}
         act={null}
       />,
     );
-    expect(host.textContent).toContain('Your Team’s Key');
+    expect(host.textContent).toContain('This Space’s Key');
     expect(host.textContent).toContain('OpenAI');
-    expect(host.textContent).toContain('Only the team’s admins can change it.');
+    expect(host.textContent).toContain('Only this space’s admins can change it.');
     expect(button()).toBeNull();
     render(
       <AiSource
@@ -224,7 +209,7 @@ describe('the line', () => {
       <AiSource
         line={{
           kind: 'failed',
-          owner: 'you',
+          owner: 'space',
           provider: 'anthropic',
           words: 'Anthropic refused it.',
           canChange: true,
@@ -234,7 +219,7 @@ describe('the line', () => {
       />,
     );
     expect(host.querySelector('#src')?.getAttribute('data-ai-source')).toBe('failed');
-    expect(host.textContent).toContain('Your Key Needs Attention');
+    expect(host.textContent).toContain('This Space’s Key Needs Attention');
     expect(host.textContent).toContain('Anthropic refused it.');
     expect(button()?.textContent).toBe('Fix Key');
   });
@@ -242,7 +227,7 @@ describe('the line', () => {
   it('takes back the focus Settings returns on closing without its tooltip, and shows it on the next focus', () => {
     const key: AiSourceLine = {
       kind: 'key',
-      owner: 'you',
+      owner: 'space',
       provider: 'anthropic',
       model: 'Claude Fable 5.2',
       canChange: true,
@@ -293,7 +278,7 @@ function accountApi(first: AiKeysAnswer | 'error') {
 
 function Line(props: {
   request: SettingsRequest | null;
-  teamId?: string | null;
+  spaceId?: string | null;
   failure?: AiKeyFailure | null;
   openSettings: () => void;
   track?: (event: AiSourceEvent) => void;
@@ -305,11 +290,13 @@ function Line(props: {
 const settle = () => act(async () => {});
 
 describe('the line as a feature shows it', () => {
-  it('reads once, opens Settings, and reads Your Key once a key is added and Settings closes, with no reload', async () => {
-    const api = accountApi(answer());
+  it('reads once, opens Settings, and reads the space’s key once a key is added and Settings closes, with no reload', async () => {
+    const api = accountApi(answer({ myWork: mine(null) }));
     const openSettings = vi.fn();
     const track = vi.fn();
-    render(<Line request={api.request} openSettings={openSettings} track={track} />);
+    render(
+      <Line request={api.request} spaceId="my_ada" openSettings={openSettings} track={track} />,
+    );
     expect(host.querySelector('[aria-busy]')).not.toBeNull();
     await settle();
     expect(host.textContent).toContain('Built-in AI');
@@ -320,9 +307,9 @@ describe('the line as a feature shows it', () => {
     expect(openSettings).toHaveBeenCalledTimes(1);
     expect(track).toHaveBeenCalledWith('opened');
 
-    api.hold(answer({ key: MINE }));
+    api.hold(answer({ myWork: mine(MINE) }));
     await act(async () => announceAiKeyChanged());
-    expect(host.textContent).toContain('Your Key');
+    expect(host.textContent).toContain('This Space’s Key');
     expect(button()?.textContent).toBe('Change');
     expect(track).toHaveBeenCalledWith('key-added');
     expect(track).toHaveBeenCalledTimes(2);
@@ -330,9 +317,9 @@ describe('the line as a feature shows it', () => {
   });
 
   it('counts no key added when Settings was opened from a key', async () => {
-    const api = accountApi(answer({ key: MINE }));
+    const api = accountApi(answer({ myWork: mine(MINE) }));
     const track = vi.fn();
-    render(<Line request={api.request} openSettings={() => {}} track={track} />);
+    render(<Line request={api.request} spaceId="my_ada" openSettings={() => {}} track={track} />);
     await settle();
     act(() => button()!.click());
     await act(async () => announceAiKeyChanged());
@@ -340,13 +327,15 @@ describe('the line as a feature shows it', () => {
   });
 
   it('says a failure until Settings changes something, then the fresh answer', async () => {
-    const api = accountApi(answer({ key: MINE }));
-    render(<Line request={api.request} openSettings={() => {}} failure={failed()} />);
+    const api = accountApi(answer({ myWork: mine(MINE) }));
+    render(
+      <Line request={api.request} spaceId="my_ada" openSettings={() => {}} failure={failed()} />,
+    );
     await settle();
     expect(host.textContent).toContain('Needs Attention');
     await act(async () => announceAiKeyChanged());
     expect(host.textContent).not.toContain('Needs Attention');
-    expect(host.textContent).toContain('Your Key');
+    expect(host.textContent).toContain('This Space’s Key');
   });
 
   it('shows nothing for a guest, or where the settings could not be read', async () => {
@@ -354,22 +343,22 @@ describe('the line as a feature shows it', () => {
     await settle();
     expect(host.innerHTML).toBe('');
     const api = accountApi('error');
-    render(<Line request={api.request} openSettings={() => {}} />);
+    render(<Line request={api.request} spaceId="my_ada" openSettings={() => {}} />);
     await settle();
     expect(host.innerHTML).toBe('');
   });
 
-  it('offers no action to a team member on the team’s key, nor where keys are not kept', async () => {
+  it('offers no action to a member on the space’s key, nor where keys are not kept', async () => {
     const teams = [{ id: 'team-1', name: 'Design', canManage: false, key: TEAMS }];
     render(
       <Line
         request={accountApi(answer({ teams })).request}
-        teamId="team-1"
+        spaceId="team-1"
         openSettings={() => {}}
       />,
     );
     await settle();
-    expect(host.textContent).toContain('Your Team’s Key');
+    expect(host.textContent).toContain('This Space’s Key');
     expect(button()).toBeNull();
     render(
       <Line request={accountApi(answer({ available: false })).request} openSettings={() => {}} />,

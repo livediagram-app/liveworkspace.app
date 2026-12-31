@@ -16,7 +16,7 @@ import { AskCreditsNotice } from './AskCreditsNotice';
 proOnForTests();
 afterEach(cleanup);
 
-const MESSAGE = "This month's AI credits are used. Your own AI key still answers.";
+const MESSAGE = "This month's AI credits are used. A space with its own AI key still answers.";
 
 function show(who: Who, numbers = true) {
   const onAskAgain = vi.fn();

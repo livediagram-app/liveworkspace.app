@@ -12,7 +12,9 @@ and its confirmation; the first publish's field submits through it by `form`), `
 (What Gets Published: the pages and the editor-side notes, pure), `Reveal` in `publish-ui.tsx` (what appears and goes
 grows in and folds away),
 `PublishProgress.tsx`, `PublishAddresses.tsx`, `AddressField.tsx` (the name field and its debounced check),
-`CustomDomainRow.tsx`, `PublishSpeed.tsx`, `PublishHistory.tsx`, `publish-ui.tsx` (heading, state dot, row button,
+`CustomDomainRow.tsx`, `pictures/` (Site Pictures: `SitePictures.tsx` the two rows, `FaviconWindow.tsx`,
+`SocialPictureWindow.tsx`, `PictureWindow.tsx` their frame over the shared `ResponsivePopover`, `PictureChoices.tsx` the
+square and landscape choices, `picture-words.ts`), `PublishSpeed.tsx`, `PublishHistory.tsx`, `publish-ui.tsx` (heading, state dot, row button,
 `useNow`), `usePublishAction.ts` (one door call: busy, the answer taken as status, a refusal kept),
 `publish-client.ts` (the doors, the NDJSON reader), `publish-store.ts` (the status, the open flag and the running
 publish, shared by the pill and the sheet; refreshed when the site opens, on opening the sheet, after a
@@ -32,6 +34,15 @@ publish, 3 s after the editor's last save lands, and every 30 s while a domain i
   closes the sheet and sets the site editor's `pageId` and `selection`. A problem the site no longer has shows no
   Show Me.
 
+- Site Pictures takes a picture through `usePictureIntake` (`components/site/pictures/`), which Page Settings' Social
+  Picture row (`components/site/pages/PageSocialPicture.tsx`) shares: a file, a gallery pick or one of the site's own
+  is measured, then refused (`tooSmall`), cropped (`PictureCrop`, over the workbench's `image-crop-math`) or saved. A
+  file is measured before it is uploaded, so a refused one never reaches the gallery, and only the crop is uploaded.
+  The needs, the tolerance and the edits are the model's (`@livesites/design/site` `site-pictures.ts`), which the
+  build and the agents' changes read too.
+- The window gives its place to the image picker while that is open and comes back after, so one surface at a time
+  takes Escape and outside presses.
+
 ## Look
 
 The workbench's sheet and button primitives (`@liveworkspace/ui`), the brand's cyan for the pill and progress, amber
@@ -50,5 +61,6 @@ Escape closes; the progress bar is `role="progressbar"` with `aria-valuenow`; ea
 `publish-words.test.ts`, `publish-client.test.ts` (NDJSON, refusals), `publish-store.test.ts` (a run's steps),
 `publish-checks.test.ts` (the pages line and each note), `PublishSheet.test.tsx` (states: never published,
 publishing, published, live, failed checks, guest, an Editor who is not the owner, held, the overview's chip, custom
-domain states including not set up and Free; the pill), `app/site/[id]/editor-view-bars.publish.test.tsx` (who
+domain states including not set up and Free; the pill), `pictures/SitePictures.test.tsx` (the rows, each window,
+roles, too small, crop, a failed upload), `usePictureIntake.test.tsx`, `crop-picture.test.ts`, `app/site/[id]/editor-view-bars.publish.test.tsx` (who
 sees Publish).

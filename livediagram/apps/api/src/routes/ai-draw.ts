@@ -15,6 +15,7 @@ import {
   type AiDraftCodes,
   type AiDraftSharedCode,
 } from '@liveworkspace/ask/server';
+import { itemSpaceId } from '@liveworkspace/api-schema/my-work';
 import { personAiKey } from '@liveworkspace/auth-client/ai-key';
 import { AUTOMATION_KEYED_TIMEOUT_MS } from '@liveworkspace/automations/room';
 import { AI_CREDIT_COSTS } from '@liveworkspace/subscription';
@@ -151,17 +152,18 @@ export async function handleAiDrawRoutes(ctx: DocumentRouteContext): Promise<Res
   if (!(await gateEdit(ctx, document.id, document.ownerId, document.teamId, tabId)))
     return deniedEdit(ctx, document.id, tabId);
   return isPlan
-    ? handlePlan(ctx, accountId, document.id, tabId)
+    ? handlePlan(ctx, accountId, document, tabId)
     : handleApply(ctx, accountId, document, tabId);
 }
 
 async function handlePlan(
   ctx: DocumentRouteContext,
   accountId: string,
-  documentId: string,
+  document: { id: string; ownerId: string; teamId?: string | null },
   tabId: string,
 ): Promise<Response> {
   const { env } = ctx;
+  const documentId = document.id;
   const body = await bodyOf(ctx.request, AI_DRAW_BODY_MAX);
   if (!body) return refuse(400, 'ai_draw_invalid', AI_DRAW_WORDS.invalid);
   const prompt = typeof body['prompt'] === 'string' ? body['prompt'].trim() : '';
@@ -175,7 +177,7 @@ async function handlePlan(
   if (stored.tab.elements.length > AI_DRAW_TAB_MAX_ELEMENTS)
     return refuse(413, 'ai_draw_too_big', AI_DRAW_WORDS.tooBig);
 
-  const ai = await aiFor(ctx, accountId, documentId, body, prompt);
+  const ai = await aiFor(ctx, accountId, document, body, prompt);
   if ('refused' in ai) return ai.refused;
   const started = Date.now();
   // Its focus rings on what it works on: the selected elements the tab holds.
@@ -269,7 +271,7 @@ type DrawAi = {
 async function aiFor(
   ctx: DocumentRouteContext,
   accountId: string,
-  documentId: string,
+  document: { id: string; ownerId: string; teamId?: string | null },
   body: Record<string, unknown>,
   prompt: string,
 ): Promise<DrawAi | { refused: Response }> {
@@ -280,8 +282,8 @@ async function aiFor(
     {
       request: ctx.request,
       accountId,
-      itemId: documentId,
-      aiKey: (teamId) => personAiKey(accountCredentials(env), ctx, teamId),
+      itemId: document.id,
+      aiKey: () => personAiKey(accountCredentials(env), ctx, itemSpaceId(document)),
       builtIn: env.AI ?? null,
       spend: (who, now, cap) => spendAsk(env.DOCUMENT_ROOM, who, now, cap),
       // Null with Pro off: no grant is read and the subscription service is never asked.
@@ -295,7 +297,6 @@ async function aiFor(
     },
     {
       accountId,
-      teamId: idOf(body['teamId']),
       builtInChosen: body['ai'] === 'built-in',
       codes: CODES,
       words: DRAFT_WORDS,

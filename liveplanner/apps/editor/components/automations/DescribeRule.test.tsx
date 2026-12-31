@@ -161,7 +161,7 @@ describe('the dialog', () => {
       new AutomationRefusal(422, {
         error: 'ai_key_failed',
         message: 'Anthropic did not accept the key.',
-        aiKey: { source: 'account', provider: 'anthropic', kind: 'bad-key' },
+        aiKey: { source: 'team', provider: 'anthropic', kind: 'bad-key' },
       }),
     );
     client.draftRule.mockReturnValueOnce(new Promise(() => {}));

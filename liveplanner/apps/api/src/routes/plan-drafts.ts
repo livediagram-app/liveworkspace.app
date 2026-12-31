@@ -61,7 +61,7 @@ async function draftPlan(ctx: RouteContext): Promise<Response> {
       `prompt must be 1 to ${PLAN_DRAFT_PROMPT_MAX} characters`,
       'prompt',
     );
-  // The person's own key when they have one (no plan exists yet, so no team's), else built-in AI.
+  // Built-in AI: no plan exists yet, so it is in no space and no space's key applies. No AI still refuses.
   const ai = await draftAi(ctx, null, (message) => refuse(503, 'plan_draft_unavailable', message));
   if ('refused' in ai) return ai.refused;
   const { client } = ai;

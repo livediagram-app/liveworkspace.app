@@ -39,7 +39,7 @@ const PICK_NAMES: Record<string, string> = {
   'Start.AllTemplates': 'Start: All Templates',
   'Start.Import': 'Start: Bring Work In',
   'Ai.BuiltIn': 'AI: Built-In',
-  'Ai.OwnKey': 'AI: Your Own Key',
+  'Ai.OwnKey': 'AI: My Work’s Key',
   'Ai.Off': 'AI: No AI',
   'Connect.Google': 'Connect: Google Sign-In',
   'Connect.Drive': 'Connect: Google Drive',

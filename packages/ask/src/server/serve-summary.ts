@@ -16,7 +16,6 @@ import {
   type KnowledgeSendSelection,
 } from '@liveworkspace/index-client';
 import { AI_CREDIT_COSTS } from '@liveworkspace/subscription';
-import { ASK_MAX_ID_CHARS } from '../limits';
 import {
   openAiDraft,
   type AiDraftCodes,
@@ -58,9 +57,9 @@ export const SUMMARY_WORDS = {
   invalid: "These items couldn't be read. Select them again and try once more.",
   nothing: 'Select items with words on them to summarise.',
   notSetUp:
-    "Built-in AI isn't set up on this server. Add your own AI key in Settings, or add the items without a summary.",
+    "Built-in AI isn't set up on this server. Add an AI key to this space in Settings, or add the items without a summary.",
   limit:
-    "You have used today's built-in AI. Try again tomorrow, use your own AI key, or add the items without a summary.",
+    "You have used today's built-in AI. Try again tomorrow, add an AI key to this space, or add the items without a summary.",
   countFailed: "The built-in AI couldn't answer just now. Try again in a moment.",
   failed:
     "The AI couldn't write a summary of these items. Try again, or add them without a summary.",
@@ -195,15 +194,10 @@ export async function serveSelectionSummary(door: SummaryDoor): Promise<Response
   if (!hasWords(selection)) return refuse(422, 'summary_invalid', SUMMARY_WORDS.nothing);
   const focus =
     typeof body.focus === 'string' ? body.focus.trim().slice(0, KNOWLEDGE_SEND_FOCUS_MAX) : '';
-  const teamId =
-    typeof body.teamId === 'string' && body.teamId !== '' && body.teamId.length <= ASK_MAX_ID_CHARS
-      ? body.teamId
-      : null;
   const clock = door.now ?? Date.now;
 
   const ai = await openAiDraft(door, {
     accountId,
-    teamId,
     builtInChosen: body.ai === 'built-in',
     codes: SUMMARY_CODES,
     words: SUMMARY_WORDS,

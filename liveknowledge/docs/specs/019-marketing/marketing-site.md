@@ -141,7 +141,7 @@ People search for a template by its name ("retro board template", "system archit
 
 ## SEO and metadata
 
-- **Title:** "liveknowledge: A team knowledgebase, for people and for AI". **Description:** "A free, open-source team knowledgebase. Pages with owners and verified dates, cited answers on your own Claude key, and an MCP server your agents read." Both in `lib/site-words.ts`; the manifest reads the same description.
+- **Title:** "liveknowledge: A team knowledgebase, for people and for AI". **Description:** "A free, open-source team knowledgebase. Pages with owners and verified dates, cited answers on built-in AI or a Claude or OpenAI key you add, and an MCP server your agents read." Both in `lib/site-words.ts`; the manifest reads the same description.
 - **Social card** (`app/opengraph-image.tsx`, `twitter-image.tsx`, 1200 by 630): the shared card (`@liveworkspace/ui/social-card`) on the lime ground with the brand's lime cube, the `knowledge` wordmark, the headline "Knowledge your team and its AI can trust." (`HERO_HEADLINE`) and the pitch (`lib/social-card.tsx`). Comparison pages draw their own from the same card.
 - **JSON-LD** (`app/layout.tsx`): Organization, WebSite and SoftwareApplication (free, `applicationCategory` BusinessApplication). `/faq` and each comparison emit FAQPage; the comparisons hub an ItemList; inner pages a BreadcrumbList.
 - **Sitemap** (`app/sitemap.ts`): `/`, `/ai`, `/faq`, each `/features/<id>`, `/alternatives` and each comparison, `/licences`, the gallery.

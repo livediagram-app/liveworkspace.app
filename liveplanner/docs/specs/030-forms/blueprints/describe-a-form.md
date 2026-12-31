@@ -44,8 +44,7 @@ type | null, newTab | null, changedTab | null, newSheet | null }`, the shape `st
 
 - `POST /api/form-drafts`, its own segment in `index.ts`, the manifest and the error-telemetry route list. Signed in
   (`ctx.verifiedUserId`), else 403 `form_draft_needs_account` for a guest and 401 for nobody; a prompt of 1 to 500
-  (400 `form_draft_invalid`); `draftAi(ctx, null, …)` (Describe a Plan's: the person's own key, else
-  `aiClient`, 503 `form_draft_unavailable` when not set up; 422 `ai_key_failed` for a refused key); on built-in AI
+  (400 `form_draft_invalid`); `draftAi(ctx, space, …)` (the key of the space the plan is in, from its grant, else `aiClient`, 503 `form_draft_unavailable` when not set up; 422 `ai_key_failed` for a refused key); on built-in AI
   only, `spendPlanDraft` (the shared count; 429 `form_draft_capped`, 503 when unreadable); then `askForDraft`
   (below). Logs `[form-draft]` with answer,
   asks, tookMs, refused path, sections and questions.

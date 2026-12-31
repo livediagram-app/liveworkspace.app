@@ -221,7 +221,7 @@ boundary lw-box "liveworkspace" link=tab:76d7
   square lw-accounts "Accounts" link=tab:8b10 note="liveworkspace-accounts"
   square lw-index "Index" link=tab:8a74 note="liveworkspace-index"
   square lw-subscription "Subscription" link=tab:d734 note="liveworkspace-subscription"
-boundary ai-box "AI Providers (team's own key)"
+boundary ai-box "AI Providers (a space's own key)"
   cloud anthropic "Anthropic API" note="Search and Ask, with the team's sealed key"
   cloud openai "OpenAI API" note="the other provider a team may choose"
 ```

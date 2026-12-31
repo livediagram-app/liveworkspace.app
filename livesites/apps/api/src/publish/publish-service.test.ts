@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bakerySite } from '@livesites/site-build/testing';
 import { connectedReader, fixtureReader } from '@liveworkspace/connected-content';
-import type { Site } from '@livesites/design/site';
+import { setFavicon, setPageSocialPicture, type Site } from '@livesites/design/site';
 import { sqliteD1 } from '../test-sqlite-d1';
 import { KEEP_BUILDS } from './constants';
 import { ensurePublishSchema } from './publish-schema';
@@ -185,6 +185,35 @@ describe('publishing a site', () => {
     site.sections.find((s) => s.id === 'menu1')!.root.children![1]!.props.text = 'Rye only.';
     writeSite(site);
     expect((await status()).changes).toBe(2);
+  });
+
+  it('counts a new favicon and a page’s own picture as a change each, and puts both live', async () => {
+    const s = setUp();
+    await publishSite(s.pc, { name: 'harbour', by: 'user_o', byName: null }, () => {});
+    // Pictures only the settings name: nothing on a page draws either.
+    let site = setFavicon(bakerySite(), '/api/images/img-icon?d=site-1');
+    site = setPageSocialPicture(site, 'menu', '/api/images/img-own?d=site-1');
+    s.writeSite(site);
+    expect((await s.status()).changes).toBe(2);
+    const media = s.pc.pictures.media;
+    s.pc.pictures.media = async (id) =>
+      id === 'img-icon' || id === 'img-own'
+        ? { owner: 'user_o', bytes: pngHeader(id === 'img-icon' ? 512 : 1200, 512) }
+        : media(id);
+    s.advance(60_000);
+    const { warnings, buildId } = await publishSite(s.pc, { by: 'user_o', byName: null }, () => {});
+    expect(warnings).toEqual([]);
+    expect((await s.status()).changes).toBe(0);
+    const menu = new TextDecoder().decode(
+      s.objects.get(`sites/site-1/${buildId}/menu/index.html`)!.body,
+    );
+    const icon = /<link rel="icon" href="\/_media\/([0-9a-f]{64})\/icon"/.exec(menu)![1];
+    const card =
+      /og:image" content="https:\/\/www\.livesites\.app\/live\/harbour\/_media\/([0-9a-f]{64})\/card"/.exec(
+        menu,
+      )![1];
+    expect(icon).not.toBe(card);
+    for (const sha of [icon, card]) expect(s.objects.has(`sites/site-1/media/${sha}`)).toBe(true);
   });
 
   it('stops on a blocking check and leaves the live site as it was', async () => {

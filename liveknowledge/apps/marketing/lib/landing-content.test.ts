@@ -45,7 +45,7 @@ describe('the landing sections', () => {
 
   it('say what Ask runs on wherever Ask is sold', () => {
     expect(getLandingSection('ask')!.description).toMatch(
-      /built-in AI, included, or your own Claude or OpenAI key/,
+      /built-in AI, included, or a Claude or OpenAI key you add/,
     );
     expect(getLandingSection('ask')!.description).toMatch(/does not guess/);
   });

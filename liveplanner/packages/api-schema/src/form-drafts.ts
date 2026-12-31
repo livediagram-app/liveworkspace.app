@@ -30,7 +30,7 @@ export const FORM_DRAFT_ERRORS = [
   'form_draft_capped',
   // No model, one that erred or was slow, or a count that couldn't be read (503).
   'form_draft_unavailable',
-  // On the person's own key: the provider refused it (revoked, out of credit, a model it can't use) or it will not
+  // On a space's key: the provider refused it (revoked, out of credit, a model it can't use) or it will not
   // open (422), with `aiKey` (ai-keys.md "Every AI feature honours the choice"). Never sent to built-in AI instead.
   'ai_key_failed',
   // The person has No AI on (403, liveworkspace ai-keys.md "No AI"): nothing ran.

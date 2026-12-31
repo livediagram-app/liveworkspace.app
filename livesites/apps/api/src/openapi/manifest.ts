@@ -1400,7 +1400,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'ask',
     tag: 'Sites',
     summary:
-      'Ask AI: a question (up to 1,000 characters) answered from the passages of an open site that are sent with it (up to 200, 24,000 characters), streamed as server-sent events: `delta` pieces of the answer, then `done` with the passages it cites, or `error`. Runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI. Nothing is saved. Signed in only (a guest is refused); an account asks up to 30 questions a day on built-in AI. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000.',
+      'Ask AI: a question (up to 1,000 characters) answered from the passages of an open site that are sent with it (up to 200, 24,000 characters), streamed as server-sent events: `delta` pieces of the answer, then `done` with the passages it cites, or `error`. Runs on the AI key of the space the item is in, for someone in that space, else on built-in AI. Nothing is saved. Signed in only (a guest is refused); an account asks up to 30 questions a day on built-in AI. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000.',
     auth: 'account',
     statuses: [200, 400, 401, 403, 405, 422, 429, 503],
   },
@@ -1410,7 +1410,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'site-ai',
     tag: 'Sites',
     summary:
-      'Describe with AI: the person’s words (up to 300 characters for a section, 600 for a site) made into one section of the Section Library or a whole first site, or a new page’s brief (up to 3,000 characters: its title and what the site already says) made into that page’s sections (Add Page’s Build with AI), answered as the model’s reply after the api has read it (asked once more when it does not read). Body: `siteId`, `purpose` (`section`, `site` or `page`), `words`. Runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI on Ask’s daily count. Only an Editor of the site; signed in only (a guest is refused). Nothing is saved.',
+      'Describe with AI: the person’s words (up to 300 characters for a section, 600 for a site) made into one section of the Section Library or a whole first site, or a new page’s brief (up to 3,000 characters: its title and what the site already says) made into that page’s sections (Add Page’s Build with AI), answered as the model’s reply after the api has read it (asked once more when it does not read). Body: `siteId`, `purpose` (`section`, `site` or `page`), `words`. Runs on the AI key of the space the item is in, for someone in that space, else on built-in AI on Ask’s daily count. Only an Editor of the site; signed in only (a guest is refused). Nothing is saved.',
     auth: 'account',
     statuses: [200, 400, 401, 403, 405, 422, 429, 503],
   },

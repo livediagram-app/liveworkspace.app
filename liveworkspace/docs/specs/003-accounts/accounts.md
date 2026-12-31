@@ -184,7 +184,8 @@ do, and everything in it was made while it was private, so nothing about it is s
   route that would add anyone answers `409 my_work_not_shared`, whatever the page did, so no request can add a person
   before the warning is accepted.
   The warning also says when a Google Drive sync is on: everything in My Work, what they add included, is copied to the
-  Drive of whoever connected it ([drive.md](../005-drive/drive.md#the-spaces-card)).
+  Drive of whoever connected it ([drive.md](../005-drive/drive.md#the-spaces-card)). And when My Work has an AI key:
+  everyone added, now or later, can use it, and its owner is billed ([ai-keys.md](ai-keys.md#what-adding-a-key-says)).
 - **The record** is a row in `team` whose id is made from the account's, `my_<accountId>`, with the owner as its one
   permanent admin. Invitations, the join link, reminders, roles, removal, the audit log and the member limit are a
   team's, by the same code. No item moves and no item's owner changes
@@ -192,7 +193,8 @@ do, and everything in it was made while it was private, so nothing about it is s
 - **Its owner can't be removed, demoted or leave** (`409 owner_of_my_work`), by anyone. Any admin may invite, change
   other people's roles and remove them; only the owner pays for it or sees its bills.
 - **It can't be deleted, renamed, given a logo or put in an organisation** (`409 my_work_fixed`). It ends with its
-  owner's account, and never passes to another member as a team does.
+  owner's account, and never passes to another member as a team does. Its AI key is set as any space's is, shared or not
+  ([ai-keys.md](ai-keys.md#what-a-key-is)).
 - **What members see it as:** "<owner's name>'s My Work", as the name is now.
 - **Who it is told to.** `GET /api/account/teams` answers the caller's own as `myWork: { id, members, invited } | null`,
   beside `teams`, and somebody else's among `teams` with `myWorkOf: { id, name }`. A token's `teams` claim holds other
@@ -479,7 +481,7 @@ tells the index what happened to a team, marked as liveworkspace's:
 | `team_role_changed`    | An admin makes a member an admin, or an admin a member                                                                                                           |
 | `team_member_removed`  | An admin removes a member, or a member leaves                                                                                                                    |
 | `team_renamed`         | The team's name changes                                                                                                                                          |
-| `team_ai_key_changed`  | An admin sets, replaces or removes the team's AI key, or changes its model ([ai-keys.md](ai-keys.md))                                                            |
+| `team_ai_key_changed`  | An admin sets, replaces or removes the space's AI key, or changes its model ([ai-keys.md](ai-keys.md))                                                           |
 | `team_ai_off_changed`  | An admin turns AI off or back on in the team's work ([ai-keys.md "No AI for a team or an organisation"](ai-keys.md#no-ai-for-a-team-or-an-organisation))         |
 | `team_logo_changed`    | An admin sets, replaces or removes the team's logo ([The team's logo](#teams)); `detail.removed` is `'true'` when it was removed                                 |
 | `organisation_changed` | An organisation's teams, admins, requests, name or billing change ([organisations.md](organisations.md#the-audit-log)); `detail.teamId` is the organisation's id |
@@ -2037,7 +2039,7 @@ Then:
    (`legacy_guest.claimedBy`), read `deleted` (`ANONYMISED_PERSON` from `@liveworkspace/index-client`, the index's
    word for a closed account), and a claim it held part way (`claimingBy`) is let go. The change feed doesn't carry
    `invitedBy`, so these rows don't move on in it.
-2. Its settings rows, its profile and its personal AI key ([ai-keys.md](ai-keys.md#deletion-and-export)) are deleted, and its workbench store is emptied: every pairing ends and the
+2. Its settings rows, its profile and its My Work's AI key ([ai-keys.md](ai-keys.md#deletion-and-export)) are deleted, and its workbench store is emptied: every pairing ends and the
    rooms its sessions had open are closed ([workbench.md](../011-workbench/workbench.md)).
 3. A purge request for the index is in `pending_purges` (`migrations/0004_pending_purges.sql`), naming the teams
    deleted in step 1: it is written in step 1's own batch, and a request already there (an earlier try that stopped
@@ -2072,9 +2074,10 @@ with it (`src/teams/leaving.ts`):
   once), so a stop whose answer was lost is named again and its email still goes out, once. A step that can't be confirmed refuses the whole change
   (`503 drive_unavailable`): the person is still in, nothing has changed, and whoever asked is told to try again. Without
   the binding or the key there is no Drive here and nothing is asked.
-- **In the batch that ends their access**, what this database holds goes: a team AI key they set and their choice in the
-  team's work ([ai-keys.md](ai-keys.md#deletion-and-export)), `leavingStatements`.
-- **After they have gone**, whoever needs to know is told: a sync that stopped emails the space's other admins.
+- **In the batch that ends their access**, what this database holds goes: an AI key they added to
+  the space ([ai-keys.md](ai-keys.md#deletion-and-export)), `leavingStatements`.
+- **After they have gone**, whoever needs to know is told: a sync that stopped, or an AI key that went with them,
+  emails the space's other admins, once.
 
 Something else that must stop with a person is another entry in one of those lists; nothing that calls them changes. An
 organisation's admin runs its teams without being in them, so being removed as one stops what they connected in the
@@ -2100,7 +2103,7 @@ go: its `pending_purges` row (cleared once the index takes it, step 5), team eve
 (cleared once the index takes them), and its deletion code in `verification` (spent by the close itself). Every
 other row naming it either has a foreign key that cascades or sets null with the user (sessions and, through them,
 `sign_in_handoff`; linked sign-ins; OAuth tokens, consents and clients; API tokens; push devices; `account_app`;
-`email_lifecycle`; `team_member.userId`, set null), is deleted in step 2 (settings, the profile, the personal AI key), or is rewritten in
+`email_lifecycle`; `team_member.userId`, set null), is deleted in step 2 (settings, the profile, its My Work's AI key), or is rewritten in
 step 1 (`team_member.email` and `invitedBy`, `legacy_guest.claimedBy` and `claimingBy`).
 
 The account is closed whatever the index answers. A request it doesn't take (an error, a timeout, or
@@ -2201,8 +2204,8 @@ sessions and connects Google, a trade-off accepted on purpose
 | `DELETE /api/account/settings`                                                            | resets every setting, every scope, keeping `RESET_KEEPS`; answers `{ all, updatedAt }`; bearer too                                                                                                                    |
 | `GET` / `POST /api/account/push/devices`                                                  | their phone devices and the VAPID public key / registers this browser ([push.md](push.md)); bearer too                                                                                                                |
 | `DELETE /api/account/push/devices/:id`                                                    | removes one of their devices; bearer too                                                                                                                                                                              |
-| `GET` / `PUT` / `PATCH` / `DELETE /api/account/ai-key`                                    | their AI key and their teams' state / saves, re-models, removes theirs ([ai-keys.md](ai-keys.md)); bearer too                                                                                                         |
-| `PUT` / `PATCH` / `DELETE /api/account/teams/:id/ai-key`                                  | the team's AI key (admins; [ai-keys.md](ai-keys.md)); bearer too                                                                                                                                                      |
+| `GET /api/account/ai-key`                                                                 | their spaces' AI keys' state, never a key ([ai-keys.md](ai-keys.md)); bearer too                                                                                                                                      |
+| `PUT` / `PATCH` / `DELETE /api/account/teams/:id/ai-key`                                  | a space's AI key, My Work's included (admins; [ai-keys.md](ai-keys.md)); bearer too                                                                                                                                   |
 
 For an app's server, by its OAuth client credentials (`Authorization: Basic`, checked by the OAuth
 provider's own introspection and remembered per isolate for five minutes):

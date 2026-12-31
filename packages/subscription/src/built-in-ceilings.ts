@@ -16,7 +16,7 @@ export const BUILT_IN_CEILING_PER_ITEM_PER_DAY = 10 * TIER_LIMITS.pro.aiCreditsP
 
 /** The words a ceiling says: no figure, so nobody with credits left is told of "today's 10". `way`: the step on,
  *  after "Try again tomorrow, or ". */
-export const builtInCeilingWords = (way = 'use your own AI key'): string =>
+export const builtInCeilingWords = (way = 'add an AI key to this space'): string =>
   `Built-in AI has done all it can for you today. Try again tomorrow, or ${way}.`;
 
 /**

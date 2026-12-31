@@ -71,7 +71,7 @@ export type PhotoReview = {
   detection: PhotoDetection | null;
   textById: Map<number, { text: string; legible: boolean }>;
   readError: string | null;
-  // The person's own key failed (`ai_key_failed`): said on the review's source line, with Fix Key.
+  // The space's key failed (`ai_key_failed`): said on the review's source line, with Fix Key.
   keyFailure?: AiKeyFailure | null;
 };
 // The detector measured the geometry and the kind; the model read the words.
@@ -101,7 +101,7 @@ export type PhotoDraftDeps = {
   // the server model when there is one, the in-browser model when there is not
   // (docs/specs/021-event-storming/event-storming.md Phase 9). Never a gate on the import itself: both read.
   aiEnabled: boolean;
-  // A signed-in account: whose own AI key, when they have one, reads the notes (note-reader.md "On your own key"),
+  // A signed-in account: so the diagram's space's key may read the notes (note-reader.md "On the space's key"),
   // and, with Pro on, whose read on built-in AI is charged, so only theirs asks first ("What the editor shows").
   signedIn: boolean;
   createBlocked: boolean;

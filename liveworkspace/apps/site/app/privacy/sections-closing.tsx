@@ -141,9 +141,9 @@ export const CLOSING_SECTIONS: LegalSection[] = [
           </li>
           <li>
             <strong>What you turn on yourself</strong>: phone notifications, Google Drive, a
-            connected tool, your own AI key, the browser extension&rsquo;s Live Links and a
-            Community post with your name on it. This rests on your consent, which you can withdraw
-            at any time by turning it off.
+            connected tool, an AI key you add to a space, the browser extension&rsquo;s Live Links
+            and a Community post with your name on it. This rests on your consent, which you can
+            withdraw at any time by turning it off.
           </li>
           <li>
             <strong>Where the law requires it</strong>, such as answering a lawful request.

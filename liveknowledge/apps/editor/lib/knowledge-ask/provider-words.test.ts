@@ -42,9 +42,9 @@ describe('how the two providers are named', () => {
     expect(addKeyLabel('anthropic')).toBe('Add a Claude Key');
   });
 
-  it('says who the team pays, and never that liveknowledge is free or has no paid tier', () => {
+  it('says who pays on its own key, and never that liveknowledge is free or has no paid tier', () => {
     expect(teamPaysNote('anthropic')).toBe(
-      'On your own key, your team pays Anthropic for what it uses.',
+      "On this knowledgebase's own key, whoever's account it is on pays Anthropic for what it uses.",
     );
     expect(teamPaysNote('openai')).toContain('pays OpenAI');
     for (const note of [teamPaysNote('anthropic'), teamPaysNote('openai'), TEAM_PAYS_ANY_NOTE])

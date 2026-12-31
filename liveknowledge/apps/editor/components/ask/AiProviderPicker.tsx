@@ -1,7 +1,7 @@
 'use client';
 
 // Which AI and whose key, in AI Settings (docs/specs/030-knowledgebase/search-and-ask.md "AI Settings",
-// "Providers"): built-in AI or the team's own key, stacked rows with a radio mark, and for a key, Anthropic's or
+// "Providers"): built-in AI or the knowledgebase's own key, stacked rows with a radio mark, and for a key, Anthropic's or
 // OpenAI's, a compact two-way switch. Each a generic mark and the name as text (never a company's logo). Native radios, so the arrow keys move between them and a screen reader says which
 // of two. Choosing is the dialog's to act on: with a key saved it asks before the key is replaced.
 import { useId, type ReactNode } from 'react';
@@ -181,7 +181,7 @@ export function AiProviderPicker({
   );
 }
 
-/** Which AI the knowledgebase runs on: built-in AI, or the team's own key. */
+/** Which AI the knowledgebase runs on: built-in AI, or the knowledgebase's own key. */
 export type AiSource = 'built-in' | 'own-key';
 
 export function AiSourcePicker({
@@ -218,8 +218,8 @@ export function AiSourcePicker({
         },
         {
           id: 'own-key',
-          label: 'Your Own Key',
-          about: 'Anthropic or OpenAI, billed to your team.',
+          label: 'Its Own Key',
+          about: 'Anthropic or OpenAI, billed to the key’s owner.',
           icon: <KeyIcon />,
         },
       ]}

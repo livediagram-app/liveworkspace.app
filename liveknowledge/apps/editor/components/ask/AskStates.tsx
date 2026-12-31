@@ -54,7 +54,7 @@ export function StateShell({ children, bare = false }: { children: ReactNode; ba
 
 export const STATE_ACTIONS = 'flex flex-wrap items-center justify-center gap-2';
 
-/** No key, and no built-in AI on this server (a fork without the binding): only the team's key can answer. */
+/** No key, and no built-in AI on this server (a fork without the binding): only a key can answer. */
 export function AskNoAi({
   manageAi,
   bare = false,
@@ -73,8 +73,8 @@ export function AskNoAi({
         title="Built-In AI Is Not Set Up Here"
         description={
           manageAi
-            ? "This server has no built-in AI. Add your team's AI key, from Anthropic or OpenAI, and Ask answers from these pages. Search works without one."
-            : "This server has no built-in AI, so Ask runs on your team's own key, which an Editor adds. Search works without it."
+            ? 'This server has no built-in AI. Add an AI key, from Anthropic or OpenAI, and Ask answers from these pages. Search works without one.'
+            : 'This server has no built-in AI, so Ask runs on an AI key, which an Editor adds. Search works without it.'
         }
       >
         <div className={STATE_ACTIONS} data-ask-state="no-ai">
@@ -127,7 +127,7 @@ export function AskOffline() {
       <EmptyState
         icon={<OfflineIcon />}
         title="No Ask in an Offline Knowledgebase"
-        description="This knowledgebase is kept in this browser, and Ask answers on a server that holds the team's key. Search works here as it is."
+        description="This knowledgebase is kept in this browser, and Ask answers on a server that holds an AI key. Search works here as it is."
       >
         <div className={STATE_ACTIONS} data-ask-state="offline">
           <SearchPagesButton variant="ghost" />

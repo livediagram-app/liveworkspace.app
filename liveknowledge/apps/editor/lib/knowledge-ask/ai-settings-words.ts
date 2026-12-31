@@ -17,11 +17,12 @@ export function keyStateText(settings: Pick<KnowledgeAiSettings, 'hasKey' | 'key
 
 export const KEY_ENCRYPTED_NOTE =
   'The key is encrypted when it is saved and is never shown again, here or anywhere else.';
-/** Who pays on the team's own key: the team, its provider, for what it uses. */
+/** Who pays on the knowledgebase's own key: the account it is on, its provider, for what it uses. */
 export const teamPaysNote = (provider: KnowledgeAiProvider): string =>
-  `On your own key, your team pays ${providerWords(provider).company} for what it uses.`;
+  `On this knowledgebase's own key, whoever's account it is on pays ${providerWords(provider).company} for what it uses.`;
 /** The same where no provider is chosen yet, or it does not matter which. */
-export const TEAM_PAYS_ANY_NOTE = 'On your own key, your team pays its provider for what it uses.';
+export const TEAM_PAYS_ANY_NOTE =
+  "On this knowledgebase's own key, whoever's account it is on pays its provider for what it uses.";
 /** What built-in AI is, in AI Settings with subscriptions off (search-and-ask.md "Built-in AI"): the daily caps are the
  *  only limit there. With Pro on, BUILT_IN_CREDITS_NOTE is what shows. */
 export const BUILT_IN_NOTE =
@@ -35,24 +36,23 @@ type UsesSettings = Pick<KnowledgeAiSettings, 'hasKey' | 'builtIn' | 'uses'>;
  *  overview), the knowledgebase's own key or built-in AI. Null when nothing can answer. */
 export function aiInUse(settings: UsesSettings): KnowledgeAiUses | null {
   if (settings.hasKey) return 'knowledgebase';
-  if (settings.uses === 'team' || settings.uses === 'personal') return settings.uses;
+  if (settings.uses === 'team') return settings.uses;
   return settings.builtIn ? 'built-in' : null;
 }
 
 const IN_USE_WORDS: Record<KnowledgeAiUses, string> = {
   knowledgebase: "This Knowledgebase's Key",
-  team: "Your Team's Key",
-  personal: 'Your Key',
+  team: "This Space's Key",
   'built-in': 'Built-In AI',
 };
 
-/** AI Settings' line: "Uses Your Team's Key". Null when nothing can answer. */
+/** AI Settings' line: "Uses This Space's Key". Null when nothing can answer. */
 export function aiInUseTitle(settings: UsesSettings | null): string | null {
   const uses = settings ? aiInUse(settings) : null;
   return uses ? `Uses ${IN_USE_WORDS[uses]}` : null;
 }
 
-/** Whether any AI answers here: a key (the knowledgebase's, the team's, the person's), or built-in AI. */
+/** Whether any AI answers here: a key (the knowledgebase's, or its space's), or built-in AI. */
 export const hasAnyAi = (settings: UsesSettings): boolean => aiInUse(settings) !== null;
 
 export type AiSettingsAction = 'save-key' | 'remove-key' | 'set-model';

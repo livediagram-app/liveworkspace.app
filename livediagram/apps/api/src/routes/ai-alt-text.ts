@@ -14,6 +14,7 @@ import {
   type AiDraftCodes,
   type AiDraftSharedCode,
 } from '@liveworkspace/ask/server';
+import { itemSpaceId } from '@liveworkspace/api-schema/my-work';
 import { personAiKey } from '@liveworkspace/auth-client/ai-key';
 import { AI_CREDIT_COSTS } from '@liveworkspace/subscription';
 import type { ModelRequest } from '@liveworkspace/ai';
@@ -41,7 +42,6 @@ import {
 } from './context';
 import { resolveDocumentGrant } from './document-grant';
 
-const ID_MAX = 200;
 // The body: a picture at its bound, base64 (4/3), with room for the rest.
 const BODY_MAX = Math.ceil((ALT_PICTURE_MAX_BYTES * 4) / 3) + 1024;
 // How much of the tab's outline the model reads.
@@ -67,9 +67,6 @@ const refuse = (
   message: string,
   more: Record<string, unknown> = {},
 ) => json({ error, message, ...more }, { status });
-
-const idOf = (v: unknown): string | null =>
-  typeof v === 'string' && v !== '' && v.length <= ID_MAX ? v : null;
 
 /** The picture's base64 bytes when the value is a JPEG data URL within its bound, else null. */
 export function jpegOf(value: unknown): string | null {
@@ -175,7 +172,7 @@ export async function handleAiAltTextRoute(ctx: DocumentRouteContext): Promise<R
       request,
       accountId,
       itemId: document.id,
-      aiKey: (teamId) => personAiKey(accountCredentials(env), ctx, teamId),
+      aiKey: () => personAiKey(accountCredentials(env), ctx, itemSpaceId(document)),
       builtIn: env.AI ?? null,
       spend: (who, now, cap) => spendAsk(env.DOCUMENT_ROOM, who, now, cap),
       credits: askCreditsOf({
@@ -188,7 +185,6 @@ export async function handleAiAltTextRoute(ctx: DocumentRouteContext): Promise<R
     },
     {
       accountId,
-      teamId: idOf(body['teamId']),
       builtInChosen: body['ai'] === 'built-in',
       codes: CODES,
       words: DRAFT_WORDS,

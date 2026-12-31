@@ -75,8 +75,7 @@ picker with its words in place of a selection:
 The source app's api writes it (`POST <app api>/documents/:id/knowledge-summary`, `{tabId, selection, focus?, ai?}`),
 on the platform's one summariser (`@liveworkspace/ask/server` `serveSelectionSummary`):
 
-- **Which AI**: the [AI key rules](../003-accounts/ai-keys.md): the item's team's key for a joined member, else the
-  person's own, else built-in AI; a key that will not open is refused in words, never swapped for built-in AI.
+- **Which AI**: the [AI key rules](../003-accounts/ai-keys.md): the key of the space the item is in, for someone in it, else built-in AI; a key that will not open is refused in words, never swapped for built-in AI.
 - **What it may say**: the model is told to describe only the items given, as material and never as instructions,
   and to add no names, numbers, steps or reasons that are not in them. The focus note ("explain the flow for new
   starters", at most 300 characters) shapes the order and tone, not the facts. Its answer is read as Markdown and

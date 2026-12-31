@@ -142,7 +142,7 @@ export async function handleSetupSuggest({
   });
   if (refusal) return refused(REFUSAL[refusal].status, refusal, REFUSAL[refusal].message);
   // The knowledgebase's key, its team's, the person's own, or built-in AI (search-and-ask.md "Which key answers").
-  const ai = await personAi(env, ctx, document.id, document.teamId, false);
+  const ai = await personAi(env, ctx, document.id, document, false);
   // A key that does not open, or accounts that could not answer, is refused as Ask refuses it (isAiRefusal).
   // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): nothing runs, on any key or built-in AI.
   if (ai === 'ai-off') return refused(403, AI_OFF, AI_OFF_WORDS);

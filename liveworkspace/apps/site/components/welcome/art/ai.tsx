@@ -1,6 +1,6 @@
 'use client';
 
-// Your AI: Built-In AI, Your Own Key and No AI as satellites orbiting the prism, in the options' order round the ring,
+// Your AI: Built-In AI, My Work’s Key and No AI as satellites orbiting the prism, in the options' order round the ring,
 // the chosen one lit and beamed to from the prism, each a button picking it. No AI is a little smaller and takes no
 // beam: picked, only its ring is lit. Part of the welcome's stage (../art.tsx).
 
@@ -9,7 +9,7 @@ import { At, FollowBeam, Halo, Orbit, Prism, Satellite, StageLabel } from '../st
 import { type ArtItems, type ArtState, W, H, CX, CY, PW, PH, PCX, ArtButton, Frame } from './frame';
 import { OrbitField, Orbiter, type Hub, type Ring } from './orbit';
 
-/** The three, a third of a lap apart and in the options' order as the ring turns: Built-In AI on the left, Your Own Key
+/** The three, a third of a lap apart and in the options' order as the ring turns: Built-In AI on the left, My Work’s Key
  *  up on the right, No AI in front. */
 export const AI_ITEMS = [
   {
@@ -24,7 +24,7 @@ export const AI_ITEMS = [
   {
     key: 'own',
     angle: 320,
-    title: 'Your Own Key',
+    title: 'My Work’s Key',
     sub: 'Anthropic or OpenAI',
     color: '#f59e0b',
     beam: { light: '#d97706', dark: '#f59e0b' },

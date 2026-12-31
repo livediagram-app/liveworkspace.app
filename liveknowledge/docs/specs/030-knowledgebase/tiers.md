@@ -62,7 +62,7 @@ costs"), shown before it starts. Your own Claude or OpenAI key, set on a knowled
   setup, structure or diagram by anyone who is not the owner (or, for a team's knowledgebase, one of its members) first passes a daily cap
   of 20 such operations, as livediagram's photo reads by others do, so a share link is never a way to spend the
   owner's month (019 "Who pays for an item"). Past it they are refused (`ai_by_others_limit`, 429): "Built-in
-  AI here has had its fill for today. Try again tomorrow, or add your own AI key." Conflict checks an edit starts keep
+  AI here has had its fill for today. Try again tomorrow, or add an AI key to this space." Conflict checks an edit starts keep
   their own daily cap.
 - **Spent after the caps pass and before the model is asked**, so a credit is never spent on a call a cap refuses.
   It is not given back when the call fails. A guest's knowledgebase and one that is nobody's spend nothing; the caps
@@ -73,7 +73,7 @@ costs"), shown before it starts. Your own Claude or OpenAI key, set on a knowled
   "AI credits could not be checked" (503), with no upgrade offered.
 - **AI Settings says so.** With Pro on, Built-In AI reads "No key to add. Uses AI credits." and its note "Questions,
   conflict checks, drafted pages, Describe to Set Up, Describe Structure and Send to Diagram run on built-in AI, each
-  spending AI credits from the owner's month (a question 1, Describe to Set Up 2). Your own key never spends a credit." Your Own Key
+  spending AI credits from the owner's month (a question 1, Describe to Set Up 2). A key never spends a credit." Its Own Key
   is offered on every tier, with no Pro mark.
 - **What people see.** Ask's AI pill, beside Set Up and in Describe Structure, says what the next one costs: "Built-In
   AI · 1 credit" in Ask's pill (Work Tracker 1863), a quiet "Uses 1 AI credit" in Describe Structure, "Uses 2 AI
@@ -82,7 +82,7 @@ costs"), shown before it starts. Your own Claude or OpenAI key, set on a knowled
   told the owner (or a member of the owning team; nobody else is sent the figures, 019 "What a collaborator is told") their month, the line adds "· 962 left this month" (in Ask, the Built-In AI row of its AI menu) (the Ask stream's
   `X-AI-Credits: <used>/<limit>` header, and the setup answer's `credits`). On a key, the line reads as it does
   today. When the credits are used, a notice replaces the line: "This month's AI credits are used. They start again
-  on 1 December. Add your own Claude key to ask now, or Pro gives 300 a member a month." (in Describe to Set Up, "...to set
+  on 1 December. Add an AI key to ask now, or Pro gives 300 a member a month." (in Describe to Set Up, "...to set
   up now..."). Add a Key opens AI Settings for an Editor. Upgrade to Pro follows the shared action rules. A
   collaborator who may not act reads "The owner's AI credits for this month are used." The notice takes the line's
   place (no "Uses 1 AI credit" under it, and no cost in Ask's pill); its button is the upgrade offer, else Add a Key, and with both Add a Key

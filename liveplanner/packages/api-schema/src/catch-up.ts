@@ -25,7 +25,7 @@ export interface CatchUpSummaryRequest {
   counts: CatchUpCounts;
   /** Up to CATCH_UP_SUMMARY_CARDS_MAX cards and the group each is in: the api reads their numbers and titles. */
   cards: { id: string; group: CatchUpGroupId }[];
-  /** The plan's team, whose key applies (Ask's rule); absent for a person's own plan. */
+  // The team the page says it is in. It never picks a key: the api reads the space from the item's own record.
   teamId?: string;
   /** The person picked built-in AI, though a key applies. */
   ai?: 'built-in';

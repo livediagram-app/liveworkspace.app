@@ -8101,6 +8101,9 @@ importers:
 
   livesites/packages/site-build:
     dependencies:
+      '@livesites/api-schema':
+        specifier: workspace:^
+        version: link:../api-schema
       '@livesites/design':
         specifier: workspace:*
         version: link:../design
