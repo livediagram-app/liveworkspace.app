@@ -1442,6 +1442,17 @@ be told later.
 | **Search and filters**                                                  | Unchanged: a round is no card field, so a board cannot filter by it. A sheet can, by its Round column.                                                                                                                                                                            |
 | **Offline**                                                             | A plan kept only in this browser has no form link, so it cannot start a round; one taken offline keeps the rounds it had, and still has them once synced. With the connection lost, Start Round says "That didn’t work. Check your connection and try again." and starts nothing. |
 
+## Two people on one form
+
+- A change reaches everyone with the form open as the change alone, so two people editing different parts both keep
+  theirs, on screen and in the stored form.
+- **Undo and Redo are your own.** They take back and bring back what you changed: another person's question, wording,
+  option or setting stays, whether they changed it before or after you. Where they changed the same thing after you,
+  theirs stays. An agent's change is another person's.
+- No undo takes back a survey round or the columns a form remembers in its sheet.
+- How it travels, and what an older version does beside a newer one:
+  [A form's changes travel with what changed](../012-collaboration/collab-race-hardening.md#a-forms-changes-travel-with-what-changed).
+
 ## Who may do what
 
 | Action                                                   | Editor                                 | Participant | Viewer |

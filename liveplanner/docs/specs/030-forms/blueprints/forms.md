@@ -389,8 +389,8 @@ Doors (`apps/api/src/routes/form-round-routes.ts` over `forms/form-rounds.ts`), 
 | `PUT .../form-rounds` `{ round, name }`                         | 200 the same. 404 `round_not_found`                                                                                                                                                                                         |
 
 Both write the tab at the revision read, again on a lost race (`SUBMIT_ATTEMPTS`), and relay `tab-meta` `{ form }`
-with `formRounds: true`. An editor applies a marked one as `keepRounds(patch.form, its own form)`, to the page and to every
-undo and redo snapshot, so only the rounds move and an earlier edit can still be undone. A start on a
+with `formPatch` (§6f) and `formRounds: true`. An editor that knows only `formRounds` applies a marked one as
+`keepRounds(patch.form, its own form)`, to the page and to every undo and redo snapshot. A start on a
 sheet form writes the Round header first (`roundColumnWrite`, a column of its own) and remembers it; a sheet that cannot take it now
 is given it by the first response.
 
@@ -400,6 +400,31 @@ it, so an older CLI's settings change to a live form is not refused as `form_loc
 
 `respond.ts` reads the form's current round again once the response has its number, at the write (each attempt, for a sheet), so
 nothing awaited before it decides the round. Logs: `[forms] round.started`, `round.renamed`, `round.refused`, `round.column-unwritten`.
+
+## 6f. A change to a form (`packages/project/src/form-patch.ts`)
+
+[A form's changes travel with what changed](../../012-collaboration/collab-race-hardening.md#a-forms-changes-travel-with-what-changed).
+`tab-meta` carries `formPatch?: FormPatch` beside `patch.form`:
+
+| Field                             | Holds                                                                                                                 |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `set` / `clear`                   | The form's fields, and paths into its targets: `sheet.columns.<key>`, `destination.<field>`, `destination.fixed.<id>` |
+| `lists`                           | `sheet.fixed`, `destination.typeRules`: `{ was, now }`                                                                |
+| `sheetId`                         | The sheet the `sheet.` paths are of; they are skipped on a form that sends to another                                 |
+| `sections` / `questions`          | By id, `{ set, clear }`; a question also `options: { was, now }`                                                      |
+| `addSections`, `removeSections`   | Whole without questions, and ids                                                                                      |
+| `addQuestions`, `removeQuestions` | Whole, and ids                                                                                                        |
+| `order`                           | `{ ids, moved }` of the sections                                                                                      |
+| `sectionQuestions`                | By section id, `{ ids, moved }`                                                                                       |
+
+- `formPatch(before, after)`: null when either is not a form whose sections and questions each have an id of their own;
+  `{}` when nothing changed. `applyFormPatch(form, patch)`: null when `form` is not one; `form` itself when nothing changes;
+  `rounds` are taken only when at least as many. `isFormPatch(v)` checks the frame, at most `FORM_PATCH_IDS_MAX` ids a list.
+- `mergeList(was, now, local)` (`id-patch.ts`, with the field and order helpers the Dashboard's patch shares).
+- `formPatchFields(patch)` and `withoutFormFields(patch, held)`: what a save holds (`own-element-writes.ts`).
+- `keepSheetColumns(from, to)` (`@liveplanner/forms`): `to` with the columns `from` remembers, on the same sheet; undo's.
+- Editor: `tab-broadcast-ops.ts` sends it, `room-op-receive.ts` makes one for a whole form that has none (`withFormPatch`),
+  `room-op-apply.ts` applies it. Api: `agent-form-write.ts` and `form-rounds.ts` send it; `room-structure-gate.ts` judges it.
 
 ## 7. Starters (`starters.ts`)
 
