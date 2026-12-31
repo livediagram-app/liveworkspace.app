@@ -50,6 +50,7 @@
     "./components/inbox-card/useInboxCardFrame": "./src/components/inbox-card/useInboxCardFrame.ts",
     "./components/canvas/ImageCropBar": "./src/components/canvas/ImageCropBar.tsx",
     "./components/canvas/ImageCropOverlay": "./src/components/canvas/ImageCropOverlay.tsx",
+    "./hooks/canvas/useCanvasPanAndMarquee": "./src/hooks/canvas/useCanvasPanAndMarquee.ts",
     "./hooks/canvas/useBlurredPageImage": "./src/hooks/canvas/useBlurredPageImage.ts",
     "./lib/image-canvas-draw": "./src/lib/image-canvas-draw.ts",
     "./lib/image-crop-math": "./src/lib/image-crop-math.ts",
