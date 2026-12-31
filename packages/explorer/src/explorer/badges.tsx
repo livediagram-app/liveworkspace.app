@@ -184,7 +184,7 @@ export function ArchivedBadge({ item }: { item: Pick<Item, 'archivedAt'> }) {
   return (
     <Chip
       data-archived=""
-      title="Archived: it can't be opened until it is moved out with Change Folder."
+      title="Archived: it can't be opened until it is brought back."
       icon={<ArchiveIcon size={10} />}
       className="bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700 ring-1 ring-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-600"
     >
