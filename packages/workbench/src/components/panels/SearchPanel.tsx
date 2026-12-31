@@ -228,8 +228,6 @@ export type SearchPanelDeps<Tab, Add, Own, Item, Ask extends PanelAskState, Door
   ask: PanelAsk<Ask, Door>;
   /** Drawn over the whole page, not only over what holds it. */
   overPage: boolean;
-  /** Whether the highlight comes back to the last row when the list grows shorter under it. */
-  heldInList: boolean;
 };
 
 // The editor's own kind of file while a row is read, whatever its search calls it.
@@ -256,7 +254,6 @@ export function createSearchPanel<
   events,
   ask: askAiMode,
   overPage,
-  heldInList,
 }: SearchPanelDeps<Tab, Add, Own, Item, Ask, Door>) {
   const read = (item: PanelItem) =>
     (item.kind === itemKind ? { ...item, kind: ITEM } : item) as EditorSearchItem<
@@ -395,9 +392,9 @@ export function createSearchPanel<
     const leadCount = leadItems.length;
     const total = leadCount + flatItems.length;
     const [activeIndex, setActiveIndex] = useState(0);
-    // The lead group answering later (its results arriving, or going) never leaves the highlight past the end.
-    if (heldInList && activeIndex > 0 && activeIndex >= total)
-      setActiveIndex(Math.max(0, total - 1));
+    // A list that grows shorter under the highlight (results going, a host's own group answering later) brings it back
+    // to the last row, never past the end.
+    if (activeIndex > 0 && activeIndex >= total) setActiveIndex(Math.max(0, total - 1));
 
     // Reset highlight when the query changes, during render.
     const [highlightedFor, setHighlightedFor] = useState(query);
