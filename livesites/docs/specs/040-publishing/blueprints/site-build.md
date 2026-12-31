@@ -6,28 +6,29 @@ editor: it runs in the api's Durable Object and in Vitest alike.
 
 ## Modules
 
-| File                 | Exports                                                                                                             |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `src/types.ts`       | `BuildInput`, `BuildAssets`, `ImageAsset`, `FontFile`, `BuildFile`, `BuildManifest`, `BuildProblem`, `SiteRenderer` |
-| `src/build.ts`       | `buildSite(input): Promise<BuildResult>`: each page as its HTML file, the site files, each page measured            |
-| `src/draw.ts`        | Pages: each drawn by the renderer, pictures rewritten, unsafe links dropped, styles hoisted, and its checks         |
-| `src/assets.ts`      | Assets: the site sheet and each page's own, the favicon, the heading face's preload, the social card                |
-| `src/files.ts`       | A build file's types and cache classes                                                                              |
-| `src/manifest.ts`    | The manifest: routes, weights, fingerprints, pictures, fonts, connected versions                                    |
-| `src/not-found.ts`   | The 404 page's message and rules                                                                                    |
-| `src/connected/`     | `plan.ts` (posts, docs pages, feeds, search indexes, forms), `files.ts` (those files and the two scripts)           |
-| `src/site-of.ts`     | `siteOfTabs(tabs)`: the site's site tab's `Site`, and `publishablePages(site)`                                      |
-| `src/page-shell.ts`  | The document around a rendered page: head, landmarks, skip link, badge                                              |
-| `src/head.ts`        | Title, description, canonical, Open Graph, Twitter, theme colour, favicon, preloads, JSON-LD                        |
-| `src/pictures.ts`    | `pictureAddresses(site)`, and rewriting the renderer's `<img>` into sized, responsive pictures                      |
-| `src/fonts.ts`       | `fontFaceCss(files)`, and the families a site uses                                                                  |
-| `src/css.ts`         | Splitting every page's CSS into the site sheet (rules every page holds) and each page's own, rule by rule, once     |
-| `src/seo.ts`         | `sitemap.xml`, `robots.txt`, `favicon.svg`                                                                          |
-| `src/checks/*.ts`    | `checkPages` (links, headings, alt text, forms, unsafe links), `brand-names.ts`                                     |
-| `src/speed.ts`       | `measurePage`, `estimateVitals`, ratings and the fix sentences                                                      |
-| `src/fingerprint.ts` | `fingerprints(site)`: per page (its sections and SEO), header, footer, Theme and settings                           |
-| `src/address.ts`     | `validateName`, `nameFrom`, `RESERVED_NAMES`                                                                        |
-| `src/domain.ts`      | `normaliseHostname`, `validateCustomDomain`                                                                         |
+| File                          | Exports                                                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `src/types.ts`                | `BuildInput`, `BuildAssets`, `ImageAsset`, `FontFile`, `BuildFile`, `BuildManifest`, `BuildProblem`, `SiteRenderer` |
+| `src/build.ts`                | `buildSite(input): Promise<BuildResult>`: each page as its HTML file, the site files, each page measured            |
+| `src/draw.ts`                 | Pages: each drawn by the renderer, pictures rewritten, unsafe links dropped, styles hoisted, and its checks         |
+| `src/assets.ts`               | Assets: the site sheet and each page's own, the favicon, the heading face's preload, the social card                |
+| `src/checks/site-pictures.ts` | The favicon's and social pictures' warnings: not fetched, or too small                                              |
+| `src/files.ts`                | A build file's types and cache classes                                                                              |
+| `src/manifest.ts`             | The manifest: routes, weights, fingerprints, pictures, fonts, connected versions                                    |
+| `src/not-found.ts`            | The 404 page's message and rules                                                                                    |
+| `src/connected/`              | `plan.ts` (posts, docs pages, feeds, search indexes, forms), `files.ts` (those files and the two scripts)           |
+| `src/site-of.ts`              | `siteOfTabs(tabs)`: the site's site tab's `Site`, and `publishablePages(site)`                                      |
+| `src/page-shell.ts`           | The document around a rendered page: head, landmarks, skip link, badge                                              |
+| `src/head.ts`                 | Title, description, canonical, Open Graph, Twitter, theme colour, favicon, preloads, JSON-LD                        |
+| `src/pictures.ts`             | `pictureAddresses(site)`, and rewriting the renderer's `<img>` into sized, responsive pictures                      |
+| `src/fonts.ts`                | `fontFaceCss(files)`, and the families a site uses                                                                  |
+| `src/css.ts`                  | Splitting every page's CSS into the site sheet (rules every page holds) and each page's own, rule by rule, once     |
+| `src/seo.ts`                  | `sitemap.xml`, `robots.txt`, `favicon.svg`                                                                          |
+| `src/checks/*.ts`             | `checkPages` (links, headings, alt text, forms, unsafe links), `brand-names.ts`                                     |
+| `src/speed.ts`                | `measurePage`, `estimateVitals`, ratings and the fix sentences                                                      |
+| `src/fingerprint.ts`          | `fingerprints(site)`: per page (its sections and SEO), header, footer, Theme and settings                           |
+| `src/address.ts`              | `validateName`, `nameFrom`, `RESERVED_NAMES`                                                                        |
+| `src/domain.ts`               | `normaliseHostname`, `validateCustomDomain`                                                                         |
 
 ## The input
 
@@ -86,7 +87,8 @@ The renderer draws a picture as `<img src="<address>" alt="…">`. The build rew
 100vw, (max-width: 1023px) 100vw, 50vw"` for the first section's and `(max-width: 639px) 100vw, 33vw` elsewhere,
 `width` and `height`, and loading: the first picture of the first section after the header is eager with
 `fetchpriority="high"` and preloaded (`<link rel="preload" as="image" imagesrcset imagesizes>`), every other
-`loading="lazy" decoding="async"`. Generated art (inline SVG) is left as it is. An address not in `assets.images`
+`loading="lazy" decoding="async"`. The favicon is `/_media/<sha>/icon` and a social picture `<origin>/_media/<sha>/card`
+([Hosting](../hosting.md) "Pictures"), its `og:image` size 1200 by 630. Generated art (inline SVG) is left as it is. An address not in `assets.images`
 is a problem (`picture_missing`).
 
 ## Checks (`checkBuild`)
@@ -108,6 +110,8 @@ a site path or a raster `data:` picture for a picture. Never a path a browser re
 | `too_many_pages`  | Over 60 pages (`SITE_LIMITS.pages`)                     | yes          | yes           |
 | `h1_count`        | More than one `<h1>` on a page                          | no (warning) | no (warning)  |
 | `picture_missing` | A picture the build could not fetch                     | yes          | yes           |
+| `picture_missing` | A favicon or social picture it could not fetch          | no (warning) | no (warning)  |
+| `picture_small`   | A favicon or social picture smaller than it needs       | no (warning) | no (warning)  |
 
 Each problem is `{ code, route, sectionId?, message }`, `message` the panel's sentence.
 

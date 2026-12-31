@@ -64,7 +64,8 @@ export function placeResponsivePopover(
 }
 
 /** Beside the anchor: its right when the panel fits there, else its left; level with its top, lifted so at least half
- *  the window's height is left to it. Without room either side, inside the dialog it was opened from (`within`, its
+ *  the window's height is left to it, and further until all of its content (`contentHeight`) shows or it reaches the
+ *  window's top. Without room either side, inside the dialog it was opened from (`within`, its
  *  box), at its right edge and within its height, never hanging over the dialog's edge; else held inside the window's
  *  right edge. */
 export function placeSidePopover(
@@ -72,6 +73,7 @@ export function placeSidePopover(
   width: number,
   viewport: { width: number; height: number },
   within?: { left: number; right: number; top: number; bottom: number } | null,
+  contentHeight = 0,
 ): Place {
   const w = Math.min(width, viewport.width - EDGE * 2);
   const right = anchor.right + GAP;
@@ -89,7 +91,8 @@ export function placeSidePopover(
     };
   }
   const left = fitsRight ? right : fitsLeft ? leftSide : viewport.width - w - EDGE;
-  const top = clampIntoRange(anchor.top, EDGE, Math.max(EDGE, viewport.height / 2));
+  const lowest = Math.min(viewport.height / 2, viewport.height - EDGE - contentHeight);
+  const top = clampIntoRange(anchor.top, EDGE, Math.max(EDGE, lowest));
   return { left, top, maxHeight: viewport.height - top - EDGE, width: w };
 }
 
@@ -138,6 +141,11 @@ function AnchoredPanel({
       if (!anchor) return;
       const viewport = { width: window.innerWidth, height: window.innerHeight };
       const at = anchor.getBoundingClientRect();
+      const panel = ref.current;
+      // All of its content and its own border, however little of it the window shows now.
+      const contentHeight = panel
+        ? panel.scrollHeight + panel.offsetHeight - panel.clientHeight
+        : 0;
       setPlace(
         placement === 'side'
           ? placeSidePopover(
@@ -145,6 +153,7 @@ function AnchoredPanel({
               width,
               viewport,
               anchor.closest('[data-dialog-panel]')?.getBoundingClientRect() ?? null,
+              contentHeight,
             )
           : placeResponsivePopover(at, width, viewport, align),
       );
@@ -156,8 +165,15 @@ function AnchoredPanel({
     measure();
     window.addEventListener('resize', schedule);
     window.addEventListener('scroll', schedule, true);
+    // Content that arrives or grows later (a picture, a notice) lifts a side panel with it.
+    const sizes =
+      placement === 'side' && typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(schedule)
+        : null;
+    if (sizes && ref.current) for (const child of ref.current.children) sizes.observe(child);
     return () => {
       cancelAnimationFrame(frame);
+      sizes?.disconnect();
       window.removeEventListener('resize', schedule);
       window.removeEventListener('scroll', schedule, true);
     };

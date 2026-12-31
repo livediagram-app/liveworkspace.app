@@ -1,8 +1,10 @@
 // A request's path to the file it names (docs/specs/040-publishing/hosting.md "Finding a site" step 3). Pure.
 
+import type { PictureShape } from '@livesites/api-schema/publish';
+
 export type Resolved =
   | { kind: 'file'; path: string }
-  | { kind: 'media'; sha: string; width: number | null }
+  | { kind: 'media'; sha: string; width: number | PictureShape | null }
   | { kind: 'font'; sha: string }
   | { kind: 'report' }
   | { kind: 'host-css' }
@@ -46,8 +48,12 @@ export function resolvePath(pathname: string): Resolved {
   if (form) return { kind: 'form', code: form[1]! };
   const contact = /^\/_contact\/([A-Za-z0-9_-]{1,100})$/.exec(path);
   if (contact) return { kind: 'contact', sectionId: contact[1]! };
-  const media = /^\/_media\/([0-9a-f]{64})(?:\/(\d{1,4}))?$/.exec(path);
-  if (media) return { kind: 'media', sha: media[1]!, width: media[2] ? Number(media[2]) : null };
+  const media = /^\/_media\/([0-9a-f]{64})(?:\/(\d{1,4}|icon|card))?$/.exec(path);
+  if (media) {
+    const [, sha, of] = media;
+    const width = of === 'icon' || of === 'card' ? of : of ? Number(of) : null;
+    return { kind: 'media', sha: sha!, width };
+  }
   const font = /^\/_fonts\/([0-9a-f]{64})\.woff2$/.exec(path);
   if (font) return { kind: 'font', sha: font[1]! };
   if (path === '/index.html') return { kind: 'redirect', to: '/' };

@@ -19,6 +19,7 @@ import { manifestOf } from './manifest';
 import { NOT_FOUND_CSS, NOT_FOUND_HTML } from './not-found';
 import { pageHtml, withLandmarks } from './page-shell';
 import { sizesFor } from './pictures';
+import { checkSitePictures } from './checks/site-pictures';
 import { initialFaviconSvg, robotsTxt, sitemapXml, structuredData } from './seo';
 import { filePathOf, publishablePages, siteNameOf } from './site-of';
 import { estimateVitals, fixesFor } from './speed';
@@ -112,6 +113,7 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
 
   const sheets = await stylesheets(input, drawn, [NOT_FOUND_CSS]);
   const looks = siteLooks(input);
+  problems.push(...checkSitePictures(site, input.assets.images));
   const challenge = input.challenge ?? null;
   const extras = await connectedFiles(drawn, plan, !!challenge);
   const files: BuildFile[] = [
@@ -258,7 +260,7 @@ function pageHead(
       canonical: canonicalOf(input.origin, notFound ? '/404' : page.route),
       noIndex: notFound || page.seo?.noIndex === true,
       siteName,
-      image: socialCard(input, page.seo?.image ?? site.settings.socialImage),
+      image: socialCard(input, [page.seo?.image, site.settings.socialImage]),
       themeColour: site.theme.palette.background,
       favicon: looks.favicon,
       preloads: preloads.filter((p): p is string => !!p),

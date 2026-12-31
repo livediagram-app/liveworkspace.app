@@ -1,6 +1,7 @@
 // A build's shared assets (blueprint site-build.md "CSS", "Fonts", "Pictures"): the site sheet and each page's own
 // sheet, the favicon, the heading face's preload and the social card. Pure.
 
+import { PICTURE_SHAPES } from '@livesites/api-schema/publish';
 import { pageTransitionCss } from '@livesites/design/site';
 import { BASE_CSS } from './base-css';
 import { splitSiteCss } from './css';
@@ -8,7 +9,7 @@ import type { DrawnPage } from './draw';
 import { file, TYPES } from './files';
 import { fontFaceCss, fontPath, preloadFont } from './fonts';
 import { shortHash } from './hash';
-import { mediaPath, widthsFor } from './pictures';
+import { mediaPath } from './pictures';
 import type { BuildFile, BuildInput, ImageAsset } from './types';
 
 export type Stylesheets = {
@@ -52,7 +53,7 @@ export const pageSheetFiles = (sheets: Stylesheets): BuildFile[] => [
 export type SiteLooks = {
   /** The favicon the site uploaded, if any. */
   favAsset: ImageAsset | undefined;
-  favicon: { href: string; type: string };
+  favicon: { href: string; type: string; touch?: true };
   /** The heading face's preload: its tag and its bytes. */
   fontPreloadTag: string | null;
   fontBytes: number;
@@ -65,7 +66,11 @@ export function siteLooks(input: BuildInput): SiteLooks {
   const fonts = input.assets.fonts;
   const favAsset = site.settings.favicon ? input.assets.images[site.settings.favicon] : undefined;
   const favicon = favAsset
-    ? { href: mediaPath(favAsset.sha), type: favAsset.contentType }
+    ? {
+        href: mediaPath(favAsset.sha, 'icon'),
+        type: PICTURE_SHAPES.icon.format,
+        touch: true as const,
+      }
     : { href: '/favicon.svg', type: TYPES.svg };
   const headingFamily = headingFamilyOf(input);
   const fontPreload = preloadFont(fonts, headingFamily, site.theme.type.headingWeight);
@@ -76,19 +81,19 @@ export function siteLooks(input: BuildInput): SiteLooks {
   return { favAsset, favicon, fontPreloadTag, fontBytes: fontPreload?.bytes ?? 0, logo };
 }
 
-/** The picture a page is shared with, at the largest width it is offered in up to 1440. */
+/** The picture a page is shared with, in a shared link's shape (hosting.md "Pictures"): the first of `addresses` the
+ *  build has. */
 export function socialCard(
   input: BuildInput,
-  address: string | undefined,
+  addresses: readonly (string | undefined)[],
 ): { url: string; width: number; height: number; alt: string } | null {
-  const asset: ImageAsset | undefined = address ? input.assets.images[address] : undefined;
+  const asset = addresses.map((a) => (a ? input.assets.images[a] : undefined)).find((a) => !!a);
   if (!asset) return null;
-  const widths = widthsFor(asset);
-  const w = widths.includes(1440) ? 1440 : widths[widths.length - 1]!;
+  const { width, height } = PICTURE_SHAPES.card;
   return {
-    url: `${input.origin}${mediaPath(asset.sha, w)}`,
-    width: w,
-    height: Math.round((asset.height / asset.width) * w),
+    url: `${input.origin}${mediaPath(asset.sha, 'card')}`,
+    width,
+    height,
     alt: input.site.settings.name,
   };
 }
