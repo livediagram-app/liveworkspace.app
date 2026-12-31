@@ -23,6 +23,7 @@ import {
 } from '@liveworkspace/index-client';
 import { loadItem } from './access';
 import { archivedRefusal, isArchived } from './archive';
+import { isAccountId } from './approval-people';
 import type { Caller, Person } from './auth';
 import type { Env } from './env';
 import { mintGrant } from './grants';
@@ -34,6 +35,18 @@ const SITE_APP = 'livesites' satisfies App;
 const TOLD_AT_ONCE = 10;
 // The watches one save looks at: a source shown by more sites than this tells the first of them.
 const WATCHES_MAX = 500;
+
+// Whether an id is an account still open: never a guest's, and never one whose purge has been asked for, however far
+// it has got (account-purge.ts). Everything below reads the id as an account, so this comes first.
+async function isOpenAccount(env: Env, id: string): Promise<boolean> {
+  if (!isAccountId(id)) return false;
+  const closed = await env.INDEX_DB.prepare(
+    'SELECT 1 AS closed FROM person_purges WHERE person_id = ?',
+  )
+    .bind(id)
+    .first<{ closed: number }>();
+  return closed === null;
+}
 
 // The author as the access rule reads them: an account whose teams are read fresh from accounts.
 const authorOf = (id: string): Person => ({ id, kind: 'account', teams: [] });
@@ -109,11 +122,13 @@ export async function signalSiteSources(env: Env, itemId: string, now = Date.now
     if (!read)
       reads.set(
         person,
-        (read = loadItem(env, itemId, callerOf(person), 'view').then(async (loaded) => {
+        (read = (async () => {
+          if (!(await isOpenAccount(env, person))) return false;
+          const loaded = await loadItem(env, itemId, callerOf(person), 'view');
           if (!(loaded instanceof Response)) return true;
           await loaded.body?.cancel();
           return false;
-        })),
+        })()),
       );
     return read;
   };
@@ -168,6 +183,7 @@ export async function answerAuthorRead(
   const asked = readAuthorRead(await readObject(request));
   if (!asked) return badRequest('invalid_read');
   const { author, read } = asked;
+  if (!(await isOpenAccount(env, author))) return noAccess();
   const site = await loadItem(env, siteId, callerOf(author), 'edit');
   if (site instanceof Response) {
     await site.body?.cancel();

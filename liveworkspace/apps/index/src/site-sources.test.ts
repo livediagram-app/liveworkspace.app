@@ -275,6 +275,52 @@ describe('an author read', () => {
     expect(await allowed('user_gone')).toBe(false);
   });
 
+  it('never reads a guest as an account, even one who edits the site or owns the item', async () => {
+    const { ada, site } = await world();
+    const guest = 'guest_0a1b2c3d-0000-4000-8000-000000000001';
+    // A guest who opened an Editor's link, and one who made the site and the article themselves.
+    const code = await share(ada.auth, site.id, ada.auth, 'edit');
+    h.db.sql
+      .prepare(
+        'INSERT INTO shared_with (person_id, item_id, share_code, last_seen) VALUES (?, ?, ?, 1)',
+      )
+      .run(guest, site.id, code);
+    const theirs = await makeItem(ada.auth, { app: 'livesites', title: 'Theirs' });
+    const notes = await makeItem(ada.auth, { app: 'livedocuments', title: 'Notes' });
+    h.db.sql
+      .prepare('UPDATE items SET owner_id = ? WHERE id IN (?, ?)')
+      .run(guest, theirs.id, notes.id);
+    for (const id of [site.id, theirs.id])
+      for (const ask of [{ ask: 'site' }, { ask: 'grant', item: notes.id }])
+        expect((await read(id, { author: guest, ...ask })).status).toBe(400);
+    expect((await watch(theirs.id, [{ source: notes.id, author: guest }])).status).toBe(400);
+    // Nor told of a change, were a watch of theirs ever there.
+    h.db.sql
+      .prepare('INSERT INTO site_sources (site_id, source_id, person_id) VALUES (?, ?, ?)')
+      .run(site.id, notes.id, guest);
+    h.appCalls = [];
+    await signalSiteSources(h.db.env, notes.id);
+    expect(told()).toEqual([]);
+  });
+
+  it('refuses a closed account from the moment its purge is asked for, however far that has got', async () => {
+    const { site, doc } = await world();
+    await watch(site.id, [{ source: doc.id, author: 'user_ada' }]);
+    expect((await read(site.id, grant(doc.id))).status).toBe(200);
+    // Everything of theirs is still there: only the request is written.
+    h.db.sql
+      .prepare("INSERT INTO person_purges (person_id, team_ids, requested_at) VALUES (?, '[]', 1)")
+      .run('user_ada');
+    for (const payload of [{ author: 'user_ada', ask: 'site' }, grant(doc.id)]) {
+      const res = await read(site.id, payload);
+      expect(res.status).toBe(403);
+      expect(await body(res)).toEqual({ error: 'author_no_access' });
+    }
+    h.appCalls = [];
+    await signalSiteSources(h.db.env, doc.id);
+    expect(told()).toEqual([]);
+  });
+
   it('refuses a site put away, and says when an item is in the Trash or archived', async () => {
     const { site, doc } = await world();
     h.db.sql.prepare('UPDATE items SET trashed_at = 1 WHERE id = ?').run(doc.id);
