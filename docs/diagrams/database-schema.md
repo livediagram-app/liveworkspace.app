@@ -66,9 +66,11 @@ entity item_course_sign_offs "item_course_sign_offs" {item_id TEXT PK FK; course
 tab b9d0 "Media DB" · 19 elements: 10 boxes, 9 arrows · finish=marker · rev 79
 text title-1 "liveworkspace media database (liveworkspace-media)"
 entity pending_refs "pending_refs" {app TEXT PK; document TEXT PK; image_id TEXT PK; created_at INTEGER}
-entity images "images" {id TEXT PK; owner TEXT; app TEXT; content_type TEXT; byte_size INTEGER; width INTEGER; height INTEGER; sha256 TEXT; +4} → refs "image_id" ~dashed ~both, pending_refs "image_id" ~dashed ~both, library_items "images (JSON ids)" ~dashed ~both, team_gallery_backfill "cursor" ~dashed ~both
+entity images "images" {id TEXT PK; owner TEXT; app TEXT; content_type TEXT; byte_size INTEGER; width INTEGER; height INTEGER; sha256 TEXT; +6} → refs "image_id" ~dashed ~both, moved_refs "held_id" ~dashed ~both, pending_refs "image_id" ~dashed ~both, library_items "images (JSON ids)" ~dashed ~both, team_gallery_backfill "cursor" ~dashed ~both
 entity index_items "items (index database)" {id TEXT PK} → images "document" ~dashed ~both, refs "document" ~dashed ~both, pending_refs "document" ~dashed ~both, walkthroughs "item" ~dashed ~both
 entity refs "refs" {app TEXT PK; document TEXT PK; image_id TEXT PK}
+entity moved_refs "moved_refs" {app TEXT PK; document TEXT PK; image_id TEXT PK; held_id TEXT}
+entity picture_moves "picture_moves" {id INTEGER PK; after_at INTEGER; after_id TEXT; lease_until INTEGER; kicks INTEGER; walk_started_at INTEGER; walk_cursor TEXT; walk_finished_at INTEGER}
 entity walkthroughs "walkthroughs" {id TEXT PK; owner TEXT; app TEXT; item TEXT; title TEXT; author TEXT; duration_ms INTEGER; media_type TEXT; +8}
 entity library_legacy_copies "library_legacy_copies" {owner TEXT PK; legacy TEXT PK; copied_at INTEGER}
 entity ref_sync "ref_sync" {app TEXT PK; completed_at INTEGER} → refs "app" ~dashed ~both

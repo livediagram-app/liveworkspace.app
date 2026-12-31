@@ -92,9 +92,13 @@ apps/index/src/webhooks/      connections (once webhooks): the routes, the outbo
   ones. A failed call is logged (`index: drive-signal failed`) and dropped. Without the binding nothing is read or sent.
 
 - **The media service** ([media.md](../006-media/media.md#team-galleries)), with `INDEX_KEY_MEDIA`, on `POST
-/internal/item-teams { items: [{ app, id }] }` (at most 100): `{ items: [{ app, id, team }] }` for the items
-  the index holds, in the Trash or not, `team` null for a person's own. Its one-off move of pictures from before team
-  galleries asks it. And on `POST /internal/embed-items { app, host, id }`: whether one file stands in an app's item's
+/internal/item-teams { items: [{ app, id }] }` (at most 100): `{ items: [{ app, id, team, owner }] }` for the items
+  the index holds, in the Trash or not, `team` null for a person's own. On `POST /internal/item-moves { after: { at, id } }`:
+  the moves between spaces since then, oldest first, 100 a page, `{ moves: [{ at, id, app, item, from: { team, owner } }],
+  next: { at, id }, more }`, from the `moved` events it keeps for 30 days. `next` never passes a minute ago, so a move
+  still being written is not missed. After every move between spaces the index calls the service's `POST /app/moves` through
+  its `MEDIA` binding, with the same key, so pictures follow their file
+  ([media.md](../006-media/media.md#pictures-follow-their-file)); a failed call is logged and the daily run catches up. And on `POST /internal/embed-items { app, host, id }`: whether one file stands in an app's item's
   own scope, before the service draws it for that app ([one-explorer-contracts.md](one-explorer-contracts.md), after
   `embed-scopes`). Nothing else is read or written.
 
