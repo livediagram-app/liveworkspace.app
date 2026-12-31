@@ -329,6 +329,8 @@ describe('useLinkedActionCards', () => {
       open: null,
       itemId: linkedCardId('actions', 'a1'),
     });
+    h.result.current.openOnBoard?.('not-made-yet');
+    expect(h.spies.arrive).toHaveBeenLastCalledWith(expect.objectContaining({ itemId: null }));
     h.result.current.showOnCanvas(cardFor(a));
     expect(h.spies.arrive).toHaveBeenLastCalledWith({
       at: { tabId: 't1', elementId: 'p1' },

@@ -40,8 +40,14 @@ export function useEditorEditing(
   commentsSlice: EditorCommentsSlice,
   late: Pick<EditorLate, 'plan'>,
 ) {
-  const { activeId, selectionStore, setEditingId, setMultiSelectedIds, setSelectedId } =
-    selectionSlice;
+  const {
+    activeId,
+    isOutOfScope,
+    selectionStore,
+    setEditingId,
+    setMultiSelectedIds,
+    setSelectedId,
+  } = selectionSlice;
   const {
     commitTabs,
     hydrated,
@@ -130,6 +136,7 @@ export function useEditorEditing(
     // Never a toggle: a link opens its thread and leaves it open.
     openComments: showComments,
     focusCell: focusSheetCell,
+    canShowTab: (id) => tabsRef.current.some((t) => t.id === id) && !isOutOfScope(id),
     // Read when the link lands, after this render has made the Plan slice below.
     openItem: (itemId, threadId) => {
       arrivingCardRef.current = itemId;

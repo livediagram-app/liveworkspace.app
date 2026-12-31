@@ -271,10 +271,12 @@ export function useLinkedActionCards(deps: {
     const b = live.current.board;
     if (!b) return;
     track('Action', 'Opened', 'Board');
+    // An action whose card isn't made yet lands on the board alone: opening the card would call it deleted.
+    const cardId = actionId ? linkedCardId('actions', actionId) : null;
     live.current.arrive({
       at: { tabId: b.tabId, elementId: b.elementId },
       open: null,
-      itemId: actionId ? linkedCardId('actions', actionId) : null,
+      itemId: cardId && live.current.items.items.has(cardId) ? cardId : null,
     });
   };
 

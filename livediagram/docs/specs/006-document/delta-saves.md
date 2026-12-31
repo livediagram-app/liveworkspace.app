@@ -34,6 +34,10 @@ The **base copy** is the tab exactly as the api stores it at `baseRev`: what a w
 a delta save's answer confirms (below). It is never the editor's own last-sent copy, since the api may have merged
 changesets, the room's ledger or comment authors into what it stored.
 
+Both are the stored tab **as the saver reads it**: anyone but the item's owner sees no other person's comment author id
+(the tab read's rule), in a whole save's answer and in what a delta is proved and digested over. The stored ids are put
+back as the tab is written.
+
 ## How the api applies it
 
 1. The same doors as the whole-tab save: an API token is refused `405 use_changesets`; the caller must be the owner or

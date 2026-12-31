@@ -14,7 +14,6 @@ import { createItemComments } from '@liveworkspace/api-core/comments';
 const comments = createItemComments<Element, Tab>({
   places: { threadsOf: elementThreads, withThread: withThreadAt },
   keepsEmptyProfile: true,
-  agentMarks: true,
   // An element's own thread is retired (docs/specs/026-plan/plan-mode.md "No comment thread on any canvas element"), so
   // only a cell's notifies anyone.
   announces: ({ cell }) => cell !== undefined,
@@ -23,6 +22,7 @@ const comments = createItemComments<Element, Tab>({
 
 export const rewriteCommentAuthors = comments.rewriteCommentAuthors;
 export const redactCommentAuthorIds = comments.redactCommentAuthorIds;
+export const elementsForReader = comments.elementsForReader;
 export const redactTabDataAuthors = comments.redactTabDataAuthors;
 export const removeComment = comments.removeComment;
 export const findCommentHost = comments.findCommentHost;

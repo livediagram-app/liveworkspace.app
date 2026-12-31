@@ -44,7 +44,7 @@ import {
 } from '@liveworkspace/index-app';
 import { indexAppClient } from '../index-service';
 import { mergeChangesetsIntoSave } from '../changesets/plans';
-import { newCommentsBy, rewriteCommentAuthors } from '../comments';
+import { elementsForReader, newCommentsBy, rewriteCommentAuthors } from '../comments';
 import {
   changesetMergePages,
   getTab,
@@ -96,7 +96,10 @@ export async function handleTabPut(
   const read = await readBody(ctx);
   if (read instanceof Response) return read;
   const saved = await writeTabSave(ctx, existing, tabId, owner, read);
-  return saved instanceof Response ? saved : json({ tab: saved.tab });
+  if (saved instanceof Response) return saved;
+  // The saver is a reader too: the answer hides what the tab read hides from them.
+  const elements = elementsForReader(saved.elements, owner, existing.ownerId);
+  return json({ tab: { ...saved.tab, elements } });
 }
 
 // The stored tab as getTab answers it.

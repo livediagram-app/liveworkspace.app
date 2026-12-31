@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { resetRefusedCommentsForTests } from '@liveworkspace/workbench/lib/refused-comments';
 import { CardThreads } from './CardThreads';
@@ -225,6 +226,24 @@ describe('the list', () => {
     );
     expect(scrolled).toContain('th-done');
     expect(focused.focus).toHaveBeenCalledWith(null);
+  });
+
+  it('still brings it into view when letting the link go redraws the card first', async () => {
+    const { threads } = fakeThreads(THREADS);
+    const scrolled: string[] = [];
+    Element.prototype.scrollIntoView = function () {
+      scrolled.push(this.getAttribute('data-thread') ?? '');
+    };
+    function Host() {
+      const [focused, focus] = useState<string | null>('th-done');
+      return (
+        <Provide value={contextOf({ ...threads, focused, focus })}>
+          <CardThreads item={card()} />
+        </Provide>
+      );
+    }
+    render(<Host />);
+    await waitFor(() => expect(scrolled).toEqual(['th-done']));
   });
 });
 
