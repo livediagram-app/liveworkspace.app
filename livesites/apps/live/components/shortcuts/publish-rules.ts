@@ -17,7 +17,7 @@ export type PublishRules = {
 export function publishRulesOf(
   rules: readonly ItemListedRule[],
   now: number,
-  stopped?: StoppedPublish | undefined,
+  stopped?: StoppedPublish,
 ): PublishRules {
   const gone = (r: ItemListedRule) =>
     r.trigger.kind === ON_DATE &&

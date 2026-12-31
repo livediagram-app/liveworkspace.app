@@ -99,8 +99,8 @@ export function sitePublishKit(
   // A run's reading of the site, by its event and rule; let go with the event.
   const sites = new WeakMap<ItemEvent, Map<string, RuleSite>>();
   const siteFor = (event: ItemEvent, rule: ItemRule): RuleSite => {
-    let byRule = sites.get(event);
-    if (!byRule) sites.set(event, (byRule = new Map()));
+    const byRule = sites.get(event) ?? new Map<string, RuleSite>();
+    sites.set(event, byRule);
     let site = byRule.get(rule.id);
     if (!site) byRule.set(rule.id, (site = new RuleSite(env, siteId, authorOf(rule)?.id ?? null)));
     return site;

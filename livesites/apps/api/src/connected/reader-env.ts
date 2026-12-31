@@ -86,7 +86,9 @@ export function authorReaderFor(
       return shown.has(item) ? ask({ ask: 'grant', item }) : json({ error: 'not_found' }, 404);
     }
     if (url.pathname === '/api/index/items/lookup') {
-      const { ids } = JSON.parse(String(init?.body ?? '{}')) as { ids?: string[] };
+      const { ids } = JSON.parse(typeof init?.body === 'string' ? init.body : '{}') as {
+        ids?: string[];
+      };
       return ask({ ask: 'lookup', items: (ids ?? []).filter((id) => shown.has(id)) });
     }
     const folder = url.pathname === '/api/index/items' ? url.searchParams.get('folder') : null;

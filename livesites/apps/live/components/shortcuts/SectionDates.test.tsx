@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // docs/specs/013-workspace/automations.md "Shortcuts", "Show Between Dates": the window, the rule it writes, what
 // happens to the section as the dates are set and removed, and the card afterwards.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { blankSite, buildSection } from '@livesites/templates/site';
@@ -34,7 +34,10 @@ const start = () => {
 let site: Site;
 function Host({ first }: { first: Site }) {
   const [now, setNow] = useState(first);
-  site = now;
+  // The site as it is now, for what a test asks of it.
+  useEffect(() => {
+    site = now;
+  }, [now]);
   return (
     <SectionDates
       site={now}

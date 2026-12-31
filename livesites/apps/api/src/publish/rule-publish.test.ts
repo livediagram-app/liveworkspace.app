@@ -85,7 +85,12 @@ beforeEach(() => {
     const url = new URL(String(input instanceof Request ? input.url : input));
     const headers = new Headers(input instanceof Request ? input.headers : init.headers);
     if (url.hostname === 'index.test') {
-      const text = input instanceof Request ? await input.text() : String(init.body ?? '');
+      const text =
+        input instanceof Request
+          ? await input.text()
+          : typeof init.body === 'string'
+            ? init.body
+            : '';
       const body = text ? (JSON.parse(text) as Record<string, unknown>) : {};
       outside.asked.push({ path: url.pathname, body });
       if (url.pathname.endsWith('/site-sources')) return new Response(null, { status: 204 });
@@ -131,7 +136,7 @@ async function started(extra: Partial<Env> = {}) {
     LIVEDIAGRAM_API_ORIGIN: 'https://diagram.test',
     ...extra,
   } as unknown as Partial<Env>);
-  await w.create([{ id: 't1', name: 'Site', elements: [], site: plainSite() } as never]);
+  await w.create([{ id: 't1', name: 'Site', elements: [], site: plainSite() }]);
   const publish = (method: string, path = '', body?: unknown, who?: Who) =>
     w.send(method, `/api/sites/${DOC}/publish${path}`, body, who);
   const status = async (who?: Who) =>
@@ -187,7 +192,7 @@ async function started(extra: Partial<Env> = {}) {
   };
 }
 const rule = (w: RoomWorld, over: Partial<ItemRuleBody>, who?: Who) =>
-  w.rule({ name: 'Friday', trigger: WEEKLY, steps: [PUBLISH], ...over } as never, who);
+  w.rule({ name: 'Friday', trigger: WEEKLY, steps: [PUBLISH], ...over }, who);
 
 describe('Publish Site', () => {
   it('publishes on its schedule by the button’s path, named in the history', async () => {
@@ -301,7 +306,7 @@ describe('Publish Site', () => {
       sent.push(m);
       return { messageId: 'm' };
     };
-    const s = await started({ EMAIL: { send } } as unknown as Partial<Env>);
+    const s = await started({ EMAIL: { send } });
     await s.go();
     const live = await s.live();
     await rule(s.w, {});

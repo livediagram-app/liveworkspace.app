@@ -121,7 +121,7 @@ export function readTrigger(v: unknown): AutomationTrigger {
       return readScheduled(t);
     case 'on_date':
       // No end: a plan has no step its opposite undoes.
-      return readOnDate(t, false) as { kind: 'on_date'; on: string; at: string };
+      return readOnDate(t, false);
     case 'due_in':
       return {
         kind: 'due_in',

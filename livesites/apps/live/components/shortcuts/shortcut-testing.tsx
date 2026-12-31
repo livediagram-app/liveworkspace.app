@@ -56,14 +56,14 @@ export function rulesWorld(first: ItemListedRule[] = []): RulesWorld {
   const client = {
     list: vi.fn(async () => ({ rules, runsToday: 0, runsPerDay: 1000 })),
     create: vi.fn(async (_scope: unknown, body: ItemRuleBody) =>
-      put(listedRule({ ...body, id: `r${rules.length + 1}` } as unknown as TestRule)),
+      put(listedRule({ ...body, id: `r${rules.length + 1}` })),
     ),
     update: vi.fn(async (_scope: unknown, id: string, body: ItemRuleBody, _base?: number) =>
-      put({ ...one(id), ...body } as unknown as ItemListedRule),
+      put({ ...one(id), ...body }),
     ),
     toggle: vi.fn(async (_scope: unknown, id: string, enabled: boolean) => {
       const { paused: _paused, ...rest } = one(id);
-      return put({ ...rest, enabled } as ItemListedRule);
+      return put({ ...rest, enabled });
     }),
     remove: vi.fn(async (_scope: unknown, id: string) => {
       rules = rules.filter((r) => r.id !== id);
