@@ -1,10 +1,11 @@
 // A published livesites Contact form's card (docs/specs/015-api/api.md "Internal", POST /api/internal/site-contact):
-// livesites's key, the site owner still an Editor of the whole plan, then one card as the form's.
+// livesites's key, the plan's chooser still an Editor of the whole plan, then one card as the form's. Who that is, team
+// by team, runs through the real index in contact-teams.test.ts.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../types';
 
-const requestGrant = vi.fn<(...a: unknown[]) => unknown>();
-vi.mock('../index-service', () => ({ requestGrant: (...a: unknown[]) => requestGrant(...a) }));
+const grantNow = vi.fn<(...a: unknown[]) => unknown>();
+vi.mock('../person/grant-now', () => ({ grantNow: (...a: unknown[]) => grantNow(...a) }));
 const siteContact = vi.fn();
 vi.mock('../plan-client', () => ({ planRoom: () => ({ siteContact }) }));
 
@@ -33,10 +34,10 @@ const post = (body: object = BODY, key = 'k-live') =>
     env,
   );
 
-const editor = { ok: true, grant: { level: 'edit', tabId: null } };
+const editor = { level: 'edit', tabId: null };
 
 beforeEach(() => {
-  requestGrant.mockReset().mockResolvedValue(editor);
+  grantNow.mockReset().mockResolvedValue(editor);
   siteContact.mockReset().mockResolvedValue('made');
 });
 
@@ -44,12 +45,7 @@ describe('POST /api/internal/site-contact', () => {
   it("makes the card when the site's owner edits the whole plan", async () => {
     const res = await post();
     expect(res.status).toBe(201);
-    expect(requestGrant).toHaveBeenCalledWith(
-      env,
-      { kind: 'delegate', personId: 'u1', teams: [] },
-      'p1',
-      null,
-    );
+    expect(grantNow).toHaveBeenCalledWith(env, 'p1', 'u1', 'site-contact');
     expect(siteContact).toHaveBeenCalledWith({
       siteId: 's1',
       siteName: 'Bakery',
@@ -72,7 +68,7 @@ describe('POST /api/internal/site-contact', () => {
 
   it('refuses a wrong key before anything else', async () => {
     expect((await post(BODY, 'nope')).status).toBe(401);
-    expect(requestGrant).not.toHaveBeenCalled();
+    expect(grantNow).not.toHaveBeenCalled();
   });
 
   it('refuses an owner who only views, holds one tab, or whose plan is in the Trash', async () => {
@@ -81,10 +77,10 @@ describe('POST /api/internal/site-contact', () => {
       { level: 'edit', tabId: 't1' },
       { level: 'edit', tabId: null, trashed: true },
     ]) {
-      requestGrant.mockResolvedValueOnce({ ok: true, grant });
+      grantNow.mockResolvedValueOnce(grant);
       expect((await post()).status).toBe(403);
     }
-    requestGrant.mockResolvedValueOnce({ ok: false, status: 404, error: 'not_found' });
+    grantNow.mockResolvedValueOnce('refused');
     expect((await post()).status).toBe(403);
     expect(siteContact).not.toHaveBeenCalled();
   });
@@ -93,14 +89,9 @@ describe('POST /api/internal/site-contact', () => {
     const res = await post({ ...BODY, owner: 'u2', check: true });
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ reachable: true });
-    expect(requestGrant).toHaveBeenCalledWith(
-      env,
-      { kind: 'delegate', personId: 'u2', teams: [] },
-      'p1',
-      null,
-    );
+    expect(grantNow).toHaveBeenCalledWith(env, 'p1', 'u2', 'site-contact');
     expect(siteContact).not.toHaveBeenCalled();
-    requestGrant.mockResolvedValueOnce({ ok: true, grant: { level: 'view', tabId: null } });
+    grantNow.mockResolvedValueOnce({ level: 'view', tabId: null });
     expect((await post({ ...BODY, check: true })).status).toBe(403);
   });
 
