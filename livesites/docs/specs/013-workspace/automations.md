@@ -23,14 +23,59 @@ of its own: the addresses a rule posts to are **Connections**, a tab of the Auto
 
 A site kept **Offline** offers **Sync Site** first: it has no rules until it is stored.
 
+## New features that mean "when this happens, do that"
+
+From here on they are built as automations, never as a setting of their own: a trigger, a step, a condition or a value
+in the kinds below, a ready-made rule where people will want one, and, where a person would look for it, a shortcut
+that writes that ordinary rule ([Shortcuts](#shortcuts)). A setting is for how the site is, a rule for what happens
+to it. What was considered, and what was decided (Thomas, 2026-12-31: "do add some shortcuts ... Just make your own
+decisions there"):
+
+| Part                                                                                  | Decision | Why                                                                        |
+| ------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------- |
+| On a Date, Approval Given (triggers, shared by every app)                             | Built    | a day once, and a sign-off, are any item's                                 |
+| Site Published, Publish Failed, Connected Content Changed, Changes Waiting (triggers) | Built    | the moments a website has                                                  |
+| Publish Site, Show or Hide a Section (steps)                                          | Built    | what a person does by hand on a schedule                                   |
+| Publish a Site from another app's rule                                                | Built    | "when this plan's card is Done, publish the site"                          |
+| Has Unpublished Changes, Has Problems (conditions)                                    | Built    | the two questions the Publish panel answers                                |
+| Site Address, What Changed, Problems Found (values)                                   | Built    | a message worth reading names them                                         |
+| Problem Found, and the dashboard's Tell Me When This Happens                          | Later    | they come with the dashboard's own checks (Work Tracker 2107)              |
+| Custom Domain Changed (trigger)                                                       | Later    | rare, and the panel says it already                                        |
+| Show or hide a whole page (step)                                                      | Later    | a page's address, navigation and links go with it                          |
+| A contact form is answered (trigger)                                                  | Later    | visitors' details need their own care (Work Tracker 2113)                  |
+| Visits Reached (trigger)                                                              | Dropped  | a number to watch belongs on the dashboard                                 |
+| Roll Back (step)                                                                      | Dropped  | a failed publish never replaces the live site, so there is nothing to undo |
+
+Other settings looked at, and left as they are: **Republish daily** and **Notify me on publish** never existed as
+settings and are rules now; **Built with livesites**, the address, pictures and the Theme say how the site is; a custom
+domain that never connects is released by the platform's own sweep, which is nobody's choice. Logged for later: hide a
+section once a connected form closes, and leave a page out of the navigation between two dates.
+
 ## Triggers of its own
 
-Beside the shared ones (Scheduled, Run by Hand, Incoming Webhook, Tab Added, Tab Removed, Edited, Then Quiet, Not
-Edited For, Snapshot Taken, Someone Joined, Access Requested, and the comment and action triggers):
+Beside the shared ones (Scheduled, On a Date, Run by Hand, Incoming Webhook, Tab Added, Tab Removed, Edited, Then
+Quiet, Not Edited For, Snapshot Taken, Someone Joined, Access Requested, Approval Given, and the comment and action
+triggers). The first four stand in a **Website** group of their own in the pickers:
 
-| Trigger                | Starts when                                       | Picks            |
-| ---------------------- | ------------------------------------------------- | ---------------- |
-| **Agent Made Changes** | an agent (an API token) changes the site of a tab | a tab (optional) |
+| Trigger                       | Kind                | Starts when                                                                        | Picks                           |
+| ----------------------------- | ------------------- | ---------------------------------------------------------------------------------- | ------------------------------- |
+| **Site Published**            | `site_published`    | a publish went live, by a person or a rule (never a Roll Back)                     | none                            |
+| **Publish Failed**            | `publish_failed`    | a publish was stopped by a check, a source or an error; the live site is as it was | none                            |
+| **Connected Content Changed** | `connected_changed` | something the site shows from another app was edited, then left for five minutes   | which one (optional)            |
+| **Changes Waiting**           | `changes_waiting`   | changes have waited unpublished for a number of days, checked daily at a time      | the days (1 to 90) and the time |
+| **Agent Made Changes**        | `agent_changed`     | an agent (an API token) changes the site of a tab                                  | a tab (optional)                |
+
+- **Site Published** and **Publish Failed** hear a rule's publish as well as a person's, whatever that rule's "Let this
+  rule's changes start other rules" says: that is what they are for. They never start the rule that published, nor one
+  already in the chain. A publish refused before it began (not signed in, no address, the hour's limit, one already
+  running) is not a failed one.
+- **Connected Content Changed** waits until five minutes after the last edit, so an hour of writing is one run. At
+  most one publish in ten minutes comes from it, whichever of the site's rules hear it: one due sooner waits its turn.
+  Only what the rule's author can open is heard ([site-sources.md](../../../../liveworkspace/docs/specs/004-index/site-sources.md)).
+- **Changes Waiting** counts from the first save after the last publish, and runs once for each such stretch. A site
+  never published, or one whose changes were undone, has none waiting.
+- Site Published and Publish Failed name who published; Connected Content Changed and Changes Waiting have nobody
+  behind them.
 
 **No Component Changed.** livedesign's Component Changed hears its library of main components, which a site has
 none of: a site's components (Save as Component) live in its site and change with its tab, so that trigger would
@@ -43,9 +88,47 @@ The [blueprint](blueprints/automations.md) holds how livesites wires the platfor
 
 ## Steps of its own
 
-None. A site has one tab (the [site editor](../004-interface-design/site-editor.md#one-site-one-tab)), so the
-platform's **Add a Tab from a Template** is not offered (`tabTemplates: false` in its kinds): not in the step picker,
-the templates or the agents' rule format.
+| Step                       | Kind           | Does                                                            | Picks                     |
+| -------------------------- | -------------- | --------------------------------------------------------------- | ------------------------- |
+| **Publish Site**           | `publish_site` | sends every waiting change live, as the **Publish** button does | none                      |
+| **Show or Hide a Section** | `show_section` | shows a section, or hides it, on every device                   | the section; Show or Hide |
+
+### Publish Site
+
+- **The button's own path.** The same function, checks, moderation, limits, pictures and history as a person's press.
+  It appears in the History as "Automation: <rule>". A rule sends **everything** waiting: one change on its own can't
+  be sent, by a rule or by hand, and every form that makes such a rule says so.
+- **As the rule's author, checked at that moment.** The author must still be able to edit the whole site. One who
+  can't pauses the rule at once ("Stopped: no access to this site"), and anyone who can edit the site may **Take Over
+  Rule**. Connected content is read as the author too, with a short-lived read-only grant for each item the site
+  shows, made when the rule runs and never kept.
+- **It never makes a first publish.** Choosing the address and going public is a person's act: "Publish this site once
+  by hand first". An unpublished site stays unpublished, and a held or taken-down one stays as it is. Each is Skipped,
+  never a failure.
+- **Nothing new, nothing done.** With no change on the site and no connected content newer than what is live, it says
+  "Nothing new to publish" and the run is Skipped. A rule that only publishes then spends no automation run.
+- **A stopped publish leaves the live site as it was**, fails the run, and emails the site's owner why, once for each
+  rule and reason until a publish goes live. The Publish panel shows it too.
+- **Limits.** The site's 60 publishes an hour are shared, and rules may use at most **20** of them, so a person can
+  always publish. Past that, or while the account's publishes are held back, the step is Skipped and says so. A
+  publish already under way is waited for.
+
+### Show or Hide a Section
+
+It changes the section's **Visibility** switches, so the panel, the canvas and the rule never disagree. **Hide**
+turns it off on Desktop, Tablet and Phone. **Show** turns it back on, except on a Tablet or Phone it was switched off
+on by itself. Like any change it waits for a publish, so a rule usually follows it with Publish Site. At the end of
+an On a Date with an end the step does the opposite. A section since deleted fails the step, and the rule's row says
+what it needs. It is never an edit, so it starts no Edited, Then Quiet.
+
+## Conditions of its own
+
+| Condition                   | Kind               | Holds when                                                                          |
+| --------------------------- | ------------------ | ----------------------------------------------------------------------------------- |
+| **Has Unpublished Changes** | `site_unpublished` | the site, or something it shows, differs from what is live (or, with Not, does not) |
+| **Has Problems**            | `site_problems`    | the checks that stop a publish would stop one now (or, with Not, would not)         |
+
+Each is worked out only for a rule that names it.
 
 A rule saved before (the fork offered the step) still holding one is the platform's
 [step an app no longer offers](../../../../liveworkspace/docs/specs/018-automations/automations.md#a-step-an-app-no-longer-offers):
@@ -56,23 +139,38 @@ the rest is done; and saving the rule again is refused, on that step, until it i
 
 ## Values of its own
 
-None: every value a rule reads is the platform's.
+| Value               | Chip               | Reads                                                                                                 |
+| ------------------- | ------------------ | ----------------------------------------------------------------------------------------------------- |
+| `{{site.address}}`  | **Site Address**   | the live site's address; empty before a first publish                                                 |
+| `{{site.changes}}`  | **What Changed**   | what the publish sent ("Home, Menu and the Theme"), or, under any other trigger, what is waiting      |
+| `{{site.problems}}` | **Problems Found** | what stopped the publish, or what it found worth a look; under any other trigger, the same checks now |
+
+None holds anything a visitor typed: form answers are never a value here.
 
 ## Templates
 
-| Template                         | Rule                                                                                   |
-| -------------------------------- | -------------------------------------------------------------------------------------- |
-| **Feedback to Slack**            | Comment Added → Post to Slack "{{person}} on {{tab.name}}: {{comment}}"                |
-| **Feedback Addressed**           | All Threads Resolved → Send Email to the owner                                         |
-| **Ready for Build**              | Run by Hand → Take Snapshot "Handoff {{now.date}}" → Post to Slack with `{{item.url}}` |
-| **Tell Slack When This Changes** | Edited, Then Quiet (30 minutes) → Post to Slack                                        |
-| **Snapshot Every Friday**        | Weekly on Friday at 17:00 → Take Snapshot "Week of {{now.date}}"                       |
-| **Weekly Summary by Email**      | Weekly on Friday at 16:00 → Summarise with AI → Send Email with `{{summary}}`          |
-| **Tell Me When an Agent Edits**  | Agent Made Changes → Send Email to the owner                                           |
-| **Is This Still Current?**       | Not Edited For 90 days → Send Email to the owner                                       |
-| **Access Requests to Slack**     | Access Requested → Post to Slack                                                       |
+| Template                                | Rule                                                                                        |
+| --------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Feedback to Slack**                   | Comment Added → Post to Slack "{{person}} on {{tab.name}}: {{comment}}"                     |
+| **Feedback Addressed**                  | All Threads Resolved → Send Email to the owner                                              |
+| **Ready for Build**                     | Run by Hand → Take Snapshot "Handoff {{now.date}}" → Post to Slack with `{{item.url}}`      |
+| **Tell Slack When This Changes**        | Edited, Then Quiet (30 minutes) → Post to Slack                                             |
+| **Snapshot Every Friday**               | Weekly on Friday at 17:00 → Take Snapshot "Week of {{now.date}}"                            |
+| **Weekly Summary by Email**             | Weekly on Friday at 16:00 → Summarise with AI → Send Email with `{{summary}}`               |
+| **Tell Me When an Agent Edits**         | Agent Made Changes → Send Email to the owner                                                |
+| **Is This Still Current?**              | Not Edited For 90 days → Send Email to the owner                                            |
+| **Access Requests to Slack**            | Access Requested → Post to Slack                                                            |
+| **Publish Every Friday**                | Weekly on Friday at 17:00, if Has Unpublished Changes and not Has Problems → Publish Site   |
+| **Republish When an Article Changes**   | Connected Content Changed → Publish Site                                                    |
+| **Publish When Approved**               | Approval Given → Publish Site                                                               |
+| **Tell Me When It's Live**              | Site Published → Send Email to the owner, with `{{site.address}}` and `{{site.changes}}`    |
+| **Tell Slack When a Publish Fails**     | Publish Failed → Post to Slack with `{{site.problems}}`                                     |
+| **Remind Me About Unpublished Changes** | Changes Waiting for 7 days → Send Email to the owner with `{{site.changes}}`                |
+| **Put an Offer Up and Take It Down**    | On a Date with an end → Show a Section → Publish Site (the section is the person's to pick) |
 
-Each Post to Slack leaves its connection to pick; nothing else is left to the person.
+Each Post to Slack leaves its connection to pick, and the offer its section; nothing else is left to the person. The
+weekly site summary is **Weekly Summary by Email** above. Anything about visitors waits for Work Tracker 2107. **Tell
+Slack When a Publish Fails** is Slack's, as the owner is emailed about a rule's stopped publish already.
 
 ## Steps in other apps
 
@@ -81,7 +179,8 @@ Create a Card in a Plan, Write a Page in a Knowledgebase, Post in a Space, Add a
 acts as the rule's author, with their rights alone, through the target app's own door; lost access pauses the rule,
 and a chain stops after 3 hops or on a rule it already ran. Their values are this site's own, as every step's.
 
-**As a target**, a site takes no step yet: livesites is a source only.
+**As a target**, a site takes **Publish a Site**: another app's rule publishes it exactly as Publish Site does, with the
+rights of that rule's author alone, checked by the index and again by the site. The site's History names the rule.
 
 No starter of its own uses them yet.
 
@@ -104,24 +203,77 @@ No starter of its own uses them yet.
 The platform's screen, as every item's is ([ui.md](../../../../liveworkspace/docs/specs/018-automations/blueprints/ui.md)),
 over this app's kinds, with pictures of its own in the pickers:
 
-| Kind                   | Picture                                                         | Panel                    |
-| ---------------------- | --------------------------------------------------------------- | ------------------------ |
-| **Agent Made Changes** | an agent's cursor dragging a block into a frame, with a sparkle | the tab (Any Tab or one) |
+| Kind                          | Picture                                                         | Panel                                    |
+| ----------------------------- | --------------------------------------------------------------- | ---------------------------------------- |
+| **Agent Made Changes**        | an agent's cursor dragging a block into a frame, with a sparkle | the tab (Any Tab or one)                 |
+| **Site Published**            | a page rising onto a globe                                      | none                                     |
+| **Publish Failed**            | a page stopped at a barrier, the live one untouched             | none                                     |
+| **Connected Content Changed** | an article's line redrawn, then the page's                      | what changes (Anything Connected or one) |
+| **Changes Waiting**           | three waiting marks and a calendar                              | the days and the time                    |
 
-- The Templates gallery holds the table above in four sections: **Feedback and Handoff** (Feedback to Slack, Feedback
+- The Templates gallery holds the table above in five sections: **Run the Website** (the seven that publish, first), **Feedback and Handoff** (Feedback to Slack, Feedback
   Addressed, Ready for Build), **Stay in the Loop** (Tell Slack When This Changes, Weekly Summary by Email, Access
   Requests to Slack), **Keep It Safe** (Snapshot Every Friday, Is This Still Current?) and **Agents** (Tell Me
   When an Agent Edits).
 - Which AI ([ai-keys.md "In the apps"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#in-the-apps)): Describe a Rule runs on the key of the space the site is in, when it has one and the person is in that space, else built-in AI, and its dialog shows the source line with Try an Example above the box; Summarise with AI always runs on built-in AI, and its panel says so.
-- Describe a Rule offers examples a site fits ("Email me when an agent changes the site", "Every Friday
-  at 5, take a snapshot and email me", "Post every new comment to Slack").
+- Describe a Rule offers examples a site fits ("Publish every Friday at 5 if anything changed", "Republish when an
+  article changes", "Email me the link when the site goes live").
 - The empty state's **How Rules Work** opens the help centre's Automations article (`/help/tools/automations`).
+
+## Shortcuts
+
+Three places offer the rule a person is likely to want beside the button it is about. Each writes an **ordinary rule**
+through the ordinary route: it is listed in Automations, where it can be changed, turned off or deleted. No rule is
+marked as a shortcut's. A place finds its rule again by **what the rule does**; one edited into something else is no
+longer its own, and the place then offers a new one, or, where the rule still does that and more, **Open Rule**.
+
+| Place                                                         | Offers                                       | The rule                                                  |
+| ------------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------------- |
+| The **Publish panel**'s arrow                                 | **Publish Later**, **Publish on a Schedule** | On a Date, or Scheduled → Publish Site                    |
+| **Connect Content**, and a connected section's **From** group | **Republish When This Changes**              | Connected Content Changed (this source) → Publish Site    |
+| A section's **Visibility** group                              | **Show Between Dates**                       | On a Date (with an end) → Show the section → Publish Site |
+
+- **Only an Editor of the whole site, signed in, sees them.** A guest sees Sign In where they do now; an Offline site
+  offers Sync Site; a Participant and a Viewer see none.
+- **The Publish panel.** The primary button keeps its one press; a small arrow beside it opens Publish Later ("Once, on
+  a day you pick"), Publish on a Schedule ("Every week, when something is new") and Automations ("Every rule on this
+  site"). Each of the first two opens a form with an answer already chosen, saying "Everything changed by then goes
+  live together, finished or not." Once on, one line in the foot says when it publishes next, with Change, Turn Off
+  and Open Rule. The arrow is not there before a first publish.
+- **Connected content.** "Visitors see an edit within a few minutes. Edits close together make one publish." and "It
+  sends your other waiting changes too."
+- **Show Between Dates.** From and Until, each a day and a time; Until may be empty. With From still to come, the
+  section is hidden as the dates are set, and stays faded on the canvas with a tag saying when it shows. Removing the
+  dates deletes the rule and leaves the section as it stands.
+- **States.** Each place says its rule's state with an icon, words and one thing to press, never colour alone:
+
+| State              | Says                                                                                                               | Offers                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------ | --------------------------- |
+| On                 | when it runs next, or what it waits for                                                                            | Change, Turn Off, Open Rule |
+| Turned off         | "Off. Nothing goes out by itself."                                                                                 | Turn On, Open Rule          |
+| Paused             | "Paused after 10 failures in a row", "Nothing goes out by itself until you resume it."                             | Resume, See Why             |
+| Author lost access | "Paused: <name> can't edit this site now", "A rule publishes as whoever made it. Take it over and it runs as you." | Take Over Rule              |
+| Stopped            | "Friday's publish was stopped", the reason, "The live site is as it was."                                          | Show Me or Publish Now      |
+| Nothing to publish | "Last Friday was skipped: nothing new to publish."                                                                 | Change, Turn Off            |
+| Month's runs used  | "This month's automation runs are used", "It starts again on 1 February. Publishing by hand still works."          | Upgrade                     |
+
+On a phone every form is a bottom sheet with its buttons in reach of a thumb.
+
+## Runs and loops
+
+- **One publish by a rule is one automation run**, and one with nothing new is free. A message or an email in the same
+  rule costs what it does everywhere. When the month's runs are used, rules wait until the first of the next month and
+  say so; publishing by hand is never counted and always works.
+- **No loops.** A rule never hears its own publish; no rule runs twice in one chain, on this site or across apps; a
+  chain stops after 3 hops across apps and 5 rules deep. A page a site's rule wrote into something the site shows
+  carries its chain back, so it can't set the site publishing again.
+- **Test Rule** publishes nothing and changes nothing: it says what would have gone, and to which address.
 
 ## Where a rule's change shows
 
 A snapshot a rule took, and the safety snapshot its revert takes first, read "Automation · <rule>" in Snapshots, as
-the platform's do. livesites's rules write no comment and name no version, so
-there is no other line to read.
+the platform's do. A rule's publish reads "Automation: <rule>" in the Publish panel's History. livesites's rules write no
+comment and name no version, so there is no other line to read.
 
 ## Unsubscribing
 

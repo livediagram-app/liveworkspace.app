@@ -93,6 +93,7 @@ steps, the saver's time zone, and whether its changes may start other rules. An 
 | Trigger                | Starts when                                                                              | Picks                                       |
 | ---------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------- |
 | **Scheduled**          | a time comes round: every day, every weekday, weekly on chosen days, or monthly on a day | the days and the time (on the quarter hour) |
+| **On a Date**          | one chosen day comes, once                                                               | the day and the time (on the quarter hour)  |
 | **Run by Hand**        | an Editor picks **Run Rule** on the rule                                                 | none                                        |
 | **Incoming Webhook**   | another tool sends the rule's own address a signed JSON call                             | none (the call's fields are values)         |
 | **Tab Added**          | a tab is added to the item                                                               | none                                        |
@@ -102,6 +103,7 @@ steps, the saver's time zone, and whether its changes may start other rules. An 
 | **Snapshot Taken**     | someone takes a snapshot by hand                                                         | none                                        |
 | **Someone Joined**     | a person opens the item through a share link for the first time                          | none                                        |
 | **Access Requested**   | someone asks for access to the item                                                      | none                                        |
+| **Approval Given**     | the last approver approves, so the item's approval request is approved                   | none                                        |
 
 - **Edited, Then Quiet** is the trigger for "tell me when this changed": it fires once after a burst of edits
   settles, never per keystroke, and not again until a later edit. A rule's own changes are never edits, even when
@@ -110,16 +112,28 @@ steps, the saver's time zone, and whether its changes may start other rules. An 
   Midnight" for 0:00 and "at Noon" for 12:00. On the screen (the sentence, the time picker, "Next: Mon 09:00") a time
   is in the reader's own clock ("at 09:00", or "at 9:00 AM" in the US); what a run writes down, and what the api, the
   CLI and the MCP answer, read the same for everyone, as here.
+- **On a Date** runs once, on its day at its time in the rule's own time zone, and then never again: the rule stays in
+  the list, on, with no next run. A time the clocks skip runs at the first minute after the change; one they repeat
+  runs once, at the first. Missed while the item could not wake, it runs late within a day, once; later than that it is
+  skipped and the Audit Trail says so. In an app with a step that can be undone by its opposite (livesites' Show or
+  Hide a Section) it may also have an **end**, a later day and time: the rule runs again then, and those steps do the
+  opposite, so one rule puts an offer up and takes it down (a Wait stops at 30 days). An end that is not after its
+  start is refused on save. Elsewhere there is no end to pick, and one in a body is refused.
+- **Approval Given** hears an [approval](../004-index/approvals.md) close as approved, never one approver of several, and
+  never Changes Requested. The person is the approver who closed it. The index tells the item's app off its own
+  request, best effort, as its other notices.
 - **Not Edited For** fires once each time the item goes that long untouched, not daily while it stays untouched.
 - A step panel's whole-number field (Not Edited For's days, a date's Today ± days) keeps what is typed: a cleared
   field stays clear and a minus typed first stays, a number past its range is held at the end, and leaving the field
   shows the saved number again.
 - **Incoming Webhook** calls prove the rule's secret one of two ways ([the call](#an-incoming-webhook-call)).
-- **Scheduled**, **Edited, Then Quiet**, **Not Edited For** and **Incoming Webhook** have nobody of the item behind
+- **Scheduled**, **On a Date**, **Edited, Then Quiet**, **Not Edited For** and **Incoming Webhook** have nobody of the item behind
   them (a burst of edits may be several people's): Who Did It reads nothing, an email can't go to whoever started the
   rule, and the builder leaves both out.
-- liveplanner keeps its own time triggers (Due In, Overdue, Card Stuck) and does not offer Tab Added, Tab Removed,
-  Edited, Then Quiet, Not Edited For, Someone Joined or Access Requested yet: its rules are about cards.
+- liveplanner keeps its own time triggers (Due In, Overdue, Card Stuck), has On a Date (once for each card its
+  conditions match, as its Scheduled), and does not offer Tab Added, Tab Removed, Edited, Then Quiet, Not Edited For,
+  Someone Joined, Access Requested or Approval Given yet: its rules are about cards, and an approval is of the whole
+  plan, so a run would have no card to act on.
 
 Apps with comment threads (livediagram, livedocuments, livedesign; liveplanner has its own on cards) add:
 
@@ -279,11 +293,18 @@ With Pro on ([subscription.md](../019-subscription/subscription.md) "Tiers and l
   accounts; when it can't be read, nothing is sent.
 - A run's id is a hash of its trigger and its rule, claimed before anything is done, so a retry never runs a rule
   twice for one trigger.
+- **What an app's own step may answer.** Beside done and failed, a step may be **skipped** (nothing to do, or a limit
+  of the app's own: the rest of the rule goes on and the run ends Skipped with the reason) or **pause the rule** (its
+  author lost the right it acts with, as a step in another app does, with Take Over Rule).
+- **A run with nothing to do is free.** An app may say, before a run spends anything, that the rule would do nothing
+  now (livesites: nothing new to publish): the run is Skipped with the reason and spends none of the month's runs.
 - A rule never hears its own change. A rule's change starts other rules only when the rule says so (**Let this
   rule's changes start other rules**, off by default), five rules deep at most.
 - **A rule's own changes are never edits**, whatever its chain setting: **Edited, Then Quiet** and **Not Edited
   For** never hear them, so a rule that edits on a quiet stretch never wakes itself, or another such rule, in a loop.
-  Its other changes (a tab added, a snapshot taken) start rules as the chain setting says.
+  Its other changes (a tab added, a snapshot taken) start rules as the chain setting says. An event an app marks as
+  always heard (livesites' Site Published and Publish Failed) starts other rules whatever that setting, still never
+  the rule that made it, never a rule already in the chain, and five deep at most.
 - Past the item's 1,000 a day, nothing runs and the Audit Trail says so once a rule a day ("Daily limit reached: rules run
   again tomorrow", Skipped), never once per trigger.
 - A missed time (the room could not wake) runs late when it is under 24 hours late, once; older is skipped and said
@@ -361,7 +382,7 @@ Each app's spec holds its own tables; in short:
 | livedocuments | Version Named, Version Restored, Agent Made Changes | Name This Version, Restore a Version, Add a Tab from a Template              |
 | livedesign    | Component Changed, Agent Made Changes               | Add a Tab from a Template                                                    |
 | livehuddle    | Someone Arrived, Everyone Left, Suggestion Dropped  | Clear the Suggestion Box, Add a Tab from a Template                          |
-| livesites     | Agent Made Changes                                  | none: Add a Tab from a Template is not available (a site has one tab)        |
+| livesites     | its website triggers, Agent Made Changes            | Publish Site, Show or Hide a Section (no Add a Tab: a site has one tab)      |
 
 Each app also ships its own **Templates** (ready-made rules, opened in the builder to finish and save) and the
 pictures on its trigger and step tiles.
@@ -418,7 +439,7 @@ What the platform keeps of a person elsewhere is in
 
 A rule's steps above act on its own item, yet the rules people want cross apps: a card Done writes the release note
 into the knowledgebase, a session that ended is summarised into a page, a page due for review becomes a card for its
-Owner. Every app's rule builder offers the same five steps that act **elsewhere**, run by the platform **as the
+Owner. Every app's rule builder offers the same six steps that act **elsewhere**, run by the platform **as the
 rule's author** ([blueprint](blueprints/cross-app.md)):
 
 | Step                                | Kind           | Does                                                                     | Needs on the target |
@@ -431,6 +452,7 @@ rule's author** ([blueprint](blueprints/cross-app.md)):
 |                                     |                | Never Verified, its Owner the author, **Written by Automation**          |                     |
 | **Post in a Space**                 | `space_post`   | a note on a chosen tab of a livehuddle Space, signed by the rule         | Editor              |
 | **Add a Tab to a Document**         | `doc_tab`      | a tab from a chosen template in a livedocuments or livediagram document  | Editor              |
+| **Publish a Site**                  | `site_publish` | publishes a livesites site, with the checks and limits of its button     | Editor              |
 | **Notify**                          | `inbox_notice` | an Inbox notice to chosen people of the item, in every app               | (the item's people) |
 
 - **The same JSON in every app.** A step names its target as `{ "app", "item", "title" }` (the title as picked, for
@@ -448,6 +470,9 @@ rule's author** ([blueprint](blueprints/cross-app.md)):
 - **Grouped in Add a Step**: the item's own steps, **In Other Apps** (marked New), AI, Send Out. The footer says
   "Every step acts as you, and only on items you can edit." A step's card in the builder shows its target app's icon
   and colour under the eyebrow "Then · <app>".
+- **Publish a Site** sends every change waiting on the site, as the author. What livesites does with it, and what it
+  refuses, is [its own spec's](../../../../livesites/docs/specs/013-workspace/automations.md#publish-site). A publish
+  that takes longer than the step waits says it has started, and the site's own Publish panel says how it ended.
 - **livehuddle has no chat**: Post in a Space pins a note on the tab's first Notice Board (a tab with none refuses the step). Chat comes with a Space's
   chat, which is not built.
 
@@ -478,6 +503,8 @@ apps so far, and each rule that ran in it (`<app>:<item>:<rule>`).
   "Skipped: would loop back to this rule" (the run is Skipped, the rule is not paused).
 - **A chain stops after 3 hops across apps**: the fourth is refused the same way ("Stopped after 3 hops across
   apps"). The Audit Trail says "One chain may not fire the same rule twice, and stops after 3 hops across apps."
+- **A change notice carries it too.** When a step writes to an item a site shows, the site hears of that change with
+  the step's chain, so a site's rule that wrote the page never publishes for it again.
 - The target's write carries the chain into the events it queues, so a rule there passes it on. A write by a step
   elsewhere is never an edit (as a rule's own), so Edited, Then Quiet and Not Edited For never hear it.
 - The two caps below bound anything a chain could miss.

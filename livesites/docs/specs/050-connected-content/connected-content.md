@@ -536,6 +536,12 @@ A published site is public, and a site's other editors may not be able to open t
 - **Shown on**: the source app does not yet show "Shown on <site>". Recording the back reference needs a new table
   in the index's D1 database, so it is a follow-up ("Not yet" below).
 
+### Republishing when a source changes
+
+**Republish When This Changes** makes a rule ([Automations "Shortcuts"](../013-workspace/automations.md#shortcuts)):
+five minutes after the last edit to the source the site publishes, at most once in ten minutes. The sources are read
+as the rule's author with a grant made for that run alone, at View, for the items the site shows and nothing else.
+
 ## Page weight
 
 A post and a docs page stay under 60 KB of HTML and CSS together, as every page does

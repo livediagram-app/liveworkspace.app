@@ -62,6 +62,13 @@ needs an owner who can be reached about it.
 - An API token may publish with its Editor grant, the same as the editor; a read-only token may only read the status.
 - The api decides every one of these on the server from the grant; the panel only hides what it would refuse.
 
+### Publishing by a rule
+
+A rule publishes through the button's own path, as the person who made it
+([Automations "Publish Site"](../013-workspace/automations.md#publish-site)): the same checks, moderation and history,
+at most 20 of the site's 60 an hour, never a first publish, and never while the site is unpublished, held or taken
+down. The panel's foot says when the next one is, and what stopped the last.
+
 ### The address
 
 Every published site has one free address, `https://www.livesites.app/live/<name>`, shown as

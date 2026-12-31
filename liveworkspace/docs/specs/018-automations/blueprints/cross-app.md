@@ -1,6 +1,6 @@
 # Steps in other apps blueprint
 
-Derived from [Automations](../automations.md) "Steps in other apps". Five step kinds every app's rules hold, one
+Derived from [Automations](../automations.md) "Steps in other apps". Six step kinds every app's rules hold, one
 index route that checks the author and signs the grant, one internal door every target app serves, and the builder's
 panels. Nothing here is a new Worker, queue or binding: the apps already reach the index over `INDEX`, and the index
 already calls each app's internal doors with the app's key (`app-calls.ts`). The index gains one D1 migration (the
@@ -62,6 +62,7 @@ src/cross-app/
 | `kb_page`      | `target`, `parent?` (a page id), `title`, `body` (Markdown)                                          |
 | `space_post`   | `target`, `tab` (a tab id), `text`                                                                   |
 | `doc_tab`      | `target` (livedocuments or livediagram), `template`, `name`                                          |
+| `site_publish` | `target` (livesites)                                                                                 |
 | `inbox_notice` | `to` (1 to 10 of `{ person }` or `{ value }`), `text`                                                |
 
 - Every kind is `top`: never inside an If / Else (its answer can pause the rule). A rule holds at most
@@ -96,6 +97,8 @@ migrations/0029_automation_steps.sql
 | `automation_step_days` | `(person_id, day)` → `count`: an author's steps in other apps a UTC day           |
 | `automation_notices`   | `id`, `person_id`, `app`, `item_id`, `rule`, `text`, `at`: the Notify step's rows |
 
+- Before a target's door is asked, the push's chain (one hop more, the rule added) is kept on any watch a site has on
+  the target or its folder (`noteSiteChain`, site-sources.ts), so the save the step makes reaches the site with it.
 - The day's count is one statement, `INSERT … ON CONFLICT DO UPDATE SET count = count + 1 … RETURNING count`, taken
   only after a target answered Done; rows before yesterday go on the day's first write. A step past 500 is refused
   before any target is asked (`capped`).
@@ -123,13 +126,14 @@ automationStep?: (itemId: string, call: VerifiedStepCall) => Promise<AutomationS
 automationTarget?: (itemId: string, grant: GrantClaims) => Promise<AutomationTargetDescription>;
 ```
 
-| App           | Serves       | Writes through                                                                   |
-| ------------- | ------------ | -------------------------------------------------------------------------------- |
-| liveplanner   | `plan_card`  | the room's card create (as Email to Board makes one): one op, the author's stamp |
-| liveknowledge | `kb_page`    | create_page's path (`newPageFromMarkdown`, `upsertTabAtRev`, `notePageWrite`)    |
-| livehuddle    | `space_post` | an agent changeset's element update: one note on the tab's first Notice Board    |
-| livedocuments | `doc_tab`    | `addTemplateTab` (Add a Tab from a Template's own)                               |
-| livediagram   | `doc_tab`    | `addTemplateTab`                                                                 |
+| App           | Serves         | Writes through                                                                   |
+| ------------- | -------------- | -------------------------------------------------------------------------------- |
+| liveplanner   | `plan_card`    | the room's card create (as Email to Board makes one): one op, the author's stamp |
+| liveknowledge | `kb_page`      | create_page's path (`newPageFromMarkdown`, `upsertTabAtRev`, `notePageWrite`)    |
+| livehuddle    | `space_post`   | an agent changeset's element update: one note on the tab's first Notice Board    |
+| livedocuments | `doc_tab`      | `addTemplateTab` (Add a Tab from a Template's own)                               |
+| livediagram   | `doc_tab`      | `addTemplateTab`                                                                 |
+| livesites     | `site_publish` | `publishByRule`, the path the site's own Publish Site step takes                 |
 
 Each write runs inside the room's writer window `{ who: { by: author, role: 'automation', cross: chain }, own: true }`
 (item apps) or with liveplanner's source `{ role: 'automation', cross: chain }`, so the events it queues carry the
