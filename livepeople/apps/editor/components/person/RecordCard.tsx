@@ -43,9 +43,10 @@ const Themes = ({ themes }: { themes: readonly string[] }) =>
 
 /** Said only when it wasn't the reader: another person, or an assistant. */
 function AddedBy({ row }: { row: RecordDTO }) {
+  const { as } = usePersonPage();
   const { agent, name } = row.addedBy;
   if (agent) return <Pill icon={<Icon.Link size={14} />}>{`Added by ${agent}`}</Pill>;
-  return row.mine || !name ? null : <Pill>{`Added by ${name}`}</Pill>;
+  return row.mine || !name || name === as.who.name ? null : <Pill>{`Added by ${name}`}</Pill>;
 }
 
 const over = (row: RecordDTO): Over =>

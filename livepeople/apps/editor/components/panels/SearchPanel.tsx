@@ -25,7 +25,7 @@ import { itemHref, useTokenTeams } from '@/lib/explorer-host';
 import { HELP_SEARCH_ITEMS } from '@/lib/help-search';
 import { findRecords, type FoundRecord } from '@/lib/person/find';
 import { track } from '@/lib/telemetry';
-import { usePersonPage, type Over } from '../person/context';
+import { usePersonPage } from '../person/context';
 
 const LIBRARY = { kind: 'person', key: 'people', label: 'People', untitled: 'Untitled' } as const;
 
@@ -128,7 +128,7 @@ export function SearchPanel({
       onSelectTeam={(id) => inExplorer(teamFilesView(id))}
       onSelectOwn={(picked) => {
         const { kind, id } = picked as FoundRecord;
-        open((kind === 'catchup' ? { kind, id } : { kind: 'record', record: kind, id }) as Over);
+        open(kind === 'catchup' ? { kind, id } : { kind: 'record', record: kind, id });
       }}
       workspace={{ client: indexClient }}
       onSelectWorkspaceItem={(item) => go(itemHref({ ...item, kind: APP_KINDS[item.app] }))}

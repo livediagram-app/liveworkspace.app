@@ -33,9 +33,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  // Link previews: every editor address previews with the brand
-  // card rather than an empty box, and the live worker (src/share-page.ts) rewrites these same tags to name the
-  // design on a share link's page, so they must stay declared here.
+  // Every editor address previews with the brand card, and names nobody.
   openGraph: {
     type: 'website',
     siteName: SITE_NAME,
@@ -77,7 +75,6 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-//
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // suppressHydrationWarning: the pre-paint inline scripts below add the

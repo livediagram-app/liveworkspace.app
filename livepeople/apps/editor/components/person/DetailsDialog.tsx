@@ -63,20 +63,20 @@ export function DetailsDialog({ plan = false, onClose }: { plan?: boolean; onClo
   const planning = (
     <div className="flex flex-col gap-2">
       <h3 className="text-sm font-semibold text-ink">Next Catchup</h3>
-      <div className="grid grid-cols-3 gap-2 max-sm:grid-cols-2">
-        <DateInput
-          unstyled
-          aria-label="Day of the next catchup"
-          value={planned?.date}
-          onCommit={(date) =>
-            set({
-              planned: date
-                ? { date, time: planned?.time ?? null, minutes: planned?.minutes ?? null }
-                : null,
-            })
-          }
-          className={LINE_FIELD}
-        />
+      <DateInput
+        unstyled
+        aria-label="Day of the next catchup"
+        value={planned?.date}
+        onCommit={(date) =>
+          set({
+            planned: date
+              ? { date, time: planned?.time ?? null, minutes: planned?.minutes ?? null }
+              : null,
+          })
+        }
+        className={LINE_FIELD}
+      />
+      <div className="grid grid-cols-2 gap-2">
         <input
           type="time"
           aria-label="Time of the next catchup"

@@ -133,6 +133,7 @@ function Link({ who, code }: { who: AskAs['who']; code: string }) {
     [id, name, code],
   );
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- what is shown waits on the server's answer
     void ask(null).catch(() => setRefused('dead'));
   }, [ask]);
   if (refused === null) return <Waiting />;
@@ -330,6 +331,7 @@ function Open({
         person: state.person,
         as,
         offline: kept,
+        // oxlint-disable-next-line react/purity -- the day only turns at midnight, and any redraw picks it up
         today: dayOf(Date.now()),
         view,
         setView,

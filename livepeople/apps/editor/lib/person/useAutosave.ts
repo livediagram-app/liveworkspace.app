@@ -35,14 +35,17 @@ export function useAutosave<T>(
   const theirs = useRef<Saved<T> | null>(null);
   const running = useRef<Promise<boolean> | null>(null);
   const timer = useRef<number | undefined>(undefined);
-  const send = useEffectEvent(save);
+  const send = useRef(save);
+  useEffect(() => {
+    send.current = save;
+  }, [save]);
 
   const run = useCallback(async (): Promise<boolean> => {
     while (now.current.dirty) {
       if (theirs.current) return false;
       now.current.dirty = false;
       setState('saving');
-      const answer = await send(now.current.value, now.current.version);
+      const answer = await send.current(now.current.value, now.current.version);
       if (answer.ok) {
         now.current.version = answer.saved.version;
         continue;
@@ -58,16 +61,22 @@ export function useAutosave<T>(
     return true;
   }, []);
 
-  const flush = useCallback((): Promise<boolean> => {
-    window.clearTimeout(timer.current);
-    if (running.current) return running.current.then(() => (now.current.dirty ? flush() : true));
-    if (!now.current.dirty) return Promise.resolve(true);
-    if (theirs.current) return Promise.resolve(false);
-    running.current = run().finally(() => {
-      running.current = null;
-    });
-    return running.current;
-  }, [run]);
+  const flush = useCallback(
+    async function saveNow(): Promise<boolean> {
+      window.clearTimeout(timer.current);
+      if (running.current) {
+        await running.current;
+        return now.current.dirty ? saveNow() : true;
+      }
+      if (!now.current.dirty) return true;
+      if (theirs.current) return false;
+      running.current = run().finally(() => {
+        running.current = null;
+      });
+      return running.current;
+    },
+    [run],
+  );
 
   const change = useCallback(
     (next: T | ((held: T) => T)) => {

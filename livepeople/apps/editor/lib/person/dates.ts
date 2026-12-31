@@ -5,19 +5,17 @@ const format = (options: Intl.DateTimeFormatOptions) => {
   return (day: string) => made.format(at(day)).replace(',', '');
 };
 
-/** 8 Jan */ export const shortDay = format({ day: 'numeric', month: 'short' });
+/** 8 Jan */ export const shortDay = (day: string) => `${Number(day.slice(8))} ${shortMonth(day)}`;
 /** 8 January */ export const longDay = format({ day: 'numeric', month: 'long' });
 /** Thursday 17 December */
 export const fullDay = format({ weekday: 'long', day: 'numeric', month: 'long' });
 /** 17 Dec 2026 */
-export const dayWithYear = format({ day: 'numeric', month: 'short', year: 'numeric' });
+export const dayWithYear = (day: string) => `${shortDay(day)} ${day.slice(0, 4)}`;
 /** March 2025 */ export const monthAndYear = format({ month: 'long', year: 'numeric' });
 /** December */ export const monthName = format({ month: 'long' });
-/** Dec */ export const shortMonth = format({ month: 'short' });
-
-export const MONTHS = Array.from({ length: 12 }, (_, i) =>
-  shortMonth(`2026-${String(i + 1).padStart(2, '0')}-01`),
-);
+// Three letters each: a browser's own short names differ ("Sept").
+export const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+/** Dec */ export const shortMonth = (day: string) => MONTHS[Number(day.slice(5, 7)) - 1] ?? '';
 
 /** Today where the reader is. */
 export function today(now = new Date()): string {

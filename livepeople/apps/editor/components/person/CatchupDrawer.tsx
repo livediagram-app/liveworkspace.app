@@ -182,7 +182,6 @@ function ActionLine({
           value={action.text}
           maxLength={500}
           // It was asked for by pressing Add Action.
-          // oxlint-disable-next-line jsx-a11y/no-autofocus
           autoFocus={autoFocus}
           onChange={(e) => onChange({ ...action, text: e.target.value })}
           onKeyDown={(e) => {
@@ -278,7 +277,6 @@ function SaveAsPerformance({
         placeholder="What was done"
         value={title}
         maxLength={200}
-        // oxlint-disable-next-line jsx-a11y/no-autofocus
         autoFocus
         onChange={(e) => setTitle(e.target.value)}
         className={`${LINE_FIELD} min-w-52 flex-1`}
@@ -440,7 +438,6 @@ function ReminderForNext({ ensureId }: { ensureId: () => Promise<string | null> 
         placeholder="Ask how it went"
         value={text}
         maxLength={500}
-        // oxlint-disable-next-line jsx-a11y/no-autofocus
         autoFocus
         onChange={(e) => setText(e.target.value)}
         className={`${LINE_FIELD} min-w-0 flex-1`}

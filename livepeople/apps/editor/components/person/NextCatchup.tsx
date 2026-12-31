@@ -1,4 +1,5 @@
 'use client';
+import { Tooltip } from '@liveworkspace/ui';
 
 import { bringUp } from '@livepeople/people';
 import type { ReactNode } from 'react';
@@ -75,19 +76,20 @@ export function Reminders({ catchupId = null, max }: { catchupId?: string | null
                   Next Time
                 </button>
               ) : null}
-              <button
-                type="button"
-                className="relative flex size-7 cursor-pointer items-center justify-center rounded-md text-muted touch-target hover:bg-inner hover:text-ink"
-                aria-label={`Done: ${reminder.text}`}
-                title="Done"
-                onClick={() => {
-                  track('Reminder', 'Changed', 'Ticked');
-                  const { id: _, ...kept } = reminder;
-                  void change('PUT', `reminders/${reminder.id}`, { ...kept, doneOn: today });
-                }}
-              >
-                <Icon.Check />
-              </button>
+              <Tooltip label="Done">
+                <button
+                  type="button"
+                  className="relative flex size-7 cursor-pointer items-center justify-center rounded-md text-muted touch-target hover:bg-inner hover:text-ink"
+                  aria-label={`Done: ${reminder.text}`}
+                  onClick={() => {
+                    track('Reminder', 'Changed', 'Ticked');
+                    const { id: _, ...kept } = reminder;
+                    void change('PUT', `reminders/${reminder.id}`, { ...kept, doneOn: today });
+                  }}
+                >
+                  <Icon.Check />
+                </button>
+              </Tooltip>
             </span>
           ) : null}
         </li>

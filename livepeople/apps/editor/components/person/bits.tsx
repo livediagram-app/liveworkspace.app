@@ -1,4 +1,5 @@
 // The small parts every card is made of.
+import * as Icon from './icons';
 import type { Sentiment } from '@livepeople/people';
 import { Chip, GlyphDisc } from '@liveworkspace/ui';
 import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from 'react';
@@ -84,7 +85,11 @@ export const Pill = ({
   icon?: ReactNode;
   children: ReactNode;
 }) => (
-  <Chip height={26} icon={icon} className={`max-w-full text-[13px] font-semibold ${TINTS[tint]}`}>
+  <Chip
+    height={26}
+    icon={icon}
+    className={`max-w-full px-3 text-[13px] font-semibold ${TINTS[tint]}`}
+  >
     <span className="truncate">{children}</span>
   </Chip>
 );
@@ -203,19 +208,7 @@ export function TickBox({
       className={`relative mt-px flex size-[22px] shrink-0 cursor-pointer items-center justify-center rounded-[7px] border-[1.5px] touch-target disabled:cursor-default ${FOCUS} ${done ? 'border-own-fill bg-own-fill text-own-on' : 'border-box bg-transparent text-transparent enabled:hover:text-muted'}`}
       {...rest}
     >
-      <svg
-        aria-hidden
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="m5 12.5 4.5 4.5L19 7.5" />
-      </svg>
+      <Icon.Tick aria-hidden weight={3} />
     </button>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 // The frame around a person's page: who it is and who can see it above, the views below.
-import { lucideGlyph } from '@liveworkspace/ui';
+import { lucideGlyph, Tooltip } from '@liveworkspace/ui';
 import {
   lucideBell,
   lucideLock,
@@ -13,8 +13,14 @@ import {
 } from '@liveworkspace/icons/lucide';
 import { AuthControls } from '@liveworkspace/workbench/components/chrome/AuthControls';
 import { ExplorerMenuButtons } from '@liveworkspace/workbench/components/chrome/phone-apps/ExplorerMenuButtons';
-import { shareStateOf } from '@liveworkspace/workbench/components/chrome/share-states';
+import {
+  shareStateOf,
+  shareStatesLabel,
+  type ShareState,
+} from '@liveworkspace/workbench/components/chrome/share-states';
+import { usePublishPhoneApps } from '@liveworkspace/workbench/components/chrome/phone-apps/phone-apps-store';
 import { useEditorInbox } from '@liveworkspace/workbench/components/chrome/useEditorInbox';
+import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { useItemShareState } from '@liveworkspace/workbench/hooks/persistence/useItemShareState';
 import { explorerHref } from '@liveworkspace/workbench/lib/explorer-href';
 import dynamic from 'next/dynamic';
@@ -77,9 +83,8 @@ const WHO_SEES = {
   },
 } as const;
 
-function Visibility({ onOpen }: { onOpen: () => void }) {
+function useShareState() {
   const { person, as, offline, over } = usePersonPage();
-  const can = useCan();
   const [shareable, setShareable] = useState(!!as.shareCode);
   useItemShareState({
     itemId: person.id,
@@ -88,28 +93,30 @@ function Visibility({ onOpen }: { onOpen: () => void }) {
     shareDialogOpen: over?.kind === 'share',
     setShareable,
   });
-  const state = shareStateOf(shareable, {
-    team: person.teamId !== null,
-    offline,
-    community: false,
-  });
+  return shareStateOf(shareable, { team: person.teamId !== null, offline, community: false });
+}
+
+function Visibility({ state, onOpen }: { state: ShareState; onOpen: () => void }) {
+  const can = useCan();
   const { word, Glyph, tint, says } = WHO_SEES[state === 'community' ? 'shared' : state];
   const pill = `flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold tracking-[0.8px] uppercase ${tint}`;
   return can('share') ? (
-    <button
-      type="button"
-      title={says}
-      aria-label={`${word}. ${says} Share`}
-      onClick={onOpen}
-      className={`relative cursor-pointer touch-target-y focus-visible:outline-2 focus-visible:outline-own-ink ${pill}`}
-    >
-      <Glyph aria-hidden />
-      <span className="max-sm:hidden">{word}</span>
-    </button>
+    <Tooltip label={says}>
+      <button
+        type="button"
+        aria-label={`${word}. ${says} Share`}
+        onClick={onOpen}
+        className={`relative cursor-pointer touch-target-y focus-visible:outline-2 focus-visible:outline-own-ink ${pill}`}
+      >
+        <Glyph aria-hidden />
+        <span className="max-sm:hidden">{word}</span>
+      </button>
+    </Tooltip>
   ) : (
-    <span title={says} className={pill}>
+    <span className={pill}>
       <Glyph aria-hidden />
       <span className="max-sm:sr-only">{word}</span>
+      <span className="sr-only">{says}</span>
     </span>
   );
 }
@@ -118,8 +125,23 @@ const FOOT =
   'relative flex h-10 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm font-medium text-body hover:bg-card hover:text-ink focus-visible:outline-2 focus-visible:outline-own-ink max-lg:size-11 max-lg:justify-center max-lg:px-0';
 
 export function PersonShell({ children }: { children: ReactNode }) {
-  const { person, as, view, setView, open, over } = usePersonPage();
+  const { person, as, offline, view, setView, open, over } = usePersonPage();
   const can = useCan();
+  const shareState = useShareState();
+  const phone = useIsMobileViewport();
+  usePublishPhoneApps(
+    {
+      itemName: person.name,
+      shareWords: shareStatesLabel([shareState]),
+      showShare: can('share'),
+      onOpenShare: () => open({ kind: 'share' }),
+      copying: false,
+      hasCall: false,
+      offline,
+      onOpenAccount: () => setSettings({ category: 'account' }),
+    },
+    phone,
+  );
   const inbox = useEditorInbox('livepeople');
   const [explorer, setExplorer] = useState<HTMLElement | null>(null);
   const [searching, setSearching] = useState(false);
@@ -153,7 +175,6 @@ export function PersonShell({ children }: { children: ReactNode }) {
             'good bad',
           ),
           command('Add Meeting', () => open({ kind: 'record', record: 'meeting', id: null })),
-          command('Connect File', () => open({ kind: 'connect' }), 'link document'),
         ]
       : []),
     ...(can('share') ? [command('Share', () => open({ kind: 'share' }), 'pass link team')] : []),
@@ -178,7 +199,7 @@ export function PersonShell({ children }: { children: ReactNode }) {
         </div>
         <div className="flex min-w-0 items-center gap-2.5 px-3 max-sm:flex-1">
           <h1 className="truncate text-lg font-medium text-ink max-sm:text-base">{person.name}</h1>
-          <Visibility onOpen={() => open({ kind: 'share' })} />
+          <Visibility state={shareState} onOpen={() => open({ kind: 'share' })} />
         </div>
         <div className="flex flex-1 basis-0 items-stretch justify-end max-sm:flex-none">
           {can('share') ? (

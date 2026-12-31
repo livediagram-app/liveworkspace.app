@@ -45,6 +45,11 @@ function MoodLine({ phone }: { phone: boolean }) {
   const latest = points.at(-1)!;
   const faced = new Set([latest, ...(lowest.level < latest.level ? [lowest] : [])]);
   const gap = phone ? null : toughGap(points);
+  // Its words sit on the side with no other face to cover.
+  const before =
+    gap !== null &&
+    gap.point.x > 0.2 &&
+    ![...faced].some((p) => p !== gap.point && p.x < gap.point.x && gap.point.x - p.x < 0.22);
   const first = Number(addMonths(`${today.slice(0, 7)}-01`, -11).slice(5, 7)) - 1;
   return (
     <>
@@ -77,9 +82,9 @@ function MoodLine({ phone }: { phone: boolean }) {
         ))}
         {gap ? (
           <span
-            className={`absolute rounded-[9px] bg-[rgb(6_16_36/0.72)] px-[11px] py-[5px] text-[13px] font-medium whitespace-nowrap text-white ${gap.point.x > 0.35 ? '-translate-x-full' : ''}`}
+            className={`absolute rounded-[9px] bg-[rgb(6_16_36/0.72)] px-[11px] py-[5px] text-[13px] font-medium whitespace-nowrap text-white ${before ? '-translate-x-full' : ''}`}
             style={{
-              left: `${(gap.point.x + (gap.point.x > 0.35 ? -0.03 : 0.03)) * 100}%`,
+              left: `${(gap.point.x + (before ? -0.03 : 0.03)) * 100}%`,
               top: moodY(gap.point.level, height) + 12,
             }}
           >
@@ -140,10 +145,12 @@ export function Banner({ band }: { band: Band }) {
           <div className="flex items-center gap-2.5">
             {can('edit') ? (
               <>
-                <Press look="banner" onClick={() => open({ kind: 'connect' })}>
-                  <Icon.Link />
-                  Connect File
-                </Press>
+                {band === 'tablet' ? null : (
+                  <Press look="banner" onClick={() => open({ kind: 'connect' })}>
+                    <Icon.Link />
+                    Connect File
+                  </Press>
+                )}
                 <Press look="bannerMain" onClick={() => open({ kind: 'catchup', id: null })}>
                   <Icon.Catchup />
                   Log Catchup
@@ -213,6 +220,7 @@ export function useMoreRows(): Row[][] {
       ? [
           row('Details', <Icon.Edit key="i" />, { kind: 'details' }),
           row('Style', <Icon.Style key="i" />, { kind: 'style' }),
+          row('Connect File', <Icon.Link key="i" />, { kind: 'connect' }),
           row('Start a Review', <Icon.Star key="i" size={16} />, { kind: 'review' }),
         ]
       : [],
@@ -225,7 +233,7 @@ export function useMoreRows(): Row[][] {
               ? [row('Automations', <Icon.Automations key="i" />, { kind: 'automations' as const })]
               : []),
             ...(can('edit')
-              ? [row('Version History', <Icon.History key="i" />, { kind: 'history' as const })]
+              ? [row('Snapshots', <Icon.History key="i" />, { kind: 'history' as const })]
               : []),
           ]),
       row('Export', <Icon.Export key="i" />, { kind: 'export' }),

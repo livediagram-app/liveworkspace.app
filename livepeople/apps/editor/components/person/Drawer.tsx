@@ -68,7 +68,6 @@ export function Drawer({
             <button
               type="button"
               aria-label="Close"
-              title="Close"
               onClick={onClose}
               className="relative flex size-11 cursor-pointer items-center justify-center rounded-xl text-white hover:bg-[rgb(6_16_36/0.6)] focus-visible:outline-2 focus-visible:outline-current max-sm:-mr-2 max-sm:text-muted max-sm:hover:bg-inner sm:bg-[rgb(6_16_36/0.38)]"
             >

@@ -43,6 +43,7 @@ export const Award = lucideGlyph(lucideAward, 18);
 export const Bell = lucideGlyph(lucideBell, 18);
 export const Meeting = lucideGlyph(lucideCalendar, 18);
 export const Check = lucideGlyph(lucideCheck, 16);
+export const Tick = lucideGlyph(lucideCheck, 14);
 export const Back = lucideGlyph(lucideChevronLeft, 18);
 export const Forward = lucideGlyph(lucideChevronRight, 18);
 export const Clock = lucideGlyph(lucideClock, 16);

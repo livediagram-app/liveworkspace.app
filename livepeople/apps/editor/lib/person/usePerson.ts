@@ -53,6 +53,7 @@ export function usePerson(id: string, as: AskAs | null) {
 
   useEffect(() => {
     const timing = startEditorTiming('ItemLoad', { from: itemLoadOrigin() });
+    // oxlint-disable-next-line react/set-state-in-effect -- what is shown waits on the server's answer
     void reload().then(() => {
       timing.end();
       noteItemLoadEnded();

@@ -2,7 +2,6 @@
 
 import { useLayoutEffect } from 'react';
 
-//
 export default function LiveIndex() {
   useLayoutEffect(() => {
     const url = new URL(window.location.href);

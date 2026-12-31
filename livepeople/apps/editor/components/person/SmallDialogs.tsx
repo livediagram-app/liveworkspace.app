@@ -21,6 +21,8 @@ import { Choice, Field, FormFoot, FormHead } from './Form';
 import { PlanLimit } from './PlanLimit';
 import { KINDS } from './Composer';
 
+const NO_UNDO = 'You can’t undo this, except by going back to a snapshot you took.';
+
 export function DeleteRecord({ id, onClose }: { id: string; onClose: () => void }) {
   const { person, change } = usePersonPage();
   const row = person.records.find((r) => r.id === id);
@@ -31,11 +33,7 @@ export function DeleteRecord({ id, onClose }: { id: string; onClose: () => void 
     <ConfirmDialog
       open
       title={`Delete This ${word}?`}
-      message={
-        actions
-          ? `Its ${plural(actions, 'action')} go with it. Version History can bring it back.`
-          : 'Version History can bring it back.'
-      }
+      message={actions ? `Its ${plural(actions, 'action')} go with it. ${NO_UNDO}` : NO_UNDO}
       onCancel={onClose}
       onConfirm={() => {
         onClose();
@@ -51,7 +49,7 @@ export function DeleteReview({ id, onClose }: { id: string; onClose: () => void 
     <ConfirmDialog
       open
       title="Delete This Review?"
-      message="Its records stay. Version History can bring it back."
+      message={`Its records stay. ${NO_UNDO}`}
       onCancel={onClose}
       onConfirm={() => {
         onClose();

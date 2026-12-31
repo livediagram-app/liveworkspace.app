@@ -69,7 +69,7 @@ export function RecordDialog({
       : await change<RecordDTO>('POST', 'records', body);
     setBusy(false);
     if (!saved) return;
-    if (!row) track('Record', 'Created', word as 'Performance' | 'Meeting' | 'Comment');
+    if (!row) track('Record', 'Created', word);
     onClose();
   };
   return (

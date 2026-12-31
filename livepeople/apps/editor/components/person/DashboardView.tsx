@@ -102,7 +102,7 @@ export function DashboardView() {
     ) : null;
   const nothing =
     files.length === 0 ? (
-      <Card className="flex justify-center !py-12">
+      <div className="flex justify-center py-12">
         <EmptyState
           icon={<Icon.Link size={26} />}
           title="No Files Yet"
@@ -112,7 +112,7 @@ export function DashboardView() {
               : 'Files connected to this person show here.'
           }
         />
-      </Card>
+      </div>
     ) : null;
   const beside = (
     <>

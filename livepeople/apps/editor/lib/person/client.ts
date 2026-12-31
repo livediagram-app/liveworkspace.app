@@ -15,6 +15,13 @@ export type AskAs = { who: Who; shareCode?: string | null; password?: string | n
 const pathOf = (id: string, path: string) =>
   `${API_BASE}/persons/${encodeURIComponent(id)}${path && `/${path}`}`;
 
+async function answeredOf<T>(res: Response): Promise<Answered<T>> {
+  const body: unknown = await res.json().catch(() => ({}));
+  return res.ok
+    ? { ok: true, body: body as T }
+    : { ok: false, status: res.status, body: body as Refusal['body'] };
+}
+
 /** `path` is what follows the person's id: '', 'records', 'records/<id>'. */
 export async function askPerson<T>(
   id: string,
@@ -37,8 +44,7 @@ export async function askPerson<T>(
     headers,
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
-  const read = await res.json().catch(() => ({}));
-  return res.ok ? { ok: true, body: read as T } : { ok: false, status: res.status, body: read };
+  return answeredOf<T>(res);
 }
 
 export type NewPersonAsk = {
@@ -95,8 +101,7 @@ export async function openLink({
   const res = await apiFetch(`${API_BASE}/share/${encodeURIComponent(shareCode ?? '')}`, {
     headers,
   });
-  const body = await res.json().catch(() => ({}));
-  return res.ok ? { ok: true, body } : { ok: false, status: res.status, body };
+  return answeredOf<SharedPerson>(res);
 }
 
 export async function listActions(

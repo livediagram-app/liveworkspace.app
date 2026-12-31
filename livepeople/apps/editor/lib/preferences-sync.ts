@@ -9,7 +9,7 @@ export const preferencesStore = createPreferencesStore<UserPreferences>({
   unsyncedKey: 'livepeople:user-preferences:unsynced',
   serverKey: 'livepeople:user-preferences:server',
   changedEvent: 'livepeople:preferences-changed',
-  upgrade: (raw) => raw as UserPreferences,
+  upgrade: (raw) => raw,
   fit: (prefs) => fitPreferences(prefs, { deadKeys: [] }),
   get: async (ownerId) => {
     const remote = await apiGetPreferences(ownerId);

@@ -1,4 +1,5 @@
 'use client';
+import { Tooltip } from '@liveworkspace/ui';
 
 import { yearOf, yearsOf } from '@livepeople/people';
 import { BrandMark } from '@liveworkspace/brand';
@@ -160,28 +161,36 @@ function YearHead({ year, summary, earlier, later }: Year) {
   );
 }
 
-function Mood({ points, summary, height }: Year & { height: number }) {
+function Mood({
+  points,
+  summary,
+  height,
+  narrow = false,
+}: Year & { height: number; narrow?: boolean }) {
   const { open } = usePersonPage();
   const latest = points.at(-1);
+  // Its words go where the line is not: above a low gap, below a high one.
+  const ends = points.filter((p) => p.date === summary.gap?.from || p.date === summary.gap?.to);
+  const lowGap = ends.some((p) => p.level <= 1);
   return (
     <>
       <MoodRibbon points={points} height={height} on="card" />
       {points.map((p) => (
-        <button
-          key={p.id}
-          type="button"
-          aria-label={`${longDay(p.date)}, ${FEELINGS[p.sentiment].word}`}
-          title={longDay(p.date)}
-          onClick={() => open({ kind: 'catchup', id: p.id })}
-          className={`absolute -translate-1/2 cursor-pointer rounded-full hover:z-[2] focus-visible:z-[2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-own-ink ${p === latest ? 'z-[1] shadow-[0_0_0_3px_var(--card),0_0_0_6px_var(--own-ink)]' : 'shadow-[0_0_0_3px_var(--card)]'}`}
-          style={{ left: keptIn(p.x, '18px'), top: moodY(p.level, height) }}
-        >
-          <Face sentiment={p.sentiment} size={28} labelled />
-        </button>
+        <Tooltip key={p.id} label={`${longDay(p.date)}, ${FEELINGS[p.sentiment].word}`}>
+          <button
+            type="button"
+            aria-label={`${longDay(p.date)}, ${FEELINGS[p.sentiment].word}`}
+            onClick={() => open({ kind: 'catchup', id: p.id })}
+            className={`absolute -translate-1/2 cursor-pointer rounded-full hover:z-[2] focus-visible:z-[2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-own-ink ${p === latest ? 'z-[1] shadow-[0_0_0_3px_var(--card),0_0_0_6px_var(--own-ink)]' : 'shadow-[0_0_0_3px_var(--card)]'}`}
+            style={{ left: keptIn(p.x, '18px'), top: moodY(p.level, height) }}
+          >
+            <Face sentiment={p.sentiment} size={28} labelled />
+          </button>
+        </Tooltip>
       ))}
-      {summary.gap ? (
+      {summary.gap && !narrow ? (
         <span
-          className={`absolute bottom-3.5 -translate-x-1/2 rounded-[9px] px-[11px] py-1.5 text-[13px] font-semibold whitespace-nowrap ${tintClass('okay')}`}
+          className={`absolute ${lowGap ? 'top-3.5' : 'bottom-3.5'} -translate-x-1/2 rounded-[9px] px-[11px] py-1.5 text-[13px] font-semibold whitespace-nowrap ${tintClass('okay')}`}
           style={{ left: keptIn(gapMiddle(summary.gap), '60px') }}
         >
           {`${summary.gap.weeks} weeks apart`}
@@ -216,15 +225,16 @@ function Chart({ band, ...year }: Year & { band: Band }) {
     );
   const files = person.files.filter((f) => f.addedOn.startsWith(`${year.year}-`));
   const opener = (over: Over, tint: 'teal' | 'slate', icon: ReactNode, mark: Mark) => (
-    <button
-      type="button"
-      className={MARK}
-      aria-label={`${mark.label}, ${longDay(mark.date)}`}
-      title={`${mark.label}, ${longDay(mark.date)}`}
-      onClick={() => open(over)}
-    >
-      <IconBox tint={tint}>{icon}</IconBox>
-    </button>
+    <Tooltip label={`${mark.label}, ${longDay(mark.date)}`}>
+      <button
+        type="button"
+        className={MARK}
+        aria-label={`${mark.label}, ${longDay(mark.date)}`}
+        onClick={() => open(over)}
+      >
+        <IconBox tint={tint}>{icon}</IconBox>
+      </button>
+    </Tooltip>
   );
   return (
     <Card className="flex min-w-0 flex-1 flex-col gap-3.5 !p-6">
@@ -269,7 +279,6 @@ function Chart({ band, ...year }: Year & { band: Band }) {
               <button
                 key={mark.id}
                 type="button"
-                title={`${mark.words}, ${longDay(mark.date)}`}
                 onClick={() =>
                   mark.kind === 'review'
                     ? openReview(mark.id)
@@ -337,14 +346,15 @@ function Chart({ band, ...year }: Year & { band: Band }) {
           draw={(mark) => {
             const file = files.find((f) => f.id === mark.id)!;
             return (
-              <a
-                href={fileHref(file)}
-                className={MARK}
-                aria-label={`${mark.label}, ${longDay(mark.date)}`}
-                title={`${mark.label}, ${longDay(mark.date)}`}
-              >
-                <BrandMark app={file.app} className="size-[30px]" />
-              </a>
+              <Tooltip label={`${mark.label}, ${longDay(mark.date)}`}>
+                <a
+                  href={fileHref(file)}
+                  className={MARK}
+                  aria-label={`${mark.label}, ${longDay(mark.date)}`}
+                >
+                  <BrandMark app={file.app} className="size-[30px]" />
+                </a>
+              </Tooltip>
             );
           }}
         />
@@ -493,7 +503,7 @@ export function YearView() {
             <YearHead {...year} />
             {year.points.length > 0 ? (
               <div className="relative -mx-4 h-[150px]">
-                <Mood {...year} height={150} />
+                <Mood {...year} height={150} narrow />
               </div>
             ) : (
               <Quiet>{`No catchups in ${year.year}.`}</Quiet>
