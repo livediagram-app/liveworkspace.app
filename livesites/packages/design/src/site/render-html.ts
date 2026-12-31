@@ -429,7 +429,8 @@ function linkedItemHtml(
   ctx.itemTitle = plan.titleId ? { id: plan.titleId, href: plan.inTitle ? to : null } : undefined;
   const inner = kids();
   ctx.itemTitle = outer;
-  const cover = to && !plan.inTitle ? coverLinkHtml(to, escapeHtml(plan.name)) : '';
+  const cover =
+    to && !plan.inTitle ? coverLinkHtml(to, escapeHtml(plan.name), plan.coverArrow) : '';
   return `<div ${attrs(node, `${cls}${LINKED_ITEM_CLASS}`)}>${bg()}${inner}${cover}</div>`;
 }
 

@@ -88,6 +88,38 @@ describe('a project’s link', () => {
     expect(draw(untitled)).toContain('aria-label="View Project"');
   });
 
+  it('carries touch’s arrow itself where neither a title nor a picture can at every width', () => {
+    const arrows = (title: NodeProps, change: (item: SiteNode) => void = () => {}) => {
+      const item = project({ kind: 'page', pageId: 'work' }, title);
+      change(item);
+      return draw(item).includes('class="ls-pc ls-pk"');
+    };
+    const rise: NodeProps = { anim: { effect: 'rise' } };
+    // As Index Rows does: its picture shows on a desktop only.
+    const noPicture = (item: SiteNode) => {
+      item.children![0]!.overrides = { tablet: { hidden: true }, phone: { hidden: true } };
+    };
+    expect(arrows(rise, noPicture)).toBe(true);
+    expect(arrows({ text: '' }, noPicture)).toBe(true);
+    expect(
+      arrows({}, (item) => {
+        noPicture(item);
+        item.children![1]!.overrides = { phone: { hidden: true } };
+      }),
+    ).toBe(true);
+    // A picture has the badge, and a title that shows its words has its own arrow.
+    expect(arrows(rise)).toBe(false);
+    expect(arrows({}, noPicture)).toBe(false);
+    expect(arrows({ anim: { effect: 'fade' } }, noPicture)).toBe(false);
+    const css = renderSitePage(site(project({ kind: 'page', pageId: 'work' })), 'home').css;
+    // At rest only on touch: below Desktop, or at any width for a project with no picture at all.
+    expect(css).toMatch(/\.ls-pk::after\{content[^}]*display:none/);
+    expect(css).toMatch(
+      /max-width[^{]*\)\{@media \(hover: ?none\)\{[^@}]*\.ls-pk::after\{display:grid\}/,
+    );
+    expect(css).toContain(':not(:has(.ls-img)) .ls-pk::after{display:grid}');
+  });
+
   it('is never a link inside a link: a button in the project keeps its own', () => {
     const button: SiteNode = {
       id: 'b',

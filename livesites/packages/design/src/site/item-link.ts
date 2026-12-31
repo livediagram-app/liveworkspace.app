@@ -34,19 +34,23 @@ export type ItemLinkPlan = {
   inTitle: boolean;
   /** The link's name when the title doesn't hold it. */
   name: string;
+  /** Whether the cover carries touch's arrow: no title has one at every width, and no picture for its badge. */
+  coverArrow: boolean;
 };
 
 /** Where an item's link sits and what it is called. */
 export function planItemLink(item: SiteNode): ItemLinkPlan {
-  let title: { node: SiteNode; clear: boolean } | undefined;
+  let title: { node: SiteNode; clear: boolean; seen: boolean } | undefined;
+  let pictured = false;
   const words = new Map<string, string>();
   const walk = (n: SiteNode, clear: boolean, shown: boolean) => {
     const seen = shown && !hiddenSomewhere(n);
     const still = clear && !moves(n) && !n.props.bgMedia;
     const said = (n.type === 'image' ? n.props.alt : n.props.text)?.trim();
+    if (n.type === 'image' && seen) pictured = true;
     if (n.name && said && n.props.hidden !== true && !words.has(n.name)) words.set(n.name, said);
     if (!title && n.type === 'text' && n.name === TITLE && said && n.props.hidden !== true)
-      title = { node: n, clear: still && seen };
+      title = { node: n, clear: still && seen, seen };
     for (const c of n.children ?? []) walk(c, still, seen);
   };
   // The item's own background or hover moves the whole project, its cover with it; its animation may move each part.
@@ -54,12 +58,13 @@ export function planItemLink(item: SiteNode): ItemLinkPlan {
   const name =
     [TITLE, 'Item Image', 'Item Meta', 'Item Text'].map((s) => words.get(s)).find(Boolean) ??
     'View Project';
-  if (!title) return { inTitle: false, name };
+  if (!title) return { inTitle: false, name, coverArrow: !pictured };
   const byWord = risesByWord(title.node);
   return {
     ...(byWord ? {} : { titleId: title.node.id }),
     inTitle: title.clear && !byWord,
     name,
+    coverArrow: !pictured && (byWord || !title.seen),
   };
 }
 
@@ -69,9 +74,9 @@ export const titleLinkHtml = (words: string, href: string | null): string =>
     ? `<a class="ls-pl" href="${href}">${words}<span class="ls-pa" aria-hidden="true"></span></a>`
     : `<span class="ls-pl">${words}<span class="ls-pa" aria-hidden="true"></span></span>`;
 
-/** The item's own link, over all of it. `href` and `name` are escaped. */
-export const coverLinkHtml = (href: string, name: string): string =>
-  `<a class="ls-pc" href="${href}" aria-label="${name}"></a>`;
+/** The item's own link, over all of it. `href` and `name` are escaped. `arrow`: it carries touch's arrow itself. */
+export const coverLinkHtml = (href: string, name: string, arrow = false): string =>
+  `<a class="ls-pc${arrow ? ' ls-pk' : ''}" href="${href}" aria-label="${name}"></a>`;
 
 /** The rules of a page with a linked item (`R` the root's selector): nothing at rest under a hovering pointer. */
 export function itemLinkRules(R: string, motion: boolean): string[] {
@@ -82,6 +87,7 @@ export function itemLinkRules(R: string, motion: boolean): string[] {
     `${P}${state} .ls-pl{text-decoration:underline;text-decoration-thickness:max(1px,.06em);text-underline-offset:.16em}${P}${state} ${badge}{opacity:1;transform:none}`;
   // An arrow, silent to a screen reader where the browser takes an empty alternative.
   const arrow = (before = '') => `content:"${before}\\2192";content:"${before}\\2192"/""`;
+  const disc = `${arrow()};position:absolute;top:12px;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--ls-background);color:var(--ls-text);font:600 18px/1 var(--ls-body-font)`;
   return [
     `${P}{position:relative}`,
     `${R} .ls-pl{text-decoration:none}`,
@@ -90,14 +96,17 @@ export function itemLinkRules(R: string, motion: boolean): string[] {
     `${P} a:is(.ls-btn,.ls-link){position:relative;z-index:2}`,
     `${R} .ls-pa{display:none}`,
     `${R} .ls-pa::before{${arrow('\\a0')}}`,
-    `${P} ${badge}{${arrow()};position:absolute;top:12px;right:12px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--ls-background);color:var(--ls-text);font:600 18px/1 var(--ls-body-font);opacity:0;transform:scale(.8);transition:opacity var(--ls-hover),transform var(--ls-hover) var(--ls-ease)}`,
+    `${P} ${badge}{${disc};display:grid;right:12px;opacity:0;transform:scale(.8);transition:opacity var(--ls-hover),transform var(--ls-hover) var(--ls-ease)}`,
     on(`:has(${ring})`),
     `${P}:has(${ring}){outline:2px solid currentColor;outline-offset:6px}${P}:has(${ring}) :is(.ls-pl,.ls-pc){outline:0}`,
     // A phone's swipe row clips what is drawn outside it.
     `${atMost('phone')}{${P}:has(${ring}){outline-offset:-2px}}`,
     `@media (hover:hover){${on(':hover')}}`,
-    // Touch shows it at rest: the arrow after the title, or the picture's badge where the title can't hold the link.
-    `@media (hover:none){${R} .ls-pa{display:inline}${P}:has(>.ls-pc) ${badge}{opacity:1;transform:none}}`,
+    `${R} .ls-pk::after{${disc};display:none;right:0}`,
+    // Touch shows it at rest: the arrow after the title, or the picture's badge where the title can't hold the link,
+    // or the same badge at the project's own corner where it has no picture (Index Rows below Desktop).
+    `@media (hover:none){${R} .ls-pa{display:inline}${P}:has(>.ls-pc) ${badge}{opacity:1;transform:none}${P}:not(:has(.ls-img)) .ls-pk::after{display:grid}}`,
+    `${atMost('tablet')}{@media (hover:none){${R} .ls-pk::after{display:grid}}}`,
     ...(motion
       ? [
           `@media (hover:hover) and (prefers-reduced-motion:no-preference){${P} .ls-img>:is(img,svg){transition:transform 500ms var(--ls-ease)}${P}:hover .ls-img>:is(img,svg){transform:scale(1.03)}}`,

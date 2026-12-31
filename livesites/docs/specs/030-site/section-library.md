@@ -358,7 +358,8 @@ renderer draws it in one place (`item-link.ts`), so no layout draws a link of it
   corner. The picture grows very slightly inside its frame, only where the theme and the visitor allow motion.
   Keyboard focus also draws one ring round the whole project.
 - **On touch**, where nothing hovers, an arrow follows the title's last word at all times (never alone on a line), so it
-  reads as something to press; where the title can't hold the link, the picture's badge shows instead.
+  reads as something to press; where the title can't hold the link, the picture's badge shows instead, and where no
+  picture shows at some width either (Index Rows below Desktop), the same badge sits at the project's own top corner.
 - **Never a link inside a link.** A button or a link a person adds inside a project stays its own link, above the
   project's area.
 - **Unsafe or gone.** The address passes the check every link does (`safeHref`; `hrefOf`), so a script address, another
