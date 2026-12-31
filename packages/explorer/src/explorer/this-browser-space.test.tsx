@@ -20,6 +20,7 @@ import type { ExplorerView } from '../views';
 import { Explorer } from './Explorer';
 import { useThisBrowserList, type ThisBrowserHost } from './ThisBrowser';
 import { sameNameFolder } from './this-browser-space/space';
+import { FOLDERS_WAIT_MS } from './this-browser-space/SyncLocalDialog';
 import { EXPANDED_KEY } from './sidebar/expansion';
 
 const APP = 'liveplanner' as const;
@@ -590,6 +591,94 @@ describe('Sync keeps its place', () => {
     await waitFor(() =>
       expect(index.items.find((i) => i.id === 'item-1')?.folderId).toBe('acct-trips'),
     );
+  });
+
+  describe('pressed before the account’s folders are in', () => {
+    type Listed = Awaited<ReturnType<FakeIndex['client']['listFolders']>>;
+    /** The Explorer with the folders' answer in the test's hands, and Sync pressed on the item in Trips. */
+    async function pressedEarly(sync = vi.fn(async () => {})) {
+      writeThisBrowserStore(APP, {
+        items: [local(1, { folderId: 'a' })],
+        folders: [lf('a', 'Trips')],
+      });
+      const index = createFakeIndex({ folders: [acct('acct-trips', 'Trips')] });
+      const answers: { resolve: (l: Listed) => void; reject: (e: Error) => void }[] = [];
+      index.client.listFolders = () =>
+        new Promise<Listed>((resolve, reject) => void answers.push({ resolve, reject }));
+      page({ kind: 'offline', folder: 'a' }, { index, bits: { sync } });
+      fireEvent.click(await screen.findByRole('button', { name: 'Sync Plan: Local 1' }));
+      const ask = await screen.findByRole('dialog', { name: /Sync/ });
+      return {
+        index,
+        ask: within(ask),
+        answer: (folders: Folder[]) =>
+          act(async () => answers.forEach((a) => a.resolve({ folders, nextCursor: null }))),
+        fail: () => act(async () => answers.forEach((a) => a.reject(new Error('offline')))),
+      };
+    }
+
+    it('waits for them, then offers the folder of the same name', async () => {
+      const index: { now?: FakeIndex } = {};
+      const sync = vi.fn(async () => {
+        index.now!.items.push(makeItem(9, { id: 'item-1', title: 'Local 1' }));
+      });
+      const early = await pressedEarly(sync);
+      index.now = early.index;
+      expect(early.ask.getByText(/Finding Trips in your account/)).toBeTruthy();
+      const go = early.ask.getByRole('button', { name: 'Sync and Move' });
+      expect(go.getAttribute('aria-disabled') ?? go.hasAttribute('disabled')).toBeTruthy();
+      fireEvent.click(go);
+      expect(sync).not.toHaveBeenCalled();
+      await early.answer([acct('acct-trips', 'Trips')]);
+      expect(await early.ask.findByText(/To go into Trips/)).toBeTruthy();
+      fireEvent.click(early.ask.getByRole('button', { name: 'Sync and Move' }));
+      await waitFor(() =>
+        expect(early.index.items.find((i) => i.id === 'item-1')?.folderId).toBe('acct-trips'),
+      );
+    });
+
+    it('offers the top of My Work when no folder has that name', async () => {
+      const { ask, answer } = await pressedEarly();
+      await answer([acct('other', 'Other')]);
+      expect(await ask.findByText(/To go into My Work/)).toBeTruthy();
+      expect(ask.queryByRole('button', { name: 'Choose Folder' })).toBeNull();
+    });
+
+    it('says where it goes when they can’t be loaded, and lets the person pick or cancel', async () => {
+      const { ask, fail } = await pressedEarly();
+      await fail();
+      expect(await ask.findByText(/Your folders couldn’t be loaded/)).toBeTruthy();
+      expect(ask.getByText(/To go into My Work/)).toBeTruthy();
+      fireEvent.click(ask.getByRole('button', { name: 'Choose Folder' }));
+      const move = await screen.findByRole('dialog', { name: 'Move to folder' });
+      expect(
+        within(move).getByText('Pick a folder here, or a place in your account to sync it to.'),
+      ).toBeTruthy();
+      fireEvent.click(within(move).getByRole('button', { name: 'Cancel' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    });
+
+    it('waits only so long, and never changes the place it then offered', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      try {
+        const sync = vi.fn(async () => {});
+        const { ask, answer } = await pressedEarly(sync);
+        await act(async () => void (await vi.advanceTimersByTimeAsync(FOLDERS_WAIT_MS)));
+        expect(ask.getByText(/Your folders couldn’t be loaded/)).toBeTruthy();
+        await answer([acct('acct-trips', 'Trips')]);
+        expect(ask.getByText(/To go into My Work/)).toBeTruthy();
+        fireEvent.click(ask.getByRole('button', { name: 'Sync and Move' }));
+        expect(sync).toHaveBeenCalledTimes(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('can be cancelled while it waits', async () => {
+      const { ask } = await pressedEarly();
+      fireEvent.click(ask.getByRole('button', { name: 'Cancel' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    });
   });
 
   it('in place: one at the root syncs at once, as before', async () => {

@@ -1761,7 +1761,10 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   Meeting). A host without `create` offers New Subfolder alone.
 - **Sync keeps its place.** Syncing an item that sits in a local folder offers the account folder of the same name
   in My Work (matched ignoring case, the shallowest first), or My Work's root when there is none: the Sync dialog
-  names where it will go. In the editor's panel it syncs and then moves there in place (the `sync-local` path, as a
+  names where it will go. **Pressed before the account's folders are in**, the dialog opens at once and says it is finding
+  that folder; Sync waits for them, 8 seconds at most, and Cancel works meanwhile. When they can't be read (or
+  take longer), it says so and that the item goes to My Work's root, with **Choose Folder** to pick another place. Once a
+  place has been offered it never changes by itself, whatever loads later. In the editor's panel it syncs and then moves there in place (the `sync-local` path, as a
   drop does). On the page, where Sync hands over to the editor, the Explorer notes the place in this browser
   (`liveworkspace:this-browser-sync-place:<app>`, the item's id and the folder's, for a day) and moves the item there
   the next time an Explorer on this address loads and finds it in the account; a note it can't use (the folder gone,
