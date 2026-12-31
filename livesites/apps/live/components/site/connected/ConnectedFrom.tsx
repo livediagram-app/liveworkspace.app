@@ -1,7 +1,8 @@
 'use client';
 // The Design panel's From (docs/specs/050-connected-content/connected-content.md "On the canvas"): a connected
 // section's source, its logo and name, Live in green (or Couldn't Read in amber, with Try Again), how it shows, and
-// Edit in its app, Refresh, Change Source and Disconnect.
+// Edit in its app, Refresh, Change Source and Disconnect. For someone who may keep the site's rules, Republish When This
+// Changes under them (docs/specs/013-workspace/automations.md "Shortcuts").
 import { useState } from 'react';
 import { BrandMark } from '@liveworkspace/brand';
 import {
@@ -17,6 +18,8 @@ import { connectSection, postsRouteProblem, postsUnderOf } from './connect-actio
 import { draftFrom, draftSource, linkShows, type ConnectDraft } from './connect-draft';
 import { useSourceState } from './connected-store';
 import { updatedWords } from './connected-words';
+import { useAutomationsAccess } from '@liveworkspace/automations-ui/AutomationsContext';
+import { RepublishRow } from '@/components/shortcuts/lazy';
 import { openPublish } from '@/components/publish/publish-store';
 import { useChangedSourcesToPublish } from '@/components/publish/usePublishStatus';
 import { ShowOptions } from './ShowOptions';
@@ -57,6 +60,7 @@ function Linked({
   actions: NonNullable<ReturnType<typeof useConnectedActions>>;
 }) {
   const { site, commit } = useSite();
+  const rules = useAutomationsAccess();
   const state = useSourceState(source);
   const failed = !!state && typeof state === 'object' && 'error' in state;
   const updated = useChangedSourcesToPublish().some((c) => c.sectionIds.includes(section.id));
@@ -163,6 +167,7 @@ function Linked({
           Disconnect
         </button>
       </div>
+      {rules ? <RepublishRow source={{ id: source.itemId, name: source.name || app }} /> : null}
     </PanelSection>
   );
 }

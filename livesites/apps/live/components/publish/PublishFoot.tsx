@@ -3,14 +3,19 @@
 // The foot (docs/specs/040-publishing/publishing.md "The Publish panel" 9), pinned under the scrolling body: the
 // primary button on the right (Publish, Publish 3 Changes, Publish Again), Preview just left of it to try the site
 // first, Unpublish on the left while live, and
-// Unpublish's confirmation opening in the foot with its consequence spelt out. Before the first publish its button
+// Unpublish's confirmation opening in the foot with its consequence spelt out. While live, an Editor who may keep rules
+// has an arrow joined to the primary button (Publish Later, Publish on a Schedule), whose form opens over the foot,
+// and a line above the buttons for each rule set (docs/specs/013-workspace/automations.md "Shortcuts"). Before the first publish its button
 // submits the address form by `form`, so Enter in the field and the button do the same.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@livesites/ui';
 import { PreviewButton } from '@/components/site/preview/PreviewButton';
 import { freeAddressLabel, type PublishStatus } from '@livesites/api-schema/publish';
 import { unpublishSite } from './publish-client';
-import { startPublish } from './publish-store';
+import { openPublishForm, startPublish, usePublishState, type PublishForm } from './publish-store';
+import { PublishTimeForm } from '@/components/shortcuts/publish-form-panel';
+import { PublishArrow, PublishRuleLines } from '@/components/shortcuts/PublishRules';
+import { useShortcutRules } from '@/components/shortcuts/use-shortcut-rules';
 import { ActionError, Reveal } from './publish-ui';
 import { usePublishAction } from './usePublishAction';
 
@@ -40,18 +45,48 @@ export function PublishFoot({
 }) {
   const action = usePublishAction();
   const [confirming, setConfirming] = useState(false);
+  const shortcut = useShortcutRules();
+  const form = usePublishState((s) => s.form);
+  // The form stays drawn while it folds away.
+  const [lastForm, setLastForm] = useState<PublishForm | null>(form);
+  if (form && form !== lastForm) setLastForm(form);
+  // Closed, it hands focus to the arrow it is one press from; it is only there to take it once the row is drawn again.
+  const arrow = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !form) arrow.current?.focus({ preventScroll: true });
+    wasOpen.current = !!form;
+  }, [form]);
   if (status.state === 'taken-down' || status.state === 'suspended') return null;
   const live = status.state === 'live';
   const canUnpublish = live && status.can.manage;
   const upToDate = live && (status.changes ?? 0) === 0;
   const label = publishLabel(status, running);
   const host = status.address ? freeAddressLabel(status.address.freeUrl) : 'Its address';
+  // Rules publish again what a person published first, so there is none to set until the site is live.
+  const rules = live ? shortcut : null;
+  const formOpen = !!form && !!rules;
   const disabled = running || blocked || (firstPublish !== null && !firstPublish.ready);
   return (
     <div
       data-publish-foot=""
-      className="shrink-0 border-t border-slate-200 bg-white px-5 py-3.5 sm:px-6 dark:border-slate-800 dark:bg-slate-900"
+      className="max-h-[78dvh] shrink-0 overflow-y-auto overscroll-contain border-t border-slate-200 bg-white px-5 py-3.5 sm:px-6 dark:border-slate-800 dark:bg-slate-900"
     >
+      {rules ? (
+        <Reveal open={formOpen}>
+          {lastForm ? (
+            <PublishTimeForm
+              key={lastForm}
+              form={lastForm}
+              shortcut={rules}
+              onClose={() => openPublishForm(null)}
+            />
+          ) : null}
+        </Reveal>
+      ) : null}
+      {rules && !formOpen && !confirming ? (
+        <PublishRuleLines shortcut={rules} status={status} />
+      ) : null}
       <Reveal open={confirming && canUnpublish}>
         <div className="pb-3.5">
           <p className="text-sm leading-snug text-slate-700 dark:text-slate-200">
@@ -63,7 +98,7 @@ export function PublishFoot({
           ) : null}
         </div>
       </Reveal>
-      <div className="flex items-center gap-2">
+      <div className={formOpen ? 'hidden' : 'flex items-center gap-2'}>
         {confirming && canUnpublish ? (
           <>
             <Button
@@ -96,18 +131,23 @@ export function PublishFoot({
             <span className="ml-auto">
               <PreviewButton />
             </span>
-            <Button
-              size="md"
-              className="min-w-28"
-              variant={upToDate ? 'secondary' : 'primary'}
-              busy={running}
-              disabled={disabled && !running}
-              {...(firstPublish
-                ? { type: 'submit' as const, form: firstPublish.formId }
-                : { onClick: () => void startPublish() })}
-            >
-              {label}
-            </Button>
+            <span className="flex">
+              <Button
+                size="md"
+                className={`min-w-28 ${rules ? 'rounded-r-none' : ''}`}
+                variant={upToDate ? 'secondary' : 'primary'}
+                busy={running}
+                disabled={disabled && !running}
+                {...(firstPublish
+                  ? { type: 'submit' as const, form: firstPublish.formId }
+                  : { onClick: () => void startPublish() })}
+              >
+                {label}
+              </Button>
+              {rules ? (
+                <PublishArrow ref={arrow} shortcut={rules} quiet={upToDate} disabled={running} />
+              ) : null}
+            </span>
           </>
         )}
       </div>

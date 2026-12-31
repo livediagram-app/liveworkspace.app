@@ -61,6 +61,8 @@ export function hiddenSectionsCss(
   return out.join('\n');
 }
 
+const NO_DATES: ReadonlyMap<string, string> = new Map();
+
 /** Puts the tag in each hidden section and takes it out of the rest. A tag that comes or goes on a section already
  *  drawn (its switch changed) fades; one on a section drawn afresh (another edit to it) is simply there. */
 export function syncHiddenTags(
@@ -68,10 +70,12 @@ export function syncHiddenTags(
   hidden: ReadonlySet<string>,
   bp: Breakpoint,
   fade: boolean,
+  // A section a rule will show says when instead (components/shortcuts/section-tags.ts).
+  dated: ReadonlyMap<string, string> = NO_DATES,
 ): void {
   for (const [id, el] of drawn) {
     const tag = el.querySelector(':scope>[data-hidden-tag]');
-    const words = hiddenTagWords(bp);
+    const words = dated.get(id) ?? hiddenTagWords(bp);
     if (hidden.has(id)) {
       if (tag && !tag.hasAttribute('data-leaving')) {
         if (tag.textContent !== words) tag.textContent = words;

@@ -42,6 +42,8 @@ import { AddEyebrow } from './design/AddEyebrow';
 import { headerBrand } from './design/LogoControls';
 import { LogoItemControls, logoItemOf } from './design/LogoItemControls';
 import { LogosLook } from './design/LogosLook';
+import { SectionDates } from '@/components/shortcuts/lazy';
+import { useAutomationsAccess } from '@liveworkspace/automations-ui/AutomationsContext';
 import { ConnectedFrom } from './connected/ConnectedFrom';
 import { SectionItemsGroups } from './items/ItemsGroup';
 import { selectedItem, type SelectedItem } from './items/selected-item';
@@ -88,6 +90,8 @@ export function SiteDesignPanel() {
   const live = useLiveSiteEdit();
   const selection = useSiteEditor((s) => s.selection);
   const bp = useSiteEditor((s) => s.breakpoint);
+  // Only for someone who may keep this site's rules (docs/specs/013-workspace/automations.md "Shortcuts").
+  const rules = useAutomationsAccess();
   if (!site || !selection) return null;
   const section = site.sections.find((s) => s.id === selection.sectionId);
   if (!section) return null;
@@ -220,6 +224,11 @@ export function SiteDesignPanel() {
         main={main ? editorFor(main) : null}
         logo={logo}
         base={bp === 'desktop' ? editor : editorFor(node, 'desktop')}
+        dates={
+          node === root && rules ? (
+            <SectionDates key={section.id} site={site} section={section} commit={commit} />
+          ) : null
+        }
       />
       {/* Motion is the same at every size: it is set on the node's Desktop base (animation.md). */}
       <MotionControls editor={bp === 'desktop' ? editor : editorFor(node, 'desktop')} />

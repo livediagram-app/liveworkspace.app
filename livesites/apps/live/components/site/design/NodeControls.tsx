@@ -3,6 +3,7 @@
 // its type, in plain-word groups: Content, Link, Image and Frame, Layout, Colour, Visibility (with Opacity). Every
 // field has one shape (fields.tsx); a choice that is visual is picked by its picture. Colours are the site's palette
 // roles, sizes its text styles and space steps, so a site stays on its theme.
+import type { ReactNode } from 'react';
 import {
   autoLink,
   textStyleUses,
@@ -68,6 +69,7 @@ export function NodeControls({
   main,
   logo,
   base,
+  dates,
 }: {
   editor: PropEditor;
   main?: PropEditor | null;
@@ -75,6 +77,8 @@ export function NodeControls({
   logo?: PropEditor | null;
   /** The node at Desktop, for what is the same at every size (a background's picture and video). */
   base?: PropEditor | null;
+  /** Under Opacity: a whole section's Show Between Dates. */
+  dates?: ReactNode;
 }) {
   const { node, props: p, set, bp } = editor;
   const box = node.type === 'stack' || node.type === 'section';
@@ -196,6 +200,7 @@ export function NodeControls({
           onChange={(show) => set({ hidden: bp === 'desktop' ? (show ? undefined : true) : !show })}
         />
         <OpacityField editor={editor} k="opacity" label="Opacity" />
+        {dates}
       </PanelSection>
     </>
   );
