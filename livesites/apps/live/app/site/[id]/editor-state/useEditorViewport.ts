@@ -176,7 +176,6 @@ export function useEditorViewport({
     fitToScreen: fitView,
     scrollIntoView,
     followMe,
-    skipTabFitRef,
     emailEnabled,
     isPinchingRef,
     collabDeepLink,

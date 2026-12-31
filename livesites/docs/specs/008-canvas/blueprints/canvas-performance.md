@@ -13,7 +13,7 @@ Derived from [Canvas performance](../canvas-performance.md).
 | `../packages/element-model/src/arrow-behind.ts`                      | `routeBehindHoles` unchanged in contract; callers pass grid candidates                                                   |
 | `../packages/element-model/src/svg-render-arrows.ts`                 | The export builds one grid per render and queries it                                                                     |
 | `apps/live/hooks/canvas/useSiteHistory.ts`                           | `historyTick` through `withPresent`: an unchanged tab hands back the same history                                        |
-| `../packages/workbench/src/hooks/ui/useBodyEndAnchor.ts`             | `useBodyEndAnchor`: an empty `div[data-body-end]` kept at the end of `<body>`, called by `SplitViewFrame`                |
+| `../packages/workbench/src/hooks/ui/useBodyEndAnchor.ts`             | `useBodyEndAnchor`: an empty `div[data-body-end]` kept at the end of `<body>`, called by `EditorFrame`                   |
 | `../packages/workbench/src/hooks/canvas/useNoCanvasTextSelection.ts` | `useNoCanvasTextSelection(mainRef)`, `cancelsCanvasSelectStart`: no text selection starts on the canvas                  |
 | `../packages/workbench/src/components/canvas/MarqueeRect.tsx`        | The marquee rectangle: one element, `hidden` between sweeps                                                              |
 | `apps/live/app/globals.css`                                          | The editor fade-in rule (chrome markers only, never the canvas world); `[data-element-plane]`'s `cursor: auto`           |
@@ -73,7 +73,7 @@ Derived from [Canvas performance](../canvas-performance.md).
 
 ### What comes and goes beside the board
 
-- `SplitViewFrame` calls `useBodyEndAnchor()` first: its effect appends a hidden, `aria-hidden` `div[data-body-end]`
+- `EditorFrame` calls `useBodyEndAnchor()` first: its effect appends a hidden, `aria-hidden` `div[data-body-end]`
   to `<body>` after the editor's root and removes it on unmount. Every portal (`Portal`, `HintSurface`, the menus,
   toasts and dialogs) and every element appended to `<body>` lands after it, so the editor's root never gains or
   loses `:last-child`. WebKit restyles the whole subtree of a sibling whose positional state changes, and Tailwind's

@@ -10,7 +10,6 @@
 /* The account and connect pages' entrance and lines (docs/specs/014-identity/auth-and-guest-access.md). */
 @import '@liveworkspace/workbench/styles/auth-motion.css';
 @import '@liveworkspace/workbench/styles/image-search-loader.css';
-@import '@liveworkspace/workbench/styles/split-view.css';
 @import '@liveworkspace/workbench/styles/scroll-edge-fade.css';
 /* The Automations pictures' motion (docs/specs/013-workspace/automations.md "The screen"), the platform's. */
 @import '@liveworkspace/automations-ui/automation-scenes.css';
@@ -323,7 +322,7 @@
  * moving (docs/specs/004-interface-design/motion.md "Reduced motion").
  *
  * Animations collapse to 0.01ms rather than 0, so animationend still fires for
- * the JS that waits on it (a split pane closing). Transitions collapse to 0s: every
+ * the JS that waits on it. Transitions collapse to 0s: every
  * element's transition-property defaults to `all`, so any non-zero duration on
  * `*` would turn every style write into a transition, and a position written
  * and measured in the same frame would read back the old value (the tab
