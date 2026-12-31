@@ -140,7 +140,9 @@ describe('a form never run in rounds', () => {
     fireEvent.click(button);
     fireEvent.click(await screen.findByRole('button', { name: 'Start Round' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(document.activeElement).toBe(picker());
+    // An effect moves it, which can run after the dialog has left the page.
+    const select = picker();
+    await waitFor(() => expect(document.activeElement).toBe(select));
   });
 
   it('starts nothing on Cancel, with a bad name, or when it is refused, saying why', async () => {

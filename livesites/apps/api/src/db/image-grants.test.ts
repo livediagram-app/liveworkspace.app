@@ -183,7 +183,8 @@ describe('placement grants', () => {
     expect(grants()).toEqual(['adas']);
     const asked = lookups();
     expect([...(await servableImageIds(db.env, 'copy', ['adas', 'planted']))]).toEqual(['adas']);
-    expect(lookups()).toBe(asked);
+    // The planted one alone, asked again before it is refused: it could have followed its file.
+    expect(lookups()).toBe(asked + 1);
   });
 });
 

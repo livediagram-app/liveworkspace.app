@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contextOf, DOC_A, fakeApi, library } from '../testing/fake-api';
-import { imageGet } from './image';
+import { imageGet, imageLs } from './image';
 
 // `image get` (liveworkspace/docs/specs/023-cli/cli.md "Pictures"): the shared verb bound to this product, its
 // design read by any address the other commands take, then the picture read through the app's picture route.
@@ -47,5 +47,14 @@ describe('image get', () => {
     expect(out).toMatchObject({ id: 'img-1', item: DOC_A, path: 'img-1.png', width: 4, height: 3 });
     expect(written.get('img-1.png')).toEqual(PNG);
     expect(api.calls).toContain(`/images/img-1?d=${DOC_A}`);
+  });
+});
+
+describe('image ls --for', () => {
+  it('reads the site a name gives, then lists with its space’s pictures', async () => {
+    const api = fakeApi({ ...library, [`/images?d=${DOC_A}`]: { images: [] } });
+    const out = await imageLs.run!(contextOf(api), imageLs.input.parse({ for: 'Auth flow' }));
+    expect(out).toEqual({ images: [], more: 0 });
+    expect(api.calls).toContain(`/images?d=${DOC_A}`);
   });
 });

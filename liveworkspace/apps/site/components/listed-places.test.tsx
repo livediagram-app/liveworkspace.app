@@ -1,5 +1,11 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// The header's code is in before the tests: its first import takes seconds, which on a busy machine outlasts a test's
+// own limit. Each test still imports it again, for its own environment.
+beforeAll(async () => {
+  await import('./AppPageHeader');
+}, 60_000);
 
 // Where livesites is listed on liveworkspace.app (liveworkspace/docs/specs/002-architecture/integrating-an-app.md
 // "Hidden in some places"), in a build for each environment: a local stack hides nothing, so only these see it.

@@ -15,6 +15,7 @@
     "./images/gallery": "./src/images/gallery.ts",
     "./images/picture-urls": "./src/images/picture-urls.ts",
     "./images/remove": "./src/images/remove.ts",
+    "./images/spaces": "./src/images/spaces.ts",
     "./images/upload": "./src/images/upload.ts",
     "./listing": "./src/listing.ts",
     "./mcp/archive-tools": "./src/mcp/archive-tools.ts",

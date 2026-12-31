@@ -29,9 +29,9 @@ workers_dev = false
 #   DRIVE_KEY_INDEX     the Drive mirror's DRIVE_KEY_INDEX: the index's change signal carries it.
 #   INDEX_KEY_EXPORT    the data export service's INDEX_KEY_EXPORT: it lists a person's personal items, or one
 #                       team's (liveworkspace/docs/specs/003-accounts/data-export.md).
-#   INDEX_KEY_MEDIA     the media service's INDEX_KEY_MEDIA: it asks which team each item placing a picture is, for
-#                       its one-off team gallery move (liveworkspace/docs/specs/006-media/media.md "Team galleries"),
-#                       and whether an embedded file stands in its host's scope (POST /internal/embed-items).
+#   INDEX_KEY_MEDIA     the media service's INDEX_KEY_MEDIA: it asks which files moved and where each is, so pictures
+#                       follow their file (liveworkspace/docs/specs/006-media/media.md), the index tells it so with the
+#                       same key, and it asks whether an embedded file stands in its host's scope (POST /internal/embed-items).
 #   WEBHOOK_KEY         base64 of 32 random bytes (openssl rand -base64 32), a different one per environment: the AES-GCM
 #                       key webhooks' URLs and signing secrets are sealed with (liveworkspace/docs/specs/004-index/
 #                       webhooks.md). Without it the webhooks routes answer 503 and nothing is sent. Set once: a new
@@ -130,6 +130,12 @@ binding = "OFFLINE_POINTERS"
 binding = "DRIVE"
 service = "liveworkspace-drive"
 
+# The media service, told when files change space so their pictures follow (src/picture-moves.ts). Without it the
+# service's daily run finds the moves itself.
+[[services]]
+binding = "MEDIA"
+service = "liveworkspace-media"
+
 # Accounts, which access and guest tokens' key set is fetched through (src/auth.ts): a Worker's fetch to another
 # Worker's route on its own zone can stall (2026-11-13). Without it the public route is used.
 [[services]]
@@ -227,6 +233,10 @@ binding = "OFFLINE_POINTERS"
 [[env.staging.services]]
 binding = "DRIVE"
 service = "liveworkspace-drive-staging"
+
+[[env.staging.services]]
+binding = "MEDIA"
+service = "liveworkspace-media-staging"
 
 [[env.staging.services]]
 binding = "ACCOUNTS"

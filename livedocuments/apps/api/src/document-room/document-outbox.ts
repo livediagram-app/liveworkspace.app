@@ -117,7 +117,7 @@ const imagesOf = (env: DocumentEnv, documentId: string): RoomImages => ({
       ...(await keptSnapshotImageIds(env, documentId)),
     ];
   },
-  leaving: (left, next, ids, now) => grantLeavingImages(env, left, next, ids, now),
+  leaving: (left, next, ids, now) => grantLeavingImages(env, documentId, left, next, ids, now),
 });
 
 // The document is leaving team `left` for `next`, as a grant names them: it keeps the team's pictures it shows

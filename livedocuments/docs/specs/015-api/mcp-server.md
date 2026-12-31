@@ -338,6 +338,10 @@ Pictures reach the gallery through the editor (upload, paste or drop) and throug
 
 ### 4.5c `upload_image`
 
+It takes the document the picture is for (`documentId`) and files it in that document's space; `list_images` and `delete_image`
+take it or `teamId` too, and every answer names the gallery ([Whose gallery a picture is
+in](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#whose-gallery-a-picture-is-in)).
+
 Adds a picture to the user's image gallery, so an `image` element can show something the assistant made itself (a
 render, a chart, a logo from a repository): `{ data?, url?, name? }`, exactly one of `data` and `url`, answers
 `{ id, name, width, height, size, uploadedAt, deduped }`, the same image fields `list_images` gives, its `id` what an

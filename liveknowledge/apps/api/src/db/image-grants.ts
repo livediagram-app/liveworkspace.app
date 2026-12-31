@@ -21,9 +21,9 @@ let grants: ReturnType<typeof createImageGrants> | null = null;
 function grantsFor(env: DocumentEnv) {
   current = env;
   grants ??= createImageGrants({
-    lookupOwner: async (id) => {
+    lookupOwner: async (id, itemId) => {
       const media = current && mediaClient(current);
-      return media ? ((await media.get(id))?.owner ?? null) : null;
+      return media ? ((await media.get(id, itemId))?.owner ?? null) : null;
     },
     mediaOwnerOf: (personId) => mediaOwner(personId),
     teamMembers: async (teamId) =>
@@ -39,7 +39,9 @@ export function clearImageGrantCachesForTests(): void {
   current = null;
 }
 
-const sqlOf = (env: DocumentEnv) => imageGrantSqlOfD1(env.DOCUMENT_DB);
+// For the item it is read for: a picture may be its space's own copy there.
+const sqlOf = (env: DocumentEnv, documentId?: string) =>
+  imageGrantSqlOfD1(env.DOCUMENT_DB, documentId);
 
 async function documentOf(env: DocumentEnv, documentId: string): Promise<ImageGrantItem | null> {
   const row = await env.DOCUMENT_DB.prepare('SELECT owner_id, team_id FROM document WHERE id = ?')
@@ -74,7 +76,7 @@ export async function servableImageIds(
   const document = await documentOf(env, documentId);
   if (!document) return new Set();
   return grantsFor(env).servableImageIds(
-    sqlOf(env),
+    sqlOf(env, documentId),
     document,
     ids,
     pendingEditKeys(env, documentId),
@@ -114,7 +116,7 @@ export async function grantPlacedImages(
   if (ids.length === 0) return 0;
   const document = await documentOf(env, documentId);
   if (!document) return 0;
-  return grantsFor(env).grantPlaced(sqlOf(env), document, ids, editorKeys, now);
+  return grantsFor(env).grantPlaced(sqlOf(env, documentId), document, ids, editorKeys, now);
 }
 
 // Grant images outright: a copy's, which its source could serve (document-content.ts importDocumentCopy).
@@ -131,10 +133,11 @@ export async function grantImages(
 // galleries"). Answers how many it granted.
 export async function grantLeavingImages(
   env: DocumentEnv,
+  documentId: string,
   left: string,
   next: ImageGrantItem,
   ids: readonly string[],
   now: number,
 ): Promise<number> {
-  return grantsFor(env).grantLeaving(sqlOf(env), left, next, ids, now);
+  return grantsFor(env).grantLeaving(sqlOf(env, documentId), left, next, ids, now);
 }

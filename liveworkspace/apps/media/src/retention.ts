@@ -14,7 +14,8 @@ import { keyedApps, type Env } from './env';
 import { pendingApps } from './refs';
 
 // ?1 is the JSON list of keyed apps that have not reported complete (at most one when this runs).
-const SWEEPABLE = `NOT EXISTS (SELECT 1 FROM refs r WHERE r.image_id = images.id)
+// A let-go picture has its own time (picture-moves/place.ts dropLeft).
+const SWEEPABLE = `images.left_at IS NULL AND NOT EXISTS (SELECT 1 FROM refs r WHERE r.image_id = images.id)
   AND NOT EXISTS (SELECT 1 FROM pending_refs p WHERE p.image_id = images.id)
   AND (json_array_length(?1) = 0
        OR (images.document IS NOT NULL

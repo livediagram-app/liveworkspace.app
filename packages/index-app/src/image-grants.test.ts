@@ -90,6 +90,28 @@ describe('servableImageIds', () => {
     expect(deps.lookupOwner).toHaveBeenCalledTimes(3);
   });
 
+  it('asks again, for the item, before refusing a picture that may have followed it to its team', async () => {
+    owners.set('p', 'user_bob').set('q', 'user_cy');
+    const g = createImageGrants(deps);
+    const db = { ...sql(), itemId: 'doc' };
+    const item = { ownerId: 'user_ada', teamId: 't1' };
+    expect((await g.servableImageIds(db, item, ['p', 'q'], [])).size).toBe(0);
+    // Just asked: not asked twice.
+    expect(deps.lookupOwner.mock.calls).toEqual([
+      ['p', 'doc'],
+      ['q', 'doc'],
+    ]);
+    owners.set('p', 'team:t1');
+    expect([...(await g.servableImageIds(db, item, ['p', 'q'], []))]).toEqual(['p']);
+    // Remembered as its team's from here on; the one still refused is asked about each time.
+    deps.lookupOwner.mockClear();
+    expect([...(await g.servableImageIds(db, item, ['p'], []))]).toEqual(['p']);
+    expect(deps.lookupOwner).not.toHaveBeenCalled();
+    // No answer is the same refusal.
+    deps.lookupOwner.mockRejectedValueOnce(new Error('down'));
+    expect((await g.servableImageIds(db, item, ['q'], [])).size).toBe(0);
+  });
+
   it('answers 500 placed images within budget', async () => {
     const ids = Array.from({ length: 500 }, (_, i) => `img-${i}`);
     for (const id of ids) owners.set(id, 'user_bob');
@@ -180,7 +202,7 @@ describe('leaving a team (media.md "Team galleries")', () => {
     deps.lookupOwner.mockClear();
     // The next owner's own, as remembered, serves without a grant, so it is not asked about.
     expect(await g.grantLeaving(sql(), 't1', home, ['moved', 'own'], 1)).toBe(1);
-    expect(deps.lookupOwner.mock.calls).toEqual([['moved']]);
+    expect(deps.lookupOwner.mock.calls).toEqual([['moved', undefined]]);
     expect([...(await g.servableImageIds(sql(), home, ['moved', 'own'], []))].sort()).toEqual([
       'moved',
       'own',

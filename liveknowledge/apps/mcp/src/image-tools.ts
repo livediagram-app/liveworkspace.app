@@ -2,17 +2,19 @@
 // "Agents"): list_images, upload_image and delete_image (§4.5c, §4.5d, over the shared @liveworkspace/agent-verbs
 // images/upload.ts and images/remove.ts).
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { ImageSummary } from '@liveknowledge/api-schema';
 import {
   addImage,
   CONTACT_SHEET_MAX,
   galleryListing,
+  readGalleries,
   removeFromGallery,
+  type Gallery,
   type GalleryImage,
+  type GalleryOf,
 } from '@liveknowledge/agent-verbs';
 import { mcpDeleteImage, mcpListImages, mcpUploadImage } from '@liveknowledge/agent-verbs/mcp';
 import { cutText, type Element, type Tab } from '@liveknowledge/document';
-import { ApiError, apiJson, clientFor } from './api';
+import { ApiError, clientFor } from './api';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 import { imageResult } from './image-result';
 import {
@@ -34,10 +36,11 @@ const CAPTION_HEIGHT = 44;
 const GAP = 24;
 const CAPTION_MAX = 40;
 
-// The caller's gallery, or null when this server keeps no images (a deployment without R2 answers 503).
-async function readGallery(env: Env, token: string): Promise<ImageSummary[] | null> {
+// The caller's gallery, with its file's space's (or a space's alone), or null when this server keeps no images (a
+// deployment without R2 answers 503).
+async function readGallery(env: Env, token: string, of: GalleryOf = {}): Promise<Gallery[] | null> {
   try {
-    return (await apiJson<{ images?: ImageSummary[] }>(env, token, '/images')).images ?? [];
+    return await readGalleries(clientFor(env, token), of);
   } catch (err) {
     if (err instanceof ApiError && err.status === 503) return null;
     throw err;
@@ -101,7 +104,7 @@ export function contactSheetTab(images: readonly GalleryImage[]): Tab {
 export function registerImageTools(server: McpServer, env: Env): void {
   registerTool(server, env, mcpListImages, async (args, extra) => {
     const token = requireToken(extra);
-    const gallery = await readGallery(env, token);
+    const gallery = await readGallery(env, token, { file: args.documentId, teamId: args.teamId });
     if (!gallery) return errorResult(IMAGES_UNAVAILABLE);
     const listing = galleryListing(gallery, { query: args.query, limit: args.limit });
     if (!args.image || listing.images.length === 0) return textResult(listing);
@@ -113,14 +116,22 @@ export function registerImageTools(server: McpServer, env: Env): void {
   registerTool(server, env, mcpUploadImage, async (args, extra) => {
     const token = requireToken(extra);
     return textResult(
-      await addImage(clientFor(env, token), args, { source: 'mcp', words: MCP_GALLERY_WORDS }),
+      await addImage(clientFor(env, token), args, {
+        source: 'mcp',
+        words: MCP_GALLERY_WORDS,
+        file: args.documentId,
+      }),
     );
   });
 
   registerTool(server, env, mcpDeleteImage, async (args, extra) => {
     const token = requireToken(extra);
     return textResult(
-      await removeFromGallery(clientFor(env, token), args.imageIds, { force: args.force === true }),
+      await removeFromGallery(clientFor(env, token), args.imageIds, {
+        force: args.force === true,
+        file: args.documentId,
+        teamId: args.teamId,
+      }),
     );
   });
 }

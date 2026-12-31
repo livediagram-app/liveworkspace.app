@@ -4,6 +4,7 @@
 // has, docs/specs/012-collaboration/presentation-mode.md "Saved data") is never read or written: whatever a design
 // holds there stays as it is.
 
+import { copiedPictureNames } from '@liveworkspace/media';
 import {
   componentRefIdsFromData,
   remapComponentTabLinks,
@@ -40,6 +41,7 @@ import {
   type CopiedRules,
 } from '@liveworkspace/automations/room';
 import { tabFolderColourOf } from '@liveworkspace/api-schema/tab-folder-colour';
+import { mediaClient } from '../media';
 import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 
 // What the design knows of itself (design-schema.ts): its name, owner, team, provenance and creation intent. Null
@@ -372,7 +374,10 @@ export async function exportDesignCopy(
     };
   });
   const placed = [...new Set(rows.flatMap((row) => imageRefIdsFromData(row.data)))];
-  const grants = [...(await servableImageIds(env, designId, placed))];
+  // A copy names the pictures this one holds now (media.md "Pictures follow their file").
+  const names = await copiedPictureNames(mediaClient(env), designId, placed);
+  const grants = names.ids([...(await servableImageIds(env, designId, placed))]);
+  for (const tab of tabs) tab.data = names.text(tab.data);
   const owners = await env.DESIGN_DB.prepare(
     'SELECT image_id AS id, owner_id FROM image_owners WHERE image_id IN (SELECT value FROM json_each(?))',
   )
@@ -394,9 +399,11 @@ export async function exportDesignCopy(
     tabKind: design?.tab_kind ?? null,
     tabs,
     grants,
-    owners: owners.results.map((r): [string, string] => [r.id, r.owner_id]),
+    owners: owners.results.map((r): [string, string] => [names.text(r.id), r.owner_id]),
     blobs,
-    ...(components.length > 0 ? { components } : {}),
+    ...(components.length > 0
+      ? { components: JSON.parse(names.text(JSON.stringify(components))) as typeof components }
+      : {}),
     ...(rules ? { automations: rules } : {}),
   };
 }

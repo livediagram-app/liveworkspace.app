@@ -6,6 +6,7 @@ export * from './apps';
 export * from './client';
 export * from './dimensions';
 export * from './gallery-id';
+export * from './held-pictures';
 export * from './library';
 export * from './library-client';
 export * from './library-door';
