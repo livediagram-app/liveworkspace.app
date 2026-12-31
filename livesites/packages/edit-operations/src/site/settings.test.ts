@@ -10,8 +10,8 @@ const links = { formHref: (code: string) => `https://www.liveplanner.app/form/${
 const GALLERY = '/api/images/img_1?d=site1';
 
 const start = applySiteChanges(
-  { id: 'tab-1', name: 'Site', elements: [] } as unknown as Tab,
-  [{ op: 'start', template: 'bakery' }] as SiteChange[],
+  { id: 'tab-1', name: 'Site', elements: [] } as Tab,
+  [{ op: 'start', template: 'bakery' }],
   { links },
 );
 const tab = 'tab' in start ? start.tab : null;
@@ -38,9 +38,7 @@ describe('site pictures from an agent', () => {
   });
 
   it("gives a page its own and puts it back to the site's, keeping its description", () => {
-    const own = run([
-      { op: 'set_page', page: '/', description: 'Bread.', socialImage: GALLERY },
-    ] as SiteChange[]);
+    const own = run([{ op: 'set_page', page: '/', description: 'Bread.', socialImage: GALLERY }]);
     const home = (s: Site) => s.pages.find((p) => p.route === '/')!;
     expect(home(own.site!).seo).toEqual({ description: 'Bread.', image: GALLERY });
     expect(own.lines![0]).toMatch(/search settings, a social picture of its own$/);
