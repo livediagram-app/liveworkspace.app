@@ -2239,7 +2239,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     tag: 'Community',
     summary:
       "Remove one of the signed-in author's own posts, wherever its plan is now (not one hidden after reports).",
-    auth: 'account',
+    auth: 'clerk',
     statuses: [204, 401, 404, 409, 502],
   },
   {
