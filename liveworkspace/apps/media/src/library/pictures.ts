@@ -6,30 +6,33 @@
 import type { MediaApp } from '@liveworkspace/media';
 import { parsePositiveCap, type Env } from '../env';
 import { copyPicture } from '../copy-picture';
-import { getImage, type Caps } from '../images';
+import { imageRow, type Caps } from '../images';
+import type { Gallery } from '../own-space/gallery';
 import { ownLimits } from '../tier';
 
 type CopyOutcome = { copies: Map<string, string> } | { full: true };
 
-// Copies each of `ids` that `from` owns into `to`'s gallery; an id `from` doesn't own, or that is gone, is left as it
-// is. Answers each copied id's copy, or `full` when `to`'s gallery can't take one.
+// Copies each of `ids` that `from` takes into the gallery `to`; one it doesn't, or that is gone, is left as it is.
+// `payer`: whose tier `to` stores by, as the request named it. Answers each copied id's copy, or `full` when `to` can't
+// take one.
 export async function copyPictures(
   env: Env,
   bucket: R2Bucket,
   app: MediaApp,
   ids: readonly string[],
-  from: string,
-  to: string,
+  from: (row: { owner: string; private_to?: string | null }) => boolean,
+  to: Gallery,
+  payer: string,
 ): Promise<CopyOutcome> {
   const copies = new Map<string, string>();
   // With Pro on the gallery copied into holds what its own tier stores (media.md "With Pro on").
-  const limits = await ownLimits(env, to);
+  const limits = await ownLimits(env, payer);
   const caps: Caps = {
     maxBytes: limits ? limits.imageStorageBytes : parsePositiveCap(env.IMAGE_MAX_BYTES_PER_OWNER),
   };
   for (const id of ids) {
-    const row = await getImage(env, id);
-    if (!row || row.owner !== from) continue;
+    const row = await imageRow(env, id);
+    if (!row || !from(row)) continue;
     const copy = await copyPicture(env, bucket, app, row, to, caps);
     if (copy === 'full') return { full: true };
     if (copy) copies.set(id, copy);

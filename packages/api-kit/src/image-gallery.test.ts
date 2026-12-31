@@ -31,7 +31,11 @@ function service(
     removeFails = null,
     listFails = null,
   }: {
-    usage?: { usage: Record<string, { app: string; document: string }[]>; library?: string[] };
+    usage?: {
+      usage: Record<string, { app: string; document: string }[]>;
+      library?: string[];
+      space?: true;
+    };
     usageFails?: boolean;
     removeFails?: number | null;
     listFails?: number | null;
@@ -204,7 +208,7 @@ describe('galleryUsageAnswer', () => {
       caller: caller('t1', MEMBER),
       index: () => async () => items,
     });
-    expect(calls.usage).toHaveBeenCalledWith('team:t1');
+    expect(calls.usage).toHaveBeenCalledWith('team:t1', 'ada');
     expect(answer).toMatchObject({ body: { usage: { a1: [{ id: 'plan-2' }, { id: 'plan-1' }] } } });
     expect(
       await galleryUsageAnswer({
@@ -309,5 +313,71 @@ describe('galleryDeleteAnswer', () => {
       }),
     ).toEqual({ unavailable: true });
     spy.mockRestore();
+  });
+});
+
+// media.md "A person's own space": the caller's own gallery is their space's once it is converted.
+describe("a person's own space", () => {
+  const SPACE = 'my_ada';
+  const own = (role: string): GalleryTeamClaim[] => [{ id: SPACE, name: 'Ada', role, own: true }];
+  const beas: GalleryTeamClaim[] = [{ id: SPACE, name: 'Ada', role: 'admin' }];
+
+  it('says who asks, and remembers what only the caller sees as theirs', async () => {
+    const only = { ...image('p'), private: true as const };
+    const { media, calls } = service({ [`team:${SPACE}`]: [only, image('q')] });
+    const heard: [string, string][] = [];
+    const answer = await galleryListAnswer({
+      media,
+      caller: caller(SPACE, own('admin')),
+      onListed: (id, owner) => heard.push([id, owner]),
+    });
+    expect(calls.list).toHaveBeenCalledWith(`team:${SPACE}`, 'ada');
+    expect(heard).toEqual([
+      ['p', 'ada'],
+      ['q', `team:${SPACE}`],
+    ]);
+    expect(answer).toMatchObject({ body: { space: { id: SPACE, name: 'Ada', admin: true } } });
+    expect(JSON.stringify(answer)).not.toMatch(/private|own/);
+    // Bea's picker names her.
+    await galleryListAnswer({
+      media,
+      caller: caller(null, beas, 'bea'),
+      pickerItem: async () => ({ level: 'edit', team: SPACE }),
+    });
+    expect(calls.list).toHaveBeenLastCalledWith(`team:${SPACE}`, 'bea');
+  });
+
+  it('names every item that places its pictures, whoever made it', async () => {
+    const placed = { a1: [{ app: 'liveplanner.app', document: 'plan-2' }] };
+    const items = [
+      { id: 'plan-2', app: 'liveplanner', title: "Bea's", ownerId: 'bea', trashedAt: null },
+    ];
+    const used = async (space?: true) =>
+      galleryUsageAnswer({
+        media: service({}, { usage: { usage: placed, ...(space ? { space } : {}) } }).media,
+        caller: caller(),
+        index: () => async () => items,
+      });
+    expect(await used()).toMatchObject({ body: { usage: {} } });
+    expect(await used(true)).toMatchObject({ body: { usage: { a1: [{ id: 'plan-2' }] } } });
+  });
+
+  it("deletes the space's pictures for its admin alone, asking only when it matters", async () => {
+    const { media, calls } = service({});
+    const remove = async (teams: GalleryTeamClaim[]) => {
+      const asker = caller(null, teams);
+      const answer = await galleryDeleteAnswer({ media, caller: asker, imageId: 'x' });
+      return { answer, asked: asker.asked.length };
+    };
+    expect(await remove(own('member'))).toEqual({
+      answer: { status: 200, body: { ok: true } },
+      asked: 0,
+    });
+    const refusal = { ok: false as const, status: 403, body: { error: 'admin_only' } };
+    calls.remove.mockResolvedValueOnce(refusal);
+    expect(await remove(own('member'))).toMatchObject({ answer: { status: 403 }, asked: 1 });
+    calls.remove.mockResolvedValueOnce(refusal);
+    expect(await remove(own('admin'))).toMatchObject({ answer: { status: 200 }, asked: 1 });
+    expect(calls.remove).toHaveBeenLastCalledWith('ada', 'x', { viewer: 'ada', admin: true });
   });
 });

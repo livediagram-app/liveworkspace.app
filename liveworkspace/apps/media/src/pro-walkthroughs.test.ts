@@ -13,6 +13,7 @@ import { TIER_LIMITS } from '@liveworkspace/subscription';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from './index';
 import type { Env } from './env';
+import { convertOwnSpace } from './own-space/convert';
 import { testDb, type TestDb } from './test-sqlite-d1';
 import { person, subscriptionStub } from './test-subscription';
 
@@ -347,5 +348,21 @@ describe('the Explorer’s Walkthroughs', () => {
     const plain = await calls({ ...db.env, ...off.env, PRO_ENABLED: '' }).listOwned(owner);
     expect(plain.ok && plain.value).not.toHaveProperty('limits');
     expect(off.asked).toEqual([]);
+  });
+});
+
+// A person's own space (liveworkspace/docs/specs/003-accounts/own-space.md): a walkthrough stays under who recorded it,
+// and the subscription service reads `p:<them>` as whichever space is their own.
+describe('someone whose space is converted', () => {
+  it('records and keeps what their own space’s tier says, asked for by their account', async () => {
+    const owner = person('mover');
+    const sub = subscriptionStub({ [`p:${owner}`]: 'pro' });
+    const env = { ...db.env, ...sub.env };
+    expect((await start(env, owner, FREE.walkthroughMaxMs + 1)).ok).toBe(true);
+    await convertOwnSpace(env, owner, `my_${owner}`);
+    expect((await start(env, owner, FREE.walkthroughMaxMs + 1)).ok).toBe(true);
+    const listed = await calls(env).listOwned(owner);
+    expect(listed.ok && listed.value.limits).toMatchObject({ owner: `p:${owner}` });
+    expect(new Set(sub.asked)).toEqual(new Set([`p:${owner}`]));
   });
 });

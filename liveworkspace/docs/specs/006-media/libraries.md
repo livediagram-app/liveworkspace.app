@@ -54,6 +54,14 @@ never a poll), so a team joined after the palette or the dialog first loaded is 
 | Tidy it: rename an item or a folder | its owner | the team's admins              |
 | Tidy it: delete an item             | its owner | the team's admins              |
 
+**A person's own space** ([media.md](media.md#a-persons-own-space)) has a team library once the account is converted, and
+to that person it is still **Personal**: the service answers its items to them as `personal`, takes `personal` as that
+space, and never lists it among their teams, while everyone else in it sees it under its name. Items from before are that
+person's alone (`private_to`): nobody else, an admin included, sees, places or tidies them. What is saved since is
+everyone's in the space, and its admins tidy it; that person tidies it too only while they are one. Until it is
+converted, someone's My Work has no library for the people they added: it is not among their teams, and saving to it is
+`404`.
+
 A team the caller is not in answers `404` as missing; a member trying to tidy answers `403 { error: 'admin_only' }`.
 Saving is a person's act, never a token's: an API token or a workbench session reaches the library only through its own
 app's editor, which it doesn't hold.
@@ -136,7 +144,7 @@ An item's pictures are gallery images (media.md). They are kept like this:
   copy can't be made (or that would take the preview past `LIBRARY_PREVIEW_BYTES_MAX`, 32 KB) shows its name as
   before.
 
-- **Saved to Personal**: the item names the owner's own images; nothing is copied.
+- **Saved to Personal**, their own space's or not: the item names the owner's own images; nothing is copied.
 - **Saved to a team**: each image element's picture that the saver owns is **copied under the team's grant** into the
   team's own gallery (owner `team:<teamId>`, deduped on the bytes' hash like any owner's), and the item names the copies.
   So the team's item keeps its pictures if the saver deletes theirs or leaves the team. A picture the saver doesn't own
@@ -163,7 +171,7 @@ shape library, named as the library is:
   rest. The service never asks the caller's own app: that app merges its own shape libraries itself, which works for its
   guests too.
 - **Copied on first write.** The first tidy of a shape library's item or folder (rename or delete) copies that whole
-  shape library into the person's Personal library first: every item, with fresh ids, in a folder of the library's name,
+  shape library into the person's Personal library first, theirs alone to see: every item, with fresh ids, in a folder of the library's name,
   remembering which shape library it came from. From then on the copy is what the Library shows; the old library stays
   in its store, untouched, and keeps appearing in that app's Explorer Shape Libraries page as before. It is copied once:
   two first tidies at the same moment share one copy, and a delete sent again for an item already deleted answers `404`
@@ -173,7 +181,7 @@ shape library, named as the library is:
 ## The API
 
 Every route is `POST` under `/api/media/app/library` with a JSON body, the app's key and `X-Media-App`, as media.md "The
-API". Every body carries `actor: { owner, teams: [{ id, name, role }] }`. Answers are JSON; errors `{ error }`.
+API". Every body carries `actor: { owner, teams: [{ id, name, role, own? }] }`, `own` on the caller's own space. Answers are JSON; errors `{ error }`.
 
 | Route            | Body (beside `actor`)                                                 | Answer                                                                |
 | ---------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- |
@@ -188,7 +196,7 @@ API". Every body carries `actor: { owner, teams: [{ id, name, role }] }`. Answer
 kinds, preview, app, created and updated times, and `legacy` for an item read in place. `legacy.copied` names the
 caller's own app's shape libraries already copied, so that app leaves them out of what it merges; `legacy.writable` says
 whether the caller may tidy them (an account: the first tidy copies the library, above; a guest's stay read-only).
-`teams` echoes the caller's teams, for the Save dialog's choices.
+`teams` is the caller's teams they may save to, for the Save dialog's choices.
 
 Refusals: `400 invalid_body`; `400 invalid_title`, `invalid_folder`, `invalid_elements`; `404 not_found` (no such item,
 or one the actor may not see); `403 admin_only`; `409 library_full` past `LIBRARY_ITEMS_PER_SCOPE_MAX` (500) items in a
@@ -251,13 +259,14 @@ Library chart.
 ## Account and guest lifecycle
 
 - **A guest signs up**: `POST /owners/merge` moves the guest's Personal items to the account, as it moves their pictures.
-- **An account is deleted**: `DELETE /owners/<owner>` deletes its Personal items with its pictures. Items it saved to a
-  team stay the team's.
+- **An account is deleted**: `DELETE /owners/<owner>` deletes its Personal items, and those only it saw in its own space.
+  Items it saved to a team stay the team's, and so does what it saved to its own space for everyone in it.
 - **A team is deleted** (by an admin, by its last member leaving, or with the account that ran it alone): its Library
   items go with their references, and then every picture of its gallery (`team:<teamId>`) that nothing places, rows and
   bytes. A picture an item places stays, under the same owner, since the team's items went to their makers and still
   show it ([media.md](media.md#team-galleries) "Leaving a team"); the first daily run after its last placement goes
-  takes it. An unplaced picture whose placement might not be recorded stays too: one less than a day old waits for a
+  takes it. An item or a picture only one person sees is not the team's to lose and stays: that person may still have an
+  account, and one that closes takes its own. An unplaced picture whose placement might not be recorded stays too: one less than a day old waits for a
   later run, and one from before team galleries began is left to the unused-image sweep, which waits for every app's
   report ([media.md](media.md#references)). The media Worker's daily run finds them: it
   lists the teams it holds items or pictures for and asks accounts which of them are deleted (`POST

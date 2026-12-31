@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from '../index';
 import { ownerTotals } from '../images';
+import { galleryNamed } from '../own-space/gallery';
 import { sweepUnusedImages } from '../retention';
 import { dropLeft, LEFT_KEEP_MS } from './place';
 import { runMoves } from './run';
@@ -13,6 +14,7 @@ const MINE = 'user_a';
 const TEAM = 'team:team_1';
 
 let w: World;
+const totals = async (owner: string) => ownerTotals(w.env, await galleryNamed(w.env, owner));
 beforeEach(() => {
   w = world();
   w.members.add('team_1/user_a');
@@ -56,8 +58,8 @@ describe('a file moved from My Work into a space', () => {
     expect(w.gallery(MINE)).toEqual([]);
     expect(w.gallery(TEAM)).toEqual([p]);
     expect(await shown(p, 'doc')).toEqual({ bytes: p, owner: TEAM });
-    expect(await ownerTotals(w.env, MINE)).toEqual({ count: 0, bytes: 0 });
-    expect(await ownerTotals(w.env, TEAM)).toEqual({ count: 1, bytes: 10 });
+    expect(await totals(MINE)).toEqual({ count: 0, bytes: 0 });
+    expect(await totals(TEAM)).toEqual({ count: 1, bytes: 10 });
   });
 
   it('copies a picture a file left behind uses too, and deleting either breaks neither', async () => {
@@ -74,7 +76,7 @@ describe('a file moved from My Work into a space', () => {
     // Its content still names the old id, everywhere it is kept.
     expect(await shown(p, 'doc')).toEqual({ bytes: p, owner: TEAM });
     expect(await shown(p, 'stays')).toEqual({ bytes: p, owner: MINE });
-    expect(await ownerTotals(w.env, TEAM)).toEqual({ count: 1, bytes: 10 });
+    expect(await totals(TEAM)).toEqual({ count: 1, bytes: 10 });
 
     await remove(p, MINE);
     expect(await shown(p, 'doc')).toEqual({ bytes: p, owner: TEAM });
@@ -243,7 +245,7 @@ describe('a file moved on, or back', () => {
     expect(w.holds('doc')).toEqual([only, shared]);
     for (const p of [only, shared])
       expect(await shown(p, 'doc')).toEqual({ bytes: p, owner: MINE });
-    expect(await ownerTotals(w.env, TEAM)).toEqual({ count: 0, bytes: 0 });
+    expect(await totals(TEAM)).toEqual({ count: 0, bytes: 0 });
   });
 
   it("brings the original back, and takes nothing of the space's, after one it already had", async () => {

@@ -12,6 +12,8 @@ import {
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from './index';
 import type { Env } from './env';
+import { convertOwnSpace, pointOwnSpace } from './own-space/convert';
+import { OWN_SPACES_SQL, RECORDED_SQL, STORED_SQL } from './owners-usage';
 import { testDb, type TestDb } from './test-sqlite-d1';
 import { subscriptionStub } from './test-subscription';
 import { sweepPendingWalkthroughs } from './walkthroughs';
@@ -141,15 +143,32 @@ describe('what an owner holds', () => {
   });
 
   it('reads each count through an index', () => {
-    for (const query of [
-      'SELECT owner, COALESCE(SUM(byte_size), 0) FROM images WHERE owner IN (?, ?) GROUP BY owner',
-      'SELECT owner, COUNT(*) FROM walkthroughs WHERE owner IN (?, ?) GROUP BY owner',
-    ]) {
+    for (const query of [STORED_SQL, RECORDED_SQL, OWN_SPACES_SQL]) {
       const plan = (
-        db.sql.prepare(`EXPLAIN QUERY PLAN ${query}`).all('a', 'b') as { detail: string }[]
+        db.sql
+          .prepare(`EXPLAIN QUERY PLAN ${query}`)
+          .all(...(query === OWN_SPACES_SQL ? ['[]', '[]'] : ['[]'])) as { detail: string }[]
       ).map((row) => row.detail);
-      expect(plan.join(' | ')).toMatch(/SEARCH .* USING (COVERING )?INDEX/);
+      expect(plan.join(' | ')).toMatch(/SEARCH .* USING (COVERING )?INDEX|USING PRIMARY KEY/);
+      expect(plan.join(' | ')).not.toMatch(/SCAN (images|walkthroughs|o)\b/);
     }
+  });
+
+  it("answers a person's own space as it answers them, before and after it is converted", async () => {
+    await image('user_ada', 1000);
+    await walkthrough('user_ada');
+    const held = { imageStorageBytes: 1000, walkthroughsStored: 1 };
+    const both = { 'p:user_ada': held, 't:my_user_ada': held };
+    expect(await usage('p:user_ada', 't:my_user_ada')).toEqual(both);
+    await convertOwnSpace(db.env, 'user_ada', 'my_user_ada');
+    expect(await usage('p:user_ada', 't:my_user_ada')).toEqual(both);
+    // Taken out of it: their recordings count where they are now, the pictures stay with the space.
+    await pointOwnSpace(db.env, 'user_ada', 'team_new');
+    expect(await usage('p:user_ada', 't:team_new', 't:my_user_ada')).toEqual({
+      'p:user_ada': { imageStorageBytes: 0, walkthroughsStored: 1 },
+      't:team_new': { imageStorageBytes: 0, walkthroughsStored: 1 },
+      't:my_user_ada': { imageStorageBytes: 1000, walkthroughsStored: 0 },
+    });
   });
 
   it('follows every way the rows change, with nothing reported: nothing here can drift', async () => {

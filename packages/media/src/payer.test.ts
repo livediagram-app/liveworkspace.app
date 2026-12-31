@@ -62,7 +62,7 @@ describe('knownItemOwnerScope', () => {
     expect(knownItemOwnerScope({ team: null, owner: null })).toBeUndefined();
     expect(knownItemOwnerScope({ team: null, owner: 'guest_1' })).toBeNull();
     expect(knownItemOwnerScope({ team: 'team_garden' })).toBe('t:team_garden');
-    expect(knownItemOwnerScope({ team: null, owner: 'user_ada' })).toBe('p:user_ada');
+    expect(knownItemOwnerScope({ team: null, owner: 'user_ada' })).toBe('t:my_user_ada');
   });
 });
 

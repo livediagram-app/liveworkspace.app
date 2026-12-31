@@ -31,6 +31,13 @@ export const MEDIA_DOCUMENT_HEADER = 'X-Media-Document';
 // better (media.md "With Pro on"). It names an owner, never a tier, and the app's key vouches for it.
 export const MEDIA_ITEM_OWNER_HEADER = 'X-Media-Item-Owner';
 
+// Beside `owner` in the query of a gallery's routes: who is asking, as a media owner. A picture only one person sees
+// (media.md "A person's own space") is left out of a team's gallery for everyone else, and for a call that names nobody.
+// A call naming a person's own bare id as `owner` is theirs.
+export const MEDIA_VIEWER_PARAM = 'viewer';
+// On a delete from the caller's own gallery: they are an admin of the space it is.
+export const MEDIA_ADMIN_PARAM = 'admin';
+
 // The tool that uploaded the picture (liveworkspace/docs/specs/006-media/media.md "Uploaded by a tool"): `mcp` for an AI
 // assistant through an app's MCP server, `cli` for the app's command line. Absent, or anything else, is a person's.
 export const IMAGE_SOURCE_HEADER = 'X-Image-Source';
@@ -63,6 +70,8 @@ export type MediaImage = {
   app: MediaApp;
   // The tool that uploaded it; absent for a person's own upload.
   source?: ImageSource;
+  // Only the person asking sees it here (media.md "A person's own space"). In a list alone; an app's api takes it off.
+  private?: true;
 };
 
 // With Pro on: what the owner's pictures use of their own tier's Image Storage, the largest image that tier takes,
@@ -83,7 +92,8 @@ export type MediaImageResponse = { image: MediaImage; owner: string };
 export type MediaUsage = Record<string, { app: MediaApp; document: string }[]>;
 // `library`: the owner's images a Library item holds (libraries.md "Pictures"), used though no document places them.
 // An older service leaves it out.
-export type MediaUsageResponse = { usage: MediaUsage; library?: string[] };
+// `space`: the owner named is a person whose own gallery is their space's, so other people's items place its pictures too.
+export type MediaUsageResponse = { usage: MediaUsage; library?: string[]; space?: true };
 
 // `POST /app/refs`: the images each listed document places now, replacing what the service held for
 // it. An empty list means the document places none, or is gone. `complete` says every document the

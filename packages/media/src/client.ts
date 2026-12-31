@@ -19,9 +19,11 @@ import {
   MEDIA_DOCUMENT_HEADER,
   MEDIA_ITEM_OWNER_HEADER,
   IMAGE_WIDTH_HEADER,
+  MEDIA_ADMIN_PARAM,
   MEDIA_API_URL,
   MEDIA_APP_HEADER,
   MEDIA_OWNER_HEADER,
+  MEDIA_VIEWER_PARAM,
   type ImageSource,
   type MediaImageResponse,
   type MediaListResponse,
@@ -38,6 +40,8 @@ export type MediaResult<T> = MediaAnswer<T>;
 
 export type MediaUpload = {
   owner: string;
+  // Who uploads it, as a media owner (see MEDIA_VIEWER_PARAM).
+  viewer?: string | null;
   bytes: ArrayBuffer | ReadableStream<Uint8Array>;
   contentType: string;
   byteSize: number;
@@ -95,6 +99,10 @@ export function createMediaClient({ app, key, url, fetch: doFetch = fetch }: Med
     }
   };
   const json = readMediaAnswer;
+  const asked = (owner: string, viewer?: string | null) => ({
+    owner,
+    ...(viewer && viewer !== owner ? { [MEDIA_VIEWER_PARAM]: viewer } : {}),
+  });
   const named = (document?: string | null) => (document ? { document } : undefined);
   const send = (method: string, value: unknown): RequestInit => ({
     method,
@@ -103,8 +111,10 @@ export function createMediaClient({ app, key, url, fetch: doFetch = fetch }: Med
   });
 
   return {
-    /** The owner's gallery, from every app, newest first. */
-    list: async (owner: string) => json<MediaListResponse>(await ask('/images', {}, { owner })),
+    /** The owner's gallery, from every app, newest first, as `viewer` sees it: who is asking, always named for a team's
+     *  gallery (see MEDIA_VIEWER_PARAM). */
+    list: async (owner: string, viewer?: string | null) =>
+      json<MediaListResponse>(await ask('/images', {}, asked(owner, viewer))),
 
     /** Store a file in the owner's gallery, or answer the one they already have with those bytes. */
     upload: async (input: MediaUpload) => {
@@ -123,7 +133,7 @@ export function createMediaClient({ app, key, url, fetch: doFetch = fetch }: Med
       const res = await ask(
         '/images',
         { method: 'POST', headers, body: input.bytes, duplex: 'half' } as RequestInit,
-        { owner: input.owner },
+        asked(input.owner, input.viewer),
       );
       return json<MediaUploadResponse>(res);
     },
@@ -155,10 +165,19 @@ export function createMediaClient({ app, key, url, fetch: doFetch = fetch }: Med
       };
     },
 
-    /** Delete one of the owner's images. Documents that place it show a broken picture. */
-    remove: async (owner: string, id: string) =>
+    /** Delete one of the owner's images. Documents that place it show a broken picture. From the caller's own gallery,
+     *  a picture everyone in their space sees is `403 admin_only` until `admin` says they are its admin. */
+    remove: async (
+      owner: string,
+      id: string,
+      { viewer, admin }: { viewer?: string | null; admin?: boolean } = {},
+    ) =>
       json<{ ok: true }>(
-        await ask(`/images/${encodeURIComponent(id)}`, { method: 'DELETE' }, { owner }),
+        await ask(
+          `/images/${encodeURIComponent(id)}`,
+          { method: 'DELETE' },
+          { ...asked(owner, viewer), ...(admin ? { [MEDIA_ADMIN_PARAM]: '1' } : {}) },
+        ),
       ),
 
     /** A document no longer places a picture it was uploaded for: the service deletes it now when nothing else could
@@ -169,13 +188,23 @@ export function createMediaClient({ app, key, url, fetch: doFetch = fetch }: Med
       ),
 
     /** Which documents, in any app, place each of the owner's images. */
-    usage: async (owner: string) => json<MediaUsageResponse>(await ask('/usage', {}, { owner })),
+    usage: async (owner: string, viewer?: string | null) =>
+      json<MediaUsageResponse>(await ask('/usage', {}, asked(owner, viewer))),
 
     /** Which of the owner's images of `ids` nothing but `document` (in this app) uses: no other document's
      *  reference in any app, no Library item's and no unconfirmed one (media.md "Unused after a delete"). */
-    unused: async (owner: string, document: string, ids: readonly string[]) =>
+    unused: async (
+      owner: string,
+      document: string,
+      ids: readonly string[],
+      viewer?: string | null,
+    ) =>
       json<MediaUnusedResponse>(
-        await ask('/unused', {}, { owner, document, ids: unusedImageIdsParam(ids) }),
+        await ask(
+          '/unused',
+          {},
+          { ...asked(owner, viewer), document, ids: unusedImageIdsParam(ids) },
+        ),
       ),
 
     /** Of `images`, those `document` names and now holds as another picture, by the id it names: what a copy of it must
