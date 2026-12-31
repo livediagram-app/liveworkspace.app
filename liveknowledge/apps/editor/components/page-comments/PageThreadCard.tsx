@@ -208,7 +208,7 @@ export function PageThreadCard({
       // Insights' Open the Comment brings it into view and focuses it (insights.md "The cards", Work Tracker 1701).
       data-page-thread-id={thread.id}
       tabIndex={-1}
-      aria-label={`Comment thread by ${thread.comments[0]?.authorName ?? 'someone'}`}
+      aria-label={`Comment thread by ${thread.comments[0]?.agent ?? thread.comments[0]?.authorName ?? 'someone'}`}
       className={`group/thread relative rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-brand-600 border border-slate-200/80 bg-white/70 p-4 shadow-sm shadow-slate-900/[0.03] dark:border-slate-800 dark:bg-slate-900/60 ${
         thread.resolved ? 'opacity-70' : ''
       }`}

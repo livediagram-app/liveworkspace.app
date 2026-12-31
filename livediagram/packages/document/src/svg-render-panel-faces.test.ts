@@ -36,6 +36,18 @@ describe('Comment panel export', () => {
     expect(svg).toContain('Write a comment…');
   });
 
+  it('signs an assistant’s bubble with the assistant, apart from its person’s own', () => {
+    const mine = { ...comment(1, 'Tom', 'Mine'), authorId: 'u' };
+    const ai = { ...mine, id: 'c2', text: 'Checked', ai: true as const, agent: 'Claude Code' };
+    const el = {
+      ...createShape('comment-pin', 0, 0),
+      commentThread: { resolved: false, comments: [mine, ai] },
+    };
+    const svg = svgOf(el);
+    expect(svg).toContain('>Tom<');
+    expect(svg).toContain('>Claude Code<');
+  });
+
   it('draws the thread as authored bubbles with the composer', () => {
     const el = {
       ...createShape('comment-pin', 0, 0),

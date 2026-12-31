@@ -291,6 +291,38 @@ describe('AI comments', () => {
     expect(ai.textContent).not.toContain('You');
     expect(ai.querySelector('[data-inbox-asks]')!.textContent).toBe('Asks for a response');
   });
+
+  // one-explorer.md "Who and what a row says" (Work Tracker 2144).
+  it('names the assistant that mentioned the reader, never its person, keeping a later reply its own', async () => {
+    const index = withItem();
+    index.inbox.threads.push(
+      thread({
+        mentionedBy: { id: 'user_ada', name: 'Ada King', agent: 'Claude' },
+        latestAuthorId: 'user_bo',
+        latestAuthorName: 'Bo Ray',
+      }),
+    );
+    // The thread's read fails, so the pane keeps the row's latest comment, by whoever wrote that.
+    const loadThread = vi.fn(async (): Promise<InboxComment[]> => {
+      throw new Error('offline');
+    });
+    renderInbox(index, { inbox: { actions: host({ loadThread }) } });
+    await ready();
+    const row = options()[0]!;
+    expect(row.querySelector('[data-inbox-who]')!.textContent).toBe('Claude');
+    expect(row.querySelector('[data-inbox-ai]')!.textContent).toBe('AI');
+    expect(row.textContent).not.toContain('Ada');
+    fireEvent.click(row);
+    await waitFor(() =>
+      expect(pane().querySelector('[data-inbox-byline]')!.textContent).toContain(
+        'Claude mentioned you',
+      ),
+    );
+    await waitFor(() => expect(loadThread).toHaveBeenCalled());
+    const latest = pane().querySelector('[data-inbox-comment]')!;
+    expect(latest.textContent).toContain('Bo Ray');
+    expect(latest.textContent).not.toContain('Claude');
+  });
 });
 
 // liveworkspace/docs/specs/022-interface-design/linked-text.md

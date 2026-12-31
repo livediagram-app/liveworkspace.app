@@ -1,6 +1,7 @@
 // The person's Inbox (extension.md "Toolbar popup"): its unread count, as the Explorer counts it, and its newest rows;
 // Reply on a thread in place through the thread's own app (the Explorer's inbox actions); Mark All Read.
 import { inboxCount } from '@liveworkspace/explorer/inbox-count';
+import { threadMentioner, threadSigner } from '@liveworkspace/explorer/comment-rules';
 import { createInboxActions, type InboxApi } from '@liveworkspace/explorer/inbox-actions';
 import type { InboxTarget } from '@liveworkspace/explorer';
 import {
@@ -42,7 +43,7 @@ export function inboxRows(data: InboxResponse, viewer: string | null): InboxRowV
       itemTitle: t.itemTitle,
       tabId: t.tabId,
       elementId: t.elementId,
-      who: t.latestAgent || t.latestAuthorName || 'Someone',
+      who: t.mentionsYou && !asks ? threadMentioner(t, viewer) : threadSigner(t, viewer),
       colour: t.latestAuthorColor || null,
       text: asks
         ? 'asked for your response on'
