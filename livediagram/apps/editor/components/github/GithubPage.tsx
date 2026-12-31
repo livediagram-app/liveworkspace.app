@@ -13,6 +13,7 @@ import {
   IconSlot,
   lucideGlyph,
 } from '@liveworkspace/ui';
+import { sameSpace } from '@liveworkspace/subscription';
 import { ProBadge } from '@liveworkspace/subscription-ui';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
 import { TierOfferButton, useItemTier } from '@liveworkspace/subscription-ui/item-tier';
@@ -29,7 +30,9 @@ import type {
 } from '@livediagram/api-schema';
 import { GithubMarkIcon } from '@livediagram/ui';
 import { apiGithubAccount, apiGithubDisconnect, apiGithubStart } from '@/lib/api-client';
+import { ApiError } from '@/lib/api/core';
 import { helpArticleHref } from '@/lib/help-articles';
+import { GithubConnect } from './GithubConnect';
 import { MARK_ICON } from './github-glyphs';
 import { ExternalIcon } from './github-panel-parts';
 import { badgeWords, linkWords, NOT_KEPT_WORDS } from './github-words';
@@ -69,7 +72,7 @@ export function GithubPage({
 
   const load = useCallback(
     () =>
-      apiGithubAccount(ownerId).then(
+      apiGithubAccount(ownerId, documentId).then(
         (next) => {
           setFailed(next === null);
           if (next) setAccount(next);
@@ -79,9 +82,10 @@ export function GithubPage({
           setFailed(true);
         },
       ),
-    [ownerId],
+    [ownerId, documentId],
   );
   useEffect(() => void load(), [load]);
+  const reread = useCallback(() => void load(), [load]);
   // Just connected: the first read of a repository takes a moment.
   const waiting = !!account?.connections.some((c) =>
     c.repositories.some((r) => r.link === 'waiting'),
@@ -109,7 +113,9 @@ export function GithubPage({
       );
     } catch (err) {
       console.warn('[github] connect not started', err);
-      toast.error("livediagram didn't answer. Try again in a moment.");
+      // The space went to Free since the page asked: the api says so again, and Upgrade takes Connect's place.
+      if (err instanceof ApiError && err.code === 'github_needs_pro') void load();
+      else toast.error("livediagram didn't answer. Try again in a moment.");
       setBusy(null);
     }
   };
@@ -177,31 +183,31 @@ export function GithubPage({
             </li>
           ))}
         </ul>
-        {proOn() ? (
+        {proOn() && !account.needsPro ? (
           <p className="mt-3 flex items-center gap-2 px-3 text-[13px] leading-5 text-slate-600 dark:text-slate-300">
             <ProBadge form="outline" size="sm" tooltip={false} />
             For diagrams in a space with Pro.
           </p>
         ) : null}
-        <div className="mt-5 flex flex-wrap justify-center gap-2 phone:flex-col">
-          <Button
-            className="pointer-coarse:min-h-11"
-            disabled={busy !== null}
-            onClick={() => void connect()}
+        <div className="mt-5">
+          <GithubConnect
+            needsPro={account.needsPro}
+            label="Connect GitHub"
+            busy={busy}
+            onConnect={() => void connect()}
+            onReread={reread}
           >
-            <GithubMarkIcon size={16} />
-            {busy === 'connect' ? 'Going to GitHub…' : 'Connect GitHub'}
-          </Button>
-          <a
-            {...OUT}
-            href={helpArticleHref('diagramsInGithub')}
-            className={buttonClassName({
-              variant: 'secondary',
-              className: 'pointer-coarse:min-h-11',
-            })}
-          >
-            <ButtonContent>How It Works</ButtonContent>
-          </a>
+            <a
+              {...OUT}
+              href={helpArticleHref('diagramsInGithub')}
+              className={buttonClassName({
+                variant: 'secondary',
+                className: 'pointer-coarse:min-h-11',
+              })}
+            >
+              <ButtonContent>How It Works</ButtonContent>
+            </a>
+          </GithubConnect>
         </div>
       </div>
     );
@@ -215,17 +221,17 @@ export function GithubPage({
           busy={busy === connection.installationId}
           onDisconnect={() => void disconnect(connection)}
           onLeave={onLeave}
+          offered={account.needsPro}
         />
       ))}
-      <Button
-        variant="secondary"
-        className="self-center pointer-coarse:min-h-11"
-        disabled={busy !== null}
-        onClick={() => void connect()}
-      >
-        <GithubMarkIcon size={16} />
-        {busy === 'connect' ? 'Going to GitHub…' : 'Connect Another Account'}
-      </Button>
+      <GithubConnect
+        needsPro={account.needsPro}
+        label="Connect Another Account"
+        secondary
+        busy={busy}
+        onConnect={() => void connect()}
+        onReread={reread}
+      />
     </div>
   );
 }
@@ -238,11 +244,13 @@ function Connection({
   busy,
   onDisconnect,
   onLeave,
+  offered,
 }: {
   connection: GithubConnectionView;
   busy: boolean;
   onDisconnect: () => void;
   onLeave: () => void;
+  offered: string | undefined;
 }) {
   const { account, connectedAt, manageUrl, repositories } = connection;
   const now = useNow(false);
@@ -285,7 +293,13 @@ function Connection({
           </span>
         </div>
         {repositories.map((repository) => (
-          <Repository key={repository.id} web={web} repository={repository} onLeave={onLeave} />
+          <Repository
+            key={repository.id}
+            web={web}
+            repository={repository}
+            onLeave={onLeave}
+            offered={offered}
+          />
         ))}
       </div>
       <div className="flex items-center gap-3 border-t border-slate-200 pt-3.5 dark:border-slate-700">
@@ -354,14 +368,18 @@ function Repository({
   web,
   repository,
   onLeave,
+  offered,
 }: {
   web: string;
   repository: GithubRepositoryView;
   onLeave: () => void;
+  /** The space the page's foot already offers Pro for: not offered twice. */
+  offered: string | undefined;
 }) {
   const { name, branch, link, linkError, diagrams } = repository;
   const locked = diagrams.filter((d) => d.state).length;
   const left = diagrams.filter((d) => !d.state);
+  const wants = left.find((d) => d.space && !sameSpace(d.space, offered))?.space;
   const reasons = [...new Set(left.flatMap((d) => (d.reason ? [d.reason] : [])))];
   const repo = `${web}/${name}`;
   const file = link === 'no_link_file' || link === 'waiting' ? null : 'livediagram.toml';
@@ -426,9 +444,7 @@ function Repository({
               </span>
             ))}
           </Callout>
-          {reasons.includes('needs_pro') ? (
-            <SpaceOffer space={left.find((d) => d.space)?.space} />
-          ) : null}
+          {wants ? <SpaceOffer space={wants} /> : null}
         </div>
       ) : null}
     </div>
