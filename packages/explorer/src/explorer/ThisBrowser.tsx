@@ -35,8 +35,8 @@ export {
   openThisBrowserItem,
   ThisBrowserPill,
   ChangedAgo,
-  ThisBrowserItemMenu,
 } from './ThisBrowserItemMenu';
+export { ThisBrowserItemMenu } from './lazy-row-menus';
 
 /** What a host hands the Explorer for Offline. */
 export type ThisBrowserHost = {

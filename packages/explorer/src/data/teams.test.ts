@@ -1,6 +1,6 @@
 // The teams client's answers to New Team when accounts didn't answer in time (Work Tracker 1071): the account
 // API's own 504 code, or the router's bare 504 for the same request, both read "may have been made".
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createTeamsHost, joinRequestErrorMessage, teamErrorMessage } from './teams';
 
 const answering = (response: Response) =>
@@ -150,5 +150,31 @@ describe('ending a space', () => {
       noOwn: false,
       defaultSpace: { id: null, ask: false },
     });
+  });
+});
+
+describe('what loads with the first change', () => {
+  afterEach(() => {
+    vi.doUnmock('./team-calls');
+    vi.resetModules();
+  });
+
+  it('fails as one that never arrived while its code can’t be fetched, and is fetched again after', async () => {
+    vi.resetModules();
+    let away = true;
+    vi.doMock('./team-calls', async (original) => {
+      if (away) throw new TypeError('Failed to fetch dynamically imported module');
+      return original();
+    });
+    const fetch = vi.fn(async () => Response.json({ choices: [] }));
+    const fresh = (await import('./teams')).createTeamsHost({ baseUrl: '/a', fetch });
+    expect(await fresh.remove('t1')).toEqual({ ok: false, error: 'offline' });
+    await expect(fresh.mergeChoices!('o1')).rejects.toThrow();
+    expect(fetch).not.toHaveBeenCalled();
+    away = false;
+    vi.resetModules();
+    vi.doUnmock('./team-calls');
+    expect(await fresh.mergeChoices!('o1')).toEqual([]);
+    expect(await fresh.remove('t1')).toEqual({ ok: true, value: null });
   });
 });

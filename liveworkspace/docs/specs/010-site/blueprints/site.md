@@ -567,6 +567,16 @@ a chunk of its own. The index is 91.3 KB for 41 guides, 27.0 KB compressed, and 
 `lib/blog/search-index.test.ts`; a visitor who never searches downloads neither, and an app fetches the index only once
 two characters are typed in its Search panel.
 
+**Menus and accounts' calls leave `/explorer` (2027-01-01, Work Tracker 2084).** Deleting and leaving any space put
+`/explorer` at 390.9 KiB (27 scripts), over its budget, in small pieces: the default space on accounts' list,
+New's place on a person's own page, the view of somebody with no space of their own, and the index client's question of where
+a file goes. Its dialogs, their words and the list of spaces to choose from were already in lazy chunks. Two things in the
+first load were not needed for it. `packages/explorer/src/data/teams.ts` held every change to a team, an organisation or a
+brand kit and how each answer is read: all but the list, one team's members and how a call is sent is now `data/team-calls.ts`,
+fetched on idle or with the first call. A folder's menu, My Work's and Offline's three are now chunks of their own
+(`explorer/lazy-row-menus.ts`), as a team's already was, fetched on idle too. Measured the same way: 397,605 bytes (388.3 KiB), 27 scripts.
+The budget stays at 390 KiB. `dialogs-lazy-load.test.ts` keeps both out of a static import.
+
 ## Presentation and UX
 
 The pages, their layout and their states are in [site.md](../site.md); the shared components come from
