@@ -1,6 +1,5 @@
-import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 import { describe, expect, it } from 'vitest';
-import type { Bound, SqliteD1, TestElement, TestEnv } from './bindings';
+import type { Bound, CpuClock, SqliteD1, TestElement, TestEnv } from './bindings';
 import {
   BOB,
   mention,
@@ -19,6 +18,7 @@ import {
 // the item, capped per sender). Addresses and switches are accounts'; nothing is kept in D1.
 export function describeTeamNotices(
   f: TeamNoticeBindings & {
+    cpu: CpuClock;
     /** The email a joined item's owner gets, and the switch that stops it. */
     joinedKind: string;
     joinSwitch: string;
@@ -285,18 +285,18 @@ export function describeTeamNotices(
           authorColor: '#000',
           mentions: people.map((p) => mention(p.userId)),
         }));
-        const started = cpuNowMs();
+        const started = f.cpu.cpuNowMs();
         await f.notifyMentions(db().env, {
           [store]: { id: 'd1', name: 'Roadmap', teamId: TEAM },
           authorId: OWNER,
           comments,
         });
-        const took = cpuNowMs() - started;
+        const took = f.cpu.cpuNowMs() - started;
         expect(sent()).toHaveLength(60);
         // The sender's email allowance is liveworkspace's (liveworkspace/docs/specs/011-workbench/workbench.md): one call however many are
         // mentioned.
         expect(paths().sort()).toEqual(['allowance', 'emails', 'settings/notify', 'teams/members']);
-        expect(took).toBeLessThan(cpuBudgetMs(250));
+        expect(took).toBeLessThan(f.cpu.cpuBudgetMs(250));
       });
     });
   });

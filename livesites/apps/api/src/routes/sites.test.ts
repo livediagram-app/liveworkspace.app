@@ -1,4 +1,5 @@
 import { describeItemRoute, itemRoute } from '@liveworkspace/api-core/testing/item-route-suite';
+import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 import { describe, expect, it } from 'vitest';
 
 import { sqliteD1, testShareLink, type SqliteD1 } from '../test-sqlite-d1';
@@ -21,7 +22,13 @@ const route = {
   shape: 'square',
 };
 
-describeItemRoute({ ...route, tabKind: 'pages', trashedGrants: true, unnamedOwnerStarts: false });
+describeItemRoute({
+  cpu: { cpuBudgetMs, cpuNowMs },
+  ...route,
+  tabKind: 'pages',
+  trashedGrants: true,
+  unnamedOwnerStarts: false,
+});
 
 const { call, seeded } = itemRoute(route);
 

@@ -1,4 +1,5 @@
 import { describeItemRoute, itemRoute } from '@liveworkspace/api-core/testing/item-route-suite';
+import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 import { describeItemDeckRoute } from '@liveworkspace/api-core/testing/item-deck-route-suite';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../types';
@@ -52,7 +53,13 @@ const route = {
   shape: 'square',
 };
 
-describeItemRoute({ ...route, tabKind: 'diagram', trashedGrants: false, unnamedOwnerStarts: true });
+describeItemRoute({
+  cpu: { cpuBudgetMs, cpuNowMs },
+  ...route,
+  tabKind: 'diagram',
+  trashedGrants: false,
+  unnamedOwnerStarts: true,
+});
 
 describeItemDeckRoute({
   ...route,

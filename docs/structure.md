@@ -906,6 +906,8 @@ Each step is its own PR, and both products build and pass their tests after ever
      notices (`team-notices-suite` over `team-notices-kit`) and an item drawn for a preview (`drawing-suite` over
      `drawing-kit`). The test database and the route context are one core each (`item-sqlite-d1`, `route-context`), which a
      product's `test-sqlite-d1.ts` and `routes/test-route-context.ts` bind to its tables, its rooms' RPCs and its context.
+     A suite with a speed budget is handed the CPU clock (`cpu`), since `vitest-budgets` reruns only the test files that
+     name `cpu-time` themselves.
      A mock a `vi.mock` factory needs lives in a kit it imports (`drawing-kit`, `room-participant-kit`). Bound, not
      unified, among others: whether whose an image is stays in the item's store or in the Worker, whether a grant that
      names no owner starts an item, whether an add a Participant stamped comes back to them, and which session a full

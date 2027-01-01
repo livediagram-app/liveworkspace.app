@@ -1,10 +1,12 @@
 import { describeRoomGrants } from '@liveworkspace/api-core/testing/room-grants-suite';
+import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 import * as schema from '@liveknowledge/api-schema';
 import { setGrantVerifierForTests } from '../index-service';
 import type { Env } from '../types';
 import { DocumentRoom } from './document-room';
 
 describeRoomGrants({
+  cpu: { cpuBudgetMs, cpuNowMs },
   makeRoom: (state, env) => new DocumentRoom(state, env as Env),
   admit: (room, ws, join) =>
     (room as DocumentRoom).acceptSession(

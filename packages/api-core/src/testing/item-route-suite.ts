@@ -1,8 +1,8 @@
 import type { ItemGrant } from '@liveworkspace/index-app';
-import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   Bound,
+  CpuClock,
   ItemNoun,
   RouteBindings,
   SqliteD1,
@@ -93,6 +93,7 @@ export function itemRoute<Store extends SqliteD1>(f: ItemRouteBindings<Store>) {
 
 export function describeItemRoute(
   f: ItemRouteBindings & {
+    cpu: CpuClock;
     /** What a tab's kind is in the tabs alone, for the two the tests make. */
     tabKind: string | null;
     /** Whether an owner and their team hear 410 on a trashed item from the grant's own word. livediagram and livehuddle
@@ -448,9 +449,9 @@ export function describeItemRoute(
           let best = Infinity;
           let bytes = 0;
           for (let k = 0; k < 5; k++) {
-            const t = cpuNowMs();
+            const t = f.cpu.cpuNowMs();
             bytes = (await (await call(db, 'GET', path)).text()).length;
-            best = Math.min(best, cpuNowMs() - t);
+            best = Math.min(best, f.cpu.cpuNowMs() - t);
           }
           return { ms: best, bytes };
         };
@@ -461,7 +462,7 @@ export function describeItemRoute(
           `[tabs] 60 tabs of 150 elements: whole item ${whole.ms.toFixed(1)} ms ${whole.bytes} B, tabs ${tabs.ms.toFixed(1)} ms ${tabs.bytes} B`,
         );
         expect(tabs.bytes).toBeLessThan(whole.bytes);
-        expect(tabs.ms).toBeLessThan(cpuBudgetMs(50));
+        expect(tabs.ms).toBeLessThan(f.cpu.cpuBudgetMs(50));
       });
     });
 

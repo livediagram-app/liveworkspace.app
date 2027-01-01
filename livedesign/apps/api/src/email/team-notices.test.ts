@@ -1,4 +1,5 @@
 import { describeTeamNotices } from '@liveworkspace/api-core/testing/team-notices-suite';
+import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 import { vi } from 'vitest';
 vi.mock('../accounts/profiles', async () =>
   (await import('../test-profiles')).fakeProfilesModule(),
@@ -61,6 +62,7 @@ const notices = {
 };
 
 describeTeamNotices({
+  cpu: { cpuBudgetMs, cpuNowMs },
   ...notices,
   joinedKind: 'DesignJoined',
   joinSwitch: 'notifyDesignJoin',

@@ -1,4 +1,5 @@
 import { describeItemRoute } from '@liveworkspace/api-core/testing/item-route-suite';
+import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 
 import { sqliteD1, testShareLink, type SqliteD1 } from '../test-sqlite-d1';
 
@@ -20,7 +21,13 @@ const route = {
   shape: 'square',
 };
 
-describeItemRoute({ ...route, tabKind: null, trashedGrants: true, unnamedOwnerStarts: false });
+describeItemRoute({
+  cpu: { cpuBudgetMs, cpuNowMs },
+  ...route,
+  tabKind: null,
+  trashedGrants: true,
+  unnamedOwnerStarts: false,
+});
 
 // /api/documents/<id> on the index's grants (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Grants"): a document answers
 // whoever holds a grant on it, as the grant says (level, tab), and answers anyone else as missing. Real SQLite

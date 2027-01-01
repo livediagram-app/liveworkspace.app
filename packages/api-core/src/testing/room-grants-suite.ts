@@ -1,8 +1,7 @@
 import { ROOM_ALARM_FLOOR_MS } from '@liveworkspace/api-kit/room-alarm';
 import type { GrantClaims } from '@liveworkspace/index-client';
-import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Bound } from './bindings';
+import type { Bound, CpuClock } from './bindings';
 
 // A session holds the index's grant, which lapses after ten minutes (liveworkspace/docs/specs/004-index/one-explorer-contracts.md
 // "Grants"): the room asks for a fresh one ROOM_GRANT_ASK_BEFORE_MS before, moves the lapse on when one comes, and
@@ -43,6 +42,7 @@ export type TestGrantRoom = {
 };
 
 export function describeRoomGrants(f: {
+  cpu: CpuClock;
   /** The product's room, made over a Durable Object's state and an env. */
   makeRoom: Bound<[state: DurableObjectState, env: object], object>;
   /** Admits a socket to the item `P` with what the join asks for, as the product's room takes a session. */
@@ -228,20 +228,20 @@ export function describeRoomGrants(f: {
           join({ expMs: T0 + 600_000 }),
         );
         vi.setSystemTime(T0 + 590_000);
-        let t = cpuNowMs();
+        let t = f.cpu.cpuNowMs();
         await room.alarm();
-        expect(cpuNowMs() - t).toBeLessThan(cpuBudgetMs(250));
+        expect(f.cpu.cpuNowMs() - t).toBeLessThan(f.cpu.cpuBudgetMs(250));
         expect(sockets.every((ws) => kinds(ws).includes('grant-renew'))).toBe(true);
 
         const fresh = grant({ exp: (T0 + 1_200_000) / 1000 });
-        t = cpuNowMs();
+        t = f.cpu.cpuNowMs();
         for (const ws of sockets) await room.renewGrant(ws, fresh);
-        expect(cpuNowMs() - t).toBeLessThan(cpuBudgetMs(2000));
+        expect(f.cpu.cpuNowMs() - t).toBeLessThan(f.cpu.cpuBudgetMs(2000));
 
         vi.setSystemTime(T0 + 1_200_000);
-        t = cpuNowMs();
+        t = f.cpu.cpuNowMs();
         await room.alarm();
-        expect(cpuNowMs() - t).toBeLessThan(cpuBudgetMs(250));
+        expect(f.cpu.cpuNowMs() - t).toBeLessThan(f.cpu.cpuBudgetMs(250));
         expect(sockets.every((ws) => ws.closed?.code === f.schema.GRANT_LAPSED_CLOSE)).toBe(true);
       });
 

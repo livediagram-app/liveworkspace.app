@@ -1,4 +1,5 @@
 import { describeItemRoute } from '@liveworkspace/api-core/testing/item-route-suite';
+import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 import { describeItemDeckRoute } from '@liveworkspace/api-core/testing/item-deck-route-suite';
 import { beforeEach, vi } from 'vitest';
 
@@ -41,6 +42,7 @@ const route = {
 };
 
 describeItemRoute({
+  cpu: { cpuBudgetMs, cpuNowMs },
   ...route,
   tabKind: 'workshop',
   trashedGrants: false,

@@ -1,4 +1,5 @@
 import { describeTeamNotices } from '@liveworkspace/api-core/testing/team-notices-suite';
+import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 import { teamNotices, BOB } from '@liveworkspace/api-core/testing/team-notices-kit';
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../person/profiles', () => import('../test-profiles'));
@@ -59,6 +60,7 @@ const notices = {
 };
 
 describeTeamNotices({
+  cpu: { cpuBudgetMs, cpuNowMs },
   ...notices,
   joinedKind: 'DocumentJoined',
   joinSwitch: 'notifyDocumentJoin',
