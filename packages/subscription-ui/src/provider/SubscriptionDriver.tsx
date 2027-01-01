@@ -4,12 +4,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
 import {
   createSubscriptionBrowserClient,
-  isOwnerScope,
+  organisationIdOf,
   sameSpace,
   type LimitKey,
   type OwnerScope,
   type PayerScope,
-  type PaidTier,
   type PriceList,
   type SubscriptionSummary,
   type TeamSubscription,
@@ -32,15 +31,14 @@ import {
 } from './context';
 import type { SubscriptionProviderProps } from './SubscriptionProvider';
 import {
-  arrivedSubscribed,
   clearLeaving,
   markLeaving,
   readLeaving,
   returnAddress,
-  stripSubscribedParam,
   type Leaving,
 } from './return-marker';
 import { SubscribedNotice } from './SubscribedNotice';
+import { useSubscribedWelcome } from './useSubscribedWelcome';
 
 // The dialogs are their own chunks, fetched the first time one opens: a page that only shows a badge or a meter
 // carries none of the comparison. Once a dialog's code is in (an earlier open, or `loadUpgradeDialogs`), a press
@@ -71,7 +69,7 @@ export type DriverDialogs = {
 /**
  * The working half of the SubscriptionProvider (SubscriptionProvider.tsx is the light half every page carries): it
  * reads the person's subscription, the owners the page asks about and the prices, follows the return from the
- * checkout and the portal, and draws the dialogs and the "You're on Pro" notice. Its own chunk, fetched once the page
+ * checkout and the portal, and draws the dialogs and the "You're on Pro" card. Its own chunk, fetched once the page
  * is interactive, never with it. It hands the host it works out to the shell, which shares it.
  */
 export function SubscriptionDriver({
@@ -285,17 +283,29 @@ export function SubscriptionDriver({
   const prices = load.status === 'ready' ? load.me.prices : askedPrices;
 
   // ---- Coming back from the checkout or the portal ---------------------------------------------------------------
-  // Read once as the page opens: whether the address says a checkout sent the person back, and for whom.
-  const [arrival] = useState(() => ({
-    subscribed: arrivedSubscribed(),
-    leaving: typeof window === 'undefined' ? null : readLeaving(),
-  }));
-  const [welcomeSeen, setWelcomeSeen] = useState(false);
-  // One function for the notice's life: a new one each render would start its timer again, and it would never leave.
-  const dismissWelcome = useCallback(() => setWelcomeSeen(true), []);
+  // What an organisation was last read as, so leaving for its checkout knows whether it had paid already.
+  const organisationTiers = useRef(new Map<string, string>());
+  const readOrganisation = useCallback(
+    async (...asked: Parameters<typeof client.organisation>) => {
+      const read = await client.organisation(...asked);
+      if (read) organisationTiers.current.set(read.organisationId, read.tier);
+      return read;
+    },
+    [client],
+  );
+  const { welcome, close: closeWelcome } = useSubscribedWelcome(load, readOrganisation);
+  const latestLoad = useRef(load);
   useEffect(() => {
-    stripSubscribedParam();
-    clearLeaving();
+    latestLoad.current = load;
+  });
+  const hasPaid = useCallback((owner: PayerScope): boolean => {
+    const organisation = organisationIdOf(owner);
+    if (organisation) return (organisationTiers.current.get(organisation) ?? 'free') !== 'free';
+    const held = latestLoad.current;
+    if (held.status !== 'ready') return false;
+    return [...held.me.teams, held.me.personal].some(
+      (summary) => sameSpace(summary.owner, owner) && summary.tier !== 'free',
+    );
   }, []);
 
   // The same tab, shown again without a reload (the browser's back from the checkout, a portal opened in another
@@ -304,9 +314,11 @@ export function SubscriptionDriver({
     if (account !== 'in') return;
     const back = () => {
       if (document.visibilityState === 'hidden') return;
+      // One already back, whose gain waits to be said, is the welcome's to clear.
       const left = readLeaving();
-      if (left) clearLeaving();
-      if (left || Date.now() - readAt.current > SUBSCRIPTION_STALE_MS) void refresh();
+      const away = left !== null && !left.arrived;
+      if (away) clearLeaving();
+      if (away || Date.now() - readAt.current > SUBSCRIPTION_STALE_MS) void refresh();
     };
     window.addEventListener('focus', back);
     window.addEventListener('pageshow', back);
@@ -336,21 +348,20 @@ export function SubscriptionDriver({
           kind === 'checkout',
         ),
       );
-      // An organisation's way back is its own page's: the person's and a team's read follows it as a team's would.
-      if (isOwnerScope(owner)) markLeaving({ owner, kind });
+      markLeaving({ owner, kind, paid: hasPaid(owner) });
       leave(url);
     },
-    [client, leave],
+    [client, leave, hasPaid],
   );
   const checkout = useCallback((owner: PayerScope) => leaveFor('checkout', owner), [leaveFor]);
   const portal = useCallback((owner: PayerScope) => leaveFor('portal', owner), [leaveFor]);
   const organisations = useMemo(
     () => ({
-      organisation: client.organisation,
+      organisation: readOrganisation,
       organisationCoverage: client.organisationCoverage,
       organisationMerge: client.organisationMerge,
     }),
-    [client],
+    [client, readOrganisation],
   );
 
   // What a write changed of the person's own read, kept on screen without reading it all again.
@@ -440,11 +451,6 @@ export function SubscriptionDriver({
     ],
   );
 
-  const welcomed =
-    arrival.subscribed && !welcomeSeen && load.status === 'ready'
-      ? subscribedSummary(load.me, arrival.leaving)
-      : null;
-
   // The shell shares what this works out; when this goes, so does its host.
   useEffect(() => {
     onHost(host);
@@ -455,32 +461,9 @@ export function SubscriptionDriver({
     <>
       {upgrade ? <UpgradeDialog target={upgrade} onClose={closeUpgrade} /> : null}
       {askAdmin ? <AskAdminDialog target={askAdmin} onClose={closeAskAdmin} /> : null}
-      {welcomed ? (
-        <SubscribedNotice
-          tier={welcomed.tier}
-          spaceName={welcomed.name}
-          pricingHref={host.pricingHref}
-          onDismiss={dismissWelcome}
-        />
+      {welcome ? (
+        <SubscribedNotice {...welcome} pricingHref={host.pricingHref} onClose={closeWelcome} />
       ) : null}
     </>
   );
-}
-
-/**
- * What a checkout gained, to announce: the subscription of the owner this browser left for a checkout of, once the
- * service says it is paid. A checkout only starts for an owner that is Free (the service refuses any other), so that
- * owner paid now is something gained since leaving. Nothing when the browser kept no word of leaving (storage
- * refused, an address with the marker opened cold) or left for the portal: what was gained cannot be known, and a
- * cancelled checkout for another space must never announce My Work's.
- */
-export function subscribedSummary(
-  me: { personal: SubscriptionSummary; teams: (SubscriptionSummary & { name: string })[] },
-  leaving: Leaving | null,
-): { tier: PaidTier; name: string | null } | null {
-  if (leaving?.kind !== 'checkout') return null;
-  const team = me.teams.find((candidate) => sameSpace(candidate.owner, leaving.owner));
-  const summary = team ?? (sameSpace(leaving.owner, me.personal.owner) ? me.personal : null);
-  if (!summary || summary.tier === 'free') return null;
-  return { tier: summary.tier, name: team?.name ?? null };
 }
