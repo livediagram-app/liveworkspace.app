@@ -5,7 +5,7 @@ import type { RoomHandlers } from '@/lib/api-client';
 import { parseLaserConfig } from '@/lib/laser-config';
 import type { PresenceCoalescer } from '@liveworkspace/workbench/lib/presence-coalescer';
 import { applyRoomOpToTabs, remoteRoomOp, remoteTabOp } from './room-op-apply';
-import { keepUnsavedTabChanges } from '@liveworkspace/document-editor/lib/meta-keep-local';
+import { keepUnsavedTabChanges } from '@liveworkspace/workbench/lib/meta-keep-local';
 import { foldRemoteOpIntoBaseline } from './save-baseline';
 import { isSupersededByOwnWrite, withoutSupersededArticleOps } from './own-element-writes';
 import { closeStartsOnReplacedTabs } from '@liveworkspace/workbench/components/start/replaced-tab-starts';
