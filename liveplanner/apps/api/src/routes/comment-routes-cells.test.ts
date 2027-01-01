@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../person/profiles', () => import('../test-profiles'));
 import { clearTestProfiles, setTestProfile } from '../test-profiles';
 import type { ProjectCommentsResponse } from '@liveplanner/api-schema';
-import type { Comment, Element } from '@liveplanner/project';
+import { CELL_THREADS_MAX, type Comment, type Element } from '@liveplanner/project';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import * as db from '../db';
 import { makeTestRouteContext } from './test-route-context';
@@ -186,5 +186,18 @@ describe('cell comments over the comment endpoints', () => {
     ]);
     // Author ids stay redacted for anyone but their author.
     expect(JSON.stringify(threads)).not.toContain('"priya"');
+  });
+
+  it('answers 409 to a thread past the most one Sheet holds, storing and telling nothing', async () => {
+    const thread = { resolved: false, comments: [comment('c')] };
+    const cellComments = Object.fromEntries(
+      Array.from({ length: CELL_THREADS_MAX }, (_, i) => [`row${i}:colx01`, thread]),
+    );
+    seed([sheet({ cellComments })]);
+    const res = await call('POST', '/tabs/t1/comments', { elementId: 'sh', text: 'x', cell: B4 });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: 'too_many_threads' });
+    expect(await cellThread()).toBeUndefined();
+    expect(pending).toEqual([]);
   });
 });

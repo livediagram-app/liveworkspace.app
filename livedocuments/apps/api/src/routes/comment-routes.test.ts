@@ -105,6 +105,7 @@ describeCommentRoutes({
   handleItems: handleDocuments,
   OWNER: 'owner',
   sql: () => sql,
+  room: 'DOCUMENT_ROOM',
   setProfile: setTestProfile,
 });
 
@@ -128,6 +129,18 @@ describe('the name a comment is signed with', () => {
     expect(
       await post('c', { owner: 'guest', code: 'VIEW', body: { elementId: 'c', text: 'x' } }),
     ).toBe('Anonymous');
+  });
+
+  it('never reads the name an agent sends, even for a person with none', async () => {
+    seed([shape('a')]);
+    const agent = await call({
+      path: '/tabs/t1/comments',
+      body: { elementId: 'a', text: 'x', name: 'Sam' },
+      owner: 'guest',
+      code: 'VIEW',
+      token: 'tok_1',
+    });
+    expect((await agent.json<{ comment: Comment }>()).comment.authorName).toBe('Anonymous');
   });
 });
 

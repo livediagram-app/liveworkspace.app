@@ -103,6 +103,7 @@ describeCommentRoutes({
   handleItems: handleDocuments,
   OWNER: 'guest_00000000-0000-4000-8000-000000000001',
   sql: () => sql,
+  room: 'DOCUMENT_ROOM',
   setProfile: (owner, name, color) =>
     void accountsServiceFor(sql.env).profiles.set(owner, { name, color, createdAt: 1 }),
 });

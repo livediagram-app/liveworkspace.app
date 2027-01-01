@@ -225,6 +225,17 @@ export function describeIndexAdapters(
         });
       });
 
+      it('reads a link whose level it does not know as the least one', async () => {
+        for (const level of ['owner', 'admin', '']) {
+          routes['POST /items/P/share'] = () =>
+            Response.json({ link: { code: 'CODE2345', itemId: 'P', level, tabId: null } });
+          const res = await handleItemIndexRoutes(
+            ctx('POST', `/api/${item}s/P/share`, { body: { role: linkRole } }),
+          );
+          expect(await res!.json()).toMatchObject({ link: { role: 'view' } });
+        }
+      });
+
       // A role, expiry or tab it can't read is refused, never dropped to the index's default (an Editor link that never
       // expires, to every tab): one-explorer-contracts.md "Sharing and access".
       if (refusesShareBody) {
