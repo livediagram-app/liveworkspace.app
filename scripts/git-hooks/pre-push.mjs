@@ -92,6 +92,11 @@ export function prePushSteps({ groups }, { lint = true } = {}) {
         cmd: 'node',
         args: ['.github/scripts/worker-redirect-guard.mjs'],
       },
+      {
+        label: 'shared speed budgets are held',
+        cmd: 'node',
+        args: ['.github/scripts/shared-budget-guard.mjs'],
+      },
     );
   for (const g of groups) {
     if (lint)

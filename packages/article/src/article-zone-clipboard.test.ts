@@ -207,13 +207,14 @@ describe('copying and pasting a zone', () => {
   });
 
   it('keeps a copy past the limits in this window, the last one made', () => {
-    const many = Array.from({ length: 6 }, (_, i) => ({ id: `e${i}` }));
+    const many = Array.from({ length: 6 }, (_, i) => ({ id: `many-${i}` }));
     const from = setUp([zone('z'), zone('y')], {
       contents: { z: { copy: copyOf(), elements: many }, y: drawing.z },
     });
     from.pick(0);
     const html = from.copy();
-    expect(html).not.toContain('e5');
+    // Not a short id such as `e5`: the copy's own random id can hold that by chance.
+    expect(html).not.toContain('many-5');
     expect(from.said).toEqual([
       'Copied 6 elements: too many for the clipboard, so paste in this window.',
     ]);
