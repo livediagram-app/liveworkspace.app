@@ -30,8 +30,8 @@ import { ACCOUNT_PALETTE } from './palette';
 
 // The account control (liveworkspace/docs/specs/010-site/site.md "The header"). Signed in: the person's avatar (their Google picture
 // over their initials, liveworkspace/docs/specs/003-accounts/accounts.md "Profile pictures") and name, opening a menu of the Explorer, Settings and Sign
-// out. Signed out: the same trigger as **Guest**, on a neutral avatar, opening Sign in (the primary), Create account
-// and, where a guest has settings (the Explorer on an app's address), Settings. One component for liveworkspace.app's
+// out. Signed out: the same trigger as **Guest**, on a neutral avatar, opening Sign in (the primary), Create account,
+// the same Explorer and, where a guest has settings (the Explorer on an app's address), Settings. One component for liveworkspace.app's
 // header, the Explorer on any address and every app's marketing header.
 //
 // Settings never leaves the address the person is on: where the surface has the Settings panel it opens it in place
@@ -51,10 +51,13 @@ const MENU_LABEL = 'Account';
  *  (liveworkspace/docs/specs/004-index/one-explorer.md "Teams are run in the Explorer"), so the menu has no Teams entry. */
 export const SETTINGS_HREF = '/explorer?settings=all';
 
-/** Where a guest's menu leads: the surface's own Sign in and Create account, and Settings where a guest has some. */
+/** Where a guest's menu leads: the surface's own Sign in and Create account, the Explorer, and Settings where a guest
+ *  has some. */
 export type GuestAccount = {
   signInHref: string;
   signUpHref: string;
+  // Where Explorer goes, as signed in: the one on liveworkspace.app from this page (`explorerHrefHere`) when not given.
+  explorerHref?: string;
   // Opens the guest's Settings (kept in this browser), where the surface has them.
   onOpenSettings?: () => void;
   // The pointer or focus reached Settings: its code can be fetched ahead of the press.
@@ -91,7 +94,8 @@ type Guest = { guest: GuestAccount };
 
 /** The account control. Signed in: Settings opens the panel in place (`onOpenSettings`) or links to `settingsHref`,
  *  Explorer always leads (to `explorerHref`, or `explorerHrefHere()`); `onSignOut` ends the session, resolving false when it was refused (the menu stays open). As a guest
- *  (`guest`): Sign in, Create account and, where given, Settings. */
+ *  (`guest`): Sign in, Create account, Explorer (`guest.explorerHref`, or `explorerHrefHere()`) and, where given,
+ *  Settings. */
 export function AccountMenu(props: Common & (SignedIn | Guest)) {
   const { openOnMount = false, focusOnMount = false } = props;
   const [leaving, setLeaving] = useState(false);
@@ -287,7 +291,8 @@ function PageItem({
   );
 }
 
-// A guest's menu: Sign in first and filled (what the menu is for), Create account, then Settings where given.
+// A guest's menu: Sign in first and filled (what the menu is for), Create account, then, past a hairline, the signed-in
+// menu's Explorer item (Work Tracker 2199: a guest has a space of their own to open) and Settings where given.
 function GuestItems({
   guest,
   settingsIcon,
@@ -315,6 +320,13 @@ function GuestItems({
         label="Create Account"
         hint="Free, and one account for every app"
         icon={CreateAccountIcon}
+      />
+      <div className="my-1 h-px bg-(--account-line)" />
+      <PageItem
+        href={guest.explorerHref ?? explorerHrefHere()}
+        label={EXPLORER_ITEM_LABEL}
+        hint={EXPLORER_ITEM_HINT}
+        icon={ExplorerIcon}
       />
       {onOpenSettings ? (
         <SettingsItem
