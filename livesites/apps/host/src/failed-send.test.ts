@@ -346,11 +346,11 @@ describe('what each failure says', () => {
     const s = await start(`${CUSTOM}/_form/${CODE}`, FORM);
     const read = env.SITES_BUCKET.get.bind(env.SITES_BUCKET);
     let broken = true;
-    env.SITES_BUCKET.get = (async (key: string) => {
+    env.SITES_BUCKET.get = async (key: string) => {
       if (!broken) return read(key);
       broken = false;
       throw new Error('r2');
-    }) as R2Bucket['get'];
+    };
     const res = await token(s);
     expect(res.status).toBe(502);
     expect(await res.text()).toContain('Monday');
