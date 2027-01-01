@@ -35,7 +35,10 @@ below are never held.
    **immediately** (no cron), at most once a project per 15 minutes. Never
    includes the comment text. On the tab save it counts only the saver's own
    new comments: a save can carry a peer's comment that reached the saver live
-   first, and that is not the saver commenting.
+   first, and that is not the saver commenting. **One comment, one email:** when
+   every new comment reached the owner as a mention email (which quotes it), this one is not
+   sent. Whenever a mention email did not go, this one does
+   ([Comment mentions](../012-collaboration/comment-mentions.md) "The email").
 4. **Form response** and **form suspended** (opt-out `notifyFormResponses` for
    the first): someone filled in one of the owner's forms, or a form was
    suspended after reports ([Forms](../030-forms/forms.md) "Hearing about

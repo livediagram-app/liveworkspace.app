@@ -4,6 +4,8 @@
 // goes through, and the summary the chips and the agents' thread listings draw from. Nothing here knows who is
 // asking or how a reaction travels.
 
+import { shownName } from './comment-author';
+
 // The six, in the order they are offered and shown. Stored by id, not by the emoji itself, so what a comment
 // holds is a short closed list and every product draws the same glyph.
 export const COMMENT_REACTIONS = [
@@ -55,7 +57,9 @@ export function isCommentReaction(value: unknown): value is CommentReaction {
   return (
     isReactionId(r.emoji) &&
     isText(r.by, REACTION_BY_MAX) &&
-    isText(r.name, REACTION_NAME_MAX) &&
+    // A blank name is no reason to lose the reaction: it is stored and shown as Anonymous (`shownName`).
+    typeof r.name === 'string' &&
+    r.name.length <= REACTION_NAME_MAX &&
     (r.person === undefined || isText(r.person, REACTION_BY_MAX))
   );
 }
@@ -89,11 +93,11 @@ export function isReactionChange(value: unknown): value is ReactionChange {
   return typeof (value as { on?: unknown }).on === 'boolean' && isCommentReaction(value);
 }
 
-// A reaction as stored: its person only when it has one.
+// A reaction as stored: never under a blank name, and its person only when it has one.
 const reactionOf = (r: CommentReaction): CommentReaction => ({
   emoji: r.emoji,
   by: r.by,
-  name: r.name,
+  name: shownName(r.name),
   ...(r.person !== undefined ? { person: r.person } : {}),
 });
 
@@ -142,7 +146,7 @@ export function reactionGroups(
   for (const r of reactions) {
     const group = groups.get(r.emoji) ?? { emoji: r.emoji, count: 0, names: [], mine: false };
     group.count += 1;
-    group.names.push(r.name);
+    group.names.push(shownName(r.name));
     if (selfKey && r.by === selfKey) group.mine = true;
     groups.set(r.emoji, group);
   }
@@ -172,7 +176,7 @@ export function reactorsLine(
 ): string {
   const names = [...group.names];
   if (group.mine) {
-    const at = selfName ? names.indexOf(selfName) : -1;
+    const at = selfName === undefined ? -1 : names.indexOf(shownName(selfName));
     if (at >= 0) names.splice(at, 1);
     else names.pop();
     names.unshift('You');

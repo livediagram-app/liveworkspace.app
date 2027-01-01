@@ -49,8 +49,8 @@ export type NotifierItem = { id: string; name: string };
 export type NotifierDeps<E, M extends NotifierEmail = NotifierEmail> = {
   /** Whether this environment sends email at all. */
   enabled(env: E): boolean;
-  /** Sends one email; never throws. */
-  send(env: E, email: M & { to: string }): Promise<unknown>;
+  /** Sends one email, answering whether it went; never throws. */
+  send(env: E, email: M & { to: string }): Promise<{ sent: boolean }>;
   /** Whether an id is an account's (`user_…`): the only kind with an address. */
   isAccount(id: string): boolean;
   /** The verified address of each of these accounts whose `setting` is on, by id (auth-client notificationRecipients). */
@@ -160,6 +160,9 @@ export type MentionsInput = {
   partOf?: (comment: NotifierComment) => string | null;
 };
 
+/** One mention email that went: the comment it quotes, and the account it reached (null for an invited person). */
+export type MentionEmailed = { commentId: string; userId: string | null };
+
 export type MentionedInput = {
   /** Already checked by the caller: the item's team's people other than the author. */
   recipients: readonly TeamPerson[];
@@ -193,7 +196,8 @@ export type Notifier<E, M extends NotifierEmail = NotifierEmail> = {
    *  team item's maker hears nothing once they leave or are removed from its team. */
   mayRead(env: E, item: ReadableItem, personId: string): Promise<boolean>;
   notifyActionAssigned(env: E, input: ActionAssignedInput): Promise<void>;
-  notifyMentions(env: E, input: MentionsInput): Promise<void>;
+  /** Answers each email that went, so the caller knows whom a comment has already reached. */
+  notifyMentions(env: E, input: MentionsInput): Promise<MentionEmailed[]>;
   /** Answers the ids of the people it emailed (the caller may fall back for anyone left out). */
   notifyMentioned(env: E, input: MentionedInput): Promise<string[]>;
   notifyApprovalRequested(env: E, itemId: string, notice: ApprovalNotice): Promise<void>;
@@ -345,17 +349,17 @@ export function createNotifier<E, M extends NotifierEmail = NotifierEmail>(
     // comments and mentions.
     async notifyMentions(env, input) {
       const { item, authorId } = input;
-      if (!deps.enabled(env) || !item.teamId || !deps.isAccount(authorId)) return;
+      if (!deps.enabled(env) || !item.teamId || !deps.isAccount(authorId)) return [];
       const mentioning = input.comments.filter((c) => (c.mentions?.length ?? 0) > 0);
-      if (mentioning.length === 0) return;
+      if (mentioning.length === 0) return [];
       const people = await deps.teamPeople(env, item.teamId);
-      if (!people?.some((p) => p.userId === authorId && p.status === 'joined')) return;
+      if (!people?.some((p) => p.userId === authorId && p.status === 'joined')) return [];
       const sends = mentioning.map((c) => ({
         comment: c,
         to: teamTargets(people, c.mentions!.slice(0, input.mentionsMax), authorId),
       }));
       const everyone = new Map(sends.flatMap((s) => s.to).map((p) => [p.id, p]));
-      if (everyone.size === 0) return;
+      if (everyone.size === 0) return [];
       const [addresses, name] = await Promise.all([
         teamAddresses(env, [...everyone.values()], 'notifyMentions'),
         deps.nameOf(env, authorId),
@@ -363,6 +367,7 @@ export function createNotifier<E, M extends NotifierEmail = NotifierEmail>(
       const authorName = name ?? input.authorFallbackName ?? null;
       const pending: {
         to: string;
+        userId: string | null;
         comment: NotifierComment;
         partId: string | null;
         parts: (string | null)[];
@@ -374,6 +379,7 @@ export function createNotifier<E, M extends NotifierEmail = NotifierEmail>(
           if (!to) continue;
           pending.push({
             to,
+            userId: person.userId,
             comment,
             partId,
             parts: [
@@ -386,21 +392,23 @@ export function createNotifier<E, M extends NotifierEmail = NotifierEmail>(
           });
         }
       }
-      if (pending.length === 0) return;
+      if (pending.length === 0) return [];
       const allowed = await claimTeamNotices(
         env,
         authorId,
         pending.map((p) => p.parts),
       );
-      await Promise.all(
-        pending
-          .filter((_, i) => allowed[i])
-          .map(({ to, comment, partId }) =>
-            deps.send(env, {
-              ...deps.emails.mentioned(env, authorName, item, comment.text, partId),
-              to,
-            }),
-          ),
+      const claimed = pending.filter((_, i) => allowed[i]);
+      const went = await Promise.all(
+        claimed.map(({ to, comment, partId }) =>
+          deps.send(env, {
+            ...deps.emails.mentioned(env, authorName, item, comment.text, partId),
+            to,
+          }),
+        ),
+      );
+      return claimed.flatMap(({ comment, userId }, i) =>
+        went[i]!.sent ? [{ commentId: comment.id, userId }] : [],
       );
     },
 
@@ -440,9 +448,9 @@ export function createNotifier<E, M extends NotifierEmail = NotifierEmail>(
         input.commentText,
         null,
       );
-      const sent = pending.filter((_, i) => allowed[i]);
-      await Promise.all(sent.map(({ to }) => deps.send(env, { ...email, to })));
-      return sent.map(({ id }) => id);
+      const claimed = pending.filter((_, i) => allowed[i]);
+      const went = await Promise.all(claimed.map(({ to }) => deps.send(env, { ...email, to })));
+      return claimed.flatMap(({ id }, i) => (went[i]!.sent ? [id] : []));
     },
 
     // Someone asked these people to approve an item (the index's `approval_requested` notice). Each approver who has

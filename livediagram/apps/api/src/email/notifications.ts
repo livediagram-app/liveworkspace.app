@@ -24,7 +24,6 @@ import { teamPeople } from '../liveworkspace/team-people';
 import type { DocumentEnv, Env } from '../types';
 import { indexGrants } from '../liveworkspace/push';
 import { emailEnabled, sendEmail } from './client';
-import { ownerEmailCoveredByMention, type MentionedComment } from './comment-owner-email';
 import {
   accessGrantedEmail,
   accessRequestedEmail,
@@ -56,11 +55,8 @@ export async function notifyNewComment(
   liveDoc: { id: string; ownerId: string; name: string; teamId: string | null },
   commenterName: string | null,
   ai = false,
-  comments: readonly MentionedComment[] = [],
 ): Promise<void> {
   if (!emailEnabled(env) || !isAccountIdShape(liveDoc.ownerId)) return;
-  // An agent's comment sends no mention email (the notify-mention route takes no token), so nothing covers it.
-  if (!ai && (await ownerEmailCoveredByMention(env, liveDoc, comments))) return;
   // Only while the owner may still read it: a team item's maker who left its team hears nothing.
   if (!(await notifier.mayRead(env, liveDoc, liveDoc.ownerId))) return;
   const to = await recipient(env, liveDoc.ownerId, 'notifyComments');

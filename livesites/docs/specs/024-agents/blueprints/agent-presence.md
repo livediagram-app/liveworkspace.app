@@ -189,13 +189,13 @@ does; the add's route answers 201 too, as the OpenAPI manifest says. Resolve and
 
 Side effects, all in `waitUntil` (PR24, PR25):
 
-| Verb    | Timeline                                                                                    | Email                                               |
-| ------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| add     | `recordCommentAdded`, `reply` when the thread held a comment                                | `notifyNewComment` when the caller is not the owner |
-| reply   | `recordCommentAdded` with `reply: true`                                                     | as add                                              |
-| resolve | `recordCommentResolved` with thread key `<siteId>:<elementId>` and the first comment's text | none                                                |
-| reopen  | none                                                                                        | none                                                |
-| delete  | none                                                                                        | none                                                |
+| Verb    | Timeline                                                                                    | Email                                                                                 |
+| ------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| add     | `recordCommentAdded`, `reply` when the thread held a comment                                | `notifyNewComment` when the caller is not the owner and no mention email reached them |
+| reply   | `recordCommentAdded` with `reply: true`                                                     | as add                                                                                |
+| resolve | `recordCommentResolved` with thread key `<siteId>:<elementId>` and the first comment's text | none                                                                                  |
+| reopen  | none                                                                                        | none                                                                                  |
+| delete  | none                                                                                        | none                                                                                  |
 
 `SiteCommentThread`:
 
