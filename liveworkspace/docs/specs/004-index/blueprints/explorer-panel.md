@@ -47,6 +47,11 @@ the piece before. A widget drawn anew by a move keeps its drag (`usePointerDrag`
 EP2c. In the panel (`host`) the top row is 6 and 6 of 12 parts, not 7 and 5, and Continue's look is `over` (Work Tracker
 2094): at 64rem its preview is about 450 by 260 px and a pin's tile 142 by 196, where 56rem gave 238 by 412 and 97 by 196.
 
+EP2d. Edit Layout's bar (Work Tracker 2197) comes before the top row in `HomeDashboard`, arranging or not. With the hero hidden
+`PaneHeader` registers a slot on Home's heading line (`home/home-layout-slot.ts`) and the bar is drawn into it; only the
+bar subscribes, in a layout effect, so the dashboard draws no more often and the bar never shows in the wrong place
+first. In the panel the slot stays the panel header's.
+
 EP3. Reading again: the panel mounts as it opens, so each opening reads. `useHomeDash`, Recent and New read again on the
 panel's `returns` (`useReturnCount`). The Explorer page counts its own the same way (`Explorer.tsx`), and `ItemsPane`, the
 Folder widget, `useSpaceDash`, the hero's count and the first-run question (`WelcomeProvider`) read again on it too.

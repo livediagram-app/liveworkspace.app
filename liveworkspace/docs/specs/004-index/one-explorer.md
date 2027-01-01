@@ -312,9 +312,9 @@ then fans in"):
 - **The motion.** Each piece fades up from 6 px low at 97% scale (the shared `dialog-in` keyframe) over the `micro`
   motion token (150 ms), eased `cubic-bezier(0.16, 1, 0.3, 1)`, one beat after the piece before it. Transform and
   opacity only, so nothing moves the layout and nothing is measured off its place.
-- **Home's and a space's Dashboard: the widgets.** On a 25 ms beat (the board header's), in reading order: Home's top
-  row while it has one (Continue and Pinned, or their placeholders) as one piece, the Edit Layout row (Home's, and a space's below `lg`,
-  where it is not up in the tab bar), then the widgets row by row
+- **Home's and a space's Dashboard: the widgets.** On a 25 ms beat (the board header's), in reading order: the Edit Layout row (Home's while the
+  hero shows, and a space's below `lg`, where it is not up in the tab bar), Home's top row while it has one (Continue and
+  Pinned, or their placeholders) as one piece, then the widgets row by row
   across the columns (Home: main then side; a space: left to right), and a space's stats row first. It plays as the
   dashboard is first drawn, its panels with their loading looks if the read is still out: what fills them later
   simply appears in them.
@@ -791,8 +791,12 @@ least 200px is left. A failed read keeps its plain line with what to do.
 
 ##### Edit layout
 
-**Edit Layout**, at the right of the row over the widgets, turns on arranging (on a space's Dashboard, from `lg`, it
-sits at the right end of the tab bar instead: [One set of widgets](#one-set-of-widgets)). It is there only with two columns (a
+**Edit Layout** turns on arranging. On Home it is the first thing of the layout's own area, at its right, **above Continue
+and Pinned** and every other widget, so it clearly covers all of them (Work Tracker 2197: under the two, it looked as if it
+covered only what was below it). With the hero hidden, Home has a heading of its own, and the button stands on that
+heading's line, before Help and Create, taking no row; under the hero there is no heading, so it keeps the one row, the
+same whether Continue and Pinned are there, empty or removed. (On a space's Dashboard, from `lg`, it
+sits at the right end of the tab bar instead: [One set of widgets](#one-set-of-widgets).) It is there only with two columns (a
 pane 60rem and wider): in one column (a phone, a narrow pane) the button is left out, a pane that narrows while
 arranging leaves it without saving (a drag under way ends too), and the saved layout shows in its stacked order (main, then side). Pins are
 still pinned, unpinned and reordered there.
@@ -808,7 +812,8 @@ still pinned, unpinned and reordered there.
   arrangement begun on the default is never saved over it.
 - **Done** saves; **Reset** puts the default back (main: Continue, Recent; side: Pinned, Inbox, Live Now, Most Used;
   every added widget removed); Escape leaves without saving.
-- While arranging, the bar stands over every widget, the top row included, so it holds still as they move.
+- The arranging controls take the button's own place, over every widget, so nothing changes order as arranging starts or
+  ends and the bar holds still as the widgets move. On the heading's line the hint shows from `2xl`, as in a space's tab bar.
 - A column may be emptied; the other then takes the full width. Continue and Pinned move and are removed like any added
   widget; Recent, Inbox, Live Now and Most Used move and always stay.
 - **Saved.** To the person's account (`PUT /home-layout`), so it follows them to every device and app, read back in
