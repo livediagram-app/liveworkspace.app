@@ -433,6 +433,26 @@ describe('sent on by hand', () => {
     expect(await send(w, {})).toEqual({ sent: 2, failed: [], left: 0 });
   });
 
+  it('sends each once when Send All is pressed twice at the same time', async () => {
+    const w = await enquiryWorld();
+    await sendTo(w, [toOwner(), toPlan()]);
+    await toggle(w, false);
+    for (let i = 0; i < 3; i += 1) await w.visit('sec_1');
+    await Promise.all([send(w, {}), send(w, {})]);
+    expect(w.mail.filter((m) => m.subject.startsWith('New'))).toHaveLength(3);
+    expect(w.cards).toHaveLength(3);
+  });
+
+  it('sends one once when Send On is pressed twice at the same time', async () => {
+    const w = await enquiryWorld();
+    await sendTo(w, [toOwner(), toPlan()]);
+    await toggle(w, false);
+    const id = await w.visit('sec_1');
+    await Promise.all([send(w, { ids: [id] }), send(w, { ids: [id] })]);
+    expect(w.mail.filter((m) => m.subject.startsWith('New'))).toHaveLength(1);
+    expect(w.cards).toHaveLength(1);
+  });
+
   it('makes a second card only when asked to send again what had arrived', async () => {
     const w = await enquiryWorld();
     await sendTo(w, [toPlan()]);

@@ -143,7 +143,8 @@ async function send(ctx: SiteRouteContext, kept: Enquiries): Promise<Response> {
   const now = Date.now();
   // One more than a request sends, to say whether any is left.
   const todo = ids ?? kept.store.unsentIds(now, form, ENQUIRIES_SEND_MAX);
-  const out = await kept.sendOn(todo, places ?? null, await authorOf(ctx, ctx.verifiedUserId!));
+  const caller = await authorOf(ctx, ctx.verifiedUserId!);
+  const out = await kept.sendOn(todo, places ?? null, caller, !ids);
   const failed = new Set(out.failed.map((f) => f.id));
   const left = ids
     ? 0

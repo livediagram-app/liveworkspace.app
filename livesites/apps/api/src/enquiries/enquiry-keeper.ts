@@ -96,6 +96,8 @@ export class Enquiries {
   private tellNotBefore = 0;
   // The places being sent to right now, `<enquiry> <place>`: one still `sending` and not here was cut off.
   private readonly out = new Set<string>();
+  // The enquiries being sent on by hand right now: a second press waits for nothing and sends nothing.
+  private readonly handing = new Set<string>();
   // By hand, which of the form's places each step stands for, by the event that runs them.
   private readonly hands = new Map<string, readonly Place[]>();
   private readonly people = new Map<string, AutomationPerson>();
@@ -141,6 +143,7 @@ export class Enquiries {
   forget(): void {
     this.at = null;
     this.out.clear();
+    this.handing.clear();
   }
 
   /** The room's alarm, after its rules have run: what had no result starts again, a limit whose time has come, what is
@@ -523,21 +526,32 @@ export class Enquiries {
     return { places: found.places, rule: found.rule, sends: found.rule.enabled };
   }
 
-  /** Sends kept ones on, free, with the form's rule on, off, paused or gone. */
+  /** Sends kept ones on, free, with the form's rule on, off, paused or gone. `waiting`: they were gathered as the ones
+   *  not sent, so one sent since is passed over; one named by hand is sent again. */
   async sendOn(
     ids: readonly string[],
     keys: readonly string[] | null,
     caller: AutomationPerson,
+    waiting = false,
   ): Promise<Omit<SendOnAnswer, 'left'>> {
     const deps = this.room.automations.deps();
     const out: Omit<SendOnAnswer, 'left'> = { sent: 0, failed: [] };
     if (!deps) return out;
     for (const id of ids) {
       const kept = this.store.get(id, Date.now());
-      if (!kept) continue;
-      const reason = await this.sendOne(deps, kept, keys, caller);
-      if (reason === null) out.sent += 1;
-      else out.failed.push({ id, reason });
+      if (!kept || (waiting && kept.state !== 'unsent')) continue;
+      if (this.handing.has(id)) {
+        out.failed.push({ id, reason: 'It is being sent now.' });
+        continue;
+      }
+      this.handing.add(id);
+      try {
+        const reason = await this.sendOne(deps, kept, keys, caller);
+        if (reason === null) out.sent += 1;
+        else out.failed.push({ id, reason });
+      } finally {
+        this.handing.delete(id);
+      }
     }
     this.rearm();
     console.info('[enquiries] sent-on', {
