@@ -145,7 +145,8 @@ No change of address: a sync is found by `my_<accountId>`, before and after.
 
 ## The job
 
-In accounts, on its 15-minute cron, under a lease. One account at a time:
+In accounts, on its 15-minute cron, under a lease. One account at a time; guests five at a time, 600 a run at most
+(a Worker may wait for six answers at once and make 10,000 requests):
 
 1. **make** the space, its admin and its pointer. The person's tokens name it from now on.
 2. **wait** until every token minted before step 1 has run out (15 minutes and a margin), so no request can come from
@@ -153,5 +154,6 @@ In accounts, on its 15-minute cron, under a lease. One account at a time:
 3. **count** in the index and media.
 4. **media**, **index**, **media** again (a picture added between the two), **subscription**.
 5. **count** again and compare. The same: done. Different: `put_back` everywhere, the switch goes off, an error is logged.
+   Guests under way beside it finish, and no more start.
 
 A crash at any point leaves the row at its last finished step, and the next run goes on from there.

@@ -130,7 +130,7 @@ viewport op would slip through.
   room socket is ended as a drop there and then, without waiting for the keepalive. A socket whose network is gone
   still reads as open for up to half a minute (the keepalive's 20 seconds idle and 10 seconds unanswered), and every
   change made in that window was sent into it and reached nobody: not the room, its ledger or any peer. Ended at
-  once, those changes go to the outbox instead and are sent once on the reconnect. While the browser stays offline
+  once, those changes are held instead and told on the reconnect (collab-race-hardening.md "Ops sent while the socket is down"). While the browser stays offline
   the client spends no reconnect attempts (each would only fail): it waits, and the `online` event starts a fresh
   round.
 - **A ticket mint that gets no answer opens no socket.** Each reconnect mints a fresh room ticket first. When

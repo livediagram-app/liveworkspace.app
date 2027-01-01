@@ -19,6 +19,7 @@ export type {
   ClientMessage,
 } from '@livesites/api-schema';
 
+import type { TimedChanges } from './publish/timed/timed-changes';
 import type { VisitStore } from './visits/visit-store';
 import type { AutomationsAi, ItemHost } from '@liveworkspace/automations/room';
 import type { SiteRoom } from './site-room/site-room';
@@ -230,6 +231,7 @@ export type Env = {
 // up"), so the room tells every session to read it again.
 // `VISITS`: the published site's counts (docs/specs/040-publishing/site-dashboard.md), beside its content and never an
 // edit of it.
+// `TIMED`: what the site's rules have up on it, and when each comes down (docs/specs/040-publishing/timed-changes.md).
 // `AUTOMATIONS` (ItemHost): the site's rules engine (site-room/automations/), so a write a rule hears queues
 // its trigger beside itself; `COLLAB`: the comment triggers' watch the outbox's drain hands each changed tab to. Both
 // absent outside a room (a test's env, the route probe), where nothing is heard.
@@ -240,4 +242,5 @@ export type SiteEnv = Env &
     SNAPSHOT_REVERTED?: (generation: number) => void;
     PUBLISH_CHANGED?: () => void;
     VISITS?: VisitStore;
+    TIMED?: TimedChanges;
   };

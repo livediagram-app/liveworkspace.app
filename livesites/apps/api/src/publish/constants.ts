@@ -6,6 +6,20 @@ const DAY = 24 * HOUR;
 
 /** Builds whose files are kept for Roll Back. */
 export const KEEP_BUILDS = 10;
+/** And of the timed changes' own, which nobody rolls back to, for visitors still on one. */
+export const KEEP_TIMED_BUILDS = 3;
+/** A timed change whose publish failed is tried again this often, and going up for this long (timed-changes.md
+ *  "Dates"); coming down has no end. */
+export const TIMED_RETRY_MS = 20 * MINUTE;
+export const TIMED_UP_FOR_MS = DAY;
+/** The owner hears again of one that still should have come down. */
+export const TIMED_MAIL_EVERY_MS = DAY;
+/** An every-year change's words are checked this long before it goes up. */
+export const TIMED_CHECK_BEFORE_MS = 7 * DAY;
+/** One taken down still shows its card this long. */
+export const TIMED_DOWN_SHOWN_MS = 7 * DAY;
+/** Words from outside wait this long for a person. */
+export const ASK_FOR_MS = 7 * DAY;
 /** Publishes (and Roll Backs) one site may make in an hour. */
 export const PUBLISH_PER_HOUR = 60;
 /** Of those, how many the site's rules may make, so a person can always publish (automations.md "Publish Site"). */

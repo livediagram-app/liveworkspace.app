@@ -87,7 +87,9 @@ type Share = { desktop: number; tablet: number; phone: number };
 function childShare(node: SiteNode, child: SiteNode, bp: 'desktop' | 'tablet' | 'phone'): number {
   const children = node.children ?? [];
   if (children.length === 0) return 1;
-  const direction = node.props.direction ?? 'column';
+  // What a layout sets for a tablet itself (Feature stacks its row, Swipe Row goes two across).
+  const tablet = bp === 'tablet' ? node.overrides?.tablet : undefined;
+  const direction = tablet?.direction ?? node.props.direction ?? 'column';
   if (direction === 'column') return 1;
   if (direction === 'grid') {
     const cols = Math.max(1, Math.min(6, node.props.columns ?? children.length));
@@ -95,9 +97,7 @@ function childShare(node: SiteNode, child: SiteNode, bp: 'desktop' | 'tablet' | 
       bp === 'desktop'
         ? cols
         : bp === 'tablet'
-          ? cols >= 4
-            ? 2
-            : Math.min(cols, 3)
+          ? (tablet?.columns ?? (cols >= 4 ? 2 : Math.min(cols, 3)))
           : node.props.phoneLayout === 'two-up'
             ? Math.min(cols, 2)
             : node.props.phoneLayout === 'swipe'
@@ -117,8 +117,10 @@ export function sizesFor(site: Site): Map<string, string> {
   const walk = (node: FramedNode, share: Share, contentPx: number | null) => {
     if (node.type === 'image') {
       const pct = (n: number) => `${Math.max(10, Math.min(100, Math.round(n * 100)))}vw`;
-      const desktop =
-        contentPx === null
+      // A share picture in a row's narrow column, which starts `flush` px wide (share-pictures.ts).
+      const desktop = node.flush
+        ? `${Math.round((contentPx ?? 1920) * share.desktop + node.flush)}px`
+        : contentPx === null
           ? pct(share.desktop)
           : `min(${pct(share.desktop)}, ${Math.round(Math.min(contentPx * share.desktop, node.most ?? Infinity))}px)`;
       out.set(
@@ -145,6 +147,18 @@ export function sizesFor(site: Site): Map<string, string> {
   return out;
 }
 
+/** The widest any layout draws a share picture, CSS px (a tablet's full width). */
+const SHARE_MOST = 1024;
+
+/** `sizes` never wider than the picture: a browser reads a `srcset` picture's own width from `sizes`, so a small one
+ *  would be drawn blown up. One wider than any place it is drawn in needs no bound. */
+export function sizesWithin(sizes: string, width: number): string {
+  const px = Math.max(1, Math.round(width));
+  return px >= SHARE_MOST
+    ? sizes
+    : sizes.replace(/(?:min\([^)]*\)|\d+(?:vw|px))(?=,|$)/g, `min($&, ${px}px)`);
+}
+
 // --- rewriting ----------------------------------------------------------------------------------------------------
 
 export type PictureUse = {
@@ -162,7 +176,7 @@ export type RewrittenPictures = {
   /** The hero's `srcset` and `sizes`, for its preload. */
   preload: { srcset: string; sizes: string; href: string } | null;
   /** The addresses an `<img>` named that the build could not serve. */
-  missing: { src: string; nodeId: string | null }[];
+  missing: { src: string; nodeId: string | null; leftOut?: true }[];
   /** `<img>`s without words (`alt` absent or empty). */
   unlabelled: (string | null)[];
 };
@@ -222,6 +236,17 @@ export function rewritePictures(
       continue;
     }
     const asset = assets.images[src];
+    const share = tag.attrs.has('data-share');
+    if (!asset && share && !src.startsWith('data:')) {
+      // A link's share picture that couldn't be fetched goes with its frame, so its project is words alone.
+      const [open, close] = still
+        ? ['<span class="ls-lc-pic"', '</span></span>']
+        : ['<figure', '</figure>'];
+      out += html.slice(at, html.lastIndexOf(open, tag.start));
+      at = html.indexOf(close, tag.end) + close.length;
+      missing.push({ src, nodeId: nodeId ?? tag.attrs.get('data-of') ?? null, leftOut: true });
+      continue;
+    }
     if (!asset && still && !src.startsWith('data:')) {
       // A video's or an embed's still that couldn't be copied: left out, never asked of its own site.
       out += html.slice(at, tag.start);
@@ -243,7 +268,8 @@ export function rewritePictures(
     const srcset = widths.map((w) => `${mediaPath(asset.sha, w)} ${w}w`).join(', ');
     // A node's place in its section's layout, else the renderer's own `sizes` (a picture in an article's writing).
     const placed = nodeId ?? tag.attrs.get('data-of');
-    const size = (placed && sizes.get(placed)) || tag.attrs.get('sizes') || '100vw';
+    const given = (placed && sizes.get(placed)) || tag.attrs.get('sizes') || '100vw';
+    const size = share ? sizesWithin(given, asset.width) : given;
     const href = mediaPath(asset.sha, srcWidth);
     if (hero) preload = { srcset, sizes: size, href };
     // Keep the renderer's own attributes (class, data-node, alt) and replace the ones a picture's loading sets.
@@ -258,6 +284,8 @@ export function rewritePictures(
       'fetchpriority',
       'style',
       'data-still',
+      'data-share',
+      ...(share ? ['data-of'] : []),
     ]);
     const kept: [string, string][] = [...tag.attrs].filter(([k]) => !replaced.has(k));
     if (!tag.attrs.has('alt')) kept.push(['alt', '']);

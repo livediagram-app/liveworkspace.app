@@ -39,6 +39,7 @@ import { PublishReader } from './PublishReader';
 import { PublishSpeed } from './PublishSpeed';
 import { PanelHeading, Reveal } from './publish-ui';
 import { SitePictures } from './pictures/SitePictures';
+import { TIMED_APART, TimedSections } from '../timed/TimedSections';
 import { useShowProblem } from './useShowProblem';
 
 const TITLE_ID = 'publish-sheet-title';
@@ -247,7 +248,13 @@ function PublishPanel({
       </Reveal>
       <CustomDomainSection status={status} onUpgrade={onUpgrade} />
       <SitePictures status={status} />
-      <PublishContents showMe={showMe} />
+      <TimedSections status={status} />
+      <div className="flex flex-col gap-2.5">
+        <PublishContents showMe={showMe} />
+        {status.timed?.length ? (
+          <p className="text-xs text-pretty text-slate-600 dark:text-slate-300">{TIMED_APART}</p>
+        ) : null}
+      </div>
       {status.state !== 'never' ? <ChangedSourcesToPublish /> : null}
       {status.liveBuild && status.state !== 'never' ? (
         <PublishSpeed build={status.liveBuild} />
@@ -258,6 +265,7 @@ function PublishPanel({
           liveBuildId={status.state === 'live' ? (status.liveBuild?.id ?? null) : null}
           canPublish={status.state !== 'taken-down'}
           locked={running}
+          timed={status.timed}
         />
       ) : null}
       <BadgeSetting status={status} onUpgrade={onUpgrade} />

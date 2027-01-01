@@ -419,6 +419,43 @@ and the published picture sizes alike).
 - **Swap Layout, Shuffle and `fill_section` keep** the section's choice and each picture's own, which goes wherever its
   picture does. The rules (`ls-whole`, `ls-keep`) are on a page only when a picture there needs them.
 
+### A link's share picture
+
+A **share picture** is the picture a website offers for links to it (its Open Graph image, usually 1200 by 630). Drawn in
+a layout's own frame it came out at that frame's size, whatever its own: up to the section's full width in Showcase.
+A project that links to a website shows its share picture at a sensible size instead (Work Tracker 2135). Code:
+`share-pictures.ts`, which `framedTree` runs first, so the editor, the preview and the published page agree.
+
+- **Which pictures.** The picture of a Work project whose link is a web address, when the picture is at a web address
+  too and is the linked site's own: on the same site (`www.` and subdomains count as one site), or at an address that names itself a
+  share picture (`opengraph-image`, `og-image`, `social-card`...). One that is known to be is recorded (`shareSrc`, the
+  address it was recorded for, so a picture chosen in its place is never taken for one). An uploaded or gallery picture, a
+  picture from anywhere else and built-in art are never share pictures unless recorded.
+- **A choice wins.** The section's Show (Own Shape or Fill), Shape or Size, or the picture's own Show, Shape, Keep in
+  View, Fit or width, draws it as any other picture. The section's Whole is what a new section starts with, so it is no
+  choice: a share picture is always whole.
+- **Its frame** is 1200 by 630, the whole picture inside it at its own shape, never cut, stretched or drawn past its own
+  size, on the soft ground where it leaves room. The frame is the same before and after the picture loads, so nothing
+  moves, and the same for every shape, so titles side by side line up.
+- **Beside other pictures** in a row or grid (an uploaded picture, built-in art), it keeps the layout's frame, so the titles still line up.
+- **Its size** by layout:
+
+  | Layout       | Desktop and Tablet                                           | Phone          |
+  | ------------ | ------------------------------------------------------------ | -------------- |
+  | Grid         | The card's width                                             | The full width |
+  | Index Rows   | The row's small picture column (Desktop only, as ever)       | None           |
+  | Feature      | The project's width; the large project is half the section's | The full width |
+  | Swipe Row    | The card's width                                             | The card's     |
+  | Case Studies | Half the panel, with room round it                           | The full width |
+  | Showcase     | Just under half the section, its title and words beside it   | The full width |
+
+  At the full width of a phone the frame is about 185 px tall, so it never fills the screen.
+
+- **Missing or broken.** A share picture that can't be fetched is left out, frame and all, in the editor, the preview and
+  the published page, and the project reads as words alone. Publishing says so and goes ahead.
+- **A link card's** picture ([Videos and embeds](video-and-embeds.md)) is a share picture too: whole, in the same frame.
+  Beside the words it keeps the picture's usual third of the card, so the words are never squeezed.
+
 ### A project's link
 
 A project in a Work section can go somewhere: a page of the site, a web address, or an email (Work Tracker 2101). It is

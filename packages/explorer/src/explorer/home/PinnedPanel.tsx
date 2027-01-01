@@ -21,6 +21,7 @@ import { AppMark } from '../badges';
 import { DOG_EAR_OPEN, DogEar, FilePaper, PreviewFaces } from '../FileCard';
 import { AppCoin, ChangedDot, FileLineText, MarkCoin, useFileFacts } from '../FileMarks';
 import { CloseSmallIcon, GripIcon, MoveLeftIcon, MoveRightIcon, PinIcon } from './home-icons';
+import { startDrag } from './drag-session';
 import { layoutRect, useFlip, usePointerDrag, type DragPoint } from './motion';
 import { usePins } from './pins';
 
@@ -211,7 +212,7 @@ export function PinnedPanel({
                   onStep={(by) => step(item, by)}
                   onGrab={(e, el) => {
                     dragging.current = item.id;
-                    begin(e, el);
+                    begin(startDrag, e, el);
                   }}
                 />
               ))}

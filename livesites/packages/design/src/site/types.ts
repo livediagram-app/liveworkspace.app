@@ -345,8 +345,7 @@ export type NodeProps = {
   phoneLayout?: PhoneLayout;
   /** A child's share of its row (1 is equal; 2 takes twice the room). */
   grow?: number;
-  /** A row drawn right to left: its last child first (alternating feature rows). A row that becomes a column on a
-   *  phone stacks in its own order, so the words still come before or after the picture the same way each time. */
+  /** A row drawn right to left: its last child first (alternating feature rows). A column on a phone keeps its order. */
   reverse?: boolean;
   /** A row's or grid's children all as tall as the tallest, each one's last button or link at its foot. */
   equalHeight?: boolean;
@@ -418,6 +417,8 @@ export type NodeProps = {
   /** The picture `src` was cut out of by Remove Background (site-editor.md "Right panel", Remove Background): a
    *  picture address as `src`, kept so Restore Background brings it back. Never published. */
   originalSrc?: string;
+  /** `src`, when it is known to be a link's share picture (share-pictures.ts); stale once `src` is another. */
+  shareSrc?: string;
   alt?: string;
   art?: ArtKind;
   /** Width over height ('16/9', '4/3', '1/1', '3/4', '21/9'), or 'auto' for the picture's own; absent is 4:3. */

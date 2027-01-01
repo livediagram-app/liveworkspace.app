@@ -125,6 +125,8 @@ Apps drawer, the Explorer's phone sections, the help centre's article navigation
 
 - the dialog hero header ([dialog-hero-header.md](../004-index/dialog-hero-header.md)) and the plain dialog header;
 - the Settings, Automations, Upgrade, Tools and Learn headers;
+- the "You're on Pro" card ([subscription.md](../019-subscription/subscription.md) "Back from the checkout"), in one pill
+  with its Help, in the dark tone on its ink;
 - the start panel where it can be closed, in one pill with its Help;
 - tool panels (a mode's panel, a docked or movable panel with a header and a close), in one pill with their Help
   (a compact panel header, with no close, has the compact `?` instead: above);

@@ -313,6 +313,7 @@ export function AutomationsDialog({
   const openDraft = (d: { rule: RuleBody; picks: RuleStart['picks'] }) => {
     track('draft_created');
     setDescribing(false);
+    if (kit.describe.open?.(d.rule)) return onClose();
     setDrafted((was) => ({ body: d.rule, picks: d.picks, n: (was?.n ?? 0) + 1 }));
     onTarget({ view: 'rule', ruleId: null, draft: true });
   };

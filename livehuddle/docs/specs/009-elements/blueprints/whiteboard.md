@@ -4,31 +4,31 @@ Derived from [Whiteboard](../whiteboard.md).
 
 ## Files
 
-| File                                                                         | Role                                                                                                           |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `packages/document/src/whiteboard-marks.ts`                                  | The mark types, limits, inks, `isWhiteboardMark`, `markFields`, encode / decode, `fitBoardStroke`, `marksNear` |
-| `packages/document/src/office-whiteboard.ts`                                 | `WHITEBOARD_ART` (both kinds' drawings), `WHITEBOARD_AREA` (each one's writing area on its grid)               |
-| `packages/document/src/shape-kind.ts`, `shape-kinds.ts`, `office.ts`         | `whiteboard` and `whiteboard-easel` join the kinds, `OFFICE_KINDS` and `OFFICE_ART`                            |
-| `packages/document/src/element-types.ts`, `element-fields.ts`                | `ShapeElement.whiteboardMarks`                                                                                 |
-| `packages/document/src/validate-shape.ts`                                    | The field's check: an array of at most `BOARD_MARKS_MAX` marks, each `isWhiteboardMark`                        |
-| `packages/document/src/element-deltas.ts`                                    | `board-mark`, `board-erase`, `board-clear`; the field kept whole by `mergeIncomingElement`                     |
-| `packages/document/src/collab-ledger.ts`                                     | `board` entries: marks, erases and the latest clear, replayed in seq order                                     |
-| `packages/document/src/duplicate.ts`                                         | A duplicated board starts empty                                                                                |
-| `packages/document/src/shape-factory.ts`, `wall-mounted.ts`, `colors.ts` ... | Defaults (200 × 132, 128 × 156), the wall board hangs, its lists beside `notice-board`                         |
-| `packages/api-schema/src/board-ink.ts`                                       | `BoardInkOp`, `parseBoardInk`, `BOARD_INK_MS`, `BOARD_INK_POINTS_MAX`                                          |
-| `packages/api-schema/src/room-op-kinds.ts`                                   | `board-ink` is presence; `board-mark`, `board-erase` are participation deltas                                  |
-| `apps/api/src/room-op-gate.ts`, `document-room-rules.ts`                     | `board-ink` parsed and dropped from a Viewer; a Participant's marks and erases signed as itself                |
-| `apps/editor/components/canvas/collab/WhiteboardFace.tsx`                    | The face's marks, the walk's press and the Draw bubble, the lazy dialog                                        |
-| `apps/editor/components/canvas/collab/whiteboard/*`                          | `WhiteboardDialog`, `WhiteboardBoard`, `WhiteboardToolbar`, `WhiteboardMarks`, `whiteboard-hero-art`           |
-| `apps/editor/lib/whiteboard/board-ink.ts`                                    | The `board-ink` inbox and the throttled sender                                                                 |
-| `apps/editor/lib/whiteboard/paint-board.ts`                                  | `paintBoard`: the marks onto a 2D canvas (the 3D texture and the PNG alike); `boardPng`                        |
-| `apps/editor/lib/whiteboard/near-whiteboard.ts`                              | `whiteboardAt`, `useNearWhiteboard`, `useWhiteboardsNear` (the walk's reach)                                   |
-| `apps/editor/components/canvas/real-3d/board-faces.ts`                       | `createBoardFaces`: one textured quad per board with marks, redrawn throttled                                  |
-| `apps/editor/components/canvas/real-3d/usePosterPictures.ts`                 | Splits a Whiteboard's place (and marks) from the Posters' to the board faces                                   |
-| `apps/editor/components/canvas/collab/usePieceOpenKeys.ts`                   | Enter or Space open the piece you stand at (shared with the Arcade Machine)                                    |
-| `apps/editor/lib/real-3d/models/whiteboard.ts`                               | `WHITEBOARD_MODELS`: frame, tray, easel legs and the writing area's picture place                              |
-| `apps/editor/components/palette/WhiteboardMenuSection.tsx`                   | The Editor's menu section: mark count, Download PNG, Clear Board (asked first)                                 |
-| `liveworkspace/apps/help/app/palette/virtual-office/page.mdx`                | The Whiteboard in the Meet list and a line of its own                                                          |
+| File                                                                         | Role                                                                                                                                        |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/document/src/whiteboard-marks.ts`                                  | The mark types, limits, inks, `isWhiteboardMark`, `markFields`, encode / decode, `fitBoardStroke`, `marksNear`                              |
+| `packages/document/src/office-whiteboard.ts`                                 | `WHITEBOARD_ART` (both kinds' drawings), `WHITEBOARD_AREA` (each one's writing area on its grid)                                            |
+| `packages/document/src/shape-kind.ts`, `shape-kinds.ts`, `office.ts`         | `whiteboard` and `whiteboard-easel` join the kinds, `OFFICE_KINDS` and `OFFICE_ART`                                                         |
+| `packages/document/src/element-types.ts`, `element-fields.ts`                | `ShapeElement.whiteboardMarks`                                                                                                              |
+| `packages/document/src/validate-shape.ts`                                    | The field's check: an array of at most `BOARD_MARKS_MAX` marks, each `isWhiteboardMark`                                                     |
+| `packages/document/src/element-deltas.ts`                                    | `board-mark`, `board-erase`, `board-clear`; the field kept whole by `mergeIncomingElement`                                                  |
+| `packages/document/src/collab-ledger.ts`                                     | `board` entries: marks, erases and the latest clear, replayed in seq order                                                                  |
+| `packages/document/src/duplicate.ts`                                         | A duplicated board starts empty                                                                                                             |
+| `packages/document/src/shape-factory.ts`, `wall-mounted.ts`, `colors.ts` ... | Defaults (200 × 132, 128 × 156), the wall board hangs, its lists beside `notice-board`                                                      |
+| `packages/api-schema/src/board-ink.ts`                                       | `BoardInkOp`, `parseBoardInk`, `BOARD_INK_MS`, `BOARD_INK_POINTS_MAX`                                                                       |
+| `packages/api-schema/src/room-op-kinds.ts`                                   | `board-ink` is presence; `board-mark`, `board-erase` are participation deltas                                                               |
+| `apps/api/src/room-op-gate.ts`, `document-room-rules.ts`                     | `board-ink` parsed and dropped from a Viewer; a Participant's marks and erases signed as itself; binds `@liveworkspace/api-core/room-rules` |
+| `apps/editor/components/canvas/collab/WhiteboardFace.tsx`                    | The face's marks, the walk's press and the Draw bubble, the lazy dialog                                                                     |
+| `apps/editor/components/canvas/collab/whiteboard/*`                          | `WhiteboardDialog`, `WhiteboardBoard`, `WhiteboardToolbar`, `WhiteboardMarks`, `whiteboard-hero-art`                                        |
+| `apps/editor/lib/whiteboard/board-ink.ts`                                    | The `board-ink` inbox and the throttled sender                                                                                              |
+| `apps/editor/lib/whiteboard/paint-board.ts`                                  | `paintBoard`: the marks onto a 2D canvas (the 3D texture and the PNG alike); `boardPng`                                                     |
+| `apps/editor/lib/whiteboard/near-whiteboard.ts`                              | `whiteboardAt`, `useNearWhiteboard`, `useWhiteboardsNear` (the walk's reach)                                                                |
+| `apps/editor/components/canvas/real-3d/board-faces.ts`                       | `createBoardFaces`: one textured quad per board with marks, redrawn throttled                                                               |
+| `apps/editor/components/canvas/real-3d/usePosterPictures.ts`                 | Splits a Whiteboard's place (and marks) from the Posters' to the board faces                                                                |
+| `apps/editor/components/canvas/collab/usePieceOpenKeys.ts`                   | Enter or Space open the piece you stand at (shared with the Arcade Machine)                                                                 |
+| `apps/editor/lib/real-3d/models/whiteboard.ts`                               | `WHITEBOARD_MODELS`: frame, tray, easel legs and the writing area's picture place                                                           |
+| `apps/editor/components/palette/WhiteboardMenuSection.tsx`                   | The Editor's menu section: mark count, Download PNG, Clear Board (asked first)                                                              |
+| `liveworkspace/apps/help/app/palette/virtual-office/page.mdx`                | The Whiteboard in the Meet list and a line of its own                                                                                       |
 
 ## Domain and naming
 

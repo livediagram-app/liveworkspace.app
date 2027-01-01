@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { debugLog } from '../../lib/debug-log';
 import { useTabCatchUp } from './useTabCatchUp';
-import { tabListChanges } from '../../lib/peer-tab-list';
+import { tabListChanges, tabListEntries } from '../../lib/peer-tab-list';
 import { metaTabEntries } from '../../lib/api/tab-calls';
 import { TabStaleError } from '../../lib/api/tab-stale';
 import { lastTokenAnswer, onSessionMayBeBack } from '../../lib/api/token-answer-note';
@@ -94,7 +94,8 @@ export type AutosaveDeps<Tab, Prepared, R, J extends Journal, Writes, S> = {
     selfId: string,
     meta: {
       id: string;
-      name: string;
+      // Absent when it was not changed here.
+      name?: string;
       tabs: ({ id: string; folder?: string; folderColor?: string | null } & MetaTabFields)[];
     },
     shareCode: string | null,
@@ -475,6 +476,9 @@ export function useAutosaveCore<
               loadedTabIdsRef.current.has(t.id),
           );
       resaveTabIdsRef.current.clear();
+      // Only a rename from here writes the name: with the tab order alone, the name here may be older than the stored one
+      // (two-people-one-element.md "When only the live connection is down").
+      const writeName = nameChanged || resaveMetaRef.current;
       const writeMeta = !participant && (orderChanged || nameChanged || resaveMetaRef.current);
       if (!hasChanges && resaveTabs.length === 0 && !writeMeta) {
         if (savesInFlightRef.current > 0) undoneInFlightRef.current = true;
@@ -615,7 +619,7 @@ export function useAutosaveCore<
               selfId,
               {
                 id: itemId,
-                name: itemName,
+                ...(writeName ? { name: itemName } : {}),
                 // A foldered tab's colour too, null for Automatic; the unload flush sends the same list.
                 tabs: metaTabEntries(tabs, deps.metaTabFields),
               },
@@ -629,14 +633,7 @@ export function useAutosaveCore<
                 // Which tabs this save added and deleted, so a peer whose own list change crossed this one keeps
                 // it rather than taking this list whole (collab-race-hardening.md "Tab lists").
                 ...tabListChanges(tabs, savedIds, deletedIds),
-                tabs: tabs.map((t, i) => ({
-                  ...deps.metaTabFields?.(t),
-                  id: t.id,
-                  name: t.name,
-                  orderIndex: i,
-                  folder: t.folder,
-                  folderColor: t.folderColor,
-                })),
+                tabs: tabListEntries(tabs, deps.metaTabFields),
               },
             } as never);
           }),

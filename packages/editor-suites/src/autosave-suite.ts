@@ -195,6 +195,25 @@ export function describeAutosave({
       });
       expect(apiSaveItemMeta).toHaveBeenCalledTimes(1);
     });
+
+    // liveworkspace/docs/specs/011-workbench/two-people-one-element.md "When only the live connection is down": the name
+    // here may be older than a rename this editor has not heard of.
+    it('writes the order alone without the name', async () => {
+      const { useSubject, refs } = setup();
+      const other = { ...tab('saved'), id: 't2', name: 'Two' };
+      refs.loadedTabIdsRef.current.add('t2');
+      refs.lastSavedTabsRef.current = [tab('saved'), other];
+      renderHook(({ tabs }) => useSubject(tabs, 0), {
+        initialProps: { tabs: [other, tab('saved')] },
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(600);
+        await vi.runAllTimersAsync();
+      });
+      const [, meta] = apiSaveItemMeta.mock.calls.at(-1) as unknown as [string, object];
+      expect(meta).toMatchObject({ tabs: [{ id: 't2' }, { id: 't1' }] });
+      expect(meta).not.toHaveProperty('name');
+    });
   });
 
   // The Save timing (docs/specs/017-telemetry/timing-telemetry.md): Saving to Saved, sampled, never a

@@ -86,16 +86,17 @@ change with its tab, so the fork's Component Changed (which hears the library's 
 Section has an opposite), `approvals: true` and `ownRefs: WEBSITE_REFS` (`section`, `source`: the kit's `owns` reads
 both from the saved site, so the Rules list says when one is gone).
 
-| Kind                | Fields                                | Starts, does or asks                                                            |
-| ------------------- | ------------------------------------- | ------------------------------------------------------------------------------- |
-| `site_published`    | none                                  | `runPublish` once live (`fromRules`: a rule's publish too)                      |
-| `publish_failed`    | none                                  | `runPublish` stopped after it began (`failedOnceBegun`)                         |
-| `connected_changed` | `source?`, `name?`                    | settles 5 minutes after the last `source_edited`                                |
-| `changes_waiting`   | `days`, `at`                          | a time trigger counted from `waiting_since`; its event id is that moment        |
-| `publish_site`      | none                                  | `publishByRule`; `writes: false`, so no writer's window is held while it builds |
-| `show_section`      | `section`, `show`, `name?`, `except?` | `setSectionShown` on the one tab's site; at a date's end, the opposite          |
-| `site_unpublished`  | `not?`                                | `#waiting`: `siteParts` and `sourceParts` against the live build                |
-| `site_problems`     | `not?`                                | `#problems`: `siteProblems`, the checks alone (nothing uploaded)                |
+| Kind                                     | Fields                                                                           | Starts, does or asks                                                            |
+| ---------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `site_published`                         | none                                                                             | `runPublish` once live (`fromRules`: a rule's publish too)                      |
+| `publish_failed`                         | none                                                                             | `runPublish` stopped after it began (`failedOnceBegun`)                         |
+| `connected_changed`                      | `source?`, `name?`                                                               | settles 5 minutes after the last `source_edited`                                |
+| `changes_waiting`                        | `days`, `at`                                                                     | a time trigger counted from `waiting_since`; its event id is that moment        |
+| `publish_site`                           | none                                                                             | `publishByRule`; `writes: false`, so no writer's window is held while it builds |
+| `show_section`                           | `section`, `show`, `name?`, `except?`                                            | `setSectionShown` on the one tab's site; at a date's end, the opposite          |
+| `show_notice`, `change_part`, `put_back` | [timed-changes.md](../../040-publishing/blueprints/timed-changes.md) "The steps" | laid over the published copy, never the draft                                   |
+| `site_unpublished`                       | `not?`                                                                           | `#waiting`: `siteParts` and `sourceParts` against the live build                |
+| `site_problems`                          | `not?`                                                                           | `#problems`: `siteProblems`, the checks alone (nothing uploaded)                |
 
 - **`except`** keeps the devices a section is off on by itself. The model can't: hidden on Desktop, a phone's own
   "off" is redundant and dropped, so showing it again would show it there.
@@ -319,8 +320,8 @@ the same view; `name` falls back to "Untitled site".
 
 `SITE_TEMPLATES` is the spec's table in its order, each `ItemTemplate` building a fresh body in the person's time
 zone. Picks: `steps.0: connection` for Feedback to Slack, Tell Slack When This Changes, Access
-Requests to Slack and Tell Slack When a Publish Fails; the section of Put an Offer Up and Take It Down; `steps.1: connection` for Ready for Build; none else. Ids: `publish-friday`, `republish-content`,
-`publish-approved`, `tell-me-live`, `publish-failed`, `changes-waiting`, `offer-dates`, `feedback-slack`, `feedback-done`,
+Requests to Slack and Tell Slack When a Publish Fails; the section of Put an Offer Up and Take It Down; the part of Event Finished and Update From a Plan; `steps.1: connection` for Ready for Build; none else. Ids: `publish-friday`, `republish-content`,
+`publish-approved`, `tell-me-live`, `publish-failed`, `changes-waiting`, `offer-dates`, `holidays`, `sale`, `event-finished`, `update-from-plan`, `feedback-slack`, `feedback-done`,
 `ready-for-build`, `slack-on-change`, `snapshot-friday`, `weekly-summary`, `agent-edits`,
 `still-current`, `access-slack`. Categories: `website` Run the Website, `feedback` Feedback and Handoff, `loop` Stay in the Loop, `safe` Keep It
 Safe, `library` Agents.
@@ -391,7 +392,7 @@ anyone but a signed-in Editor of the whole site.
 
 | File                                                     | Holds                                                                |
 | -------------------------------------------------------- | -------------------------------------------------------------------- |
-| `packages/design/src/automations/templates.test.ts`      | the sixteen; each reads once picked; exactly its picks left          |
+| `packages/design/src/automations/templates.test.ts`      | the twenty; each reads once picked; exactly its picks left           |
 | `components/automations/site-automations-lazy.test.ts`   | the editor's first load reaches the door and `…/item/plumbing` alone |
 | `components/automations/site-item.test.tsx`              | the view, its people, its identity through an edit                   |
 | `components/automations/site-plumbing.test.ts`           | every event's call; the routes' address                              |

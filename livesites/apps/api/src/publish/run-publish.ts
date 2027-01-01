@@ -10,7 +10,7 @@ import type { CrossAppChain } from '@liveworkspace/index-client';
 import { PUBLISH_FAILED, SITE_PUBLISHED } from '@livesites/design/automations';
 import type { PublishEvent, PublishProblem, StoppedPublish } from '@livesites/api-schema/publish';
 import type { SiteEnv } from '../types';
-import { STOPPED } from './constants';
+import { RUNNING_WAIT_MS, STOPPED } from './constants';
 import { metaDelete, metaDeleteUnder, metaSet } from './publish-schema';
 import { PublishFailure, publishSite, type PublishContext } from './publish-service';
 import { liveManifest, partWords, siteParts } from './waiting';
@@ -35,6 +35,23 @@ export async function publishSettled(siteId: string, ms: number): Promise<boolea
   return !running.has(siteId);
 }
 
+/** `work` with the site's publishing to itself, once what is under way has ended: two that waited go one after the
+ *  other. Throws when it is still under way after the wait. */
+export async function inTurn<T>(siteId: string, work: () => Promise<T>): Promise<T> {
+  const until = Date.now() + RUNNING_WAIT_MS;
+  // Read again after each wait: another that waited may have gone first.
+  while (running.has(siteId))
+    if (Date.now() >= until || !(await publishSettled(siteId, RUNNING_WAIT_MS)))
+      throw new PublishFailure('publish_running', 'This site is being published already.', 409);
+  const one = work();
+  running.set(siteId, one);
+  try {
+    return await one;
+  } finally {
+    running.delete(siteId);
+  }
+}
+
 // The keys a publish that went live clears: what waited, and who was told of the last stop (rule-publish.ts).
 export const WAITING_SINCE = 'waiting_since';
 export const SOURCES_EDITED = 'sources_edited';
@@ -57,6 +74,8 @@ export type RunInput = {
   by: string;
   byName: string | null;
   rule?: PublishingRule;
+  /** The covered parts a person's own words show in from now on (Show Mine Now), by key. */
+  mine?: readonly string[];
 };
 
 // Refused before it began: nothing was published, and nothing failed either.
@@ -126,9 +145,12 @@ async function publish(
   const before = hears(SITE_PUBLISHED) ? await liveManifest(pc) : null;
   const parts = before ? await siteParts(pc, before) : null;
   try {
+    // What is up goes on top of the new copy (timed-changes.md "The layer").
+    const up = (await env.TIMED?.partsFor(input.mine ?? [])) ?? [];
     const done = await publishSite(
       pc,
       {
+        ...(up.length ? { parts: up } : {}),
         ...(input.name === undefined ? {} : { name: input.name }),
         by: input.by,
         byName: input.rule ? `Automation: ${input.rule.name}` : input.byName,
@@ -138,6 +160,7 @@ async function publish(
     );
     await metaDelete(pc.db, WAITING_SINCE, SOURCES_EDITED, TOLD, EDITS);
     await metaDeleteUnder(pc.db, STOPPED);
+    await env.TIMED?.published(done, input.mine ?? []);
     env.PUBLISH_CHANGED?.();
     if (hears(SITE_PUBLISHED))
       queueEvent(

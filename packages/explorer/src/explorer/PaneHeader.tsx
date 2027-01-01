@@ -16,6 +16,7 @@ import { BackChevron, Button } from '@liveworkspace/ui';
 import { CaretDownIcon, DetailsViewIcon, GridViewIcon, ListViewIcon, PlusIcon } from '../ui/icons';
 import { useExplorer } from './context';
 import { HelpButton } from './HomeHero';
+import { registerHomeLayoutSlot } from './home/home-layout-slot';
 import { CreateMenu } from './NewChoices';
 import { useExtras, type ViewModeTelemetry } from './extras';
 import { useIsPhone } from './useViewMode';
@@ -226,6 +227,10 @@ export function PaneHeader({
           {head}
         </div>
         <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
+          {/* Home's Edit Layout (home/home-layout-slot.ts); `contents`, so empty it takes no room. */}
+          {view.kind === 'home' ? (
+            <span ref={registerHomeLayoutSlot} data-home-layout-slot="" className="contents" />
+          ) : null}
           {controls}
         </div>
       </div>

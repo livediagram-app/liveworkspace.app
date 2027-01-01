@@ -526,6 +526,18 @@ staging twin): the one address is `https://mcp.liveworkspace.app/mcp`. The Check
 tests, the migration note, specs, the developer docs and `docs/diagrams/`. Every group runs it, so a change that touches only
 marketing or help files is covered. Its tests run with `node --test .github/scripts/*.test.mjs`.
 
+## Privacy and terms
+
+A new app, a new place data is stored or a new company it goes to can't ship until someone has read the
+[Privacy Policy and the Terms of Use](../liveworkspace/docs/specs/010-site/site.md#privacy-and-terms-privacy-terms) for it. The
+Checks job's **Privacy and terms are reviewed** step (`.github/scripts/legal-review-guard.mjs`) reads the real lists from the
+tracked files: the registered apps, every deployed Worker's stores and services (`wrangler.toml`), every database table (D1's
+migrations and the Durable Objects' schemas) and every outside host the code loads or calls. It fails on one that
+`.github/scripts/legal-review.json` doesn't list, naming the pages to review, and on an entry whose thing or whose section has gone.
+Each is listed under the Privacy Policy section that covers it, `not-personal` or `link-only`. It can't see a host a library
+contacts by itself (the photo reader's Hugging Face and jsDelivr). Every group runs it, in under a second. Its tests run with
+`node --test .github/scripts/*.test.mjs`.
+
 ## One path for markup
 
 Every raw HTML sink goes through `packages/trusted-types/src/html.ts` (livediagram/docs/specs/016-platform/trusted-types.md,

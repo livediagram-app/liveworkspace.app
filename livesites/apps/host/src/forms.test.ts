@@ -158,6 +158,7 @@ describe('POST /_form/<code>', () => {
 
   it('never serves the host files of a build', async () => {
     expect(resolvePath('/_host/forms.json')).toEqual({ kind: 'hidden' });
+    expect(resolvePath('/_host/published.json')).toEqual({ kind: 'hidden' });
     expect(resolvePath('/_host/host.css')).toEqual({ kind: 'host-css' });
     const res = await handle(
       new Request('https://www.livesites.app/live/bakery/_host/forms.json'),
