@@ -146,7 +146,7 @@ the marketing site's "No Catch" night section:
 - **Interstitials** (the redirecting card) use the same frame with no pitch, the card centred, so a
   hand-off between pages never flashes a different ground.
 
-Signed-in status surfaces in the editor header via `<AuthControls>` (the account's Google picture over its initial, see [Profile pictures](profile-picture.md), + Sign out menu). Signed-out users see a "Sign in" link in the same slot. Neither blocks the editor; they're purely informational.
+Signed-in status surfaces in the editor header via `<AuthControls>` (the account's Google picture over its initial, see [Profile pictures](profile-picture.md), + Sign out menu). Signed-out users see a "Sign In" link in the same slot, with a chevron beside it opening the guest's account menu (Sign In, Create Account, Explorer: [site.md "The header"](../../../../liveworkspace/docs/specs/010-site/site.md)). Neither blocks the editor; they're purely informational.
 
 ## Identity display name
 
