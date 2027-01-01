@@ -15,7 +15,7 @@ import { useToast } from './useToast';
 const SIGN_IN_TOAST_KEY = 'sign-in';
 
 /** The toast's words, the owner's, the same in every editor (2026-11-20): short enough to sit on one line beside
- *  Sign In at a toast's usual widest (576px), so every toast keeps one width. A phone may wrap it. */
+ *  Sign In well within a one-row toast's widest (640px). A phone may wrap it. */
 export const SIGN_IN_TOAST_MESSAGE = 'Sign in to get Teams, AI & even more powerful features.';
 
 // The telemetry type both events carry: the banner's editor one, so its series carries on.

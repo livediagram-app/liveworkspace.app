@@ -61,6 +61,7 @@ describe('ToastNotice', () => {
     const notice = screen.getByTestId('notice');
     const toast = screen.getByText('“Roadmap” moved to the Trash').closest('[data-toast-tone]')!;
     expect(stack.contains(notice)).toBe(true);
+    expect(stack.className).toContain('@container/toasts');
     expect(notice.parentElement!.hasAttribute('data-toast-notices')).toBe(true);
     // Notices above the toasts: the newest toast stays nearest the bottom edge.
     expect(notice.compareDocumentPosition(toast) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -121,5 +122,7 @@ describe('ToastNotice', () => {
     expect(alone.hasAttribute('data-toast-notice-alone')).toBe(true);
     expect(alone.className).toContain('fixed');
     expect(alone.className).toContain('bottom-4');
+    // The card answers to the room it has here too.
+    expect(alone.className).toContain('@container/toasts');
   });
 });
