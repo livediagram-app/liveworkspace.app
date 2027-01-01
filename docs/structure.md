@@ -959,14 +959,14 @@ Each step is its own PR, and both products build and pass their tests after ever
      - `routes/item-views`: `?view=` on a tab and on an item. Bound: the views, whether there is a lint, what an
        overview may read of a tab, and livedesign's `components` view. livesites answers its own two views itself.
      - `routes/comment-routes` and `routes/comment-list`: the comment endpoints and the listing. Bound: where a thread
-       sits (a Sheet's cell in liveplanner, a section livesites makes an element for), who a comment is credited to and
-       who it is told to, and whether its author may edit it or a Participant react to it. livehuddle, which takes no
+       sits (a Sheet's cell in liveplanner, a section livesites makes an element for), whether a guest is
+       credited by the name they send, who a comment is told to, and whether its author may edit it or a Participant react to it. livehuddle, which takes no
        comment, binds the listing alone.
 
-     The changeset, view and comment modules are held at full coverage in api-core's own tests, and each product's
-     tests run the checks through its own bindings. Left: the changeset `after` modules (which emails and events follow
-     a write is the product's), the tests of the room's routes, its grants, its Participants and the team notices, and
-     `test-sqlite-d1.ts`, whose shared half is `@liveworkspace/index-app/testing` already.
+     These modules are held at full coverage in api-core's own tests, and each product's tests run the checks through its
+     own bindings. A binding reads `../db` when it is called, never as its module loads, so a test may stand in for part
+     of it; a route verb only some products have (`react`) is compared in the product, where its drift test reads it.
+     Left: the changeset `after` modules (which emails and events follow a write is the product's).
 
 6. **Avatar mode out of livediagram's editor**, so a second product (livehuddle) can walk the same characters.
    `@liveworkspace/avatar` (`packages/avatar` then) held the parts of Avatar mode that read no element union: the sprite

@@ -80,7 +80,7 @@ Scope, by file:
 | Refresh         | `refreshAgentPresence`, room mode `refresh`                              | A changeset extending the entry, keeping status and focus               |
 | Person tag      | `personTag`, `personTagFor`, `X-Verified-Person`                         | Opaque per-document stand-in for an owner id, held inside the room only |
 | Joins           | `AgentPresence.joins`, `AgentPresence.self`, `AgentPresence.person`      | Which roster sessions are the same person as the agent, per recipient   |
-| Thread verbs    | reply, resolve, reopen (`ThreadVerb` in `comment-routes.ts`)             | The comment endpoints beside add and delete-own                         |
+| Thread verbs    | reply, resolve, reopen (`comment-routes.ts`)                             | The comment endpoints beside add and delete-own                         |
 | Thread listing  | `DocumentCommentThread`, `CommentListStatus` (`open`, `resolved`, `all`) | One thread across the document, with its element's ref and label        |
 | Comment's token | `Comment.tokenId`                                                        | The token a comment was posted with; audit only                         |
 | Effective level | `AgentPresence.role`                                                     | The level the gates resolve for the token on this document (PR27)       |

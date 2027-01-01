@@ -4,6 +4,7 @@ import type { Element } from '@liveplanner/project';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import { namesForeignPicture, shownToTab } from '../plan-room/plan-room-doors';
 import { nodeItemSql } from '@liveworkspace/index-app/testing';
+import { clearMediaOwnersForTests, rememberMediaOwner } from '../media';
 import { makeTestRouteContext } from './test-route-context';
 import { handleProjects } from './projects';
 
@@ -12,7 +13,11 @@ import { handleProjects } from './projects';
 // so nothing is the writer's own upload: every granted picture its tab does not show is foreign.
 
 const OWNER = 'user_owner';
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  clearMediaOwnersForTests();
+});
 
 const form = (extra: Partial<FormDefinition> = {}): FormDefinition => ({
   v: 1,
@@ -37,7 +42,16 @@ const imageEl = (imageId: string | null): Element => ({
   imageId,
 });
 
-function as(db: SqliteD1, who: 'owner' | 'link', method: string, path: string, body?: unknown) {
+type Teams = { id: string; name: string; role: 'admin'; own: true }[];
+
+function as(
+  db: SqliteD1,
+  who: 'owner' | 'link',
+  method: string,
+  path: string,
+  body?: unknown,
+  teams?: Teams,
+) {
   return handleProjects(
     makeTestRouteContext(method, path, {
       env: db.env,
@@ -45,6 +59,7 @@ function as(db: SqliteD1, who: 'owner' | 'link', method: string, path: string, b
       verifiedUserId: who === 'owner' ? OWNER : 'v',
       accountUserId: who === 'owner' ? OWNER : 'v',
       token: null,
+      ...(teams ? { teams } : {}),
       ...(who === 'link' ? { headers: { 'X-Share-Code': 'TAB1' } } : {}),
       ...(body === undefined ? {} : { body }),
     }),
@@ -52,8 +67,8 @@ function as(db: SqliteD1, who: 'owner' | 'link', method: string, path: string, b
 }
 
 // Plan D: Form tab t1 (the link's) showing `img_mine`, Form tab t2 showing `img_other`, every picture granted.
-async function plan(): Promise<SqliteD1> {
-  const db = sqliteD1();
+async function plan(env: object = {}): Promise<SqliteD1> {
+  const db = sqliteD1(env);
   const res = await as(db, 'owner', 'POST', '/api/projects', {
     id: 'D',
     name: 'Plan',
@@ -205,6 +220,29 @@ describe("a tab-scoped Editor's revert and form write and another tab's pictures
     expect(
       (await as(db, 'owner', 'POST', `/api/projects/D/changesets/${id}/revert`, {})).status,
     ).toBe(200);
+  });
+
+  // The writer's own space (liveworkspace/docs/specs/006-media/media.md "A person's own space") is what their token says.
+  it("lets a revert bring back what is in the writer's own space, and nothing of one not theirs", async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const db = await plan({ MEDIA_URL: 'https://media.test/api/media', MEDIA_KEY: 'k' });
+    vi.stubGlobal('fetch', async () => Response.json({ error: 'not_found' }, { status: 404 }));
+    rememberMediaOwner('img_other', 'team:space_v');
+    const put = { id: 't1', name: 'Mine', kind: 'form', elements: [imageEl('img_other')] };
+    const shows = { ...put, form: storedTab(db).form };
+    expect((await as(db, 'owner', 'PUT', '/api/projects/D/tabs/t1', shows)).status).toBe(200);
+    const rm = await as(db, 'owner', 'POST', '/api/projects/D/tabs/t1/changesets', {
+      operations: [{ op: 'rm', target: 'img' }],
+    });
+    const id = (await rm.json<{ changeset: { id: string } }>()).changeset.id;
+    const revert = (space: string) =>
+      as(db, 'link', 'POST', `/api/projects/D/changesets/${id}/revert`, {}, [
+        { id: space, name: 'V', role: 'admin', own: true },
+      ]);
+    expect((await revert('space_other')).status).toBe(403);
+    expect(storedTab(db).elements).toEqual([]);
+    expect((await revert('space_v')).status).toBe(200);
+    expect(storedTab(db).elements).toMatchObject([{ imageId: 'img_other' }]);
   });
 
   it("refuses an agent form write whose cover is another tab's picture", async () => {
