@@ -123,6 +123,8 @@ function seed(sql: DatabaseSync): void {
                               latest_at) VALUES
       ('i1', 'up1', 'livediagram', 't1', 'Main', '["edited"]', '["Ann"]', 1, 2, 230, 231);
     INSERT INTO item_update_people (person_id, item_id, update_id, latest_at) VALUES ('u2', 'i1', 'up1', 232);
+    INSERT INTO site_sources (site_id, source_id, person_id, chain, chain_at) VALUES
+      ('i1', 'i2', 'u1', 'ch1', 233), ('i1', 'f1', 'u1', NULL, NULL);
     INSERT INTO knowledge_sends (id, source_id, source_tab_id, elements, kb_id, page_id, page_title, place_link, at)
       VALUES ('ks1', 'i1', 'tab-1', '["el1"]', 'i3', 'p1', 'Page', 'https://example.com/p1', 240);
     INSERT INTO pins (person_id, item_id, position, pinned_at) VALUES ('u1', 'i1', 0, 250), ('u1', 'i2', 1, 251);

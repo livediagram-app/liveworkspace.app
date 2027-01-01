@@ -276,7 +276,7 @@ was generated from the schema every earlier migration leaves (each child's `CREA
 each child is made again with the DDL it has today. `pins` is the first child with a trigger: `pins_max` is dropped
 with its table and made again after the refill, beside the indexes. `livesites-migration.test.ts` fails if a table
 that references `items` is missing from it or one that doesn't is in it, and the rehearsal CLI ran this one until the next. The fourth rebuild, `0054_items_files.sql`, lets in uploaded files (`items.app` takes `liveworkspace` and `items.kind`
-`file`). It was generated the same way, carries the same 32 tables and `items.made_by` with its index, and is the one the
+`file`). It was generated the same way, carries those 32 tables, `site_sources` (0049, which came after 0045) and `items.made_by` with its index, and is the one the
 rehearsal runs now; `items-files-migration.test.ts` checks it, and `livesites-migration.test.ts` stays pinned to 0045. The
 owner rehearses it on a production export before it deploys.
 
