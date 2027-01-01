@@ -98,8 +98,8 @@ const connectedTrigger = defineTrigger<ConnectedChanged & ItemPart>({
   line: 'something the site shows from another app was edited, then left for five minutes',
   format:
     '{"kind":"connected_changed","source"?:id of an item it shows,"name"?,"moves"?:{"to":column name,"card"?:card id,' +
-    '"title"?}} (5 minutes after its last edit; no source: anything it shows; moves: only when a card it shows moves ' +
-    'to that column)',
+    '"title"?}} (5 minutes after its last edit; no source: anything it shows; moves: only a card moving to that ' +
+    'column)',
   hears: [],
   personless: true,
   read: (value, path) => ({
@@ -229,8 +229,7 @@ const showSection = defineAction<ShowSection & ItemPart>({
   line: 'shows a section of the live site, or hides it, on every device, by itself',
   format:
     '{"kind":"show_section","section":section id,"show":true|false,"name"?,"except"?:["tablet","phone"],"live":true} ' +
-    '(live: goes live by itself, with nobody’s unfinished edits; without it the draft changes and publish_site sends ' +
-    'it; undone at an on_date’s until)',
+    '(live: as show_notice; without it the draft changes, for publish_site to send; undone at an on_date’s until)',
   read: (value, path) => ({
     kind: SHOW_SECTION,
     section: id(value['section'], `${path}.section`),

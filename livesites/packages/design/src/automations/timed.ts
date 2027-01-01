@@ -150,9 +150,9 @@ export const showNotice = defineAction<ShowNotice & ItemPart>({
   line: 'puts a bar of words across the top of every page, by itself',
   format:
     `{"kind":"show_notice","words":up to ${NOTICE_WORDS_MAX} letters,"link"?:{"words","to":{"kind":"page","pageId"}|` +
-    '{"kind":"url","url"}|{"kind":"email","email"}},"ask"?:true} (a bar on every page, such as “We’re closed for ' +
-    'Christmas”; live by itself with nobody’s unfinished edits; on an on_date with until it comes down then, and with ' +
-    '"yearly" every year; values from outside the site always wait for a person’s yes)',
+    '{"kind":"url","url"}|{"kind":"email","email"}},"ask"?:true} (a bar on every page; goes live by itself, without ' +
+    'unfinished edits; comes down at an on_date’s until; ask: a person says yes first, always so for values from ' +
+    'outside the site)',
   writes: false,
   read: (value, path, ctx) => {
     const link = value['link'];
@@ -186,10 +186,8 @@ export const changePart = defineAction<ChangePart & ItemPart>({
   group: GROUP,
   line: 'changes chosen words, a picture or a link on the live site, by itself',
   format:
-    '{"kind":"change_part","section":section id,"node":node id,"name"?,"text"?:words,"link"?:{"kind":"page","pageId"}|' +
-    '{"kind":"url","url"}|{"kind":"email","email"}|null,"picture"?:{"src","alt"},"ask"?:true} (at least one of text, ' +
-    'link, picture; live by itself with nobody’s unfinished edits; put back at an on_date’s until; values from outside ' +
-    'the site always wait for a person’s yes)',
+    '{"kind":"change_part","section":section id,"node":node id,"name"?,"text"?:words,"link"?:as show_notice’s to, or ' +
+    'null,"picture"?:{"src","alt"},"ask"?:true} (text, link or picture at least; live, put back and ask as show_notice)',
   writes: false,
   read: (value, path, ctx) => {
     const { text: says, link, picture } = value;
@@ -226,8 +224,8 @@ export const putBack = defineAction<PutBack & ItemPart>({
   group: GROUP,
   line: 'takes down what a rule put up, so the page is as it was published',
   format:
-    '{"kind":"put_back","change"?:id of the rule whose change comes down,"name"?} (absent: what this rule put up, as ' +
-    'after a wait)',
+    '{"kind":"put_back","change"?:id of the rule whose change comes down,"name"?} (absent: this rule’s ' +
+    'own)',
   writes: false,
   read: (value, path) => ({
     kind: PUT_BACK,
