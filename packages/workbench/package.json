@@ -826,6 +826,8 @@
     "./lib/live-filter-cost": "./src/lib/live-filter-cost.ts",
     "./lib/live-image": "./src/lib/live-image.ts",
     "./lib/local-storage-safe": "./src/lib/local-storage-safe.ts",
+    "./lib/peer-element-ops": "./src/lib/peer-element-ops.ts",
+    "./hooks/editor/useUndoLeftNotice": "./src/hooks/editor/useUndoLeftNotice.ts",
     "./lib/merged-element-ops": "./src/lib/merged-element-ops.ts",
     "./lib/modal-guard": "./src/lib/modal-guard.ts",
     "./lib/motion-preference": "./src/lib/motion-preference.ts",

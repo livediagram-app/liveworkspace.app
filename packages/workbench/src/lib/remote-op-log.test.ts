@@ -12,6 +12,7 @@ import {
   withPresent,
   withRemoteOp,
   withSettled,
+  type LeaveAsIs,
   type RebasingHistory,
   type RemoteOp,
 } from './remote-op-log';
@@ -277,8 +278,8 @@ describe('remote op log costs', () => {
     for (let i = 0; i < 5; i++) h = withRemoteOp(h, adding('k', 2));
     runCalls = 0;
     expect(rebasedSnapshot(h, 'past', 0)).toEqual({ mine: 0, k: 20, other: 1 });
-    // Ten adds to k, then one to other (applied alone, not as a run), then five to k.
-    expect(runCalls).toBe(2);
+    // Ten adds to k, one to other, then five to k: an op with a run is always applied through it, alone or not.
+    expect(runCalls).toBe(3);
   });
 
   it('keeps the history itself for an op that changes nothing with no snapshot to log it for', () => {
@@ -342,5 +343,90 @@ describe('withSettled', () => {
     expect(out.past[0]).toBe(untouched);
     expect(rebasedSnapshot(out, 'past', 0)).toEqual({ a: 1, peer: 1 });
     expect(rebasedSnapshot(out, 'past', 1)).toEqual({ a: 2, peer: 1 });
+  });
+});
+
+// liveworkspace/docs/specs/011-workbench/undo-with-others.md "Saying why".
+describe('a step that leaves something as someone else has it', () => {
+  // A peer sets `key` from `was` to `now`; a snapshot holding anything else there gives its own up.
+  const peerSets = (key: string, was: number | undefined, now: number): RemoteOp<State> => {
+    const change = {};
+    return Object.assign((s: State): State => ({ ...s, [key]: now }), {
+      onSnapshot: (s: State, leave: LeaveAsIs): State => {
+        if (s[key] === now) return s;
+        if (s[key] !== was) leave(change, key, s[key]);
+        return { ...s, [key]: now };
+      },
+    });
+  };
+  const start = (present: State): H => ({ past: [], present, future: [] });
+  const set = (h: H, more: State) => lazy.step(h, { ...h.present, ...more }, 10);
+  const told = (h: H) => h.leftAsIs !== undefined;
+
+  it('is told on the step that made the edit, and on no other', () => {
+    let h = set(set(set(start({ a: 0, b: 0 }), { b: 1 }), { a: 1 }), { b: 2 });
+    h = withRemoteOp(h, peerSets('a', 1, 9));
+    h = lazy.undo(h, 10);
+    expect([h.present, told(h)]).toEqual([{ a: 9, b: 1 }, false]);
+    h = lazy.undo(h, 10);
+    expect([h.present, told(h)]).toEqual([{ a: 9, b: 1 }, true]);
+    h = lazy.undo(h, 10);
+    expect([h.present, told(h)]).toEqual([{ a: 9, b: 0 }, false]);
+  });
+
+  it('is told again by each step that changed the same thing, with a new object each time', () => {
+    let h = set(set(start({ a: 0 }), { a: 1 }), { a: 2 });
+    h = withRemoteOp(h, peerSets('a', 2, 9));
+    h = lazy.undo(h, 10);
+    const first = h.leftAsIs;
+    h = lazy.undo(h, 10);
+    expect(first).toBeDefined();
+    expect(h.leftAsIs).toBeDefined();
+    expect(h.leftAsIs).not.toBe(first);
+  });
+
+  it('is told by a redo whose edit they changed since the undo', () => {
+    let h = lazy.undo(lazy.undo(set(set(start({ a: 0, b: 0 }), { a: 1 }), { b: 1 }), 10), 10);
+    h = withRemoteOp(h, peerSets('a', 0, 9));
+    h = lazy.redo(h, 10);
+    expect([h.present, told(h)]).toEqual([{ a: 9, b: 0 }, true]);
+    h = lazy.redo(h, 10);
+    expect([h.present, told(h)]).toEqual([{ a: 9, b: 1 }, false]);
+  });
+
+  it('is never told by a cancelled gesture', () => {
+    const h = withRemoteOp(set(start({ a: 0 }), { a: 1 }), peerSets('a', 1, 9));
+    expect(told(lazy.cancel(h, 10))).toBe(false);
+  });
+
+  it('is still told once the full log brought the snapshot up to date', () => {
+    let h = withRemoteOp(set(start({ a: 0 }), { a: 1 }), peerSets('a', 1, 9));
+    for (let k = 0; k < REMOTE_OP_LOG_LIMIT + 10; k++) h = withRemoteOp(h, peerSets('z', k, k + 1));
+    h = withRemoteOp(h, peerSets('a', 9, 10));
+    expect(remoteOpCount(h)).toBeLessThan(REMOTE_OP_LOG_LIMIT);
+    h = lazy.undo(h, 10);
+    expect([h.present.a, told(h)]).toEqual([10, true]);
+  });
+
+  it('tells two parts of one change apart', () => {
+    const change = {};
+    const both = Object.assign((s: State): State => ({ ...s, a: 9, b: 9 }), {
+      onSnapshot: (s: State, leave: LeaveAsIs): State => {
+        leave(change, 'a', s.a);
+        leave(change, 'b', s.b);
+        return { ...s, a: 9, b: 9 };
+      },
+    });
+    let h = withRemoteOp(set(set(start({ a: 0, b: 0 }), { a: 1 }), { b: 1 }), both);
+    h = lazy.undo(h, 10);
+    h = lazy.undo(h, 10);
+    expect([h.present, told(h)]).toEqual([{ a: 9, b: 9 }, true]);
+  });
+});
+
+describe('withSettled', () => {
+  it('hands the history back when the present has nothing to settle', () => {
+    const h: H = { past: [{ a: 1 }], present: { a: 2 }, future: [] };
+    expect(withSettled(h, (s) => s, Object.is)).toBe(h);
   });
 });
