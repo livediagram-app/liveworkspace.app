@@ -44,7 +44,7 @@ for (const apps of SETS) {
   const { container, unmount } = render(<WorkKinds app="liveplanner" apps={apps} />);
   for (const tile of container.querySelectorAll('[data-work-kind]')) {
     const name = tile.querySelector('span')!;
-    names.set(name.textContent!, {
+    names.set(name.textContent, {
       pieces: name.innerHTML.split(/<wbr>| |(?<=-)/),
       aria: tile.getAttribute('aria-label')!,
     });
