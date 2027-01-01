@@ -98,6 +98,7 @@ export const TRIGGER_EVENT_KINDS: Readonly<
   manual: ['manual'],
   // Queued by the time scan for its one rule, never by a write.
   scheduled: ['time'],
+  on_date: ['time'],
   due_in: ['time'],
   overdue: ['time'],
   // Queued by the hook route for its one rule, never by a write.
@@ -234,6 +235,7 @@ export function triggerMatches(
     case 'manual':
       return event.kind === 'manual' && event.ruleId === ruleId;
     case 'scheduled':
+    case 'on_date':
     case 'due_in':
     case 'overdue':
       return event.kind === 'time' && event.ruleId === ruleId;

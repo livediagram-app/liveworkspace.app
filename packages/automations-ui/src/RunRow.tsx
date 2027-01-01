@@ -14,8 +14,12 @@ import type { ListedRun } from './types';
 
 type Subject = { id: string; title: string } | null;
 
-export const RUN_GRID =
+const RUN_GRID =
   'grid grid-cols-[96px_minmax(0,1.2fr)_minmax(0,1.4fr)_112px_72px_40px] items-center gap-4';
+const RUN_GRID_ALONE = 'grid grid-cols-[96px_minmax(0,1fr)_112px_72px_40px] items-center gap-4';
+
+/** The columns of a run: with what it was about, or without where the app has none (kit.audit.column). */
+export const runGrid = (subject: boolean): string => (subject ? RUN_GRID : RUN_GRID_ALONE);
 
 export function ResultPill({ result }: { result: ListedRun['result'] }) {
   return (
@@ -104,7 +108,7 @@ export function RunRow({
             <span className="truncate font-semibold text-slate-900 dark:text-slate-50">
               {run.ruleName}
             </span>
-            <SubjectRef subject={subject} />
+            {audit.column === null ? null : <SubjectRef subject={subject} />}
             <span className="flex flex-wrap items-center gap-2 text-[12px] text-slate-500 dark:text-slate-400">
               <ResultPill result={run.result} />
               {runWhen(run.at, now)} · {tookWords(run.tookMs)}
@@ -113,12 +117,12 @@ export function RunRow({
           {chevron}
         </div>
       ) : (
-        <div className={`${RUN_GRID} relative px-4 py-3`}>
+        <div className={`${runGrid(audit.column !== null)} relative px-4 py-3`}>
           <span className="tabular-nums">{runWhen(run.at, now)}</span>
           <span className="truncate font-semibold text-slate-900 dark:text-slate-50">
             {run.ruleName}
           </span>
-          <SubjectRef subject={subject} />
+          {audit.column === null ? null : <SubjectRef subject={subject} />}
           <span>
             <ResultPill result={run.result} />
           </span>

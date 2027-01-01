@@ -19,7 +19,7 @@ import {
 import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import type { WhiteboardDockModel } from '@/hooks/canvas/useWhiteboard';
 import { whiteboardShapeEntry } from '@/lib/whiteboard-shape-catalogue';
-import { dockBarWidth, fitDock, placeTopDock } from '@/lib/whiteboard-dock-fold';
+import { dockBarWidth, fitDock, leastDockWidth, placeTopDock } from '@/lib/whiteboard-dock-fold';
 import { STRIP_NAMED_EVENT } from '@liveworkspace/workbench/components/canvas/menu-join';
 import {
   pinFromMenu,
@@ -81,6 +81,8 @@ const BOTTOM =
   'bottom-[4.25rem] left-1/2 -translate-x-1/2 max-w-[calc(100%-1.5rem)] min-[1760px]:bottom-4';
 // The clearance until measured, in dock px (7.5rem).
 const CLEAR_FALLBACK_PX = 120;
+// Added to the least width the bar asks of the menu card, in dock px: both clearances are rounded to whole dock px.
+const RESERVE_SLACK_PX = 2;
 // lg: where a top dock may centre.
 const CENTRED_DOCK_MEDIA_QUERY = '(min-width: 1024px)';
 
@@ -364,6 +366,21 @@ export function WhiteboardDock({ model: ownModel, ink, onDrawn }: WhiteboardDock
         style={{ ...clearStyle, ...zoom }}
         className={`pointer-events-none invisible absolute h-0 w-full ${top ? TOP_BESIDE_CARD : BOTTOM}`}
       />
+      {/* The least of the top row the bar needs, at its right end: the menu card steps down to leave it
+          (useMenuCardRoom). It goes by the folded bar and the corner card alone, never by the menu card. */}
+      {top && !phone ? (
+        <div
+          aria-hidden
+          data-strip-reserve=""
+          style={{
+            ...clearStyle,
+            ...zoom,
+            ...(scale === 1 ? {} : { top: toSurfacePx(12, scale) }),
+            width: leastDockWidth(fitArgs) + RESERVE_SLACK_PX,
+          }}
+          className="pointer-events-none invisible absolute right-[var(--dock-clear-right,0.75rem)] top-3 h-0"
+        />
+      ) : null}
       <div
         data-floating-panel=""
         ref={wrapper}

@@ -22,7 +22,7 @@ import {
   templateTabName,
   validTemplateKinds,
 } from '@liveknowledge/templates';
-import { createdFolderLabel } from '@liveworkspace/mcp-kit/created-folder';
+import { filingFor } from '@liveworkspace/mcp-kit/created-folder';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 import { apiJson, clientFor } from './api';
 import { registerTool } from './tool-annotations';
@@ -137,6 +137,7 @@ export function registerCreateTool(server: McpServer, env: Env): void {
       tabs = labelled.tabs;
       labels = labelled.labels;
     }
+    const filing = await filingFor(clientFor(env, token), args, 'create_document');
     const id = crypto.randomUUID();
     // Tagged as made by AI (docs/specs/013-workspace/folders.md) and filed by its creation intent
     // (docs/specs/013-workspace/default-folders.md): with no folder named, the user's default folder for it.
@@ -148,6 +149,7 @@ export function registerCreateTool(server: McpServer, env: Env): void {
         name: args.name,
         tabs,
         source: 'mcp',
+        ...filing.body,
         intent: CREATION_INTENT,
         ...(args.markUsed !== undefined ? { markUsed: args.markUsed } : {}),
         // Its AI Editing from the start, when the person asked (ai-editing.md "Who sets it"): the api keeps it from
@@ -165,7 +167,7 @@ export function registerCreateTool(server: McpServer, env: Env): void {
             }
           : {}),
       }),
-    });
+    }).catch(filing.refused);
     return textResult({
       id,
       documentId: id,
@@ -179,7 +181,7 @@ export function registerCreateTool(server: McpServer, env: Env): void {
           ...(names.length > 0 ? { labels: names } : {}),
         };
       }),
-      folder: await createdFolderLabel(clientFor(env, token), created, 'create_document'),
+      folder: await filing.label(created),
       url: deepLink(env, id),
       next: 'create_page adds a page to it; no page is verified until a person verifies it. share_document makes a link for teammates.',
     });

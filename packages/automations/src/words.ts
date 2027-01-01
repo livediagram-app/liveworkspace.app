@@ -7,6 +7,9 @@ import type { AutomationDay, AutomationOutgoing, AutomationVia } from './types';
 // A joining word, or a chip (the trigger's own chip is drawn in the brand tint).
 export type RuleSentencePart = { word: string } | { chip: string; trigger?: true };
 
+/** A run the owner's month held back: the rule's one Audit Trail line a UTC day (automation-log.ts monthLineId). */
+export const RUNS_USED = 'This month’s automation runs are used';
+
 // A message step by where it posts.
 export const AUTOMATION_NOTIFY_NAMES: Readonly<Record<AutomationVia, string>> = {
   webhook: 'Send to Webhook',

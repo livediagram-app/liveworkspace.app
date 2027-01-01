@@ -29,6 +29,7 @@ answered invitations and delete it; anyone can leave. A team always keeps an adm
 can't step down or leave while others remain, and the last member leaving deletes the team. Only leaving does that:
 an organisation's admin who is not in the team can't remove its last joined admin (`409 last_admin`), even when that
 admin is its only member, so a removal never deletes a team; Delete Team is the way.
+Nobody can delete or leave the last space they have ([ending-a-space.md](ending-a-space.md#the-last-space)).
 Closing an account leaves every space first, its own included: one it was alone in goes, and one where it was the only
 admin passes to the longest-standing member. Both ways a team goes with its last member check inside the write that
 nobody joined meanwhile: someone who did keeps the team, and its things. Its address then comes off every team row it had (joined, removed, left
@@ -197,8 +198,9 @@ job reaches it. The two are told apart by `team.madeForPerson`, never by the id.
   the row, its id and everyone in it, and marks it.
 - **Its owner can't be removed, demoted or leave** (`409 owner_of_my_work`), by anyone. Any admin may invite, change
   other people's roles and remove them; only the owner pays for it or sees its bills.
-- **It can't be deleted, renamed, given a logo or put in an organisation** (`409 my_work_fixed`). It ends with its
-  owner's account, and never passes to another member as a team does.
+- **It can't be deleted, renamed, given a logo or put in an organisation** (`409 my_work_fixed`). When its owner closes
+  their account it ends with it if nobody else is in it. With others in it, it is converted first and carries on for them
+  ([ending-a-space.md](ending-a-space.md#closing-an-account)).
 - **What members see it as:** "<owner's name>'s My Work", as the name is now.
 - **Who it is told to.** `GET /api/account/teams` answers the caller's own as `myWork: { id, members, invited } | null`,
   beside `teams`, and somebody else's among `teams` with `myWorkOf: { id, name }`. A token's `teams` claim holds other
@@ -2016,9 +2018,9 @@ liveworkspace.app's Sorry to See You Go page (`/goodbye`, [site.md](../010-site/
 Work Tracker 1759).
 
 The dialog says first what goes, and what a paid plan does. What is in a space other people are in is never said to
-go. With other people in the person's own space it says that space stays with them, and that their card isn't charged
-for it again ([Whose card pays](../019-subscription/subscription.md#whose-card-pays)); alone in it, or while it is a
-My Work not converted yet, that its plan ends straight away with it. Until the page knows who is in their spaces, and on
+go. With other people in the person's own space, converted or not, it says that space stays with them, and that their card
+isn't charged for it again ([Whose card pays](../019-subscription/subscription.md#whose-card-pays)); alone in it, that
+its plan ends straight away with it. Until the page knows who is in their spaces, and on
 a page that never reads it, it names none: the plan of a space nobody else is in ends straight away, and a card paying
 for one other people are in isn't charged again.
 
@@ -2048,8 +2050,8 @@ Then:
 
 1. It leaves every space: one it was alone in is deleted, its own included, and one where it was the only admin passes to
    the longest-standing member. Its own space follows the same rule, so one with others in it stays theirs
-   ([own-space.md](own-space.md#closing-an-account)). Only a My Work [not converted yet](#sharing-my-work) closes for everyone
-   in it, with everything in it. Then every `team_member` row it had (its own by `userId`, and those addressed to it that
+   ([ending-a-space.md](ending-a-space.md#closing-an-account)). A My Work [not converted yet](#sharing-my-work) that other
+   people are in is converted before this, so it stays theirs too. Then every `team_member` row it had (its own by `userId`, and those addressed to it that
    were declined or removed) has its `email` replaced by "Deleted account" (`DELETED_MEMBER_EMAIL`), in one update
    that moves them on in the change feed (`rev`), so the apps' copies lose the address too. An invitation still
    waiting for its address is withdrawn in the same update (`removed`, as an admin withdrawing it does, and its
@@ -2247,7 +2249,8 @@ sessions and connects Google, a trade-off accepted on purpose
 | `POST /api/account/my-work/share` `{ accepted: true }`                                    | lets people be added to a My Work not converted yet ([above](#sharing-my-work))                                                                                                                                       |
 | `POST /api/account/teams/:id/organisation` `{ name }` or `{ organisationId }`             | Change Organisation: a new one, or a request to an existing one (team admins; [organisations.md](organisations.md#changing-a-teams-organisation))                                                                     |
 | `/api/account/organisations/…`                                                            | organisations: search by name, read, rename, admins, teams, requests, merge, notices ([organisations.md](organisations.md#the-api))                                                                                   |
-| `PATCH` / `DELETE /api/account/teams/:id`                                                 | `{ name? }` / deletes (admins, and its organisation's admins)                                                                                                                                                         |
+| `PUT /api/account/default-space` `{ spaceId }`                                            | where new files go when nothing says where; null for their own ([ending-a-space.md](ending-a-space.md#the-default-space))                                                                                             |
+| `PATCH` / `DELETE /api/account/teams/:id`                                                 | `{ name? }` / deletes `{ files?, to?, count?, unknown?, defaultSpaceId? }` (admins, and its organisation's admins; [ending-a-space.md](ending-a-space.md))                                                            |
 | `GET /api/account/teams/:id/members`                                                      | the team, their role, members and invitations (each with `invitedByName`, `sentAt`), and `inviteLink` (admins)                                                                                                        |
 | `POST` / `DELETE /api/account/teams/:id/invite-link`                                      | makes the join link anew / turns it off (admins)                                                                                                                                                                      |
 | `GET /api/account/join/:token`                                                            | no session needed: the team a join link names                                                                                                                                                                         |

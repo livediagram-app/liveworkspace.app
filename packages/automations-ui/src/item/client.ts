@@ -8,16 +8,18 @@ import {
   type AutomationRunNowRequest,
   type AutomationTestRequest,
 } from '@liveworkspace/api-schema/automations';
-import type { ItemRef, ItemRule, ItemRuleBody, ItemRun } from '@liveworkspace/automations/item';
+import type { ItemRule, ItemRuleBody, ItemRun } from '@liveworkspace/automations/item';
 import {
   createAutomationsClient,
   type AutomationsApi,
   type AutomationsClient,
 } from '../automations-client';
 import type { AutomationsScope } from '../kit';
+import type { ItemNeed } from './words';
 
-/** A rule as an item's list answers it: what it needs is a reference (a tab, a snapshot, a connection). */
-export type ItemListedRule = AutomationListedRule<ItemRule, ItemRef>;
+/** A rule as an item's list answers it: what it needs is a reference (a tab, a snapshot, a connection), or the app's
+ *  own in words. */
+export type ItemListedRule = AutomationListedRule<ItemRule, ItemNeed>;
 
 export type ItemAutomationsClient = AutomationsClient<ItemRuleBody, ItemListedRule, ItemRun>;
 

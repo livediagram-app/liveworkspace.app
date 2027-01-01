@@ -93,7 +93,7 @@ describe('one of our own files at a publish', () => {
         blocking: true,
         route: '/',
         nodeId: 'n0',
-        message: "The link to Launch Plan isn't one for this site. Choose the file again.",
+        message: 'The link to Launch Plan isn’t one for this site. Choose the file again.',
       }),
     ]);
   });

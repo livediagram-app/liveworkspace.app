@@ -41,24 +41,14 @@ import { guardKept, keepEnvOf, reverted } from './github/keep-env';
 import { RoomGithub } from './github/keep-room';
 import { KeepStore } from './github/keep-store';
 import type { SyncAnswer, SyncFacts, SyncTexts } from './github/keep-sync';
-import {
-  importDocumentCopy,
-  readDocumentOutline,
-  type DocumentCopy,
-  type DocumentOutline,
-} from './document-content';
+import { readDocumentOutline, type DocumentCopy, type DocumentOutline } from './document-content';
 import { PresenceRelay } from '@liveworkspace/api-kit/room-presence-relay';
 import type { DocumentFileImport } from './document-file';
 import type { ConnectedTabOutcome, DisconnectedTabOutcome } from '@liveworkspace/index-app';
 import type { ConnectedTabWrite } from '@liveworkspace/index-client';
 import { importMigratedDocument } from './document-migration';
 import type { MigrationDoorAnswer, MigrationRoomPayload } from '@liveworkspace/migration';
-import {
-  documentShares,
-  type ShareAnswer,
-  type ShareMessage,
-  type SharedTabCopy,
-} from './tab-shares';
+import { type ShareAnswer, type ShareMessage, type SharedTabCopy } from './tab-shares';
 import type { RouteIdentity } from './document-route';
 import type { HookAnswer, HookCall, ItemEngine } from '@liveworkspace/automations/room';
 import type { ItemStanding } from '@liveworkspace/index-client';
@@ -511,9 +501,8 @@ export class DocumentRoom extends DurableObject<Env> {
     return rpc.exportCopy(this, documentId, onlyTabId, copier);
   }
 
-  async importCopy(documentId: string, copy: DocumentCopy): Promise<void> {
-    this.bindDocument(documentId);
-    await importDocumentCopy(this.requireEnv(), documentId, copy);
+  importCopy(documentId: string, copy: DocumentCopy): Promise<void> {
+    return rpc.importCopy(this, documentId, copy);
   }
 
   // The index's new name for the canvas (the title door): taken when it holds another; the name written, or null.
@@ -555,6 +544,14 @@ export class DocumentRoom extends DurableObject<Env> {
     requester: { id: string; name: string | null; requestId?: string },
   ): Promise<void> {
     rpc.accessRequested(this, documentId, requester);
+  }
+
+  // Its approval request closed as approved (the index's notice): the rules that hear it.
+  async approvalGiven(
+    documentId: string,
+    given: { approvalId: string; approverId: string; approverName: string | null },
+  ): Promise<void> {
+    rpc.approvalGiven(this, documentId, given);
   }
 
   // ---------- RPC: Automations' doors (@liveworkspace/automations/room doors.ts, standing.ts) --------------------
@@ -628,22 +625,18 @@ export class DocumentRoom extends DurableObject<Env> {
   // ---------- RPC: a tab shared with other documents (tab-shares.ts) ----------------------------------------------
 
   // A document joining this tab's holders: the tab as held here and who holds it.
-  async sharedTabCopy(documentId: string, tabId: string): Promise<SharedTabCopy | null> {
-    this.bindDocument(documentId);
-    if (this.keep.get()) return null;
-    return documentShares.copyOf(this.requireEnv(), documentId, tabId);
+  sharedTabCopy(documentId: string, tabId: string): Promise<SharedTabCopy | null> {
+    return rpc.sharedTabCopy(this, documentId, tabId);
   }
 
   // `member` now holds the tab too.
-  async shareJoined(
+  shareJoined(
     documentId: string,
     tabId: string,
     member: string,
     seenUpdatedAt: number,
   ): Promise<boolean> {
-    this.bindDocument(documentId);
-    if (this.keep.get()) return false;
-    return documentShares.recordJoin(this.requireEnv(), documentId, tabId, member, seenUpdatedAt);
+    return rpc.shareJoined(this, documentId, tabId, member, seenUpdatedAt);
   }
 
   receiveShares(

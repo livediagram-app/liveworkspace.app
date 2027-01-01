@@ -549,8 +549,8 @@ describe('a large team', () => {
     accountsSay({ deleted: { D: {} } });
     addFolder('f', ADA, 'D');
     big(CHUNK * 3);
-    // The two questions, the owners, and one chunk.
-    const cut = await returnTeamsWork(h.db.env, ['D'], budgetOf({ ms: 60_000, calls: 5 }));
+    // The two questions, the owners, their own spaces, and one chunk.
+    const cut = await returnTeamsWork(h.db.env, ['D'], budgetOf({ ms: 60_000, calls: 7 }));
     expect(cut).toMatchObject({ items: CHUNK, folders: 0, done: false });
     expect(held()).toBe(CHUNK * 2);
     expect(folders()).toEqual(['f']);

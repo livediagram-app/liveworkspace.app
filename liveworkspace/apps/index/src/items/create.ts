@@ -10,7 +10,8 @@ import {
   type ItemSource,
 } from '@liveworkspace/index-client';
 import type { Person } from '../auth';
-import { placeOf, settleOwnSpace } from '../own-spaces';
+import { folderPlace, newFilePlace, ownPlace } from '../new-file-place';
+import { type Place, placeOf, settleOwnSpace } from '../own-spaces';
 import { isId } from '../codec';
 import { defaultPlacement } from '../default-placement';
 import { touchItem } from '../drive';
@@ -22,6 +23,7 @@ import { signingKey, mintGrant } from '../grants';
 import { readObject, badRequest, forbidden, notFound, fail, conflict, json } from '../http';
 import { type ItemRow, type Access, decorate, memberAccess } from '../rows';
 import { eventStatements } from '../events';
+import { isAccount } from '../makers';
 import { drainTombstonesSoon } from '../purge';
 import { DEFAULT_TITLE } from './shared';
 
@@ -62,19 +64,39 @@ export async function createItem(ctx: PersonContext): Promise<Response> {
   if (agent === undefined) return badRequest('invalid_agent');
   const teamId = body.teamId ?? null;
   if (teamId && !(await inTeamNow(env, person, teamId))) return forbidden('not_team_member');
-  let place = await placeOf(env, person, teamId);
+  let place: Place;
   let folderId = body.folderId ?? null;
-  if (folderId) {
-    const folder = await getFolderRow(env, folderId);
-    if (!folder || folder.scope !== place.scope) return notFound('folder_not_found');
-  }
+  // A file kept in this browser until now was theirs alone, and stays so where it names no place.
+  const kept =
+    body.synced === true && teamId === null && folderId === null
+      ? await ownPlace(env, person)
+      : null;
   // No place named (no `folderId` key, no team) and an intent: the person's default folder for it, if any.
-  if (!('folderId' in body) && teamId === null && intent !== null) {
-    const placed = await defaultPlacement(env, person, body.app, intent as string);
-    if (placed) {
-      folderId = placed.folderId;
-      place = { ownerId: placed.ownerId, teamId: placed.teamId, scope: placed.scope };
+  const placed =
+    !('folderId' in body) && teamId === null && intent !== null
+      ? await defaultPlacement(env, person, body.app, intent as string)
+      : null;
+  if (placed && (!kept || placed.scope === kept.scope)) {
+    folderId = placed.folderId;
+    place = { ownerId: placed.ownerId, teamId: placed.teamId, scope: placed.scope };
+  } else if (kept) {
+    place = kept;
+  } else if (teamId !== null || folderId !== null) {
+    place = await placeOf(env, person, teamId);
+    if (folderId) {
+      const folder = await getFolderRow(env, folderId);
+      if (folder && folder.scope !== place.scope && teamId === null)
+        place = (await folderPlace(env, person, folder)) ?? place;
+      if (!folder || folder.scope !== place.scope) return notFound('folder_not_found');
     }
+  } else {
+    // Neither: their default space, or the top of their own when that is what a null says (new-file-place.ts).
+    const found = await newFilePlace(env, person, {
+      unnamed: !('folderId' in body) && !('teamId' in body),
+      canAsk: body.ask === true,
+    });
+    if (found instanceof Response) return found;
+    place = found;
   }
   // Without a key there would be no grant to open it with: refuse before making the row.
   if (!(await signingKey(env))) return fail(503, 'grants_unavailable');
@@ -178,7 +200,7 @@ export async function insertItem(
   const insert = db
     .prepare(
       `INSERT INTO items (id, app, kind, owner_id, team_id, scope, folder_id, title, source, intent, summary,
-       created_at, updated_at) SELECT ?, ?, ?, ?, ?, ?, ${FOLDER_IN}, ?, ?, ?, ?, ?, ?
+       created_at, updated_at, made_by) SELECT ?, ?, ?, ?, ?, ?, ${FOLDER_IN}, ?, ?, ?, ?, ?, ?, ?
        WHERE NOT EXISTS (SELECT 1 FROM purge_tombstones WHERE item_id = ?)
        RETURNING folder_id`,
     )
@@ -197,6 +219,8 @@ export async function insertItem(
       row.summary,
       row.created_at,
       row.updated_at,
+      // Kept for as long as the file is, where the row's owner is somebody else (makers.ts).
+      row.team_id === null && actorId !== row.owner_id && isAccount(actorId) ? actorId : null,
       row.id,
     );
   const [made] = await db.batch<{ folder_id: string | null }>([

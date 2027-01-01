@@ -8,6 +8,7 @@ import {
   OWNED_COUNT_MAX,
   type AccessNotice,
   type App,
+  type ApprovalGivenNotice,
   type ApprovalNotice,
   type ItemNotice,
 } from '@liveworkspace/index-client';
@@ -22,7 +23,7 @@ export function tellApp(
   waitUntil: (promise: Promise<unknown>) => void,
   env: Env,
   item: { id: string; app: App },
-  notice: ItemNotice | ApprovalNotice | AccessNotice,
+  notice: ItemNotice | ApprovalNotice | ApprovalGivenNotice | AccessNotice,
 ): void {
   waitUntil(
     callApp(env, item.app, 'POST', itemNoticePath(item.id), notice).then((res) => {

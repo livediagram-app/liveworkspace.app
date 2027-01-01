@@ -63,7 +63,9 @@ trashedAt, trashReason, archivedAt, summary, access, lastOpenedAt, hiddenFromRec
 7. A named id with a `purge_tombstones` row: `drainTombstonesSoon([id])` first (the app asked to drop the content
    now). `insertItem`: the row and its `created` event (`synced` when `synced: true`, an offline item put back) in one
    batch, the row inserted `WHERE NOT EXISTS` a tombstone for its id; none inserted is `ItemPurgingError` →
-   `409 item_purging`, and no event (the event reads the row). A taken id is `409 item_exists`. A non-`person` source puts `{ source }` in the event's detail.
+   `409 item_purging`, and no event (the event reads the row). A taken id is `409 item_exists`. Made by
+   somebody else in a My Work not converted yet, the row keeps their id in `made_by`
+   ([own-space.md](../../003-accounts/blueprints/own-space.md#index-migration-0048)). A non-`person` source puts `{ source }` in the event's detail.
 8. `201 { item, grant }` (an `edit` grant for the maker); logged `[index] created { app, team, filed }`.
 
 ### The name cap
@@ -223,7 +225,9 @@ account purge deletes both (`byPerson`).
 `items` columns: `id`, `app` (CHECK the seven apps), `kind` (CHECK the seven kinds, `space` livehuddle's, `knowledgebase`
 liveknowledge's and `site` livesites's), `owner_id`,
 `team_id`, `scope`, `folder_id` (`ON DELETE SET NULL`), `title`, `source` (CHECK), `intent`, `summary` (JSON ≤ 2 KB,
-default `'{}'`), `created_at`, `updated_at`, `trashed_at`, `trash_reason` (CHECK `deleted`/`empty`), `empty_swept_for`.
+default `'{}'`), `created_at`, `updated_at`, `trashed_at`, `trash_reason` (CHECK `deleted`/`empty`), `empty_swept_for`,
+`made_by` (0053: who made it where that isn't `owner_id`, or `unknown`; partial index `items_made_by`; never in an answer,
+[own-space.md](../../003-accounts/blueprints/own-space.md#index-migration-0048)).
 Foreign keys from `opens`, `use_days` and `pins` cascade. The `favourites` table, unread since Favourites were removed
 (one-explorer.md "Favourites removed"), was dropped with its two indexes by `0023_drop_favourites.sql`.
 

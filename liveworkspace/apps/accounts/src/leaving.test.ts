@@ -15,7 +15,13 @@ import {
   shareMyWork,
   type Actor,
 } from './teams.ts';
-import { leavingSteps, spacesOf, stopBeforeLeaving, type LeavingStep } from './teams/leaving.ts';
+import {
+  leavingSteps,
+  spacesOf,
+  stopBeforeLeaving,
+  TURN,
+  type LeavingStep,
+} from './teams/leaving.ts';
 import { addUser, testD1 } from './test-d1.ts';
 
 const ADA: Actor = { id: 'user_ada', email: 'ada@example.com', name: 'Ada' };
@@ -387,5 +393,18 @@ describe('the step itself', () => {
         error: 'keys_unavailable',
       },
     );
+  });
+
+  it('takes its turns in order, and what a close would change for nothing comes after all that can refuse it', () => {
+    const turns = (reason: 'left' | 'closed') =>
+      leavingSteps(env).map((step) => [step.refusal, step.turn?.(reason) ?? TURN.rest]);
+    expect(Object.fromEntries(turns('closed'))).toEqual({
+      files_moving: TURN.first,
+      drive_unavailable: TURN.refusing,
+      own_space_unavailable: TURN.late,
+      ai_keys_unavailable: TURN.rest,
+      billing_unavailable: TURN.rest,
+    });
+    expect(Object.fromEntries(turns('left'))).toMatchObject({ own_space_unavailable: TURN.first });
   });
 });

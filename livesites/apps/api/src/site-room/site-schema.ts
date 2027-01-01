@@ -27,6 +27,7 @@ import {
 } from '@liveworkspace/automations/room';
 import { snapshotImagesSchema } from '@liveworkspace/api-kit/snapshot-image-refs';
 import { SNAPSHOT_SCHEMA } from '@liveworkspace/snapshots/server';
+import { SOURCE_PEOPLE_SCHEMA } from '../connected/source-people';
 
 // Elements live in one JSON row per tab (`tabs.data`), capped at MAX_TAB_BYTES (limits.ts), under the 2 MB a
 // Durable Object SQLite row or string may hold. Chunking a tab's body over rows (or a row per element) is the
@@ -356,6 +357,10 @@ const V22 = (exec: Exec) => outboxParkingStep(exec);
 // outbox-parked.ts communitySummaryStep), as every other room has it.
 const V23 = (exec: Exec) => communitySummaryStep(exec, 'site', 'site_id');
 
+// Step 24: who put each connected source on the site (connected/source-people.ts), which a rule's publish asks for
+// (docs/specs/050-connected-content/connected-content.md "What a rule may publish").
+const V24 = SOURCE_PEOPLE_SCHEMA;
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -372,6 +377,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V21,
   V22,
   V23,
+  V24,
 ];
 
 export const SITE_SCHEMA_VERSION = STEPS.length;

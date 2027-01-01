@@ -15,12 +15,14 @@ import type { RuleBody } from '../types';
 
 export type Reach = { key: string; title: string; app: string; what: string };
 
+// What each does to its target, up to the target's name.
 const WHAT: Readonly<Record<CrossAppStep['kind'], string>> = {
-  plan_card: 'Creates a card',
-  kb_page: 'Writes a page',
-  space_post: 'Posts a note',
-  doc_tab: 'Adds a tab',
-  inbox_notice: 'Notifies people',
+  plan_card: 'Creates a card in',
+  kb_page: 'Writes a page in',
+  space_post: 'Posts a note in',
+  doc_tab: 'Adds a tab in',
+  site_publish: 'Publishes',
+  inbox_notice: 'Notifies people in',
 };
 
 /** Each item the rule's steps in other apps act on, once each, in order; Notify reaches people in every app. */
@@ -95,7 +97,7 @@ export function CrossAppRuleCard({
               <ul className="flex flex-col gap-1">
                 {reaches.map((r) => (
                   <li key={r.key} className="text-[13px] text-slate-800 dark:text-slate-100">
-                    {r.what} in <span className="font-semibold">{r.title}</span>{' '}
+                    {r.what} <span className="font-semibold">{r.title}</span>{' '}
                     <span className="text-slate-500 dark:text-slate-400">· {r.app}</span>
                   </li>
                 ))}

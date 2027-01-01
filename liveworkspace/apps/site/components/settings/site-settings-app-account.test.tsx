@@ -144,7 +144,9 @@ describe('the Explorer’s Settings on an app’s address, signed in', () => {
     const dialog = () =>
       document.querySelector('[role="dialog"][aria-labelledby="delete-account-title"]');
     await until(dialog);
-    expect(dialog()!.textContent).toContain('everything you own in every liveworkspace app');
+    expect(dialog()!.textContent).toContain(
+      'everything that is only yours in every liveworkspace app',
+    );
     expect(dialog()!.textContent).toContain('not just livediagram');
     expect(dialog()!.textContent).toContain('Canvases kept Offline stay on this device');
     expect(fetchMock.mock.calls.length).toBe(before);

@@ -6,7 +6,7 @@
 // Decoration only.
 
 import { lucideGlyph } from '@liveworkspace/ui';
-import { lucideBell } from '@liveworkspace/icons/lucide';
+import { lucideBell, lucideGlobe } from '@liveworkspace/icons/lucide';
 import type { CrossAppKind } from '@liveworkspace/automations/cross-app';
 import { Avatar, Pill, ZapGlyph } from '../scene-parts';
 import { PANEL, at, type ToneClasses } from '@liveworkspace/ui/tile-picker/tile-scene';
@@ -16,6 +16,7 @@ import { FlowLine, INK_SOFT, Page, Tab, TabStrip } from '../item/scenes/scene-bi
 export { CROSS_APP_GLYPHS } from './cross-app-glyphs';
 
 const BellGlyph = lucideGlyph(lucideBell, 11);
+const GlobeGlyph = lucideGlyph(lucideGlobe, 12);
 
 // The rule firing here: its spark, then the line out to the other app.
 function Spark({ tone }: { tone: ToneClasses }) {
@@ -106,6 +107,21 @@ export const CROSS_APP_SCENES: Readonly<
           </>
         }
       />
+    </>
+  ),
+  // A page rising onto the web.
+  site_publish: ({ tone }) => (
+    <>
+      <Spark tone={tone} />
+      <div className="relative shrink-0">
+        <Page className="h-[46px] w-[54px]" />
+        <span
+          className={`ats-t ats-in ats-pop absolute -bottom-1.5 -right-2 grid size-[20px] place-items-center rounded-full ${tone.solid}`}
+          style={at('none', 'translateY(8px) scale(0.3)', 320)}
+        >
+          <GlobeGlyph aria-hidden />
+        </span>
+      </div>
     </>
   ),
   // A notice ringing in someone's Inbox.

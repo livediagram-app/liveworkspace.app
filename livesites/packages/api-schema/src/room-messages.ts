@@ -200,6 +200,10 @@ export type ServerMessage =
       // A call about the item (item-calls.md): its calls changed, read them again.
       calls?: true;
     }
+  // The site's publish status changed, by whoever's publish (docs/specs/040-publishing/publishing.md "An open editor
+  // keeps up"): nothing of it is here, each session reads it again with its own access. `rules`: a rule tried to
+  // publish and its run is written, so the list of rules has changed too.
+  | { kind: 'publish-changed'; rules?: true }
   // The ordering cursor this session has reached (docs/specs/012-collaboration/realtime-conflict-resolution.md, Level 1), sent on
   // `hello` and to the SENDER of each ordered op, which the relay skips. Without
   // it a client only learned seqs from other people's ops, so a reconnect

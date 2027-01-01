@@ -837,7 +837,7 @@
   {
     "name": "create_document",
     "title": "Create a document",
-    "description": "Create a new document of pages: a slide deck or presentation (a tab from the \"blank-slide-deck\" template, then change_pages adds the slides), an article or report (a tab from \"blank-article\", then write_article), an infographic or a poster (a tab from \"blank-infographic\"). A new tab's first page is centred on (0, 0): \"blank-slide-deck\" a slide 1920 x 1080 from (-960, -540), \"blank-infographic\" an A4 page 794 x 1123 from (-397, -561.5), \"blank-article\" an A4 page 794 x 1123 from (-397, -561.5), \"blank-flashcards\" a card 900 x 540 from (-450, -270); a page's elements go inside its rectangle. Each tab holds pages; a tab may start from a \"template\" (a kind from list_templates: ready-made pages with sample text) or take \"elements\" for its first page (the format in brief on the \"tabs\" argument below). Pass one tab, or several to build a multi-tab document in one call. The server validates, lays out each tab per the layout arg, tags it as made by AI (the Explorer's Made by AI filter finds it), files it at the top of the user's own space (or in their default folder for what that document is made as, when they have set one), and returns the link, the folder, and an inline PNG of the first tab.",
+    "description": "Create a new document of pages: a slide deck or presentation (a tab from the \"blank-slide-deck\" template, then change_pages adds the slides), an article or report (a tab from \"blank-article\", then write_article), an infographic or a poster (a tab from \"blank-infographic\"). A new tab's first page is centred on (0, 0): \"blank-slide-deck\" a slide 1920 x 1080 from (-960, -540), \"blank-infographic\" an A4 page 794 x 1123 from (-397, -561.5), \"blank-article\" an A4 page 794 x 1123 from (-397, -561.5), \"blank-flashcards\" a card 900 x 540 from (-450, -270); a page's elements go inside its rectangle. Each tab holds pages; a tab may start from a \"template\" (a kind from list_templates: ready-made pages with sample text) or take \"elements\" for its first page (the format in brief on the \"tabs\" argument below). Pass one tab, or several to build a multi-tab document in one call. The server validates, lays out each tab per the layout arg, tags it as made by AI (the Explorer's Made by AI filter finds it), files it in the folder or space named, else at the top of the user's own space (or in their default folder for what that document is made as, when they have set one), and returns the link, the folder, and an inline PNG of the first tab.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -904,6 +904,14 @@
         },
         "font": {
           "description": "The tab's typeface: inter, poppins, nunito, oswald, space-grotesk, lora, abril-fatface, roboto-slab, roboto-mono, caveat, permanent-marker.",
+          "type": "string"
+        },
+        "folder": {
+          "description": "A folder to file it in: its name, path (\"Clients/Acme\") or id.",
+          "type": "string"
+        },
+        "space": {
+          "description": "The space: a team’s name or id, or \"personal\" for the user’s own. Alone: its top.",
           "type": "string"
         },
         "markUsed": {

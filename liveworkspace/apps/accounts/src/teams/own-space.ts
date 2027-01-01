@@ -23,11 +23,31 @@ export const OWN_SPACE_OF = (person: string) =>
 export const IS_OWN = (t: string, person: string) =>
   `(${t}.id IS ${OWN_SPACE_OF(person)} OR (${t}.id = 'my_' || ${person} AND ${t}.madeForPerson = 0))`;
 
-/** The first word of the name people see for the account `?1`, as SQL; null with no name. */
-const FIRST_NAME = `(SELECT substr(NULLIF(trim(COALESCE(NULLIF(p.name, ''), u.name, '')), ''), 1,
+/** The first word of the name people see for the account `person` (an SQL expression), as SQL; null with no name. */
+const FIRST_NAME_OF = (
+  person: string,
+) => `(SELECT substr(NULLIF(trim(COALESCE(NULLIF(p.name, ''), u.name, '')), ''), 1,
     instr(trim(COALESCE(NULLIF(p.name, ''), u.name, '')) || ' ', ' ') - 1)
-  FROM "user" u LEFT JOIN profile p ON p.owner_id = u.id WHERE u.id = ?1)`;
-const NAME = `COALESCE(substr(${FIRST_NAME}, 1, 72) || '’s Space', '${UNNAMED_SPACE}')`;
+  FROM "user" u LEFT JOIN profile p ON p.owner_id = u.id WHERE u.id = ${person})`;
+const NAME_OF = (person: string) =>
+  `COALESCE(substr(${FIRST_NAME_OF(person)}, 1, 72) || '’s Space', '${UNNAMED_SPACE}')`;
+const FIRST_NAME = FIRST_NAME_OF('?1');
+const NAME = NAME_OF('?1');
+
+// A space `person` is in and that is open, as SQL, for what follows it to narrow.
+const IN_A_SPACE = (person: string) =>
+  `SELECT 1 FROM team_member im JOIN team it ON it.id = im.teamId
+   WHERE im.userId = ${person} AND im.status = 'joined' AND it.deletedAt IS NULL`;
+
+/** Whether `person` has a space besides `team`, as SQL (ending-a-space.md "The last space"): one they have joined, or a My
+ *  Work not converted yet, which is always there. For the write that takes `team` from them, never a read before it. */
+export const HAS_ANOTHER_SPACE = (person: string, team: string) =>
+  `(NOT EXISTS (SELECT 1 FROM own_space ho WHERE ho.person_id = ${person})
+    OR EXISTS (${IN_A_SPACE(person)} AND it.id <> ${team}))`;
+
+/** Whether `person` is joined to the open space `team`, as SQL. */
+export const IS_IN = (person: string, team: string) =>
+  `EXISTS (${IN_A_SPACE(person)} AND it.id = ${team})`;
 
 export interface OwnSpace {
   person_id: string;
@@ -97,6 +117,143 @@ export function ownSpaceStatements(
       .bind(personId, spaceId, now, readyAt, options.renamed ? now : null, ...guard.args),
   ];
 }
+
+/** For the batch in which people stop being in the space `spaceId`, after they have: whoever has it as their own and is no
+ *  longer in it has another id reserved for their own from now on, which no space has yet. So nothing made for them lands in
+ *  a space they are out of (blueprints/ending-a-space.md "The pointer never dangles"). */
+export const pointAwayStatement = (
+  db: D1Database,
+  spaceId: string,
+  now: number,
+): D1PreparedStatement =>
+  db
+    .prepare(
+      `UPDATE own_space SET space_id = lower(hex(randomblob(16))), ready_at = COALESCE(ready_at, ?2), told_at = NULL,
+         renamed_at = NULL, name_seen_at = NULL
+       WHERE space_id = ?1 AND substr(person_id, 1, 5) = 'user_' AND NOT ${IS_IN('own_space.person_id', '?1')}`,
+    )
+    .bind(spaceId, now);
+
+/** Makes the space reserved for each of the people `who` names (SQL whose binds are `?1` and up) that has no `team` yet:
+ *  the space under its id, and them as its admin. Every service knows the id already, so there is nobody to tell. */
+function makeReservedStatements(
+  db: D1Database,
+  who: Guard,
+  now: number,
+  when = '1',
+): D1PreparedStatement[] {
+  const at = `?${who.args.length + 1}`;
+  const theirs = `os.person_id IN (${who.sql}) AND EXISTS (SELECT 1 FROM "user" WHERE id = os.person_id)`;
+  return [
+    db.prepare(BUMP),
+    db
+      .prepare(
+        `INSERT INTO team (id, name, organisation, organisationId, createdAt, updatedAt, rev, madeForPerson)
+         SELECT os.space_id, ${NAME_OF('os.person_id')}, NULL, NULL, ${at}, ${at}, ${REV}, 1 FROM own_space os
+         WHERE ${theirs} AND NOT EXISTS (SELECT 1 FROM team WHERE id = os.space_id) AND ${when}`,
+      )
+      .bind(...who.args, now),
+    db.prepare(BUMP),
+    db
+      .prepare(
+        `INSERT INTO team_member (id, teamId, userId, email, role, status, invitedBy, createdAt, updatedAt, rev)
+         SELECT lower(hex(randomblob(16))), os.space_id, os.person_id,
+           COALESCE((SELECT CASE WHEN emailVerified = 1 THEN lower(email) END FROM "user" WHERE id = os.person_id),
+             os.person_id || '@account.invalid'), 'admin', 'joined', NULL, ${at}, ${at}, ${REV} FROM own_space os
+         WHERE ${theirs} AND EXISTS (SELECT 1 FROM team WHERE id = os.space_id AND deletedAt IS NULL AND createdAt = ${at})
+           AND NOT EXISTS (SELECT 1 FROM team_member WHERE teamId = os.space_id)`,
+      )
+      .bind(...who.args, now),
+    // As a space made at sign-up: with no name to go by yet, it takes the first they give.
+    db
+      .prepare(
+        `UPDATE own_space AS os SET named = ${FIRST_NAME_OF('os.person_id')} IS NOT NULL
+         WHERE os.person_id IN (${who.sql}) AND EXISTS (SELECT 1 FROM team WHERE id = os.space_id AND createdAt = ${at})`,
+      )
+      .bind(...who.args, now),
+  ];
+}
+
+/** For the end of a batch that takes a space from people: each of those `who` names left with none at all gets a new, empty
+ *  one of their own, over and above the cap. */
+export const spacesForThoseWithNone = (
+  db: D1Database,
+  who: Guard,
+  now: number,
+): D1PreparedStatement[] =>
+  makeReservedStatements(db, who, now, `NOT EXISTS (${IN_A_SPACE('os.person_id')})`);
+
+/** For the batch in which people stopped being in the space `spaceId` at `now`, after they have: whose own it was, and a
+ *  space for each of them left with none. Nobody having left, it changes nothing. */
+export const afterLeavingStatements = (
+  db: D1Database,
+  spaceId: string,
+  now: number,
+): D1PreparedStatement[] => [
+  pointAwayStatement(db, spaceId, now),
+  ...spacesForThoseWithNone(
+    db,
+    {
+      sql: `SELECT wm.userId FROM team_member wm WHERE wm.teamId = ?1 AND wm.status = 'removed' AND wm.updatedAt = ?2
+        AND wm.userId IS NOT NULL`,
+      args: [spaceId, now],
+    },
+    now,
+  ),
+];
+
+/** Those of `ids` that are converted, each with their own space, made now where they had none (files are due to them). */
+export async function makeOwnSpaces(
+  db: D1Database,
+  ids: readonly string[],
+  now = Date.now(),
+): Promise<{ personId: string; spaceId: string }[]> {
+  const asked = JSON.stringify(ids.filter((id) => id.startsWith('user_')));
+  const read = db
+    .prepare(
+      `SELECT o.person_id AS personId, o.space_id AS spaceId, t.id AS made FROM own_space o
+       JOIN "user" u ON u.id = o.person_id LEFT JOIN team t ON t.id = o.space_id
+       WHERE o.person_id IN (SELECT value FROM json_each(?))`,
+    )
+    .bind(asked);
+  type Row = { personId: string; spaceId: string; made: string | null };
+  let { results } = await read.all<Row>();
+  if (results.some((row) => row.made === null)) {
+    await db.batch(
+      makeReservedStatements(db, { sql: 'SELECT value FROM json_each(?1)', args: [asked] }, now),
+    );
+    ({ results } = await read.all<Row>());
+  }
+  return results.map(({ personId, spaceId }) => ({ personId, spaceId }));
+}
+
+/** Whoever has one of `ids` reserved for them: something is held under it, so it is theirs to have. */
+export async function reservedFor(db: D1Database, ids: readonly string[]): Promise<string[]> {
+  const { results } = await db
+    .prepare(
+      `SELECT o.person_id AS id FROM own_space o WHERE o.space_id IN (SELECT value FROM json_each(?))
+         AND substr(o.person_id, 1, 5) = 'user_' AND NOT EXISTS (SELECT 1 FROM team WHERE id = o.space_id)`,
+    )
+    .bind(JSON.stringify(ids))
+    .all<{ id: string }>();
+  return results.map((row) => row.id);
+}
+
+/** The people once in `spaceId` whose own space the services are still to hear of. */
+export async function untoldOf(db: D1Database, spaceId: string): Promise<string[]> {
+  const { results } = await db
+    .prepare(
+      `SELECT DISTINCT o.person_id AS id FROM own_space o JOIN team_member m ON m.userId = o.person_id
+       WHERE m.teamId = ? AND o.told_at IS NULL AND o.ready_at IS NOT NULL`,
+    )
+    .bind(spaceId)
+    .all<{ id: string }>();
+  return results.map((row) => row.id);
+}
+
+/** Whether `person` may stop being in `team`, as SQL: they aren't in it (an organisation's admin), or have another. */
+export const MAY_LOSE = (person: string, team: string) =>
+  `(NOT ${IS_IN(person, team)} OR ${HAS_ANOTHER_SPACE(person, team)})`;
 
 /** A guest's: nobody is a member of it, as a guest has no account to be one with, so nobody else ever reaches it. */
 export function guestSpaceStatements(

@@ -443,7 +443,7 @@ describe('publishing connected content', () => {
       route: '/news',
       blocking: true,
     });
-    expect(failure.message).toMatch(/^The Articles section on \/news couldn't read Journal\./);
+    expect(failure.message).toMatch(/^The Articles section on \/news couldn’t read Journal\./);
     expect(await registry.api.site('site-1')).toBeNull();
   });
 
@@ -558,16 +558,16 @@ describe('publishing a sheet as cards', () => {
     read();
     const first = await go(pc);
     for (const [change, words] of [
-      [{ grant: 403 }, "You can't open this plan."],
+      [{ grant: 403 }, 'You can’t open this plan.'],
       [{ trashed: true }, 'This plan is in the Trash.'],
-      [{ grant: 200, plan: 404 }, "This sheet isn't there any more."],
+      [{ grant: 200, plan: 404 }, 'This sheet isn’t there any more.'],
     ] as const) {
       Object.assign(state, { grant: 200, plan: 200, trashed: false }, change);
       read();
       const err = (await go(pc).catch((e: unknown) => e)) as PublishFailure;
       expect(err).toBeInstanceOf(PublishFailure);
       expect(err.message).toBe(
-        `The Cards section on /team couldn't read People. ${words} Open it, or disconnect the section.`,
+        `The Cards section on /team couldn’t read People. ${words} Open it, or disconnect the section.`,
       );
       expect((await registry.api.site('site-1'))?.buildId).toBe(first.buildId);
     }

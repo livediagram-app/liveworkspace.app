@@ -222,7 +222,7 @@ describe('Add a Tab from a Template', () => {
       failed: 'This knowledgebase has 200 pages, the most a rule adds to',
     });
     expect(await failed({ build: () => null })).toEqual({
-      failed: "Couldn't make a page from that template",
+      failed: 'Couldn’t make a page from that template',
     });
     expect(await failed({ tooLarge: () => true })).toEqual({
       failed: 'The page came out too large to store',

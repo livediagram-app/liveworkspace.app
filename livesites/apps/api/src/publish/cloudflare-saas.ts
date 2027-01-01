@@ -134,14 +134,14 @@ export function domainStateOf(h: CustomHostname): { state: DomainState; detail: 
       state: 'dns_error',
       detail:
         status === 'moved'
-          ? "The domain's record no longer points at livesites. Add it again."
-          : "Cloudflare can't serve this domain. Check it isn't already used on another service.",
+          ? 'The domain’s record no longer points at livesites. Add it again.'
+          : 'Cloudflare can’t serve this domain. Check it isn’t already used on another service.',
     };
   }
   if (h.verification_errors?.length) {
     return {
       state: 'dns_error',
-      detail: "Can't see the DNS record yet. It can take a few minutes after you add it.",
+      detail: 'Can’t see the DNS record yet. It can take a few minutes after you add it.',
     };
   }
   if (DNS_PENDING.has(status)) {
@@ -156,13 +156,13 @@ export function domainStateOf(h: CustomHostname): { state: DomainState; detail: 
     return {
       state: 'certificate_error',
       detail:
-        "The certificate couldn't be issued. Check Again, and make sure no CAA record blocks it.",
+        'The certificate couldn’t be issued. Check Again, and make sure no CAA record blocks it.',
     };
   }
   if (h.ssl?.validation_errors?.length) {
     return {
       state: 'certificate_error',
-      detail: "The certificate couldn't be issued yet. Check Again in a few minutes.",
+      detail: 'The certificate couldn’t be issued yet. Check Again in a few minutes.',
     };
   }
   if (ISSUING.has(ssl) || status === 'active') return { state: 'issuing', detail: null };

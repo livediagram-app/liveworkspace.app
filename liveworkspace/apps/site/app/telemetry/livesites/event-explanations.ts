@@ -140,6 +140,12 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone opened Automations without signing in, which asks them to sign in first.',
   'UI|Opened|AutomationDescribe':
     'Someone opened Describe a Rule on the Automations screen, to draft a rule from words with AI.',
+  'UI|Opened|PublishLater':
+    'Someone opened Publish Later from the arrow beside Publish, to publish once on a day they pick.',
+  'UI|Opened|PublishSchedule':
+    'Someone opened Publish on a Schedule from the arrow beside Publish, to publish every week.',
+  'UI|Opened|SectionDates':
+    'Someone opened Show Between Dates in a section’s settings, to put it up and take it down by itself.',
   'Document|Duplicated|Copy': 'A site was duplicated into a new one.',
   'Document|Joined|Edit':
     'Someone came into a site through an edit-role share link. Counted once per person per site, not on every revisit.',

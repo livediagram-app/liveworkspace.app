@@ -18,6 +18,7 @@ import { AddressField, useAddressCheck, type AddressCheck } from './AddressField
 import {
   clearPublishRun,
   closePublish,
+  closePublishForm,
   refreshPublishStatus,
   startPublish,
   usePublishState,
@@ -56,7 +57,13 @@ export function PublishSheet({ siteName, onUpgrade }: { siteName: string; onUpgr
     <PublishPanel onUpgrade={onUpgrade}>
       {({ body, foot }) =>
         phone ? (
-          <PhoneDrawer name={title} labelledBy={TITLE_ID} onClose={closePublish} layer="modal">
+          <PhoneDrawer
+            name={title}
+            labelledBy={TITLE_ID}
+            onClose={closePublish}
+            onEscape={closePublishForm}
+            layer="modal"
+          >
             <div className="flex min-h-0 flex-col" data-publish-sheet="">
               <SheetHeader title={title} closeLabel={closeLabel} />
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5">
@@ -121,7 +128,7 @@ function SideSheet({
       if (document.querySelector('[data-picture-window]')) return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      closePublish();
+      if (!closePublishForm()) closePublish();
     };
     window.addEventListener('keydown', onKey, { capture: true });
     return () => window.removeEventListener('keydown', onKey, { capture: true });

@@ -258,7 +258,12 @@ function CornerCard({
         }
         className="pointer-events-none absolute right-3 top-3 flex items-center gap-2"
       >
-        <div data-corner-beside="" className="pointer-events-auto flex empty:hidden" />
+        {/* Its names go with this card's, as one row. */}
+        <div
+          data-corner-beside=""
+          data-compact={compact ? '' : undefined}
+          className="pointer-events-auto flex empty:hidden"
+        />
         <div
           data-corner-actions=""
           data-corner-joined={joined ? '' : undefined}

@@ -22,7 +22,7 @@ const MOVING = /\bats-(t|in|out|flow|press)\b/;
 
 describe('the shared pictures', () => {
   it('draws every shared trigger, in every tone, with something that plays', () => {
-    const kinds = sharedTriggers(true).map((t) => t.kind);
+    const kinds = sharedTriggers({ collab: true }).map((t) => t.kind);
     expect(Object.keys(TRIGGER_SCENES).sort()).toEqual([...kinds].sort());
     for (const kind of kinds)
       for (const tone of Object.values(TONES)) {

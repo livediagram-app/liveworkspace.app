@@ -47,6 +47,8 @@ export interface ItemOwnRef {
   noun: string;
   // The same as a line starts with it: "Version v1 is gone".
   title: string;
+  // The whole line when it is gone, for one whose id says nothing to a person.
+  gone?: string;
 }
 
 export type ItemOwnRefAt = { field: string; id: string };

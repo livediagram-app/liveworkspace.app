@@ -15,7 +15,7 @@ import { SIDEBAR_LABELS } from '../../views';
 import { useExplorer } from '../context';
 import { BrowserIcon, useHostExtras } from '../host';
 import { SIDEBAR_RENAME_FIELD, SidebarRow } from '../Sidebar';
-import { LocalFolderMenu, ThisBrowserSpaceMenu } from './LocalFolderMenu';
+import { LocalFolderMenu, ThisBrowserSpaceMenu } from '../lazy-row-menus';
 import { LOCAL_ROW_KEY, localKey, useRenameLocalFolder, useThisBrowserSpace } from './space';
 
 type Rename = { renamingId: string | null; setRenamingId: (id: string | null) => void };

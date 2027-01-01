@@ -211,7 +211,8 @@ function createRequestOf(body: Record<string, unknown>): ItemCreateRequest | Res
     ...(typeof body.folderId === 'string' || body.folderId === null
       ? { folderId: body.folderId }
       : {}),
-    ...(typeof body.teamId === 'string' ? { teamId: body.teamId } : {}),
+    // Null is the caller's own space, on purpose; left out, it is their default space.
+    ...(typeof body.teamId === 'string' || body.teamId === null ? { teamId: body.teamId } : {}),
     // The intent as the index keeps it, one word for filters and defaults ("pages:diagram"), as the editor sends it.
     intent: intent ? [intent.mode, intent.tabKind].join(':') : null,
     source: itemSourceOf(body.source),
@@ -397,7 +398,7 @@ export async function handleSiteRequest(ctx: SiteRouteContext): Promise<Response
       // first per-tab fetch already has data.
       if (seeded) {
         try {
-          await seedTabs(env, body.id, seeded, savedAt);
+          await seedTabs(env, body.id, seeded, owner, savedAt);
         } catch (error) {
           if (error instanceof TabTooLargeError) return payloadTooLarge();
           throw error;

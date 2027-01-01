@@ -106,7 +106,10 @@ export function SwitchMenuChip<Id extends string>({
     >
       {Icon ? <Icon aria-hidden /> : null}
       {iconOnly ? null : (
-        <span className="text-optical-line flex-1 text-left">{current?.label}</span>
+        // Measured by the menu box (useMenuCardFit): what dropping the name gives back.
+        <span data-switch-label="" className="text-optical-line flex-1 text-left">
+          {current?.label}
+        </span>
       )}
       <ChevronDownIcon
         aria-hidden

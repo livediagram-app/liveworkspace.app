@@ -46,6 +46,8 @@ import { AddEyebrow } from './design/AddEyebrow';
 import { headerBrand } from './design/LogoControls';
 import { LogoItemControls, logoItemOf } from './design/LogoItemControls';
 import { LogosLook } from './design/LogosLook';
+import { SectionDates } from '@/components/shortcuts/lazy';
+import { useAutomationsAccess } from '@liveworkspace/automations-ui/AutomationsContext';
 import { PicturesControls } from './design/PicturesControls';
 import { ConnectedFrom } from './connected/ConnectedFrom';
 import { SectionItemsGroups } from './items/ItemsGroup';
@@ -93,6 +95,8 @@ export function SiteDesignPanel() {
   const live = useLiveSiteEdit();
   const selection = useSiteEditor((s) => s.selection);
   const bp = useSiteEditor((s) => s.breakpoint);
+  // Only for someone who may keep this site's rules (docs/specs/013-workspace/automations.md "Shortcuts").
+  const rules = useAutomationsAccess();
   if (!site || !selection) return null;
   const section = site.sections.find((s) => s.id === selection.sectionId);
   if (!section) return null;
@@ -166,6 +170,7 @@ export function SiteDesignPanel() {
       title={title}
       help="editingASelection"
       onClose={() => setSiteEditor({ selection: null, panel: null })}
+      opensDialogs
     >
       <EditingLine
         bp={bp}
@@ -249,6 +254,11 @@ export function SiteDesignPanel() {
         logo={logo}
         header={node === root && section.pageId === SITE_HEADER ? editorFor(root, 'desktop') : null}
         base={bp === 'desktop' ? editor : editorFor(node, 'desktop')}
+        dates={
+          node === root && rules ? (
+            <SectionDates key={section.id} site={site} section={section} commit={commit} />
+          ) : null
+        }
         within={within}
       />
       {/* Motion is the same at every size: it is set on the node's Desktop base (animation.md). */}

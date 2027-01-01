@@ -16,6 +16,7 @@
 import { LINT_VIEW_NAME, TAB_VIEW_NAMES, VERSION_NAMED_MAX } from '@livedocuments/api-schema';
 import { NAME_MAX_LENGTH } from '@livedocuments/document';
 import { FIND_QUERY_MAX_LENGTH, VIEW_BUDGET_MAX } from '@livedocuments/document-views';
+import { FOLDERS_TEAM_QUERY, moveRoutes } from '@liveworkspace/api-kit/move-openapi';
 import type { BodySchema } from '@liveworkspace/api-kit/openapi-types';
 import { itemAutomationOperations } from '@liveworkspace/automations/room';
 import { TAB_DELTA_OPENAPI } from '@liveworkspace/api-kit/tab-delta-door';
@@ -331,7 +332,8 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
         teamId: {
           type: ['string', 'null'],
           description:
-            "The team library to file into; absent or null = the caller's own space. " +
+            "The space to file into: a team's id, or null (or `personal`) for the caller's own. Absent, with no folderId: " +
+            'their default space, their own until they choose another in Settings. ' +
             'Requires a signed-in caller (or API token) who has joined the team.',
         },
         folderId: {
@@ -497,6 +499,13 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     responseSchema: wrap('document', 'DocumentSummary'),
     statuses: [200, 400, 401, 403, 404, 409],
   },
+  ...moveRoutes({
+    collection: 'documents',
+    tag: 'Documents',
+    word: 'document',
+    auth: 'guest-or-clerk' as const,
+    moved: wrap('document', 'DocumentSummary') as Record<string, unknown>,
+  }),
   {
     method: 'GET',
     path: '/documents/{id}/tabs/{tabId}',
@@ -1090,9 +1099,10 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/folders',
     segment: 'folders',
     tag: 'Folders',
-    summary: "List the folder tree of the caller's own space.",
+    summary: "List the folder tree of the caller's own space, or of another they are in.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
+    query: [FOLDERS_TEAM_QUERY],
     responseSchema: listOf('folders', 'Folder'),
     statuses: [200, 401],
   },

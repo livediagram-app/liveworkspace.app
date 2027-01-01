@@ -206,7 +206,7 @@ describe('/api/connected', () => {
     expect(res.status).toBe(403);
     expect(await res.json()).toEqual({
       error: 'no_access',
-      message: "You can't open this knowledgebase.",
+      message: 'You can’t open this knowledgebase.',
     });
     const asked = index.mock.calls[0] as unknown as [string, RequestInit];
     expect(asked[0]).toBe('https://binding/api/index/items/kb/grant');

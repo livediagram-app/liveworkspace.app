@@ -118,7 +118,7 @@ describe("Cards in the Design panel's From", () => {
   it("offers Try Again when the plan's fields can't be read", async () => {
     host.planCards.mockImplementationOnce(() => Promise.reject(new Error('offline')));
     render(<ConnectedFrom section={section()} />);
-    expect(await screen.findByText(/Couldn't open it/)).toBeTruthy();
+    expect(await screen.findByText(/Couldn’t open it/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
     expect(await screen.findByRole('combobox', { name: 'Show From' })).toBeTruthy();
   });

@@ -1,5 +1,5 @@
-// The core verbs, always listed (liveworkspace/docs/specs/021-mcp/mcp.md "Three layers"): ten tools that work on
-// any item by its ref, each mapped onto the app's own tools (view_image onto its picture route), plus the two that
+// The core verbs, always listed (liveworkspace/docs/specs/021-mcp/mcp.md "Three layers"): twelve tools that work on
+// any item by its ref, each mapped onto the app's own tools (view_image, list_folders and move_item onto its api), plus the two that
 // reach an app's editing tools. core-tools.ts holds how each is listed; this module runs them.
 import {
   APPS,
@@ -20,6 +20,7 @@ import { unknownKeyRefusal } from '@liveworkspace/mcp-kit/unknown-keys';
 import { retiredToolRefusal } from './retired-tools';
 import { toolArguments } from './tool-arguments';
 import { CORE_NAMES, CORE_TOOLS } from './core-tools';
+import { listFolders, moveItem, type FolderReader } from './folder-tools';
 import { viewImage, type PictureReader } from './view-image';
 
 export { CORE_NAMES, CORE_TOOLS };
@@ -36,7 +37,8 @@ export type CoreContext = {
   call: (spec: AppSpec, appTool: string, args: Record<string, unknown>) => Promise<ToolResult>;
   // The app's own MCP guidance, for list_app_tools; absent (the eval), none is given.
   guide?: (spec: AppSpec) => Promise<string>;
-} & PictureReader;
+} & PictureReader &
+  FolderReader;
 
 export function textResult(value: unknown, isError = false): ToolResult {
   return {
@@ -192,15 +194,21 @@ async function createItem(ctx: CoreContext, args: Record<string, unknown>): Prom
         ...(typeof args.font === 'string' && args.font ? { font: args.font } : {}),
       }
     : {};
+  // Where it goes, which the app's own create tool finds (@liveworkspace/agent-verbs/places).
+  const place = {
+    ...(typeof args.folder === 'string' && args.folder ? { folder: args.folder } : {}),
+    ...(typeof args.space === 'string' && args.space ? { space: args.space } : {}),
+  };
   const appArgs: Record<string, unknown> =
     spec.kind === 'knowledgebase'
-      ? { name: args.name, ...(template ? { template } : {}) }
+      ? { name: args.name, ...(template ? { template } : {}), ...place }
       : {
           name: args.name,
           // An app makes nothing without a tab: a blank one when no template is named.
           tabs: [template ? { template } : { elements: [] }],
           ...(theme ? { theme } : {}),
           ...look,
+          ...place,
         };
   const result = await ctx.call(spec, spec.core.create, appArgs);
   if (result.isError) return inCoreWords(ctx, spec, result);
@@ -457,6 +465,10 @@ export async function runCore(
     case 'read_with_app_tool':
     case 'change_with_app_tool':
       return callEditingTool(ctx, name, args);
+    case 'list_folders':
+      return listFolders(ctx, args);
+    case 'move_item':
+      return moveItem(ctx, args);
     case 'view_image':
       return viewImage(ctx, args);
     case 'read_item':

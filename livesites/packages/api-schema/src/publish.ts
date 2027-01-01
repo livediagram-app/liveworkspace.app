@@ -190,6 +190,23 @@ export type PublishStatus = {
   /** The live build's connected sections and the version of what each drew (docs/specs/050-connected-content
    *  "Publishing"): the editor counts each whose source has changed since as one more change to publish. */
   connected?: Record<string, string>;
+  /** The publishes rules made that were stopped since the last one that went live, newest first and one for each rule
+   *  (an Editor's alone). Absent with none. */
+  stopped?: StoppedPublish[];
+  /** The last publish made because connected content changed (an Editor's alone). */
+  republished?: { at: number; source: string; name: string; edits: number };
+};
+
+/** A rule's publish that was stopped: the live site stayed as it was. */
+export type StoppedPublish = {
+  /** Epoch ms. */
+  at: number;
+  /** The rule's id, for one of this site's; its name either way. */
+  ruleId: string | null;
+  rule: string;
+  error: PublishError;
+  message: string;
+  problems: PublishProblem[];
 };
 
 export type PublishProblem = {

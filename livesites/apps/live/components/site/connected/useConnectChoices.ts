@@ -41,7 +41,7 @@ export function useConnectChoices(
       if (!ctl.signal.aborted) setAnswered({ key, error });
     };
     const fail = (err: unknown) =>
-      done(err instanceof ConnectedError ? err.message : "Couldn't open it. Try again.");
+      done(err instanceof ConnectedError ? err.message : 'Couldn’t open it. Try again.');
     const signal = ctl.signal;
     if (kind === 'form')
       connectedApi.forms(ownerId, itemId, signal).then((forms) => {

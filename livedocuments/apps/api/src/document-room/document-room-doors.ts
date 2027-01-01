@@ -43,7 +43,13 @@ import type { DocumentRoom } from './document-room';
 import { ensureSchema, noteWrite } from './document-room-content';
 import type { AccessLevel } from '@livedocuments/api-schema';
 import { getParticipant } from '../person/profiles';
-import { SOMEONE, hearsEvent, queueEvent, roleOfLevel } from '@liveworkspace/automations/room';
+import {
+  SOMEONE,
+  hearsEvent,
+  queueApprovalGiven,
+  queueEvent,
+  roleOfLevel,
+} from '@liveworkspace/automations/room';
 import { clearAgentsFor } from '@liveworkspace/index-app/room/sessions/presence';
 import { sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
 import { closeSessionsOfChangedLink } from '@liveworkspace/index-app/room/sessions/sockets';
@@ -378,6 +384,19 @@ export function accessRequested(
     at: Date.now(),
     by: { id: requester.id, name: requester.name?.trim() || SOMEONE.name, color: SOMEONE.color },
   });
+}
+
+// Its approval request closed as approved (the index's `approval_given` notice): Approval Given, for the rules that
+// hear it. One never started has none, and is not started to say so.
+export function approvalGiven(
+  room: DocumentRoom,
+  documentId: string,
+  given: { approvalId: string; approverId: string; approverName: string | null },
+): void {
+  room.bindDocument(documentId);
+  if (!room.storedSchema()) return;
+  ensureSchema(room);
+  queueApprovalGiven(room.requireEnv(), given);
 }
 
 // A closed account's name off this document (document-anonymise.ts): the index's person purge, through the api.

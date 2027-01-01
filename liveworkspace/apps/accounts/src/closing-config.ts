@@ -14,6 +14,7 @@ import type { Env } from './env.ts';
 import { indexPurgeConfig } from './index-purge.ts';
 import { callOwnSpace } from './own-spaces/services.ts';
 import { readyToClose } from './own-spaces/settle.ts';
+import { endingsSettled } from './teams/ending.ts';
 import { leavingSteps, stopBeforeLeaving } from './teams/leaving.ts';
 import { closeAccountWorkbench } from './workbench/revoke.ts';
 
@@ -26,7 +27,10 @@ export function deletionCodeConfig(env: Env, auth: Auth = getAuth(env)): Deletio
     emailLimiter: env.CODE_EMAIL_LIMITER,
     checkLimiter: env.CODE_IP_LIMITER,
     send: (to, code, app) => sendDeletionCodeEmail(env, to, code, app),
-    readyToClose: (userId) => readyToClose(env.AUTH_DB, callOwnSpace(env), userId),
+    // Nothing of an app's is deleted either until files of theirs on their way to another space have got there.
+    readyToClose: async (userId) =>
+      (await endingsSettled(env, userId)) &&
+      (await readyToClose(env.AUTH_DB, callOwnSpace(env), userId)),
   };
 }
 

@@ -12,11 +12,13 @@ import type { RouteContext } from '../context';
 import { FOLDER_THERE, getFolderRow, readTitle } from '../folders';
 import {
   afterMovedToTeam,
+  makerAfterMove,
   mayMoveBetween,
   movedItemStatements,
   placedAfterMove,
 } from '../item-moves';
 import { mintGrant } from '../grants';
+import { MADE_BY_BACK, MADE_BY_HELD, MADE_BY_LEFT } from '../makers';
 import {
   notFound,
   json,
@@ -31,7 +33,7 @@ import { purgeRows, drainTombstonesSoon } from '../purge';
 import { tellPictures } from '../picture-moves';
 import { clearGoneConnections, settleSoon } from '../connection-trash';
 import { spaceSeenBy, spaceIdOf } from '../my-work';
-import { placeOf, settleOwnSpace } from '../own-spaces';
+import { handToMakers, haveOwnSpace, placeOf, settleOwnSpace } from '../own-spaces';
 import { type ItemRow, type Access, getItemRow, memberAccess } from '../rows';
 import { restoredLinkStatements } from '../community-links';
 import { handleItemCommunity } from '../community-spaces';
@@ -46,6 +48,7 @@ import { tellStanding } from '../standing';
 import { tellTitle } from '../item-title';
 import { readAutomationTarget } from '../automation-steps';
 import { keepMadeSpace } from '../item-call-sweep';
+import { newFilePlace } from '../new-file-place';
 import { afterRestored, afterTrashed } from './trash';
 import { trashDaysFor } from '../trash-retention';
 import { TRASH_PURGE_AT_HEADER, trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
@@ -176,14 +179,23 @@ async function tryUpdate(
   const from = spaceSeenBy(row, person);
   let ownerId = row.owner_id;
   let folderId = row.folder_id;
+  // Into another space: who made it, by the same rules (makers.ts).
+  let madeBy: { sql: string; args: (string | null)[] } | null = null;
   // An archived item is in no folder: naming one (null: the top) or a space brings it back (blueprints/archive.md
   // "Bringing one back"); a rename alone leaves it archived.
   const target = person && toTeam === ownSpaceOf(person) ? null : (toTeam ?? null);
   if (person && toTeam !== undefined && target !== from) {
     const refused = await mayMoveBetween(env, person, from, target);
     if (refused) return refused;
+    if (target === null) await haveOwnSpace(env, person);
     const place = await placeOf(env, person, target);
     ({ ownerId, teamId } = placedAfterMove(person.id, row, place, target === null));
+    madeBy =
+      target === null
+        ? { sql: MADE_BY_BACK('?'), args: [person.id, person.id] }
+        : teamId !== null
+          ? { sql: MADE_BY_LEFT, args: [] }
+          : { sql: MADE_BY_HELD('?'), args: [makerAfterMove(person.id, row, place)] };
     // Its folder was in the old scope.
     folderId = null;
   }
@@ -250,6 +262,7 @@ async function tryUpdate(
     ...(moving
       ? ['owner_id = ?', 'team_id = ?', 'scope = ?', 'folder_id = ?', 'archived_at = ?']
       : []),
+    ...(madeBy ? [`made_by = ${madeBy.sql}`] : []),
   ];
   let stored: Placed = row;
   if (sets.length > 0) {
@@ -262,6 +275,7 @@ async function tryUpdate(
         .bind(
           ...(renamed ? [title, now] : []),
           ...(moving ? [ownerId, teamId, scope, folderId, archivedAt] : []),
+          ...(madeBy?.args ?? []),
           id,
           ...(moving ? [row.scope] : []),
           ...(filing ? [folderId, scope] : []),
@@ -280,6 +294,8 @@ async function tryUpdate(
       ...(renamed && !moving ? [keepMadeSpace(db, id)] : []),
       // Into a space converted since its place was read (own-spaces.ts).
       ...(moving ? [settleOwnSpace(db, 'items', [id])] : []),
+      // Back in its owner's own space: whoever made it has it there.
+      ...(madeBy && target === null ? [handToMakers(db, [id])] : []),
     ]);
     const after = written?.results[0];
     // Deleted for good since (a rename), or moved or archived, or its new folder gone (a move: read again, which finds a deleted one gone).
@@ -474,11 +490,15 @@ async function copyItem(ctx: RouteContext, id: string): Promise<Response> {
     if (!read) return badRequest('invalid_title');
     title = read;
   }
-  // Their own or their team's stays where it is; anything reached through a link lands in their root.
+  // Their own or their team's stays where it is; anything reached through a link goes where their new files do.
   const own = access.via !== 'link';
   const now = Date.now();
   // In the space it is copied in, by whoever copies it; one still in the old form is its owner's, as all there is.
-  const { ownerId, teamId, scope } = await placeOf(env, person, own ? spaceIdOf(from) : null);
+  const place = own
+    ? await placeOf(env, person, spaceIdOf(from))
+    : await newFilePlace(env, person, { unnamed: true, canAsk: body.ask === true });
+  if (place instanceof Response) return place;
+  const { ownerId, teamId, scope } = place;
   const row: ItemRow = {
     ...from,
     id: crypto.randomUUID(),

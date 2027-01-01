@@ -27,23 +27,12 @@ import { ROOM_ELEMENT_RULES } from '../room-element-rules';
 import { createRoomElementGate } from '@liveworkspace/api-kit/room-element-ops';
 import type { InternalRoom } from '../room-internal';
 import { readSessionAttachment, type SessionAttachment } from '../room-session';
-import {
-  documentShares,
-  type ShareAnswer,
-  type ShareMessage,
-  type SharedTabCopy,
-} from './tab-shares';
+import { type ShareAnswer, type ShareMessage, type SharedTabCopy } from './tab-shares';
 import { hasDocumentSchema } from './document-schema';
-import {
-  importDocumentCopy,
-  readDocumentOutline,
-  type DocumentCopy,
-  type DocumentOutline,
-  takeDocumentTitle,
-} from './document-content';
+import { readDocumentOutline, type DocumentCopy, type DocumentOutline } from './document-content';
 import type { CommunityListing, CopySource } from '../document-client';
 import type { Copier } from '@liveworkspace/index-app';
-import { importDocumentFile, type DocumentFileImport } from './document-file';
+import type { DocumentFileImport } from './document-file';
 import type { ConnectedTabOutcome, DisconnectedTabOutcome } from '@liveworkspace/index-app';
 import type { ConnectedTabWrite } from '@liveworkspace/index-client';
 import { type RouteIdentity } from './document-route';
@@ -77,8 +66,15 @@ import {
   revokeCodes,
   joined,
   accessRequested,
+  approvalGiven,
   anonymise,
   receiveShares,
+  sharedTabCopy,
+  shareJoined,
+  importCopy,
+  importFile,
+  publishedRead,
+  takeTitle,
 } from './document-room-doors';
 import { renewGrant, acceptSession } from './document-room-grants';
 import { broadcastSystemOp, restoreOrder } from '@liveworkspace/index-app/room/sessions/order';
@@ -127,11 +123,7 @@ import { runKnowledgeWork } from '../knowledge/knowledge-turn';
 import { oweWork, type WorkKind } from '../knowledge/knowledge-work';
 import { REVIEW_CHECK_DELAY_MS } from '../knowledge/knowledge-review-timing';
 import { spendSetupDraftIn } from '../knowledge/setup-draft-count';
-import {
-  readPublished,
-  type PublishedAnswer,
-  type PublishedRead,
-} from '../publishing/published-reads';
+import type { PublishedAnswer, PublishedRead } from '../publishing/published-reads';
 import {
   siteAddressIn,
   type SiteAddressAnswer,
@@ -476,9 +468,8 @@ export class DocumentRoom extends DurableObject<Env> {
 
   // A new document from a Drive file (routes/internal-file.ts read it): its tabs land as a copy's do, and it starts
   // as its owner's.
-  async importFile(documentId: string, file: DocumentFileImport): Promise<void> {
-    this.bindDocument(documentId);
-    await importDocumentFile(this.requireEnv(), documentId, file);
+  importFile(documentId: string, file: DocumentFileImport): Promise<void> {
+    return importFile(this, documentId, file);
   }
 
   addConnectedTab(documentId: string, write: ConnectedTabWrite): Promise<ConnectedTabOutcome> {
@@ -505,15 +496,13 @@ export class DocumentRoom extends DurableObject<Env> {
     return exportCopy(this, documentId, onlyTabId, copier);
   }
 
-  async importCopy(documentId: string, copy: DocumentCopy): Promise<void> {
-    this.bindDocument(documentId);
-    await importDocumentCopy(this.requireEnv(), documentId, copy);
+  importCopy(documentId: string, copy: DocumentCopy): Promise<void> {
+    return importCopy(this, documentId, copy);
   }
 
   // The index's new name for the knowledgebase (the title door): taken when it holds another; the name written, or null.
-  async takeTitle(documentId: string, title: string): Promise<string | null> {
-    this.bindDocument(documentId);
-    return takeDocumentTitle(this.requireEnv(), documentId, title);
+  takeTitle(documentId: string, title: string): Promise<string | null> {
+    return takeTitle(this, documentId, title);
   }
 
   revokeCodes(
@@ -544,6 +533,14 @@ export class DocumentRoom extends DurableObject<Env> {
     requester: { id: string; name: string | null; requestId?: string },
   ): Promise<void> {
     accessRequested(this, documentId, requester);
+  }
+
+  // Its approval request closed as approved (the index's notice): the rules that hear it.
+  async approvalGiven(
+    documentId: string,
+    given: { approvalId: string; approverId: string; approverName: string | null },
+  ): Promise<void> {
+    approvalGiven(this, documentId, given);
   }
 
   // ---------- RPC: Automations' doors (@liveworkspace/automations/room doors.ts, standing.ts) --------------------
@@ -613,10 +610,8 @@ export class DocumentRoom extends DurableObject<Env> {
 
   // A public site's read (publishing/published-reads.ts): from the published snapshot alone, and none while the
   // knowledgebase is in the Trash or archived (docs/specs/030-knowledgebase/publishing.md "Put away").
-  async publishedRead(documentId: string, read: PublishedRead): Promise<PublishedAnswer> {
-    this.bindDocument(documentId);
-    if (this.standing.putAway) return { status: 'none' };
-    return readPublished(this.requireEnv(), documentId, read);
+  publishedRead(documentId: string, read: PublishedRead): Promise<PublishedAnswer> {
+    return publishedRead(this, documentId, read);
   }
 
   async takeHead(grant: { owner?: string | null; team: string | null }): Promise<void> {
@@ -631,20 +626,18 @@ export class DocumentRoom extends DurableObject<Env> {
   // ---------- RPC: a tab shared with other documents (tab-shares.ts) --------------------------------------------
 
   // A document joining this tab's holders: the tab as held here and who holds it.
-  async sharedTabCopy(documentId: string, tabId: string): Promise<SharedTabCopy | null> {
-    this.bindDocument(documentId);
-    return documentShares.copyOf(this.requireEnv(), documentId, tabId);
+  sharedTabCopy(documentId: string, tabId: string): Promise<SharedTabCopy | null> {
+    return sharedTabCopy(this, documentId, tabId);
   }
 
   // `member` now holds the tab too.
-  async shareJoined(
+  shareJoined(
     documentId: string,
     tabId: string,
     member: string,
     seenUpdatedAt: number,
   ): Promise<boolean> {
-    this.bindDocument(documentId);
-    return documentShares.recordJoin(this.requireEnv(), documentId, tabId, member, seenUpdatedAt);
+    return shareJoined(this, documentId, tabId, member, seenUpdatedAt);
   }
 
   receiveShares(

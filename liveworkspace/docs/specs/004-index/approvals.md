@@ -172,6 +172,13 @@ assigned action does): "<Requester> asked you to approve <item>", the note quote
 opens the item, where the banner waits. An app without the door answers the notice and sends nothing. Best-effort, as
 every notice: a failure is logged and dropped.
 
+## Rules that wait for it
+
+When the last approver approves, the index also tells the item's app `{type: 'approval_given', approvalId, approverId,
+approverName}` on the same door, for the item's rules that start at **Approval Given**
+([automations.md](../018-automations/automations.md#triggers-every-app-has)). Only the decision that closes the request
+as approved sends it, so an approval by several people sends it once. Best-effort, as the email's.
+
 ## History and the team audit log
 
 Four events, written in the batch that makes the change, with the actor named as accounts names them then:

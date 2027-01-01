@@ -16,7 +16,7 @@ import { useViewportHeight } from '../../hooks/ui/useViewportHeight';
 import { holdTrayClearance } from '../../lib/tray-clearance';
 
 // The strip's card: the Palette in the Toolbar layout (ToolbarPalette's `data-tour-id="palette"` card).
-const STRIP_CARD = '[data-toolbar-palette] [data-tour-id="palette"]';
+export const STRIP_CARD = '[data-toolbar-palette] [data-tour-id="palette"]';
 
 /** The gap between the strip's bottom edge and the tray, in px. */
 export const PALETTE_TRAY_GAP_PX = 6;

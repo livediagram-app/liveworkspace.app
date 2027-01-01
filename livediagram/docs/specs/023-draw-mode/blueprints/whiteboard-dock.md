@@ -97,7 +97,8 @@ slots are Most used and Recent), "More shapes" (merged into Shapes), "toolbar" f
   (`wide`, `(min-width: 1024px)`) beside the card (`TOP_BESIDE_CARD`); from `lg` centred
   (`TOP_CENTRED`, `data-dock-centred`) when `fitDock` on the centred room
   (`leftRoom - clear + DOCK_RIGHT_MARGIN_PX`) takes off no more pins plus folded tools than on
-  `leftRoom`, else beside the card. With no room measured it centres from `lg`, folding nothing.
+  `leftRoom`, and the folded bar's `dockBarWidth` fits the centred room, else beside the card. With no room
+  measured it centres from `lg`, folding nothing.
   `clear` is `useMenuCardClearance`, or `CLEAR_FALLBACK_PX` (120, the 7.5rem fallback) until measured.
 - `dockBarWidth` is arithmetic on the dock's fixed sizes, in dock px (the toolbar UI scale's
   units): the card's chrome (`DOCK_CARD_CHROME_PX`, 1 px border and 4 px padding each side), 36 px

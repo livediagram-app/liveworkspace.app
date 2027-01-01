@@ -700,6 +700,9 @@ that is visual is picked by its picture, never by a word list.
   at the breakpoint shown, with its dot and Reset to Desktop; a section's fades the whole of it, its background with
   it (a background picture's own is Picture Opacity). It shows on the canvas, in Preview and on the published page
   alike.
+  A whole section also has **Show Between Dates** under Opacity, which makes a rule that puts it up and takes it down
+  ([Automations "Shortcuts"](../013-workspace/automations.md#shortcuts)); while it waits to show, its tag on the canvas
+  reads "Shows 14 January".
   On the canvas a section switched off at the breakpoint shown stays in its place, faded (35% opacity, its colours
   greyed) with a **Hidden on Desktop** (Tablet, Phone) tag at its top left (under its Live badge when it has one), so
   it can still be hovered and picked and shown again from its panel (Thomas, 2026-12-29: hidden sections vanished from

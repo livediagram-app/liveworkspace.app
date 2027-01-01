@@ -21,11 +21,8 @@ of any space, by the same code and on the same screens.
 ## The mark
 
 `team.madeForPerson` (1, else 0) says a space was made for a person. It is the only thing that tells such a space apart,
-and its id is never read for it. Two rules hang on the mark and nothing else does:
-
-- it can't join an organisation, or be asked to (`409 made_for_person`);
-- it can't be **deleted** (`409 made_for_person`), and nobody can **leave their own** (`409 own_space`), until Work
-  Tracker 2084 lifts both. Anyone else in it leaves as they would any space.
+and its id is never read for it. One rule hangs on the mark and nothing else does: it can't join an organisation, or be
+asked to (`409 made_for_person`). It is deleted and left as any space is ([ending-a-space.md](ending-a-space.md)).
 
 The id of a converted space is `my_<accountId>`, the one its AI key and Drive sync already use. It is an ordinary id.
 
@@ -47,8 +44,10 @@ changes to the person's own. Someone whose space took a new name when it convert
 null` and `personal` from an older API client, the CLI and an assistant all mean it.
 
 - It starts as the space made for them.
-- Someone an admin removes from it gets a **new, empty one**, in the same write that removes them, so nobody is ever
-  without a space and a request naming none never lands in one they have left. What was theirs is converted first, so
+- Someone who leaves it, deletes it or is removed from it has **none of their own** from then on, unless it was the last
+  space they had: then they get a new, empty one in the same write
+  ([ending-a-space.md](ending-a-space.md#the-last-space)). A request naming none never lands in one they have left: it goes to
+  their [default space](ending-a-space.md#the-default-space). When an admin removes them, what was theirs is converted first, so
   nothing they make next can land in the space they left; when that can't be confirmed nobody is removed
   (`503 own_space_unavailable`).
 - It is not one of the 50 spaces an account may be in.
@@ -85,6 +84,18 @@ Every space made before this is converted one account at a time by a background 
 ([Sharing My Work](accounts.md#sharing-my-work)), and every service reads both forms.
 
 - **Nothing is rewritten or deleted.** The job changes which space a row says it is in. It never opens a file.
+- **A file somebody else made becomes theirs.** Until then every file in a My Work is held as its owner's, whoever made it.
+  Beside that, the index keeps who made each file for as long as the file exists, whenever it is somebody else. As the space
+  converts, each is held as that person's, as in any space: it goes home to them when the space ends. What the owner took
+  into their own space from somebody else is the owner's. A file the owner took out of a My Work not converted yet and
+  brings back to it, by Undo or by hand, before or after it converts, keeps whoever made it. So is what a guest made, and what was made by someone whose account is closed. Who
+  can open each file doesn't change.
+- **A file nobody can name the maker of says so.** Files from before makers were kept are filled in once, from the event log
+  (30 days) and the audit log's moves (a year). In a My Work other people were in for longer than the event log goes back, a
+  file neither speaks of is marked as not known. It stays the owner's, and keeps the mark when it moves and when the space
+  converts. It is never deleted for good with the rest of a space unless its owner has been told that other people may have
+  made it ([Where the files go](ending-a-space.md#where-the-files-go)). In a My Work nobody else was ever in, every file is
+  the owner's.
 - **What was private stays private.** A file archived before spaces had an Archive is its owner's alone
   (scope `a:<owner>`). The job leaves it as it is and counts it apart. A picture from a personal gallery is marked, and
   only the person whose gallery it was sees it when browsing; a picture placed in a file shows to whoever can open the

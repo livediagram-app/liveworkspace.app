@@ -16,7 +16,12 @@ export type OwnSpaceAnswer = {
 export type OwnSpaceCall = (
   service: OwnSpaceService,
   op: OwnSpaceOp,
-  who: { personId: string; ownSpaceId: string },
+  who: {
+    personId: string;
+    ownSpaceId: string;
+    /** For the index: a space they deleted is still being emptied, which sees to what only they saw of it. */
+    ending?: true;
+  },
 ) => Promise<OwnSpaceAnswer | null>;
 
 const TIMEOUT_MS = 45_000;
