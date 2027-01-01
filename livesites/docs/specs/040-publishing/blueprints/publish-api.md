@@ -69,6 +69,8 @@ to subdomains is a change there:
 
 A build id is `b_` and 20 base32 characters from `crypto.getRandomValues`.
 
+- `publish_timed`, `publish_asks` and `publish_builds.timed`: [timed-changes.md](timed-changes.md) "The store".
+
 ## Doors
 
 All under `/api/sites/<id>/publish`, answered inside the site's Durable Object after the grant
