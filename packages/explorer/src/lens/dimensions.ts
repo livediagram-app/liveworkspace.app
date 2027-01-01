@@ -4,7 +4,14 @@
 // knows; Mode's values are the host app's own editor modes (livediagram's Diagram, Draw and Workshop), and
 // Template's its template families.
 
-import { APP_KINDS, APPS, type App, type Kind } from '@liveworkspace/index-client';
+import {
+  APP_KINDS,
+  APPS,
+  FILE_APP,
+  FILE_KIND,
+  type ItemApp,
+  type Kind,
+} from '@liveworkspace/index-client';
 import { APP_SITES, listedAppNames } from '@liveworkspace/sites';
 
 /** The dimensions in canonical order: the order tokens are written in and chips are shown in. */
@@ -19,25 +26,31 @@ export const LENS_DIMENSIONS = [
 ] as const;
 export type LensDimension = (typeof LENS_DIMENSIONS)[number];
 
-/** Opens in's values: each listed app's kind, in the apps' order (`canvas`, `plan`, `document`, `design`). A held app
- *  (livehuddle's `space`) is no choice until it launches. */
-export const OPENS_IN_VALUES: readonly Kind[] = listedAppNames('elsewhere').map(
-  (app) => APP_KINDS[app],
-);
+/** Opens in's values: each listed app's kind, in the apps' order (`canvas`, `plan`, `document`, `design`), then an
+ *  uploaded `file`, which opens in the Explorer itself. A held app (livehuddle's `space`) is no choice until it
+ *  launches. */
+export const OPENS_IN_VALUES: readonly Kind[] = [
+  ...listedAppNames('elsewhere').map((app) => APP_KINDS[app]),
+  FILE_KIND,
+];
 export type OpensInValue = Kind;
 
-/** The app an Opens in value names. */
-export function appOfKind(kind: OpensInValue): App {
+/** The app an Opens in value names; a file's is none of them. */
+export function appOfKind(kind: OpensInValue): ItemApp {
+  if (kind === FILE_KIND) return FILE_APP;
   return APPS.find((app) => APP_KINDS[app] === kind)!;
 }
 
 /** Opens in's labels: the app's wordmark from @liveworkspace/sites ("liveplanner"). */
-const OPENS_IN_LABELS: Record<string, string> = Object.fromEntries(
-  APPS.map((app) => [
-    APP_KINDS[app],
-    APP_SITES.find((site) => site.id === `${app}.app`)?.name ?? app,
-  ]),
-);
+const OPENS_IN_LABELS: Record<string, string> = {
+  ...Object.fromEntries(
+    APPS.map((app) => [
+      APP_KINDS[app],
+      APP_SITES.find((site) => site.id === `${app}.app`)?.name ?? app,
+    ]),
+  ),
+  [FILE_KIND]: 'Files',
+};
 
 export const MADE_BY_VALUES = ['ai'] as const;
 export type MadeByValue = (typeof MADE_BY_VALUES)[number];

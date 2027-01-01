@@ -4,7 +4,14 @@
 // latest comment is theirs (their assistant's ask aside, which asks them), work they assigned, a self-assignment. Every row comes from the reader's own Inbox read, which lists only items they
 // reach, so a notice says nothing the Inbox row does not.
 
-import { type App, type InboxResponse, type InboxThread } from '@liveworkspace/index-client';
+import { fileHref } from '../files/href';
+import {
+  type App,
+  type InboxResponse,
+  type InboxThread,
+  isApp,
+  type ItemApp,
+} from '@liveworkspace/index-client';
 import { mentionHandle } from '@liveworkspace/model-core/comment-mentions';
 import { APP_ITEMS, siteOfApp, siteUrlHere, workspaceOriginFor } from '@liveworkspace/sites';
 import { cutText } from '@liveworkspace/model-core/text-cut';
@@ -43,7 +50,7 @@ export type NoticeRow = {
   key: string;
   at: number;
   kind: NoticeKind;
-  app: App;
+  app: ItemApp;
   /** Who, as the row names them ("Someone" when it names no one). */
   who: string;
   /** What they did: "mentioned you", "assigned you a card". */
@@ -97,14 +104,15 @@ export function inboxRowHref(rowApp: App, key: string, here: App): string {
 
 /** An access request's row in the Inbox: on its app's address, or liveworkspace.app's for an app with no Inbox
  *  (livehuddle), whose Explorer lists every app's. */
-export function requestRowHref(rowApp: App, key: string, here: App): string {
-  if (appHasInbox(rowApp)) return inboxRowHref(rowApp, key, here);
+export function requestRowHref(rowApp: ItemApp, key: string, here: App): string {
+  if (isApp(rowApp) && appHasInbox(rowApp)) return inboxRowHref(rowApp, key, here);
   const host = typeof window === 'undefined' ? '' : window.location.host;
   return `${workspaceOriginFor(host)}/explorer/inbox?at=${encodeURIComponent(key)}`;
 }
 
-/** An item in its own app (this app's on this address). */
-export function itemHref(rowApp: App, itemId: string, here: App): string {
+/** An item in its own app (this app's on this address); a file on liveworkspace.app. */
+export function itemHref(rowApp: ItemApp, itemId: string, here: App): string {
+  if (!isApp(rowApp)) return fileHref({ id: itemId, sharedVia: null });
   const origin = rowApp === here ? '' : siteUrlHere(siteOfApp(rowApp));
   return `${origin}${APP_ITEMS[rowApp].itemPath}${encodeURIComponent(itemId)}`;
 }

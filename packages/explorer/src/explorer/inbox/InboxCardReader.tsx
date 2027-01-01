@@ -21,7 +21,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { APP_KINDS, cardNumber } from '@liveworkspace/index-client';
+import { cardNumber } from '@liveworkspace/index-client';
 import { actionDueWords } from '@liveworkspace/index-client/action-due';
 import { Tooltip } from '@liveworkspace/ui';
 import type {
@@ -43,8 +43,8 @@ import {
   OpenIcon,
 } from '../../ui/icons';
 import { relativeSince, useNow } from '../../time';
-import { siteOf } from '../../words';
-import { AppMark, CardStatusChip } from '../badges';
+import { siteOf, kindOfApp } from '../../words';
+import { CardStatusChip } from '../badges';
 import { useExplorer } from '../context';
 import { AiChip, CardGlyph, entryFacts, reasonIcon, reasonTone } from './InboxRows';
 import { bylineSentence } from './InboxReaderBody';
@@ -53,6 +53,7 @@ import { openInPlace } from './open-in-place';
 import { rowCardId } from './inbox-item-focus';
 import type { ReaderHandle } from './InboxReader';
 import { firstName, movedNames, type InboxEntry } from './sections';
+import { ItemMark } from '../../files/FileSign';
 
 // R from the list, fired on a framed card (the workbench's card frame hears it and tells its page).
 const INBOX_CARD_REPLY_EVENT = 'inbox-card:reply';
@@ -112,7 +113,7 @@ export const InboxCardReader = forwardRef<ReaderHandle, Props>(function InboxCar
   const cardId = rowCardId(entry) ?? target.elementId;
   const site = siteOf(entry.row.app);
   const href = itemHref(
-    { id: entry.row.itemId, app: entry.row.app, kind: APP_KINDS[entry.row.app], sharedVia: null },
+    { id: entry.row.itemId, app: entry.row.app, kind: kindOfApp(entry.row.app), sharedVia: null },
     entryPlace(entry),
   );
   const titleId = useId();
@@ -230,7 +231,7 @@ export const InboxCardReader = forwardRef<ReaderHandle, Props>(function InboxCar
   );
   const where = (
     <span className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">
-      <AppMark app={entry.row.app} size={13} />
+      <ItemMark item={{ app: entry.row.app, title: entry.row.itemTitle }} size={13} />
       <span className="min-w-0 truncate font-medium text-slate-700 dark:text-slate-200">
         {f.item}
       </span>

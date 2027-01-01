@@ -36,6 +36,7 @@ describe('folderInside', () => {
       apps: [],
       elsewhere: [],
       items: 0,
+      signs: [],
       folders: 0,
       capped: false,
       empty: null,
@@ -122,6 +123,7 @@ describe('folderInside', () => {
 describe('insidePhrase', () => {
   const counts = (over: Partial<FolderInsideCounts>): FolderInsideCounts => ({
     apps: [],
+    signs: [],
     elsewhere: [],
     items: 0,
     folders: 0,
@@ -153,6 +155,7 @@ describe('insidePhrase', () => {
 describe('FolderAppBadges', () => {
   const inside = (apps: [App, number][], folders = 0): FolderInsideCounts => ({
     apps,
+    signs: [],
     elsewhere: [],
     items: apps.reduce((s, [, n]) => s + n, 0),
     folders,

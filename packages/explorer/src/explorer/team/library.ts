@@ -1,8 +1,9 @@
 // A team's Library tab (liveworkspace/docs/specs/004-index/one-explorer.md "A team's page"): what each kind chip
 // counts, and the two orders its Sort menu offers. Pure, so each is tested on its own.
 
-import { APP_KINDS, type Kind } from '@liveworkspace/index-client';
+import { isItemApp, type Kind } from '@liveworkspace/index-client';
 import { OPENS_IN_VALUES } from '../../lens';
+import { kindOfApp } from '../../words';
 import { readStored, writeStored } from '../../ui/storage';
 
 export type LibrarySort = 'updated' | 'name';
@@ -28,8 +29,9 @@ export function kindCounts(items: readonly { app: string }[]): KindCount[] {
 export function kindCountsOf(apps: Partial<Record<string, number>>, more = false): KindCount[] {
   const counts = new Map<string, number>();
   for (const [app, n] of Object.entries(apps)) {
-    const kind = APP_KINDS[app as keyof typeof APP_KINDS];
-    if (kind && n) counts.set(kind, (counts.get(kind) ?? 0) + n);
+    if (!isItemApp(app) || !n) continue;
+    const kind = kindOfApp(app);
+    counts.set(kind, (counts.get(kind) ?? 0) + n);
   }
   return OPENS_IN_VALUES.filter((kind) => counts.has(kind)).map((kind) => ({
     kind,

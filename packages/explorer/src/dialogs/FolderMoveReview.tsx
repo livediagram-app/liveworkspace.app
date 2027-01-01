@@ -16,7 +16,6 @@ import { BackBar, Button, LoadingSweep, Tooltip } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { isAbort } from '../data/errors';
 import { moveRefusal, type SpaceMoveResult } from '../data/folder-space-move';
-import { AppMark } from '../explorer/badges';
 import { isolated } from '../quoted';
 import { DialogFooter } from '../ui/Dialog';
 import { useLatest } from '../ui/useLatest';
@@ -31,6 +30,7 @@ import {
   TrashIcon,
   UserPlusIcon,
 } from '../ui/icons';
+import { ItemMark } from '../files/FileSign';
 
 /** A place as the step names it: its space, and the folder in it (null: the top). */
 export type MovePlaceName = { teamId: string | null; space: string; folder: string | null };
@@ -383,7 +383,7 @@ function Blocked({ plan }: { plan: FolderMovePlan }) {
       >
         {plan.blocked.map((file) => (
           <li key={file.id} className="flex items-center gap-3 px-3 py-2">
-            <AppMark app={file.app} size={16} />
+            <ItemMark item={file} size={16} />
             <span className="flex min-w-0 flex-col">
               <span
                 dir="auto"

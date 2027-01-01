@@ -7,9 +7,8 @@
 // Explorer split, in each app's words.
 
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
-import type { Level } from '@liveworkspace/index-client';
+import type { Level, ItemApp } from '@liveworkspace/index-client';
 import { ChevronDownIcon } from '@liveworkspace/ui';
-import type { App } from '@liveworkspace/index-client';
 import { LEVEL_ORDER, LEVEL_PASS, levelBlurb } from './parts';
 
 export function RolePicker({
@@ -23,7 +22,7 @@ export function RolePicker({
   // The levels offered, most capable first.
   levels?: readonly Level[];
   // The item's app, for its own blurbs (APP_LEVEL_BLURBS).
-  app?: App;
+  app?: ItemApp;
 }) {
   const [open, setOpen] = useState(false);
   const listId = useId();

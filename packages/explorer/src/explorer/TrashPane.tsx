@@ -33,7 +33,6 @@ import { BrowserIcon, useHostExtras } from './host';
 import { BROWSER_STORAGE_COPY } from '../this-browser';
 import { PaneHeader } from './PaneHeader';
 import { quoted } from '../quoted';
-import { AppMark } from './badges';
 import { deletesIn } from './file-marks';
 import { FileCard } from './FileCard';
 import { RowThumb } from './rows';
@@ -54,6 +53,7 @@ import {
   trashStats,
 } from './trash-days';
 import { useTrashTier, type TrashTier } from './trash-tier';
+import { ItemMark } from '../files/FileSign';
 
 function TrashIntro({ words, stats, days }: { words: Words; stats?: ShelfStat[]; days: number }) {
   return (
@@ -187,7 +187,7 @@ const TrashRow = memo(function TrashRow({
       <RowThumb item={item} />
       <div className="min-w-[10rem] flex-1">
         <p className="flex min-w-0 items-center gap-1.5">
-          <AppMark app={item.app} size={14} />
+          <ItemMark item={item} size={14} />
           <span className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
             {name}
           </span>

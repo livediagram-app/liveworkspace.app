@@ -22,7 +22,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { APP_KINDS, cardNumber, levelAtLeast } from '@liveworkspace/index-client';
+import { cardNumber, levelAtLeast } from '@liveworkspace/index-client';
 import { BackBar, Button, Tooltip, isComposingKey } from '@liveworkspace/ui';
 import { HeaderIconButton } from '../../ui/HeaderIconButton';
 import type { InboxCardPreview, InboxComment, InboxVerb } from '../../types';
@@ -39,9 +39,8 @@ import {
   SendIcon,
   TeamIcon,
 } from '../../ui/icons';
-import { kindWords } from '../../words';
+import { kindWords, kindOfApp } from '../../words';
 import { siteOf } from '../../words';
-import { AppMark } from '../badges';
 import { useExplorer } from '../context';
 import { ThisBrowserPill } from '../ThisBrowser';
 import { entryFacts } from './InboxRows';
@@ -58,6 +57,7 @@ import { openInPlace } from './open-in-place';
 import { quoted } from '../../quoted';
 import { withQuery } from '../../place';
 import { containingPlace, useOpenContainingFolder } from '../containing-folder';
+import { ItemMark } from '../../files/FileSign';
 
 // A suggested edit's Accept, Dismiss and failure line load only when one is opened, off the Explorer's first load.
 const SuggestionActions = lazy(() =>
@@ -124,7 +124,7 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
   const f = entryFacts(entry, viewerId);
   const site = siteOf(entry.row.app);
   const itemAt = itemHref(
-    { id: entry.row.itemId, app: entry.row.app, kind: APP_KINDS[entry.row.app], sharedVia: null },
+    { id: entry.row.itemId, app: entry.row.app, kind: kindOfApp(entry.row.app), sharedVia: null },
     entryPlace(entry),
   );
   // A course opens the knowledgebase at the course (liveknowledge's courses.md "The address"): Start Course before
@@ -331,7 +331,7 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
         aria-label="Where it is"
         className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-slate-500 dark:text-slate-400"
       >
-        <AppMark app={entry.row.app} size={15} />
+        <ItemMark item={{ app: entry.row.app, title: entry.row.itemTitle }} size={15} />
         {teamId ? (
           <Tooltip label={team ? `In ${team}` : 'A team’s'}>
             <span className="inline-flex shrink-0 text-slate-400">

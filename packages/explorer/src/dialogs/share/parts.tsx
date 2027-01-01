@@ -3,7 +3,7 @@
 // livediagram's Share dialog's from before the Explorer split (share-dialog-parts.tsx), the look every app keeps.
 
 import type { ReactNode } from 'react';
-import type { App, Level, ShareLinkExpiry } from '@liveworkspace/index-client';
+import type { Level, ShareLinkExpiry, ItemApp } from '@liveworkspace/index-client';
 import { EyeIcon, PencilLineIcon, VoteIcon } from '../../ui/icons';
 
 type PassStyle = {
@@ -57,7 +57,12 @@ export const LEVEL_PASS: Record<Level, PassStyle> = {
 
 // An app's own words for a level's blurb, where the shared one would mislead (liveworkspace/docs/specs/004-index/
 // one-explorer-contracts.md): livehuddle's Participant walks and adds nothing; liveknowledge's writes and verifies.
-const APP_LEVEL_BLURBS: Partial<Record<App, Partial<Record<Level, string>>>> = {
+const APP_LEVEL_BLURBS: Partial<Record<ItemApp, Partial<Record<Level, string>>>> = {
+  // An uploaded file: there is nothing in it to edit, only the file itself to look after.
+  liveworkspace: {
+    edit: 'Opens it, downloads it and can rename it.',
+    view: 'Opens it and downloads it. Can’t change a thing.',
+  },
   livehuddle: { participate: 'Walks, talks and uses the pieces; adds nothing.' },
   // liveknowledge's Participant is an Editor less three things (its share-roles.md): nothing there to vote on.
   liveknowledge: {
@@ -66,7 +71,7 @@ const APP_LEVEL_BLURBS: Partial<Record<App, Partial<Record<Level, string>>>> = {
 };
 
 /** A level's blurb for an app: its own words, or the shared one. */
-export function levelBlurb(level: Level, app?: App): string {
+export function levelBlurb(level: Level, app?: ItemApp): string {
   return (app && APP_LEVEL_BLURBS[app]?.[level]) ?? LEVEL_PASS[level].blurb;
 }
 

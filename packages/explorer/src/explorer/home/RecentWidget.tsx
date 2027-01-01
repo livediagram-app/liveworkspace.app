@@ -7,10 +7,11 @@
 // rows of cards that fit the height it is given (never a cut card), at least two (four rows narrow); alone, three rows
 // of cards (eight rows narrow). The chosen chip is kept in this browser.
 
+import { useShownFiles } from '../../files/context';
 import { memo, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import { BRAND_APPS, BrandMark } from '@liveworkspace/brand';
 import { CountBadge, Tooltip } from '@liveworkspace/ui';
-import type { App } from '@liveworkspace/index-client';
+import { type App, isApp, type ItemApp } from '@liveworkspace/index-client';
 import type { ShownItem } from '../../data/overlay';
 import type { ThisBrowserItem } from '../../this-browser';
 import { relativeSince, useNow } from '../../time';
@@ -92,7 +93,8 @@ function useBox<T extends HTMLElement>() {
   return { ref, box };
 }
 
-const appOfCandidate = (item: Candidate, hostApp: App): App =>
+// A file has no chip: a chip is an app's.
+const appOfCandidate = (item: Candidate, hostApp: App): ItemApp =>
   isIndexItem(item) ? item.app : hostApp;
 
 export function RecentWidget({
@@ -128,7 +130,7 @@ export function RecentWidget({
     const out = new Map<App, number>();
     for (const a of recent) {
       const app = appOfCandidate(a.item, hostApp);
-      out.set(app, (out.get(app) ?? 0) + 1);
+      if (isApp(app)) out.set(app, (out.get(app) ?? 0) + 1);
     }
     return out;
   }, [recent, hostApp]);
@@ -139,6 +141,7 @@ export function RecentWidget({
       filter === 'all' ? recent : recent.filter((a) => appOfCandidate(a.item, hostApp) === filter),
     [recent, filter, hostApp],
   );
+  useShownFiles(useMemo(() => shown.map((a) => a.item).filter(isIndexItem), [shown]));
   const choose = (next: App | 'all') => {
     setChosen(next);
     writeStored(RECENT_APP_KEY, next);

@@ -70,6 +70,7 @@ export default function AllSpacesWidget({
         files={{ kind: 'recent' }}
         // New from Home lands where Home's own New makes it, their default space (Work Tracker 1784).
         onCreate={onCreate ? createAt(onCreate, HOME_PLACE) : undefined}
+        uploadTo={HOME_PLACE}
       />
     );
   else if (id === 'links')

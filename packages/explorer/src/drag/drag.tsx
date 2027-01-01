@@ -45,6 +45,9 @@ import { useDragPayload, useDragStore, type Payload } from './store';
 import { isWithin } from '../data/useFolders';
 import { isolated, quoted } from '../quoted';
 import { useLatest } from '../ui/useLatest';
+import { fileOf, writeFileDrag } from '@liveworkspace/files';
+import { useFileDrop } from '../files/FileDrop';
+import { isFilesDrag } from '../files/uploads/dropped';
 import { DROP_SAID, useSayDrop } from './drop-said';
 
 export const ITEM_DRAG_MIME = 'application/x-liveworkspace-item';
@@ -71,20 +74,38 @@ type SourceProps = {
   onDragEnd?: () => void;
 };
 
-/** What a row or card spreads to drag its item: only one the person manages, live, and not being renamed. */
+/** What a row or card spreads to drag its item: only one the person manages, live, and not being renamed. A file drags for
+ *  whoever can read it, since an app takes it onto its page too (@liveworkspace/files drag.ts); the Explorer's own places
+ *  still take only one the person manages. */
 export function useItemDrag(item: Item, renaming = false): SourceProps {
   const store = useDragStore();
-  if (renaming || item.trashedAt !== null || !canManage(item)) return {};
+  const file = fileOf(item);
+  const manages = canManage(item);
+  if (renaming || item.trashedAt !== null || !(manages || (file && !item.archivedAt))) return {};
   return {
     draggable: true,
     onDragStart: (e) => {
-      e.dataTransfer.setData(ITEM_DRAG_MIME, item.id);
-      e.dataTransfer.effectAllowed = 'move';
-      store.set({ kind: 'item', item });
+      if (manages) {
+        e.dataTransfer.setData(ITEM_DRAG_MIME, item.id);
+        store.set({ kind: 'item', item });
+      }
+      if (file) {
+        const { group, width, height } = file;
+        writeFileDrag(e.dataTransfer, { id: item.id, name: item.title, group, width, height });
+        document.documentElement.setAttribute(FILE_DRAGGING, '');
+      }
+      e.dataTransfer.effectAllowed = file ? 'copyMove' : 'move';
     },
-    onDragEnd: () => store.set(null),
+    onDragEnd: () => {
+      document.documentElement.removeAttribute(FILE_DRAGGING);
+      store.set(null);
+    },
   };
 }
+
+/** On the page's root while one of the Explorer's files is dragged: an editor's panel lifts its scrim then, so what lies under
+ *  it takes the drop. */
+export const FILE_DRAGGING = 'data-file-dragging';
 
 /** What a folder card or row spreads to drag it (to a folder or space, or the Trash): not while being renamed. */
 export function useFolderDrag(folder: Folder | null, renaming = false): SourceProps {
@@ -241,6 +262,9 @@ function useHover(accepts: (e: DragEvent) => boolean) {
   };
 }
 
+const atPlace = (to: DropPlace | LocalDropPlace | null): DropPlace | null =>
+  to === null || isLocalPlace(to) ? null : to;
+
 const at = (item: { teamId: string | null; folderId: string | null }, place: DropPlace) =>
   item.teamId === place.teamId && item.folderId === place.folderId;
 
@@ -314,16 +338,18 @@ function useDropFolder() {
 /**
  * A place that takes a dragged item or folder: a folder, My Work, or a team (null takes nothing). While an item is over it,
  * `over` is true for the highlight; `onLongHover` runs once when the drag rests there DRAG_HOVER_OPEN_MS (a closed
- * row opens under it), and again only after the drag has left and come back.
+ * row opens under it), and again only after the drag has left and come back. Files from the computer are taken too, where
+ * they can be added: `adding` then, so the place says "Add to" and not "Move into".
  */
 export function useDropTarget(
   to: DropPlace | LocalDropPlace | null,
   { onLongHover }: { onLongHover?: () => void } = {},
-): { over: boolean; handlers: DropHandlers | Record<string, never> } {
+): { over: boolean; adding: boolean; handlers: DropHandlers | Record<string, never> } {
   const store = useDragStore();
   const move = useDropMove();
   const dropFolder = useDropFolder();
   const local = useThisBrowserDrop();
+  const files = useFileDrop(atPlace(to));
   const accepts = (e: DragEvent) => {
     if (to === null) return false;
     const payload = store.get();
@@ -382,20 +408,39 @@ export function useDropTarget(
     }
   }, [dragging, over, reset]);
 
-  if (to === null) return { over: false, handlers: {} };
+  const rest = () => {
+    if (!longHover.current || timer.current || opened.current) return;
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      opened.current = true;
+      longHover.current?.();
+    }, DRAG_HOVER_OPEN_MS);
+  };
+  // Files over it have left, or landed.
+  const adding = files.over;
+  const wasAdding = useRef(false);
+  useEffect(() => {
+    if (wasAdding.current && !adding) {
+      clearTimer();
+      opened.current = false;
+    }
+    wasAdding.current = adding;
+  }, [adding]);
+
+  if (to === null) return { over: false, adding: false, handlers: {} };
   return {
-    over: hover.over && !stays,
+    over: (hover.over && !stays) || adding,
+    adding,
     handlers: {
+      ...files.handlers,
       onDragEnter: (e) => void hover.enter(e),
       onDragOver: (e) => {
-        if (!hover.overIt(e)) return;
-        if (longHover.current && !timer.current && !opened.current) {
-          timer.current = setTimeout(() => {
-            timer.current = null;
-            opened.current = true;
-            longHover.current?.();
-          }, DRAG_HOVER_OPEN_MS);
+        if (isFilesDrag(e.dataTransfer)) {
+          files.handlers.onDragOver?.(e);
+          if (files.takes) rest();
+          return;
         }
+        if (hover.overIt(e)) rest();
       },
       onDragLeave: () => {
         if (!hover.leave()) return;
@@ -403,6 +448,7 @@ export function useDropTarget(
         opened.current = false;
       },
       onDrop: (e) => {
+        if (isFilesDrag(e.dataTransfer)) return files.handlers.onDrop?.(e);
         if (!accepts(e)) return;
         e.preventDefault();
         // Take it so a host's own drop handling (a canvas under a floating panel) stands aside.

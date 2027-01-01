@@ -5,6 +5,7 @@
 // place (HomeWelcome). With the hero hidden, Home takes the ordinary page header.
 
 import type { ReactNode } from 'react';
+import { FileDropPane } from '../files/FileDrop';
 import { useExplorer } from './context';
 import { createAt } from './NewChoices';
 import { PaneHeader } from './PaneHeader';
@@ -20,7 +21,7 @@ export function HomePane({ hero, card = null }: { hero: boolean; card?: ReactNod
   const { firstRun } = useFirstRun();
   const header = hero ? null : (
     // The chosen app's kind where Create offers every app's (in no app it once made the default app's whatever was picked).
-    <PaneHeader title="Home" onCreateItem={createAt(onCreate, HOME_PLACE)} />
+    <PaneHeader title="Home" onCreateItem={createAt(onCreate, HOME_PLACE)} uploadTo={HOME_PLACE} />
   );
 
   // A first run (the host's welcome, and nothing the person can open yet): starting points in place of the lists.
@@ -37,7 +38,9 @@ export function HomePane({ hero, card = null }: { hero: boolean; card?: ReactNod
     <div data-explorer-view="home">
       {header}
       {card}
-      <HomeDashboard />
+      <FileDropPane place={HOME_PLACE}>
+        <HomeDashboard />
+      </FileDropPane>
     </div>
   );
 }

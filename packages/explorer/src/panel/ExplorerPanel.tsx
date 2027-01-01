@@ -5,6 +5,8 @@
 // item on top and Home's own dashboard under it (PanelDashboard.tsx), and the host's foot with an Inbox link at
 // its end. Any view the widgets or the shared menus lead to opens the full Explorer. It shares the full Explorer's
 // data layer, so a rename shows here at once.
+import { FileDropGuard } from '../files/FileDrop';
+import type { FilesHost } from '../files/host';
 import { useCallback, useMemo, type ReactNode } from 'react';
 import { type App, type IndexClient, type Item } from '@liveworkspace/index-client';
 import { ExplorerProvider } from '../explorer/context';
@@ -115,6 +117,9 @@ export type ExplorerPanelProps = {
   /** Folders, default folders, the Trash and team libraries changed from the panel, for the host's telemetry
    *  (OrganiseTelemetry); stable. */
   onOrganise?: OrganiseTelemetry;
+  /** Adding and opening files (@liveworkspace/explorer/files): keep it stable between renders. The host mounts
+   *  `UploadsCorner` beside the panel, so what is on its way still shows with the panel closed. */
+  files?: FilesHost | null;
   layout?: PanelLayout;
   // The panel is showing (a popover opened): its widgets read again, quietly, when the person comes back to the page.
   open?: boolean;
@@ -204,6 +209,7 @@ function PanelInner({
   share,
   inbox: inboxHost,
   onOrganise,
+  files,
   layout = 'side',
   open = false,
   notice,
@@ -289,6 +295,7 @@ function PanelInner({
       shareHost={share}
       inboxHost={inboxHost}
       onOrganise={onOrganise}
+      files={files}
       returns={returns}
     >
       <ContainingFolderProvider here={nowhere} root="[data-explorer-panel]">
@@ -321,6 +328,7 @@ function PanelInner({
         </div>
       </ContainingFolderProvider>
       <ExplorerDialogs />
+      <FileDropGuard within="[data-floating-panel],[data-popover-scrim]" />
     </ExplorerProvider>
   );
 }

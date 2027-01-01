@@ -19,7 +19,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import type { App, Folder, FolderPreview, Item } from '@liveworkspace/index-client';
+import type { Folder, FolderPreview, Item, ItemApp } from '@liveworkspace/index-client';
 import { InlineRenameInput } from '../ui/InlineRenameInput';
 import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
 import { RENAME_INPUT } from '../ui/classes';
@@ -71,7 +71,7 @@ export function mixHex(a: string, b: string): string {
 }
 
 /** An app's light: its accent in dark, the step between its accent and its deep shade in light (the canvas's). */
-export function prismColour(app: App, dark: boolean): string {
+export function prismColour(app: ItemApp, dark: boolean): string {
   const site = siteOf(app);
   return dark ? site.accent : mixHex(site.accent, site.deep);
 }
@@ -81,7 +81,9 @@ const mix = (colour: string, pct: number, over = 'transparent') =>
 
 /** The custom properties that light a folder's card from the apps inside it (the host's first, then by count), or
  *  none for a folder with no app's items (empty, holding only folders, or not yet known): the plain surface. */
-export function prismTint(apps: readonly (readonly [App, number])[]): CSSProperties | undefined {
+export function prismTint(
+  apps: readonly (readonly [ItemApp, number])[],
+): CSSProperties | undefined {
   if (!apps.length) return undefined;
   const total = apps.reduce((sum, [, n]) => sum + n, 0) || 1;
   const mesh = (dark: boolean) =>
@@ -217,6 +219,7 @@ export function PrismFolder({
   tint,
   selected,
   dropOver,
+  adding = false,
   onOpen,
   papers,
   papersArrive = false,
@@ -234,6 +237,8 @@ export function PrismFolder({
   tint: CSSProperties | undefined;
   selected: boolean;
   dropOver: boolean;
+  // What is over it is files from the computer: "Add to", not "Move into".
+  adding?: boolean;
   // Undefined while it is renamed.
   onOpen: (() => void) | undefined;
   papers: readonly PaperShown[];
@@ -345,7 +350,7 @@ export function PrismFolder({
       {dropOver ? (
         <span className="pointer-events-none absolute left-1/2 top-[52px] z-20 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-700 px-3 py-[7px] text-[12.5px] font-semibold leading-4 text-white shadow-[0_8px_20px_-8px_rgba(2,6,23,0.5)] sm:top-[66px] dark:bg-brand-400 dark:text-brand-950">
           <ArrowDownToLineIcon size={14} />
-          <span className="text-optical-line">{`Move into ${name}`}</span>
+          <span className="text-optical-line">{`${adding ? 'Add to' : 'Move into'} ${name}`}</span>
         </span>
       ) : null}
       {children}
@@ -439,6 +444,7 @@ export const FolderPrismCard = memo(function FolderPrismCard({
       // The folder its menu acts on is the selected one.
       selected={menu.open}
       dropOver={drop.over}
+      adding={drop.adding}
       onOpen={renaming ? undefined : bits.open}
       papers={papers}
       papersArrive={papersArrive}

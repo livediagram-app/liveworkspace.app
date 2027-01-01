@@ -85,6 +85,9 @@ const DriveReconnectBanner = lazy(() =>
 const OwnSpaceNameNotice = lazy(() =>
   import('./OwnSpaceNameNotice').then((m) => ({ default: m.OwnSpaceNameNotice })),
 );
+import { FileDropGuard } from '../files/FileDrop';
+import { filesOfSpaceView } from '../files/href';
+import { UploadsCorner } from '../files/uploads/UploadsCorner';
 import { useDriveMarks } from '../drive/useDriveMarks';
 import { toReconnect } from '../drive/sync-state';
 import { DriveSyncProvider, LazyDriveSyncButton } from '../drive/drive-context';
@@ -185,6 +188,7 @@ function ExplorerInner({
   prefetchThumbnail,
   prefetchItem,
   onViewToggled,
+  files,
 }: Omit<ExplorerProps, keyof LibraryHostProps | 'teamsHost'>) {
   // An app with no Inbox (appHasInbox) opens Home at the Inbox's address, an old link or a bookmark.
   // The reader's own space opens at the addresses it always had, whoever's link named it by its id.
@@ -306,6 +310,7 @@ function ExplorerInner({
         lensModes={lensModes}
         defaultFolderOptions={defaultFolderOptions}
         onFolderShown={onFolderShown}
+        files={files}
         onLensSelected={onLensSelected}
       >
         <DriveSyncProvider host={drive} marks={driveMarks}>
@@ -402,6 +407,8 @@ function ExplorerInner({
               </WelcomeProvider>
               {/* Inside the host's extras: Offline's dialogs run its verbs. */}
               <ExplorerDialogs />
+              <FileDropGuard />
+              {files ? <PageUploads /> : null}
               <SyncPlaces />
             </HostExtrasProvider>
             {trashedOnArrival ? <ArrivalUndo trashed={trashedOnArrival} /> : null}
@@ -422,6 +429,16 @@ function ExplorerInner({
 /** Fetches the lists' code (lazy-panes.ts ItemsPane). Never rejects. */
 function preloadLists() {
   void ItemsPane.preload();
+}
+
+/** The page's uploads in its corner; Manage Files opens the space's files, where they are deleted. */
+function PageUploads() {
+  const { navigate } = useExplorerContext();
+  const manage = useCallback(
+    (teamId: string | null) => navigate(filesOfSpaceView(teamId)),
+    [navigate],
+  );
+  return <UploadsCorner onManageFiles={manage} />;
 }
 
 /** Moves a handed-over Sync to the place it was asked for, once the index has it (useSyncPlaces). */

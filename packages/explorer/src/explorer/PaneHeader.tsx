@@ -14,6 +14,7 @@ import { createPortal } from 'react-dom';
 import { useControlsSlot } from './space-tabs/controls-slot';
 import { BackChevron, Button } from '@liveworkspace/ui';
 import { CaretDownIcon, DetailsViewIcon, GridViewIcon, ListViewIcon, PlusIcon } from '../ui/icons';
+import type { Placement } from '../types';
 import { useExplorer } from './context';
 import { HelpButton } from './HomeHero';
 import { CreateMenu } from './NewChoices';
@@ -33,6 +34,7 @@ export function PaneHeader({
   onCreateItem,
   onCreateFolder,
   folderLabel = 'New Folder',
+  uploadTo,
   actions,
   viewMode,
   onSetViewMode,
@@ -54,6 +56,8 @@ export function PaneHeader({
   onCreateItem?: (app?: App, variant?: string) => void;
   onCreateFolder?: () => void;
   folderLabel?: string;
+  /** Where Create's Upload Files sends them (files/context.tsx). */
+  uploadTo?: Placement | null;
   actions?: ReactNode;
   viewMode?: ViewMode;
   onSetViewMode?: (mode: ViewMode) => void;
@@ -124,6 +128,7 @@ export function PaneHeader({
           onClose={() => setCreateOpen(false)}
           onCreate={onCreateItem}
           folder={onCreateFolder ? { label: folderLabel, onCreate: onCreateFolder } : null}
+          uploadTo={uploadTo}
         />
       ) : null}
     </>

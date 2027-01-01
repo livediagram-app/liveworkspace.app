@@ -4,10 +4,16 @@
 import { isSharedSpace, ownSpaceName, spacesHere } from '@liveworkspace/ui/own-space';
 import {
   APP_KINDS,
+  FILE_APP,
+  FILE_KIND,
   FOLDER_PREVIEW_COUNT_CAP,
+  isApp,
   type App,
+  type Item,
+  type ItemApp,
   type Kind,
 } from '@liveworkspace/index-client';
+import { fileOf, fileWord } from '@liveworkspace/files';
 import { REGISTERED_APP_SITES, type Site } from '@liveworkspace/sites';
 import type { ExplorerView } from './views';
 
@@ -28,17 +34,31 @@ const KIND_WORDS: Record<Kind, { one: string; many: string }> = {
   space: { one: 'Space', many: 'Spaces' },
   knowledgebase: { one: 'Knowledgebase', many: 'Knowledgebases' },
   site: { one: 'Site', many: 'Sites' },
+  file: { one: 'File', many: 'Files' },
 };
+
+/** The kind an item's app makes, or a file's own (liveworkspace/docs/specs/006-media/files.md). */
+export const kindOfApp = (app: ItemApp): Kind => (isApp(app) ? APP_KINDS[app] : FILE_KIND);
 
 function words(one: string, many: string): Words {
   return { one, many, lowerOne: one.toLowerCase(), lowerMany: many.toLowerCase() };
 }
 
-/** The words for one app's kind ("Plan" on liveplanner). */
-export function kindWords(app: App): Words {
-  const w = KIND_WORDS[APP_KINDS[app]];
+/** The words for one app's kind ("Plan" on liveplanner), or a file's. */
+export function kindWords(app: ItemApp): Words {
+  const w = KIND_WORDS[kindOfApp(app)];
   return words(w.one, w.many);
 }
+
+/** What an item is, in a word: its app's kind ("Canvas"), or what a file is ("PDF", "Spreadsheet"). `summary` may be
+ *  missing (an Inbox row), and a file's word is then its name's. */
+export function itemWord(item: MarkedItem): string {
+  if (item.app !== FILE_APP) return kindWords(item.app).one;
+  return fileWord(item.title, fileOf({ kind: FILE_KIND, summary: item.summary ?? {} })!.group);
+}
+
+/** What an item's mark reads: enough for its app's logo, or a file's sign. */
+export type MarkedItem = { app: ItemApp; title: string; summary?: Item['summary'] };
 
 /** What a share pass can be narrowed to: a tab, or on liveknowledge a page (a knowledgebase's tabs are its pages). */
 export type ScopeWords = { many: string; lowerOne: string; lowerMany: string; all: string };
@@ -52,8 +72,8 @@ const PAGE_SCOPE: ScopeWords = {
 };
 
 /** The share dialog's words for what a pass opens, by the item's app. */
-export function scopeWords(app?: App): ScopeWords {
-  return app && APP_KINDS[app] === 'knowledgebase' ? PAGE_SCOPE : TAB_SCOPE;
+export function scopeWords(app?: ItemApp): ScopeWords {
+  return app && kindOfApp(app) === 'knowledgebase' ? PAGE_SCOPE : TAB_SCOPE;
 }
 
 /** The words for the Explorer's lists, which mix every app's items ("12 files" sums them all). */
@@ -74,7 +94,7 @@ export type HeroWords = { question: string; lead: string };
 
 const LEAD = 'Jump back into what you use most, or start something new.';
 
-const HERO_WORDS: Record<Kind, HeroWords> = {
+const HERO_WORDS: Record<Exclude<Kind, 'file'>, HeroWords> = {
   canvas: { question: 'what are you drawing today?', lead: LEAD },
   plan: { question: 'what are you planning today?', lead: LEAD },
   document: { question: 'what are you writing today?', lead: LEAD },
@@ -89,7 +109,7 @@ const ALL_HERO_WORDS: HeroWords = { question: 'what are you working on today?', 
 
 /** The hero's words: the app's kind in an app, every app's in no app. */
 export function heroWords(app: App, inApp = true): HeroWords {
-  return inApp ? HERO_WORDS[APP_KINDS[app]] : ALL_HERO_WORDS;
+  return inApp ? HERO_WORDS[APP_KINDS[app] as Exclude<Kind, 'file'>] : ALL_HERO_WORDS;
 }
 
 /** The greeting by the reader's hour: morning from 5 to 11, afternoon from 12 to 17, evening the rest. */
@@ -99,21 +119,22 @@ export function heroGreeting(hour: number): string {
   return 'Good evening,';
 }
 
-/** The site an app lives on, for its mark (name and accent) on a row. */
-export function siteOf(app: App): Site {
+// A file's: slate, since every other colour here means an app.
+const FILE_SITE: Site = {
+  id: 'liveworkspace.app',
+  name: 'liveworkspace',
+  url: '',
+  pitch: '',
+  accent: '#64748b',
+  deep: '#334155',
+  light: '#94a3b8',
+};
+
+/** The site an app lives on, for its mark (name and accent) on a row; a file's is liveworkspace's, in slate. */
+export function siteOf(app: ItemApp): Site {
   const site = REGISTERED_APP_SITES.find((s) => s.id === `${app}.app`);
   // Every app has a site (a test pins it); the fallback keeps a new app from crashing a row.
-  return (
-    site ?? {
-      id: 'liveworkspace.app',
-      name: app,
-      url: '',
-      pitch: '',
-      accent: '#64748b',
-      deep: '#334155',
-      light: '#94a3b8',
-    }
-  );
+  return site ?? { ...FILE_SITE, name: app };
 }
 
 /** "2 folders · 5 plans", as the panel's folder cards always read; just "Folder" until anything is known. */

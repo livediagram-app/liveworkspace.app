@@ -137,6 +137,19 @@ describe('File Storage', () => {
       { format: 'Other', bytes: 25 },
     ]);
   });
+
+  it("adds the space's own files after the pictures, and nothing for none", () => {
+    const split = storageSplit([image('a', { contentType: 'image/png', byteSize: 300 })], {
+      count: 2,
+      bytes: 700,
+    });
+    expect([split.total, split.count]).toEqual([1000, 3]);
+    expect(split.parts).toEqual([
+      { format: 'PNG', bytes: 300 },
+      { format: 'Files', bytes: 700 },
+    ]);
+    expect(storageSplit([]).parts).toEqual([]);
+  });
 });
 
 describe('People', () => {

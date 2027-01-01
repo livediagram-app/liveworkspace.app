@@ -8,6 +8,8 @@
 // Narrowed to one app (the header's Which apps, Work Tracker 1681), only that app's count and logo show; a folder with
 // none of the chosen apps' items but some of another's shows those apps' logos, never Empty (Work Tracker 2056).
 
+import { FileSign, glyphOfFile } from '../files/FileSign';
+import type { FileGlyph } from '@liveworkspace/files';
 import { useId, useMemo } from 'react';
 import { BrandGlyph } from '@liveworkspace/brand';
 import {
@@ -16,6 +18,9 @@ import {
   type App,
   type Folder,
   type FolderPreview,
+  type ItemApp,
+  FILE_KIND,
+  isApp,
 } from '@liveworkspace/index-client';
 import { HoverCard } from '@liveworkspace/ui';
 import { FolderOutlineIcon, FolderSolidIcon, FolderLayersIcon } from '../ui/icons';
@@ -28,12 +33,14 @@ const SHOWN = 3;
 
 export type FolderInsideCounts = {
   // Each app with items anywhere inside, the host's first, then by count; empty while unknown.
-  apps: [App, number][];
+  apps: [ItemApp, number][];
   // While apps are chosen and none of theirs is inside: the other apps with items anywhere inside, by count. `apps` is
   // then empty.
-  elsewhere: [App, number][];
+  elsewhere: [ItemApp, number][];
   // Items inside at any depth, every app's (or this app's and the other apps' own, from an index without `apps`).
   items: number;
+  // The signs of the files among its newest items, in their order: what stands for its files beside the apps' logos.
+  signs: FileGlyph[];
   // Folders directly inside.
   folders: number;
   // The count reached the index's cap: "at least".
@@ -42,7 +49,10 @@ export type FolderInsideCounts = {
   empty: boolean | null;
 };
 
-const sumOf = (apps: readonly (readonly [App, number])[]) =>
+// A file's place among the apps: after them all.
+const orderOf = (app: ItemApp) => (isApp(app) ? APPS.indexOf(app) : APPS.length);
+
+const sumOf = (apps: readonly (readonly [ItemApp, number])[]) =>
   apps.reduce((sum, [, n]) => sum + n, 0);
 
 /** What a folder holds, from its preview and its subfolders; `chosen` the apps the header's Which apps
@@ -58,28 +68,35 @@ export function folderInside(
       apps: [],
       elsewhere: [],
       items: 0,
+      signs: [],
       folders,
       capped: false,
       empty: folders ? false : null,
     };
-  const every = (Object.entries(preview.apps ?? {}) as [App, number][])
+  const every = (Object.entries(preview.apps ?? {}) as [ItemApp, number][])
     .filter(([, n]) => n > 0)
     .sort(
       ([a, n], [b, m]) =>
-        Number(b === host) - Number(a === host) || m - n || APPS.indexOf(a) - APPS.indexOf(b),
+        Number(b === host) - Number(a === host) || m - n || orderOf(a) - orderOf(b),
     );
   const only = chosen?.length === 1 ? chosen[0]! : null;
   // Counted at the cap, the walk may have stopped before the chosen app's: its own direct count still speaks for it.
   const holdsChosen =
-    !chosen || every.some(([a]) => chosen.includes(a)) || (only !== null && preview.itemCount > 0);
+    !chosen ||
+    every.some(([a]) => isApp(a) && chosen.includes(a)) ||
+    (only !== null && preview.itemCount > 0);
   const elsewhere = holdsChosen ? [] : [...every].sort(([, n], [, m]) => m - n);
   const apps = holdsChosen ? every.filter(([a]) => !only || a === only) : [];
   // An index from before `apps` says only what is directly inside.
   const items = preview.apps ? sumOf(apps) : preview.itemCount;
+  const signs = [
+    ...new Set(preview.items.filter((i) => i.kind === FILE_KIND).map((i) => glyphOfFile(i))),
+  ];
   return {
     apps,
     elsewhere,
     items,
+    signs,
     folders,
     capped: (elsewhere.length ? sumOf(elsewhere) : items) >= FOLDER_PREVIEW_COUNT_CAP,
     empty: items === 0 && folders === 0 && elsewhere.length === 0,
@@ -112,21 +129,24 @@ export function useFolderElsewhere(
   }, [preview, app, apps, words]);
 }
 
-/** "No plans in this folder", "It holds 3 canvases and 1 document from other apps." */
+const withFiles = (inside: FolderInsideCounts) => inside.elsewhere.some(([app]) => !isApp(app));
+
+/** "No plans in this folder", "It holds 3 canvases and 1 document from other apps.", or with files among them, which are
+ *  no app's, "It holds 3 canvases and 2 files." */
 export function elsewhereCopy(inside: FolderInsideCounts, words: Pick<Words, 'lowerMany'>) {
   const held = insidePhrase({ ...inside, apps: inside.elsewhere, elsewhere: [], folders: 0 });
   return {
     title: `No ${words.lowerMany} in this folder`,
-    description: `It holds ${held[0]!.toLowerCase()}${held.slice(1)} from other apps.`,
+    description: `It holds ${held[0]!.toLowerCase()}${held.slice(1)}${withFiles(inside) ? '' : ' from other apps'}.`,
   };
 }
 
 /** "3 canvases, 1 document and 2 folders"; "at least …" once the count reaches the cap; "Empty". With only other apps'
- *  items inside: "In other apps: 3 canvases and 1 document". */
+ *  items inside: "In other apps: 3 canvases and 1 document", or with files among them "Also inside: …". */
 export function insidePhrase(inside: FolderInsideCounts): string {
   if (inside.elsewhere.length) {
     const held = insidePhrase({ ...inside, apps: inside.elsewhere, elsewhere: [], folders: 0 });
-    return `In other apps: ${held[0]!.toLowerCase()}${held.slice(1)}`;
+    return `${withFiles(inside) ? 'Also inside' : 'In other apps'}: ${held[0]!.toLowerCase()}${held.slice(1)}`;
   }
   const parts = inside.apps.map(([app, n]) => {
     const w = kindWords(app);
@@ -173,7 +193,31 @@ const PRISM_MORE = 'ml-1.5 text-xs font-semibold tabular-nums text-slate-600 dar
 
 type BadgeSize = keyof typeof DISC;
 
-/** The apps' logos, overlapping, three at most then "+N", naming what is inside on hover, focus or a long press. */
+type Badge = { key: string; app: ItemApp; sign: FileGlyph | null };
+
+/** A folder's badges: each app's logo, and in the files' place a sign for each kind of file among its newest. */
+export function folderBadges(
+  apps: readonly (readonly [ItemApp, number])[],
+  signs: readonly FileGlyph[],
+): Badge[] {
+  return apps.flatMap(([app]): Badge[] =>
+    isApp(app)
+      ? [{ key: app, app, sign: null }]
+      : (signs.length ? signs : (['file'] as const)).map((sign) => ({
+          key: `file:${sign}`,
+          app,
+          sign,
+        })),
+  );
+}
+
+// A logo, or a file's sign: a stroke, so a little smaller than a logo's solid shape in the same disc.
+const BadgeGlyph = ({ badge }: { badge: Badge }) =>
+  badge.sign ? <FileSign glyph={badge.sign} size={14} /> : <BrandGlyph />;
+const badgeColour = (badge: Badge) => (badge.sign ? undefined : siteOf(badge.app).accent);
+const SIGN = 'text-slate-600 dark:text-slate-300';
+
+/** The apps' logos and the files' signs, overlapping, three at most then "+N", naming what is inside on hover, focus or a long press. */
 export function FolderAppBadges({
   inside,
   size,
@@ -185,11 +229,12 @@ export function FolderAppBadges({
 }) {
   const apps = inside.apps.length ? inside.apps : inside.elsewhere;
   if (!apps.length) return null;
+  const badges = folderBadges(apps, inside.signs);
   const prism = size === 'prism';
-  const shown = apps.slice(0, prism ? PRISM_SHOWN : SHOWN);
-  const more = apps.length - shown.length;
+  const shown = badges.slice(0, prism ? PRISM_SHOWN : SHOWN);
+  const more = badges.length - shown.length;
   // On a phone the pocket holds three: the fourth hides and its "+N" counts it.
-  const phoneMore = prism ? apps.length - Math.min(PRISM_PHONE_SHOWN, apps.length) : more;
+  const phoneMore = prism ? badges.length - Math.min(PRISM_PHONE_SHOWN, badges.length) : more;
   const phrase = insidePhrase(inside);
   return (
     <HoverCard
@@ -204,18 +249,18 @@ export function FolderAppBadges({
         data-folder-apps={apps.map(([app]) => app).join(' ')}
         className={`flex items-center ${TRAY[size]}`}
       >
-        {shown.map(([app], i) => (
+        {shown.map((badge, i) => (
           <span
-            key={app}
-            data-folder-app={app}
-            style={{ color: siteOf(app).accent, zIndex: shown.length - i }}
+            key={badge.key}
+            data-folder-app={badge.app}
+            style={{ color: badgeColour(badge), zIndex: shown.length - i }}
             className={`relative flex shrink-0 items-center justify-center rounded-full ${
               prism
                 ? `bg-white dark:bg-slate-800 ${PRISM_RING} ${i ? '-ml-[7px]' : ''} ${i >= PRISM_PHONE_SHOWN ? 'max-sm:hidden' : ''}`
                 : `bg-white dark:bg-slate-900 ${RING} ${i ? '-ml-1.5' : ''}`
-            } ${DISC[size]}`}
+            } ${DISC[size]} ${badge.sign ? SIGN : ''}`}
           >
-            <BrandGlyph />
+            <BadgeGlyph badge={badge} />
           </span>
         ))}
         {prism ? (
@@ -255,13 +300,14 @@ export function FolderElsewhere({
   onOpen: (() => void) | undefined;
 }) {
   const apps = inside.elsewhere;
+  const badges = folderBadges(apps, inside.signs);
   const phrase = insidePhrase(inside);
   const more = (shown: number, className: string) =>
-    apps.length > shown ? (
+    badges.length > shown ? (
       <span
         className={`text-sm font-semibold tabular-nums text-slate-600 dark:text-slate-300 ${className}`}
       >
-        {`+${apps.length - shown}`}
+        {`+${badges.length - shown}`}
       </span>
     ) : null;
   return (
@@ -278,15 +324,15 @@ export function FolderElsewhere({
         onClick={onOpen}
         className="flex cursor-pointer items-center gap-1.5 sm:gap-2"
       >
-        {apps.slice(0, PRISM_SHOWN).map(([app], i) => (
+        {badges.slice(0, PRISM_SHOWN).map((badge, i) => (
           <span
-            key={app}
-            style={{ color: siteOf(app).accent }}
+            key={badge.key}
+            style={{ color: badgeColour(badge) }}
             className={`flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white sm:size-10 dark:border-slate-600 dark:bg-slate-900 [&_svg]:size-[18px] sm:[&_svg]:size-[22px] ${
               i >= PRISM_PHONE_SHOWN ? 'max-sm:hidden' : ''
-            }`}
+            } ${badge.sign ? SIGN : ''}`}
           >
-            <BrandGlyph />
+            <BadgeGlyph badge={badge} />
           </span>
         ))}
         {more(PRISM_SHOWN, 'max-sm:hidden')}
@@ -309,7 +355,7 @@ export function FolderGlyph({
   size?: number;
   // The colour of a folder with something in it (the panel's card wears its brand).
   tone?: string;
-  tint?: readonly (readonly [App, number])[];
+  tint?: readonly (readonly [ItemApp, number])[];
 }) {
   const gradientId = `folder-tint-${useId().replace(/[^\w-]/g, '')}`;
   if (inside.empty)

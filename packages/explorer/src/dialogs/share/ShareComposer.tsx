@@ -8,7 +8,7 @@
 import { useState, type KeyboardEvent } from 'react';
 import {
   SHARE_LINK_EXPIRIES,
-  type App,
+  type ItemApp,
   type Level,
   type ShareLinkExpiry,
 } from '@liveworkspace/index-client';
@@ -43,7 +43,7 @@ export function ShareComposer({
   levels?: readonly Level[];
   defaultLevel?: Level;
   // The item's app, for its own level blurbs (APP_LEVEL_BLURBS).
-  app?: App;
+  app?: ItemApp;
   onIssue: (level: Level, expiry: ShareLinkExpiry, tabId: string | null) => void;
 }) {
   const [level, setLevel] = useState<Level>(defaultLevel);

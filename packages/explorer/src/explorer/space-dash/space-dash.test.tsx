@@ -359,7 +359,7 @@ describe('Most Used Images and File Storage', () => {
     // The bytes all told, split by format, in a legend that names each.
     const storage = await region('File Storage');
     expect(within(storage).getByText('5 MB')).toBeTruthy();
-    expect(within(storage).getByRole('img', { name: '5 MB in 3 pictures' })).toBeTruthy();
+    expect(within(storage).getByRole('img', { name: '5 MB in 3 files' })).toBeTruthy();
     expect(within(storage).getByText('PNG')).toBeTruthy();
     expect(within(storage).getByText('JPEG')).toBeTruthy();
     expect(within(storage).getByText('SVG')).toBeTruthy();

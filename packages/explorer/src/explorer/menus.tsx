@@ -5,6 +5,7 @@
 // an item reached through a link can be opened, copied and dismissed, and renamed when
 // the link edits; one in the Trash can be restored or deleted for good.
 
+import { FILE_KIND } from '@liveworkspace/index-client';
 import { useEffect, type ReactNode } from 'react';
 import { canArchiveItem, canBringBackItem } from '@liveworkspace/api-schema/archive-rules';
 import { copyName } from '@liveworkspace/model-core/names';
@@ -23,7 +24,9 @@ import {
   FolderOpenIcon,
   TrashIcon,
   ArchiveIcon,
+  LinkIcon,
 } from '../ui/icons';
+import { useCopyFileLink } from '../files/useCopyFileLink';
 import { useExplorer } from './context';
 import { kindWords } from '../words';
 import { VisibilityBadge } from './badges';
@@ -55,6 +58,7 @@ export function ItemMenu({
   const { actions, openItem, setRenamingId, openDialog, reloadLists } = useExplorer();
   const { slideOut } = useExtras();
   const host = useLibraryHost();
+  const copyFileLink = useCopyFileLink();
   const trashed = item.trashedAt !== null;
   // Share and Change Folder load as the menu opens, so a press on either opens it at once (lazy-dialogs.ts).
   useEffect(() => {
@@ -97,6 +101,8 @@ export function ItemMenu({
   }
 
   const manage = canManage(item);
+  // A file is no app's: what only an app does with an item (its versions, its own verbs) is not offered for it.
+  const file = item.kind === FILE_KIND;
   const renames = item.access === 'edit';
   // Archived: closed until brought back, so its menu only brings it back, names it, moves it out, or deletes it.
   if (item.archivedAt) {
@@ -170,8 +176,15 @@ export function ItemMenu({
           onClick={run(() => openDialog({ kind: 'share', item }))}
         />
       ) : null}
+      {file ? (
+        <MenuActionRow
+          label="Copy Link"
+          icon={<LinkIcon />}
+          onClick={run(() => void copyFileLink(item))}
+        />
+      ) : null}
       <MenuGroupSeparator />
-      {host.history && !item.sharedVia ? (
+      {host.history && !item.sharedVia && !file ? (
         <MenuActionRow
           label="History"
           icon={<HistoryIcon />}
@@ -186,7 +199,7 @@ export function ItemMenu({
         onClick={run(() => void actions.setHiddenFromRecent(item, !item.hiddenFromRecent))}
       />
       {/* The host's own verbs (an app's Take Offline and Sync, say), before the destructive ones. */}
-      {host.itemMenu?.(item).map((verb) => (
+      {(file ? undefined : host.itemMenu?.(item))?.map((verb) => (
         <MenuActionRow
           key={verb.id}
           label={verb.label}

@@ -5,14 +5,10 @@
 // Dashboard's card shell; Home draws the Inbox-based ones across every space. Nothing here reads on its own: the
 // Inbox's rows are the Explorer's one Inbox read, the rest the Dashboard's one read, each narrowed to its space.
 
+import { kindOfApp } from '../../words';
 import { memo, useMemo, useState, type ReactNode } from 'react';
 import { CompactEmptyState, Tooltip } from '@liveworkspace/ui';
-import {
-  APP_KINDS,
-  type App,
-  type InboxCallInvite,
-  type ItemPresence,
-} from '@liveworkspace/index-client';
+import type { InboxCallInvite, ItemPresence, ItemApp } from '@liveworkspace/index-client';
 import type { ShownItem } from '../../data/overlay';
 import { useNow } from '../../time';
 import { FOCUS_ROW } from '../../ui/classes';
@@ -28,7 +24,6 @@ import {
   ZapIcon,
 } from '../../ui/icons';
 import type { ItemPlace } from '../../types';
-import { AppMark } from '../badges';
 import { PinIcon } from '../home/home-icons';
 import { useExplorer } from '../context';
 import { HomeItemMenu, HomeItemName, useHomeItem } from '../home/HomeItem';
@@ -48,6 +43,7 @@ import {
   type DashSpace,
   type WaitingRow,
 } from './more-cards-model';
+import { ItemMark } from '../../files/FileSign';
 
 /** The most rows each of these cards lists; the rest wait in the Inbox or the space's views. */
 export const SHOWN = 6;
@@ -109,7 +105,7 @@ export const PlaceRow = memo(function PlaceRow({
   said,
   when,
 }: {
-  app: App;
+  app: ItemApp;
   itemId: string;
   place?: ItemPlace;
   icon: ReactNode;
@@ -125,7 +121,7 @@ export const PlaceRow = memo(function PlaceRow({
   when?: string;
 }) {
   const { itemHref, Link } = useExplorer();
-  const href = itemHref({ id: itemId, app, kind: APP_KINDS[app], sharedVia: null }, place);
+  const href = itemHref({ id: itemId, app, kind: kindOfApp(app), sharedVia: null }, place);
   const spoken = said ?? line;
   const full = metaLine(about, spoken, when);
   // The tooltip wraps the line, while the link around it is what takes keyboard focus.
@@ -146,7 +142,7 @@ export const PlaceRow = memo(function PlaceRow({
         >
           {icon}
           <span className="absolute -bottom-1 -right-1">
-            <AppMark app={app} size={12} />
+            <ItemMark item={{ app, title: about ?? '' }} size={12} />
           </span>
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
@@ -196,7 +192,7 @@ export const ItemRow = memo(function ItemRow({ item, line }: { item: ShownItem; 
             aria-hidden
             className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-slate-50 ring-1 ring-slate-200/80 dark:bg-slate-900/60 dark:ring-slate-700"
           >
-            <AppMark app={item.app} size={18} />
+            <ItemMark item={item} size={18} />
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <HomeItemName

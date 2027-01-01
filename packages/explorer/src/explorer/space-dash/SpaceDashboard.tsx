@@ -8,6 +8,7 @@
 // with the Assets tab, the team's members from its page's own read (DashTeamContext), and the subscription the page
 // already holds: no request of a widget's own. From its own chunk (lazy-panes.ts SpaceDashboard).
 
+import { PaneDropCover, useFileDrop } from '../../files/FileDrop';
 import {
   lazy,
   Suspense,
@@ -287,6 +288,8 @@ export function SpaceDashboard({ team }: { team: string | null }) {
     });
   }
 
+  // Files dropped on the Dashboard go to the top of its space, where its New makes things.
+  const fileDrop = useFileDrop(rootPlace);
   const create = onCreate ? createAt(onCreate, rootPlace) : undefined;
   const showImages = gallery.status !== 'none';
   // Left out against an index older than them (no field in its answer).
@@ -375,6 +378,7 @@ export function SpaceDashboard({ team }: { team: string | null }) {
             failed={failed}
             files={files}
             onCreate={create}
+            uploadTo={rootPlace}
           />
         );
       case 'links':
@@ -393,6 +397,8 @@ export function SpaceDashboard({ team }: { team: string | null }) {
         return (
           <StorageCard
             gallery={gallery}
+            files={dash?.files}
+            waiting={loading}
             limit={limit}
             to={usage ?? images}
             toLabel={usage ? 'Usage' : 'Assets'}
@@ -618,10 +624,12 @@ export function SpaceDashboard({ team }: { team: string | null }) {
   return (
     <div
       ref={root}
-      className="@container"
+      {...fileDrop.handlers}
+      className="@container relative"
       data-space-dash={team ?? 'personal'}
       style={DASHBOARD_FAN}
     >
+      <PaneDropCover over={fileDrop.over} place={rootPlace} />
       <span className="sr-only" role="status" aria-live="polite">
         {announce}
       </span>

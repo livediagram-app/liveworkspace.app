@@ -7,6 +7,8 @@
 // changed, when the next sync runs, Sync Now and Google Drive Settings, the space's card. It reads the Explorer's one
 // Drive state (drive-context.tsx) and asks nothing of its own.
 
+import { ItemMark } from '../files/FileSign';
+import { isApp } from '@liveworkspace/index-client';
 import { useCallback, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { useOwnSpaceName } from '@liveworkspace/ui/own-space';
 import { ownSpaceId } from './own-space-id';
@@ -313,7 +315,11 @@ function PendingRow({ row }: { row: DrivePendingRow }) {
     >
       {renderAppLogo ? (
         <span aria-hidden className="inline-flex size-4 shrink-0 [&_svg]:size-4">
-          {renderAppLogo(row.app)}
+          {isApp(row.app) ? (
+            renderAppLogo(row.app)
+          ) : (
+            <ItemMark item={{ app: row.app, title: row.name }} />
+          )}
         </span>
       ) : null}
       <span className="min-w-0 flex-1 truncate text-[13px] text-slate-700 dark:text-slate-200">

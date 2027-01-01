@@ -4,6 +4,7 @@
 // the item actions, the Inbox, and the host's routing callbacks. Lists, rows, the sidebar and the
 // dialogs read it, so nothing is fetched twice and every surface shows a change at once.
 
+import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
 import {
   createContext,
   useCallback,
@@ -13,9 +14,20 @@ import {
   useMemo,
   useRef,
   useState,
+  type MouseEvent,
   type ReactNode,
 } from 'react';
-import type { App, IndexClient, Item } from '@liveworkspace/index-client';
+import {
+  type App,
+  type IndexClient,
+  type Item,
+  isApp,
+  type ItemApp,
+  FILE_KIND,
+} from '@liveworkspace/index-client';
+import { FilesProvider } from '../files/context';
+import type { FilesHost } from '../files/host';
+import { asAppItem, fileHref } from '../files/href';
 import { createItemOverlay, type ItemOverlay } from '../data/overlay';
 import { useFolderStore, type FolderStore } from '../data/useFolders';
 import { DragProvider } from '../drag/store';
@@ -57,6 +69,7 @@ import {
   type Words,
 } from '../words';
 import type {
+  AnyItemHref,
   ItemHref,
   LinkComponent,
   LinkProps,
@@ -72,6 +85,10 @@ import type {
   WorkspaceTelemetry,
   OrganiseTelemetry,
 } from '../types';
+
+const FilePicture = lazyPanel('file-picture', () =>
+  import('../files/FilePicture').then((m) => m.FilePicture),
+);
 
 export type DialogTarget =
   | { kind: 'move-item'; item: Item }
@@ -134,7 +151,7 @@ type ExplorerContextValue = {
   apps: readonly App[] | null;
   setApps: (apps: readonly App[] | null) => void;
   // Whether an item of `app` belongs in the lists as chosen: what several chosen apps narrow by, in the page.
-  inScope: (app: App) => boolean;
+  inScope: (app: ItemApp) => boolean;
   // "Plan" for the host's own kind (New makes it); the lists say "file" while they mix every app's items, and the
   // app's kind while narrowed to it.
   kind: Words;
@@ -144,6 +161,8 @@ type ExplorerContextValue = {
   // Bumped when an item changes place, so what folder cards show of their insides is read again.
   placedEpoch: number;
   reloadLists: () => void;
+  // Reads every list again quietly, the rows on screen kept (a file added from the computer).
+  refreshLists: () => void;
   folders: FolderStore;
   // The reader's default folders (where New files an item made without a place), and the entries they key.
   defaults: PlacementDefaultsStore;
@@ -163,7 +182,7 @@ type ExplorerContextValue = {
   // (the lens field's writes).
   navigate: (view: ExplorerView, options?: NavigateOptions) => void;
   viewHref: (view: ExplorerView) => string;
-  itemHref: ItemHref;
+  itemHref: AnyItemHref;
   // Opens an item from a menu (rows and cards are links): the host's onOpenItem, or a page load.
   openItem: (item: Item) => void;
   Link: LinkComponent;
@@ -208,6 +227,10 @@ type ExplorerContextValue = {
   // page while it shows, Work Tracker 1461). 0 where the host never asks.
   returns: number;
 };
+
+/** A click that means "open it here": no key held, the first button. */
+const isPlainClick = (e: MouseEvent) =>
+  e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 
 /** The folder a view shows, once its list is in: its name (null while the folders load), and how many of the host's
  *  items sit directly in it (`itemCount`, counted from the pages read so far; null while a lens is set, as the list
@@ -314,6 +337,8 @@ export type ExplorerProviderProps = {
   // After an item took a new title (the host follows it for the item it has open); stable.
   onItemRenamed?: (item: Item, title: string) => void;
   onFolderShown?: (shown: FolderShown) => void;
+  // Adding and opening files (files/host.ts); without it they are listed, and each card is a link to its file.
+  files?: FilesHost | null;
   // Bumped to read the lists again quietly (see ExplorerContextValue.returns).
   returns?: number;
   children: ReactNode;
@@ -342,7 +367,7 @@ export function ExplorerProvider({
   basePath,
   teams = NO_TEAMS,
   viewerId = null,
-  renderThumbnail,
+  renderThumbnail: hostThumbnail,
   renderItemMark,
   renderAppLogo,
   shareUrl,
@@ -361,13 +386,28 @@ export function ExplorerProvider({
   hostArchived,
   onItemRenamed,
   onFolderShown,
-  returns = 0,
+  files = null,
+  returns: hostReturns = 0,
   children,
 }: ExplorerProviderProps) {
   const toast = useToast();
+  // A file's picture stands the same everywhere, the host's loader under it (files/FilePicture.tsx).
+  const renderThumbnail = useMemo<RenderThumbnail | undefined>(
+    () =>
+      hostThumbnail &&
+      ((item, size) =>
+        item.kind === FILE_KIND ? (
+          <FilePicture item={item} size={size} host={hostThumbnail} />
+        ) : (
+          hostThumbnail(item, size)
+        )),
+    [hostThumbnail],
+  );
   const [overlay] = useState(createItemOverlay);
   const [epoch, setEpoch] = useState(0);
   const reloadLists = useCallback(() => setEpoch((n) => n + 1), []);
+  const [refreshed, setRefreshed] = useState(0);
+  const returns = hostReturns + refreshed;
   const onFolderGone = useCallback((id: string) => overlay.dropFolder(id), [overlay]);
   const folders = useFolderStore(client, toast.error, reloadLists, onOrganise, onFolderGone);
   const defaults = usePlacementDefaults(client, toast.error, onOrganise);
@@ -377,6 +417,10 @@ export function ExplorerProvider({
   );
   const [placedEpoch, setPlacedEpoch] = useState(0);
   const onPlaced = useCallback(() => setPlacedEpoch((n) => n + 1), []);
+  const refreshLists = useCallback(() => {
+    setRefreshed((n) => n + 1);
+    onPlaced();
+  }, [onPlaced]);
   // The reader's own space: its name, and its id once it is an ordinary space.
   const { own } = useSpacesHere();
   const ownName = own?.name ?? MY_WORK_NAME;
@@ -411,10 +455,23 @@ export function ExplorerProvider({
   // An archived document has no address to open: its links carry ARCHIVED_HREF and its id, and a click on one opens
   // the archived dialog instead (the items drawn are kept by id for it).
   const archivedShown = useRef(new Map<string, Item>());
-  const itemHref = useCallback<ItemHref>(
+  // A file has an address of its own (files/href.ts), and opens over the page where it can: its links carry that address,
+  // for a new tab, and a plain click opens it here (the files drawn are kept by address for it).
+  const filesShown = useRef(new Map<string, Item>());
+  const openFile = useRef<((item: Item) => void) | null>(null);
+  const onFileOpener = useCallback((open: ((item: Item) => void) | null) => {
+    openFile.current = open;
+  }, []);
+  const itemHref = useCallback<AnyItemHref>(
     (item, at) => {
       const full = item as Partial<Item>;
-      if (!full.archivedAt) return hostItemHref(item, at);
+      if (!full.archivedAt) {
+        const own = asAppItem(item);
+        if (own) return hostItemHref(own, at);
+        const href = fileHref(item);
+        if (full.summary) filesShown.current.set(href, full as Item);
+        return href;
+      }
       archivedShown.current.set(item.id, full as Item);
       return `${ARCHIVED_HREF}${encodeURIComponent(item.id)}`;
     },
@@ -423,6 +480,19 @@ export function ExplorerProvider({
   const Link = useMemo<LinkComponent>(() => {
     function ExplorerLink(props: LinkProps) {
       const id = archivedIdOf(props.href);
+      if (id === null && filesShown.current.has(props.href))
+        return (
+          <DefaultLink
+            {...props}
+            onClick={(e) => {
+              props.onClick?.(e);
+              const file = filesShown.current.get(props.href);
+              if (e.defaultPrevented || !file || !openFile.current || !isPlainClick(e)) return;
+              e.preventDefault();
+              openFile.current(file);
+            }}
+          />
+        );
       if (id === null) return <HostLink {...props} />;
       return (
         <DefaultLink
@@ -466,6 +536,7 @@ export function ExplorerProvider({
   const openItem = useCallback(
     (item: Item) => {
       if (item.archivedAt) return openDialog({ kind: 'archived', item });
+      if (item.kind === FILE_KIND && openFile.current) return openFile.current(item);
       const href = itemHref(item);
       if (onOpenItem) onOpenItem(href, item);
       else window.location.assign(href);
@@ -510,7 +581,7 @@ export function ExplorerProvider({
     (next: AppFilter) => setApps(next === 'app' ? [app] : null),
     [setApps, app],
   );
-  const inScope = useCallback((a: App) => !apps || apps.includes(a), [apps]);
+  const inScope = useCallback((a: ItemApp) => !apps || (isApp(a) && apps.includes(a)), [apps]);
   const value = useMemo<ExplorerContextValue>(
     () => ({
       app,
@@ -528,6 +599,7 @@ export function ExplorerProvider({
       epoch,
       placedEpoch,
       reloadLists,
+      refreshLists,
       folders,
       defaults,
       defaultEntries: entries,
@@ -584,6 +656,7 @@ export function ExplorerProvider({
       epoch,
       placedEpoch,
       reloadLists,
+      refreshLists,
       folders,
       defaults,
       entries,
@@ -627,7 +700,11 @@ export function ExplorerProvider({
   return (
     <Ctx.Provider value={value}>
       <PinsProvider client={client} toast={toast}>
-        <DragProvider>{children}</DragProvider>
+        <DragProvider>
+          <FilesProvider host={files} onOpener={onFileOpener}>
+            {children}
+          </FilesProvider>
+        </DragProvider>
       </PinsProvider>
     </Ctx.Provider>
   );
