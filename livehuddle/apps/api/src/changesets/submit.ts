@@ -60,7 +60,7 @@ export const { submitChangeset, writtenFooter } = createChangesetSubmit<
   noun: 'document',
   tabsOf: (document) => document.tabs,
   readStoredTab,
-  lastChangesetRev,
+  lastChangesetRev: (...args) => lastChangesetRev(...args),
   readSelections,
   checkBase,
   engineRefusal,

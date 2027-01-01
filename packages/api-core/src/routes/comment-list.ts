@@ -48,9 +48,6 @@ export type CommentListBindings<
     status: CommentListStatus,
     viewer: string | null,
   ) => Promise<unknown[]> | unknown[];
-  /** Whether a grant confined to a tab with no comments is answered an empty list; false where it is refused, as a
-   *  caller with no grant is. */
-  listsAnEmptyScopedTab: boolean;
 };
 
 export function createCommentList<
@@ -84,7 +81,7 @@ export function createCommentList<
         console.warn('[comments] list skipped tab', { [idKey]: id, tabId, error: String(err) });
       }
     }
-    if (bind.listsAnEmptyScopedTab && !readable) {
+    if (!readable) {
       // A grant confined to a tab with no comments yet still reads that tab: an empty list, as a whole-canvas reader
       // gets, rather than the refusal a caller with no grant at all gets.
       const scope = grantOn(ctx, id)?.tabScope ?? null;

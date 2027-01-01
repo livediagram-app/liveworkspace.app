@@ -65,7 +65,7 @@ export const { submitChangeset, writtenFooter } = createChangesetSubmit<
   noun: 'project',
   tabsOf: (project) => project.tabs,
   readStoredTab,
-  lastChangesetRev,
+  lastChangesetRev: (...args) => lastChangesetRev(...args),
   readSelections,
   checkBase,
   engineRefusal,

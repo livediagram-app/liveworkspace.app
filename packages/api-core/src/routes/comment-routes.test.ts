@@ -69,7 +69,7 @@ function kit(elements: El[], over: Partial<Bindings> = {}) {
   const emailOwner = vi.fn<Bindings['emailOwner']>(async () => {});
   const emailMentioned = vi.fn<NonNullable<Bindings['emailMentioned']>>(async () => {});
   const push = vi.fn<Bindings['push']>(async () => {});
-  const upsertTabAtRev = vi.fn<Bindings['upsertTabAtRev']>(async (_env, _id, next) => {
+  const writeOver = vi.fn<Bindings['writeOver']>(async (_ctx, _id, next) => {
     tab.elements = next.elements;
     tab.rev += 1;
   });
@@ -109,10 +109,9 @@ function kit(elements: El[], over: Partial<Bindings> = {}) {
     grantOn: () => null,
     tabIdsWithComments: async () => [],
     threadsOf: () => [],
-    listsAnEmptyScopedTab: true,
     getTab: async (_env, _id, tabId) => (tabId === 't1' ? { ...tab } : null),
     getParticipant: async (_env, id) => (id === 'guest' ? null : { name: 'Sam', color: '#222' }),
-    upsertTabAtRev,
+    writeOver,
     isTabRevStale: (err) => err === stale,
     storeTab: async (write) => {
       await write();
@@ -135,10 +134,7 @@ function kit(elements: El[], over: Partial<Bindings> = {}) {
           : el,
       ),
     relayElementDelta: async (_env, _id, _tab, _element, delta) => void relayed.push(delta),
-    creditOf: (_ctx, writer) => ({
-      authorName: writer?.name ?? 'Nobody',
-      authorColor: writer?.color ?? '#000',
-    }),
+    takesSentName: false,
     readCommentFields: null,
     places: null,
     threadAt: (el) => el.thread,
@@ -150,7 +146,7 @@ function kit(elements: El[], over: Partial<Bindings> = {}) {
     mentionedAt: (tabId) => tabId,
     push,
     edits: true,
-    reacts: true,
+    isReact: ({ segments }) => segments[7] === 'react',
     notAiMessage: 'only an agent’s',
     ...over,
   });
@@ -192,7 +188,7 @@ function kit(elements: El[], over: Partial<Bindings> = {}) {
     tab,
     relayed,
     stale,
-    upsertTabAtRev,
+    writeOver,
     emailOwner,
     emailMentioned,
     push,
@@ -217,13 +213,13 @@ describe('who may write', () => {
   it.each(VERBS)(
     'refuses %s %s to nobody, to a Viewer and on a missing item',
     async (method, rest) => {
-      const { call, upsertTabAtRev } = kit([box('a', [comment('c1', { authorId: OWNER })])]);
+      const { call, writeOver } = kit([box('a', [comment('c1', { authorId: OWNER })])]);
       const body = { elementId: 'a', text: 'hi', emoji: 'heart', on: true };
       expect((await call(method, rest, { body, owner: null }))!.status).toBe(401);
       expect((await call(method, rest, { body, item: 'gone' }))!.status).toBe(410);
       expect((await call(method, rest, { body, tab: 'shut' }))!.status).toBe(403);
       expect((await call(method, rest, { body, tab: 't9' }))!.status).toBe(404);
-      expect(upsertTabAtRev).not.toHaveBeenCalled();
+      expect(writeOver).not.toHaveBeenCalled();
     },
   );
 
@@ -246,7 +242,7 @@ describe('who may write', () => {
 
 describe('add', () => {
   it('stamps the author, writes at the revision read and tells the room without their id', async () => {
-    const { call, tab, relayed, upsertTabAtRev, push, emailOwner } = kit([box('a')]);
+    const { call, tab, relayed, writeOver, push, emailOwner } = kit([box('a')]);
     const res = await call('POST', '', {
       body: { elementId: 'a', text: ' hi ' },
       owner: 'user_ana',
@@ -260,7 +256,11 @@ describe('add', () => {
       authorId: 'user_ana',
     });
     expect(tab.elements[0]!.thread!.comments).toEqual([made]);
-    expect(upsertTabAtRev.mock.calls[0]!.slice(3)).toEqual([0, 1]);
+    expect(writeOver.mock.calls[0]!.slice(1)).toEqual([
+      'D',
+      expect.objectContaining({ rev: 1, elements: tab.elements }),
+      expect.objectContaining({ rev: 1, elements: [box('a')] }),
+    ]);
     const { authorId: _a, ...seen } = made;
     expect(relayed).toEqual([{ kind: 'comment-add', comment: seen }]);
     expect(emailOwner).toHaveBeenCalledTimes(1);
@@ -275,6 +275,28 @@ describe('add', () => {
       tabId: 't1',
       agent: false,
     });
+  });
+
+  it('signs a comment with the name sent only where the product takes one, from a person with none', async () => {
+    const signed = async (over: Partial<Bindings>, who: object) => {
+      const body = { elementId: 'a', text: 'hi', name: `  ${'n'.repeat(81)} ` };
+      const res = await kit([box('a')], over).call('POST', '', { body, ...who });
+      const { comment: made } = await res!.json<{ comment: StoredComment }>();
+      return [made.authorName, made.authorColor];
+    };
+    const takes = { takesSentName: true };
+    expect(await signed(takes, { owner: 'guest' })).toEqual(['n'.repeat(80), '#94a3b8']);
+    expect(await signed(takes, { owner: 'guest', token: 'tok_1' })).toEqual([
+      'Anonymous',
+      '#94a3b8',
+    ]);
+    expect(await signed(takes, { owner: 'user_ana' })).toEqual(['Sam', '#222']);
+    expect(await signed({}, { owner: 'guest' })).toEqual(['Anonymous', '#94a3b8']);
+    const unnamed = await kit([box('a')], takes).call('POST', '', {
+      body: { elementId: 'a', text: 'hi', name: 5 },
+      owner: 'guest',
+    });
+    expect(await unnamed!.json()).toMatchObject({ comment: { authorName: 'Anonymous' } });
   });
 
   it('marks an agent’s, and keeps its token from the room', async () => {
@@ -475,14 +497,14 @@ describe('reply, resolve and reopen', () => {
   });
 
   it('writes nothing when the thread is already so', async () => {
-    const { call, tab, upsertTabAtRev } = kit([box('a', [comment('c1')])]);
+    const { call, tab, writeOver } = kit([box('a', [comment('c1')])]);
     await call('POST', '/c1/reopen');
-    expect(upsertTabAtRev).not.toHaveBeenCalled();
+    expect(writeOver).not.toHaveBeenCalled();
     await call('POST', '/c1/resolve');
     expect(tab.elements[0]!.thread!.resolved).toBe(true);
     await call('POST', '/c1/resolve');
     await call('POST', '/c1/reopen');
-    expect(upsertTabAtRev).toHaveBeenCalledTimes(2);
+    expect(writeOver).toHaveBeenCalledTimes(2);
     expect(info.mock.calls.map((call: unknown[]) => call[0])).toEqual([
       '[comments] reopen unchanged',
       '[comments] resolved',
@@ -527,7 +549,7 @@ describe('react', () => {
     const { call } = kit([box('a', [comment('c1')])], { applyElementDelta: takes });
     await call(...react({ emoji: 'heart', on: false }));
     expect(info).toHaveBeenCalledWith('[comments] unreacted', { itemId: 'D', tabId: 't1' });
-    const none = kit([box('a', [comment('c1')])], { reacts: false as true });
+    const none = kit([box('a', [comment('c1')])], { isReact: null as never });
     expect(await none.call(...react({ emoji: 'heart', on: true }))).toBeNull();
   });
 });
@@ -536,18 +558,18 @@ describe('the write', () => {
   const body = { elementId: 'a', text: 'hi' };
 
   it('repeats once on a lost race, then answers 409', async () => {
-    const { call, saw, upsertTabAtRev, stale } = kit([box('a')]);
-    upsertTabAtRev.mockRejectedValueOnce(stale);
+    const { call, saw, writeOver, stale } = kit([box('a')]);
+    writeOver.mockRejectedValueOnce(stale);
     expect((await call('POST', '', { body }))!.status).toBe(201);
-    upsertTabAtRev.mockRejectedValueOnce(stale).mockRejectedValueOnce(stale);
+    writeOver.mockRejectedValueOnce(stale).mockRejectedValueOnce(stale);
     expect(await saw(await call('POST', '', { body }))).toEqual([409, 'tab_busy']);
   });
 
   it('answers a tab over its cap, and throws what it does not know', async () => {
     const full = kit([box('a')], { storeTab: async () => false });
     expect((await full.call('POST', '', { body }))!.status).toBe(413);
-    const { call, upsertTabAtRev } = kit([box('a')]);
-    upsertTabAtRev.mockRejectedValueOnce(new Error('disk'));
+    const { call, writeOver } = kit([box('a')]);
+    writeOver.mockRejectedValueOnce(new Error('disk'));
     await expect(call('POST', '', { body })).rejects.toThrow('disk');
   });
 });

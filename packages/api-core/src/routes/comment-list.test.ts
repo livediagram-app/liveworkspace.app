@@ -44,7 +44,6 @@ function kit(
     tabIdsWithComments: async () => ['t1', 't2'],
     getTab: async (_env, _id, tabId) => ({ id: tabId }),
     threadsOf,
-    listsAnEmptyScopedTab: true,
     ...over,
   });
   return { listThreads, threadsOf };
@@ -91,11 +90,9 @@ describe('createCommentList', () => {
     expect((await kit([], none).listThreads(context(), 'D')).status).toBe(403);
   });
 
-  it('answers a grant confined to a tab with no comments by what its product says', async () => {
+  it('answers a grant confined to a tab with no comments an empty list', async () => {
     const empty = await kit(['t9'], {}, 't9').listThreads(context(), 'D');
     expect([empty.status, await listed(empty)]).toEqual([200, []]);
-    const refusing = kit(['t9'], { listsAnEmptyScopedTab: false }, 't9');
-    expect((await refusing.listThreads(context(), 'D')).status).toBe(403);
   });
 
   it('leaves out a tab that is gone or cannot be read, and says which could not', async () => {

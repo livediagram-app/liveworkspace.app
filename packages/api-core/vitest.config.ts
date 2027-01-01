@@ -19,6 +19,13 @@ export default defineProject({
         'src/changesets/room-op.ts': WHOLE,
         // A gap here lets a caller graft in a tab they cannot edit, or put one into an item they cannot.
         'src/routes/tab-link.ts': WHOLE,
+        // A gap here lets somebody write, reword or remove a comment they may not, or lists threads they cannot read.
+        'src/routes/comment-routes.ts': WHOLE,
+        'src/routes/comment-list.ts': WHOLE,
+        // A gap here answers a view with a tab its reader cannot open, or with what a Community visitor may not see.
+        'src/routes/item-views.ts': WHOLE,
+        // A gap here reads a link's level as more than it gives.
+        'src/index-adapters.ts': WHOLE,
         // A gap here shows a stranger's agent to the room, or shows one at a level it does not hold.
         'src/routes/agent-presence.ts': WHOLE,
       },

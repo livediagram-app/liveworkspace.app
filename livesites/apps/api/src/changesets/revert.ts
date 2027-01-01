@@ -29,9 +29,9 @@ export const revertChangeset = createChangesetRevert<
   { lint: null }
 >({
   noun: 'site',
-  getChangesetPart,
+  getChangesetPart: (...args) => getChangesetPart(...args),
   readStoredTab,
-  lastChangesetRev,
+  lastChangesetRev: (...args) => lastChangesetRev(...args),
   planRevert,
   readSelections,
   writeChangeset: (env, w) => writeChangeset(env, { ...w, stored: w.stored! }),

@@ -40,9 +40,9 @@ export const revertChangeset = createChangesetRevert<
   { lint: LintReport | null }
 >({
   noun: 'document',
-  getChangesetPart,
+  getChangesetPart: (...args) => getChangesetPart(...args),
   readStoredTab,
-  lastChangesetRev,
+  lastChangesetRev: (...args) => lastChangesetRev(...args),
   planRevert,
   readSelections,
   writeChangeset: writeChangeset,
@@ -50,7 +50,9 @@ export const revertChangeset = createChangesetRevert<
   textFor: (written, documentId, lint) =>
     [...formatResultLines([]), writtenFooter(written, documentId, lint)].join('\n'),
   confinedRefusal: async (args, stored, next) =>
-    args.tabScoped ? scopedPictureRefusal(args.env, args.author.id, args.teams, stored.tab, next) : null,
+    args.tabScoped
+      ? scopedPictureRefusal(args.env, args.author.id, args.teams, stored.tab, next)
+      : null,
   lint: (tab, _stored, where) => ({ lint: lintResult(tab, where) }),
   noLint: { lint: null },
   writeFields: () => ({}),

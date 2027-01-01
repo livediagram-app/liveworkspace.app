@@ -389,12 +389,15 @@ export function describeIndexAdapters(
       }
 
       // livesites embeds other apps' files and takes no site link of its own.
-      it.runIf(app !== 'livesites')('opens a website’s link as a visit', async () => {
-        routes['GET /share/CODE2345'] = () =>
-          Response.json({ item: entry('P'), level: 'view', tabId: null, siteId: 's1' });
-        const res = await handleShare(ctx('GET', '/api/share/CODE2345'));
-        expect(await res.json()).toMatchObject({ role: 'view', community: SITE_VISIT });
-      });
+      it.runIf(app !== 'livesites' && !roomAnswersShare)(
+        'opens a website’s link as a visit',
+        async () => {
+          routes['GET /share/CODE2345'] = () =>
+            Response.json({ item: entry('P'), level: 'view', tabId: null, siteId: 's1' });
+          const res = await handleShare(ctx('GET', '/api/share/CODE2345'));
+          expect(await res.json()).toMatchObject({ role: 'view', community: SITE_VISIT });
+        },
+      );
     });
   });
 }

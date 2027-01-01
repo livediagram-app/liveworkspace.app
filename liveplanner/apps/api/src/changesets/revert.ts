@@ -38,9 +38,9 @@ export const revertChangeset = createChangesetRevert<
   object
 >({
   noun: 'project',
-  getChangesetPart,
+  getChangesetPart: (...args) => getChangesetPart(...args),
   readStoredTab,
-  lastChangesetRev,
+  lastChangesetRev: (...args) => lastChangesetRev(...args),
   planRevert,
   readSelections,
   writeChangeset: writeChangeset,
