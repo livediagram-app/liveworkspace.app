@@ -64,6 +64,17 @@ const model: ZoneModel = {
           }
         : e,
     ),
+  // A drawing as wide as the text, 10 px to spare; one picture an object of its own.
+  zonePlanFor: (added, _all, textWidth) => {
+    const xs = added.flatMap((e) => (isBoxed(e) ? [e.x, e.x + e.width] : []));
+    const ys = added.flatMap((e) => (isBoxed(e) ? [e.y, e.y + e.height] : []));
+    const [x, y] = [Math.min(...xs), Math.min(...ys)];
+    const bounds = { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+    if (added[0]!.type === 'image')
+      return { zone: 'object', width: 40, height: 40, bounds, scale: 1, align: 'left' };
+    const scale = Math.min(1, (textWidth - 20) / bounds.width);
+    return { zone: 'drawing', width: textWidth, height: bounds.height * scale + 20, bounds, scale };
+  },
 };
 
 const zone = (id: string, y: number | null, more: object = {}): ArticleZoneBlock => ({
@@ -152,6 +163,53 @@ describe('what a copy takes', () => {
     expect(paste.contents('f', 'z')).toMatchObject({ copy: { box: { width: 200 } }, elements: [] });
     expect(paste.contents('f', 'y')).toBeNull();
     expect(paste.contents('g', 'z')).toBeNull();
+  });
+});
+
+describe('elements copied from a canvas', () => {
+  const named = (width: number) => ({ ...tabOf([], [box('here', 700)]), name: 'x'.repeat(width) });
+  const arrow = (id: string, from: object, to: object) =>
+    ({ id, type: 'arrow', from, to }) as unknown as Element;
+  const pin = (elementId: string) => ({ kind: 'pinned', elementId, anchor: 'e' });
+
+  it('make a drawing round all of them, its box what the paste scales to the text', () => {
+    const { paste } = setUp(named(120));
+    const near = paste.fromCanvas('f', [box('a', 0), box('b', 60)])!;
+    expect(near.copy).toEqual({
+      zone: 'drawing',
+      wrap: 'inline',
+      align: 'center',
+      roomAbove: false,
+      // 120 wide round 40 px of shapes at x 20, 10 px above and below.
+      box: { x: -20, y: -10, width: 120, height: 120 },
+    });
+    // 200 px of shapes into 100: the box twice the text.
+    const far = paste.fromCanvas('f', [box('a', 0), box('b', 0, { x: 180 })])!;
+    expect(far.copy.box.width).toBe(240);
+    expect(members(far.elements, far.copy.box)).toEqual(new Set(['a', 'b']));
+  });
+
+  it('keep an arrow to something on this page with that end free, and leave out one to nowhere', () => {
+    const { paste } = setUp(named(120));
+    const got = paste.fromCanvas('f', [
+      box('a', 0),
+      arrow('kept', pin('a'), pin('here')),
+      arrow('lost', pin('a'), pin('gone')),
+      arrow('on', pin('a'), { kind: 'on-arrow', arrowId: 'lost', t: 0.5 }),
+      { ...box('note', 10), type: 'article-note' } as unknown as Element,
+    ])!;
+    expect(got.elements.map((e) => e.id)).toEqual(['a', 'kept']);
+    expect(got.elements[1]).toMatchObject({ from: pin('a'), to: { kind: 'free', x: 60, y: 720 } });
+    expect(paste.fromCanvas('f', [arrow('lost', pin('x'), pin('y'))])).toBeNull();
+  });
+
+  it('are an object of its own when a picture comes alone', () => {
+    const picture = { ...box('i', 5), type: 'image', imageId: 'x' } as unknown as Element;
+    expect(setUp(named(120)).paste.fromCanvas('f', [picture])!.copy).toMatchObject({
+      zone: 'object',
+      align: 'left',
+      box: { x: 20, y: 5, width: 40, height: 40 },
+    });
   });
 });
 

@@ -341,3 +341,46 @@ describe('elements added onto an article page', () => {
     expect(articlesOf(out).b!.blocks).toEqual([para]);
   });
 });
+
+describe('the size of a drawing', () => {
+  // A drawing beside the text, scaled down with less than 24 px to spare under its shape.
+  const drawing = objectZone({ zone: 'drawing', width: 300, height: 200 });
+  const shape = (id: string, y: number): Element => ({
+    id,
+    type: 'shape',
+    shape: 'square',
+    x: p1.x + 120,
+    y: p1.y + 100 + y,
+    width: 60,
+    height: 40,
+  });
+  const tight = shape('s', 150);
+  const before = tabOf([tight], [para, drawing]);
+  const zoneAfter = (after: Tab) => {
+    const { apply } = run(before, after);
+    return articlesOf(apply([after])[0]).a!.blocks.find((b) => b.id === 'z');
+  };
+
+  it('stays as it is when someone types beside it, or moves something else', () => {
+    const typed = {
+      ...before,
+      articles: { a: { blocks: [{ ...para, runs: [] }, drawing] } },
+    } as Tab;
+    expect(zoneAfter(typed)).toEqual(drawing);
+    expect(zoneAfter(tabOf([tight, shape('high', 10)], [para, drawing]))).toEqual(drawing);
+  });
+
+  it('grows for a shape added or moved further down in it, and for one new to the writing', () => {
+    expect(zoneAfter(tabOf([tight, shape('low', 170)], [para, drawing]))).toMatchObject({
+      height: 234,
+    });
+    expect(
+      zoneAfter(tabOf([{ ...tight, y: p1.y + 260 } as Element], [para, drawing])),
+    ).toMatchObject({
+      height: 224,
+    });
+    const fresh = tabOf([tight], [para, { ...drawing, id: 'n' }]);
+    const { apply } = run(tabOf([tight], [para]), fresh);
+    expect(articlesOf(apply([fresh])[0]).a!.blocks[1]).toMatchObject({ height: 214 });
+  });
+});

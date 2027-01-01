@@ -60,6 +60,9 @@ export type ArticleEditorHandle = {
     x: number;
     y: number;
   } | null;
+  // Elements copied from a canvas put in the writing where its caret is, as a drawing or an object of their own (or
+  // refused, saying why). False when this writing is only read: nothing was taken.
+  pasteCanvas: (elements: readonly import('@livedocuments/document').Element[]) => boolean;
   // The writing as it stands, taken as written (takeBlocks), and where every zone of it lies: its page by index
   // among the article's pages, and its spot from that page's corner. For an edit made of what a paste put in.
   placedZones: () => {

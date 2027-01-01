@@ -3,6 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   articlesOf,
+  CONTINUOUS_PAGE_WIDTH,
   layOutPages,
   newArticleNote,
   pagesOf,
@@ -15,6 +16,7 @@ import {
   beginCanvasGesture,
   resetCanvasGesturesForTests,
 } from '@liveworkspace/workbench/lib/canvas-gesture';
+import { pageViewLens } from '@/lib/page-surface/page-view-lens';
 import { useArticleIntake } from './useArticleIntake';
 
 const ctl = vi.hoisted(() => ({
@@ -242,6 +244,24 @@ describe('a zone that left the writing', () => {
     expect(apply([after])[0]!.elements).toEqual([]);
   });
 
+  it('takes its elements with it in a window too narrow for the page, which draws them elsewhere', () => {
+    const fit = { width: CONTINUOUS_PAGE_WIDTH, height: 1200 };
+    const pages = [
+      { id: 'a1', orientation: 'portrait', kind: 'article', flow: 'a', size: 'fit', fit },
+    ] as Tab['pages'];
+    const { x, y } = layOutPages(pagesOf(tabOf([], [], { pages })))[0]!.rect;
+    const zone = objectZone({ zone: 'drawing', width: 900, height: 300 });
+    const shape = image('o', x + 700, y + 250);
+    const aside = image('aside', x + 100, y + 800);
+    const stored = tabOf([shape, aside], [para, zone], { pages });
+    const cut = { ...stored, articles: { a: { blocks: [para] } } } as Tab;
+    const narrow = (tab: Tab) => pageViewLens(tab, 300);
+    // Drawn smaller and nearer the left than it is stored.
+    expect(narrow(stored).elements[0]).not.toEqual(shape);
+    const { apply } = run(narrow(stored), narrow(cut));
+    expect(apply([narrow(cut)])[0]!.elements).toEqual([aside]);
+  });
+
   it('keeps them when the zone was let go (Float), or the article is gone', () => {
     ctl.released = true;
     const floated = run(before, after);
@@ -339,5 +359,48 @@ describe('elements added onto an article page', () => {
     const out = apply([after])[0]!;
     expect((out.elements[0] as Extract<Element, { x: number }>).x).toBe(p1.x + 100);
     expect(articlesOf(out).b!.blocks).toEqual([para]);
+  });
+});
+
+describe('the size of a drawing', () => {
+  // A drawing beside the text, scaled down with less than 24 px to spare under its shape.
+  const drawing = objectZone({ zone: 'drawing', width: 300, height: 200 });
+  const shape = (id: string, y: number): Element => ({
+    id,
+    type: 'shape',
+    shape: 'square',
+    x: p1.x + 120,
+    y: p1.y + 100 + y,
+    width: 60,
+    height: 40,
+  });
+  const tight = shape('s', 150);
+  const before = tabOf([tight], [para, drawing]);
+  const zoneAfter = (after: Tab) => {
+    const { apply } = run(before, after);
+    return articlesOf(apply([after])[0]).a!.blocks.find((b) => b.id === 'z');
+  };
+
+  it('stays as it is when someone types beside it, or moves something else', () => {
+    const typed = {
+      ...before,
+      articles: { a: { blocks: [{ ...para, runs: [] }, drawing] } },
+    } as Tab;
+    expect(zoneAfter(typed)).toEqual(drawing);
+    expect(zoneAfter(tabOf([tight, shape('high', 10)], [para, drawing]))).toEqual(drawing);
+  });
+
+  it('grows for a shape added or moved further down in it, and for one new to the writing', () => {
+    expect(zoneAfter(tabOf([tight, shape('low', 170)], [para, drawing]))).toMatchObject({
+      height: 234,
+    });
+    expect(
+      zoneAfter(tabOf([{ ...tight, y: p1.y + 260 } as Element], [para, drawing])),
+    ).toMatchObject({
+      height: 224,
+    });
+    const fresh = tabOf([tight], [para, { ...drawing, id: 'n' }]);
+    const { apply } = run(tabOf([tight], [para]), fresh);
+    expect(articlesOf(apply([fresh])[0]).a!.blocks[1]).toMatchObject({ height: 214 });
   });
 });

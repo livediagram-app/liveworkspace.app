@@ -4,7 +4,10 @@ import {
   DRAFT_TOUCH_MS,
   draftOf,
   holdsDraft,
+  layOutPages,
+  pagesOf,
   savedArticleOf,
+  withDraftDiscarded,
   withDraftMade,
   withDraftSaved,
   type ArticleBlock,
@@ -176,5 +179,122 @@ describe('lifting and lowering the tabs', () => {
     // A tab the map added comes through as it is.
     const added = lowerTabs(ts, lifted, [...lifted, { ...page(), id: 't3' }], 't1', writer());
     expect(added).toHaveLength(3);
+  });
+});
+
+describe('elements added while editing', () => {
+  const el = (id: string, type = 'shape') =>
+    ({ id, type, shape: 'square', x: 0, y: 0, width: 10, height: 10 }) as Tab['elements'][number];
+  const add = (real: Tab, ...els: Tab['elements']) => {
+    const lifted = pageEditLens(real);
+    return lowerPage(real, lifted, { ...lifted, elements: [...lifted.elements, ...els] }, writer());
+  };
+
+  it('make a draft that names them, so Cancel leaves the page as it was', () => {
+    const real = { ...page(), elements: [el('was')] };
+    const once = add(real, el('a'));
+    expect(draftOf(once)!.record.made).toEqual(['a']);
+    expect(textOf(draftOf(once)!.flow)).toEqual(['Saved']);
+    const twice = add(once, el('b'), el('note', 'article-note'));
+    expect(draftOf(twice)!.record.made).toEqual(['a', 'b']);
+    // Added with words, in one change, as a paste does.
+    const lifted = pageEditLens(real);
+    const both = lowerPage(
+      real,
+      lifted,
+      typed({ ...lifted, elements: [el('was'), el('c')] }, 'New'),
+      writer(),
+    );
+    expect(draftOf(both)!.record.made).toEqual(['c']);
+    expect(withDraftDiscarded(both)).toEqual(real);
+  });
+
+  it('are not the ones moved or changed', () => {
+    const real = { ...page(), elements: [el('one'), el('two')] };
+    const lifted = pageEditLens(real);
+    for (const elements of [
+      [{ ...el('one'), x: 9 }, el('two')],
+      [el('two'), el('one')],
+    ] as Tab['elements'][])
+      expect(holdsDraft(lowerPage(real, lifted, { ...lifted, elements }, writer()))).toBe(false);
+  });
+
+  it('stand beside the ones taken off, which Cancel puts back where they were', () => {
+    const real = { ...page(), elements: [el('one'), el('note', 'article-note'), el('two')] };
+    const having = (from: Tab, ...elements: Tab['elements']) =>
+      lowerPage(from, pageEditLens(from), { ...pageEditLens(from), elements }, writer());
+    const note = el('note', 'article-note');
+    // Deleted, with no word changed.
+    const deleted = having(real, el('one'), note);
+    expect(draftOf(deleted)!.record.taken).toEqual([{ element: el('two'), after: 'one' }]);
+    expect(withDraftDiscarded(deleted).elements.map((e) => e.id)).toEqual(['one', 'two', 'note']);
+    // Cut, pasted under a new id, then the other deleted from over the copy.
+    const pasted = having(having(real, note, el('two')), note, el('copy'), el('two'));
+    const both = having(pasted, note, el('copy'));
+    expect(draftOf(both)!.record).toMatchObject({
+      made: ['copy'],
+      taken: [
+        { element: { id: 'two' }, after: null },
+        { element: { id: 'one' }, after: null },
+      ],
+    });
+    expect(withDraftDiscarded(both).elements.map((e) => e.id)).toEqual(['one', 'two', 'note']);
+    // The copy taken off again leaves nothing to put back, and an Undo of the delete nothing at all.
+    expect(draftOf(having(pasted, note, el('two')))!.record.taken).toHaveLength(1);
+    const undone = having(deleted, el('one'), note, el('two'));
+    expect(draftOf(undone)!.record).not.toHaveProperty('taken');
+    expect(withDraftDiscarded(undone)).toEqual(real);
+  });
+
+  it('come back where the saved page has them when the drawing had moved before it was cut', () => {
+    const zoneAt = (y: number) =>
+      ({
+        id: 'z',
+        type: 'zone',
+        zone: 'drawing',
+        width: 300,
+        height: 100,
+        at: { page: 'p1', x: 48, y },
+      }) as ArticleBlock;
+    const bare = page('Saved', 900);
+    const { x, y } = layOutPages(pagesOf(bare))[0]!.rect;
+    const at = (id: string, top: number) => ({ ...el(id), x: x + 60, y: y + top });
+    const real: Tab = {
+      ...bare,
+      elements: [at('under', 700), at('in', 120), at('over', 800)],
+      articles: { 'art-1': flowOf(para('a', 'Saved'), zoneAt(100)) },
+    };
+    const step = (from: Tab, elements: Tab['elements'], ...blocks: ArticleBlock[]) => {
+      const lens = pageEditLens(from);
+      const articles = { ...lens.articles, 'art-1': flowOf(...blocks) };
+      return lowerPage(from, lens, { ...lens, elements, articles }, writer());
+    };
+    // Lines typed above push the drawing down; the cut takes its block, then its shapes come off.
+    const moved = step(
+      real,
+      [at('under', 700), at('in', 320), at('over', 800)],
+      para('a', 'Saved'),
+      para('b', 'New'),
+      zoneAt(300),
+    );
+    const words = [para('a', 'Saved'), para('b', 'New')];
+    const cut = step(moved, pageEditLens(moved).elements, ...words);
+    const off = step(cut, [at('under', 700), at('over', 800)], ...words);
+    for (const tab of [cut, off]) {
+      expect(draftOf(tab)!.record.taken).toEqual([{ element: at('in', 120), after: 'under' }]);
+      expect(withDraftDiscarded(tab)).toEqual(real);
+    }
+    // Deleted after it, one that stood over the drawing finds its place too.
+    const both = step(off, [at('under', 700)], ...words);
+    expect(withDraftDiscarded(both)).toEqual(real);
+    // Undone, the drawing is the page's own again.
+    const back = step(off, pageEditLens(moved).elements, ...words, zoneAt(300));
+    expect(draftOf(back)!.record).not.toHaveProperty('taken');
+    expect(withDraftDiscarded(back)).toEqual(real);
+  });
+
+  it('are kept as made on a page whose writing is gone', () => {
+    const real = { ...page(), articles: {} };
+    expect(holdsDraft(add(real, el('a')))).toBe(false);
   });
 });

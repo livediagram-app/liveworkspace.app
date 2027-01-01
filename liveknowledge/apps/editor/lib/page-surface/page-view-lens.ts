@@ -245,6 +245,10 @@ export const isPageViewLens = (tab: Tab): boolean => metas.has(tab);
 /** The tab as stored behind a narrow lens; any other tab itself. */
 export const storedPageTab = (tab: Tab): Tab => metas.get(tab)?.real ?? tab;
 
+/** How much smaller than stored a narrow lens draws a zone; 1 for a zone drawn at its own size, and for any other tab. */
+export const zoneDrawnAt = (tab: Tab, zoneId: string): number =>
+  metas.get(tab)?.zones.get(zoneId)?.s ?? 1;
+
 /** Whether the room holds a page's column, so a page drawn there is the stored page itself. */
 export function pageViewNarrows(tab: Tab, room: number | null): boolean {
   return room !== null && pageViewLens(tab, room) !== tab;

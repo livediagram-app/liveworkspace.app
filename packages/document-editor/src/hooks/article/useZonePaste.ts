@@ -13,6 +13,7 @@ import type {
 } from '@liveworkspace/article/article-zone-clipboard';
 import { MAX_ELEMENTS_PER_TAB, type Element, type Tab } from '@liveworkspace/document-model';
 import {
+  canvasContents,
   everyLayerShut,
   withFreshElements,
   withPastedZones,
@@ -22,6 +23,11 @@ import {
 
 export type ZonePasteView = {
   contents: (flow: string, id: string) => { copy: ZoneCopy; elements: Element[] } | null;
+  /** Elements copied from a canvas, as the zone of the writing they make. Null when none of them can come. */
+  fromCanvas: (
+    flow: string,
+    elements: readonly Element[],
+  ) => { copy: ZoneCopy; elements: Element[] } | null;
   /** Why `count` more elements can't come in with a paste, or null. */
   refuse: (count: number) => ZoneRefusal | null;
   /** The article's text area, which a pasted zone must fit. */
@@ -68,6 +74,11 @@ export function useZonePaste(deps: Deps): ZonePasteView {
       // Off the stored tab, so a drawing copied in a narrow window keeps its real size.
       contents: (flow, id) =>
         zoneContents(stored(latest.current.activeTab), flow, id, latest.current.model),
+      fromCanvas: (flow, elements) => {
+        const { activeTab, model, textBox } = latest.current;
+        const tab = stored(activeTab);
+        return canvasContents(tab, elements, textBox(tab, flow), model);
+      },
       refuse: (count) => {
         const { activeTab, reshape } = latest.current;
         if (!reshape) return 'role';
