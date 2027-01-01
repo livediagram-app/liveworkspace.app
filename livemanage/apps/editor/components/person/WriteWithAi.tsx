@@ -4,7 +4,7 @@
 // field from what is on its form and their records, and Undo puts back what was there.
 import { DRAFT_SENT_MAX, type DraftField, type Drafts } from '@livemanage/people';
 import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
-import { Spinner, Tooltip } from '@liveworkspace/ui';
+import { HoverCard, Spinner } from '@liveworkspace/ui';
 import { useUndoableAction } from '@liveworkspace/ui/undo';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useToast } from '@/hooks/ui/useToast';
@@ -105,7 +105,8 @@ export function WriteWithAi({
   return (
     <div className="relative">
       {children}
-      <Tooltip label={label}>
+      {/* A hover card, not a tooltip: what it sends is its description, not its name. */}
+      <HoverCard title={`Generate ${name} With AI`} description={label} className="contents!">
         <button
           type="button"
           aria-label={`Generate ${name} With AI`}
@@ -118,7 +119,7 @@ export function WriteWithAi({
         >
           {busy ? <Spinner /> : <Icon.Ai />}
         </button>
-      </Tooltip>
+      </HoverCard>
       {gate ? <SyncFirst tool="Generate With AI" onClose={() => setGate(false)} /> : null}
     </div>
   );
