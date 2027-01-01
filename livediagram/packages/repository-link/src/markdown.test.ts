@@ -44,6 +44,13 @@ describe('commentText', () => {
     ['an issue by GH', 'gh-12', 'gh-&#8203;12'],
     ['an address', 'https://evil.example/a_b', 'https:&#8203;//evil.example/a\\_b'],
     ['a www address', '_WWW.evil.example', '\\_WWW&#8203;.evil.example'],
+    ['a pull request by its path', 'acme/shop/pull/7', 'acme/shop/pull/&#8203;7'],
+    ['an issue by its path', '/issues/7 /discussions/8', '/issues/&#8203;7 /discussions/&#8203;8'],
+    [
+      'an emoji by its name',
+      ':tada: :white_check_mark:',
+      ':&#8203;tada: :&#8203;white\\_check\\_mark:',
+    ],
     ['a commit', 'at 66a67aa7d8', 'at 66a67a&#8203;a7d8'],
     ['maths', '$x$', '<span>$</span>x<span>$</span>'],
     ['a mention as an entity', '&#64;octocat', '\\&\\#&#8203;64;octocat'],
@@ -56,11 +63,12 @@ describe('commentText', () => {
     expect(commentText('Home screen 2.0, step 12: pay (Q&A)')).toBe(
       'Home screen 2.0, step 12: pay (Q&A)',
     );
+    expect(commentText('open 9:30, pull/push')).toBe('open 9:30, pull/push');
     expect(commentText('added decade, colour \u{1f600}')).toBe('added decade, colour \u{1f600}');
   });
 
   it('reads a very long run of any one character once', () => {
-    for (const run of ['a', '@', '&', '&a', ' ', 'GH-', '#'])
+    for (const run of ['a', '@', '&', '&a', ' ', 'GH-', '#', ':', ':a', '/pull/'])
       expect(
         cpuLeastMsOf(() => commentText(run.repeat(50_000) + 'g'), 3),
         run,

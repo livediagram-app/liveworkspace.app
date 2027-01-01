@@ -196,8 +196,8 @@ same before and after. What changed doesn't show in it:` and the details.
 - Names and details go through `commentText`, paths through `codeSpan` on one line; alt text is the name without `[`, `]`
   and `\`, through `markdownText`.
 - `commentText` is `markdownText` on one line, with GitHub's own reading of plain text stopped. A backslash does not stop
-  it, so a zero-width space (`&#8203;`) goes after every `@`, after a `#` or `GH-` before a digit, inside `://` and
-  `www.`, and every six characters of a bare run that reads as a commit id; a `$` is `<span>$</span>`, GitHub's own way to
+  it, so a zero-width space (`&#8203;`) goes after every `@`, after a `#`, `GH-`, `/pull/`, `/issues/` or `/discussions/` before a digit,
+  inside `://` and `www.`, after the first colon of an emoji's name (`:tada:`), and every six characters of a bare run that reads as a commit id; a `$` is `<span>$</span>`, GitHub's own way to
   write one outside maths. `markdownText` itself escapes an `&` that starts an entity, or `&#64;` would be an `@` again.
 - The link is printed only when the mirror file's `livediagramSync.host` parses as an `https:` URL (RL48);
   otherwise the document line holds the path alone.
