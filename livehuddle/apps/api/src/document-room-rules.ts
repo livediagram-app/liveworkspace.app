@@ -1,38 +1,26 @@
-// The two decisions the realtime room makes that are pure functions of their
-// inputs: what a hello frame is allowed to put in the presence roster, and
-// what a reconnecting client gets back when it asks what it missed.
-//
-// Both were inline in DocumentRoom.webSocketMessage / sendCatchup, wrapped in
-// the socket plumbing that sends the result. Both are also the parts most
-// worth being able to test directly: the first is a trust boundary (docs/specs/015-api/public-api-and-tokens.md
-// §6), the second is a five-case ladder (docs/specs/012-collaboration/realtime-conflict-resolution.md, Level 1) whose branches are
-// easy to state and awkward to reach through a live WebSocket.
-//
-// Kept as functions taking plain values, so neither touches `this`, a socket,
-// or storage. The room stays the owner of everything stateful: minting the
-// seq, trimming the log, serialising the attachment, broadcasting.
+// What a hello frame may put in the presence roster, what a reconnecting client is sent, and the room's flood cap:
+// @liveworkspace/api-core's rules (room-rules.ts), bound to this app's colours and names, and whose answer an op may be.
 
+import {
+  createHelloPresence,
+  presenceColourOf,
+  type HelloSession,
+} from '@liveworkspace/api-core/room-rules';
+import { isProfilePictureUrl } from '@liveworkspace/sites/picture';
 import {
   isPlayAct,
   isSafeColourValue,
   playActIsEditors,
   playActSigner,
 } from '@livehuddle/document';
-import { isProfilePictureUrl } from '@liveworkspace/sites/picture';
-import {
-  MAX_COLOR_LEN,
-  cutParticipantName,
-  guestNameForKey,
-  type AccessLevel,
-  type ParticipantPresence,
-} from '@livehuddle/api-schema';
+import { cutParticipantName, guestNameForKey } from '@livehuddle/api-schema';
 
-// A tabId is clamped like the name and colour so a hostile hello can't push an
-// oversize string into the socket attachment.
-export const MAX_TAB_ID_LEN = 128;
-
-// What a client sent in its `hello`, before any of it is believed.
-type ClaimedPresence = Partial<ParticipantPresence> | null | undefined;
+export {
+  MAX_TAB_ID_LEN,
+  admitFrame,
+  resolveCatchup,
+  type LoggedOp,
+} from '@liveworkspace/api-core/room-rules';
 
 // Build the presence the room will store for a session, from what the client
 // claimed plus what the server already knows about it.
@@ -72,113 +60,20 @@ export function typedPresenceName(value: unknown): string | null {
 
 // A colour a client sent, as the room keeps it: a colour that could load something from outside is no colour
 // (@livehuddle/document unsafe-colours.ts), and a long one is cut. '' when it is none.
-export function presenceColour(value: unknown): string {
-  return typeof value === 'string' && isSafeColourValue(value) ? value.slice(0, MAX_COLOR_LEN) : '';
-}
+export const presenceColour = presenceColourOf(isSafeColourValue);
 
-export function helloPresence(
-  claimed: ClaimedPresence,
-  // verifiedRole is optional on the attachment (it is absent for a session
-  // that upgraded before the role was stamped), and ParticipantPresence.role
-  // is optional for the same reason. Passed straight through, as before.
-  session: {
-    presenceId: string;
-    verifiedRole?: AccessLevel;
-    account?: boolean;
-    collabKey?: string;
-    verifiedName?: string;
-  },
-  // The name the room keeps for this browser, for a session with no identity (db/visitor-names.ts).
-  visitorName: string | null = null,
-): ParticipantPresence {
-  const c = claimed ?? {};
-  const presence: ParticipantPresence = {
-    id: session.presenceId,
-    // Never the hello's `name`: a client could otherwise appear under any name it liked (Work Tracker 797).
-    name: presenceNameFor({ ...session, visitorName }),
-    color: presenceColour(c.color),
-    role: session.verifiedRole,
-  };
-  if (typeof c.tabId === 'string') presence.tabId = c.tabId.slice(0, MAX_TAB_ID_LEN);
-  // The collab key (docs/specs/013-workspace/share-roles.md "The collab key") is the SESSION's, pinned at the
-  // upgrade from the caller's identity (or minted for a session with none), never the one the hello claims: it is
-  // what a person's dots, responses and reactions are recorded under, so a claimable key let anyone answer or react
-  // in another's name. A session from before the field has no key, and so records no answer until it reconnects.
-  if (session.collabKey) presence.key = session.collabKey;
-  // The Google picture (liveworkspace/docs/specs/003-accounts/accounts.md "Profile pictures"): kept only from a session a verified
-  // account holds, and only when it is a Google picture URL. Refused whole, never clamped: a cut URL is a broken
-  // image.
-  if (c.picture !== undefined && c.picture !== '') {
-    if (!session.account) console.info('[profile-picture] rejected', 'not_account');
-    else if (!isProfilePictureUrl(c.picture))
-      console.info('[profile-picture] rejected', 'invalid_url');
-    else presence.picture = c.picture;
-  }
-  return presence;
-}
-
-export type LoggedOp = { seq: number; from: string; op: unknown };
-
-// Decide what a client's `sync` gets back, given the last epoch + seq it
-// applied (docs/specs/012-collaboration/realtime-conflict-resolution.md, Level 1):
-//
-//   - Same epoch, caught up (lastSeq >= seq) → empty delta.
-//   - Same epoch, within the log window → replay ops after lastSeq.
-//   - Same epoch but behind the trimmed log floor → resync (we no longer
-//     hold the ops it missed).
-//   - Fresh client (no epoch, lastSeq 0) → replay the whole current log;
-//     element ops apply idempotently by id, so re-applying ops the client
-//     already has from its D1 hydrate is harmless.
-//   - Any other epoch mismatch with prior progress → resync: the client saw a
-//     previous room instance and we can't map its seq onto ours.
-export function resolveCatchup(
-  asked: { epoch: string | null; lastSeq: number },
-  room: { epoch: string; seq: number; opLog: readonly LoggedOp[] },
-): { ops: LoggedOp[]; resync: boolean } {
-  const floor = room.opLog.length ? room.opLog[0]!.seq : room.seq + 1;
-  if (asked.epoch === room.epoch) {
-    if (asked.lastSeq >= room.seq) return { ops: [], resync: false };
-    if (asked.lastSeq + 1 >= floor)
-      return { ops: room.opLog.filter((e) => e.seq > asked.lastSeq), resync: false };
-    return { ops: [], resync: true };
-  }
-  if (!asked.epoch && asked.lastSeq === 0) return { ops: room.opLog.slice(), resync: false };
-  return { ops: [], resync: true };
-}
-
-/** One session's sliding-window frame counter. Resets on hibernation. */
-type RateWindow = { count: number; windowStart: number };
-
-// The per-session flood cap, as a pure decision: given the window a socket is
-// currently in and the time now, may this frame through, and what is the
-// window afterwards?
-//
-// Applied to EVERY parsed frame, not just ops. A legitimate client sends one
-// `hello` per connection, but each `hello` re-runs the O(N^2) presence fanout,
-// so an uncapped `hello` loop was a flood path straight through the door the
-// cap exists to close.
-//
-// The window is a simple reset-on-expiry rather than a rolling average: a
-// burst right after a boundary can briefly reach twice the cap, which is fine
-// for a flood defence and much cheaper than keeping timestamps per frame.
-//
-// The three branches are the whole behaviour, and the room's own test has to
-// build a second DocumentRoom to reach the third, so they are worth being able
-// to state directly.
-export function admitFrame(
-  rate: RateWindow | undefined,
-  now: number,
-  cap: number,
-): { admit: boolean; rate: RateWindow } {
-  // No window, or the last one has aged out: this frame opens a fresh one.
-  if (!rate || now - rate.windowStart >= 1000) {
-    return { admit: true, rate: { count: 1, windowStart: now } };
-  }
-  // At the cap: drop the frame and leave the window untouched, so a flooding
-  // socket cannot extend its own window by continuing to send.
-  if (rate.count >= cap) return { admit: false, rate };
-  return { admit: true, rate: { count: rate.count + 1, windowStart: rate.windowStart } };
-}
+/** The presence the room stores for a session. `visitorName` is the name the room keeps for this browser, for a session
+ *  with no identity (db/visitor-names.ts). */
+export const helloPresence = createHelloPresence<
+  HelloSession & { verifiedName?: string },
+  [visitorName?: string | null]
+>({
+  // Never the hello's `name`: a client could otherwise appear under any name it liked (Work Tracker 797).
+  nameOf: (_claimed, session, visitorName = null) => presenceNameFor({ ...session, visitorName }),
+  isSafeColour: isSafeColourValue,
+  isPictureUrl: isProfilePictureUrl,
+  logsRefused: (picture) => picture !== undefined && picture !== '',
+});
 
 // A Participant answers only as itself (docs/specs/013-workspace/share-roles.md "Integrity"). Comment reactions,
 // which named the session's collab key, left with comments (docs/specs/002-project-scope/not-in-livehuddle.md
