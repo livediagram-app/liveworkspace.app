@@ -1,5 +1,6 @@
+import { cpuBudgetMs, cpuLeastMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { describe, expect, it } from 'vitest';
-import { codeSpan, fenceFor, markdownText } from './markdown';
+import { codeSpan, commentText, fenceFor, markdownText } from './markdown';
 
 // Names and outlines made safe in Markdown (docs/specs/027-repositories/blueprints/repository-link.md "INDEX.md",
 // RL32).
@@ -13,6 +14,50 @@ describe('markdownText', () => {
     expect(markdownText('+ item')).toBe('\\+ item');
     expect(markdownText('12. Steps')).toBe('12\\. Steps');
     expect(markdownText('Home screen 2.0')).toBe('Home screen 2.0');
+  });
+});
+
+describe('markdownText and entities', () => {
+  it('escapes an ampersand that starts an entity, and leaves any other', () => {
+    expect(markdownText('&#64;octocat &lt;b&gt; &#x40;')).toBe(
+      '\\&\\#64;octocat \\&lt;b\\&gt; \\&\\#x40;',
+    );
+    expect(markdownText('Q&A, R & D; x')).toBe('Q&A, R & D; x');
+  });
+});
+
+describe('commentText', () => {
+  // What GitHub reads once the comment's Markdown is undone: a break is a zero-width space.
+  it.each([
+    ['a person', 'ask @octocat', 'ask @&#8203;octocat'],
+    ['a team', '@acme/ops', '@&#8203;acme/ops'],
+    ['an email address', 'me@example.com', 'me@&#8203;example.com'],
+    ['an issue', 'see #123', 'see \\#&#8203;123'],
+    ['an issue elsewhere', 'acme/shop#7', 'acme/shop\\#&#8203;7'],
+    ['an issue by GH', 'gh-12', 'gh-&#8203;12'],
+    ['an address', 'https://evil.example/a_b', 'https:&#8203;//evil.example/a\\_b'],
+    ['a www address', '_WWW.evil.example', '\\_WWW&#8203;.evil.example'],
+    ['a commit', 'at 66a67aa7d8', 'at 66a67a&#8203;a7d8'],
+    ['maths', '$x$', '<span>$</span>x<span>$</span>'],
+    ['a mention as an entity', '&#64;octocat', '\\&\\#&#8203;64;octocat'],
+    ['lines', ' a\n\n# b\r\n| c ', 'a \\# b \\| c'],
+  ])('stops %s', (_what, text, safe) => {
+    expect(commentText(text)).toBe(safe);
+  });
+
+  it('leaves everyday words alone', () => {
+    expect(commentText('Home screen 2.0, step 12: pay (Q&A)')).toBe(
+      'Home screen 2.0, step 12: pay (Q&A)',
+    );
+    expect(commentText('added decade, colour \u{1f600}')).toBe('added decade, colour \u{1f600}');
+  });
+
+  it('reads a very long run of any one character once', () => {
+    for (const run of ['a', '@', '&', '&a', ' ', 'GH-', '#'])
+      expect(
+        cpuLeastMsOf(() => commentText(run.repeat(50_000) + 'g'), 3),
+        run,
+      ).toBeLessThan(cpuBudgetMs(100));
   });
 });
 
