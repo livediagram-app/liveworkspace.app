@@ -90,6 +90,11 @@ export function useGithubNotices(): void {
         return toast.warning(
           "Nothing was connected: GitHub says you can't push to any of those repositories.",
         );
+      case 'needs-pro':
+        toast.info(
+          'Nothing was connected: this space is on Free, and keeping diagrams in GitHub comes with Pro.',
+        );
+        return requestToolsView(GITHUB_TOOL_ID);
       case 'failed':
         return toast.error("That didn't finish on GitHub. Nothing changed. Try again.");
     }

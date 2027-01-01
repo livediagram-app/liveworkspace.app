@@ -1,3 +1,5 @@
+import { describeDrawing } from '@liveworkspace/api-core/testing/drawing-suite';
+import { drawingDb, resetDrawing, stored } from '@liveworkspace/api-core/testing/drawing-kit';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PEN_INK, penColourHex } from '@liveplanner/project';
 import { defaultCatalogue, presetSetup, type Item } from '@liveplanner/items';
@@ -7,14 +9,15 @@ import type { PlanEnv, ProjectDTO } from './types';
 // these pin only the drawing. The tab body, cards, sheets and count stamp come through the db layer, mocked here;
 // renderElementsToSvg stays real, it's pure.
 const db = vi.hoisted(() => ({
-  getTabBody: vi.fn(),
   getProjectItemTypes: vi.fn(),
   listItems: vi.fn(),
   listSheets: vi.fn(),
   dashboardSourceTabs: vi.fn(),
-  stampTabElementCount: vi.fn(),
 }));
-vi.mock('./db', () => db);
+vi.mock('./db', async () => ({
+  ...(await import('@liveworkspace/api-core/testing/drawing-kit')).drawingDb,
+  ...db,
+}));
 vi.mock('./plan-room/plan-content', () => ({
   getPlanItemTypes: db.getProjectItemTypes,
 }));
@@ -53,49 +56,26 @@ function liveDoc(over: Partial<ProjectDTO> = {}): ProjectDTO {
   };
 }
 
+describeDrawing({
+  draw: (env, item, tabId, opts) => drawPlan(env as PlanEnv, item as ProjectDTO, tabId, opts),
+  item: liveDoc(),
+  shape: 'square',
+  labelled: 'square',
+  penColourHex,
+  PEN_INK,
+  counts: true,
+  images: false,
+  pages: null,
+  charcoal: null,
+  appearances: null,
+  community: null,
+});
+
 // A one-shape first tab, in the on-disk `tabs.data` shape (body minus
-// id + name — see db/tabs.ts upsertTab).
-const TAB_DATA = JSON.stringify({
-  elements: [{ id: 'e1', type: 'shape', shape: 'square', x: 0, y: 0, width: 100, height: 80 }],
-});
 
-// A first tab as getTabBody returns it; its count is known unless the test says otherwise.
-const stored = (data: string, elementCount: number | null = 1) => ({
-  id: 't1',
-  data,
-  elementCount,
-});
-
-beforeEach(() => {
-  vi.clearAllMocks();
-  db.stampTabElementCount.mockResolvedValue(undefined);
-});
+beforeEach(resetDrawing);
 
 describe('drawPlan', () => {
-  it('draws the first tab, or the one asked for', async () => {
-    db.getTabBody.mockResolvedValue(stored(TAB_DATA));
-    expect(await draw(liveDoc())).toContain('<svg');
-    expect(db.getTabBody).toHaveBeenLastCalledWith(ENV, 'd1');
-    await draw(liveDoc(), { tabId: 't2' });
-    expect(db.getTabBody).toHaveBeenLastCalledWith(ENV, 'd1', 't2');
-  });
-
-  it('draws nothing for an empty project', async () => {
-    db.getTabBody.mockResolvedValue(stored(JSON.stringify({ elements: [] }), 0));
-    expect(await draw(liveDoc())).toBeNull();
-  });
-
-  // The lazy backfill of tabs.element_count: a tab whose count is still unknown gets it from this parse,
-  // so an empty project is asked for at most once.
-  it('records an unknown count from the body it parsed, empty or drawn', async () => {
-    db.getTabBody.mockResolvedValue(stored(JSON.stringify({ elements: [] }), null));
-    expect(await draw(liveDoc())).toBeNull();
-    expect(db.stampTabElementCount).toHaveBeenCalledWith(ENV, 't1', 0);
-    db.getTabBody.mockResolvedValue(stored(TAB_DATA, null));
-    expect(await draw(liveDoc())).toContain('<svg');
-    expect(db.stampTabElementCount).toHaveBeenLastCalledWith(ENV, 't1', 1);
-  });
-
   // docs/specs/030-forms/forms.md: a Form tab's form is not an element, so its canvas is empty; the drawing is the
   // form as respondents see it, and its count takes the form in.
   it('draws a Form tab as its form, and counts the form', async () => {
@@ -106,7 +86,7 @@ describe('drawPlan', () => {
         { id: 's1', title: '', questions: [{ id: 'q1', type: 'short', prompt: 'Your name' }] },
       ],
     };
-    db.getTabBody.mockResolvedValue(
+    drawingDb.getTabBody.mockResolvedValue(
       stored(JSON.stringify({ kind: 'form', theme: 'forest', elements: [], form }), null),
     );
 
@@ -115,9 +95,9 @@ describe('drawPlan', () => {
     expect(out).toContain('<svg');
     expect(out).toContain('Contact Us');
     expect(out).toContain('Your name');
-    expect(db.stampTabElementCount).toHaveBeenCalledWith(ENV, 't1', 1);
+    expect(drawingDb.stampTabElementCount).toHaveBeenCalledWith(ENV, 't1', 1);
     // A form that cannot be read leaves the tab as its canvas: empty, nothing drawn.
-    db.getTabBody.mockResolvedValue(
+    drawingDb.getTabBody.mockResolvedValue(
       stored(JSON.stringify({ kind: 'form', elements: [], form: 'not a form' }), 0),
     );
     expect(await draw(liveDoc())).toBeNull();
@@ -149,7 +129,9 @@ describe('drawPlan', () => {
       createdBy: { id: 'p', name: 'P', color: '#000000' },
       updatedBy: { id: 'p', name: 'P', color: '#000000' },
     } as unknown as Item;
-    db.getTabBody.mockResolvedValue(stored(JSON.stringify({ kind: 'board', elements: [board] })));
+    drawingDb.getTabBody.mockResolvedValue(
+      stored(JSON.stringify({ kind: 'board', elements: [board] })),
+    );
     db.listItems.mockResolvedValue([card]);
     db.getProjectItemTypes.mockResolvedValue(defaultCatalogue());
 
@@ -222,7 +204,7 @@ describe('drawPlan', () => {
         ],
       },
     };
-    db.getTabBody.mockResolvedValue({ ...stored(JSON.stringify(dashboard)), id: 'dash' });
+    drawingDb.getTabBody.mockResolvedValue({ ...stored(JSON.stringify(dashboard)), id: 'dash' });
     db.dashboardSourceTabs.mockResolvedValue([boardTab]);
     db.listItems.mockResolvedValue([card(1), card(2), card(3)]);
     db.listSheets.mockResolvedValue([]);
@@ -250,7 +232,7 @@ describe('drawPlan', () => {
       height: 600,
       planBoard,
     });
-    db.getTabBody.mockResolvedValue(
+    drawingDb.getTabBody.mockResolvedValue(
       stored(JSON.stringify({ elements: [boardOf('b1', presetSetup('all-cards'))] })),
     );
     const other = {
@@ -308,7 +290,9 @@ describe('drawPlan', () => {
       height: 100,
       planCard: { itemId: 'i1' },
     };
-    db.getTabBody.mockResolvedValue(stored(JSON.stringify({ elements: [frame, pinned] }), 2));
+    drawingDb.getTabBody.mockResolvedValue(
+      stored(JSON.stringify({ elements: [frame, pinned] }), 2),
+    );
     db.listSheets.mockResolvedValue(sheet);
     db.listItems.mockResolvedValue([
       card('i1', 'Shown'),
@@ -323,64 +307,14 @@ describe('drawPlan', () => {
     expect(named).not.toContain('>1003<');
   });
 
-  it('writes nothing for a count already known, or a body it cannot count', async () => {
-    db.getTabBody.mockResolvedValue(stored(JSON.stringify({ elements: [] }), 0));
-    await draw(liveDoc());
-    db.getTabBody.mockResolvedValue(stored('not json', null));
-    expect(await draw(liveDoc())).toBeNull();
-    expect(db.stampTabElementCount).not.toHaveBeenCalled();
-  });
-
-  it('hands the count stamp to `defer`, and a failed stamp never fails the read', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    db.getTabBody.mockResolvedValue(stored(JSON.stringify({ elements: [] }), null));
-    db.stampTabElementCount.mockRejectedValue(new Error('d1 busy'));
-    const deferred: Promise<unknown>[] = [];
-    expect(await draw(liveDoc(), { defer: (p) => deferred.push(p) })).toBeNull();
-    expect(deferred).toHaveLength(1);
-    await deferred[0];
-    expect(warn).toHaveBeenCalledWith(
-      '[thumbnail] count stamp failed',
-      expect.objectContaining({ tabId: 't1' }),
-    );
-  });
-
-  it('returns null when the project has no tabs', async () => {
-    db.getTabBody.mockResolvedValue(null);
-
-    expect(await draw(liveDoc())).toBeNull();
-  });
-
   it('draws an image element as its placeholder', async () => {
     const tabData = JSON.stringify({
       elements: [{ id: 'e1', type: 'image', x: 0, y: 0, width: 100, height: 80, imageId: 'img-1' }],
     });
-    db.getTabBody.mockResolvedValue(stored(tabData));
+    drawingDb.getTabBody.mockResolvedValue(stored(tabData));
 
     const out = (await draw(liveDoc()))!;
 
     expect(out).not.toContain('<image');
-  });
-});
-
-// Retired schemes (docs/specs/011-theme/retired-schemes.md): the thumbnail parses `tabs.data` itself,
-// so it runs the same stored-tab migration as every other read.
-describe('a thumbnail of named stock colours', () => {
-  it('draws Blue and Ink by name in the light page version', async () => {
-    const shape = { type: 'shape', shape: 'square', x: 0, y: 0, width: 100, height: 80 };
-    db.getTabBody.mockResolvedValue(
-      stored(
-        JSON.stringify({
-          elements: [
-            { ...shape, id: 'e1', penColour: 'blue' },
-            { ...shape, id: 'e2', x: 200, penColour: 'ink' },
-          ],
-        }),
-        2,
-      ),
-    );
-    const out = await draw(liveDoc());
-    expect(out).toContain(penColourHex('blue', 'light'));
-    expect(out).toContain(PEN_INK.light);
   });
 });

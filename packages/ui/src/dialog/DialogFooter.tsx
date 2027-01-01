@@ -32,7 +32,7 @@ export function DialogFooter({ children }: { children: ReactNode }) {
   const inline = useDialogInline();
   if (inline) return <ToolFooter className={INLINE_BUTTONS}>{children}</ToolFooter>;
   return (
-    <div className="flex items-center justify-end gap-2 border-t border-slate-100 px-6 py-4 dark:border-slate-800">
+    <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 px-6 py-4 dark:border-slate-800">
       {children}
     </div>
   );

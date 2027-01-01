@@ -4,6 +4,7 @@
 import type { GithubKeepError } from '@livediagram/api-schema';
 import type { Tab } from '@livediagram/document';
 import { logRefusal } from '@liveworkspace/api-kit/refusal-log';
+import { keepIncluded } from '../github/keep-tier';
 import { getParticipant } from '../liveworkspace/profiles';
 import { personStore } from '../person-client';
 import { badRequest, forbidden, json, methodNotAllowed, notFound } from '../responses';
@@ -21,9 +22,13 @@ const STATUS: Record<GithubKeepError, number> = {
   github_file_problem: 409,
   github_not_holder: 409,
   github_busy: 409,
+  github_needs_pro: 403,
   github_late: 409,
   kept_in_github: 423,
 };
+
+const LOCK_NEEDS_PRO =
+  'This space is on Free now, so no pull request was opened. The diagram unlocks in a moment, and your edits stay here.';
 
 export async function handleDocumentGithubRoutes(
   ctx: DocumentRouteContext,
@@ -73,6 +78,15 @@ async function answer(
   const body = await readOptionalBody(request);
   if (body.title !== undefined && typeof body.title !== 'string')
     return badRequest('invalid title');
+  // Its space went back to Free while somebody held it: no pull request is made, and it unlocks with their edits in it. An
+  // unlock finds the same out for itself, from the sync it starts with.
+  if (move === 'lock' && github.summary() && ctx.grant) {
+    const included = await keepIncluded(env).of({ owner: ctx.grant.owner, team: ctx.grant.team });
+    if (included?.yes === false) {
+      github.lookAgain(id);
+      return json({ error: 'github_needs_pro', message: LOCK_NEEDS_PRO }, { status: 403 });
+    }
+  }
   const profile = await getParticipant(env, owner);
   const person = { id: owner, name: profile?.name?.trim() || 'Someone' };
   let moved: KeepMoved;
