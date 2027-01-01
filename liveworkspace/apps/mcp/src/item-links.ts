@@ -51,10 +51,11 @@ export async function openAddress(
   const code = url.searchParams.get('s');
   if (!code) return { refused: NOT_AN_ITEM_ADDRESS };
   try {
-    const opened = await api.json<Record<string, { id: string }>>(
+    // As @liveworkspace/mcp-kit/item-link reads it: under the app's word, or bare.
+    const opened = await api.json<{ id: string } & Record<string, { id: string } | undefined>>(
       `/share/${encodeURIComponent(code)}`,
     );
-    return { id: opened[spec.itemWord]!.id, code };
+    return { id: (opened[spec.itemWord] ?? opened).id, code };
   } catch (err) {
     if (!(err instanceof ApiError) || err.status >= 500) throw err;
     const words = shareRefusalWords({ noun: spec.itemWord, word: spec.kind })[err.code ?? ''];

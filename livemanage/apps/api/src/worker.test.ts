@@ -40,6 +40,8 @@ vi.mock('./accounts', async (original) => ({
     const who = PEOPLE[(request.headers.get('Authorization') ?? '').replace('Bearer ', '')];
     return who ? { kind: 'account', email: null, ...who } : null;
   },
+  namesOf: async (_env: Env, ids: readonly string[]) =>
+    new Map(ids.map((id) => [id, { name: id === 'user_owner' ? 'Olive Owner' : 'Pat' }])),
   profileOf: async (_env: Env, id: string) => ({
     name: id === 'user_owner' ? 'Olive Owner' : 'Pat',
     color: null,
@@ -135,6 +137,18 @@ vi.mock('./index-service', async (original) => {
       archiveItem: async (id: string) => ({ item: itemOf(need(id)) }),
       listItems: async () => ({
         items: [...world.items.values()].filter((row) => levelOf(who, row.id)).map(itemOf),
+        nextCursor: null,
+      }),
+      listShared: async () => ({
+        shared: [...world.items.values()]
+          .filter((row) => row.ownerId !== who && levelOf(who, row.id))
+          .map((row) => ({
+            item: { ...itemOf(row), folderId: 'folder_of_theirs' },
+            code: 'CODE',
+            level: levelOf(who, row.id),
+            tabId: null,
+            lastSeenAt: 1,
+          })),
         nextCursor: null,
       }),
       listFolders: async () => ({ folders: [], nextCursor: null }),
@@ -387,6 +401,28 @@ describe('who may do what', () => {
     world.levels.set(`${PAT} p1`, 'view tab1');
     expect((await send('pat', 'GET', 'persons/p1')).status).toBeGreaterThanOrEqual(403);
   });
+  it('lists who others shared with the caller: a name, a role, an owner, and nothing of where they are or what is inside', async () => {
+    await send('owner', 'POST', 'persons', { id: 'p2', name: 'Sam Okafor' });
+    world.levels.set(`${PAT} p1`, 'view').set(`${PAT} p2`, 'participate');
+    const { body } = await send('pat', 'GET', 'persons?shared=1');
+    // Every field there is (docs/specs/013-workspace/privacy.md): one more is a new way out of someone's file.
+    const row = {
+      ownerId: 'user_owner',
+      folderId: null,
+      teamId: null,
+      createdAt: 1,
+      savedAt: 2,
+      records: 1,
+    };
+    expect(body.persons).toEqual([
+      // In a team's space: that they are in one is not said, nor is an owner named.
+      { ...row, id: 'p1', name: 'Priya Shah', role: 'view' },
+      { ...row, id: 'p2', name: 'Sam Okafor', role: 'participate', ownerName: 'Olive Owner' },
+    ]);
+    expect((await send('owner', 'GET', 'persons?shared=1')).body.persons).toEqual([]);
+    expect((await send('pat', 'GET', 'persons?shared=1&archived=1')).status).toBe(400);
+  });
+
   it('someone in the Trash is opened, changed and listed by nobody, their owner included', async () => {
     world.items.get('p1')!.trashedAt = 5;
     for (const [method, path, body] of ROUTES.filter(([, path]) => !/copy|share/.test(path))) {

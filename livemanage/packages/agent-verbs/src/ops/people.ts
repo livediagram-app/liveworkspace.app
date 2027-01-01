@@ -16,6 +16,7 @@ import {
   day as dayOf,
   LIST_DEFAULT_LIMIT,
   LIST_MAX_LIMIT,
+  libraryColumn,
 } from '@liveworkspace/agent-verbs/listing';
 import { placeShape } from '@liveworkspace/agent-verbs/mcp/place-schema';
 import { placeAsked, placeBody, placeRefused, placeWords } from '@liveworkspace/agent-verbs/places';
@@ -43,9 +44,17 @@ export const findPersons = defineOp({
     limit: z.number().int().min(1).max(LIST_MAX_LIMIT).optional().describe('At most this many'),
     archived: archiveTools.findArchived,
     archivedIn: archiveTools.findArchivedIn,
+    shared: archiveTools.findShared,
   },
-  output: { persons: rows('Each person’s id, name, library and when their file last changed.') },
-  run: async (ctx, { query, limit = LIST_DEFAULT_LIMIT, archived, archivedIn, ...rest }) => {
+  output: {
+    persons: rows(
+      'Each person’s id, name, library and when their file last changed; for one shared with you, your role and the owner.',
+    ),
+  },
+  run: async (
+    ctx,
+    { query, limit = LIST_DEFAULT_LIMIT, archived, archivedIn, shared, ...rest },
+  ) => {
     // `--trash`, as every app's list takes it; an assistant has list_trash.
     if ((rest as { trash?: boolean }).trash) {
       const { persons } = await listTrash.run(ctx, { query });
@@ -58,6 +67,7 @@ export const findPersons = defineOp({
     const found = await searchPeople(ctx.api, query, limit, {
       ...(archived === undefined ? {} : { archived }),
       ...(archivedIn === undefined ? {} : { archivedIn }),
+      ...(shared === undefined ? {} : { shared }),
     });
     return {
       persons: found.map(({ updatedAt, ...person }) => ({ ...person, updated: dayOf(updatedAt) })),
@@ -71,7 +81,7 @@ export const findPersons = defineOp({
       columns(
         (persons as (Named & { library: string; updated: string })[]).map((p) => [
           p.name,
-          p.library,
+          libraryColumn(p),
           p.updated,
           p.id,
         ]),

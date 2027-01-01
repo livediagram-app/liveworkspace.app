@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Catchup } from '@livemanage/people';
 import { apiRefusalOf, SERVER_INSTRUCTIONS, TOOLS } from './index';
-import { fakePeople, ME, PRIYA } from './testing';
+import { fakePeople, ME, PRIYA, SAM } from './testing';
 
 type Row = Record<string, unknown> & { id: string; version: number };
 const start = (options?: Parameters<typeof fakePeople>[0]) => {
@@ -41,6 +41,25 @@ describe('people', () => {
       { id: PRIYA, name: 'Priya Nair', library: 'personal', updated: '2026-12-20' },
     ]);
     expect(asked.some(({ path }) => path === `/persons/${PRIYA}`)).toBe(false);
+  });
+
+  it('lists who others shared, by name, role and owner, and nothing from inside a file', async () => {
+    const { call, asked } = start();
+    const { persons } = await call('find_persons', { shared: true });
+    // Every field there is: one more is a new way out of someone's file (docs/specs/013-workspace/privacy.md).
+    expect(persons).toEqual([
+      {
+        id: SAM,
+        name: 'Sam Okafor',
+        library: 'shared',
+        shared: true,
+        role: 'view',
+        owner: 'Olive',
+        updated: '2026-12-20',
+      },
+    ]);
+    expect(asked.map(({ path }) => path)).toEqual(['/persons']);
+    await expect(call('find_persons', { shared: true, archived: true })).rejects.toThrow('Archive');
   });
 
   it('starts someone from a starter, with what was given winning, and tells nobody', async () => {
@@ -391,7 +410,11 @@ describe('what it may do', () => {
   it('has no tool that shares someone, sends an email or marks a part to share', () => {
     for (const { tool } of TOOLS) {
       expect(tool.mcp.tool).not.toMatch(/share|send|email/);
-      const input = JSON.stringify(Object.keys(tool.mcpShapes.input));
+      // find_persons alone has `shared`, which only reads: who others have already shared with the caller.
+      const reads = tool.mcp.tool === 'find_persons' && tool.behaviour === 'read';
+      const input = JSON.stringify(
+        Object.keys(tool.mcpShapes.input).filter((key) => !(reads && key === 'shared')),
+      );
       expect(input, tool.mcp.tool).not.toMatch(/share/i);
       if (tool.mcp.tool !== 'unarchive_person') expect(input, tool.mcp.tool).not.toMatch(/teamId/);
     }

@@ -13,6 +13,7 @@ import {
   moveDoorOf,
   shareAccessOf,
   shareLinkAskedOf,
+  sharedRowsOf,
   shareSignInAskedOf,
   throughArchiveDoor,
   throughMoveDoor,
@@ -88,32 +89,14 @@ export function createIndexRoutes<C extends ItemRouteContext<unknown>>(b: IndexR
     try {
       if (asked.shared) {
         const shared = await index.sharedAsked(client, asked);
-        return json({ [b.collection]: await sharedRows(ctx, shared) });
+        const names = (ids: readonly string[]) => b.ownerNames(ctx.env, ids);
+        return json({ [b.collection]: await sharedRowsOf(shared, index.summaryOf, names) });
       }
       const items = await index.listAsked(client, asked);
       return json({ [b.collection]: items.map(index.summaryOf) });
     } catch (err) {
       return index.refusal(err);
     }
-  }
-
-  // What is shared with the caller, each with their link's level and its owner's name where the Explorer's Shared With Me
-  // shows one (not for a team's item). Where its owner keeps it is not theirs to know: no folder and no space.
-  async function sharedRows(ctx: C, shared: readonly SharedWithItem[]) {
-    const owners = [
-      ...new Set(shared.filter((s) => s.item.teamId === null).map((s) => s.item.ownerId)),
-    ];
-    const names = owners.length ? await b.ownerNames(ctx.env, owners) : null;
-    return shared.map(({ item, level }) => {
-      const ownerName = item.teamId === null ? names?.get(item.ownerId)?.name : undefined;
-      return {
-        ...index.summaryOf(item),
-        folderId: null,
-        teamId: null,
-        role: level,
-        ...(ownerName ? { ownerName } : {}),
-      };
-    });
   }
 
   /** Null for anything but the doors above. */

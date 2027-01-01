@@ -26,7 +26,11 @@ const object = (properties: Record<string, JsonSchema>, required: string[] = [])
 const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
 
 export const OPERATIONS: readonly Operation[] = [
-  ['get', '/persons', 'List the people you can open'],
+  [
+    'get',
+    '/persons',
+    'List the people you can open; shared=1 lists who others shared with you instead, each with your role and its ownerName',
+  ],
   [
     'post',
     '/persons',

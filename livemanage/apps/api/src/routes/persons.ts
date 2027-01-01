@@ -31,9 +31,11 @@ import {
   listAskedOf,
   listAllFolders,
   listItemsAsked,
+  listSharedAsked,
   moveDoorOf,
   putAwayGate,
   resolveItemGrant,
+  sharedRowsOf,
   shareAccessOf,
   shareLinkAskedOf,
   shareSignInAskedOf,
@@ -43,7 +45,7 @@ import {
   type MoveDoor,
 } from '@liveworkspace/index-app';
 import { linkLevelOffered, type Item } from '@liveworkspace/index-client';
-import { profileOf, teamPeople } from '../accounts';
+import { namesOf, profileOf, teamPeople } from '../accounts';
 import { mayUsePhoto } from '../media';
 import { INDEX_APP, indexService, type ItemGrant } from '../index-service';
 import {
@@ -343,9 +345,16 @@ export async function handlePersons(ctx: RouteContext): Promise<Response> {
     if (request.method !== 'GET') return notFound();
     const asked = listAskedOf(ctx.url.searchParams);
     if ('error' in asked) return json(asked, { status: 400 });
-    return withIndex(ctx, async (client) =>
-      json({ persons: (await listItemsAsked(client, INDEX_APP, asked)).map(summaryOf) }),
-    );
+    return withIndex(ctx, async (client) => {
+      if (!asked.shared)
+        return json({
+          persons: (await listItemsAsked(client, INDEX_APP, asked)).map(summaryOf),
+        });
+      // Who others shared with the caller: who they are, whose file it is and what the caller may do (privacy.md).
+      const shared = await listSharedAsked(client, INDEX_APP, asked);
+      const names = (ids: readonly string[]) => namesOf(ctx.env, ids);
+      return json({ persons: await sharedRowsOf(shared, summaryOf, names) });
+    });
   }
   if (!ID.test(id)) return notFound();
   const filed = indexRoute(ctx, id);

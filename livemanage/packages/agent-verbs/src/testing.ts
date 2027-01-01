@@ -82,7 +82,13 @@ export function fakePeople({
       );
       return Response.json({ actions, partial: false });
     }
+    // A share link, as the real door answers it: who it opens, and nothing from inside.
+    if (root === 'share') return Response.json({ id: SAM, name: 'Sam Okafor', level });
     if (root !== 'persons') return no(404, 'not_found');
+    if (!id && url.searchParams.get('shared') === '1')
+      return Response.json({
+        persons: [{ ...summary(people.get(SAM)!), role: 'view', ownerName: 'Olive' }],
+      });
     if (!id) {
       if (request.method === 'GET')
         return Response.json({

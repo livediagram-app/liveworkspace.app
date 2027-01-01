@@ -7,6 +7,7 @@ export {
   apiRefusalOf,
   listPeople,
   ownRefusalOf,
+  parseFileUrl,
   readPerson,
   resolvePerson,
 } from './product';

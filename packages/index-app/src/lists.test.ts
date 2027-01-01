@@ -13,6 +13,7 @@ import {
   listAskedOf,
   listItemsAsked,
   listSharedAsked,
+  sharedRowsOf,
 } from './lists';
 
 const post = (body: unknown) =>
@@ -194,6 +195,31 @@ describe('indexRefusal', () => {
     });
     vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(indexRefusal(new Error('down'))).toEqual({ status: 503, error: 'index_unavailable' });
+  });
+});
+
+describe('sharedRowsOf', () => {
+  const shared = (id: string, ownerId: string, teamId: string | null = null) =>
+    ({ item: { id, ownerId, teamId, folderId: 'theirs' }, level: 'view' }) as never;
+  const summaryOf = (item: Item) => ({ id: item.id, folderId: item.folderId, teamId: item.teamId });
+  const row = { folderId: null, teamId: null, role: 'view' };
+
+  it('adds the role and the owner’s name, asked once for each, and drops the folder and space', async () => {
+    const names = vi.fn(async () => new Map([['bo', { name: 'Bo' }]]));
+    const all = [shared('1', 'bo'), shared('2', 'bo'), shared('3', 'cy'), shared('4', 'di', 't1')];
+    expect(await sharedRowsOf(all, summaryOf, names)).toEqual([
+      { id: '1', ...row, ownerName: 'Bo' },
+      { id: '2', ...row, ownerName: 'Bo' },
+      { id: '3', ...row },
+      { id: '4', ...row },
+    ]);
+    expect(names.mock.calls).toEqual([[['bo', 'cy']]]);
+  });
+
+  it('asks for no name when only teams’ items are shared', async () => {
+    const names = vi.fn(async () => new Map<string, { name: string }>());
+    expect(await sharedRowsOf([shared('4', 'di', 't1')], summaryOf, names)).toHaveLength(1);
+    expect(names).not.toHaveBeenCalled();
   });
 });
 

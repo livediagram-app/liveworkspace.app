@@ -126,6 +126,30 @@ export function listSharedAsked(
   );
 }
 
+// What is shared with the caller as an app answers it: its own summary of each, with their link's level and its owner's
+// name where the Explorer's Shared With Me shows one (not for a team's item). Where its owner keeps it is not theirs to
+// know: no folder and no space.
+export async function sharedRowsOf(
+  shared: readonly SharedWithItem[],
+  summaryOf: (item: Item) => object,
+  ownerNames: (ids: readonly string[]) => Promise<ReadonlyMap<string, { name: string }>>,
+): Promise<object[]> {
+  const owners = [
+    ...new Set(shared.filter((s) => s.item.teamId === null).map((s) => s.item.ownerId)),
+  ];
+  const names = owners.length ? await ownerNames(owners) : null;
+  return shared.map(({ item, level }) => {
+    const ownerName = item.teamId === null ? names?.get(item.ownerId)?.name : undefined;
+    return {
+      ...summaryOf(item),
+      folderId: null,
+      teamId: null,
+      role: level,
+      ...(ownerName ? { ownerName } : {}),
+    };
+  });
+}
+
 // `team` undefined: every space the caller is in.
 export const listAllFolders = (
   client: IndexClient,

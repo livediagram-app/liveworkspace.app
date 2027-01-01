@@ -66,6 +66,13 @@ describe('createItemLinks', () => {
     ]);
   });
 
+  it('reads the id of an item its api answers bare', async () => {
+    const { run } = setup((path) =>
+      Response.json(path.startsWith('/api/share/') ? { id: 'p7', name: 'Ana', level: 'view' } : {}),
+    );
+    expect(await run({ projectId: `${SITE}/project/shared?s=AB12` })).toBe('p7');
+  });
+
   it('keeps two calls at once to their own links', async () => {
     const { asked, run } = setup((path) =>
       path.startsWith('/api/share/')

@@ -2,7 +2,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { describe, expect, it } from 'vitest';
 import { TOOLS } from '@livemanage/agent-verbs';
-import { fakePeople, PRIYA } from '@livemanage/agent-verbs/testing';
+import { fakePeople, PRIYA, SAM } from '@livemanage/agent-verbs/testing';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 import { buildServer } from './server';
 
@@ -104,6 +104,20 @@ describe('the livemanage MCP', () => {
     await call('find_persons');
     expect(sent[0]!.headers.get('Authorization')).toBe('Bearer lwt_test');
     expect(sent[0]!.headers.get('X-Livemanage-Client')).toBe('mcp');
+  });
+
+  it('reads someone by their share link, with its code on every call, and refuses another site’s', async () => {
+    const { call, sent } = await connect('view');
+    const link = 'https://www.livemanage.app/person/shared?s=AB12';
+    const { failed, answer } = await call('read_person', { personId: link });
+    expect(failed).toBe(false);
+    expect(answer).toMatchObject({ id: SAM, name: 'Sam Okafor', yourRole: 'view' });
+    const asked = sent.map((r) => [new URL(r.url).pathname, r.headers.get('X-Share-Code')]);
+    expect(asked[0]).toEqual(['/api/share/AB12', null]);
+    expect(asked.slice(1).every(([, code]) => code === 'AB12')).toBe(true);
+    const wrong = await call('read_person', { personId: 'https://example.com/person/shared?s=A' });
+    expect(wrong.failed).toBe(true);
+    expect(wrong.text).toContain('isn’t the address of a person here');
   });
 
   it('says no in words, and counts only the name of a tool that worked', async () => {

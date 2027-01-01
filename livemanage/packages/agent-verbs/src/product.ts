@@ -16,14 +16,17 @@ export const AGENT_PRODUCT = {
 } as const satisfies AgentProduct;
 
 type Folder = FolderLibraries['personal']['folders'][number];
-const { listAllFiles, readLibraries, searchFiles } = createFind<PersonSummary, Folder, 'persons'>(
-  AGENT_PRODUCT,
-);
+const { listAllFiles, readLibraries, searchFiles, sharedFiles } = createFind<
+  PersonSummary,
+  Folder,
+  'persons'
+>(AGENT_PRODUCT);
 export { listAllFiles as listPeople, readLibraries, searchFiles as searchPeople };
 
-const { parseFileUrl, resolveFile } = createAddressing({
+export const { parseFileUrl, resolveFile } = createAddressing({
   product: AGENT_PRODUCT,
   listAllFiles,
+  sharedFiles,
 });
 
 export const personPath = (id: string, ...rest: string[]) =>

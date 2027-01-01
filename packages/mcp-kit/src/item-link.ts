@@ -61,13 +61,14 @@ export function createItemLinks({ product, idKey, hostOf, parseUrl, apiJson }: I
     const withId = (id: string) => run({ ...(input as object), [idKey]: id }, ...rest);
     if ('id' in link) return withId(link.id);
     const token = requireToken(rest[0] as Extra);
-    let opened: Record<string, { id: string }>;
+    // The item under its noun, as most apps answer it; livemanage's api answers it bare.
+    let opened: { id: string } & Partial<Record<string, { id: string }>>;
     try {
       opened = await apiJson(env, token, `/share/${encodeURIComponent(link.shareCode)}`);
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) throw new ToolInputError(DEAD_LINK_WORDS);
       throw err;
     }
-    return runThroughShare(link.shareCode, () => withId(opened[product.noun]!.id));
+    return runThroughShare(link.shareCode, () => withId((opened[product.noun] ?? opened).id));
   };
 }

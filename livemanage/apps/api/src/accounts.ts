@@ -57,6 +57,19 @@ export async function profileOf(env: Env, id: string): Promise<PublicProfile> {
   return { name: found?.[0]?.name ?? null, color: found?.[0]?.color ?? null };
 }
 
+/** The names of these people, by id, for whose file is shared with the caller. One with no name, or none to be had, is
+ *  left out. */
+export async function namesOf(
+  env: Env,
+  ids: readonly string[],
+): Promise<Map<string, { name: string }>> {
+  const asked = ids.filter(isAccountId);
+  const found = asked.length
+    ? await ask(env, 'names', (credentials) => readProfiles(credentials, asked))
+    : null;
+  return new Map((found ?? []).flatMap(({ id, name }) => (name ? [[id, { name }] as const] : [])));
+}
+
 export const teamPeople = (env: Env, teamId: string): Promise<TeamPerson[] | null> =>
   ask(env, 'team', (credentials) => readSpacePeople(credentials, teamId));
 
