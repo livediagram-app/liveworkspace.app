@@ -89,8 +89,13 @@ test('a question Ask answered from the page shows under Answered From This Page,
   await expect(aiContext(page).locator('[data-answered-question]')).toHaveCount(0);
 
   // Always in Context: on, then the tree row menu agrees.
+  // The switch shows on before the save lands, so the reload waits for it.
+  const saved = page.waitForResponse(
+    (r) => r.request().method() === 'PUT' && new URL(r.url()).pathname.endsWith('/knowledge'),
+  );
   await always.click();
   await expect(always).toHaveAttribute('aria-checked', 'true');
+  expect((await saved).ok()).toBe(true);
   await page.reload();
   await expect(aiContext(page).getByRole('switch', { name: 'Always in Context' })).toHaveAttribute(
     'aria-checked',
