@@ -208,6 +208,18 @@ describe('dates and time zones', () => {
 });
 
 describe('failures', () => {
+  it('ends the reason with one full stop before saying it tries again', async () => {
+    const s = await timedWorld(outside);
+    await s.go();
+    const made = await s.rule(closed());
+    outside.fail = 'storage is down';
+    await s.at(UP);
+    const again = await s.publish('POST', `/timed/${made.id}/up`);
+    expect((await again.json<{ message: string }>()).message).toMatch(
+      /live site\. It is tried again/,
+    );
+  });
+
   it('is tried again every 20 minutes, tells the owner once, and says how late it was', async () => {
     const s = await timedWorld(outside);
     await s.go();

@@ -71,7 +71,8 @@ export async function handleTimedDoor(
     const out = await timed.put(rule, { moment: ask.moment, parts: ask.parts, yes: true, hand });
     if (!out.ok && (await timed.trying(ask.rule, ask.parts)))
       await saidYes(env.SITE_DB, ask, hand.name);
-    if (!out.ok && !out.skip) return refuse(502, `${out.text}.`, 'publish_failed');
+    if (!out.ok && !out.skip)
+      return refuse(502, `${out.text.replace(/\.$/, '')}.`, 'publish_failed');
     if (!out.ok) return refuse(409, out.text, 'not_published');
     await answered(env.SITE_DB, ask, 'live', hand.name);
     return d.changed();
@@ -79,7 +80,7 @@ export async function handleTimedDoor(
 
   if (what === 'down') {
     const out = await timed.lower(id, { hand: await d.hand() });
-    return out.ok ? d.changed() : refuse(502, `${out.text}.`, 'publish_failed');
+    return out.ok ? d.changed() : refuse(502, `${out.text.replace(/\.$/, '')}.`, 'publish_failed');
   }
   if (what === 'up') {
     const out = await timed.putUpNow(id, await d.hand());

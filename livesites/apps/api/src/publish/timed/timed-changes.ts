@@ -423,7 +423,10 @@ export class TimedChanges {
     });
     this.changed();
     this.owe();
-    return { ok: false, text: over ? reason : `${reason}. It is tried again in 20 minutes` };
+    return {
+      ok: false,
+      text: over ? reason : `${reason.replace(/\.$/, '')}. It is tried again in 20 minutes`,
+    };
   }
 
   private async withinRulesHour(pc: PublishContext): Promise<void> {
@@ -503,7 +506,10 @@ export class TimedChanges {
       });
       this.changed();
       this.owe();
-      return { ok: false, text: `${reason}. It is tried again every 20 minutes` };
+      return {
+        ok: false,
+        text: `${reason.replace(/\.$/, '')}. It is tried again every 20 minutes`,
+      };
     }
   }
 
