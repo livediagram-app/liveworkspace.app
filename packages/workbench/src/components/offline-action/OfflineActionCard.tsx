@@ -6,6 +6,11 @@ import type { ReactNode } from 'react';
 import { Brand, BrandGlyph, BrandMark, type BrandApp } from '@liveworkspace/brand';
 import { OFFLINE_ART_CSS } from './OfflineActionArt';
 
+// The questions' buttons: stacked on a phone, the main one on top and in thumb reach; side by side from `sm`.
+export const ACTIONS =
+  'mt-6 flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row sm:justify-center';
+export const ACTION_BUTTON = 'w-full sm:w-auto';
+
 export function OfflineActionCard({
   app,
   stage,

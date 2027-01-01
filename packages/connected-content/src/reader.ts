@@ -60,6 +60,8 @@ export type DesignPageChoice = { id: string; name: string; kind: string | null }
 export type ConnectedReader = {
   list(kind: ConnectedKind, options?: { q?: string; folder?: string }): Promise<ListedSource[]>;
   forms(planId: string): Promise<FormChoice[]>;
+  /** How many responses a plan's form holds, and how many of them the person has not seen in liveplanner. */
+  formAnswers(planId: string, tabId: string): Promise<{ responses: number; unseen: number }>;
   /** The card types and columns of a plan the person edits whole, for a Contact form's cards. */
   cardTargets(planId: string): Promise<CardTargetChoice[]>;
   designPages(designId: string): Promise<{ tabId: string; pages: DesignPageChoice[] }>;
@@ -506,6 +508,19 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
       });
     },
 
+    async formAnswers(planId, tabId) {
+      const grant = await grantFor(planId, 'plan');
+      const res = await appGet(
+        'liveplanner',
+        `${itemPath('liveplanner', planId)}/tabs/${encodeURIComponent(tabId)}/form-link`,
+        grant,
+        'form',
+      );
+      const body = await bodyOf<{ responses?: unknown; unseen?: unknown }>(res);
+      const count = (v: unknown) => (typeof v === 'number' && v > 0 ? Math.floor(v) : 0);
+      const responses = count(body.responses);
+      return { responses, unseen: Math.min(responses, count(body.unseen)) };
+    },
     async cardTargets(planId) {
       const grant = await grantFor(planId, 'plan');
       const res = await appGet(

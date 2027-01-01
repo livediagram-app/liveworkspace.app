@@ -1,5 +1,7 @@
 // The host's bindings (docs/specs/040-publishing/blueprints/host.md "Bindings").
 
+import type { SiteCountsRpc } from '@livesites/api-schema/site-visits';
+
 /** The slice of the Images binding the host uses (hosting.md "Pictures"). */
 export type ImagesBinding = {
   input(stream: ReadableStream): {
@@ -18,6 +20,8 @@ export type ImagesBinding = {
 };
 
 export type Env = {
+  /** The api's `SiteCounts` entrypoint, which takes the visits counted (count.ts); absent, nothing is counted. */
+  COUNTS?: SiteCountsRpc;
   SITES_BUCKET: R2Bucket;
   SITES_KV: KVNamespace;
   /** The domain free addresses' internal keys are under (`<name>.livesites.app`, free-address.ts). */

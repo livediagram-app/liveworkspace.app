@@ -315,7 +315,8 @@ name.
   sends it, a sheet or a board, as liveplanner already does. The site keeps nothing. A site never posts a form to an
   address the author typed ([Abuse](../040-publishing/abuse.md)).
 - **Validation**: the browser's own (required, email, number ranges, URL) before sending, and liveplanner's after;
-  its refusals are shown beside their questions.
+  its refusals are shown beside their questions. A short answer's box stops at 200 characters and a long answer's at
+  2,000, liveplanner's own limits, from one shared place (`@liveworkspace/model-core/form-answer-limits`).
 - **Spam**: a hidden honeypot field (liveplanner's `website`, dropped silently when filled), and a time trap: the
   form's small script stamps when the page loaded, and the host refuses a post made less than 3 seconds after it
   ("That was quick. Wait a moment and send it again."). A post with no stamp (the script didn't run) is held to the
@@ -324,7 +325,8 @@ name.
 - **Success and errors**, in the theme: the form's own confirmation ("Thanks, we'll be in touch") replaces the form;
   an error says what happened ("This form isn't taking answers right now.") and keeps the answers typed. With the
   script, without leaving the page; without it, the host answers by sending the visitor back to the page at the
-  form's success or error message (`#form-sent-<id>`, `#form-error-<id>`), which the page shows with no script.
+  form's success message (`#form-sent-<id>`), which the page shows with no script, or with the page that gives their
+  answers back ([Hosting](../040-publishing/hosting.md) "When it can't be sent").
 - **Abuse**: a form question that asks for a password or card details stops a publish on a free address, as the
   site's own fields do ([Abuse](../040-publishing/abuse.md) "Checks before a publish").
 

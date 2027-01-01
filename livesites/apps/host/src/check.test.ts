@@ -99,7 +99,8 @@ describe('keeping a check', () => {
     expect(url.origin).toBe('https://www.livesites.app');
     expect(url.pathname).toBe(`/live/_check/${id}`);
     expect(id).toMatch(/^[A-Za-z0-9_-]{22}$/);
-    expect(url.search).toBe('');
+    // Only the key the check page swaps for a cookie.
+    expect(url.search).toMatch(/^\?k=[A-Za-z0-9_-]{22}$/);
     expect(puts).toEqual([{ key: `check:${id}`, options: { expirationTtl: CHECK_TTL_S } }]);
     expect(CHECK_TTL_S).toBe(600);
     const kept = JSON.parse(kv[`check:${id}`] as string) as KeptCheck;
@@ -134,11 +135,11 @@ describe('keeping a check', () => {
     });
   });
 
-  it('keeps at most what the network may, then sends the visitor back at the failed message', async () => {
+  it('keeps at most what the network may, then gives the answers back with nothing kept', async () => {
     allowed = false;
     const res = await send('https://www.bakery.co.uk/_contact/sec_1', ANSWERS);
-    expect(res.status).toBe(303);
-    expect(res.headers.get('Location')).toBe('/contact#form-error-sec_1');
+    expect(res.status).toBe(429);
+    expect(await res.text()).toContain('Two loaves please');
     expect(puts).toEqual([]);
   });
 
@@ -249,27 +250,36 @@ describe('sending from the check page', () => {
       sectionId: 'sec_1',
       answers: { f_name: 'Ada', f_msg: 'Two loaves please' },
       challenge: 'tok',
+      sendId: expect.stringMatching(/^[A-Za-z0-9_-]{22}$/),
     });
-    // Used once: gone, and a second post gets the expired page.
-    expect(kv[`check:${id}`]).toBeUndefined();
-    expect((await sendToken(id, 'tok2')).status).toBe(410);
+    // The answers are gone, and a second press or a refresh is told it was sent.
+    expect(kv[`check:${id}`]).not.toContain('loaves');
+    for (const again of [
+      await sendToken(id, 'tok2'),
+      await page(`https://www.livesites.app/live/_check/${id}`),
+    ])
+      expect(again.headers.get('Location')).toBe(
+        'https://www.bakery.co.uk/contact#form-sent-sec_1',
+      );
     expect(api).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the page again for a Send with no token, the answers still kept', async () => {
+  it('offers Try Again for a Send with no token, the answers still kept', async () => {
     const { id } = await keep();
     const res = await send(`https://www.livesites.app/live/_check/${id}`, {});
-    expect(res.status).toBe(200);
-    expect(await res.text()).toContain('One More Step');
+    expect(res.status).toBe(403);
+    expect(await res.text()).toContain("The check that you're a person didn't finish.");
     expect(kv[`check:${id}`]).toBeDefined();
     expect(api).not.toHaveBeenCalled();
   });
 
-  it('sends the visitor back at the failed message when the token is refused', async () => {
+  it('keeps the answers and offers Try Again when the token is refused', async () => {
     api.mockResolvedValueOnce(new Response(null, { status: 403 }));
     const { id } = await keep();
     const res = await sendToken(id);
-    expect(res.headers.get('Location')).toBe('https://www.bakery.co.uk/contact#form-error-sec_1');
+    expect(res.status).toBe(403);
+    expect(await res.text()).toContain('Try Again</button>');
+    expect(kv[`check:${id}`]).toContain('loaves');
   });
 
   it("checks a Form section's token with the api, then passes the answers to liveplanner", async () => {
@@ -283,7 +293,10 @@ describe('sending from the check page', () => {
     const checked = api.mock.calls[0]![0];
     expect(new URL(checked.url).pathname).toBe('/api/site-challenge');
     expect(await checked.json()).toEqual({ siteId: 's1', token: 'tok', action: 'form' });
-    expect(await planner.mock.calls[0]![0].json()).toEqual({ answers: { q_1: 'Yes' } });
+    expect(await planner.mock.calls[0]![0].json()).toEqual({
+      answers: { q_1: 'Yes' },
+      sendId: expect.stringMatching(/^[A-Za-z0-9_-]{22}$/),
+    });
   });
 
   it('sends nothing on for a site no longer live', async () => {
@@ -291,7 +304,8 @@ describe('sending from the check page', () => {
     kv['site:s1'] = { state: 'unpublished', buildId: 'b1', primary: 'www.bakery.co.uk' };
     clearLookupCache();
     const res = await sendToken(id);
-    expect(res.headers.get('Location')).toBe('https://www.bakery.co.uk/contact#form-error-sec_1');
+    expect(res.status).toBe(410);
+    expect(res.headers.get('Location')).toBeNull();
     expect(api).not.toHaveBeenCalled();
   });
 

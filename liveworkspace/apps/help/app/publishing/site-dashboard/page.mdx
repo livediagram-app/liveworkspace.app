@@ -1,0 +1,65 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Site Dashboard',
+  description:
+    'See whether your livesites site is live, what needs fixing, how many visits it had and which websites they came from, counted without cookies.',
+  path: '/help/publishing/site-dashboard/',
+});
+
+<ArticleLayout path="publishing/site-dashboard" title="Site Dashboard" description="See whether your site is live, what needs you, and its visits, counted without cookies." categoryTitle="Publishing" categorySlug="publishing">
+
+The **Dashboard** shows how your site is doing in one place: whether it is live, what needs you, how many visits it had and where they came from.
+
+## Open the Dashboard
+
+Press **Dashboard** at the top of the left sidebar, beside **Pages**. It takes the place of the page you were editing. Press **Pages** to go back to that page, just as you left it.
+
+- When the sidebar is folded, the two are icons at the top of the rail.
+- On a phone, press the **Dashboard** button in the toolbar, beside Pages.
+
+## Publish From Here
+
+The first card says where the site stands. Press its address to open the site, or use the **Copy Link** and **Open Site** icons beside it. Below are when it was last published and by whom. Before your first publish it lists what gets published; when your site is up to date it shows its estimated speed. When changes are waiting it lists what has changed, and **Publish 3 Changes** puts them live. See [Publishing Your Site](/help/publishing/publish-your-site/).
+
+## Needs You
+
+**Needs You** lists what is worth fixing and what is new, each with one button that does it:
+
+- **Links that no longer work**, to a page you deleted or to another website that has gone. **Show Me** opens the page with the link selected.
+- **No social picture**, so shared links show words only. **Choose Picture** opens the [Social Picture window](/help/publishing/seo/#social-pictures).
+- **Pages with no title**, **pictures with no description** and **sections with nothing connected**.
+- **A publish that was stopped**, when a rule or a schedule couldn't publish. **See Why** opens the Publish panel.
+- **New answers** to the forms on your site. **Open Plan** goes to where they are kept. Answers sent by email stay in the owner's inbox: press **Mark as Seen** once you have read them.
+
+Links to other websites are checked once a day at most, when you open the Dashboard.
+
+## Visits
+
+- **A visit** is one arrival at your site: from another website, a typed address, a bookmark or an app.
+- **A view** is one page opened. Someone who arrives and reads four pages is one visit and four views.
+
+You see the last 7 and 30 days, a line of the last 30 days, and every page with its views. Press a page for its own numbers. New visits show within a few minutes. The change on the days before shows once there is enough to compare with.
+
+**Came From** names the websites that sent visitors, such as `example.com`, never the full link. **Typed In or Unknown** is everyone whose browser named no website.
+
+### How Visits Are Counted
+
+Visits are counted as the page is sent, so nothing is added to your site and it stays as fast as it was.
+
+- **No cookies**, and nothing about a visitor is kept: no IP address, location, device or identifier.
+- **Nobody is followed** from page to page. Only daily totals are kept, for 400 days, and they go when the site is deleted.
+- **Previews, known bots and looks from the editor are left out.** Open your site from the editor and press around as much as you like: its address ends in `?ls-look=` with the day, which tells us not to count it. Some bots pass as people, so the numbers are close, not exact.
+- Typing your own address into a browser does count: telling it was you would mean knowing who visits.
+- On a free `livesites.app` address, a link that hides where it came from adds a view but not a visit.
+
+You don't need a cookie banner for these counts. If you embed something from another website, that website's own rules apply.
+
+Want to keep a copy? [Download Your Data](/help/account-and-data/download-all-my-data/) includes them for each site.
+
+## Who Can See It
+
+The Dashboard is for the site's owner and its Editors, signed in. People with a Participant or Viewer link never see its numbers.
+
+</ArticleLayout>

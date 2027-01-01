@@ -14,6 +14,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'connected-content': '#0d9488',
   'videos-and-embeds': '#be123c',
   'publish-your-site': '#0891b2',
+  'site-dashboard': '#0d9488',
   'custom-domains': '#4f46e5',
   speed: '#16a34a',
   seo: '#d97706',

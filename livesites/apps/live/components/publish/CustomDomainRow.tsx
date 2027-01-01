@@ -5,6 +5,7 @@
 // and Connect Domain greyed with why, "Part of Pro." and Upgrade (the account's Subscription settings); with Pro, Connect Domain opening its field in place; once
 // added, its card: a status chip (Pending, Verifying, Active, Problem), the records to add as a table with Copy on
 // each value, Copy Record and Check Again, read again every 30 seconds while the sheet is open and it is not Active.
+import { lookUrl } from '@livesites/api-schema/site-visits';
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Button, lucideGlyph, useCopiedFlash } from '@livesites/ui';
 import { lucideCheck, lucideCopy, lucideGlobe } from '@liveworkspace/icons/lucide';
@@ -278,9 +279,9 @@ function DomainCard({ domain, canManage }: { domain: DomainStatus; canManage: bo
         </div>
         {live ? (
           <a
-            href={`https://${domain.hostname}`}
+            href={lookUrl(`https://${domain.hostname}`)}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="noopener"
             className="text-sm font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300"
           >
             Open

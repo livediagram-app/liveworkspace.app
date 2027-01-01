@@ -5,12 +5,14 @@
 // by a top-level visit (`/offline-action?do=…&id=…&return=…`, @liveworkspace/explorer/offline-action), since only a
 // page on the app's own origin can write what it keeps in this browser. It does the one thing, sends the app's
 // pointers again, and goes straight back. It is no Explorer page: one card ("How the action page looks") drawing what
-// it is doing to the item, and only for Move (or a visit that didn't come from liveworkspace.app) a question first.
+// it is doing to the item. A question comes first only for Move, for Sync of an item in a local folder (where it goes is
+// an offer the Explorer couldn't make: "Where Sync puts it"), and for a visit that didn't come from liveworkspace.app.
 // Each app's `app/offline-action/page.tsx` mounts it with its own Delete and Sync.
 
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import type { App } from '@liveworkspace/index-client';
+import type { App, IndexClient, Item } from '@liveworkspace/index-client';
+import { ownSpaceOfToken } from '@liveworkspace/index-client/browser';
 import {
   fromWorkspace,
   readOfflineAction,
@@ -27,10 +29,27 @@ import {
   type ThisBrowserFolder,
   type ThisBrowserItem,
 } from '@liveworkspace/explorer/this-browser';
+import {
+  putInPlace,
+  syncIntoPlace,
+  type OfferedPlace,
+  type PlaceCalls,
+  type SyncPlace,
+} from '@liveworkspace/explorer/sync-into-place';
 import { Button, buttonClassName } from '@liveworkspace/ui';
+import { ownSpaceName, sayTokenOwnSpace } from '@liveworkspace/ui/own-space';
+import { workbench } from '../../bindings';
+import { indexClient } from '../../lib/index-client';
 import { sendOfflinePointers } from '../../lib/offline-pointers';
 import { OfflineActionArt } from './OfflineActionArt';
-import { ItemChip, OfflineActionCard, WorkingBar } from './OfflineActionCard';
+import {
+  ACTION_BUTTON,
+  ACTIONS,
+  ItemChip,
+  OfflineActionCard,
+  WorkingBar,
+} from './OfflineActionCard';
+import { FolderGlyph, SyncQuestion } from './OfflineActionPlace';
 
 export type OfflineActionPageProps = {
   app: App;
@@ -47,18 +66,27 @@ export type OfflineActionPageProps = {
   referrer?: string;
   // Sends the app's pointers again once done (lib/offline-pointers.ts).
   resend?: (app: App) => Promise<unknown>;
+  // The index, where a synced item's folder is found and the item moved into it: this app's, by default.
+  client?: PlaceClient;
 };
 
-/** The verbs a visit from anywhere but liveworkspace.app asks about first (Move always asks where to). */
-type AskedFirst = 'delete' | 'sync' | 'unarchive';
+type PlaceClient = Pick<IndexClient, 'listFolders' | 'getItem' | 'updateItem'>;
+
+/** The verbs a visit from anywhere but liveworkspace.app asks about first (Move always asks where to, and Sync
+ *  has its own question, `place`). */
+type AskedFirst = 'delete' | 'unarchive';
 
 export type OfflineActionStep =
   | { kind: 'start' }
   | { kind: 'ask'; action: AskedFirst; item: ThisBrowserItem }
+  // Sync's question: `named` is the item's local folder (null: the top of Offline), `own` the person's own space.
+  | { kind: 'place'; item: ThisBrowserItem; named: string | null; own: string }
   | { kind: 'pick'; item: ThisBrowserItem; folders: ThisBrowserFolder[] }
   | { kind: 'working'; action: OfflineAction; item: ThisBrowserItem; to?: string }
   // Shown only for the moment the page takes to go back: nothing waits on it.
   | { kind: 'done'; action: OfflineAction; item: ThisBrowserItem }
+  // In the account, in the person's own space (`own`), but not moved into the folder it was offered.
+  | { kind: 'unplaced'; item: ThisBrowserItem; place: SyncPlace; folder: string; own: string }
   // The item, where there is one, left as it was.
   | { kind: 'stopped'; message: string; on?: { action: OfflineAction; item: ThisBrowserItem } };
 
@@ -101,6 +129,18 @@ function folderRows(folders: readonly ThisBrowserFolder[]) {
 /** How long the send of the pointers waits to hear who is here, then goes as it can. */
 export const IDENTITY_WAIT_MS = 5000;
 
+/** The index's calls for putting a synced item in its folder; only what changes is sent, as the Explorer's move does. */
+const placeCalls = (client: PlaceClient): PlaceCalls => ({
+  getItem: client.getItem,
+  move: async (item: Item, { folderId, teamId }: SyncPlace) => {
+    await client.updateItem(item.id, teamId === item.teamId ? { folderId } : { folderId, teamId });
+    return true;
+  },
+});
+
+/** What a run is given beside its item: Move's folder, Sync's offered place, and where either goes, in words. */
+type RunWith = { folderId?: string | null; offered?: OfferedPlace; to?: string };
+
 export function OfflineActionPage({
   app,
   noun,
@@ -110,6 +150,7 @@ export function OfflineActionPage({
   location,
   referrer,
   resend = (a) => sendOfflinePointers(a, { force: true }),
+  client = indexClient,
 }: OfflineActionPageProps) {
   const [step, setStep] = useState<OfflineActionStep>({ kind: 'start' });
   // The address and where it came from, read in the effect as the page opens (the page is prerendered: no browser
@@ -139,17 +180,52 @@ export function OfflineActionPage({
     await resend(app);
   };
 
+  // One run at a time: a second press in the same moment never deletes, syncs or moves twice.
+  const running = useRef(false);
+
+  // The Explorer reads the pointers as it loads: sent before going back, a failure left to the next visit.
+  const goBack = async (action: OfflineAction, item: ThisBrowserItem) => {
+    await sendPointers().catch(() => {});
+    // Committed before going back, so the done frame is what shows while the browser leaves: one render, no wait.
+    flushSync(() => setStep({ kind: 'done', action, item }));
+    finish();
+  };
+
+  // In the account, but not in its folder: it has left this browser, so the pointers go all the same.
+  const leaveUnplaced = async (step: Extract<OfflineActionStep, { kind: 'unplaced' }>) => {
+    await sendPointers().catch(() => {});
+    running.current = false;
+    setStep(step);
+  };
+
+  // Try Again after a sync whose move failed: the move alone, never a second sync.
+  const placeAgain = async (step: Extract<OfflineActionStep, { kind: 'unplaced' }>) => {
+    if (running.current) return;
+    running.current = true;
+    const { item, place, folder, own } = step;
+    setStep({ kind: 'working', action: 'move', item, to: `${folder}, in ${own}` });
+    if (await putInPlace(item.id, place, placeCalls(client))) await goBack('move', item);
+    else await leaveUnplaced(step);
+  };
+
   const run = async (
     action: OfflineAction,
     item: ThisBrowserItem,
-    folderId?: string | null,
-    to?: string,
+    { folderId, offered, to }: RunWith = {},
   ) => {
+    if (running.current) return;
+    running.current = true;
     setStep({ kind: 'working', action, item, ...(to ? { to } : {}) });
+    let placed = true;
     try {
       if (action === 'delete') await remove(item.id);
-      else if (action === 'sync') await sync(item.id, identity!.ownerId);
-      else if (action === 'archive') {
+      else if (action === 'sync') {
+        const toAccount = () => sync(item.id, identity!.ownerId);
+        // Only one from a local folder was offered a place to be put in.
+        if (offered && item.folderId)
+          placed = await syncIntoPlace(toAccount, item.id, offered.place, placeCalls(client));
+        else await toAccount();
+      } else if (action === 'archive') {
         if (!setThisBrowserArchived(app, item.id, Date.now())) throw new Error('refused');
       } else if (action === 'unarchive') {
         if (!bringBackThisBrowserItem(app, item.id)) throw new Error('refused');
@@ -161,6 +237,7 @@ export function OfflineActionPage({
           throw new Error('refused');
       }
     } catch {
+      running.current = false;
       setStep({
         kind: 'stopped',
         message: `Couldn’t finish that. The ${noun} is as it was.`,
@@ -168,15 +245,25 @@ export function OfflineActionPage({
       });
       return;
     }
-    // The Explorer reads the pointers as it loads: sent before going back, a failure left to the next visit.
-    await sendPointers().catch(() => {});
-    // Committed before going back, so the done frame is what shows while the browser leaves: one render, no wait.
-    flushSync(() => setStep({ kind: 'done', action, item }));
-    finish();
+    // Not put where it was offered: with no folder of its name that is still the person's own space, as it said.
+    if (!placed && offered?.folder) {
+      const { place, folder } = offered;
+      await leaveUnplaced({
+        kind: 'unplaced',
+        item,
+        place,
+        folder: folder.name,
+        own: ownSpaceName(),
+      });
+      return;
+    }
+    await goBack(action, item);
   };
 
   // What the address asks, read once on the client: refused, missing, asked, picked or run.
   const signedIn = identity?.signedIn ?? null;
+  // Whether Sync can name the person's own space: their token says it, read only for Sync and waited for a little.
+  const [ownKnown, setOwnKnown] = useState(false);
   useEffect(() => {
     if (step.kind !== 'start') return;
     const at = read.current?.at ?? location ?? window.location;
@@ -211,6 +298,14 @@ export function OfflineActionPage({
         });
         return;
       }
+      if (!ownKnown) return;
+      const own = ownSpaceName();
+      const folders = readThisBrowserStore(app).folders;
+      const named = folders.find((f) => f.id === item.folderId)?.name ?? null;
+      if (named === null && fromWorkspace(referrer ?? document.referrer, host))
+        void run('sync', item, { to: own });
+      else setStep({ kind: 'place', item, named, own });
+      return;
     }
     if (asked.action !== 'archive' && !fromWorkspace(referrer ?? document.referrer, host)) {
       setStep({ kind: 'ask', action: asked.action, item });
@@ -218,14 +313,33 @@ export function OfflineActionPage({
     }
     void run(asked.action, item);
     // oxlint-disable-next-line react/exhaustive-deps -- read once as the page opens (and again once Sync knows who is here); `run` reads the newest props as it goes
-  }, [step.kind, signedIn]);
+  }, [step.kind, signedIn, ownKnown]);
+
+  useEffect(() => {
+    if (!signedIn || read.current?.action !== 'sync') return;
+    let waiting = true;
+    const settle = (token: string | null) => {
+      if (!waiting) return;
+      waiting = false;
+      sayTokenOwnSpace(ownSpaceOfToken(token));
+      setOwnKnown(true);
+    };
+    const timer = setTimeout(() => settle(null), IDENTITY_WAIT_MS);
+    workbench.api.currentBearer().then(settle, () => settle(null));
+    return () => {
+      waiting = false;
+      clearTimeout(timer);
+    };
+  }, [signedIn]);
 
   return (
     <OfflineActionView
       app={app}
       step={step}
       noun={noun}
-      run={(action, item, folderId, to) => void run(action, item, folderId, to)}
+      client={client}
+      run={(action, item, how) => void run(action, item, how)}
+      placeAgain={(unplaced) => void placeAgain(unplaced)}
       cancel={finish}
       back={back}
     />
@@ -235,47 +349,35 @@ export function OfflineActionPage({
 /** The question's words, for a verb reached from anywhere but liveworkspace.app's Explorer. */
 function askCopy(action: AskedFirst, noun: string, title: string) {
   if (action === 'delete') return thisBrowserDeleteCopy(noun, title);
-  if (action === 'unarchive')
-    return {
-      title: `Bring Back “${title}”?`,
-      message:
-        'It leaves the Archive for Offline’s Files, still in this browser alone, and opens again.',
-      confirmLabel: 'Bring Back',
-    };
   return {
-    title: `Sync “${title}” to Your Account?`,
+    title: `Bring Back “${title}”?`,
     message:
-      'It moves into your account, where it is backed up and opens on your other devices, and leaves this browser.',
-    confirmLabel: `Sync ${capitalised(noun)}`,
+      'It leaves the Archive for Offline’s Files, still in this browser alone, and opens again.',
+    confirmLabel: 'Bring Back',
   };
 }
 
-type Run = (
-  action: OfflineAction,
-  item: ThisBrowserItem,
-  folderId?: string | null,
-  to?: string,
-) => void;
+type Run = (action: OfflineAction, item: ThisBrowserItem, how?: RunWith) => void;
 
 const named = (item: ThisBrowserItem) => item.title || 'Untitled';
-
-// The ask and pick buttons: stacked on a phone, the main one on top and in thumb reach; side by side from `sm`.
-const ACTIONS = 'mt-6 flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row sm:justify-center';
-const ACTION_BUTTON = 'w-full sm:w-auto';
 
 /** What the page shows for one step: the card, its drawing and its words. */
 export function OfflineActionView({
   app,
   step,
   noun,
+  client,
   run,
+  placeAgain,
   cancel,
   back,
 }: {
   app: App;
   step: OfflineActionStep;
   noun: string;
+  client: PlaceClient;
   run: Run;
+  placeAgain: (step: Extract<OfflineActionStep, { kind: 'unplaced' }>) => void;
   cancel: () => void;
   back: string;
 }) {
@@ -291,7 +393,7 @@ export function OfflineActionView({
   if (step.kind === 'working' || step.kind === 'done') {
     const words = WORDS[step.action];
     const working = step.kind === 'working';
-    const doing = working && step.action === 'move' && step.to ? `Into ${step.to}.` : words.doing;
+    const doing = working && step.to ? `Into ${step.to}.` : words.doing;
     return (
       <OfflineActionCard
         app={app}
@@ -326,7 +428,57 @@ export function OfflineActionView({
         </a>
       </OfflineActionCard>
     );
+  if (step.kind === 'unplaced')
+    return (
+      <OfflineActionCard app={app} stage={<OfflineActionArt scene="move" phase="stopped" />}>
+        <ItemChip title={named(step.item)} />
+        <div role="alert">
+          <p className="text-base font-semibold text-pretty text-slate-900 dark:text-slate-100">
+            {`Synced, but not moved into ${step.folder}`}
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-pretty break-words text-slate-600 dark:text-slate-400">
+            {`It’s safe in your account, in ${step.own}.`}
+          </p>
+        </div>
+        <div className={ACTIONS}>
+          <a
+            href={back}
+            className={buttonClassName({
+              variant: 'secondary',
+              size: 'md',
+              className: ACTION_BUTTON,
+            })}
+          >
+            Back to the Explorer
+          </a>
+          <Button size="md" className={ACTION_BUTTON} onClick={() => placeAgain(step)}>
+            Try Again
+          </Button>
+        </div>
+      </OfflineActionCard>
+    );
   const title = named(step.item);
+  if (step.kind === 'place')
+    return (
+      <OfflineActionCard app={app} stage={<OfflineActionArt scene="sync" phase="rest" />}>
+        <ItemChip title={title} />
+        <SyncQuestion
+          title={`Sync “${title}” to Your Account?`}
+          message="It moves into your account, where it is backed up and opens on your other devices, and leaves this browser."
+          confirmLabel={`Sync ${capitalised(noun)}`}
+          named={step.named}
+          own={step.own}
+          client={client}
+          onSync={(offered) =>
+            run('sync', step.item, {
+              offered,
+              to: offered.folder ? `${offered.folder.name}, in ${step.own}` : step.own,
+            })
+          }
+          onCancel={cancel}
+        />
+      </OfflineActionCard>
+    );
   if (step.kind === 'ask') {
     const copy = askCopy(step.action, noun, title);
     return (
@@ -394,7 +546,7 @@ function FolderPicker({
           checked={chosen}
           onChange={() => setFolder(id)}
         />
-        <FolderGlyph root={id === null} chosen={chosen} />
+        <FolderGlyph at={id === null ? 'browser' : 'folder'} chosen={chosen} />
         <span className="min-w-0 flex-1 truncate">{name}</span>
         {chosen ? <ChosenGlyph /> : null}
       </label>
@@ -421,37 +573,12 @@ function FolderPicker({
         <Button
           size="md"
           className={ACTION_BUTTON}
-          onClick={() => run('move', item, folder, nameOf(folder))}
+          onClick={() => run('move', item, { folderId: folder, to: nameOf(folder) })}
         >
           Move
         </Button>
       </div>
     </>
-  );
-}
-
-function FolderGlyph({ root, chosen }: { root: boolean; chosen: boolean }) {
-  const tone = chosen ? 'text-brand-700 dark:text-brand-300' : 'text-slate-400';
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinejoin="round"
-      className={`size-4 shrink-0 ${tone}`}
-    >
-      {root ? (
-        // Offline's root: this browser.
-        <>
-          <rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2" />
-          <path d="M1.75 6h12.5" />
-        </>
-      ) : (
-        <path d="M1.75 4.25c0-.83.67-1.5 1.5-1.5h3l1.5 1.75h5c.83 0 1.5.67 1.5 1.5v5.75c0 .83-.67 1.5-1.5 1.5h-9.5c-.83 0-1.5-.67-1.5-1.5Z" />
-      )}
-    </svg>
   );
 }
 

@@ -14,6 +14,7 @@ import {
   useSiteEditor,
 } from './site-editor-store';
 import { useSite } from './useSite';
+import { useSiteViewSwitch } from './dashboard/useSiteViewSwitch';
 import { SitePagesSheet } from './pages/SitePagesSheet';
 import { SiteStyle } from './style/SiteStyle';
 import { frameSiteKey, openingFrame } from './site-frame';
@@ -116,15 +117,18 @@ export function SitePanels() {
     const frame = requestAnimationFrame(() => fit(siteEditorState().pageId, true, keepScroll));
     return () => cancelAnimationFrame(frame);
   }, [rail, hasSite, phone, viewport, fit]);
-  useSiteKeys(hasSite && canEdit);
+  // The page behind the Dashboard hears no key and takes no press.
+  const { dashboard } = useSiteViewSwitch();
+  const onPage = hasSite && !dashboard;
+  useSiteKeys(onPage && canEdit);
   useSiteNameFollows(hasSite && canEdit);
   useSiteScrollBounds(hasSite);
-  useCanvasClickAway(hasSite);
-  useSiteViewKeys(hasSite);
+  useCanvasClickAway(onPage);
+  useSiteViewKeys(onPage);
   // Comments on a section (docs/specs/030-site/section-comments.md): C for anyone who may comment, and a thread named
   // by its host's id (the Comments panel, the Inbox) opens on its section.
   const threads = useSectionThreads();
-  useSiteCommentKeys(hasSite && threads.canComment);
+  useSiteCommentKeys(onPage && threads.canComment);
   const openThread = threads.open;
   useEffect(() => {
     if (!hasSite) return;

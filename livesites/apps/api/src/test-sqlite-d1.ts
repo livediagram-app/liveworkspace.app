@@ -152,6 +152,12 @@ function testSiteRooms(
     // The data export's comment threads (site-room.ts exportComments).
     exportComments: async (siteId: string) =>
       (await import('./site-room/site-comments')).exportSiteComments(env, siteId),
+    // The data export's visit tables (site-room.ts exportTables): the counts are the room's own storage, which this
+    // stand-in has none of, so a site here has no visits yet (visits/visit-store.test.ts has the ones with some).
+    exportTables: async (siteId: string) =>
+      (await (await import('./site-room/site-content')).readSiteMeta(env, siteId))
+        ? { status: 'ok', tables: [] }
+        : { status: 'not_found' },
     importFile: async (siteId: string, file: unknown) =>
       (await import('./site-room/site-file')).importSiteFile(env, siteId, file as never),
     hasTab: async (siteId: string, tabId: string) =>

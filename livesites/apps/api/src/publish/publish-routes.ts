@@ -50,6 +50,7 @@ import { samplePublishWarnings } from '@livesites/edit-operations';
 import { publishContextOf } from './publish-context';
 import { publishRunning, runPublish } from './run-publish';
 import { statusFor } from './status-for';
+import { handleDashboardDoor, isDashboardDoor } from '../visits/dashboard-routes';
 
 const alreadyRunning = () =>
   refuse(409, { error: 'publish_running', message: 'This site is being published already.' });
@@ -250,6 +251,19 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
       const site = await savedSite(pc.db, siteId);
       const unreachable = site ? await unreachablePlans(env, site, meta.ownerId, siteId) : [];
       return json({ unreachable }, { headers: { 'Cache-Control': 'no-store' } });
+    }
+
+    // The site dashboard's own reads (site-dashboard.md "Who sees it"): an Editor's, signed in, as publishing is.
+    if (isDashboardDoor(rest)) {
+      const refused = needs('edit');
+      if (refused) return refused;
+      const answer = await handleDashboardDoor(rest, method, {
+        ctx,
+        siteId,
+        db: pc.db,
+        person: ctx.verifiedUserId!,
+      });
+      if (answer) return answer;
     }
 
     if (rest === 'rollback' && method === 'POST') {

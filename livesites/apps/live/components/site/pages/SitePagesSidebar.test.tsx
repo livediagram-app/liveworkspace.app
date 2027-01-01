@@ -6,6 +6,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addPage } from '@livesites/design/site';
 import { blankSite } from '@livesites/templates/site';
+import { bindPublishSite, resetPublishStore } from '@/components/publish/publish-store';
 import { resetSiteEditorForTests, setSiteEditor, siteEditorState } from '../site-editor-store';
 
 const ctx = { site: null as ReturnType<typeof blankSite> | null, canEdit: true, commit: vi.fn() };
@@ -52,6 +53,8 @@ vi.mock('@liveworkspace/workbench/components/canvas/SidebarResizeHandle', () => 
   SidebarResizeHandle: () => <div data-handle />,
 }));
 
+vi.mock('next/dynamic', () => ({ default: () => () => <nav aria-label="Dashboard" /> }));
+
 const { SitePagesRail, SitePagesSidebar, useSitePagesWidth } = await import('./SitePagesSidebar');
 
 function site() {
@@ -63,6 +66,7 @@ function site() {
 
 beforeEach(() => {
   resetSiteEditorForTests();
+  resetPublishStore();
   vi.clearAllMocks();
   ctx.site = site();
   ctx.canEdit = true;
@@ -197,5 +201,58 @@ describe('the Pages rail', () => {
     const { container } = render(<SitePagesRail />);
     expect(screen.getByRole('button', { name: /^Untitled Page, \/news/ })).toBeTruthy();
     expect(container.querySelectorAll('li').length).toBe(4);
+  });
+});
+
+// docs/specs/040-publishing/site-dashboard.md "The switch".
+describe('Pages and Dashboard', () => {
+  const bind = (editor: boolean) =>
+    bindPublishSite('abc', { ownerId: 'u', shareCode: null }, editor);
+
+  it('switch the sidebar between the site map and the jump links', () => {
+    bind(true);
+    const { container } = render(<SitePagesSidebar />);
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map((t) => [t.textContent, t.getAttribute('aria-selected')])).toEqual([
+      ['Pages', 'true'],
+      ['Dashboard', 'false'],
+    ]);
+    expect(container.querySelector('[data-map]')).toBeTruthy();
+    fireEvent.click(tabs[1]!);
+    expect(siteEditorState().view).toBe('dashboard');
+    expect(screen.getByRole('tabpanel', { name: 'Dashboard' })).toBeTruthy();
+    expect(container.querySelector('[data-map]')).toBeNull();
+    // The foot keeps Preview and Collapse; Add Page is the site map's.
+    expect(screen.queryByRole('button', { name: 'Add Page' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Preview' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Collapse Pages' })).toBeTruthy();
+    fireEvent.keyDown(tabs[1]!, { key: 'ArrowLeft' });
+    expect(siteEditorState().view).toBe('pages');
+  });
+
+  it('are two icons on the rail', () => {
+    bind(true);
+    render(<SitePagesRail />);
+    const views = within(screen.getByRole('group', { name: 'Sidebar view' }));
+    const dashboard = views.getByRole('button', { name: 'Dashboard' });
+    expect(dashboard.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(dashboard);
+    expect(siteEditorState().view).toBe('dashboard');
+    expect(dashboard.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByRole('list')).toBeNull();
+    fireEvent.click(views.getByRole('button', { name: 'Pages' }));
+    expect(screen.getByRole('list')).toBeTruthy();
+  });
+
+  it('are not there for a Participant or a Viewer', () => {
+    bind(false);
+    render(<SitePagesSidebar />);
+    expect(screen.queryByRole('tab')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Pages' })).toBeTruthy();
+    cleanup();
+    bind(true);
+    ctx.canEdit = false;
+    render(<SitePagesRail />);
+    expect(screen.queryByRole('group', { name: 'Sidebar view' })).toBeNull();
   });
 });

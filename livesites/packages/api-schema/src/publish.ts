@@ -151,6 +151,19 @@ export type PublishAddress = {
  *  carries of a file"): its name while its site link opens it, or that it has gone, and never why. */
 export type SiteFileAnswer = { name: string } | { gone: true };
 
+export type ThemePart = 'colours' | 'type' | 'shape' | 'motion';
+
+/** One of the changes `changes` counts, named (site-dashboard.md "What it shows, in order"). */
+export type PublishChange =
+  | {
+      kind: 'page';
+      pageId: string;
+      /** Null for one removed. */ title: string | null;
+      change: 'added' | 'edited' | 'removed';
+    }
+  | { kind: 'theme'; /** Empty when it can't be said. */ parts: ThemePart[] }
+  | { kind: 'header' | 'footer' | 'settings' | 'badge' };
+
 export type PublishState = 'never' | SiteState;
 
 export type PublishStatus = {
@@ -159,6 +172,8 @@ export type PublishStatus = {
   liveBuild: BuildSummary | null;
   /** How many changes the live site is behind the saved site; null before a first publish. */
   changes: number | null;
+  /** What they are. Absent before a first publish. */
+  changed?: PublishChange[];
   /** Newest first, at most 20. */
   history: BuildSummary[];
   domain: DomainStatus | null;

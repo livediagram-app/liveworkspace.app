@@ -15,4 +15,6 @@ describeInternalComments({
       .run(id, owner, name),
   sqliteD1,
   handleInternalItems,
+  // A published site's visits, for Download Your Data (docs/specs/040-publishing/site-dashboard.md "What is kept").
+  hasTables: true,
 });

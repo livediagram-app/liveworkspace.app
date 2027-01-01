@@ -121,10 +121,14 @@ describe('POST /_form/<code>', () => {
     });
   });
 
-  it('says a closed form is closed, and sends the visitor to the form error without the script', async () => {
+  it('says a closed form is closed, and gives the answers back without the script', async () => {
     planner.mockResolvedValueOnce(new Response('{}', { status: 409 }));
     const res = await post(filled);
-    expect(res.headers.get('Location')).toBe('/live/bakery/classes#form-error-sf');
+    expect(res.status).toBe(409);
+    const html = await res.text();
+    expect(html).toContain("isn't taking answers from this form right now.");
+    expect(html).not.toContain('Try Again');
+    expect(html).toContain('href="/live/bakery/classes"');
   });
 
   it('thanks and drops a filled honeypot', async () => {
