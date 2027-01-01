@@ -163,6 +163,13 @@ describe('Closed for the Holidays', () => {
 });
 
 describe('Change Part of a Page', () => {
+  it('holds the page choice to a narrow column, so the picking words keep the bar', async () => {
+    const two = site();
+    two.pages.push({ id: 'menu', route: '/menu', title: 'Menu' });
+    await open('part', two);
+    expect(screen.getByLabelText('Page').closest('div')!.className).toBe('w-36 shrink-0');
+  });
+
   it('starts with nothing picked, takes a pick from the list, and changes only that', async () => {
     const { world, onClose } = await open('part');
     expect(screen.getByText('Nothing Picked Yet')).toBeTruthy();

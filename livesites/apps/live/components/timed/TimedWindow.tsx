@@ -405,18 +405,16 @@ function PageBar({
       className={`flex min-h-12 shrink-0 items-center gap-3 border-b px-4 py-1.5 ${picking ? 'border-brand-700 bg-brand-700 text-white dark:border-brand-800 dark:bg-brand-800' : 'border-slate-200 dark:border-slate-800'}`}
     >
       {pages.length > 1 ? (
-        <PanelSelect
-          aria-label="Page"
-          className="w-36 shrink-0"
-          value={pageId}
-          onChange={(e) => onPage(e.target.value)}
-        >
-          {pages.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.title || p.route}
-            </option>
-          ))}
-        </PanelSelect>
+        // The select fills what holds it, so its width is said here: the bar's words keep the rest.
+        <div className="w-36 shrink-0">
+          <PanelSelect aria-label="Page" value={pageId} onChange={(e) => onPage(e.target.value)}>
+            {pages.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.title || p.route}
+              </option>
+            ))}
+          </PanelSelect>
+        </div>
       ) : null}
       {picking ? (
         <>
