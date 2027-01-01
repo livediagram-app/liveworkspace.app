@@ -282,7 +282,7 @@ share):
   shows two or three times as many while Restore and Delete Forever stay beside what they act on.
 - **A team's People** fills a wide screen the same way (owner, Work Tracker 1997: "the people page on a team or
   space only uses a small amount of width on a widescreen monitor, like trash did recently"): no cap, the invite
-  field and the list take the pane less the side cards (18rem, beside them from `lg`), and the members and Waiting
+  field and the list take the pane less the side cards (20rem, beside them from a 56rem pane), and the members and Waiting
   to Join stand in columns by the Trash's own rule (`ROW_COLUMNS`, one rule in `ui/classes.ts` for both). The rule
   follows the list's own width, not the pane's (the list is its own size container), so People, which gives its
   side cards their room, turns two columns once its list reaches 80rem (a 1920 px window) and three at 130rem;
@@ -1248,9 +1248,14 @@ between them, the same on every space and in every app's Explorer:
 - **Adding the first other person** to a space made for someone, by an invitation or the join link, first opens
   **Share Ada’s Space?**: everyone added sees and edits everything in it, how many items that is, and that nobody owns
   it, so any admin can change roles or remove people. **Share This Space** goes on; Cancel adds nobody.
-- **A guest's People** is My Work's with only them in it. Sending an invitation or turning the link on opens **Sign In to
-  Add People**, whose Sign In and Create Account both come back to People. Nobody owns it: their row reads **Only
-  admin**, with no Owner.
+- **A guest's People** (Work Tracker 2194) is My Work's with only them in it. Nobody can be added to it, so nothing on
+  it offers to: where Invite by Email stands for anyone else there is one **sign-up panel**, "Work on This With Other
+  People", saying what an account lets them do (invite people by email or with a link, up to 5 people in their space for
+  free while Pro is on, and that what they made as a guest comes with them), with **Create Account** and **I already have
+  one**. Both come back to People, where Invite by Email is then ready. There is no Invite Link, Google Drive or Plan
+  card, and the sidebar's Sign In to Use Teams nudge steps aside while the tab is open, so a guest is asked once and is
+  never offered an upgrade before they have an account. Nobody owns the space: their row reads **Only admin**, with no
+  Owner. The line under My Work's name reads "Everything you make, kept as a guest."
 - **My Work's People**, before that (Thomas, Work Tracker 2069), at `/explorer/people`: the owner first ("You, owner", with no
   controls), then everyone they have added, with the same list, roles, Invite People, join link and invitations as a
   team's People. The first press of Invite People or Turn On Link opens **Share My Work?**, which says what anyone added
@@ -1263,7 +1268,7 @@ between them, the same on every space and in every app's Explorer:
   find a file rather than look at the dashboard"; it opened on its Dashboard from 2026-12-10, Work Tracker 1673): the
   sidebar's My Work and team rows, a team's ⋯ menu's Open, a team made or joined, an invitation accepted, an
   organisation's Teams tab, Search's team results (the Explorer's and every editor's), the space's badge and name in
-  one of its folders, the Trash's team crumb and an emptied Trash all open Files. **Addresses keep their meaning**: a
+  one of its folders and the Trash's team crumb all open Files. **Addresses keep their meaning**: a
   team's Dashboard is still `/explorer/team?id=<id>` and My Work's `/explorer/dashboard`, so an old link or a
   bookmark to a Dashboard opens the Dashboard; the doors above name Files (`&tab=files`, `/explorer/all`). Nothing is
   remembered between visits to pick a tab. An organisation's page has neither tab (its Teams tab stays its first).
@@ -1342,18 +1347,18 @@ between them, the same on every space and in every app's Explorer:
   page up under the pointer (`useSteadyTabSwitch`); a tab's count keeps a badge's room while it is unknown, so the
   Files count landing never pushes the tabs after it; the Dashboard's Most Used Images draws its last read at once on
   a return; and a loading tab shows a skeleton of its content's size (the Audit Log's included), never an empty pane.
-- **The Trash tab** is the space's Trash ([The Trash](#the-trash)), unchanged inside. **It shows only while the
-  space's Trash holds something** (owner, 2026-12-11, Work Tracker 1716: "don't show the Trash tab if there is nothing
+- **The Trash tab** is the space's Trash ([The Trash](#the-trash)). **It shows only while the
+  space's Trash holds something, or while it is the open tab** (owner, 2026-12-11, Work Tracker 1716: "don't show the Trash tab if there is nothing
   in the trash"), in My Work, every team and Offline alike. It is hidden until the count is known, so the row never
   shows it and then takes it away; it appears at once when something of the space is deleted (the Explorer's own
-  delete counts it before the index answers, and takes it back if the index refuses), and goes once the Trash is
-  emptied or the last item in it is restored or deleted for good. The count comes from reads the page already
+  delete counts it before the index answers, and takes it back if the index refuses), and an empty one goes when the
+  person leaves it. The count comes from reads the page already
   makes, never a request of its own on each open: the Dashboard's answer (`trash.count`, below), the Trash list
   itself once loaded whole, and Offline's list in this browser; a page opened straight on Files, Assets or Usage
   that has neither asks for the Dashboard's answer once for the page's life (the same answer the Dashboard draws
-  at once when opened). A link or a remembered `/explorer/trash` on an empty Trash lands on the space's first tab
-  (its Dashboard; Offline's Files), replacing the address, never a blank page; so does the Trash tab once its last
-  item goes. At rest it is text alone, as every other tab is (owner 2026-12-04, Work Tracker 1581). It is also the
+  at once when opened). **An empty Trash stays open** (Thomas, 2027-01-01, Work Tracker 2193): a link or a remembered
+  `/explorer/trash` on an empty one, and the tab once its last item goes, show its empty state rather than moving the
+  person to another tab. At rest it is text alone, as every other tab is (owner 2026-12-04, Work Tracker 1581). It is also the
   space's drop target, **hidden or not**: while something of its space drags on the page it appears in its place in
   the row and wakes (dashed, its bin icon, "Drop to Trash"), fills with the brand
   colour while the drag is over it ("Let go to trash it") and swallows the item, as the sidebar's Trash row did.
@@ -1820,22 +1825,26 @@ long the Trash keeps an item", Work Tracker 1582). The index's daily sweep remov
 the same in every app's Explorer and on liveworkspace.app (owner, Work Tracker 1492: it looked basic, so it was
 redrawn):
 
-- **The band** (`ShelfIntro`): the bin in a slate tile (never red: a delete is undoable), "Kept for 7 days" or
-  "Kept for 30 days" (the space's owner's tier, as the Explorer reads it for the Pro offer; 30 with Pro off, for Offline and while it loads), the line
-  "Deleted items wait here for 7 days, then they are removed for good. Restoring one puts it back where it was.",
-  and on the right how many it holds ("12+" while more pages wait) and, in amber, how many are leaving soon ("2 leaving soon").
-  An item is leaving soon in the last quarter of its stay, at least 1 day and at most 7: the last 2 of Free's 7 days,
+- **One box at the top** (Thomas, 2027-01-01, Work Tracker 2193): a calendar leaf with the days on it, "Kept for 7 Days"
+  or "Kept for 30 Days" (the space's plan, read from the space itself so an empty Trash knows it too; 7 for a guest, 30
+  with Pro off and for Offline) and "Then removed for good. Restoring an item puts it back where it was." While the plan
+  can't be read, the stay the newest item was given stands in, and with nothing in it "Kept for 7 days on Free, 30 on
+  Pro".
+- **On Free, Pro's offer is part of that box**, on Upgrade to Pro's ground beside it (under it on a narrow pane): "30
+  Days With Pro" and "What's in here now gets the longer stay too.", which the index does when a space gets Pro; empty,
+  "Three more weeks to change your mind." **See Pro** for whoever may put the space on Pro, **Ask an Admin** for its
+  members. It is not drawn on Pro, with Pro off, for a guest or for Offline.
+- **The list's header** says how many it holds ("4 items", "12+ items" while more pages wait) and, in amber, how many
+  are leaving soon ("2 leaving soon"), with **Empty Trash** at its right (My Work's and a team's), emptying that space's
+  alone. The space's name is not repeated: its page's own header says it. An item is leaving soon in the last quarter of its stay, at least 1 day and at most 7: the last 2 of Free's 7 days,
   the last 7 of Pro's 30, so nothing turns amber the moment it is deleted.
-  Empty, the Trash shows only its empty state.
-- **On Free, one quiet line** under the band: the shared `ProNote` ("Free keeps deleted items for 7 days. Pro keeps
-  Trash for 30 days."), with See Pro for the account's own space and Ask an Admin for a team's member, as every other
-  Free limit offers it. It is not drawn with Pro off, on Pro, for Offline, or while the tier is still loading.
+- **Empty**, the box stays, and under it an open bin over "Nothing in the Trash" and "Delete an item and it waits here
+  for 7 days, so you can restore it." Narrowed by Which Apps to apps with nothing in it, it says so instead and offers
+  Show All Apps.
 - **One space's Trash** (Work Tracker 1551): each space has its own, its **Trash** tab ([above](#a-spaces-tabs)),
   listing only what was deleted from that space (`GET /trash?team=<id>`, or `team=personal` for My Work's, which holds
-  the space's archived items' too; no new data: a trashed item keeps its team and folder). Its one card's header
-  has the space's disc (My Work's sky, a team's indigo, Offline's teal), its name, how many (once the list is loaded
-  whole) and, for My Work's and a team's, **Empty Trash** (quiet, rose on hover) at its right, emptying that space's
-  alone. Offline's Trash lists what the app's own Trash holds in this browser; each opens in its app, which restores
+  the space's archived items' too; no new data: a trashed item keeps its team and folder). Anything that lists several
+  spaces' deleted items together still names each one's space. Offline's Trash lists what the app's own Trash holds in this browser; each opens in its app, which restores
   or deletes it. Deleting an item anywhere puts it in its own space's Trash, and restoring it puts it back where it
   was, as before.
 - **In the order they go** (Work Tracker 2089): the item deleted for good soonest is at the top and the last at the
@@ -2626,10 +2635,13 @@ The journeys, one way each:
      Invites" for several, at most 50 at once). Each address is invited on its own request, one after another, so a
      refusal (already in the team, the team full) never stops the rest: what was refused stays as a chip, with why.
      A word that isn't an address is a red chip and holds the send. The invitations are emailed.
-   - **Invite Link** (admins, a side card): On or Off; on, the link, Copy, **Make a New Link** (the old one stops
-     working) and **Turn Off**, and the day it ends; off, **Turn On Link**. It lasts 7 days. The header's **Copy
+   - **Invite Link** (admins, a card of its own; a member sees none, as accounts gives the link to admins alone): On or
+     Off; on, what it does and the day it ends, the link, **Copy Link** as the card's one filled button (it turns green
+     and reads **Copied** for a moment, said to a screen reader too), **Make a New Link** (the old one stops working)
+     and **Turn Off**; off, **Turn On Link**. It lasts 7 days. Turned on or off from the card, the keyboard goes to the
+     button that took the pressed one's place. The header's **Copy
      Link** copies it, or opens Invite by Link while it is off.
-   - **Google Drive** (a side card under Invite Link, and for admins **Google Drive Sync** in the ⋯ menu): the space's one
+   - **Google Drive** (a side card, and for admins **Google Drive Sync** in the ⋯ menu): the space's one
      sync, connected, paused and disconnected by any admin; members see that it is on and whose Drive it copies to
      ([drive.md "The space's card"](../005-drive/drive.md#the-spaces-card)). My Work's People has the same card.
    - **Roles and removal** (admins): each member row's role select (on a phone, the role is a pill and its change
@@ -2775,12 +2787,33 @@ are as on every view.
   label and count keep AA on the hover in both looks (Work Tracker 2043);
   then the members as a table (Name with "you" and the address, Role, **Added**, the ⋯ menu) and Waiting to Join.
   Added is the day the person's row was made (the invitation, or the team for its maker), as accounts keeps no
-  separate joined date. Beside it on a wide screen (under it on a phone): Invite Link (admins), Plan (with Pro on:
-  the tier, "Pro makes room for more people and raises the space's limits." and Upgrade to Pro, Ask an Admin or Manage Billing, as
-  [subscription.md](../019-subscription/subscription.md) says), **What Each Role Can Do** (Admin "Invites people
-  and runs the team.", Member "Works in the team's library.", each line under its badge; left out on a phone) and
-  Leave Team. On a wide screen the page has no cap: the members and Waiting to Join stand in two or three columns
+  separate joined date. Then the cards ([below](#a-teams-page)): Invite Link (admins), Google Drive, Plan,
+  **What Each Role Can Do** and Leave Team. On a wide screen the page has no cap: the members and Waiting to Join stand in two or three columns
   as the Trash's rows do ([The page's width](#the-pages-width), Work Tracker 1997).
+- **The People tab's cards** (Thomas, 2027-01-01, "Pictures on Every Box", Work Tracker 2188 to 2191). Each opens with a
+  picture of what it is about over its title, state and one action, and the picture's ground says how things stand:
+  Upgrade to Pro's own gradient (the Dashboard's card) where Pro is what is missing, slate while nothing is set up, soft
+  indigo once it works, amber where something needs somebody, green for a moment after a copy. The pictures are
+  decoration, drawn once as SVG and CSS in the app's own colours and hidden from a screen reader: everything they say is
+  in words beside them. None moves but a spinner, which stands still under reduced motion.
+  - **Order.** On a wide pane (56rem) Invite by Email and the list stand on the left and the cards on the right, 20rem
+    wide: Invite Link, Google Drive, Plan, What Each Role Can Do, Leave. Narrower, one column: Invite by Email, Invite
+    Link (the other way to invite), the list, then Google Drive, Plan, the roles and Leave. The keyboard and a screen
+    reader follow the one-column order at every width.
+  - **Invite Link**: a ticket with the space's logo or initials, its name, "Joins as a Member" and a bar of the seven
+    days with those left lit; greyed while the link is off.
+  - **Google Drive**: files on their way into a Drive folder ([drive.md "The space's card"](../005-drive/drive.md#the-spaces-card)).
+  - **Plan**: the people in the space; on Free each of its places, the open invitations as envelopes and the rest empty
+    ([subscription.md](../019-subscription/subscription.md)). Only Google Drive's Upgrade to Pro is filled, so the two
+    side by side read as one offer. With every place taken the notice over Invite by Email says so with no button of its
+    own, since the Plan card has it.
+  - **What Each Role Can Do**, on a phone too: Admin's box holds what only an admin may do (Invite and remove people,
+    Change roles, Connect Google Drive), then "And everything a Member can:" around Member's box (See and edit its files,
+    Share a file with a link, Restore or empty the Trash), so what a member can't do is what stands outside their box.
+    Each row is a glyph and its words, short enough for one line down to a 320px phone at the ordinary text size. Each
+    follows the server's own check: accounts refuses a member's invite, removal and role change (`403 admin_only`), the
+    Drive service a member's connect (`403 not_team_admin`), and the index lets every member edit, share, restore and
+    delete a space's items.
 - **Files**: the team's list, as before, under a toolbar in place of the pane's title: **All** and a chip per
   app the library holds, each its app's logo and name (livediagram, liveplanner, ...) and how many, in one row
   that scrolls sideways rather than wrapping, which set the

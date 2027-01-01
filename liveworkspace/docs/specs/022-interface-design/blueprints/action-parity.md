@@ -100,7 +100,8 @@ Derived from [Action parity](../action-parity.md). Paths start at the repo root.
 - `packages/ui/src/CopyLinkField.tsx`, exported from `@liveworkspace/ui` (and so `@liveplanner/ui`): `CopyLinkField`
   (`forwardRef` to its button), `COPY_LINK_FLASH_MS` (1800). Props: `value`, `linkLabel` (the field's name, never printed), `copiedMessage`
   (default "Link copied"), `onCopied`, a host's own `copied` and `onCopy`, `compact` with `copyLabel`, `disabled`,
-  `size` (`sm` 32px, `md` 40px), `className`.
+  `size` (`sm` 32px, `md` 40px), `stacked` (the button filled, the field's width, under it: 36px, 44px on a phone,
+  emerald while Copied), `className`.
 - The field: read-only, monospaced, `spellCheck` off, selected on focus, right padding for the button. The button sits
   inside the field's end: a copy glyph and **Copy Link**, **Copied** with a check (emerald) after a copy, for
   `COPY_LINK_FLASH_MS` (`useCopiedFlash`); `aria-describedby` the field's label, so two in one dialog stay told apart;
