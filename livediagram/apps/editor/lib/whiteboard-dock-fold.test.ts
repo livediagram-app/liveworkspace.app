@@ -7,6 +7,7 @@ import {
   dockBarWidth,
   drawingRuns,
   fitDock,
+  leastDockWidth,
   placeTopDock,
   foldedInBarOrder,
   type FoldableTool,
@@ -171,5 +172,28 @@ describe('placeTopDock', () => {
     const placed = placeTopDock({ ...args, leftRoom: 600, wide: true });
     expect(placed.centred).toBe(false);
     expect(placed.fit).toEqual({ pins: 1, folded: new Set() });
+  });
+
+  it('stays beside the card where even the fully folded bar is too wide centred', () => {
+    // The narrowest pane of a split view: beside takes the folded bar, centred (200 - 2 * 20) does not, though both
+    // fold everything.
+    const everything = new Set(DOCK_FOLD_ORDER);
+    const width = dockBarWidth(PENS, 0, everything);
+    const narrow = { ...args, clear: 244, clearRight: 110, leftRoom: width + 20, wide: true };
+    const placed = placeTopDock(narrow);
+    expect(placed.centred).toBe(false);
+    expect(placed.fit.folded).toEqual(everything);
+  });
+});
+
+describe('leastDockWidth', () => {
+  it('is the bar with every pin off it and every tool folded', () => {
+    const least = leastDockWidth({ pens: PENS, pins: 3, canDrag: true });
+    expect(least).toBe(dockBarWidth(PENS, 0, new Set(DOCK_FOLD_ORDER)));
+  });
+
+  it('counts the separator shapes are dragged to where there is no pin to take off', () => {
+    const least = leastDockWidth({ pens: PENS, pins: 0, canDrag: true });
+    expect(least).toBe(dockBarWidth(PENS, 0, new Set(DOCK_FOLD_ORDER), true));
   });
 });

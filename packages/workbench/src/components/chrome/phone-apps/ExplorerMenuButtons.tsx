@@ -11,6 +11,7 @@ import { Brand, BrandMark, type BrandApp } from '@liveworkspace/brand';
 import { inboxButtonLabel } from '@liveworkspace/explorer/inbox-notices';
 import { workbench } from '../../../bindings';
 import { useIsMobileViewport } from '../../../hooks/ui/useIsMobileViewport';
+import { MENU_BARE_WORDMARK } from '../menu-card-form';
 import type { EditorInbox } from '../useEditorInbox';
 import { usePublishPhoneAppsDrawer } from './phone-apps-section';
 
@@ -77,7 +78,11 @@ export function ExplorerMenuButtons({
         onClick={(e) => toggle(e.currentTarget)}
         className={`${LOGO_BTN} ${open ? MENU_OPEN : LOGO_REST}`}
       >
-        <Brand app={app} size="sm" wordmarkClassName={wordmarkClassName} />
+        <Brand
+          app={app}
+          size="sm"
+          wordmarkClassName={`${wordmarkClassName} ${MENU_BARE_WORDMARK}`}
+        />
         {inbox?.badge}
       </button>
     );

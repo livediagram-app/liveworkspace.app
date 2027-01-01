@@ -9,11 +9,15 @@ import {
   TOOLBAR_CONTROL_PRESSED,
   TOOLBAR_CONTROL_REST,
 } from '@liveworkspace/workbench/components/chrome/toolbar-surface';
+import { useSplitViewContext } from '@liveworkspace/workbench/components/split/SplitViewContext';
 
 const BUTTON =
   'relative flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md px-2 text-sm font-medium cursor-pointer disabled:cursor-default disabled:opacity-40';
 // A named button shows its glyph alone while the strip has no room for the names (data-strip-glyphs, useBarLabels).
 const GLYPHS_ALONE = '[[data-strip-glyphs]_&]:w-9 [[data-strip-glyphs]_&]:px-0';
+// And, in the corner's row with two tabs side by side, while the corner card beside it has dropped its own
+// (data-compact, EditorCornerActions). An ordinary window keeps the names: they still fit where the card drops its own.
+const WITH_CARD = '[[data-compact]_&]:w-9 [[data-compact]_&]:px-0';
 const OFF = `${TOOLBAR_CONTROL_REST} disabled:hover:bg-transparent`;
 const ON = TOOLBAR_CONTROL_PRESSED;
 
@@ -39,6 +43,7 @@ export function ToolButton({
   buttonRef?: (el: HTMLButtonElement | null) => void;
   expanded?: boolean;
 }) {
+  const split = Boolean(useSplitViewContext()?.pair);
   // The canvas toolbars' hover card: the name, and the key under it (tooltips-hover-cards-popovers.md).
   return (
     <HoverCard title={label} description={shortcut ? `Shortcut: ${shortcut}` : undefined}>
@@ -51,11 +56,15 @@ export function ToolButton({
         aria-expanded={expanded}
         disabled={disabled}
         onClick={onClick}
-        className={`${BUTTON} ${wide ? GLYPHS_ALONE : 'w-9 px-0'} ${on ? ON : OFF}`}
+        className={`${BUTTON} ${wide ? `${GLYPHS_ALONE} ${split ? WITH_CARD : ''}` : 'w-9 px-0'} ${on ? ON : OFF}`}
       >
         {children}
         {wide ? (
-          <span className="whitespace-nowrap [[data-strip-glyphs]_&]:hidden">{wide}</span>
+          <span
+            className={`whitespace-nowrap [[data-strip-glyphs]_&]:hidden ${split ? '[[data-compact]_&]:hidden' : ''}`}
+          >
+            {wide}
+          </span>
         ) : null}
       </button>
     </HoverCard>

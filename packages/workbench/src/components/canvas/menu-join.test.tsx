@@ -7,6 +7,7 @@ import {
   cornerCardCompact,
   joinedMenuCardWidth,
   MenuJoinBand,
+  menuNameRoom,
   menuNaturalRight,
   STRIP_MENU_GAP_PX,
   STRIP_SIDE_SPACE_PX,
@@ -304,5 +305,22 @@ describe('the menu box while it slides between panes', () => {
     el.dataset.menuForm = 'icon';
     el.dataset.menuNaturalWidth = '280';
     expect(menuNaturalRight(el)).toBe(292);
+  });
+});
+
+describe('menuNameRoom', () => {
+  const box = (attrs: Record<string, string>) => {
+    const el = document.createElement('div');
+    for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
+    return el;
+  };
+  it('is what the mode switch’s name gives back, in any form, and nothing with no box, no switch or joined', () => {
+    expect(menuNameRoom(box({ 'data-menu-name-room': '66.7' }))).toBe(66.7);
+    expect(menuNameRoom(box({ 'data-menu-name-room': '66.7', 'data-menu-form': 'icon' }))).toBe(
+      66.7,
+    );
+    expect(menuNameRoom(box({}))).toBe(0);
+    expect(menuNameRoom(null)).toBe(0);
+    expect(menuNameRoom(box({ 'data-menu-name-room': '66.7', 'data-menu-joined': '' }))).toBe(0);
   });
 });

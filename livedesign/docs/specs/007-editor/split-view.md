@@ -152,6 +152,10 @@ the window or the divider did before. A window's `resize` is heard before the pa
 changing size, so the frame says when the pane has its new place (`EDITOR_VIEWPORT_EVENT`, before paint) and that chrome
 measures again then (`watchEditorViewport`). The menu box is read where it rests, not where the slide between panes has it.
 
+At the narrowest the divider allows, in either pane and at every toolbar scale, nothing covers the strip and nothing of it
+runs past the pane: what does not fit is folded into More, and Search always shows ([Toolbar layout](toolbar-layout.md)
+"The strip's room", Work Tracker 2181).
+
 ## Motion
 
 The other pane arrives from the right when the split opens (250 ms, house ease-out) and leaves the
