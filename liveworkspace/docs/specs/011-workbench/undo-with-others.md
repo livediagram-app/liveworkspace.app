@@ -35,16 +35,26 @@ every element once anybody else had touched it, not only for tables (Work Tracke
 
 - **Cell by cell.** A cell they changed is as they left it. Any other cell is as your step had it. A cell's look (its
   colour, bold, alignment, link) is told apart from its words.
-- **Rows and columns either of you added, removed or moved** are matched first. Undo then takes back your row or column
-  and keeps theirs, and each of their cells follows its row and column.
-- **Nothing they wrote is ever lost.** A row or column you added stays once they have written in it, and the editor says
-  so. Where both of you changed the order, theirs stays. Where together nothing would be left, or more than a table may
-  hold, the table stays as they left it.
-- **A row or column they removed stays removed**, with what you had typed in it, and the editor says so.
+- **Every row and column is known for what it is.** A canvas table is stored without ids for its rows and columns, so
+  the editor keeps track of them itself while the document is open: each edit made here and each one that arrives is
+  followed from the table before it to the table after it. An undo step many edits old still knows its rows in the table
+  on screen, whatever is written in them. A table full of the same few words, or of none, is as safe as any other.
+- **Rows and columns either of you added, removed or moved.** Undo takes back your row or column and keeps theirs, and
+  each of their cells follows its row and column.
+- **Nothing they wrote is ever lost or moved.** A row or column you added stays once they have written in it, as they
+  left it, and the editor says so. Where both of you changed the order, theirs stays. Where together nothing would be
+  left, or more than a table may hold, the table stays as they left it.
+- **A row or column they removed stays removed**, with what you had typed, styled or sized in it, and the editor says so.
+- **Reading their edit.** What arrives is the whole table, one edit later, so their edit is read from the two:
+  - As many rows and columns as before: all stand where they were, whatever the words, and the cells that differ are
+    theirs. Only when the table is exactly the old one with whole rows, or whole columns, in another order, looks and
+    sizes included, did they move, by the shortest way.
+  - Another number: some came or went, and the rest keep their order.
+  - Two rows that hold the same (two blank ones) are the same to anyone who reads them. Which of them was added or
+    removed can then be read as the other one. Nothing of theirs depends on it: an undone word of yours may come back
+    one blank row away.
 - **Heights.** A table grows downward to fit its words. Your growth comes off and theirs stays. A table they moved,
   widened or shrank is a change of its box, which goes together as above.
-- **No ids.** A canvas table's rows and columns have no ids, so they are matched by what is written in them, blank ones
-  by their place. A wrong match can put a cell of yours back in the wrong row; it can never lose one of theirs.
 
 ## Writing
 
@@ -65,6 +75,10 @@ When a press of Undo or Redo leaves something because somebody else has changed 
 The rest of that step is still taken back. A cancelled drag says nothing.
 
 ## Not covered
+
+Several quick edits of somebody else's reach you as one when they make them within one save (0.6 seconds). If together
+they look exactly like one other edit, they are read as that one: they remove a row and, in the next one, type the very
+word you had typed in the removed one. Your Undo can then take that word for yours. Only the sender could say otherwise.
 
 Two people on the **same** photo layer or the same 3D part (livedesign) keep the old behaviour there: a layer and a part
 travel whole. Different layers and parts were never affected.
