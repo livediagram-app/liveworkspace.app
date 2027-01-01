@@ -93,6 +93,17 @@ describe('asking the app', () => {
     expect(explorerOpening(leave)).toEqual({ leaving: false, ask: 'livediagram' });
   });
 
+  it('puts back a part after # without leaving, which would load nothing', () => {
+    at('/explorer?from=liveplanner#main');
+    askAppGuest('liveplanner', leave);
+    leave.mockReset();
+    at('/explorer?from=liveplanner');
+    expect(explorerOpening(leave)).toEqual({ leaving: false, ask: null });
+    expect(leave).not.toHaveBeenCalled();
+    expect(location.hash).toBe('#main');
+    expect(sessionStorage.getItem(ASK_KEY)).toBeNull();
+  });
+
   it('asks nobody after coming straight back to the same address', () => {
     at('/explorer?from=liveplanner');
     askAppGuest('liveplanner', leave);

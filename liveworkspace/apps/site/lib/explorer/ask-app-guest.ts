@@ -54,6 +54,7 @@ function inFrame(): boolean {
 }
 
 const here = () => `${location.pathname}${location.search}${location.hash}`;
+const beforeHash = (path: string) => path.split('#', 1)[0];
 const go = (href: string) => location.replace(href);
 
 export type Opening =
@@ -67,7 +68,11 @@ export function explorerOpening(leave: (href: string) => void = go, now = Date.n
   if (typeof location === 'undefined' || !isExplorerPath(location.pathname) || inFrame())
     return { leaving: false, ask: null };
   const note = readNote(now);
-  if (note && !note.back && note.to !== here() && writeNote({ ...note, back: true })) {
+  const elsewhere = note && !note.back && note.to !== here();
+  // Only the part after # differs: going there would load nothing, and the page would wait for good.
+  if (elsewhere && beforeHash(note.to) === beforeHash(here()))
+    history.replaceState(history.state, '', note.to);
+  else if (elsewhere && writeNote({ ...note, back: true })) {
     leave(note.to);
     return { leaving: true };
   }
