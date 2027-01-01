@@ -4,11 +4,12 @@ import { expect, test } from './fixtures';
 test('a person made signed out is kept in this browser', async ({ page }) => {
   await page.goto('/new');
   await page.getByRole('combobox', { name: 'Name' }).fill('Robin Vale');
+  await page.getByRole('combobox', { name: 'Team' }).fill('Payments');
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Create Person' }).click();
   await expect(page).toHaveURL(/\/person\//);
   await expect(page.getByRole('heading', { name: 'Robin Vale', level: 1 })).toBeVisible();
-  await expect(page.getByText('This Browser', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Share, Offline' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Log Catchup' }).first().click();
   const drawer = page.getByRole('dialog');
@@ -23,5 +24,6 @@ test('a person made signed out is kept in this browser', async ({ page }) => {
 
 test('a file that is not here asks a signed-out visitor to sign in', async ({ page }) => {
   await page.goto('/person/00000000-0000-4000-8000-000000000000');
-  await expect(page).toHaveURL(/\/sign-in/);
+  // The sign-in page hands straight on to the accounts site, often before this looks.
+  await expect(page).toHaveURL(/\/sign-in|\/oauth2\/authorize/);
 });

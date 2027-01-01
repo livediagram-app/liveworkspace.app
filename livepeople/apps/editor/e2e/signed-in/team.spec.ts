@@ -64,6 +64,7 @@ test('someone made in a team says who will see it all, and only that team can op
   await page.goto(`/new?team=${team.id}`);
   await expect(page.getByText(/Everyone in Storefront will see everything/)).toBeVisible();
   await page.getByRole('combobox', { name: 'Name' }).fill('Robin Vale');
+  await page.getByRole('combobox', { name: 'Team' }).fill('Payments');
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Create Person' }).click();
   await page.waitForURL(/\/person\//);
@@ -84,11 +85,10 @@ test('moving someone into a team says who will see it all, and the page says so 
   const api = await signIn(page, sam);
   const { id } = await madePerson(api);
   await page.goto(`/person/${id}`);
-  const bar = page.getByRole('banner').first();
-  await expect(bar.getByText('Private', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Share, Private' })).toBeVisible();
 
-  await bar
-    .getByRole('button', { name: /Explorer|livepeople/ })
+  await page
+    .getByRole('button', { name: /^Explorer/ })
     .first()
     .click();
   const panel = page.getByRole('region', { name: 'Current person' });
@@ -104,5 +104,5 @@ test('moving someone into a team says who will see it all, and the page says so 
   await expect(move).toHaveCount(0);
 
   await page.keyboard.press('Escape');
-  await expect(bar.getByText('Team', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Share, Team' })).toBeVisible();
 });

@@ -6,10 +6,11 @@ test('a new person, a catchup and what it leaves behind', async ({ page }) => {
   const api = await signIn(page, someone('Sam', 'Okafor'));
   await page.goto('/new');
   await page.getByRole('combobox', { name: 'Name' }).fill('Priya Nair');
+  await page.getByRole('combobox', { name: 'Team' }).fill('Payments');
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Create Person' }).click();
   await expect(page.getByRole('heading', { name: 'Priya Nair', level: 1 })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Private\./ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Share, Private' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Log Catchup' }).first().click();
   const drawer = page.getByRole('dialog');
@@ -64,12 +65,12 @@ test('a review gathers its period and keeps its rating', async ({ page }) => {
     .or(page.getByRole('button', { name: /Strong/ }))
     .first()
     .click();
-  await page.getByLabel('Strengths').fill('Learns quickly.');
+  await page.getByRole('textbox', { name: 'Strengths' }).fill('Learns quickly.');
   await page.getByRole('button', { name: 'Complete Review' }).click();
   await expect(page.getByText('Completed', { exact: true }).first()).toBeVisible();
   await page.reload();
   await expect(page.getByText('Completed', { exact: true }).first()).toBeVisible();
-  await expect(page.getByLabel('Strengths')).toHaveValue('Learns quickly.');
+  await expect(page.getByRole('textbox', { name: 'Strengths' })).toHaveValue('Learns quickly.');
 });
 
 test('two windows never overwrite each other', async ({ page }) => {
