@@ -151,7 +151,7 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
     fresh: returns,
   });
   const made = useHomeNew();
-  const dash = useHomeDash(true, host === null);
+  const dash = useHomeDash();
   // Live Now's editors by name: the index keeps only their ids (one-explorer.md "Live Now").
   const liveRows = useNamedEditors(dash.live);
   const layoutState = useHomeLayout(dash.layout, dash.error);
