@@ -1,5 +1,6 @@
 // The daily run over every site (docs/specs/040-publishing/blueprints/publish-api.md "The daily run"): what is due, in
 // what order, how many, what one failing site does to the rest, and what a registry from before it does.
+import { cpuBudgetMs, cpuMsOf, cpuMsOfAsync } from '@liveworkspace/vitest-config/cpu-time';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from '../index';
 import { FILES_SWEEP_A_DAY, FILES_SWEEP_AT_ONCE } from './constants';
@@ -11,6 +12,9 @@ import { memoryBucket, memoryKv, nodeRegistrySql, registryApiOf, testRegistry } 
 import type { Env } from '../types';
 
 const START = 1_800_000_000_000;
+/** CPU budgets over 1,000 sites: finding a day's sites, and clearing them. */
+const LISTING_MS = 10;
+const DAY_OF_SWEEP_MS = 1_000;
 
 beforeEach(() => {
   for (const level of ['info', 'warn', 'error'] as const)
@@ -141,30 +145,36 @@ describe('the daily deletion of published files', () => {
     let most = 0;
     const days: number[] = [];
     const listing: number[] = [];
+    const clear = async (id: string) => {
+      most = Math.max(most, (now += 1));
+      try {
+        if (!(await api.claimFiles(id))) return 'kept';
+        await deletePrefix(bucket, `sites/${id}/`);
+        await api.filesDeleted(id);
+        return 'cleared';
+      } finally {
+        now -= 1;
+      }
+    };
     while (w.core.filesDue(1).length > 0) {
-      const began = performance.now();
-      w.core.filesDue(FILES_SWEEP_A_DAY);
-      listing.push(performance.now() - began);
+      listing.push(cpuMsOf(() => void w.core.filesDue(FILES_SWEEP_A_DAY)));
       calls = 0;
-      const done = await sweepPublishedFiles(api, async (id) => {
-        most = Math.max(most, (now += 1));
-        try {
-          if (!(await api.claimFiles(id))) return 'kept';
-          await deletePrefix(bucket, `sites/${id}/`);
-          await api.filesDeleted(id);
-          return 'cleared';
-        } finally {
-          now -= 1;
-        }
-      });
+      let done: unknown;
+      days.push(
+        await cpuMsOfAsync(async () => {
+          done = await sweepPublishedFiles(api, clear);
+        }),
+      );
       expect(done).toEqual({ cleared: FILES_SWEEP_A_DAY, left: 0, failed: 0 });
       // One list, then a claim and an end for each.
       expect(calls).toBe(1 + 2 * FILES_SWEEP_A_DAY);
-      days.push(performance.now() - began);
     }
     expect(days).toHaveLength(1000 / FILES_SWEEP_A_DAY);
     expect(most).toBe(FILES_SWEEP_AT_ONCE);
     expect(objects.size).toBe(0);
+    // Listing is one indexed read; a day is mostly this bucket's own scan of every key for each site.
+    expect(Math.max(...listing)).toBeLessThan(cpuBudgetMs(LISTING_MS));
+    expect(Math.max(...days)).toBeLessThan(cpuBudgetMs(DAY_OF_SWEEP_MS));
     // What the PR quotes: RECORD_SWEEP=1 prints it.
     if ((globalThis as { process?: { env: Record<string, string> } }).process?.env.RECORD_SWEEP)
       process.stdout.write(
