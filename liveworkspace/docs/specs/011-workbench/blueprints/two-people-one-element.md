@@ -11,7 +11,8 @@ precision. Paths are relative to the repository root.
 | `packages/workbench/src/lib/unsaved-edits.ts`    | `createUnsavedEdits`: `rebase`, `wholeTab`, `afterOp`; `rebaseRecord`, `byOps` for tab fields |
 | `packages/workbench/src/lib/away-edits.ts`       | `watchRoom`, `sideOf`, `sayEditLeft`: whether the edits here were made without the room       |
 | `packages/workbench/src/lib/own-writes.ts`       | `peerOpBeforeOwnWrite`: an op ordered before a write of ours that is still out                |
-| `packages/workbench/src/lib/api/tab-stamps.ts`   | `tabsStoredSince`: what was stored between a page's read and its join                         |
+| `packages/workbench/src/lib/api/tab-stamps.ts`   | `tabsStoredSince`: what was stored between a page's read and its join; `tabsCopiedSince`      |
+| `packages/workbench/src/lib/held-changes.ts`     | `createHeldChanges`: what a room client holds while its socket is down, and what it then says |
 | `packages/editor-suites/src/keep-words-suite.ts` | The two-person suite every product runs over its own receiver, save and rebase                |
 
 Each product binds its rules in `rebase-local-edits.ts` and calls them in `room-op-apply.ts` (`remoteRoomOp`,
@@ -41,6 +42,38 @@ Each product binds its rules in `rebase-local-edits.ts` and calls them in `room-
 - **A notice** is said from a timer, never from inside a state update, which React may run twice: one for everything
   within 1.5 s.
 
+## Held changes
+
+Every room client (`packages/workbench/src/lib/room-client.ts`, and livediagram's, liveplanner's and livehuddle's
+`lib/api/room.ts`) keeps one `createHeldChanges` and decides nothing itself.
+
+- **Each op kind is one of three** (`heldAs`; a new kind fails `held-changes-suite.ts` until it is named there). `save`:
+  `tab`, `tab-meta`, `el`, `article`, `photo`, `model`, `dashboard-delta`, `tab-saved`, each derived from a tab's save.
+  `list`: the item's `*-meta`. `once`: `vote`, `el-delta`, `poll-*`.
+- `hold(msg)`, socket down: a `save` op becomes "this tab was saved", one per tab, so a long gap holds no elements. List
+  ops become one, their `added` and `removed` joined. `once` ops queue, at most `HELD_ONCE_MAX` (500).
+- `sending(msg)`, socket up: a `save` or `list` op goes with a `ref`, and is forgotten when the room's `cursor` or
+  `op-refused` frame answers it (`answered`). `dropped()` holds what was never answered.
+- `opened(reconnect)`: the `once` ops in order, then `tab-saved` with `refetch: true` and the zero digest for each tab
+  (each product's delta-saves.md). The list waits for the catch-up, except on the first open, which has none.
+- `heard(op)`: each op of a save names the revision the save wrote (`savedRev`, `opsOfSave`). One at or under the
+  revision of the copy here (`copiedRev`: the tab as read, or as saved over a copy the api checked) is in that copy, and
+  is left out. A read leaves out the same ones of those that arrived during it (`opsNotIn`). A tab deleted here or by a
+  peer's list forgets its revision (`forgetTabCopy`): one that comes back starts again at 1.
+- `catchUp(frame, ...)`: of the ops missed, a `save` op from an older editor, which names no revision, is left out when
+  its tab was copied here (read or saved, `noteTabCopied`) since the room was last heard, and `onReadAgain` runs, which
+  is the join's read (`resyncFromServer({ joined: true })`). It starts before the other ops are applied, so it counts as
+  a read after a gap. It also runs when a list is held. Then the held list goes, with the name and tabs of the save
+  baseline (`savedList`).
+- **A dot or comment around a read**: a tab told to be read while `once` ops for it were held has its next `tab-saved`
+  sent with `refetch`; one left out of a catch-up that also brought `once` ops for it takes the next `tab-saved` heard
+  as one.
+- **A save knows whether it crossed a gap** (`watchForGap`, taken in `prepareTabSave`): if the room was gone at its
+  snapshot, or has been since, `saveTabAndRelay` sends `announceSaveAfterGap` in place of its ops.
+
+No new message: every room relays `tab-saved` and echoes a `ref`, and every editor reads the tab on `refetch`.
+`savedRev` is a field an older room relays and an older editor does not read.
+
 ## Joining
 
 `useRoomConnection` asks for `resyncFromServer({ joined: true })` at the first roster. It reads the item's own answer,
@@ -51,7 +84,11 @@ shown (`noteTabStamp`, from the tab's read or its save). Nothing stored in betwe
 
 - An op costs what it did, plus a comparison of the elements it names with the baseline's. With an edit waiting in a
   200-cell table, under 3 ms of CPU in all (`keep-words-suite.ts`).
-- Nothing runs per keystroke or per frame. Nothing is stored or sent that was not before.
+- Nothing runs per keystroke or per frame. Nothing is stored that was not before.
+- A save's ops carry a `ref` and a `savedRev`, some 30 bytes, and sending or hearing one costs a map write or read.
+  After a gap in which a tab was saved here, each peer with that tab open reads it once, where it used to be sent every
+  element held. The one who was away asks for the item's list, and for each tab stored since, only when the catch-up
+  brought changes to a tab copied here or a tab list was held.
 
 ## Testing
 
@@ -61,5 +98,7 @@ shown (`noteTabStamp`, from the tab's read or its save). Nothing stored in betwe
 | Disconnected: a cell, words, a move, a new shape | the same, and `livediagram/apps/editor/e2e/realtime-keep-words.spec.ts`         |
 | Theirs stands after a gap, and it is said        | the same                                                                        |
 | No word lost, whatever arrives when              | `keep-words-suite.ts`, 60 seeded histories comparing both screens and the store |
+| Held changes, each rule                          | `packages/workbench/src/lib/held-changes.test.ts`                               |
+| The live connection alone down, every order      | `held-changes-suite.ts`, in all seven products                                  |
 | Joining                                          | `save-over-newer-suite.ts`, in all seven products, and the two e2e specs        |
 | Writing                                          | `packages/article/src/article-peer-ops.test.ts`                                 |

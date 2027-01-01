@@ -25,6 +25,7 @@ import {
 } from '@liveworkspace/workbench/lib/room-presence';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { watchRoom } from '@liveworkspace/workbench/lib/away-edits';
+import { tabListEntries } from '@liveworkspace/workbench/lib/peer-tab-list';
 import { prunePeerDragPreviews } from '@/hooks/collab/peer-drag-previews';
 import { joinRefusedBecauseTrashed } from './room-refusal';
 import { receiveRoomOp } from './room-op-receive';
@@ -223,8 +224,15 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
     // be a full page reload, on the assumption it was rare; live
     // telemetry said otherwise, and a reload also destroyed the
     // viewport, selection, and undo history to fix stale content.
-    void resyncFromServer();
+    return resyncFromServer();
   });
+  // Saved or read again here while only the room was gone: what was stored since is read, as at a join
+  // (docs/specs/012-collaboration/resync-without-reload.md "Work done while disconnected").
+  const roomReadAgain = useEffectEvent(() => resyncFromServer({ joined: true }));
+  const roomSavedList = useEffectEvent(() => ({
+    name: opts.saveBaseline.name.current,
+    tabs: tabListEntries(opts.saveBaseline.tabs.current),
+  }));
 
   // What is sent before the room exists is held for this document; moving to another drops it (pre-room-outbox).
   // Declared before the room's own effect, so the hold is aimed before a room made in the same pass flushes it.
@@ -290,6 +298,8 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
       onItemArchived: () => roomItemArchived(),
       onRefused: () => roomRefused(),
       onResync: () => roomResync(),
+      onReadAgain: () => roomReadAgain(),
+      savedList: () => roomSavedList(),
     };
     // Every session joins through a one-time room ticket (docs/specs/015-api/api.md "Realtime model"),
     // minted over REST, where the access gates already read the index's grant (and through it the share code,

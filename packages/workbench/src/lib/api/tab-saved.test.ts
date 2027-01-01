@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ROOM_RELAY_MAX_CHARS } from '@liveworkspace/api-schema/tab-delta';
-import { announceTabSave, announceUnheardSave, opsWithinRelay } from './tab-saved';
+import {
+  announceSaveAfterGap,
+  announceTabSave,
+  announceUnheardSave,
+  opsNotIn,
+  opsOfSave,
+  opsWithinRelay,
+} from './tab-saved';
 
 // A landed save announced to the room (each product's docs/specs/006-*/delta-saves.md "A peer's save moves the base
 // copy"): the op when a copy is held, and nothing, never a throw, otherwise.
@@ -93,5 +100,29 @@ describe('opsWithinRelay', () => {
     const small = { kind: 'el', text: 'a' };
     const big = { kind: 'tab', text: 'x'.repeat(ROOM_RELAY_MAX_CHARS) };
     expect(opsWithinRelay([small, big])).toEqual({ ops: [small], refetch: true });
+  });
+});
+
+describe('a save and the revision it wrote', () => {
+  it('is named by its ops, when it is known', () => {
+    const ops = [{ kind: 'el' }, { kind: 'tab-meta' }];
+    expect(opsOfSave(ops, 4)).toEqual(ops.map((op) => ({ ...op, savedRev: 4 })));
+    expect(opsOfSave(ops, null)).toBe(ops);
+  });
+
+  it('leaves out of a read what the copy read holds', () => {
+    const entries = [3, 4, 5, undefined].map((savedRev) => ({ op: { kind: 'el', savedRev } }));
+    expect(opsNotIn(entries, 4)).toEqual(entries.slice(2));
+  });
+
+  it('is told as a tab to read again when it crossed a gap', () => {
+    const send = vi.fn<(msg: { op: { rev: number; refetch?: true } }) => void>();
+    announceSaveAfterGap('t1', 7, { send });
+    announceSaveAfterGap('t1', undefined, { send });
+    announceSaveAfterGap('t1', 7, null);
+    expect(send.mock.calls.map(([msg]) => [msg.op.rev, msg.op.refetch])).toEqual([
+      [7, true],
+      [0, true],
+    ]);
   });
 });
