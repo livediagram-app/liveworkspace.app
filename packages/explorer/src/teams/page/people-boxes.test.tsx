@@ -103,18 +103,31 @@ describe('the invite link', () => {
     fireEvent.click(within(box()).getByRole('button', { name: 'Make a New Link' }));
     await waitFor(() => expect(setLink).toHaveBeenLastCalledWith(true));
     const off = within(box()).getByRole<HTMLButtonElement>('button', { name: 'Turn Off' });
-    await waitFor(() => expect(off.disabled).toBe(false));
+    await waitFor(() => expect(off.hasAttribute('aria-disabled')).toBe(false));
     setLink.mockResolvedValueOnce({ ok: false, error: 'admin_only' });
     fireEvent.click(off);
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(box().getAttribute('data-team-link')).toBe('on');
-    await waitFor(() => expect(off.disabled).toBe(false));
+    await waitFor(() => expect(off.hasAttribute('aria-disabled')).toBe(false));
     fireEvent.click(off);
     await waitFor(() => expect(setLink).toHaveBeenLastCalledWith(false));
     land(null);
     expect(document.activeElement).toBe(
       within(box()).getByRole('button', { name: 'Turn On Link' }),
     );
+  });
+
+  it('keeps the keyboard on Make a New Link while it is out, and takes no second press', () => {
+    const setLink = vi.fn<TeamActions['setLink']>(() => new Promise<never>(() => {}));
+    show(live(), setLink);
+    const again = within(box()).getByRole<HTMLButtonElement>('button', { name: 'Make a New Link' });
+    again.focus();
+    fireEvent.click(again);
+    fireEvent.click(again);
+    expect(again.disabled).toBe(false);
+    expect(again.getAttribute('aria-disabled')).toBe('true');
+    expect(document.activeElement).toBe(again);
+    expect(setLink).toHaveBeenCalledTimes(1);
   });
 
   it('counts a part day as a day left, and none once it has ended', () => {

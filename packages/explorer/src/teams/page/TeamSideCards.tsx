@@ -32,7 +32,7 @@ import { LINK_DAYS } from './people';
 import { TicketArt } from './people-art';
 
 const TEXT_ACTION =
-  'relative touch-target-y cursor-pointer rounded text-[13px] font-medium underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50';
+  'relative touch-target-y cursor-pointer rounded text-[13px] font-medium underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 aria-disabled:cursor-not-allowed aria-disabled:opacity-50';
 // The day it ends on one line, never "Ends 7" over "Jan 2027".
 const endsOn = (at: number) => DAY_MONTH_YEAR.format(at).replace(/ /g, '\u00a0');
 // Green while the copy button under it says Copied.
@@ -62,6 +62,9 @@ export function InviteLinkCard({
     (on ? copyRef : turnOnRef).current?.focus();
   }, [on]);
   const change = async (next: boolean) => {
+    // The text actions stay focusable while one is out (a disabled button would drop the keyboard), so a second press
+    // is refused here.
+    if (busy) return;
     pressed.current = next !== on;
     setBusy(true);
     const result = await actions.setLink(next);
@@ -116,7 +119,7 @@ export function InviteLinkCard({
           <div className="flex flex-wrap gap-x-4 gap-y-2">
             <button
               type="button"
-              disabled={busy}
+              aria-disabled={busy || undefined}
               onClick={() => void change(true)}
               className={`${TEXT_ACTION} text-slate-700 dark:text-slate-200`}
             >
@@ -124,7 +127,7 @@ export function InviteLinkCard({
             </button>
             <button
               type="button"
-              disabled={busy}
+              aria-disabled={busy || undefined}
               onClick={() => void change(false)}
               className={`${TEXT_ACTION} text-rose-700 dark:text-rose-300`}
             >
