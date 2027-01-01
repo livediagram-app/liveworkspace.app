@@ -127,20 +127,12 @@ export type CommentRouteBindings<
     delta: CommentDelta<Place> | Extra,
   ) => Promise<unknown>;
 
-  emailEnabled: (env: Env) => boolean;
-  /** Emails the item's owner of a comment somebody else posted. */
-  emailOwner: (env: Env, item: Item, comment: StoredComment) => Promise<unknown>;
-  /** Emails the teammates a comment on a team item @-mentions; null for a product that sends them elsewhere. */
-  emailMentioned:
-    | ((
-        ctx: C,
-        item: Item & { teamId: string },
-        authorId: string,
-        comment: StoredComment,
-        at: At,
-      ) => Promise<unknown>)
-    | null;
-  /** What `emailMentioned` is told of where a tab's comment is. */
+  /** The emails a posted comment sends: the product's `createCommentEmails` (`../comment-emails`). */
+  emailComment: (
+    ctx: C,
+    posted: { item: Item; authorId: string; comment: StoredComment; agent: boolean; at: At },
+  ) => Promise<unknown>;
+  /** Where a tab's comment is, for the mention email's button. */
   mentionedAt: (tabId: string, tab: T) => At;
   push: (
     env: Env,
@@ -294,20 +286,16 @@ export function createCommentRoutes<
     return { elements: withElement(tab.elements, next), elementId, delta };
   }
 
-  /** The emails a posted comment sends (add and reply alike): the owner's new-comment email, and on a team item one to
-   *  each teammate it @-mentions (docs/specs/012-collaboration/comment-mentions.md), for a signed-in person's comment
-   *  (never an API token's). */
+  /** The emails a posted comment sends (add and reply alike), off the response's path. */
   function afterCommentPosted(
     ctx: C,
     caller: Commenter<Item>,
     comment: StoredComment,
     at: At,
   ): void {
-    const { doc, owner } = caller;
-    if (!bind.emailEnabled(ctx.env)) return;
-    if (owner !== doc.ownerId) ctx.waitUntil?.(bind.emailOwner(ctx.env, doc, comment));
-    if (bind.emailMentioned && doc.teamId && comment.mentions?.length && !ctx.token)
-      ctx.waitUntil?.(bind.emailMentioned(ctx, { ...doc, teamId: doc.teamId }, owner, comment, at));
+    const { doc: item, owner: authorId } = caller;
+    const agent = !!ctx.token;
+    ctx.waitUntil?.(bind.emailComment(ctx, { item, authorId, comment, agent, at }));
   }
 
   // Who a comment that landed on a tab is told to: by email, and by a phone notification
