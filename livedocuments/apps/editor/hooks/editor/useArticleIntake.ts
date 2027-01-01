@@ -1,7 +1,8 @@
 // What this person's edits do to the articles' zones (docs/specs/007-editor/article-pages.md
 // "Zones"), settled right after each of their edits, into the same undo step (tick):
 // - elements just added onto an article page outside every zone go into a new zone of the writing,
-//   at the block boundary nearest them (a palette tile, a paste, a drop, Insert);
+//   at the block boundary nearest them (a palette tile, a paste, a drop, Insert); shapes pasted from elsewhere with no
+//   caret stay together there, under the page's title;
 // - an object dragged off its zone and dropped on its own article's pages moves its zone there in
 //   the writing (to the block boundary nearest the drop), rather than leaving it;
 // - a zone that left the writing takes its elements with it;
@@ -21,8 +22,8 @@ import {
   withNoteMarkersRemoved,
   articleNoteIds,
   zoneCanvasRect,
+  zoneMemberIds,
   type Element,
-  withElementsIntoZone,
   withZoneLanded,
   withZoneContentsRemoved,
   withZonesFitted,
@@ -41,7 +42,12 @@ import {
 import { useElementGestureActive } from '@liveworkspace/workbench/lib/canvas-gesture';
 import { articleTextBox } from '@/lib/article/article-flow-geometry';
 import { lockedArticleFlows } from '@/lib/article/article-lock';
-import { drawingsToGrow } from '@/lib/article/article-zone-model';
+import { drawingsToGrow, ZONE_MODEL } from '@/lib/article/article-zone-model';
+import {
+  pastedTogether,
+  takePastedOnCanvas,
+} from '@liveworkspace/document-editor/lib/article/pasted-together';
+import { withElementsTakenIn } from '@liveworkspace/document-editor/lib/article/zone-paste';
 import { intakeHasWork } from '@/lib/article/intake-has-work';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { track } from '@/lib/telemetry';
@@ -130,9 +136,13 @@ export function useArticleIntake({
     // Elements just added, and of them the ones loose on an article page.
     const before = new Set(was.elements.map((e) => e.id));
     const added = activeTab.elements.filter((e) => !before.has(e.id)).map((e) => e.id);
-    const loose = added.length
-      ? looseOnArticles(activeTab.elements, added, pages, docsNow)
-      : new Map<string, string[]>();
+    const pasted = added.length ? takePastedOnCanvas(added) : null;
+    const together = pastedTogether(pasted, activeTab.elements, pages, docsNow, zoneMemberIds);
+    const loose = together
+      ? new Map([[together.flow, together.ids]])
+      : added.length
+        ? looseOnArticles(activeTab.elements, added, pages, docsNow)
+        : new Map<string, string[]>();
     // Each loose group starts a zone in its article's writing (the editor places it), measured now.
     const intakes: {
       flow: string;
@@ -155,6 +165,8 @@ export function useArticleIntake({
       const near = {
         x: plan.bounds.x + plan.bounds.width / 2,
         y: plan.bounds.y + plan.bounds.height / 2,
+        // Nobody pointed at a place: a paste never pushes the page's title down.
+        ...(pasted ? { underTitle: true as const } : {}),
       };
       const res = handle.insertZone(
         { zone: plan.zone, width: plan.width, height: plan.height },
@@ -166,8 +178,14 @@ export function useArticleIntake({
     // render of the editor on each commit (blueprints/article-pages.md "Zones", step 6).
     const pending = relocations.length + goneZones.size + intakes.length;
     if (!intakeHasWork({ was, now: activeTab, held, pending })) return;
-    // The drawings this edit gave something to hold: only they may grow. The ones just taken in fit as planned.
-    const growing = drawingsToGrow(was.tab, activeTab);
+    // The drawings this edit gave something to hold: only they may grow. The ones just taken in fit as planned, and what
+    // they hold lay over another drawing only on its way there.
+    const taken = new Set(intakes.flatMap((i) => i.ids));
+    const now = activeTab;
+    const growing = drawingsToGrow(
+      was.tab,
+      taken.size > 0 ? { ...now, elements: now.elements.filter((e) => !taken.has(e.id)) } : now,
+    );
     tickTabs((ts) => {
       const out = ts.map((t) => {
         if (t.id !== tabId || t.locked === true) return t;
@@ -211,12 +229,7 @@ export function useArticleIntake({
         next = withNoteMarkersRemoved(next, textGone);
         for (const [flow, gone] of goneZones) next = withZoneContentsRemoved(next, flow, gone);
         for (const { flow, ids, plan, res } of intakes) {
-          const landed = withZoneLanded(next, flow, res);
-          if (!landed.rect) continue;
-          next = {
-            ...landed.tab,
-            elements: withElementsIntoZone(landed.tab.elements, new Set(ids), plan, landed.rect),
-          };
+          next = withElementsTakenIn(next, next, flow, res, new Set(ids), plan, ZONE_MODEL);
           debugLog('[article] zone took elements in', {
             tabId,
             flow,

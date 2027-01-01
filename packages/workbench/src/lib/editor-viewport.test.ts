@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
-import { EDITOR_VIEWPORT_ATTR, editorViewportOf } from './editor-viewport';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  EDITOR_VIEWPORT_ATTR,
+  EDITOR_VIEWPORT_EVENT,
+  editorViewportOf,
+  watchEditorViewport,
+} from './editor-viewport';
 
 // docs/specs/007-editor/split-view.md "How the editor fits in its pane"
 describe('editorViewportOf', () => {
@@ -28,5 +33,19 @@ describe('editorViewportOf', () => {
       element: null,
     });
     expect(editorViewportOf(null).element).toBeNull();
+  });
+});
+
+describe('watchEditorViewport', () => {
+  it('measures on a window resize and once a pane has its new place, until stopped', () => {
+    const measure = vi.fn();
+    const stop = watchEditorViewport(measure);
+    window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new Event(EDITOR_VIEWPORT_EVENT));
+    expect(measure).toHaveBeenCalledTimes(2);
+    stop();
+    window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new Event(EDITOR_VIEWPORT_EVENT));
+    expect(measure).toHaveBeenCalledTimes(2);
   });
 });

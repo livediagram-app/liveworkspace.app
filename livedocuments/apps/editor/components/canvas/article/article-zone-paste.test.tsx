@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { act, cleanup, render } from '@testing-library/react';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { NodeSelection, TextSelection } from 'prosemirror-state';
@@ -368,5 +370,28 @@ describe('a drawing on the clipboard with the writing', () => {
     send('paste', clip);
     expect(zones()).toHaveLength(1);
     expect(said).toEqual(['Only an editor can paste a drawing here.']);
+  });
+});
+
+// article-pages.md "Wrap": what the writing draws for a zone in line after a wrapped one, and that the stylesheet says it.
+describe('a drawing in line after a wrapped one', () => {
+  it('starts under it when it is too wide to stand beside it, and not when it fits', async () => {
+    const zone = (id: string, more: Partial<ArticleZoneBlock>) => ({ ...zoneBlock, id, ...more });
+    await open(
+      pageTab([
+        zone('wrapped', { wrap: 'left', width: 250 }),
+        zone('wide', { width: 560 }),
+        zone('fits', { width: 200, align: 'right' }),
+        words('b', 'Below'),
+      ]),
+    );
+    const classes = (id: string) =>
+      theView().dom.querySelector(`[data-block-id="${id}"]`)!.className;
+    expect(classes('wide')).toContain('article-zone-clear-left');
+    expect(classes('fits')).not.toContain('article-zone-clear');
+    expect(classes('wrapped')).not.toContain('article-zone-clear');
+    const css = readFileSync(join(process.cwd(), 'app/article-pages.css'), 'utf8');
+    for (const side of ['left', 'right', 'both'])
+      expect(css).toContain(`.article-flow .article-zone-clear-${side} {\n  clear: ${side};\n}`);
   });
 });

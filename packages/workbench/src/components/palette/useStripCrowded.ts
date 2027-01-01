@@ -1,7 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useState, type RefObject } from 'react';
-import { editorViewportOf } from '../../lib/editor-viewport';
+import { editorViewportOf, watchEditorViewport } from '../../lib/editor-viewport';
 import {
   cornerCardClear,
   stripRoomBesideMenu,
@@ -77,10 +77,10 @@ export function useStripCrowding(
     if (menu) observer.observe(menu);
     // The top-right corner card (EditorCornerActions) bounds the strip too; it says when it mounts or resizes.
     window.addEventListener(CORNER_CARD_EVENT, measure);
-    window.addEventListener('resize', measure);
+    const stopWatching = watchEditorViewport(measure);
     return () => {
       observer.disconnect();
-      window.removeEventListener('resize', measure);
+      stopWatching();
       window.removeEventListener(CORNER_CARD_EVENT, measure);
     };
   }, [cardRef, enabled, cardKey]);

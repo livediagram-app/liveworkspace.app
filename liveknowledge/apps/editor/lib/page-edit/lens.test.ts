@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  createShape,
   DRAFT_FLOW,
   DRAFT_TOUCH_MS,
   draftOf,
@@ -132,6 +133,28 @@ describe('lowering a change', () => {
     const out = lowerPage(real, real, laidOut(real, 500), writer());
     expect(out.pages![0]!.fit!.height).toBe(500);
     expect(holdsDraft(out)).toBe(false);
+  });
+
+  // Keys typed are laid out at once and written when they pause: the height they ask for is never the saved page's.
+  it("keeps the saved page's height from writing typed and not yet written, which the draft then takes", () => {
+    const real = page('Saved', 400);
+    expect(lowerPage(real, real, laidOut(real, 568), writer(), true)).toBe(real);
+    // What else the layout settled stands (a margin note's marker beside its moved words).
+    const el = createShape('square', 0, 0);
+    const marked = { ...real, elements: [el] };
+    const moved = { ...laidOut(marked, 568), elements: [{ ...el, y: 168 }] };
+    const out = lowerPage(marked, marked, moved, writer(), true);
+    expect(out.elements).toBe(moved.elements);
+    expect(out.pages).toBe(real.pages);
+    expect(holdsDraft(out)).toBe(false);
+    const noted = { ...marked, elements: moved.elements };
+    expect(lowerPage(marked, marked, noted, writer(), true)).toBe(noted);
+    // Written, the draft is as tall as it; thrown away, the page is as it was saved.
+    const drafted = lowerPage(real, real, typed(real, 'Longer'), writer());
+    const lifted = pageEditLens(drafted);
+    const grown = lowerPage(drafted, lifted, laidOut(lifted, 568), writer(), true);
+    expect(draftOf(grown)!.record.height).toBe(568);
+    expect(withDraftDiscarded(grown).pages![0]!.fit!.height).toBe(400);
   });
 
   it('keeps everything else the change made, and the real tab when it made nothing', () => {

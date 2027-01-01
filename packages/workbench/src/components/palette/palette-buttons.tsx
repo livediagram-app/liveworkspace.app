@@ -10,6 +10,8 @@ export function SizeButton({
   onPointerEnter,
   onPointerLeave,
   label,
+  name,
+  'aria-describedby': describedBy,
   children,
 }: {
   active: boolean;
@@ -21,6 +23,11 @@ export function SizeButton({
   // Accessible name, repeated by a Tooltip, for tiles whose children are
   // purely visual (a colour swatch, an icon) and so carry no readable text.
   label?: string;
+  // The accessible name alone, for an icon tile inside a HoverCard: the card already shows the name, and a Tooltip
+  // over it would say it twice.
+  name?: string;
+  // The HoverCard's description, which it hands to the control it wraps.
+  'aria-describedby'?: string;
   children: ReactNode;
 }) {
   // Stretches to fill its parent grid cell so the row reads as four
@@ -38,7 +45,8 @@ export function SizeButton({
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
       aria-pressed={active}
-      aria-label={label}
+      aria-label={label ?? name}
+      aria-describedby={describedBy}
       className={`${base} ${styled}`}
     >
       {children}

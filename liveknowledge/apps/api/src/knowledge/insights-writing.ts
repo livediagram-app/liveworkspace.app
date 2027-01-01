@@ -59,6 +59,10 @@ export function editsTrend(
   return { days, keptSince: new Date(first.oldest).toISOString().slice(0, 10) };
 }
 
+// Who a row's profile is read by: a person's key, which is their id where the row shows a guest's name; an agent's
+// person. Only the name and colour it brings leave the api (`writingLists`).
+const WRITER_ID = "CASE WHEN pe.kind = 'ai' THEN pe.by ELSE pe.who END";
+
 export type WriterRow = { agent: string | null; personId: string; pages: number; lastAt: number };
 
 /** The writers of the most pages in WRITERS_DAYS days: a person by their id, an agent by its name and the person it acts
@@ -69,12 +73,13 @@ export async function topWritersRead(
   now: number,
 ): Promise<WriterRow[]> {
   const { results } = await env.DOCUMENT_DB.prepare(
-    `SELECT CASE WHEN pe.kind = 'ai' THEN COALESCE(pe.agent, '') END AS agent, pe.by AS personId,
+    `SELECT CASE WHEN pe.kind = 'ai' THEN COALESCE(pe.agent, '') END AS agent,
+            ${WRITER_ID} AS personId,
             COUNT(DISTINCT pe.tab) AS pages, MAX(pe.last_at) AS lastAt
        FROM page_editors pe JOIN document_tabs dt ON dt.tab_id = pe.tab AND dt.document_id = ?
       WHERE pe.last_at > ?
-      GROUP BY pe.kind = 'ai', COALESCE(pe.agent, ''), pe.by
-      ORDER BY pages DESC, lastAt DESC, pe.by LIMIT ${TOP_WRITERS}`,
+      GROUP BY pe.kind = 'ai', COALESCE(pe.agent, ''), personId
+      ORDER BY pages DESC, lastAt DESC, personId LIMIT ${TOP_WRITERS}`,
   )
     .bind(documentId, now - WRITERS_DAYS * DAY_MS)
     .all<WriterRow>();
@@ -87,7 +92,7 @@ export type OneWriterRow = { tab: string; writer: string; lastAt: number; total:
  *  person's), the longest since its last edit first, and how many in all. */
 export async function oneWriterRead(env: DocumentEnv, documentId: string): Promise<OneWriterRow[]> {
   const { results } = await env.DOCUMENT_DB.prepare(
-    `SELECT pe.tab AS tab, MAX(CASE WHEN pe.kind <> 'ai' THEN pe.by END) AS writer,
+    `SELECT pe.tab AS tab, MAX(CASE WHEN pe.kind <> 'ai' THEN pe.who END) AS writer,
             MAX(pe.last_at) AS lastAt, COUNT(*) OVER () AS total
        FROM page_editors pe JOIN document_tabs dt ON dt.tab_id = pe.tab AND dt.document_id = ?
       GROUP BY pe.tab
