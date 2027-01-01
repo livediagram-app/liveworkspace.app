@@ -126,8 +126,8 @@ What makes room for a scaled surface:
   a message at the top of the canvas starts, `max(restPx, 68) + 46 × (scale - 1.15)` at the toolbar's drawn scale.
   At or under the toolbar's 100% (1.15) and on a phone (1) it returns nothing and the message's own class stands.
   `TopCenterStack` uses it for every `below` (rest 68, or 116 under the tray), and so do the pills drawn without a
-  strip (`pillPlace`, `StartAgainTray`, `ModifierHintPill`, `AskCitationBar`, and this app's `ModelEmptyTray` and `ModelReviewPill`). Worked out from the scale alone,
-  never measured.
+  strip (`pillPlace`, `StartAgainTray`, `ModifierHintPill`, `AskCitationBar`, and this app's
+  `ModelEmptyTray` and `ModelReviewPill`). Worked out from the scale alone, never measured.
 - `useStripCrowdsCorners` takes a `scaleKey` (`"<toolbar>/<panels>"`) and
   `useStripTileLimit` the toolbar's `scale`, as effect dependencies: they
   measure in screen px already, but a zoom change resizes no observed box.
