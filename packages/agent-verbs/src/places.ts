@@ -174,7 +174,12 @@ export function placeRefused(place: Place | null, nothing: string) {
   return (err: unknown): never => {
     if (!place || !(err instanceof ApiError) || err.status >= 500) throw err;
     if (err.code === READ_ONLY_TOKEN_CODE)
-      throw refusal(READ_ONLY_TOKEN_CODE, `${nothing} ${READ_ONLY_TOKEN_WORDS}`, 403);
+      // The words start mid-sentence for the CLI and api-refusal's prefix; here they follow a full stop.
+      throw refusal(
+        READ_ONLY_TOKEN_CODE,
+        `${nothing} ${READ_ONLY_TOKEN_WORDS.replace(/^./, (c) => c.toUpperCase())}`,
+        403,
+      );
     if (err.code === 'not_team_member')
       throw refusal(
         'not_team_member',

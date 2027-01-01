@@ -217,7 +217,9 @@ describe('a place’s words and its refusals', () => {
     expect((words(place, refused(404, 'folder_not_found')) as Error).message).toContain(
       '“Clients/Acme” in Ops is gone',
     );
-    expect((words(place, refused(403, 'read_only_token')) as Error).message).toContain('read-only');
+    expect((words(place, refused(403, 'read_only_token')) as Error).message).toContain(
+      'Nothing was made. This connection is read-only',
+    );
   });
 
   it('leaves every other error as it is', () => {
