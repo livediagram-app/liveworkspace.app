@@ -90,7 +90,7 @@ export function imageRefIdsFromData(data: string): string[] {
 // serves a tab-scoped link the images its tab places, so a scoped save that names an image only another tab places
 // would make it its tab's. Its save keeps an image its tab already places or one the writer uploaded; the rest go.
 
-type ImageBody = { elements: unknown; pages?: unknown; cover?: unknown };
+export type ImageBody = { elements: unknown; pages?: unknown; cover?: unknown };
 
 /**
  * The image ids a tab-scoped writer's save names that it may not place: not in the stored tab (`stored`), and not the

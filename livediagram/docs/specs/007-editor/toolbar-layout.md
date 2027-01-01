@@ -571,7 +571,7 @@ their bottom-row buttons. What changes to fit the width:
 
 - The strip sits at `top-3`, centred, at `z-toolbar`. The top-centre stack
   (follow-me pill, timer, vote, [Canvas and palette](../008-canvas/canvas-and-palette.md)) moves
-  down to clear it.
+  down to clear it, at every toolbar size ([UI scale](ui-scale.md#behaviour)).
 - **Messages sit just under the strip, as its tray.** The messages that tell you what the next press does (the
   mode banners: a tile in hand, "Select the board column you want this card to appear in"; the Format tool and
   the format painter) and the modifier hint (Shift, Alt) sit just under the strip instead of floating

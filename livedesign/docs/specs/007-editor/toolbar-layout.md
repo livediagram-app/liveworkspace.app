@@ -362,7 +362,7 @@ panels in their corners, the bottom-row popovers over their buttons. What change
 
 - The strip sits at `top-3`, centred, at `z-toolbar`. The top-centre stack
   (follow-me pill, [Canvas and palette](../008-canvas/canvas-and-palette.md)) moves
-  down to clear it.
+  down to clear it, at every toolbar size ([UI scale](ui-scale.md#behaviour)).
 - **Messages sit just under the strip, as its tray.** The messages that tell you what the next press does (the
   mode banners: a tile in hand; the Format tool and the format painter) and the modifier hint (Shift, Alt) sit just under the strip instead of floating
   in the top-centre stack as pills:
