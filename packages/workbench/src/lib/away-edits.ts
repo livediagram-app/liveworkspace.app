@@ -25,6 +25,14 @@ export function noteRoomCaughtUp(since: number = away): void {
 /** The drop whose catch-up has not come yet, or 0. */
 export const awaySince = (): number => away;
 
+/** Watches from a save's snapshot on: whether the room was gone then, or has been since (two-people-one-element.md "When
+ *  only the live connection is down"). What such a save changed was made over what was there before the gap. */
+export function watchForGap(): () => boolean {
+  const at = drops;
+  const gone = away > 0;
+  return () => gone || away > 0 || drops !== at;
+}
+
 /** One room's connection, from its making to the editor leaving it: `joined` at each roster, `dropped` at each close. Only
  *  a room that was joined can have left edits made without it. The browser going offline is a drop as well: a socket cut
  *  with the network may take long to say it closed. */

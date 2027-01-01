@@ -41,15 +41,41 @@ export async function announceTabSave(
   }
 }
 
+const readAgainOp = (tabId: string, rev: number): TabSavedOp => ({
+  kind: 'tab-saved',
+  tabId,
+  rev,
+  digest: ZERO_DIGEST,
+  refetch: true,
+});
+
+/** Tells the room of a save of `tabId` that began or landed with the room gone, in place of its ops (watchForGap): every
+ *  peer reads the tab again. `saved` is what the save answered, its revision when it is a number. */
+export function announceSaveAfterGap(
+  tabId: string,
+  saved: unknown,
+  room: AnnounceRoom | null,
+): void {
+  debugLog('[autosave] a save crossed a gap in the room', { tabId });
+  room?.send({ kind: 'op', op: readAgainOp(tabId, typeof saved === 'number' ? saved : 0) });
+}
+
 /** Tells the room of a save of `tabId` that landed with nobody answering it (delta-saves.md "A save nobody answered"):
  *  its element ops, which follow a save's answer, never went, so every peer reads the tab again. */
 export function announceUnheardSave(tabId: string, rev: number, room: AnnounceRoom | null): void {
   debugLog('[autosave] an unanswered save had landed', { tabId, rev });
-  room?.send({
-    kind: 'op',
-    op: { kind: 'tab-saved', tabId, rev, digest: ZERO_DIGEST, refetch: true },
-  });
+  room?.send({ kind: 'op', op: readAgainOp(tabId, rev) });
 }
+
+/** A landed save's ops, each naming the revision it wrote (`savedRev`), so a peer whose copy of the tab holds that revision
+ *  already leaves them out (../held-changes.ts). `saved` is what the save answered. */
+export function opsOfSave<Op extends { kind: string }>(ops: Op[], saved: unknown): Op[] {
+  return typeof saved === 'number' ? ops.map((op) => ({ ...op, savedRev: saved })) : ops;
+}
+
+/** The ops that arrived while a tab was being read that the copy read, at `rev`, may not hold. */
+export const opsNotIn = <E extends { op: object }>(entries: readonly E[], rev: number): E[] =>
+  entries.filter(({ op }) => !(((op as { savedRev?: unknown }).savedRev as number) <= rev));
 
 /** The ops that fit a room frame, and whether any did not. An op over ROOM_RELAY_MAX_CHARS (a whole-tab op after a
  *  large import or paste) would be dropped unread by the room, so it is kept out, and the save's `tab-saved` is sent
