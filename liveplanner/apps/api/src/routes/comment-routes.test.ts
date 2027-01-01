@@ -115,6 +115,7 @@ describeCommentRoutes({
   handleItems: handleProjects,
   OWNER: 'owner',
   sql: () => sql,
+  room: 'PLAN_ROOM',
   setProfile: setTestProfile,
   onCells: { cell: CELL, host: { shape: 'plan-sheet' } },
 });

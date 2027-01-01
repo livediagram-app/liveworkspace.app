@@ -34,6 +34,7 @@ describeAutomationEvents(
     articles: false,
     comments: false,
     agentWrites: null,
+    tabAddedByToken: 'An agent',
     standingKey: standingKey(),
   },
 );

@@ -40,5 +40,6 @@ describeCommentRoutes({
   handleItems: handleSites,
   OWNER: 'owner',
   sql: () => sql,
+  room: 'SITE_ROOM',
   setProfile: seedProfile,
 });

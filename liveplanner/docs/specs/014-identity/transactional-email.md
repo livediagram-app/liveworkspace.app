@@ -117,7 +117,8 @@ keys of the last two are SHA-256 hashes).
   binding: it sends `List-Unsubscribe` and gives up after 10 seconds). Never throws: returns
   `{ sent }` and logs on failure, with the address redacted, so email is always best-effort and
   never blocks or fails the caller.
-- `apps/api/src/email/templates.ts`: the `{ kind, subject, html }` builders
+- `apps/api/src/email/templates.ts`: the `{ kind, subject, html }` builders; the ones every app sends are
+  `createItemEmails` (`@liveworkspace/email/item-emails`), bound here
   (on-brand, inline-styled HTML; links use `APP_BASE_URL`). `kind` is the
   template's telemetry token (see below): it rides on the builder's return so
   it reaches `sendEmail` through the spread every caller already writes,

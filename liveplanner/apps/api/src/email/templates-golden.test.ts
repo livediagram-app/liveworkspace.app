@@ -40,6 +40,9 @@ const FIXTURES: Record<string, unknown[][]> = {
     ['Bo <b>', { id: 'a b', name: 'N<' }, 'Do it', 'desc & more'],
     [null, null, ' X ', null],
     ['Bo', { id: 'x', name: ' ' }, 'a', 'y'.repeat(250)],
+    // A due day, and an emoji the preview's cut falls in.
+    ['Bo', { id: 'x', name: 'N' }, 'a', `${'y'.repeat(199)}😀 more`, '2026-12-03'],
+    [null, null, 'a', null, 'soon'],
   ],
   approvalRequestedEmail: [
     [
@@ -51,6 +54,14 @@ const FIXTURES: Record<string, unknown[][]> = {
       },
     ],
     [{ requesterName: null, item: { id: 'x', name: ' ' }, note: null, due: null }],
+    [
+      {
+        requesterName: 'Bo',
+        item: { id: 'x', name: 'N' },
+        note: `${'y'.repeat(199)}😀 more`,
+        due: null,
+      },
+    ],
   ],
   mentionedEmail: [
     ['Al', 'Name <1>', 'id/1', 'hi <b>there</b>'],
@@ -61,6 +72,7 @@ const FIXTURES: Record<string, unknown[][]> = {
   commentNotificationEmail: [
     ['N\nline <x>', 'i d', 'C & D'],
     ['', 'x', null],
+    ['N', 'x', 'Al', true],
   ],
   milestoneEmail: [[10], [250]],
   firstShareEmail: [[]],
@@ -100,11 +112,11 @@ const EXPECTED: Record<string, string> = {
   accessRequestedEmail: 'e067f1bbe7d8d5e489615b45bb5ee101bd663644e16a294cf259bc47f476c415',
   accessGrantedEmail: '03103f4db012ac3f2a12998af1344f475c71600b31ebc06b60b05ffe5e75e8e8',
   accountDeletedEmail: '40b3ce60a5f46f012a1b4b12b74f4b198a90913314d06113d96bc4cc32fe6063',
-  actionAssignedEmail: '4536ec03977842845924c44bf6fabd1e0d3b799a0f6d6be72c50202c45f73c75',
-  approvalRequestedEmail: '361474115ae0159b33fd97bca3ec49b670c4ecebdb761479e0a1c9d1cd048c09',
+  actionAssignedEmail: 'd898d4641f68625624e53f16f25300f3549d557e3c4bd6e197481e83fa612bd3',
+  approvalRequestedEmail: '3b5258afd5577006b8ac3d27dff7dd6fd421c389a9e6ffcb445d93b0eeba48ae',
   automationAddressEmail: '2f5c40eefb275f8b0b6abecc38caa50c704abfa46ef6cc2c8ec6b6a3b6087a62',
   automationEmail: '00459a50e9c575ca8b4fe8e82b9d5dffe7362729b54fe472ce8d0e21831333c8',
-  commentNotificationEmail: 'd67533e81468cbc72d7df8b406de54a9692dc6ab98deea5ba1ad3398441490de',
+  commentNotificationEmail: '25bc86d4cddf0e90071920be5aff7dc01511fd6ae9c549011049b98fbc8212a2',
   firstShareEmail: 'b737bf7aafbb563c57be7634303fbe8db1c5a4792ebdb0ac1975b909ae740baa',
   formResponseEmail: '9ff7fec86671bb122718fff9a11328cdc699c504732fd0510a37c422adaa1dd5',
   formSuspendedEmail: '37fa4c38010ed3eab066aee477e62f69a123bfdac132e786d4bd2e0b4e96d36a',

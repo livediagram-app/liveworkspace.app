@@ -5,12 +5,10 @@
 // plus a team name the inviter already chose.
 
 import { xmlEscape } from '@liveworkspace/icons';
-import { dueDayWords, mentionQuote, subjectText } from '@liveworkspace/email/layout';
-import { accessGrantedParts, accessRequestedParts } from '@liveworkspace/email/access-request';
-import type { AccessGrantedEmailInput, AccessRequestedEmailInput } from '@liveworkspace/index-app';
+import { createItemEmails } from '@liveworkspace/email/item-emails';
 import type { Env } from '../types';
 import { appBaseUrl } from './client';
-import { manageNotificationsFooter, profilePath, shell } from './email-shell';
+import { EMAIL_SHELL, shell } from './email-shell';
 
 export { MENTION_QUOTE_CHARS, mentionQuote } from '@liveworkspace/email/layout';
 
@@ -41,212 +39,37 @@ export type RenderedEmail = {
   unsubscribeUrl?: string;
 };
 
-export function accountDeletedEmail(env: Env): RenderedEmail {
-  const base = appBaseUrl(env);
-  return {
-    kind: 'AccountDeleted',
-    subject: 'Your livehuddle account has been deleted',
-    html: shell(env, {
-      heading: 'Your account has been deleted',
-      intro:
-        'This confirms that your livehuddle spaces and your liveworkspace account have been permanently removed, as you requested. The account is closed for every liveworkspace app. There’s nothing left for you to do.',
-      outro:
-        'If this wasn’t you, or you change your mind, you’re always welcome back. livehuddle is free and needs no account to start.',
-      ctaText: 'Start a New Space',
-      ctaHref: `${base}/new`,
-      footer:
-        'This is a one-time confirmation of your account deletion. We won’t send any further email to this address.',
-    }),
-  };
-}
+const emails = createItemEmails({
+  shell: EMAIL_SHELL,
+  baseUrl: appBaseUrl,
+  escape: xmlEscape,
+  product: 'livehuddle',
+  noun: 'space',
+  nouns: 'spaces',
+  itemUrl: (env, id) => `${appBaseUrl(env)}/document/${encodeURIComponent(id)}`,
+  // livehuddle has no Inbox of its own: the request is answered from liveworkspace.app's (INDEX_ORIGIN), or,
+  // with no such origin set, the Explorer here.
+  inboxUrl: (env, requestId) =>
+    env.INDEX_ORIGIN
+      ? `${env.INDEX_ORIGIN.replace(/\/+$/, '')}/explorer/inbox?at=${encodeURIComponent(`r:${requestId}`)}`
+      : `${appBaseUrl(env)}/explorer`,
+  joinedKind: 'DocumentJoined',
+  cut: (text, chars) => text.slice(0, chars),
+  freeToStart: 'livehuddle',
+  startText: 'Start a New Space',
+  jumpStraight: 'into the space',
+});
 
-// docs/specs/014-identity/profile-and-email-notifications.md: a new person opened one of the owner's shared documents for the
-// first time. Sent to the document OWNER, so the document name is their own
-// content coming back to them (not a docs/specs/014-identity/transactional-email.md §7 leak). `joinerName` is the
-// visitor's display name when known (already visible to the owner in live
-// presence / the Shared list); null falls back to "Someone".
-export function documentJoinedEmail(
-  env: Env,
-  document: { id: string; name: string },
-  joinerName: string | null,
-): RenderedEmail {
-  const base = appBaseUrl(env);
-  const who = joinerName && joinerName.trim() ? escapeHtml(joinerName.trim()) : 'Someone';
-  const named = document.name.trim() ? escapeHtml(document.name.trim()) : 'your space';
-  const whoText = joinerName && joinerName.trim() ? escapeText(joinerName.trim()) : 'Someone';
-  return {
-    kind: 'DocumentJoined',
-    subject: `${whoText} opened one of your spaces`,
-    html: shell(env, {
-      heading: 'Someone joined your space',
-      intro: `<strong>${who}</strong> just opened <strong>${named}</strong>, a space you shared. They can collaborate on it with the access you granted.`,
-      outro:
-        'Join notifications are on by default for spaces you share. You can turn them off any time in your notification settings.',
-      ctaText: 'Open the space',
-      ctaHref: `${base}/document/${encodeURIComponent(document.id)}`,
-      footer: manageNotificationsFooter(
-        env,
-        'You’re receiving this because someone opened a space you shared.',
-      ),
-    }),
-    unsubscribeUrl: profilePath(env),
-  };
-}
-
-// livediagram/docs/specs/012-collaboration/assigned-actions.md: someone assigned the recipient an action on a document element.
-// Sent to the assignee (a joined teammate of the assigner). Opt-out
-// (notifyActionAssigned). Everything user-influenced here (assigner name,
-// document name, action name, description) is either the assigner's own words
-// being delivered on their behalf or a document/team fact the two already
-// share (docs/specs/014-identity/transactional-email.md §7), and all of it is escaped.
-const ACTION_DESCRIPTION_PREVIEW_CHARS = 200;
-
-export function actionAssignedEmail(
-  env: Env,
-  assignerName: string | null,
-  // Null when the assignee cannot open the document (livediagram/docs/specs/012-collaboration/assigned-actions.md §4): the
-  // email names no document and its button opens the Explorer instead of a page they would be refused.
-  document: { id: string; name: string } | null,
-  actionName: string,
-  description: string | null,
-  // Its due day (`YYYY-MM-DD`), named in the intro; null for none.
-  due: string | null = null,
-): RenderedEmail {
-  const base = appBaseUrl(env);
-  const who = assignerName && assignerName.trim() ? escapeHtml(assignerName.trim()) : 'A teammate';
-  const whoText =
-    assignerName && assignerName.trim() ? escapeText(assignerName.trim()) : 'A teammate';
-  const liveDoc =
-    document && document.name.trim() ? escapeHtml(document.name.trim()) : 'a shared space';
-  const action = escapeHtml(actionName.trim());
-  const detail = description?.trim()
-    ? escapeHtml(
-        description.trim().length > ACTION_DESCRIPTION_PREVIEW_CHARS
-          ? `${description.trim().slice(0, ACTION_DESCRIPTION_PREVIEW_CHARS)}…`
-          : description.trim(),
-      )
-    : null;
-  const dueDay = dueDayWords(due);
-  const dueText = dueDay ? `, due <strong>${dueDay}</strong>` : '';
-  const intro = document
-    ? `<strong>${who}</strong> assigned you an action on <strong>${liveDoc}</strong>: <strong>${action}</strong>${dueText}.`
-    : `<strong>${who}</strong> assigned you an action: <strong>${action}</strong>${dueText}. You can’t open its space yet, so ask them to share it with you.`;
-  return {
-    kind: 'ActionAssigned',
-    subject: `${whoText} assigned you an action`,
-    html: shell(env, {
-      heading: 'You have a new action',
-      intro,
-      ...(detail ? { outro: detail } : {}),
-      ...(document
-        ? {
-            ctaText: 'Open the space',
-            ctaHref: `${base}/document/${encodeURIComponent(document.id)}`,
-          }
-        : { ctaText: 'Open livehuddle', ctaHref: `${base}/explorer` }),
-      footer: manageNotificationsFooter(
-        env,
-        'You’re receiving this because a teammate assigned you an action.',
-      ),
-    }),
-    unsubscribeUrl: profilePath(env),
-  };
-}
-
-// livediagram/docs/specs/012-collaboration/comment-mentions.md: a teammate @-mentioned the recipient in a comment. The
-// author and document name come from server state (the notify-mention route);
-// the quote is the author's own words, escaped and cut at a word.
-export function mentionedEmail(
-  env: Env,
-  authorName: string | null,
-  documentName: string,
-  documentId: string,
-  commentText: string,
-): RenderedEmail {
-  const base = appBaseUrl(env);
-  const docHref = `${base}/document/${encodeURIComponent(documentId)}`;
-  const who = authorName && authorName.trim() ? escapeHtml(authorName.trim()) : 'A teammate';
-  const whoText = authorName && authorName.trim() ? escapeText(authorName.trim()) : 'A teammate';
-  const liveDoc =
-    documentName && documentName.trim() ? escapeHtml(documentName.trim()) : 'a shared space';
-  const documentText =
-    documentName && documentName.trim() ? escapeText(documentName.trim()) : 'a space';
-  return {
-    kind: 'Mentioned',
-    subject: `${whoText} mentioned you in ${documentText}`,
-    html: shell(env, {
-      heading: 'You were mentioned',
-      intro: `<strong>${who}</strong> mentioned you in a comment on <strong>${liveDoc}</strong>:`,
-      outro: `“${escapeHtml(mentionQuote(commentText))}”`,
-      ctaText: 'Open the space',
-      ctaHref: docHref,
-      footer: manageNotificationsFooter(
-        env,
-        'You’re receiving this because a teammate mentioned you in a comment.',
-      ),
-    }),
-    unsubscribeUrl: profilePath(env),
-  };
-}
-
-// Escaping for the one piece of user-influenced text in an email body (the
-// team name): the repo's one markup escaper for the body, and a plain-text
-// variant for the subject line. A local copy used to skip the apostrophe.
-const escapeHtml = xmlEscape;
-
-const escapeText = subjectText;
-
-// docs/specs/014-identity/transactional-email.md (#6): a small celebration when an owner reaches a document-count
-// milestone. Opt-out (notifyMilestones).
-export function milestoneEmail(env: Env, count: number): RenderedEmail {
-  const base = appBaseUrl(env);
-  return {
-    kind: 'Milestone',
-    subject: `You’ve made ${count} spaces on livehuddle`,
-    html: shell(env, {
-      heading: `That’s ${count} spaces`,
-      intro: `Nice work, you’ve created <strong>${count}</strong> spaces on livehuddle. Thanks for building with us.`,
-      outro: 'Here’s to the next one.',
-      ctaText: 'Open your Explorer',
-      ctaHref: `${base}/explorer`,
-      footer: manageNotificationsFooter(
-        env,
-        'You’re receiving this because you reached a milestone and milestone emails are on.',
-      ),
-    }),
-    unsubscribeUrl: profilePath(env),
-  };
-}
-
-// docs/specs/014-identity/transactional-email.md (#6): the first time an owner creates a share link. Opt-out
-// (notifyMilestones), same category as the document-count milestone.
-export function firstShareEmail(env: Env): RenderedEmail {
-  const base = appBaseUrl(env);
-  return {
-    kind: 'FirstShare',
-    subject: 'You shared your first space',
-    html: shell(env, {
-      heading: 'Your first shared space',
-      preheader: 'Anyone with the link can open it now, and you stay in control.',
-      intro:
-        'Nice work, you just shared a space for the first time. Anyone with the link can open it, and you stay in control:',
-      points: [
-        'Hand out a <strong>view-only</strong> or an <strong>editor</strong> link, whichever fits.',
-        'Set a link to <strong>expire</strong> after a week, a month, or six months.',
-        'Revoke a link any time from the Share dialog, and it stops working instantly.',
-      ],
-      outro:
-        'Collaboration needs no account, so whoever you share with can jump straight into the space.',
-      ctaText: 'Open your Explorer',
-      ctaHref: `${base}/explorer`,
-      footer: manageNotificationsFooter(
-        env,
-        'You’re receiving this because you reached a milestone and milestone emails are on.',
-      ),
-    }),
-    unsubscribeUrl: profilePath(env),
-  };
-}
+export const {
+  accountDeletedEmail,
+  itemJoinedEmail: documentJoinedEmail,
+  actionAssignedEmail,
+  mentionedEmail,
+  milestoneEmail,
+  firstShareEmail,
+  accessRequestedEmail,
+  accessGrantedEmail,
+} = emails;
 
 // docs/specs/016-platform/calls-kill-switch.md "The email": the budget poll tripped the calls switch. Sent to the
 // owner's CALLS_ALERT_TO alone, once per level per month. Every figure is the worker's own, so nothing here is
@@ -286,50 +109,5 @@ export function callsBudgetEmail(
       footer:
         'You’re receiving this because this address is set as livehuddle’s calls budget contact.',
     }),
-  };
-}
-
-// Request Access (liveworkspace/docs/specs/004-index/request-access.md "The emails"), worded once
-// (@liveworkspace/email/access-request) in this app's look: someone asked for access to a space the recipient manages
-// (opt-out with the join switch), and a manager shared it with the person who asked (no switch: they asked for it).
-const ACCESS_WORDS = { noun: 'space', escape: xmlEscape };
-
-export function accessRequestedEmail(env: Env, input: AccessRequestedEmailInput): RenderedEmail {
-  // livehuddle has no Inbox of its own: the request is answered from liveworkspace.app's (INDEX_ORIGIN), or,
-  // with no such origin set, the Explorer here.
-  const inbox = env.INDEX_ORIGIN
-    ? `${env.INDEX_ORIGIN.replace(/\/+$/, '')}/explorer/inbox?at=${encodeURIComponent(`r:${input.requestId}`)}`
-    : `${appBaseUrl(env)}/explorer`;
-  const parts = accessRequestedParts(
-    {
-      requesterName: input.requesterName,
-      itemTitle: input.item.name,
-      note: input.note,
-      href: inbox,
-    },
-    ACCESS_WORDS,
-  );
-  return {
-    kind: 'AccessRequested',
-    subject: parts.subject,
-    html: shell(env, { ...parts.section, footer: manageNotificationsFooter(env, parts.reason) }),
-    unsubscribeUrl: profilePath(env),
-  };
-}
-
-export function accessGrantedEmail(env: Env, input: AccessGrantedEmailInput): RenderedEmail {
-  const parts = accessGrantedParts(
-    {
-      granterName: input.granterName,
-      itemTitle: input.item.name,
-      level: input.level,
-      href: `${appBaseUrl(env)}/document/${encodeURIComponent(input.item.id)}`,
-    },
-    ACCESS_WORDS,
-  );
-  return {
-    kind: 'AccessGranted',
-    subject: parts.subject,
-    html: shell(env, { ...parts.section, footer: parts.reason }),
   };
 }

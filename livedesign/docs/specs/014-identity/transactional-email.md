@@ -117,7 +117,8 @@ autosaves is one request, and a guest's is never sent.
   address redacted), so email is always best-effort and never blocks or fails the caller.
 - `apps/api/src/email/send-test-email.test.ts`: a manual preview harness (`EMAIL_PREVIEW=1`) that renders
   each template through the client into `apps/api/.wrangler/email-preview/`.
-- `apps/api/src/email/templates.ts`: the `{ kind, subject, html }` builders
+- `apps/api/src/email/templates.ts`: the `{ kind, subject, html }` builders; the ones every app sends are
+  `createItemEmails` (`@liveworkspace/email/item-emails`), bound here
   (on-brand, inline-styled HTML; links use `APP_BASE_URL`). `kind` is the
   template's telemetry token (see below): it rides on the builder's return so
   it reaches `sendEmail` through the spread every caller already writes,

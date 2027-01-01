@@ -25,6 +25,7 @@ describeAutomationEvents(world, {
   articles: false,
   comments: false,
   agentWrites: (id) => ({ op: 'set', target: 'a', fields: { label: `Signed by ${id}` } }),
+  tabAddedByToken: 'Deploy Bot',
   standingKey: standingKey(),
 });
 

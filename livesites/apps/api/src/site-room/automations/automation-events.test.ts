@@ -37,6 +37,7 @@ describeAutomationEvents(world, {
   articles: false,
   comments: true,
   agentWrites: null,
+  tabAddedByToken: null,
   standingKey: standingKey('site'),
 });
 
@@ -58,5 +59,27 @@ describe('Agent Made Changes', () => {
     // A person's change is no agent's.
     expect((await change()).status).toBe(200);
     expect(w.queued()).toHaveLength(1);
+  });
+
+  it('queues once for a restyle a token recoloured the elements with', async () => {
+    const letter = {
+      id: 't1',
+      name: 'Letter',
+      theme: 'ocean',
+      elements: [{ ...box('b'), fillColor: '#cffafe' }],
+    };
+    const w = await started([letter]);
+    await hearing(w, 'agent_changed');
+    const res = await w.send(
+      'POST',
+      `${BASE}/tabs/t1/pages`,
+      { pages: [{ op: 'tab_style', theme: 'forest' }] },
+      { token: { name: 'Deploy Bot' } },
+    );
+    expect(res.status).toBe(200);
+    const { changesetId } = await res.json<{ changesetId: string }>();
+    expect(w.queued()).toMatchObject([
+      { id: `agent:${changesetId}`, tab: 't1', by: { id: ANA, name: 'Deploy Bot' }, role: 'agent' },
+    ]);
   });
 });
