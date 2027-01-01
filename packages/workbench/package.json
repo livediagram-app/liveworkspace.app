@@ -281,6 +281,7 @@
     "./components/linked-file/linked-file-pictures": "./src/components/linked-file/linked-file-pictures.ts",
     "./components/linked-file/linked-file-reads": "./src/components/linked-file/linked-file-reads.ts",
     "./components/linked-file/linked-file-words": "./src/components/linked-file/linked-file-words.ts",
+    "./components/linked-file/linked-file-names": "./src/components/linked-file/linked-file-names.ts",
     "./components/linked-file/useLinkedFile": "./src/components/linked-file/useLinkedFile.ts",
     "./components/linked-file/useLinkedFileSources": "./src/components/linked-file/useLinkedFileSources.ts",
     "./components/linked-file/useLinkedFilePlacing": "./src/components/linked-file/useLinkedFilePlacing.ts",

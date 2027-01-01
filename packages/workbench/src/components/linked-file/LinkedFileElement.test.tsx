@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 // What is drawn of a linked file (linked-files.md "What is drawn"), for each reader.
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LinkedFile } from '@liveworkspace/element-model/linked-file';
 import type { LinkedFileRead } from './linked-file-reads';
 import { LinkedFileElement } from './LinkedFileElement';
 import { linkedFileDesk } from './linked-file-desk';
+import { tellLinkedFileName, useNamedByFile } from './linked-file-names';
 import { linkedFileWords as words } from './linked-file-words';
 
 const h = vi.hoisted(() => ({
@@ -61,6 +62,24 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 afterEach(() => linkedFileDesk.close());
+
+describe('what its element is read out as', () => {
+  const called = () => renderHook(() => useNamedByFile({ type: 'image', linkedFile: pdf }));
+  afterEach(() => act(() => tellLinkedFileName(pdf.id, null)));
+
+  it('is the name of now, through a spell with no answer, and the stored one once it is gone', () => {
+    const { result } = called();
+    h.read = here({ group: 'pdf', pages: 14 }, 'Signed.pdf');
+    draw(pdf).unmount();
+    expect(result.current.linkedFile.name).toBe('Signed.pdf');
+    h.read = { status: 'loading' };
+    draw(pdf).unmount();
+    expect(result.current.linkedFile.name).toBe('Signed.pdf');
+    h.read = { status: 'gone' };
+    draw(pdf);
+    expect(result.current.linkedFile.name).toBe('Contract.pdf');
+  });
+});
 
 describe('a photo', () => {
   it('is a picture with no frame, its thumbnail first', async () => {

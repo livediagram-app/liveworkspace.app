@@ -4,7 +4,7 @@
 // drawn by the editor's own picture code, handed the bytes, so its crop, its mask and its corners are any picture's; any
 // other file is a frame, its name row over its thumbnail or its sign. Gone, or not this reader's, says so in its place.
 // Pointer-inert but for Choose Another File: the canvas drags and selects over it.
-import { memo, type ReactNode } from 'react';
+import { memo, useEffect, type ReactNode } from 'react';
 import { extensionOf } from '@liveworkspace/files';
 import {
   isLinkedPicture,
@@ -18,6 +18,7 @@ import { Glyph, Prims } from '@liveworkspace/ui';
 import type { ImageBlobState } from '../../hooks/persistence/useImageBlobUrl';
 import { useSettledZoomSelector } from '../canvas/CanvasZoomContext';
 import { chooseLinkedFile } from './linked-file-desk';
+import { tellLinkedFileName } from './linked-file-names';
 import { linkedFileWords as words } from './linked-file-words';
 import type { LinkedFileRead } from './linked-file-reads';
 import {
@@ -47,6 +48,12 @@ export const LinkedFileElement = memo(function LinkedFileElement({
 }: LinkedFileElementProps) {
   const stored = element.linkedFile;
   const read = useLinkedFile(stored.id);
+  // Its element is read out by the same name (./linked-file-names). While nothing answers, the last one stands.
+  const called =
+    read.status === 'here' ? read.item.title : read.status === 'gone' ? null : undefined;
+  useEffect(() => {
+    if (called !== undefined) tellLinkedFileName(stored.id, called);
+  }, [stored.id, called]);
   // What it says of itself now, and until then what it said when it was placed.
   const now: LinkedFile =
     read.status === 'here' ? { ...read.file, id: stored.id, name: read.item.title } : stored;

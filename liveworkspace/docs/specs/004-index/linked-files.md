@@ -38,7 +38,7 @@ replaced, for drawing before it is read and without it. There is no address of a
 - It is on the **image** element in all three products, whatever the kind of file, so replacing a photo with a PDF is one
   change to one element. Its `imageId` stays null: a linked file is not one of the person's gallery pictures, takes no
   File Storage of its own, and is not reported as one (`image_refs`).
-- **The name shown is the live one** for a reader who can open the file. The stored name is written only when a file is
+- **The name shown is the live one** for a reader who can open the file, and so is the one a screen reader says. The stored name is written only when a file is
   placed or replaced, never as it changes, so a rename makes no edit, no undo step and no save in any host.
 - A file element is an element: it moves, resizes, copies, duplicates, pastes, locks, syncs and undoes as any image
   does. A copy is another link to the same file. A client from before linked files draws the empty image in its place and
