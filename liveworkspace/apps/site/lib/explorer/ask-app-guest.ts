@@ -71,7 +71,7 @@ export function explorerOpening(leave: (href: string) => void = go, now = Date.n
   const elsewhere = note && !note.back && note.to !== here();
   // Only the part after # differs: going there would load nothing, and the page would wait for good.
   if (elsewhere && beforeHash(note.to) === beforeHash(here()))
-    history.replaceState(history.state, '', note.to);
+    history.replaceState(null, '', note.to);
   else if (elsewhere && writeNote({ ...note, back: true })) {
     leave(note.to);
     return { leaving: true };
