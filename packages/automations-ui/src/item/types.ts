@@ -3,6 +3,7 @@
 
 import type { ComponentType, ReactNode } from 'react';
 import type {
+  ItemRuleBody,
   ItemHave,
   ItemKinds,
   ItemNames,
@@ -134,7 +135,12 @@ export interface ItemAutomationsKitInput {
     scenes?: Readonly<Record<string, ItemVignette>>;
   };
   /** Describe a Rule's example chips and the box's placeholder. */
-  describe: { examples: readonly { label: string; text: string }[]; placeholder: string };
+  describe: {
+    examples: readonly { label: string; text: string }[];
+    placeholder: string;
+    /** The app's own window for a drafted rule (kit.ts). */
+    open?: (rule: ItemRuleBody) => boolean;
+  };
   /** The help article's button in the Rules tab's empty state ("How Rules Work"). */
   helpButton: ReactNode;
   /** The index's client, for the item's connections. */

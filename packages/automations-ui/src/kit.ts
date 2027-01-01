@@ -422,7 +422,13 @@ export interface AutomationsKit<
   /** The item's connections: the index's client, the item's app, and where a guest signs in (a hook). */
   connections: { client: IndexClient; app: App; useSignInHref: () => string };
   /** Describe a Rule's example chips and the box's placeholder. */
-  describe: { examples: readonly { label: string; text: string }[]; placeholder: string };
+  describe: {
+    examples: readonly { label: string; text: string }[];
+    placeholder: string;
+    /** The app's own window for a drafted rule (livesites: Closed for the Holidays): true once it has opened it, and
+     *  the screen closes; else the draft opens in the builder. */
+    open?: (rule: RuleBody<Trigger, Condition, Step>) => boolean;
+  };
   /** A step's text, filled in, under its panel (liveplanner: Preview on a card). */
   Preview?: ComponentType<{
     text: string;

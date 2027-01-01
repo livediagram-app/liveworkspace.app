@@ -53,6 +53,8 @@ in the visits' place. An Offline site has no dashboard until it is synced.
      they are worked out is behind **Estimated**, read on hover, focus and by a screen reader.
 2. **Needs You.** One list of problems, then new answers, each with one button that does it. With nothing in it, one calm
    row with a green tick, a heading and a sentence, with no picture or buttons of its own, never a bare line.
+   [Timed changes](timed-changes.md#what-people-see) have a card beside it: what is coming, what shows and when it
+   ends, and what waits for a yes.
 3. **Visits** and **Came From**.
 4. **Pages**, most visited first, each with its views ("4,817 views", "1 view"), and "1 to Fix" on a page with problems
    of its own. Five across where there is room, two on a phone. Choosing one shows that page's own last 7 and 30 days and

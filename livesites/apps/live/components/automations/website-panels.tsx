@@ -28,6 +28,7 @@ import {
 } from '@liveworkspace/automations-ui/step-panels/panel-parts';
 import { AtField, TimeZoneNote } from '@liveworkspace/automations-ui/step-panels/ScheduledPanel';
 import { useSiteRefs, type SiteSectionRef } from './site-refs';
+import { useCardColumns } from './card-columns';
 
 const gone = (name: string | undefined, noun: string) => `${name || noun} (No Longer Here)`;
 
@@ -43,6 +44,8 @@ export function ConnectedChangedPanel({
   const value = trigger.source;
   // A copy's rule keeps the pick empty until one is made.
   const toPick = value === '';
+  const { moves } = trigger;
+  const plans = useCardColumns(value && value !== '' ? value : null);
   const pick = (id: string) => {
     if (!id) return;
     const name = sources.find((s) => s.id === id)?.name;
@@ -79,6 +82,69 @@ export function ConnectedChangedPanel({
           </PanelSelect>
         )}
       </PanelField>
+      {plans.columns.length > 0 || moves ? (
+        <>
+          <PanelField
+            label="A Card Moves To"
+            hint="Only when a card the site shows moves to this column. Any change starts it with none picked."
+          >
+            {(id, hintId) => (
+              <PanelSelect
+                id={id}
+                aria-describedby={hintId}
+                value={moves?.to ?? ''}
+                onChange={(e) => {
+                  const { moves: _was, ...rest } = trigger;
+                  const to = e.target.value;
+                  onChange(to ? { ...rest, moves: { to } } : rest);
+                }}
+              >
+                <option value="">Any Change</option>
+                {moves && !plans.columns.includes(moves.to) ? (
+                  <option value={moves.to}>{moves.to}</option>
+                ) : null}
+                {plans.columns.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </PanelSelect>
+            )}
+          </PanelField>
+          {moves ? (
+            <PanelField label="Which Card">
+              {(id) => (
+                <PanelSelect
+                  id={id}
+                  value={moves.card ?? ''}
+                  onChange={(e) => {
+                    const card = plans.cards.find((c) => c.id === e.target.value);
+                    onChange({
+                      ...trigger,
+                      moves: {
+                        to: moves.to,
+                        ...(card
+                          ? { card: card.id, ...(card.title ? { title: card.title } : {}) }
+                          : {}),
+                      },
+                    });
+                  }}
+                >
+                  <option value="">Any Card</option>
+                  {moves.card && !plans.cards.some((c) => c.id === moves.card) ? (
+                    <option value={moves.card}>{gone(moves.title, 'A card')}</option>
+                  ) : null}
+                  {plans.cards.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.title || 'Untitled Card'}
+                    </option>
+                  ))}
+                </PanelSelect>
+              )}
+            </PanelField>
+          ) : null}
+        </>
+      ) : null}
       {sources.length === 0 ? (
         <PanelNote>
           No page shows anything from another app yet. Add a section that does, such as Articles,
@@ -203,8 +269,9 @@ export function ShowSectionPanel({
         />
       ) : null}
       <PanelNote>
-        Visitors see it with the next publish, so follow this with Publish Site. It changes the same
-        switches as the section’s Visibility.
+        {step.live
+          ? 'It goes live by itself, with nobody’s unfinished edits. The section stays as its own Visibility says in the editor.'
+          : 'Visitors see it with the next publish, so follow this with Publish Site. It changes the same switches as the section’s Visibility.'}
       </PanelNote>
     </div>
   );

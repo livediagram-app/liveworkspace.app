@@ -18,6 +18,7 @@ import {
 import {
   AUTOMATION_NOTIFY_NAMES,
   addressWords,
+  dayOfYearText,
   dayText,
   notifyChip as notifyWords,
   sentenceOrList,
@@ -191,7 +192,10 @@ export function timeTriggerWords(
   if (trigger.kind === 'overdue') return `Overdue ${at}`;
   if (trigger.kind === 'stuck')
     return `Stuck for ${trigger.days} Day${trigger.days === 1 ? '' : 's'} ${at}`;
-  if (trigger.kind === 'on_date') return `On ${dayText(trigger.on)} ${at}`;
+  if (trigger.kind === 'on_date')
+    return trigger.yearly
+      ? `On ${dayOfYearText(trigger.on)} Every Year ${at}`
+      : `On ${dayText(trigger.on)} ${at}`;
   switch (trigger.every) {
     case 'day':
       return `Every Day ${at}`;

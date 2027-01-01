@@ -186,6 +186,15 @@ describe('an embed on a page', () => {
     expect(html).not.toContain('data-f=');
   });
 
+  // Without min-width:0 the frame's ratio sets the picture's width from the card's height, squeezing the words.
+  it('lets a card\u2019s share picture keep its third beside the words', () => {
+    const html = draw(
+      { media: 'embed', embed: { ...web, poster: '/share.png' } },
+      { refuses: new Set([web.url]) },
+    );
+    expect(html).toContain('aspect-ratio:1200/630;min-width:0;min-height:0;--ls-fit:scale-down');
+  });
+
   it('loads our own file as it nears, view only, with Live under it', () => {
     const html = draw({ media: 'embed', embed: file });
     expect(html).toContain('data-near');

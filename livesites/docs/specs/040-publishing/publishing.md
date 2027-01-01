@@ -107,6 +107,8 @@ subdomains, for now (Thomas, 2026-12-29: "can we not use subdomains for now and 
 - The last **10** builds are kept whole. **Roll Back** on any of them points the site at it again in one write: no
   build runs, so it is instant. Roll Back is itself a history entry naming the publish it went back to ("Rolled back to 14 December, 10:42
   by Thomas"), with no page count or weight of its own.
+- A [timed change](timed-changes.md) that is up is carried by every publish and by a Roll Back. Its own builds are kept
+  apart (the last 3), so a year of notices never pushes out a person's.
 - A build older than the last 10 has its files deleted; its history line stays, without Roll Back.
 - A build's "Built with livesites" line is in its files, so an owner on Free can't Roll Back to one built without it
   on Pro: the server refuses ("That version hides "Built with livesites", which comes with Pro. Publish again to put
@@ -408,15 +410,15 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
    already see would stop the publish or make the site worse, worked out from the site as it is now (no request but
    the Contact forms' reach check, [Section library](../030-site/section-library.md) "Who chose the plan"):
 
-   | Found                                                             | Kind  | Says                                                                                                                      |
-   | ----------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------- |
-   | The site has no pages                                             | Stops | "The site has no pages yet. Add a page to publish it."                                                                    |
-   | A Contact form sending to a plan not fully chosen                 | Worse | "The form on /contact sends answers to your email until its plan, card type and column are chosen."                       |
-   | A Contact form whose plan its chooser can no longer edit          | Worse | "The plan the form on /contact sends to can't be reached. Its messages go to your email until it is chosen again."        |
-   | Pictures on links from other websites (not uploaded to livesites) | Worse | "3 pictures are linked from other websites. They are copied as you publish; one that can't be fetched stops the publish." |
-   | Pictures with no description (not a decorative logo)              | Worse | "2 pictures have no description for screen readers."                                                                      |
-   | A connected section with nothing connected yet                    | Worse | "The Diagrams section on /book isn't connected yet, so visitors see "Nothing to show yet". Connect it or remove it."      |
-   | Links still on a social site's placeholder home page              | Worse | "2 links still go to a placeholder, a social site's home page. Point them at your own pages."                             |
+   | Found                                                             | Kind  | Says                                                                                                                                                                                                                                                |
+   | ----------------------------------------------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | The site has no pages                                             | Stops | "The site has no pages yet. Add a page to publish it."                                                                                                                                                                                              |
+   | A Contact form sending to a plan not fully chosen                 | Worse | "The form on /contact sends answers to your email until its plan, card type and column are chosen."                                                                                                                                                 |
+   | A Contact form whose plan its chooser can no longer edit          | Worse | "The plan the form on /contact sends to can't be reached. Its messages go to your email until it is chosen again."                                                                                                                                  |
+   | Pictures on links from other websites (not uploaded to livesites) | Worse | "3 pictures are linked from other websites. They are copied as you publish; one that can't be fetched stops the publish." A link's [share picture](../030-site/section-library.md#a-links-share-picture) is left out instead, and the note says so. |
+   | Pictures with no description (not a decorative logo)              | Worse | "2 pictures have no description for screen readers."                                                                                                                                                                                                |
+   | A connected section with nothing connected yet                    | Worse | "The Diagrams section on /book isn't connected yet, so visitors see "Nothing to show yet". Connect it or remove it."                                                                                                                                |
+   | Links still on a social site's placeholder home page              | Worse | "2 links still go to a placeholder, a social site's home page. Point them at your own pages."                                                                                                                                                       |
 
    Each names its page and has **Show Me** where it is one element: the panel closes, the canvas opens the page,
    selects the element and glides its section into view, as adding a section does. At most three show, the rest behind

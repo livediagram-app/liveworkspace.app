@@ -96,3 +96,17 @@ describe('site pictures', () => {
     expect(renderHook(() => pictures.useShownPicture('me', undefined)).result.current).toBeNull();
   });
 });
+
+describe('a link’s share picture that can’t be loaded', () => {
+  it('is left out with its frame, and no other picture is', () => {
+    const root = document.createElement('div');
+    root.innerHTML =
+      '<figure><img data-share src="https://x/a.png"></figure><figure><img data-share src="https://x/b.png"></figure><a><span class="ls-lc-pic"><img data-share src="https://x/c.png"></span></a><figure><img src="https://x/d.png"></figure>';
+    const imgs = [...root.querySelectorAll('img')];
+    for (const [i, complete] of [true, false, false, false].entries())
+      Object.defineProperty(imgs[i]!, 'complete', { value: complete });
+    pictures.leaveOutBroken(root);
+    for (const img of imgs.slice(2)) img.dispatchEvent(new Event('error'));
+    expect(imgs.map((img) => img.parentElement!.style.display)).toEqual(['none', '', 'none', '']);
+  });
+});

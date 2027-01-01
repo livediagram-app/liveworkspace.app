@@ -58,3 +58,22 @@ describe('On a Date', () => {
     expect(screen.getByText('That day has passed.')).toBeTruthy();
   });
 });
+
+describe('every year', () => {
+  const repeats = () => screen.getByRole('combobox', { name: 'Repeats' });
+  it('is offered in every app, and goes again when set to once', () => {
+    const onChange = show(false);
+    fireEvent.change(repeats(), { target: { value: 'year' } });
+    expect(onChange).toHaveBeenLastCalledWith({ ...DAY, yearly: true });
+    cleanup();
+    const again = show(false, { ...DAY, yearly: true });
+    expect(screen.getByText('It runs once a year, on that day.')).toBeTruthy();
+    fireEvent.change(repeats(), { target: { value: 'once' } });
+    expect(again).toHaveBeenLastCalledWith(DAY);
+  });
+
+  it('warns of an end that runs into the next year’s start', () => {
+    show(true, { ...DAY, yearly: true, until: { on: '2100-01-14', at: '09:00' } });
+    expect(screen.getByText('The end runs into next year’s start.')).toBeTruthy();
+  });
+});

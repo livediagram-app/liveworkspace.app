@@ -161,6 +161,9 @@ subtitle, text, meta, image, icon, points, button, link}]`, `fields [{title, met
 large | full}` (`size` in Showcase, its px taken too), laid over the choice it has part by part; and one picture's own in
   its `image`: `show`, `keep` (the part kept when it fills its frame, `top-left` to `bottom-right`) and `shape`. A new Work
   section starts `whole`. `read_site` prints both.
+- **A link's share picture** ([Section library](../030-site/section-library.md#a-links-share-picture)): a Work item whose
+  `link` is a `url` may give the linked page's share picture as its `image.src`. It is recorded (`shareSrc`) when its
+  address says what it is, or when the image says `share: true`, and draws at a sensible size with no choice made.
 - **A feature's words** ([Section library](../030-site/section-library.md#a-features-subtitle-and-detail)): an item's
   `subtitle` and `meta` (its detail: dates, a price) are drawn in every Features layout, and the section's `details:
 above | beside | column` says where the details sit.

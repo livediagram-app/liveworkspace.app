@@ -241,8 +241,20 @@ export function historyWords(build: BuildSummary, history: readonly BuildSummary
     const to = history.find((b) => b.id === build.ofBuild && b.kind === 'publish');
     return to ? `Rolled back to ${stampWords(to.at)}${by}` : `Rolled back${by}`;
   }
+  // A timed change's own: what it did, by its rule's name.
+  if (build.timed) return `Rule${by}. ${build.timed.what}`;
   return `Published${by} · ${build.pages} ${build.pages === 1 ? 'page' : 'pages'} · ${formatBytes(build.bytes)}`;
 }
+
+/** What a timed change's publish is called in History: "Closed for the Holidays went up". */
+export const timedHistoryWords = (timed: NonNullable<BuildSummary['timed']>): string =>
+  timed.did === 'up'
+    ? /^Put up a notice/.test(timed.what)
+      ? `${timed.name} put up a notice`
+      : `${timed.name} went up`
+    : timed.did === 'down'
+      ? `${timed.name} came down`
+      : `${timed.name} was changed`;
 
 /** A publish's moment in words, "14 December, 10:42", in the reader's time zone. */
 export function stampWords(at: number): string {

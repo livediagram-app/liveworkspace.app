@@ -130,8 +130,8 @@ export type AutomationTrigger =
       dayOfMonth?: number;
       at: AutomationClock;
     }
-  // One day, once, on each card its conditions match.
-  | { kind: 'on_date'; on: string; at: AutomationClock }
+  // One day, once or every year, on each card its conditions match.
+  | { kind: 'on_date'; on: string; at: AutomationClock; yearly?: true }
   | { kind: 'due_in'; days: number; at: AutomationClock }
   | { kind: 'overdue'; at: AutomationClock }
   // Phase 3: another tool's call to the rule's own address, proving it holds the rule's secret (incoming.ts).

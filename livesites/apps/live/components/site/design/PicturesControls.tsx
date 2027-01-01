@@ -13,8 +13,10 @@ import {
   DEFAULT_PICTURE_SIZE,
   PICTURE_SHAPES_OFFERED,
   framedPictures,
+  framedTree,
   pictureSizeOf,
   type BgFocus,
+  type FramedNode,
   type PictureShow,
   type PicturesLook,
   type SiteNode,
@@ -137,9 +139,13 @@ export function PicturesControls({
   const stills = pictures.filter((n) => !n.props.media);
   const own = stills.filter((n) => n.props.src);
   const differ = pictures.filter((n) => n.props.show || n.props.shape).length;
+  // A link's share picture is whole with no choice made (section-library.md "A link's share picture").
+  const shares = framedPictures(section, framedTree(editor.node, section.variant)).filter(
+    (n: FramedNode) => n.share,
+  ).length;
   // A Work section saved before there was a choice keeps its cut pictures, and says so.
-  const cut = section.kind === 'work' && !look?.show && own.length > 0;
-  const show = look?.show ?? 'fill';
+  const cut = section.kind === 'work' && !look?.show && own.length > shares;
+  const show = look?.show ?? (shares && shares === own.length ? 'whole' : 'fill');
   const size = pictureSizeOf(look ?? {}, section.variant);
   const step = String(size ?? DEFAULT_PICTURE_SIZE);
   // A frame of the picture's own shape takes no other; a video beside it still does.
@@ -147,6 +153,7 @@ export function PicturesControls({
   const notes = [
     shaped ? 'Auto is the layout’s own shape.' : null,
     stills.length && !own.length ? 'Built-in pictures always fill; your own follow this.' : null,
+    shares ? 'A link’s share picture keeps its own size until you choose a Shape or Size.' : null,
     differ
       ? `${differ} ${differ === 1 ? 'picture has its' : 'pictures have their'} own choice.`
       : null,
@@ -339,7 +346,8 @@ export type InSection = {
 export function PictureFrame({ base, within }: { base: PropEditor; within: InSection }) {
   const { node, props: p } = base;
   const still = !p.media && !!p.src;
-  const show = p.show ?? within.look?.show ?? (p.fit === 'contain' ? 'whole' : 'fill');
+  const whole = p.fit === 'contain' || (within.drawn as FramedNode).share;
+  const show = p.show ?? within.look?.show ?? (whole ? 'whole' : 'fill');
   const set: PropEditor['set'] = (patch) => {
     base.set(patch);
     changed();
