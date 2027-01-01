@@ -1,0 +1,43 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'The Summary Email Was Not Sent',
+  description:
+    'Why a catchup’s summary email did not reach someone, and how to check the address, the switch and what was in it.',
+  path: '/help/troubleshooting/summary-email-not-sent/',
+});
+
+<ArticleLayout path="troubleshooting/summary-email-not-sent" title="The Summary Email Was Not Sent" description="Work through the reasons a catchup summary does not go: a draft, no email address, nothing to send, or a rule that is off." categoryTitle="Troubleshooting" categorySlug="troubleshooting">
+
+Check these in order.
+
+## Is the Catchup Finished?
+
+A [draft](/help/catchups/catchup-drafts/) never sends an email. Open it and press **Finish Catchup**.
+
+## Did an Assistant Finish It?
+
+A catchup finished by an [assistant or the command line](/help/developers/people-assistants/) never sends a summary. Only a person sends one.
+
+## Is the Rule On?
+
+The [summary email](/help/catchups/summary-email/) is off until you set it up. Open the person's rules and check that it is there and turned on.
+
+## Does the Person Have an Email?
+
+With no address, nothing is sent, and the rule says so. Add one in their [details](/help/people/person-details/).
+
+## Was There Anything to Send?
+
+The email holds agreed actions and the parts you marked to share. A catchup with neither has nothing to send, so no email goes.
+
+## Is Something Missing From It?
+
+That is most likely on purpose. How someone seemed, performance entries, themes, reminders and unmarked notes are [never in it](/help/catchups/summary-email/).
+
+## Did It Arrive?
+
+Ask the person to look in their spam folder, and check the address for a typing mistake.
+
+</ArticleLayout>

@@ -147,7 +147,7 @@ export type SpaceCourse = {
   teams?: ({ id: string; name: string } & SpaceCourseCounts)[];
 };
 
-/** `GET /space-courses?team=<id>` or `?organisation=<id>`. */
+/** `GET /space-courses?team=<id>`, `?organisation=<id>` or `?own=1`. */
 export type SpaceCourses = {
   courses: SpaceCourse[];
   /** Whether the reader runs the space (its progress then shown). */

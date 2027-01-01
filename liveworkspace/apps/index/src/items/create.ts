@@ -2,6 +2,7 @@
 
 import { inTeamNow } from '../fresh-teams';
 import {
+  isPrivateFile,
   isApp,
   ITEM_SOURCES,
   APP_KINDS,
@@ -66,9 +67,10 @@ export async function createItem(ctx: PersonContext): Promise<Response> {
   if (teamId && !(await inTeamNow(env, person, teamId))) return forbidden('not_team_member');
   let place: Place;
   let folderId = body.folderId ?? null;
-  // A file kept in this browser until now was theirs alone, and stays so where it names no place.
+  // A file kept in this browser until now was theirs alone, and a private one is never put where others read it because
+  // nothing said where. Each stays theirs where it names no place.
   const kept =
-    body.synced === true && teamId === null && folderId === null
+    (body.synced === true || isPrivateFile(body.app)) && teamId === null && folderId === null
       ? await ownPlace(env, person)
       : null;
   // No place named (no `folderId` key, no team) and an intent: the person's default folder for it, if any.

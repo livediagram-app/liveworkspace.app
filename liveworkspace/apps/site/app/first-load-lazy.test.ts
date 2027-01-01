@@ -12,6 +12,14 @@ const read = (path: string) => readFileSync(join(root, path), 'utf8');
 const staticImports = (src: string) =>
   [...src.matchAll(/^import\s+(?!type\b)[^;]*?from\s+'([^']+)'/gms)].map((m) => m[1]!);
 
+describe('each app’s drawing behind Home’s hero', () => {
+  it('loads from its own chunk: /explorer opens in no app, on the dots', () => {
+    const hero = read('../../../packages/explorer/src/hero/HeroBackdrop.tsx');
+    expect(staticImports(hero)).not.toContain('./AppBackdrop');
+    expect(hero).toContain("import('./AppBackdrop')");
+  });
+});
+
 describe('every page’s first load', () => {
   it.each(['app/error.tsx', 'app/global-error.tsx'])(
     '%s loads the error card only when it shows',

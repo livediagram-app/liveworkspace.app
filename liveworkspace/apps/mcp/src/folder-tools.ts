@@ -261,6 +261,8 @@ function moveRefusal(err: ApiError): string {
       return 'It is archived: bring it out of Archived first (its kind’s unarchive tool, by list_app_tools).';
     case 'trashed':
       return 'It is in the Trash: bring it back with restore_item first.';
+    case 'needs_a_person':
+      return 'Others in that space would read everything about them, so only the person can move it there, in the Explorer.';
     case 'not_team_member':
       return 'Only people who have joined that space can do this.';
   }

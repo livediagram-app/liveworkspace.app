@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Drive a product's editor (livediagram, liveplanner, livedesign, livedocuments, livehuddle, liveknowledge) end-to-end in a real browser to verify a change. Covers the dev servers and ports, signing in against the local accounts Worker, creating a document through the real path, and editor gotchas.
+description: Drive a product's editor (livediagram, liveplanner, livedesign, livedocuments, livehuddle, liveknowledge, livemanage) end-to-end in a real browser to verify a change. Covers the dev servers and ports, signing in against the local accounts Worker, creating a document through the real path, and editor gotchas.
 ---
 
 # Verifying editor changes in the running app
@@ -19,6 +19,7 @@ puts the api on the same origin as production does; the editor's own port can't 
 | livedesign    | 3400              | 3402 (`apps/live`) | 8989                      |
 | livehuddle    | 3500              | 3502               | 9087                      |
 | liveknowledge | 3600              | 3602               | 9287                      |
+| livemanage    | 3800              | 3802               | 9487                      |
 
 - A verifier starts a product in its own port block from the shared verify kit (`.verify-kit/` beside `.turbo/`, local and
   gitignored): `.verify-kit/<product>/start.sh <worktree> <first port> <out dir>` for livediagram, livedocuments,

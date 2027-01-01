@@ -195,6 +195,8 @@ export interface SilentStartInput {
   callbackUrl: string;
   // Where a bad or missing `return` goes instead.
   fallbackReturn: string;
+  // Used in place of the request's `return`: the page a clicked sign-in set out from (`resume`).
+  resumeAt?: string | null;
   cookies: SilentCookies;
   // Where the app's other auth cookies live (`/api/auth`).
   cookiePath?: string;
@@ -211,7 +213,7 @@ export interface SilentStartInput {
 export async function startSilentSignIn(input: SilentStartInput): Promise<Response> {
   const { request, cookies } = input;
   const url = new URL(request.url);
-  const raw = url.searchParams.get('return');
+  const raw = input.resumeAt ?? url.searchParams.get('return');
   // Percent-encoded ASCII: it goes back in a Location header, and rides the cookie (pkce-cookie.ts).
   const returnTo = normalisedReturnPath(raw, input.fallbackReturn);
   const header = request.headers.get('cookie');

@@ -1,0 +1,49 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { RuleScene } from '@/editions/livemanage/components/illustrations/sharing';
+
+export const metadata = helpMetadata({
+  title: 'Automations for People',
+  description:
+    'The triggers and steps livemanage adds to Automations: a catchup finished, an action overdue, a review period ending and more.',
+  path: '/help/tools/people-automations/',
+});
+
+<ArticleLayout path="tools/people-automations" title="Automations for People" description="What starts a rule in livemanage: a finished catchup, a performance entry, an action, a catchup tomorrow or a review period ending." categoryTitle="Tools" categorySlug="tools">
+
+A rule does something for you when something happens. Building, testing and turning rules on works as in every app: see [Automations](/help/tools/automations/). This page covers what livemanage adds.
+
+<Figure caption="What starts a rule, and one thing it can do.">
+  <RuleScene />
+</Figure>
+
+## What Can Start a Rule
+
+| Trigger                  | Starts when                                      | Good for                                           |
+| ------------------------ | ------------------------------------------------ | -------------------------------------------------- |
+| **Catchup Finished**     | You press Finish Catchup                         | The [summary email](/help/catchups/summary-email/) |
+| **Performance Added**    | A good or bad performance entry is added         | Keeping a co-manager up to date                    |
+| **Action Agreed**        | A finished catchup has a new action              | Telling whoever keeps the list                     |
+| **Action Overdue**       | An open action passes its due day, once for each | A prompt to chase it, or do it                     |
+| **Day Before a Catchup** | A catchup you planned is tomorrow                | Time to read back                                  |
+| **Review Period Ends**   | The period of an unfinished review ends          | Time to write it                                   |
+
+A [draft](/help/catchups/catchup-drafts/) starts nothing. A rule can also start at a set time, or when you press a button, as in every app.
+
+## Email Them a Summary
+
+This step emails the person the agreed actions and the parts you marked to share, and nothing else. It only works after **Catchup Finished**. See [The Summary Email](/help/catchups/summary-email/).
+
+## What a Rule Never Gets
+
+- **No AI.** A rule can't give a person's file to AI, so there is no AI step.
+- **No feelings, notes or ratings.** A message can hold the person's name, a link to the file, and an action's words and due day. That is all there is to pick from.
+
+Even so, think about who will read it. The name of the person beside "an action is overdue" may be too much for a busy chat channel.
+
+## You Don't Need a Rule for These
+
+- [Nudges](/help/catchups/rhythm-and-nudges/), when it has been too long.
+- An action in the [Inbox](/help/explorer/activity/) of whoever it is assigned to, unless you chose [somewhere else](/help/catchups/person-actions/) for that person's actions.
+
+</ArticleLayout>

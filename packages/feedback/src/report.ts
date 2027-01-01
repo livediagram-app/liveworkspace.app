@@ -25,6 +25,7 @@ export const FEEDBACK_APPS = [
   'livehuddle',
   'liveknowledge',
   'livesites',
+  'livemanage',
 ] as const;
 export type FeedbackApp = (typeof FEEDBACK_APPS)[number];
 

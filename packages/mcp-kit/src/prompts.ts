@@ -15,6 +15,8 @@ export type ShowMyPrompt = {
   shown: { one: string; many: string };
   // What the message calls one ('document').
   called: string;
+  // What reading one is for, where that is not its picture and a link.
+  purpose?: string;
 };
 
 // `show_my_<record>`: find one of yours by name and display it inline.
@@ -36,7 +38,7 @@ export function registerShowMyPrompt(server: McpServer, p: ShowMyPrompt): void {
             type: 'text',
             text:
               `Find my ${p.product} ${p.called} matching "${name}" with find_${p.record}s, then ` +
-              `read_${p.record} it to show me the image and a link. If several match, list them ` +
+              `read_${p.record} it ${p.purpose ?? 'to show me the image and a link'}. If several match, list them ` +
               `and ask which one.`,
           },
         },

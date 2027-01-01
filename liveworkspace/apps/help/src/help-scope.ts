@@ -18,6 +18,7 @@ const HELP_SCOPES = [
   'livehuddle',
   'liveknowledge',
   'livesites',
+  'livemanage',
   'all',
 ] as const;
 export type Scope = (typeof HELP_SCOPES)[number];

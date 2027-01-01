@@ -8,6 +8,8 @@
 
 import { importSealKey, unseal } from '@liveworkspace/api-kit/sealed';
 import {
+  isPrivateFile,
+  PRIVATE_FILE_NAME,
   isApp,
   WEBHOOK_DELIVERIES_KEPT,
   WEBHOOK_DELIVERY_HEADER,
@@ -109,7 +111,8 @@ const eventOf = (env: Env, row: DueRow): DeliveryEvent => {
     type: row.type,
     app: row.app,
     itemId: row.item_id,
-    title: row.title,
+    // A message says which person only where whoever wrote the rule put the name in its words.
+    title: isApp(row.app) && isPrivateFile(row.app) ? PRIVATE_FILE_NAME : row.title,
     actorId: row.actor_id,
     actorName: row.actor_name,
     detail,

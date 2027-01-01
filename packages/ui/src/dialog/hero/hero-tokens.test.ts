@@ -84,6 +84,7 @@ describe('the hero header’s colours', () => {
       'livedocuments',
       'livehuddle',
       'liveknowledge',
+      'livemanage',
       'liveplanner',
       'livesites',
       'platform',

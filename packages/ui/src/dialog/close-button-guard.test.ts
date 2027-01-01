@@ -19,6 +19,7 @@ const SCANNED = [
     'livehuddle',
     'liveknowledge',
     'livesites',
+    'livemanage',
   ].map((p) => `${p}/apps`),
 ];
 const SKIP_DIR = new Set(['node_modules', '.next', '.next-dev', 'out', 'dist', '.wrangler', 'e2e']);

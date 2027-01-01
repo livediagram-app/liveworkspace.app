@@ -1,0 +1,57 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { ActionsScene } from '@/editions/livemanage/components/illustrations/catchups';
+
+export const metadata = helpMetadata({
+  title: 'Actions',
+  description:
+    'Record what you agreed in a catchup, who does it and by when, then follow each action until it is done.',
+  path: '/help/catchups/person-actions/',
+});
+
+<ArticleLayout path="catchups/person-actions" title="Actions" description="Write down what you agreed, who will do it and by when. An action assigned to someone with an account shows in their Inbox." categoryTitle="Catchups" categorySlug="catchups">
+
+An action is something you agreed. It belongs to the catchup, meeting or journey it came from, or stands on its own.
+
+<Figure caption="Two actions from one catchup, each with a date and someone to do it.">
+  <ActionsScene />
+</Figure>
+
+## Add One
+
+In a catchup, a meeting or the **Actions** tab, press **Add Action**. Write what will be done, then who will do it and a due date if there is one.
+
+## Who Does It
+
+- **The person the file is about.** They do not need an account, and they are not told.
+- **Someone with an account who can open the file**, including you. The action appears in their [Inbox](/help/explorer/activity/) and opens its catchup.
+
+An assigned person is told that there is an action and what it says, and nothing else from the file. If they later lose access to the file, it goes from their Inbox too.
+
+Write the words with that in mind. "Agree January dates" is fine in an Inbox. "Talk about the complaint" may not be.
+
+## Where They Go
+
+Open the person's **Details** and choose the **Actions** tab:
+
+- **My Inbox**: an action goes to the Inbox of whoever it is for. This is how everyone starts.
+- **A Plan Board**: each open action becomes a card on a board in liveplanner. Pick a plan, a board and a column, or press **New Plan** to make one for this person.
+- **Stay in This File**: actions are only here, for anyone who can open the person. They go to nobody's Inbox and no board.
+
+Choosing a board sends the actions already open, and new ones as you agree them. An action shows which column its card is in, and leaves the Inbox. Actions are sent while someone who can edit has the person open.
+
+**Anyone who can open that plan can read the action.** The card carries its words, its date and who it is for, and never the person's name or anything else from the file. Finishing the card does not tick the action.
+
+## Finish One
+
+Tick it, anywhere you see it. Untick it to open it again. A Participant can tick an action assigned to them.
+
+## Overdue
+
+An action is overdue the day **after** its due date, if it is not done. Overdue actions go to the top of the list. A rule can tell you about them: see [Automations for People](/help/tools/people-automations/).
+
+## In the Summary Email
+
+If you set up the [summary email](/help/catchups/summary-email/), a catchup's actions are in it, with their dates. They are the only thing in it that you do not mark yourself.
+
+</ArticleLayout>

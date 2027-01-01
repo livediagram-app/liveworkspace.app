@@ -363,7 +363,7 @@ The two sidebars join the cards at the top corners the way livedocuments' Conten
 
 The site's structure, always there on a desktop (Thomas, 2026-12-20: "a permanent left sidebar, for pages ... to
 show a website structure", rather than a document's pages flowing one after another). It replaces the Pages pop-over and the toolbar's
-Pages button. The logo that heads it carries the **Beta** badge beside it (`BetaBadge` from `@livesites/ui`), as the
+Pages button. The logo that heads it carries the **Beta** badge beside it (`BetaBadge` from `@liveworkspace/ui`), as the
 landing page's header does (Thomas, 2026-12-29: 'Add a "BETA" badge next to the logo in the landing page and the
 editor').
 

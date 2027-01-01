@@ -1,6 +1,7 @@
 // The One Explorer index's shared contract (liveworkspace/docs/specs/004-index/one-explorer-contracts.md): the names and
 // limits, the wire types, a typed client for browsers and apps' servers, and the grant check apps run.
 export * from './constants';
+export * from './audit-labels';
 export * from './types';
 export * from './share-domains';
 export * from './client';

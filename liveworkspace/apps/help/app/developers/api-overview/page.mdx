@@ -162,11 +162,18 @@ curl https://www.livehuddle.app/api/documents \
 
 </AppNote>
 
-API tokens are a [signed-in-only](/help/account-and-data/signing-in/) feature. [Authentication](/help/developers/authentication/) covers how to create one and how token access compares to the guest path.
+API tokens are a [signed-in-only](/help/account-and-data/signing-in/) feature. [Authentication](/help/developers/authentication/) covers how to create one<NotFor app="livemanage"> and how token access compares to the guest path</NotFor>.
 
 ## What you can do
 
 The token-callable surface mirrors the app:
+
+<ForApps app="livemanage">
+
+- **People and records**: list, create, rename, copy and delete people; read and change their records, reminders, actions, reviews and connected files. See [Assistants and the CLI](/help/developers/people-assistants/).
+- **Folders**, **Trash** and **Sharing**: file people, restore one, and create a share link. Listing, extending and revoking links are in the Share dialog.
+
+</ForApps>
 
 <AppNote app="liveplanner">
 
@@ -196,9 +203,12 @@ The token-callable surface mirrors the app:
 
 </AppNote>
 
-<NotFor app="liveplanner,liveknowledge">
+<NotFor app="liveplanner,liveknowledge,livemanage">
 
 - **<Noun plural capital /> and tabs**: list, read, create, rename, <Per livediagram="copy, and delete" livedocuments="copy, archive and delete" livedesign="copy, archive and delete" livesites="copy, archive and delete" livehuddle="copy, and delete" all="copy, archive and delete" /> <Noun plural />; read a tab as JSON, as a text view or as an SVG picture; change a tab with changesets, and revert one.
+
+<NotFor app="livemanage">
+
 - <Per
     livediagram={
       <>
@@ -237,6 +247,9 @@ The token-callable surface mirrors the app:
       </>
     }
   />
+
+</NotFor>
+
 - **Folders**: <Per livediagram="organise canvases into folders" livedocuments="organise documents into folders" livedesign="list your folders, and create a design straight into one" livesites="list your folders, and create a site straight into one" livehuddle="organise spaces into folders" all="organise your work into folders" />, in your own space or in a team you belong to.
 - **Sharing**: create a share link<ForApps app="livedocuments"> for a document or one tab</ForApps>. Listing, extending and revoking links, and share passwords, are in the Share dialog.
 - <Per livediagram={<><strong>Trash and Archived</strong>: list what you can restore, restore it, or delete it for good; archive a canvas you can edit and bring it back.</>} all={<><strong>Trash</strong>: list what you can restore, restore it, or delete it for good.</>} />
@@ -256,7 +269,7 @@ The token-callable surface mirrors the app:
 
 </AppNote>
 
-<NotFor app="liveknowledge,livesites">
+<NotFor app="liveknowledge,livesites,livemanage">
 
 <Per
   livediagram={<a href="/help/developers/working-with-documents/">Working with Canvases</a>}
