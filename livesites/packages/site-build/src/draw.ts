@@ -4,6 +4,8 @@
 
 import {
   articlesForPostPage,
+  noticeBarHtml,
+  withNotice,
   SITE_FOOTER,
   SITE_HEADER,
   type Site,
@@ -115,7 +117,10 @@ export function drawPage(
     ...(input.media ? { media: input.media } : {}),
   });
   const roles = rolesOf(site, target.pageId);
-  let html = rendered.html;
+  // The notice before anything else, so its link is checked as every other is (timed-changes.md).
+  let html = input.notice
+    ? withNotice(rendered.html, noticeBarHtml(site, input.notice))
+    : rendered.html;
   // Pictures first, on the renderer's own HTML.
   const ranges = elementRanges(html);
   const sections = sectionRanges(ranges);

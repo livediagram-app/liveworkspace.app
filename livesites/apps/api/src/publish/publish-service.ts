@@ -11,6 +11,9 @@ import {
   renderSitePage,
   type Site,
   setConceptDrawer,
+  layParts,
+  type MediaState,
+  type TimedPart,
 } from '@livesites/design/site';
 import {
   buildSite,
@@ -47,13 +50,15 @@ import {
 } from '@livesites/api-schema/publish';
 import type { IndexClient } from '@liveworkspace/index-client';
 import type { ConnectedReader } from '@liveworkspace/connected-content';
-import { readConnected } from '../connected/publish-connected';
+import { readConnected, type ConnectedRead } from '../connected/publish-connected';
 import { shownSources, type ShownSources } from '../connected/source-check';
+import { keepCopy, keptMedia, mediaOfKept, readCopy, type KeptCopy } from './kept-copy';
 import {
   DOMAIN_UNVERIFIED_RELEASE_MS,
   HISTORY_SHOWN,
   HOUR_MS,
   KEEP_BUILDS,
+  KEEP_TIMED_BUILDS,
   PUBLISH_PER_HOUR,
   UPLOAD_BATCH,
 } from './constants';
@@ -165,7 +170,12 @@ export function newBuildId(prefix = 'b_'): string {
   return prefix + [...bytes].map((b) => BASE32[b % 32]).join('');
 }
 
-type StoredManifest = BuildManifest & { badge?: boolean; shown?: ShownSources };
+/** `laid`: how many timed changes were laid over it; absent for none. */
+export type StoredManifest = BuildManifest & {
+  badge?: boolean;
+  shown?: ShownSources;
+  laid?: number;
+};
 
 function pageSpeedOf(manifest: BuildManifest): PageSpeed[] {
   const pages = [...manifest.pages].sort((a, b) =>
@@ -185,9 +195,22 @@ function pageSpeedOf(manifest: BuildManifest): PageSpeed[] {
   }));
 }
 
+/** What a rule's own publish did, for History (timed-changes.md "What people see"). */
+function timedOf(row: BuildRow): Pick<BuildSummary, 'timed'> {
+  if (!row.timed) return {};
+  try {
+    return { timed: JSON.parse(row.timed) as NonNullable<BuildSummary['timed']> };
+  } catch {
+    return {};
+  }
+}
+
 function summaryOf(row: BuildRow, builds: Map<string, BuildRow>): BuildSummary {
-  // A Roll Back has no files of its own: its speed is the build it went back to.
-  const source = row.kind === 'rollback' && row.of_build ? (builds.get(row.of_build) ?? row) : row;
+  // A Roll Back has no files of its own unless something was laid over it: its speed is the build it went back to.
+  const source =
+    row.kind === 'rollback' && row.of_build && row.kept !== 1
+      ? (builds.get(row.of_build) ?? row)
+      : row;
   let speed: PageSpeed[];
   try {
     speed = pageSpeedOf(JSON.parse(source.manifest) as BuildManifest);
@@ -204,6 +227,7 @@ function summaryOf(row: BuildRow, builds: Map<string, BuildRow>): BuildSummary {
     bytes: row.bytes,
     kept: source.kept === 1,
     speed,
+    ...timedOf(row),
   };
 }
 
@@ -334,31 +358,47 @@ export function badgeShown(pc: Pick<PublishContext, 'pro'>, reg: RegistrySite | 
 
 // --- the publish ---------------------------------------------------------------------------------------------------
 
-/** Publishes the site's saved site, calling `emit` at each step, and answers the site it published. Throws a PublishFailure when it stops; the live
- *  site is untouched until the registry has said yes. */
-export async function publishSite(
-  pc: PublishContext,
-  // `rule`: the rule publishing, for one of the site's or another app's rules.
-  input: { name?: string; by: string; byName: string | null; rule?: string },
-  emit: (e: PublishEvent) => void,
-): Promise<{ warnings: PublishProblem[]; buildId: string; site: Site }> {
-  await ensurePublishSchema(pc.db);
+export type PublishInput = {
+  name?: string;
+  by: string;
+  byName: string | null;
+  rule?: string;
+  parts?: readonly TimedPart[];
+};
+
+/** Throws when the site has published as often as it may in an hour. */
+export async function withinHour(pc: PublishContext): Promise<void> {
   const now = pc.now();
   const recent = await pc.db
     .prepare('SELECT COUNT(*) AS n, MIN(at) AS first FROM publish_builds WHERE at > ?')
     .bind(now - HOUR_MS)
     .first<{ n: number; first: number | null }>();
-  if ((recent?.n ?? 0) >= PUBLISH_PER_HOUR) {
-    const retryAfter = Math.max(1, Math.ceil(((recent?.first ?? now) + HOUR_MS - now) / 1000));
-    throw new PublishFailure(
-      'publish_limited',
-      'This site has been published a lot in the last hour. Try again later.',
-      429,
-      {
-        retryAfter,
-      },
-    );
-  }
+  if ((recent?.n ?? 0) < PUBLISH_PER_HOUR) return;
+  throw new PublishFailure(
+    'publish_limited',
+    'This site has been published a lot in the last hour. Try again later.',
+    429,
+    { retryAfter: Math.max(1, Math.ceil(((recent?.first ?? now) + HOUR_MS - now) / 1000)) },
+  );
+}
+
+/** Publishes the site's saved site, calling `emit` at each step, and answers the site it published. Throws a PublishFailure when it stops; the live
+ *  site is untouched until the registry has said yes. */
+export async function publishSite(
+  pc: PublishContext,
+  // `rule`: the rule publishing, for one of the site's or another app's rules.
+  // `parts`: the timed changes that are up, in the order they went up, laid over the new copy.
+  input: PublishInput,
+  emit: (e: PublishEvent) => void,
+): Promise<{
+  warnings: PublishProblem[];
+  buildId: string;
+  site: Site;
+  gone: TimedPart[];
+  left: boolean;
+}> {
+  await ensurePublishSchema(pc.db);
+  await withinHour(pc);
   const reg = await pc.registry.site(pc.siteId);
   if (reg && (reg.state === 'taken-down' || reg.state === 'suspended'))
     throw new PublishFailure('taken_down', 'This site can’t be published.', 403);
@@ -377,7 +417,55 @@ export async function publishSite(
           });
   }
 
-  const { result, warnings, badge, site, shown } = await buildChecked(pc, reg, input.name, emit);
+  const { built, left } = await builtWith(pc, reg, input, emit);
+  const buildId = await sendLive(
+    pc,
+    built,
+    { ...input, kind: 'publish', ofBuild: null, timed: null },
+    emit,
+  );
+  return { warnings: built.warnings, buildId, site: built.site, gone: built.gone, left };
+}
+
+// The saved site built with what is up laid over it. A timed change never stops a person's publish: when the checks
+// stop the two together, the site goes by itself (`left`), and the change is tried again on its own.
+async function builtWith(
+  pc: PublishContext,
+  reg: RegistrySite | null,
+  input: PublishInput,
+  emit: Emit,
+): Promise<{ built: Built; left: boolean }> {
+  const parts = input.parts ?? [];
+  try {
+    return { built: await buildChecked(pc, reg, input.name, emit, { parts }), left: false };
+  } catch (err) {
+    if (!parts.length || !(err instanceof PublishFailure) || err.error !== 'checks_failed')
+      throw err;
+    return { built: await buildChecked(pc, reg, input.name, emit), left: true };
+  }
+}
+
+export type LiveInput = {
+  name?: string;
+  by: string;
+  byName: string | null;
+  rule?: string;
+  kind: 'publish' | 'rollback';
+  /** The build it goes back to. */
+  ofBuild: string | null;
+  /** What a timed change did, for History. */
+  timed: BuildSummary['timed'] | null;
+};
+
+/** A checked build uploaded, made live and written down: the end of every publish that builds. */
+export async function sendLive(
+  pc: PublishContext,
+  built: Built,
+  input: LiveInput,
+  emit: Emit,
+): Promise<string> {
+  const { result, badge, shown } = built;
+  const now = pc.now();
   const buildId = newBuildId();
   emit({ type: 'step', step: 'upload', detail: `Uploading ${result.files.length} files` });
   for (let i = 0; i < result.files.length; i += UPLOAD_BATCH) {
@@ -397,6 +485,9 @@ export async function publishSite(
       ),
     );
   }
+
+  // The site as it was published, for the changes that will be laid over it (kept-copy.ts).
+  await keepCopy(pc.bucket, pc.siteId, buildId, built.copy);
 
   emit({
     type: 'step',
@@ -430,46 +521,80 @@ export async function publishSite(
     (n, f) => n + new TextEncoder().encode(f.body).byteLength,
     0,
   );
-  const stored: StoredManifest = { ...result.manifest, badge, shown };
+  const stored: StoredManifest = {
+    ...result.manifest,
+    badge,
+    shown,
+    ...(built.laid ? { laid: built.laid } : {}),
+  };
   await pc.db
     .prepare(
-      `INSERT INTO publish_builds (id, at, by, by_name, kind, of_build, pages, bytes, manifest, kept, rule)
-       VALUES (?, ?, ?, ?, 'publish', NULL, ?, ?, ?, 1, ?)`,
+      `INSERT INTO publish_builds (id, at, by, by_name, kind, of_build, pages, bytes, manifest, kept, rule, timed)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
     )
     .bind(
       buildId,
       now,
       input.by,
       input.byName,
+      input.kind,
+      input.ofBuild,
       result.manifest.routes.length,
       totalBytes,
       JSON.stringify(stored),
       input.rule ?? null,
+      input.timed ? JSON.stringify(input.timed) : null,
     )
     .run();
   await prune(pc, buildId);
-  return { warnings, buildId, site };
+  return buildId;
 }
 
 type Emit = (e: PublishEvent) => void;
 
-/** The saved site read, its content gathered, built and checked: everything a publish does before anything is
- *  uploaded. Throws a PublishFailure at the first check that would stop it. */
-async function buildChecked(
+export type Built = {
+  result: Awaited<ReturnType<typeof buildSite>>;
+  warnings: PublishProblem[];
+  badge: boolean;
+  /** The site built, before anything was laid over it. */
+  site: Site;
+  shown: ShownSources;
+  copy: KeptCopy;
+  /** The changes laid over it that had nothing to change, and how many did. */
+  gone: TimedPart[];
+  laid: number;
+};
+
+/** The saved site (or `kept`, the copy a build kept) read, its content gathered, what is up laid over it, built and
+ *  checked: everything a publish does before anything is uploaded. Throws a PublishFailure at the first check that
+ *  would stop it. */
+export async function buildChecked(
   pc: PublishContext,
   reg: RegistrySite | null,
   name: string | undefined,
   emit: Emit,
-) {
+  from: { kept?: KeptCopy; parts?: readonly TimedPart[] } = {},
+): Promise<Built> {
+  const { kept, parts = [] } = from;
   const now = pc.now();
   emit({ type: 'step', step: 'snapshot', detail: 'Reading the saved site' });
-  const site = await savedSite(pc.db, pc.siteId);
+  const site = kept?.site ?? (await savedSite(pc.db, pc.siteId));
   if (!site) throw new PublishFailure('not_a_site', 'This site has no site to publish.', 409);
   // Each step is sent as it starts and again with what it came to, which the panel ticks.
   emit({ type: 'step', step: 'snapshot', detail: 'Saved site read' });
 
   // Connected content: every source read again, as the person publishing (connected-content.md "Publishing").
-  const sources = await readConnected(site, pc.connected ?? null);
+  // A kept copy is built with what it held: nothing newer than what was published goes with a timed change.
+  const sources: ConnectedRead = kept
+    ? {
+        content: kept.connected,
+        pictures: kept.pictures,
+        webPictures: kept.webPictures,
+        problems: [],
+        warnings: [],
+        unread: 0,
+      }
+    : await readConnected(site, pc.connected ?? null);
   if (sources.problems.length)
     throw new PublishFailure(
       'checks_failed',
@@ -489,12 +614,15 @@ async function buildChecked(
 
   // Its videos and embeds: what has gone, what refuses, and that each of our own files' links is this site's.
   const web = { fetch: (r: Request) => pc.fetch(r) };
-  const media = await readMedia(site, {
-    siteId: pc.siteId,
-    fileHref: fileHrefFrom(pc.appOrigin),
-    index: pc.visitorIndex ?? null,
-    web,
-  });
+  const fileHref = fileHrefFrom(pc.appOrigin);
+  const media: { state: MediaState; problems: PublishProblem[] } = kept
+    ? { state: mediaOfKept(kept.media, fileHref), problems: [] }
+    : await readMedia(site, {
+        siteId: pc.siteId,
+        fileHref,
+        index: pc.visitorIndex ?? null,
+        web,
+      });
   if (media.problems.length)
     throw new PublishFailure(
       'checks_failed',
@@ -506,9 +634,10 @@ async function buildChecked(
     );
 
   emit({ type: 'step', step: 'pictures', detail: 'Preparing pictures and fonts' });
-  const stills = stillAddresses(site, media.state.posters);
+  const over = layParts(site, parts);
+  const stills = stillAddresses(over.site, media.state.posters);
   const addresses = [
-    ...pictureAddresses(site),
+    ...pictureAddresses(over.site),
     ...sources.pictures,
     ...sources.webPictures,
     ...stills,
@@ -539,9 +668,10 @@ async function buildChecked(
     ensureVideos(pc.db, pc.bucket, pc.siteId, videoAddresses(site), (url) =>
       fetchWebVideo(url, { fetch: (r) => pc.fetch(r) }),
     ),
-    ensureCaptions(pc.bucket, pc.siteId, videoFiles(site).captions, (url) =>
-      fetchWebFile(url, 'text/vtt', web),
-    ),
+    kept?.captions ??
+      ensureCaptions(pc.bucket, pc.siteId, videoFiles(site).captions, (url) =>
+        fetchWebFile(url, 'text/vtt', web),
+      ),
   ]);
   emit({
     type: 'step',
@@ -565,9 +695,10 @@ async function buildChecked(
       ? `https://${reg.primary}`
       : freeAddressOrigin(pc.appOrigin, freeName);
   const free = !(reg?.domain?.state === 'live');
-  const badge = badgeShown(pc, reg);
+  // A kept copy's line stays as it was published, unless the owner's plan no longer hides it.
+  const badge = kept && pc.pro !== false ? kept.badge : badgeShown(pc, reg);
   const result = await buildSite({
-    site,
+    site: over.site,
     siteId: pc.siteId,
     builtAt: new Date(now).toISOString(),
     origin,
@@ -577,8 +708,12 @@ async function buildChecked(
     media: media.state,
     render: pc.render ?? ((s, pageId, extras) => renderSitePage(s, pageId, extras)),
     connected: sources.content,
+    ...(over.notice ? { notice: over.notice } : {}),
     ...(pc.challengeSiteKey ? { challenge: { siteKey: pc.challengeSiteKey } } : {}),
   });
+
+  // What waits to be published is counted from the site itself, never from what is laid over it.
+  if (parts.length) result.manifest.fingerprints = fingerprints(site);
 
   emit({
     type: 'step',
@@ -617,7 +752,27 @@ async function buildChecked(
       ? `Every link checked, ${plural(warnings.length, 'thing')} worth a look`
       : 'Every link checked, none broken',
   });
-  return { result, warnings, badge, site, shown: shownSources(site, sources.content) };
+  const shown = shownSources(site, sources.content);
+  return {
+    result,
+    warnings,
+    badge,
+    site,
+    shown,
+    copy: kept ?? {
+      v: 1,
+      site,
+      connected: sources.content,
+      pictures: sources.pictures,
+      webPictures: sources.webPictures,
+      media: keptMedia(media.state),
+      captions,
+      badge,
+      shown,
+    },
+    gone: over.gone,
+    laid: parts.length - over.gone.length,
+  };
 }
 
 /** What would stop a publish of the site as it is saved now: nothing is uploaded and nothing goes live. */
@@ -654,14 +809,20 @@ export async function deletePrefix(bucket: R2Bucket, prefix: string): Promise<vo
   } while (cursor);
 }
 
-/** Builds past the newest KEEP_BUILDS lose their files; the live one never does. */
+/** Builds past the newest KEEP_BUILDS lose their files; the live one never does. A timed change's are nobody's to go
+ *  back to, so they never push out a person's: the last few are kept for visitors still on them. */
 async function prune(pc: PublishContext, liveBuild: string): Promise<void> {
   const { results } = await pc.db
     .prepare(
-      "SELECT id FROM publish_builds WHERE kind = 'publish' AND kept = 1 ORDER BY at DESC, rowid DESC",
+      `SELECT id, kind = 'rollback' OR timed IS NOT NULL AS passing FROM publish_builds
+        WHERE kept = 1 ORDER BY at DESC, rowid DESC`,
     )
-    .all<{ id: string }>();
-  for (const { id } of results.slice(KEEP_BUILDS)) {
+    .all<{ id: string; passing: number }>();
+  const old = [
+    ...results.filter((r) => !r.passing).slice(KEEP_BUILDS),
+    ...results.filter((r) => r.passing).slice(KEEP_TIMED_BUILDS),
+  ];
+  for (const { id } of old) {
     if (id === liveBuild) continue;
     await deletePrefix(pc.bucket, `sites/${pc.siteId}/${id}/`);
     await pc.db.prepare('UPDATE publish_builds SET kept = 0 WHERE id = ?').bind(id).run();
@@ -671,8 +832,9 @@ async function prune(pc: PublishContext, liveBuild: string): Promise<void> {
 /** Points the live address back at a kept build. */
 export async function rollBack(
   pc: PublishContext,
-  input: { buildId: string; by: string; byName: string | null },
-): Promise<void> {
+  // `parts`: the timed changes that are up now.
+  input: { buildId: string; by: string; byName: string | null; parts?: readonly TimedPart[] },
+): Promise<{ gone: TimedPart[] }> {
   await ensurePublishSchema(pc.db);
   const reg = await pc.registry.site(pc.siteId);
   if (!reg?.buildId) throw new PublishFailure('not_published', 'Publish the site first.', 409);
@@ -689,20 +851,28 @@ export async function rollBack(
       'That version hides "Built with livesites", which comes with Pro. Publish again to put it back with the line.',
       403,
     );
-  const now = pc.now();
-  const recent = await pc.db
-    .prepare('SELECT COUNT(*) AS n FROM publish_builds WHERE at > ?')
-    .bind(now - HOUR_MS)
-    .first<{ n: number }>();
-  if ((recent?.n ?? 0) >= PUBLISH_PER_HOUR)
-    throw new PublishFailure(
-      'publish_limited',
-      'This site has been published a lot in the last hour. Try again later.',
-      429,
-      {
-        retryAfter: 600,
-      },
+  await withinHour(pc);
+  const parts = input.parts ?? [];
+  // That version's own copy with what is up now laid over it: a closure it was published with can't come back, and
+  // one that is up now stays (timed-changes.md "The layer"). With neither, the switch is instant.
+  if (parts.length || (JSON.parse(row.manifest || '{}') as StoredManifest).laid) {
+    const kept = await readCopy(pc.bucket, pc.siteId, row.id);
+    if (!kept)
+      throw new PublishFailure(
+        'not_found',
+        'That version is from before timed changes, so what is showing now can’t stay on it. Take that down first.',
+        409,
+      );
+    const built = await buildChecked(pc, reg, undefined, () => {}, { kept, parts });
+    await sendLive(
+      pc,
+      built,
+      { ...input, kind: 'rollback', ofBuild: row.id, timed: null },
+      () => {},
     );
+    return { gone: built.gone };
+  }
+  const now = pc.now();
   const { frames } = JSON.parse(row.manifest || '{}') as Partial<StoredManifest>;
   const live = await pc.registry.goLive({
     siteId: pc.siteId,
@@ -718,6 +888,7 @@ export async function rollBack(
     )
     .bind(newBuildId('r_'), now, input.by, input.byName, row.id, row.pages, row.bytes)
     .run();
+  return { gone: [] };
 }
 
 const plural = (n: number, word: string) => `${n} ${n === 1 ? word : `${word}s`}`;

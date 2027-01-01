@@ -540,8 +540,13 @@ describe('publishing a sheet as cards', () => {
     const asked: string[] = [];
     pc.connected = planReader({ grant: 200, plan: 200, name: 'Role' }, asked);
     const done = await go(pc);
+    // The copy the build keeps for timed changes is never served, and holds what the site's own section says.
     const files = [...objects.entries()].filter(([k]) => k.includes(done.buildId));
+    const kept = files.find(([k]) => k.endsWith('/_host/published.json'))!;
+    const held = new TextDecoder().decode(kept[1].body);
+    for (const secret of ['Band Seven', 'Salary Band', 'c-pay']) expect(held).not.toContain(secret);
     const text = files
+      .filter((f) => f !== kept)
       .map(([, o]) => (typeof o.body === 'string' ? o.body : new TextDecoder().decode(o.body)))
       .join('\n');
     expect(text).toContain('Head Baker');

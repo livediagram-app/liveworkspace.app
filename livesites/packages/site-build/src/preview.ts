@@ -5,11 +5,15 @@
 
 import {
   isCollectionRoute,
+  noticeBarHtml,
+  NOTICE_CSS,
+  withNotice,
   renderSitePage,
   safeHref,
   type ConnectedState,
   type Site,
   type SiteLink,
+  type SiteNotice,
   type SitePage,
 } from '@livesites/design/site';
 import { BASE_CSS } from './base-css';
@@ -27,6 +31,10 @@ export type PreviewOptions = {
   /** End the page with "Built with livesites", as the published page will (default on: a Free owner's
    *  always does). */
   builtWith?: boolean;
+  /** The notice that is up on the day shown (timed-changes.md "What people see"). */
+  notice?: SiteNotice | null;
+  /** The parts a timed change covers that day, outlined: node ids, and the notice. */
+  marks?: { nodes: readonly string[]; notice?: boolean };
 };
 
 export type PreviewPage = {
@@ -84,12 +92,16 @@ export function withFormsOff(html: string): string {
 
 /** One page of the draft as a visitor would see it, its links kept inside the preview and its forms off. */
 export function previewPage(site: Site, pageId: string, options: PreviewOptions): PreviewPage {
+  const linkFor = previewLinkFor(site, options.pageHref);
   const rendered = renderSitePage(site, pageId, {
-    linkFor: previewLinkFor(site, options.pageHref),
+    linkFor,
     ...(options.connected ? { connected: options.connected } : {}),
   });
+  const { notice } = options;
   const body = withLandmarks(
-    withFormsOff(rendered.html),
+    withFormsOff(
+      notice ? withNotice(rendered.html, noticeBarHtml(site, notice, linkFor)) : rendered.html,
+    ),
     rolesOf(site, pageId),
     rendered.title,
     options.builtWith ?? true,
@@ -99,7 +111,7 @@ export function previewPage(site: Site, pageId: string, options: PreviewOptions)
     '<meta name="viewport" content="width=device-width,initial-scale=1">',
     `<title>${escapeText(rendered.title)}</title>`,
     rendered.fontsHref ? `<link rel="stylesheet" href="${escapeText(rendered.fontsHref)}">` : '',
-    `<style>${BASE_CSS}\n${builtWithMarkDataCss()}\n${rendered.css}</style>`,
+    `<style>${BASE_CSS}\n${builtWithMarkDataCss()}\n${rendered.css}${notice ? `\n${NOTICE_CSS}` : ''}${marksCss(options.marks)}</style>`,
   ]
     .filter(Boolean)
     .join('\n');
@@ -108,6 +120,17 @@ export function previewPage(site: Site, pageId: string, options: PreviewOptions)
     title: rendered.title,
     hasForms: /<form\b/.test(body),
   };
+}
+
+// Each timed change outlined in two tones, so the line shows on any colour.
+function marksCss(marks: PreviewOptions['marks']): string {
+  const on = [
+    ...(marks?.nodes ?? []).map((id) => `[data-node="${id.replace(/[^\w-]/g, '\\$&')}"]`),
+    ...(marks?.notice ? ['.ls-topbar'] : []),
+  ];
+  return on.length
+    ? `\n${on.join(',')}{outline:2px dashed #0891b2!important;outline-offset:-2px;box-shadow:0 0 0 2px #fff!important}`
+    : '';
 }
 
 const ESC: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
