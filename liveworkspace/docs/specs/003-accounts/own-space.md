@@ -79,7 +79,7 @@ before it deletes: it never deletes a file of a space accounts says is open.
 
 ## Converting the ones from before
 
-Every space made before this is converted one account at a time by a background job, off until it is turned on
+Every space made before this is converted by a background job, one account at a time and guests a few at a time, off until it is turned on
 ([own-space-runbook.md](own-space-runbook.md)). Until an account is converted it works as before
 ([Sharing My Work](accounts.md#sharing-my-work)), and every service reads both forms.
 
