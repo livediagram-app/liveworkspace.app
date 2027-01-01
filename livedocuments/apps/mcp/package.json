@@ -24,7 +24,6 @@
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/mcp-kit": "workspace:*",
     "@liveworkspace/render-png": "workspace:*",
-    "@liveworkspace/telemetry": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@resvg/resvg-wasm": "^2.6.2",
     "zod": "^4.6.7"
