@@ -167,7 +167,8 @@ within 20 s and 300 calls, up to `TEAMS_PER_RUN` (2,000):
    account closed, which is nobody), else `admin`; asked about the same way.
 4. The items of everyone with somebody to go to, `CHUNK` (200) a batch, every statement guarded by the team's scope: a
    `moved` event (no actor, `{ folderName: null, teamId: null, fromTeamId }`), `item_calls.made` 0, then `owner_id`,
-   `team_id` null, `scope` `p:<owner>`, `folder_id` null (`made_by` keeps only `unknown`), then `settleOwnSpace` for an owner who is converted. Then the Drive signals of the team and each new owner.
+   `team_id` null, `scope` `p:<owner>`, `folder_id` null (`made_by` is kept where the file goes to its own
+   `owner_id`, else only `unknown` is), then `settleOwnSpace` for an owner who is converted. Then the Drive signals of the team and each new owner.
 5. No item left: the team's folders, `CHUNK` a statement. An item with nobody to go to keeps them, and is counted (`left`).
 
 A team with such items costs its reads again each run and no write. Logged `[index] deleted teams` with

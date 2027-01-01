@@ -73,22 +73,29 @@ since that row is what files anyone's new work there under the space.
 - **Whose each file is** (`makers.ts`, migration 0053). The old form stores the My Work's owner for every item in it, and
   `items.made_by` who made it:
 
-  | `made_by` | Means                                                                                                                                             |
-  | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | null      | its owner                                                                                                                                         |
-  | `user_…`  | that account, while the item is in the old form. In any other form `owner_id` says it, and this is only what an Undo of a folder's move puts back |
-  | `unknown` | nobody knows: other people could write there, and no record is left. In every form                                                                |
+  | `made_by` | Means                                                                                                                                |
+  | --------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+  | null      | its owner                                                                                                                            |
+  | `user_…`  | that account, while the item is in the old form. In any other form `owner_id` says it, and this is kept for when the item comes back |
+  | `unknown` | nobody knows: other people could write there, and no record is left. In every form                                                   |
 
   `insertItem` writes it with the row. A move writes it by the rules of `placedAfterMove` (`makerAfterMove`, `item-moves.ts`),
   and `unknown` outlives every move but one: brought into somebody else's My Work, a file is whoever's brought it, or whose it
-  was. `convert` and `settleOwnSpace` store the maker as `owner_id`; `own_space_undo.made_by` (migration 0052) keeps it, and
+  was.
+
+  **Back to the owner's My Work** (`MADE_BY_BACK`), by their own move, a folder's, a space's end or a deleted team: a row
+  they still own is one they took out, so it keeps its `made_by` (null when that is them); anyone else's is theirs from
+  then on. It is read off the row as it is written. A move out of a My Work still to be settled writes down what its events
+  say first (`MADE_BY_LEFT`). `convert` and `settleOwnSpace` store the maker as `owner_id`; `own_space_undo.made_by` (migration 0052) keeps it, and
   `put_back` writes `made_by` again. Only an account (`user_…`) counts. A closing account's id is taken off every row
   (`items_made_by`), which are then their owner's. No answer, export or event carries `made_by`.
 
 - **The files from before.** `maker_backfill (space_id PRIMARY KEY, shared_at, done_at)` lists the My Works others had been
   added to when migration 0053 ran, found in the audit log. The same migration reads the makers of files moved there out of a
   team from that log (kept a year). Then `backfillMakers`, on the 15 minute cron, settles each space once (`settleMakers`): the
-  maker from the item's own events (the actor of its `created` or `synced` event, or the last move that changed whose it is),
+  maker from the item's own events (the actor of its `created` or `synced` event, or the last move that changed whose it is,
+  or by which somebody else took it out of a team: a move that left its owner, made by them or by nobody, may only be them
+  bringing it back, so the event before it decides; the audit log's moves are read the same way),
   else `unknown` when the space had been shared for longer than events are kept. A space shared more recently has an event for
   everything anybody else did, so what none speaks of is the owner's. Until a space is settled, `MAKER` and `UNKNOWN` read the
   same events themselves, and a conversion or an ending settles it first. Its row `''` has the first run look for spaces shared
