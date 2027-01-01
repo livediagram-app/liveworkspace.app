@@ -887,7 +887,9 @@ Each step is its own PR, and both products build and pass their tests after ever
      differs is bound: whether an empty profile name is kept (livediagram, liveplanner and livehuddle) or reads as none,
      whether comments carry an agent's marks (not livehuddle's), and where threads sit (a Sheet's cells too in
      liveplanner). The comments module is held at full coverage in api-core's own test, and each product tests its
-     bindings.
+     bindings. Later, `comment-emails` joined them: which of a comment's two emails its item's owner gets, the
+     mention or the new comment one. Each of the six products with comments binds how it sends them (livehuddle has
+     none).
 
    - Eleventh slice, the item room's own tests. `room-kit` holds the fakes a room is driven through and a product's
      ways into it (`roomKit`: how it makes a room, its argument order for a session, whether a hello names one), and
