@@ -3,7 +3,8 @@
 // Delete Space for the reader's own space, or any that their new files go to (liveworkspace/docs/specs/003-accounts/
 // ending-a-space.md "Where the files go"): what becomes of the files they made there, said and chosen before anything
 // goes. Moving them is the choice selected. Deleting them for good says how many, asks for a tick, and is refused by the
-// server if there are any more or fewer by then. Its own chunk.
+// server if there are any more or fewer by then. Those other people may have made are said apart, and the tick names them.
+// Its own chunk.
 
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Button, Dialog, DialogFooter } from '@liveworkspace/ui';
@@ -17,9 +18,9 @@ import { useExplorer } from '../../explorer/context';
 import { SKELETON } from '../../ui/classes';
 import { useTeams } from '../context';
 import { BODY, SpaceSelect, useOtherSpaces } from './parts';
-import { files, othersWords, PLAN_ENDS } from './words';
+import { andPerhaps, files, othersWords, PLAN_ENDS, unknownWords } from './words';
 
-type Count = { mine: number; others: number };
+type Count = { mine: number; others: number; unknown?: number };
 type Load = { state: 'loading' } | { state: 'failed' } | { state: 'ready'; count: Count };
 
 export function DeleteSpaceDialog({
@@ -62,6 +63,8 @@ export function DeleteSpaceDialog({
   const asks = own && count.mine > 0;
   const forGood = asks && choice === 'delete';
   const one = count.mine === 1;
+  const unknown = count.unknown ?? 0;
+  const perhaps = unknownWords(unknown, count.mine);
   const ready =
     load.state === 'ready' && myTeams !== null && others.length > 0 && (!forGood || agreed);
 
@@ -71,7 +74,7 @@ export function DeleteSpaceDialog({
     const result = await onDelete({
       ...(own
         ? forGood
-          ? { files: 'delete' as const, count: count.mine }
+          ? { files: 'delete' as const, count: count.mine, ...(unknown > 0 ? { unknown } : {}) }
           : { files: 'move' as const, to: target! }
         : {}),
       ...(isDefault && nextDefault ? { defaultSpaceId: nextDefault } : {}),
@@ -166,6 +169,11 @@ export function DeleteSpaceDialog({
                   }
                   data="delete"
                 >
+                  {perhaps ? (
+                    <div className="mb-2" data-ending="unknown">
+                      <Callout tone="warning">{perhaps}</Callout>
+                    </div>
+                  ) : null}
                   <label className="flex min-h-9 cursor-pointer items-center gap-2.5 text-[13px] text-slate-900 pointer-coarse:min-h-11 dark:text-slate-100">
                     <input
                       type="checkbox"
@@ -173,7 +181,9 @@ export function DeleteSpaceDialog({
                       onChange={(e) => setAgreed(e.target.checked)}
                       className="size-4 shrink-0 accent-brand-600 dark:accent-brand-400"
                     />
-                    {`I know ${count.mine === 1 ? 'this file' : `these ${files(count.mine)}`} can’t be brought back`}
+                    {`I know ${count.mine === 1 ? 'this file' : `these ${files(count.mine)}`} can’t be brought back${
+                      unknown > 0 ? andPerhaps(unknown, count.mine) : ''
+                    }`}
                   </label>
                 </Option>
               </fieldset>

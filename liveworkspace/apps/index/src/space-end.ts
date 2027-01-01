@@ -6,7 +6,7 @@
 // request), and nothing else is ever taken: each file is deleted only while it is on that list, theirs and still in the
 // space, and only once accounts names the very list they agreed to (`ticket`).
 
-import { budgetSpent, type Budget } from './account-purge';
+import { budgetSpent, type Budget } from './budget';
 import { archiveScopeOf, isMergeCaller, ownSpaceOf, privateArchiveScope, teamScope } from './auth';
 import { isId } from './codec';
 import { hostedPassStatements } from './connection-rows';
@@ -20,8 +20,9 @@ import { inTeamNow } from './fresh-teams';
 import { badRequest, forbidden, json, notFound, readObject, unauthorized } from './http';
 import { keepMadeSpaces } from './item-call-sweep';
 import { myWorkId } from './my-work';
-import { MAKER } from './makers';
+import { MADE_BY_BACK, MADE_BY_HELD, MADE_BY_LEFT, MAKER, settleMakers, UNKNOWN } from './makers';
 import {
+  handToMakers,
   keepWithinReach,
   placeOf,
   settleOwnerSpace,
@@ -81,9 +82,11 @@ const heldIn = (scopes: string, and: string) =>
 
 // Theirs, as SQL: held as the person's, and made by nobody else (makers.ts).
 const THEIRS = (person: string) => `owner_id = ${person} AND ${MAKER('items')} IS NULL`;
+// Of those, the ones other people may have made, with nothing left to say so.
+const PERHAPS = (person: string) => `${THEIRS(person)} AND ${UNKNOWN('items')}`;
 
 /** `GET /spaces/:id/ending`: how many files the reader made in a space, and how many others did, for the page that asks what
- *  is to become of them. Their own space's count is all a deletion for good takes. */
+ *  is to become of them. Their own space's count is all a deletion for good takes; `unknown` of it may be other people's. */
 export async function readEnding(ctx: PersonContext, spaceId: string): Promise<Response> {
   const { env, person } = ctx;
   if (person.kind !== 'account' || person.app) return forbidden();
@@ -92,43 +95,57 @@ export async function readEnding(ctx: PersonContext, spaceId: string): Promise<R
   const scopes = JSON.stringify(own ? ownScopesOf(spaceId, person.id) : spaceScopesOf(spaceId));
   const row = await env.INDEX_DB.prepare(
     `SELECT (SELECT COUNT(*) FROM (${heldIn('?1', THEIRS('?3'))})) AS mine,
-       (SELECT COUNT(*) FROM (${heldIn('?2', `NOT (${THEIRS('?3')})`)})) AS others`,
+       (SELECT COUNT(*) FROM (${heldIn('?2', `NOT (${THEIRS('?3')})`)})) AS others,
+       (SELECT COUNT(*) FROM (${heldIn('?1', PERHAPS('?3'))})) AS unknown`,
   )
     .bind(scopes, JSON.stringify(spaceScopesOf(spaceId)), person.id)
-    .first<{ mine: number; others: number }>();
-  return json({ mine: row!.mine, others: row!.others });
+    .first<{ mine: number; others: number; unknown: number }>();
+  return json({ mine: row!.mine, others: row!.others, unknown: row!.unknown });
 }
 
-/** `POST /internal/space-end {spaceId, personId, count}`, with accounts' key, before it deletes `personId`'s own space with
+/** `POST /internal/space-end {spaceId, personId, count, unknown?}`, with accounts' key, before it deletes `personId`'s own space with
  *  its files: which they are is written down under a ticket of this request's own, while there are as many as they were
- *  told. Else `409 files_changed`, with how many there are, and nothing is. No other request's list is touched. */
+ *  told, and as many of those that other people may have made: nobody who wasn't told of them deletes them. Else `409
+ *  files_changed`, with how many there are, and nothing is. No other request's list is touched. */
 export async function handleSpaceEnd(request: Request, env: Env): Promise<Response> {
   if (request.method !== 'POST') return notFound();
   if (!(await isMergeCaller(request, env))) return unauthorized();
   const body = await readObject(request);
-  const { spaceId, personId, count } = body ?? {};
-  if (!isId(spaceId) || !isId(personId) || !Number.isSafeInteger(count)) return badRequest();
+  const { spaceId, personId, count, unknown = 0 } = body ?? {};
+  if (
+    !isId(spaceId) ||
+    !isId(personId) ||
+    !Number.isSafeInteger(count) ||
+    !Number.isSafeInteger(unknown)
+  )
+    return badRequest();
   const db = env.INDEX_DB;
   const ticket = crypto.randomUUID();
   const scopes = JSON.stringify(ownScopesOf(spaceId, personId));
   const theirs = heldIn('?1', THEIRS('?2'));
-  const [, , counted] = await db.batch<{ n: number }>([
+  const perhaps = heldIn('?1', PERHAPS('?2'));
+  const [, , counted] = await db.batch<{ n: number; unknown: number }>([
     db
       .prepare(
         `INSERT INTO space_end_lists (ticket, space_id, person_id, asked_at) SELECT ?3, ?4, ?2, ?5
-         WHERE (SELECT COUNT(*) FROM (${theirs})) = ?6`,
+         WHERE (SELECT COUNT(*) FROM (${theirs})) = ?6 AND (SELECT COUNT(*) FROM (${perhaps})) = ?7`,
       )
-      .bind(scopes, personId, ticket, spaceId, Date.now(), count),
+      .bind(scopes, personId, ticket, spaceId, Date.now(), count, unknown),
     db
       .prepare(
         `INSERT INTO space_end_items (ticket, item_id) SELECT ?3, id FROM (${theirs})
          WHERE EXISTS (SELECT 1 FROM space_end_lists WHERE ticket = ?3)`,
       )
       .bind(scopes, personId, ticket),
-    db.prepare(`SELECT COUNT(*) AS n FROM (${theirs})`).bind(scopes, personId),
+    db
+      .prepare(
+        `SELECT (SELECT COUNT(*) FROM (${theirs})) AS n, (SELECT COUNT(*) FROM (${perhaps})) AS unknown`,
+      )
+      .bind(scopes, personId),
   ]);
-  const files = counted!.results[0]!.n;
-  if (files !== count) return json({ error: 'files_changed', files }, { status: 409 });
+  const now = counted!.results[0]!;
+  if (now.n !== count || now.unknown !== unknown)
+    return json({ error: 'files_changed', files: now.n, unknown: now.unknown }, { status: 409 });
   return json({ ticket });
 }
 
@@ -149,8 +166,8 @@ export async function unfinishedEnds(env: Env, limit: number, now = Date.now()):
   return results.map((row) => row.id);
 }
 
-/** Notes that the space's end is under way, until `finishEnd`, and that what somebody else made in it is theirs: a space
- *  converted before its makers were kept may still say otherwise (makers.ts). */
+/** Notes that the space's end is under way, until `finishEnd`, and that what somebody else made in it is theirs, where the
+ *  cron has not settled that yet (makers.ts). */
 export const beginEnd = async (env: Env, spaceId: string, end: SpaceEnd): Promise<void> => {
   const db = env.INDEX_DB;
   await db.batch([
@@ -160,12 +177,7 @@ export const beginEnd = async (env: Env, spaceId: string, end: SpaceEnd): Promis
          ON CONFLICT (space_id) DO NOTHING`,
       )
       .bind(spaceId, end.personId, Date.now()),
-    db
-      .prepare(
-        `UPDATE items SET owner_id = ${MAKER('items')}
-          WHERE id IN (${heldIn('?1', `owner_id = ?2 AND ${MAKER('items')} IS NOT NULL`)})`,
-      )
-      .bind(JSON.stringify(spaceScopesOf(spaceId)), end.personId),
+    ...settleMakers(db, end.personId),
   ]);
 };
 
@@ -271,6 +283,12 @@ export async function moveTheirs(
     const list = results.map((r) => r.id);
     const ids = JSON.stringify(list);
     const still = `scope IN (SELECT value FROM json_each(?1)) AND owner_id IN (SELECT value FROM json_each(?2))`;
+    const madeBy =
+      place.teamId !== null
+        ? MADE_BY_LEFT
+        : place.ownerId === end.personId
+          ? MADE_BY_BACK('?7')
+          : MADE_BY_HELD('CASE WHEN ?6 <> ?7 THEN ?7 END');
     const written = await db.batch<{ id: string }>([
       db
         .prepare(
@@ -291,7 +309,8 @@ export async function moveTheirs(
         ),
       db
         .prepare(
-          `UPDATE items SET team_id = ?4, scope = CASE WHEN archived_at IS NULL THEN '' ELSE 'a:' END || ?5,
+          `UPDATE items SET made_by = ${madeBy},
+             team_id = ?4, scope = CASE WHEN archived_at IS NULL THEN '' ELSE 'a:' END || ?5,
              folder_id = CASE WHEN EXISTS (SELECT 1 FROM folders f WHERE f.id = items.folder_id
                AND (f.scope = ?5 OR (?4 IS NULL AND f.scope = 't:' || (
                  SELECT o.space_id FROM own_spaces o WHERE o.person_id = ?6)))) THEN folder_id END,
@@ -302,6 +321,7 @@ export async function moveTheirs(
       ...(place.teamId ? movedCourseStatements(db, list, place.teamId) : []),
       keepMadeSpaces(db, list),
       settleOwnSpace(db, 'items', ids),
+      handToMakers(db, ids),
     ]);
     items += written[1]!.results.length;
     if (place.teamId)

@@ -53,6 +53,11 @@ rest is [A deleted team](../004-index/one-explorer-contracts.md#a-deleted-team).
 - Whoever loses to another's delete, leaving or deleting, reads "This space has already been deleted." and is taken off
   its page.
 - Files others made there go back to them either way. The dialog says how many.
+- **Files other people may have made are said apart.** One made before the index kept who made each file, in a My Work other
+  people were in, can be
+  [nobody's for certain](own-space.md#converting-the-ones-from-before). Delete Them for Good says how many of the files those
+  are, and the tick names them too. The server holds to it: it deletes nothing unless it is sent the number of them that it
+  counts itself (`409 files_changed { files, unknown }`). **Move Them** takes them along, still marked.
 - **What only they see is never moved.** Files archived before spaces had an Archive are their owner's alone. In the space
   the rest goes to, others could open them, so they stay as they are, and the person is given a space of their own for them
   when they have none: they find, open and bring them back there. They are in the number, and go with the rest when it is
@@ -77,6 +82,9 @@ on holding them under the space, for nobody else to open.
 ## Closing an account
 
 The page says so: everything that is only yours is deleted, and a space with other people in it carries on without you.
+
+In their own space, files other people made while it was a My Work go home to those people, as from any space that closes.
+Files that nothing says who made go with the account, and Delete Account says so before it asks for the code.
 
 A space other people are in carries on (owner). If the person closing was its only admin, whoever has been in it longest
 becomes one, and that holds when several people go at once. One nobody else is in goes with the account. A My Work not

@@ -24,6 +24,7 @@ import { personalCourseStatement } from './courses';
 import { sendDriveSignals, touchItem, type DriveTouched } from './drive';
 import { accountsUrl, type Env } from './env';
 import { eventId } from './events';
+import { MADE_BY_BACK } from './makers';
 import { settleOwnSpace } from './own-spaces';
 import { readyOwnSpaces } from './own-spaces-now';
 import {
@@ -257,7 +258,7 @@ async function moveItems(
       // `updated_at` is the last change to what is in it, so a move leaves it, and `trashed_at` and `purge_at` too.
       db
         .prepare(
-          `UPDATE items SET team_id = NULL, folder_id = NULL, owner_id = ${RECIPIENT},
+          `UPDATE items SET team_id = NULL, folder_id = NULL, owner_id = ${RECIPIENT}, made_by = ${MADE_BY_BACK(RECIPIENT)},
              scope = '${under}' || ${RECIPIENT}
            WHERE ${still}
            RETURNING id, owner_id, trashed_at`,

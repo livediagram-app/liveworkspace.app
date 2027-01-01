@@ -85,10 +85,17 @@ Every space made before this is converted one account at a time by a background 
 
 - **Nothing is rewritten or deleted.** The job changes which space a row says it is in. It never opens a file.
 - **A file somebody else made becomes theirs.** Until then every file in a My Work is held as its owner's, whoever made it.
-  As the space converts, one the event log says another account made, or brought there, is held as that person's, as in any
-  space: it goes home to them when the space ends. What the owner moved into their own space is the owner's. So is what the
-  log no longer speaks of (it keeps 30 days), what a guest made, and what was made by someone whose account is closed. Who
+  Beside that, the index keeps who made each file for as long as the file exists, whenever it is somebody else. As the space
+  converts, each is held as that person's, as in any space: it goes home to them when the space ends. What the owner took
+  into their own space from somebody else is the owner's. A file the owner took out of a My Work not converted yet and
+  brings back to it, by Undo or by hand, before or after it converts, keeps whoever made it. So is what a guest made, and what was made by someone whose account is closed. Who
   can open each file doesn't change.
+- **A file nobody can name the maker of says so.** Files from before makers were kept are filled in once, from the event log
+  (30 days) and the audit log's moves (a year). In a My Work other people were in for longer than the event log goes back, a
+  file neither speaks of is marked as not known. It stays the owner's, and keeps the mark when it moves and when the space
+  converts. It is never deleted for good with the rest of a space unless its owner has been told that other people may have
+  made it ([Where the files go](ending-a-space.md#where-the-files-go)). In a My Work nobody else was ever in, every file is
+  the owner's.
 - **What was private stays private.** A file archived before spaces had an Archive is its owner's alone
   (scope `a:<owner>`). The job leaves it as it is and counts it apart. A picture from a personal gallery is marked, and
   only the person whose gallery it was sees it when browsing; a picture placed in a file shows to whoever can open the

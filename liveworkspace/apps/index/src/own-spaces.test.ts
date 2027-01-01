@@ -456,8 +456,12 @@ describe('a file somebody else made there', () => {
     const guests = await madeBy(bea);
     const closed = await madeBy(bea);
     expect([hers, beas, old].map(ownerOf)).toEqual([ADA, ADA, ADA]);
-    // The event log keeps 30 days; a guest's work is nobody's account; a closed one is no longer named.
+    // The event log keeps 30 days, and who made a file is kept beside it. From before it was, a guest's work is nobody's
+    // account, and a closed one is no longer named.
     h.db.sql.prepare('DELETE FROM events WHERE item_id = ?').run(old);
+    h.db.sql.exec(`INSERT INTO maker_backfill (space_id, shared_at) VALUES ('${SPACE}', 1)`);
+    for (const id of [guests, closed])
+      h.db.sql.prepare('UPDATE items SET made_by = NULL WHERE id = ?').run(id);
     for (const [id, actor] of [
       [guests, 'guest_1'],
       [closed, 'deleted'],
@@ -467,7 +471,7 @@ describe('a file somebody else made there', () => {
     expect([hers, beas, old, guests, closed].map(ownerOf)).toEqual([
       ADA,
       'user_bea',
-      ADA,
+      'user_bea',
       ADA,
       ADA,
     ]);

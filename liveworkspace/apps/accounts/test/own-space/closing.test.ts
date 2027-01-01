@@ -4,6 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { subscribe } from '../../../subscription/src/test-kit';
 import { continuePurges } from '../../../index/src/account-purge';
+import { sweepDeletedTeams } from '../../../index/src/deleted-teams';
 import type { Auth } from '../../src/auth.ts';
 import { deletionCodeConfig } from '../../src/closing-config.ts';
 import { checkDeletionCodeRoute, storeDeletionCode } from '../../src/deletion-code.ts';
@@ -260,6 +261,23 @@ describe('closing an account nobody else is in the space of', () => {
       await cronsRun();
       expect(s.items()).toEqual([]);
     }
+  });
+
+  it('sends home what somebody who has left made in it, though it was never converted', async () => {
+    await s.makes('ada');
+    await s.asks('ada', 'POST', '/my-work/share', { accepted: true });
+    await s.joins('bea', SPACE, 'ada');
+    const beas = await s.makes('bea', { teamId: SPACE });
+    expect(
+      (await s.asks('ada', 'DELETE', `/teams/${SPACE}/members/${s.memberId('bea', SPACE)}`)).status,
+    ).toBe(200);
+    // The event log has long forgotten who made it.
+    s.idx.sql.exec('DELETE FROM events');
+    expect((await close()).status).toBe(200);
+    await cronsRun();
+    await sweepDeletedTeams(s.idx.env, s.now());
+    expect(s.items()).toMatchObject([{ id: beas, owner_id: BEA, team_id: null }]);
+    expect(await s.reads('bea', beas)).toBe(200);
   });
 
   it('asks nothing of anyone for a My Work never made a space', async () => {

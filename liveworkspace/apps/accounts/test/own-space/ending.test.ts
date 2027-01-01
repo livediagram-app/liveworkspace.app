@@ -86,10 +86,12 @@ describe('someone deleting their own space', () => {
     expect((await s.opens(token, 'GET', `/spaces/${SPACE}/ending`)).body).toEqual({
       mine: 4,
       others: 1,
+      unknown: 0,
     });
     expect((await s.opens(await s.token('bea'), 'GET', `/spaces/${SPACE}/ending`)).body).toEqual({
       mine: 1,
       others: 4,
+      unknown: 0,
     });
     expect((await s.opens(await s.token('bea'), 'GET', `/spaces/${f.works}/ending`)).status).toBe(
       404,
@@ -138,10 +140,31 @@ describe('someone deleting their own space', () => {
     expect(await spaces('ada')).toMatchObject({ own: null, noOwn: true });
   });
 
+  it('deletes none that other people may have made until told how many', async () => {
+    const f = await furnished();
+    s.idx.sql.prepare(`UPDATE items SET made_by = 'unknown' WHERE id = ?`).run(f.before);
+    for (const told of [{}, { unknown: 2 }]) {
+      const { status, body } = await deletes('ada', SPACE, { files: 'delete', count: 4, ...told });
+      expect([status, body]).toEqual([409, { error: 'files_changed', files: 4, unknown: 1 }]);
+    }
+    for (const unknown of [-1, 'one', 1.5])
+      expect(
+        (await deletes('ada', SPACE, { files: 'delete', count: 4, unknown })).body,
+      ).toMatchObject({ error: 'files_choice_required' });
+    expect(s.items()).toHaveLength(5);
+    expect((await deletes('ada', SPACE, { files: 'delete', count: 4, unknown: 1 })).status).toBe(
+      200,
+    );
+    expect(s.items().map((row) => row['id'])).toEqual([f.beas]);
+  });
+
   it('deletes for good exactly the files they were told of, and nobody else’s', async () => {
     const f = await furnished();
     const wrong = await deletes('ada', SPACE, { files: 'delete', count: 3 });
-    expect([wrong.status, wrong.body]).toEqual([409, { error: 'files_changed', files: 4 }]);
+    expect([wrong.status, wrong.body]).toEqual([
+      409,
+      { error: 'files_changed', files: 4, unknown: 0 },
+    ]);
     expect(s.items()).toHaveLength(5);
     expect((await spaces('ada'))['own']).toMatchObject({ id: SPACE });
     const right = await deletes('ada', SPACE, { files: 'delete', count: 4 });

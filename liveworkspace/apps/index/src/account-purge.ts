@@ -38,8 +38,10 @@ import {
 import { isMergeCaller } from './auth';
 import { isId } from './codec';
 import { PURGE_NOW_MAX } from './config';
+import { type Budget, budgetOf, budgetSpent } from './budget';
 import { hostedPassStatements } from './connection-rows';
 import type { Env } from './env';
+import { MAKER, settleMakers } from './makers';
 import { keepOwnSpace } from './own-spaces';
 import { myWorkId } from './my-work';
 import { badRequest, json, notFound, readObject, unauthorized } from './http';
@@ -51,6 +53,7 @@ import { webhookDeliveryPurgeStatement, webhookPurgeStatements } from './webhook
 // What a reference to a closed account becomes (@liveworkspace/index-client): shaped like neither an account
 // (`user_…`) nor a guest (`guest_…`), so it can never match anyone.
 export { ANONYMISED_PERSON };
+export { budgetOf, budgetSpent, type Budget };
 
 // Rows per statement.
 const CHUNK = 500;
@@ -69,17 +72,9 @@ const TOMBSTONES_PER_FREQUENT_RUN = 300;
 export const TOMBSTONE_RETRY_AFTER_MS = 60 * 60 * 1000;
 const PURGES_PER_RUN = 20;
 
-// How much one invocation may spend: wall time, and D1 calls (each a subrequest).
-export type Budget = { deadline: number; calls: number };
+// How much one invocation may spend (budget.ts).
 const CALL_BUDGET = { ms: 5_000, calls: 300 };
 const CRON_BUDGET = { ms: 30_000, calls: 300 };
-
-export const budgetOf = (limits: { ms: number; calls: number }, now = Date.now()): Budget => ({
-  deadline: now + limits.ms,
-  calls: limits.calls,
-});
-
-export const budgetSpent = (budget: Budget) => budget.calls <= 0 || Date.now() >= budget.deadline;
 
 type Db = D1Database;
 
@@ -116,6 +111,24 @@ async function anonymiseTeamWork(
     if (!done) return false;
   }
   return true;
+}
+
+// What other people made in their My Work while it was in the old form, all of it held as theirs: each is its maker's, in the
+// space's new form, so the deleted teams' run takes it home with the rest of a space that closed (deleted-teams.ts).
+async function giveMakersTheirs(db: Db, budget: Budget, person: string): Promise<boolean> {
+  if (budgetSpent(budget)) return false;
+  budget.calls--;
+  await db.batch(settleMakers(db, person));
+  return untilDone(budget, () =>
+    db
+      .prepare(
+        `UPDATE items SET owner_id = ${MAKER('items')}, made_by = NULL, team_id = 'my_' || ?1,
+           scope = CASE WHEN archived_at IS NULL THEN '' ELSE 'a:' END || 't:my_' || ?1
+         WHERE rowid IN (SELECT rowid FROM items WHERE owner_id = ?1 AND team_id IS NULL
+           AND ${MAKER('items')} IS NOT NULL LIMIT ?2)`,
+      )
+      .bind(person, CHUNK),
+  );
 }
 
 type ItemKey = { id: string; app: string };
@@ -353,6 +366,15 @@ function personalStatements(
              SELECT rowid FROM own_space_undo WHERE made_by = ? LIMIT ?)`,
         )
         .bind(ANONYMISED_PERSON, person, CHUNK),
+    // And on the files themselves, which are their owner's from here on; and their My Work among those to settle (makers.ts).
+    () =>
+      db
+        .prepare(
+          `UPDATE items SET made_by = NULL WHERE rowid IN (
+             SELECT rowid FROM items WHERE made_by = ? LIMIT ?)`,
+        )
+        .bind(person, CHUNK),
+    () => db.prepare(`DELETE FROM maker_backfill WHERE space_id = ?`).bind(myWorkId(person)),
     // A space of theirs they were asked about and never deleted (space-end.ts).
     byPerson('space_ends'),
     byPerson('space_end_lists'),
@@ -481,6 +503,7 @@ export async function purgePerson(
   if (!(await anonymiseTeamWork(db, budget, person, teams))) {
     return { done: false, items: 0, purged: [] };
   }
+  if (!(await giveMakersTheirs(db, budget, person))) return { done: false, items: 0, purged: [] };
   const own = await purgeOwnItems(db, budget, person, now);
   if (!own.done) return { done: false, items: own.purged.length, purged: own.purged };
   // Then the team audit log (team-audit.ts): a closed team's goes, their name comes off the rest.

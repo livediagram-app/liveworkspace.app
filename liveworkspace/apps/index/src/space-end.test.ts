@@ -47,6 +47,9 @@ const made = (id: string, actor: string) =>
        VALUES (?, 'liveplanner', ?, ?, 'created', 'T', 1)`,
     )
     .run(`made-${id}`, id, actor);
+/** Ada's My Work, shared long ago, with the files from before makers were kept still to settle (makers.ts). */
+const unsettled = () =>
+  h.db.sql.exec(`INSERT INTO maker_backfill (space_id, shared_at) VALUES ('${OWN}', 1)`);
 const connect = (
   id: string,
   host: string,
@@ -111,7 +114,7 @@ describe('the count', () => {
     const asked = { spaceId: OWN, personId: ADA };
     expect(await ends({ ...asked, count: 3 })).toEqual({
       status: 409,
-      body: { error: 'files_changed', files: 4 },
+      body: { error: 'files_changed', files: 4, unknown: 0 },
     });
     expect(h.db.sql.prepare('SELECT * FROM space_end_items').all()).toEqual([]);
     const right = await ends({ ...asked, count: 4 });
@@ -151,6 +154,7 @@ describe('the count', () => {
       {},
       { ...asked, spaceId: 7 },
       { ...asked, count: 1.5 },
+      { ...asked, unknown: 'some' },
       { ...asked, personId: '' },
     ])
       expect((await ends(bad)).status).toBe(400);
@@ -159,7 +163,8 @@ describe('the count', () => {
   });
 
   it('leaves out what somebody else made, though the space came to hold it as theirs', async () => {
-    // As a space converted before makers were kept left it.
+    // As a space converted before makers were kept left it, which the cron has still to settle.
+    unsettled();
     add('beas2', ADA, `t:${OWN}`);
     made('beas2', BEA);
     made('live', ADA);
@@ -167,8 +172,10 @@ describe('the count', () => {
     expect(await body(await call(`/spaces/${OWN}/ending`, { auth: ada.auth }))).toEqual({
       mine: 4,
       others: 2,
+      // The one only she saw, which nothing speaks of.
+      unknown: 1,
     });
-    const { body: said } = await ends({ spaceId: OWN, personId: ADA, count: 4 });
+    const { body: said } = await ends({ spaceId: OWN, personId: ADA, count: 4, unknown: 1 });
     accountsSay({ personId: ADA, choice: 'delete', ticket: said['ticket'] as string, to: null });
     await returnTeamsWork(h.db.env, [OWN], plenty());
     expect(rows()).toEqual([
@@ -178,11 +185,47 @@ describe('the count', () => {
     ]);
   });
 
+  it('deletes nothing other people may have made until their number was told too', async () => {
+    h.db.sql.exec(`UPDATE items SET made_by = 'unknown' WHERE id IN ('live', 'trashed')`);
+    const ada = await person(ADA, { teams: [{ id: OWN, own: true }] });
+    expect(await body(await call(`/spaces/${OWN}/ending`, { auth: ada.auth }))).toEqual({
+      mine: 4,
+      others: 1,
+      unknown: 2,
+    });
+    const asked = { spaceId: OWN, personId: ADA, count: 4 };
+    // A page from before they were counted sends no number, and one that says another was told another.
+    for (const told of [{}, { unknown: 1 }, { unknown: 0 }])
+      expect(await ends({ ...asked, ...told })).toEqual({
+        status: 409,
+        body: { error: 'files_changed', files: 4, unknown: 2 },
+      });
+    expect(h.db.sql.prepare('SELECT * FROM space_end_lists').all()).toEqual([]);
+    const { status, body: said } = await ends({ ...asked, unknown: 2 });
+    expect(status).toBe(200);
+    accountsSay({ personId: ADA, choice: 'delete', ticket: said['ticket'] as string, to: null });
+    await returnTeamsWork(h.db.env, [OWN], plenty());
+    expect(rows().map((r) => r.id)).toEqual(['beas', 'elsewhere']);
+  });
+
+  it('keeps the mark on those moved instead, wherever they go', async () => {
+    h.db.sql.exec(`UPDATE items SET made_by = 'unknown' WHERE id IN ('live', 'trashed')`);
+    accountsSay({ personId: ADA, choice: 'move', to: 'works', ticket: null });
+    await returnTeamsWork(h.db.env, [OWN], plenty());
+    expect(
+      h.db.sql.prepare(`SELECT id, team_id FROM items WHERE made_by = 'unknown' ORDER BY id`).all(),
+    ).toEqual([
+      { id: 'live', team_id: 'works' },
+      { id: 'trashed', team_id: 'works' },
+    ]);
+  });
+
   it('is told to somebody in the space, and never to an app acting for them or a guest', async () => {
     const ada = await person(ADA, { teams: [{ id: OWN, own: true }] });
     expect(await body(await call(`/spaces/${OWN}/ending`, { auth: ada.auth }))).toEqual({
       mine: 4,
       others: 1,
+      unknown: 0,
     });
     expect((await call('/spaces/t9/ending', { auth: ada.auth })).status).toBe(404);
     expect((await call(`/spaces/${OWN}/ending`, { method: 'POST', auth: ada.auth })).status).toBe(
@@ -295,6 +338,7 @@ describe('moving them', () => {
   });
 
   it('sends home what somebody else made, though the space came to hold it as theirs', async () => {
+    unsettled();
     add('beas2', ADA, `a:t:${OWN}`);
     made('beas2', BEA);
     accountsSay(end);

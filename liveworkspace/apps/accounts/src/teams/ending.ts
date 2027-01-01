@@ -15,6 +15,8 @@ export type EndingAsked = {
   to?: unknown;
   /** For `delete`: how many files they were told. */
   count?: unknown;
+  /** And how many of those other people may have made. Not sent: they were told of none. */
+  unknown?: unknown;
   defaultSpaceId?: unknown;
 };
 
@@ -27,6 +29,7 @@ export type CountFiles = (asked: {
   spaceId: string;
   personId: string;
   count: number;
+  unknown: number;
 }) => Promise<Result<{ ticket: string }>>;
 
 /** Whether every service has what is in someone's own space as the space's, asking those that may not to take it now. */
@@ -61,13 +64,25 @@ export const countFilesAt =
     const body = (await res?.json().catch(() => null)) as {
       ticket?: unknown;
       files?: unknown;
+      unknown?: unknown;
     } | null;
     if (res?.ok && typeof body?.ticket === 'string') return ok({ ticket: body.ticket });
     if (res?.status === 409 && typeof body?.files === 'number')
-      return { ok: false, status: 409, error: 'files_changed', extra: { files: body.files } };
+      return {
+        ok: false,
+        status: 409,
+        error: 'files_changed',
+        extra: {
+          files: body.files,
+          unknown: typeof body.unknown === 'number' ? body.unknown : 0,
+        },
+      };
     // Never a guess: nothing is deleted while nobody can say what.
     return fail(503, 'files_unavailable');
   };
+
+const isCount = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 
 /** The choice as asked, checked: which space, or which files. Everything it says is held to again as it is written. */
 export async function readEnding(
@@ -83,10 +98,9 @@ export async function readEnding(
     return ok({ choice: 'move', to, ticket: null, files: null });
   }
   if (asked.files !== 'delete') return fail(400, 'files_choice_required');
-  const { count } = asked;
-  if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0)
-    return fail(400, 'files_choice_required');
-  const counted = await countFiles({ spaceId, personId, count });
+  const { count, unknown = 0 } = asked;
+  if (!isCount(count) || !isCount(unknown)) return fail(400, 'files_choice_required');
+  const counted = await countFiles({ spaceId, personId, count, unknown });
   return counted.ok
     ? ok({ choice: 'delete', to: null, ticket: counted.value.ticket, files: count })
     : counted;

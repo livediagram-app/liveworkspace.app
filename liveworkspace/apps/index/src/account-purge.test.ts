@@ -638,8 +638,9 @@ describe('POST /internal/purge-person', () => {
       ADA,
       Date.now(),
     );
-    // One call records the notices, one reads her names (none here), two make each chunk of her items go.
-    const first = await purgePerson(h.db.env, ADA, [], { deadline: Date.now() + 60_000, calls: 5 });
+    // One call records the notices, one reads her names (none here), two look for what others made in
+    // her My Work, two make each chunk of her items go.
+    const first = await purgePerson(h.db.env, ADA, [], { deadline: Date.now() + 60_000, calls: 7 });
     expect(first).toMatchObject({ done: false, items: 500 });
     expect(count('SELECT COUNT(*) AS n FROM items WHERE owner_id = ?', ADA)).toBe(700);
 
