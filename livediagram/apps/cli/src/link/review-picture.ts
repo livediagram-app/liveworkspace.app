@@ -96,19 +96,23 @@ function withKey(svg: string): string {
   return `${open}${svg.slice(root.length, end)}<g data-review-key="">${strip}${entries.join('')}</g>\n${svg.slice(end)}`;
 }
 
-// The tab as SVG with `images` (image id to data URL) in place, its marks drawn over everything and the key below; a
-// mark on an element no layer shows is left out.
-export function reviewSvg(
-  source: Tab,
-  marks: readonly ReviewMark[],
-  images: ReadonlyMap<string, string> = new Map(),
-): string {
+// The tab as SVG with `images` (image id to data URL) in place, before its marks and key: what a picture shows of it.
+export function drawnSvg(source: Tab, images: ReadonlyMap<string, string>): string {
   const { tab, hrefs } = withPlaceholders(source, images);
-  const svg = renderElementsToSvg(tab, {
+  return renderElementsToSvg(tab, {
     resolveIconArt: resolveIconExportArt,
     resolveStickerArt,
     resolveImageHref: (id) => hrefs.get(id),
   });
+}
+
+// That drawing with its marks over everything and the key below; a mark on an element no layer shows is left out.
+export function reviewSvg(
+  tab: Tab,
+  marks: readonly ReviewMark[],
+  images: ReadonlyMap<string, string> = new Map(),
+): string {
+  const svg = drawnSvg(tab, images);
   const shown = new Map(visibleLayerElements(tab.elements, tab.layers).map((el) => [el.id, el]));
   const rects = marks.flatMap(({ id, kind }) => {
     const el = shown.get(id);
