@@ -1,0 +1,99 @@
+# Deleting and leaving a space, always having one, and the default space
+
+Any space can be deleted by an admin of it, or left by anyone in it, a person's [own space](own-space.md) included. Two
+things always hold: **everyone has a space**, and **every file has a home**.
+
+## The last space
+
+- **Nobody may delete or leave the last space they have** (`409 last_space`; owner). The page says so beside the button:
+  "It’s the only space you have. Make or join another first."
+- **Only the person deleting or leaving is checked.** Someone an admin removes from their last space, or whose last space
+  an admin deletes, gets a **new, empty one of their own** in the same write, whatever the
+  [cap](accounts.md#teams) on spaces: a space of one's own is never counted by it.
+- **What counts** is the spaces a person has joined. An invitation doesn't, nor does a space an organisation's admin can
+  only look into. A My Work [not converted yet](own-space.md#converting-the-ones-from-before) counts: it is always there.
+- **It holds however much happens at once.** Each rule is part of the write that would break it, never a look before it, so
+  two people, or one person in two tabs, can't together leave someone with no space, or a space with no admin.
+- **An organisation's admin** may delete a space of it they aren't in, their own last space or not: they lose none by it.
+
+A new space works at once: the index and the apps ask accounts about a space a token doesn't name.
+
+## A person's own space
+
+It is deleted and left by the rules of any other, with these differences:
+
+- **It is refused while it is being converted** (`409 own_space_not_ready`: "This space is still being set up. Try again
+  later."), and so long as it is a My Work not converted at all (`409 my_work_fixed`, `409 owner_of_my_work`). Nothing is
+  changed or lost by a refusal.
+- **Alone in it, its person deletes it rather than leaves it** (`409 delete_instead`), as deleting is what asks about the
+  files.
+- **After it, the person has no space of their own**, only the others they are in. They get one again when they need it:
+  files are due back to them, or they lose their last space.
+- **A guest can't delete theirs.** They have no account, and no route takes them.
+
+Someone still in a space made for another person, who has left it, has an ordinary space: it still can't join an
+organisation.
+
+## Where the files go
+
+**A deleted space gives each file back to whoever made it**, in their own space, made for them if they have none (owner).
+Other people in that space see it there. A file whose maker's account is closed goes to whoever deleted the space. The
+rest is [A deleted team](../004-index/one-explorer-contracts.md#a-deleted-team).
+
+**Someone deleting their own space chooses what happens to the files they made there** (owner):
+
+| Choice                   | What happens                                                                                                               |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| **Move Them** (selected) | To another space they are in, which they pick. Folders, the Trash and the Archive go along                                 |
+| **Delete Them for Good** | Gone at once, not to the Trash. The dialog says how many, that it can't be undone, and asks for a tick before it lets them |
+
+- Files others made there go back to them either way. The dialog says how many.
+- **The count is a promise.** Deleting for good takes exactly the files that were counted. If the number is another by the
+  time they press, nothing is deleted and the dialog says the new number (`409 files_changed { files }`). A file that
+  arrives in the moment after goes home to its maker instead.
+- The count is every file they made there: live, archived and in the Trash.
+- Pictures and saved shapes that no file uses go with the space, or move with the files, still for only them to see.
+- Whoever leaves a space other people are in leaves their files in it, as in any space.
+
+**No file is lost on the way.** The space's end and the choice are written together, and what happens to the files follows
+in steps that can be run again and pick up where they stopped. Until its files have gone where they belong the index goes
+on holding them under the space, for nobody else to open.
+
+## Closing an account
+
+A space other people are in carries on (owner). If the person closing was its only admin, whoever has been in it longest
+becomes one, and that holds when several people go at once. One nobody else is in goes with the account. A My Work not
+converted yet with other people in it is converted first, so that it can carry on too; when a service can't confirm it, the
+account stays open (`503 own_space_unavailable`). So it does while files of a space they deleted are still being moved
+(`503 files_moving`).
+
+## The default space
+
+**Each person has a default space for new files**, their own to begin with.
+
+- **It is where a file goes when nothing says where**: New, templates, kits, a copy made from a link, the API, the CLI and
+  an assistant. A folder, a space (`teamId`, `personal`) or the top of one, chosen by the person, always wins, and so does
+  a [default folder](../004-index/one-explorer-contracts.md) for that kind of file.
+- **It is changed in Settings**, under Profile, New Files, **Default Space**. The list says who sees into each space: what is
+  made in a shared one is seen by everyone there. A pick is saved at once.
+- **New on a space's own page makes the file there.** The page of a person's own space names it whenever their default is
+  another, so what they make while looking at their private space never lands in a shared one.
+- **Deleting or leaving it asks for another** in the same dialog. A space nobody else is in is offered first.
+- **Someone removed from it is asked when they next make something** in a browser. Until they answer, whatever can't ask
+  (the API, the CLI, an assistant) uses the space they have been in longest. The space made for them when they signed up is
+  as old as their account.
+- **When it can't be asked about**, a new file goes to the person's own space, never to a shared one.
+- `personal`, and `teamId: null`, go on meaning a person's own space. Someone with none is given their default.
+
+## Money
+
+Deleting a space ends what was paid for it ([When the owner is
+deleted](../019-subscription/subscription.md)), and a payer who leaves is no longer charged ([Whose card
+pays](../019-subscription/subscription.md#whose-card-pays)), a person's own space included. No price changes.
+
+## Merging accounts
+
+Merging two accounts isn't built. When it is, two spaces of a person's own become one: one takes the other's files, by the
+same move as **Move Them** above.
+
+How it works, table by table, is [the blueprint](blueprints/ending-a-space.md).

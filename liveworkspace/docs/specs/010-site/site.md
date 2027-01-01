@@ -1359,7 +1359,8 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   Data slate, AI fuchsia, API Tokens violet, Browser Extension blue with a puzzle piece; the line art is the shared bell, sparkle, key and tray). The account's categories hold what belongs to the person in every app, the
   `all` scope ([accounts.md](../003-accounts/accounts.md#settings)) and the profile: **Profile** (the display name and presence colour
   collaborators see, with a preview of their cursor and avatar, `ProfileEditor` in `@liveworkspace/settings-ui`; the apps' one palette
-  `PRESENCE_COLOURS`, plus Automatic; leaving the name empty shows the name they signed up with),
+  `PRESENCE_COLOURS`, plus Automatic; leaving the name empty shows the name they signed up with;
+  and **New Files**, their Default Space, [ending-a-space.md](../003-accounts/ending-a-space.md#the-default-space)),
   **Notifications** (the apps' in-editor notes, and each email that can be turned off: comments, mentions, actions
   assigned, invitation answers, tips and check-ins, milestones; an envelope beside every switch under Email and a phone
   beside every switch under Phone, so each says how it reaches you), **Privacy** (anonymous usage events, said in plain words with a **See Every Event** link that opens liveworkspace.app's public /telemetry list in a new tab, so people can look before choosing),

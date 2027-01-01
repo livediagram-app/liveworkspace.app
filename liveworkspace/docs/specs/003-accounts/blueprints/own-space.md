@@ -39,7 +39,7 @@ Accounts tells each service with `POST …/internal/own-space`, on the key and b
 it on to media, which accounts has no link to.
 
 ```
-{ personId, ownSpaceId, op: 'convert' | 'put_back' | 'count' | 'point' }
+{ personId, ownSpaceId, op: 'convert' | 'put_back' | 'count' | 'point' | 'end', to? }
 ```
 
 | op         | Does                                                                                                    |
@@ -48,13 +48,14 @@ it on to media, which accounts has no link to.
 | `put_back` | What `convert` changed and nobody has since goes back, and the pointer goes. Answers `left`: what stays |
 | `count`    | Counts both forms together. Changes nothing                                                             |
 | `point`    | Sets the pointer only: someone has a new own space                                                      |
+| `end`      | Media only, from the index: the space is deleted, and what is theirs alone goes `to` or goes for good   |
 
 Each is one D1 batch, so an account is never half converted in a service, and each may be repeated freely. Each service
 keeps `own_spaces (person_id PRIMARY KEY, space_id, converted_at)`.
 
 **Closing and removing.** `ownSpaceLeavingStep` runs before the other leaving steps. While `told_at` is null it converts
 the person in every service, in the job's own order, then sets it. A close goes on without that only when nobody else is in
-the space made for them; a removal from their own space never does. The batch that closes the account checks both again, and
+the space made for them; a My Work not converted yet that others are in is converted, whatever the switches say; a removal from their own space never does. The batch that closes the account checks both again, and
 fails whole if someone joined meanwhile. `POST /api/auth/delete-account/check`, which an app asks before it deletes its own
 part, does the same, and answers `ownSpace: true` for anyone who has one, so the app leaves the files to the index.
 
