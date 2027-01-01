@@ -12,6 +12,7 @@ import { createCollaboratorsDialog } from './CollaboratorsDialog';
 // the modal is every role's, since it only changes what this screen draws.
 
 const CollaboratorsDialog = createCollaboratorsDialog({
+  anotherTab: 'Another Tab',
   help: null,
   ParticipantAvatar: () => null,
   useAppearance: () => ({ appearance: 'light' }),

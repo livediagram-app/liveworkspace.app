@@ -106,15 +106,21 @@ function PromptShell({
 // prompt has a chance to claim the slot.
 // `bar`: the one-line form (the editor's Explorer, under its Current Site card).
 type SignInPromptProps = {
-  // What the product calls its item: "site", "design".
-  noun: string;
   // The product's localStorage key for the dismissal.
   dismissKey: string;
   fallback?: React.ReactNode;
   bar?: boolean;
-};
+} & (
+  | {
+      // What the product calls its item, where an s makes it plural: "site", "design".
+      noun: string;
+    }
+  // Several of its items, where it does not: "canvases".
+  | { things: string }
+);
 
-export function SignInPrompt({ noun, dismissKey, fallback, bar = false }: SignInPromptProps) {
+export function SignInPrompt({ dismissKey, fallback, bar = false, ...words }: SignInPromptProps) {
+  const things = 'things' in words ? words.things : `${words.noun}s`;
   const { authLoaded: isLoaded, isSignedIn } = useDeferredAuth();
   const { dismissed, dismiss } = usePromptDismissed(dismissKey);
   const { signInHref } = useAuthHrefs();
@@ -127,7 +133,7 @@ export function SignInPrompt({ noun, dismissKey, fallback, bar = false }: SignIn
       body={
         bar
           ? 'A free account saves it across devices.'
-          : `A free account keeps your ${noun}s and content across sessions and devices.`
+          : `A free account keeps your ${things} and content across sessions and devices.`
       }
       onDismiss={dismiss}
       action={

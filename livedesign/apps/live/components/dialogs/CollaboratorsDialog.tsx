@@ -14,4 +14,5 @@ export const CollaboratorsDialog = createCollaboratorsDialog<Tab>({
   ParticipantAvatar,
   useAppearance,
   tabAccent: legibleTabAccent,
+  anotherTab: 'Another Tab',
 });
