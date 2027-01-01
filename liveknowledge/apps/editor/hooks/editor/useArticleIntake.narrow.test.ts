@@ -13,6 +13,10 @@ import {
 } from '@liveknowledge/document';
 import { liftViewTabs, lowerViewTabs } from '@/lib/page-surface/page-view-lens';
 import type { PageViewState } from '@/lib/page-surface/page-view-store';
+import {
+  registerArticleHandle,
+  type ArticleEditorHandle,
+} from '@/lib/article/article-editor-store';
 import { useArticleIntake } from './useArticleIntake';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
@@ -133,5 +137,38 @@ describe.each([
     expect(Math.abs(zoneOf(added).height - 334)).toBeLessThanOrEqual(2);
     expect(zoneOf(added).width).toBe(960);
     expect(added.elements).toHaveLength(4);
+  });
+});
+
+describe('a shape taken in in a narrow window', () => {
+  it('stands clear of the drawing there, in the window and as stored', () => {
+    // The writing puts a zone under the last paragraph, and says where every zone lies as drawn.
+    let drawn: ArticleBlock[] = [];
+    const insertZone = vi.fn((spec: { width: number; height: number }) => ({
+      id: 'new',
+      blocks: [...drawn, { ...drawing, ...spec, id: 'new' }],
+      index: 0,
+      x: 17,
+      y: 330,
+      zones: [{ id: 'z', index: 0, x: 17, y: 71, height: 104 }],
+      grown: 0,
+    }));
+    const leave = registerArticleHandle({
+      flow: 'f',
+      insertZone,
+    } as unknown as ArticleEditorHandle);
+    const after = settledIn(340, (t) => {
+      const { rect } = layOutPages(pagesOf(t))[0]!;
+      drawn = articlesOf(t).f!.blocks;
+      return { ...t, elements: [...t.elements, box('new one', rect.x + 40, rect.y + 700)] };
+    });
+    leave();
+    const [old, made] = articlesOf(after).f!.blocks.filter(
+      (b): b is ArticleZoneBlock => b.type === 'zone',
+    );
+    expect(old).toMatchObject({ width: drawing.width, height: drawing.height });
+    const foot = old!.at!.y + old!.height;
+    expect(made!.at!.y >= foot || made!.at!.y + made!.height <= old!.at!.y).toBe(true);
+    expect(after.elements.map((e) => e.id)).toEqual(['one', 'two', 'line', 'new one']);
   });
 });
