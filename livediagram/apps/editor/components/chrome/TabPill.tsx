@@ -5,7 +5,7 @@ import type { Participant } from '@/lib/identity';
 import { legibleTabAccent } from '@/lib/tab-accent';
 import { TabLockIcon } from '@/components/chrome/tab-bar-icons';
 import { SideBySideIcon } from '@livediagram/ui';
-import { useSplitViewContext } from '@/components/split/SplitViewContext';
+import { useSplitViewContext } from '@liveworkspace/workbench/components/split/SplitViewContext';
 import { TabPresenceStack } from '@/components/chrome/TabPresenceStack';
 import { EllipsisMenuButton } from './EllipsisMenuButton';
 import { OutOfScopeTabPill } from './OutOfScopeTabPill';

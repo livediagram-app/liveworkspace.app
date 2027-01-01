@@ -5,7 +5,6 @@ livedesign/apps/cli/src/output/cli-error.ts	livediagram/apps/cli/src/output/cli-
 livedesign/apps/cli/src/render/png.ts	livedocuments/apps/cli/src/render/png.ts	liveknowledge/apps/cli/src/render/png.ts	liveplanner/apps/cli/src/render/png.ts
 livedesign/apps/live/app/get-started/page.tsx	livesites/apps/live/app/get-started/page.tsx
 livedesign/apps/live/components/canvas/boxed-shared.ts	livedocuments/apps/editor/components/canvas/boxed-shared.ts	liveknowledge/apps/editor/components/canvas/boxed-shared.ts
-livedesign/apps/live/components/split/SplitViewContext.tsx	livediagram/apps/editor/components/split/SplitViewContext.tsx	livehuddle/apps/editor/components/split/SplitViewContext.tsx	liveplanner/apps/editor/components/split/SplitViewContext.tsx
 livedesign/apps/live/components/tour/EditorTours.tsx	livedocuments/apps/editor/components/tour/EditorTours.tsx
 livedesign/apps/live/components/tour/TourStage.tsx	livedocuments/apps/editor/components/tour/TourStage.tsx	liveknowledge/apps/editor/components/tour/TourStage.tsx
 livedesign/apps/live/components/tour/chevrons-tour-steps.ts	livedocuments/apps/editor/components/tour/chevrons-tour-steps.ts

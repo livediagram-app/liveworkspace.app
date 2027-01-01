@@ -5,7 +5,7 @@ import {
 import { MenuActionRow } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { lucideWorkflow } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@liveplanner/ui';
-import { useSplitViewContext } from '@/components/split/SplitViewContext';
+import { useSplitViewContext } from '@liveworkspace/workbench/components/split/SplitViewContext';
 
 const ViewAsDiagramIcon = lucideGlyph(lucideWorkflow, 16);
 
