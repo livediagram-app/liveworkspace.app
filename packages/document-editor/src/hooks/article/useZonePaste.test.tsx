@@ -340,8 +340,13 @@ describe('elements on the page taken into a new zone', () => {
     const plain = { ...tab, articles: { f: { blocks: [zone('old', 100)] } } } as Tab;
     const out = withElementsTakenIn(plain, stored, 'f', landed, new Set(['one']), plan, model);
     expect(out.articles!.f).not.toHaveProperty('style');
-    // Under the old drawing where it is stored (0 to 100) and where it is drawn (100 to 200).
-    expect(out.articles!.f!.blocks[0]).toMatchObject({ id: 'new', at: { y: 216 } });
+    // Under the old drawing where it is stored (0 to 100), where it was drawn (100 to 200) and where the writing has
+    // just moved it (200 to 300).
+    expect(out.articles!.f!.blocks).toMatchObject([
+      { id: 'new', at: { y: 316 } },
+      { id: 'old', at: { y: 200 } },
+    ]);
+    expect(out.elements).toContainEqual(expect.objectContaining({ id: 'one', y: 316 }));
   });
 
   it('stay loose as they were when the zone has no place', () => {

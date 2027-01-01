@@ -231,6 +231,14 @@ export function withPastedZones(
   const places = written.places.map((p) => ({ ...p, index: Math.min(p.index, grown.count - 1) }));
   next = model.withZonesSettled(next, flow, places);
   const taken = [...keepOff];
+  // Moved off those, a new zone must not come down on one the writing has just moved there.
+  if (keepOff.length > 0) {
+    const fresh = new Set(zones.map((z) => z.id));
+    for (const z of zonesOf(model.articlesOf(next)[flow])) {
+      const box = fresh.has(z.id) ? null : model.zoneBox(next, flow, z);
+      if (box) taken.push(box);
+    }
+  }
   const added: Element[] = [];
   for (const { id, copy, scale, elements } of zones) {
     let zone = zonesOf(model.articlesOf(next)[flow]).find((z) => z.id === id);

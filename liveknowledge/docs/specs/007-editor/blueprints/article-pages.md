@@ -545,7 +545,7 @@ where the zone stands (`at`), and leave with the block (`withZoneContentsRemoved
   end on something left behind comes free where that stands on this tab; one ending nowhere is left out.
 - A cut that took a zone is written at once (`tookZone`), so its elements have gone, as a step of their own, before a
   paste can stand a zone in the same place.
-- **The narrow view**: the copy and the text area are the stored page's (`storedPageTab`), and a pasted zone stands clear of every zone's box, stored and drawn, since an element is its zone's by place in both.
+- **The narrow view**: the copy and the text area are the stored page's (`storedPageTab`), and a pasted zone stands clear of every zone's box, stored, drawn, and where the writing has just moved it, since an element is its zone's by place in all three. What goes into it is stored as it stands there (page-surface.md "The narrow view", Lowering).
 - Telemetry: `Element·Added·ArticleDrawing` or `ArticleObject` for each zone pasted.
 - Security: the clipboard is not trusted. The envelope is `JSON.parse`d behind a length cap, each field checked, numbers
   finite and sides held to a stored zone's; elements go through `parseElementsPayload` (`isValidElement`, both caps) and

@@ -443,7 +443,8 @@ it, on its own or among the words around it.
   one drawing of their own at the block boundary nearest where they came down, never above the title and subtitle the
   article opens with (or the heading it opens with, when it has neither). Whatever drawings they come down over keep their
   size and hold only what they held. Shapes copied from this same page come down beside what they were copied from, so
-  those that come down in a drawing join it, as on a canvas.
+  those that come down in a drawing join it, as on a canvas. It is the same in a window too narrow for the page, wherever
+  the shapes come down: they go in at their own size, and are there when the page is next opened in a wide one.
 - What the canvas's own copy leaves behind is left behind here too: comments and assigned actions stay with the
   original. An arrow that ran from the drawing to something outside it keeps its place, its outer end free.
 - Pasted into another page or document of liveknowledge it works the same. The clipboard carries the drawing itself, never a
