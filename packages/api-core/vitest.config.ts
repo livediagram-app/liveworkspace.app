@@ -25,6 +25,20 @@ export default defineProject({
         'src/routes/changesets.ts': WHOLE,
         // A gap here lets somebody into a room they may not join, or lets them say who they are.
         'src/routes/room-routes.ts': WHOLE,
+        // A gap here lets in a room's caller the internal way, or pins a fact no worker verified.
+        'src/room-session.ts': WHOLE,
+        'src/room-internal.ts': WHOLE,
+        'src/room-rules.ts': WHOLE,
+        // A gap here hands an item a request its grant does not cover, or starts one as somebody else's.
+        'src/routes/item-doors.ts': WHOLE,
+        // A gap here reads a team to somebody outside it, or deletes what its caller may not.
+        'src/routes/teams.ts': WHOLE,
+        'src/routes/trash.ts': WHOLE,
+        'src/routes/index-routes.ts': WHOLE,
+        'src/routes/account.ts': WHOLE,
+        // A gap here sends an email in the name of somebody who may not, or renames a tab past a one-tab link.
+        'src/routes/notify-action.ts': WHOLE,
+        'src/routes/tab-name.ts': WHOLE,
         // A gap here saves over somebody's newer work, or lets a one-tab link past its tab.
         'src/routes/tab-put.ts': WHOLE,
         // A gap here lets a caller graft in a tab they cannot edit, or put one into an item they cannot.
