@@ -5,6 +5,7 @@
     "livedocuments-reader-insights": ["livedocuments.app"],
     "livehuddle-calls": ["livehuddle.app"],
     "liveknowledge-everything-above": ["liveknowledge.app"],
+    "livepeople-records-about-people": ["livepeople.app"],
     "liveplanner-connections": ["liveplanner.app"],
     "livesites-published-sites": ["livesites.app"]
   },
@@ -15,6 +16,7 @@
       "livedocuments/apps/api: AI AI",
       "livehuddle/apps/api: AI AI",
       "liveknowledge/apps/api: AI AI",
+      "livepeople/apps/api: AI AI",
       "liveplanner/apps/api: AI AI",
       "livesites/apps/api: AI AI",
       "liveworkspace/apps/community: AI AI"
@@ -31,12 +33,14 @@
       "livedocuments/apps/api: Email EMAIL",
       "livehuddle/apps/api: Email EMAIL",
       "liveknowledge/apps/api: Email EMAIL",
+      "livepeople/apps/api: Email EMAIL",
       "liveplanner/apps/api: Email EMAIL",
       "livesites/apps/api: Email EMAIL",
       "liveworkspace/apps/accounts: Email EMAIL"
     ],
     "google-drive": ["liveworkspace/apps/drive: Durable Object DriveMirror"],
     "livediagram-github": ["livediagram/apps/api: Durable Object GithubInstallation"],
+    "livepeople-records-about-people": ["livepeople/apps/api: Durable Object PersonRoom"],
     "liveplanner-connections": ["liveplanner/apps/api: KV GITHUB_LINKS"],
     "livesites-published-sites": [
       "livesites/apps/api: Durable Object SiteRegistry",
@@ -198,6 +202,13 @@
       "liveworkspace/apps/index: item_course_sign_offs",
       "liveworkspace/apps/index: item_courses"
     ],
+    "livepeople-records-about-people": [
+      "livepeople/apps/api: files",
+      "livepeople/apps/api: person",
+      "livepeople/apps/api: records",
+      "livepeople/apps/api: reminders",
+      "livepeople/apps/api: reviews"
+    ],
     "liveplanner-connections": [
       "liveplanner/apps/api: calendar_feeds",
       "liveplanner/apps/api: email_intake_senders",
@@ -258,6 +269,12 @@
       "liveknowledge/apps/api: published_fts",
       "liveknowledge/packages/knowledge: passages_fts",
       "liveknowledge/packages/knowledge: source_passages_fts",
+      "livepeople/apps/api: _schema",
+      "livepeople/apps/api: kept",
+      "livepeople/apps/api: notify_claims",
+      "livepeople/apps/api: outbox",
+      "livepeople/apps/api: person_tabs",
+      "livepeople/apps/api: tabs",
       "liveplanner/apps/api: _plan_schema",
       "liveplanner/apps/api: copy_image_claims",
       "liveplanner/apps/api: flow_counts",

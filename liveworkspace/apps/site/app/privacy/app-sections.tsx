@@ -320,10 +320,13 @@ export const APP_SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          livepeople keeps what you write about the people you manage or support: catchups and how
-          they felt, performance entries, meetings, comments, actions, journeys and reviews. A photo
-          you add is kept in the Image Gallery of the space they are in. All of it is stored as
-          described under <a href="#what-the-apps-store">What the apps store</a>.
+          livepeople keeps what you write about the people you manage or support: their name, job
+          role, team, how you know them and since when, and an email address if you add one;
+          catchups and how they felt, performance entries, meetings, comments, actions, journeys,
+          reviews and reminders; and which files you connected to them. A photo you add is kept in
+          the Image Gallery of the space they are in. All of it goes when the person is deleted for
+          good, and is stored as described under{' '}
+          <a href="#what-the-apps-store">What the apps store</a>.
         </p>
         <ul>
           <li>

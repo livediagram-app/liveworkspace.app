@@ -155,10 +155,9 @@ export function Banner({ band }: { band: Band }) {
                 {job}
               </p>
             ) : null}
-            {phone ? null : <Facts />}
+            <Facts />
           </div>
         </div>
-        {phone ? <Facts /> : null}
         {phone ? null : (
           // As wide as the Share and account card above it at least, so a long name never runs under that.
           <div className="flex min-w-48 items-center justify-end gap-2.5">
