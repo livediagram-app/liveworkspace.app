@@ -14,7 +14,8 @@ export function describeArchiveTools({ registerTools, noun, collection }: ToolSu
   const AUTHED = { authInfo: { token: 'tok_test' } };
 
   function harness(answer: (method: string, path: string) => Response) {
-    const calls: { method: string; path: string; body: unknown }[] = [];
+    const calls: { method: string; path: string; body: unknown; code: string | null }[] = [];
+    const site = 'https://www.example.app';
     const registered: Registered[] = [];
     const server = {
       registerTool: (name: string, _config: unknown, handler: Registered['handler']) => {
@@ -22,6 +23,7 @@ export function describeArchiveTools({ registerTools, noun, collection }: ToolSu
       },
     } as unknown as McpServer;
     const env = {
+      CONSENT_BASE_URL: site,
       API: {
         fetch: async (request: Request) => {
           const url = new URL(request.url);
@@ -31,6 +33,7 @@ export function describeArchiveTools({ registerTools, noun, collection }: ToolSu
             method: request.method,
             path: `${url.pathname}${url.search}`,
             body: text ? JSON.parse(text) : null,
+            code: request.headers.get('X-Share-Code'),
           });
           return answer(request.method, url.pathname);
         },
@@ -38,7 +41,7 @@ export function describeArchiveTools({ registerTools, noun, collection }: ToolSu
     } as unknown as Env;
     registerTools(server, env);
     const tool = (name: string) => registered.find((r) => r.name === name)!;
-    return { calls, tool };
+    return { calls, site, tool };
   }
 
   const result = (r: unknown) =>
@@ -84,11 +87,13 @@ export function describeArchiveTools({ registerTools, noun, collection }: ToolSu
           method: 'POST',
           path: `/api/${collection}/d1/unarchive`,
           body: { folderId: null, teamId: null },
+          code: null,
         },
         {
           method: 'POST',
           path: `/api/${collection}/d2/unarchive`,
           body: { folderId: null, teamId: 't1' },
+          code: null,
         },
       ]);
     });
@@ -107,6 +112,69 @@ export function describeArchiveTools({ registerTools, noun, collection }: ToolSu
         count: 1,
         [collection]: [{ id: 'd1', archived: true }],
       });
+    });
+  });
+
+  // What others shared with the person, and an item named by its share link's address
+  // (liveworkspace/docs/specs/021-mcp/mcp.md "Items shared with the person"), through this product's own tools.
+  describe(`find_${collection} with shared`, () => {
+    it('asks for what others shared alone, each with the person’s role and its owner', async () => {
+      const row = { id: 'd1', name: 'Theirs', savedAt: 1, teamId: null };
+      const { calls, tool } = harness(() =>
+        Response.json({
+          [collection]: [
+            { ...row, role: 'view', ownerName: 'Ada' },
+            // An api that knows no `shared` answers with the library: none of it is passed off as shared.
+            { ...row, id: 'd2' },
+          ],
+        }),
+      );
+      const answer = await tool(`find_${collection}`).handler(
+        { shared: true, query: 'theirs' },
+        AUTHED,
+      );
+      expect(calls.map((c) => c.path)).toEqual([`/api/${collection}?shared=1&limit=20&q=theirs`]);
+      expect(result(answer)).toMatchObject({
+        count: 1,
+        [collection]: [{ id: 'd1', library: 'shared', shared: true, role: 'view', owner: 'Ada' }],
+      });
+    });
+  });
+
+  describe('a share link’s address as the id', () => {
+    const SHARED = `/${noun}/shared?s=AB12`;
+    const words = (r: unknown) => (r as { content: { text: string }[] }).content[0]!.text;
+
+    it('is opened through the share door, and the tool asks with its code', async () => {
+      const { calls, site, tool } = harness((_m, path) =>
+        path.startsWith('/api/share/')
+          ? Response.json({ [noun]: { id: 'd1', name: 'Theirs' }, role: 'view', tabId: null })
+          : Response.json({ [noun]: { id: 'd1', name: 'Theirs' } }),
+      );
+      const answer = await tool(`archive_${noun}`).handler({ [idKey]: site + SHARED }, AUTHED);
+      expect(calls.map((c) => [c.path, c.code])).toEqual([
+        ['/api/share/AB12', null],
+        [`/api/${collection}/d1/archive`, 'AB12'],
+      ]);
+      expect(result(answer)).toMatchObject({ id: 'd1' });
+    });
+
+    it('is refused in words behind a password, when dead, and on another site', async () => {
+      const refusedBy = async (error: string, status: number, address?: string) => {
+        const { site, tool } = harness(() => Response.json({ error }, { status }));
+        const answer = await tool(`archive_${noun}`).handler(
+          { [idKey]: address ?? site + SHARED },
+          AUTHED,
+        );
+        expect(answer).toMatchObject({ isError: true });
+        return words(answer);
+      };
+      expect(await refusedBy('password_required', 401)).toContain('Never ask for the password');
+      expect(await refusedBy('domain_not_allowed', 403)).toContain('certain email domains');
+      expect(await refusedBy('not_found', 404)).toContain('doesn’t open anything');
+      expect(await refusedBy('not_found', 404, `https://example.com${SHARED}`)).toContain(
+        'isn’t the address of',
+      );
     });
   });
 }

@@ -11,6 +11,7 @@ import {
 import { withAgentHeaders, type McpAgentHeaders } from './agent-name';
 import type { Env } from './env';
 import { keepAlive } from './request-scope';
+import { shareHeaders } from './share-scope';
 import { currentTool } from './tool-scope';
 
 export { ApiError } from '@liveworkspace/api-client';
@@ -40,7 +41,8 @@ export function createProductApi(f: {
       baseUrl: apiBase,
       // Every call says it came through the MCP and which client made it (mcp-server.md §2, Work Tracker 1381).
       fetch: async (request) => env.API.fetch(await withAgentHeaders(request, f.agentHeaders)),
-      headers: () => ({ Authorization: `Bearer ${token}`, ...headers }),
+      // The share link the running tool was given, when it was given one (item-link.ts).
+      headers: () => ({ Authorization: `Bearer ${token}`, ...shareHeaders(), ...headers }),
       onFailure: (kind) => reportApiFailure(env, kind),
     });
   }

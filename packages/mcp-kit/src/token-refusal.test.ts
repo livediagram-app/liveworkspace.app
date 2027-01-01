@@ -28,9 +28,9 @@ const app = createMcpApp<TestEnv>({
   listing: LISTING,
 });
 
-function apiAnswering(status: number): Fetcher {
+function apiAnswering(status: number, body = status === 200 ? 'two examples' : '{}'): Fetcher {
   return {
-    fetch: vi.fn(async () => new Response(status === 200 ? 'two examples' : '{}', { status })),
+    fetch: vi.fn(async () => new Response(body, { status })),
     connect: vi.fn(),
   };
 }
@@ -83,6 +83,15 @@ describe('/mcp with a token the api refuses', () => {
       arguments: {},
     });
     expect(res.status).toBe(200);
+  });
+
+  it('keeps a share link’s own 401 a tool error: its password is no fault of the token', async () => {
+    const locked = apiAnswering(401, '{"error":"password_required"}');
+    const args = { name: 'find_examples', arguments: {} };
+    expect((await call({ OAUTH_KV: KV, API: locked }, 'tools/call', args)).status).toBe(200);
+    // Any other 401, one with no JSON in it too, is the token's.
+    const bare = apiAnswering(401, 'Unauthorized');
+    expect((await call({ OAUTH_KV: KV, API: bare }, 'tools/call', args)).status).toBe(401);
   });
 
   it('answers a request that never reaches the api as before', async () => {

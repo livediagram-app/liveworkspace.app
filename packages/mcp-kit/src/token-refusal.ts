@@ -7,6 +7,20 @@
 // The api's answer to a credential it does not accept (an unknown, revoked or expired token).
 const REFUSED = 401;
 
+// A 401 that is a share link's, not the token's: the item is behind a share password (liveworkspace/docs/specs/021-mcp/
+// mcp.md "Items shared with the person"). Signing in again would change nothing.
+const LINK_REFUSALS: ReadonlySet<unknown> = new Set(['password_required']);
+
+/** Whether an api's answer refuses the token itself. Leaves the answer's body unread for its caller. */
+export async function isTokenRefusal(response: Response): Promise<boolean> {
+  if (response.status !== REFUSED) return false;
+  const body = (await response
+    .clone()
+    .json()
+    .catch(() => null)) as { error?: unknown } | null;
+  return !LINK_REFUSALS.has(body?.error);
+}
+
 /**
  * `env` with its `API` binding watched for a 401, and whether one came back. An env without an `API` binding (a
  * test, a product with no api) is handed back as it is and never reads as refused.
@@ -18,7 +32,7 @@ export function watchTokenRefusal<E extends object>(env: E): { env: E; refused: 
   const watched: Fetcher = {
     fetch: async (...args: Parameters<Fetcher['fetch']>) => {
       const response = await api.fetch(...args);
-      if (response.status === REFUSED) refused = true;
+      if (await isTokenRefusal(response)) refused = true;
       return response;
     },
     connect: (...args: Parameters<Fetcher['connect']>) => api.connect(...args),
