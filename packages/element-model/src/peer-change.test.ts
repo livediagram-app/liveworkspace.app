@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { FIELDS_TOGETHER, peerChange, withPeerChange } from './peer-change';
+import { FIELDS_TOGETHER, mergeEdits, peerChange, withPeerChange } from './peer-change';
 import type { OpElement } from './element-ops';
 
 // liveworkspace/docs/specs/011-workbench/undo-with-others.md.
@@ -113,5 +113,80 @@ describe('peerChange and withPeerChange', () => {
       bare({ label: 'l' }),
     );
     expect(put(bare(), table(), table({ cells: [['a', 'B']] })).out).toEqual(bare());
+  });
+});
+
+describe('mergeEdits: an element two people changed since the copy both had', () => {
+  const el = (type: string, more: object): El => ({ id: 'a', type, ...more });
+  const grid = (cells: string[][], more: object = {}) =>
+    el('table', { cells, height: 100, ...more });
+  const both = (
+    was: El,
+    mine: El,
+    theirs: El,
+    keep: 'mine' | 'theirs' = 'mine',
+    by: { live?: string[]; apart?: string[] } = {},
+  ) => {
+    const left: [string, unknown][] = [];
+    const out = mergeEdits(was, mine, theirs, { keep, ...by }, (what, v) => left.push([what, v]));
+    return { out, left };
+  };
+
+  it('keeps the cells each typed, and the height each grew it by, whoever stands', () => {
+    const was = grid([['', '']]);
+    const mine = grid([['mine', '']], { height: 120 });
+    const theirs = grid([['', 'theirs']], { height: 110, fillColor: 'red' });
+    for (const keep of ['mine', 'theirs'] as const)
+      expect(both(was, mine, theirs, keep)).toEqual({
+        out: grid([['mine', 'theirs']], { height: 130, fillColor: 'red' }),
+        left: [],
+      });
+  });
+
+  it('follows a row they added above the one I typed in', () => {
+    const was = grid([['h'], ['a'], ['']]);
+    const mine = grid([['h'], ['a'], ['mine']]);
+    const theirs = grid([['h'], ['new'], ['a'], ['']]);
+    expect(both(was, mine, theirs).out).toEqual(grid([['h'], ['new'], ['a'], ['mine']]));
+  });
+
+  it('gives the same cell to the side kept, and tells only of mine given up', () => {
+    const [was, mine, theirs] = [grid([['']]), grid([['mine']]), grid([['theirs']])];
+    expect(both(was, mine, theirs)).toEqual({ out: mine, left: [] });
+    expect(both(was, mine, theirs, 'theirs')).toEqual({
+      out: theirs,
+      left: [['cell:0:0', 'mine']],
+    });
+  });
+
+  it('takes a field changed on one side only from that side', () => {
+    const was = el('shape', { x: 0, label: 'a' });
+    const [mine, theirs] = [el('shape', { x: 5, label: 'a' }), el('shape', { x: 0, label: 'b' })];
+    for (const keep of ['mine', 'theirs'] as const)
+      expect(both(was, mine, theirs, keep).out).toEqual(el('shape', { x: 5, label: 'b' }));
+  });
+
+  it('leaves live fields theirs when both wrote them, and never touches the ones apart', () => {
+    const was = el('shape', { notes: 0, mark: 0, x: 0 });
+    const mine = el('shape', { notes: 1, mark: 1, x: 1 });
+    const by = { live: ['notes'], apart: ['mark'] };
+    const theirs = el('shape', { notes: 2, mark: 2, x: 0 });
+    expect(both(was, mine, theirs, 'mine', by).out).toEqual(
+      el('shape', { notes: 2, mark: 2, x: 1 }),
+    );
+    expect(both(was, mine, el('shape', { notes: 0, mark: 2, x: 0 }), 'mine', by).out).toEqual(
+      el('shape', { notes: 1, mark: 2, x: 1 }),
+    );
+    expect(both(was, mine, theirs, 'theirs', by).out).toEqual(
+      el('shape', { notes: 2, mark: 1, x: 1 }),
+    );
+  });
+
+  it('takes an element made another kind whole', () => {
+    const [was, other] = [el('shape', { x: 0 }), el('text', { x: 0 })];
+    const mine = el('shape', { x: 1 });
+    expect(both(was, mine, other)).toEqual({ out: other, left: [['type', mine]] });
+    expect(both(was, other, mine)).toEqual({ out: other, left: [] });
+    expect(both(was, other, mine, 'theirs')).toEqual({ out: mine, left: [['type', other]] });
   });
 });

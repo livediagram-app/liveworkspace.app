@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ArticleBlock, ArticleFlow } from './article-flow';
 import { applyArticleOps, diffArticleFlow, type ArticleOp } from './article-flow-ops';
-import { articleOpsOnSnapshot } from './article-peer-ops';
+import { articleOpsAsSaved, articleOpsOnSnapshot, rebaseArticleFlow } from './article-peer-ops';
 import { MAX_ARTICLE_TABLE_ROWS, type ArticleTableBlock } from './article-table';
 
 // liveworkspace/docs/specs/011-workbench/undo-with-others.md "Writing".
@@ -224,5 +224,141 @@ describe('articleOpsOnSnapshot', () => {
     const both = tables(table([...many('m'), 'k:k']), table(['k:k']), table(['k:k', ...many('t')]));
     expect(both.left).toEqual(['t:table']);
     expect(both.rows).toHaveLength(MAX_ARTICLE_TABLE_ROWS);
+  });
+});
+
+// Each product's docs/specs/012-collaboration/resync-without-reload.md "Fault 2".
+describe('rebaseArticleFlow: an article two people wrote in since the copy both had', () => {
+  const merged = (
+    was: ArticleFlow | undefined,
+    mine: ArticleFlow,
+    theirs: ArticleFlow | undefined,
+    keep: 'mine' | 'theirs' = 'mine',
+  ) => {
+    const leave = vi.fn();
+    const out = rebaseArticleFlow(theirs, mine, was, { keep, leave });
+    return { out, left: leave.mock.calls.map(([what]) => what as string) };
+  };
+  const words = (f: ArticleFlow) =>
+    f.blocks.map((b) => `${b.id}:${'runs' in b ? b.runs.map((r) => r.text).join('') : b.type}`);
+  const base = flow(para('p', 'one'), para('q', 'two'), para('r', 'three'));
+
+  it('keeps different blocks of both, whoever stands', () => {
+    const mine = flow(para('p', 'mine'), para('q', 'two'), para('new', 'n'), para('r', 'three'));
+    const theirs = flow(para('p', 'one'), para('q', 'two'), para('r', 'theirs'));
+    for (const keep of ['mine', 'theirs'] as const) {
+      const { out, left } = merged(base, mine, theirs, keep);
+      expect(words(out)).toEqual(['p:mine', 'q:two', 'new:n', 'r:theirs']);
+      expect(left).toEqual([]);
+    }
+  });
+
+  it('gives the same block to the side kept, telling only of mine given up', () => {
+    const [mine, theirs] = [flow(para('p', 'mine')), flow(para('p', 'theirs'))];
+    const was = flow(para('p', 'one'));
+    expect(merged(was, mine, theirs)).toEqual({ out: mine, left: [] });
+    expect(merged(was, mine, theirs, 'theirs')).toEqual({ out: theirs, left: ['p'] });
+    expect(merged(was, mine, mine, 'theirs')).toEqual({ out: mine, left: [] });
+  });
+
+  it('brings back a block they removed and I wrote in, in its place, or says it went', () => {
+    const mine = flow(para('p', 'one'), para('q', 'mine'), para('r', 'three'));
+    const theirs = flow(para('p', 'one'), para('r', 'three'));
+    expect(words(merged(base, mine, theirs).out)).toEqual(['p:one', 'q:mine', 'r:three']);
+    const { out, left } = merged(base, mine, theirs, 'theirs');
+    expect([words(out), left]).toEqual([['p:one', 'r:three'], ['q']]);
+    // The first of the page, and one only moved here.
+    const first = flow(para('p', 'mine'), para('q', 'two'));
+    expect(words(merged(base, first, flow(para('q', 'two'))).out)).toEqual(['p:mine', 'q:two']);
+    const moved = flow(para('r', 'three'), para('p', 'one'), para('q', 'two'));
+    expect(words(merged(base, moved, flow(para('p', 'one'), para('q', 'two'))).out)).toEqual([
+      'p:one',
+      'q:two',
+    ]);
+  });
+
+  it('removes what I removed, unless theirs stands and they wrote in it', () => {
+    const mine = flow(para('p', 'one'), para('r', 'three'));
+    const theirs = flow(para('p', 'one'), para('q', 'theirs'), para('r', 'three'));
+    expect(words(merged(base, mine, theirs).out)).toEqual(['p:one', 'r:three']);
+    expect(words(merged(base, mine, base, 'theirs').out)).toEqual(['p:one', 'r:three']);
+    const { out, left } = merged(base, mine, theirs, 'theirs');
+    expect([words(out), left]).toEqual([words(theirs), ['q']]);
+  });
+
+  it('moves a block here and keeps their words in it', () => {
+    const mine = flow(para('r', 'three'), para('p', 'one'), para('q', 'two'));
+    const theirs = flow(para('p', 'one'), para('q', 'two'), para('r', 'theirs'));
+    for (const keep of ['mine', 'theirs'] as const) {
+      const { out, left } = merged(base, mine, theirs, keep);
+      expect([words(out), left]).toEqual([['r:theirs', 'p:one', 'q:two'], []]);
+    }
+  });
+
+  it('merges a table cell by cell, however each changed its shape', () => {
+    const was = flow(table(['r1:a|', 'r2:b|']));
+    const mine = flow(table(['r1:mine|x', 'r2:b|']));
+    const theirs = flow(table(['r1:a|', 'n:new|', 'r2:B|']));
+    for (const keep of ['mine', 'theirs'] as const)
+      expect(rowsOf(merged(was, mine, theirs, keep).out.blocks[0]!)).toEqual([
+        'r1:mine|x',
+        'n:new|',
+        'r2:B|',
+      ]);
+    // The same cell.
+    const same = flow(table(['r1:theirs|', 'r2:b|']));
+    expect(rowsOf(merged(was, mine, same).out.blocks[0]!)[0]).toBe('r1:mine|x');
+    const { out, left } = merged(was, mine, same, 'theirs');
+    expect([rowsOf(out.blocks[0]!)[0], left]).toEqual(['r1:theirs|x', ['t:cell:0:0']]);
+  });
+
+  it('brings back a table they removed once, or says once that it went', () => {
+    const was = flow(para('p', 'one'), table(['r1:a|b']));
+    const mine = flow(para('p', 'one'), table(['r1:A|B']));
+    const gone = flow(para('p', 'one'));
+    expect(merged(was, mine, gone).out).toEqual(mine);
+    expect(merged(was, mine, gone, 'theirs')).toEqual({ out: gone, left: ['t'] });
+  });
+
+  it('keeps the style of whoever changed it', () => {
+    const styled = (font?: string) => (font ? { ...base, style: { font } } : base) as ArticleFlow;
+    expect(merged(base, styled('serif'), base).out.style).toEqual({ font: 'serif' });
+    expect(merged(base, styled('serif'), base, 'theirs').out.style).toEqual({ font: 'serif' });
+    const { out, left } = merged(base, styled('serif'), styled('mono'), 'theirs');
+    expect([out.style, left]).toEqual([{ font: 'mono' }, ['style']]);
+    expect(merged(base, styled('mono'), styled('mono'), 'theirs').left).toEqual([]);
+  });
+
+  it('puts an article with no copy to tell it against over theirs, and is mine where they have none', () => {
+    const mine = flow(para('p', 'mine'));
+    expect(merged(undefined, mine, flow(para('q', 'theirs'))).out.blocks).toHaveLength(2);
+    expect(merged(base, mine, undefined).out).toBe(mine);
+  });
+});
+
+describe('articleOpsAsSaved: ops that came while the article was read', () => {
+  it('says each as the article was last saved here', () => {
+    const saved: ArticleFlow = {
+      blocks: [para('p', 'later'), table(['r1:now'])],
+      style: { font: 'serif' } as never,
+    };
+    const cell = { kind: 'cell' as const, row: 'r1', col: 'c1', runs: [] };
+    const ops: ArticleOp[] = [
+      { kind: 'put', block: para('p', 'then'), after: null },
+      { kind: 'put', block: para('gone', 'then') },
+      { kind: 'remove', id: 'p' },
+      { kind: 'remove', id: 'gone' },
+      { ...cell, block: 't' },
+      { ...cell, block: 'gone' },
+      { kind: 'style' },
+    ];
+    expect(articleOpsAsSaved(ops, saved)).toEqual([
+      { kind: 'put', block: para('p', 'later'), after: null },
+      { kind: 'remove', id: 'gone' },
+      { kind: 'remove', id: 'gone' },
+      { kind: 'put', block: saved.blocks[1] },
+      { kind: 'style', style: saved.style },
+    ]);
+    expect(articleOpsAsSaved(ops, undefined)).toEqual(ops);
   });
 });

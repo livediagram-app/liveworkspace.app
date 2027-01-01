@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { cpuBudgetMs, cpuLeastMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { seededRandom } from '@liveworkspace/model-core/seeded-random';
-import { tableChange, withTableChange, type GridFields } from './table-change';
+import { tableChange, tablePatchNow, withTableChange, type GridFields } from './table-change';
 import {
   addTableColumn,
   addTableRow,
@@ -319,5 +319,61 @@ describe('withTableChange', () => {
     const run = () => withTableChange({ cells: big('') }, tableChange(before, after)!, () => {});
     expect(run().cells[0]![0]).toBe('');
     expect(cpuLeastMsOf(run, 3)).toBeLessThan(cpuBudgetMs(150));
+  });
+});
+
+describe('tablePatchNow: a patch made from the table as it was last drawn', () => {
+  const drawn = grid('a|b', '|');
+
+  it('is the patch itself when nobody changed the table since, or nothing was drawn', () => {
+    const patch = {
+      cells: setTableCell(
+        {
+          cells: [
+            ['a', 'b'],
+            ['', ''],
+          ],
+        },
+        1,
+        0,
+        'mine',
+      ).cells,
+    };
+    expect(tablePatchNow({ ...drawn }, drawn, patch)).toBe(patch);
+    expect(tablePatchNow(grid('x|y'), undefined, patch)).toBe(patch);
+  });
+
+  it('writes only what it changed over an edit that landed since', () => {
+    const now = { ...grid('a|theirs', '|'), colWidths: [0.5, 0.5] };
+    const patch = {
+      cells: setTableCell(
+        {
+          cells: [
+            ['a', 'b'],
+            ['', ''],
+          ],
+        },
+        1,
+        0,
+        'mine',
+      ).cells,
+    };
+    expect(tablePatchNow(now, drawn, patch)).toEqual({
+      cells: [
+        ['a', 'theirs'],
+        ['mine', ''],
+      ],
+    });
+    // A row of theirs above: the word still goes in the row it was typed in.
+    const grown = grid('new|', 'a|b', '|');
+    expect(text({ cells: tablePatchNow(grown, drawn, patch).cells! })).toEqual([
+      'new|',
+      'a|b',
+      'mine|',
+    ]);
+  });
+
+  it('is nothing when it changed nothing', () => {
+    expect(tablePatchNow(grid('a|c', '|'), drawn, { cells: [...drawn.cells] })).toEqual({});
   });
 });
