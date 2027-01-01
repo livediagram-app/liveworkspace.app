@@ -1,3 +1,5 @@
+// oxlint-disable-next-line typescript/triple-slash-reference -- an ambient declaration reaches a package importing this one no other way
+/// <reference path="./pdfjs-worker-modules.d.ts" />
 // PDF.js, loaded and its worker made (liveworkspace/docs/specs/006-media/blueprints/file-viewer.md "The PDF"). The only
 // module that names pdfjs-dist; the viewer and describe reach it through import() alone, so PDF.js is a chunk of its own,
 // fetched when a PDF opens. Nothing in a file runs: no scripting, no XFA, and PDF.js 6 has no eval path.
