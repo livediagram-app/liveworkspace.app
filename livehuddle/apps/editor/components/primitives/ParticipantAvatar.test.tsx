@@ -1,9 +1,19 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { vi, afterEach, describe, expect, it } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { resetPictureFailures } from '@livehuddle/ui';
 import type { Participant } from '@/lib/identity';
 import { ParticipantAvatar } from './ParticipantAvatar';
+
+/** Rests the pointer on a control for as long as a hint waits before it opens. */
+const rest = (el: Element) => {
+  vi.useFakeTimers();
+  fireEvent.pointerEnter(el, { pointerType: 'mouse' });
+  act(() => {
+    vi.advanceTimersByTime(800);
+  });
+  vi.useRealTimers();
+};
 
 // The status line an agent sets (docs/specs/024-agents/blueprints/agent-presence.md "Presentation and UX",
 // "Accessibility"), in the avatar's accessible name and its hover card.
@@ -13,7 +23,7 @@ const webber: Participant = { id: 'me', name: 'Webber', color: '#3b82f6', status
 // The hover card opens at once on a mouse pointer; its text is the title, then the description.
 function hoverText(participant: Participant): string {
   const view = render(<ParticipantAvatar participant={participant} withHoverCard />);
-  fireEvent.pointerEnter(screen.getByRole('img'), { pointerType: 'mouse' });
+  rest(screen.getByRole('img'));
   const text = document.body.textContent ?? '';
   view.unmount();
   return text;

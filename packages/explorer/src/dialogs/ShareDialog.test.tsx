@@ -584,7 +584,7 @@ describe('ShareDialog', () => {
     renderDialog({ helpHref: (a) => `https://help.test/${a}` });
     const help = screen.getByRole('link', { name: 'Learn about sharing' });
     act(() => help.focus());
-    expect(await screen.findByText('Learn about sharing', { selector: ':not(a *)' })).toBeTruthy();
+    expect(await screen.findByText('Learn more about how it works')).toBeTruthy();
   });
 
   it("is titled in the app's words: Share This Plan", async () => {

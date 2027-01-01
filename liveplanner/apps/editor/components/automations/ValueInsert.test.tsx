@@ -183,19 +183,13 @@ describe('Insert a Value on a phone', () => {
     fireEvent.keyDown(sheet, { key: 'Escape' });
     expect(screen.queryByRole('dialog', { name: 'Insert a Value' })).toBeNull();
     fireEvent.focus(button());
-    expect(
-      screen.queryByText('Put a value of the card, like its title or due date, at the caret.', {
-        selector: 'p',
-      }),
-    ).toBeNull();
+    expect(screen.queryByRole('tooltip')).toBeNull();
     // Focus gone and back (a person tabbing to it again): the card shows as ever.
     fireEvent.blur(button());
     fireEvent.focus(button());
-    expect(
-      screen.getByText('Put a value of the card, like its title or due date, at the caret.', {
-        selector: 'p',
-      }),
-    ).toBeTruthy();
+    expect(screen.getByRole('tooltip').textContent).toBe(
+      'Put a value of the card, like its title or due date, at the caret.',
+    );
     vi.restoreAllMocks();
   });
 });

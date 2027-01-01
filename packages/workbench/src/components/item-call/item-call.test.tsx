@@ -605,20 +605,24 @@ describe('Call', () => {
       await flush();
       const call = screen.getByRole('button', { name: 'Call' });
       fireEvent.pointerEnter(call, { pointerType: 'mouse' });
-      expect(await screen.findByText('Start a Call Here')).toBeTruthy();
+      expect((await screen.findByRole('tooltip')).textContent).toMatch(
+        /^Choose a Space or a Meeting/,
+      );
       fireEvent.pointerLeave(call, { pointerType: 'mouse' });
       await act(async () => {
         await new Promise((r) => setTimeout(r, 400));
       });
-      expect(screen.queryByText('Start a Call Here')).toBeNull();
+      expect(screen.queryByRole('tooltip')).toBeNull();
 
       fireEvent.click(call);
       fireEvent.click(await screen.findByRole('button', { name: 'Start Call' }));
       const busy = await screen.findByRole('button', { name: 'Starting' });
       fireEvent.pointerEnter(busy, { pointerType: 'mouse' });
       fireEvent.focus(busy);
-      await flush();
-      expect(screen.queryByText('Start a Call Here')).toBeNull();
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 900));
+      });
+      expect(screen.queryByRole('tooltip')).toBeNull();
     } finally {
       vi.unstubAllGlobals();
     }

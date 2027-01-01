@@ -93,18 +93,18 @@ describe('ChromeSettingsButton', () => {
     expect(onOpen).toHaveBeenCalledOnce();
   });
 
-  it('names itself in a hover card on hover', async () => {
+  it('says what it holds in a hover card on hover', async () => {
     render(<Settings />);
     fireEvent.pointerEnter(screen.getByRole('button', { name: 'Application settings' }), {
       pointerType: 'mouse',
     });
     const card = await screen.findByRole('tooltip');
-    expect(card.textContent).toBe('SettingsYour editor preferences.');
+    expect(card.textContent).toBe('Your editor preferences.');
     // Words alone: a click where it sits goes through to the control beneath (Work Tracker 1797).
     expect(card.className).toContain('pointer-events-none');
   });
 
-  it('names itself in a hover card on keyboard focus', async () => {
+  it('says what it holds in a hover card on keyboard focus', async () => {
     // jsdom has no keyboard-modality heuristic: say this focus is a keyboard's (shows its ring).
     const matches = Element.prototype.matches;
     vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, selector) {
@@ -113,7 +113,7 @@ describe('ChromeSettingsButton', () => {
     render(<Settings />);
     fireEvent.focus(screen.getByRole('button', { name: 'Application settings' }));
     const card = await screen.findByRole('tooltip');
-    expect(card.textContent).toContain('Settings');
+    expect(card.textContent).toBe('Your editor preferences.');
   });
 
   it('is described by its hover card’s line for a screen reader', () => {

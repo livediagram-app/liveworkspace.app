@@ -573,7 +573,7 @@ describe('Live Now and Most Used', () => {
     expect(asked).toEqual([['user_bob']]);
     // The desktop side column: the who-line wraps to two lines, every row as tall, the full line on hover.
     const line = row.querySelector<HTMLElement>('[data-live-line]')!;
-    expect(await hintOf(line)).toBe('Plan 20Bob Ito edited 2 min ago · My Work');
+    expect(await hintOf(line)).toBe('Bob Ito edited 2 min ago · My Work');
     expect(line.firstElementChild!.className).toContain('line-clamp-2');
     expect(row.querySelector('a')!.className).toContain('min-h-[72px]');
   });
@@ -599,7 +599,7 @@ describe('Live Now and Most Used', () => {
     const line = row.querySelector<HTMLElement>('[data-live-line]')!;
     expect(line.firstElementChild!.className).toContain('truncate');
     expect(line.firstElementChild!.className).not.toContain('line-clamp-2');
-    expect(await hintOf(line)).toMatch(/^Plan 20Sam Lee edited 2 min ago/);
+    expect(await hintOf(line)).toMatch(/^Sam Lee edited 2 min ago/);
   });
 
   it('shows an item opened lately and edited since in Live Now, not in Recent', async () => {
