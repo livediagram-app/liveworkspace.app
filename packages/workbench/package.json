@@ -420,6 +420,7 @@
     "./components/offline-action/OfflineActionArt": "./src/components/offline-action/OfflineActionArt.tsx",
     "./components/offline-action/OfflineActionCard": "./src/components/offline-action/OfflineActionCard.tsx",
     "./components/offline-action/OfflineActionPage": "./src/components/offline-action/OfflineActionPage.tsx",
+    "./components/offline-action/OfflineActionPlace": "./src/components/offline-action/OfflineActionPlace.tsx",
     "./components/providers/deferred-auth": "./src/components/providers/deferred-auth.tsx",
     "./components/providers/subscription-mount": "./src/components/providers/subscription-mount.tsx",
     "./components/providers/ui-scale": "./src/components/providers/ui-scale.tsx",
