@@ -22,6 +22,7 @@ import { checkHostnames, verifyChallenge } from './challenge';
 import type { SendEnd, SendState } from './contact-sends';
 import { addressUrlOf } from './publish-env';
 import { siteRegistry } from './site-registry';
+import { siteRoom } from '../site-client';
 
 const MAX_BODY = 64 * 1024;
 const ID = /^[A-Za-z0-9_-]{1,100}$/;
@@ -224,6 +225,16 @@ async function emailOnce(
   return end;
 }
 
+/** One more answer for the dashboard's count (site-dashboard.md "Needs You"): a number, never what was sent. The answer is
+ *  already on its way, so a count that fails is left out. */
+async function countAnswer(env: Env, siteId: string, sectionId: string): Promise<void> {
+  try {
+    await siteRoom(env, siteId).noteAnswer(sectionId);
+  } catch (err) {
+    console.warn('[site-contact] answer not counted', { siteId, reason: String(err) });
+  }
+}
+
 type WaitUntil = (p: Promise<unknown>) => void;
 
 /** `waitUntil` keeps a message going once it is being sent, even when the host stops waiting for the answer. */
@@ -289,6 +300,7 @@ export async function handleSiteContact(
     key,
     sendId,
     siteId,
+    sectionId,
     site,
     siteName: found.siteName,
     send: found.contact.sendTo,
@@ -317,16 +329,19 @@ async function sendMessage(
     key: string | null;
     sendId: string | null;
     siteId: string;
+    sectionId: string;
     site: { owner: string; primary: string | null };
     siteName: string;
     send: ContactSendTo | undefined;
     rows: { label: string; kind: string; value: string }[];
   },
 ): Promise<Response> {
-  const { registry, key, siteId, siteName, rows, send } = m;
+  const { registry, key, siteId, sectionId, siteName, rows, send } = m;
   const replyTo = replyToOf(rows);
   // A registry that can't be told leaves the try's claim to run out, which never sends a second email.
+  // A sent one is counted here, so an email whose answer comes late counts too.
   const settle = async (end: SendEnd) => {
+    if (end === 'sent') await countAnswer(env, siteId, sectionId);
     if (!key) return;
     try {
       await registry.settleContact(key, end);

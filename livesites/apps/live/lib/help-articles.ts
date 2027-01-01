@@ -87,6 +87,8 @@ export const HELP_ARTICLES = {
   // The Image dialog's Help (the palette's Image tool and every image picker).
   images: 'site/section-library',
   // The Publish panel's Site Pictures: the favicon's and the social picture's windows.
+  // The Dashboard's foot: what a visit is and how it is counted.
+  siteDashboard: 'publishing/site-dashboard',
   favicon: 'publishing/publish-your-site',
   socialPicture: 'publishing/seo',
   // The name prompt a guest sees before joining in.
@@ -112,6 +114,10 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   images: {
     title: 'Learn about images',
     description: 'Upload an image, pick one from your gallery, or search for one.',
+  },
+  siteDashboard: {
+    title: 'Learn about the Dashboard',
+    description: 'What a visit is, how it is counted, and what is never kept.',
   },
   favicon: {
     title: 'Learn about the favicon',

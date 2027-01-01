@@ -52,9 +52,10 @@ export function refusalOf(status: number, body: unknown): PublishRefusal {
   };
 }
 
-const base = (siteId: string) => `${API_BASE}/sites/${encodeURIComponent(siteId)}/publish`;
+export const publishBase = (siteId: string) =>
+  `${API_BASE}/sites/${encodeURIComponent(siteId)}/publish`;
 
-async function call<T>(
+export async function publishCall<T>(
   who: PublishWho,
   url: string,
   init: { method?: string; body?: unknown; signal?: AbortSignal } = {},
@@ -74,38 +75,53 @@ async function call<T>(
 }
 
 export const loadPublishStatus = (who: PublishWho, siteId: string) =>
-  call<PublishStatus>(who, base(siteId));
+  publishCall<PublishStatus>(who, publishBase(siteId));
 
 /** The Contact forms whose plan its chooser can no longer edit, by section id (section-library.md "Who chose the
  *  plan"). */
 export const loadContactReach = (who: PublishWho, siteId: string, signal?: AbortSignal) =>
-  call<{ unreachable: string[] }>(who, `${base(siteId)}/contact-reach`, { signal });
+  publishCall<{ unreachable: string[] }>(who, `${publishBase(siteId)}/contact-reach`, { signal });
 
 export const rollBackTo = (who: PublishWho, siteId: string, buildId: string) =>
-  call<PublishStatus>(who, `${base(siteId)}/rollback`, { method: 'POST', body: { buildId } });
+  publishCall<PublishStatus>(who, `${publishBase(siteId)}/rollback`, {
+    method: 'POST',
+    body: { buildId },
+  });
 
 export const unpublishSite = (who: PublishWho, siteId: string) =>
-  call<PublishStatus>(who, `${base(siteId)}/unpublish`, { method: 'POST', body: {} });
+  publishCall<PublishStatus>(who, `${publishBase(siteId)}/unpublish`, { method: 'POST', body: {} });
 
 export type NameCheck = { name: string; ok: boolean; reason?: string; message?: string };
 
 export const checkAddress = (who: PublishWho, siteId: string, name: string) =>
-  call<NameCheck>(who, `${base(siteId)}/address?name=${encodeURIComponent(name)}`);
+  publishCall<NameCheck>(who, `${publishBase(siteId)}/address?name=${encodeURIComponent(name)}`);
 
 export const changeAddress = (who: PublishWho, siteId: string, name: string) =>
-  call<PublishStatus>(who, `${base(siteId)}/address`, { method: 'PUT', body: { name } });
+  publishCall<PublishStatus>(who, `${publishBase(siteId)}/address`, {
+    method: 'PUT',
+    body: { name },
+  });
 
 export const setBadgeShown = (who: PublishWho, siteId: string, show: boolean) =>
-  call<PublishStatus>(who, `${base(siteId)}/badge`, { method: 'PUT', body: { show } });
+  publishCall<PublishStatus>(who, `${publishBase(siteId)}/badge`, {
+    method: 'PUT',
+    body: { show },
+  });
 
 export const addDomain = (who: PublishWho, siteId: string, hostname: string) =>
-  call<PublishStatus>(who, `${base(siteId)}/domain`, { method: 'POST', body: { hostname } });
+  publishCall<PublishStatus>(who, `${publishBase(siteId)}/domain`, {
+    method: 'POST',
+    body: { hostname },
+  });
 
 export const checkDomain = (who: PublishWho, siteId: string) =>
-  call<PublishStatus>(who, `${base(siteId)}/domain/check`, { method: 'POST', body: {} });
+  publishCall<PublishStatus>(who, `${publishBase(siteId)}/domain/check`, {
+    method: 'POST',
+    body: {},
+  });
 
 export const removeDomain = (who: PublishWho, siteId: string) =>
-  call<PublishStatus>(who, `${base(siteId)}/domain`, { method: 'DELETE' });
+  publishCall<PublishStatus>(who, `${publishBase(siteId)}/domain`, { method: 'DELETE' });
 
 /** Reads NDJSON lines from a stream, handing each parsed event on as it arrives. A line that does not parse is
  *  skipped. Answers the last event (a `done` or `failed`), or null when the stream ended without one. */
@@ -158,7 +174,7 @@ export async function publishSite(
   headers.set('Accept', PUBLISH_EVENTS_TYPE);
   let res: Response;
   try {
-    res = await apiFetch(base(siteId), {
+    res = await apiFetch(publishBase(siteId), {
       method: 'POST',
       headers,
       body: JSON.stringify(name ? { name } : {}),

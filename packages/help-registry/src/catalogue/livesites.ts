@@ -297,6 +297,17 @@ export const articles: Article[] = [
     apps: ['livesites'],
   },
   {
+    slug: 'site-dashboard',
+    title: 'Site Dashboard',
+    description:
+      'See whether your site is live, what needs fixing, how many visits it had and which websites they came from.',
+    keywords:
+      'dashboard visits visitors views traffic analytics statistics stats counter referrer referring websites came from popular pages most visited broken links problems new answers privacy cookies bots',
+    category: 'Publishing',
+    categorySlug: 'publishing',
+    apps: ['livesites'],
+  },
+  {
     slug: 'custom-domains',
     title: 'Custom Domains',
     description:

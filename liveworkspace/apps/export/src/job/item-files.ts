@@ -72,12 +72,16 @@ export async function itemFiles(ctx: RunContext, job: Job, row: QueueRow): Promi
     if (png) made.files.push(await zipFile(`${folder}/${names[i]}`, png, { store: true, at }));
   }
 
-  if (app === 'liveplanner') {
+  // A plan's boards and sheets, a published site's visits (livesites/docs/specs/040-publishing/site-dashboard.md).
+  if (app === 'liveplanner' || app === 'livesites') {
     const tables = await twice(() => doors.exportTables(app, row.ref)).catch(() => {
       made.problems.push({
         app,
         name: row.name || row.ref,
-        reason: 'its boards and sheets could not be read',
+        reason:
+          app === 'livesites'
+            ? 'its visits could not be read'
+            : 'its boards and sheets could not be read',
       });
       return null;
     });

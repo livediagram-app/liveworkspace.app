@@ -20,3 +20,7 @@ One row per default applied where a spec is silent or qualitative.
 | P15 | publish-panel  | How far off its shape a picture may be    | 2% of the ratio, under a pixel at favicon size; past it the crop is offered                            |
 | P16 | publish-panel  | The size a crop is kept at                | A favicon up to 512 by 512 (PNG), a social picture up to 1200 by 630 (JPEG), never enlarged            |
 | P14 | publish-panel  | When the changes count refreshes          | On open, after a publish, and 3 s after the editor's last save                                         |
+| P17 | site-dashboard | Where the counts live                     | The site's own Durable Object, so deleting the site deletes them                                       |
+| P18 | site-dashboard | How long views gather                     | 10 s in each running copy of the host                                                                  |
+| P19 | site-dashboard | Which day a view is                       | The UTC day                                                                                            |
+| P20 | site-dashboard | Who sees the numbers                      | Who may publish: an Editor of the whole site, signed in                                                |

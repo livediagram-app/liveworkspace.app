@@ -35,6 +35,7 @@ const FIELDS = [
 ];
 let contactFile: object;
 let planner: ReturnType<typeof vi.fn<(req: Request) => Promise<Response>>>;
+const noteAnswer = vi.fn(async (..._a: unknown[]) => {});
 let limited: boolean;
 let secret: string | undefined;
 let siteverify: ReturnType<typeof vi.fn<(url: string, init: RequestInit) => Promise<Response>>>;
@@ -51,6 +52,7 @@ const env = () =>
     LIVEPLANNER_KEY: 'k-live',
     CONTACT_RATE_LIMITER: { limit: async () => ({ success: !limited }) },
     TURNSTILE_SECRET_KEY: secret,
+    SITE_ROOM: { idFromName: (n: string) => n, get: () => ({ noteAnswer }) },
   }) as unknown as Env;
 
 const post = (body: object) =>
@@ -81,6 +83,7 @@ beforeEach(() => {
   });
   emailOf.mockReset().mockResolvedValue('owner@example.com');
   sendEmail.mockClear();
+  noteAnswer.mockReset().mockResolvedValue(undefined);
   planner = vi.fn(async () => new Response(JSON.stringify({ made: true }), { status: 201 }));
   limited = false;
   secret = 'turnstile-secret';
@@ -109,6 +112,18 @@ describe('POST /api/site-contact', () => {
     expect(msg.html).toContain('Two loaves');
     expect(msg.html).not.toContain('extra');
     expect(planner).not.toHaveBeenCalled();
+  });
+
+  it('counts an answer once it is sent on, by its form alone, and is never failed by the count', async () => {
+    await post({ siteId: 's1', sectionId: 'sec_1', answers });
+    expect(noteAnswer.mock.calls).toEqual([['s1', 'sec_1']]);
+    sendEmail.mockResolvedValueOnce({ sent: false });
+    expect((await post({ siteId: 's1', sectionId: 'sec_1', answers })).status).toBe(503);
+    expect(noteAnswer).toHaveBeenCalledTimes(1);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    noteAnswer.mockRejectedValueOnce(new Error('busy'));
+    expect((await post({ siteId: 's1', sectionId: 'sec_1', answers })).status).toBe(201);
+    warn.mockRestore();
   });
 
   it('refuses a post without a person check, a token for elsewhere, and every post with no secret', async () => {
@@ -468,10 +483,13 @@ describe('a message sent twice', () => {
       const first = await slow();
       expect([first.status, await errorOf(first)]).toEqual([409, 'sending']);
       expect(await errorOf(await send())).toBe('sending');
+      expect(noteAnswer).not.toHaveBeenCalled();
       finish.resolve();
       await Promise.all(pending);
       expect((await send()).status).toBe(201);
       expect(sendEmail).toHaveBeenCalledTimes(1);
+      // Counted when it went, and not again for the second try.
+      expect(noteAnswer.mock.calls).toEqual([['s1', 'sec_1']]);
     });
 
     it('sends again only when it was refused', async () => {

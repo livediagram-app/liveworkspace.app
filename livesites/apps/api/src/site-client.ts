@@ -20,6 +20,7 @@ import type { RouteIdentity } from './site-room/site-route';
 import type {
   Copier,
   ExportCommentsResult,
+  ExportTablesResult,
   ExportQuery,
   ExportResult,
   ShareAnswer,
@@ -61,6 +62,11 @@ type SiteRoomClient = {
   // Every comment thread in the site, its authors unredacted (the export door's `comments` format, for the data
   // export: liveworkspace/docs/specs/003-accounts/data-export.md).
   exportComments(): Promise<ExportCommentsResult>;
+  // The published site's counts (docs/specs/040-publishing/site-dashboard.md): the host's totals, a Contact form's
+  // answer sent on, and both as tables for the data export.
+  recordVisits(pages: unknown[]): Promise<void>;
+  noteAnswer(section: string): Promise<void>;
+  exportTables(): Promise<ExportTablesResult>;
   // Whether the site holds this tab (a workbench ticket's check).
   hasTab(tabId: string): Promise<boolean>;
   // The index's reverse write of a connected tab (site-room/connected-tab.ts).
@@ -134,6 +140,9 @@ export function siteRoom(env: Pick<Env, 'SITE_ROOM'>, siteId: string): SiteRoomC
     exportFile: (query) => room.exportFile(siteId, query),
     importFile: (file) => room.importFile(siteId, file),
     exportComments: () => room.exportComments(siteId),
+    recordVisits: (pages) => room.recordVisits(siteId, pages),
+    noteAnswer: (section) => room.noteAnswer(siteId, section),
+    exportTables: () => room.exportTables(siteId),
     hasTab: (tabId) => room.hasTab(siteId, tabId),
     addConnectedTab: (write) => room.addConnectedTab(siteId, write),
     removeConnectedTab: (connectionId) => room.removeConnectedTab(siteId, connectionId),
@@ -173,6 +182,9 @@ type SiteRoomRpc = {
   exportFile(siteId: string, query: ExportQuery): Promise<ExportResult>;
   importFile(siteId: string, file: SiteFileImport): Promise<void>;
   exportComments(siteId: string): Promise<ExportCommentsResult>;
+  recordVisits(siteId: string, pages: unknown[]): Promise<void>;
+  noteAnswer(siteId: string, section: string): Promise<void>;
+  exportTables(siteId: string): Promise<ExportTablesResult>;
   hasTab(siteId: string, tabId: string): Promise<boolean>;
   addConnectedTab(siteId: string, write: ConnectedTabWrite): Promise<ConnectedTabOutcome>;
   removeConnectedTab(siteId: string, connectionId: string): Promise<DisconnectedTabOutcome>;

@@ -6,5 +6,6 @@ Follow the references below only as needed; never upfront.
 - ./publish-api.md - when implementing or changing the api's publishing: storage, the registry, the doors, errors, the publish step by step, custom domains, reports, moderation, constants and bindings
 - ./host.md - when implementing or changing the host Worker: modules, bindings, routes, caching, the report form and local development
 - ./publish-panel.md - when implementing or changing the Publish panel in the editor
+- ./site-dashboard.md - when implementing or changing the site dashboard or the counting of visits
 - ./DEFAULTS.md - when a blueprint here applies a default the spec leaves open
 - ./COMPLETENESS.md - when checking which completeness categories a blueprint here covers

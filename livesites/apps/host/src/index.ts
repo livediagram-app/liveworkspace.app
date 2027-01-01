@@ -2,6 +2,7 @@
 // address it has. Host to site to build to file, with the host's own pages when there is nothing to serve. No business
 // logic: publishing, addresses and moderation are the api's, and it tells the host through KV.
 
+import { lookMarkOf } from '@livesites/api-schema/site-visits';
 import {
   freeAddressLabel,
   freeAddressPath,
@@ -17,7 +18,9 @@ import { noSitePage, reportPage, unavailablePage, unpublishedPage } from './page
 import { resolvePath } from './paths';
 import { submitForm } from './forms';
 import { submitContact } from './contact';
+import { countPage } from './count';
 import { forwardReport } from './report';
+import { markLook } from './look';
 import { CHECK_PREFIX } from './challenge';
 import { appOrigin } from './check';
 import { answerCheck } from './check-answer';
@@ -70,14 +73,14 @@ export async function handle(request: Request, env: Env, ctx: Ctx): Promise<Resp
   if (onApp && url.pathname.startsWith(CHECK_PREFIX))
     return answerCheck(request, env, securityHeaders(true, url.protocol === 'https:'));
   const address = addressOf(request, env);
-  if (address?.kind !== 'free') return answerSite(request, env, ctx, address);
+  if (address?.kind !== 'free') return answerSite(request, env, ctx, address, request);
   // `/live/<name>` alone has no root for the site's relative paths to resolve against.
   if (address.rest === '')
     return new Response(null, {
       status: 301,
       headers: { Location: `${address.prefix}/${url.search}`, 'Cache-Control': 'no-store' },
     });
-  const answer = await answerSite(atSiteRoot(request, address.prefix), env, ctx, address);
+  const answer = await answerSite(atSiteRoot(request, address.prefix), env, ctx, address, request);
   const out = await underPrefix(answer, address.prefix, request.method);
   // The page is sandboxed (headers.ts): its own scripts read JSON from an opaque origin.
   if (!readAcrossSandbox(out.headers.get('content-type'))) return out;
@@ -92,6 +95,8 @@ async function answerSite(
   env: Env,
   ctx: Ctx,
   address: Address | null,
+  /** As it reached the host, before a free address's prefix and `Referer` were taken off: what a visit is told from. */
+  asSent: Request,
 ): Promise<Response> {
   const url = new URL(request.url);
   const secure = url.protocol === 'https:';
@@ -231,7 +236,14 @@ async function answerSite(
         framed,
         (p) => ctx.waitUntil(p),
       );
-      if (res) return res;
+      if (res) {
+        // The answer is ready: what is counted of it never changes or holds it (count.ts).
+        if (address) countPage(env, ctx, { siteId, request: asSent, address, answer: res });
+        const look = res.headers.get('Content-Type')?.startsWith('text/html')
+          ? lookMarkOf(url)
+          : null;
+        return look ? markLook(res, look) : res;
+      }
       break;
     }
   }
