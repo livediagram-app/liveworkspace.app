@@ -556,6 +556,27 @@ describe('on opening a file', () => {
     thread({ elementId: 'new', latestAt: NOW - 100, latestText: 'Ship it?' }),
   ];
 
+  // Work Tracker 2204 (owner, 2027-01-01): Open Inbox stood on a line of its own with room to spare beside the words.
+  it.each([1, 12, 128])('says %i unread on one row: the words, Open Inbox, close', (n) => {
+    const t = setup({}, { open: false });
+    t.answer({
+      threads: Array.from({ length: n }, (_, i) =>
+        thread({ elementId: `p${i}`, latestAt: NOW - 1 - i }),
+      ),
+    });
+    const card = notice()!;
+    expect(card.getAttribute('data-toast-layout')).toBe('inline');
+    expect(card.querySelector('[data-toast-foot]')).toBeNull();
+    const row = card.querySelector('[data-toast-row]')!;
+    expect(row.firstElementChild!.textContent).toBe(
+      `You have ${n} unread Inbox ${n === 1 ? 'item' : 'items'}`,
+    );
+    expect(row.contains(screen.getByRole('link', { name: 'Open Inbox' }))).toBe(true);
+    expect(card.lastElementChild!.contains(screen.getByRole('button', { name: 'Dismiss' }))).toBe(
+      true,
+    );
+  });
+
   it('counts the unread rows alone: no who, quote or place, and Open Inbox at the newest', async () => {
     const t = setup({}, { open: false });
     t.answer({ threads: waiting });
