@@ -32,7 +32,7 @@ import {
   type MediaCtx,
   type MediaState,
 } from './render-media';
-import { framedTree, pictureClass } from './pictures';
+import { framedTree, pictureClass, type FramedNode } from './pictures';
 import { conceptHtml, conceptOf } from './concept-graphic';
 import { darkScope } from './dark-scope';
 import { darkPalette, isPoster, LONG_HEADING } from './theme';
@@ -446,7 +446,7 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
         return mediaHtml(node, { ...mediaCtx(ctx), attrs: (cls) => attrs(node, cls) });
       const src = p.src ? safeSrc(p.src) : null;
       const inner = src
-        ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(p.alt ?? '')}" loading="lazy" decoding="async">`
+        ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(p.alt ?? '')}" loading="lazy" decoding="async"${(node as FramedNode).share ? ` data-share data-of="${escapeHtml(node.id)}"` : ''}>`
         : artSvg(p.art ?? 'blob', node.id);
       const label = !src && p.alt ? ` role="img" aria-label="${escapeHtml(p.alt)}"` : '';
       return `<figure ${attrs(node, `ls-img${pictureClass(p)}`)}${label}>${inner}</figure>`;

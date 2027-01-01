@@ -55,6 +55,7 @@ export function SectionDates({ site, section, commit }: SectionDatesProps) {
   const shortcut = useShortcutRules();
   const now = useMinuteClock();
   const stops = usePublishState((s) => s.status?.stopped);
+  const timed = usePublishState((s) => s.status?.timed);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [open, setOpen] = useState(false);
   // Setting and removing dates swap the switch for the card and back, so the control focus would return to has gone:
@@ -82,7 +83,12 @@ export function SectionDates({ site, section, commit }: SectionDatesProps) {
           shortcut={shortcut}
           rule={found.rule}
           own={found.own}
-          up={!sectionHidden(site, section)}
+          // Laid over the page, it is up while its own card says so, whatever the draft hides.
+          up={
+            isLive(found.rule)
+              ? timed?.find((c) => c.rule === found.rule.id)?.state === 'showing'
+              : !sectionHidden(site, section)
+          }
           now={now}
           stopped={stopOf(found.rule, stops, now)}
           onChange={show}
@@ -128,7 +134,7 @@ function DatesCard({
   onMove: () => void;
 }) {
   const trigger = rule.trigger as unknown as AutomationOnDate;
-  const words = sectionDatesWords(trigger, rule.stats.nextAt, now, up);
+  const words = sectionDatesWords(trigger, rule.stats.nextAt, now, up, undefined, isLive(rule));
   const change = own
     ? [{ label: words.over ? 'Set New Dates' : 'Change', onSelect: onChange }]
     : [];
@@ -171,6 +177,10 @@ function DatesCard({
     />
   );
 }
+
+/** Whether its rule puts the section up over the published page, rather than in the draft. */
+const isLive = (rule: Pick<ItemListedRule, 'steps'>): boolean =>
+  rule.steps.some((s) => s.kind === SHOW_SECTION && s['live'] === true);
 
 /** What the dates say wrong, or null. A start already gone still has an end to come. */
 export function datesProblem(dates: Dates, timeZone: string, now: number): string | null {
@@ -223,7 +233,8 @@ function DatesWindow({
   const problem = datesProblem(dates, timeZone, now);
   // From emptied: the field says to pick a day, and nothing else is said of the one it held.
   const [emptied, setEmptied] = useState(false);
-  const hidesNow = !startsNow(from, timeZone, now) && !sectionHidden(site, section);
+  const draft = rule !== null && !isLive(rule);
+  const hidesNow = (!draft || !startsNow(from, timeZone, now)) && !sectionHidden(site, section);
   const name = useMemo(() => sectionTitle(site, section), [site, section]);
   const shown = rule?.steps.find((s) => s.kind === SHOW_SECTION) as ShowSection | undefined;
   const set = () => {
@@ -231,7 +242,13 @@ function DatesWindow({
     const except = sectionHidden(site, section)
       ? (shown?.except ?? [])
       : hiddenBelow(site, section);
-    const about = { id: section.id, name, ...(except.length ? { except: [...except] } : {}) };
+    const about = {
+      id: section.id,
+      name,
+      ...(except.length ? { except: [...except] } : {}),
+      // A rule made before it could go live by itself keeps working as it did.
+      ...(draft ? { draft } : {}),
+    };
     const body = changedRule(rule, about, about, shortcut.rules, (s, rules) =>
       sectionDatesRule(s, dates, { timeZone, rules }),
     );
@@ -239,7 +256,7 @@ function DatesWindow({
       if (!ok) return;
       onMove();
       // As it will be until the next of its days: hidden while it is still to go up, shown once it has.
-      const up = startsNow(from, timeZone, now);
+      const up = draft && startsNow(from, timeZone, now);
       commit((s) => setSectionShown(s, section.id, up, up ? except : []));
       onClose();
     });
@@ -294,11 +311,15 @@ function DatesWindow({
           </p>
         ) : null}
         <p className="text-xs text-pretty text-slate-600 dark:text-slate-300">
-          {until
-            ? 'The site publishes on both days, with everything else changed by then. Leave Until empty to keep it up.'
-            : 'The site publishes that day, with everything else changed by then. Pick Until to take it down again.'}
+          {draft
+            ? until
+              ? 'The site publishes on both days, with everything else changed by then. Leave Until empty to keep it up.'
+              : 'The site publishes that day, with everything else changed by then. Pick Until to take it down again.'
+            : until
+              ? 'Only this section goes live on both days. Leave Until empty to keep it up.'
+              : 'Only this section goes live that day. Pick Until to take it down again.'}
           {hidesNow
-            ? ' It stays hidden until then. Visitors stop seeing it once you next publish.'
+            ? ` It is hidden ${draft ? 'until then' : 'outside these dates'}. Visitors stop seeing it once you next publish.`
             : ''}
           {section.componentId
             ? ' This section is a component, so it shows and hides everywhere it is used.'

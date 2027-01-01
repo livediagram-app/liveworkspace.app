@@ -116,9 +116,11 @@ describe('the rule tools and verbs', () => {
       ...['on_date', 'approval_given', 'site_published', 'publish_failed'],
       ...['connected_changed', 'changes_waiting', 'publish_site', 'show_section'],
       ...['site_unpublished', 'site_problems', 'site_publish'],
+      ...['show_notice', 'change_part', 'put_back'],
     ])
       expect(format, kind).toContain(`"kind\\":\\"${kind}\\"`);
-    for (const value of ['site.address', 'site.changes', 'site.problems'])
+    expect(format).toContain('\\"yearly\\"');
+    for (const value of ['site.address', 'site.changes', 'site.problems', 'card.title'])
       expect(format, value).toContain(value);
   });
 

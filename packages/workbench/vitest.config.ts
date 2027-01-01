@@ -31,6 +31,8 @@ const HELD_AT_100 = [
   'src/components/chrome/TabFolderDialog.tsx',
   'src/components/chrome/TabFolderList.tsx',
   'src/components/chrome/FolderColourButton.tsx',
+  // Where a message at the top of the canvas starts at each toolbar size (each product's 007 ui-scale.md).
+  'src/lib/below-toolbar.ts',
   // The one tab menu every editor binds (action-parity.md "The tab menu", Work Tracker 1442).
   'src/components/chrome/TabMenu.tsx',
   'src/components/chrome/tab-menu-rows.tsx',

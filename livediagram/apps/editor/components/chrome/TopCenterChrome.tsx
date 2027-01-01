@@ -7,6 +7,7 @@ import { ModeBanner } from '@liveworkspace/workbench/components/chrome/ModeBanne
 import { OfflineBanner } from '@liveworkspace/workbench/components/chrome/OfflineBanner';
 import {
   usePaletteStripBox,
+  useDockPillShown,
   usePaletteTrayShown,
 } from '@liveworkspace/workbench/components/chrome/PaletteTray';
 import {
@@ -64,13 +65,26 @@ export function TopCenterChrome({
   // Anything in the tray (a mode banner, the modifier hint, an empty tab's Show Templates, a template's example
   // content): the stack starts below it, or the tray covers the Offline banner (toolbar-layout.md "Layout details").
   const trayShown = usePaletteTrayShown();
+  // An empty tab's pill (or a template's, or a visitor's name) under the Draw dock: the stack starts below it. It steps
+  // aside for a mode banner, which then takes its place.
+  const dockPill = useDockPillShown() && !modeBanner;
   // The strip is on screen for an Editor and for a Participant's own palette (docs/specs/013-workspace/share-roles.md):
   // either way the stack starts beneath it, or the timer and banners sit on the palette.
   const stripShown = !readOnly || participantPalette;
   const tray = stripShown && !dockOnTop ? strip : null;
   return (
     <TopCenterStack
-      below={dockOnTop ? 'dock' : stripShown ? (trayShown ? 'tray' : 'toolbar') : undefined}
+      below={
+        dockOnTop
+          ? dockPill
+            ? 'dock-pill'
+            : 'dock'
+          : stripShown
+            ? trayShown
+              ? 'tray'
+              : 'toolbar'
+            : undefined
+      }
     >
       {/* Offline (docs/specs/007-editor/load-recovery.md "Offline"): first, since it says whether
           anything else on screen is being saved. */}

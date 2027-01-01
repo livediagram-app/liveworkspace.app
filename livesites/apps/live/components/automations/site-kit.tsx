@@ -9,21 +9,25 @@
 
 import type { ComponentType } from 'react';
 import {
+  CHANGE_PART,
   CHANGES_WAITING,
   CONNECTED_CHANGED,
   KINDS,
   PUBLISH_FAILED,
   PUBLISH_SITE,
+  PUT_BACK,
+  SHOW_NOTICE,
   SHOW_SECTION,
   SITE_PROBLEMS,
   SITE_PUBLISHED,
   SITE_TEMPLATES,
   SITE_UNPUBLISHED,
   TEMPLATE_CATEGORIES,
+  timedFormOf,
   WEBSITE_GROUP,
 } from '@livesites/design/automations';
 import { WEBHOOK_SIGNATURE_HEADER } from '@liveworkspace/automations';
-import { AGENT_CHANGED_EVENT } from '@liveworkspace/automations/item';
+import { AGENT_CHANGED_EVENT, type ItemRuleBody } from '@liveworkspace/automations/item';
 import {
   TabTriggerPanel,
   defineItemAutomationsKit,
@@ -32,16 +36,24 @@ import {
   type ItemOwnTrigger,
 } from '@liveworkspace/automations-ui/item';
 import { lucideGlyph } from '@liveworkspace/ui';
-import { lucideEye, lucideGlobe } from '@liveworkspace/icons/lucide';
+import {
+  lucideEye,
+  lucideGlobe,
+  lucideMegaphone,
+  lucideTextCursorInput,
+  lucideUndo2,
+} from '@liveworkspace/icons/lucide';
 import { snapshotsApi } from '@liveworkspace/snapshots/client';
 import { useAuthHrefs } from '@liveworkspace/workbench/components/chrome/auth-routes';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { API_BASE, apiFetch, apiHeaders } from '@/lib/api/core';
+import { openTimed } from '@/components/timed/timed-store';
 import { useSiteItem } from './site-item';
 import { SITE_AUTOMATIONS_PLUMBING } from './site-plumbing';
 import { useSiteRefs } from './site-refs';
 import { SITE_ACTION_SCENES, SITE_TRIGGER_SCENES } from './site-scenes';
+import { ChangePartPanel, PutBackPanel, ShowNoticePanel } from './timed-panels';
 import {
   ChangesWaitingPanel,
   ConnectedChangedPanel,
@@ -68,9 +80,18 @@ export const PUBLISH_NOTE =
 export const DESCRIBE_EXAMPLES: readonly { label: string; text: string }[] = [
   { label: 'Friday Publish', text: 'Publish every Friday at 5 if anything changed' },
   { label: 'Fresh Articles', text: 'Republish when an article changes' },
+  { label: 'Christmas', text: 'Say we’re closed over Christmas' },
   { label: 'Live Link to Email', text: 'Email me the link when the site goes live' },
 ];
 export const DESCRIBE_PLACEHOLDER = 'Publish every Friday at 5 if anything changed';
+
+/** Opens a drafted closure in its window; false for any other rule, which opens in the builder. */
+export function openDrafted(rule: ItemRuleBody): boolean {
+  const form = timedFormOf(rule);
+  if (!form?.notice) return false;
+  openTimed({ kind: 'form', form: 'holidays', start: form });
+  return true;
+}
 
 // The site's snapshots, newest first, read as this person. The screen opens only for a signed-in account, whose
 // token apiHeaders sends; the owner id there only guards a guest's requests, so none is named.
@@ -113,6 +134,21 @@ export const SITE_AUTOMATIONS_KIT = defineItemAutomationsKit({
         glyph: lucideGlyph(lucideGlobe, 16),
         note: PUBLISH_NOTE,
       },
+      [SHOW_NOTICE]: {
+        scene: SITE_ACTION_SCENES[SHOW_NOTICE]!,
+        glyph: lucideGlyph(lucideMegaphone, 16),
+        Panel: asPanel<ItemOwnAction['Panel']>(ShowNoticePanel),
+      },
+      [CHANGE_PART]: {
+        scene: SITE_ACTION_SCENES[CHANGE_PART]!,
+        glyph: lucideGlyph(lucideTextCursorInput, 16),
+        Panel: asPanel<ItemOwnAction['Panel']>(ChangePartPanel),
+      },
+      [PUT_BACK]: {
+        scene: SITE_ACTION_SCENES[PUT_BACK]!,
+        glyph: lucideGlyph(lucideUndo2, 16),
+        Panel: asPanel<ItemOwnAction['Panel']>(PutBackPanel),
+      },
       [SHOW_SECTION]: {
         scene: SITE_ACTION_SCENES[SHOW_SECTION]!,
         glyph: lucideGlyph(lucideEye, 16),
@@ -122,7 +158,12 @@ export const SITE_AUTOMATIONS_KIT = defineItemAutomationsKit({
     tones: { [WEBSITE_GROUP]: 'blue' },
   },
   templates: { list: SITE_TEMPLATES, categories: TEMPLATE_CATEGORIES },
-  describe: { examples: DESCRIBE_EXAMPLES, placeholder: DESCRIBE_PLACEHOLDER },
+  describe: {
+    examples: DESCRIBE_EXAMPLES,
+    placeholder: DESCRIBE_PLACEHOLDER,
+    // A closure opens in its own window, with the page in it (timed-changes.md "Closed for the Holidays").
+    open: openDrafted,
+  },
   helpButton: <HelpArticleLink article="automations" variant="button" label="How Rules Work" />,
   indexClient,
   useSignInHref: () => useAuthHrefs().signInHref,

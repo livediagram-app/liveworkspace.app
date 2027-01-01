@@ -4,12 +4,14 @@
 import type { PublishProblem } from '@livesites/api-schema/publish';
 import { isPlaceholderLink, kindLabel } from '@livesites/templates/site';
 import {
+  framedTree,
   isChromeSlot,
   isConnected,
   isConnectedKind,
   isContactForm,
   parseSendTo,
   sectionRoot,
+  type FramedNode,
   type Site,
   type SiteNode,
 } from '@livesites/design/site';
@@ -77,12 +79,16 @@ export function publishContents(
   const undescribed: Found[] = [];
   const placeholders: Found[] = [];
   const seenRemote = new Set<string>();
+  // Links' share pictures: one that can't be fetched is left out, where any other stops the publish.
+  const leftOut = new Set<string>();
+  const needed = new Set<string>();
   const walk = (node: SiteNode, route: string) => {
     // A social site's bare home page a footer line was built with, not yet the person's own page.
     if ((node.type === 'link' || node.type === 'button') && isPlaceholderLink(node.props.link))
       placeholders.push({ route, nodeId: node.id });
     if (node.type === 'image') {
       const src = node.props.src;
+      if (isRemotePicture(src)) ((node as FramedNode).share ? leftOut : needed).add(src!);
       if (isRemotePicture(src) && !seenRemote.has(src!)) {
         seenRemote.add(src!);
         remote.push({ route, nodeId: node.id });
@@ -95,6 +101,7 @@ export function publishContents(
       !seenRemote.has(node.props.bgSrc)
     ) {
       seenRemote.add(node.props.bgSrc);
+      needed.add(node.props.bgSrc);
       remote.push({ route, nodeId: node.id });
     }
     for (const child of node.children ?? []) walk(child, route);
@@ -104,7 +111,8 @@ export function publishContents(
     const chrome = isChromeSlot(section.pageId);
     const route = chrome ? home : routeOf.get(section.pageId);
     if (route === undefined) continue;
-    walk(sectionRoot(site, section), route);
+    // As it is drawn, so a share picture is known as one.
+    walk(framedTree(sectionRoot(site, section), section.variant), route);
     if (
       isContactForm(site, section) &&
       section.sendTo?.kind === 'plan' &&
@@ -142,11 +150,18 @@ export function publishContents(
   const one = (found: Found[]) => (found.length === 1 ? found[0]! : null);
   if (remote.length > 0) {
     const single = one(remote);
+    const shares = [...leftOut].filter((src) => !needed.has(src)).length;
+    const gone =
+      shares === 0
+        ? 'one that can’t be fetched stops the publish.'
+        : shares === remote.length
+          ? 'a link’s picture that can’t be fetched is left out.'
+          : 'one that can’t be fetched stops the publish, unless it is a link’s own, which is left out.';
     notes.push({
       code: 'picture_remote',
       route: single?.route ?? null,
       ...(single ? { nodeId: single.nodeId } : {}),
-      message: `${remote.length === 1 ? `A picture on ${where(single!.route)} is` : `${plural(remote.length, 'picture')} are`} linked from another website. ${remote.length === 1 ? 'It is' : 'They are'} copied as you publish; one that can’t be fetched stops the publish.`,
+      message: `${remote.length === 1 ? `A picture on ${where(single!.route)} is` : `${plural(remote.length, 'picture')} are`} linked from another website. ${remote.length === 1 ? 'It is' : 'They are'} copied as you publish; ${gone}`,
       blocking: false,
     });
   }

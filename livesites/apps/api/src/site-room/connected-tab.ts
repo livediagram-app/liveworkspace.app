@@ -1,76 +1,35 @@
-// A connected tab the index adds to this design (liveworkspace/docs/specs/004-index/connected-tabs.md "Both ways"):
-// the reverse of a connection made both ways, written through the internal door (routes/internal-items.ts) with the
-// app's INDEX_KEY. The kit appends it (@liveworkspace/index-app connected-tabs.ts): an empty tab, loose, at the end of
-// the tab bar, holding the connection in its column; this is how livesites stores the tab, and the site-meta op
-// that shows it to everyone with the design open.
+// A connected tab the index adds to this site (liveworkspace/docs/specs/004-index/connected-tabs.md "Both ways"), and the
+// one it takes back: @liveworkspace/api-core's writes (connected-tab.ts), bound to how this app stores a tab and to the
+// site-meta op that shows it to everyone with the site open.
 
-import {
-  appendConnectedTab,
-  removeConnectedTabOf,
-  type ConnectedTabOutcome,
-  type DisconnectedTabOutcome,
-} from '@liveworkspace/index-app';
-import type { ConnectedTabWrite } from '@liveworkspace/index-client';
+import { createConnectedTabs } from '@liveworkspace/api-core/connected-tab';
 import type { RoomOp } from '@livesites/api-schema';
 import { deleteTabRow, tabWriteStatements } from '../db/tabs';
 import type { SiteEnv } from '../types';
 import { readSiteMeta, readSiteItemOutline } from './site-content';
 
-// The reverse write, or `not_found` for a design not started.
-export async function addConnectedDesignTab(
-  env: SiteEnv,
-  siteId: string,
-  write: ConnectedTabWrite,
-): Promise<ConnectedTabOutcome> {
-  if (!(await readSiteMeta(env, siteId))) return 'not_found';
-  return appendConnectedTab(env.SITE_DB, siteId, write, {
-    linkTable: 'site_tabs',
-    itemColumn: 'site_id',
-    // Stored as any new tab is: an empty body (one page, read via `pagesOf`), its place, its stats and the
-    // design's save time.
-    insertTab: (tabId, name, orderIndex) =>
-      tabWriteStatements(env, siteId, { id: tabId, name, elements: [] }, orderIndex, {
-        advance: true,
-      }),
-  });
-}
+const connectedTabs = createConnectedTabs({
+  db: (env: SiteEnv) => env.SITE_DB,
+  linkTable: 'site_tabs',
+  itemColumn: 'site_id',
+  isStarted: async (env, siteId) => (await readSiteMeta(env, siteId)) !== null,
+  insertTab: (env, siteId, tab, orderIndex) =>
+    tabWriteStatements(env, siteId, tab, orderIndex, { advance: true }),
+  deleteTab: (env, siteId, tabId) => deleteTabRow(env, siteId, tabId, { keepLast: true }),
+  outline: (...args) => readSiteItemOutline(...args),
+  opKind: 'site-meta',
+  filedAt: (t) => ({
+    ...(t.folder ? { folder: t.folder } : {}),
+    ...(t.folderColor ? { folderColor: t.folderColor } : {}),
+  }),
+});
 
-// Connect as tabs (liveworkspace/docs/specs/004-index/connected-tabs.md "Linked from a Send to"): the linked tab whose
-// pair was removed in the other file goes here too, deleted as any tab is (an item's last tab kept), or `not_found`
-// for an item not started.
-export async function removeConnectedDesignTab(
-  env: SiteEnv,
-  siteId: string,
-  connectionId: string,
-): Promise<DisconnectedTabOutcome> {
-  if (!(await readSiteMeta(env, siteId))) return 'not_found';
-  return removeConnectedTabOf(env.SITE_DB, siteId, connectionId, {
-    linkTable: 'site_tabs',
-    itemColumn: 'site_id',
-    // An item whose only tab it is gets an empty one first, stored as the reverse write stores one, so a file moved
-    // to the Trash never leaves a dead tab behind (connected-tabs.md "When the file goes to the Trash").
-    insertTab: (tabId, name, orderIndex) =>
-      tabWriteStatements(env, siteId, { id: tabId, name, elements: [] }, orderIndex, {
-        advance: true,
-      }),
-    deleteTab: (tabId) => deleteTabRow(env, siteId, tabId, { keepLast: true }),
-  });
-}
+/** The reverse write, or `not_found` for a site not started. */
+export const addConnectedDesignTab = connectedTabs.add;
 
-// The design's tabs as an editor's own tab add sends them, so open editors place the new tab where it is.
-export async function connectedTabArrival(env: SiteEnv, siteId: string): Promise<RoomOp | null> {
-  const outline = await readSiteItemOutline(env, siteId);
-  if (!outline.meta) return null;
-  return {
-    kind: 'site-meta',
-    name: outline.meta.name,
-    tabs: outline.tabs.map((t) => ({
-      id: t.id,
-      name: t.name,
-      orderIndex: t.orderIndex,
-      ...(t.folder ? { folder: t.folder } : {}),
-      ...(t.folderColor ? { folderColor: t.folderColor } : {}),
-      ...(t.connection ? { connection: t.connection } : {}),
-    })),
-  };
-}
+/** Takes back the tab holding this connection, a site's last tab kept. */
+export const removeConnectedDesignTab = connectedTabs.remove;
+
+/** The site's tabs as an editor's own tab add sends them. */
+export const connectedTabArrival: (env: SiteEnv, siteId: string) => Promise<RoomOp | null> =
+  connectedTabs.arrival;

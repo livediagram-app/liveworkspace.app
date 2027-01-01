@@ -21,7 +21,7 @@ export const RULE_TRIGGER_FORMAT =
   '{"kind":"manual"} (Run from a Card: run it with change_rules run); ' +
   '{"kind":"scheduled","every":"day"|"weekday"|"week"|"month","days"?:[0 Sunday to 6 Saturday, for week],' +
   '"dayOfMonth"?:1 to 31 (for month; past the month’s end is its last day),"at":"HH:MM" on the quarter hour}; ' +
-  '{"kind":"on_date","on":"YYYY-MM-DD","at":"HH:MM"} (once, on that day); ' +
+  '{"kind":"on_date","on":"YYYY-MM-DD","at":"HH:MM","yearly"?:true} (once, on that day, or every year from then); ' +
   '{"kind":"due_in","days":1 to 30,"at":"HH:MM"} (that many days before a card is due); ' +
   '{"kind":"overdue","at":"HH:MM"} (the day after a card’s due date passed, not in a done column); ' +
   '{"kind":"stuck","days":1 to 90,"at":"HH:MM","statuses"?:[columns]} (daily: cards unchanged that long, outside ' +

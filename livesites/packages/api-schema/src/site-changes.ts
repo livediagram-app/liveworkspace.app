@@ -46,6 +46,8 @@ export type SitePictureShow = 'whole' | 'own' | 'fill';
 export type SitePictureInput = {
   src?: string;
   alt?: string;
+  /** `src` is the share picture (Open Graph image) of the website its item links to. */
+  share?: boolean;
   /** This picture's own choice, in a section with one for all of them. */
   show?: SitePictureShow;
   /** The part kept in view when it is cut: `left`, `top-right`... */

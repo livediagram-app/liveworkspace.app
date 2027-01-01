@@ -1,7 +1,10 @@
 // How a section's pictures sit in their frames (docs/specs/030-site/section-library.md "Pictures, whole or filling"): the
 // section's Pictures choice and any picture's own, settled onto each picture before the section is drawn, so the HTML
 // and the CSS read the same thing. A section with no choice, whose pictures have none, is the very tree it was.
+import { withSharePictures } from './share-pictures';
 import type { NodeProps, SectionKind, SiteNode, SiteSection } from './types';
+
+export { isSharePicture } from './share-pictures';
 
 /** `whole` is all of the picture inside its frame on a soft ground; `own` a frame of the picture's own shape; `fill`
  *  the frame filled, the picture cut to it. */
@@ -50,8 +53,9 @@ export function pictureSizeOf(
 }
 
 /** A picture as it is drawn: `most` is the widest it is (a Whole one inside its frame), px, where its section sets a
- *  size. */
-export type FramedNode = SiteNode & { most?: number };
+ *  size; `share`, that it is a link's share picture at its own sensible size (share-pictures.ts), `flush` with its frame's
+ *  edges (the px its column in a row starts from). */
+export type FramedNode = SiteNode & { most?: number; share?: true; flush?: number };
 
 const dropped = (p: NodeProps, keys: readonly (keyof NodeProps)[]): NodeProps => {
   const out = { ...p };
@@ -106,12 +110,12 @@ export function framedTree(root: SiteNode, variant?: string): SiteNode {
   const look = root.props.pictures;
   const size = pictureSizeOf(look, variant);
   const walk = (n: SiteNode): SiteNode => {
-    if (isPicture(n)) return framed(n, look, size);
+    if (isPicture(n)) return (n as FramedNode).share ? n : framed(n, look, size);
     if (!n.children) return n;
     const children = n.children.map(walk);
     return children.some((c, i) => c !== n.children![i]) ? { ...n, children } : n;
   };
-  return walk(root);
+  return walk(withSharePictures(root, variant));
 }
 
 /** The classes a page's picture rules hang on: a Whole picture's frame, and one that keeps a part in view. */

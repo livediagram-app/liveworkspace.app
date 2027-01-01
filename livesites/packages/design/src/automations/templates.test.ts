@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { itemPicksLeft, readItemRule, type ItemRuleBody } from '@liveworkspace/automations/item';
 import { SITE_TEMPLATES, KINDS, TEMPLATE_CATEGORIES } from './index';
 
-// livesites's ready-made rules (docs/specs/013-workspace/automations.md "Templates"): the table's sixteen, each a rule
+// livesites's ready-made rules (docs/specs/013-workspace/automations.md "Templates"): the table's twenty, each a rule
 // the api would save once what it leaves to pick is picked, and leaving exactly that to pick.
 
 const ITEM = {
@@ -20,6 +20,10 @@ const LEFT: Record<string, string[]> = {
   'publish-failed': ['steps.0:connection'],
   'changes-waiting': [],
   'offer-dates': [],
+  holidays: [],
+  sale: [],
+  'event-finished': [],
+  'update-from-plan': [],
   'feedback-slack': ['steps.0:connection'],
   'feedback-done': [],
   'ready-for-build': ['steps.1:connection'],
@@ -44,12 +48,15 @@ function filled(
     step[field] = id;
   }
   // The offer's section is the site's own reference (WEBSITE_REFS), which its panel asks for.
-  for (const step of copy.steps) if (step['section'] === '') step['section'] = 's1';
+  for (const step of copy.steps) {
+    if (step['section'] === '') step['section'] = 's1';
+    if (step['node'] === '') step['node'] = 'n1';
+  }
   return copy;
 }
 
 describe('the Templates gallery', () => {
-  it('holds the spec’s sixteen, by name', () => {
+  it('holds the spec’s twenty, by name', () => {
     expect(SITE_TEMPLATES.map((t) => t.name)).toEqual([
       'Publish Every Friday',
       'Republish When an Article Changes',
@@ -58,6 +65,10 @@ describe('the Templates gallery', () => {
       'Tell Slack When a Publish Fails',
       'Remind Me About Unpublished Changes',
       'Put an Offer Up and Take It Down',
+      'Closed for the Holidays',
+      'Sale or Offer',
+      'Event Finished',
+      'Update From a Plan',
       'Feedback to Slack',
       'Feedback Addressed',
       'Ready for Build',

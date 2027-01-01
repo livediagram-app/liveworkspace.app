@@ -79,6 +79,8 @@ describe('the arrow beside Publish', () => {
     expect(items).toEqual([
       'Publish LaterOnce, on a day you pick',
       'Publish on a ScheduleEvery week, when something is new',
+      'Closed for the HolidaysA notice up on one date, down on another',
+      'Change Part of a PageWords, a picture or a link, for set dates',
       'AutomationsEvery rule on this site',
     ]);
     fireEvent.click(screen.getByRole('menuitem', { name: /^Automations/ }));

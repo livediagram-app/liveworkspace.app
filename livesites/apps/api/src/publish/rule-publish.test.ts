@@ -729,11 +729,11 @@ describe('Show or Hide a Section', () => {
     const { rules } = await (
       await s.send('GET', `/api/sites/${DOC}/automations`)
     ).json<{ rules: { id: string; needs: string[] }[] }>();
-    expect(rules[0]!.needs).toEqual(['The section it shows or hides is gone']);
+    expect(rules[0]!.needs).toEqual(['The section it changes is gone']);
     await s.send('POST', `/api/sites/${DOC}/automations/${rules[0]!.id}/run`, {});
     expect(s.reasons()[0]).toMatchObject({
       result: 'failed',
-      reason: 'The section it shows or hides is gone',
+      reason: 'The section it changes is gone',
     });
   });
 });

@@ -6,7 +6,9 @@
 
 import {
   addDays,
+  dayInYear,
   nextMoment,
+  yearOf,
   type AutomationClock,
   type AutomationOnDate,
 } from '@liveworkspace/automations';
@@ -96,14 +98,52 @@ export function DateTimeFields({
 /** Whether a day and time come before another. */
 export const whenBefore = (a: When, b: When): boolean => `${a.on} ${a.at}` < `${b.on} ${b.at}`;
 
+/** Once, or every year on the same day. */
+export function RepeatsField({
+  yearly,
+  onChange,
+}: {
+  yearly: boolean;
+  onChange: (yearly: boolean) => void;
+}) {
+  return (
+    <PanelField label="Repeats">
+      {(id) => (
+        <PanelSelect
+          id={id}
+          value={yearly ? 'year' : 'once'}
+          onChange={(e) => onChange(e.target.value === 'year')}
+        >
+          <option value="once">Just Once</option>
+          <option value="year">Every Year</option>
+        </PanelSelect>
+      )}
+    </PanelField>
+  );
+}
+
+/** Whether an end leaves no gap before the next year's start. */
+const overlaps = (start: When, until: When): boolean =>
+  !whenBefore(until, { on: dayInYear(start.on, yearOf(start.on) + 1), at: start.at });
+
+const runsWhen = (until: boolean, yearly: boolean): string =>
+  yearly
+    ? until
+      ? 'It runs twice a year: at the start and at the end.'
+      : 'It runs once a year, on that day.'
+    : until
+      ? 'It runs twice: at the start and at the end.'
+      : 'It runs once, on that day.';
+
 /** On a Date's panel; `ends` where the app's rules may have an end (`ItemKinds.dateEnds`). */
 export function onDatePanel(
   ends: boolean,
 ): ComponentType<TriggerPanelProps<AutomationOnDate, unknown>> {
   return function OnDatePanel({ trigger, onChange, timeZone }) {
     const now = useMinuteClock();
-    const { until } = trigger;
+    const { until, yearly = false } = trigger;
     const { until: _until, ...once } = trigger;
+    const { yearly: _yearly, ...single } = trigger;
     const start: When = { on: trigger.on, at: trigger.at };
     const past = nextMoment(trigger, timeZone, now) === null;
     // Either day emptied says so itself, in place of what is wrong with the one it held.
@@ -131,7 +171,7 @@ export function onDatePanel(
                 Has an End
               </span>
               <span className="text-[12px] text-slate-500 dark:text-slate-400">
-                The rule runs again then, and what it showed is hidden.
+                The rule runs again then, and what it put up comes down.
               </span>
             </span>
           </SwitchRow>
@@ -145,7 +185,15 @@ export function onDatePanel(
             onEmptied={setEmptied}
           />
         ) : null}
-        {emptied ? null : until && !whenBefore(start, until) ? (
+        <RepeatsField
+          yearly={yearly}
+          onChange={(on) => onChange(on ? { ...trigger, yearly: true } : single)}
+        />
+        {emptied ? null : until && yearly && overlaps(start, until) ? (
+          <Callout tone="warning" title="The end runs into next year’s start.">
+            Pick an end less than a year after the start to save the rule.
+          </Callout>
+        ) : until && !whenBefore(start, until) ? (
           <Callout tone="warning" title="The end comes before the start.">
             Pick a later day or time to save the rule.
           </Callout>
@@ -154,9 +202,7 @@ export function onDatePanel(
             The rule won’t run until you pick one still to come.
           </Callout>
         ) : (
-          <PanelNote>
-            {until ? 'It runs twice: at the start and at the end.' : 'It runs once, on that day.'}
-          </PanelNote>
+          <PanelNote>{runsWhen(until !== undefined, yearly)}</PanelNote>
         )}
         <TimeZoneNote timeZone={timeZone} />
       </>

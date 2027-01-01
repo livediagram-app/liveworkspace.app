@@ -13,9 +13,10 @@ import type { EditorPageRender } from './site-render-cache';
 import { liveBadgeCss, updatedBadgeCss, type UpdatedSection } from './connected/live-badge';
 import { hiddenSections, hiddenSectionsCss, syncHiddenTags } from './hidden-sections';
 import { useSectionTags } from '@/components/shortcuts/section-tags';
-import { deferPictures, fillPictures } from './pictures/site-pictures';
+import { deferPictures, fillPictures, leaveOutBroken } from './pictures/site-pictures';
 import { selectForTyping } from './text-caret';
 import { onHeaderMenu } from './add-line';
+import { noticeElement, noticeRuleAt, timedCss, type TimedMarks } from '../timed/timed-marks';
 import {
   canvasMotion,
   watchFrameMoves,
@@ -61,6 +62,11 @@ type Props = {
   /** End the page with "Built with livesites", as the published page does (section-library.md "Footer"):
    *  the editor's canvas passes the site's setting, so what the editor shows is what visitors get. */
   builtWith?: boolean;
+  /** What the site's rules have up (timed-changes.md "What people see"): the notice, drawn first and never typed in,
+   *  and the parts they cover, each with a tag. The editor's canvas alone. */
+  timed?: TimedMarks | null;
+  /** The notice was pressed. */
+  onNotice?: (rule: string) => void;
   /** Draw a section its Visibility switch hides here faded, with a Hidden tag, rather than leave it out (the editor's
    *  canvas alone, site-editor.md "Visibility"). */
   showHidden?: boolean;
@@ -202,6 +208,8 @@ function SiteFrameImpl(props: Props) {
     chrome: HTMLStyleElement;
     badge: HTMLStyleElement;
     hidden: HTMLStyleElement;
+    timed: HTMLStyleElement;
+    notice: { key: string; el: Element } | null;
     mount: HTMLDivElement;
     /** The "Built with livesites" line, made once and placed after the last section while it is shown. */
     builtWith: Element;
@@ -289,6 +297,8 @@ function SiteFrameImpl(props: Props) {
     const badge = style();
     // Sections hidden at this breakpoint, faded with their tag (hidden-sections.ts): after the site's own rules.
     const hidden = style();
+    // What a rule has up over the page (timed-marks.ts).
+    const timed = style();
     // "Built with livesites": the published build's own markup and styles (site-build's built-with.ts).
     style().textContent = `${BUILT_WITH_CSS}\n${builtWithMarkDataCss()}`;
     const holder = document.createElement('div');
@@ -304,6 +314,8 @@ function SiteFrameImpl(props: Props) {
       chrome,
       badge,
       hidden,
+      timed,
+      notice: null,
       mount,
       builtWith,
       open: '',
@@ -357,6 +369,7 @@ function SiteFrameImpl(props: Props) {
         setHtml(tmp, builtMarkup(deferPictures(s.html)));
         el = tmp.firstElementChild ?? tmp;
         fillPictures(el, ownerId);
+        leaveOutBroken(el);
         if (had) had.el.replaceWith(el);
       }
       els.push(el);
@@ -364,6 +377,10 @@ function SiteFrameImpl(props: Props) {
       shown.push({ el, was: before.get(s.id)?.el ?? null });
     }
     if (props.builtWith) els.push(p.builtWith);
+    p.notice = noticeElement(p.notice, props.timed ?? null);
+    if (p.notice) els.unshift(p.notice.el);
+    const marked = timedCss(props.timed ?? null);
+    if (p.timed.textContent !== marked) p.timed.textContent = marked;
     // A move (the sections kept, in another order) slides them from where they stood to where they go, so a swap
     // reads as one; an edit that only changes a section's height moves nothing.
     const kept = (ids: Iterable<string>) =>
@@ -393,7 +410,7 @@ function SiteFrameImpl(props: Props) {
     p.reduced = prefersReducedMotion();
     markStill(p.mount, p.reduced);
     p.motion.sync(root, shown, props.interactive && !p.reduced);
-  }, [render, ownerId, props.interactive, props.builtWith]);
+  }, [render, ownerId, props.interactive, props.builtWith, props.timed]);
 
   const { appearance } = useAppearance();
   useLayoutEffect(() => {
@@ -544,6 +561,12 @@ function SiteFrameImpl(props: Props) {
         // The frame's own presses: never a canvas pan or marquee.
         e.stopPropagation();
         if (props.editingNode) return;
+        const rule = noticeRuleAt(e.nativeEvent);
+        if (rule) {
+          e.preventDefault();
+          props.onNotice?.(rule);
+          return;
+        }
         if (props.onMenu) {
           pressed.current = pickOf(e.nativeEvent, 1);
           longPress.onPointerDown(e);

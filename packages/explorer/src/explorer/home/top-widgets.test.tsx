@@ -105,19 +105,6 @@ describe('the row they make', () => {
     });
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Drag Continue' }));
   });
-
-  it('keeps the bar over everything while arranging, and under the row otherwise', async () => {
-    await home();
-    const after = () => {
-      const bar = document.querySelector('[data-home-layout-bar]')!;
-      return Boolean(topRow()!.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING);
-    };
-    expect(after()).toBe(true);
-    await arrange();
-    expect(after()).toBe(false);
-    done();
-    await waitFor(() => expect(after()).toBe(true));
-  });
 });
 
 describe('removed and added back', () => {

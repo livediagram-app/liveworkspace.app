@@ -2,7 +2,7 @@
 // app has"). Read with the primitives of validate-read.ts, so a part at fault throws its refusal for readRuleShell
 // (validate.ts) to answer. Pure.
 
-import { isDay } from './dates';
+import { dayInYear, isDay, yearOf } from './dates';
 import type { AutomationOnDate, AutomationScheduled } from './types';
 import { clock, obj, refuse, whole, type Obj } from './validate-read';
 
@@ -39,7 +39,12 @@ const readDate = (v: unknown, path: string): string =>
 export function readOnDate(t: Obj, ends: boolean): AutomationOnDate {
   const on = readDate(t['on'], 'trigger.on');
   const at = clock(t['at'], 'trigger.at');
-  if (t['until'] === undefined || t['until'] === null) return { kind: 'on_date', on, at };
+  const every = t['yearly'];
+  if (every !== undefined && typeof every !== 'boolean')
+    refuse('trigger.yearly', 'trigger.yearly must be true or false');
+  const yearly = every ? { yearly: true as const } : {};
+  if (t['until'] === undefined || t['until'] === null)
+    return { kind: 'on_date', on, at, ...yearly };
   if (!ends)
     refuse('trigger.until', 'trigger.until is not used here: a date has no end in this app');
   const raw = obj(t['until'], 'trigger.until');
@@ -49,5 +54,8 @@ export function readOnDate(t: Obj, ends: boolean): AutomationOnDate {
   };
   if (`${until.on} ${until.at}` <= `${on} ${at}`)
     refuse('trigger.until', 'trigger.until must be after the start');
-  return { kind: 'on_date', on, at, until };
+  // One time round ends before the next begins.
+  if (every && `${until.on} ${until.at}` >= `${dayInYear(on, yearOf(on) + 1)} ${at}`)
+    refuse('trigger.until', 'trigger.until must be less than a year after the start, every year');
+  return { kind: 'on_date', on, at, until, ...yearly };
 }

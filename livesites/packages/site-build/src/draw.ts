@@ -4,6 +4,8 @@
 
 import {
   articlesForPostPage,
+  noticeBarHtml,
+  withNotice,
   SITE_FOOTER,
   SITE_HEADER,
   type Site,
@@ -43,7 +45,7 @@ export type DrawnPage = {
   lcp: PageWeight['lcp'];
   lcpImageBytes: number;
   /** For the checks: pictures the build could not serve, and pictures without words. */
-  missing: { src: string; nodeId: string | null }[];
+  missing: { src: string; nodeId: string | null; leftOut?: true }[];
   unlabelled: (string | null)[];
   /** Links that ran code, dropped from the page (their nodes). */
   unsafe: (string | null)[];
@@ -115,7 +117,10 @@ export function drawPage(
     ...(input.media ? { media: input.media } : {}),
   });
   const roles = rolesOf(site, target.pageId);
-  let html = rendered.html;
+  // The notice before anything else, so its link is checked as every other is (timed-changes.md).
+  let html = input.notice
+    ? withNotice(rendered.html, noticeBarHtml(site, input.notice))
+    : rendered.html;
   // Pictures first, on the renderer's own HTML.
   const ranges = elementRanges(html);
   const sections = sectionRanges(ranges);
@@ -178,8 +183,10 @@ export function drawnProblems(
       code: 'picture_missing',
       route: d.page.route,
       ...(m.nodeId ? { nodeId: m.nodeId } : {}),
-      message: `A picture on ${where} couldn’t be fetched. Choose it again or remove it.`,
-      blocking: true,
+      message: m.leftOut
+        ? `The picture of a link on ${where} couldn’t be fetched, so its words show alone.`
+        : `A picture on ${where} couldn’t be fetched. Choose it again or remove it.`,
+      blocking: !m.leftOut,
     });
   if (d.videosMissing.length)
     problems.push({

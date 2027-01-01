@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import type { Site } from '@livesites/design/site';
 import { isRemotePicture, pagesLine, publishContents } from './publish-checks';
 
-type N = { id: string; type: string; props: Record<string, unknown>; children?: N[] };
+type N = {
+  id: string;
+  type: string;
+  name?: string;
+  props: Record<string, unknown>;
+  children?: N[];
+};
 const node = (
   id: string,
   type = 'stack',
@@ -88,6 +94,34 @@ describe('publishContents', () => {
     const alt = c.notes.find((n) => n.code === 'alt_missing')!;
     expect(alt).toMatchObject({ route: '/menu', nodeId: 'q', blocking: false });
     expect(alt.message).toBe('A picture on /menu has no description for screen readers.');
+  });
+
+  it('says a link’s share picture that can’t be fetched is left out, not that it stops the publish', () => {
+    const work = (extra: N[]) => ({
+      id: 'w',
+      pageId: 'home',
+      kind: 'work',
+      variant: 'work.grid',
+      root: node('r', 'section', {}, [
+        {
+          ...node('i', 'stack', { link: { kind: 'url', url: 'https://acme.test/' } }, [
+            node('p', 'image', { src: 'https://acme.test/opengraph-image.png', alt: 'Acme' }),
+          ]),
+          name: 'Item',
+        },
+        ...extra,
+      ]),
+    });
+    const home = [{ id: 'home', route: '/', title: 'Home' }];
+    const said = (extra: N[]) =>
+      publishContents(siteOf([work(extra)], home)).notes.find((n) => n.code === 'picture_remote')!
+        .message;
+    expect(said([])).toMatch(
+      /copied as you publish; a link’s picture that can’t be fetched is left out\.$/,
+    );
+    expect(said([node('q', 'image', { src: 'https://cdn.test/a.jpg', alt: 'Bread' })])).toMatch(
+      /stops the publish, unless it is a link’s own, which is left out\.$/,
+    );
   });
 
   it('notes links still on a social site’s placeholder home page, with Show Me for one', () => {

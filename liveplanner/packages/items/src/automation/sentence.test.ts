@@ -13,6 +13,7 @@ import {
   savedFilterKey,
   sentenceOrList,
   stepChip,
+  timeTriggerWords,
   triggerParts,
   type RuleSentenceOutline,
 } from './sentence';
@@ -564,5 +565,13 @@ describe('Email Received in words', () => {
       chip: 'b9',
     });
     expect(outlineBoardName('b9', { ...OUTLINE, goneWords: true })).toBe('a board no longer here');
+  });
+});
+
+describe('On a Date, every year', () => {
+  it('says so, without its first year', () => {
+    expect(timeTriggerWords({ kind: 'on_date', on: '2027-01-15', at: '09:00', yearly: true })).toBe(
+      'On 15 Jan Every Year at 9:00',
+    );
   });
 });
