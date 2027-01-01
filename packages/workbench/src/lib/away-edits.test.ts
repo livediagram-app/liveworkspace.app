@@ -83,3 +83,19 @@ describe('sayEditLeft', () => {
     stop();
   });
 });
+
+describe('watchForGap', () => {
+  it('tells of a room gone at the time, and of one that dropped and came back since', async () => {
+    const { watchForGap, watchRoom, noteRoomCaughtUp } = await import('./away-edits');
+    const room = watchRoom();
+    room.joined();
+    const before = watchForGap();
+    expect(before()).toBe(false);
+    room.dropped();
+    const during = watchForGap();
+    expect([before(), during()]).toEqual([true, true]);
+    noteRoomCaughtUp();
+    expect([before(), during(), watchForGap()()]).toEqual([true, true, false]);
+    room.leave();
+  });
+});

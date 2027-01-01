@@ -129,6 +129,10 @@ adopts). Every session with the tab loaded, whatever its role, reads the tab aga
 ([Resync without reloading the page](../012-collaboration/resync-without-reload.md)), so it holds what was stored. A
 peer that is offline then catches up on the logged `tab-saved` when it reconnects, as with any op.
 
+A save that landed while the room was gone, or crossed its drop or return, asks for a refetch too, with the zero digest:
+its ops were made over what was there before the gap
+([When only the live connection is down](../../../../liveworkspace/docs/specs/011-workbench/two-people-one-element.md#when-only-the-live-connection-is-down)).
+
 ## Drafts of unsaved changes
 
 The unload flush writes a draft of each tab it sends (an Editor's, of a cloud design, over a held base copy) in this

@@ -48,7 +48,8 @@ EP2c. In the panel (`host`) the top row is 6 and 6 of 12 parts, not 7 and 5, and
 2094): at 64rem its preview is about 450 by 260 px and a pin's tile 142 by 196, where 56rem gave 238 by 412 and 97 by 196.
 
 EP3. Reading again: the panel mounts as it opens, so each opening reads. `useHomeDash`, Recent and New read again on the
-panel's `returns` (`useReturnCount`), Home's own on coming back to the tab at most every 5 seconds.
+panel's `returns` (`useReturnCount`). The Explorer page counts its own the same way (`Explorer.tsx`), and `ItemsPane`, the
+Folder widget, `useSpaceDash`, the hero's count and the first-run question (`WelcomeProvider`) read again on it too.
 
 EP4. The widget menu (Work Tracker 2039). `widgetProps` gives each widget's `data-widget` wrapper `tabIndex=0`,
 `role="group"` named by the widget, `aria-haspopup="dialog"`, `aria-keyshortcuts="Shift+F10"`, and the host's opener on
@@ -123,4 +124,4 @@ own widgets' chunks as on Home. The dashboard adds no request beside Home's one 
   the border), and a scrollbar takes up to 15, so 64rem is the first whole step at which it passes Home's own 60rem for
   two columns; 44rem keeps one column above 40rem, Home's wide look, on a 768 px tablet.
 - `PANEL_NEW_BUSY_MS` = 4000: how long New reads busy when the page has not left for `/new`.
-- `RETURN_GAP_MS` = 5000: how far apart two returns to Home must be to read again.
+- `RETURN_REREAD_GAP_MS` = 1000: how far apart two returns to the page must be to read again.

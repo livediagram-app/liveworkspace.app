@@ -176,6 +176,11 @@ jobs:
       - name: One MCP address
         run: node .github/scripts/old-mcp-host-guard.mjs
 
+      # No new app, store, table or outside company ships before the Privacy Policy and the Terms have been
+      # reviewed for it (docs/ci.md "Privacy and terms"). Repo-wide and under a second, so every group runs it.
+      - name: Privacy and terms are reviewed
+        run: node .github/scripts/legal-review-guard.mjs
+
       - name: Save turbo cache
         uses: ./.github/actions/turbo-cache-save
 

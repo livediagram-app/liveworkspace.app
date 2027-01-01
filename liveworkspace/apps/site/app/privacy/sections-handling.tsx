@@ -25,26 +25,35 @@ export const HANDLING_SECTIONS: LegalSection[] = [
             signed in (your session, above), and each app you use sets its own to keep you signed in
             for up to 30 days, with your name, colour and Google picture (if you have one) for its
             header, or your email address if your account has no name. While you sign in, a few more
-            cookies, each lasting from a minute to 15 minutes, carry the sign-in safely between our
-            sites. Each app also remembers that you signed out, and liveworkspace.app whether to
-            open your Explorer, for up to 400 days.
+            cookies, each lasting 15 minutes or less, carry the sign-in safely between our sites.
+            Each app also remembers that you signed out, and each app and liveworkspace.app remember
+            whether to open your Explorer, for up to 400 days.
           </li>
           <li>
             <strong>As a guest.</strong> If you use an app without an account, liveworkspace.app
-            sets a cookie holding your guest id.
+            sets a cookie holding your guest id, and one marking a guest id made in the Explorer,
+            for as long as your browser allows.
           </li>
           <li>
-            <strong>Connecting GitHub</strong> in liveplanner sets a short-lived cookie to finish
-            the connection.
+            <strong>Connecting GitHub</strong> in liveplanner or livediagram sets a cookie, for 10
+            minutes, to finish the connection.
+          </li>
+          <li>
+            <strong>Sending a form on a published site</strong> sets one cookie for up to 10 minutes
+            (see <a href="#livesites-published-sites">livesites</a>).
           </li>
           <li>
             <strong>Local storage.</strong> The apps keep your guest id, your preferences (also
             saved to our database so they follow you), your Community key, the passwords you have
             entered for share links (so you aren&rsquo;t asked again) and, only if you accept it in
             the cookie choice, the day you last used the app (for the anonymous count of returning
-            visitors) in your browser&rsquo;s local storage, documents in Offline Mode in its
-            IndexedDB, and short-lived sign-in state in its session storage. liveworkspace.app keeps
-            your light or dark choice there.
+            visitors) in your browser&rsquo;s local storage, and short-lived sign-in state in its
+            session storage. They also keep some of your work in the browser: documents in Offline
+            Mode; a copy of each of the last 20 documents you opened in an app, for up to 30 days or
+            until you sign out, so they open quickly; changes not saved yet; recent notices; form
+            answers you have not sent, for 24 hours; and your chats with liveknowledge&rsquo;s Ask.
+            liveplanner keeps a random key for the forms you report and the roadmap ideas you vote
+            for. liveworkspace.app keeps your light or dark choice there.
           </li>
           <li>
             <strong>Offline files.</strong> A document in Offline Mode lives in the app&rsquo;s own
@@ -54,8 +63,9 @@ export const HANDLING_SECTIONS: LegalSection[] = [
             archived, and which app and kind of document it is. Never its content. Each app keeps
             one note per browser, for up to 50 documents and 50 archived ones, stored with our index
             on Cloudflare under your guest id or account and the browser it came from. It expires 45
-            days after the app last sent it, and each visit to the app sends it again, so it lasts
-            while you keep coming back. Deleting or syncing a document takes it out of the note.
+            days after the app last sent it, and visiting the app sends it again, at most once a day
+            when nothing has changed, so it lasts while you keep coming back, and lapses by itself
+            after you close your account. Deleting or syncing a document takes it out of the note.
           </li>
           <li>
             <strong>Where you came from.</strong> Each app and liveworkspace.app may also keep the
@@ -89,18 +99,23 @@ export const HANDLING_SECTIONS: LegalSection[] = [
             <strong>Account and service emails</strong>: team invitations from liveworkspace.app
             (with up to three reminders while unanswered), a confirmation when you delete your
             account, a one-time reminder a week before an API token expires, a note to a
-            space&rsquo;s admins whenever its AI key is added, replaced or removed, a link when a
-            download of your data, or of a team&rsquo;s you are an admin of, is ready (or a note if
-            it failed), and a note if one of your forms is suspended after reports.
+            space&rsquo;s admins whenever its AI key is added, replaced or removed, a note when an
+            API token is made or a tool or the command line is connected to your account, a note
+            when someone asks you for access or gives it to you, a note to a space&rsquo;s other
+            admins when its Google Drive sync stops because someone left, a link when a download of
+            your data, or of a team&rsquo;s you are an admin of, is ready (or a note if it failed),
+            a note if one of your forms is suspended after reports, and what visitors send through a
+            contact form on your site, if you chose email.
           </li>
           <li>
             <strong>Notifications about your work</strong>: when someone first opens a document you
-            shared, comments on one of yours, fills in one of your forms, answers a team invitation
-            you sent, asks you to approve something, assigns you an action or mentions you. A
-            mention quotes the comment (up to about 280 characters); an assigned action includes its
-            name and the start of its description. In liveknowledge, also when a page you look after
-            needs a review, disagrees with another or had a change turned down, when a page is
-            marked for you to read (with reminders), and a digest of changes to pages you watch.
+            shared, comments on one of yours, fills in one of your forms, answers an invitation to a
+            space you are an admin of, asks you to approve something, assigns you an action or
+            mentions you. A mention quotes the comment (up to about 280 characters); an assigned
+            action includes its name and the start of its description. In liveknowledge, also when a
+            page you look after needs a review, disagrees with another or had a change turned down,
+            when a page is marked for you to read (with reminders), and a digest of changes to pages
+            you watch.
           </li>
           <li>
             <strong>Emails an automation sends</strong>: in apps with Automations, a rule an editor
@@ -119,8 +134,9 @@ export const HANDLING_SECTIONS: LegalSection[] = [
           You can turn off every notification, tip and milestone email in each app&rsquo;s Settings,
           or from the link at the bottom of each one. We send no advertising, and share your address
           only with our email provider, Cloudflare, to deliver these. People who use an app without
-          an account are never emailed, apart from team invitations and what follows from them, and
-          an automation&rsquo;s email to an address someone typed in.
+          an account are emailed only about a team invitation and what follows from it, by an
+          automation someone gave their address to, or in reply, if they left an address with
+          feedback or a report.
         </p>
       </>
     ),
@@ -165,20 +181,20 @@ export const HANDLING_SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          If you add a connection to an item, as an admin of the space it is in, the item&rsquo;s
-          automation rules can post messages through it to the address you choose: any HTTPS
-          address, a Slack channel or a Microsoft Teams channel. Each message holds the item&rsquo;s
-          name and link, the rule&rsquo;s name, and the words the rule wrote, which can include a
-          short detail such as the opening words of a comment. What happens to it there is governed
-          by that service&rsquo;s own terms and privacy policy.
+          If you can edit an item and add a connection to it, the item&rsquo;s automation rules can
+          post messages through it to the address you choose: any HTTPS address, a Slack channel or
+          a Microsoft Teams channel. Each message holds the item&rsquo;s name and link, the
+          rule&rsquo;s name, and the words the rule wrote, which can include a short detail such as
+          the opening words of a comment. What happens to it there is governed by that
+          service&rsquo;s own terms and privacy policy.
         </p>
         <p>
           We keep each connection&rsquo;s name, and its address and signing secret (both encrypted,
           apart from the address&rsquo;s host name), with its last 20 deliveries (the kind of
           message, when, the item&rsquo;s name, who acted, the detail it carried, and the answer
           that came back). Connections in a space only you are in are deleted with your account. In
-          a space with other people in it, a connection is paused when the person who added it stops
-          being one of its admins.
+          a space with other people in it, a connection is paused when the person who added it can
+          no longer edit the item, or stops being one of its admins.
         </p>
       </>
     ),
@@ -188,13 +204,14 @@ export const HANDLING_SECTIONS: LegalSection[] = [
     title: 'Downloading your data',
     body: (
       <p>
-        If you have an account, you can download everything in your own space, from every app, as
-        one file: its documents, a picture of each tab, the comments you wrote in them, your profile
-        and the images you uploaded. The admins of a space other people are in can do the same for
-        what is in that space (for one still called My Work, only you can). The file is built on our
-        servers and kept in Cloudflare object storage until its link lapses, 3 days after it is
-        ready, when it is deleted. The link only works while you are signed in as the account it was
-        made for.
+        If you have an account, you can download your own space, from every app, as one file of up
+        to 2 GB and 10,000 items: its documents, a picture of each tab (the first 20 of each
+        document), the comments you wrote in them, your profile and the images you uploaded. What is
+        in the Trash, in Offline Mode or in a walkthrough is not in it. The admins of a space other
+        people are in can do the same for what is in that space (nobody else can for your own space
+        while it is still called My Work). The file is built on our servers and kept in Cloudflare
+        object storage until its link lapses, 3 days after it is ready, when it is deleted. The link
+        only works while you are signed in as the account it was made for.
       </p>
     ),
   },
@@ -209,15 +226,15 @@ export const HANDLING_SECTIONS: LegalSection[] = [
               takes your card and billing details on its own pages, works out and collects the tax,
               and sends your receipts and invoices, under its own privacy policy. We never see your
               card. We give Stripe your account id, your email address (the first time you buy), the
-              name of the space or organisation it is for, how many members it pays for, and the
-              currency, chosen from the country your connection comes from. From Stripe we keep its
-              customer and subscription ids, the plan, its state, the number of members, the
+              id and name of the space or organisation it is for, how many members it pays for, and
+              the currency, chosen from the country your connection comes from. From Stripe we keep
+              its customer and subscription ids, the plan, its state, the number of members, the
               currency, the amount and the billing dates. We keep which account&rsquo;s card pays,
               and since when: a space&rsquo;s other admins see that person&rsquo;s name, never their
               card, address or invoices. If they leave, we keep their Stripe customer id with the
               subscription they paid for, for refunds and our legal records, and show it to nobody.
-              When a member of a space asks its admins for Pro, we keep who asked, their name and
-              their note.
+              When a member of a space asks its admins for Pro, we keep who asked, their name, the
+              limit that prompted it and their note, for 30 days.
             </p>
           ),
         },
@@ -230,10 +247,11 @@ export const HANDLING_SECTIONS: LegalSection[] = [
       <>
         <ul>
           <li>
-            <strong>Cloudflare</strong>: hosting, databases, image and file storage, Turnstile on
-            the sign-in pages, delivering every email we send, sign-in codes included, receiving
-            email sent to a liveplanner board, built-in AI (Workers AI, and AI Gateway for
-            liveplanner) and relaying livehuddle&rsquo;s calls.
+            <strong>Cloudflare</strong>: hosting, databases, image and file storage, Turnstile (the
+            check that you are a person) on the sign-in pages and when a form on a published site is
+            sent, delivering every email we send, sign-in codes included, receiving email sent to a
+            liveplanner board, built-in AI (Workers AI), connecting a site&rsquo;s own domain and
+            relaying livehuddle&rsquo;s calls.
           </li>
           <li>
             <strong>Google</strong>: sign-in with Google, if you choose it, showing your Google
@@ -252,22 +270,32 @@ export const HANDLING_SECTIONS: LegalSection[] = [
             </li>
           )}
           <li>
-            <strong>GitHub</strong>: sign-in with GitHub, if you choose it, and a liveplanner
-            plan&rsquo;s pull requests, only if you connect the plan to it (see{' '}
-            <a href="#liveplanner-connections">liveplanner</a>).
+            <strong>GitHub</strong>: sign-in with GitHub, if you choose it, and, only if you connect
+            them, a liveplanner plan&rsquo;s pull requests (see{' '}
+            <a href="#liveplanner-connections">liveplanner</a>) and livediagram diagrams kept in a
+            repository (see <a href="#livediagram-github">livediagram</a>).
           </li>
           <li>
             <strong>Your browser&rsquo;s push service</strong> (Google, Mozilla, Apple or
             Microsoft): delivering phone notifications, encrypted, if you turn them on.
           </li>
+          <li>
+            <strong>Openverse</strong>: image search, straight from your browser (see{' '}
+            <a href="#image-search">Image search</a>).
+          </li>
+          <li>
+            <strong>Hugging Face and jsDelivr</strong>: the model livediagram uses to read sticky
+            notes on your own device, and the program that runs it, only when you use that (see{' '}
+            <a href="#livediagram-sticky-notes">livediagram</a>).
+          </li>
         </ul>
         <p>
-          The editors, and liveknowledge&rsquo;s published sites, load fonts from{' '}
-          <strong>Google Fonts</strong>, and an embedded video, link card or website loads from its
-          provider, which sees the viewer&rsquo;s IP address. Link previews are fetched by our
-          server. A connection&rsquo;s messages go where you point it. The command line checks the
-          public npm registry for a newer version of itself. An app that uses anyone else says so in
-          its section below.
+          The editors, and liveknowledge&rsquo;s published knowledgebases, load fonts from{' '}
+          <strong>Google Fonts</strong>, which sees the viewer&rsquo;s IP address, and an embedded
+          video, link card or website loads from its provider, which sees the viewer&rsquo;s IP
+          address. Link previews are fetched by our server. A connection&rsquo;s messages go where
+          you point it. The command line checks the public npm registry for a newer version of
+          itself. An app that uses anyone else says so in its section below.
         </p>
       </>
     ),
@@ -281,7 +309,8 @@ export const HANDLING_SECTIONS: LegalSection[] = [
         region, so Cloudflare may store and process it in any of the countries it runs in, including
         outside the UK and the European Economic Area (EEA), such as the United States. Google,
         Stripe, GitHub, Anthropic and OpenAI, when they take part as described above, may process it
-        in the United States too. Where personal data goes outside the UK or the EEA, we rely on the
+        in the United States too, and so may the other services named here that your browser
+        contacts itself. Where personal data goes outside the UK or the EEA, we rely on the
         safeguards in each provider&rsquo;s data processing terms, such as the UK International Data
         Transfer Addendum and the EU Standard Contractual Clauses.
       </p>
@@ -293,7 +322,8 @@ export const HANDLING_SECTIONS: LegalSection[] = [
     body: (
       <p>
         Anything in a document you share is visible to people with the link. You can protect a link
-        with a password or an expiry, and revoking a link stops further access through it.
+        with a password or an expiry, or open it only to people who sign in or to email addresses at
+        domains you choose, and revoking a link stops further access through it.
       </p>
     ),
   },
@@ -320,7 +350,7 @@ export const HANDLING_SECTIONS: LegalSection[] = [
         </p>
         <p>
           You can delete your account yourself from <strong>Settings</strong>, then{' '}
-          <strong>Account</strong>, then <strong>Delete Account</strong>, in any app, with a code we
+          <strong>Profile</strong>, then <strong>Delete Account</strong>, in any app, with a code we
           email you to confirm it. Your liveworkspace account closes, for every app at once: every
           document in a space only you are in, in every app (the Trash included), its folders and
           images, your preferences, your account details and Google picture address, sessions, the
@@ -341,7 +371,8 @@ export const HANDLING_SECTIONS: LegalSection[] = [
         <p>
           Other things are kept only as long as they are useful: anonymous product events for 60
           days, changes made by connected AI tools for 30 days, so they can be undone, Timeline
-          entries for 30 days, Inbox updates for 14, Forum reports for 90 and a space&rsquo;s log
+          entries for 30 days, most Inbox updates for 14 (an automation&rsquo;s messages stay with
+          the item), Forum reports and reports about a published site for 90 and a space&rsquo;s log
           for 365. A guest&rsquo;s documents have no account to delete: remove them in the Explorer,
           or ask us. A guest id that no app has been handed for 400 days can&rsquo;t be used again,
           so its preferences, display name and colour are then deleted, and so is every document in

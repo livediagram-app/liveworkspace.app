@@ -1,98 +1,121 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SUBSCRIBED_NOTICE_MS, SubscribedNotice } from './SubscribedNotice';
+import { SubscribedNotice } from './SubscribedNotice';
 
-// subscription.md "Back from the checkout": said once, for a few seconds.
+// subscription.md "Back from the checkout": an ink card in the shared Dialog, open until somebody closes it.
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+const notice = (over: Partial<Parameters<typeof SubscribedNotice>[0]> = {}) => {
+  const onClose = vi.fn();
+  const view = render(
+    <SubscribedNotice
+      tier="pro"
+      name={null}
+      organisation={false}
+      pricingHref="/pricing"
+      onClose={onClose}
+      {...over}
+    />,
+  );
+  return { onClose, ...view };
+};
 
 describe('SubscribedNotice', () => {
-  it('leaves a short while after it appeared, whatever function it is handed on later renders', () => {
-    vi.useFakeTimers();
-    const first = vi.fn();
-    const latest = vi.fn();
-    const { rerender } = render(
-      <SubscribedNotice tier="pro" spaceName={null} pricingHref="/pricing" onDismiss={first} />,
-    );
-    expect(screen.getByRole('status').textContent).toContain('You’re on Pro');
-    // A new function on every render: the timer keeps the time it started with, and calls the newest.
-    for (let at = 1000; at < SUBSCRIBED_NOTICE_MS; at += 1000) {
-      act(() => void vi.advanceTimersByTime(1000));
-      rerender(
-        <SubscribedNotice
-          tier="pro"
-          spaceName={null}
-          pricingHref="/pricing"
-          onDismiss={() => latest()}
-        />,
-      );
-    }
-    expect(latest).not.toHaveBeenCalled();
-    act(() => void vi.advanceTimersByTime(1000));
-    expect(latest).toHaveBeenCalledTimes(1);
-    expect(first).not.toHaveBeenCalled();
+  it('is a modal centred over the page at the card’s own width, in its ink, and not in the toast stack', () => {
+    notice();
+    const dialog = screen.getByRole('dialog', { name: 'You’re on Pro' });
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(dialog.className).toContain('sm:w-[28rem]');
+    expect(dialog.className).toContain('bg-slate-900');
+    expect(dialog.className).not.toContain('bg-white');
+    expect(dialog.parentElement!.className).toContain('items-center');
+    expect(document.querySelector('[data-toast-notice-alone]')).toBeNull();
   });
 
-  it('names the space for one that isn’t My Work, and stops its timer when it goes', () => {
-    vi.useFakeTimers();
-    const dismiss = vi.fn();
-    const { unmount } = render(
-      <SubscribedNotice
-        tier="pro"
-        spaceName="Garden Club"
-        pricingHref="/pricing"
-        onDismiss={dismiss}
-      />,
-    );
-    expect(screen.getByRole('status').textContent).toContain('Garden Club Is on Pro');
-    unmount();
-    act(() => void vi.advanceTimersByTime(SUBSCRIBED_NOTICE_MS));
-    expect(dismiss).not.toHaveBeenCalled();
+  it('is a sheet from the bottom edge on a phone', () => {
+    notice();
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.parentElement!.className).toContain('max-sm:items-end');
+    expect(dialog.querySelector('[data-sheet-handle]')).not.toBeNull();
   });
 
-  it('says what the tier changed, from the contract’s own figures, with the way to every limit', () => {
-    render(
-      <SubscribedNotice tier="pro" spaceName={null} pricingHref="/pricing" onDismiss={vi.fn()} />,
+  it('names the space for one that isn’t My Work, and an organisation for its teams', () => {
+    const long = 'The Northwind Traders Garden and Allotment Society of Greater Manchester';
+    const space = notice({ name: long });
+    expect(screen.getByRole('dialog', { name: `${long} Is on Pro` }).textContent).toContain(
+      'Your space’s new limits are live in every app.',
     );
-    const said = screen.getByRole('status').textContent;
-    expect(said).toContain('Your space’s new limits are live in every app.');
+    space.unmount();
+    notice({ name: 'Northwind', organisation: true });
+    expect(screen.getByRole('dialog', { name: 'Northwind Is on Pro' }).textContent).toContain(
+      'Your teams’ new limits are live in every app.',
+    );
+  });
+
+  it('says what the tier changed, from the contract’s own figures', () => {
+    notice();
+    const said = screen.getByRole('dialog').textContent;
     expect(said).toContain('2,000 automation runs a month for each member, up from 250.');
     expect(said).toContain('As many people as you like, up from 5.');
     expect(said).toContain(
       '300 AI credits a month and 5 GB of images for each member, and every version kept.',
     );
-    expect(screen.getByRole('link', { name: 'See Limits' }).getAttribute('href')).toBe('/pricing');
   });
 
-  it('waits while the pointer rests on it or the keyboard is inside it, then runs out what was left', () => {
+  it('stays open until somebody closes it: no timer', () => {
     vi.useFakeTimers();
-    const dismiss = vi.fn();
-    render(
-      <SubscribedNotice tier="pro" spaceName={null} pricingHref="/pricing" onDismiss={dismiss} />,
-    );
-    const notice = screen.getByRole('status');
-    act(() => void vi.advanceTimersByTime(SUBSCRIBED_NOTICE_MS - 1000));
-    fireEvent.pointerEnter(notice);
-    act(() => void vi.advanceTimersByTime(SUBSCRIBED_NOTICE_MS * 2));
-    expect(dismiss).not.toHaveBeenCalled();
-    fireEvent.pointerLeave(notice);
-    fireEvent.focus(screen.getByRole('button', { name: 'Dismiss' }));
-    act(() => void vi.advanceTimersByTime(SUBSCRIBED_NOTICE_MS));
-    expect(dismiss).not.toHaveBeenCalled();
-    fireEvent.blur(screen.getByRole('button', { name: 'Dismiss' }));
-    act(() => void vi.advanceTimersByTime(999));
-    expect(dismiss).not.toHaveBeenCalled();
-    act(() => void vi.advanceTimersByTime(1));
-    expect(dismiss).toHaveBeenCalledTimes(1);
+    const { onClose } = notice();
+    act(() => void vi.advanceTimersByTime(60 * 60 * 1000));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toBeTruthy();
   });
 
-  it('goes at once when dismissed', () => {
-    const dismiss = vi.fn();
-    render(
-      <SubscribedNotice tier="pro" spaceName={null} pricingHref="/pricing" onDismiss={dismiss} />,
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
-    expect(dismiss).toHaveBeenCalledTimes(1);
+  it('closes with its close button', () => {
+    const { onClose } = notice();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes with Escape', () => {
+    const { onClose } = notice();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes with a press outside, and not with one inside', () => {
+    const { onClose } = notice();
+    const dialog = screen.getByRole('dialog');
+    fireEvent.pointerDown(dialog);
+    fireEvent.click(dialog);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.pointerDown(dialog.parentElement!);
+    fireEvent.click(dialog.parentElement!);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('See Limits goes to every limit, and following it closes', () => {
+    const { onClose } = notice();
+    const link = screen.getByRole('link', { name: 'See Limits' });
+    expect(link.getAttribute('href')).toBe('/pricing');
+    link.addEventListener('click', (event) => event.preventDefault());
+    fireEvent.click(link);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes the focus as it opens and gives it back as it closes', () => {
+    const before = document.createElement('button');
+    document.body.append(before);
+    before.focus();
+    const { unmount } = notice();
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    unmount();
+    expect(document.activeElement).toBe(before);
+    before.remove();
   });
 });

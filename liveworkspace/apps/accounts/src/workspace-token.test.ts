@@ -149,4 +149,33 @@ describe("liveworkspace.app's own token", () => {
     );
     expect(((await (await ask({ cookie })).json()) as { kind: string }).kind).toBe('guest');
   });
+
+  it('makes nobody when only asked who is known, and never spends the limit on it', async () => {
+    limited = true;
+    const known = (headers: Record<string, string> = {}) =>
+      workspaceToken(
+        new Request(`${BASE}/api/auth/workspace-token?known=1`, { headers }),
+        env,
+        auth,
+      );
+    const nobody = await known({ cookie: `${GUEST_COOKIE}=forged.mac` });
+    expect(await nobody.json()).toEqual({ guest: null });
+    expect(nobody.headers.getSetCookie()).toEqual([]);
+    expect(nobody.headers.get('cache-control')).toBe('no-store');
+    // Someone it knows is answered at once, in the same one request.
+    const guestId = 'guest_00000000-0000-4000-8000-000000000001';
+    const cookie = `${GUEST_COOKIE}=${await signGuestCookie(guestId, SECRET)}`;
+    expect(await (await known({ cookie })).json()).toMatchObject({ kind: 'guest', sub: guestId });
+    const account = await known({ cookie: await sessionCookie() });
+    expect(await account.json()).toMatchObject({ kind: 'account' });
+  });
+
+  it('marks only a guest it makes itself', async () => {
+    const names = (r: Response) => r.headers.getSetCookie().map((c) => c.split('=')[0]);
+    const made = await ask();
+    expect(names(made)).toEqual([GUEST_COOKIE, 'lw_guest_new']);
+    const cookies = made.headers.getSetCookie().map((c) => c.split(';')[0]);
+    expect(names(await ask({ cookie: cookies.join('; ') }))).toEqual(names(made));
+    expect(names(await ask({ cookie: cookies[0]! }))).toEqual([GUEST_COOKIE]);
+  });
 });

@@ -97,6 +97,9 @@ export type DialogProps = {
   // behind it). Mobile (below sm) always keeps the full dim: the centred panel covers most of the
   // viewport there anyway, and the dim signals modality.
   backdrop?: 'dim' | 'desktop-light';
+  // What the panel is made of. 'ink': a card dark in both appearances (the "You're on Pro" card,
+  // liveworkspace/docs/specs/019-subscription/subscription.md "Back from the checkout").
+  surface?: 'page' | 'ink';
   // On a phone (below sm), rise as a sheet docked to the bottom edge, with a grab handle that drags
   // it down to close, instead of filling the screen (docs/specs/007-editor/editor-app.md "Working
   // dialogs rise as sheets on a phone"). A centred card from sm up either way. 'tall': a sheet as tall as a sheet
@@ -135,6 +138,11 @@ const BACKDROPS: Record<NonNullable<DialogProps['backdrop']>, string> = {
   dim: 'bg-slate-900/40 backdrop-blur-sm dark:bg-slate-950/60',
   'desktop-light':
     'bg-slate-900/40 backdrop-blur-sm dark:bg-slate-950/60 sm:bg-slate-900/10 sm:backdrop-blur-none sm:dark:bg-slate-950/20',
+};
+
+const SURFACES: Record<NonNullable<DialogProps['surface']>, string> = {
+  page: 'rounded-xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/10 outline-none dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/40',
+  ink: 'rounded-2xl border border-slate-700 bg-slate-900 text-white shadow-2xl shadow-slate-900/30 outline-none',
 };
 
 // A dialog can open over another (a confirm asked from inside Settings): Escape closes the one on top alone, as a
@@ -197,6 +205,7 @@ export function Dialog({
   closeOnEscape = true,
   className,
   backdrop = 'dim',
+  surface = 'page',
   phoneSheet = true,
   initialFocus = 'first',
   resizeTransition,
@@ -362,7 +371,7 @@ export function Dialog({
       // a short/landscape screen never pushes its footer off the bottom.
       // Dialogs that set their own max-h (e.g. ShareDialog, Export) opt out
       // of the default and manage their own scroll region.
-      className={`flex ${WIDTHS[size]} max-w-[92%] animate-dialog-in flex-col rounded-xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/10 outline-none dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/40${
+      className={`flex ${WIDTHS[size]} max-w-[92%] animate-dialog-in flex-col ${SURFACES[surface]}${
         phoneSheet
           ? phoneSheet === 'tall'
             ? PHONE_SHEET_TALL

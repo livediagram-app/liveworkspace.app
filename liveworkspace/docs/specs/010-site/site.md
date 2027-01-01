@@ -416,9 +416,14 @@ downgrade but history older than the tier keeps). livesites's published sites (2
 the terms say a published site is its owner's public content, that publishing at a lasting address needs an account,
 what a free address may not ask for, the Report page, holds and takedown; the privacy policy says a published site sets
 no cookies, runs no analytics and loads no third-party fonts, that its forms are liveplanner forms, and what a report
-keeps (90 days, a network hash, never the address). That wording is the owner's to review before launch. Where the code breaks a promise the page makes, the page keeps the
-promise and the break is a bug card, never a softer sentence. The operator's legal name, address and ICO
-registration, the refund and cancellation terms, and the vendor settings the policy relies on (AI Gateway logging,
+keeps (90 days, a network hash, never the address). Work Tracker 2098 (checked claim by claim against main on 2027-01-01) brought both up to date with what had shipped since: the pages
+say what the code does, and where a promise worth keeping is one the code breaks, the page is worded truthfully and the break is
+listed for its own card, so neither page ever says what isn't so. It added livesites in full (what a site keeps, its address and
+domain, its visitors, forms, reports, unpublishing, deletion and takedown, what becomes public, and who is responsible for
+visitors' data: the site's owner for what the site says, asks for and embeds, the platform for the checks, counts and reports it
+runs), livediagram's GitHub App, livehuddle's Attendance, liveknowledge's courses, reading and questions, Send Feedback, access
+requests and approvals, the emails and browser storage left out, what expired sign-in data is kept for, and the AI features and
+credits. A custom domain is written as a condition ("if you connect a domain"), true with `CUSTOM_DOMAINS` on or off. The operator's legal name, address, ICO registration and the governing law are left out until the owner adds them. They, and the vendor settings the policy relies on (AI Gateway logging,
 the providers' transfer terms) are the owner's to confirm, never guessed here. Pro stays
 out of both pages while it is off: the terms' availability sentence and Paid Plans, and the privacy policy's Stripe
 line and Paying for Pro, read `proOn()`. The products' landing-page privacy promises are one shared builder,
@@ -438,11 +443,19 @@ either page names all the apps (each page's description, the terms' opening and 
 app (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites), and so do the site's own
 description (`app/layout.tsx`, which the Open Graph and X cards reuse; it says the apps are shared with your team and your AI agents, in its first sentence so a search result's cut never drops that) and its install manifest; `app/app-lists.test.ts` fails when a listed app is missing from
 any of them. Each listed app has its own part under App by app, if only to say it does nothing beyond the rest. livesites's
-part, in both pages, says that a site its owner publishes (at `<name>.livesites.app`) is public web content its owner
+part, in both pages, says that a site its owner publishes (at `www.livesites.app/live/<name>`, or its own domain) is public web content its owner
 is responsible for, that anyone can report one, and that one may be taken down
 ([livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md)). A
 sentence about a feature only some apps have (Image search: every app, but in liveplanner only its Forms builder) names just those. Both share
 `components/LegalPage.tsx`, and their date and contact form are in `lib/legal.ts`. Change them when what an app stores or who it uses changes.
+
+**Keeping them true.** A new app, store, table or outside company can't ship unreviewed: CI's **Privacy and terms are
+reviewed** step (`.github/scripts/legal-review-guard.mjs`, docs/ci.md "Privacy and terms") reads the real lists from the
+repository and fails, naming both pages, on anything `.github/scripts/legal-review.json` doesn't list under the section
+that covers it. Every link within either page, and from one to the other, has its target (`app/legal-pages.test.tsx`).
+The date at the top changes with the words. The terms promise that date and nothing more for a change, so nobody is emailed about one
+unless it takes something away from them.
+
 The privacy policy's Security section and the terms' Acceptable use send a vulnerability to the private advisory
 form (`SECURITY_ADVISORY_URL`), never the contact form
 ([Vulnerability disclosure](../001-platform-scope/vulnerability-disclosure.md)).

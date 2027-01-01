@@ -1,88 +1,64 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useId } from 'react';
 import { TIER_NAMES, type PaidTier } from '@liveworkspace/subscription';
-import { CheckIcon, CloseIcon, Tooltip } from '@liveworkspace/ui';
-import { ToastNotice } from '@liveworkspace/ui/toast';
-import { ON_INK_ICON_BUTTON } from '../on-ink';
+import { CheckIcon, Dialog, HeaderCloseWell } from '@liveworkspace/ui';
 import { ProBadge } from '../ProBadge';
+import { ProHelp } from '../ProHelp';
 import { subscribedGains } from './subscribed-gains';
 
-// Long enough to read the three lines, then it leaves on its own. The clock waits while the pointer rests on the
-// notice or the keyboard is inside it, so it never goes from under someone reading or about to press.
-export const SUBSCRIBED_NOTICE_MS = 20_000;
-
 /**
- * Back from the checkout with the subscription confirmed (subscription.md "Back from the checkout"): an ink card at
- * the foot of the page, in the toast stack, saying which tier is now on and the three things it changed, with the way to
- * every limit. It never covers the work or takes the keyboard; it leaves after a short while or when dismissed, and is read out as a
- * status.
+ * Back from the checkout with the subscription confirmed (subscription.md "Back from the checkout"): an ink card,
+ * centred over the page in the shared Dialog (a sheet on a phone), saying which tier is now on and the three things it
+ * changed, with the way to every limit. It stays until somebody closes it. When it may show is useSubscribedWelcome's.
  */
 export function SubscribedNotice({
   tier,
-  spaceName,
+  name,
+  organisation,
   pricingHref,
-  onDismiss,
+  onClose,
 }: {
   tier: PaidTier;
-  /** The space's name; null for the person's own My Work. */
-  spaceName: string | null;
+  /** The space's or the organisation's name; null for the person's own My Work. */
+  name: string | null;
+  /** An organisation, which pays for its teams. */
+  organisation: boolean;
   /** Where every limit is laid out side by side. */
   pricingHref: string;
-  onDismiss: () => void;
+  onClose: () => void;
 }) {
-  // The timer keeps the time it started with, whatever function it is handed on later renders: one that started
-  // again with each new `onDismiss` would never run out on a page that renders often.
-  const dismiss = useRef(onDismiss);
-  useEffect(() => {
-    dismiss.current = onDismiss;
-  });
-  const [held, setHeld] = useState(false);
-  const left = useRef(SUBSCRIBED_NOTICE_MS);
-  useEffect(() => {
-    if (held) return;
-    const started = Date.now();
-    const timer = setTimeout(() => dismiss.current(), left.current);
-    return () => {
-      clearTimeout(timer);
-      left.current = Math.max(0, left.current - (Date.now() - started));
-    };
-  }, [held]);
-
-  const name = TIER_NAMES[tier];
+  const titleId = useId();
+  const tierName = TIER_NAMES[tier];
   return (
-    // In the toast stack, where every notice sits (toasts.md "One place for everything that pops up"), standing on the
-    // bottom chrome; it keeps its own ink card, the one celebration in the stack.
-    <ToastNotice hold={false}>
-      <section
-        role="status"
-        data-subscribed-notice={tier}
-        onPointerEnter={() => setHeld(true)}
-        onPointerLeave={() => setHeld(false)}
-        onFocus={() => setHeld(true)}
-        onBlur={() => setHeld(false)}
-        className="pointer-events-auto flex w-full max-w-md animate-fade-in flex-col gap-3.5 rounded-2xl border border-slate-700 bg-slate-900 p-5 text-white shadow-2xl shadow-slate-900/30 motion-reduce:animate-none"
-      >
-        <div className="flex items-start gap-3">
-          <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
-            <ProBadge form="solid" ground="ink" tooltip={false} label="Pro" />
-            <p className="text-lg leading-tight font-bold tracking-tight">
-              {spaceName ? `${spaceName} Is on ${name}` : `You’re on ${name}`}
-            </p>
-            <p className="text-[13px] leading-normal text-slate-300">
-              Your space’s new limits are live in every app.
-            </p>
+    // The card's own width, and never drawn inside Tools. Focus starts on the card, so its name is read first.
+    <Dialog
+      open
+      onClose={onClose}
+      titleId={titleId}
+      surface="ink"
+      className="sm:w-[28rem]"
+      initialFocus="container"
+      modal
+    >
+      <div data-subscribed-notice={tier} className="flex flex-col gap-3.5 p-5 max-sm:pt-0">
+        <div>
+          {/* Floated into the card's corner, so the words beside it make room for it and those below have the full width. */}
+          <div className="float-right -mt-2 -mr-2 ml-3">
+            <HeaderCloseWell tone="dark" help={<ProHelp />} onClose={onClose} />
           </div>
-          <Tooltip label="Dismiss">
-            <button
-              type="button"
-              aria-label="Dismiss"
-              onClick={onDismiss}
-              className={`${ON_INK_ICON_BUTTON} -mt-1.5 -mr-1.5 size-8`}
-            >
-              <CloseIcon />
-            </button>
-          </Tooltip>
+          <div className="mb-2 flex">
+            <ProBadge form="solid" ground="ink" tooltip={false} label="Pro" />
+          </div>
+          <p
+            id={titleId}
+            className="mb-2 text-lg leading-tight font-bold tracking-tight [overflow-wrap:anywhere]"
+          >
+            {name ? `${name} Is on ${tierName}` : `You’re on ${tierName}`}
+          </p>
+          <p className="text-[13px] leading-normal text-slate-300">
+            Your {organisation ? 'teams’' : 'space’s'} new limits are live in every app.
+          </p>
         </div>
         <ul className="flex flex-col gap-2 border-t border-white/10 pt-3.5">
           {subscribedGains(tier).map((gain) => (
@@ -102,11 +78,12 @@ export function SubscribedNotice({
         </ul>
         <a
           href={pricingHref}
+          onClick={onClose}
           className="touch-target-y relative self-start rounded text-[13px] font-semibold text-white underline decoration-white/40 underline-offset-4 transition-colors hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           See Limits
         </a>
-      </section>
-    </ToastNotice>
+      </div>
+    </Dialog>
   );
 }

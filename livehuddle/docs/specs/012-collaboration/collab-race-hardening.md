@@ -243,10 +243,12 @@ and the next save from anybody repairs it.
   `roomCredited`, so its words stay locked after the claim too: no later save, and no
   edit-own over REST (`403 room_credited`), changes them. A
   comment that already has an author id is never re-claimed.
-- **Ops sent while the socket is down are held, not dropped.** The room
-  client keeps an outbox of document ops and poll answers (bounded at 500)
-  and flushes it, in order, right after the reconnect's hello and sync.
-  Cursors, selections and other presence ops are not held.
+- **Ops sent while the socket is down are held, not dropped.** An answer, a tick or a comment is held (at most 500) and sent, in order and
+  once, right after the reconnect's hello and sync. An element or another part of a tab is not: its save has carried it,
+  so each peer is told to read the stored tab again, or an old copy would go over newer words
+  ([Two people, one element](../../../../liveworkspace/docs/specs/011-workbench/two-people-one-element.md#when-only-the-live-connection-is-down)).
+  The document's name and tab list go as they are stored, once the catch-up is in. Cursors, selections and other presence
+  ops are not held.
 - **Sent before the room client exists, held too.** A shared document can be on screen a moment before its room
   client is made (the document is still being confirmed as saved on the server), and an element edit (a checklist tick, a comment change) sent then once reached
   nobody. Such a send is held for the document it was made on (`@liveworkspace/workbench/lib/pre-room-outbox`, at most 100) and handed to the client the moment it is made, whose outbox carries it over the hello. The hold is emptied as

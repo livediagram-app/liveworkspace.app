@@ -40,6 +40,7 @@ export const safeReturnPath = (value: string | null): string =>
   normalisedReturnPath(value, DEFAULT_RETURN);
 
 const auth = createAppAuth<Env, AuthUser & AppAuthUser>({
+  app: 'liveplanner',
   hintCookie: SIGNED_IN_HINT_COOKIE,
   pkceCookie: 'lp_pkce',
   refreshCookie: 'lp_refresh',

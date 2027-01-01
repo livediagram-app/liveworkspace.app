@@ -270,7 +270,7 @@ rules above.
 `packages/ui/src/dialog/hero/hero-header-guard.test.ts` scans every app's and package's source and fails on a modal
 headed without the hero (Work Tracker 1695): the plain `DialogHeader` anywhere (the hero draws the inline row inside
 Tools itself), or the shared `Dialog` rendered by a file that names no `HeroDialogHeader` and hands no art to a frame
-that draws one. What must keep its own head (a confirm, a popover's body, a drawer, a view of its own) is listed there
+that draws one. What must keep its own head (a confirm, a popover's body, a drawer, a view of its own, the "You're on Pro" card) is listed there
 with why. Every modal it once listed as waiting for art now wears its own (Work Tracker 1706): livediagram's Live
 Status, livehuddle's light reader (each piece its own drawing: Notice Board, Calendar Wall, Room Sign in both its
 states, Moon Mail and its loading frame, Suggestion Box, and one shared drawing for every other piece, the app boards

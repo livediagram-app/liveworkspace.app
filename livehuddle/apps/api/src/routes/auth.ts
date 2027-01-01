@@ -48,6 +48,7 @@ export const safeReturnPath = (value: string | null): string =>
   sameOriginPath(sharedSafeReturnPath(value, DEFAULT_RETURN)) ?? DEFAULT_RETURN;
 
 const auth = createAppAuth<Env, AuthUser & AppAuthUser>({
+  app: 'livehuddle',
   hintCookie: SIGNED_IN_HINT_COOKIE,
   pkceCookie: 'lh_pkce',
   refreshCookie: 'lh_refresh',

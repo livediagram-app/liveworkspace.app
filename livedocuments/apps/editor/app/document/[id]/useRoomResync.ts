@@ -27,7 +27,7 @@ import { loadResyncTabs, olderThanOwnSave } from '@liveworkspace/workbench/lib/r
 import { baseWithOwnSaves } from '@liveworkspace/workbench/lib/own-unanswered-saves';
 import { tabsStoredSince } from '@liveworkspace/workbench/lib/api/tab-stamps';
 import { sideOf, type Side } from '@liveworkspace/workbench/lib/away-edits';
-import { announceUnheardSave } from '@liveworkspace/workbench/lib/api/tab-saved';
+import { announceUnheardSave, opsNotIn } from '@liveworkspace/workbench/lib/api/tab-saved';
 import {
   applyTabList,
   applyTabListOnScreen,
@@ -159,7 +159,10 @@ export function useRoomResync(opts: {
           continue;
         }
         const saved = lastSavedTabsRef.current.find((t) => t.id === loaded.tab.id);
-        byId.set(loaded.tab.id, withOpsSince(entries, mark, loaded.tab, saved));
+        byId.set(
+          loaded.tab.id,
+          withOpsSince(opsNotIn(entries, loaded.rev), mark, loaded.tab, saved),
+        );
         holds.push(loaded.hold);
         revs.set(loaded.tab.id, loaded.rev);
       }

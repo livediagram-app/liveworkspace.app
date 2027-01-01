@@ -3,12 +3,14 @@
 // The one toast card (liveworkspace/docs/specs/016-notifications/toasts.md "One line by default, stacked when there
 // is more to say" and "Look"), for every toast and every notice in the stack (an Inbox notice, a suggestion, the
 // paste notice). Two layouts:
-// - Inline, a plain toast: icon, message, actions, close, on one row. The buttons always sit beside the message from
-//   640px, the message wrapping inside its own column (an iPad's Undo sat on a line of its own, the owner,
-//   2026-12-16); on a phone too, unless the buttons' words are long (inlineActionsFit), when they take a foot row.
-// - Stacked, a card with more to say (a title, a switch, a quiet answer, rows of its own): the icon, title and close on
-//   the first line, the message and the rest under it at the card's full width, the actions on a foot row (the owner,
-//   2026-11-24: Make These a Plan's words were squeezed into a narrow column beside Send to Plan).
+// - Inline, one message or a title alone: icon, words, actions, close, on one row, the card widening to 40rem to fit
+//   them (the unread Inbox notice's Open Inbox sat on a line of its own, the owner, 2027-01-01). Words too long for that
+//   wrap inside their own column, the buttons staying beside them. In a narrow stack (a phone) long buttons
+//   (inlineActionsFit) or long words put the buttons on a foot row when the row does not fit.
+// - Stacked, a card with more to say (a title with a message, a switch, a quiet answer, rows of its own, or words too
+//   long for two lines beside their buttons): the icon, title and close on the first line, the message and the rest
+//   under it at the card's full width, the actions on a foot row (the owner, 2026-11-24: Make These a Plan's words were
+//   squeezed into a narrow column beside Send to Plan).
 // Presentational: the stack owns timing and leaving.
 import { useState, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import {
@@ -58,7 +60,7 @@ const HIGHLIGHT_SURFACE =
 const HIGHLIGHT_ICON = lucideGlyph(lucideSparkles, 16);
 
 const ACTION_BASE =
-  'touch-target relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 disabled:cursor-not-allowed disabled:opacity-50';
+  'touch-target relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:focus-visible:outline-brand-400 disabled:cursor-not-allowed disabled:opacity-50';
 // A button's size: a compact text button, 32px tall (44px to tap); a quiet answer is small text.
 const ACTION_SIZE = 'h-8 rounded-lg text-sm font-semibold';
 // On a stacked card's foot row the same text buttons stand 24px tall (44px to tap on a touch screen), so the row costs
@@ -72,7 +74,7 @@ const ACTION_PRIMARY =
 const ACTION_DESTRUCTIVE =
   'text-rose-700 enabled:hover:bg-rose-50 focus-visible:outline-rose-700 dark:text-rose-300 dark:enabled:hover:bg-rose-500/15 dark:focus-visible:outline-rose-300';
 const ACTION_HIGHLIGHT_PRIMARY =
-  'bg-white text-emerald-800 shadow-sm enabled:hover:bg-emerald-50 focus-visible:outline-white';
+  'bg-white text-emerald-800 shadow-sm enabled:hover:bg-emerald-50 focus-visible:outline-white dark:focus-visible:outline-white';
 const ACTION_HIGHLIGHT_SECONDARY =
   'text-white/90 enabled:hover:bg-white/15 enabled:hover:text-white';
 const ACTION_SECONDARY =
@@ -95,29 +97,61 @@ export type ToastCardAction = {
 export type ToastCardLayout = 'inline' | 'stacked';
 
 /**
- * The most characters an inline toast's buttons may hold between them and still sit beside the message on a phone
+ * The most characters an inline toast's buttons may hold between them and always sit beside the words in a narrow stack
  * (toasts.md "One line by default"). On a 320px phone the row has about 200px; 12 characters of buttons (Open Diagram,
- * Undo and Show All) leave the message about 6rem, two or three short lines. Longer ones take a foot row there.
+ * Undo and Show All) leave the words about 6rem, two or three short lines. Longer ones take a foot row there when the
+ * row does not fit.
  */
 export const INLINE_PHONE_LABEL_CHARS = 12;
 
-/** Whether the buttons are short enough to stay beside the message on a phone (from 640px they always do). */
+/** Whether the buttons are short enough to stay beside the words in a narrow stack (in a wide one they always do). */
 export function inlineActionsFit(actions: readonly Pick<ToastCardAction, 'label'>[]): boolean {
   return actions.reduce((n, a) => n + a.label.length, 0) <= INLINE_PHONE_LABEL_CHARS;
 }
 
-/** The card's layout: stacked when it has more to say than one message and its buttons. */
+/** About how many 14px characters a one-row card at its widest (40rem) holds between its icon and its close. */
+export const INLINE_ROW_CHARS = 78;
+/** What a button takes of that beside its label: its padding and the gap before it. */
+export const INLINE_BUTTON_CHARS = 4;
+/** The most lines words may take beside their buttons at the card's widest; a third reads as cramped. */
+export const INLINE_LINES_MAX = 2;
+/** The same two for a narrow stack, a 390px phone's row: three short lines read well there, a fourth does not. */
+export const INLINE_NARROW_ROW_CHARS = 36;
+export const INLINE_NARROW_LINES_MAX = 3;
+
+/**
+ * Whether a card's words leave room for its buttons beside them (toasts.md "One line by default"). Counted from what
+ * the card holds, never measured, so the card is right on its first paint and the same in every app.
+ */
+export function wordsFitRow(
+  words: ReactNode,
+  actions: readonly Pick<ToastCardAction, 'label'>[],
+  narrow = false,
+): boolean {
+  if (typeof words !== 'string' || actions.length === 0) return true;
+  const buttons = actions.reduce((n, a) => n + a.label.length + INLINE_BUTTON_CHARS, 0);
+  return narrow
+    ? words.length <= INLINE_NARROW_LINES_MAX * (INLINE_NARROW_ROW_CHARS - buttons)
+    : words.length <= INLINE_LINES_MAX * (INLINE_ROW_CHARS - buttons);
+}
+
+const held = (part: ReactNode) => part !== undefined && part !== null && part !== false;
+
+/** The card's layout: stacked when it has more to say than one line of words (a message or a title) and its buttons. */
 export function toastCardLayout(parts: {
   title?: ReactNode;
+  message?: ReactNode;
   body?: ReactNode;
   toggle?: unknown;
   actions?: readonly ToastCardAction[];
 }): ToastCardLayout {
+  const { title, message, body, toggle, actions = [] } = parts;
   const more =
-    (parts.title !== undefined && parts.title !== null && parts.title !== false) ||
-    (parts.body !== undefined && parts.body !== null && parts.body !== false) ||
-    parts.toggle !== undefined ||
-    (parts.actions ?? []).some((a) => a.quiet);
+    (held(title) && held(message)) ||
+    held(body) ||
+    toggle !== undefined ||
+    actions.some((a) => a.quiet) ||
+    !wordsFitRow(held(title) ? title : message, actions);
   return more ? 'stacked' : 'inline';
 }
 
@@ -203,8 +237,9 @@ function ToastSwitch({ toggle, highlight }: { toggle: ToastToggle; highlight: bo
 
 const CLOSE_LOOK = {
   plain:
-    'text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-brand-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200',
-  highlight: 'text-white/80 hover:bg-white/15 hover:text-white focus-visible:outline-white',
+    'text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-brand-700 dark:focus-visible:outline-brand-400 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200',
+  highlight:
+    'text-white/80 hover:bg-white/15 hover:text-white focus-visible:outline-white dark:focus-visible:outline-white',
 };
 
 export function ToastCard({
@@ -228,7 +263,7 @@ export function ToastCard({
 }: {
   ref?: Ref<HTMLDivElement>;
   tone: ToastTone;
-  // A stacked card's first line, bold (Make These a Plan, Priya mentioned you).
+  // The card's first line, semibold (Make These a Plan, Priya mentioned you); alone, the one row's words.
   title?: ReactNode;
   message?: ReactNode;
   // What else a stacked card holds, under the message at full width (a list of rows, a place in small text).
@@ -252,7 +287,7 @@ export function ToastCard({
   hint?: string;
 } & Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'children' | 'title'>) {
   const Icon = highlight ? HIGHLIGHT_ICON : TOAST_ICONS[tone];
-  const shape = layout ?? toastCardLayout({ title, body, toggle, actions });
+  const shape = layout ?? toastCardLayout({ title, message, body, toggle, actions });
   const stacked = shape === 'stacked';
   const motion = leaving
     ? 'pointer-events-none animate-toast-out'
@@ -260,6 +295,7 @@ export function ToastCard({
       ? 'pointer-events-auto animate-toast-in-full'
       : 'pointer-events-auto animate-toast-in';
   const surface = highlight ? HIGHLIGHT_SURFACE : `${TOAST_SURFACE} ${BORDER[tone]}`;
+  const titleLook = `font-semibold ${highlight ? 'text-white' : 'text-slate-900 dark:text-white'}`;
   const iconTint = highlight ? 'text-white' : TOAST_ICON_TINT[tone];
   const close = onClose ? (
     <Tooltip label="Dismiss">
@@ -303,10 +339,7 @@ export function ToastCard({
         <div className="min-w-0 flex-1 text-sm leading-5 [overflow-wrap:anywhere]">
           {close}
           {title ? (
-            <p
-              data-toast-title=""
-              className={`font-semibold ${highlight ? 'text-white' : 'text-slate-900 dark:text-white'}`}
-            >
+            <p data-toast-title="" className={titleLook}>
               {title}
             </p>
           ) : null}
@@ -349,30 +382,34 @@ export function ToastCard({
     );
   }
 
-  // Long buttons on a phone stand on a foot row under the message, which would otherwise be a word wide.
-  const fits = inlineActionsFit(actions);
+  const titled = held(title);
+  // In a narrow stack, long buttons or long words put the buttons on a foot row when the row does not fit: kept beside
+  // the words, they would leave them a column a word wide, or a tower of short lines.
+  const fits = inlineActionsFit(actions) && wordsFitRow(titled ? title : message, actions, true);
   return (
     <div
       {...shared}
-      className={`flex w-full items-start gap-3 py-1.5 pl-3 pr-1.5 sm:w-auto sm:max-w-[36rem] ${surface} ${motion} ${className}`}
+      className={`flex w-full items-start gap-3 py-1.5 pl-3 pr-1.5 sm:w-auto sm:max-w-[40rem] ${surface} ${motion} ${className}`}
       {...rest}
     >
       <span className={`flex h-8 shrink-0 items-center ${iconTint}`} aria-hidden>
         {icon ?? <Icon />}
       </span>
       <div
-        data-toast-row={fits ? 'one' : 'phone-foot'}
-        className={`flex min-w-0 flex-1 items-center gap-x-3 gap-y-0.5 ${fits ? '' : 'max-sm:flex-col max-sm:items-stretch'}`}
+        data-toast-row={fits ? 'one' : 'wrap'}
+        className={`flex min-w-0 flex-1 items-center gap-x-3 ${fits ? '' : '@max-lg/toasts:flex-wrap'}`}
       >
         {/* Its basis is its own width, never a fixed one: a fixed basis is left out of the card's fit-content width,
             so the card came out narrower than the row and the buttons wrapped under a short message (WT 1869). */}
-        <p className="min-w-0 flex-1 py-1.5 text-sm leading-5">{message}</p>
+        <p
+          data-toast-title={titled ? '' : undefined}
+          className={`min-w-0 flex-1 py-1.5 text-sm leading-5 [overflow-wrap:anywhere] ${fits ? '' : '@max-lg/toasts:flex-auto'} ${titled ? titleLook : ''}`}
+        >
+          {titled ? title : message}
+        </p>
         {said}
         {buttons.length > 0 ? (
-          <div
-            data-toast-actions=""
-            className={`flex shrink-0 items-center gap-1 ${fits ? '' : 'max-sm:-mt-1 max-sm:self-end'}`}
-          >
+          <div data-toast-actions="" className="ml-auto flex shrink-0 items-center gap-1">
             {buttons}
           </div>
         ) : null}
