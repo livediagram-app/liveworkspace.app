@@ -2,7 +2,7 @@
 import { GUIDE_TOPIC_NAMES, GUIDE_TOPICS } from './guides';
 
 export const SKILL_NAME = 'livepeople';
-export const SKILL_DESCRIPTION =
+const SKILL_DESCRIPTION =
   'Keep private notes on the people someone manages with the livepeople CLI: catchups, actions, performance and reviews. Use when asked to write down a catchup, or about someone’s file on livepeople.app.';
 export const SKILL_DIRECTORIES: readonly { path: string; agent: string }[] = [
   { path: '~/.claude/skills', agent: 'Claude Code, every project' },

@@ -7,25 +7,15 @@ import { actionsOf, addDays, isOverdue, type Action } from '@livepeople/people';
 import { Spinner } from '@liveworkspace/ui';
 import { useCallback, useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { useToast } from '@/hooks/ui/useToast';
-import { askPerson, listActions } from '@/lib/person/client';
+import { askPerson, listActions, type Refusal } from '@/lib/person/client';
 import { plural } from '@/lib/person/dates';
 import { dueWords } from '@/lib/person/reading';
 import { refusalWords } from '@/lib/person/usePerson';
 import { track } from '@/lib/telemetry';
 import { ActionRows, useWhose } from './ActionRows';
 import { WhereTheyGo } from './ActionsTo';
-import { SlimBanner, ViewTitle } from './Banner';
-import {
-  Card,
-  GlyphButton,
-  IconBox,
-  LINE_FIELD,
-  Press,
-  Quiet,
-  Ring,
-  TickBox,
-  type Tint,
-} from './bits';
+import { ViewPage } from './Banner';
+import { Card, Fold, IconBox, LINE_FIELD, Press, Quiet, Ring, TickBox, type Tint } from './bits';
 import { firstName, useCan, usePersonPage } from './context';
 import * as Icon from './icons';
 import { Sample, useSampled } from './Sample';
@@ -55,42 +45,6 @@ const groupOf = (action: Action, today: string): Group =>
         : action.due <= addDays(today, WEEK)
           ? 'soon'
           : 'later';
-
-/** One group in a box of its own. What is finished starts closed. */
-function GroupBox({
-  group: { id, title, tint, icon: Mark },
-  count,
-  children,
-}: {
-  group: (typeof GROUPS)[number];
-  count: number;
-  children: ReactNode;
-}) {
-  const [shown, setShown] = useState(id !== 'done');
-  return (
-    <section aria-label={title}>
-      <Card className="flex flex-col gap-4">
-        <div className="flex items-center gap-3">
-          <IconBox tint={tint} size={34}>
-            <Mark size={16} />
-          </IconBox>
-          <div className="min-w-0 flex-1">
-            <h3 className="text-[17px] leading-snug font-bold tracking-tight text-ink">{title}</h3>
-            <p className="text-[13px] text-body">{plural(count, 'action')}</p>
-          </div>
-          <GlyphButton
-            label={shown ? `Hide ${title}` : `Show ${title}`}
-            aria-expanded={shown}
-            onClick={() => setShown((now) => !now)}
-          >
-            <Icon.Down className={`transition-transform ${shown ? 'rotate-180' : ''}`} />
-          </GlyphButton>
-        </div>
-        {shown ? children : null}
-      </Card>
-    </section>
-  );
-}
 
 /** How they stand, then each group that has any. */
 function Grouped<T extends { action: Action }>({
@@ -133,9 +87,20 @@ function Grouped<T extends { action: Action }>({
               )
             : held;
         return (
-          <GroupBox key={group.id} group={group} count={held.length}>
+          // What is finished starts closed.
+          <Fold
+            key={group.id}
+            mark={
+              <IconBox tint={group.tint} size={34}>
+                <group.icon size={16} />
+              </IconBox>
+            }
+            title={group.title}
+            line={plural(held.length, 'action')}
+            start={group.id !== 'done'}
+          >
             {children(listed)}
-          </GroupBox>
+          </Fold>
         );
       })}
     </>
@@ -201,7 +166,7 @@ function Others({
   who: string;
   reload: (again?: boolean) => void;
 }) {
-  const { as, today } = usePersonPage();
+  const { person, as, act, today } = usePersonPage();
   const toast = useToast();
   if (read === null)
     return (
@@ -220,14 +185,16 @@ function Others({
     );
   const tick = async (row: ActionDTO) => {
     const done = row.action.doneOn !== null;
-    const answer = await askPerson(
-      row.personId,
-      { who: as.who },
-      'PUT',
-      `records/${row.recordId}/actions/${row.action.id}`,
-      { doneOn: done ? null : today },
-    );
-    if (!answer.ok) return void toast.error(refusalWords(answer));
+    const path = `records/${row.recordId}/actions/${row.action.id}`;
+    const body = { doneOn: done ? null : today };
+    // Through the page where it is the person on it, so what is behind this list changes too.
+    const answer = await (row.personId === person.id
+      ? act('PUT', path, body)
+      : askPerson(row.personId, { who: as.who }, 'PUT', path, body).catch((): Refusal => ({
+          status: 0,
+          body: {},
+        })));
+    if (!('ok' in answer && answer.ok)) return void toast.error(refusalWords(answer));
     track('Action', 'Changed', done ? 'Reopened' : 'Finished');
     reload();
   };
@@ -270,18 +237,16 @@ export function ActionsView() {
         )
       : [];
   return (
-    <>
-      <SlimBanner />
-      <div className="flex flex-1 flex-col gap-4 px-6 pt-4 pb-10 max-sm:p-4 min-[2260px]:px-10">
-        <ViewTitle
-          title={
-            here
-              ? `${firstName(person.name)}’s Actions`
-              : who === 'all'
-                ? 'Everyone’s Actions'
-                : `${firstName(people.find(([other]) => other === who)?.[1] ?? '')}’s Actions`
-          }
-        >
+    <ViewPage
+      title={
+        here
+          ? `${firstName(person.name)}’s Actions`
+          : who === 'all'
+            ? 'Everyone’s Actions'
+            : `${firstName(people.find(([other]) => other === who)?.[1] ?? '')}’s Actions`
+      }
+      actions={
+        <>
           {everyone ? (
             <select
               aria-label="Whose actions"
@@ -308,35 +273,34 @@ export function ActionsView() {
               Add Action
             </Press>
           ) : null}
-        </ViewTitle>
-        {here ? (
-          <div className="-mt-3">
-            <WhereTheyGo
-              {...(can('edit')
-                ? { onChange: () => open({ kind: 'details', tab: 'actions' }) }
-                : {})}
-            />
-          </div>
-        ) : null}
-        {!here ? (
-          <Others
-            read={read}
-            who={who}
-            reload={(again) => {
-              if (again) setRead(null);
-              void load();
-            }}
+        </>
+      }
+    >
+      {here ? (
+        <div className="-mt-3">
+          <WhereTheyGo
+            {...(can('edit') ? { onChange: () => open({ kind: 'details', tab: 'actions' }) } : {})}
           />
-        ) : sampled ? (
-          <Sample until="It goes when you add an action, or agree one in a catchup or a meeting.">
-            <Theirs />
-          </Sample>
-        ) : empty ? (
-          <Quiet>{`${firstName(person.name)} has no actions.`}</Quiet>
-        ) : (
+        </div>
+      ) : null}
+      {!here ? (
+        <Others
+          read={read}
+          who={who}
+          reload={(again) => {
+            if (again) setRead(null);
+            void load();
+          }}
+        />
+      ) : sampled ? (
+        <Sample until="It goes when you add an action, or agree one in a catchup or a meeting.">
           <Theirs />
-        )}
-      </div>
-    </>
+        </Sample>
+      ) : empty ? (
+        <Quiet>{`${firstName(person.name)} has no actions.`}</Quiet>
+      ) : (
+        <Theirs />
+      )}
+    </ViewPage>
   );
 }

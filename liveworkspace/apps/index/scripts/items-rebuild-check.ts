@@ -1,4 +1,4 @@
-// What an items rebuild (migrations/0009_items_livehuddle.sql, 0026_items_liveknowledge.sql, 0045_items_livesites.sql, 0048_items_livepeople.sql)
+// What an items rebuild (migrations/0009_items_livehuddle.sql, 0026_items_liveknowledge.sql, 0045_items_livesites.sql, 0054_items_livepeople.sql)
 // must leave unchanged, read from an index database:
 // every table's rows (a count and a SHA-256 of them in key order), its columns, foreign keys and CHECKs, and every
 // index's SQL (liveworkspace/docs/specs/004-index/blueprints/items.md "Rebuilding items"). The migration test and the
@@ -10,7 +10,7 @@ export const REBUILD_MIGRATION = '0009_items_livehuddle.sql';
 
 // The newest rebuild, the one the rehearsal CLI (items-rebuild-counts.ts) runs: livepeople's People. It carries whatever
 // references items when it runs (livepeople-migration.test.ts checks), so it has no table list here.
-export const LATEST_REBUILD_MIGRATION = '0048_items_livepeople.sql';
+export const LATEST_REBUILD_MIGRATION = '0054_items_livepeople.sql';
 
 // The tables the rebuild drops and makes again: items, its twelve children, and timeline_events' two.
 export const REBUILT_TABLES = [

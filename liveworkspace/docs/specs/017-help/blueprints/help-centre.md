@@ -47,7 +47,8 @@ type AppId =
   | 'livedesign'
   | 'livehuddle'
   | 'liveknowledge'
-  | 'livesites';
+  | 'livesites'
+  | 'livepeople';
 type HelpScope = AppId | 'all';
 
 interface Article {

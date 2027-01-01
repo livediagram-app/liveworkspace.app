@@ -38,7 +38,7 @@ const PAGE = (
   </Icon>
 );
 
-export const ACCOUNT_PITCH_ROWS: readonly PitchRow[] = [
+const ACCOUNT_PITCH_ROWS: readonly PitchRow[] = [
   {
     tone: 'emerald',
     icon: DEVICES,

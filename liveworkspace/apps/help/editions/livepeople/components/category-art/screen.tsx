@@ -59,10 +59,13 @@ export function PersonScreen() {
       <T x={84} y={194.5} size={8} anchor="middle">
         Year
       </T>
-      <T x={128} y={194.5} size={8} anchor="middle">
-        Dashboard
+      <T x={120} y={194.5} size={8} anchor="middle">
+        Actions
       </T>
-      <T x={186} y={194.5} size={8} anchor="middle">
+      <T x={164} y={194.5} size={8} anchor="middle">
+        Journeys
+      </T>
+      <T x={216} y={194.5} size={8} anchor="middle">
         Performance
       </T>
     </g>

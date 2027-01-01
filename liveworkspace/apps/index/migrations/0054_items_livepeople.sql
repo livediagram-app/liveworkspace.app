@@ -3,12 +3,12 @@
 -- `items.kind` takes `person`. SQLite can't change a CHECK in place, so `items` is rebuilt with the same columns,
 -- rows and indexes, the way 0045_items_livesites.sql did it.
 --
--- `items` is the parent of 32 tables that cascade on delete, directly or through another of them (access_requests,
+-- `items` is the parent of 33 tables that cascade on delete, directly or through another of them (access_requests,
 -- approvals, automation_notices, collab_actions, collab_form_reads, collab_forms, collab_suggestions,
 -- collab_thread_people, collab_threads, diagram_sends, events, item_courses, item_updates, knowledge_sends, opens,
--- pins, plan_sends, share_links, share_passwords, share_sign_in, shared_with, use_days, webhooks, approval_people,
--- connections, item_calls, item_course_audience, item_course_learners, item_course_sign_offs, item_update_people,
--- webhook_deliveries, item_call_invites), and D1 keeps foreign keys on inside a migration. So each child's rows are
+-- pins, plan_sends, share_links, share_passwords, share_sign_in, shared_with, site_sources, use_days, webhooks,
+-- approval_people, connections, item_calls, item_course_audience, item_course_learners, item_course_sign_offs,
+-- item_update_people, webhook_deliveries, item_call_invites), and D1 keeps foreign keys on inside a migration. So each child's rows are
 -- copied aside into a plain table (no keys, nothing references it), the children are dropped leaf first, `items` is
 -- rebuilt, and the children are made again with the DDL they have today (columns a later ALTER TABLE added kept
 -- last, where they are) and refilled from the copies, parents before children. Every statement is one plain INSERT
@@ -42,6 +42,7 @@ CREATE TABLE aside_share_links AS SELECT * FROM share_links;
 CREATE TABLE aside_share_passwords AS SELECT * FROM share_passwords;
 CREATE TABLE aside_share_sign_in AS SELECT * FROM share_sign_in;
 CREATE TABLE aside_shared_with AS SELECT * FROM shared_with;
+CREATE TABLE aside_site_sources AS SELECT * FROM site_sources;
 CREATE TABLE aside_use_days AS SELECT * FROM use_days;
 CREATE TABLE aside_webhooks AS SELECT * FROM webhooks;
 CREATE TABLE aside_approval_people AS SELECT * FROM approval_people;
@@ -67,6 +68,7 @@ DROP TABLE connections;
 DROP TABLE approval_people;
 DROP TABLE webhooks;
 DROP TABLE use_days;
+DROP TABLE site_sources;
 DROP TABLE shared_with;
 DROP TABLE share_sign_in;
 DROP TABLE share_passwords;
@@ -114,12 +116,12 @@ CREATE TABLE items_next (
   trash_reason TEXT    NULL CHECK (trash_reason IS NULL OR trash_reason IN ('deleted', 'empty')),
   -- The updated_at the empty clean-up last moved it to the Trash for: restored unchanged, it is not moved again.
   empty_swept_for INTEGER NULL
-, archived_at INTEGER NULL, content_at INTEGER NULL, purge_at INTEGER NULL);
+, archived_at INTEGER NULL, content_at INTEGER NULL, purge_at INTEGER NULL, made_by TEXT);
 INSERT INTO items_next (id, app, kind, owner_id, team_id, scope, folder_id, title, source, intent, summary,
                         created_at, updated_at, trashed_at, trash_reason, empty_swept_for, archived_at, content_at,
-                        purge_at)
+                        purge_at, made_by)
   SELECT id, app, kind, owner_id, team_id, scope, folder_id, title, source, intent, summary, created_at, updated_at,
-         trashed_at, trash_reason, empty_swept_for, archived_at, content_at, purge_at
+         trashed_at, trash_reason, empty_swept_for, archived_at, content_at, purge_at, made_by
   FROM items;
 DROP TABLE items;
 ALTER TABLE items_next RENAME TO items;
@@ -137,6 +139,7 @@ CREATE INDEX items_new ON items (scope, created_at DESC, id DESC) WHERE trashed_
 CREATE INDEX items_new_app ON items (scope, app, created_at DESC, id DESC) WHERE trashed_at IS NULL;
 CREATE INDEX items_purge_due ON items (COALESCE(purge_at, trashed_at + 2592000000))
   WHERE trashed_at IS NOT NULL;
+CREATE INDEX items_made_by ON items (made_by) WHERE made_by IS NOT NULL;
 
 -- 4. Make each child again, as it stands today, and refill it from its copy: parents before children.
 
@@ -513,6 +516,20 @@ INSERT INTO shared_with (person_id, item_id, share_code, last_seen)
 CREATE INDEX shared_with_person_seen ON shared_with (person_id, last_seen DESC, item_id DESC);
 CREATE INDEX shared_with_item_code ON shared_with (item_id, share_code);
 
+CREATE TABLE site_sources (
+  site_id   TEXT    NOT NULL REFERENCES items (id) ON DELETE CASCADE,
+  source_id TEXT    NOT NULL,
+  person_id TEXT    NOT NULL,
+  chain     TEXT    NULL,
+  chain_at  INTEGER NULL,
+  PRIMARY KEY (site_id, source_id, person_id)
+) WITHOUT ROWID;
+INSERT INTO site_sources (site_id, source_id, person_id, chain, chain_at)
+  SELECT site_id, source_id, person_id, chain, chain_at
+  FROM aside_site_sources;
+CREATE INDEX site_sources_source ON site_sources (source_id);
+CREATE INDEX site_sources_person ON site_sources (person_id);
+
 CREATE TABLE use_days (
   person_id TEXT    NOT NULL,
   item_id   TEXT    NOT NULL REFERENCES items (id) ON DELETE CASCADE,
@@ -752,6 +769,7 @@ DROP TABLE aside_share_links;
 DROP TABLE aside_share_passwords;
 DROP TABLE aside_share_sign_in;
 DROP TABLE aside_shared_with;
+DROP TABLE aside_site_sources;
 DROP TABLE aside_use_days;
 DROP TABLE aside_webhooks;
 DROP TABLE aside_approval_people;

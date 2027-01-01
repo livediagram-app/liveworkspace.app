@@ -5,7 +5,7 @@ import type { SummaryPreview } from '@livepeople/api-schema';
 import { actionsIn, periodOf, type PeriodPreset, type ReviewContent } from '@livepeople/people';
 import { setSrcdoc } from '@liveworkspace/trusted-types';
 import { sanitizedHtml } from '@liveworkspace/trusted-types/sanitize';
-import { DateInput, Spinner } from '@liveworkspace/ui';
+import { Spinner } from '@liveworkspace/ui';
 import { ConfirmDialog } from '@liveworkspace/workbench/components/dialogs/ConfirmDialog';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { explorerHref } from '@liveworkspace/workbench/lib/explorer-href';
@@ -19,10 +19,11 @@ import { refusalWords } from '@/lib/person/usePerson';
 import { track } from '@/lib/telemetry';
 import { LINE_FIELD, Press, Quiet } from './bits';
 import { firstName, usePersonPage } from './context';
-import { Choice, Field, FormFoot, FormHead } from './Form';
+import { Choice, DialogFoot, Field, FormDialog, FormHead } from './Form';
+import { PeriodDays } from './PeriodDays';
 import { reminderHeroArt, reviewHeroArt, summaryHeroArt } from './hero-art';
 import { PlanLimit } from './PlanLimit';
-import { KINDS } from './Composer';
+import { KINDS } from './kinds';
 
 const noUndo = (offline: boolean) =>
   offline
@@ -43,7 +44,7 @@ export function DeleteRecord({ id, onClose }: { id: string; onClose: () => void 
         row.record.kind === 'action'
           ? `${row.record.actions[0].sentTo ? 'Its card stays on the board. ' : ''}${noUndo(offline)}`
           : actions
-            ? `Its ${plural(actions, 'action')} go with it. ${noUndo(offline)}`
+            ? `Its ${actions === 1 ? 'action goes' : `${actions} actions go`} with it. ${noUndo(offline)}`
             : noUndo(offline)
       }
       onCancel={onClose}
@@ -76,10 +77,14 @@ export function MoveToTrash({ onClose }: { onClose: () => void }) {
   const toast = useToast();
   const move = async () => {
     onClose();
-    if (offline) await removeKept(person.id);
-    else {
-      const answer = await askPerson(person.id, as, 'DELETE');
-      if (!answer.ok) return void toast.error(refusalWords(answer));
+    try {
+      if (offline) await removeKept(person.id);
+      else {
+        const answer = await askPerson(person.id, as, 'DELETE');
+        if (!answer.ok) return void toast.error(refusalWords(answer));
+      }
+    } catch {
+      return void toast.error('That didn’t work. Check your connection and try again.');
     }
     window.location.assign(explorerHref(''));
   };
@@ -115,7 +120,6 @@ const OPTIONS: readonly { value: PeriodPreset | 'custom'; label: string }[] = [
 export function AddReminder({ onClose }: { onClose: () => void }) {
   const { person, change } = usePersonPage();
   const toast = useToast();
-  const titleId = useId();
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const save = async () => {
@@ -131,46 +135,36 @@ export function AddReminder({ onClose }: { onClose: () => void }) {
     onClose();
   };
   return (
-    <Dialog open onClose={onClose} titleId={titleId} size="md">
-      <FormHead
-        titleId={titleId}
-        title="Add Reminder"
-        art={reminderHeroArt}
-        help="reminders"
-        subtitle={`Something to bring up with ${firstName(person.name)}. Nobody else is told.`}
-        onClose={onClose}
-      />
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!busy && text.trim()) void save();
-        }}
-      >
-        <div className="p-6 max-sm:p-4">
-          <Field label="Bring Up">
-            {(id) => (
-              <input
-                id={id}
-                autoFocus
-                maxLength={500}
-                placeholder="Ask how it went"
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                className={LINE_FIELD}
-              />
-            )}
-          </Field>
-        </div>
-        <FormFoot onClose={onClose} save="Add Reminder" disabled={busy || !text.trim()} />
-      </form>
-    </Dialog>
+    <FormDialog
+      title="Add Reminder"
+      art={reminderHeroArt}
+      help="reminders"
+      subtitle={`Something to bring up with ${firstName(person.name)}. Nobody else is told.`}
+      save="Add Reminder"
+      disabled={busy || !text.trim()}
+      onSave={() => void save()}
+      onClose={onClose}
+    >
+      <Field label="Bring Up">
+        {(id) => (
+          <input
+            id={id}
+            autoFocus
+            maxLength={500}
+            placeholder="Ask how it went"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            className={LINE_FIELD}
+          />
+        )}
+      </Field>
+    </FormDialog>
   );
 }
 
 export function StartReview({ onClose }: { onClose: () => void }) {
   const { person, today, act, openReview } = usePersonPage();
   const toast = useToast();
-  const titleId = useId();
   const [preset, setPreset] = useState<PeriodPreset | 'custom'>('half-year');
   const [period, setPeriod] = useState(() => periodOf('half-year', today));
   const [limit, setLimit] = useState<{ used: number; max: number } | null>(null);
@@ -199,65 +193,37 @@ export function StartReview({ onClose }: { onClose: () => void }) {
     else toast.error(refusalWords(answer));
   };
   return (
-    <Dialog open onClose={onClose} titleId={titleId} size="md">
-      <FormHead
-        titleId={titleId}
-        title="Start a Review"
-        art={reviewHeroArt}
-        help="startReview"
-        subtitle={`It gathers what you wrote about ${firstName(person.name)} in a period. Nobody else is told.`}
-        onClose={onClose}
-      />
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!busy) void start();
+    <FormDialog
+      title="Start a Review"
+      art={reviewHeroArt}
+      help="startReview"
+      subtitle={`It gathers what you wrote about ${firstName(person.name)} in a period. Nobody else is told.`}
+      save="Start Review"
+      disabled={busy}
+      onSave={() => void start()}
+      onClose={onClose}
+    >
+      {limit ? <PlanLimit limitKey="personReviews" used={limit.used} limit={limit.max} /> : null}
+      <Choice
+        label="Period"
+        options={OPTIONS}
+        value={preset}
+        onChange={(next) => {
+          setPreset(next);
+          if (next !== 'custom') setPeriod(periodOf(next, period.end));
         }}
-      >
-        <div className="flex flex-col gap-4 p-6 max-sm:p-4">
-          {limit ? (
-            <PlanLimit limitKey="personReviews" used={limit.used} limit={limit.max} />
-          ) : null}
-          <Choice
-            label="Period"
-            options={OPTIONS}
-            value={preset}
-            onChange={(next) => {
-              setPreset(next);
-              if (next !== 'custom') setPeriod(periodOf(next, period.end));
-            }}
-          />
-          <div className="grid grid-cols-2 gap-3">
-            {(['start', 'end'] as const).map((key) => (
-              <Field key={key} label={key === 'start' ? 'From' : 'To'}>
-                {(id) => (
-                  <DateInput
-                    id={id}
-                    unstyled
-                    clearable={false}
-                    value={period[key]}
-                    onCommit={(day) => {
-                      if (!day) return;
-                      if (key === 'end' && preset !== 'custom')
-                        return setPeriod(periodOf(preset, day));
-                      setPreset('custom');
-                      setPeriod(
-                        key === 'start'
-                          ? { start: day, end: day > period.end ? day : period.end }
-                          : { start: day < period.start ? day : period.start, end: day },
-                      );
-                    }}
-                    className={LINE_FIELD}
-                  />
-                )}
-              </Field>
-            ))}
-          </div>
-          <Quiet>{`${plural(count, 'record')} from ${periodWords(period)}.`}</Quiet>
-        </div>
-        <FormFoot onClose={onClose} save="Start Review" disabled={busy} />
-      </form>
-    </Dialog>
+      />
+      <PeriodDays
+        period={period}
+        onChange={(next, key) => {
+          // The end moves the whole of a set length; the start makes it one of their own.
+          if (key === 'end' && preset !== 'custom') return setPeriod(periodOf(preset, next.end));
+          setPreset('custom');
+          setPeriod(next);
+        }}
+      />
+      <Quiet>{`${plural(count, 'record')} from ${periodWords(period)}.`}</Quiet>
+    </FormDialog>
   );
 }
 
@@ -325,15 +291,14 @@ export function SummaryDialog({ recordId, onClose }: { recordId: string; onClose
           <Quiet className="text-[15px]">{NOT_SENT[preview.why]}</Quiet>
         )}
       </div>
-      <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-edge px-6 py-3.5 max-sm:px-4">
-        <Quiet className="mr-auto">Looking at it sends nothing.</Quiet>
+      <DialogFoot aside={<Quiet>Looking at it sends nothing.</Quiet>}>
         <Press look="plain" onClick={() => open({ kind: 'automations' })}>
           Set Up Sending
         </Press>
         <Press look="own" className="!min-h-11 !text-sm" onClick={onClose}>
           Close
         </Press>
-      </footer>
+      </DialogFoot>
     </Dialog>
   );
 }

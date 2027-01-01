@@ -6002,9 +6002,6 @@ importers:
       '@liveworkspace/automations':
         specifier: workspace:^
         version: link:../../../packages/automations
-      '@liveworkspace/drive':
-        specifier: workspace:*
-        version: link:../../../packages/drive
       '@liveworkspace/email':
         specifier: workspace:*
         version: link:../../../packages/email
@@ -6023,9 +6020,6 @@ importers:
       '@liveworkspace/settings':
         specifier: workspace:*
         version: link:../../../packages/settings
-      '@liveworkspace/sites':
-        specifier: workspace:*
-        version: link:../../../packages/sites
       '@liveworkspace/snapshots':
         specifier: workspace:*
         version: link:../../../packages/snapshots
@@ -6078,18 +6072,12 @@ importers:
       '@liveworkspace/agent-verbs':
         specifier: workspace:*
         version: link:../../../packages/agent-verbs
-      '@liveworkspace/api-client':
-        specifier: workspace:*
-        version: link:../../../packages/api-client
       '@liveworkspace/api-schema':
         specifier: workspace:*
         version: link:../../../packages/api-schema
       '@liveworkspace/cli-kit':
         specifier: workspace:*
         version: link:../../../packages/cli-kit
-      zod:
-        specifier: ^4.6.7
-        version: 4.6.7
     devDependencies:
       '@livepeople/people':
         specifier: workspace:*
@@ -6139,9 +6127,6 @@ importers:
       '@liveworkspace/ai':
         specifier: workspace:*
         version: link:../../../packages/ai
-      '@liveworkspace/api-client':
-        specifier: workspace:*
-        version: link:../../../packages/api-client
       '@liveworkspace/api-schema':
         specifier: workspace:*
         version: link:../../../packages/api-schema
@@ -6175,12 +6160,6 @@ importers:
       '@liveworkspace/index-client':
         specifier: workspace:*
         version: link:../../../packages/index-client
-      '@liveworkspace/media':
-        specifier: workspace:*
-        version: link:../../../packages/media
-      '@liveworkspace/settings':
-        specifier: workspace:*
-        version: link:../../../packages/settings
       '@liveworkspace/settings-ui':
         specifier: workspace:*
         version: link:../../../packages/settings-ui
@@ -6224,12 +6203,6 @@ importers:
       '@livepeople/tailwind-config':
         specifier: workspace:*
         version: link:../../packages/tailwind-config
-      '@liveworkspace/e2e-kit':
-        specifier: workspace:*
-        version: link:../../../packages/e2e-kit
-      '@liveworkspace/editor-suites':
-        specifier: workspace:*
-        version: link:../../../packages/editor-suites
       '@liveworkspace/next-config':
         specifier: workspace:*
         version: link:../../../packages/next-config
@@ -6263,9 +6236,6 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
-      fake-indexeddb:
-        specifier: ^6.2.9
-        version: 6.2.9
       jsdom:
         specifier: ^31.3.0
         version: 31.3.0(@noble/hashes@2.4.0)
@@ -6332,9 +6302,6 @@ importers:
       '@liveworkspace/subscription-ui':
         specifier: workspace:*
         version: link:../../../packages/subscription-ui
-      '@liveworkspace/telemetry-client':
-        specifier: workspace:*
-        version: link:../../../packages/telemetry-client
       '@liveworkspace/trusted-types':
         specifier: workspace:*
         version: link:../../../packages/trusted-types
@@ -6378,9 +6345,6 @@ importers:
       '@tailwindcss/postcss':
         specifier: ^4.3.5
         version: 4.3.5
-      '@testing-library/react':
-        specifier: ^16.3.3
-        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.12
@@ -6417,9 +6381,6 @@ importers:
       '@livepeople/api-schema':
         specifier: workspace:*
         version: link:../../packages/api-schema
-      '@liveworkspace/agent-verbs':
-        specifier: workspace:*
-        version: link:../../../packages/agent-verbs
       '@liveworkspace/mcp-kit':
         specifier: workspace:*
         version: link:../../../packages/mcp-kit

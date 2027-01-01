@@ -42,9 +42,13 @@ const PARTS: readonly LegalPart[] = [
         <p>
           Nothing is ever sent to them unless you set it up. The optional catchup summary email
           holds the date, the agreed actions and the parts you marked to share. It never holds how
-          the catchup felt, your other notes, performance, themes or reminders. If you assign an
-          action to someone’s account, they see that action’s own words in their Inbox while they
-          can open the file.
+          the catchup felt, your other notes, performance, themes or reminders.
+        </p>
+        <p>
+          You choose where each person’s actions go. They can go to the Inbox of whoever each is
+          for, who sees that action’s own words while they can open the file. They can go to a plan
+          board, where anyone who can open the plan can read an action’s words, its date and who it
+          is for, but not the person’s name. Or they can stay only in the file.
         </p>
         <p>
           Not being told by livepeople doesn’t take away any right they have. If someone asks to see
@@ -85,14 +89,16 @@ const PARTS: readonly LegalPart[] = [
           Search and the Explorer hold a person’s name, how many records there are and when the file
           last changed. A nudge holds their name. A preview of a link is a plain card with no name
           on it. Our usage counts are fixed words, such as that a catchup was added: never a name, a
-          note, a mood or a rating.
+          note, a mood or a rating. A photo you add is kept in the Image Gallery of the space they
+          are in.
         </p>
         <p>
           AI reads what you wrote about a person only when you, or an editor, press a button asking
           it to. It sends what is on that form, their records, or both, to the AI the space uses,
-          without adding their name or email. Nothing about a person is a source for Ask in any
-          liveworkspace app, and none of it is used to train AI models. If you connect an AI tool of
-          your own, what it reads for you goes to that tool, under its own terms.
+          without adding their name or email. Planning a journey sends only what you typed and their
+          job role. Nothing about a person is a source for Ask in any liveworkspace app, and none of
+          it is used to train AI models. If you connect an AI tool of your own, what it reads for
+          you goes to that tool, under its own terms.
         </p>
       </>
     ),

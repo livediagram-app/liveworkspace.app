@@ -29,7 +29,8 @@ Scope, by file:
 | `packages/index-client/src/client.ts`                              | `listItems`, `createItem`, `getItem`, `updateItem`, `copyItem`, `recordOpen`, `grant`, folder and Hide from Recent calls, `listPins`, `pinItem`, `unpinItem`, `orderPins`, `saveHomeLayout`, `resetHomeLayout`  |
 | `liveworkspace/apps/index/migrations/0009_items_livehuddle.sql`    | The items rebuild that let in livehuddle's Spaces ([Rebuilding items](#rebuilding-items))                                                                                                                       |
 | `liveworkspace/apps/index/migrations/0026_items_liveknowledge.sql` | The second rebuild, which let in liveknowledge's Knowledgebases                                                                                                                                                 |
-| `liveworkspace/apps/index/migrations/0045_items_livesites.sql`     | The third rebuild, which let in livesites's Sites; `LATEST_REBUILD_MIGRATION`, the one the rehearsal runs                                                                                                       |
+| `liveworkspace/apps/index/migrations/0045_items_livesites.sql`     | The third rebuild, which let in livesites's Sites                                                                                                       |
+| `liveworkspace/apps/index/migrations/0054_items_livepeople.sql` | The fourth rebuild, which let in livepeople's People; `LATEST_REBUILD_MIGRATION`, the one the rehearsal runs |
 | `liveworkspace/apps/index/scripts/items-rebuild-check.ts`          | `snapshot`, `compare`, `foreignKeyProblems`, `itemsDescendants`: what a rebuild must leave unchanged                                                                                                            |
 | `liveworkspace/apps/index/scripts/items-rebuild-counts.ts`         | The rehearsal CLI: `rehearse <export.sql>`, `snapshot`, `compare`                                                                                                                                               |
 
@@ -277,9 +278,10 @@ that references `items` is missing from it or one that doesn't is in it, and the
 (`LATEST_REBUILD_MIGRATION` in `scripts/items-rebuild-check.ts`). The owner rehearses it on a production export
 before it deploys.
 
-The fourth rebuild, `0048_items_livepeople.sql`, lets in livepeople's People (`items.app` takes `livepeople` and `items.kind`
+The fourth rebuild, `0054_items_livepeople.sql`, lets in livepeople's People (`items.app` takes `livepeople` and `items.kind`
 `person`), made the same way from the schema of its day; it is the one the rehearsal runs now, and
-`livepeople-migration.test.ts` holds it to the same rules.
+`livepeople-migration.test.ts` holds it to the same rules, and to coming after every migration that changes `items` or references it. If main gains one before this
+merges, it is numbered after it and made again.
 
 Before such a migration deploys it is rehearsed on a copy of
 production: `wrangler d1 export liveworkspace-index --remote --output prod.sql` (which only reads), then

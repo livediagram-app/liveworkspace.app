@@ -5,7 +5,7 @@ import { FREE_FAQ, MOVE_FAQ, PERSON_FAQ, PRIVATE_SECTION, row, US } from './alte
 // livepeople's comparisons (packages/comparisons/README.md "livepeople"): where people keep these notes today, and the
 // tools made for one to ones. What is said of each is what it is widely known for, with no price, plan or number. The
 // hub, the pages and the sitemap all read this list. Change the date with any change to it.
-const UPDATED = new Date('2026-12-31');
+const UPDATED = new Date('2027-01-01');
 
 const LIST: Alternative[] = [
   {
@@ -58,7 +58,7 @@ const LIST: Alternative[] = [
       ),
       {
         q: 'Can I keep a spreadsheet as well?',
-        a: 'Yes. liveworkspace’s own sheets are in liveplanner, and one can be connected to a person, so it opens from their Dashboard for anyone who can open both.',
+        a: 'Yes. liveworkspace’s own sheets are in liveplanner, and one can be connected to a person, so it opens from their Files for anyone who can open both.',
       },
       PERSON_FAQ,
     ],
@@ -90,7 +90,7 @@ const LIST: Alternative[] = [
     ],
     usBest: [
       'Each catchup is a record with a date, so nothing is lost by scrolling past it.',
-      'Actions from every person come together in one list, filtered by person or status.',
+      'Actions from every person come together in one list, for one person or everyone, with what is overdue first.',
       'Performance has its own entries in blue, apart from how a conversation felt.',
       'A review pulls in the whole period for you, so you aren’t rereading a year of pages.',
       'A summary email can go to the person with only the agreed actions and the parts you marked.',
@@ -143,7 +143,7 @@ const LIST: Alternative[] = [
       ),
       row(
         'Calendar',
-        'None connected. A next catchup has a date and a time',
+        'None connected. A next catchup has a day and no time',
         'Works from your calendar and video calls',
       ),
       row('Reviews', US.reviews, 'Not what it is for'),
@@ -167,7 +167,7 @@ const LIST: Alternative[] = [
         heading: 'Notes about someone, or notes with someone',
         paragraphs: [
           'Meeting tools are at their strongest when everyone in the room is writing. A shared agenda is a good thing, and if that is what your catchups need, Fellow is made for it.',
-          'livepeople is for the other half: what you noticed, what you promised, what you want to remember to say thank you for. Its meetings are one person’s record, a date and notes, and nobody else is told about them.',
+          'livepeople is for the other half: what you noticed, what you promised, what you want to remember to say thank you for. Its meetings are one person’s record, with a date, notes and actions, and nobody else is told about them.',
         ],
       },
       PRIVATE_SECTION,

@@ -58,6 +58,12 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M6 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16" />
     </Glyph>
   ),
+  // A spark: what AI drafts.
+  'person-ai': (
+    <Glyph>
+      <path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9zM18.5 15v5M16 17.5h5" />
+    </Glyph>
+  ),
   // Records down a rail: the Timeline.
   'person-timeline': (
     <Glyph>

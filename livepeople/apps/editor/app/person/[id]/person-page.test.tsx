@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { newDetails, type Level } from '@livepeople/people';
 import { keptPerson, MemoryPerson } from '@livepeople/person-file';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ConfirmProvider } from '@liveworkspace/workbench/hooks/ui/useConfirm';
 import { ToastProvider } from '@/hooks/ui/useToast';
 import { FULL, ME, wide } from '@/test/on-screen';
 import Page from './person-page';
@@ -46,6 +47,7 @@ vi.mock('@liveworkspace/workbench/lib/index-client', async (real) => ({
 vi.mock('@/components/automations/PersonAutomations', () => ({
   PersonAutomations: ({ children }: { children: React.ReactNode }) => children,
 }));
+vi.mock('@/hooks/persistence/useGuestReady', () => ({ useGuestReady: () => true }));
 vi.mock('@liveworkspace/workbench/components/chrome/AuthControls', () => ({
   AuthControls: () => null,
 }));
@@ -82,7 +84,9 @@ const show = (path: string) => {
   window.history.replaceState(null, '', path);
   return render(
     <ToastProvider>
-      <Page />
+      <ConfirmProvider>
+        <Page />
+      </ConfirmProvider>
     </ToastProvider>,
   );
 };
@@ -113,12 +117,55 @@ describe('opening someone', () => {
     expect(within(views).getByRole('link', { name: 'Year' }).getAttribute('aria-current')).toBe(
       'page',
     );
-    expect(screen.getByText('99+')).toBeTruthy();
   });
 
   it('opens the record a link names, once', async () => {
     show('/person/p1#r=m1');
     expect(await screen.findByRole('dialog', { name: 'Edit Meeting' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    // It leaves the address, so the same link opens it again.
+    expect(window.location.hash).toBe('');
+    act(() => {
+      window.history.pushState(null, '', '/person/p1#r=m1');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    expect(await screen.findByRole('dialog', { name: 'Edit Meeting' })).toBeTruthy();
+  });
+
+  it('keeps a review that could not be saved until its writer says to leave it', async () => {
+    const REVIEW = {
+      id: 'v1',
+      status: 'draft' as const,
+      scale: null,
+      version: 1,
+      content: {
+        title: 'Half Year',
+        start: '2026-04-06',
+        end: '2026-10-05',
+        rating: null,
+        strengths: '',
+        improve: '',
+        goals: '',
+        summary: '',
+        pinned: [],
+      },
+    };
+    net.ask.mockImplementation(async (_id: string, _as: object, method: string) => {
+      const read = person();
+      return method === 'GET'
+        ? { ...read, body: { ...read.body, reviews: [REVIEW] } }
+        : { ok: false, status: 0, body: {} };
+    });
+    show('/person/p1#v=performance');
+    fireEvent.change(await screen.findByLabelText('Strengths'), { target: { value: 'Calm' } });
+    await screen.findByRole('button', { name: 'Try Again' }, { timeout: 3000 });
+    const views = screen.getByRole('navigation', { name: 'Views' });
+    fireEvent.click(within(views).getByRole('link', { name: 'Year' }));
+    const asks = await screen.findByRole('dialog', { name: 'Close Without Saving?' });
+    fireEvent.click(within(asks).getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByLabelText<HTMLTextAreaElement>('Strengths').value).toBe('Calm');
+    expect(window.location.hash).toBe('#v=performance');
   });
 
   it.each<[Level, boolean]>([
@@ -130,7 +177,7 @@ describe('opening someone', () => {
     net.ask.mockResolvedValue(person(level));
     show('/person/p1');
     await screen.findByRole('heading', { level: 1 });
-    expect(screen.queryByRole('button', { name: 'Share' }) !== null).toBe(share);
+    expect(screen.queryByRole('button', { name: /^Share/ }) !== null).toBe(share);
   });
 });
 

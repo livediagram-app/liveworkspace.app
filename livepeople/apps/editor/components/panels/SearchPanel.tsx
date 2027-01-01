@@ -4,8 +4,10 @@
 import type { PersonDTO } from '@livepeople/api-schema';
 import { explorerPath, teamFilesView } from '@liveworkspace/explorer';
 import {
+  lucideListChecks,
   lucideMessageSquare,
   lucideMessagesSquare,
+  lucideRoute,
   lucideTrendingUp,
   lucideUser,
   lucideUsers,
@@ -32,7 +34,7 @@ const LIBRARY = { kind: 'person', key: 'people', label: 'People', untitled: 'Unt
 type Found = FoundRecord | EditorSearchItem<'person', never, never>;
 type Group = { key: string; label: string; items: readonly Found[] };
 
-// What is written about someone is never given to an AI, so the panel's Ask is not there at all.
+// Ask never reads what is written about someone, so the panel has none.
 const NO_ASK: PanelAskState = {
   on: false,
   mode: 'search',
@@ -73,6 +75,8 @@ const Panel = createSearchPanel({
     performance: lucideTrendingUp,
     meeting: lucideUsers,
     comment: lucideMessageSquare,
+    journey: lucideRoute,
+    action: lucideListChecks,
   },
   rowTrail: (item) =>
     'when' in item ? (

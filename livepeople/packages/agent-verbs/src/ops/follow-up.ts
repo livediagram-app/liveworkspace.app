@@ -228,7 +228,7 @@ const APP_OF: Readonly<Record<string, (typeof CONNECTED_APPS)[number]>> = {
 };
 
 /** The app and the item a ref ("plan:<id>") or a link names. */
-export function fileNamed(given: string): { app: string; itemId: string } {
+function fileNamed(given: string): { app: string; itemId: string } {
   const [, kind, itemId] = /^([a-z]+):([\w-]{1,64})$/.exec(given) ?? [];
   const app = kind && (APP_OF[kind] ?? CONNECTED_APPS.find((name) => name === kind));
   if (app) return { app, itemId: itemId! };

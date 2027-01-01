@@ -10,7 +10,7 @@ const PLANS = [
     points: [
       'No limit on people, records or actions',
       'Two performance reviews for each person',
-      'Timeline, Year, Dashboard and automations',
+      'Journeys, connected files and automations',
     ],
   },
   {

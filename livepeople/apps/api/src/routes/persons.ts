@@ -2,6 +2,7 @@
 // every request; the person's own object decides what that lets them do.
 import {
   actionsOf,
+  isBoard,
   isDay,
   readDetails,
   readFile,
@@ -18,6 +19,7 @@ import {
 } from '@livepeople/api-schema';
 import { withSpaceTold } from '@liveworkspace/api-kit/redact-item';
 import { capStoredName } from '@liveworkspace/api-kit/stored-name';
+import { ownSpaceIdOf } from '@liveworkspace/api-schema/own-space';
 import { purgeAtHeaders } from '@liveworkspace/api-schema/trash';
 import {
   applyShareSignIn,
@@ -140,7 +142,12 @@ const unshared = (stored: StoredRecord): StoredRecord =>
       }
     : stored;
 
+const titleOf = (name: string) => capStoredName(name, null, 'person') || name;
+
 const isOwn = (teamId: unknown) => teamId === undefined || teamId === null || teamId === 'personal';
+
+const isCallersOwn = ({ personId, teams }: RouteContext, teamId: string | null) =>
+  teamId === null || teamId === ownSpaceIdOf(personId!, teams);
 
 /** Whether a request's place is in the caller's own space: a folder alone may be any space's, so it is looked for. */
 async function inOwnSpace(ctx: RouteContext, { teamId, folderId }: Fields): Promise<boolean> {
@@ -149,6 +156,18 @@ async function inOwnSpace(ctx: RouteContext, { teamId, folderId }: Fields): Prom
   const client = clientFor(ctx);
   if (client instanceof Response) return false;
   return (await listAllFolders(client, 'personal')).some((folder) => folder.id === folderId);
+}
+
+/** What a token is told that would put someone where anyone else would read them, in the caller's own space too once
+ *  others are in it. Null to go on. Someone out of the space named as theirs gets a new one, with nobody in it. */
+async function readByOthers(ctx: RouteContext, place: Fields): Promise<Response | null> {
+  if (!ctx.token) return null;
+  if (!(await inOwnSpace(ctx, place))) return forbidden('needs_a_person');
+  const me = ctx.personId!;
+  const people = await teamPeople(ctx.env, ownSpaceIdOf(me, ctx.teams));
+  if (!people) return json({ error: 'accounts_unavailable' }, { status: 503 });
+  const inIt = people.flatMap((p) => (p.status === 'joined' && p.userId ? [p.userId] : []));
+  return inIt.includes(me) && inIt.length > 1 ? forbidden('needs_a_person') : null;
 }
 
 /** To another folder, for the one MCP and scripts. Another space's people would read everything, so only a person, who is
@@ -172,6 +191,10 @@ function moveRoute(ctx: RouteContext, id: string, door: MoveDoor): Promise<Respo
               body: {},
               peopleOf,
             });
+      if (plan && 'error' in plan) {
+        const { status, ...refused } = plan;
+        return json(refused, { status });
+      }
       if (plan && 'move' in plan && plan.move.changesSpace) return forbidden('needs_a_person');
     }
     const done = await throughMoveDoor({ ...asked, door, team, body, peopleOf });
@@ -188,15 +211,19 @@ async function createPerson(ctx: RouteContext, personId: string): Promise<Respon
   const body = await fieldsOf(request);
   const file = typeof body.file === 'string' ? readFile(body.file) : null;
   if (body.file !== undefined && !file) return badRequest('file');
-  if (file && ctx.token) file.records = file.records.map(unshared);
-  // A team's library is read by the whole team, so putting someone in one is sharing them.
-  if (ctx.token && !(await inOwnSpace(ctx, body))) return forbidden('needs_a_person');
+  if (file && ctx.token) {
+    file.records = file.records.map(unshared);
+    if (isBoard(file.details.actionsTo)) file.details.actionsTo = null;
+  }
+  const refused = await readByOthers(ctx, body);
+  if (refused) return refused;
   const name = readName(body.name) ?? (body.name === undefined ? (file?.name ?? null) : null);
   if (!name) return badRequest('name');
   const details = readDetails(body.details ?? {});
   if (!details.ok) return badRequest(details.why);
   // The scale is a plan's to allow, so it is set on the person once they exist.
   const { scale: _scale, ...given } = details.details;
+  if (ctx.token && isBoard(given.actionsTo)) return forbidden('needs_a_person');
   const intoTeam = typeof body.teamId === 'string' && !isOwn(body.teamId) ? body.teamId : null;
   const space = { level: 'edit' as const, team: intoTeam };
   if (given.photo && !(await mayUsePhoto(ctx, personId, given.photo, space)))
@@ -207,7 +234,7 @@ async function createPerson(ctx: RouteContext, personId: string): Promise<Respon
   const id = body.id ?? crypto.randomUUID();
   if (typeof id !== 'string' || !ID.test(id)) return badRequest('id');
   const caller = grantCallerOf(ctx);
-  const title = capStoredName(name, null, 'person') || name;
+  const title = titleOf(name);
   const made = await createItemGrant(
     indexService,
     env,
@@ -265,13 +292,27 @@ function indexRoute(ctx: RouteContext, id: string): Promise<Response> | null {
   if (door)
     return withIndex(ctx, async (client) => {
       const body = await fieldsOf(request);
-      if (ctx.token && !(await inOwnSpace(ctx, body))) return forbidden('needs_a_person');
+      // Naming no place, or one in the space they are in, puts them in front of nobody new.
+      const named = typeof body.teamId === 'string' || typeof body.folderId === 'string';
+      const stays =
+        !named ||
+        !ctx.token ||
+        (isCallersOwn(ctx, (await client.getItem(id)).item.teamId) &&
+          (await inOwnSpace(ctx, body)));
+      const refused = stays ? null : await readByOthers(ctx, body);
+      if (refused) return refused;
       const item = await throughArchiveDoor(client, door, id, body);
       return 'error' in item ? json(item, { status: 400 }) : json({ person: summaryOf(item) });
     });
   if (segments[3] === 'copy')
     return withIndex(ctx, async (client) => {
       const title = readName((await fieldsOf(request)).name);
+      if (ctx.token) {
+        const { item: from } = await client.getItem(id, shareAccessOf(request));
+        // A link's copy goes to the caller's own space. Any other stays where it is.
+        const refused = from.sharedVia === null ? null : await readByOthers(ctx, {});
+        if (refused) return refused;
+      }
       const { item } = await client.copyItem(id, title ? { title } : {}, shareAccessOf(request));
       return json(summaryOf(item), { status: 201 });
     });
@@ -311,8 +352,10 @@ export async function handlePersons(ctx: RouteContext): Promise<Response> {
   if (filed) return filed;
   const grant = await grantFor(ctx, id);
   if (grant instanceof Response) return grant;
+  let renames = false;
   if (request.method === 'PATCH' && segments.length === 3) {
-    const { details } = await fieldsOf(request.clone());
+    const { details, name } = await fieldsOf(request.clone());
+    renames = name !== undefined;
     const photo = (details as { photo?: unknown } | undefined)?.photo;
     if (typeof photo === 'string' && !(await mayUsePhoto(ctx, personId, photo, grant)))
       return json({ error: 'invalid', field: 'photo' }, { status: 400 });
@@ -322,12 +365,12 @@ export async function handlePersons(ctx: RouteContext): Promise<Response> {
       askRoom(ctx, personId, id, grant, new Request(new URL(`/api/persons/${id}`, ctx.url))),
     );
   const response = await askRoom(ctx, personId, id, grant);
-  if (request.method === 'PATCH' && segments.length === 3 && response.ok) {
+  if (renames && response.ok) {
     // The Explorer's name is the index's own copy.
     const { name } = await response.clone().json<{ name: string }>();
     const client = indexService.clientFor(ctx.env, grantCallerOf(ctx));
     ctx.waitUntil(
-      Promise.resolve(client?.updateItem(id, { title: name })).catch((error: unknown) =>
+      Promise.resolve(client?.updateItem(id, { title: titleOf(name) })).catch((error: unknown) =>
         console.warn('[persons] name not told to the index', { error: String(error) }),
       ),
     );

@@ -93,12 +93,12 @@ is typed; Finish Catchup makes it count. Each part of the notes has a switch, Sh
 
 ## Widths
 
-| Width            | Timeline                                      | Dashboard                          |
-| ---------------- | --------------------------------------------- | ---------------------------------- |
-| Under 640px      | One column, a bar with Log Catchup and others | One column                         |
-| 640 to 1099px    | One column, cards two across                  | One column of files, then the rest |
-| 1100 to 1999px   | Records and a 352px side column               | Files and a 340px side column      |
-| 2000px and wider | Four columns                                  | Files three across, 440px side     |
+| Width            | Timeline                                      | Files                                            |
+| ---------------- | --------------------------------------------- | ------------------------------------------------ |
+| Under 640px      | One column, a bar with Log Catchup and others | One column, each file 300px tall                 |
+| 640 to 1099px    | One column, cards two across                  | As many columns as fit at 460px, each 440px tall |
+| 1100 to 1999px   | Records and a 352px side column               | The same                                         |
+| 2000px and wider | Four columns                                  | The same                                         |
 
 Widths are what is left beside the sidebar. Very wide screens gain columns. Nothing is stretched, and the page stops at 2,560px.
 
@@ -110,5 +110,10 @@ composer, no ticks and no menu; a participant can add a comment and tick what is
 ## Two people at once
 
 There are no live cursors. An open page asks for changes when it is returned to and every 30 seconds while it is looked at.
-A write carries the version it was made on; when someone else saved first, theirs is shown and what you typed is kept to
-save again.
+A write carries the version it was made on. When someone else saved first, every form says so and waits: Keep Mine saves over
+theirs, Use Theirs shows what they wrote. Details sends only what was changed in it, so the rest of theirs stays.
+
+## Leaving with something unsaved
+
+A review saves as it is typed. Where that fails it offers Try Again, and leaving it (another view, another person, closing
+the tab) asks first. Sync offered from inside an unsaved form asks first too, as it reloads the page.

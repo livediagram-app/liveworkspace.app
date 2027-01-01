@@ -1,6 +1,6 @@
 ---
 name: livepeople
-description: Keep private notes on the people someone manages in livepeople, part of liveworkspace. Use when the person asks to get ready for or write down a catchup or one-to-one, to note how someone did, to see which actions are open or late across their people, to set what to bring up next time, or to start or draft a performance review.
+description: Keep private notes on the people someone manages in livepeople, part of liveworkspace. Use when the person asks to get ready for or write down a catchup or one-to-one, to note how someone did, to see which actions are open or late across their people, to set what to bring up next time, to plan a journey such as a first 90 days, or to start or draft a performance review.
 ---
 
 # People in livepeople
@@ -31,6 +31,12 @@ them. These are private notes about real people, so the care matters as much as 
 
 Good or bad performance is its own record, with what happened and not only a verdict: it is what a review later
 rests on.
+
+## A journey
+
+A plan for someone in phases, each with a few steps. Read their file for one that is already running, then add it with
+one `add_person_record` of kind journey: a title, a date and the phases with their steps. Keep steps small enough to
+tick, and plan only what the person asked for or agreed. Show the plan before you add it.
 
 ## A review
 

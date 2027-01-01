@@ -1,5 +1,6 @@
 import { Label, Scene } from '@liveworkspace/help-site/art/primitives';
 import {
+  ActionRow,
   Banner,
   Btn,
   Card,
@@ -17,19 +18,19 @@ import {
 } from './kit';
 
 // The figures of a person's file: the Timeline, New Person, the details, performance entries, meetings and comments,
-// the Year, the Dashboard, connected files and Style. Their file and the plans' limits are in file.tsx.
+// the Year, connected files and Style. Their file and the plans' limits are in file.tsx.
 
-const VIEWS = ['Timeline', 'Year', 'Dashboard', 'Performance'];
+const VIEWS = ['Timeline', 'Year', 'Actions', 'Journeys', 'Performance', 'Files'];
 
-/** The bar at the foot of a person's file, with its four views. */
-function ViewBar({ y, on }: { y: number; on: string }) {
-  const wide = (view: string) => view.length * 5 + 16;
+/** The bar at the foot of a person's file, with its views. */
+function ViewBar({ x = 0, y, on }: { x?: number; y: number; on: string }) {
+  const wide = (view: string) => view.length * 4.6 + 10;
   return (
     <g>
-      <rect x={0} y={y} width={420} height={24} className="fill-slate-100" />
+      <rect x={x} y={y} width={420 - x} height={24} className="fill-slate-100" />
       {VIEWS.map((view, i) => {
         const w = wide(view);
-        const at = VIEWS.slice(0, i).reduce((x, before) => x + wide(before) + 4, 12);
+        const at = VIEWS.slice(0, i).reduce((sum, before) => sum + wide(before) + 2, x + 8);
         return (
           <g key={view}>
             {view === on ? (
@@ -51,15 +52,6 @@ function ViewBar({ y, on }: { y: number; on: string }) {
           </g>
         );
       })}
-      <T x={408} y={y + 14} size={8.2} anchor="end">
-        Inbox
-      </T>
-      <T x={374} y={y + 14} size={8.2} anchor="end">
-        Settings
-      </T>
-      <T x={330} y={y + 14} size={8.2} anchor="end">
-        Search
-      </T>
     </g>
   );
 }
@@ -172,54 +164,133 @@ export function TimelineScene() {
 export function LayoutScene() {
   return (
     <Scene w={420} h={230}>
-      <rect x={0} y={0} width={420} height={26} className="fill-white" />
-      <T x={14} y={13.5} size={10} bold tone="accent">
+      <rect x={0} y={0} width={104} height={230} className="fill-white" />
+      <path d="M104 0 V230" className="stroke-slate-200" strokeWidth={0.75} />
+      <T x={12} y={15} size={10} bold tone="accent">
         livepeople
       </T>
-      <T x={188} y={13.5} size={9} bold anchor="middle">
-        Priya Nair
+      <rect x={10} y={27} width={84} height={16} rx={5} className="fill-slate-100" />
+      <T x={17} y={35.4} size={7.4} tone="muted">
+        Search people
       </T>
-      <Pill x={216} y={13} label="PRIVATE" tone="green" size={6.6} />
-      <T x={352} y={13.5} size={8.2} anchor="end">
-        Share
+      <rect x={6} y={61} width={92} height={22} rx={5} className="fill-brand-100" />
+      {(
+        [
+          ['Storefront', 54, null],
+          ['Priya', 72, 'Priya'],
+          ['Owen', 96, 'Owen'],
+          ['Design', 120, null],
+          ['Ella', 138, 'Ella'],
+        ] as const
+      ).map(([words, y, who]) =>
+        who ? (
+          <g key={words}>
+            <Portrait x={12} y={y - 8} size={16} who={who} />
+            <T x={34} y={y + 0.4} size={8.2} bold={who === 'Priya'}>
+              {words}
+            </T>
+          </g>
+        ) : (
+          <Head key={words} x={12} y={y}>
+            {words}
+          </Head>
+        ),
+      )}
+      <T x={90} y={72} size={10} bold anchor="end">
+        ···
       </T>
-      <T x={408} y={13.5} size={8.2} anchor="end">
-        Sam
-      </T>
-      <Banner x={12} y={34} w={396}>
-        <Btn x={252} y={64} w={70} label="Connect File" />
-        <Btn x={328} y={64} w={70} label="Log Catchup" />
+      <Banner x={112} y={8} w={300}>
+        <Btn x={336} y={38} w={68} label="Log Catchup" />
       </Banner>
-      <Card x={12} y={102} w={276} h={92} gold>
-        <T x={24} y={118} size={9.5} bold>
-          Catchup Today at 10:30
+      <Card x={112} y={78} w={196} h={118} gold>
+        <T x={124} y={94} size={9.5} bold>
+          Catchup Today
         </T>
-        <Head x={24} y={138}>
+        <Head x={124} y={114}>
           Reminders
         </Head>
-        <Lines x={24} y={148} widths={[70, 58, 64]} />
-        <Head x={112} y={138}>
+        <Lines x={124} y={124} widths={[70, 58, 64]} />
+        <Head x={216} y={114}>
           Still Open
         </Head>
-        <Lines x={112} y={148} widths={[72, 50]} />
-        <Head x={200} y={138}>
+        <Lines x={216} y={124} widths={[72, 50]} />
+        <Head x={124} y={164}>
           Last Time
         </Head>
-        <Lines x={200} y={148} widths={[74, 74, 46]} />
+        <Lines x={124} y={174} widths={[150, 120]} />
       </Card>
-      <Card x={298} y={102} w={110} h={42}>
-        <T x={308} y={116} size={8.4} bold>
-          4 Open Actions
+      <Card x={316} y={78} w={96} h={56}>
+        <T x={326} y={92} size={8.4} bold>
+          Open Actions
         </T>
-        <Lines x={308} y={127} widths={[80, 62]} />
+        <Lines x={326} y={103} widths={[74, 62, 70]} />
       </Card>
-      <Card x={298} y={150} w={110} h={44}>
-        <T x={308} y={164} size={8.4} bold>
+      <Card x={316} y={140} w={96} h={56}>
+        <T x={326} y={154} size={8.4} bold>
           Performance
         </T>
-        <Lines x={308} y={175} widths={[84, 56]} />
+        <Lines x={326} y={165} widths={[74, 56, 66]} />
       </Card>
-      <ViewBar y={206} on="Timeline" />
+      <ViewBar x={104} y={206} on="Timeline" />
+    </Scene>
+  );
+}
+
+/** A journey: its phases' shares at the top, then each phase in its own box. */
+export function JourneyScene() {
+  const phases = [
+    ['First Week', 1, ['Set up and meet the team', 'Read how we ship'], [true, true]],
+    ['First Month', 0.5, ['Ship something small', 'Meet the design leads'], [true, false]],
+    ['First Quarter', 0, ['Lead a piece of work'], [false]],
+  ] as const;
+  return (
+    <Scene w={420} h={232}>
+      <Card x={14} y={10} w={392} h={42}>
+        <T x={26} y={24} size={9.5} bold>
+          New Starter
+        </T>
+        <T x={394} y={24} size={7.6} anchor="end" tone="muted">
+          3 of 5 steps
+        </T>
+        {phases.map(([name, share], i) => (
+          <g key={name}>
+            <rect
+              x={26 + i * 125}
+              y={37}
+              width={118}
+              height={5}
+              rx={2.5}
+              className="fill-slate-200"
+            />
+            {share ? (
+              <rect
+                x={26 + i * 125}
+                y={37}
+                width={118 * share}
+                height={5}
+                rx={2.5}
+                className="fill-brand-400"
+              />
+            ) : null}
+          </g>
+        ))}
+      </Card>
+      {phases.map(([name, , steps, done], i) => {
+        const y = [60, 122, 184][i]!;
+        return (
+          <Card key={name} x={14} y={y} w={392} h={steps.length * 16 + 24}>
+            <T x={26} y={y + 12} size={8.8} bold>
+              {name}
+            </T>
+            {steps.map((step, k) => (
+              <ActionRow key={step} x={26} y={y + 28 + k * 16} w={340} text={step} done={done[k]} />
+            ))}
+            {name === 'First Month' ? (
+              <Pill x={350} y={y + 44} label="Next" tone="gold" size={7.4} h={13} />
+            ) : null}
+          </Card>
+        );
+      })}
     </Scene>
   );
 }
@@ -464,100 +535,6 @@ export function YearScene() {
         </T>
         <rect x={at(9) - 5} y={183} width={10} height={10} rx={3} className="fill-brand-300" />
         <rect x={at(11) - 5} y={183} width={10} height={10} rx={3} className="fill-brand-300" />
-      </Card>
-    </Scene>
-  );
-}
-
-export function DashboardScene() {
-  const notes = [
-    ['Energised By', 'fill-emerald-200', ['Leading a project', 'Clear goals']],
-    ['Drained By', 'fill-amber-200', ['Two projects at once', 'Night pages']],
-    ['Next Year', 'fill-blue-200 dark:fill-blue-900', ['Lead two teams', 'Speak at a meetup']],
-  ] as const;
-  return (
-    <Scene w={420} h={232}>
-      <T x={14} y={20} size={11.5} bold>
-        Priya at a Glance
-      </T>
-      <Btn x={262} y={10} w={74} label="Connect File" />
-      <Btn x={342} y={10} w={66} label="Create" gold />
-      <Card x={12} y={40} w={262} h={116}>
-        <T x={24} y={54} size={8.8} bold>
-          Career Map Workshop
-        </T>
-        <T x={24} y={65} size={7.2} tone="muted">
-          livediagram, 17 December
-        </T>
-        {notes.map(([title, colour, items], i) => (
-          <g key={title}>
-            <rect
-              x={22 + i * 82}
-              y={74}
-              width={78}
-              height={74}
-              rx={5}
-              className="fill-none stroke-slate-400"
-              strokeDasharray="3 2"
-              strokeWidth={0.8}
-            />
-            <T x={28 + i * 82} y={84} size={7} bold>
-              {title}
-            </T>
-            {items.map((item, j) => (
-              <g key={item}>
-                <rect
-                  x={27 + i * 82}
-                  y={92 + j * 22}
-                  width={68}
-                  height={17}
-                  rx={2}
-                  className={colour}
-                />
-                <T x={31 + i * 82} y={101 + j * 22} size={6.2} tone="strong">
-                  {item}
-                </T>
-              </g>
-            ))}
-          </g>
-        ))}
-      </Card>
-      <Card x={12} y={164} w={128} h={56}>
-        <T x={22} y={177} size={8.2} bold>
-          Phase Two Plan
-        </T>
-        <Lines x={22} y={188} widths={[90, 76, 84]} />
-      </Card>
-      <Card x={146} y={164} w={128} h={56}>
-        <T x={156} y={177} size={8.2} bold>
-          Staff Expectations
-        </T>
-        <Lines x={156} y={188} widths={[96, 88, 60]} />
-      </Card>
-      <Card x={284} y={40} w={124} h={52}>
-        <T x={294} y={54} size={8.2} bold>
-          Last Six Catchups
-        </T>
-        {(['Good', 'Okay', 'Okay', 'Tough', 'Okay', 'Good'] as Mood[]).map((mood, i) => (
-          <Face key={i} cx={302 + i * 18} cy={74} r={7} mood={mood} />
-        ))}
-      </Card>
-      <Card x={284} y={100} w={124} h={56}>
-        <T x={294} y={114} size={8.2} bold>
-          Next Catchup
-        </T>
-        <T x={294} y={128} size={7.8}>
-          Today, 31 December
-        </T>
-        <T x={294} y={141} size={7.2} tone="muted">
-          10:30, 45 minutes
-        </T>
-      </Card>
-      <Card x={284} y={164} w={124} h={56}>
-        <T x={294} y={177} size={8.2} bold>
-          Open Actions
-        </T>
-        <Lines x={294} y={188} widths={[96, 80, 90]} />
       </Card>
     </Scene>
   );

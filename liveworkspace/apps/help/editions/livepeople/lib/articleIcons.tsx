@@ -47,6 +47,13 @@ export const SUPPORT_ARTICLE_ICONS: Record<string, ReactNode> = {
     </Glyph>
   ),
   'records-about-people': lucide(lucideLock),
+  // Two sparks: whose AI answers.
+  'ai-keys': (
+    <Glyph>
+      <path d="M10 4l1.6 4.4L16 10l-4.4 1.6L10 16l-1.6-4.4L4 10l4.4-1.6Z" />
+      <path d="M17.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z" />
+    </Glyph>
+  ),
   // A robot’s head: an assistant working for you.
   'people-assistants': (
     <Glyph>

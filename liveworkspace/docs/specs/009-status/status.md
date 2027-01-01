@@ -216,16 +216,16 @@ shows its live checks alone.
 
 Measured locally (`wrangler dev`, D1's own `rows_read` and `rows_written`, October 2026):
 
-- **A run**: 27 subrequests, at most six at a time. Two D1 batches: one read (today's checks so far, the open
+- **A run**: 34 subrequests (27 when measured), at most six at a time. Two D1 batches: one read (today's checks so far, the open
   incidents, the window's 89 earlier days of `daily` and its closed incidents) and one write (35 checks, 35 days, the
   incidents that changed, three prunes, two snapshots). With 90 days stored a run read 3,861 rows and wrote 72;
   most of the reads are the 3,115 `daily` rows the snapshot is built from. In production each run also prunes the
   hour's 35 checks from 90 days before, and once a day 35 days, so about 110 rows written a run. That is about
   93,000 rows read and 2,600 written a day per environment, well inside D1's free allowance.
-- **Rows**: 45 checks an hour, 1,080 a day, about 97,000 kept; 45 `daily` rows a day, 4,050 kept (35 when measured).
+- **Rows**: 50 checks an hour, 1,200 a day, about 108,000 kept; 50 `daily` rows a day, 4,500 kept (35 when measured).
 - **Speed**: the `daily` read adds its `p50` column, from the same rows: no extra query or row read. About 25
   bytes a service in the stored answer (under 1 KB for every service). The page works out the levels and roll-ups
-  from those numbers (fewer than 40 services, no sums over days), with no request of its own.
+  from those numbers (50 services, no sums over days), with no request of its own.
 - **Uptime**: each group's and the page's are summed from the same `daily` rows the snapshot already reads, in the
   same pass, so they add no query, no row read and no index; about 200 bytes to the stored answer (seven numbers).
 - **A read**: one row by primary key, then the edge cache for 2 minutes. `/api/status/history` for every service

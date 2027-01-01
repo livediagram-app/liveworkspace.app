@@ -13,7 +13,7 @@ import {
 } from '../scripts/items-rebuild-check';
 import { body, call, makeItem, person, useHarness } from './test-support';
 
-// 0048_items_livepeople.sql (livepeople/docs/specs/016-platform/platform-registration.md,
+// 0054_items_livepeople.sql (livepeople/docs/specs/016-platform/platform-registration.md,
 // liveworkspace/docs/specs/004-index/blueprints/items.md "Rebuilding items"): items takes livepeople's People, and
 // the rebuild keeps every row of items and of every table that cascades from it, with their indexes, foreign keys
 // and cascades.
@@ -58,6 +58,9 @@ function seed(sql: DatabaseSync): void {
        16, 'empty', 15, NULL, NULL),
       ('i4', 'livehuddle', 'space', 'u2', 't1', 't:t1', NULL, 'Space ''quoted''', 'template', NULL, '{}', 17,
        9007199254740993, 18, 'deleted', NULL, NULL, NULL);
+    UPDATE items SET made_by = 'u3' WHERE id = 'i2';
+    INSERT INTO site_sources (site_id, source_id, person_id, chain, chain_at) VALUES
+      ('i1', 'i3', 'u1', 'chain-1', 25);
     INSERT INTO opens (person_id, item_id, last_opened_at, hidden) VALUES
       ('u1', 'i1', 30, 0), ('u1', 'i2', 0, 1), ('u2', 'i3', 31, 0);
     INSERT INTO use_days (person_id, item_id, day, opens) VALUES
@@ -140,6 +143,14 @@ function seed(sql: DatabaseSync): void {
 }
 
 describe(LATEST_REBUILD_MIGRATION, () => {
+  it('comes after every migration that changes items or references it', () => {
+    // A database that already has those would otherwise be rebuilt from an older shape, and lose what they added.
+    const touching = FILES.filter((f) =>
+      /REFERENCES items\b|ALTER TABLE items\b/.test(readFileSync(MIGRATIONS + f, 'utf8')),
+    );
+    expect(touching.at(-1)).toBe(LATEST_REBUILD_MIGRATION);
+  });
+
   it('rebuilds every table that references items, and no other', () => {
     const before = migrated((f) => f < LATEST_REBUILD_MIGRATION);
     const carried = [...REBUILD.matchAll(/^CREATE TABLE (\w+) \(/gm)].map((m) => m[1]!).sort();
@@ -182,7 +193,7 @@ describe(LATEST_REBUILD_MIGRATION, () => {
     for (const table of itemsDescendants(sql)) {
       const column = sql
         .prepare(
-          `SELECT name FROM pragma_table_info('${table}') WHERE name IN ('item_id', 'host_item_id')`,
+          `SELECT name FROM pragma_table_info('${table}') WHERE name IN ('item_id', 'host_item_id', 'site_id')`,
         )
         .get() as { name: string } | undefined;
       if (column) expect(count(sql, `${table} WHERE ${column.name} = 'i1'`), table).toBe(0);

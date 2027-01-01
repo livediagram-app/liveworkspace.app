@@ -29,7 +29,10 @@ const importFor = (env: Env, input: ImportInput, source: 'import' | 'template' =
     {
       read: (file) => {
         const content = readFile(file);
-        return content ? { ok: true, content } : { ok: false, failure: 'invalid_file' };
+        if (!content) return { ok: false, failure: 'invalid_file' };
+        // It could name anyone's picture, and nobody is here to have been shown it.
+        content.details.photo = null;
+        return { ok: true, content };
       },
       title: titleOf,
       tabIds: async () => [],

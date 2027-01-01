@@ -10,6 +10,7 @@ Follow the references below only as needed; never upfront.
 - ./004-interface-design/person-page.md - when changing how a person's page looks or lays out
 - ./005-project-roadmap/places.md - when checking where livepeople has to appear
 - ./006-person/records.md - when working on records, reminders, actions and themes
+- ./006-person/journeys.md - when working on journeys, their phases and steps
 - ./006-person/reviews.md - when working on performance reviews and rating scales
 - ./006-person/cadence.md - when working on how often to catch up, and the nudge
 - ./006-person/starters.md - when changing what a new person can start from

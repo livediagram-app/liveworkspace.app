@@ -4,7 +4,7 @@ import { actionsIn, recordsIn, scaleOf, type Period } from '@livepeople/people';
 import { dayWithYear } from './dates';
 import { newest } from './reading';
 
-export type PulledIn = {
+type PulledIn = {
   catchups: number;
   performance: number;
   meetings: number;
@@ -60,11 +60,12 @@ export const reviewBefore = (
       r.content.end < content.end,
   ) ?? null;
 
-const PARTS = [
-  ['Strengths', 'strengths'],
-  ['Areas to Improve', 'improve'],
-  ['Goals for Next Period', 'goals'],
-  ['Summary', 'summary'],
+/** What a review is written in, in its order: each with its name and what to write there. */
+export const REVIEW_PARTS = [
+  ['strengths', 'Strengths', 'What went well, and what they are known for'],
+  ['improve', 'Areas to Improve', 'What would help most to change'],
+  ['goals', 'Goals for Next Period', 'What to work towards next'],
+  ['summary', 'Summary', 'The period in a few sentences'],
 ] as const;
 
 /** The review in Markdown: what was written, the rating and the pinned performance. No catchup's notes or mood. */
@@ -81,7 +82,7 @@ export function reviewText(person: PersonDTO, review: ReviewDTO): string {
     ...(content.rating
       ? [`**Rating:** ${content.rating} of ${scale.length}, ${scale[content.rating - 1] ?? ''}`]
       : []),
-    ...PARTS.flatMap(([heading, key]) =>
+    ...REVIEW_PARTS.flatMap(([key, heading]) =>
       content[key].trim() ? [`## ${heading}`, content[key].trim()] : [],
     ),
     ...(pinned.length ? ['## Pinned Performance', pinned.join('\n')] : []),

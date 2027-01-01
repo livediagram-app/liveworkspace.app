@@ -10,7 +10,7 @@ const WAIT_MS = 800;
 export type Saved<T> = { version: number; value: T };
 export type SaveAnswer<T> =
   { ok: true; saved: Saved<T> } | { ok: false; refusal: Refusal; current?: Saved<T> };
-export type SaveState = 'saved' | 'saving' | 'conflict' | 'failed';
+type SaveState = 'saved' | 'saving' | 'conflict' | 'failed';
 
 export type Autosave<T> = {
   value: T;

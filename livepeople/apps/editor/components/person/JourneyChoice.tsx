@@ -1,6 +1,7 @@
 'use client';
 
 // A ready-made journey to start: a card with its path of phases on the Journeys tab, a row in the dialog's longer list.
+import { GlyphDisc } from '@liveworkspace/ui';
 import { JOURNEY_TEMPLATES, type JourneyTemplate } from '@livepeople/templates';
 import type { ComponentType } from 'react';
 import { plural } from '@/lib/person/dates';
@@ -84,7 +85,7 @@ export function JourneyChoice({
     <button
       type="button"
       onClick={onPick}
-      className={`group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-[18px] border border-edge bg-card text-left shadow-card transition-[border-color,box-shadow] duration-200 hover:border-own-edge hover:shadow-lg ${FOCUS}`}
+      className={`group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-[18px] border border-edge bg-card text-left shadow-card transition-[border-color,box-shadow] duration-150 hover:border-own-edge hover:shadow-lg ${FOCUS}`}
     >
       <span className={`flex w-full items-center gap-3.5 px-5 py-4 max-sm:px-4 ${tintClass(tint)}`}>
         <Mark size={28} />
@@ -103,11 +104,9 @@ export function JourneyChoice({
           {template.phases.map((phase, i) => (
             <span key={phase.title} className="flex min-w-0 flex-1 flex-col gap-2">
               <span aria-hidden className="flex items-center">
-                <span
-                  className={`flex size-6 shrink-0 items-center justify-center rounded-full text-[13px] leading-none font-bold ${tintClass(tint)}`}
-                >
+                <GlyphDisc size={24} className={`text-[13px] font-bold ${tintClass(tint)}`}>
                   {i + 1}
-                </span>
+                </GlyphDisc>
                 {/* It leads to the next phase, so the last has none. */}
                 {i < template.phases.length - 1 ? (
                   <span className="mx-1.5 h-0.5 flex-1 rounded-full bg-edge" />
@@ -123,7 +122,7 @@ export function JourneyChoice({
           See the Plan
           <span
             aria-hidden
-            className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none"
+            className="transition-transform duration-150 group-hover:translate-x-1 motion-reduce:transition-none"
           >
             <Icon.Arrow />
           </span>

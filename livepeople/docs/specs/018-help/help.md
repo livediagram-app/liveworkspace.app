@@ -7,8 +7,7 @@ has. An article only livepeople needs is in the catalogue's `livepeople.ts`. Eve
 livepeople's words in it (`<ForApps>`, `<NotFor>`, `<Per>`, and `byApp` for its title and summary), never a copy.
 
 A shared article is shown only when it is true here. These are not, so they are left out: guests, share passwords, embeds,
-live images, one-tab links, publishing to the Community, Ask and AI keys, comments on elements, walkthroughs,
-snapshots and the canvas.
+live images, one-tab links, publishing to the Community, Ask, comments on elements, walkthroughs and the canvas.
 
 ## What every article keeps to
 

@@ -1,0 +1,182 @@
+/* What an editor's stylesheet needs whatever it edits (livepeople, livesites): the phone variants, the 16px inputs on a
+ * phone, the shared entrances and the reduced motion collapse. Import it after the other shared styles. */
+
+/* A phone: narrower than `sm`, or a touch screen under 500px tall (one held sideways). The JS twin
+ * is PHONE_MEDIA_QUERY (lib/responsive.ts); the two state the same query. Phone-only layout uses `phone:` rather
+ * than `max-sm:`, so a phone in landscape gets it too. */
+@custom-variant phone {
+  @media (max-width: 639px) {
+    @slot;
+  }
+  /* Not in a frame laid out by its width (FRAME_LAYOUT_ATTR; live-embeds.md "Laid out by its frame"). */
+  @media (pointer: coarse) and (max-height: 499px) {
+    &:where(:root:not([data-frame-layout]) *) {
+      @slot;
+    }
+  }
+}
+
+/* A phone held sideways: the header and the tab bar fold away there. The JS twin is LANDSCAPE_PHONE_MEDIA_QUERY. */
+@custom-variant landscape-phone {
+  @media (pointer: coarse) and (orientation: landscape) and (max-height: 499px) {
+    &:where(:root:not([data-frame-layout]) *) {
+      @slot;
+    }
+  }
+}
+
+/* A short window, whatever the pointer: a phone held sideways, or a desktop browser zoomed to 200% (720x450). Panels
+ * that need their height trim their clearances here. */
+@custom-variant short-window {
+  @media (max-height: 499px) {
+    @slot;
+  }
+}
+
+@layer base {
+  /* A pointer's focus draws no ring round an SVG node; the keyboard's (:focus-visible) does. */
+  svg :focus:not(:focus-visible) {
+    outline: none;
+  }
+}
+
+/* iOS zooms the page when a focused input is under 16px, so on a phone none is. Outside @layer base and with [class],
+ * so it beats a text size utility. */
+@media (max-width: 640px) {
+  input[class],
+  textarea[class],
+  select[class] {
+    font-size: 16px;
+  }
+}
+
+/* Entrances, on the theme's motion tokens. The ones that move by transform (pop-in) go only on an element with no inline
+ * transform of its own; `fade-in` is for those. */
+@theme {
+  --animate-pop-in: pop-in var(--transition-duration-micro) cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-slide-row-in: slide-row-in var(--transition-duration-micro)
+    cubic-bezier(0.16, 1, 0.3, 1);
+  /* A menu grows out of its trigger: the caller's transform-origin sets the corner. */
+  --animate-dropdown-down: dropdown-open var(--transition-duration-micro)
+    cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-dropdown-up: dropdown-open var(--transition-duration-micro)
+    cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes pop-in {
+  0% {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes dropdown-open {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A row entering a list. 80px is above any row's height; its content sets what is drawn. */
+@keyframes slide-row-in {
+  from {
+    transform: translateX(-12px);
+    opacity: 0;
+    max-height: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+    max-height: 80px;
+  }
+}
+
+/* Reduced motion, the OS setting and the person's own (`.reduce-motion` on <html>). Animations keep 0.01ms so
+ * animationend still fires. Transitions go to 0s: any other duration on `*` turns every style write into a transition,
+ * and a position read back in the same frame is the old one. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+:root.reduce-motion *,
+:root.reduce-motion *::before,
+:root.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+/* A menu's children drop in one after another, 10ms apart up to the cascade cap. */
+@keyframes menu-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.lvd-menu-stagger > * {
+  animation: menu-drop var(--transition-duration-micro) ease-out both;
+}
+.lvd-menu-stagger > *:nth-child(1) {
+  animation-delay: 0ms;
+}
+.lvd-menu-stagger > *:nth-child(2) {
+  animation-delay: 10ms;
+}
+.lvd-menu-stagger > *:nth-child(3) {
+  animation-delay: 20ms;
+}
+.lvd-menu-stagger > *:nth-child(4) {
+  animation-delay: 30ms;
+}
+.lvd-menu-stagger > *:nth-child(5) {
+  animation-delay: 40ms;
+}
+.lvd-menu-stagger > *:nth-child(6) {
+  animation-delay: 50ms;
+}
+.lvd-menu-stagger > *:nth-child(7) {
+  animation-delay: 60ms;
+}
+.lvd-menu-stagger > *:nth-child(8) {
+  animation-delay: 70ms;
+}
+.lvd-menu-stagger > *:nth-child(9) {
+  animation-delay: 80ms;
+}
+.lvd-menu-stagger > *:nth-child(10) {
+  animation-delay: 90ms;
+}
+.lvd-menu-stagger > *:nth-child(n + 11) {
+  animation-delay: var(--motion-cascade-cap);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lvd-menu-stagger > * {
+    animation-delay: 0ms !important;
+  }
+}
+:root.reduce-motion .lvd-menu-stagger > * {
+  animation-delay: 0ms !important;
+}

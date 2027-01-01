@@ -34,7 +34,6 @@ import {
   lucideChevronRight,
   lucideClock,
   lucideCloudOff,
-  lucideCopy,
   lucideDownload,
   lucideEllipsis,
   lucideFlag,
@@ -49,8 +48,6 @@ import {
   lucidePlay,
   lucidePlus,
   lucideRepeat,
-  lucideSearch,
-  lucideShare2,
   lucideSlidersHorizontal,
   lucideStar,
   lucideStickyNote,
@@ -82,7 +79,6 @@ export const Back = lucideGlyph(lucideChevronLeft, 18);
 export const Forward = lucideGlyph(lucideChevronRight, 18);
 export const Clock = lucideGlyph(lucideClock, 16);
 export const Offline = lucideGlyph(lucideCloudOff, 16);
-export const Copy = lucideGlyph(lucideCopy, 16);
 export const Export = lucideGlyph(lucideDownload, 16);
 export const More = lucideGlyph(lucideEllipsis, 18);
 export const Flag = lucideGlyph(lucideFlag, 17);
@@ -97,8 +93,6 @@ export const Edit = lucideGlyph(lucidePencil, 16);
 export const Play = lucideGlyph(lucidePlay, 17);
 export const Plus = lucideGlyph(lucidePlus, 17);
 export const Rhythm = lucideGlyph(lucideRepeat, 16);
-export const Search = lucideGlyph(lucideSearch, 18);
-export const Share = lucideGlyph(lucideShare2, 18);
 export const Settings = lucideGlyph(lucideSlidersHorizontal, 18);
 export const Star = lucideGlyph(lucideStar, 17);
 export const Comment = lucideGlyph(lucideStickyNote, 18);

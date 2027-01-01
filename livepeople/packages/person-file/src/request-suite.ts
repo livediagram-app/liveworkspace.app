@@ -1,7 +1,7 @@
 // Every role against every request, run on each kind of store: the object's SQLite and the browser's own copy.
 import { describe, expect, it } from 'vitest';
 import type { PersonDTO, RecordDTO, ReviewDTO } from '@livepeople/api-schema';
-import type { Level } from '@livepeople/people';
+import { readFile, writeFile, type Level } from '@livepeople/people';
 import { personRequest, type Ask } from './request';
 import type { PersonRows } from './rows';
 import { CATCHUP, OWNER, PAT, caller } from './testing';
@@ -413,6 +413,18 @@ export function requestSuite(testPerson: () => PersonRows) {
         expect(address(other)).toMatchObject({ status: 403, body: { error: 'needs_a_person' } });
       expect(store.head()!.details.email).toBe('priya@example.com');
     });
+    it('never sends their actions to a board, which whoever can open that plan reads', () => {
+      const store = testPerson();
+      const to = (actionsTo: unknown, agent?: string) =>
+        ask(store, 'edit', 'PATCH', '', { details: { actionsTo } }, agent ? { agent } : {});
+      const board = { planId: 'plan1', board: 'b1', column: 'To Do' };
+      expect(to(board, 'Claude')).toMatchObject({ status: 403, body: { error: 'needs_a_person' } });
+      expect(store.head()!.details.actionsTo).toBeNull();
+      expect(to(board).status).toBe(200);
+      expect(to(board, 'Claude').status).toBe(200);
+      expect(to({ ...board, planId: 'plan2' }, 'Claude').status).toBe(403);
+      expect(to('file', 'Claude').status).toBe(200);
+    });
     it('never marks a part to share, new or old, and never unmarks one', () => {
       const f = filled();
       const marked = { ...CATCHUP, parts: CATCHUP.parts.map((p) => ({ ...p, shared: !p.shared })) };
@@ -523,10 +535,9 @@ export function requestSuite(testPerson: () => PersonRows) {
         status: 409,
         body: { error: 'too_many_records' },
       });
-      expect(ask(full('reminders'), 'edit', 'POST', 'reminders', { text: 'x' })).toMatchObject({
-        status: 409,
-        body: { error: 'too_many_reminders' },
-      });
+      expect(
+        ask(full('reviews'), 'edit', 'POST', 'reviews', { content: REVIEW }, { pro: true }),
+      ).toMatchObject({ status: 409, body: { error: 'too_many_reviews', max: 500 } });
       expect(
         ask(full('files'), 'edit', 'POST', 'files', { app: 'livediagram', itemId: 'g' }),
       ).toMatchObject({ status: 409, body: { error: 'too_many_files' } });
@@ -535,6 +546,45 @@ export function requestSuite(testPerson: () => PersonRows) {
         status: 413,
         body: { error: 'file_full' },
       });
+    });
+    it('counts the reminders still open, and unticking one as another', () => {
+      const store = testPerson();
+      const add = () => ask(store, 'edit', 'POST', 'reminders', { text: 'x' });
+      const first = (add().body as { id: string }).id;
+      const put = (doneOn: string | null) =>
+        ask(store, 'edit', 'PUT', `reminders/${first}`, { text: 'x', doneOn }).status;
+      for (let i = 1; i < 200; i++) expect(add().status).toBe(201);
+      const full = { status: 409, body: { error: 'too_many_reminders', max: 200 } };
+      expect(add()).toMatchObject(full);
+      expect(put(null)).toBe(200);
+      expect(put('2026-12-09')).toBe(200);
+      expect(add().status).toBe(201);
+      expect(put(null)).toBe(409);
+      expect(readFile(writeFile(store.file()))?.reminders).toHaveLength(201);
+    });
+    it('lets nothing grow a full file, and lets what is in it be cut down', () => {
+      const f = filled();
+      const heavy = Object.assign(Object.create(f.store) as PersonRows, { bytes: () => 8_000_000 });
+      const grown = 'x'.repeat(400);
+      const put = (path: string, body: object) => ask(heavy, 'edit', 'PUT', path, body);
+      const full = { status: 413, body: { error: 'file_full' } };
+      const comment = (text: string) => ({ version: 1, record: { ...COMMENT, text } });
+      expect(put(`records/${f.comment}`, comment(grown))).toMatchObject(full);
+      expect(put(`records/${f.comment}`, comment('Short')).status).toBe(200);
+      const review = `reviews/${f.review}`;
+      expect(put(review, { version: 1, content: { ...REVIEW, goals: grown } })).toMatchObject(full);
+      expect(put(review, { version: 1, content: REVIEW }).status).toBe(200);
+      expect(put(`reminders/${f.reminder}`, { text: grown })).toMatchObject(full);
+      expect(put(`reminders/${f.reminder}`, { text: 'Ask' }).status).toBe(200);
+      expect(ask(heavy, 'edit', 'POST', 'reviews', { content: REVIEW })).toMatchObject(full);
+    });
+    it('measures text as it is sent, not by the letter', () => {
+      const size = (text: string) => {
+        const store = testPerson();
+        added(store, { ...COMMENT, text });
+        return store.bytes();
+      };
+      expect(size('あ'.repeat(100)) - size('a'.repeat(100))).toBe(200);
     });
   });
 

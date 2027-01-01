@@ -49,7 +49,7 @@ import { tellStanding } from '../standing';
 import { tellTitle } from '../item-title';
 import { readAutomationTarget } from '../automation-steps';
 import { keepMadeSpace } from '../item-call-sweep';
-import { newFilePlace } from '../new-file-place';
+import { newFilePlace, ownPlace } from '../new-file-place';
 import { afterRestored, afterTrashed } from './trash';
 import { trashDaysFor } from '../trash-retention';
 import { TRASH_PURGE_AT_HEADER, trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
@@ -497,10 +497,9 @@ async function copyItem(ctx: RouteContext, id: string): Promise<Response> {
   // In the space it is copied in, by whoever copies it; one still in the old form is its owner's, as all there is.
   const place = own
     ? await placeOf(env, person, spaceIdOf(from))
-    : await newFilePlace(env, person, {
-        unnamed: !isPrivateFile(from.app),
-        canAsk: body.ask === true,
-      });
+    : isPrivateFile(from.app)
+      ? await ownPlace(env, person)
+      : await newFilePlace(env, person, { unnamed: true, canAsk: body.ask === true });
   if (place instanceof Response) return place;
   const { ownerId, teamId, scope } = place;
   const row: ItemRow = {

@@ -6,7 +6,7 @@ import { actionsIn, type Action, type Catchup, type Performance } from '@livepeo
 import type { ReactNode } from 'react';
 import { fullDay, howLong } from '@/lib/person/dates';
 import { dueWords } from '@/lib/person/reading';
-import { track } from '@/lib/telemetry';
+import { useTick } from '@/lib/person/useTick';
 import { ActionRows, useWhose } from './ActionRows';
 import {
   Card,
@@ -19,26 +19,14 @@ import {
   TickBox,
   tintClass,
   Whose,
-  type Tint,
 } from './bits';
-import { KINDS } from './Composer';
 import { recordOver, useCan, usePersonPage } from './context';
 import * as Icon from './icons';
+import { discIcon, discTint, KINDS } from './kinds';
 import { JourneySummary } from './JourneySummary';
 import { useDeleteRecord } from './useDeleteRecord';
 
 type Of<R> = { row: RecordDTO; record: R };
-
-/** Good performance is green and bad orange, wherever a record's disc is drawn. */
-export const discTint = (record: RecordDTO['record']): Tint =>
-  record.kind === 'performance' ? (record.good ? 'good' : 'bad') : KINDS[record.kind].tint;
-
-export const discIcon = (record: RecordDTO['record'], size: number): ReactNode =>
-  record.kind === 'performance' && !record.good ? (
-    <Icon.Flag size={size} />
-  ) : (
-    KINDS[record.kind].icon(size)
-  );
 
 const Themes = ({ themes }: { themes: readonly string[] }) =>
   themes.map((theme) => (
@@ -192,8 +180,9 @@ function PerformanceCard({ row, record }: Of<Performance>) {
 
 /** When an action of its own is due and who it is for, with its tick. */
 function ActionFacts({ row, action }: { row: RecordDTO; action: Action }) {
-  const { today, change, as } = usePersonPage();
+  const { today, as } = usePersonPage();
   const can = useCan();
+  const tick = useTick();
   const whose = useWhose();
   const done = action.doneOn !== null;
   const said = dueWords(action.due, row.record.date, today, action.doneOn);
@@ -203,12 +192,7 @@ function ActionFacts({ row, action }: { row: RecordDTO; action: Action }) {
         done={done}
         label={`${done ? 'Reopen' : 'Finish'} ${action.text}`}
         disabled={!can('tick-action', { mine: action.assignee === as.who.id })}
-        onClick={() => {
-          track('Action', 'Changed', done ? 'Reopened' : 'Finished');
-          void change('PUT', `records/${row.id}/actions/${action.id}`, {
-            doneOn: done ? null : today,
-          });
-        }}
+        onClick={() => tick(row.id, action)}
       />
       <p className={`flex-1 text-sm ${said.late ? 'font-semibold text-bad-ink' : 'text-body'}`}>
         {said.due}

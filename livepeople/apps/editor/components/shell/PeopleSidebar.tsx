@@ -20,7 +20,7 @@ import { ToolbarMenuCard } from '@liveworkspace/workbench/components/chrome/Tool
 import { explorerHref } from '@liveworkspace/workbench/lib/explorer-href';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { useEffect, useState, type ReactNode } from 'react';
-import { itemHref, newHref } from '@/lib/explorer-host';
+import { itemHref, newBesideHref } from '@/lib/explorer-host';
 import { listKept } from '@/lib/offline/kept';
 import { Press, Quiet } from '../person/bits';
 import { MoreMenu } from '../person/Banner';
@@ -183,7 +183,7 @@ export function PeopleSidebar({
   teamId: string | null;
   shown: PeopleSidebarShown;
 }) {
-  const { person } = usePersonPage();
+  const { person, offline } = usePersonPage();
   const { people, more, state, retry } = usePeopleList(teamId, stale);
   const [typed, setTyped] = useState('');
   const words = open ? typed.trim().toLowerCase() : '';
@@ -309,7 +309,7 @@ export function PeopleSidebar({
         </nav>
         <div className={`${CONTENTS_FOOT_ROW} ${open ? '' : 'flex-col px-0!'}`}>
           <a
-            href={newHref(teamId ? { teamId, folderId: null } : null)}
+            href={newBesideHref(teamId, offline)}
             aria-label="New Person"
             className={
               open

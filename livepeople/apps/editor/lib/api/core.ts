@@ -24,10 +24,8 @@ export const {
   expectOk,
   expectOkOrNull,
   expectOkVoid,
-  getLastKnownToken,
   readCachedSharePassword,
   registerTokenProvider,
-  setTokenProvider,
   writeCachedSharePassword,
 } = createApiCore({
   readGuestToken: () => readGuestToken(),

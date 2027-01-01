@@ -10,7 +10,7 @@ import type { PlanList } from './SendPlanList';
 const PLAN_LIST_LIMIT = 30;
 const SEARCH_SETTLE_MS = 250;
 
-export type PlanTarget =
+type PlanTarget =
   | { state: 'idle' }
   | { state: 'loading' }
   | {

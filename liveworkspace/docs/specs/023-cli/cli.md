@@ -42,7 +42,7 @@ An app that fails prints its error and the rest still print; the exit code is th
 commands take a ref of their own kind wherever they take a file, so a ref from `find` or the MCP pastes straight in;
 a ref of another kind is a usage error naming its app.
 
-The package installs all seven commands. The app-named ones are shortcuts, so every example in an app's help, guides
+The package installs all eight commands. The app-named ones are shortcuts, so every example in an app's help, guides
 and skill (`livediagram tab view …`) runs unchanged.
 
 ## Pictures

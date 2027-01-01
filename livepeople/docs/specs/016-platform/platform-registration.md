@@ -30,7 +30,7 @@ Deploy Production. It can't be held in CI, because the one MCP (`liveworkspace-m
 `LIVEPEOPLE_API`: were that Worker not deployed, the MCP's own deploy would fail and hold back every app's.
 
 Order, through CI only: `livepeople-api`; then `livepeople-editor`, `livepeople-marketing` and the one MCP; then
-`livepeople-router`. accounts applies `0036_livepeople.sql` and the index `0048_items_livepeople.sql` in the same deploy, and
+`livepeople-router`. accounts applies `0039_livepeople.sql` and the index `0054_items_livepeople.sql` in the same deploy, and
 its service-key top-up makes every internal key.
 
 ## The owner's steps
@@ -49,7 +49,7 @@ None can be done by an agent.
 
 ### After merging
 
-- **Accounts client**, per environment once its accounts has applied `0036_livepeople.sql`: `register-client.ts`
+- **Accounts client**, per environment once its accounts has applied `0039_livepeople.sql`: `register-client.ts`
   (`--name livepeople --app livepeople.app`, `--resource https://livepeople.app/api`), then the api's four pasted secrets
   `ACCOUNTS_URL`, `API_RESOURCE`, `ACCOUNTS_CLIENT_ID` and `ACCOUNTS_CLIENT_SECRET` with
   `corepack pnpm keys install --env staging` (and `production`).

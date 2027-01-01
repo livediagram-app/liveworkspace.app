@@ -2,26 +2,15 @@
 
 import { RECORD_LIMITS, type RecordKind } from '@livepeople/people';
 import { isComposingKey, Spinner } from '@liveworkspace/ui';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { track } from '@/lib/telemetry';
-import { Card, Press, tintClass, Whose, type Tint } from './bits';
+import { Card, Press, tintClass, Whose } from './bits';
 import { firstName, useCan, usePersonPage, type Over } from './context';
-import * as Icon from './icons';
-
-export const KINDS: Readonly<
-  Record<RecordKind, { word: string; tint: Tint; icon: (size: number) => ReactNode }>
-> = {
-  catchup: { word: 'Catchup', tint: 'own', icon: (size) => <Icon.Catchup size={size} /> },
-  performance: { word: 'Performance', tint: 'blue', icon: (size) => <Icon.Award size={size} /> },
-  meeting: { word: 'Meeting', tint: 'teal', icon: (size) => <Icon.Meeting size={size} /> },
-  journey: { word: 'Journey', tint: 'own', icon: (size) => <Icon.Journey size={size} /> },
-  action: { word: 'Action', tint: 'blue', icon: (size) => <Icon.Actions size={size} /> },
-  comment: { word: 'Comment', tint: 'slate', icon: (size) => <Icon.Comment size={size} /> },
-};
+import { KINDS } from './kinds';
 
 /** A journey and an action of its own are each added from their own tab. */
 type Added = Exclude<RecordKind, 'journey' | 'action'>;
-export const newRecord = (kind: Added): Over =>
+const newRecord = (kind: Added): Over =>
   kind === 'catchup' ? { kind: 'catchup', id: null } : { kind: 'record', record: kind, id: null };
 
 function useKinds() {

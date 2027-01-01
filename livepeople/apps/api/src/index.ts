@@ -21,6 +21,7 @@ import { serviceKeysHandler, serviceKeysObject } from '@liveworkspace/api-kit/se
 import { createShareCodeDoor } from '@liveworkspace/api-kit/share-code-guesses';
 import { AccountsUnavailable, resolveApiToken } from '@liveworkspace/auth-client/api-tokens';
 import { getPersonIdentity } from './accounts';
+import { announcePhotos } from './media';
 import { PersonRoom as PersonRoomObject } from './person/room';
 import { CORS_HEADERS, forbidden, json, notFound, payloadTooLarge, rateLimited } from './responses';
 import type { RouteContext } from './routes/context';
@@ -172,6 +173,13 @@ const worker = {
     answered.headers.set(PERSON_FORMAT_HEADER, String(PERSON_FORMAT));
     if (env.BUILD_ID) answered.headers.set(BUILD_ID_HEADER, env.BUILD_ID);
     return answered;
+  },
+  async scheduled(_event: ScheduledController, env: Env, execution: ExecutionContext) {
+    execution.waitUntil(
+      announcePhotos(env).catch((error: unknown) =>
+        console.error('[media] refs announce failed', { error: String(error) }),
+      ),
+    );
   },
 } satisfies ExportedHandler<Env>;
 

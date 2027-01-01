@@ -2,7 +2,7 @@
 // suggest. A role is only ever words: what was typed is matched, and nothing is looked up.
 import type { Journey } from '@livepeople/people';
 
-export const ROLE_FAMILIES = [
+const ROLE_FAMILIES = [
   'engineering',
   'design',
   'product',
@@ -13,7 +13,7 @@ export const ROLE_FAMILIES = [
   'operations',
   'leadership',
 ] as const;
-export type RoleFamily = (typeof ROLE_FAMILIES)[number];
+type RoleFamily = (typeof ROLE_FAMILIES)[number];
 
 /** The roles New Person and Details offer. Any other can be typed. */
 export const JOB_ROLES: readonly string[] = [
@@ -69,8 +69,8 @@ export function familiesOf(role: string): RoleFamily[] {
   return [...(does ? [does] : []), ...(LEADS.test(role) ? (['leadership'] as const) : [])];
 }
 
-export const JOURNEY_GROUPS = ['Starting', 'Growing', 'Support', 'Changing'] as const;
-export type JourneyGroup = (typeof JOURNEY_GROUPS)[number];
+const JOURNEY_GROUPS = ['Starting', 'Growing', 'Support', 'Changing'] as const;
+type JourneyGroup = (typeof JOURNEY_GROUPS)[number];
 
 export type JourneyTemplate = {
   id: string;

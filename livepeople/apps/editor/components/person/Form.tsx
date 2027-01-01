@@ -2,7 +2,8 @@
 
 // A small form's head and foot, in the person's colours.
 import { HeroDialogHeader, type HeroArt } from '@liveworkspace/ui/dialog-hero';
-import { useId, type ReactNode } from 'react';
+import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
+import { createContext, useId, type ReactNode } from 'react';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import type { HelpArticleKey } from '@/lib/help-articles';
 import { IconBox, Press, type Tint } from './bits';
@@ -25,7 +26,13 @@ export const Field = ({
   );
 };
 
-/** One of a few, as buttons in a row. */
+/** What is wrong, under what it is about. */
+export const Wrong = ({ children }: { children: ReactNode }) => (
+  <p role="alert" className="text-sm font-medium text-bad-ink">
+    {children}
+  </p>
+);
+
 /** One thing to decide, with its own mark. */
 export const Part = ({
   icon,
@@ -50,6 +57,7 @@ export const Part = ({
   </section>
 );
 
+/** One of a few, as buttons in a row. */
 export function Choice<T extends string>({
   label,
   options,
@@ -106,6 +114,21 @@ export const FormHead = ({
   />
 );
 
+/** Every dialog's foot. */
+export const DialogFoot = ({
+  aside,
+  children,
+}: {
+  aside?: ReactNode;
+  /** Its buttons. */
+  children: ReactNode;
+}) => (
+  <footer className="flex flex-wrap items-center gap-2 border-t border-edge px-6 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] max-sm:px-4">
+    <div className="mr-auto">{aside}</div>
+    {children}
+  </footer>
+);
+
 export const FormFoot = ({
   aside,
   onClose,
@@ -118,8 +141,7 @@ export const FormFoot = ({
   save: string | null;
   disabled?: boolean;
 }) => (
-  <footer className="flex items-center gap-2 border-t border-edge px-6 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] max-sm:px-4">
-    <div className="mr-auto">{aside}</div>
+  <DialogFoot aside={aside}>
     <Press look="plain" onClick={onClose}>
       {save ? 'Cancel' : 'Close'}
     </Press>
@@ -128,5 +150,70 @@ export const FormFoot = ({
         {save}
       </Press>
     ) : null}
-  </footer>
+  </DialogFoot>
 );
+
+/** Whether this is in a form whose words are only kept once it is saved. */
+export const InForm = createContext(false);
+
+/** A short form in a dialog: its head, its fields and its foot, saved with Enter or the button. */
+export function FormDialog({
+  title,
+  subtitle,
+  art,
+  help,
+  size = 'md',
+  tall = false,
+  aside,
+  save,
+  disabled = false,
+  onSave,
+  onClose,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  art: HeroArt;
+  help: HelpArticleKey;
+  size?: 'md' | 'lg' | '3xl';
+  /** Nearly the whole screen on a phone, for a longer one. */
+  tall?: boolean;
+  aside?: ReactNode;
+  save: string | null;
+  disabled?: boolean;
+  onSave: () => void;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const titleId = useId();
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      titleId={titleId}
+      size={size}
+      {...(tall ? { phoneSheet: 'tall' as const } : {})}
+    >
+      <FormHead
+        titleId={titleId}
+        title={title}
+        {...(subtitle ? { subtitle } : {})}
+        art={art}
+        help={help}
+        onClose={onClose}
+      />
+      <form
+        className="flex min-h-0 flex-1 flex-col"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (save && !disabled) onSave();
+        }}
+      >
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6 max-sm:p-4">
+          <InForm value>{children}</InForm>
+        </div>
+        <FormFoot aside={aside} onClose={onClose} save={save} disabled={disabled} />
+      </form>
+    </Dialog>
+  );
+}

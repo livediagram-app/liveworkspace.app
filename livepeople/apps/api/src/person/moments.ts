@@ -50,6 +50,15 @@ export function momentsAfter(
   return moments.filter((m) => m.day > seen).sort((a, b) => (a.day < b.day ? -1 : 1));
 }
 
+/** What tells one moment from another, so each starts a rule once. */
+export const momentKey = (moment: Moment): string =>
+  `${moment.what}:${'id' in moment ? moment.id : ''}:${moment.day}`;
+
+/** Whether it was over already on `today`: a rule hears of a due day or a period's last day the day after, so for those
+ *  today is too late. */
+export const alreadyPast = ({ what, day }: Moment, today: string): boolean =>
+  what === 'action_overdue' || what === 'review_ending' ? day <= today : day < today;
+
 const MORNING_MS = 8 * 60 * 60 * 1000;
 export const morningOf = (day: string): number => Date.parse(`${day}T00:00:00Z`) + MORNING_MS;
 export const dayAt = (at: number): string => dayOf(at);

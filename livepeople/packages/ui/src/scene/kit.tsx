@@ -145,7 +145,7 @@ export const Quiet = ({ children }: { children: ReactNode }) => (
   </span>
 );
 
-const TABS = ['Timeline', 'Year', 'Dashboard', 'Performance'] as const;
+const TABS = ['Timeline', 'Year', 'Actions', 'Journeys', 'Performance', 'Files'] as const;
 export type Tab = (typeof TABS)[number];
 
 /** One named scene. `label` is the only thing a screen reader hears. */
@@ -185,7 +185,7 @@ export function AppWindow({
         {TABS.map((name) => (
           <span
             key={name}
-            className={`flex h-8 items-center rounded-t-lg px-3 ${name === tab ? `border border-b-0 bg-white font-semibold text-[#7d5a00] dark:bg-slate-900 dark:text-[#fcd34d] ${LINE}` : SOFT} ${name === 'Performance' ? 'max-sm:hidden' : ''}`}
+            className={`flex h-8 items-center rounded-t-lg px-3 ${name === tab ? `border border-b-0 bg-white font-semibold text-[#7d5a00] dark:bg-slate-900 dark:text-[#fcd34d] ${LINE}` : SOFT} ${name !== tab && TABS.indexOf(name) > 2 ? 'max-sm:hidden' : ''}`}
           >
             <span className="text-optical-line">{name}</span>
           </span>

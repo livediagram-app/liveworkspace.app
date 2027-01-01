@@ -114,11 +114,11 @@ export type Journey = {
 export type SoloAction = { kind: 'action'; date: string; actions: [Action] };
 export type PersonRecord = Catchup | Performance | Meeting | Comment | Journey | SoloAction;
 
-export type RecordRead = { ok: true; record: PersonRecord } | { ok: false; why: string };
+type RecordRead = { ok: true; record: PersonRecord } | { ok: false; why: string };
 
 export const isTime = (value: unknown): value is string =>
   typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
-export const isMinutes = (value: unknown): value is number =>
+const isMinutes = (value: unknown): value is number =>
   Number.isInteger(value) && (value as number) >= 1 && (value as number) <= RECORD_LIMITS.minutes;
 const isSentiment = (value: unknown): value is Sentiment =>
   (SENTIMENTS as readonly unknown[]).includes(value);

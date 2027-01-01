@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { newDetails } from './person';
-import { FILE_TYPE, readFile, writeFile, type PersonFile } from './file';
+import { FILE_TYPE, readFile, readSnapshot, writeFile, type PersonFile } from './file';
 
 const stamp = { addedAt: 5, addedBy: { name: 'Ada', agent: 'Claude' } };
 const file: PersonFile = {
@@ -60,6 +60,23 @@ describe('a person as a file', () => {
     expect(back?.records[0]).toEqual(file.records[0]);
     // An account named in a file someone made could be anyone's: nothing imported lands in an Inbox.
     expect(back?.records[1]?.record).toMatchObject({ actions: [{ id: 'a', assignee: null }] });
+  });
+  it('comes back from its own snapshot with who each action is for, and its card', () => {
+    const own = structuredClone(file);
+    const { record } = own.records[1]!;
+    if (record.kind === 'catchup') record.actions[0]!.sentTo = 'plan1';
+    expect(readSnapshot(writeFile(own))).toEqual(own);
+  });
+  it('is not too long for reminders already ticked', () => {
+    const many = (open: number, done: number) =>
+      Array.from({ length: open + done }, (_, i) => ({
+        id: `m${i}`,
+        text: 'Ask',
+        doneOn: i < open ? null : '2026-12-01',
+        after: null,
+      }));
+    expect(without('reminders', many(200, 300))?.reminders).toHaveLength(500);
+    expect(without('reminders', many(201, 0))).toBeNull();
   });
   it('says what it is', () => {
     expect(JSON.parse(writeFile(file))).toMatchObject({ type: FILE_TYPE, version: 1 });

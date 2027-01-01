@@ -52,7 +52,7 @@ export async function resolvePerson(
 const shared = createApiRefusal(AGENT_PRODUCT);
 
 const HUMAN =
-  'only a human may do that: sharing someone, putting them in a team, marking a part to share, setting up their summary email or changing the address it goes to. Ask the person you work for to do it in livepeople.';
+  'only a human may do that: sharing someone, putting them in a space other people are in, marking a part to share, setting up their summary email, changing the address it goes to, or sending their actions to a plan board. Ask the person you work for to do it in livepeople.';
 const SAID: Readonly<Record<string, string>> = {
   needs_a_person: HUMAN,
   automation_needs_a_person: HUMAN,

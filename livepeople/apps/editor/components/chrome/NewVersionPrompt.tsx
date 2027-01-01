@@ -11,7 +11,7 @@ import {
   subscribeServerRelease,
 } from '@liveworkspace/workbench/lib/server-release';
 
-export function NewVersionPrompt(props: { hasUnsavedChanges: () => boolean; reload?: () => void }) {
+export function NewVersionPrompt(props: { hasUnsavedChanges: () => boolean }) {
   return (
     <SharedNewVersionPrompt
       product="livepeople"

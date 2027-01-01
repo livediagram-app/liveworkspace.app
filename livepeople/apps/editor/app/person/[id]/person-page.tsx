@@ -2,7 +2,6 @@
 
 // One person's page: who is asking, whose file, and what to say when it can't be shown.
 import { useSharedSpace } from '@liveworkspace/workbench/hooks/collab/useSharedSpace';
-import { dayOf } from '@livepeople/people';
 import { ArchivedCard } from '@liveworkspace/workbench/components/chrome/ArchivedCard';
 import { authHrefWithReturn } from '@liveworkspace/workbench/components/chrome/auth-routes';
 import { NotFound } from '@liveworkspace/workbench/components/chrome/NotFound';
@@ -16,7 +15,7 @@ import { explorerHref } from '@liveworkspace/workbench/lib/explorer-href';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { notFoundReason } from '@liveworkspace/workbench/lib/not-found-reason';
 import { Button, Spinner } from '@liveworkspace/ui';
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { PersonAutomations } from '@/components/automations/PersonAutomations';
 import { NewVersionPrompt } from '@/components/chrome/NewVersionPrompt';
 import { ConversionHandoff } from '@/components/dialogs/ConversionHandoff';
@@ -24,6 +23,7 @@ import {
   PersonProvider,
   recordOver,
   VIEWS,
+  type Held,
   type Over,
   type PersonPage,
   type View,
@@ -40,6 +40,7 @@ import { useAccountBootstrap } from '@/hooks/persistence/useAccountBootstrap';
 import { useGuestReady } from '@/hooks/persistence/useGuestReady';
 import { useToast } from '@/hooks/ui/useToast';
 import { apiTeamMembers, type TeamMember } from '@/lib/api/team-people';
+import { today } from '@/lib/person/dates';
 import { isKeptHere } from '@/lib/offline/kept';
 import { readCachedSharePassword, writeCachedSharePassword } from '@/lib/api/core';
 import { openLink, type AskAs } from '@/lib/person/client';
@@ -211,7 +212,8 @@ function SendActions() {
   return null;
 }
 
-function useMembers(ownerId: string, teamId: string | null): readonly TeamMember[] {
+/** Null while they are being read. */
+function useMembers(ownerId: string, teamId: string | null): readonly TeamMember[] | null {
   const [members, setMembers] = useState<{ teamId: string; list: readonly TeamMember[] } | null>(
     null,
   );
@@ -219,13 +221,15 @@ function useMembers(ownerId: string, teamId: string | null): readonly TeamMember
     if (!teamId || !ownerId) return;
     let live = true;
     void apiTeamMembers(ownerId, teamId)
-      .then((list) => live && setMembers({ teamId, list: list.filter((m) => m.userId) }))
-      .catch(() => {});
+      .then((list) => list.filter((m) => m.userId))
+      .catch(() => NOBODY)
+      .then((list) => live && setMembers({ teamId, list }));
     return () => {
       live = false;
     };
   }, [ownerId, teamId]);
-  return members && members.teamId === teamId ? members.list : NOBODY;
+  if (!teamId || !ownerId) return NOBODY;
+  return members?.teamId === teamId ? members.list : null;
 }
 const NOBODY: readonly TeamMember[] = [];
 
@@ -259,6 +263,16 @@ function showJourney(id: string, how: 'push' | 'replace') {
   document.getElementById('person')?.scrollTo({ top: 0 });
 }
 
+/** The record a link opened leaves the address as it closes, so the same link opens it again. */
+function dropRecord() {
+  const { pathname, search, hash } = window.location;
+  const at = new URLSearchParams(hash.slice(1));
+  if (!at.has('r') || at.get('v') === 'journeys') return;
+  at.delete('r');
+  window.history.replaceState(null, '', `${pathname}${search}${at.size ? `#${at}` : ''}`);
+  window.dispatchEvent(new PopStateEvent('popstate'));
+}
+
 function Open({
   id,
   who,
@@ -280,11 +294,29 @@ function Open({
   const { view, setView, recordId } = useView();
   const [over, setOver] = useState<Over | null>(null);
   const open = useCallback((next: Over | null) => {
+    if (next === null) dropRecord();
     if (next?.kind !== 'journey') return setOver(next);
     setOver(null);
     showJourney(next.id, 'push');
   }, []);
   const [reviewId, setReviewId] = useState<string | null>(null);
+  const held = useRef<Held | null>(null);
+  const holdPage = useCallback((next: Held | null) => {
+    held.current = next;
+  }, []);
+  /** Turns the page once whatever is written on it is safe. */
+  const leaving = (turn: () => void) => {
+    const { current } = held;
+    if (!current?.unsaved) return turn();
+    void current.mayLeave().then((may) => may && turn());
+  };
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (held.current?.unsaved) e.preventDefault();
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, []);
   const person = state.status === 'ready' ? state.person : null;
   const members = useMembers(who.id, useSharedSpace(person?.teamId));
   const name = person?.name;
@@ -304,6 +336,10 @@ function Open({
   const turnTo = row?.record.kind === 'journey' && view !== 'journeys' ? row.id : null;
   const [turned, setTurned] = useState<string | null>(null);
   if (turnTo && turnTo !== turned) setTurned(turnTo);
+  if (!recordId && (linked || turned)) {
+    setLinked(null);
+    setTurned(null);
+  }
   useEffect(() => {
     if (turned) showJourney(turned, 'replace');
   }, [turned]);
@@ -369,19 +405,21 @@ function Open({
         person: state.person,
         as,
         offline: kept,
-        // oxlint-disable-next-line react/purity -- the day only turns at midnight, and any redraw picks it up
-        today: dayOf(Date.now()),
+        today: today(),
         view,
-        setView,
+        setView: (next) => leaving(() => setView(next)),
         reviewId,
-        openReview: (next) => {
-          setReviewId(next);
-          setView('performance');
-        },
+        openReview: (next) =>
+          leaving(() => {
+            setReviewId(next);
+            setView('performance');
+          }),
         journeyId: recordId,
         over,
         open,
-        members,
+        members: members ?? NOBODY,
+        membersRead: members !== null,
+        holdPage,
         act,
         change,
       };
@@ -399,7 +437,7 @@ function Open({
           </div>
           <OfflineBanner readOnly={state.person.level === 'view'} />
           <ConversionHandoff />
-          <NewVersionPrompt hasUnsavedChanges={() => over !== null} />
+          <NewVersionPrompt hasUnsavedChanges={() => over !== null || !!held.current?.unsaved} />
         </PersonProvider>
       );
     }

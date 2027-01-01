@@ -12,7 +12,3 @@ export type UserPreferences = {
 export { USER_PREFERENCES_STORAGE_KEY as STORAGE_KEY } from '@livepeople/ui/telemetry';
 
 export const readUserPreferences = (): UserPreferences => preferencesStore.read();
-export const fetchUserPreferences = (ownerId: string): Promise<UserPreferences | null> =>
-  preferencesStore.fetch(ownerId);
-export const writeUserPreferences = (prefs: UserPreferences, ownerId?: string | null): void =>
-  preferencesStore.write(prefs, ownerId);

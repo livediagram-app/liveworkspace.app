@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayNear, fullDay, howLong, MONTHS, monthAndYear, plural, shortDay, today } from './dates';
+import { fullDay, howLong, MONTHS, monthAndYear, plural, shortDay, today } from './dates';
 
 describe('days as people read them', () => {
   it('formats a day without a time zone moving it', () => {
@@ -7,10 +7,6 @@ describe('days as people read them', () => {
     expect(shortDay('2026-01-08')).toBe('8 Jan');
     expect(monthAndYear('2025-03-01')).toBe('March 2025');
     expect(MONTHS).toHaveLength(12);
-  });
-  it('says the year only when it is another one', () => {
-    expect(dayNear('2026-12-22', '2026-12-31')).toBe('22 Dec');
-    expect(dayNear('2025-12-22', '2026-12-31')).toBe('22 Dec 2025');
   });
   it('reads today where the reader is', () => {
     expect(today(new Date(2026, 11, 31, 23, 59))).toBe('2026-12-31');

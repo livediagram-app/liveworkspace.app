@@ -3,7 +3,7 @@
 //
 //   GET /space-courses?team=<id>           the open courses of the team's live knowledgebases
 //   GET /space-courses?organisation=<id>   the courses its teams' knowledgebases ask of The Organisation
-//   GET /space-courses?own=1               the open courses of the reader's own knowledgebases, in no team
+//   GET /space-courses?own=1               the open courses of the knowledgebases in the reader's own space
 //     → {courses, admin, name}
 //
 // Read from the rows `PUT /app/items/:id/courses` keeps (courses.ts). Who is in the space, and whether the reader runs
@@ -23,7 +23,7 @@ import {
   type App,
 } from '@liveworkspace/index-client';
 import { accountsSpaceMembers, type SpaceMembers } from './accounts-access';
-import { personalScope, teamScope } from './auth';
+import { ownLiveScopes, ownSpaceOf, personalScope, teamScope } from './auth';
 import { isId } from './codec';
 import type { PersonContext } from './context';
 import { badRequest, fail, json, notFound } from './http';
@@ -128,9 +128,10 @@ export async function handleSpaceCourses(
   const teamId = params.get('team');
   const organisationId = params.get('organisation');
   const own = params.get('own') === '1';
-  let space: { team: string } | { organisation: string } | null = null;
+  let space: { team: string } | { organisation: string };
   if (own) {
     if (teamId !== null || organisationId !== null) return badRequest('invalid_team');
+    space = { team: ownSpaceOf(person) };
   } else if (teamId !== null) {
     if (!isId(teamId)) return badRequest('invalid_team');
     space = { team: teamId };
@@ -139,24 +140,24 @@ export async function handleSpaceCourses(
     space = { organisation: organisationId };
   } else return badRequest('invalid_team');
 
-  // Their own space has them alone in it, so there is nobody to ask accounts about.
-  const found = space
-    ? await members(person.id, space)
-    : { admin: true, teams: [{ id: '', name: '', members: [person.id] }] };
+  let found = await members(person.id, space);
+  let scopes: string[] | null = own ? ownLiveScopes(person) : null;
+  // In the old form accounts may hold no record of their space: it is theirs alone. One they are out of isn't theirs, and
+  // what is left is what was never in it.
+  if (own && (found === 'not_found' || (found === null && !person.own))) {
+    found = { admin: true, teams: [{ id: '', name: '', members: [person.id] }] };
+    scopes = [personalScope(person.id)];
+  }
   if (found === 'not_found') return notFound();
   if (found === null) return fail(503, 'space_courses_unavailable');
   const { admin, teams } = found;
   if (teams.length === 0) return notFound();
-  const organisation = space !== null && 'organisation' in space;
+  const organisation = 'organisation' in space;
   const everyone = new Set(teams.flatMap((t) => t.members));
   const mineToo = everyone.has(person.id);
 
   const db = ctx.env.INDEX_DB;
-  const q = coursesQuery(
-    person.id,
-    own ? [personalScope(person.id)] : teams.map((t) => teamScope(t.id)),
-    organisation,
-  );
+  const q = coursesQuery(person.id, scopes ?? teams.map((t) => teamScope(t.id)), organisation);
   const rows = (
     await db
       .prepare(q.sql)
@@ -247,6 +248,6 @@ export async function handleSpaceCourses(
     };
   });
 
-  const name = organisation ? '' : teams[0]!.name;
+  const name = organisation || own ? '' : teams[0]!.name;
   return json({ courses, admin, name } satisfies SpaceCourses);
 }

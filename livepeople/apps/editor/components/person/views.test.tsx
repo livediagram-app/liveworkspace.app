@@ -73,17 +73,21 @@ describe('what each level is offered on the Timeline', () => {
 
   it('starts an empty file with one thing to do, and a reader with none', () => {
     onScreen(<TimelineView />);
-    expect(screen.getByText('Nothing About Priya Yet')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Example' })).toBeTruthy();
     cleanup();
     onScreen(<TimelineView />, { level: 'view' });
     expect(screen.queryByRole('button', { name: 'Log Catchup' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Example' })).toBeNull();
   });
 });
 
 describe('a review', () => {
-  it('is optional, and says so', () => {
-    const page = onScreen(<PerformanceView />, { file: FULL });
+  it('shows an example until there is one, and a reader that there is none', () => {
+    onScreen(<PerformanceView />, { file: FULL, level: 'view' });
     expect(screen.getByText('No Reviews Yet')).toBeTruthy();
+    cleanup();
+    const page = onScreen(<PerformanceView />, { file: FULL });
+    expect(screen.getByRole('region', { name: 'Example' })).toBeTruthy();
     press('Start a Review');
     expect(page.opened).toEqual([{ kind: 'review' }]);
   });

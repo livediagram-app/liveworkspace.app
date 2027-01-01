@@ -3,7 +3,7 @@
 // The Files tab (livepeople/docs/specs/007-editor/screens.md "Files"): the files connected to this person, live.
 import { BRAND_APPS, BrandMark } from '@liveworkspace/brand';
 import type { ReactNode } from 'react';
-import { SlimBanner, ViewTitle } from './Banner';
+import { ViewPage } from './Banner';
 import { Press, Quiet } from './bits';
 import { firstName, useCan, usePersonPage } from './context';
 import { FileEmbed } from './FileEmbed';
@@ -103,45 +103,44 @@ export function FilesView() {
   const can = useCan();
   const files = person.files.toReversed();
   return (
-    <>
-      <SlimBanner />
-      <div className="flex flex-1 flex-col gap-4 px-6 pt-4 pb-10 max-sm:p-4 min-[2260px]:px-10">
-        <ViewTitle title={`${firstName(person.name)}’s Files`}>
-          {can('edit') ? (
-            <>
-              <Press
-                look="plain"
-                className={phone ? 'flex-1' : ''}
-                onClick={() => open({ kind: 'connect' })}
-              >
-                <Icon.Link />
-                Connect File
-              </Press>
-              <Press
-                look="own"
-                className={`!min-h-11 ${phone ? 'flex-1' : ''}`}
-                onClick={() => open({ kind: 'create-file' })}
-              >
-                <Icon.Plus />
-                Create New File
-              </Press>
-            </>
-          ) : null}
-        </ViewTitle>
-        {files.length ? (
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(460px,100%),1fr))] gap-4">
-            {files.map((file) => (
-              <FileEmbed key={file.id} file={file} height={phone ? 300 : 440} />
-            ))}
-          </div>
-        ) : can('edit') ? (
-          <Sample until="It goes when you connect a file. Connecting one shares nothing.">
-            <ExampleFiles />
-          </Sample>
-        ) : (
-          <Quiet>{`No files are connected to ${firstName(person.name)}.`}</Quiet>
-        )}
-      </div>
-    </>
+    <ViewPage
+      title={`${firstName(person.name)}’s Files`}
+      actions={
+        can('edit') ? (
+          <>
+            <Press
+              look="plain"
+              className={phone ? 'flex-1' : ''}
+              onClick={() => open({ kind: 'connect' })}
+            >
+              <Icon.Link />
+              Connect File
+            </Press>
+            <Press
+              look="own"
+              className={`!min-h-11 ${phone ? 'flex-1' : ''}`}
+              onClick={() => open({ kind: 'create-file' })}
+            >
+              <Icon.Plus />
+              Create New File
+            </Press>
+          </>
+        ) : null
+      }
+    >
+      {files.length ? (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(460px,100%),1fr))] gap-4">
+          {files.map((file) => (
+            <FileEmbed key={file.id} file={file} height={phone ? 300 : 440} />
+          ))}
+        </div>
+      ) : can('edit') ? (
+        <Sample until="It goes when you connect a file. Connecting one shares nothing.">
+          <ExampleFiles />
+        </Sample>
+      ) : (
+        <Quiet>{`No files are connected to ${firstName(person.name)}.`}</Quiet>
+      )}
+    </ViewPage>
   );
 }

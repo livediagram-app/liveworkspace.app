@@ -88,6 +88,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
+      'livepeople',
     ],
     byApp: { livediagram: { group: 'AI and Developers' } },
   },

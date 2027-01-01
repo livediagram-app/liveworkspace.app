@@ -24,8 +24,8 @@ export const categories: Category[] = [
     slug: 'account-and-data',
     title: 'Account and Data',
     description:
-      'Stay in control of your work: signing in, the Trash, deleting your data, API tokens, Google Drive and notifications.',
-    articleCount: 10,
+      'Stay in control of your work: signing in, the Trash, deleting your data, API tokens, AI keys, Google Drive and notifications.',
+    articleCount: 11,
   },
   {
     slug: 'privacy-and-security',
@@ -72,8 +72,8 @@ export const categories: Category[] = [
     slug: 'people',
     title: 'People',
     description:
-      'Everything in a person’s file: the Timeline, details, performance, the Year, Actions, Journeys, connected files and Style.',
-    articleCount: 10,
+      'Everything in a person’s file: the Timeline, details, performance, the Year, Actions, Journeys, connected files, Style and help from AI.',
+    articleCount: 12,
     kind: 'feature',
   },
   {
@@ -244,6 +244,18 @@ export const articles: Article[] = [
     apps: ['livepeople'],
   },
   {
+    slug: 'person-ai',
+    title: 'Help From AI',
+    description:
+      'Where AI can draft for you in a person’s file, exactly what each button sends, and who can use it. Nothing is sent until you press.',
+    keywords:
+      'ai generate draft write prepare tidy notes find actions plan built-in own key privacy what is sent lightbulb',
+    category: 'People',
+    categorySlug: 'people',
+    group: 'The File',
+    apps: ['livepeople'],
+  },
+  {
     slug: 'person-style',
     title: 'Style',
     description:
@@ -359,7 +371,7 @@ export const articles: Article[] = [
     slug: 'the-action-list',
     title: 'The Action List',
     description:
-      'Every action for every person you can open, in one list, soonest due first. Filter it by person and by open or done.',
+      'Every action for every person you can open, in one list, with what is overdue first. Show one person or everyone.',
     keywords: 'action list all actions everyone overdue filter tasks across people',
     category: 'Catchups',
     categorySlug: 'catchups',
@@ -533,7 +545,7 @@ export const articles: Article[] = [
     slug: 'person-layout',
     title: 'Finding Your Way Around a Person’s File',
     description:
-      'The banner, the views at the foot, the side cards, and where things go on a phone, a tablet and a wide screen.',
+      'The people beside it, the banner, the views at the foot, and where things go on a phone, a tablet and a wide screen.',
     keywords: 'layout interface navigation tabs views header banner buttons where phone screen',
     category: 'User Interface',
     categorySlug: 'user-interface',

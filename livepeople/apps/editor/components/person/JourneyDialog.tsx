@@ -10,16 +10,18 @@ import {
   type Action,
   type Journey,
 } from '@livepeople/people';
-import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
-import { useId, useState } from 'react';
+import { useState } from 'react';
+import type { Row } from '@/lib/person/reading';
+import { useJourneyChange } from '@/lib/person/useJourneyChange';
 import { track } from '@/lib/telemetry';
 import { ActionFields } from './ActionDialog';
 import { GlyphButton, Press } from './bits';
 import { usePersonPage } from './context';
-import { FormFoot, FormHead } from './Form';
+import { FormDialog } from './Form';
 import { journeyHeroArt } from './hero-art';
 import * as Icon from './icons';
 import { JourneyFields } from './JourneyFields';
+import { useOpenedOn } from './SaveNote';
 import { useDeleteRecord } from './useDeleteRecord';
 
 const journeyIn = (rows: readonly RecordDTO[], id: string) => {
@@ -29,61 +31,46 @@ const journeyIn = (rows: readonly RecordDTO[], id: string) => {
 
 export function EditJourney({ id, onClose }: { id: string; onClose: () => void }) {
   const { person, change } = usePersonPage();
-  const titleId = useId();
   const remove = useDeleteRecord();
   const found = journeyIn(person.records, id);
   const [journey, setJourney] = useState<Journey | null>(found?.journey ?? null);
-  // The version it was opened on, so a save never covers a change made meanwhile.
-  const [version] = useState(found?.row.version ?? 0);
   const [busy, setBusy] = useState(false);
+  const { version, newer, conflict } = useOpenedOn(found?.row, busy, (theirs) => {
+    if (theirs.kind === 'journey') setJourney(theirs);
+  });
   if (!journey || !found) return null;
   const save = async () => {
-    if (!journey.title.trim() || busy) return;
     setBusy(true);
     const saved = await change('PUT', `records/${id}`, { version, record: tidyJourney(journey) });
     setBusy(false);
     if (saved) onClose();
   };
   return (
-    <Dialog open onClose={onClose} titleId={titleId} size="3xl" phoneSheet="tall">
-      <FormHead
-        titleId={titleId}
-        title="Edit Journey"
-        art={journeyHeroArt}
-        help="journeys"
-        onClose={onClose}
-      />
-      <form
-        className="flex min-h-0 flex-1 flex-col"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void save();
-        }}
-      >
-        <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-6 max-sm:p-4">
-          <JourneyFields
-            journey={journey}
-            onChange={(next) => setJourney((now) => now && next(now))}
-          />
-        </div>
-        <FormFoot
-          aside={
-            <GlyphButton
-              label="Delete Journey"
-              onClick={() => {
-                onClose();
-                remove(found.row);
-              }}
-            >
-              <Icon.Trash />
-            </GlyphButton>
-          }
-          onClose={onClose}
-          save="Save"
-          disabled={busy || !journey.title.trim()}
-        />
-      </form>
-    </Dialog>
+    <FormDialog
+      title="Edit Journey"
+      art={journeyHeroArt}
+      help="journeys"
+      size="3xl"
+      tall
+      aside={
+        <GlyphButton
+          label="Delete Journey"
+          onClick={() => {
+            onClose();
+            remove(found.row);
+          }}
+        >
+          <Icon.Trash />
+        </GlyphButton>
+      }
+      save="Save"
+      disabled={busy || newer || !journey.title.trim()}
+      onSave={() => void save()}
+      onClose={onClose}
+    >
+      {conflict}
+      <JourneyFields journey={journey} onChange={(next) => setJourney((now) => now && next(now))} />
+    </FormDialog>
   );
 }
 
@@ -97,70 +84,77 @@ export function StepAction({
   step: string;
   onClose: () => void;
 }) {
-  const { person, change } = usePersonPage();
-  const titleId = useId();
+  const { person } = usePersonPage();
   const found = journeyIn(person.records, id);
-  const [version] = useState(found?.row.version ?? 0);
-  const was = found ? stepsOf(found.journey).find((s) => s.id === step) : undefined;
-  const [journey] = useState(() =>
-    found ? withAction(found.journey, step, crypto.randomUUID()) : null,
-  );
-  const actionId = journey && stepsOf(journey).find((s) => s.id === step)?.action;
-  const [action, setAction] = useState<Action | null>(
-    () => journey?.actions.find((a) => a.id === actionId) ?? null,
-  );
+  return found ? (
+    <StepForm row={{ ...found.row, record: found.journey }} step={step} onClose={onClose} />
+  ) : null;
+}
+
+function StepForm({
+  row,
+  step,
+  onClose,
+}: {
+  row: Row<Journey>;
+  step: string;
+  onClose: () => void;
+}) {
+  const journey = row.record;
+  const changeJourney = useJourneyChange(row);
+  const was = stepsOf(journey).find((s) => s.id === step);
+  const [newId] = useState(() => crypto.randomUUID());
+  const made = (now: Journey) => withAction(now, step, newId);
+  const actionOf = (now: Journey) => {
+    const id = stepsOf(now).find((s) => s.id === step)?.action;
+    return now.actions.find((a) => a.id === id);
+  };
+  const [action, setAction] = useState<Action | null>(() => actionOf(made(journey)) ?? null);
   const [busy, setBusy] = useState(false);
-  if (!journey || !found || !action || !was) return null;
+  if (!action || !was) return null;
   const isNew = was.action === null;
-  const send = async (record: Journey) => {
-    if (busy) return;
+  const send = async (next: (now: Journey) => Journey) => {
     setBusy(true);
-    const saved = await change('PUT', `records/${id}`, { version, record });
+    const saved = await changeJourney(next);
     setBusy(false);
     if (!saved) return;
     if (isNew) track('Action', 'Created', 'Step');
     onClose();
   };
-  const ready = action.text.trim() !== '';
-  const save = () =>
-    ready &&
-    void send({
-      ...journey,
-      actions: journey.actions.map((a) => (a.id === action.id ? action : a)),
-    });
+  const { text, due, assignee } = action;
+  // Only what this form asks is changed, so a tick or a card made meanwhile stays.
+  const write = (now: Journey): Journey => {
+    const next = made(now);
+    const at = actionOf(next)?.id;
+    return {
+      ...next,
+      actions: next.actions.map((a) => (a.id === at ? { ...a, text, due, assignee } : a)),
+    };
+  };
   return (
-    <Dialog open onClose={onClose} titleId={titleId} size="lg">
-      <FormHead
-        titleId={titleId}
-        title={isNew ? 'Make Action' : 'Edit Action'}
-        art={journeyHeroArt}
-        help="journeys"
-        subtitle={`From ${found.journey.title}. Finishing it ticks the step.`}
-        onClose={onClose}
-      />
-      <form
-        className="flex flex-col"
-        onSubmit={(e) => {
-          e.preventDefault();
-          save();
-        }}
-      >
-        <div className="flex flex-col gap-4 p-6 max-sm:p-4">
-          <ActionFields action={action} onChange={setAction} about={was.text} />
-        </div>
-        <FormFoot
-          aside={
-            isNew || action.sentTo ? null : (
-              <Press look="text" onClick={() => void send(withoutAction(found.journey, step))}>
-                Back to a Step
-              </Press>
-            )
-          }
-          onClose={onClose}
-          save={isNew ? 'Make Action' : 'Save'}
-          disabled={busy || !ready}
-        />
-      </form>
-    </Dialog>
+    <FormDialog
+      title={isNew ? 'Make Action' : 'Edit Action'}
+      art={journeyHeroArt}
+      help="journeys"
+      size="lg"
+      subtitle={`From ${journey.title}. Finishing it ticks the step.`}
+      aside={
+        isNew || action.sentTo ? null : (
+          <Press
+            look="text"
+            disabled={busy}
+            onClick={() => void send((now) => withoutAction(now, step))}
+          >
+            Back to a Step
+          </Press>
+        )
+      }
+      save={isNew ? 'Make Action' : 'Save'}
+      disabled={busy || !text.trim()}
+      onSave={() => void send(write)}
+      onClose={onClose}
+    >
+      <ActionFields action={action} onChange={setAction} about={was.text} />
+    </FormDialog>
   );
 }

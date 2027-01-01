@@ -1,6 +1,6 @@
 'use client';
 
-import type { Nudge, PersonDetails, Rhythm } from '@livepeople/people';
+import { isEmail, type Nudge, type PersonDetails } from '@livepeople/people';
 import { DateClear, DateInput } from '@liveworkspace/ui';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { ImageUploadError } from '@liveworkspace/workbench/lib/upload-image';
@@ -10,24 +10,17 @@ import { useAccountBootstrap } from '@/hooks/persistence/useAccountBootstrap';
 import { useToast } from '@/hooks/ui/useToast';
 import { useTokenTeams } from '@/lib/explorer-host';
 import { keepPhoto } from '@/lib/person/photo';
-import { nextCatchup } from '@/lib/person/reading';
+import { nextCatchup, RHYTHM_OPTIONS } from '@/lib/person/reading';
 import { refusalWords } from '@/lib/person/usePerson';
 import { ActionsTo } from './ActionsTo';
 import { LINE_FIELD, Quiet } from './bits';
 import { firstName, usePersonPage } from './context';
-import { Choice, Field, FormFoot, FormHead, Part } from './Form';
+import { Choice, Field, FormFoot, FormHead, Part, Wrong } from './Form';
 import { detailsHeroArt, planHeroArt } from './hero-art';
 import * as Icon from './icons';
 import { PhotoField } from './Photo';
 import { RoleField } from './RoleField';
 import { TeamField } from './TeamField';
-
-export const RHYTHM_OPTIONS: readonly { value: Rhythm; label: string }[] = [
-  { value: 'weekly', label: 'Weekly' },
-  { value: 'fortnightly', label: 'Fortnightly' },
-  { value: 'monthly', label: 'Monthly' },
-  { value: 'none', label: 'None' },
-];
 
 const NUDGES: readonly { value: Nudge['mode']; label: string }[] = [
   { value: 'usual', label: 'As Usual' },
@@ -41,6 +34,7 @@ const TAB_ICONS = {
   catchups: <Icon.Catchup size={18} />,
   actions: <Icon.Actions size={18} />,
 };
+const NOT_EMAIL = 'That isn’t a whole email address.';
 type Tab = (typeof TABS)[number];
 const TAB_WORDS: Record<Tab, string> = {
   about: 'About Them',
@@ -64,6 +58,7 @@ export function DetailsDialog({
   const teams = useTokenTeams(!!accountUserId);
   const titleId = useId();
   const [tab, setTab] = useState<Tab>(firstTab);
+  const [was] = useState(person);
   const [name, setName] = useState(person.name);
   const [details, setDetails] = useState<PersonDetails>(() => {
     const due = plan && !person.details.planned ? nextCatchup(person, today) : null;
@@ -102,9 +97,12 @@ export function DetailsDialog({
       setTab('about');
       return setNoTeam(true);
     }
+    // Its tab may not be the one showing, where the browser's own words would point at nothing.
+    if (details.email?.trim() && !isEmail(details.email.trim())) {
+      setTab('about');
+      return setWrong(NOT_EMAIL);
+    }
     setBusy(true);
-    // The style and the scale have panels of their own, and may have changed since this one opened.
-    const { style: _s, scale: _c, photo: had, ...changed } = details;
     let kept: string | null;
     try {
       kept =
@@ -116,19 +114,23 @@ export function DetailsDialog({
       toast.error(err instanceof ImageUploadError ? err.message : 'Could not upload that photo.');
       return;
     }
+    // Only what was changed here, so what someone else changed meanwhile stays.
+    const now: PersonDetails = { ...details, photo: kept, email: details.email?.trim() || null };
+    const changed = Object.fromEntries(
+      Object.entries(now).filter(
+        ([key, value]) =>
+          JSON.stringify(value) !== JSON.stringify(was.details[key as keyof PersonDetails]),
+      ),
+    );
     const answer = await act('PATCH', '', {
-      ...(name.trim() === person.name ? {} : { name }),
-      details: {
-        ...changed,
-        ...(kept === had ? {} : { photo: kept }),
-        email: changed.email?.trim() || null,
-      },
+      ...(name.trim() === was.name ? {} : { name }),
+      details: changed,
     });
     setBusy(false);
     if (answer.ok) return onClose();
     if (answer.body.error === 'invalid' && answer.body.field === 'email') {
       setTab('about');
-      setWrong('That isn’t a whole email address.');
+      setWrong(NOT_EMAIL);
     } else toast.error(refusalWords(answer));
   };
   const first = firstName(name.trim() || person.name);
@@ -168,11 +170,7 @@ export function DetailsDialog({
               set({ team });
             }}
           />
-          {noTeam ? (
-            <p role="alert" className="text-sm font-medium text-bad-ink">
-              Give them a team first.
-            </p>
-          ) : null}
+          {noTeam ? <Wrong>Give them a team first.</Wrong> : null}
         </div>
         {text('relation', 'How You Know Them', 'Reports to you')}
         <div className="relative">
@@ -214,9 +212,7 @@ export function DetailsDialog({
               className={LINE_FIELD}
             />
             {wrong ? (
-              <p role="alert" className="text-sm font-medium text-bad-ink">
-                {wrong}
-              </p>
+              <Wrong>{wrong}</Wrong>
             ) : (
               <Quiet>Only for sending them summaries. Adding it tells them nothing.</Quiet>
             )}
@@ -345,13 +341,14 @@ export function DetailsDialog({
         />
       )}
       <form
+        noValidate
         className="flex min-h-0 flex-1 flex-col"
         onSubmit={(e) => {
           e.preventDefault();
           if (name.trim() && !busy) void save();
         }}
       >
-        {/* Both lie in one cell, so the dialog keeps its height as the tabs change. */}
+        {/* They lie in one cell, so the dialog keeps its height as the tabs change. */}
         <div className="grid min-h-0 flex-1 overflow-y-auto">
           {(plan ? (['catchups'] as const) : TABS).map((name) => (
             <div

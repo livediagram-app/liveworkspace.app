@@ -5,6 +5,8 @@ details, records, reviews, reminders and connected files. Reading one back gives
 
 - A file with anything wrong in it is refused whole, so a person is never half made.
 - **Nothing read from a file is assigned to an account.** A file could name anyone's, which would put its text in their Inbox.
+  Putting back one of a person's own snapshots is the exception: each action keeps who it is for and the card it became.
+- **A file brought in by the platform** (Google Drive) leaves its photo behind: it could name anyone's.
 - A connected file is only its app and id: never its name or content, which are read with the reader's own access. Another
   person can't be connected.
 - Who added each record is kept as a name, never as an account.

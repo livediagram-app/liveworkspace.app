@@ -1,7 +1,7 @@
 'use client';
 
 // The actions agreed in a catchup or a meeting, as they are written.
-import type { Action, Drafts } from '@livepeople/people';
+import { RECORD_LIMITS, type Action, type Drafts } from '@livepeople/people';
 import { DateInput, isComposingKey } from '@liveworkspace/ui';
 import { useState } from 'react';
 import { track } from '@/lib/telemetry';
@@ -41,7 +41,8 @@ export function WhoField({
   const name = action.text.trim() || 'this action';
   const people = [
     { id: '', name: person.name },
-    { id: as.who.id, name: `${as.who.name || 'You'} (you)` },
+    // Nobody signed out is a "you" the action could be given to.
+    ...(as.who.id ? [{ id: as.who.id, name: `${as.who.name || 'You'} (you)` }] : []),
     ...members.filter((m) => m.userId !== as.who.id).map((m) => ({ id: m.userId, name: m.name })),
   ];
   if (action.assignee && !people.some((p) => p.id === action.assignee))
@@ -58,7 +59,7 @@ export function WhoField({
       className={`${LINE_FIELD} cursor-pointer ${className}`}
     >
       {people.map((p) => (
-        <option key={p.id ?? 'them'} value={p.id ?? ''}>
+        <option key={p.id} value={p.id ?? ''}>
           {p.name}
         </option>
       ))}
@@ -66,7 +67,7 @@ export function WhoField({
   );
 }
 
-export function ActionLine({
+function ActionLine({
   action,
   onChange,
   onRemove,
@@ -98,7 +99,7 @@ export function ActionLine({
           aria-label="Action"
           placeholder="What will be done"
           value={action.text}
-          maxLength={500}
+          maxLength={RECORD_LIMITS.actionText}
           // It was asked for by pressing Add Action.
           autoFocus={autoFocus}
           onChange={(e) => onChange({ ...action, text: e.target.value })}

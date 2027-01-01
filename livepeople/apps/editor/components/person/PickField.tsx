@@ -8,6 +8,8 @@ import * as Icon from './icons';
 
 const ROW = 'flex w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 py-[9px] text-left';
 
+const intoView = (row: HTMLElement | null) => row?.scrollIntoView?.({ block: 'nearest' });
+
 export const InitialsDisc = ({ name }: { name: string }) => (
   <span
     aria-hidden
@@ -78,6 +80,8 @@ export function PickField<T extends { key: string }>({
     onPointerEnter: () => setAt(i),
     onPointerDown: (e: { preventDefault: () => void }) => e.preventDefault(),
     onClick: () => choose(i),
+    // Arrowing past the edge brings the row with it; the pointer is already on its own.
+    ref: i === at ? intoView : undefined,
     className: `${ROW} ${i === at ? 'bg-own-tint' : ''}`,
   });
   return (

@@ -1,6 +1,7 @@
 // The whole Worker, from a request to the person's own object: every kind of caller against every route, with a stand-in
 // for the platform's index and accounts.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { capStoredName } from '@liveworkspace/api-kit/stored-name';
 import { IndexError } from '@liveworkspace/index-client';
 import { holdRoomState } from '@liveworkspace/automations/testing/room-world';
 import { newDetails, writeFile, type PersonFile } from '@livepeople/people';
@@ -20,7 +21,10 @@ const world = vi.hoisted(() => ({
   levels: new Map<string, string>(),
   /** Gone from the index, while a grant made before still counts. */
   deleted: new Map<string, Row>(),
-  told: [] as unknown[],
+  /** Who is in the owner's own space. */
+  inOwn: ['user_owner'],
+  /** Every name the index was told. */
+  titles: [] as string[],
 }));
 const PEOPLE: Record<
   string,
@@ -41,9 +45,14 @@ vi.mock('./accounts', async (original) => ({
     color: null,
   }),
   canOpen: async () => false,
-  teamPeople: async () => [
-    { id: 'm1', userId: 'user_owner', name: 'Olive Owner', email: null, status: 'joined' },
-  ],
+  teamPeople: async () =>
+    world.inOwn.map((userId) => ({
+      id: userId,
+      userId,
+      name: userId,
+      email: null,
+      status: 'joined',
+    })),
 }));
 vi.mock('@liveworkspace/auth-client/api-tokens', async (original) => ({
   ...(await original<typeof import('@liveworkspace/auth-client/api-tokens')>()),
@@ -71,6 +80,8 @@ vi.mock('./index-service', async (original) => {
     createdAt: 1,
     updatedAt: 2,
     summary: { records: 1 },
+    archivedAt: null,
+    sharedVia: null,
   });
   const claims = (who: string, id: string) => {
     const [level, tab] = (levelOf(who, id) ?? '').split(' ');
@@ -108,10 +119,18 @@ vi.mock('./index-service', async (original) => {
         world.items.set(id, row);
         return { item: itemOf(row), grant: { grant: `${who} ${id}` } };
       },
-      getItem: async (id: string) => ({ item: itemOf(need(id)) }),
-      updateItem: async (id: string, change: { title?: string; teamId?: string | null }) => ({
-        item: itemOf(Object.assign(need(id), change)),
-      }),
+      getItem: async (id: string) => {
+        const row = need(id);
+        return { item: { ...itemOf(row), sharedVia: row.ownerId === who ? null : 'link' } };
+      },
+      copyItem: async (id: string) => ({ item: itemOf(need(id)) }),
+      listShareLinks: async () => {
+        throw new IndexError(503, 'storage_unavailable');
+      },
+      updateItem: async (id: string, change: { title?: string; teamId?: string | null }) => {
+        if (change.title !== undefined) world.titles.push(change.title);
+        return { item: itemOf(Object.assign(need(id), change)) };
+      },
       deleteItem: async (id: string) => void world.items.delete(need(id).id),
       archiveItem: async (id: string) => ({ item: itemOf(need(id)) }),
       listItems: async () => ({
@@ -175,6 +194,8 @@ beforeEach(async () => {
   world.items.clear();
   world.levels.clear();
   world.deleted.clear();
+  world.inOwn = [OWNER];
+  world.titles = [];
   const rooms = new Map<string, unknown>();
   env = {
     INDEX_KEY: 'index-key',
@@ -235,6 +256,15 @@ describe('adding a person', () => {
     expect((await send('pat', 'POST', 'persons', { id: 'p1', name: 'Mine' })).status).toBe(409);
     expect((await send(null, 'POST', 'persons', { name: 'A' })).status).toBe(401);
   });
+});
+
+it('tells the index a name only when one is sent, no longer than it keeps', async () => {
+  await send('owner', 'PATCH', 'persons/p1', { details: { title: 'Designer' } });
+  expect(world.titles).toEqual([]);
+  const long = 'a'.repeat(200);
+  await send('owner', 'PATCH', 'persons/p1', { name: long });
+  expect(world.titles).toEqual([capStoredName(long, null, 'person')]);
+  expect(world.titles[0]!.length).toBeLessThan(200);
 });
 
 describe('adding a person from their file', () => {
@@ -463,6 +493,58 @@ describe('a token', () => {
       await send(token, 'POST', 'persons', { id: 'p3', name: 'Nia', teamId: 'team_1' }),
     ).toMatchObject({ status: 403, body: { error: 'needs_a_person' } });
   });
+  it('can’t put someone in the caller’s own space once others are in it', async () => {
+    const token = `${TOKEN}FULL`;
+    const refused = { status: 403, body: { error: 'needs_a_person' } };
+    const add = (who: string, id: string) => send(who, 'POST', 'persons', { id, name: 'Nia' });
+    world.inOwn = [OWNER, PAT];
+    expect(await add(token, 'n1')).toMatchObject(refused);
+    expect(world.items.has('n1')).toBe(false);
+    expect((await add('owner', 'n2')).status).toBe(201);
+    // Out of a team's Archive into it, but not back where they were.
+    const back = (id: string, body: object) => send(token, 'POST', `persons/${id}/unarchive`, body);
+    expect(await back('p1', { teamId: 'personal' })).toMatchObject(refused);
+    expect((await back('p1', { teamId: null })).status).toBe(200);
+    expect((await back('n2', { teamId: 'personal' })).status).toBe(200);
+    // A copy of someone reached by a link lands there as well.
+    world.items.set('theirs', {
+      id: 'theirs',
+      ownerId: PAT,
+      teamId: null,
+      title: 'Theirs',
+      trashedAt: null,
+    });
+    world.levels.set(`${OWNER} theirs`, 'view');
+    expect(await send(token, 'POST', 'persons/theirs/copy', {})).toMatchObject(refused);
+    expect((await send(token, 'POST', 'persons/n2/copy', {})).status).toBe(201);
+    // Out of that space by now: a new one is made for them, with nobody else in it.
+    world.inOwn = [PAT, 'user_cat'];
+    expect((await add(token, 'n3')).status).toBe(201);
+  });
+  it('moves nobody when what the move would do can’t be told', async () => {
+    const moved = await send(`${TOKEN}FULL`, 'POST', 'persons/p1/move', { teamId: 'personal' });
+    expect(moved.status).toBeGreaterThanOrEqual(400);
+    expect(world.items.get('p1')!.teamId).toBe('team_1');
+  });
+  it('can’t send a new person’s actions to a board, and a file it brings in names none', async () => {
+    const token = `${TOKEN}FULL`;
+    const actionsTo = { planId: 'plan1', board: 'b', column: 'c' };
+    const made = (who: string, body: object) => send(who, 'POST', 'persons', body);
+    expect(await made(token, { name: 'Nia', details: { actionsTo } })).toMatchObject({
+      status: 403,
+      body: { error: 'needs_a_person' },
+    });
+    const file = writeFile({
+      name: 'Nia',
+      details: { ...newDetails(), actionsTo },
+      records: [],
+      reviews: [],
+      reminders: [],
+      files: [],
+    });
+    expect((await made(token, { file })).body).toMatchObject({ details: { actionsTo: null } });
+    expect((await made('owner', { file })).body).toMatchObject({ details: { actionsTo } });
+  });
   it('that only reads can’t write', async () => {
     expect((await send(`${TOKEN}READ`, 'GET', 'persons/p1')).status).toBe(200);
     expect((await send(`${TOKEN}READ`, 'POST', 'persons/p1/reminders', { text: 'x' })).status).toBe(
@@ -505,10 +587,44 @@ describe('the platform’s doors', () => {
     expect((await send('owner', 'POST', 'persons/p1/records', late)).status).toBe(404);
     expect((await door('GET', 'items/p1/export?format=file', 'drive-key')).status).toBe(404);
   });
+  it('bring a person in from a file without the picture it names', async () => {
+    const file = writeFile({
+      name: 'Nia',
+      details: { ...newDetails(), title: 'Designer', photo: 'someone-elses' },
+      records: [],
+      reviews: [],
+      reminders: [],
+      files: [],
+    });
+    const body = { owner: OWNER, name: 'Nia', folderId: null, file };
+    const { body: made } = await door('POST', 'items/import', 'drive-key', body);
+    expect((await send('owner', 'GET', `persons/${made.id}`)).body).toMatchObject({
+      details: { title: 'Designer', photo: null },
+    });
+  });
   it('drop everything a purged person had', async () => {
     expect((await door('DELETE', 'items/p1', 'index-key')).status).toBeLessThan(300);
     expect((await door('GET', 'items/p1/export?format=file', 'drive-key')).status).toBe(404);
   });
+});
+
+it('tells the media service daily that every photo in use has been sent', async () => {
+  const sent: unknown[] = [];
+  const MEDIA = {
+    fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
+      const request = new Request(input, init);
+      sent.push([new URL(request.url).pathname, await request.json()]);
+      return Response.json({ ok: true });
+    },
+  };
+  const waiting: Promise<unknown>[] = [];
+  await worker.scheduled(
+    {} as never,
+    { ...env, MEDIA_KEY: 'media-key', MEDIA } as never,
+    { waitUntil: (work: Promise<unknown>) => void waiting.push(work) } as never,
+  );
+  await Promise.all(waiting);
+  expect(sent).toEqual([[expect.stringMatching(/refs$/), { documents: [], complete: true }]]);
 });
 
 it('says who it is and what it offers without an account, and nothing else', async () => {

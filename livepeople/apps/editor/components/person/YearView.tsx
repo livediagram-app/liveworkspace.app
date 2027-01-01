@@ -7,7 +7,7 @@ import { useState, type ReactNode } from 'react';
 import { longDay, MONTHS } from '@/lib/person/dates';
 import { alongYear, moodPoints, moodY } from '@/lib/person/mood';
 import { finished } from '@/lib/person/reading';
-import { useConnectedItems } from '@/lib/person/useConnectedItems';
+import { fileHref, useConnectedItems } from '@/lib/person/useConnectedItems';
 import {
   gapMiddle,
   inLanes,
@@ -22,7 +22,6 @@ import { ComposerBar } from './Composer';
 import { useCan, usePersonPage, type Over } from './context';
 import * as Icon from './icons';
 import { MoodRibbon } from './MoodRibbon';
-import { fileHref } from './SideCards';
 import { Sample, useSampled } from './Sample';
 import { useBand, type Band } from './useBand';
 
@@ -203,7 +202,7 @@ function Mood({
 
 function Chart({ band, ...year }: Year & { band: Band }) {
   const { person, today, open, openReview, as } = usePersonPage();
-  const { byId, loaded } = useConnectedItems(person.files, as.who.id !== '');
+  const nameOfFile = useConnectedItems(person.files, as.who.id !== '');
   const stacked = band === 'tablet';
   const thisMonth = year.year === Number(today.slice(0, 4)) ? Number(today.slice(5, 7)) - 1 : null;
   const marks = inLanes(
@@ -340,9 +339,7 @@ function Chart({ band, ...year }: Year & { band: Band }) {
             id: f.id,
             x: alongYear(f.addedOn),
             date: f.addedOn,
-            label:
-              byId.get(f.itemId)?.title ||
-              (loaded && !byId.has(f.itemId) ? 'A file you can’t open' : 'Untitled'),
+            label: nameOfFile(f).title,
           }))}
           draw={(mark) => {
             const file = files.find((f) => f.id === mark.id)!;

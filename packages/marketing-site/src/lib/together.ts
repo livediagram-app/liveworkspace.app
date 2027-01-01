@@ -41,7 +41,8 @@ const EVERY_APP: readonly SiteId[] = [
   'livepeople.app',
 ];
 
-// Every app but livepeople: a person's records never reach a model (livepeople/docs/specs/013-workspace/privacy.md).
+// Every app but livepeople: Ask AI never reads a person's file, and its own AI drafts only on a press
+// (livepeople/docs/specs/014-ai/ai-help.md).
 const WITH_ASK_AI = EVERY_APP.filter((id) => id !== 'livepeople.app');
 
 export const TOGETHER: readonly TogetherCard[] = [

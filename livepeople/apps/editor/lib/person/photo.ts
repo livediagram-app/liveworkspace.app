@@ -13,7 +13,7 @@ import { API_BASE, apiFetch, apiHeaders, expectOk } from '../api/core';
 import type { AskAs } from './client';
 
 /** Where a photo is going: the gallery of a person's space, of a team, the account's own, or this browser. */
-export type PhotoPlace = { personId: string } | { teamId: string | null } | 'browser';
+type PhotoPlace = { personId: string } | { teamId: string | null } | 'browser';
 
 const KEPT_BYTES_MAX = 1_000_000;
 

@@ -21,7 +21,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         q: 'What is livepeople?',
-        a: 'A private file for each person you manage or support. Catchups, performance, meetings and comments go on one timeline, with the actions you agreed. When the next catchup starts, the last one is beside it.',
+        a: 'A private file for each person you manage or support. Catchups, performance, meetings and comments go on one timeline, with the actions you agreed, and a journey plans what comes next in phases and steps. When the next catchup starts, the last one is beside it.',
       },
       {
         q: 'Do I have to be a manager?',
@@ -82,6 +82,14 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         a: 'The date, how it felt, a headline, notes under headings of your own, themes and actions. Only the date is needed. How it felt is Rough, Tough, Okay, Good or Great, or not set.',
       },
       {
+        q: 'Where do actions go?',
+        a: 'You choose for each person. They can go to the Inbox of whoever each is for, to a plan board, or stay only in the file. A card on a board holds the action’s words, its date and who it is for, never the name of the person the file is about.',
+      },
+      {
+        q: 'What is a journey?',
+        a: 'A plan for someone, in phases with steps to tick, such as a first 90 days or getting ready for a bigger role. Start from a ready-made one, a course or a plan AI drafts, or write your own. A step that needs a date can become an action.',
+      },
+      {
         q: 'What happens to reminders?',
         a: 'A reminder waits on the person and comes up in the next catchup. It stays until you tick it or move it to the catchup after that.',
       },
@@ -95,7 +103,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         q: 'Can two people run a meeting together in livepeople?',
-        a: 'No. A meeting here is one person’s record of it, a date and notes, and nobody else is told. For a call or a shared board, use livehuddle or livediagram.',
+        a: 'No. A meeting here is one person’s record of it, with a date, notes and actions, and nobody else is told. For a call or a shared board, use livehuddle or livediagram.',
       },
     ],
   },
@@ -136,6 +144,10 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         q: 'Does AI read my files on its own?',
         a: 'No. AI in livepeople reads records only when you or an editor press a button asking for a draft. It sends what is on that form, their records, or both, to the AI the space uses. Nothing about a person is a source for Ask. An assistant reads a file only when you have connected it and asked for that person, and it never reads inside the files connected to them on its own.',
+      },
+      {
+        q: 'Which AI does it use?',
+        a: 'The one your space uses: liveworkspace’s built-in AI, or your own Anthropic or OpenAI key. It drafts only when you or an editor press a button for it, and it never suggests a rating.',
       },
       {
         q: 'What can an assistant not do?',

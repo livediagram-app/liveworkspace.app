@@ -1,15 +1,13 @@
 // The help articles this editor links to, by name (docs/specs/017-help): each path is one of the catalogue's.
 import { helpPathTelemetryId } from '@livepeople/help-registry/telemetry';
 
-export const HELP_ARTICLES = {
+const HELP_ARTICLES = {
   explorerPanel: 'explorer/explorer-panel',
   assignedActions: 'catchups/person-actions',
   sharing: 'collaboration/before-you-share-a-person',
-  roles: 'collaboration/person-roles',
   automations: 'tools/people-automations',
   offline: 'privacy-and-security/offline-mode',
   records: 'privacy-and-security/records-about-people',
-  firstPerson: 'getting-started/add-your-first-person',
   summaryEmail: 'catchups/summary-email',
   exportPerson: 'people/export-a-person',
   logCatchup: 'catchups/log-a-catchup',

@@ -4,7 +4,7 @@ import { attempt, check, isFields, isId, orNull, upTo, Wrong } from './read';
 import { RECORD_LIMITS } from './records';
 import { DEFAULT_SCALE, type Scale } from './reviews';
 
-export const PINNED_MAX = 50;
+const PINNED_MAX = 50;
 export type ReviewContent = {
   title: string;
   start: string;
@@ -18,7 +18,7 @@ export type ReviewContent = {
   pinned: string[];
 };
 
-export type ReviewRead = { ok: true; review: ReviewContent } | { ok: false; why: string };
+type ReviewRead = { ok: true; review: ReviewContent } | { ok: false; why: string };
 
 // Up to the longest scale there can be; completing it checks it against the scale in use.
 const isRating = (value: unknown): value is number =>

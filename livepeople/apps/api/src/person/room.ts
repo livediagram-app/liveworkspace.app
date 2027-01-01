@@ -63,19 +63,21 @@ import type { Env, RoomEnv } from '../types';
 import type { Caller } from '@livepeople/person-file';
 import { assigned, happened } from './happened';
 import { OUTBOX, pushToIndex } from './index-push';
-import { dayAt, momentsAfter, morningOf, type Moment } from './moments';
+import { alreadyPast, dayAt, momentKey, momentsAfter, morningOf, type Moment } from './moments';
 import { personRequest } from '@livepeople/person-file';
 import { rulesKit } from './rules';
 import { ensureSchema, hasSchema } from './schema';
 import { snapshotDoor } from './snapshots';
 import { PersonStore } from './store';
 
-export const FILE_MIME = 'application/vnd.livepeople+json';
+const FILE_MIME = 'application/vnd.livepeople+json';
 /** Whose the file is, as the index has it now. */
-export type Belongs = { owner: string; team: string | null };
+type Belongs = { owner: string; team: string | null };
 export type Start = Belongs & { name: string; details?: Partial<PersonDetails> };
 /** The day up to which what fell due has been looked at. */
 const SEEN = 'seen';
+/** The moments since then that were past when they were written down, so they start nothing. */
+const PASSED = 'passed';
 
 export class PersonRoom extends DurableObject<Env> {
   readonly state: DurableObjectState;
@@ -170,6 +172,26 @@ export class PersonRoom extends DurableObject<Env> {
     this.armAlarm();
   }
   private moments(): Moment[] {
+    const passed = this.passed();
+    return this.unseen().filter((moment) => !passed.has(momentKey(moment)));
+  }
+  private passed(): Set<string> {
+    return new Set(JSON.parse(this.store.kept(PASSED) ?? '[]') as string[]);
+  }
+  /** After a change: what it wrote down too late is passed over. `before`: what was coming until then. */
+  private changedFrom(before: readonly Moment[]): void {
+    const known = new Set(before.map(momentKey));
+    const passed = this.passed();
+    const today = dayAt(Date.now());
+    const over = this.unseen().filter((moment) => {
+      const key = momentKey(moment);
+      return passed.has(key) || (!known.has(key) && alreadyPast(moment, today));
+    });
+    if (over.length + passed.size > 0)
+      this.store.keepValue(PASSED, JSON.stringify(over.map(momentKey)));
+    this.watch();
+  }
+  private unseen(): Moment[] {
     const head = this.store.head();
     if (!head) return [];
     const addedOn = dayAt(head.createdAt);
@@ -195,7 +217,10 @@ export class PersonRoom extends DurableObject<Env> {
     if (this.started()) {
       if (this.flushAt !== null && this.flushAt <= now) await this.push(now);
       if (this.dueAt !== null && this.dueAt <= now) await this.fallDue(now);
+      // A rule may put an earlier snapshot back.
+      const before = this.moments();
       await runRoomAutomations(this, Date.now());
+      if (this.started()) this.changedFrom(before);
     }
     this.armAlarm();
   }
@@ -227,7 +252,7 @@ export class PersonRoom extends DurableObject<Env> {
       if (moment.what === 'nudge') await this.nudge();
       else
         queueEvent(env, {
-          id: `${moment.what}:${moment.id}:${moment.day}`,
+          id: momentKey(moment),
           kind: moment.what,
           at: now,
           ...(moment.what === 'action_overdue'
@@ -256,7 +281,7 @@ export class PersonRoom extends DurableObject<Env> {
     const { name, owner: ownerId, team: teamId } = start;
     this.store.start({ id, name, ownerId, teamId, details }, now);
     if (file) this.store.fill(file, now);
-    this.watch();
+    this.changedFrom([]);
     return true;
   }
 
@@ -296,6 +321,8 @@ export class PersonRoom extends DurableObject<Env> {
       return served ?? notFound();
     }
     const env = this.roomEnv!;
+    const reverts = rest[0] === 'snapshots' && request.method !== 'GET';
+    const coming = reverts ? this.moments() : [];
     const response = await serveSnapshots({
       db: env.DB,
       itemId: id,
@@ -314,7 +341,7 @@ export class PersonRoom extends DurableObject<Env> {
       handle: () => this.answer(request, rest, caller),
       retention: () => snapshotRetention(env, 'livepeople.app', this.tier.scope()),
     });
-    if (rest[0] === 'snapshots' && request.method !== 'GET') this.watch();
+    if (reverts) this.changedFrom(coming);
     if (isSnapshotTaken(rest, request, response) && hearsEvent(env, 'snapshot_taken'))
       queueEvent(env, {
         id: `snapshot:${crypto.randomUUID()}`,
@@ -341,6 +368,7 @@ export class PersonRoom extends DurableObject<Env> {
     // Nothing is awaited from here until the save is made, so what is read before it is what it changes.
     const recordId = rest[0] === 'records' ? (rest[1] ?? null) : null;
     const before = recordId ? (this.store.record(recordId)?.record ?? null) : null;
+    const coming = method === 'GET' ? [] : this.moments();
     const answer = personRequest(this.store, { method, path: rest, body }, caller, {
       now: Date.now(),
       newId: () => crypto.randomUUID(),
@@ -352,6 +380,7 @@ export class PersonRoom extends DurableObject<Env> {
       },
     });
     if (method !== 'GET' && answer.status < 300) {
+      this.changedFrom(coming);
       const made = (answer.body as { id?: string }).id;
       this.saved(caller, rest[0] === 'records' ? (recordId ?? made ?? null) : null, before);
     }
@@ -370,11 +399,12 @@ export class PersonRoom extends DurableObject<Env> {
     const agent =
       caller.agent === null ? null : { name: caller.agent, via: caller.via ?? ('api' as const) };
     recordItemEditor((q, ...b) => sql.exec(q, ...b), OUTBOX, this.personId!, caller.id, now, agent);
-    this.watch();
     if (recordId === null) return;
     const after = this.store.record(recordId)?.record ?? null;
     const events = happened(recordId, before, after).filter(({ kind }) => hearsEvent(env, kind));
-    const given = assigned(before, after, caller.id);
+    // Kept in this file: whoever it is for is told nowhere else.
+    const given =
+      this.store.head()!.details.actionsTo === 'file' ? [] : assigned(before, after, caller.id);
     if (events.length + given.length === 0) return;
     const tell = async () => {
       const by = await this.author(caller);

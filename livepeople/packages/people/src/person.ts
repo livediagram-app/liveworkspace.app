@@ -17,6 +17,9 @@ export type ActionsBoard = { planId: string; board: string; column: string };
 /** `file` keeps them here: in no Inbox and on no board. */
 export type ActionsTo = ActionsBoard | 'file';
 
+export const isBoard = (to: ActionsTo | null | undefined): to is ActionsBoard =>
+  typeof to === 'object' && to !== null;
+
 export type PersonDetails = {
   title: string;
   team: string;
@@ -57,12 +60,12 @@ export const readName = (value: unknown): string | null =>
   (typeof value === 'string' && value.trim().slice(0, RECORD_LIMITS.title)) || null;
 
 // One line, so an address can never carry a header into the email sent to it.
-const isEmail = (value: unknown): value is string =>
+export const isEmail = (value: unknown): value is string =>
   upTo(254)(value) && /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(value);
 const PHOTO_CHARS_MAX = 1_500_000;
 /** A picture kept in the file itself, which only someone kept in a browser has. */
 export const isKeptPhoto = (photo: string): boolean => photo.startsWith('data:');
-export const isPhoto = (value: unknown): value is string =>
+const isPhoto = (value: unknown): value is string =>
   typeof value === 'string' &&
   value.length <= PHOTO_CHARS_MAX &&
   /^(?:[\w-]{1,128}|data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+=*)$/.test(value);
@@ -119,8 +122,7 @@ const READERS: { [K in keyof PersonDetails]: (value: unknown) => PersonDetails[K
   style: readPersonStyle,
 };
 
-export type DetailsRead =
-  { ok: true; details: Partial<PersonDetails> } | { ok: false; why: string };
+type DetailsRead = { ok: true; details: Partial<PersonDetails> } | { ok: false; why: string };
 
 /** A change to someone's details: only the fields sent, each checked. */
 export function readDetails(value: unknown): DetailsRead {

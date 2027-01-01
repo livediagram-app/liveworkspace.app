@@ -10,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/person/', '/explorer/', '/new', '/join', '/sign-in', '/get-started', '/api/'],
+      disallow: ['/person/', '/explorer/', '/new', '/sign-in', '/get-started', '/api/'],
     },
     // The help centre and the Community list their own pages on this address.
     sitemap: [

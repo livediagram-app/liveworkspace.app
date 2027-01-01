@@ -1,6 +1,7 @@
 import type { FeatureProps } from '@liveworkspace/marketing-site/components/Section';
 import * as Hand from '@/components/feature-art/in-hand';
 import * as Time from '@/components/feature-art/over-time';
+import * as Plans from '@/components/feature-art/plans';
 import * as Records from '@/components/feature-art/records';
 import type { SceneKey } from '@/components/scene/FeatureScene';
 import { REVIEWS_PLAN, SCALE_PLAN } from './plan';
@@ -34,7 +35,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
     cta: 'Explore the Timeline',
     title: 'Everything about someone, in the order it happened',
     description:
-      'Each person has a file, and each file has one timeline: catchups, performance, meetings and comments, newest first. It opens with your next catchup and what to bring to it, so you never start cold.',
+      'Each person has a file, and each file has one timeline: catchups, performance, meetings, comments and journeys, newest first. It opens with your next catchup and what to bring to it, so you never start cold.',
     metaDescription:
       'One private timeline for each person: catchups, performance, meetings and comments, newest first, opening with what to bring to your next catchup.',
     highlights: ['Four kinds of record', 'What to bring', 'Add someone by name'],
@@ -105,7 +106,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         art: <Records.ActionsArt />,
         title: 'Actions with a name and a date',
         description:
-          'What you agreed, who does it and when. An action assigned to an account appears in that account’s Inbox.',
+          'What you agreed, who does it and when. For each person you choose where they go: an Inbox, a plan board or only the file.',
       },
       {
         art: <Records.RhythmArt />,
@@ -225,22 +226,88 @@ export const LANDING_SECTIONS: LandingSection[] = [
     ],
   },
   {
-    id: 'dashboard',
-    label: 'Dashboard',
-    scene: 'dashboard',
-    cta: 'Explore the Dashboard',
-    title: 'One screen before you say hello',
+    id: 'journeys',
+    label: 'Journeys',
+    scene: 'journeys',
+    beat: true,
+    cta: 'Explore Journeys',
+    title: 'Know where someone is heading, and the next step',
     description:
-      'The last six catchups, the next one, what is still open and the files that matter to this person, together on one page.',
+      'A journey is a plan for someone in phases and steps: a new starter’s first months, a move into management, a promotion. Start from a ready-made one, a course or an idea of your own, and tick off steps as they happen.',
     metaDescription:
-      'A person at a glance: their last six catchups, the next one, open actions, and files from your other liveworkspace apps connected to them.',
-    highlights: ['The last six', 'Files from your other apps', 'One list for everyone'],
+      'Plans for your people in phases and steps: start from a ready-made journey, a course or your own idea, and turn any step into an action.',
+    highlights: ['Ready-made journeys', 'Phases you can see', 'A step becomes an action'],
     items: [
       {
-        art: <Time.LastSixArt />,
-        title: 'The last six',
-        description: 'How the last six catchups felt, side by side. Often that is all you need.',
+        art: <Plans.ReadyMadeArt />,
+        title: 'Ready-made journeys',
+        description:
+          'New Starter, Team Onboarding, Preparing for Promotion and more. Add someone’s job role and the ones that suit it come first. Change anything before you start.',
       },
+      {
+        art: <Plans.PhasesArt />,
+        title: 'Phases you can see',
+        description:
+          'Each phase shows how much of it is done, with what comes next marked, so a long plan never feels like one long list.',
+      },
+      {
+        art: <Plans.StepToActionArt />,
+        title: 'A step becomes an action',
+        description:
+          'When a step needs a name and a date, make it an action. Tick either one and both are done.',
+      },
+      {
+        art: <Plans.CourseStepArt />,
+        title: 'Courses from your knowledgebases',
+        description:
+          'Add a course from a liveknowledge knowledgebase in the same space as a step, one press away when they are ready for it.',
+      },
+    ],
+  },
+  {
+    id: 'actions',
+    label: 'Actions',
+    scene: 'actions',
+    cta: 'Explore Actions',
+    title: 'What you both said you would do',
+    description:
+      'Every action in someone’s file on one tab, with who does it and when. What is overdue comes first, and the tab shows how many are open.',
+    metaDescription:
+      'Every action from catchups, meetings and journeys on one tab, with who and when. Send them to your Inbox or a plan board, or keep them in the file.',
+    highlights: ['From anywhere in the file', 'You choose where they go', 'One list for everyone'],
+    items: [
+      {
+        art: <Plans.FromAnywhereArt />,
+        title: 'From anywhere in the file',
+        description:
+          'Agree one in a catchup or a meeting, make one from a journey’s step, or add one on its own.',
+      },
+      {
+        art: <Plans.WhereTheyGoArt />,
+        title: 'You choose where they go',
+        description:
+          'For each person, actions go to the Inbox of whoever they are for, onto a board in a liveplanner plan, or nowhere outside the file.',
+      },
+      {
+        art: <Time.EveryoneArt />,
+        title: 'One list for everyone',
+        description:
+          'Every action from every person you can open, in one list. Show one person or everyone, with what is overdue first.',
+      },
+    ],
+  },
+  {
+    id: 'files',
+    label: 'Files',
+    scene: 'files',
+    cta: 'Explore Files',
+    title: 'The work you share, next to the notes',
+    description:
+      'Connect what you both work from, such as a career map, a plan or a document, and it shows live in their file.',
+    metaDescription:
+      'Connect diagrams, plans and documents from your other liveworkspace apps to a person. Each shows live, with the access of whoever is looking.',
+    highlights: ['Files from your other apps', 'Live, not a copy', 'Start one from here'],
+    items: [
       {
         art: <Time.FilesArt />,
         title: 'Files from your other apps',
@@ -248,10 +315,16 @@ export const LANDING_SECTIONS: LandingSection[] = [
           'Connect a career map from livediagram, a plan from liveplanner or a document from livedocuments. Each opens with the access of whoever is looking.',
       },
       {
-        art: <Time.EveryoneArt />,
-        title: 'One list for everyone',
+        art: <Time.LiveFileArt />,
+        title: 'Live, not a copy',
         description:
-          'Every action from every person you can open, in one list. Filter it by person or by what is still open.',
+          'A connected file shows as it stands now. Change it in its own app and it has changed here too.',
+      },
+      {
+        art: <Time.NewFileArt />,
+        title: 'Start one from here',
+        description:
+          'Make a new file in another app and it is connected to them from the start, kept in the same space.',
       },
     ],
   },
@@ -315,13 +388,13 @@ export const LANDING_SECTIONS: LandingSection[] = [
       'Rules that start when something happens in a file. One of them can email a summary after a catchup, with only the agreed actions and the parts you marked to share.',
     metaDescription:
       'Rules for the follow-up: an optional summary email with only agreed actions and the parts you marked to share, previewed before you turn it on.',
-    highlights: ['Six ways to start', 'A summary worth sending', 'What never goes'],
+    highlights: ['What starts a rule', 'A summary worth sending', 'What never goes'],
     items: [
       {
         art: <Hand.RuleArt />,
-        title: 'Six ways to start',
+        title: 'What starts a rule',
         description:
-          'A catchup saved, a performance entry added, an action created or overdue, the day before a catchup, or a review’s period ending.',
+          'A catchup finished, a performance entry added, an action agreed or overdue, the day before a catchup, a review’s period ending, or a time you set.',
       },
       {
         art: <Hand.EmailArt />,
@@ -340,6 +413,38 @@ export const LANDING_SECTIONS: LandingSection[] = [
         title: 'Off until you set it up',
         description:
           'Setting it up shows the exact email first. Until then, livepeople sends the person nothing.',
+      },
+    ],
+  },
+  {
+    id: 'ai-help',
+    label: 'AI Help',
+    scene: 'ai-help',
+    cta: 'Explore AI Help',
+    title: 'A first draft, when you ask for one',
+    description:
+      'Get ideas for the next catchup, tidy rough notes, find the actions in a meeting, start a review or plan a journey. It is always a draft for you to check, and nothing is sent until you press.',
+    metaDescription:
+      'Optional AI drafts for catchups, meetings, reviews and journeys, sent only when you press, with the AI your space uses or a key of your own.',
+    highlights: ['Tidy rough notes', 'Plan a journey', 'Only when you press'],
+    items: [
+      {
+        art: <Plans.TidyNotesArt />,
+        title: 'Tidy rough notes',
+        description:
+          'Turn quick notes into headed topics, themes and actions. Undo puts back exactly what you wrote.',
+      },
+      {
+        art: <Plans.PlanWithAiArt />,
+        title: 'Plan a journey',
+        description:
+          'Say what it is for and how long it should take, and get phases and steps to change before you start.',
+      },
+      {
+        art: <Plans.OnAPressArt />,
+        title: 'Only when you press',
+        description:
+          'Each button says what it sends first. Nothing goes on a timer or because you opened a page, and it never suggests a rating.',
       },
     ],
   },

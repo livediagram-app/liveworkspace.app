@@ -102,7 +102,7 @@ Timers of every other kind are not touched. That covers `GRACE_MS`, `CLOSE_DELAY
 `RING_CLOSE_DELAY_MS`, `LONG_PRESS_MS`, `REVEAL_DELAY_MS`, debounces, `AUTO_DISMISS_MS`,
 `IDLE_MS` and the `useBoxedElementAnimation` 400ms canvas timeout.
 
-### Chrome keyframe tokens (`apps/live/app/globals.css`)
+### Chrome keyframe tokens (`apps/live/app/globals.css` and the shared `editor-base.css` it imports)
 
 | Token                       | Before | After   | Surface                                      |
 | --------------------------- | ------ | ------- | -------------------------------------------- |
@@ -270,9 +270,9 @@ Nothing is stored. The `reduceMotion` preference is unchanged.
 
 - **An unknown `var()` in a duration position** is `unbounded`, never assumed small.
 - **A missing classified stylesheet** is reported, as described above.
-- **Reduced motion** still wins. The collapse in `globals.css` sets animations to
+- **Reduced motion** still wins. The collapse in `../packages/workbench/src/styles/editor-base.css` sets animations to
   `0.01ms !important` and transitions to `0s !important`. The zeroed cascade delays stay too.
-  `app/reduced-motion.test.ts` pins both values. Cascade delays are zeroed through the same selectors, now against the
+  `editor-base.test.ts` beside it pins both values. Cascade delays are zeroed through the same selectors, now against the
   `min()` value.
 - **`fill-mode: both` cascades** still pin `opacity: 1` under reduced motion.
 - **A `transition` with no duration** takes Tailwind's default, which is now bound to `micro`.
@@ -324,7 +324,7 @@ logging, because motion isn't a decision point.
 | The shared theme is within budget            | `../packages/tailwind-config/src/theme-budget.test.ts`                     |
 | Each workspace is within budget              | `motion-budget.test.ts` in live, help, marketing, ui and template-previews |
 | Exit holds equal their tokens                | `ToolbarStripRail.test.tsx`, `TabPresenceStack.test.tsx`                   |
-| Reduced motion creates no transitions        | `apps/live/app/reduced-motion.test.ts`                                     |
+| Reduced motion creates no transitions        | `../packages/workbench/src/styles/editor-base.test.ts`                     |
 | Chrome animations settle in 250ms at runtime | `apps/live/e2e/motion-budget.spec.ts`                                      |
 | The root takes no View Transition part       | `apps/live/app/view-transitions.test.ts`                                   |
 | View Transition classes stay in their files  | `apps/live/app/view-transitions.test.ts`                                   |

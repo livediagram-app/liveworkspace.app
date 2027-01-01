@@ -16,9 +16,9 @@ import { usePersonPage } from '../person/context';
 import { usePersonSnapshots } from '../person/usePersonSnapshots';
 import { DetailsDialog } from '../person/DetailsDialog';
 import { ConnectDialog, CreateFileDialog } from '../person/FileDialogs';
-import { FormHead } from '../person/Form';
+import { DialogFoot, FormHead } from '../person/Form';
 import { exportHeroArt } from '@liveworkspace/ui/dialog-hero-art/export';
-import { ActionDialog } from '@/components/person/ActionDialog';
+import { ActionDialog } from '../person/ActionDialog';
 import { EditJourney, StepAction } from '../person/JourneyDialog';
 import { StartJourney } from '../person/StartJourney';
 import { RecordDialog } from '../person/RecordDialog';
@@ -182,11 +182,11 @@ function Export({ onClose }: { onClose: () => void }) {
         )}
         <Quiet>A review has its own Export, on the Performance tab.</Quiet>
       </div>
-      <footer className="flex justify-end border-t border-edge px-6 py-3.5 max-sm:px-4">
+      <DialogFoot>
         <Press look="plain" onClick={onClose}>
           Cancel
         </Press>
-      </footer>
+      </DialogFoot>
     </Dialog>
   );
 }

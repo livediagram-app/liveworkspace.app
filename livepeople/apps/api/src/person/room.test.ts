@@ -1,4 +1,4 @@
-import { readFile } from '@livepeople/people';
+import { readFile, type PersonFile } from '@livepeople/people';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { holdRoomState } from '@liveworkspace/automations/testing/room-world';
 import type { Env } from '../types';
@@ -158,6 +158,22 @@ describe('snapshots', () => {
   });
 });
 
+it('puts a snapshot back with who each action is for, and the card it became', async () => {
+  const { send, room } = world();
+  const { body: made } = await send('POST', 'records', { record: CATCHUP });
+  await send('PUT', `records/${made.id}/actions/a2`, { sentTo: 'plan1' });
+  const { body } = await send('POST', 'snapshots', { name: 'Before' });
+  await send('DELETE', `records/${made.id}`);
+  expect((await send('POST', `snapshots/${body.snapshot.id}/revert`, {})).status).toBe(200);
+  const back = JSON.parse((await room.exportFile(ID))!) as PersonFile;
+  expect(back.records[0]!.record).toMatchObject({
+    actions: [
+      { id: 'a1', assignee: PAT },
+      { id: 'a2', sentTo: 'plan1' },
+    ],
+  });
+});
+
 describe('the summary email', () => {
   const setUp = async (w: ReturnType<typeof world>, email: string | null = 'priya@example.com') => {
     await w.send('PATCH', '', { details: { email } });
@@ -261,6 +277,13 @@ describe('an assigned action', () => {
     expect(mail[0]!.html).toContain('Move the launch');
     expect(JSON.stringify(mail)).not.toMatch(/Priya|A long month|Thinking of leaving|Pair on/);
   });
+  it('tells nobody when their file keeps its actions', async () => {
+    const w = world();
+    await w.send('PATCH', '', { details: { actionsTo: 'file' } });
+    await w.send('POST', 'records', { record: CATCHUP });
+    await w.wake();
+    expect(w.mail).toEqual([]);
+  });
   it('tells nobody who can’t open the file', async () => {
     reach.opens.delete(PAT);
     expect(await given()).toEqual([]);
@@ -292,6 +315,55 @@ describe('what falls due', () => {
     await left.send('GET', '');
     await left.wake(30);
     expect(left.mail).toEqual([]);
+  });
+  it('starts nothing for a day already past when it was written down', async () => {
+    const w = world();
+    await w.send('PATCH', '', { details: { nudge: { mode: 'off' } } });
+    const mails = (kind: string) =>
+      w.rule({ kind }, { kind: 'email', to: { owner: true }, subject: kind, body: 'x' });
+    for (const kind of ['action_overdue', 'review_ending', 'catchup_tomorrow']) await mails(kind);
+    // Long after the file was made, with nothing having fallen due since.
+    vi.setSystemTime(new Date('2027-03-01T09:00:00Z'));
+    const overdue = (id: string, due: string) =>
+      w.send('POST', 'records', {
+        record: { kind: 'action', date: '2027-01-01', actions: [{ id, text: id, due }] },
+      });
+    await overdue('long', '2027-01-15');
+    await overdue('yesterday', '2027-02-28');
+    await w.send('POST', 'reviews', { content: { start: '2027-01-01', end: '2027-02-28' } });
+    await w.send('PATCH', '', { details: { planned: { date: '2027-02-10' } } });
+    await w.wake();
+    await w.wake(1);
+    expect(w.mail).toEqual([]);
+    // One written down in time still does.
+    await overdue('soon', '2027-03-02');
+    await w.wake(1);
+    expect(w.mail.map((m) => m.subject)).toEqual(['action_overdue']);
+  });
+  it('still starts what falls due today after another save first', async () => {
+    const w = world();
+    await w.send('PATCH', '', { details: { nudge: { mode: 'off' } } });
+    await w.rule(
+      { kind: 'action_overdue' },
+      { kind: 'email', to: { owner: true }, subject: 'Overdue', body: '{{action.text}}' },
+    );
+    reach.opens.delete(PAT);
+    await w.send('POST', 'records', { record: CATCHUP });
+    vi.setSystemTime(new Date('2026-12-11T07:00:00Z'));
+    await w.send('PATCH', '', { details: { title: 'Designer' } });
+    vi.setSystemTime(new Date('2026-12-11T08:00:01Z'));
+    await w.wake();
+    expect(w.mail.map((m) => m.subject)).toEqual(['Overdue']);
+  });
+  it('nudges nobody for a gap that was over before the catchup was written down', async () => {
+    const w = world();
+    await w.send('GET', '');
+    vi.setSystemTime(new Date('2026-12-10T09:00:00Z'));
+    await w.send('PATCH', '', { details: { rhythm: 'weekly' } });
+    await w.send('POST', 'records', { record: { ...CATCHUP, date: '2026-11-20', actions: [] } });
+    await w.wake();
+    await w.wake(30);
+    expect(w.mail).toEqual([]);
   });
   it('starts a rule when an action passes its due day', async () => {
     const w = world();

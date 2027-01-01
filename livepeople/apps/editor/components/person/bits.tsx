@@ -2,7 +2,7 @@
 import * as Icon from './icons';
 import type { Sentiment, PersonStyle } from '@livepeople/people';
 import { Chip, GlyphDisc } from '@liveworkspace/ui';
-import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from 'react';
+import { useState, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from 'react';
 
 const FOCUS =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-own-ink';
@@ -16,10 +16,8 @@ export function Card({ className = '', ...rest }: ComponentProps<'section'>) {
   );
 }
 
-export const CardTitle = ({ children, id }: { children: ReactNode; id?: string }) => (
-  <h2 id={id} className="text-lg leading-snug font-bold tracking-tight text-ink">
-    {children}
-  </h2>
+export const CardTitle = ({ children }: { children: ReactNode }) => (
+  <h2 className="text-lg leading-snug font-bold tracking-tight text-ink">{children}</h2>
 );
 
 const BUTTON = `inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap font-semibold transition-[filter,background-color,border-color] duration-150 disabled:cursor-default disabled:opacity-50 ${FOCUS}`;
@@ -34,7 +32,6 @@ const LOOKS = {
   bannerMain:
     'min-h-[46px] rounded-xl border border-white bg-white px-[18px] text-[15px] text-[#12233f] hover:bg-white/90 focus-visible:outline-white',
   text: 'min-h-11 rounded-lg text-sm text-own-ink hover:underline',
-  tab: 'relative size-6 touch-target-foot rounded text-current/70 hover:bg-inner hover:text-current',
   icon: 'size-11 rounded-[10px] text-muted hover:bg-inner hover:text-ink',
 } as const;
 
@@ -263,6 +260,45 @@ export function Ring({ done, all, size = 64 }: { done: number; all: number; size
         {done}
       </text>
     </svg>
+  );
+}
+
+/** A box under a heading, with a button that folds it. */
+export function Fold({
+  mark,
+  title,
+  line,
+  start = true,
+  children,
+}: {
+  mark: ReactNode;
+  title: string;
+  line: string;
+  /** Open from the start. */
+  start?: boolean;
+  children: ReactNode;
+}) {
+  const [shown, setShown] = useState(start);
+  return (
+    <Card aria-label={title} className="flex flex-col gap-4">
+      <div className="flex items-center gap-3">
+        {mark}
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[17px] leading-snug font-bold tracking-tight wrap-anywhere text-ink">
+            {title}
+          </h3>
+          <p className="text-[13px] text-body tabular-nums">{line}</p>
+        </div>
+        <GlyphButton
+          label={shown ? `Hide ${title}` : `Show ${title}`}
+          aria-expanded={shown}
+          onClick={() => setShown((now) => !now)}
+        >
+          <Icon.Down className={`transition-transform ${shown ? 'rotate-180' : ''}`} />
+        </GlyphButton>
+      </div>
+      {shown ? children : null}
+    </Card>
   );
 }
 

@@ -4,14 +4,17 @@ import { isDay } from './dates';
 import { RECORD_LIMITS } from './records';
 import { isFields } from './read';
 
-export type PrepareDraft = { points: string[] };
-export type NotesDraft = {
+/** The most characters of typed words sent to AI at once. */
+export const DRAFT_SENT_MAX = 12_000;
+
+type PrepareDraft = { points: string[] };
+type NotesDraft = {
   headline: string;
   parts: { heading: string; text: string }[];
   themes: string[];
   actions: { text: string; due: string | null; mine: boolean }[];
 };
-export type ReviewDraft = { strengths: string; improve: string; goals: string; summary: string };
+type ReviewDraft = { strengths: string; improve: string; goals: string; summary: string };
 /** The long text fields AI can write in, each told what it is for. */
 export const DRAFT_FIELDS = [
   'topic',
@@ -24,7 +27,7 @@ export const DRAFT_FIELDS = [
   'summary',
 ] as const;
 export type DraftField = (typeof DRAFT_FIELDS)[number];
-export type FieldDraft = { text: string };
+type FieldDraft = { text: string };
 /** Phases and steps for someone to check before the journey starts. */
 export type JourneyDraft = {
   title: string;

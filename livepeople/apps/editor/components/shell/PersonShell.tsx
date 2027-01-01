@@ -36,6 +36,7 @@ import dynamic from 'next/dynamic';
 import { isOverdue } from '@livepeople/people';
 import { openActions } from '@/lib/person/reading';
 import { Fragment, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { newBesideHref } from '@/lib/explorer-host';
 import { useOfflineMoves } from '@/hooks/persistence/useOfflineMoves';
 import { ChromeControls } from '../chrome/ChromeControls';
 import { MoreMenu, useMoreRows } from '../person/Banner';
@@ -58,7 +59,7 @@ const SettingsDialog = dynamic(
   { ssr: false },
 );
 
-export const VIEW_WORDS: Readonly<Record<View, string>> = {
+const VIEW_WORDS: Readonly<Record<View, string>> = {
   timeline: 'Timeline',
   year: 'Year',
   files: 'Files',
@@ -158,7 +159,7 @@ export function PersonShell({ children }: { children: ReactNode }) {
   const rows = useMoreRows();
 
   useEffect(() => {
-    if (draft) return;
+    if (draft || over) return;
     const press = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && !e.shiftKey && !e.altKey) {
         e.preventDefault();
@@ -167,7 +168,7 @@ export function PersonShell({ children }: { children: ReactNode }) {
     };
     window.addEventListener('keydown', press);
     return () => window.removeEventListener('keydown', press);
-  }, [draft]);
+  }, [draft, over]);
 
   const command = (name: string, run: () => void, keywords = ''): Command => ({
     id: name,
@@ -193,7 +194,11 @@ export function PersonShell({ children }: { children: ReactNode }) {
     ...rows.flat().map((row) => command(row.label, () => open(row.over))),
     ...VIEWS.map((name) => command(`Go to ${VIEW_WORDS[name]}`, () => setView(name))),
     command('Settings', () => setSettings({ category: null }), 'preferences dark email'),
-    command('Add a New Person', () => window.location.assign('/new'), 'create'),
+    command(
+      'Add a New Person',
+      () => window.location.assign(newBesideHref(teamId, offline)),
+      'create',
+    ),
   ];
 
   const logo = (

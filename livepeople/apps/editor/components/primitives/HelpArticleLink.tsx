@@ -8,11 +8,9 @@ const TITLES: Readonly<Record<HelpArticleKey, string>> = {
   explorerPanel: 'The Explorer',
   assignedActions: 'Actions',
   sharing: 'Before You Share a Person',
-  roles: 'Who Can Do What',
   automations: 'Automations',
   offline: 'Offline Mode',
   records: 'Records About People',
-  firstPerson: 'Add Your First Person',
   summaryEmail: 'The Summary Email',
   exportPerson: 'Export',
   logCatchup: 'Log a Catchup',
@@ -34,8 +32,6 @@ export function HelpArticleLink({
   label,
 }: {
   article: HelpArticleKey;
-  title?: string;
-  description?: string;
   /** Its words, for a link in a line of text; none draws the icon a header holds. */
   label?: string;
 }) {

@@ -11,6 +11,5 @@ export const {
   setApiWarningReporter,
   reportApiWarning,
   reportNoSessionToken,
-  reportSaveFailure,
   reportNetworkError,
 } = createErrorReport({ apiRouteLabel });

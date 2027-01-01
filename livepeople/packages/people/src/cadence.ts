@@ -15,7 +15,7 @@ export type CadenceInput = {
   today: string;
 };
 
-export type CatchupStatus = {
+type CatchupStatus = {
   last: string | null;
   due: string | null;
   overdue: boolean;

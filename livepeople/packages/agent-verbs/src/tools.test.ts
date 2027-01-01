@@ -51,7 +51,7 @@ describe('people', () => {
       rhythm: 'monthly',
       email: 'ada@example.com',
       nudge: '21',
-      plannedCatchup: '2027-01-14 10:30',
+      plannedCatchup: '2027-01-14',
     });
     expect(made).toMatchObject({
       name: 'Ada',
@@ -61,7 +61,7 @@ describe('people', () => {
       rhythm: 'monthly',
       email: 'ada@example.com',
       nudge: { mode: 'days', days: 21 },
-      planned: { date: '2027-01-14', time: '10:30' },
+      planned: { date: '2027-01-14' },
     });
     expect(asked).toHaveLength(1);
     expect(asked[0]!.body).not.toHaveProperty('teamId');
@@ -186,6 +186,28 @@ describe('records', () => {
       { text: 'Book it', due: null },
       { text: 'Find a budget', assignee: ME },
     ]);
+  });
+
+  it('names the tool that finishes a step made into an action', async () => {
+    const { add, file, refused } = start();
+    const step = { title: 'Meet the team' };
+    const { id, version } = await add({
+      kind: 'journey',
+      title: 'Start',
+      phases: [{ title: 'Week one', steps: [step] }],
+    });
+    const { record } = file().records[0]!;
+    if (record.kind !== 'journey') throw new Error(record.kind);
+    const phase = record.phases[0]!;
+    phase.steps[0]!.action = 'a1';
+    const said = await refused('change_record', {
+      personId: PRIYA,
+      recordId: id,
+      version,
+      phases: [{ id: phase.id, steps: [{ id: phase.steps[0]!.id, done: true }] }],
+    });
+    const named = /with (\w+)\./.exec(said)?.[1];
+    expect(TOOLS.map(({ tool }) => tool.mcp.tool)).toContain(named);
   });
 
   it('gives back the newer record when it has changed since', async () => {

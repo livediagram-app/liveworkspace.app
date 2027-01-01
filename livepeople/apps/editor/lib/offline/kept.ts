@@ -68,7 +68,7 @@ export const isKeptHere = ids.isOfflineId;
 export const listKept = (): Promise<KeptRecord[]> => backend.all();
 export const readKept = (id: string): Promise<KeptRecord | undefined> => backend.get(id);
 
-export async function putKept(rec: KeptRecord): Promise<void> {
+async function putKept(rec: KeptRecord): Promise<void> {
   await backend.put(rec);
   ids.rememberOfflineId(rec.id);
   list.note(rec.id, listed(rec));
@@ -142,9 +142,13 @@ const wordOf = (records: readonly { id: string; record: PersonRecord }[], id: st
 
 /** The Inbox's rows for actions assigned to whoever is signed in, on people kept here. */
 export async function inboxRows(account: string): Promise<InboxLocalRows> {
-  const actions: InboxAction[] = (await listKept()).flatMap((rec) =>
+  // As the server decides it: none where they stay in the file, nor for one that is a card on a board.
+  const kept = (await listKept()).filter((rec) => rec.person.head.details.actionsTo !== 'file');
+  const actions: InboxAction[] = kept.flatMap((rec) =>
     actionsOf(rec.person.records)
-      .filter(({ action }) => action.assignee === account && action.doneOn === null)
+      .filter(
+        ({ action }) => action.assignee === account && action.doneOn === null && !action.sentTo,
+      )
       .map(({ recordId, action }) => ({
         app: 'livepeople' as const,
         itemId: rec.id,

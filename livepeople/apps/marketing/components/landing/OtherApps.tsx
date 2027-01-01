@@ -1,5 +1,5 @@
 import { EYEBROW } from '@liveworkspace/marketing-site/lib/eyebrow';
-import { CONNECTED, ConnectedFile } from '../scene/dashboard';
+import { CONNECTED, ConnectedFile } from '../scene/files';
 import { PAPER } from '@livepeople/ui/scene/kit';
 import { Portrait } from '@livepeople/ui/scene/Portrait';
 

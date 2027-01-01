@@ -13,7 +13,6 @@ const net = vi.hoisted(() => ({
 vi.mock('@/lib/person/client', async (real) => ({
   ...(await real<object>()),
   askPerson: net.ask,
-  listActions: net.actions,
 }));
 vi.mock('@liveworkspace/ui/download-blob', () => ({
   downloadBlob: (blob: Blob, name: string) => net.saved.push({ name, text: blob.text() }),
@@ -95,6 +94,7 @@ describe('Details', () => {
   it('saves the name, the email and how often, and nothing of the style', async () => {
     const page = onScreen(<Overlays />, { over: { kind: 'details' } });
     type('Name', 'Priya N');
+    type('Team', 'Storefront');
     type(/^Email/, 'priya@example.com');
     press('Weekly');
     press(/^Save/);
@@ -103,15 +103,51 @@ describe('Details', () => {
       name: 'Priya N',
       details: { email: 'priya@example.com', rhythm: 'weekly' },
     });
-    expect(page.asked[0]!.body).not.toHaveProperty('details.style');
+    // Only what was changed here goes, so what someone else changed meanwhile stays.
+    expect(page.asked[0]!.body).toEqual({
+      name: 'Priya N',
+      details: { email: 'priya@example.com', rhythm: 'weekly', team: 'Storefront' },
+    });
   });
 
   it('says so beside the email when it is not a whole one', async () => {
-    const page = onScreen(<Overlays />, { over: { kind: 'details' } });
+    const page = onScreen(<Overlays />, { file: FULL, over: { kind: 'details' } });
     type(/^Email/, 'priya@');
     fireEvent.submit(screen.getByLabelText('Name').closest('form')!);
     expect(await screen.findByText(/isn’t a whole email address/)).toBeTruthy();
     expect(page.file().details.email).toBeNull();
+  });
+});
+
+describe('a form someone else changed meanwhile', () => {
+  const SOLO = {
+    id: 'a1',
+    addedAt: 1,
+    addedBy: { name: 'Sam Okafor', agent: null },
+    record: {
+      kind: 'action' as const,
+      date: '2026-10-01',
+      actions: [
+        { id: 'z', text: 'Send the draft', due: null, doneOn: null, assignee: null },
+      ] as const,
+    },
+  };
+  it('asks whose to keep, and saves over theirs only when told to', async () => {
+    const page = onScreen(<Overlays />, {
+      file: { ...FULL, records: [structuredClone(SOLO) as never] },
+      over: { kind: 'action', id: 'a1' },
+    });
+    type('What Will Be Done', 'Mine');
+    await page.someoneElse('PUT', 'records/a1', {
+      version: 1,
+      record: { ...SOLO.record, actions: [{ ...SOLO.record.actions[0], text: 'Theirs' }] },
+    });
+    expect(screen.getByRole('alert').textContent).toMatch(/Someone else changed this/);
+    expect(screen.getByRole('button', { name: 'Save' }).hasAttribute('disabled')).toBe(true);
+    press('Keep Mine');
+    press('Save');
+    await waitFor(() => expect(page.opened).toEqual([null]));
+    expect(page.file().records[0]?.record).toMatchObject({ actions: [{ text: 'Mine' }] });
   });
 });
 
@@ -184,44 +220,6 @@ describe('the summary preview', () => {
     net.ask.mockRejectedValue(new Error('offline'));
     onScreen(<Overlays />, { file: FULL, over: { kind: 'summary', id: 'c2' } });
     expect(await screen.findByText(/didn’t load/)).toBeTruthy();
-  });
-});
-
-describe('the action list', () => {
-  const other = {
-    personId: 'p2',
-    personName: 'Tom Hale',
-    recordId: 'c9',
-    from: '2026-09-01',
-    mine: true,
-    action: { id: 'z', text: 'Send the draft', due: null, doneOn: null, assignee: 'user_sam' },
-  };
-  it('lists this person, then everyone, by status', async () => {
-    net.actions.mockResolvedValue({ actions: [other], partial: true });
-    onScreen(<Overlays />, { file: FULL, over: { kind: 'actions' } });
-    expect(screen.getByText('Find a project')).toBeTruthy();
-    expect(screen.queryByText('Book the time off')).toBeNull();
-    press('Overdue');
-    expect(screen.queryByText('Write a plan')).toBeNull();
-    press('Done');
-    expect(screen.getByText('Book the time off')).toBeTruthy();
-    press('Open');
-    type('Whose actions', 'all');
-    const link = await screen.findByRole('link', { name: 'Send the draft' });
-    expect(link.getAttribute('href')).toBe('/person/p2#r=c9');
-    expect(screen.getByText(/could not be read/)).toBeTruthy();
-    net.ask.mockResolvedValue({ ok: true, body: {} });
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Finish Send the draft' }));
-    await waitFor(() => expect(net.actions).toHaveBeenCalledTimes(2));
-    expect(net.ask).toHaveBeenCalledWith('p2', expect.anything(), 'PUT', 'records/c9/actions/z', {
-      doneOn: '2026-10-05',
-    });
-  });
-
-  it('asks the server nothing for someone kept only here', () => {
-    onScreen(<Overlays />, { file: FULL, offline: true, over: { kind: 'actions' } });
-    expect(net.actions).not.toHaveBeenCalled();
-    expect(screen.queryByLabelText('Whose actions')).toBeNull();
   });
 });
 

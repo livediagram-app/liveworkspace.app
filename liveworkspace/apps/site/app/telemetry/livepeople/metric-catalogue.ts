@@ -39,8 +39,8 @@ export const PEOPLE_ADDED = chart(
 
 export const VIEWS_OPENED = stack(
   'Views Opened',
-  'Which view of a person people turn to: the timeline, the year, the dashboard or performance.',
-  (['Timeline', 'Year', 'Dashboard', 'Performance'] as const).map((view) =>
+  'Which view of a person people turn to: the timeline, the year, actions, journeys, performance or files.',
+  (['Timeline', 'Year', 'Actions', 'Journeys', 'Performance', 'Files'] as const).map((view) =>
     chart('Person', 'Opened', view, `Someone opened a person’s ${view} view.`, { types: [view] }),
   ),
 );
@@ -50,6 +50,8 @@ const RECORD_WORDS = {
   Performance: ['Performance Entries', 'A performance entry added. Good or bad is never counted.'],
   Meeting: ['Meetings', 'A meeting noted.'],
   Comment: ['Comments', 'A comment added to the timeline.'],
+  Journey: ['Journeys', 'A journey started. What it plans is never counted.'],
+  Action: ['Actions', 'An action added on its own, not in a catchup or a meeting.'],
 } as const;
 
 export const CATCHUPS_FINISHED = chart(
@@ -113,7 +115,12 @@ export const FOLLOW_UP = stack(
     chart('Action', 'Changed', 'Actions Assigned', 'An action given to someone.', {
       types: ['Assigned'],
     }),
-    chart('Action', 'Opened', 'Action List Opened', 'The list of actions across people opened.'),
+    chart('Action', 'Created', 'Steps Made Actions', 'A journey’s step given a name and a date.', {
+      types: ['Step'],
+    }),
+    chart('UI', 'Opened', 'Plan Cards Opened', 'An action’s card on a plan board opened from it.', {
+      types: ['SentCard'],
+    }),
     chart('Reminder', 'Changed', 'Reminders Covered', 'Something to bring up ticked off.', {
       types: ['Ticked'],
     }),
@@ -144,9 +151,33 @@ export const CONNECTED_FILES = stack(
       'Files Connected',
       'A file somebody already had, connected to a person.',
     ),
-    chart('File', 'Created', 'Files Made', 'A file made in another app from a person’s dashboard.'),
+    chart('File', 'Created', 'Files Made', 'A file made in another app from a person’s Files.'),
   ],
 );
+
+const AI_DRAFT_WORDS = {
+  Prepare: ['Catchups Prepared', 'Things to bring up next time.'],
+  Notes: ['Notes Tidied', 'Notes put in order, or the actions in them found.'],
+  Review: ['Reviews Drafted', 'The empty parts of a review.'],
+  Field: ['Fields Written', 'One field, from the lightbulb in it.'],
+  Journey: ['Journeys Planned', 'A journey’s phases and steps.'],
+} as const;
+export const AI_DRAFTS = stack(
+  'AI Drafts',
+  'Someone asked AI for a draft. What was sent and what came back are never counted.',
+  Object.entries(AI_DRAFT_WORDS).map(([type, [title, blurb]]) =>
+    chart('Ai', 'Ran', title, blurb, { types: [type] }),
+  ),
+);
+
+export const AI_SETTINGS = stack('AI Settings', 'Settings › AI, reached from an AI draft.', [
+  chart('UI', 'Opened', 'Opened From a Draft', 'Setup Key, Change or Fix Key pressed on a draft.', {
+    types: ['AiSourceSettings'],
+  }),
+  chart('UI', 'Added', 'Keys Added From a Draft', 'A key added after opening it from there.', {
+    types: ['AiSourceKey'],
+  }),
+]);
 
 export const SUMMARIES_PREVIEWED = chart(
   'Summary',
@@ -284,9 +315,6 @@ export const TRASH = stack('Trash', 'What goes for good, and what comes back.', 
 
 export const INBOX = stack('Inbox', 'The Inbox, opened and worked through.', [
   chart('Activity', 'Opened', 'Inbox Opened', 'The Inbox opened on its own page.'),
-  chart('UI', 'Opened', 'Inbox Opened in the Editor', 'The Inbox opened beside a person.', {
-    types: ['Inbox'],
-  }),
   chart('Activity', 'Selected', 'Rows Followed', 'A row followed to what it is about.'),
   chart('Activity', 'Resolved', 'Marked Done', 'Something in the Inbox marked as done.'),
   chart('Activity', 'Added', 'Replies', 'A reply written in the Inbox.'),

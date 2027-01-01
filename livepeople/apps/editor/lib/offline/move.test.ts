@@ -6,7 +6,7 @@ import { ApiError, registerTokenProvider } from '../api/core';
 import { askPerson, createKept, listActions, openLink } from '../person/client';
 import { keepInMemory } from '@/test/kept-in-memory';
 import { askKept, inboxRows, keepFile, readKept } from './kept';
-import { moveFailure, syncToAccount, takeOffline } from './move';
+import { moveFailure, offlineFailure, syncToAccount, takeOffline } from './move';
 
 const WHO = { id: 'user_sam', name: 'Sam Okafor' };
 const FILE: PersonFile = {
@@ -72,7 +72,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('someone kept in this browser', () => {
   it('is asked and changed with no request at all', async () => {
-    const id = await createKept(WHO, { file: FILE });
+    const id = await createKept(WHO, { file: FILE }, 'k1');
     const made = await askPerson<{ id: string }>(id, { who: WHO }, 'POST', 'records', {
       record: { kind: 'comment', date: '2026-10-02', text: 'Kept here' },
     });
@@ -97,6 +97,9 @@ describe('someone kept in this browser', () => {
     const { actions } = await inboxRows(WHO.id);
     expect(actions.map((a) => a.name)).toEqual(['Mine']);
     expect((await inboxRows('user_other')).actions).toEqual([]);
+    const stays = { ...FILE, details: { ...FILE.details, actionsTo: 'file' as const } };
+    await keepFile(stays, { id: 'k1', ownerId: WHO.id });
+    expect((await inboxRows(WHO.id)).actions).toEqual([]);
   });
 });
 
@@ -133,6 +136,13 @@ describe('Sync', () => {
     answer = ({ method }) => (method === 'GET' ? [200, dto()] : [409, { error: 'exists' }]);
     expect(await syncToAccount('k1', WHO)).toBe('k1');
     expect(calls.map((c) => c.method)).toEqual(['POST', 'GET']);
+    // Nor is it another person because the account put an action's assignee right as it came in.
+    await keepFile(FILE, { id: 'k1', ownerId: WHO.id });
+    const theirs = JSON.parse(
+      JSON.stringify(FILE).replaceAll(`"assignee":"${WHO.id}"`, '"assignee":null'),
+    ) as typeof FILE;
+    answer = ({ method }) => (method === 'GET' ? [200, dto(theirs)] : [409, { error: 'exists' }]);
+    expect(await syncToAccount('k1', WHO)).toBe('k1');
   });
 
   it('keeps this copy when the upload fails, or when it changed meanwhile', async () => {
@@ -171,6 +181,26 @@ describe('Take Offline', () => {
     answer = ({ method }) => (method === 'GET' ? [200, dto()] : [403, { error: 'forbidden' }]);
     await expect(takeOffline('p1', WHO)).rejects.toBeInstanceOf(ApiError);
     expect(held.has('p1')).toBe(false);
+  });
+
+  it('keeps the copy here where the account’s went, or may have, and only the answer was lost', async () => {
+    let gone: [number, unknown] = [404, { error: 'not_found' }];
+    let deleted = false;
+    answer = ({ method }) => {
+      if (method === 'DELETE') {
+        deleted = true;
+        return [502, null];
+      }
+      return deleted ? gone : [200, dto()];
+    };
+    await takeOffline('p1', WHO);
+    expect(held.has('p1')).toBe(true);
+    held.delete('p1');
+    deleted = false;
+    gone = [503, null];
+    const unsure = await takeOffline('p1', WHO).catch((err: unknown) => err);
+    expect(offlineFailure(unsure, 'Priya')).toMatch(/This browser has a copy/);
+    expect(held.has('p1')).toBe(true);
   });
 });
 

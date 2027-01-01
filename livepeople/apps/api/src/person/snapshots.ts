@@ -1,6 +1,6 @@
 // Snapshots: a person's whole file as it stood, taken and put back by whoever may edit it
 // (liveworkspace/docs/specs/004-index/snapshots.md).
-import { readFile, writeFile } from '@livepeople/people';
+import { readSnapshot, writeFile } from '@livepeople/people';
 import { KINDS } from '@livepeople/people/automations';
 import {
   keptSnapshots,
@@ -22,7 +22,7 @@ import type { PersonStore } from './store';
 export const snapshotDoor = (env: RoomEnv, store: PersonStore): SnapshotDoor => ({
   exportFile: async () => writeFile(store.file()),
   replaceContent: async (text) => {
-    const file = readFile(text);
+    const file = readSnapshot(text);
     if (!file) return 'invalid';
     await silently(env, async () => store.restore(file, Date.now()));
     return 'ok';

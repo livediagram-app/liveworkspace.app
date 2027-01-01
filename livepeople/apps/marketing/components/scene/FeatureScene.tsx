@@ -1,8 +1,11 @@
 import type { ComponentType } from 'react';
+import { ActionsScene } from './actions';
+import { AiHelpScene } from './ai-help';
 import { AssistantsScene } from './assistants';
 import { AutomationsScene } from './automations';
 import { CatchupScene } from './catchup';
-import { DashboardScene } from './dashboard';
+import { FilesScene } from './files';
+import { JourneysScene } from './journeys';
 import { PerformanceScene } from './performance';
 import { ReviewScene } from './review';
 import { SharingScene } from './sharing';
@@ -15,9 +18,12 @@ const SCENES = {
   performance: PerformanceScene,
   reviews: ReviewScene,
   year: YearScene,
-  dashboard: DashboardScene,
+  journeys: JourneysScene,
+  actions: ActionsScene,
+  files: FilesScene,
   sharing: SharingScene,
   automations: AutomationsScene,
+  'ai-help': AiHelpScene,
   assistants: AssistantsScene,
 } satisfies Record<string, ComponentType>;
 

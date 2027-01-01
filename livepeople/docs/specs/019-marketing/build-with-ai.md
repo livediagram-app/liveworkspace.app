@@ -12,4 +12,4 @@ It says plainly:
 - No tool sends the summary email, shares a person or marks a part to share.
 - What an assistant reads goes to the AI tool that was connected, under that tool's own terms.
 
-A free account is needed to connect, as it is to use livepeople at all.
+A free account is needed to connect.

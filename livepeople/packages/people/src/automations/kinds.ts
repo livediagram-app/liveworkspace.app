@@ -1,6 +1,6 @@
 // What a rule in a person's file can start on and do (livepeople/docs/specs/013-workspace/automations.md), on the
-// platform's own rules engine. What a person has no use for is left out (tabs and comments), and so is every AI step:
-// nothing in a file is given to a model.
+// platform's own rules engine. What a person has no use for is left out (tabs and comments), and so is every AI step: a file
+// goes to AI only when someone presses for it (livepeople/docs/specs/014-ai/ai-help.md).
 import {
   defineAction,
   defineEventTrigger,
@@ -109,7 +109,7 @@ const INPUT = {
     {
       kind: 'ai',
       name: 'Summarise with AI',
-      reason: 'Nothing in a person’s file is given to AI. Remove this step.',
+      reason: 'A rule can’t give a person’s file to AI. Remove this step.',
     },
   ],
 } as const;

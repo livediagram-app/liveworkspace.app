@@ -7,7 +7,6 @@
   --card: #ffffff;
   --edge: #e2e8f0;
   --inner: #f1f5f9;
-  --foot: #eff3f8;
   --ink: #0f172a;
   --body: #475569;
   --muted: #566479;
@@ -35,7 +34,6 @@
   --card: #131c2c;
   --edge: #2b3950;
   --inner: #1c2739;
-  --foot: #0f1828;
   --ink: #f1f5f9;
   --body: #c3cedd;
   --muted: #9fb0c6;
@@ -63,7 +61,6 @@
   --color-card: var(--card);
   --color-edge: var(--edge);
   --color-inner: var(--inner);
-  --color-foot: var(--foot);
   --color-ink: var(--ink);
   --color-body: var(--body);
   --color-muted: var(--muted);

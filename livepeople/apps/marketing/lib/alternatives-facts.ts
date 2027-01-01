@@ -17,7 +17,7 @@ export const US = {
   other:
     'Not involved. livepeople doesn’t tell the person or give them a way in; an optional summary email holds only agreed actions and parts you marked',
   privacy: 'Only you, until you share the file. Links need sign-in, and there is no public link',
-  ai: 'An MCP server and a CLI, with your own access, marked on everything they add',
+  ai: 'Drafts when you press a button, with built-in AI or your own key. Also an MCP server and a CLI, with your own access, marked on everything they add',
 };
 
 export const row = (label: string, us: string, them: string): ComparisonRow => ({
@@ -29,8 +29,8 @@ export const row = (label: string, us: string, them: string): ComparisonRow => (
 export const FREE_FAQ: Faq = {
   q: 'Is livepeople free?',
   a: PRO
-    ? 'It is MIT-licensed open source, and the hosted version is free for any number of people, records and actions. The free plan holds two performance reviews for each person. Pro, the liveworkspace subscription, lifts that and lets you change the rating scale. You need an account, and an account is free.'
-    : 'It is MIT-licensed open source, and the hosted version is free to use. You need an account, and an account is free.',
+    ? 'It is MIT-licensed open source, and the hosted version is free for any number of people, records and actions. The free plan holds two performance reviews for each person. Pro, the liveworkspace subscription, lifts that and lets you change the rating scale. Keeping people in your account is free too. Someone kept only in your browser needs no account.'
+    : 'It is MIT-licensed open source, and the hosted version is free to use. An account is free too, and someone kept only in your browser needs none.',
 };
 
 export const MOVE_FAQ = (name: string, how: string): Faq => ({

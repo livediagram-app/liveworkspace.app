@@ -11,6 +11,7 @@ import {
   type ActionRow,
   type Catchup,
   type Performance,
+  type Rhythm,
 } from '@livepeople/people';
 import { fullDay, monthName, plural, shortDay } from './dates';
 
@@ -116,6 +117,14 @@ export function lastReview(person: PersonDTO) {
 }
 
 export const recordsWords = (n: number) => plural(n, 'record');
+
+/** The same, short enough for a button. */
+export const RHYTHM_OPTIONS: readonly { value: Rhythm; label: string }[] = [
+  { value: 'weekly', label: 'Weekly' },
+  { value: 'fortnightly', label: 'Fortnightly' },
+  { value: 'monthly', label: 'Monthly' },
+  { value: 'none', label: 'None' },
+];
 
 export const RHYTHM_WORDS = {
   none: 'No set rhythm',

@@ -2,16 +2,18 @@
 
 // Asking AI for a draft (docs/specs/014-ai/ai-help.md): one button, what would be sent, then the draft to check. Nothing is
 // sent before Ask is pressed and nothing is kept until the draft is taken.
-import type { DraftKind, Drafts } from '@livepeople/people';
+import { DRAFT_SENT_MAX, type DraftKind, type Drafts } from '@livepeople/people';
 import type { AiKeyFailure } from '@liveworkspace/ai/key-failure';
 import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { Spinner } from '@liveworkspace/ui';
 import { WorkbenchAiSource } from '@liveworkspace/workbench/components/ai/WorkbenchAiSource';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { askPerson } from '@/lib/person/client';
 import { track } from '@/lib/telemetry';
+import { REVIEW_PARTS } from '@/lib/person/review';
 import { Press, Quiet } from './bits';
 import { useCan, usePersonPage } from './context';
+import { Wrong } from './Form';
 import * as Icon from './icons';
 import { SyncFirst } from './SyncFirst';
 
@@ -21,6 +23,8 @@ const EVENTS = {
   review: 'Review',
   journey: 'Journey',
 } as const;
+
+export const TOO_LONG = 'That is too long for AI to read at once. Keep it under 12,000 characters.';
 
 /** Whether AI can be asked about this person: an account's file, by someone who may change it, with AI on. */
 function useMayAskAi(): boolean {
@@ -36,6 +40,17 @@ function useAiNeedsSync(): boolean {
   const can = useCan();
   return useAiEnabled() && !draft && (offline || as.who.id === '') && can('edit');
 }
+
+/** The draft, drawn by whoever asked for it. */
+const Taken = <D,>({
+  draft,
+  draw,
+  close,
+}: {
+  draft: D;
+  draw: (draft: D, close: () => void) => ReactNode;
+  close: () => void;
+}) => draw(draft, close);
 
 export function AiDraft<K extends Exclude<DraftKind, 'field'>>({
   kind,
@@ -78,6 +93,12 @@ export function AiDraft<K extends Exclude<DraftKind, 'field'>>({
     },
     [],
   );
+  const close = useCallback(() => {
+    turn.current += 1;
+    setSaid(null);
+    setFailure(null);
+    setAt(stay ? 'open' : 'closed');
+  }, [stay]);
   if (!may)
     return needsSync ? (
       <>
@@ -88,12 +109,6 @@ export function AiDraft<K extends Exclude<DraftKind, 'field'>>({
         {gate ? <SyncFirst tool={label} onClose={() => setGate(false)} /> : null}
       </>
     ) : null;
-  const close = () => {
-    turn.current += 1;
-    setSaid(null);
-    setFailure(null);
-    setAt(stay ? 'open' : 'closed');
-  };
   const send = async () => {
     const mine = ++turn.current;
     setAt('busy');
@@ -134,16 +149,12 @@ export function AiDraft<K extends Exclude<DraftKind, 'field'>>({
         {label}
       </h3>
       {typeof at === 'object' ? (
-        children(at.draft, close)
+        <Taken draft={at.draft} draw={children} close={close} />
       ) : (
         <>
           <Quiet>{sends}</Quiet>
           <WorkbenchAiSource failure={failure} />
-          {said && !failure ? (
-            <p role="alert" className="text-sm font-medium text-bad-ink">
-              {said}
-            </p>
-          ) : null}
+          {said && !failure ? <Wrong>{said}</Wrong> : null}
           <div className="flex gap-2.5">
             <Press look="own" disabled={at === 'busy' || !ready} onClick={() => void send()}>
               {at === 'busy' ? <Spinner /> : null}
@@ -219,12 +230,14 @@ export function TidyWithAi({
   onTake: (draft: Drafts['notes']) => void;
 }) {
   if (notes.trim().length < 20) return null;
+  const long = notes.length > DRAFT_SENT_MAX;
   return (
     <AiDraft
       kind="notes"
       label={actionsOnly ? 'Find Actions With AI' : 'Tidy Notes With AI'}
-      sends="Sends these notes, and nothing else in the file, to the AI below."
-      ask={{ notes: notes.slice(0, 12_000) }}
+      sends={long ? TOO_LONG : 'Sends these notes, and nothing else in the file, to the AI below.'}
+      ready={!long}
+      ask={{ notes }}
     >
       {(draft, close) => {
         const empty = actionsOnly && draft.actions.length === 0;
@@ -275,13 +288,6 @@ export function TidyWithAi({
     </AiDraft>
   );
 }
-
-const REVIEW_PARTS = [
-  ['strengths', 'Strengths'],
-  ['improve', 'Areas to Improve'],
-  ['goals', 'Goals for Next Period'],
-  ['summary', 'Summary'],
-] as const;
 
 /** A first draft of whichever parts are still empty. It never replaces a word, and never rates. */
 export function ReviewWithAi({

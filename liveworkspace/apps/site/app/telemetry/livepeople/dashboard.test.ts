@@ -35,6 +35,7 @@ const name = (e: { category: unknown; action: unknown }) =>
 
 // What each emit whose type is worked out at run time can say, by a value or two of each shape it takes.
 const COMPUTED_TYPES: Readonly<Record<string, readonly string[]>> = {
+  'Ai·Ran': ['Prepare', 'Notes', 'Review', 'Field', 'Journey'],
   'Cta·Opened': Object.entries(CTA_SOURCES).flatMap(([page, slots]) =>
     slots.map((s) => `${page}.${s}`),
   ),
@@ -100,8 +101,8 @@ const typesOf = (e: Emit): readonly (string | null)[] | undefined =>
     : [e.type];
 const known = EMITS.filter((e) => !FORWARDED.has(e.path));
 
-// Shared parts livepeople never shows: it asks no AI for anything, and a person has no live image and no embed.
-const NEVER = /AiSource|LiveImage|EmbedCode/;
+// Shared parts livepeople never shows: a person has no live image and no embed.
+const NEVER = /LiveImage|EmbedCode/;
 
 type Sent = { category: string; action: string; type: string | null };
 const SENT: Sent[] = [

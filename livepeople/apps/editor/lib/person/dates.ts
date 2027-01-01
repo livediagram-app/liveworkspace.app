@@ -1,5 +1,3 @@
-import { dayWithYear, shortDay } from '@livepeople/people';
-
 export { dayWithYear, MONTHS, shortDay, shortMonth } from '@livepeople/people';
 
 // Days as people read them. A day is 'YYYY-MM-DD' and belongs to no time zone, so each is formatted in UTC.
@@ -20,10 +18,6 @@ export function today(now = new Date()): string {
   const two = (n: number) => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
 }
-
-/** The year is only said when it isn't this one. */
-export const dayNear = (day: string, now: string) =>
-  day.slice(0, 4) === now.slice(0, 4) ? shortDay(day) : dayWithYear(day);
 
 /** 45 minutes, 1 hour, 1 hour 20 minutes. */
 export function howLong(minutes: number): string {

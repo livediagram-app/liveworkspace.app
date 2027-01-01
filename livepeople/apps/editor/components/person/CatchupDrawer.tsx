@@ -1,53 +1,25 @@
 'use client';
 
 // One catchup: written, finished, or read back. What to bring to it stays beside it the whole time.
-import {
-  bringUp,
-  SENTIMENTS,
-  type Catchup,
-  type Drafts,
-  type NotePart,
-  type Sentiment,
-} from '@livepeople/people';
-import { DateInput, SwitchRow } from '@liveworkspace/ui';
-import { useId, useState } from 'react';
-import { fullDay, longDay, plural } from '@/lib/person/dates';
-import { finished, gistOf, openActions } from '@/lib/person/reading';
+import { RECORD_LIMITS, type Catchup, type Drafts } from '@livepeople/people';
+import { DateInput } from '@liveworkspace/ui';
+import { useState } from 'react';
+import { fullDay } from '@/lib/person/dates';
 import { useSavedRecord } from '@/lib/person/useSavedRecord';
 import { track } from '@/lib/telemetry';
 import { useToast } from '@/hooks/ui/useToast';
 import { ActionRows } from './ActionRows';
 import { ActionsField, actionsFrom, writtenActions } from './ActionsField';
 import { TidyWithAi } from './AiDraft';
-import {
-  Card,
-  CardTitle,
-  Face,
-  FEELINGS,
-  GlyphButton,
-  IconBox,
-  Label,
-  LINE_FIELD,
-  Pill,
-  Press,
-  Quiet,
-  tintClass,
-} from './bits';
-import { firstName, useCan, usePersonPage } from './context';
+import { Card, Face, FEELINGS, GlyphButton, Label, LINE_FIELD, Pill, Press, Quiet } from './bits';
+import { Beside, PerformanceStrips, ReminderForNext } from './CatchupBeside';
+import { Feelings, newTopic, SaveAsPerformance, Topic } from './CatchupFields';
+import { useCan, usePersonPage } from './context';
 import { Drawer } from './Drawer';
 import * as Icon from './icons';
-import { Reminders } from './NextCatchup';
-import { SaveNote, SaveWords, useSafeClose } from './SaveNote';
+import { SaveNote, SaveWords, useSafeToLeave } from './SaveNote';
 import { ThemeField } from './ThemeField';
-import { WriteWithAi } from './WriteWithAi';
 import { useBand } from './useBand';
-
-const newPart = (): NotePart => ({
-  id: crypto.randomUUID(),
-  heading: '',
-  text: '',
-  shared: false,
-});
 
 const tidy = (record: Catchup): Catchup => ({
   ...record,
@@ -56,326 +28,6 @@ const tidy = (record: Catchup): Catchup => ({
 });
 
 const timeNow = () => new Date().toTimeString().slice(0, 5);
-
-function Feelings({
-  value,
-  onPick,
-}: {
-  value: Sentiment | null;
-  onPick: (value: Sentiment | null) => void;
-}) {
-  const { person } = usePersonPage();
-  const id = useId();
-  return (
-    <div className="flex flex-col gap-2.5">
-      <h3 id={id} className="text-sm font-semibold text-ink">
-        {`How Is ${firstName(person.name)} Doing?`}
-      </h3>
-      <div role="group" aria-labelledby={id} className="grid grid-cols-5 gap-2">
-        {SENTIMENTS.map((sentiment) => {
-          const on = value === sentiment;
-          return (
-            <button
-              key={sentiment}
-              type="button"
-              aria-pressed={on}
-              onClick={() => onPick(on ? null : sentiment)}
-              className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl text-sm font-semibold text-ink transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-own-ink max-sm:flex-col max-sm:gap-1 max-sm:py-2 ${on ? 'bg-own-tint shadow-[inset_0_0_0_2px_var(--own-ink)]' : 'bg-card shadow-[inset_0_0_0_1px_var(--edge)] hover:bg-inner'}`}
-            >
-              <Face sentiment={sentiment} labelled />
-              {FEELINGS[sentiment].word}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function Part({
-  part,
-  about,
-  onChange,
-  onRemove,
-}: {
-  part: NotePart;
-  /** What else the catchup says, for AI writing in this part. */
-  about: readonly (string | false | null)[];
-  onChange: (part: NotePart) => void;
-  onRemove: (() => void) | null;
-}) {
-  const name = part.heading.trim() || 'this topic';
-  return (
-    <div
-      className={`rounded-[14px] border p-1.5 focus-within:border-own-edge ${part.shared ? 'border-own-edge' : 'border-edge'}`}
-    >
-      <div className="flex items-start">
-        <input
-          aria-label="Topic"
-          placeholder="Topic"
-          value={part.heading}
-          maxLength={200}
-          onChange={(e) => onChange({ ...part, heading: e.target.value })}
-          className="h-10 min-w-0 flex-1 bg-transparent px-2.5 text-[15px] font-semibold text-ink outline-none placeholder:font-medium placeholder:text-muted max-sm:text-base"
-        />
-        {onRemove ? (
-          <GlyphButton label={`Remove ${name}`} className="!size-10" onClick={onRemove}>
-            <Icon.Close size={16} />
-          </GlyphButton>
-        ) : null}
-      </div>
-      <WriteWithAi
-        field="topic"
-        name={part.heading.trim() || 'Notes'}
-        text={part.text}
-        about={[...about, part.heading.trim() && `Topic: ${part.heading}`]}
-        onText={(text) => onChange({ ...part, text })}
-      >
-        <textarea
-          aria-label={`Notes on ${name}`}
-          placeholder="What was said"
-          value={part.text}
-          onChange={(e) => onChange({ ...part, text: e.target.value })}
-          className="field-sizing-content block min-h-16 w-full resize-none bg-transparent pr-12 pb-2 pl-2.5 text-[15px] leading-relaxed text-body outline-none placeholder:text-muted max-sm:text-base"
-        />
-      </WriteWithAi>
-      <SwitchRow
-        checked={part.shared}
-        onChange={(shared) => onChange({ ...part, shared })}
-        className="w-full rounded-lg px-2.5 py-2 text-[13px] text-body hover:bg-inner"
-      >
-        Share in Summary
-      </SwitchRow>
-    </div>
-  );
-}
-
-/** Something from this catchup kept as a performance entry of its own. */
-function SaveAsPerformance({
-  record,
-  ensureId,
-}: {
-  record: Catchup;
-  ensureId: () => Promise<string | null>;
-}) {
-  const { change } = usePersonPage();
-  const [title, setTitle] = useState('');
-  const [good, setGood] = useState(true);
-  const [open, setOpen] = useState(false);
-  if (!open)
-    return (
-      <Press look="text" className="self-start" onClick={() => setOpen(true)}>
-        <Icon.Trend />
-        Save as Performance
-      </Press>
-    );
-  const save = async () => {
-    const catchup = await ensureId();
-    if (!catchup || !title.trim()) return;
-    const saved = await change('POST', 'records', {
-      record: {
-        kind: 'performance',
-        date: record.date,
-        title: title.trim(),
-        good,
-        text: '',
-        themes: [],
-        catchup,
-      },
-    });
-    if (!saved) return;
-    track('Record', 'Created', 'Performance');
-    setOpen(false);
-    setTitle('');
-  };
-  return (
-    <form
-      className="flex flex-wrap items-center gap-2 rounded-xl bg-blue p-3"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void save();
-      }}
-    >
-      <GoodOrBad good={good} onChange={setGood} />
-      <input
-        aria-label="Performance"
-        placeholder="What was done"
-        value={title}
-        maxLength={200}
-        autoFocus
-        onChange={(e) => setTitle(e.target.value)}
-        className={`${LINE_FIELD} min-w-52 flex-1`}
-      />
-      <Press look="plain" onClick={() => setOpen(false)}>
-        Cancel
-      </Press>
-      <Press look="own" type="submit" className="!min-h-11" disabled={!title.trim()}>
-        Save
-      </Press>
-    </form>
-  );
-}
-
-export function GoodOrBad({
-  good,
-  onChange,
-}: {
-  good: boolean;
-  onChange: (good: boolean) => void;
-}) {
-  return (
-    <div role="group" aria-label="Good or bad" className="flex gap-1.5">
-      {[true, false].map((is) => (
-        <button
-          key={String(is)}
-          type="button"
-          aria-pressed={good === is}
-          onClick={() => onChange(is)}
-          className={`flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl px-3.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-own-ink ${good === is ? `${tintClass(is ? 'good' : 'bad')} shadow-[inset_0_0_0_2px_currentColor]` : 'bg-card text-body shadow-[inset_0_0_0_1px_var(--edge)] hover:bg-inner'}`}
-        >
-          {is ? <Icon.Award size={16} /> : <Icon.Flag size={16} />}
-          {is ? 'Good' : 'Bad'}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function PerformanceStrips({ id }: { id: string | null }) {
-  const { person } = usePersonPage();
-  return person.records.map(({ id: key, record }) =>
-    record.kind === 'performance' && id && record.catchup === id ? (
-      <p
-        key={key}
-        className="flex items-start gap-3 rounded-xl bg-blue px-4 py-3 text-sm font-medium wrap-anywhere text-blue-ink"
-      >
-        <Icon.Trend className="mt-px shrink-0" />
-        {`Saved as ${record.good ? 'Good' : 'Bad'} Performance: ${record.title}`}
-      </p>
-    ) : null,
-  );
-}
-
-/** Reminders, the last catchup and what is still open from before. */
-function Beside({ id, folded }: { id: string | null; folded: boolean }) {
-  const { person } = usePersonPage();
-  const waiting = bringUp(person.reminders, id);
-  const last = finished(person).find((row) => row.id !== id);
-  const still = openActions(person).filter((row) => row.recordId !== id);
-  if (waiting.length === 0 && !last && still.length === 0) return null;
-  const lastTime = last ? (
-    <>
-      <div className="flex items-center gap-3">
-        {last.record.sentiment ? <Face sentiment={last.record.sentiment} size={34} /> : null}
-        <div>
-          <CardTitle>Last Time</CardTitle>
-          <p className="text-[13px] text-muted">{longDay(last.record.date)}</p>
-        </div>
-      </div>
-      {gistOf(last.record) ? <Quiet className="wrap-anywhere">{gistOf(last.record)}</Quiet> : null}
-    </>
-  ) : null;
-  const stillOpen =
-    still.length > 0 ? (
-      <div className={`flex flex-col gap-3 ${last ? 'border-t border-edge pt-3.5' : ''}`}>
-        <h3 className="text-[13px] font-semibold text-muted">Still Open</h3>
-        <ActionRows rows={still.slice(0, 6)} />
-      </div>
-    ) : null;
-  if (folded)
-    return (
-      <Card className="!p-0">
-        <details className="group">
-          <summary className="flex cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
-            {last?.record.sentiment ? (
-              <Face sentiment={last.record.sentiment} size={30} />
-            ) : (
-              <IconBox tint="okay">
-                <Icon.Reminder />
-              </IconBox>
-            )}
-            <span className="min-w-0 flex-1">
-              <span className="block text-[15px] font-semibold text-ink">
-                Last Time and Reminders
-              </span>
-              <span className="block text-[13px] text-muted">
-                {`${plural(waiting.length, 'reminder')}, ${plural(still.length, 'action')} still open`}
-              </span>
-            </span>
-            <span className="text-muted transition-transform group-open:rotate-90">
-              <Icon.Forward />
-            </span>
-          </summary>
-          <div className="flex flex-col gap-4 px-4 pb-4">
-            <Reminders catchupId={id ?? 'new'} />
-            {lastTime}
-            {stillOpen}
-          </div>
-        </details>
-      </Card>
-    );
-  return (
-    <aside className="flex w-[312px] shrink-0 flex-col gap-4 max-[900px]:w-full">
-      {waiting.length > 0 ? (
-        <Card className="flex flex-col gap-4 !p-[18px]">
-          <CardTitle>Reminders</CardTitle>
-          <Reminders catchupId={id ?? 'new'} />
-        </Card>
-      ) : null}
-      {lastTime || stillOpen ? (
-        <Card className="flex flex-col gap-3.5 !p-[18px]">
-          {lastTime}
-          {stillOpen}
-        </Card>
-      ) : null}
-    </aside>
-  );
-}
-
-function ReminderForNext({ ensureId }: { ensureId: () => Promise<string | null> }) {
-  const { change } = usePersonPage();
-  const toast = useToast();
-  const [text, setText] = useState<string | null>(null);
-  if (text === null)
-    return (
-      <Press look="text" className="!text-ink" onClick={() => setText('')}>
-        <Icon.Reminder className="text-okay-ink" />
-        Add a reminder for next time
-      </Press>
-    );
-  return (
-    <form
-      className="flex min-w-64 flex-1 items-center gap-2"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void (async () => {
-          const after = await ensureId();
-          if (!after || !text.trim()) return;
-          if (await change('POST', 'reminders', { text: text.trim(), doneOn: null, after })) {
-            setText(null);
-            toast.success('It will come up next time');
-          }
-        })();
-      }}
-    >
-      <input
-        aria-label="Reminder for next time"
-        placeholder="Ask how it went"
-        value={text}
-        maxLength={500}
-        autoFocus
-        onChange={(e) => setText(e.target.value)}
-        className={`${LINE_FIELD} min-w-0 flex-1`}
-      />
-      <Press look="plain" type="submit" disabled={!text.trim()}>
-        Add
-      </Press>
-      <GlyphButton label="Cancel Reminder" onClick={() => setText(null)}>
-        <Icon.Close size={16} />
-      </GlyphButton>
-    </form>
-  );
-}
 
 /** Someone who may only look: the same catchup, as words. */
 function CatchupRead({ id, record }: { id: string; record: Catchup }) {
@@ -434,7 +86,7 @@ export function CatchupDrawer({
   const row = person.records.find((r) => r.id === recordId);
   if (can('edit')) return <CatchupWrite recordId={recordId} onClose={onClose} />;
   return (
-    <Drawer title="Catchup With {name}" onClose={onClose}>
+    <Drawer onClose={onClose}>
       {row?.record.kind === 'catchup' ? <CatchupRead id={row.id} record={row.record} /> : null}
     </Drawer>
   );
@@ -457,14 +109,17 @@ function CatchupWrite({ recordId, onClose }: { recordId: string | null; onClose:
       draft: true,
       sentiment: null,
       headline: '',
-      parts: [newPart()],
+      parts: [newTopic()],
       themes: [],
       actions: [],
     },
   });
   const { value: record, change } = saving;
   const [dating, setDating] = useState(false);
-  const close = useSafeClose(saving, onClose);
+  const mayLeave = useSafeToLeave(saving);
+  const close = async () => {
+    if (await mayLeave()) onClose();
+  };
   const set = (next: Partial<Catchup>) => change((now) => ({ ...now, ...next }));
   const takeTidied = (draft: Drafts['notes']) => {
     const was = record;
@@ -500,7 +155,6 @@ function CatchupWrite({ recordId, onClose }: { recordId: string | null; onClose:
   };
   return (
     <Drawer
-      title="Catchup With {name}"
       onClose={() => void close()}
       foot={
         <>
@@ -542,7 +196,7 @@ function CatchupWrite({ recordId, onClose }: { recordId: string | null; onClose:
       }
     >
       <div className="flex items-start gap-5 max-[900px]:flex-col max-[900px]:items-stretch">
-        {phone ? <Beside id={id} folded /> : null}
+        {phone ? <Beside id={id} ensureId={ensureId} folded /> : null}
         <Card className="flex flex-1 flex-col gap-[22px] !p-[26px] max-sm:!border-0 max-sm:!bg-transparent max-sm:!p-0 max-sm:!shadow-none">
           <div>
             <div className="flex items-start gap-2">
@@ -599,13 +253,13 @@ function CatchupWrite({ recordId, onClose }: { recordId: string | null; onClose:
                   type="number"
                   inputMode="numeric"
                   min={1}
-                  max={1440}
+                  max={RECORD_LIMITS.minutes}
                   aria-label="Minutes"
                   placeholder="Minutes"
                   value={record.minutes ?? ''}
                   onChange={(e) => {
                     const minutes = Math.round(Number(e.target.value));
-                    set({ minutes: minutes > 0 ? Math.min(minutes, 1440) : null });
+                    set({ minutes: minutes > 0 ? Math.min(minutes, RECORD_LIMITS.minutes) : null });
                   }}
                   className={LINE_FIELD}
                 />
@@ -617,7 +271,7 @@ function CatchupWrite({ recordId, onClose }: { recordId: string | null; onClose:
           <div className="flex flex-col gap-2.5">
             <Label>Notes</Label>
             {record.parts.map((part) => (
-              <Part
+              <Topic
                 key={part.id}
                 part={part}
                 about={[
@@ -628,10 +282,15 @@ function CatchupWrite({ recordId, onClose }: { recordId: string | null; onClose:
                       p.id !== part.id && p.text.trim() && `${p.heading || 'Notes'}: ${p.text}`,
                   ),
                 ]}
+                room={Math.max(
+                  0,
+                  RECORD_LIMITS.text -
+                    record.parts.reduce((n, p) => n + (p.id === part.id ? 0 : p.text.length), 0),
+                )}
                 onChange={(next) =>
                   change((now) => ({
                     ...now,
-                    parts: now.parts.map((p) => (p.id === next.id ? next : p)),
+                    parts: now.parts.map((p) => (p.id === part.id ? { ...p, ...next } : p)),
                   }))
                 }
                 onRemove={
@@ -648,7 +307,7 @@ function CatchupWrite({ recordId, onClose }: { recordId: string | null; onClose:
             <Press
               look="text"
               className="self-start"
-              onClick={() => change((now) => ({ ...now, parts: [...now.parts, newPart()] }))}
+              onClick={() => change((now) => ({ ...now, parts: [...now.parts, newTopic()] }))}
             >
               <Icon.Plus />
               Add Topic
@@ -667,7 +326,7 @@ function CatchupWrite({ recordId, onClose }: { recordId: string | null; onClose:
               aria-label="In one line"
               placeholder="What this catchup came to, for the Timeline"
               value={record.headline}
-              maxLength={200}
+              maxLength={RECORD_LIMITS.title}
               onChange={(e) => set({ headline: e.target.value })}
               className={LINE_FIELD}
             />
@@ -681,7 +340,7 @@ function CatchupWrite({ recordId, onClose }: { recordId: string | null; onClose:
           />
           {phone ? <ReminderForNext ensureId={ensureId} /> : null}
         </Card>
-        {phone ? null : <Beside id={id} folded={false} />}
+        {phone ? null : <Beside id={id} ensureId={ensureId} folded={false} />}
       </div>
     </Drawer>
   );

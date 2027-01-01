@@ -39,6 +39,10 @@ export function newHref(placement: Placement | null): string {
   return params.size ? `/new?${params}` : '/new';
 }
 
+/** New Person where this one is kept: their space, or this browser. */
+export const newBesideHref = (teamId: string | null, offline: boolean): string =>
+  offline ? '/new?offline' : newHref(teamId ? { teamId, folderId: null } : null);
+
 /** The teams the signed-in person is in, as their token names them. */
 export function useTokenTeams(signedIn: boolean): TeamRef[] {
   const [teams, setTeams] = useState<TeamRef[]>([]);

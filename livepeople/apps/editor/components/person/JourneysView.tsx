@@ -19,12 +19,15 @@ import { refPart, useAllSends } from '@liveworkspace/workbench/components/send-t
 import { useState } from 'react';
 import { longDay } from '@/lib/person/dates';
 import { dueWords, rowsOf, type Row } from '@/lib/person/reading';
+import { fileHref } from '@/lib/person/useConnectedItems';
+import { useTick } from '@/lib/person/useTick';
 import { useJourneyChange } from '@/lib/person/useJourneyChange';
 import { track } from '@/lib/telemetry';
 import { useWhose } from './ActionRows';
-import { SlimBanner, ViewTitle } from './Banner';
+import { ViewPage } from './Banner';
 import {
   Card,
+  Fold,
   GlyphButton,
   Label,
   LINE_FIELD,
@@ -38,7 +41,6 @@ import { firstName, useCan, usePersonPage } from './context';
 import * as Icon from './icons';
 import { blankStep } from './JourneyFields';
 import { Sample, useSampled } from './Sample';
-import { fileHref } from './SideCards';
 import { suggestedFor } from './StartJourney';
 import { JourneyChoice, journeyLook } from './JourneyChoice';
 import { JourneySummary } from './JourneySummary';
@@ -48,7 +50,8 @@ type Held = Row<Journey>;
 
 /** One thing to do. The next one in a journey stands out. */
 function Step({ row, step, next }: { row: Held; step: JourneyStep; next: boolean }) {
-  const { today, change, open, as } = usePersonPage();
+  const { today, open, as } = usePersonPage();
+  const tickAction = useTick();
   const can = useCan();
   const whose = useWhose();
   const sends = useAllSends();
@@ -60,10 +63,9 @@ function Step({ row, step, next }: { row: Held; step: JourneyStep; next: boolean
   const makes = !action && !done && can('edit');
   const openAction = () => open({ kind: 'step-action', id: row.id, step: step.id });
   const tick = () => {
-    const doneOn = done ? null : today;
+    if (action) return tickAction(row.id, action);
     track('Action', 'Changed', done ? 'Reopened' : 'Finished');
-    if (action) void change('PUT', `records/${row.id}/actions/${action.id}`, { doneOn });
-    else void changeJourney((now) => withStepDone(now, step.id, doneOn));
+    void changeJourney((now) => withStepDone(now, step.id, done ? null : today));
   };
   return (
     <li
@@ -185,11 +187,10 @@ function Phase({
   const can = useCan();
   const { done, all } = progressOf(row.record, phase);
   const finished = all > 0 && done === all;
-  const [shown, setShown] = useState(!finished);
   return (
     <li>
-      <Card className="flex flex-col gap-4">
-        <div className="flex items-center gap-3">
+      <Fold
+        mark={
           <GlyphDisc
             size={34}
             aria-hidden
@@ -197,31 +198,18 @@ function Phase({
           >
             {finished ? <Icon.Tick weight={3} /> : at}
           </GlyphDisc>
-          <div className="min-w-0 flex-1">
-            <h4 className="text-[17px] leading-snug font-bold tracking-tight wrap-anywhere text-ink">
-              {phase.title}
-            </h4>
-            <p className="text-[13px] text-body tabular-nums">{`${done} of ${all} done`}</p>
-          </div>
-          <GlyphButton
-            label={shown ? `Hide ${phase.title}` : `Show ${phase.title}`}
-            aria-expanded={shown}
-            onClick={() => setShown((now) => !now)}
-          >
-            <Icon.Down className={`transition-transform ${shown ? 'rotate-180' : ''}`} />
-          </GlyphButton>
-        </div>
-        {shown ? (
-          <>
-            <ul className="flex flex-col gap-2 empty:hidden">
-              {phase.steps.map((step) => (
-                <Step key={step.id} row={row} step={step} next={step.id === next} />
-              ))}
-            </ul>
-            {can('edit') ? <AddStep row={row} phase={phase} /> : null}
-          </>
-        ) : null}
-      </Card>
+        }
+        title={phase.title}
+        line={`${done} of ${all} done`}
+        start={!finished}
+      >
+        <ul className="flex flex-col gap-2 empty:hidden">
+          {phase.steps.map((step) => (
+            <Step key={step.id} row={row} step={step} next={step.id === next} />
+          ))}
+        </ul>
+        {can('edit') ? <AddStep row={row} phase={phase} /> : null}
+      </Fold>
     </li>
   );
 }
@@ -351,30 +339,29 @@ export function JourneysView() {
   const empty = rowsOf(person, 'journey').length === 0;
   const sampled = useSampled(empty);
   return (
-    <>
-      <SlimBanner />
-      <div className="flex flex-1 flex-col gap-4 px-6 pt-4 pb-10 max-sm:p-4 min-[2260px]:px-10">
-        <ViewTitle title={`${firstName(person.name)}’s Journeys`}>
-          {can('edit') ? (
-            <Press look="own" onClick={() => open({ kind: 'start-journey' })}>
-              <Icon.Journey />
-              Start a Journey
-            </Press>
-          ) : null}
-        </ViewTitle>
-        {sampled ? (
-          <>
-            <Suggested />
-            <Sample until="It goes when you start a journey.">
-              <Journeys />
-            </Sample>
-          </>
-        ) : empty ? (
-          <Quiet>{`${firstName(person.name)} isn’t on a journey.`}</Quiet>
-        ) : (
-          <Journeys />
-        )}
-      </div>
-    </>
+    <ViewPage
+      title={`${firstName(person.name)}’s Journeys`}
+      actions={
+        can('edit') ? (
+          <Press look="own" onClick={() => open({ kind: 'start-journey' })}>
+            <Icon.Journey />
+            Start a Journey
+          </Press>
+        ) : null
+      }
+    >
+      {sampled ? (
+        <>
+          <Suggested />
+          <Sample until="It goes when you start a journey.">
+            <Journeys />
+          </Sample>
+        </>
+      ) : empty ? (
+        <Quiet>{`${firstName(person.name)} isn’t on a journey.`}</Quiet>
+      ) : (
+        <Journeys />
+      )}
+    </ViewPage>
   );
 }

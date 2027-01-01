@@ -52,6 +52,8 @@ export const recordOver = (id: string, record: Pick<PersonRecord, 'kind'>): Over
     ? { kind: record.kind, id }
     : { kind: 'record', record: record.kind, id };
 
+export type Held = { mayLeave: () => Promise<boolean>; unsaved: boolean };
+
 export type PersonPage = {
   person: PersonDTO;
   as: AskAs;
@@ -71,6 +73,10 @@ export type PersonPage = {
   open: (over: Over | null) => void;
   /** Everyone an action could be assigned to, when the person is in a team. */
   members: readonly TeamMember[];
+  /** Whether `members` has been read, or never will be. */
+  membersRead?: boolean;
+  /** Something written on the page itself, which the page asks before it turns to another view. */
+  holdPage?: (held: Held | null) => void;
   act: Act;
   /** The same, saying what went wrong in a toast. Answers what was sent back, or null. */
   change: <T = unknown>(

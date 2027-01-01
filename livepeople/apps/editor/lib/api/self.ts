@@ -1,16 +1,14 @@
-// Participant / account calls: load self, save self, account self-deletion
-// (@liveworkspace/workbench/lib/api/self), bound to this editor's api core.
+// Account self-deletion (@liveworkspace/workbench/lib/api/self), bound to this editor's api core.
 import { createSelfApi } from '@liveworkspace/workbench/lib/api/self';
 import type { Participant } from '@liveworkspace/workbench/lib/identity';
 import { API_BASE, apiFetch, apiHeaders, expectOkOrNull, expectOkVoid } from './core';
 
-export const { apiLoadSelf, apiSendDeletionCode, apiDeleteAccount, apiSaveSelf } =
-  createSelfApi<Participant>({
-    get apiBase() {
-      return API_BASE;
-    },
-    apiFetch,
-    apiHeaders,
-    expectOkOrNull,
-    expectOkVoid,
-  });
+export const { apiSendDeletionCode, apiDeleteAccount } = createSelfApi<Participant>({
+  get apiBase() {
+    return API_BASE;
+  },
+  apiFetch,
+  apiHeaders,
+  expectOkOrNull,
+  expectOkVoid,
+});

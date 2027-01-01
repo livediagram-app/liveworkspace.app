@@ -9,7 +9,7 @@ export const SITE_NAME = 'livepeople';
 
 export const SITE_TITLE = 'livepeople: A private file for each person you work with';
 export const SITE_DESCRIPTION =
-  'Keep every catchup, note on performance, meeting and comment about someone on one private timeline, with the actions you agreed and an optional review.';
+  'Keep every catchup, note on performance and meeting about someone on one private timeline, with agreed actions, journeys and optional reviews.';
 // Lower case: it follows "livepeople: " or starts a sentence through sentencePitch.
 export const SITE_PITCH = 'a private file for each person you work with';
 export const sentencePitch = () => `${SITE_PITCH[0]!.toUpperCase()}${SITE_PITCH.slice(1)}.`;

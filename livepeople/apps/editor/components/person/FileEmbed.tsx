@@ -11,33 +11,22 @@ import {
 } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { LiveEmbedView } from '@liveworkspace/workbench/components/live-embed/LiveEmbedView';
 import { longDay } from '@/lib/person/dates';
-import { useConnectedItems } from '@/lib/person/useConnectedItems';
+import { fileHref, useConnectedItems } from '@/lib/person/useConnectedItems';
 import { GlyphButton } from './bits';
 import { useCan, usePersonPage } from './context';
 import * as Icon from './icons';
-import { fileHref } from './SideCards';
 
-export function FileEmbed({
-  file,
-  height,
-  className = '',
-}: {
-  file: ConnectedFile;
-  height: number;
-  className?: string;
-}) {
+export function FileEmbed({ file, height }: { file: ConnectedFile; height: number }) {
   const { person, as, change } = usePersonPage();
   const can = useCan();
   const menu = useMenuButton();
-  const { loaded, byId } = useConnectedItems(person.files, as.who.id !== '');
-  const item = byId.get(file.itemId);
+  const { item, title } = useConnectedItems(person.files, as.who.id !== '')(file);
   const { word, liveClass } = BRAND_APPS[file.app];
-  const title = item ? item.title || 'Untitled' : loaded ? 'A File You Can’t Open' : 'Loading…';
   return (
     <section
       aria-label={title}
       style={{ height }}
-      className={`flex min-w-0 flex-col overflow-hidden rounded-[14px] border border-edge bg-card shadow-card ${className}`}
+      className="flex min-w-0 flex-col overflow-hidden rounded-[14px] border border-edge bg-card shadow-card"
     >
       <header className="flex items-center gap-3 border-b border-edge py-2.5 pr-1.5 pl-4">
         <BrandMark app={file.app} className="size-8 shrink-0" />

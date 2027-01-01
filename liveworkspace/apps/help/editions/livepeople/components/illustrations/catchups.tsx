@@ -73,7 +73,7 @@ export function CatchupScene() {
           Catchup, Thursday 31 December
         </T>
         <T x={22} y={65} size={7.2} tone="muted">
-          Started 10:30, saved just now
+          Saved just now
         </T>
         <T x={22} y={80} size={7.8} bold>
           How Is Priya Doing?
@@ -308,7 +308,7 @@ export function ActionListScene() {
     <Scene w={420} h={172}>
       <Card x={14} y={10} w={392} h={152} r={12}>
         <Pill x={28} y={26} label="Everyone" tone="slate" size={8} h={16} />
-        <Pill x={88} y={26} label="Open" tone="gold" size={8} h={16} />
+        <Btn x={324} y={18} w={70} label="Add Action" gold />
         {rows.map(([who, text, due, owner, late], i) => (
           <g key={text}>
             <path d={`M14 ${40 + i * 30} H406`} className="stroke-slate-200" strokeWidth={0.75} />
@@ -387,10 +387,10 @@ export function NextCatchupScene() {
           31
         </T>
         <T x={60} y={31} size={11} bold>
-          Catchup Today at 10:30
+          Catchup Today
         </T>
         <T x={60} y={44} size={8} tone="muted">
-          45 minutes. Here is what to bring.
+          Here is what to bring.
         </T>
         <Btn x={318} y={24} w={80} h={24} label="Start Catchup" gold />
         <path d="M22 60 H398" className="stroke-slate-200" strokeWidth={0.75} />

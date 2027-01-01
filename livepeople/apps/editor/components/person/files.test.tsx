@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FULL, ME, onScreen, wide } from '@/test/on-screen';
-import { DashboardView } from './DashboardView';
+import { FilesView } from './FilesView';
 import { ConnectDialog, CreateFileDialog } from './FileDialogs';
 
 const index = vi.hoisted(() => ({
@@ -50,10 +50,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe.each([390, 1300, 2400])('the Dashboard at %ipx', (px) => {
+describe.each([390, 1300, 2400])('the Files tab at %ipx', (px) => {
   it('names only what the reader may open, and shows it live', async () => {
     wide(px);
-    onScreen(<DashboardView />, { file: { ...FULL, files: FILES } });
+    onScreen(<FilesView />, { file: { ...FULL, files: FILES } });
     expect(await screen.findByRole('region', { name: 'Growth Plan' })).toBeTruthy();
     expect(screen.getByRole('region', { name: 'A File You Can’t Open' })).toBeTruthy();
     expect(screen.getByText('embed of i1')).toBeTruthy();
@@ -63,7 +63,7 @@ describe.each([390, 1300, 2400])('the Dashboard at %ipx', (px) => {
 
 it('offers a viewer nothing to connect or disconnect', async () => {
   wide(1300);
-  onScreen(<DashboardView />, { file: { ...FULL, files: FILES }, level: 'view' });
+  onScreen(<FilesView />, { file: { ...FULL, files: FILES }, level: 'view' });
   expect(screen.queryByRole('button', { name: /Connect|Create/ })).toBeNull();
   fireEvent.click(screen.getAllByRole('button', { name: 'More Options' })[0]!);
   expect(await screen.findByText('Open')).toBeTruthy();
@@ -72,7 +72,7 @@ it('offers a viewer nothing to connect or disconnect', async () => {
 
 it('disconnects a file without touching the file itself', async () => {
   wide(1300);
-  const page = onScreen(<DashboardView />, { file: { ...FULL, files: FILES } });
+  const page = onScreen(<FilesView />, { file: { ...FULL, files: FILES } });
   fireEvent.click(screen.getAllByRole('button', { name: 'More Options' })[0]!);
   fireEvent.click(await screen.findByText('Disconnect'));
   await waitFor(() => expect(page.file().files).toHaveLength(1));

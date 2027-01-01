@@ -2,7 +2,7 @@
 
 // The AI button in the corner of a long text field (livepeople/docs/specs/014-ai/ai-help.md "In a field"): one press writes the
 // field from what is on its form and their records, and Undo puts back what was there.
-import type { DraftField, Drafts } from '@livepeople/people';
+import { DRAFT_SENT_MAX, type DraftField, type Drafts } from '@livepeople/people';
 import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { Spinner, Tooltip } from '@liveworkspace/ui';
 import { useUndoableAction } from '@liveworkspace/ui/undo';
@@ -13,8 +13,7 @@ import { track } from '@/lib/telemetry';
 import { useCan, usePersonPage } from './context';
 import * as Icon from './icons';
 import { SyncFirst } from './SyncFirst';
-
-const SENT_MAX = 12_000;
+import { TOO_LONG } from './AiDraft';
 
 export function WriteWithAi({
   field,
@@ -68,14 +67,16 @@ export function WriteWithAi({
   const ready = !!period || !!text.trim() || !!form;
   const write = async () => {
     if (offline || !as.who.id) return setGate(true);
+    // Cut short, what came back would stand in for words it never read.
+    if (text.length > DRAFT_SENT_MAX) return toast.error(TOO_LONG);
     setBusy(true);
     track('Ai', 'Ran', 'Field');
     const answer = await askPerson<{ draft: Drafts['field'] }>(person.id, as, 'POST', 'drafts', {
       kind: 'field',
       field,
       today,
-      notes: text.slice(0, SENT_MAX),
-      about: form.slice(0, SENT_MAX),
+      notes: text,
+      about: form.slice(0, DRAFT_SENT_MAX),
       ...period,
     }).catch(() => null);
     if (!live.current) return;

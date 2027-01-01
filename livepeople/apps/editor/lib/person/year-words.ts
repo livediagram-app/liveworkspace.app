@@ -4,7 +4,6 @@ import {
   daysBetween,
   scaleOf,
   yearOf,
-  type Catchup,
   type Sentiment,
   type YearSummary,
 } from '@livepeople/people';
@@ -31,12 +30,13 @@ export function inLanes<T extends { x: number }>(
     });
 }
 
-export const feelingWords = (mostly: readonly Sentiment[]): string =>
-  mostly.toReversed().join(' or ');
+const feelingWords = (mostly: readonly Sentiment[]): string => mostly.toReversed().join(' or ');
 
 export function yearLine({ catchups, mostly }: YearSummary): string {
   if (catchups.length === 0) return 'No catchups';
-  const felt = mostly.length ? `, mostly ${feelingWords(mostly)}` : '';
+  const felt = mostly.length
+    ? `, ${catchups.length > 1 ? 'mostly ' : ''}${feelingWords(mostly)}`
+    : '';
   return `${plural(catchups.length, 'catchup')}${felt}`;
 }
 
@@ -97,7 +97,7 @@ export function yearCards(summary: YearSummary, year: number): YearCard[] {
 export const gapMiddle = ({ from, to }: { from: string; to: string }): number =>
   alongYear(addDays(from, Math.round(daysBetween(from, to) / 2)));
 
-export type YearMark =
+type YearMark =
   | { id: string; x: number; kind: 'good' | 'bad'; words: string; date: string }
   | { id: string; x: number; kind: 'review'; words: string; date: string };
 
@@ -133,6 +133,3 @@ export function performanceMarks(person: PersonDTO, year: number): YearMark[] {
       }),
   ];
 }
-
-export const catchupsIn = (catchups: readonly Catchup[], month: string) =>
-  catchups.filter((c) => c.date.startsWith(month));

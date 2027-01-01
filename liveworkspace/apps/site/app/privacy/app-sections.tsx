@@ -215,8 +215,9 @@ export const APP_SECTIONS: LegalSection[] = [
       <>
         <p>
           livepeople keeps what you write about the people you manage or support: catchups and how
-          they felt, performance entries, meetings, comments, actions and reviews. They are stored
-          as described under <a href="#what-the-apps-store">What the apps store</a>.
+          they felt, performance entries, meetings, comments, actions, journeys and reviews. A photo
+          you add is kept in the Image Gallery of the space they are in. All of it is stored as
+          described under <a href="#what-the-apps-store">What the apps store</a>.
         </p>
         <ul>
           <li>
@@ -235,11 +236,17 @@ export const APP_SECTIONS: LegalSection[] = [
             share, never how a catchup felt, a performance entry or a private note.
           </li>
           <li>
+            <strong>Where actions go.</strong> You choose for each person: the Inbox of whoever each
+            action is for, a plan board, or only the file. Anyone who can open that plan can read an
+            action&rsquo;s words, its date and who it is for, never the person&rsquo;s name.
+          </li>
+          <li>
             <strong>AI reads it only when asked.</strong> When the owner or an editor asks for a
             draft, livepeople sends what is on that form, their records, or both, to the AI the
             space uses, built-in or your own key, without adding the person&rsquo;s name or email.
-            Nothing is sent otherwise, and people are left out of Ask. An assistant you connect
-            yourself can read the people you can open, and what it adds carries its name.
+            Planning a journey sends only what was typed and their job role. Nothing is sent
+            otherwise, and people are left out of Ask. An assistant you connect yourself can read
+            the people you can open, and what it adds carries its name.
           </li>
           <li>
             <strong>Never counted.</strong> Our anonymous usage counts say that a catchup or review

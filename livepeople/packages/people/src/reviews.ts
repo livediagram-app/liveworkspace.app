@@ -23,14 +23,13 @@ export const REVIEW_STATUSES = ['draft', 'in-progress', 'completed'] as const;
 export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
 
 /** The part of a review its state turns on. `scale` is its own copy, kept from the moment it is completed. */
-export type ReviewState = { status: ReviewStatus; rating: number | null; scale: Scale | null };
+type ReviewState = { status: ReviewStatus; rating: number | null; scale: Scale | null };
 
 /** The scale a review is read against: its own copy, or the person's while it has none. */
 export const scaleOf = (review: Pick<ReviewState, 'scale'>, persons: Scale): Scale =>
   review.scale ?? persons;
 
-export type ReviewMove =
-  { ok: true; review: ReviewState } | { ok: false; why: 'unrated' | 'off-scale' };
+type ReviewMove = { ok: true; review: ReviewState } | { ok: false; why: 'unrated' | 'off-scale' };
 
 export function reviewStatus(review: ReviewState, to: ReviewStatus, persons: Scale): ReviewMove {
   if (to !== 'completed') return { ok: true, review: { ...review, status: to } };

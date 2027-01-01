@@ -333,6 +333,14 @@ export const DATA_SECTIONS: LegalSection[] = [
                 from a document, sends the notes on the Space&rsquo;s boards.
               </li>
               <li>
+                <strong>livepeople&rsquo;s drafts</strong>, each only when the owner or an editor
+                presses for it. Preparing a catchup sends the person&rsquo;s latest records and open
+                reminders. Tidying notes or finding actions sends those notes. Drafting a review
+                sends the records from its period. Generating one field sends what is on the form
+                and, where useful, their records. Planning a journey sends what was typed and their
+                job role. The person&rsquo;s name, email and photo are never added.
+              </li>
+              <li>
                 <strong>liveknowledge.</strong> Ask, Draft a Page, Describe to Set Up, Describe
                 Structure (the page&rsquo;s title, your words and the knowledgebase&rsquo;s page
                 titles), Send to Diagram (the words you selected and the page&rsquo;s title) and the

@@ -5,11 +5,10 @@ const pathOf = (a: { categorySlug: string; slug: string }) => `${a.categorySlug}
 const shown = new Set(people.articles.map(pathOf));
 
 // What a person's file does not have (livepeople/docs/specs/013-workspace/{sharing,privacy}.md): no guests, no public
-// link, embed or Community post, no canvas or tabs, and no AI that reads it.
+// link, embed or Community post, no canvas or tabs, and no Ask AI.
 const CUT = [
   'getting-started/guest-vs-account',
   'account-and-data/guest-identity',
-  'account-and-data/ai-keys',
   'collaboration/sharing/share-link-expiry',
   'collaboration/sharing/share-passwords',
   'collaboration/sharing/one-tab',

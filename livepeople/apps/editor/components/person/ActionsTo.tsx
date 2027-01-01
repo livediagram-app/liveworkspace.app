@@ -12,7 +12,7 @@ import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { useState } from 'react';
 import { LINE_FIELD, Press, Quiet } from './bits';
 import { firstName, usePersonPage } from './context';
-import { Choice, Field, Part } from './Form';
+import { Choice, Field, Part, Wrong } from './Form';
 import * as Icon from './icons';
 
 const WHERE = [
@@ -39,8 +39,8 @@ export function ActionsTo({
     <Part icon={<Icon.Actions />} tint="own" title="Where Should Actions Go?">
       {offline ? (
         <Quiet>
-          They stay in this browser with the rest of this file. Sync it to send them to your Inbox
-          or a board.
+          They stay in this browser, and one for you shows in your Inbox here once you sign in. Sync
+          this person to send them to anyone else, or to a board.
         </Quiet>
       ) : (
         <>
@@ -147,15 +147,9 @@ function Board({
         onCreate={(name) => void make(name)}
         creating={creating}
       />
-      {failed ? (
-        <p role="alert" className="text-sm font-medium text-bad-ink">
-          That plan didn’t get made. Try again in a moment.
-        </p>
-      ) : null}
+      {failed ? <Wrong>That plan didn’t get made. Try again in a moment.</Wrong> : null}
       {target.state === 'refused' ? (
-        <p role="alert" className="text-sm font-medium text-bad-ink">
-          That plan can’t be opened for editing. Pick another.
-        </p>
+        <Wrong>That plan can’t be opened for editing. Pick another.</Wrong>
       ) : target.state === 'ready' && boards.length === 0 ? (
         <Quiet>That plan has no board. Pick another, or make a new one.</Quiet>
       ) : value && here ? (

@@ -237,13 +237,32 @@ export function SlimBanner({ children }: { children?: ReactNode }) {
 }
 
 /** What a view is, and what can be added to it. */
-export const ViewTitle = ({ title, children }: { title: string; children?: ReactNode }) => (
+const ViewTitle = ({ title, children }: { title: string; children?: ReactNode }) => (
   <div className="flex flex-wrap items-center gap-3">
     <h2 className="min-w-0 flex-1 basis-60 text-xl font-semibold tracking-tight text-ink">
       {title}
     </h2>
     <div className="flex gap-3 max-sm:w-full empty:hidden">{children}</div>
   </div>
+);
+
+/** A view under its slim banner: its title, what can be added to it, and what it holds. */
+export const ViewPage = ({
+  title,
+  actions,
+  children,
+}: {
+  title: string;
+  actions: ReactNode;
+  children: ReactNode;
+}) => (
+  <>
+    <SlimBanner />
+    <div className="flex flex-1 flex-col gap-4 px-6 pt-4 pb-10 max-sm:p-4 min-[2260px]:px-10">
+      <ViewTitle title={title}>{actions}</ViewTitle>
+      {children}
+    </div>
+  </>
 );
 
 type Row = { label: string; icon: ReactNode; over: Over };

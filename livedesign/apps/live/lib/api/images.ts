@@ -21,8 +21,8 @@ import {
   getWorkbenchConfinement,
 } from './core';
 import { unloadHeaders } from './tabs';
-import { dataUrlToFile, isDataImageId } from '../offline/offline-images';
-import { blobToDataUrl } from '@liveworkspace/workbench/lib/blob-data-url';
+import { isDataImageId } from '../offline/offline-images';
+import { blobToDataUrl, dataUrlToFile } from '@liveworkspace/workbench/lib/blob-data-url';
 import {
   cachedDisplayCopy,
   displayEdge,

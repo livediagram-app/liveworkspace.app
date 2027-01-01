@@ -51,6 +51,13 @@ export async function mayUsePhoto(
   );
 }
 
+/** The daily run: every file has sent its photos as they changed, so the set is complete. Said daily, so a quiet app never
+ *  holds the service's sweep of unused pictures up. */
+export async function announcePhotos(env: Env): Promise<void> {
+  const sent = await mediaClient(env)?.syncRefs({ documents: [], complete: true });
+  if (sent && !sent.ok) console.error('[media] refs announce failed', sent.status);
+}
+
 /** Tells the service every photo a person's file names, so none of them is swept as unused. */
 export async function reportPhotos(env: Env, id: string, photos: readonly string[]): Promise<void> {
   const sync = documentRefsSync(id, photos);

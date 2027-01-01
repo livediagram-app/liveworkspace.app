@@ -6,14 +6,14 @@ import { withActions } from './actions';
 import { attempt, check, isFields, isId, orNull, rows, upTo, Wrong } from './read';
 import type { Fields } from './read';
 import { readRecord, RECORD_LIMITS, type PersonRecord } from './records';
-import { readReminder, REMINDERS_MAX, type Reminder } from './reminders';
+import { openReminders, readReminder, REMINDERS_MAX, type Reminder } from './reminders';
 import { readReview, type ReviewContent } from './review-content';
 import { isScale, REVIEW_STATUSES, type ReviewStatus, type Scale } from './reviews';
 
 export const FILE_TYPE = 'livepeople.person';
-export const FILE_VERSION = 1;
+const FILE_VERSION = 1;
 export const FILES_MAX = 100;
-const REVIEWS_MAX = 500;
+export const REVIEWS_MAX = 500;
 
 /** The apps whose files can be connected to a person. Never another person: that would put one file inside another. */
 export const CONNECTED_APPS = [
@@ -31,7 +31,7 @@ export type ConnectedApp = (typeof CONNECTED_APPS)[number];
 export type AddedBy = { name: string; agent: string | null };
 export type StoredRecord = { id: string; addedAt: number; addedBy: AddedBy; record: PersonRecord };
 /** `scale` is the copy a completed review keeps, or null while it has none. */
-export type StoredReview = {
+type StoredReview = {
   id: string;
   status: ReviewStatus;
   scale: Scale | null;
@@ -69,21 +69,23 @@ const unassigned = (record: PersonRecord): PersonRecord =>
   // Nor is it on anyone's board.
   withActions(record, ({ sentTo: _, ...action }) => ({ ...action, assignee: null }));
 
-function readStored(row: Fields): StoredRecord {
-  const read = readRecord(row.record);
-  if (!read.ok) throw new Wrong('records');
-  const by = isFields(row.addedBy) ? row.addedBy : {};
-  const name = upTo(RECORD_LIMITS.title);
-  return {
-    id: check('records', row.id, isId),
-    addedAt: Number.isSafeInteger(row.addedAt) ? (row.addedAt as number) : 0,
-    addedBy: {
-      name: check('records', by.name ?? '', name),
-      agent: check('records', by.agent ?? null, orNull(name)),
-    },
-    record: unassigned(read.record),
+const readStored =
+  (kept: (record: PersonRecord) => PersonRecord) =>
+  (row: Fields): StoredRecord => {
+    const read = readRecord(row.record);
+    if (!read.ok) throw new Wrong('records');
+    const by = isFields(row.addedBy) ? row.addedBy : {};
+    const name = upTo(RECORD_LIMITS.title);
+    return {
+      id: check('records', row.id, isId),
+      addedAt: Number.isSafeInteger(row.addedAt) ? (row.addedAt as number) : 0,
+      addedBy: {
+        name: check('records', by.name ?? '', name),
+        agent: check('records', by.agent ?? null, orNull(name)),
+      },
+      record: kept(read.record),
+    };
   };
-}
 
 function readStoredReview(row: Fields): StoredReview {
   const read = readReview(row.content);
@@ -95,10 +97,15 @@ function readStoredReview(row: Fields): StoredReview {
   return { id: check('reviews', row.id, isId), status, scale, content: read.review };
 }
 
-function readStoredReminder(row: Fields): Reminder {
-  const reminder = readReminder(row);
-  if (!reminder) throw new Wrong('reminders');
-  return reminder;
+/** Only what is still to bring up is limited, as it is when one is added. */
+function readReminders(value: unknown): Reminder[] {
+  const reminders = rows('reminders', value, Infinity, (row) => {
+    const reminder = readReminder(row);
+    if (!reminder) throw new Wrong('reminders');
+    return reminder;
+  });
+  if (openReminders(reminders) > REMINDERS_MAX) throw new Wrong('reminders');
+  return reminders;
 }
 
 export const readConnected = (row: Fields): ConnectedFile => ({
@@ -109,8 +116,13 @@ export const readConnected = (row: Fields): ConnectedFile => ({
 });
 
 /** The person in a file's text, or null: a file with anything wrong in it is refused whole. */
-export function readFile(text: string): PersonFile | null {
-  const read = attempt((): PersonFile => {
+export const readFile = (text: string): PersonFile | null => read(text, unassigned);
+
+/** The same for a person's own snapshot, which nobody else wrote: each action keeps who it is for and its card. */
+export const readSnapshot = (text: string): PersonFile | null => read(text, (record) => record);
+
+function read(text: string, kept: (record: PersonRecord) => PersonRecord): PersonFile | null {
+  const found = attempt((): PersonFile => {
     const file: unknown = JSON.parse(text);
     if (!isFields(file) || file.type !== FILE_TYPE || file.version !== FILE_VERSION)
       throw new Wrong('file');
@@ -120,11 +132,11 @@ export function readFile(text: string): PersonFile | null {
     return {
       name,
       details: { ...newDetails(), ...details.details },
-      records: rows('records', file.records, RECORD_LIMITS.records, readStored),
+      records: rows('records', file.records, RECORD_LIMITS.records, readStored(kept)),
       reviews: rows('reviews', file.reviews, REVIEWS_MAX, readStoredReview),
-      reminders: rows('reminders', file.reminders, REMINDERS_MAX, readStoredReminder),
+      reminders: readReminders(file.reminders),
       files: rows('files', file.files, FILES_MAX, readConnected),
     };
   });
-  return read.ok ? read.value : null;
+  return found.ok ? found.value : null;
 }

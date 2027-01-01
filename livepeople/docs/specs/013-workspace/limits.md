@@ -11,4 +11,6 @@ A downgrade deletes nothing: what is over the limit stays readable, and only add
 | Automations                  | As every app | As every app |
 
 Hard limits, for everyone: 5,000 records a person, 20,000 characters a note, 50 actions and 20 themes a record, 200 open
-reminders, 100 connected files, and 8 MB of text a person.
+reminders, 500 reviews, 100 connected files, and 8 MB of text a person. A ticked reminder doesn't count, and unticking one
+does. A change that would pass 8 MB is refused (`413 file_full`), while one that makes the file shorter never is, so a file
+can always be brought back from its own export.

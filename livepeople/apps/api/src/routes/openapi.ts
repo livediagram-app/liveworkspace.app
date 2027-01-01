@@ -1,5 +1,12 @@
 // GET /api/openapi.json: the public API, written from the same list the tests hold the routes to.
-import { SENTIMENTS, type RecordKind } from '@livepeople/people';
+import {
+  RHYTHMS,
+  REVIEW_STATUSES,
+  SENTIMENTS,
+  STYLE_BACKDROPS,
+  STYLE_COLOURS,
+  type RecordKind,
+} from '@livepeople/people';
 import { createOpenApiRoute } from '@liveworkspace/api-kit/openapi-route';
 import type { JsonSchema, OpenApiDocument } from '@liveworkspace/api-kit/openapi-types';
 import { json, methodNotAllowed, notFound } from '../responses';
@@ -23,7 +30,7 @@ export const OPERATIONS: readonly Operation[] = [
   [
     'post',
     '/persons',
-    'Add a person',
+    'Add a person, private to you. A token can’t add one to a space other people are in',
     object({ name: text, details: ref('Details'), file: text, folderId: text, teamId: text }),
   ],
   ['get', '/persons/{id}', 'Read a person’s file'],
@@ -55,14 +62,8 @@ export const OPERATIONS: readonly Operation[] = [
   ],
   [
     'post',
-    '/persons/{id}/share',
-    'Make a share link',
-    object({ level: { enum: ['view', 'participate', 'edit'] } }),
-  ],
-  [
-    'post',
     '/persons/{id}/records',
-    'Add a catchup, performance entry, meeting or comment',
+    'Add a catchup, performance entry, meeting, comment, journey or action',
     object({ record: ref('Record') }, ['record']),
   ],
   [
@@ -71,12 +72,7 @@ export const OPERATIONS: readonly Operation[] = [
     'Change a record',
     object({ version, record: ref('Record') }, ['version', 'record']),
   ],
-  [
-    'delete',
-    '/persons/{id}/records/{recordId}',
-    'Delete a record',
-    object({ version }, ['version']),
-  ],
+  ['delete', '/persons/{id}/records/{recordId}', 'Delete a record'],
   [
     'put',
     '/persons/{id}/records/{recordId}/actions/{actionId}',
@@ -94,24 +90,24 @@ export const OPERATIONS: readonly Operation[] = [
     'put',
     '/persons/{id}/reviews/{reviewId}',
     'Change or complete a review',
-    object(
-      { version, status: { enum: ['draft', 'in_progress', 'completed'] }, content: ref('Review') },
-      ['version', 'content'],
-    ),
+    object({ version, status: { enum: REVIEW_STATUSES }, content: ref('Review') }, [
+      'version',
+      'content',
+    ]),
   ],
-  [
-    'delete',
-    '/persons/{id}/reviews/{reviewId}',
-    'Delete a review',
-    object({ version }, ['version']),
-  ],
+  ['delete', '/persons/{id}/reviews/{reviewId}', 'Delete a review'],
   [
     'post',
     '/persons/{id}/reminders',
     'Add a reminder for the next catchup',
     object({ text }, ['text']),
   ],
-  ['put', '/persons/{id}/reminders/{reminderId}', 'Change a reminder', object({ text })],
+  [
+    'put',
+    '/persons/{id}/reminders/{reminderId}',
+    'Change, finish or reopen a reminder',
+    object({ text, doneOn: maybe(day), after: maybe(text) }, ['text']),
+  ],
   ['delete', '/persons/{id}/reminders/{reminderId}', 'Delete a reminder'],
   [
     'post',
@@ -228,6 +224,48 @@ export const REVIEW = object(
   ['start', 'end'],
 );
 
+export const DETAILS = object({
+  title: text,
+  team: text,
+  relation: text,
+  since: maybe(day),
+  email: maybe({
+    ...text,
+    description: 'Once there is one, only a person changes it, in the app.',
+  }),
+  photo: maybe({ ...text, description: 'The id `POST /images` answered' }),
+  rhythm: { enum: RHYTHMS },
+  nudge: {
+    oneOf: [
+      object({ mode: { enum: ['usual', 'off'] } }, ['mode']),
+      object({ mode: { const: 'days' }, days: { type: 'integer', minimum: 1, maximum: 365 } }, [
+        'mode',
+        'days',
+      ]),
+    ],
+  },
+  planned: maybe(object({ date: day }, ['date'])),
+  actionsTo: {
+    anyOf: [
+      { type: 'null' },
+      { const: 'file' },
+      object({ planId: text, board: text, column: text }, ['planId', 'board', 'column']),
+    ],
+    description:
+      'Null: the Inbox of whoever each action is for. `file`: nowhere else. A plan board is chosen in the app, never by a token.',
+  },
+  scale: {
+    ...list(text),
+    minItems: 2,
+    maxItems: 10,
+    description: 'What each rating means, lowest first. Your own is part of Pro',
+  },
+  style: object({ colour: { enum: STYLE_COLOURS }, backdrop: { enum: STYLE_BACKDROPS } }, [
+    'colour',
+    'backdrop',
+  ]),
+});
+
 export const build = (): OpenApiDocument => ({
   openapi: '3.1.0',
   info: {
@@ -264,14 +302,7 @@ export const build = (): OpenApiDocument => ({
   components: {
     securitySchemes: { token: { type: 'http', scheme: 'bearer' } },
     schemas: {
-      Details: object({
-        title: text,
-        team: text,
-        relation: text,
-        since: maybe(day),
-        email: maybe(text),
-        rhythm: { enum: ['weekly', 'fortnightly', 'monthly', 'none'] },
-      }),
+      Details: DETAILS,
       Record: { oneOf: Object.values(RECORDS) },
       Review: REVIEW,
     },

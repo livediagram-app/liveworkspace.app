@@ -4,7 +4,7 @@
 
 import { createEmailLayout, type EmailBrand } from '@liveworkspace/email/layout';
 
-export type SummaryFacts = {
+type SummaryFacts = {
   date: string;
   parts: { heading: string; text: string }[];
   actions: { text: string; due: string | null }[];
@@ -45,7 +45,7 @@ const ESCAPES: Readonly<Record<string, string>> = {
 };
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (c) => ESCAPES[c]!);
 
-export type SummaryEmail = { subject: string; text: string; html: string };
+type SummaryEmail = { subject: string; text: string; html: string };
 
 const GOLD = '#7d5a00';
 /** How every livepeople email looks (@liveworkspace/email). */

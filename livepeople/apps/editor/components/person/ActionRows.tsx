@@ -4,7 +4,7 @@ import type { ActionRow } from '@livepeople/people';
 import { SentChip } from '@liveworkspace/workbench/components/send-to-plan/SentChip';
 import { refPart, useAllSends } from '@liveworkspace/workbench/components/send-to-plan/send-store';
 import { dueWords } from '@/lib/person/reading';
-import { track } from '@/lib/telemetry';
+import { useTick } from '@/lib/person/useTick';
 import { TickBox, Whose } from './bits';
 import { recordOver, useCan, usePersonPage } from './context';
 
@@ -27,7 +27,8 @@ export function ActionRows({
   /** Says the day each was agreed. */
   from?: boolean;
 }) {
-  const { person, today, change, as, open } = usePersonPage();
+  const { person, today, as, open } = usePersonPage();
+  const tick = useTick();
   const sends = useAllSends();
   const can = useCan();
   const whose = useWhose();
@@ -36,19 +37,13 @@ export function ActionRows({
       {rows.map(({ recordId, from: day, action }) => {
         const said = dueWords(action.due, day, today, action.doneOn);
         const done = action.doneOn !== null;
-        const tick = () => {
-          track('Action', 'Changed', done ? 'Reopened' : 'Finished');
-          void change('PUT', `records/${recordId}/actions/${action.id}`, {
-            doneOn: done ? null : today,
-          });
-        };
         return (
           <li key={`${recordId} ${action.id}`} className="flex items-start gap-3">
             <TickBox
               done={done}
               label={`${done ? 'Reopen' : 'Finish'} ${action.text}`}
               disabled={!can('tick-action', { mine: action.assignee === as.who.id })}
-              onClick={tick}
+              onClick={() => tick(recordId, action)}
             />
             <div className="min-w-0 flex-1">
               <button

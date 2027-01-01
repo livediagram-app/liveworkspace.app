@@ -1,6 +1,7 @@
+import { BrandMark } from '@liveworkspace/brand';
 import { GOLD_FILL, INK, LINE, SOFT, Theme, Verdict } from '@livepeople/ui/scene/kit';
 import { BANNER } from '@livepeople/ui/scene/banner';
-import { ConnectedFile, CONNECTED, LastSix } from '../scene/dashboard';
+import { ConnectedFile, CONNECTED } from '../scene/files';
 import { MoodLine } from '@livepeople/ui/scene/mood-line';
 import { Portrait } from '@livepeople/ui/scene/Portrait';
 import { RatingScale } from '../scene/review';
@@ -102,16 +103,6 @@ export function ThemesArt() {
   );
 }
 
-export function LastSixArt() {
-  return (
-    <ArtFrame>
-      <Slip className="!p-4">
-        <LastSix size={28} />
-      </Slip>
-    </ArtFrame>
-  );
-}
-
 export function FilesArt() {
   return (
     <ArtFrame>
@@ -142,6 +133,48 @@ export function EveryoneArt() {
           </div>
         ))}
       </Slip>
+    </ArtFrame>
+  );
+}
+
+export function LiveFileArt() {
+  return (
+    <ArtFrame>
+      <Slip className="space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <Strong>{CONNECTED[1].name}</Strong>
+          <Small>Changed just now</Small>
+        </div>
+        <div className="grid grid-cols-3 gap-1.5">
+          {[3, 2, 1].map((cards) => (
+            <div
+              key={cards}
+              className="space-y-1.5 rounded-md bg-slate-100 p-1.5 dark:bg-slate-800"
+            >
+              {Array.from({ length: cards }, (_, i) => (
+                <span
+                  key={i}
+                  className={`block h-3.5 rounded border bg-white dark:bg-slate-700 ${LINE}`}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      </Slip>
+    </ArtFrame>
+  );
+}
+
+export function NewFileArt() {
+  return (
+    <ArtFrame>
+      <div className="flex justify-center gap-3">
+        {CONNECTED.map(({ app }) => (
+          <Slip key={app} className="!p-4">
+            <BrandMark app={app} className="size-8" />
+          </Slip>
+        ))}
+      </div>
     </ArtFrame>
   );
 }

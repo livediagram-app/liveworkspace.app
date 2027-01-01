@@ -20,9 +20,11 @@ describe('a new person', () => {
       relation: '',
       since: null,
       email: null,
+      photo: null,
       rhythm: 'fortnightly',
       nudge: { mode: 'usual' },
       planned: null,
+      actionsTo: null,
       scale: DEFAULT_SCALE,
       style: { colour: 'gold', backdrop: 'dots' },
     });
@@ -48,17 +50,16 @@ describe('changing details', () => {
       email: 'ada@example.com',
       rhythm: 'weekly',
       nudge: { mode: 'days', days: 20 },
-      planned: { date: '2027-01-14', time: '10:30', minutes: 45 },
+      planned: { date: '2027-01-14' },
       scale: ['No', 'Yes'],
       style: { colour: 'navy', backdrop: 'grid' },
     };
     expect(good(all)).toEqual(all);
     expect(good({ nudge: { mode: 'off', days: 4 } })).toEqual({ nudge: { mode: 'off' } });
     expect(good({ nudge: { mode: 'usual' } })).toEqual({ nudge: { mode: 'usual' } });
-    expect(good({ planned: { date: '2027-01-14' } }).planned).toEqual({
+    // A day only: a time from an older client is left behind.
+    expect(good({ planned: { date: '2027-01-14', time: '10:30' } }).planned).toEqual({
       date: '2027-01-14',
-      time: null,
-      minutes: null,
     });
     expect(good({ since: null, email: '', planned: null })).toEqual({
       since: null,
@@ -78,7 +79,6 @@ describe('changing details', () => {
       expect(why({ nudge })).toBe('nudge');
     expect(why({ nudge: { mode: 'days', days: 400 } })).toBe('nudge');
     expect(why({ planned: { date: 'soon' } })).toBe('planned');
-    expect(why({ planned: { date: '2027-01-14', time: '25:00' } })).toBe('planned');
     expect(why({ planned: 4 })).toBe('planned');
     expect(why({ scale: ['One'] })).toBe('scale');
     expect(why({ style: { colour: 'pink', backdrop: 'dots' } })).toBe('style');

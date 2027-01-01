@@ -2,8 +2,9 @@
 
 // The page behind New Person's form: the one being made, in the real frame, as their name, photo and style are chosen
 // (livepeople/docs/specs/007-editor/screens.md "New Person").
-import { dayOf, type PersonDetails } from '@livepeople/people';
+import type { PersonDetails } from '@livepeople/people';
 import { PersonAutomations } from '@/components/automations/PersonAutomations';
+import { today } from '@/lib/person/dates';
 import type { Who } from '@/lib/person/client';
 import { draftPhoto } from '@/lib/person/photo';
 import { useEffect, useState } from 'react';
@@ -55,7 +56,8 @@ export function Behind({
       name: name.trim() || 'New Person',
       ownerId: who.id,
       teamId,
-      createdAt: 0,
+      // From today, or the preview would be half a century overdue.
+      createdAt: Date.parse(today()),
       savedAt: 0,
       details: { ...details, photo: picked },
       records: [],
@@ -67,8 +69,7 @@ export function Behind({
     as: { who },
     offline,
     draft: true,
-    // oxlint-disable-next-line react/purity -- the day only turns at midnight, and any redraw picks it up
-    today: dayOf(Date.now()),
+    today: today(),
     view: 'timeline',
     setView: NOTHING,
     reviewId: null,

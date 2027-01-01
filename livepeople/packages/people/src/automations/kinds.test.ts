@@ -33,7 +33,9 @@ describe('what a rule in a person’s file can do', () => {
   });
   it('has no step that gives what is in the file to a model', () => {
     expect(names(KINDS.actions)).not.toContain('ai');
-    expect(KINDS.unavailable('ai')?.reason).toContain('AI');
+    expect(KINDS.unavailable('ai')?.reason).toBe(
+      'A rule can’t give a person’s file to AI. Remove this step.',
+    );
     expect(names(KINDS.conditions)).not.toContain('tab');
   });
   it('writes nothing into another app’s file', () => {

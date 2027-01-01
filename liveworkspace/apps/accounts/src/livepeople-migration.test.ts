@@ -9,14 +9,14 @@ import type { Env } from './env.ts';
 import { RESOURCES } from './resources.ts';
 import { isSettingsApp } from './settings.ts';
 
-// 0036_livepeople.sql: the four app columns take livepeople (livepeople/docs/specs/016-platform/platform-registration.md),
+// 0039_livepeople.sql: the four app columns take livepeople (livepeople/docs/specs/016-platform/platform-registration.md),
 // and nothing already there is lost on the way.
 
 const MIGRATIONS = fileURLToPath(new URL('../migrations/', import.meta.url).href);
 const FILES = readdirSync(MIGRATIONS)
   .filter((f) => f.endsWith('.sql'))
   .sort();
-const LIVEPEOPLE = '0036_livepeople.sql';
+const LIVEPEOPLE = '0039_livepeople.sql';
 
 function migrated(upTo: (file: string) => boolean): DatabaseSync {
   const sql = new DatabaseSync(':memory:');
@@ -60,7 +60,7 @@ function seed(sql: DatabaseSync): void {
                     'Safari on iOS', 'livehuddle', 5, 6)`);
 }
 
-describe('0036_livepeople.sql', () => {
+describe('0039_livepeople.sql', () => {
   it('keeps every row and index of the four tables', () => {
     const before = migrated((f) => f < LIVEPEOPLE);
     seed(before);

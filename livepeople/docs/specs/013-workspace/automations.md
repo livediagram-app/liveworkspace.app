@@ -12,7 +12,8 @@ shared ones: a schedule, by hand, an incoming webhook, a snapshot taken, someone
   connection, or emails anyone but whoever keeps the file or whoever started the rule: it could write a private note
   into the words.
 - What falls due is looked at once a day, at 08:00 UTC, and only on a day something does. A day already past when it was
-  written down starts nothing.
+  written down starts nothing, a nudge included: an action already overdue, a review of a period that is over, or an old
+  catchup logged late. So does one a snapshot brings back. What falls due today still starts.
 - Nothing starts for a file in the Trash or the archive.
 
 ## The nudge

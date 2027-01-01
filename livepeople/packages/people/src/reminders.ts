@@ -4,10 +4,14 @@ import { isDay } from './dates';
 import { attempt, check, isFields, isId, orNull, written } from './read';
 import { RECORD_LIMITS } from './records';
 
+/** How many can be waiting at once. Those ticked don't count. */
 export const REMINDERS_MAX = 200;
 
 /** `after`: the catchup it was moved past, so it waits for the one after. */
 export type Reminder = { id: string; text: string; doneOn: string | null; after: string | null };
+
+export const openReminders = (reminders: readonly Pick<Reminder, 'doneOn'>[]): number =>
+  reminders.filter(({ doneOn }) => doneOn === null).length;
 
 /** The reminders to show in the catchup `catchupId`, or before the next one has started (null). */
 export const bringUp = (reminders: readonly Reminder[], catchupId: string | null): Reminder[] =>

@@ -187,6 +187,57 @@ describe('a file kept in this browser until now', () => {
   });
 });
 
+describe('a file about someone', () => {
+  const people = { app: 'livepeople' };
+  const noneOfTheirOwn = () => {
+    converted('kept');
+    h.spaces = (door) =>
+      door === 'own-spaces'
+        ? { people: [{ personId: ADA, spaceId: 'fresh' }] }
+        : { spaceId: 'works', ask: true, own: null };
+  };
+
+  it('goes to a space of their own, made when they have none, and never asks', async () => {
+    noneOfTheirOwn();
+    for (const input of [{}, { teamId: null }, { folderId: null }, { ask: true }])
+      expect(await makes({ ...people, ...input })).toMatchObject({
+        team_id: 'fresh',
+        scope: 't:fresh',
+      });
+  });
+
+  it('goes where a space is named', async () => {
+    noneOfTheirOwn();
+    const ada = await person(ADA, { teams: [WORKS] });
+    expect(await makes({ ...people, teamId: 'works' }, ada)).toMatchObject(inWorks);
+  });
+
+  it('is copied from a link into a space of their own too', async () => {
+    const { auth } = await person(BEA);
+    const { item } = await body<{ item: { id: string } }>(
+      await call('/items', { method: 'POST', auth, body: people }),
+    );
+    const { link } = await body<{ link: { code: string } }>(
+      await call(`/items/${item.id}/share`, { method: 'POST', auth, body: { level: 'view' } }),
+    );
+    noneOfTheirOwn();
+    const copied = await body<{ item: { id: string } }>(
+      await call(`/items/${item.id}/copy`, {
+        method: 'POST',
+        auth: (await person(ADA)).auth,
+        headers: { 'X-Share-Code': link.code },
+        env: {
+          ...h.db.env,
+          INDEX_KEY_LIVEPEOPLE: 'people-key',
+          APP_ORIGIN_LIVEPEOPLE: 'https://www.livepeople.app',
+        },
+        body: { ask: true },
+      }),
+    );
+    expect(row(copied.item.id)).toMatchObject({ team_id: 'fresh' });
+  });
+});
+
 describe('something put in their own space on purpose', () => {
   // A move and a new folder say the person's own; somebody with none has one again from then on (ending-a-space.md).
   const folderIn = async (who?: By) => {

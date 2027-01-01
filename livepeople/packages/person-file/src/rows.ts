@@ -12,8 +12,12 @@ import type {
 } from '@livepeople/people';
 import type { Caller } from './caller';
 
-/** The most text one file holds. */
+/** The most text one file holds, as UTF-8, well inside the 10 MB a file may be brought back in. */
 export const FILE_BYTES_MAX = 8_000_000;
+
+/** What one row adds to it. */
+export const bytesOf = (row: unknown): number =>
+  new TextEncoder().encode(JSON.stringify(row)).length;
 
 export type PersonHead = {
   id: string;
@@ -41,6 +45,9 @@ export type PersonRows = {
   keep(table: 'reminders' | 'files', row: Reminder | ConnectedFile, at: number): void;
   has(table: Table, id: string): boolean;
   count(table: Table): number;
+  reminder(id: string): Reminder | null;
+  /** How many reminders are still to bring up. */
+  openReminders(): number;
   remove(table: Table, id: string, at: number): void;
   bytes(): number;
   /** The whole file, as export and Drive carry it. */

@@ -3,6 +3,7 @@
 import type { PersonDTO } from '@livepeople/api-schema';
 import {
   byNewest,
+  openReminders,
   type ConnectedFile,
   type Level,
   type PersonDetails,
@@ -13,6 +14,7 @@ import {
 } from '@livepeople/people';
 import type { Caller } from './caller';
 import {
+  bytesOf,
   recordFor,
   type HeldRecord,
   type HeldReview,
@@ -101,6 +103,8 @@ export class MemoryPerson implements PersonRows {
   }
   has = (table: Table, id: string) => this.kept[table].some((row) => row.id === id);
   count = (table: Table) => this.kept[table].length;
+  reminder = (id: string) => this.kept.reminders.find((row) => row.id === id) ?? null;
+  openReminders = () => openReminders(this.kept.reminders);
   remove(table: Table, id: string, at: number) {
     const rows = this.kept[table];
     rows.splice(
@@ -111,7 +115,7 @@ export class MemoryPerson implements PersonRows {
   }
   bytes() {
     const { records, reviews, reminders, files } = this.kept;
-    return JSON.stringify([records, reviews, reminders, files]).length;
+    return bytesOf([records, reviews, reminders, files]);
   }
   file(): PersonFile {
     const { head, records, reviews, reminders, files } = this.kept;

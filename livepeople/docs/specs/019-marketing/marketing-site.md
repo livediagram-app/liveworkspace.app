@@ -8,17 +8,17 @@ its art and its few bindings.
 
 ## Pages
 
-| Page                    | For                                                                                           |
-| ----------------------- | --------------------------------------------------------------------------------------------- |
-| `/`                     | What it is, then one beat per main feature, the rest as tiles, files from other apps, privacy |
-| `/features`             | Every feature category, with a way into each                                                  |
-| `/features/<id>`        | Timeline, Catchups, Performance, Reviews, Year, Dashboard, Sharing, Automations, AI           |
-| `/alternatives`         | The comparisons, and `/alternatives/<tool>` for each                                          |
-| `/ai`                   | [Build with AI](build-with-ai.md)                                                             |
-| `/faq`                  | Questions, answered, with FAQPage data built from the same list                               |
-| `/privacy` and `/terms` | What keeping a private record about someone means, beside liveworkspace's own policies        |
-| `/security`             | A way to the disclosure policy in the help centre                                             |
-| `/licences`             | Open-source licences, generated on every build                                                |
+| Page                    | For                                                                                                                    |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `/`                     | What it is, then one beat per main feature, the rest as tiles, files from other apps, privacy                          |
+| `/features`             | Every feature category, with a way into each                                                                           |
+| `/features/<id>`        | Timeline, Catchups, Performance, Reviews, Year, Journeys, Actions, Files, Sharing, Automations, AI Help, AI Assistants |
+| `/alternatives`         | The comparisons, and `/alternatives/<tool>` for each                                                                   |
+| `/ai`                   | [Build with AI](build-with-ai.md)                                                                                      |
+| `/faq`                  | Questions, answered, with FAQPage data built from the same list                                                        |
+| `/privacy` and `/terms` | What keeping a private record about someone means, beside liveworkspace's own policies                                 |
+| `/security`             | A way to the disclosure policy in the help centre                                                                      |
+| `/licences`             | Open-source licences, generated on every build                                                                         |
 
 `/templates` goes to `/community`, the one place livepeople's blank templates are listed.
 
@@ -31,7 +31,7 @@ feature and comparison its own social card.
 - That a person is ever a Community post. The Community holds only our own blank templates.
 - That AI reads the files connected to a person, or that Ask answers from a person's file.
 - Shared meetings, or anything the person the file is about can see, answer or be told by livepeople.
-- "No sign-up": livepeople has no guests, so every way in says an account is needed, and that it is free.
+- "No sign-up": the ways in say an account is free and is what keeps, shares and reminds. Someone kept only in the browser needs none, and the pages say so with its limits (no backup, no sharing).
 - Reading or importing from another tool.
 
 Free and Pro are described only as [limits.md](../013-workspace/limits.md) does. While Pro is off, the pages name no plan.

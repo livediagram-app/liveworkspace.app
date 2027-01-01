@@ -1,6 +1,6 @@
 'use client';
 
-// A panel over the right of the page; the whole screen on a phone.
+// A catchup's panel over the right of the page; the whole screen on a phone.
 import {
   HeaderCloseWell,
   Portal,
@@ -17,12 +17,10 @@ import { PersonFace } from './Photo';
 import { MoodRibbon } from './MoodRibbon';
 
 export function Drawer({
-  title,
   onClose,
   foot,
   children,
 }: {
-  title: string;
   onClose: () => void;
   foot?: ReactNode;
   children: ReactNode;
@@ -85,7 +83,7 @@ export function Drawer({
               id={titleId}
               className="relative min-w-0 flex-1 truncate text-[22px] font-bold tracking-tight text-white max-sm:text-[17px] max-sm:text-ink"
             >
-              {title.replace('{name}', firstName(person.name))}
+              {`Catchup With ${firstName(person.name)}`}
             </h2>
             <div className="relative flex max-sm:-mr-1.5">
               <HeaderCloseWell

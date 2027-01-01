@@ -15,9 +15,12 @@ describe('the feature categories', () => {
       'performance',
       'reviews',
       'year',
-      'dashboard',
+      'journeys',
+      'actions',
+      'files',
       'sharing',
       'automations',
+      'ai-help',
       'assistants',
     ]);
   });

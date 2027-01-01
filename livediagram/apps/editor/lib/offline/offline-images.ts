@@ -24,8 +24,6 @@ import { originalImageIds, withMappedOriginalImageId, type Tab } from '@livediag
 import { apiFetchImageDataUrl } from '../api/images';
 import { uploadImageFile } from '../upload-image';
 
-export { dataUrlToFile };
-
 export function isDataImageId(imageId: string | null | undefined): boolean {
   return typeof imageId === 'string' && imageId.startsWith('data:');
 }

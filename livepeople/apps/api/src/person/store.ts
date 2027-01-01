@@ -3,6 +3,7 @@ import type { PersonDTO } from '@livepeople/api-schema';
 import {
   actionsIn,
   holdsActions,
+  openReminders,
   withActions,
   newDetails,
   type ConnectedFile,
@@ -212,6 +213,13 @@ export class PersonStore implements PersonRows {
   count(table: Table): number {
     return Number(this.rows(`SELECT COUNT(*) AS n FROM ${table}`)[0]!.n);
   }
+  reminder(id: string): Reminder | null {
+    const row = this.rows('SELECT data FROM reminders WHERE id = ?', id)[0];
+    return row ? read(row.data) : null;
+  }
+  openReminders(): number {
+    return openReminders(this.reminders());
+  }
   remove(table: Table, id: string, at: number): void {
     this.change(at, (sql) => {
       sql.exec(`DELETE FROM ${table} WHERE id = ?`, id);
@@ -222,7 +230,8 @@ export class PersonStore implements PersonRows {
 
   /** How much text the file holds. */
   bytes(): number {
-    const sum = (table: Table) => `(SELECT COALESCE(SUM(LENGTH(data)), 0) FROM ${table})`;
+    const sum = (table: Table) =>
+      `(SELECT COALESCE(SUM(LENGTH(CAST(data AS BLOB))), 0) FROM ${table})`;
     const { n } = this.rows(
       `SELECT ${sum('records')} + ${sum('reviews')} + ${sum('reminders')} + ${sum('files')} AS n`,
     )[0]!;

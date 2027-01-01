@@ -1,7 +1,7 @@
 'use client';
 import { Tooltip } from '@liveworkspace/ui';
 
-import { bringUp } from '@livepeople/people';
+import { bringUp, type Reminder } from '@livepeople/people';
 import type { ReactNode } from 'react';
 import { longDay, shortMonth } from '@/lib/person/dates';
 import {
@@ -29,7 +29,7 @@ const Part = ({ title, children }: { title: string; children: ReactNode }) => (
 );
 
 /** What was said last time, tinted by how it felt. */
-export function LastTime() {
+function LastTime() {
   const { person } = usePersonPage();
   const last = finished(person)[0]?.record;
   if (!last) return null;
@@ -47,10 +47,26 @@ export function LastTime() {
 }
 
 /** Reminders to bring up. The button finishes one where it stands. */
-export function Reminders({ catchupId = null, max }: { catchupId?: string | null; max?: number }) {
+export function Reminders({
+  catchupId = null,
+  ensureId,
+  max,
+}: {
+  /** The catchup being written, null before its first save. */
+  catchupId?: string | null;
+  /** Given while one is being written, so a reminder can be left for the next. */
+  ensureId?: () => Promise<string | null>;
+  max?: number;
+}) {
   const { person, change, today } = usePersonPage();
   const can = useCan();
   const rows = bringUp(person.reminders, catchupId);
+  const leave = async ({ id, ...kept }: Reminder, ensure: () => Promise<string | null>) => {
+    const after = await ensure();
+    if (!after) return;
+    track('Reminder', 'Changed', 'MovedOn');
+    await change('PUT', `reminders/${id}`, { ...kept, after });
+  };
   return (
     <ul className="flex flex-col gap-3">
       {rows.slice(0, max).map((reminder) => (
@@ -63,16 +79,12 @@ export function Reminders({ catchupId = null, max }: { catchupId?: string | null
           </p>
           {can('edit') ? (
             <span className="flex shrink-0">
-              {catchupId ? (
+              {ensureId ? (
                 <button
                   type="button"
                   className="relative h-7 cursor-pointer rounded-md px-1.5 text-[13px] font-medium text-muted touch-target hover:text-ink"
                   aria-label={`Leave for next time: ${reminder.text}`}
-                  onClick={() => {
-                    track('Reminder', 'Changed', 'MovedOn');
-                    const { id: _, ...kept } = reminder;
-                    void change('PUT', `reminders/${reminder.id}`, { ...kept, after: catchupId });
-                  }}
+                  onClick={() => void leave(reminder, ensureId)}
                 >
                   Next Time
                 </button>

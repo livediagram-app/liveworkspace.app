@@ -7,6 +7,7 @@ import {
   byNewest,
   can,
   DRAFT_FIELDS,
+  DRAFT_SENT_MAX,
   isDay,
   readDraft,
   stepDoneOn,
@@ -26,10 +27,11 @@ import type { RouteContext } from './context';
 import type { ItemGrant } from '../index-service';
 import { grantFor } from './persons';
 
-/** How much of the file is sent, newest first. */
-const SENT_MAX = 12_000;
+/** How many records are sent, newest first, and never more than `DRAFT_SENT_MAX` of text. A review takes all of its period
+ *  that fits. */
 const RECORDS_MAX = 20;
-const NOTES_MAX = 12_000;
+/** Of that, the reminders already waiting. */
+const REMINDERS_MAX = 3_000;
 
 const WORDS = {
   notSetUp:
@@ -87,7 +89,7 @@ const QUESTIONS =
   'Nothing has been said yet. Write two to four short questions the manager could ask about the title or topic on the form, one a line, each ending in a question mark. Use the records only to make them specific. Write nothing but questions. Answer {"text": string}, with \\n between lines.';
 
 /** The lines that are questions, whatever else the model wrote. */
-export const questionsIn = (text: string): string =>
+const questionsIn = (text: string): string =>
   text
     .split(/\n+|(?<=\?)\s+/)
     .map((line) => line.replace(/^[\s\-*•\d.)]+/, '').trim())
@@ -134,16 +136,22 @@ function lineOf(record: PersonRecord): string {
 }
 
 /** The newest records that fit, oldest left out first. */
-function recordsText(records: readonly PersonRecord[]): string {
-  const lines: string[] = [];
-  let left = SENT_MAX;
-  for (const record of records.slice(0, RECORDS_MAX)) {
-    const line = lineOf(record).slice(0, left);
-    if (!line) break;
-    lines.push(line);
-    left -= line.length;
+function recordsText(records: readonly PersonRecord[], most = DRAFT_SENT_MAX): string {
+  let text = '';
+  for (const record of records) {
+    if (text.length >= most) break;
+    text += (text && '\n\n') + lineOf(record);
   }
-  return lines.join('\n\n');
+  return text.slice(0, most);
+}
+
+const WAITING = '\n\nAlready on the list:';
+/** The reminders that fit, each whole. */
+function waitingText(reminders: PersonDTO['reminders']): string {
+  let text = '';
+  for (const { text: said } of reminders.filter((r) => r.doneOn === null))
+    if (WAITING.length + text.length + said.length < REMINDERS_MAX) text += `\n${said}`;
+  return text && WAITING + text;
 }
 
 type Asked = {
@@ -178,7 +186,9 @@ export function sentFor(
       field === 'comment'
         ? ''
         : recordsText(
-            inReview ? records.filter(({ date }) => date >= start && date <= end) : records,
+            inReview
+              ? records.filter(({ date }) => date >= start && date <= end)
+              : records.slice(0, RECORDS_MAX),
           );
     return [
       about && `On the form:\n${about}`,
@@ -190,9 +200,9 @@ export function sentFor(
   }
   if (kind === 'review')
     return recordsText(records.filter(({ date }) => date >= start && date <= end));
-  const waiting = person.reminders.filter((r) => r.doneOn === null).map((r) => r.text);
-  const text = recordsText(records);
-  return text && waiting.length ? `${text}\n\nAlready on the list:\n${waiting.join('\n')}` : text;
+  const waiting = waitingText(person.reminders);
+  const text = recordsText(records.slice(0, RECORDS_MAX), DRAFT_SENT_MAX - waiting.length);
+  return text && text + waiting;
 }
 
 const requestOf = (
@@ -231,8 +241,8 @@ export async function draftFor(
   const body = ((await request.json().catch(() => null)) ?? {}) as Record<string, unknown>;
   const { kind, field = null, notes = '', about = '', start = '', end = '', today } = body;
   if (!isKind(kind)) return badRequest('kind');
-  if (typeof notes !== 'string' || notes.length > NOTES_MAX) return badRequest('notes');
-  if (typeof about !== 'string' || about.length > NOTES_MAX) return badRequest('about');
+  if (typeof notes !== 'string' || notes.length > DRAFT_SENT_MAX) return badRequest('notes');
+  if (typeof about !== 'string' || about.length > DRAFT_SENT_MAX) return badRequest('about');
   if (kind === 'field' ? !isField(field) : field !== null) return badRequest('field');
   if (!isDay(today)) return badRequest('today');
   if (kind === 'field' && (start || end) && !(isDay(start) && isDay(end)))

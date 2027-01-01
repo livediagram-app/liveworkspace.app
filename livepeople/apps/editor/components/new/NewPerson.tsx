@@ -7,7 +7,7 @@ import {
   useOwnSpaceName,
   useSpacesHere,
 } from '@liveworkspace/ui/own-space';
-import { DEFAULT_STYLE, type PersonDetails, type Rhythm } from '@livepeople/people';
+import { DEFAULT_STYLE, isEmail, type PersonDetails, type Rhythm } from '@livepeople/people';
 import { BLANK_STARTER, startedFrom, STARTERS, starterOf } from '@livepeople/templates';
 import { Spinner } from '@liveworkspace/ui';
 import { authHrefWithReturn } from '@liveworkspace/workbench/components/chrome/auth-routes';
@@ -19,13 +19,13 @@ import { useAccountBootstrap } from '@/hooks/persistence/useAccountBootstrap';
 import { useGuestReady } from '@/hooks/persistence/useGuestReady';
 import { ApiError } from '@/lib/api/core';
 import { useTokenTeams } from '@/lib/explorer-host';
-import { createKept, createPerson } from '@/lib/person/client';
+import { RHYTHM_OPTIONS } from '@/lib/person/reading';
+import { askPerson, createKept, createPerson } from '@/lib/person/client';
 import { keepPhoto } from '@/lib/person/photo';
 import { useCtaAttribution } from '@/hooks/ui/useCtaAttribution';
 import { track } from '@/lib/telemetry';
 import { LINE_FIELD, Press } from '../person/bits';
-import { RHYTHM_OPTIONS } from '../person/DetailsDialog';
-import { Choice, Field } from '../person/Form';
+import { Choice, Field, Wrong } from '../person/Form';
 import * as Icon from '../person/icons';
 import { MoodRibbon } from '../person/MoodRibbon';
 import { PhotoField } from '../person/Photo';
@@ -108,6 +108,11 @@ export default function NewPerson() {
       if (step === 'style') go('person');
       return setWrong('Give them a team first.');
     }
+    const email = given.email?.trim();
+    if (email && !isEmail(email)) {
+      if (step === 'style') go('person');
+      return setWrong('That isn’t a whole email address.');
+    }
     if (step === 'person') return go('style');
     setBusy(true);
     setWrong(null);
@@ -119,7 +124,18 @@ export default function NewPerson() {
         folderId: asked.get('folder'),
         teamId,
       };
-      const made = here ? await createKept(who, ask, id) : await createPerson(who, ask, id);
+      const made = here
+        ? await createKept(who, ask, id)
+        : await createPerson(who, ask, id).catch(async (err: unknown) => {
+            // Made the first time, where its answer was lost: this is them.
+            if (
+              err instanceof ApiError &&
+              err.status === 409 &&
+              (await askPerson(id, { who }, 'GET')).ok
+            )
+              return id;
+            throw err;
+          });
       track('Person', 'Created', picked ? 'Team' : starterId === BLANK_STARTER ? 'Blank' : 'Typed');
       countCreated();
       window.location.replace(`/person/${encodeURIComponent(made)}`);
@@ -291,11 +307,7 @@ export default function NewPerson() {
                 <p className="text-[13px] text-muted">You can change this later from Style.</p>
               </div>
             )}
-            {wrong ? (
-              <p role="alert" className="text-sm font-medium text-bad-ink">
-                {wrong}
-              </p>
-            ) : null}
+            {wrong ? <Wrong>{wrong}</Wrong> : null}
           </div>
           <footer className="flex flex-wrap items-center gap-2.5 px-[30px] pt-1 pb-[max(1.625rem,env(safe-area-inset-bottom))] max-sm:px-5">
             <p className="flex min-w-48 flex-1 items-center gap-2 text-sm leading-snug text-body">

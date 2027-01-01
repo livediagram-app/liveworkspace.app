@@ -48,7 +48,7 @@ async function ask<T>(
   }
 }
 
-export type PublicProfile = { name: string | null; color: string | null };
+type PublicProfile = { name: string | null; color: string | null };
 
 export async function profileOf(env: Env, id: string): Promise<PublicProfile> {
   const found = isAccountId(id)

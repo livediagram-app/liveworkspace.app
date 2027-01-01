@@ -56,7 +56,7 @@ export function AutomationsScene() {
         <div className="space-y-4 p-5">
           <div className="grid gap-2 @md:grid-cols-2">
             <RuleStep icon="when" when="When">
-              A catchup is saved
+              A catchup is finished
             </RuleStep>
             <RuleStep icon="then" when="Then">
               Email the summary

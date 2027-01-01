@@ -6,7 +6,7 @@ import { defineVerb } from '../define';
 import { columns } from '../listing';
 import type { AgentProduct } from '../product';
 
-export type LocalVerbsBinding = {
+type LocalVerbsBinding = {
   product: AgentProduct;
   /** The guide topics, and what their one line in help says. */
   guides: { names: readonly string[]; summary: string };

@@ -149,7 +149,7 @@ export async function registerClient(request: Request, env: Env, auth: Auth): Pr
         ));
     if (!recorded) {
       // The table's CHECK doesn't take this app: a database behind on its migrations (a local one built before
-      // 0036_livepeople.sql). Take the client back, so nothing is left half-registered, and say what to do.
+      // 0039_livepeople.sql). Take the client back, so nothing is left half-registered, and say what to do.
       await env.AUTH_DB.prepare('DELETE FROM oauthClient WHERE clientId = ?')
         .bind(client.client_id)
         .run();

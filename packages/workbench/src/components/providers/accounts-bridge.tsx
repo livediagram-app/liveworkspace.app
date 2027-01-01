@@ -33,7 +33,7 @@ type Session = { accessToken: string; expiresAt: number; user: SessionUser; toke
 // Refreshed this long before the token expires, so a request never goes out with one that lapses in flight.
 const EXPIRY_MARGIN_MS = 60_000;
 
-export type AccountsBridgeOptions = {
+type AccountsBridgeOptions = {
   readSignedInHint: () => boolean;
   /** Where this app keeps when Show My Google Picture was last saved in this browser. */
   pictureSavedAtKey: string;

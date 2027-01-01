@@ -65,10 +65,10 @@ describe('what a page says about a person', () => {
   });
 
   it.each([
-    [{ date: '2026-06-10', time: '10:30', planned: true }, 'Catchup Today at 10:30'],
-    [{ date: '2026-06-10', time: null, planned: false }, 'Catchup Due Today'],
-    [{ date: '2026-06-03', time: null, planned: false }, 'Catchup Overdue Since 3 Jun'],
-    [{ date: '2026-06-12', time: null, planned: false }, 'Catchup Due Friday 12 June'],
+    [{ date: '2026-06-10', planned: true }, 'Catchup Today'],
+    [{ date: '2026-06-10', planned: false }, 'Catchup Due Today'],
+    [{ date: '2026-06-03', planned: false }, 'Catchup Overdue Since 3 Jun'],
+    [{ date: '2026-06-12', planned: false }, 'Catchup Due Friday 12 June'],
   ])('titles the next catchup %#', (next, words) => {
     expect(nextTitle(next, '2026-06-10')).toBe(words);
   });

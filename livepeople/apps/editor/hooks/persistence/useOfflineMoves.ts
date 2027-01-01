@@ -5,7 +5,7 @@ import { useConfirm } from '@liveworkspace/workbench/hooks/ui/useConfirm';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import { useAccountBootstrap } from './useAccountBootstrap';
 import { useToast } from '@/hooks/ui/useToast';
-import { moveFailure, syncToAccount, takeOffline } from '@/lib/offline/move';
+import { moveFailure, offlineFailure, syncToAccount, takeOffline } from '@/lib/offline/move';
 import { track } from '@/lib/telemetry';
 
 type Moved = { id: string; name: string };
@@ -50,10 +50,8 @@ export function useOfflineMoves() {
         await takeOffline(id, who);
         track('Document', 'Moved', 'TakenOffline');
         follow(id);
-      } catch {
-        toast.error(
-          `Couldn’t take ${toastName(name) ?? 'this person'} offline. They are safe in your account.`,
-        );
+      } catch (err) {
+        toast.error(offlineFailure(err, toastName(name) ?? 'this person'));
       }
     },
   };

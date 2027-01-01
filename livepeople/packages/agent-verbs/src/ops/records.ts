@@ -191,7 +191,7 @@ async function recordFrom(
   const me = given.actions?.some((action) => action.for === 'me') ? await accountOf(ctx) : null;
   if (kind === 'catchup') {
     const was = held?.kind === 'catchup' ? held : newCatchup(date);
-    const { removeParts = [], removeActions = [], ...plain } = given;
+    const { removeParts = [], removeActions: _, ...plain } = given;
     record = {
       ...was,
       ...set(plain),
@@ -240,7 +240,7 @@ async function recordFrom(
             'step',
             (step, before) => {
               if (before?.action && step.done !== undefined)
-                throw refuse('That step is an action now. Finish it with tick_action.');
+                throw refuse('That step is an action now. Finish it with finish_action.');
               return {
                 text: '',
                 doneOn: null,

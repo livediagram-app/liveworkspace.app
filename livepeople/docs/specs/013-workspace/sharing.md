@@ -3,6 +3,10 @@
 As in every app. A person in your own space is only yours, and whoever you have added to your My Work. One in a
 team's space is open to everyone in that team.
 
+**An assistant or a script only puts someone where nobody else reads them.** The API refuses a token that would start, copy,
+move or unarchive someone into a team's space, or into the caller's own space once anyone else has joined it
+(`403 needs_a_person`). If accounts can't say who is in it, nothing is made (`503 accounts_unavailable`).
+
 | Role        | Reads everything | Adds a comment | Ticks their own action | Changes records, reviews, Style | Shares, moves, deletes |
 | ----------- | ---------------- | -------------- | ---------------------- | ------------------------------- | ---------------------- |
 | Owner       | Yes              | Yes            | Yes                    | Yes                             | Yes                    |

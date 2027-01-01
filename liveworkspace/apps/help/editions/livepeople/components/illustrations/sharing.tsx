@@ -104,8 +104,8 @@ export function PrivacyScene() {
     ['Search', 'The name, a count and a date'],
     ['Notifications', 'An action, to the one it is for'],
     ['Link previews', 'A plain card, no name'],
-    ['Ask and AI', 'Nothing'],
-    ['The Community', 'Nothing'],
+    ['AI', 'What a button says it sends'],
+    ['Ask and the Community', 'Nothing'],
   ];
   return (
     <Scene w={420} h={184}>

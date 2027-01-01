@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { noteItemLoadEnded, itemLoadOrigin, startEditorTiming } from '../telemetry';
 import { askPerson, type Answered, type AskAs } from './client';
 
-export type PersonState =
+type PersonState =
   | { status: 'loading' }
   | { status: 'missing' | 'password' | 'trashed' | 'archived' | 'failed' }
   | { status: 'ready'; person: PersonDTO };
@@ -96,6 +96,8 @@ export function refusalWords({ status, body }: { status: number; body: { error?:
     return 'Someone changed this while you were writing. Save again to keep your version.';
   if (body.error === 'file_full') return 'This person’s file is full. Remove something first.';
   if (body.error?.startsWith('too_many_')) return 'That is as many as one person can have.';
+  if (body.error === 'invalid')
+    return 'Something here is too long or isn’t filled in right. Nothing was lost: change it and try again.';
   if (status === 403) return 'You can look at this person but not change that.';
   if (status === 404) return 'That is no longer here.';
   return 'That didn’t save. Try again in a moment.';

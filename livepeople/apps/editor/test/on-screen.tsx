@@ -2,7 +2,7 @@
 // network taken away. What a reader may do is therefore what the API would let them do.
 import { newDetails, type Level, type PersonFile } from '@livepeople/people';
 import { keptPerson, MemoryPerson, personRequest } from '@livepeople/person-file';
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { useState, type ReactNode } from 'react';
 import { vi } from 'vitest';
 import { ToastProvider } from '@/hooks/ui/useToast';
@@ -39,6 +39,7 @@ export function onScreen(children: ReactNode, shown: Shown = {}) {
   const opened: (Over | null)[] = [];
   const views: View[] = [];
   let ids = 0;
+  let change: PersonPage['act'] | null = null;
   let refuse: { status: number; body: { error?: string } } | null = null;
 
   function Page() {
@@ -67,6 +68,7 @@ export function onScreen(children: ReactNode, shown: Shown = {}) {
           : { ok: false, status: answer.status, body: answer.body }
       ) as Answered<T>;
     };
+    change = ask;
     const value: PersonPage = {
       person: store.personFor(ME, level),
       as: { who: ME },
@@ -85,6 +87,7 @@ export function onScreen(children: ReactNode, shown: Shown = {}) {
         setOver(next);
       },
       members,
+      membersRead: true,
       act: ask,
       change: async <T,>(...given: Parameters<PersonPage['act']>) => {
         const answer = await ask<T>(...given);
@@ -104,6 +107,10 @@ export function onScreen(children: ReactNode, shown: Shown = {}) {
     opened,
     views,
     refuseWith: (next: typeof refuse) => void (refuse = next),
+    /** A change from another browser, seen here as the page reads the file again. */
+    someoneElse: async (...given: Parameters<PersonPage['act']>) => {
+      await act(() => change!(...given));
+    },
     file: () => store.file(),
   };
 }

@@ -36,11 +36,18 @@ describe('reading a record', () => {
         themes: [],
         catchup: 'c1',
       },
-      { kind: 'meeting', date: '2026-12-08', title: 'Go or no-go', text: '' },
+      { kind: 'meeting', date: '2026-12-08', title: 'Go or no-go', text: '', actions: [] },
       { kind: 'comment', date: '2026-11-24', text: 'Kind to Ella' },
     ];
     for (const record of rest) expect(ok(record)).toEqual(record);
-    expect(RECORD_KINDS).toEqual(['catchup', 'performance', 'meeting', 'comment']);
+    expect(RECORD_KINDS).toEqual([
+      'catchup',
+      'performance',
+      'meeting',
+      'comment',
+      'journey',
+      'action',
+    ]);
   });
   it('fills in what a short catchup leaves out, sharing nothing', () => {
     const parts = [{ id: 'p', text: 'x' }];

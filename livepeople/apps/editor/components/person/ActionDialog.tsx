@@ -4,15 +4,15 @@
 import type { Action, SoloAction } from '@livepeople/people';
 import { DateInput } from '@liveworkspace/ui';
 import { checklistHeroArt } from '@liveworkspace/ui/dialog-hero-art/checklist';
-import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { track } from '@/lib/telemetry';
 import { WhoField } from './ActionsField';
 import { WhereTheyGo } from './ActionsTo';
 import { GlyphButton, LINE_FIELD, Quiet } from './bits';
 import { firstName, usePersonPage } from './context';
-import { Field, FormFoot, FormHead } from './Form';
+import { Field, FormDialog } from './Form';
 import * as Icon from './icons';
+import { useOpenedOn } from './SaveNote';
 import { useDeleteRecord } from './useDeleteRecord';
 
 export function ActionFields({
@@ -65,11 +65,9 @@ export function ActionFields({
 
 export function ActionDialog({ id, onClose }: { id: string | null; onClose: () => void }) {
   const { person, today, change } = usePersonPage();
-  const titleId = useId();
   const remove = useDeleteRecord();
   const row = person.records.find((r) => r.id === id);
   const held = row?.record.kind === 'action' ? row.record : null;
-  const [version] = useState(row?.version ?? 0);
   const [action, setAction] = useState<Action>(
     () =>
       held?.actions[0] ?? {
@@ -81,10 +79,12 @@ export function ActionDialog({ id, onClose }: { id: string | null; onClose: () =
       },
   );
   const [busy, setBusy] = useState(false);
+  const { version, newer, conflict } = useOpenedOn(row, busy, (theirs) => {
+    if (theirs.kind === 'action') setAction(theirs.actions[0]);
+  });
   if (id && !held) return null;
   const ready = action.text.trim() !== '';
   const save = async () => {
-    if (!ready || busy) return;
     setBusy(true);
     const record: SoloAction = {
       kind: 'action',
@@ -100,45 +100,33 @@ export function ActionDialog({ id, onClose }: { id: string | null; onClose: () =
     onClose();
   };
   return (
-    <Dialog open onClose={onClose} titleId={titleId} size="lg">
-      <FormHead
-        titleId={titleId}
-        title={id ? 'Edit Action' : 'Add Action'}
-        art={checklistHeroArt}
-        help="actionList"
-        subtitle={`Something agreed with ${firstName(person.name)}, outside a catchup or a meeting.`}
-        onClose={onClose}
-      />
-      <form
-        className="flex flex-col"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void save();
-        }}
-      >
-        <div className="flex flex-col gap-4 p-6 max-sm:p-4">
-          <ActionFields action={action} onChange={setAction} />
-          {id ? null : <WhereTheyGo />}
-        </div>
-        <FormFoot
-          aside={
-            row ? (
-              <GlyphButton
-                label="Delete Action"
-                onClick={() => {
-                  onClose();
-                  remove(row);
-                }}
-              >
-                <Icon.Trash />
-              </GlyphButton>
-            ) : null
-          }
-          onClose={onClose}
-          save={id ? 'Save' : 'Add Action'}
-          disabled={busy || !ready}
-        />
-      </form>
-    </Dialog>
+    <FormDialog
+      title={id ? 'Edit Action' : 'Add Action'}
+      art={checklistHeroArt}
+      help="actionList"
+      size="lg"
+      subtitle={`Something agreed with ${firstName(person.name)}, outside a catchup or a meeting.`}
+      aside={
+        row ? (
+          <GlyphButton
+            label="Delete Action"
+            onClick={() => {
+              onClose();
+              remove(row);
+            }}
+          >
+            <Icon.Trash />
+          </GlyphButton>
+        ) : null
+      }
+      save={id ? 'Save' : 'Add Action'}
+      disabled={busy || !ready || newer}
+      onSave={() => void save()}
+      onClose={onClose}
+    >
+      {conflict}
+      <ActionFields action={action} onChange={setAction} />
+      {id ? null : <WhereTheyGo />}
+    </FormDialog>
   );
 }

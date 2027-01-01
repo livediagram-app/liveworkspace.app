@@ -87,7 +87,7 @@ export async function listPeople(who: Who): Promise<PersonSummary[]> {
   return ((await res.json()) as { persons: PersonSummary[] }).persons;
 }
 
-export type SharedPerson = { id: string; name: string; level: PersonDTO['level'] };
+type SharedPerson = { id: string; name: string; level: PersonDTO['level'] };
 
 /** Whose link it is. A link with a password is refused until it is given. */
 export async function openLink({

@@ -21,7 +21,7 @@ import { AiDraft } from './AiDraft';
 import { IconBox, NOTE_FIELD, Press, Quiet } from './bits';
 import { firstName, usePersonPage } from './context';
 import { CoursePicker } from './CoursePicker';
-import { Choice, Field, FormHead } from './Form';
+import { Choice, DialogFoot, Field, FormHead, InForm } from './Form';
 import { JourneyChoice, JourneyRow } from './JourneyChoice';
 import { JourneyFields } from './JourneyFields';
 import { journeyHeroArt } from './hero-art';
@@ -148,17 +148,19 @@ function Describe({ onPlan }: { onPlan: (plan: Plan) => void }) {
             onChange={setSpan}
           />
         </div>
-        <AiDraft
-          kind="journey"
-          label="Plan With AI"
-          stay
-          ready={goal.trim() !== ''}
-          sends={`Sends what you wrote${role ? ` and their job role, ${role},` : ''} to the AI below. Nothing else about them is added.`}
-          ask={{ notes: `${goal.trim()}\n\nIt should take ${span}.`, about: role }}
-          onDraft={onPlan}
-        >
-          {() => null}
-        </AiDraft>
+        <InForm value>
+          <AiDraft
+            kind="journey"
+            label="Plan With AI"
+            stay
+            ready={goal.trim() !== ''}
+            sends={`Sends what you wrote${role ? ` and their job role, ${role},` : ''} to the AI below. Nothing else about them is added.`}
+            ask={{ notes: `${goal.trim()}\n\nIt should take ${span}.`, about: role }}
+            onDraft={onPlan}
+          >
+            {() => null}
+          </AiDraft>
+        </InForm>
       </div>
       <section className="flex min-w-0 flex-col gap-2.5">
         <h3 className="text-sm font-semibold text-ink">Start From an Idea</h3>
@@ -281,7 +283,7 @@ export function StartJourney({ template, onClose }: { template?: string; onClose
           <Describe onPlan={(draft) => setPlan(made(draft))} />
         )}
       </div>
-      <footer className="flex items-center justify-end gap-2 border-t border-edge px-6 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] max-sm:px-4">
+      <DialogFoot>
         {plan ? (
           <>
             <Press look="plain" className="mr-auto" disabled={busy} onClick={() => setPlan(null)}>
@@ -301,7 +303,7 @@ export function StartJourney({ template, onClose }: { template?: string; onClose
             Cancel
           </Press>
         )}
-      </footer>
+      </DialogFoot>
     </Dialog>
   );
 }

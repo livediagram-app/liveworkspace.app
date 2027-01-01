@@ -6,6 +6,7 @@ import {
   withActions,
   type Action,
   FILES_MAX,
+  isBoard,
   isDay,
   readConnected,
   readDetails,
@@ -15,6 +16,7 @@ import {
   readReview,
   RECORD_LIMITS,
   REMINDERS_MAX,
+  REVIEWS_MAX,
   REVIEW_STATUSES,
   reviewStatus,
   scaleAllowed,
@@ -22,6 +24,7 @@ import {
   summaryFacts,
   type ConnectedFile,
   type PersonRecord,
+  type Reminder,
   type ReviewStatus,
 } from '@livepeople/people';
 import { limitReached } from '@liveworkspace/subscription';
@@ -35,7 +38,14 @@ import {
   type Answer,
   type Caller,
 } from './caller';
-import { FILE_BYTES_MAX, recordFor, type HeldRecord, type PersonRows, type Table } from './rows';
+import {
+  bytesOf,
+  FILE_BYTES_MAX,
+  recordFor,
+  type HeldRecord,
+  type PersonRows,
+  type Table,
+} from './rows';
 
 /** `path` is what follows `/api/persons/<id>`. */
 export type Ask = { method: string; path: readonly string[]; body?: unknown };
@@ -71,11 +81,17 @@ function newRowId({ store, body, context }: Asked, table: Table): string | Answe
   return store.has(table, body.id) ? refuse(409, 'exists') : body.id;
 }
 
-/** Null while there is room for one more. */
-function room(store: PersonRows, table: Table, most: number): Answer | null {
-  if (store.count(table) >= most) return refuse(409, `too_many_${table}`, { max: most });
-  return store.bytes() > FILE_BYTES_MAX ? refuse(413, 'file_full') : null;
+const tooMany = (table: Table, max: number) => refuse(409, `too_many_${table}`, { max });
+
+/** Null while `next` fits. In place of `was`, one no longer than it always does, so a full file can be cut down. */
+function fits(store: PersonRows, next: unknown, was: unknown = null): Answer | null {
+  const more = bytesOf(next) - (was === null ? 0 : bytesOf(was));
+  return more > 0 && store.bytes() + more > FILE_BYTES_MAX ? refuse(413, 'file_full') : null;
 }
+
+/** Null while there is room for one more, `row`. */
+const room = (store: PersonRows, table: Table, max: number, row: unknown): Answer | null =>
+  store.count(table) >= max ? tooMany(table, max) : fits(store, row);
 
 const REMOVED = answer(200, { removed: true });
 
@@ -102,10 +118,13 @@ const changePerson: Route = ({ store, caller, body, context }) => {
   if (!name) return invalid('name');
   const read = readDetails(body.details ?? {});
   if (!read.ok) return invalid(read.why);
-  const { scale, email } = read.details;
+  const { scale, email, actionsTo } = read.details;
   // Changing it would send the next summary somewhere its writer never saw.
   const readdressed = email !== undefined && head.details.email && email !== head.details.email;
-  if (caller.agent !== null && readdressed) return NEEDS_A_PERSON;
+  // Everyone who can open that plan would read each action.
+  const toABoard =
+    isBoard(actionsTo) && JSON.stringify(actionsTo) !== JSON.stringify(head.details.actionsTo);
+  if (caller.agent !== null && (readdressed || toABoard)) return NEEDS_A_PERSON;
   if (scale && !scaleAllowed(scale, head.details.scale, context.limits.ownScale))
     return refuse(402, 'scale_limit');
   store.saveHead(name, { ...head.details, ...read.details }, context.now);
@@ -143,7 +162,8 @@ const addRecord: Route = (asked) => {
   if (read.record.kind !== 'comment' && gate(caller, 'edit')) return FORBIDDEN;
   const id = newRowId(asked, 'records');
   if (typeof id !== 'string') return id;
-  const full = room(store, 'records', RECORD_LIMITS.records);
+  const record = withHumanSharing(read.record, null, caller);
+  const full = room(store, 'records', RECORD_LIMITS.records, record);
   if (full) return full;
   store.addRecord(
     {
@@ -151,7 +171,7 @@ const addRecord: Route = (asked) => {
       addedAt: context.now,
       addedById: caller.id,
       addedBy: { name: caller.name, agent: caller.agent },
-      record: withHumanSharing(read.record, null, caller),
+      record,
     },
     context.now,
   );
@@ -178,7 +198,10 @@ const saveRecord: Route = (asked) => {
   const read = readRecord(body.record);
   if (!read.ok) return invalid(read.why);
   if (read.record.kind !== held.record.kind) return refuse(400, 'kind_fixed');
-  store.saveRecord(id, withHumanSharing(read.record, held.record, caller), context.now);
+  const record = withHumanSharing(read.record, held.record, caller);
+  const full = fits(store, record, held.record);
+  if (full) return full;
+  store.saveRecord(id, record, context.now);
   clearPlanned(store, read.record, context.now);
   return answer(200, recordFor(store.record(id)!, caller.id));
 };
@@ -249,6 +272,8 @@ const addReview: Route = (asked) => {
   const used = store.count('reviews');
   const max = context.limits.reviews;
   if (limitReached(used, max)) return refuse(402, 'reviews_limit', { used, max });
+  const full = room(store, 'reviews', REVIEWS_MAX, read.review);
+  if (full) return full;
   store.addReview(id, read.review, context.now);
   return answer(201, store.review(id));
 };
@@ -274,6 +299,8 @@ const saveReview: Route = ({ store, caller, id, body, context }) => {
     store.head()!.details.scale,
   );
   if (!moved.ok) return refuse(400, moved.why);
+  const full = fits(store, read.review, held.content);
+  if (full) return full;
   store.saveReview(
     { id, status: moved.review.status, scale: moved.review.scale, content: read.review },
     context.now,
@@ -283,6 +310,13 @@ const saveReview: Route = ({ store, caller, id, body, context }) => {
 
 // ---------- Reminders and connected files ----------
 
+/** Only open ones are limited, so unticking one needs room as adding one does. */
+function reminderFits(store: PersonRows, next: Reminder, was: Reminder | null): Answer | null {
+  const opens = next.doneOn === null && was?.doneOn !== null;
+  if (opens && store.openReminders() >= REMINDERS_MAX) return tooMany('reminders', REMINDERS_MAX);
+  return fits(store, next, was);
+}
+
 const addReminder: Route = (asked) => {
   const { store, caller, body, context } = asked;
   const refused = gate(caller, 'edit');
@@ -291,7 +325,7 @@ const addReminder: Route = (asked) => {
   if (typeof id !== 'string') return id;
   const reminder = readReminder({ ...body, id });
   if (!reminder) return invalid('text');
-  const full = room(store, 'reminders', REMINDERS_MAX);
+  const full = reminderFits(store, reminder, null);
   if (full) return full;
   store.keep('reminders', reminder, context.now);
   return answer(201, reminder);
@@ -300,9 +334,12 @@ const addReminder: Route = (asked) => {
 const saveReminder: Route = ({ store, caller, id, body, context }) => {
   const refused = gate(caller, 'edit');
   if (refused) return refused;
-  if (!store.has('reminders', id)) return NOT_FOUND;
+  const was = store.reminder(id);
+  if (!was) return NOT_FOUND;
   const reminder = readReminder({ ...body, id });
   if (!reminder) return invalid('text');
+  const full = reminderFits(store, reminder, was);
+  if (full) return full;
   store.keep('reminders', reminder, context.now);
   return answer(200, reminder);
 };
@@ -320,7 +357,7 @@ const connectFile: Route = (asked) => {
   } catch {
     return invalid('file');
   }
-  const full = room(store, 'files', FILES_MAX);
+  const full = room(store, 'files', FILES_MAX, file);
   if (full) return full;
   store.keep('files', file, context.now);
   return answer(201, file);

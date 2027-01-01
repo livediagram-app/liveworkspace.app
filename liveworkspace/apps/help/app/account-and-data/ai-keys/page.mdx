@@ -10,7 +10,7 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="account-and-data/ai-keys" title="AI Keys" description="Add an Anthropic or OpenAI key to a space, for every app’s AI features there instead of built-in AI." categoryTitle="Account and Data" categorySlug="account-and-data">
 
-The AI features of every liveworkspace app run on **built-in AI** by default: included, no key needed, and metered in **AI credits**: 50 a month on Free, 300 a member on Pro, spent from the month of the space you are working in. Those are the limit you meet. A daily ceiling only stops runaway use, far above what anyone needs; a server with subscriptions off has no credits and keeps the daily limits as its only bound. In **Settings › AI** a space's admins can add **a key for the space** from Anthropic (Claude) or OpenAI instead, your own space included. You add it once, and everyone in the space uses it in every app<Per livediagram=", livediagram included" liveplanner=", liveplanner included" livedocuments=", livedocuments included" livedesign=", livedesign included" livesites=", livesites included" livehuddle=", livehuddle included" liveknowledge=", liveknowledge included" all="" />.
+The AI features of every liveworkspace app run on **built-in AI** by default: included, no key needed, and metered in **AI credits**: 50 a month on Free, 300 a member on Pro, spent from the month of the space you are working in. Those are the limit you meet. A daily ceiling only stops runaway use, far above what anyone needs; a server with subscriptions off has no credits and keeps the daily limits as its only bound. In **Settings › AI** a space's admins can add **a key for the space** from Anthropic (Claude) or OpenAI instead, your own space included. You add it once, and everyone in the space uses it in every app<Per livediagram=", livediagram included" liveplanner=", liveplanner included" livedocuments=", livedocuments included" livedesign=", livedesign included" livesites=", livesites included" livehuddle=", livehuddle included" liveknowledge=", liveknowledge included" livepeople=", livepeople included" all="" />.
 
 ## You need an account
 
@@ -154,7 +154,7 @@ A key that is set but cannot be read is never swapped quietly for the next one: 
 - It is **never shown again**, to you or anyone else, and never sent to any browser. The field is cleared as soon as the key is sent.
 - An app's server is handed the key only while it makes a call for someone in the space, and only for the call it is making. It is not kept afterwards, and it is never written to a log, telemetry or an error.
 - It is sent only to the provider you chose, at that provider's own address.
-- <NotFor app="livesites">[Downloading your data](/help/account-and-data/download-your-data/)</NotFor><ForApps app="livesites">Downloading your data</ForApps> never includes it.
+- <NotFor app="livesites,livepeople">[Downloading your data](/help/account-and-data/download-your-data/)</NotFor><ForApps app="livesites,livepeople">Downloading your data</ForApps> never includes it.
 
 ## Replace or Remove a Key
 

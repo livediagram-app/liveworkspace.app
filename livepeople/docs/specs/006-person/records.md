@@ -20,14 +20,15 @@ A person's file holds records on one timeline, newest first by date, then by whe
 - **Starting a catchup** shows the last one's notes, themes and open actions beside the new one, without leaving it.
 - **The next catchup** can be planned: its day only, no time or length (Thomas, 2027-01-01). The Timeline opens with it and what to bring to it.
 - **Reminders** wait on the person. The next catchup shows them until each is ticked, or moved to the one after.
-- **Where actions go** is chosen once for each person in Details: **My Inbox** (to begin with), **Stay in This File**, in nobody's Inbox and on no board, or **A Plan Board**, a board and
+- **Where actions go** is chosen once for each person in Details: **My Inbox** (to begin with), **Stay in This File**, in nobody's Inbox and on no board, with no email or notification to whoever one is for, or **A Plan Board**, a board and
   column of a plan in liveplanner, which can be made there and then. Choosing a board sends every open action and each new
   one as it is agreed, while someone who can edit has the page open. One that became a card shows where it is and leaves the
-  Inbox. Finishing the card doesn't tick the action. Whoever can open the plan can read the action, and nothing else.
+  Inbox. Finishing the card doesn't tick the action. Whoever can open the plan can read the action, and nothing else. So
+  only a person chooses a board: an assistant or a script can't.
 - **An action of its own** is added from the Actions tab, for what was agreed outside a catchup, a meeting or a journey (Thomas,
   2027-01-01). It is a record holding exactly one action, and its card on the Timeline can be ticked.
 - **Actions** belong to the record they were agreed in. An action assigned to an account appears in that account's Inbox and
-  opens its record. One list covers every person you can open, filtered by person and status.
+  opens its record. One list covers every person you can open, filtered by person, with the finished ones folded away.
 
 ## Making a person
 

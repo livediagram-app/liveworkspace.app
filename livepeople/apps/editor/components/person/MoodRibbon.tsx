@@ -8,12 +8,10 @@ export function MoodRibbon({
   points,
   height = 176,
   on = 'banner',
-  className = '',
 }: {
   points: readonly MoodPoint[];
   height?: number;
   on?: 'banner' | 'card';
-  className?: string;
 }) {
   const id = useId();
   if (points.length === 0) return null;
@@ -24,7 +22,7 @@ export function MoodRibbon({
       aria-hidden
       viewBox={`0 0 1000 ${height}`}
       preserveAspectRatio="none"
-      className={`absolute inset-0 size-full ${on === 'banner' ? '[--ribbon-a:var(--own-line-a)] [--ribbon-b:var(--own-line-b)]' : '[--ribbon-a:var(--own-ink)] [--ribbon-b:var(--own-edge)]'} ${className}`}
+      className={`absolute inset-0 size-full ${on === 'banner' ? '[--ribbon-a:var(--own-line-a)] [--ribbon-b:var(--own-line-b)]' : '[--ribbon-a:var(--own-ink)] [--ribbon-b:var(--own-edge)]'}`}
     >
       <defs>
         <linearGradient id={`${id}l`} x1="0" x2="1" y1="0" y2="0">

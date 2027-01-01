@@ -35,7 +35,7 @@ type Cli<S extends z.ZodRawShape> = CliProjection & {
   };
 };
 
-export type OpSpec<S extends z.ZodRawShape> = {
+type OpSpec<S extends z.ZodRawShape> = {
   tool: string;
   /** The command: `record.add`. */
   verb: string;

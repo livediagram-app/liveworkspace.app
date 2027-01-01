@@ -11,7 +11,7 @@ import { pageMetadata } from '@/site';
 export const metadata = pageMetadata({
   title: 'Features · livepeople',
   description:
-    'Everything livepeople does: the timeline, catchups, performance, reviews, the year, the dashboard, sharing, automations and AI assistants.',
+    'Everything livepeople does: the timeline, catchups, performance, reviews, the year, journeys, actions, files, sharing, automations and AI.',
   path: '/features',
 });
 
@@ -25,7 +25,7 @@ export default function FeaturesPage() {
         <PageHero
           eyebrow="Features"
           title="One file for each person, and what it does for you"
-          lede="Nine parts, all in the same file. Use the timeline alone, or as much of the rest as you need."
+          lede="Every part is in the same file. Use the timeline alone, or as much of the rest as you need."
         />
         <div className="mx-auto max-w-6xl px-6 py-16 sm:py-20">
           <FeatureTiles sections={LANDING_SECTIONS} level={2} />

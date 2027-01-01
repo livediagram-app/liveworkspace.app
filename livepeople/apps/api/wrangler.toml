@@ -20,6 +20,11 @@ EMAIL_FROM = "livepeople <hello@livepeople.app>"
 # Where the CLI signs in: the one MCP's OAuth server, named in /api/capabilities.
 OAUTH_ISSUER = "https://mcp.liveworkspace.app"
 
+# Daily at 03:00 UTC: tell the media service every photo in use has been reported (src/media.ts announcePhotos), so a
+# quiet day never holds its sweep of unused pictures up.
+[triggers]
+crons = ["0 3 * * *"]
+
 # Writes, per account or token.
 [[unsafe.bindings]]
 name = "WRITE_RATE_LIMITER"
@@ -101,6 +106,9 @@ PRO_ENABLED = "false"
 SUBSCRIPTION_URL = "https://staging.liveworkspace.app/api/subscription"
 OAUTH_ISSUER = "https://mcp-staging.liveworkspace.app"
 EMAIL_FROM = "livepeople <hello@livepeople.app>"
+
+[env.staging.triggers]
+crons = ["0 3 * * *"]
 
 [[env.staging.unsafe.bindings]]
 name = "WRITE_RATE_LIMITER"

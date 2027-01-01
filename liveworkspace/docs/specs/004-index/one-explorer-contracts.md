@@ -38,7 +38,7 @@ the third rebuild (`0045_items_livesites.sql`, rehearsed on a production export 
 livepeople (its kind `person`, a person's "Person") is an app since its registration
 ([livepeople's platform registration](../../../../livepeople/docs/specs/016-platform/platform-registration.md)): every link level (Editor, Participant,
 Viewer), **Viewer** the default, as what is shared is a private record. Its apiNoun is `person` and its editor route
-`/person/<id>`. The `items` table takes `livepeople` and `person` since the fourth rebuild (`0048_items_livepeople.sql`, to be
+`/person/<id>`. The `items` table takes `livepeople` and `person` since the fourth rebuild (`0054_items_livepeople.sql`, to be
 rehearsed on a production export before it deploys: [blueprints/items.md](blueprints/items.md#rebuilding-items)), and nothing
 pushes one until `INDEX_KEY_LIVEPEOPLE` is set. The index is told how many records a file holds, never what is in one.
 
@@ -668,8 +668,9 @@ steps, dueAt?, audience, people?, mine?, counts?, teams?}], admin, name}`. An ac
     `{admin, teams: [{id, name, members}]}` (a team's one team, or every live team of the organisation; `members` their
     joined account ids, at most 2,000 a team); `admin` for a team's admin role or its organisation's admin, and for an
     organisation's admin. 404 for someone in none of it.
-  - **`?own=1`**: the open courses of the person's own live knowledgebases, the ones in no team, with them as its only
-    person and admin. Accounts isn't asked. livepeople's Journeys reads it, and a team's, to offer a course as a step.
+  - **`?own=1`**: the open courses of the live knowledgebases in the person's own space, converted or not, as a team's are:
+    accounts is asked who is in it, and everyone in it is counted. Where accounts holds no record of it they are alone in
+    it, and its admin. `name` is empty. livepeople's Journeys reads it, and a team's, to offer a course as a step.
   - At most `SPACE_COURSES_MAX` (200), the person's own not yet passed first, then by due date.
 
 ## Closing an account

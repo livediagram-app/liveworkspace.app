@@ -257,7 +257,7 @@ livedocuments' page.
 - **Where livepeople is behind**, said on the pages it bears on: nothing is shared with the person beyond a summary email
   someone chooses to send, so there is no shared agenda; no meeting recording or transcription; no company-wide review
   cycles, engagement surveys, goals or HR records; no formulas (Sheets) and no free-form page (Docs).
-- **Never claimed**: that the person is told or can answer, shared meetings, AI that reads a file, embeds, a public link, a
+- **Never claimed**: that the person is told or can answer, shared meetings, AI that reads a file without being asked, embeds, a public link, a
   Community post, or an importer from any of them.
 - **Our price, straight**: people, records and actions have no limit; the free plan holds two reviews a person, and Pro
   lifts that and adds custom rating scales.

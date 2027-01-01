@@ -1,11 +1,10 @@
 'use client';
 
-import { isOverdue, themeCounts, type ConnectedFile } from '@livepeople/people';
+import { isOverdue, themeCounts } from '@livepeople/people';
 import { BrandMark } from '@liveworkspace/brand';
-import { appItemHref } from '@liveworkspace/sites';
 import { longDay, monthName, plural, shortDay, shortMonth } from '@/lib/person/dates';
 import { actionRing, finished, lastReview, openActions, performance } from '@/lib/person/reading';
-import { useConnectedItems } from '@/lib/person/useConnectedItems';
+import { fileHref, useConnectedItems } from '@/lib/person/useConnectedItems';
 import { ActionRows } from './ActionRows';
 import { Bar, Card, CardTitle, Face, FEELINGS, IconBox, Press, Quiet, Ring } from './bits';
 import { useCan, usePersonPage } from './context';
@@ -154,13 +153,10 @@ export function ThemesCard() {
   );
 }
 
-export const fileHref = ({ app, itemId }: Pick<ConnectedFile, 'app' | 'itemId'>) =>
-  appItemHref(app, itemId, window.location.host);
-
 export function FilesCard() {
   const { person, as, open } = usePersonPage();
   const can = useCan();
-  const { loaded, byId } = useConnectedItems(person.files, as.who.id !== '');
+  const nameOf = useConnectedItems(person.files, as.who.id !== '');
   if (person.files.length === 0) return null;
   return (
     <Card aria-label="Connected files" className="flex flex-col gap-4">
@@ -175,14 +171,12 @@ export function FilesCard() {
       </div>
       <ul className="flex flex-col gap-3">
         {person.files.toReversed().map((file) => {
-          const item = byId.get(file.itemId);
+          const { item, title } = nameOf(file);
           const body = (
             <>
               <BrandMark app={file.app} className="size-8 shrink-0" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-ink">
-                  {item ? item.title || 'Untitled' : loaded ? 'A File You Can’t Open' : 'Loading…'}
-                </span>
+                <span className="block truncate text-sm font-semibold text-ink">{title}</span>
                 <span className="block truncate text-[13px] text-muted">
                   {`${file.app}, ${longDay(file.addedOn)}`}
                 </span>

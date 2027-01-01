@@ -10,6 +10,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'person-year': '#16a34a',
   'person-files': '#0284c7',
   journeys: '#b45309',
+  'person-ai': '#7c3aed',
   'person-style': '#ea580c',
   'export-a-person': '#0f766e',
   'person-snapshots': '#475569',

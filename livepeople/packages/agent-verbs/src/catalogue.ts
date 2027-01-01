@@ -23,7 +23,7 @@ const { folderLs, folderCreate } = createFolderVerbs({
   workbench: false,
 });
 
-export const exportPeople = defineVerb({
+const exportPeople = defineVerb({
   id: 'export',
   summary: 'One person or everyone to files, to keep or to read',
   description:

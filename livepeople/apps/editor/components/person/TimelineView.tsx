@@ -13,7 +13,8 @@ import { firstName, usePersonPage } from './context';
 import { FileEmbed } from './FileEmbed';
 import * as Icon from './icons';
 import { NextCatchup } from './NextCatchup';
-import { discIcon, discTint, RecordCard } from './RecordCard';
+import { discIcon, discTint } from './kinds';
+import { RecordCard } from './RecordCard';
 import {
   ActionsCard,
   ActionsLine,

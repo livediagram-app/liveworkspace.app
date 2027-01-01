@@ -96,8 +96,8 @@ export function NextCatchup({ start = false }: { start?: boolean }) {
       <div className="flex items-center gap-3">
         <DateTile month="Dec" day="31" />
         <div className="min-w-0 flex-1 text-[13px]">
-          <p className={`text-sm font-semibold ${INK}`}>Catchup Today at 10:30</p>
-          <p className={SOFT}>45 minutes. Here is what to bring.</p>
+          <p className={`text-sm font-semibold ${INK}`}>Catchup Today</p>
+          <p className={SOFT}>Here is what to bring.</p>
         </div>
         {start ? (
           <span className="hidden @md:block">

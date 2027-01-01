@@ -1,0 +1,40 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Help From AI',
+  description:
+    'Where livepeople can draft for you with AI, exactly what each button sends, and who can use it.',
+  path: '/help/people/person-ai/',
+});
+
+<ArticleLayout path="people/person-ai" title="Help From AI" description="Where AI can draft for you in a person’s file, exactly what each button sends, and who can use it. Nothing is sent until you press." categoryTitle="People" categorySlug="people">
+
+AI in livepeople writes a first draft for you to check. It reads nothing until you press a button, and keeps nothing until you accept it.
+
+## Where It Is
+
+| Button                                                          | What it sends                                       | What you get                                      |
+| --------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------- |
+| **[Prepare With AI](/help/catchups/next-catchup/)**             | Their latest records and open reminders             | Up to six things to bring up                      |
+| **[Tidy Notes With AI](/help/catchups/log-a-catchup/)**         | That catchup's notes                                | Notes under headings, with themes and actions     |
+| **[Find Actions With AI](/help/people/meetings-and-comments/)** | That meeting's notes                                | The actions in them                               |
+| **[Draft With AI](/help/reviews/write-a-review/)**              | The records from the review's period                | The written parts that are still empty            |
+| **[Plan With AI](/help/people/journeys/)**                      | What you typed and their job role                   | A journey's phases and steps                      |
+| **Generate With AI**, the sparkles on long text fields          | What is on the form, and their records where useful | That one field. **Undo** puts back what was there |
+
+The person's name, email and photo are not added to what is sent. A name you wrote in a note is.
+
+## Which AI Answers
+
+The one the space uses: liveworkspace's built-in AI, or a key of your own. Set it in [AI settings](/help/account-and-data/ai-keys/).
+
+## Who Can Use It
+
+The Owner and Editors, signed in, in a space with AI on. Someone kept Offline has to be synced first, and the button offers that.
+
+## What It Never Does
+
+It never suggests a rating or a pay decision, never runs by itself, and never sends anyone anything. [Ask](/help/privacy-and-security/records-about-people/) does not use people's files.
+
+</ArticleLayout>

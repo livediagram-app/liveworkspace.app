@@ -179,7 +179,7 @@ const aboutInput = optional(about);
 type About = Partial<z.infer<z.ZodObject<typeof aboutInput>>>;
 
 /** The details in what was typed, as the API takes them. */
-export function detailsOf(given: About): Partial<PersonDetails> {
+function detailsOf(given: About): Partial<PersonDetails> {
   const { nudge, plannedCatchup, ratingScale, ...plain } = given;
   const details: Record<string, unknown> = { ...plain };
   if (nudge !== undefined) {
