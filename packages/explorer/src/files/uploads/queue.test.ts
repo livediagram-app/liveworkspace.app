@@ -87,6 +87,15 @@ describe('the upload queue', () => {
     expect(onAdded).toHaveBeenCalledWith({ id: sent[0]!.ask.id, title: 'a.jpg' });
   });
 
+  it('says one a little too large is over, not the size it may be', () => {
+    const q = make();
+    q.add([file('Near.mov', FILE_BYTES_MAX + 1)], SITE);
+    expect(q.snapshot().rows[0]).toMatchObject({
+      state: 'too_large',
+      why: 'Just over 50 MB. Files can be up to 50 MB.',
+    });
+  });
+
   it('refuses one too large before sending it', () => {
     const q = make();
     q.add([file('Drone.mov', 212 * MB), file('At the cap.mov', FILE_BYTES_MAX)], SITE);

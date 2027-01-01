@@ -62,8 +62,11 @@ export const UPLOAD_WHY = {
   noFolder: 'That folder is gone',
   notIn: 'You’re not in this space any more',
   signIn: 'Sign in to add files',
-  tooLarge: (size: number, limit: number) =>
-    `${fileSize(size)}. Files can be up to ${fileSize(limit)}.`,
+  // One so near the most that both read the same says it is over.
+  tooLarge: (size: number, limit: number) => {
+    const [is, most] = [fileSize(size), fileSize(limit)];
+    return `${is === most ? `Just over ${most}` : is}. Files can be up to ${most}.`;
+  },
   full: (size: number) => `${fileSize(size)}. No room left.`,
 } as const;
 

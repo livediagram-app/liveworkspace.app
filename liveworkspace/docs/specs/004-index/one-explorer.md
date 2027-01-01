@@ -1147,7 +1147,8 @@ panel closes. It stands over the page's own bar at its foot. It is there from th
 - **Its head** says what is happening ("Uploading 6 Files", "To Site Photos · 2 of 6 done"), with one bar for all of them;
   then how it ended ("6 Files Added", "3 Added, 1 Too Large"), green or rose. It has **Make Smaller** and **Close**.
 - **Each file** has its picture or its sign, its name, and a line: "Waiting", "24 of 38 MB" with a bar, its size once it
-  is in, "Renamed, as that name was taken", or why it is not ("212 MB. Files can be up to 50 MB.", "The connection
+  is in, "Renamed, as that name was taken", or why it is not ("212 MB. Files can be up to 50 MB.", one barely over "Just over 50 MB.
+  Files can be up to 50 MB.", "The connection
   dropped"). One on its way or waiting has **Stop**; one that may work a second time has **Try Again**.
 - **Made smaller**, it is one line with the percent, and the page is free. It opens by itself when something goes wrong.
 - **Close while files are on their way** asks first: "Stop These Uploads?", Stop Uploads or Keep Going. Leaving the page
