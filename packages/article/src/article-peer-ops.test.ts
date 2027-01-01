@@ -126,6 +126,49 @@ describe('articleOpsOnSnapshot', () => {
     expect(wrote.table.cols.map((c) => c.w)).toEqual([0.5, 0.5]);
   });
 
+  it('keeps a row or column I added once they write one cell in it, and takes back the rest', () => {
+    const was = table(['r1:a|b']);
+    const cell = (row: string, col: string, text: string): ArticleOp => ({
+      kind: 'cell',
+      block: 't',
+      row,
+      col,
+      runs: text ? [{ text }] : [],
+    });
+    const write = (mine: ArticleTableBlock, before: ArticleTableBlock, ...ops: ArticleOp[]) => {
+      const { out, left } = put(flow(mine), flow(before), flow(), ops);
+      return { rows: rowsOf(out.blocks[0]!), left };
+    };
+    const row = table(['r1:a|b', 'r2:mine|']);
+    // Two cells in one go, one of them elsewhere, in either order.
+    expect(write(was, row, cell('r1', 'c1', 'A'), cell('r2', 'c2', 'new'))).toEqual({
+      rows: ['r1:A|b', 'r2:mine|new'],
+      left: ['t:row:r2'],
+    });
+    expect(write(was, row, cell('r2', 'c2', 'new'), cell('r2', 'c1', 'over')).rows).toEqual([
+      'r1:a|b',
+      'r2:over|new',
+    ]);
+    const wide = table(['r1:a|b|']);
+    expect(write(was, wide, cell('r1', 'c3', 'new'))).toEqual({
+      rows: ['r1:a|b|new'],
+      left: ['t:col:c3'],
+    });
+    // Cleared, not written in: it still goes. Gone for everyone: nothing to keep.
+    expect(write(was, row, cell('r2', 'c1', ''))).toEqual({ rows: ['r1:a|b'], left: [] });
+    expect(write(was, was, cell('gone', 'c1', 'x'))).toEqual({ rows: ['r1:a|b'], left: [] });
+  });
+
+  it('takes a cell written after a change of shape in the same go', () => {
+    const [was, mine] = [table(['r1:a']), table(['r1:mine'])];
+    const shaped = table(['r1:mine', 'n:']);
+    const ops: ArticleOp[] = [
+      { kind: 'put', block: shaped },
+      { kind: 'cell', block: 't', row: 'n', col: 'c1', runs: [{ text: 'x' }] },
+    ];
+    expect(rowsOf(put(flow(was), flow(mine), flow(), ops).out.blocks[0]!)).toEqual(['r1:a', 'n:x']);
+  });
+
   it('brings back a row I removed', () => {
     expect(
       tables(table(['r1:a', 'r2:b']), table(['r2:b']), table(['r2:b', 'n:new'])),

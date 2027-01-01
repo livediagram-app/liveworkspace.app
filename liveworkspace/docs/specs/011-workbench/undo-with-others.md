@@ -62,6 +62,10 @@ An article's blocks (livedocuments, liveknowledge) already travel one by one, an
 shape is the same. A table whose rows, columns or widths they changed travels whole, so an undo step takes only what
 changed in it, by its rows' and columns' ids. Any other block both of you changed is theirs, and the editor says so.
 
+A row or column you added stays once they have written in it, as in a table on the canvas, with the same message. One
+cell is enough, and so is a cell they wrote in while changing the table's shape. Undoing the whole table you added still
+takes the table away.
+
 ## Sites
 
 A livesites change carries the whole site. An undo step takes only what changed: the theme and the settings field by

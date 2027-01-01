@@ -15,6 +15,7 @@ import {
   MAX_ARTICLE_TABLE_COLS,
   MAX_ARTICLE_TABLE_ROWS,
   normaliseShares,
+  withTableCell,
   type ArticleTableBlock,
 } from './article-table';
 
@@ -142,19 +143,31 @@ export function articleOpsOnSnapshot(
   return ops.map((op) => {
     if (op.kind === 'remove') told(op.id, undefined);
     if (op.kind === 'cell') {
-      const at = (b: ArticleBlock | undefined) => {
-        if (b?.type !== 'table') return undefined;
-        const c = b.cols.findIndex((col) => col.id === op.col);
-        return b.rows.find((row) => row.id === op.row)?.cells[c];
-      };
-      const [w, m] = [at(was.get(op.block)), at(here.get(op.block))];
+      const [table, own] = [was.get(op.block), here.get(op.block)];
+      if (table?.type !== 'table' || own?.type !== 'table') return op;
+      const at = (b: ArticleTableBlock) =>
+        b.rows.find((row) => row.id === op.row)?.cells[b.cols.findIndex((c) => c.id === op.col)];
+      const [w, m] = [at(table), at(own)];
+      const after = withTableCell(table, op.row, op.col, op.runs);
+      // In a row or column added here since this copy, which has nowhere to put it: that row or column stays.
+      const block =
+        w && !m
+          ? tableWithChange(own, table, after, leave)
+          : withTableCell(own, op.row, op.col, op.runs);
       if (w && m && !sameArticleValue(m, w) && !sameArticleValue(m, op.runs))
         leave(`${op.block}:cell:${op.row}:${op.col}`, m);
+      was.set(op.block, after);
+      here.set(op.block, block);
+      return w && !m ? { kind: 'put', block } : op;
     }
     if (op.kind !== 'put') return op;
     const [w, m] = [was.get(op.block.id), here.get(op.block.id)];
-    if (w?.type === 'table' && m?.type === 'table' && op.block.type === 'table')
-      return { ...op, block: tableWithChange(m, w, op.block, leave) };
+    if (w?.type === 'table' && m?.type === 'table' && op.block.type === 'table') {
+      const block = tableWithChange(m, w, op.block, leave);
+      was.set(block.id, op.block);
+      here.set(block.id, block);
+      return { ...op, block };
+    }
     // Only moved: this copy keeps its own words there.
     if (w && m && sameArticleValue(w, op.block)) return { ...op, block: m };
     told(op.block.id, op.block);
