@@ -55,7 +55,7 @@ export function timeCards(
   // Card Stuck: unchanged since before this.
   const still = t.kind === 'stuck' ? moment - t.days * DAY_MS : null;
   const eventId = (card: Item, due: number | undefined) =>
-    t.kind === 'scheduled'
+    t.kind === 'scheduled' || t.kind === 'on_date'
       ? `t:${rule.id}:${day}:${t.at}:${card.id}`
       : t.kind === 'stuck'
         ? `k:${rule.id}:${card.id}:${card.updatedAt}`

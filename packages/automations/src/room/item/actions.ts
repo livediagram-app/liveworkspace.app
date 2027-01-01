@@ -25,12 +25,12 @@ import type { ItemActionContext, ItemDeps, ItemRoomKit, SnapshotDone, StepOutcom
 import { withItemWriter } from './writer';
 
 export const SNAPSHOT_GONE = 'The snapshot is gone';
-export const EMAIL_NOT_SET_UP = "Email isn't set up here";
+export const EMAIL_NOT_SET_UP = 'Email isn’t set up here';
 export const EMAIL_EMPTY = 'The email came out empty';
 export const EMAIL_NOBODY = 'Nobody started this run, so there is nobody to email';
 export const EMAIL_OWNER_GONE =
-  "The owner is not one of this item's people now (they left its team, or the team could not be read), so nothing was sent";
-export const EMAIL_COUNT_FAILED = "Couldn't count today's emails, so none was sent";
+  'The owner is not one of this item’s people now (they left its team, or the team could not be read), so nothing was sent';
+export const EMAIL_COUNT_FAILED = 'Couldn’t count today’s emails, so none was sent';
 export const NAME_EMPTY = 'The name came out empty';
 // `item`: what the app calls it ("document", "Space").
 export const addressCapWords = (item: string): string =>
@@ -52,7 +52,7 @@ type SharedRunner = (
 const ok = (text: string): StepOutcome => ({ ok: true, text });
 const failed = (text: string): StepOutcome => ({ ok: false, text });
 
-const OWNER_DAY_SPENT = `The owner's items have sent all the emails to typed-in addresses they can today (${AUTOMATION_ADDRESS_EMAILS_PER_OWNER_PER_DAY})`;
+const OWNER_DAY_SPENT = `The owner’s items have sent all the emails to typed-in addresses they can today (${AUTOMATION_ADDRESS_EMAILS_PER_OWNER_PER_DAY})`;
 
 /** Who a rule's change is by, for a step that writes as someone: Automation, with the rule's name beside it. */
 export const automationAuthor = (ctx: {
@@ -74,7 +74,7 @@ export async function runTakeSnapshot(
   const took = await snapshots.take(name, author);
   return took.ok
     ? ok(`Took a snapshot named “${name}”`)
-    : failed(`Couldn't take the snapshot: ${took.reason}`);
+    : failed(`Couldn’t take the snapshot: ${took.reason}`);
 }
 
 /** Revert to Snapshot's outcome from a kit's revert: `words` names the snapshot on the line; one gone says so. */
@@ -87,7 +87,7 @@ export async function runRevertSnapshot(
   if (reverted.ok) return ok(`Reverted to “${words}”`);
   if (reverted.reason === 'snapshot_missing')
     return { ok: false, text: SNAPSHOT_GONE, gone: { kind: 'snapshot', id: action.snapshot } };
-  return failed(`Couldn't revert: ${reverted.reason}`);
+  return failed(`Couldn’t revert: ${reverted.reason}`);
 }
 
 const takeSnapshot = (
@@ -148,9 +148,9 @@ async function sendEmail(
     if (claim.capped > 0) run.cap(addressCapWords(kit.itemWord));
     else if (day.held > 0) run.cap(OWNER_DAY_SPENT);
     const notes = [
-      ...(sends.failed.length ? [`couldn't send to ${addressWords(sends.failed)}`] : []),
+      ...(sends.failed.length ? [`couldn’t send to ${addressWords(sends.failed)}`] : []),
       ...(claim.unsubscribed.length ? [`${claim.unsubscribed.length} unsubscribed`] : []),
-      ...(claim.capped + day.held ? [`${claim.capped + day.held} left out by today's limit`] : []),
+      ...(claim.capped + day.held ? [`${claim.capped + day.held} left out by today’s limit`] : []),
     ];
     const sent = sends.sent.length ? `Emailed ${addressWords(sends.sent)}` : 'Emailed nobody';
     const text = notes.length ? `${sent} (${notes.join(', ')})` : sent;
@@ -172,8 +172,8 @@ async function sendEmail(
     'owner' in to ? ctx.outline.ownerId : 'trigger' in to ? ctx.event.by?.id : to.person;
   if (!personId) return failed(EMAIL_NOBODY);
   const sent = await mailer.sendToPerson(personId, message);
-  if (sent === 'unsent') return failed(`Couldn't email ${words}: the email could not be sent`);
-  return sent ? ok(`Emailed ${words}`) : failed(`Couldn't email ${words}: no address to send to`);
+  if (sent === 'unsent') return failed(`Couldn’t email ${words}: the email could not be sent`);
+  return sent ? ok(`Emailed ${words}`) : failed(`Couldn’t email ${words}: no address to send to`);
 }
 
 async function addTab(
@@ -183,7 +183,7 @@ async function addTab(
 ): Promise<StepOutcome> {
   const { kit } = run.deps;
   if (!kit.addTab)
-    return failed(inTabWords(`This ${kit.itemWord} can't add a tab from a template`, kit.itemWord));
+    return failed(inTabWords(`This ${kit.itemWord} can’t add a tab from a template`, kit.itemWord));
   const name = cutText(ctx.fill(action.name).trim(), STEP_NAME_MAX);
   if (!name) return failed(NAME_EMPTY);
   const added = await kit.addTab(action.template, name);

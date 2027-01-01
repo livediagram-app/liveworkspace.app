@@ -159,7 +159,7 @@ export function checkMedia(
         add(
           'media_gone',
           file
-            ? `The video ${named(u.video.title)}on ${where} couldn't be fetched, so a message shows instead. Check the link is an MP4 or WebM file of 25 MB or less.`
+            ? `The video ${named(u.video.title)}on ${where} couldn’t be fetched, so a message shows instead. Check the link is an MP4 or WebM file of 25 MB or less.`
             : `The video ${named(u.video.title)}on ${where} has been removed or made private, so a message shows instead.`,
         );
       else if (!u.video.title)
@@ -177,27 +177,27 @@ export function checkMedia(
       if (!e.code || state.gone?.has(fileKey(e)))
         add(
           'media_gone',
-          `${e.title ?? e.name ?? 'A file'} on ${where} isn't shared any more, so a message shows instead. Choose it again or remove it.`,
+          `${e.title ?? e.name ?? 'A file'} on ${where} isn’t shared any more, so a message shows instead. Choose it again or remove it.`,
         );
       continue;
     }
     if (state.refuses?.has(e.url)) {
       add(
         'embed_refuses',
-        `${domainOf(e.url)} doesn't let other sites show it, so ${where} has a link card instead.`,
+        `${domainOf(e.url)} doesn’t let other sites show it, so ${where} has a link card instead.`,
       );
       continue;
     }
     if (domainOf(e.url) === own)
       add(
         'embed_unsafe',
-        `${where === 'every page' ? 'A page' : capital(where)} can't show this site inside itself. Remove the embed.`,
+        `${where === 'every page' ? 'A page' : capital(where)} can’t show this site inside itself. Remove the embed.`,
         true,
       );
     else if (impersonates(e.url))
       add(
         'embed_unsafe',
-        `${domainOf(e.url)} on ${where} looks like it belongs to another company, so it can't be embedded. Remove it or use another website.`,
+        `${domainOf(e.url)} on ${where} looks like it belongs to another company, so it can’t be embedded. Remove it or use another website.`,
         true,
       );
     if (!e.title)

@@ -202,21 +202,22 @@ reuse: `buildItemKinds`, `makeUseItemOutline`, `buildOutline`, `snapshotLabel`, 
 
 ## What is shared and what an app adds
 
-| Part                   | Shared (drawn here)                                                                | The app adds                                             |
-| ---------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| words                  | the tool's line, the subtitle, the empty state, by item word                       | the empty state's examples                               |
-| routes                 | every call, its refusals, the tab in a test and a run                              | its fetch, its headers, the base path                    |
-| telemetry              | which event, when                                                                  | `track`: each event as its own call                      |
-| the item               | the outline, the names, what a rule needs                                          | `useItem()`                                              |
-| triggers               | names, lines, groups, pictures, panels, first forms of the shared ones             | a picture (and a panel) for each of its own              |
-| conditions             | Tab, Who Did It, Day of Week, Text                                                 | a panel for one of its own that has fields               |
-| steps                  | pictures, glyphs, panels of the shared ones; Wait, If / Else and the message steps | a picture, a glyph (and a panel) for each of its own     |
-| sentence, needs, picks | from the registry (`itemRuleSentence`, `ruleNeeds`, `itemPicksLeft`)               | nothing: its kinds' own `words()`                        |
-| values                 | the groups, from `itemValueOptions`; Webhook Field for an Incoming Webhook rule    | nothing: its registry's values                           |
-| templates              | the gallery, each tile's composed picture                                          | the list, the categories; a tone or a hand-drawn picture |
-| snapshots              | when the list is read, the Revert panel, Kept by a Rule                            | the read (`snapshots`)                                   |
-| Test Rule, Run Rule    | the tab's pick, the result, the toast, the refusals                                | nothing                                                  |
-| Audit Trail            | the Tab column, No tab, Open Tab                                                   | `useItem().openTab`                                      |
+| Part                   | Shared (drawn here)                                                                | The app adds                                                                                     |
+| ---------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| words                  | the tool's line, the subtitle, the empty state, by item word                       | the empty state's examples                                                                       |
+| routes                 | every call, its refusals, the tab in a test and a run                              | its fetch, its headers, the base path                                                            |
+| telemetry              | which event, when                                                                  | `track`: each event as its own call                                                              |
+| the item               | the outline, the names, what a rule needs                                          | `useItem()`                                                                                      |
+| the app's own refs     | says when one a rule names is gone, or is still to pick                            | `useOwned()`: what the item has of each `ItemKinds.ownRefs` field, by id; not checked without it |
+| triggers               | names, lines, groups, pictures, panels, first forms of the shared ones             | a picture (and a panel) for each of its own                                                      |
+| conditions             | Tab, Who Did It, Day of Week, Text                                                 | a panel for one of its own that has fields                                                       |
+| steps                  | pictures, glyphs, panels of the shared ones; Wait, If / Else and the message steps | a picture, a glyph (and a panel) for each of its own                                             |
+| sentence, needs, picks | from the registry (`itemRuleSentence`, `ruleNeeds`, `itemPicksLeft`)               | nothing: its kinds' own `words()`                                                                |
+| values                 | the groups, from `itemValueOptions`; Webhook Field for an Incoming Webhook rule    | nothing: its registry's values                                                                   |
+| templates              | the gallery, each tile's composed picture                                          | the list, the categories; a tone or a hand-drawn picture                                         |
+| snapshots              | when the list is read, the Revert panel, Kept by a Rule                            | the read (`snapshots`)                                                                           |
+| Test Rule, Run Rule    | the tab's pick, the result, the toast, the refusals                                | nothing                                                                                          |
+| Audit Trail            | the Tab column, No tab, Open Tab                                                   | `useItem().openTab`                                                                              |
 
 ### Kinds
 
@@ -249,6 +250,7 @@ titled with its name and shows the reason as a note under Change Action.
 | Kind                                                                                                                                              | Panel                                                                                                                                                                                                     |
 | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Scheduled                                                                                                                                         | stage 3's `ScheduledPanel`                                                                                                                                                                                |
+| On a Date                                                                                                                                         | `onDatePanel(ends)` (`step-panels/OnDatePanel.tsx`): the day and time, and, where `ItemKinds.dateEnds`, Has an End; a day that has gone, or an end before its start, says so                              |
 | Incoming Webhook                                                                                                                                  | stage 3's `IncomingWebhookPanel`, the example body naming the item's first tab                                                                                                                            |
 | Edited, Then Quiet                                                                                                                                | After (5 minutes, 15 minutes, 30 minutes, 1 hour, 4 hours, 24 hours; a rule's other figure kept as its own choice), On (Any Tab or one)                                                                   |
 | Not Edited For                                                                                                                                    | Days (1 to 365), At, the time zone's line                                                                                                                                                                 |
@@ -320,7 +322,9 @@ reaches `kit.values` as `place.step`, which this stage adds to stage 3 (`PanelOu
 ### The Audit Trail
 
 `audit.column` "Tab", `audit.none` "No tab", `subjectOf` the run's `subject` (its tab's id and name),
-`audit.open` "Open Tab" through `useItem().openTab`.
+`audit.open` "Open Tab" through `useItem().openTab`. An app whose item is always one tab passes `oneTab` (livesites):
+`audit.column` is then null, no run has a subject, and the column isn't drawn. `RunSteps` puts a time trigger's line in
+the reader's clock (`readerTimes`).
 
 ## What stage 3 gained
 

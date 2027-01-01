@@ -7,6 +7,7 @@ import { touchItem, type DriveTouched } from '../drive';
 import type { Env } from '../env';
 import { signalKnowledgeSources } from '../knowledge-sources';
 import type { ItemRow } from '../rows';
+import { signalSiteSources } from '../site-sources';
 import { tellStanding } from '../standing';
 
 /** After `row` moved into the Trash at `at`: its owner's Drive mirror, its app (which stops what it runs on its own
@@ -26,6 +27,8 @@ export function afterTrashed(
     at,
   });
   waitUntil(signalKnowledgeSources(env, row.id, true));
+  // The sites showing it, for the authors who can still see it there (site-sources.md "Word of a change").
+  waitUntil(signalSiteSources(env, row.id));
   waitUntil(settleSoon(hideConnectedTabs(env, [row.id])));
 }
 
@@ -47,6 +50,7 @@ export function afterRestored(
     at,
   });
   waitUntil(signalKnowledgeSources(env, row.id));
+  waitUntil(signalSiteSources(env, row.id));
   // Its connected tabs back in every host still holding the connection.
   waitUntil(settleSoon(showConnectedTabs(env, [row.id])));
 }

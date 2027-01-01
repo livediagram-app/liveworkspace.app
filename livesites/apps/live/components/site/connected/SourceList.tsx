@@ -59,7 +59,7 @@ export function SourceList({
               state: {
                 status: 'error',
                 message:
-                  err instanceof ConnectedError ? err.message : "Couldn't list them. Try again.",
+                  err instanceof ConnectedError ? err.message : 'Couldn’t list them. Try again.',
               },
             });
           },

@@ -78,7 +78,7 @@ export function fixesFor(
   if (page.vitals.ratings.lcp !== 'good') {
     if (page.lcp.kind === 'image' && lcpImageBytes > 150_000)
       fixes.push(
-        `The main picture on ${where} is ${formatBytes(lcpImageBytes)} at a phone's width. Use a smaller picture or crop it.`,
+        `The main picture on ${where} is ${formatBytes(lcpImageBytes)} at a phone’s width. Use a smaller picture or crop it.`,
       );
     if (page.htmlBytes > 150_000)
       fixes.push(

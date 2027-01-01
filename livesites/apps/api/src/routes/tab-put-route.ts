@@ -247,6 +247,7 @@ export async function writeTabSave(
             sanitised,
             orderIndex,
             existingTab?.rev ?? 0,
+            { by: owner, stored: existingTab },
             connection,
           );
         });

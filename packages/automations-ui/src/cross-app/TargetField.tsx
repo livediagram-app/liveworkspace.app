@@ -60,6 +60,7 @@ export function TargetField({
             {target.item ? (
               <span className="text-[12px] text-slate-500 dark:text-slate-400">
                 {appWord(target.app)}
+                {read.state === 'ready' && read.target.address ? ` · ${read.target.address}` : null}
               </span>
             ) : null}
           </span>
@@ -70,7 +71,7 @@ export function TargetField({
       </div>
       {read.state === 'failed' ? (
         <Callout tone="error" role="alert" action={{ label: 'Try Again', onSelect: read.retry }}>
-          {`Couldn't read this ${noun}. You may have lost access to it.`}
+          {`Couldn’t read this ${noun}. You may have lost access to it.`}
         </Callout>
       ) : read.state === 'loading' ? (
         <PanelNote>{`Reading the ${noun}…`}</PanelNote>

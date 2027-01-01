@@ -47,3 +47,28 @@ export function countChanges(live: Fingerprints, now: Fingerprints): number {
     if (live[key] !== now[key]) changes++;
   return changes;
 }
+
+const PARTS = {
+  header: 'the header',
+  footer: 'the footer',
+  theme: 'the Theme',
+  settings: 'the settings',
+} as const;
+
+/** What differs between `live` and `now`, each once and in the site's order: its pages by title, then the header, the
+ *  footer, the Theme and the settings. With nothing live yet, every page. */
+export function changedParts(
+  live: Fingerprints | null,
+  now: Fingerprints,
+  pages: readonly { id: string; title: string; route: string }[],
+): string[] {
+  const out = pages
+    .filter((p) => live?.pages[p.id] !== now.pages[p.id])
+    .map((p) => p.title.trim() || p.route);
+  if (!live) return out;
+  const removed = Object.keys(live.pages).filter((id) => now.pages[id] === undefined).length;
+  if (removed) out.push(removed === 1 ? 'a removed page' : `${removed} removed pages`);
+  for (const key of ['header', 'footer', 'theme', 'settings'] as const)
+    if (live[key] !== now[key]) out.push(PARTS[key]);
+  return out;
+}

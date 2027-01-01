@@ -418,6 +418,10 @@ describe('Phase 2 words', () => {
     expect(chip({ kind: 'due_in', days: 1, at: '09:00' })).toBe('Due in 1 Day at 9:00');
     expect(chip({ kind: 'due_in', days: 2, at: '09:00' })).toBe('Due in 2 Days at 9:00');
     expect(chip({ kind: 'overdue', at: '09:00' })).toBe('Overdue at 9:00');
+    expect(when({ kind: 'on_date', on: '2027-01-15', at: '09:00' })).toEqual([
+      { word: 'On' },
+      { chip: '15 Jan 2027 at 9:00', trigger: true },
+    ]);
   });
 
   it('says a time rule’s conditions as the cards it runs on', () => {

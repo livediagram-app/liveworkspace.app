@@ -543,6 +543,10 @@ export const INDEX_ERRORS = [
   'approvals_unavailable',
   // Request Access (request-access.md): a caller that is no account in person, no open request with that id.
   'access_requests_need_a_person',
+  // A read as a rule's author (site-sources.md): they can't edit the site now; a body that is no set or no read.
+  'author_no_access',
+  'invalid_sources',
+  'invalid_read',
   'access_request_not_found',
   // Granting one to an account the item's email domains keep out: its pass would open nothing.
   'requester_outside_domains',

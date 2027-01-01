@@ -86,7 +86,10 @@ describe('upsertTab and upsertTabAtRev', () => {
     const db = withSiteItem();
     await upsertTab(db.env, 'A', tab('t1', 'pages', 2), 0);
     const rev = await upsertTab(db.env, 'A', tab('t1', 'pages'), 0);
-    await upsertTabAtRev(db.env, 'A', tab('t1', 'pages', 0, 0), 0, rev);
+    await upsertTabAtRev(db.env, 'A', tab('t1', 'pages', 0, 0), 0, rev, {
+      by: 'user_ana',
+      stored: null,
+    });
     expect(statsRow(db.sql, 't1')).toEqual(expected(db.sql, 't1'));
     expect(statsRow(db.sql, 't1')).toMatchObject({ mode: 'pages', element_count: 2 });
   });
@@ -95,7 +98,7 @@ describe('upsertTab and upsertTabAtRev', () => {
 describe('seedTabs', () => {
   it('writes every seeded tab its stats', async () => {
     const db = withSiteItem();
-    await seedTabs(db.env, 'A', [tab('t1', undefined, 1), tab('t2', 'pages')]);
+    await seedTabs(db.env, 'A', [tab('t1', undefined, 1), tab('t2', 'pages')], 'user_ana');
     expect(statsRow(db.sql, 't1')).toEqual(expected(db.sql, 't1'));
     expect(statsRow(db.sql, 't2')).toEqual(expected(db.sql, 't2'));
     expect(statsRow(db.sql, 't2')?.mode).toBe('pages');

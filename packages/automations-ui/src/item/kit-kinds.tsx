@@ -11,6 +11,7 @@ import {
 } from '@liveworkspace/automations';
 import {
   inTabWords,
+  ON_DATE,
   sharedActions,
   sharedConditions,
   sharedTriggers,
@@ -28,6 +29,7 @@ import type {
   TriggerKind,
   TriggerPanelProps,
 } from '../kit';
+import { onDatePanel } from '../step-panels/OnDatePanel';
 import { ScheduledPanel } from '../step-panels/ScheduledPanel';
 import { TONES, TileStage, type SceneTone } from '@liveworkspace/ui/tile-picker/tile-scene';
 import { isCrossAppKind } from '@liveworkspace/automations/cross-app';
@@ -73,7 +75,9 @@ type ActionPanel = ComponentType<ActionPanelProps<ItemPart, ItemUiOutline>>;
 const panel = <Held,>(component: unknown): Held => component as Held;
 
 // The kinds every app has: whatever else the registry holds is the app's own.
-const SHARED_TRIGGERS: ReadonlySet<string> = new Set(sharedTriggers(true).map((k) => k.kind));
+const SHARED_TRIGGERS: ReadonlySet<string> = new Set(
+  sharedTriggers({ collab: true }).map((k) => k.kind),
+);
 const SHARED_CONDITIONS: ReadonlySet<string> = new Set(sharedConditions().map((k) => k.kind));
 const SHARED_ACTIONS: ReadonlySet<string> = new Set(sharedActions(true).map((k) => k.kind));
 
@@ -161,15 +165,17 @@ export function buildItemKinds(
       ? (mine?.Panel ?? startsWhenPanel(startsWhen(def.line)))
       : def.kind === 'scheduled'
         ? panel<TriggerPanel>(ScheduledPanel)
-        : def.kind === 'incoming_webhook'
-          ? ItemIncomingPanel
-          : def.kind === 'edited'
-            ? panel<TriggerPanel>(EditedPanel)
-            : def.kind === 'not_edited'
-              ? panel<TriggerPanel>(NotEditedPanel)
-              : TAB_TRIGGERS.has(def.kind)
-                ? panel<TriggerPanel>(TabTriggerPanel)
-                : startsWhenPanel(def.kind === 'manual' ? RUN_BY_HAND : startsWhen(def.line));
+        : def.kind === ON_DATE
+          ? panel<TriggerPanel>(onDatePanel(registry.dateEnds === true))
+          : def.kind === 'incoming_webhook'
+            ? ItemIncomingPanel
+            : def.kind === 'edited'
+              ? panel<TriggerPanel>(EditedPanel)
+              : def.kind === 'not_edited'
+                ? panel<TriggerPanel>(NotEditedPanel)
+                : TAB_TRIGGERS.has(def.kind)
+                  ? panel<TriggerPanel>(TabTriggerPanel)
+                  : startsWhenPanel(def.kind === 'manual' ? RUN_BY_HAND : startsWhen(def.line));
     triggers[def.kind] = {
       name: def.name,
       line: (shared && triggerLines[def.kind]) || tileLine(def.line),

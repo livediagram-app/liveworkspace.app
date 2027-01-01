@@ -178,14 +178,14 @@ export function drawnProblems(
       code: 'picture_missing',
       route: d.page.route,
       ...(m.nodeId ? { nodeId: m.nodeId } : {}),
-      message: `A picture on ${where} couldn't be fetched. Choose it again or remove it.`,
+      message: `A picture on ${where} couldn’t be fetched. Choose it again or remove it.`,
       blocking: true,
     });
   if (d.videosMissing.length)
     problems.push({
       code: 'video_missing',
       route: d.page.route,
-      message: `${d.videosMissing.length === 1 ? 'A video' : `${d.videosMissing.length} videos`} on ${where} couldn't be fetched, so ${d.videosMissing.length === 1 ? 'its picture shows' : 'their pictures show'} instead. Check the link is an MP4 or WebM file of 25 MB or less.`,
+      message: `${d.videosMissing.length === 1 ? 'A video' : `${d.videosMissing.length} videos`} on ${where} couldn’t be fetched, so ${d.videosMissing.length === 1 ? 'its picture shows' : 'their pictures show'} instead. Check the link is an MP4 or WebM file of 25 MB or less.`,
       blocking: false,
     });
   for (const nodeId of d.unlabelled)

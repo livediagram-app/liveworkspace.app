@@ -137,6 +137,29 @@ describe('connectRoomClient', () => {
     room.close();
   });
 
+  it('hands a publish-changed frame to its handler, saying whether the rules changed too', () => {
+    const onPublishChanged = vi.fn();
+    const room = connectRoomClient<
+      Op,
+      Op,
+      { id: string },
+      { id: string; name: string; color: string },
+      Handlers
+    >(
+      wireFor(),
+      'r1',
+      { id: 'me', name: 'Me', color: '#000' },
+      { onPresence() {}, onOp() {}, onPublishChanged },
+      { ticket: 'T' },
+    );
+    const socket = FakeSocket.all[0]!;
+    socket.fire('open');
+    socket.fire('message', { data: JSON.stringify({ kind: 'publish-changed' }) });
+    socket.fire('message', { data: JSON.stringify({ kind: 'publish-changed', rules: true }) });
+    expect(onPublishChanged.mock.calls).toEqual([[{ rules: false }], [{ rules: true }]]);
+    room.close();
+  });
+
   it('pings with the wire frame after a quiet spell', () => {
     connectRoomClient(
       wireFor(),

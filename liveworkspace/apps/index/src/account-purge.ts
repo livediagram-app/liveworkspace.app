@@ -313,6 +313,14 @@ function personalStatements(
     byPerson('inbox_read_marks'),
     // The notices an automation's Notify step left in their Inbox (automation-step-notices.ts), on any item.
     byPerson('automation_notices'),
+    // What their rules on sites asked word of (site-sources.ts), on sites that outlive them.
+    () =>
+      db
+        .prepare(
+          `DELETE FROM site_sources WHERE (site_id, source_id, person_id) IN (
+             SELECT site_id, source_id, person_id FROM site_sources WHERE person_id = ? LIMIT ?)`,
+        )
+        .bind(person, CHUNK),
     // Calls (item-calls.ts): the invites to them go; the calls they started stay in their items' Meetings, the host
     // anonymised.
     byPerson('item_call_invites'),

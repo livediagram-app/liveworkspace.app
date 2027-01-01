@@ -3,7 +3,12 @@ import { ItemDb, type ItemHeadSync, sharesDueAt, ShareSchedule } from '@livework
 import { roomTier } from '@liveworkspace/automations/room';
 import type { ItemTier } from '@liveworkspace/subscription';
 import { type PutAwayRefusal, tellSourceChanged } from '@liveworkspace/index-app';
-import type { SourceChange } from '@liveworkspace/index-client';
+import type {
+  AutomationStepAnswer,
+  AutomationStepDoorCall,
+  ShownChange,
+  SourceChange,
+} from '@liveworkspace/index-client';
 import { DurableObject } from 'cloudflare:workers';
 import { grantOwnImages } from '../db/image-grants';
 import { ROOM_PING, ROOM_PONG, type AccessLevel } from '@livesites/api-schema';
@@ -70,6 +75,7 @@ import {
   revokeCodes,
   joined,
   accessRequested,
+  approvalGiven,
   anonymise,
   receiveShares,
 } from './site-room-doors';
@@ -105,8 +111,17 @@ import {
   automationDoors,
   newCollabWatch,
   newSiteAutomations,
+  newSiteSources,
   newStanding,
 } from './automations/site-automations';
+import { itemAutomationStep } from './automations/cross-app-door';
+import {
+  noteWaiting,
+  shownChanged,
+  SITE_SOURCES_KEY,
+  type SiteSources,
+} from './automations/site-sources';
+import { newNotedSources } from '../connected/source-people';
 import { LinkChanges } from '@liveworkspace/api-kit/room-link-changes';
 import type { IsOwnId } from '@liveworkspace/api-kit/hidden-people';
 
@@ -228,6 +243,8 @@ export class SiteRoom extends DurableObject<Env> {
   lastFlushAt = 0;
   // Content writes so far (noteWrite), so route() can tell a request that wrote from one that didn't.
   writes = 0;
+  // Whether a rule tried to publish in this wake, so the sessions hear once its run is written (alarm).
+  rulesPublished = false;
   // The next daily upkeep (persisted, so a wake keeps the day).
   maintenanceAt: number | null = null;
   // When the site's Community post next asks where it stands (null: no post).
@@ -243,6 +260,10 @@ export class SiteRoom extends DurableObject<Env> {
   readonly tier: ItemTier;
   // The comment and action triggers' watch over each tab's threads.
   readonly collab: CollabWatch;
+  // What the site asks the index to tell it of, for the rules that hear connected content change.
+  readonly sources: SiteSources;
+  // Who a connected source came from, noted from the live ops before anyone has saved it (connected/source-people.ts).
+  readonly noted = newNotedSources();
 
   // The tab write queue. Every write this room makes to this site's tabs
   // runs through here ONE AT A TIME. A Durable Object only serialises the
@@ -289,6 +310,7 @@ export class SiteRoom extends DurableObject<Env> {
     this.standing = newStanding(this);
     this.automations = newSiteAutomations(this);
     this.collab = newCollabWatch(this);
+    this.sources = newSiteSources(this);
     this.roomEnv = env
       ? {
           ...env,
@@ -298,6 +320,7 @@ export class SiteRoom extends DurableObject<Env> {
           SITE_ROOM: localNamespace(this, env.SITE_ROOM),
           ROOM_PEOPLE: () => roomPeople(this),
           SNAPSHOT_REVERTED: () => closeAllReverted(this, this.ledger),
+          PUBLISH_CHANGED: () => this.broadcast({ kind: 'publish-changed' }),
         }
       : undefined;
     this.tier = roomTier({
@@ -331,6 +354,7 @@ export class SiteRoom extends DurableObject<Env> {
       for (const r of await this.agents.restore()) agentPresenceLog('expired', r);
       this.standing.restore(await state.storage.get(this.standing.key));
       restoreContentState(this, await state.storage.get<number>(MAINTENANCE_KEY));
+      this.sources.restore(await state.storage.get(SITE_SOURCES_KEY));
       this.armAlarm();
     });
   }
@@ -463,6 +487,24 @@ export class SiteRoom extends DurableObject<Env> {
     requester: { id: string; name: string | null; requestId?: string },
   ): Promise<void> {
     accessRequested(this, siteId, requester);
+  }
+
+  // Its approval request closed as approved (the index's notice): the rules that hear it.
+  async approvalGiven(
+    siteId: string,
+    given: { approvalId: string; approverId: string; approverName: string | null },
+  ): Promise<void> {
+    approvalGiven(this, siteId, given);
+  }
+
+  // Something the site shows from another app changed (the index's notice): the rules that hear it.
+  shownChanged(siteId: string, change: ShownChange): Promise<void> {
+    return shownChanged(this, siteId, change);
+  }
+
+  // A step from another app's rule: Publish a Site (automations/cross-app-door.ts).
+  automationStep(siteId: string, call: AutomationStepDoorCall): Promise<AutomationStepAnswer> {
+    return itemAutomationStep(this, siteId, call);
   }
 
   // ---------- RPC: Automations' doors (@liveworkspace/automations/room doors.ts, standing.ts) --------------------
@@ -603,6 +645,7 @@ export class SiteRoom extends DurableObject<Env> {
       nextGrantDue(this),
       this.automations.schedule.wakeAt,
       this.collab.at,
+      this.sources.at,
     ];
     // Never sooner than a second from now, and no write when it already stands there (api-kit room-alarm.ts).
     armRoomAlarm(this.state.storage, due, Date.now());
@@ -624,7 +667,12 @@ export class SiteRoom extends DurableObject<Env> {
     checkGrants(this, now);
     // Before the drain, so a tab's standing threads are read before the drain diffs them (the platform's CollabWatch).
     this.collab.baseline(now);
-    if (this.flushAt !== null && this.flushAt <= now) await drainIndex(this);
+    if (this.flushAt !== null && this.flushAt <= now) {
+      noteWaiting(this);
+      this.sources.owe();
+      await drainIndex(this);
+    }
+    if (this.sources.at !== null && this.sources.at <= Date.now()) await this.sources.sync(now);
     // A shared tab written while the push was in flight (its write armed nothing then).
     this.shares.noteWrite();
     if (this.shares.due(now)) await drainShares(this);
@@ -632,6 +680,10 @@ export class SiteRoom extends DurableObject<Env> {
     if (this.maintenanceAt !== null && this.maintenanceAt <= now) await maintain(this, now);
     // The site's rules, after the drain that may have queued their comment triggers. Never throws.
     await runRoomAutomations(this, Date.now());
+    if (this.rulesPublished) {
+      this.rulesPublished = false;
+      this.broadcast({ kind: 'publish-changed', rules: true });
+    }
     this.armAlarm();
   }
 

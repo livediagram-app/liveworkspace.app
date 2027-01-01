@@ -55,6 +55,7 @@
     "./step-panels/EmailAddressesField": "./src/step-panels/EmailAddressesField.tsx",
     "./step-panels/EmailPanel": "./src/step-panels/EmailPanel.tsx",
     "./step-panels/IncomingWebhookPanel": "./src/step-panels/IncomingWebhookPanel.tsx",
+    "./step-panels/OnDatePanel": "./src/step-panels/OnDatePanel.tsx",
     "./step-panels/OutgoingPanel": "./src/step-panels/OutgoingPanel.tsx",
     "./step-panels/panel-parts": "./src/step-panels/panel-parts.tsx",
     "./step-panels/ScheduledPanel": "./src/step-panels/ScheduledPanel.tsx",

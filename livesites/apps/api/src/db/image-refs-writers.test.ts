@@ -95,14 +95,19 @@ describe('upsertTab (autosave, realtime flush, comment and action routes)', () =
 describe('seedTabs (create, JSON import, Offline Mode sync)', () => {
   it('indexes every seeded tab', async () => {
     const db = withSiteItem();
-    await seedTabs(db.env, 'A', [tabWith('t1', 'img-1'), tabWith('t2', 'img-2', 'img-1')]);
+    await seedTabs(
+      db.env,
+      'A',
+      [tabWith('t1', 'img-1'), tabWith('t2', 'img-2', 'img-1')],
+      'user_ana',
+    );
     expect(allRefs(db.sql)).toEqual(['t1:img-1', 't2:img-1', 't2:img-2']);
   });
 
   it('replaces on a retried create', async () => {
     const db = withSiteItem();
-    await seedTabs(db.env, 'A', [tabWith('t1', 'img-1')]);
-    await seedTabs(db.env, 'A', [tabWith('t1', 'img-2')]);
+    await seedTabs(db.env, 'A', [tabWith('t1', 'img-1')], 'user_ana');
+    await seedTabs(db.env, 'A', [tabWith('t1', 'img-2')], 'user_ana');
     expect(refs(db.sql, 't1')).toEqual(['img-2']);
   });
 });

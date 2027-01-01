@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { itemPicksLeft, readItemRule, type ItemRuleBody } from '@liveworkspace/automations/item';
 import { SITE_TEMPLATES, KINDS, TEMPLATE_CATEGORIES } from './index';
 
-// livesites's ready-made rules (docs/specs/013-workspace/automations.md "Templates"): the table's nine, each a rule
+// livesites's ready-made rules (docs/specs/013-workspace/automations.md "Templates"): the table's sixteen, each a rule
 // the api would save once what it leaves to pick is picked, and leaving exactly that to pick.
 
 const ITEM = {
@@ -13,6 +13,13 @@ const ITEM = {
 
 // What each template leaves to the person, by template: a connection for each Slack post, nothing else.
 const LEFT: Record<string, string[]> = {
+  'publish-friday': [],
+  'republish-content': [],
+  'publish-approved': [],
+  'tell-me-live': [],
+  'publish-failed': ['steps.0:connection'],
+  'changes-waiting': [],
+  'offer-dates': [],
   'feedback-slack': ['steps.0:connection'],
   'feedback-done': [],
   'ready-for-build': ['steps.1:connection'],
@@ -36,12 +43,21 @@ function filled(
     const [field, id] = PICKED[pick as keyof typeof PICKED];
     step[field] = id;
   }
+  // The offer's section is the site's own reference (WEBSITE_REFS), which its panel asks for.
+  for (const step of copy.steps) if (step['section'] === '') step['section'] = 's1';
   return copy;
 }
 
 describe('the Templates gallery', () => {
-  it('holds the spec’s nine, by name', () => {
+  it('holds the spec’s sixteen, by name', () => {
     expect(SITE_TEMPLATES.map((t) => t.name)).toEqual([
+      'Publish Every Friday',
+      'Republish When an Article Changes',
+      'Publish When Approved',
+      'Tell Me When It’s Live',
+      'Tell Slack When a Publish Fails',
+      'Remind Me About Unpublished Changes',
+      'Put an Offer Up and Take It Down',
       'Feedback to Slack',
       'Feedback Addressed',
       'Ready for Build',
@@ -79,10 +95,11 @@ describe('the Templates gallery', () => {
   });
 
   it('builds afresh each time, so one opening never changes the next', () => {
-    const first = SITE_TEMPLATES[0]!.build(ITEM);
+    const slack = SITE_TEMPLATES.find((t) => t.id === 'feedback-slack')!;
+    const first = slack.build(ITEM);
     first.picks.length = 0;
     (first.body.steps[0] as Record<string, unknown>)['webhook'] = 'c9';
-    const again = SITE_TEMPLATES[0]!.build(ITEM);
+    const again = slack.build(ITEM);
     expect(again.picks).toHaveLength(1);
     expect(again.body.steps[0]).toMatchObject({ webhook: '' });
   });

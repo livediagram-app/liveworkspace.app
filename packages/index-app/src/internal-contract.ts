@@ -13,6 +13,7 @@ import type { DiagramFromGraphInput, KitLinkKind } from '@liveworkspace/index-cl
 import type {
   AccessGrantedNotice,
   AccessRequestedNotice,
+  ApprovalGivenNotice,
   ApprovalNotice,
   CommunityStateAnswer,
   CommunityStateAsk,
@@ -20,6 +21,7 @@ import type {
   ItemNotice,
   ItemStanding,
   Level,
+  ShownChange,
 } from '@liveworkspace/index-client';
 import type { ConnectedTabOutcome, DisconnectedTabOutcome } from './connected-tabs';
 import type {
@@ -131,6 +133,10 @@ export type InternalItemHandlers = {
   notice?: (itemId: string, notice: ItemNotice) => Promise<unknown>;
   // An approval request (approvals.md "The email"): the app emails the approvers, off the index's path.
   approvalRequested?: (itemId: string, notice: ApprovalNotice) => Promise<unknown>;
+  // The request closed as approved (approvals.md "Rules that wait for it"): the item's rules hear it.
+  approvalGiven?: (itemId: string, notice: ApprovalGivenNotice) => Promise<unknown>;
+  // livesites: something the site shows changed (site-sources.md "Word of a change").
+  shownChanged?: (itemId: string, change: ShownChange) => Promise<unknown>;
   // Request Access (request-access.md "The emails"): someone asked for access, the app emails the recipients; a
   // manager granted it, the app emails the requester. Off the index's path.
   accessRequested?: (itemId: string, notice: AccessRequestedNotice) => Promise<unknown>;

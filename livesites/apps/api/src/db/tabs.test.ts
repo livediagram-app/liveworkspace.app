@@ -65,9 +65,9 @@ describe('tab revisions', () => {
 
   it('seeds at 1, and a retried seed advances', async () => {
     const db = siteItemWith();
-    await seedTabs(db.env, 'D', [tab('t1')]);
+    await seedTabs(db.env, 'D', [tab('t1')], 'user_ana');
     expect(revOf(db, 't1')).toBe(1);
-    await seedTabs(db.env, 'D', [tab('t1', 'y')]);
+    await seedTabs(db.env, 'D', [tab('t1', 'y')], 'user_ana');
     expect(revOf(db, 't1')).toBe(2);
   });
 
@@ -80,11 +80,15 @@ describe('tab revisions', () => {
 
   it('writes at an expected revision and refuses a stale one, writing nothing', async () => {
     const db = siteItemWith();
-    expect(await upsertTabAtRev(db.env, 'D', tab('t1'), 0, 0)).toBe(1);
-    expect(await upsertTabAtRev(db.env, 'D', tab('t1', 'y'), 0, 1)).toBe(2);
-    await expect(upsertTabAtRev(db.env, 'D', tab('t1', 'z'), 0, 1)).rejects.toThrow(
-      'tab_rev_stale',
-    );
+    expect(
+      await upsertTabAtRev(db.env, 'D', tab('t1'), 0, 0, { by: 'user_ana', stored: null }),
+    ).toBe(1);
+    expect(
+      await upsertTabAtRev(db.env, 'D', tab('t1', 'y'), 0, 1, { by: 'user_ana', stored: null }),
+    ).toBe(2);
+    await expect(
+      upsertTabAtRev(db.env, 'D', tab('t1', 'z'), 0, 1, { by: 'user_ana', stored: null }),
+    ).rejects.toThrow('tab_rev_stale');
     expect(revOf(db, 't1')).toBe(2);
     expect(
       JSON.parse(db.sql.prepare("SELECT data FROM tabs WHERE id = 't1'").get()!.data as string),

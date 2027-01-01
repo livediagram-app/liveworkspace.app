@@ -200,7 +200,7 @@ export async function connectedPlan(
       problems.push({
         code: 'connected_unreadable',
         route: page.route,
-        message: `The ${CONNECTED_KIND_WORDS[section.kind] ?? 'Connected'} section on ${pageWords(page.route)} couldn't read ${label}. Open it, or disconnect the section.`,
+        message: `The ${CONNECTED_KIND_WORDS[section.kind] ?? 'Connected'} section on ${pageWords(page.route)} couldn’t read ${label}. Open it, or disconnect the section.`,
         blocking: true,
       });
       continue;

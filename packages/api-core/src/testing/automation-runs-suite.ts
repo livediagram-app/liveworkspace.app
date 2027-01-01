@@ -327,7 +327,7 @@ export function describeAutomationRuns(
       });
       const ran = await runNow(w, rule.id);
       expect(ran.result).toBe('failed');
-      expect(ran.said).toContain("Email isn't set up here");
+      expect(ran.said).toContain('Email isn’t set up here');
     });
 
     it('emails a typed-in address with the rule’s words, the fixed words and its own unsubscribe link, which works once', async () => {
@@ -469,7 +469,7 @@ export function describeAutomationRuns(
     it('says AI is not set up without the binding', async () => {
       const w = await started();
       const rule = await w.rule({ steps: [{ kind: 'ai', task: 'summarise' }] });
-      expect((await runNow(w, rule.id)).said.join('\n')).toContain("AI isn't set up here");
+      expect((await runNow(w, rule.id)).said.join('\n')).toContain('AI isn’t set up here');
     });
 
     if (outlines) {

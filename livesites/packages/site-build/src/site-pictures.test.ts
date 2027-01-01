@@ -73,14 +73,14 @@ describe('what only warns', () => {
       {
         code: 'picture_missing',
         route: null,
-        message: "The favicon couldn't be fetched, so the site's initial is used. Choose it again.",
+        message: 'The favicon couldn’t be fetched, so the site’s initial is used. Choose it again.',
         blocking: false,
       },
       {
         code: 'picture_missing',
         route: '/menu',
         message:
-          "The social picture of /menu couldn't be fetched, so its links use the site's. Choose it again.",
+          'The social picture of /menu couldn’t be fetched, so its links use the site’s. Choose it again.',
         blocking: false,
       },
     ]);

@@ -7,6 +7,9 @@
 // 130,670 once import_document read draw.io too, 130,869 after the merge with #2425.
 // Raised to 132,200 when upload_image took an SVG and the size to draw it at (Work Tracker 2139: 132,099).
 // Raised to 132,500 for a create's `folder` and `space` (Work Tracker 2142: 132,411, their words already cut to a line each).
+// Raised to 132,600 for On a Date, Approval Given and Publish a Site in change_rules' format (Work Tracker 2112:
+// 132,522 after trimming them).
+// Raised to 132,900 for Work Tracker 2112 and 2142 together: 132,834.
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({
@@ -17,7 +20,7 @@ vi.mock('./image-result', () => ({
 import { compactToolList } from '@liveworkspace/mcp-kit/tool-list-compact';
 import { connectTestClient } from './mcp-test-client';
 
-export const TOOL_LIST_BUDGET_BYTES = 132_500;
+export const TOOL_LIST_BUDGET_BYTES = 132_900;
 const SCHEMA_RESOURCE = 'livediagram://schema/elements';
 
 type Listed = {

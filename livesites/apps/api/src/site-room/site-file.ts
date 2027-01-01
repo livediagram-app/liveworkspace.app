@@ -149,7 +149,7 @@ export async function importSiteFile(
   file: SiteFileImport,
   now = Date.now(),
 ): Promise<void> {
-  await importSiteCopy(env, siteId, file.copy, now);
+  await importSiteCopy(env, siteId, { ...file.copy, by: file.ownerId }, now);
   await initSite(env, siteId, {
     name: file.name,
     ownerId: file.ownerId,

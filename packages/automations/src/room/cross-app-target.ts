@@ -27,7 +27,7 @@ export type CrossAppTargetRuns = {
   [K in Kinds]?: (step: StepOf<K>) => Promise<AutomationStepAnswer>;
 };
 
-export const CROSS_APP_NOT_HERE = "This app doesn't take that step";
+export const CROSS_APP_NOT_HERE = 'This app doesn’t take that step';
 
 const failed = (reason: string): AutomationStepAnswer => ({ ok: false, code: 'failed', reason });
 

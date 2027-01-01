@@ -21,6 +21,7 @@ import {
   type ChangesetFingerprints,
   type ChangesetRecord,
 } from '../db';
+import { sourcePeopleStatements } from '../connected/source-people';
 import { TabTooLargeError } from '../limits';
 import { relayChangeset } from '../room-client';
 import type { SiteEnv } from '../types';
@@ -75,6 +76,13 @@ export async function writeChangeset(env: SiteEnv, w: ChangesetWrite): Promise<W
   // Who chose each Contact form's plan (section-library.md "Who chose the plan"): the stored site's, else this author.
   const site = stampContactChoosers(w.next.site, w.stored.tab.site, w.author.id);
   const stamped = site === w.next.site ? w.next : { ...w.next, site };
+  const people = await sourcePeopleStatements(
+    env.SITE_DB,
+    w.stored.tab.site,
+    stamped.site,
+    w.author.id,
+    now,
+  );
   const writtenAs = (id: string): ChangesetWritten => ({
     id,
     tabId: w.tabId,
@@ -113,6 +121,7 @@ export async function writeChangeset(env: SiteEnv, w: ChangesetWrite): Promise<W
     try {
       const results = await env.SITE_DB.batch([
         ...tabWriteStatements(env, w.siteId, stamped, w.stored.orderIndex, { expected }, now),
+        ...people,
         insertChangesetStatement(env, record),
         insertChangesetPartStatement(env, record.id, 'ops', parts.ops),
         insertChangesetPartStatement(env, record.id, 'inverse', parts.inverse),

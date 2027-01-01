@@ -21,6 +21,7 @@ import type { UpdatePush } from './updates';
 import type { CoursePush } from './courses';
 import type { AutomationSend, AutomationSendResult, CardMove } from './webhooks';
 import type { AutomationStepAnswer, AutomationStepPush } from './automation-steps';
+import type { AuthorRead, SiteSource } from './site-sources';
 import type { AgentSentFrom, PlanCardChange, SentFrom } from './plan-sends';
 import type { PlanViewRedraw, PlanViewRedrawStatus } from './plan-diagrams';
 import type { CallPeoplePush } from './item-calls';
@@ -136,6 +137,20 @@ export function createIndexAppClient({ app, key, baseUrl, fetch: doFetch }: Inde
     // author's access, signs their grant and asks the target's app; its answer, Done or refused, is the step's line.
     pushAutomationStep: (itemId: string, push: AutomationStepPush): Promise<AutomationStepAnswer> =>
       post(`/items/${enc(itemId)}/automation-steps`, push),
+    // The items a site wants word of, its whole set (site-sources.md); [] clears it. livesites' alone, as is the next.
+    putSiteSources: (siteId: string, sources: readonly SiteSource[]) =>
+      put(`/items/${enc(siteId)}/site-sources`, { sources }),
+    // One read as a rule's author, the raw answer: a refusal's status says which it was, and its grant is never kept.
+    authorRead: (siteId: string, author: string, read: AuthorRead): Promise<Response> =>
+      (doFetch ?? fetch)(`${base}/app/items/${enc(siteId)}/author-reads`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${key}`,
+          [INDEX_APP_HEADER]: app,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ author, ...read }),
+      }),
     // Connected tabs (connected-tabs.md): the tab holding a connection is in the host now (confirm), or has left it
     // (remove, which deletes the connection's pass). Each answers 204 whether or not it matched.
     // Send to Plan (send-to-plan.md): a plan's sent cards changed, so the index updates its sends and tells each

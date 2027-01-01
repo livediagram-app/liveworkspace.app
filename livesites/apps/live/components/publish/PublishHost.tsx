@@ -2,8 +2,9 @@
 
 // Where the Publish panel lives in the editor (docs/specs/040-publishing/blueprints/publish-panel.md "Wiring"): it
 // binds the store to the open site, reads the status once the site is open (for the strip's line and the pill's
-// dot), again 3 seconds after each save lands, and mounts the sheet only once the pill is pressed, so nothing of the
-// sheet loads before (docs/specs/016-platform/web-performance.md).
+// dot), again 3 seconds after each save lands and whenever the room says a publish changed it (useKeepUp), and mounts
+// the sheet only once the pill is pressed, so nothing of the sheet loads before
+// (docs/specs/016-platform/web-performance.md).
 import dynamic from 'next/dynamic';
 import { useEffect, useRef } from 'react';
 import type { PublishWho } from './publish-client';
@@ -13,6 +14,7 @@ import {
   refreshPublishStatus,
   usePublishState,
 } from './publish-store';
+import { useKeepUp } from './useKeepUp';
 
 const PublishSheet = dynamic(() => import('./PublishSheet').then((m) => m.PublishSheet), {
   ssr: false,
@@ -46,6 +48,8 @@ export function PublishHost({
   const open = usePublishState((s) => s.open);
   const loaded = usePublishState((s) => s.status !== null);
   const never = usePublishState((s) => s.status?.state === 'never');
+
+  useKeepUp();
 
   useEffect(() => {
     const who: PublishWho = { ownerId, shareCode };

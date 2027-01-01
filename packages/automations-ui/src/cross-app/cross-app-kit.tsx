@@ -2,7 +2,7 @@
 
 // The steps in other apps as a kit's Add an Action tiles (blueprint cross-app.md "In the builder"): each kind's name,
 // line and first form from the registry (@liveworkspace/automations/cross-app), its icon, its picture and its panel
-// from here. The item kits (item/kit-kinds.tsx) and liveplanner's take the same five, so every app's builder offers
+// from here. The item kits (item/kit-kinds.tsx) and liveplanner's take the same six, so every app's builder offers
 // them alike. Each is the rule's top level's alone.
 import type { ComponentType } from 'react';
 import { crossAppActions, type CrossAppKind } from '@liveworkspace/automations/cross-app';
@@ -15,6 +15,7 @@ import {
   InboxNoticePanel,
   KbPagePanel,
   PlanCardPanel,
+  SitePublishPanel,
   SpacePostPanel,
 } from './cross-app-panels';
 
@@ -28,10 +29,11 @@ const PANELS: Readonly<Record<CrossAppKind, AnyPanel>> = {
   kb_page: KbPagePanel as AnyPanel,
   space_post: SpacePostPanel as AnyPanel,
   doc_tab: DocTabPanel as AnyPanel,
+  site_publish: SitePublishPanel as AnyPanel,
   inbox_notice: InboxNoticePanel as AnyPanel,
 };
 
-/** The five tiles, by kind, for a kit of any step and outline. */
+/** The six tiles, by kind, for a kit of any step and outline. */
 export function crossAppKitActions<Step, Outline>(): Record<
   CrossAppKind,
   ActionKind<Step, Outline>

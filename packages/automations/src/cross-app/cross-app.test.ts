@@ -19,6 +19,7 @@ import {
   noAccessWords,
   isAccessPause,
   accessPauseWords,
+  actsAsWords,
   CROSS_APP_NO_AUTHOR,
   refusalWords,
   targetWords,
@@ -181,6 +182,7 @@ describe('the kinds', () => {
       { chip: 'Write a Page in a Knowledgebase' },
       { chip: 'Post in a Space' },
       { chip: 'Add a Tab “” to a livedocuments Document' },
+      { chip: 'Publish a Site' },
       { chip: 'Notify ' },
     ]);
   });
@@ -203,8 +205,34 @@ describe('the kinds', () => {
       'kb_page',
       'space_post',
       'doc_tab',
+      'site_publish',
       'inbox_notice',
     ]);
+  });
+});
+
+describe('Publish a Site', () => {
+  const def = crossAppActions().find((a) => a.kind === 'site_publish')!;
+  const site = { app: 'livesites', item: 'w1', title: 'Harbour & Hearth' };
+
+  it('reads a livesites site and no other app’s item', () => {
+    const step = { kind: 'site_publish', target: site };
+    expect(read([step])).toMatchObject({ body: { steps: [step] } });
+    expect(read([{ ...step, target: plan }])).not.toHaveProperty('body');
+    // Its starting step names no site yet, so it can't be saved as it is.
+    expect(def.defaults()).toEqual({
+      kind: 'site_publish',
+      target: { app: 'livesites', item: '', title: '' },
+    });
+    expect(read([def.defaults()])).not.toHaveProperty('body');
+  });
+
+  it('says what it would do, and a short name for the Audit Trail', () => {
+    const ctx = { names, fill: (t: string) => t } as never;
+    expect(def.would({ kind: 'site_publish', target: site }, ctx)).toBe(
+      'Would publish “Harbour & Hearth” with every change waiting on it',
+    );
+    expect(def.summary!({ kind: 'site_publish', target: site }, ctx)).toBe('Publish a Site');
   });
 });
 
@@ -258,7 +286,7 @@ describe('the words', () => {
     expect(refusalWords('capped', '', target)).toBe(CROSS_APP_AUTHOR_CAPPED);
     expect(refusalWords('unavailable', '', target)).toBe(CROSS_APP_UNREACHED);
     expect(refusalWords('target_gone', 'The board is gone', target)).toBe('The board is gone');
-    expect(refusalWords('failed', '', target)).toBe("Couldn't do it in the other app");
+    expect(refusalWords('failed', '', target)).toBe('Couldn’t do it in the other app');
   });
 });
 
@@ -277,8 +305,22 @@ describe('a step’s chip for an app whose sentence is its own', () => {
     expect(
       crossAppChip({ kind: 'doc_tab', target: t('livedocuments'), name: 'Notes' } as never),
     ).toBe('Add a Tab “Notes” to “Launch”');
+    expect(crossAppChip({ kind: 'site_publish', target: t('livesites') } as never)).toBe(
+      'Publish “Launch”',
+    );
     expect(
       crossAppChip({ kind: 'inbox_notice', to: [{ value: 'a' }, { value: 'b' }] } as never),
     ).toBe('Notify 2 People');
+  });
+});
+
+describe('whose rights a paused rule had', () => {
+  it('is said of its steps in other apps, or of the whole rule where it has none', () => {
+    const away = { kind: 'plan_card' };
+    expect(actsAsWords([away])).toBe('Its steps in other apps act as');
+    expect(actsAsWords([{ kind: 'if', then: [], else: [away] }])).toBe(
+      'Its steps in other apps act as',
+    );
+    expect(actsAsWords([{ kind: 'publish_site' }])).toBe('It acts as');
   });
 });

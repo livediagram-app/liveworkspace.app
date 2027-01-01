@@ -108,9 +108,9 @@ describe('the choices of a Cards section', () => {
       /so no rows show/,
     );
     expect(screen.getByRole('combobox', { name: 'Sort' })).toBeTruthy();
-    expect(screen.getByText(/so the rows aren't grouped/)).toBeTruthy();
+    expect(screen.getByText(/so the rows aren’t grouped/)).toBeTruthy();
     expect(screen.getByText(/so no rows show/)).toBeTruthy();
-    expect(screen.getByText(/so the rows are in the sheet's order/)).toBeTruthy();
+    expect(screen.getByText(/so the rows are in the sheet’s order/)).toBeTruthy();
   });
 
   it('says when a sheet has gone, and when the count cuts the list', () => {

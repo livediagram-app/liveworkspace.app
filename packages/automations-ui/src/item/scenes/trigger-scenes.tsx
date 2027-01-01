@@ -97,6 +97,51 @@ export const TRIGGER_SCENES: Readonly<Record<string, ItemVignette>> = {
       </div>
     </>
   ),
+  // A month's leaf, one day of it ringed, and its time.
+  on_date: ({ tone }) => (
+    <div className="relative shrink-0">
+      <div className={`w-[62px] overflow-hidden ${PANEL}`}>
+        <span className={`block h-[9px] w-full ${tone.solid}`} />
+        <span className="grid grid-cols-5 gap-[3px] p-[6px]">
+          {Array.from({ length: 15 }, (_, i) => (
+            <span
+              key={i}
+              className="relative size-[7px] rounded-[2px] bg-slate-200 dark:bg-slate-700"
+            >
+              {i === 8 ? (
+                <span
+                  className={`ats-t ats-in ats-pop absolute -inset-[2px] rounded-[3px] ${tone.solid}`}
+                  style={at('none', 'scale(0.3)', 160)}
+                />
+              ) : null}
+            </span>
+          ))}
+        </span>
+      </div>
+      <Pill
+        className={`ats-t ats-in ats-pop -bottom-1.5 -right-3 ${tone.solid}`}
+        style={at('none', 'scale(0.4)', 320)}
+      >
+        9:00
+      </Pill>
+      <Fire tone={tone} d={480} />
+    </div>
+  ),
+  // A page signed off: its last approver's tick lands.
+  approval_given: ({ tone }) => (
+    <div className="relative shrink-0">
+      <Page className="h-[46px] w-[64px]" lines={2} />
+      <Avatar who="AL" className="bottom-1.5 left-1.5" />
+      <Avatar who="JR" className="bottom-1.5 left-[15px]" />
+      <span
+        className={`ats-t ats-in ats-pop absolute -bottom-1.5 -right-1.5 grid size-[18px] place-items-center rounded-full ${tone.solid}`}
+        style={at('none', 'scale(0.2)', 200)}
+      >
+        <CheckGlyph aria-hidden />
+      </span>
+      <Fire tone={tone} d={440} />
+    </div>
+  ),
   // A rule's row, the pointer coming to its Run Rule button and pressing it.
   manual: ({ tone }) => (
     <div className={`relative flex w-[104px] shrink-0 items-center gap-1.5 p-1.5 ${PANEL}`}>

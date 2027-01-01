@@ -38,6 +38,9 @@ export function fillCrossAppStep(
       const name = filled(step.name, fill, 200);
       return name ? { ...step, name } : null;
     }
+    // It writes no text.
+    case 'site_publish':
+      return step;
     case 'inbox_notice': {
       const text = filled(step.text, fill, 2000);
       const to = step.to

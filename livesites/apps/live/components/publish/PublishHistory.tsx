@@ -54,7 +54,7 @@ export function PublishHistory({
                     </span>
                   ) : null}
                 </p>
-                <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                <p className="break-words text-xs text-slate-500 dark:text-slate-400">
                   {historyWords(b, history)}
                 </p>
               </div>

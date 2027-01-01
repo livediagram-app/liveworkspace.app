@@ -101,7 +101,7 @@ export async function runTimeTriggers(
       items ??= await listItems(deps.env, deps.planId);
       const by = automationPerson(rule.name);
       // Due In, Overdue and Card Stuck: the cards it already ran on are left out (a Scheduled moment never repeats).
-      const keeps = rule.trigger.kind !== 'scheduled';
+      const keeps = rule.trigger.kind !== 'scheduled' && rule.trigger.kind !== 'on_date';
       const found = timeCards({ ...rule, trigger: rule.trigger }, items, moment, {
         outline: plan.outline,
         by,

@@ -7,12 +7,16 @@ import {
   itemTabOrder,
   itemTabReads,
   itemTabWrites,
+  revFromBatch,
+  tabConnectionStatement,
   type ItemTabBody,
 } from '@liveworkspace/index-app';
+import { sourcePeopleStatements, sourcesMayBeGone } from '../connected/source-people';
 import { SITE_OUTBOX } from '../site-room/site-outbox';
 import { capElementActions, componentRefIds, drawnCount, type Tab } from '@livesites/design';
 import { rowToTab, type TabRow } from '../tab-row';
 import { MAX_TAB_BYTES, TabTooLargeError, byteLength, logTabRefused } from '../limits';
+import type { TabConnection } from '@liveworkspace/index-client';
 import type { SiteEnv, TabDTO } from '../types';
 import { tabImageRefIds } from './site-image-refs';
 import { tabStatsOf, tabStatsStatement, type TabStats } from './tab-stats';
@@ -73,16 +77,7 @@ export const {
 // them; the outbox triggers tell the media service the site no longer shows its images,
 // site-room/site-outbox.ts); its body goes even while another site still links it. A seed's `savedAt`:
 // docs/specs/015-api/api.md "Design dates".
-export const {
-  tabWriteStatements,
-  upsertTab,
-  upsertTabAtRev,
-  renameTab,
-  seedTabs,
-  deleteTabRow,
-  replaceTabs,
-  swapTabData,
-} = itemTabWrites<SiteEnv, Tab, TabStats>({
+const writes = itemTabWrites<SiteEnv, Tab, TabStats>({
   db,
   tables,
   outbox: () => SITE_OUTBOX,
@@ -103,10 +98,81 @@ export const {
     afterLeft: (env, _siteId, tabId) => [
       imageRefPruneTabStatement(env, tabId),
       componentRefPruneTabStatement(env, tabId),
+      sourcesMayBeGone(env.SITE_DB),
     ],
     bodyEvenIfLinked: true,
   },
 });
+export const { tabWriteStatements, upsertTab, renameTab, deleteTabRow, swapTabData } = writes;
+
+// The three writes that may change what a site connects take who is writing (connected/source-people.ts): `by`, the
+// person the server settled for the request, never one the body names, or null where nobody is behind it.
+/** Who writes, and the tab as it was read (null for a new one). */
+export type TabPut = { by: string | null; stored: { site?: unknown } | null };
+
+/** A tab write at the revision the caller read (index-app item-tab-writes.ts upsertTabAtRev). */
+export async function upsertTabAtRev(
+  env: SiteEnv,
+  siteId: string,
+  tab: Tab,
+  orderIndex: number,
+  expected: number,
+  put: TabPut,
+  connection?: TabConnection,
+): Promise<number> {
+  const people = await sourcePeopleStatements(env.SITE_DB, put.stored?.site, tab.site, put.by);
+  const results = await env.SITE_DB.batch([
+    ...writes.tabWriteStatements(env, siteId, tab, orderIndex, { expected }),
+    ...(connection ? [tabConnectionStatement(env.SITE_DB, tab.id, connection)] : []),
+    ...people,
+  ]);
+  return revFromBatch(results);
+}
+
+// Who put the sources of tabs written whole: recorded once they are in. One not recorded is held to nobody known.
+async function recordSources(
+  env: SiteEnv,
+  before: ReadonlyMap<string, unknown>,
+  tabs: readonly Tab[],
+  by: string | null,
+): Promise<void> {
+  const statements: D1PreparedStatement[] = [];
+  for (const tab of tabs)
+    statements.push(
+      ...(await sourcePeopleStatements(env.SITE_DB, before.get(tab.id), tab.site, by)),
+    );
+  if (statements.length > 0) await env.SITE_DB.batch(statements);
+}
+
+/** A create's tabs, all or none. */
+export async function seedTabs(
+  env: SiteEnv,
+  siteId: string,
+  tabs: Tab[],
+  by: string | null,
+  seededAt?: number,
+): Promise<void> {
+  await recordSources(env, new Map(), tabs, by);
+  await writes.seedTabs(env, siteId, tabs, seededAt);
+}
+
+/** A revert's tabs in place of the site's (index-app item-tab-writes.ts replaceTabs). */
+export async function replaceTabs(
+  env: SiteEnv,
+  siteId: string,
+  tabs: Parameters<typeof writes.replaceTabs>[2],
+  by: string | null,
+): Promise<void> {
+  const before = new Map<string, unknown>();
+  for (const { tab } of tabs) before.set(tab.id, (await getTab(env, siteId, tab.id))?.site);
+  await recordSources(
+    env,
+    before,
+    tabs.map((t) => t.tab),
+    by,
+  );
+  await writes.replaceTabs(env, siteId, tabs);
+}
 
 // Order and folder (docs/specs/006-site/tab-folders.md), per site: moving a tab here leaves its place in every
 // other site, and its body, untouched. Cheap at the < 20-tab scale seen in practice

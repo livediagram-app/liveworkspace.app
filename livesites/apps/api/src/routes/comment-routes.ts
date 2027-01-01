@@ -98,7 +98,14 @@ async function writeTab(
     if (change === 'unchanged') return { tab, change: null };
     try {
       const write = () =>
-        upsertTabAtRev(ctx.env, id, { ...tab, elements: change.elements }, tab.orderIndex, tab.rev);
+        upsertTabAtRev(
+          ctx.env,
+          id,
+          { ...tab, elements: change.elements },
+          tab.orderIndex,
+          tab.rev,
+          { by: ctx.resolveOwner(), stored: tab },
+        );
       if (!(await storeTab(write))) return payloadTooLarge();
     } catch (err) {
       if (!isTabRevStale(err)) throw err;

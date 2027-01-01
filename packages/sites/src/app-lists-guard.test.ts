@@ -139,6 +139,7 @@ const MARKED: Readonly<Record<string, Mark>> = {
   ),
   'packages/api-kit/src/mcp-apps.ts': mark(NO_MCP, 'livehuddle'),
   'packages/connected-content/src/types.ts': mark(CONTENT, 'livehuddle', 'livesites'),
+  'packages/index-client/src/site-sources.ts': mark(CONTENT, 'livehuddle', 'livesites'),
   'packages/element-model/src/live-item.ts': mark(NO_FRAME, 'livehuddle', 'livesites'),
   'packages/explorer/src/kits.tsx': mark(
     "The first kit's apps, for its border's colours",
