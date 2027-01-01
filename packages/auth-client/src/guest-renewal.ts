@@ -4,6 +4,8 @@
 // `/api/auth/guest`, and the api answers that visit with a page that posts it to the accounts site in a form body.
 // The form is sent while that page is still loading, so it takes no history entry, as the plain hand-off takes none.
 
+import type { AppName } from '@liveworkspace/sites';
+
 /** The page's own cookie carrying the token to its api's `/api/auth/guest`, for a minute at most. */
 export const GUEST_RENEWAL_COOKIE = 'lw_guest_renewal';
 export const GUEST_RENEWAL_COOKIE_PATH = '/api/auth/guest';
@@ -22,6 +24,9 @@ export function guestRenewalCookie(value: string | null, path = GUEST_RENEWAL_CO
   return `${GUEST_RENEWAL_COOKIE}=${value ?? ''}; Path=${path}; Max-Age=${maxAge}; Secure; SameSite=Strict`;
 }
 
+/** Where an app keeps its guest token in `localStorage`, on its own origin (each app's lib/guest-token-key.ts). */
+export const guestTokenStorageKey = (app: AppName): string => `${app}:v2:guest-token`;
+
 const escapeAttribute = (value: string) =>
   value
     .replaceAll('&', '&amp;')
@@ -37,8 +42,24 @@ function randomNonce(): string {
 /** The api's answer to a renewal: a page that posts `token` to the accounts site's hand-off `action` as it loads (a
  *  button without script), clearing the renewal cookie. No store, the origin alone as referrer, never framed. */
 export function guestRenewalPage(action: string, token: string): Response {
+  const response = postingPage(action, token, '');
+  response.headers.append('Set-Cookie', guestRenewalCookie(null));
+  return response;
+}
+
+/** The api's answer when the Explorer asks who this app's guest is (accounts.md "Opening the Explorer without the
+ *  cookie"): the same page, its token read from this app's own storage as it loads. `app` null, or no token kept: the
+ *  form goes empty, and the accounts site sends the browser on to the Explorer all the same. */
+export function appGuestPage(action: string, app: AppName | null): Response {
+  const fill = app
+    ? `try{document.getElementById('renew').elements.guest_token.value=localStorage.getItem(${JSON.stringify(guestTokenStorageKey(app))})||''}catch(e){}`
+    : '';
+  return postingPage(action, '', fill);
+}
+
+function postingPage(action: string, token: string, fill: string): Response {
   const nonce = randomNonce();
-  const body = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>One moment</title></head><body><form id="renew" method="post" action="${escapeAttribute(action)}"><input type="hidden" name="guest_token" value="${escapeAttribute(token)}"><noscript><button type="submit">Continue</button></noscript></form><script nonce="${nonce}">document.getElementById('renew').submit();</script></body></html>`;
+  const body = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>One moment</title></head><body><form id="renew" method="post" action="${escapeAttribute(action)}"><input type="hidden" name="guest_token" value="${escapeAttribute(token)}"><noscript><button type="submit">Continue</button></noscript></form><script nonce="${nonce}">${fill}document.getElementById('renew').submit();</script></body></html>`;
   const headers = new Headers({
     'Content-Type': 'text/html; charset=utf-8',
     'Cache-Control': 'no-store',
@@ -48,6 +69,5 @@ export function guestRenewalPage(action: string, token: string): Response {
     'X-Frame-Options': 'DENY',
     'Content-Security-Policy': `default-src 'none'; script-src 'nonce-${nonce}'; base-uri 'none'; frame-ancestors 'none'`,
   });
-  headers.append('Set-Cookie', guestRenewalCookie(null));
   return new Response(body, { status: 200, headers });
 }

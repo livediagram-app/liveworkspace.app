@@ -20,6 +20,9 @@
 //                                              With the page's renewal cookie, a page that posts its guest token
 //                                              there instead (liveworkspace/docs/specs/003-accounts/accounts.md
 //                                              "Renewing without the cookie")
+//   GET  /api/auth/explorer                  → a page that posts the app's guest token to the accounts site, for an
+//                                              Explorer opened from here that doesn't know its guest, and on to it
+//                                              (the same file, "Opening the Explorer without the cookie")
 //   POST /api/auth/sign-out?return=/path     → ends the liveworkspace session too, drops the refresh cookie,
 //                                              remembers the sign-out, and answers the hop through the accounts
 //                                              site the page takes (liveworkspace/docs/specs/003-accounts/
@@ -37,6 +40,7 @@ import {
   authorizeUrl,
   createPkcePair,
   exchangeCode,
+  guestExplorerUrl,
   guestHandoffUrl,
   isGuestHandoffState,
   randomState,
@@ -52,7 +56,13 @@ import {
   silentCookiesForHint,
   startSilentSignIn,
 } from './silent';
-import { GUEST_RENEWAL_COOKIE, guestRenewalPage, renewalToken } from './guest-renewal';
+import type { AppName } from '@liveworkspace/sites';
+import {
+  appGuestPage,
+  GUEST_RENEWAL_COOKIE,
+  guestRenewalPage,
+  renewalToken,
+} from './guest-renewal';
 import type { PkceCookie } from './pkce-cookie';
 import type { KeysFetcher } from './verify';
 
@@ -114,6 +124,8 @@ export type AppAuthConfigured = {
 
 // What a product's binding hands in. Where the products' copies had drifted, the difference is an option here.
 export type AppAuthOptions<Env extends AppAuthEnv> = {
+  // Which app this is: where its pages keep the guest token (guest-renewal.ts guestTokenStorageKey).
+  app: AppName;
   // The readable signed-in hint's name (each api-schema's SIGNED_IN_HINT_COOKIE).
   hintCookie: string;
   // The HttpOnly cookies, scoped to /api/auth: `<prefix>_pkce` and `<prefix>_refresh`.
@@ -536,6 +548,20 @@ export function createAppAuth<Env extends AppAuthEnv, User extends AppAuthUser =
     return redirect(guestUrl(env, request, config, state), []);
   }
 
+  // The Explorer on liveworkspace.app was opened from here and knows no guest: this app's page proves the one it holds
+  // (liveworkspace/docs/specs/003-accounts/accounts.md "Opening the Explorer without the cookie"). Nothing is read from
+  // the request but the hint: someone signed in here is no guest, so none is presented for them.
+  function explorerGuest(request: Request, env: Env, config: AppAuthConfigured | null): Response {
+    if (!config) return redirect('/explorer', []);
+    const action = guestExplorerUrl({
+      accountsUrl: config.accountsUrl,
+      clientId: config.clientId,
+      redirectUri: `${appOrigin(env, request)}/auth/guest`,
+      resource: config.resource,
+    });
+    return appGuestPage(action, readCookie(request, HINT) === '1' ? null : options.app);
+  }
+
   async function handleAuth(
     request: Request,
     env: Env,
@@ -548,6 +574,7 @@ export function createAppAuth<Env extends AppAuthEnv, User extends AppAuthUser =
     // Never a page: with no sign-in configured, it goes straight back (startSilentSignIn).
     if (route === 'GET silent') return silent(request, env, config);
     if (route === 'GET guest') return guest(request, env, config);
+    if (route === 'GET explorer') return explorerGuest(request, env, config);
     // A guest-only deployment: nothing to sign in to.
     if (!config) return json({ error: 'sign_in_not_configured' }, { status: 404 });
     // Each step is one network's worth of requests, apart from everyone's item writes.

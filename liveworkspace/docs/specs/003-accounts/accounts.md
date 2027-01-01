@@ -567,8 +567,8 @@ a guest token it still holds presents that token as proof of who the guest is:
    (`GUEST_PROOF_MAX_AGE_SECONDS`). Either way it answers `303` to the same address by `GET`; a proof that checked
    out rides along as a short `lw_guest_proof` cookie (the token, `Path=/api/auth/guest`, two minutes, HttpOnly,
    SameSite=Lax, Secure outside development), since the browser leaves `lw_guest` off a cross-site `POST`.
-3. The `GET` then picks the guest in this order: `lw_guest`'s guest (the cookie wins whenever both name a guest),
-   else the proof's guest (checked again, exactly as above), else a new guest. It clears `lw_guest_proof` whenever one
+3. The `GET` then picks the guest in this order: `lw_guest`'s guest (the cookie wins whenever both name a guest,
+   but for one [the Explorer made knowing nobody](#opening-the-explorer-without-the-cookie)), else the proof's guest (checked again, exactly as above), else a new guest. It clears `lw_guest_proof` whenever one
    came, and sets `lw_guest` to the guest it picked, so every other app finds the same guest again. A token named by
    the proof alone carries its `oiat` forward; one named by the cookie or a new guest starts it again.
 
@@ -594,6 +594,64 @@ An app's sign-in that finds a liveworkspace session already there, by a click or
 authorize step instead (`mergeGuestOnAuthorize`): when the authorize answer carries a code and the
 request a valid `lw_guest` cookie, the session's account takes the guest's settings, profile and
 index items, and the cookie is cleared. Without a guest cookie it costs nothing.
+
+### Opening the Explorer without the cookie
+
+The cookie can also be gone when a guest opens the Explorer, before any app renews. liveworkspace.app then doesn't know
+them, but the app they came from still holds their guest token. The Explorer asks that app before it makes anyone new,
+so the guest sees their own work, and the app's next renewal finds the same guest in the cookie.
+
+1. Every way into the Explorer names the app it is opened from (`?from=<app>`, else the referrer), and its link is
+   the plain address it always was: it opens in a new tab, and copied it says nothing of who copied it. The Explorer's
+   first ask for [its own token](#liveworkspaceapps-own-token) is then `GET /api/auth/workspace-token?known=1`: someone
+   signed in, or a guest the cookie names, gets their token from that one request, with no extra step. With
+   neither, it answers `{ guest: null }`, and no guest is made.
+2. Given that, the page goes (`location.replace`) to the app's own `GET /api/auth/explorer`, a fixed address that
+   carries nothing. Where it was is kept in the tab's `sessionStorage`, never in an address, since an Explorer address
+   can hold an invitation. The app answers a small page on its own origin, which reads the app's guest token from its
+   storage and posts it in a form body to `POST /api/auth/guest/explorer?client_id=&redirect_uri=&resource=`. An app
+   someone is signed in to (its signed-in hint) presents none, nor does one that holds none: the form is then empty.
+3. The `POST` takes the token exactly as [a renewal's](#renewing-without-the-cookie) does: the same checks of the
+   client, `redirect_uri` and `resource`, the same `Origin`, the same signature, audience, expiry and 180 day limit,
+   and the same two minute `lw_guest_proof` cookie, carried by a `303` to the same address by `GET`. Both
+   redirects name this site by path alone, so they also hold behind a local proxy on another port.
+4. The `GET` changes who the browser is only when nobody is signed in here, `lw_guest` names no guest, and the proof
+   (checked again) does: it then sets `lw_guest` to the proven guest. It clears the proof whichever way it went, makes
+   no guest, hands out no token, and always goes to this deployment's own `/explorer?from=<app>`, an address fixed here.
+5. Back on the Explorer, the page returns to the address it kept, when that was another one (a part after `#` alone is put
+   back in place, since going there would load nothing), and asks for its token as it always has. A guest with no work anywhere gets a new guest here, and the normal empty Explorer. The app is asked
+   once per opening, so an app with no answer never makes a loop; with `sessionStorage` blocked, or in a frame, it isn't
+   asked at all.
+
+Every step replaces the last in the history, so Back leaves the Explorer for the page before it, and nothing that
+names or proves a guest is in an address, a log or a `Referer`.
+
+**What a link from someone else can do.** Nothing but what the person could do alone: the token presented is always the one
+in this browser's own app storage, posted by the app's own page. A form on another site has another `Origin` and is
+refused, so nobody can plant their guest here.
+
+**Two guests in one browser.** When `lw_guest` names one guest and the app holds another, the cookie wins and the app is
+not asked: the Explorer shows the cookie's guest, and nothing is merged or swapped.
+
+**Opened with no app involved** (its address typed, a bookmark), the Explorer has nobody to ask, so a browser without the
+cookie gets a new guest and an empty Explorer. That guest must not cost an app its own: liveworkspace.app knew
+nothing when it made them. So `GET /api/auth/workspace-token`, making a guest, also sets `lw_guest_new`: an HMAC under
+`BETTER_AUTH_SECRET` of that guest's id, with `lw_guest`'s attributes, good for that guest alone. While it matches the
+cookie's guest, an app that renews with proof of another guest **keeps its own guest**, carrying `oiat` forward as with
+no cookie, and the cookie goes on naming its guest. No work changes hands: the app's stays the app's, and the
+Explorer's stays the Explorer's. An app that holds no guest token, or this same guest's, is handed the cookie's guest as
+ever, and a guest made by an app's own hand-off has no such mark, so there the cookie wins as it always has.
+
+What the person then sees: the app keeps showing their work, and the Explorer shows the guest it made. They meet again only
+if the cookie goes and the Explorer is opened from the app. The Explorer does not switch by itself, even for a guest who
+seems to own nothing, because that can't be proven here: besides the index, a guest may own pictures and libraries
+in the media service and whatever each app keeps, and the page may still hold that guest's token and be making
+something. Switching on a guess would lose or mix someone's work. An app's guest kept this way still ends 180 days
+after the cookie last vouched for them, and someone who signs in hands over the cookie's guest alone.
+Someone whose app has already moved to the new guest can't be helped either: no token of the old one is left to prove it.
+
+**What it costs.** Nothing with a session or the cookie. Without either, opened from an app: one more token request, the
+app's page, and two hops through liveworkspace.app, once; a deep link loads the Explorer once more.
 
 ### Returning guests of the old livediagram.app
 
@@ -677,6 +735,8 @@ The Explorer lives on liveworkspace.app itself ([site.md](../010-site/site.md#th
 cookie rather than an OAuth client. It asks `GET /api/auth/workspace-token` (`src/workspace-token.ts`) for
 `{ token, kind, sub, expiresAt }`: an access token for the signed-in account, with its teams, or else a guest
 token for the browser's `lw_guest` guest (made here on a first visit), the same guest every app's hand-off names.
+With `?known=1` it makes nobody: a browser with no session and no guest is answered `{ guest: null }`, and the page asks
+the app it was opened from first ([above](#opening-the-explorer-without-the-cookie)).
 Its audiences are every app's API, so the index takes it, and so does an app's API when the Explorer asks it for
 an item's preview. It lasts 15 minutes; the page asks again a minute before it runs out. It answers only this
 origin: there is no CORS, and a cross-site request (by `Sec-Fetch-Site`) is refused. A session that couldn't be read

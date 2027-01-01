@@ -15,6 +15,8 @@ beforeAll(async () => {
 afterEach(cleanup);
 
 const ENDS = Date.UTC(2027, 1, 10);
+// The dialog's first draw is slow on a busy CI runner, past the one second a find waits for by itself.
+const DRAWN = { timeout: 10_000 };
 const TARGET = { owner: GARDEN } as const;
 function Open() {
   const { openUpgrade } = useUpgrade();
@@ -38,24 +40,29 @@ async function dialogFor(chargedFrom: number | null, refuse?: { status: number; 
     ],
   });
   render(withProvider(<Open />, serviceFetch({ me, refuse }).fetcher, vi.fn()));
-  const dialog = await screen.findByRole('dialog', { name: 'One Upgrade, Every App' });
-  return { dialog, add: await within(dialog).findByRole('button', { name: 'Add a Card' }) };
+  const dialog = await screen.findByRole('dialog', { name: 'One Upgrade, Every App' }, DRAWN);
+  const add = await within(dialog).findByRole('button', { name: 'Add a Card' }, DRAWN);
+  return { dialog, add };
 }
 
-it('says that nothing is charged today, and the day of the first payment', async () => {
-  const { dialog } = await dialogFor(ENDS);
-  expect(dialog.textContent).toContain(
-    `nothing is charged today, and the first payment is on ${formatDay(ENDS)}.`,
-  );
-  expect(dialog.textContent).not.toContain('Everything on Free stays free');
-});
+it(
+  'says that nothing is charged today, and the day of the first payment',
+  { timeout: 30_000 },
+  async () => {
+    const { dialog } = await dialogFor(ENDS);
+    expect(dialog.textContent).toContain(
+      `nothing is charged today, and the first payment is on ${formatDay(ENDS)}.`,
+    );
+    expect(dialog.textContent).not.toContain('Everything on Free stays free');
+  },
+);
 
-it('says it is charged today when no paid month is left', async () => {
+it('says it is charged today when no paid month is left', { timeout: 30_000 }, async () => {
   const { dialog } = await dialogFor(null);
   expect(dialog.textContent).toContain('it’s charged today, for a month');
 });
 
-it('says plainly that someone else added a card first', async () => {
+it('says plainly that someone else added a card first', { timeout: 30_000 }, async () => {
   const { dialog, add } = await dialogFor(ENDS, { status: 409, error: 'already_subscribed' });
   fireEvent.click(add);
   expect((await within(dialog).findByRole('alert')).textContent).toContain(

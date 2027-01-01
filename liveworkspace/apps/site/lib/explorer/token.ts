@@ -8,6 +8,7 @@
 import type { AppName } from '@liveworkspace/sites';
 import { ACCOUNT_ROUTE } from '@liveworkspace/sites/workspace-proxy';
 import { appAccountAnswer, appGuestTokens, APP_TOKEN_TIMEOUT_MS } from './app-session';
+import { askAppGuest, explorerOpening } from './ask-app-guest';
 import { pageApp } from './page-app';
 import { ownSpaceOfToken, teamsOfToken } from '@liveworkspace/index-client/browser';
 import { forgetSpaces, sayTokenOwnSpace } from '@liveworkspace/ui/own-space';
@@ -73,10 +74,30 @@ function subOf(token: string): string {
   }
 }
 
-function fetchIdentity(): Promise<WorkspaceIdentity | null> {
+// The page has settled who it is for: only its first ask may leave for an app (ask-app-guest.ts), never a later renewal.
+let settled = false;
+
+async function fetchIdentity(): Promise<WorkspaceIdentity | null> {
   const app = pageApp();
   if (app) return appIdentity(app);
-  return fetch(WORKSPACE_TOKEN_URL, {
+  const opening = settled ? null : explorerOpening();
+  if (opening?.leaving) return new Promise(() => {});
+  if (opening?.ask) {
+    const answer = await askWorkspaceToken(`${WORKSPACE_TOKEN_URL}?known=1`);
+    // Nobody liveworkspace.app knows: the app it was opened from may. Waits for good while the page leaves.
+    if (answer === 'nobody' && askAppGuest(opening.ask)) return new Promise(() => {});
+    if (answer !== 'nobody') {
+      settled = answer !== null;
+      return answer;
+    }
+  }
+  const answer = await askWorkspaceToken(WORKSPACE_TOKEN_URL);
+  settled = answer !== null;
+  return answer === 'nobody' ? null : answer;
+}
+
+function askWorkspaceToken(url: string): Promise<WorkspaceIdentity | 'nobody' | null> {
+  return fetch(url, {
     credentials: 'same-origin',
     cache: 'no-store',
     // Given up on as the app's own token answer is (a stalled fetch never holds the Explorer on its placeholders).
@@ -84,7 +105,8 @@ function fetchIdentity(): Promise<WorkspaceIdentity | null> {
   })
     .then(async (res) => {
       if (!res.ok) return null;
-      const body = (await res.json()) as Partial<WorkspaceIdentity>;
+      const body = (await res.json()) as Partial<WorkspaceIdentity> & { guest?: null };
+      if (body.guest === null) return 'nobody';
       if (typeof body.token !== 'string' || typeof body.sub !== 'string') return null;
       return {
         token: body.token,
@@ -143,7 +165,9 @@ export const accountFetch: typeof fetch = async (input, init) => {
 };
 
 /** Forgets the cached identity, and whatever is still being asked for: the next ask is a fresh one. */
-export function resetWorkspaceIdentity() {
+export function resetWorkspaceIdentity({ page = false } = {}) {
+  // For tests: as a fresh load of the page.
+  if (page) settled = false;
   turn += 1;
   current = null;
   pending = null;
