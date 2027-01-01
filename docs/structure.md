@@ -557,8 +557,8 @@ Each step is its own PR, and both products build and pass their tests after ever
      its module (`ApiError`, `QuickConnectDirection`, `Offset`, the zoom bounds in `lib/zoom-range`),
      which the product re-exports. That moved 44 more files (27 modules, 17 tests; about 3,200
      lines), about 2,600 lines fewer in each editor.
-   - Still in each editor: the settings catalogue and the modules on it (`settings-kit`,
-     `settings-model` differ per product; `lib/search.ts` binds the shared search since the eighth slice); the drag, long-task and selection code on `DragState`, which is typed on each
+   - Still in each editor: the settings catalogue (its shared rows and its model since the nineteenth slice) and
+     `settings-kit`, which differ per product (`lib/search.ts` binds the shared search since the eighth slice); the drag, long-task and selection code on `DragState`, which is typed on each
      product's element union; and the identical tests of modules that differ. Those are product
      differences or a change to the element model, not a missing binding.
    - Third slice: the editor code two or more editors carried in the same words, 99 modules, each at its editor
@@ -742,7 +742,7 @@ Each step is its own PR, and both products build and pass their tests after ever
      (`createTextAnimation`, bound to the brand and the animation classes) and its words, the theme card's swatch
      (`createThemeSwatch`), the Accent Edge row, the name row, the animation set's tiles and double-tap to zoom. What
      each still differs in is a prop: the canvas's own paste (livediagram takes Excalidraw's too), the colour row, the
-     name list, the miniatures. Still per editor: the arrow drag handlers, the changeset feed,
+     name list, the miniatures. Still per editor: the arrow drag handlers, the changeset feed (shared since the nineteenth slice),
      `TableView` and `TableCellView`, and `canvas-motion.css`.
    - Sixteenth slice, what livesites kept from its fork of livedesign. Livesites binds the workbench's copies of what it
      still carried whole (the embed page's plumbing, uploads, export fonts, offline ids, the editor's dialogs, the
@@ -753,7 +753,7 @@ Each step is its own PR, and both products build and pass their tests after ever
      `createCollaboratorsDialog`), pinch and wheel zoom (`hooks/canvas/useCanvasPinchZoom`, whose ceiling livedesign
      raises on a photo page), the zoom menu, the landscape bars, the sign-in and name prompts, a token's paired
      workbenches, `lib/identity`, `lib/export-ink-bounds`, `lib/thumbnail-cache` and `lib/own-element-writes`. The
-     other editors still keep near-copies of most of these: binding them is a later slice.
+     other editors bind most of these since the nineteenth slice.
    - Seventeenth slice, more of the tests every editor repeated, and three pieces of what they test. New suites in
      `@liveworkspace/editor-suites`: the open and its recovery, the search results, the Offline store and its
      conversions, the changeset feed, the workbench's messages, the flush as a page unloads, the save over a newer copy,
@@ -763,9 +763,8 @@ Each step is its own PR, and both products build and pass their tests after ever
      (`createSearchPanel`, handed the product's results, icons, words and telemetry; liveplanner's cards and boards
      and liveknowledge's leading group are its slots) and pan, marquee and held Space (`createCanvasPanAndMarquee`,
      handed what a sweep takes of the product's elements). `@liveworkspace/ask` gains the editor panel's question
-     (`search/editor-panel-ask`), which the panel takes as a prop since `ask` reads the workbench. Still per editor: the
-     Settings catalogue and dialog, `ImagePicker`, `useRoomResync`, the
-     changeset feed's and the Offline store's own code, and the near-copies the sixteenth slice names.
+     (`search/editor-panel-ask`), which the panel takes as a prop since `ask` reads the workbench. Still per editor then: the
+     Settings catalogue and dialog, `ImagePicker`, and what the nineteenth slice took.
    - Eighteenth slice, the canvas and palette code left from the fifteenth. To `@liveworkspace/workbench`, each bound once
      in the editor's file at its old path: the split's frame (`createSplitViewFrame`, six editors, and the one
      `SplitViewContext`); the canvas's view, as parts an editor puts together (`hooks/canvas/useCanvasView`,
@@ -781,6 +780,45 @@ Each step is its own PR, and both products build and pass their tests after ever
      its own kinds and layers), the rest of `MultiSelectionContextMenu` and the menu hosts (which sections, in which
      order), the data sections, `TableCellView`, boxed drags, an arrow end's snapping, the format painter, a tab's
      canvas export, and `canvas-motion.css`.
+   - Nineteenth slice (Work Tracker 2151), the editors' Settings, Offline Mode and real-time code. Each product's file
+     stays at its old path and binds the shared one; whatever differs is a required binding with no default.
+     - Settings: the rows several editors show in the same words (`components/dialogs/settings/rows/`, a file per group of
+       editors that show them, so an editor loads and its telemetry scan counts only its own), the helpers a catalogue
+       is written with (`settings-row-kit`), a row's types (`settings-specs`), the model over the live preferences
+       (`createSettingsModel`; bound: whether a guest's own copy counts as shared across the apps, and the rows only one
+       editor draws), the account rows, the API Tokens row (`createSettingsTokensRow`) and the category icons. A
+       catalogue keeps its order, its categories and every row whose words, scope or telemetry are its own, and the
+       rows whose event is computed (`uiScalePartRow`, `presentingToggle`, `presentingChoice`), since the telemetry
+       dashboard names them at that path.
+     - Real time: the changeset feed (`createChangesetFeed`, `lib/changeset-toast`), the reading again after a lost
+       room (`createRoomResync`, `lib/resync-tab-list`), what a save's answer may not overwrite (`lib/meta-keep-local`,
+       from `document-editor`), the presence rows and broadcast (`lib/presence-rows`, `usePresenceBroadcast`).
+       Bound among others: what an item keeps beside its tabs (livediagram's deck, liveknowledge's style and settings),
+       which copy a rebase starts from, whether a share link's read is told to `onRead` (not in livedesign and
+       livesites), whether the canvas outlines a change (not livesites), and whether pictures count as held
+       (livedesign).
+     - Offline Mode: the conversions to and from the cloud (`lib/offline/sync-to-cloud`, `take-offline`), this browser's
+       opens (`local-opens`) and a local item's figures (`offline-stats`), handed each product's reads, its parts, its
+       log words and what it will not upload. No database, store or storage key moved: each
+       editor's `offline-from-before.test.ts` spells out what the version before wrote and reads it back.
+     - What the sixteenth slice left: the sign-in prompt and the thumbnail cache (`createThumbnailCache`, keyed by
+       appearance too in livediagram and livehuddle) in all seven, the landscape bars (livediagram and livehuddle), the
+       Collaborate panel (livediagram), the name prompt and the Assign Action dialog (liveplanner and livedocuments) and
+       the Collaborators modal (livedocuments and liveknowledge).
+     - Tests: the suites of these in `@liveworkspace/editor-suites`, with the Settings dialog's, search's and
+       catalogue's, the preferences' and the accounts bridge's, run over each editor's binding. What those suites read
+       of Settings comes through the workbench (`lib/suite-parts-testing`).
+       Left, and why: `lib/offline/offline-backend.ts` and `AccountsBridge.tsx`, whose shared copies another branch was
+       adding (their tests are suites); the Offline store's projections, `offline-activity`, `offline-images` and the
+       default folders row, which read each item's own fields; livehuddle's tokens row, which pairs nothing;
+       livediagram's Collaborators modal (its facilitator) and livehuddle's (its nudge), and liveplanner's (Follow is optional
+       and its rows do not wrap); livediagram's name prompt (a Viewer's own words) and those of livehuddle and
+       liveknowledge (their own wording); liveknowledge's Assign Action dialog and actions (a due date) and livediagram's
+       dialog (its words wait on a settled edit); `useEditorActions` in the five, which read an Action panel's list or strip
+       an element's; the Collaborate panel of liveplanner (a Sheet's cells), livedocuments (notes) and liveknowledge; pinch
+       zoom, where liveplanner zooms the sheet under the pointer, livehuddle walks and turns in 3D, and livediagram and
+       livedocuments do not give a wheel to a widget that scrolls itself; and the landscape bars of liveplanner (its tint),
+       livedocuments and liveknowledge (a memo boundary for typing, and liveknowledge's words).
 5. **`api-core`** out of the two `apps/api` Workers.
    - First slices, the plumbing every product's api, MCP and CLI had in its own copy, each one copy
      now with the product's own names handed in:
