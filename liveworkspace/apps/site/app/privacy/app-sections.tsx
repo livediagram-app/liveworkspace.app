@@ -138,10 +138,11 @@ export const APP_SECTIONS: LegalSection[] = [
         </p>
         <ul>
           <li>
-            <strong>Visitors to a published site.</strong> A published site sets no cookies, runs no
-            analytics or tracking of ours, and loads its fonts from its own address, not a third
-            party. Our servers log an error with the site it happened on, never the visitor&rsquo;s
-            address. What a site&rsquo;s owner puts on it from elsewhere is covered next.
+            <strong>Visitors to a published site.</strong> A published site sets no cookies (sending
+            a form sets one short-lived cookie, below), runs no analytics or tracking of ours, and
+            loads its fonts from its own address, not a third party. Our servers log an error with
+            the site it happened on, never the visitor&rsquo;s address. What a site&rsquo;s owner
+            puts on it from elsewhere is covered next.
           </li>
           <li>
             <strong>YouTube and Vimeo videos on a site.</strong> Nothing is asked of YouTube or
@@ -175,6 +176,12 @@ export const APP_SECTIONS: LegalSection[] = [
             <strong>Forms on a site.</strong> A form placed on a site is a liveplanner form: what a
             visitor sends goes into that form&rsquo;s sheet in liveplanner, handled as liveplanner
             handles any form, and is seen by the people who can open the sheet.
+          </li>
+          <li>
+            <strong>Sending a form.</strong> While we check that a person sent it, we keep what a
+            visitor wrote for up to 10 minutes, then delete it, or as soon as it is sent. If it
+            can&rsquo;t be sent, we show it back to them so they can try again or copy it. One
+            cookie, on that page only and gone within 10 minutes, makes sure nobody else can see it.
           </li>
           <li>
             <strong>Reports.</strong> Reporting a site sends the reason, an optional note and, only
