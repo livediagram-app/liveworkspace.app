@@ -69,7 +69,11 @@ export function timedCard(
       from: r.moment,
       until: r.until,
       next: next?.from ?? null,
-      ...(r.upAt === undefined ? {} : { upAt: r.upAt, lateMs: Math.max(0, r.upAt - r.moment) }),
+      // Late is counted from when it could first have gone up: a rule saved inside its own dates isn't late for the
+      // start that had passed.
+      ...(r.upAt === undefined
+        ? {}
+        : { upAt: r.upAt, lateMs: Math.max(0, r.upAt - Math.max(r.moment, r.editedAt)) }),
     };
     const failing = {
       ...(r.tries === undefined ? {} : { tries: r.tries }),

@@ -201,6 +201,8 @@ describe('dates and time zones', () => {
     await s.rule(closed());
     await s.at('2026-12-20T10:00:05Z', 5);
     expect((await s.card())!.state).toBe('showing');
+    // Nothing failed: it was made after its start, so it isn't late for it.
+    expect((await s.card())!.lateMs).toBeLessThan(MINUTE);
     expect(s.runs()).toHaveLength(1);
   });
 });
