@@ -147,7 +147,8 @@ An empty message is ignored. The Explorer keeps its own short API (`show(text, {
   buttons wrapped under a short message (Work Tracker 1869).
 - The narrow stack: the region and the lone notice's box are the size container `toasts` (`@container/toasts`), so a card
   answers to the room the stack has, not to the screen's width. `inlineActionsFit(actions)` answers whether the
-  buttons' labels total `INLINE_PHONE_LABEL_CHARS` (12) characters or fewer. When not (`data-toast-row="wrap"`), the row
+  buttons' labels total `INLINE_PHONE_LABEL_CHARS` (12) characters or fewer, and `wordsFitRow(words, actions, true)` whether the words take
+  at most `INLINE_NARROW_LINES_MAX` lines of `INLINE_NARROW_ROW_CHARS`. When either says no (`data-toast-row="wrap"`), the row
   takes `@max-lg/toasts:flex-wrap` and the words `@max-lg/toasts:flex-auto`, so the buttons (`ml-auto`) keep the row
   while it all fits and take a foot row when it does not.
 - Stacked: `px-3 py-2.5`, `w-full sm:w-auto sm:min-w-[20rem] sm:max-w-[36rem]`; the icon (`h-5`) then a block column
@@ -185,28 +186,30 @@ dark:ring-slate-900`.
 
 ## Constants and configuration
 
-| Constant                   | Value | Provenance                                   | Safe range    |
-| -------------------------- | ----- | -------------------------------------------- | ------------- |
-| `TOAST_TIMEOUT_MS.info`    | 4000  | The previous single timeout                  | 3000 to 6000  |
-| `TOAST_TIMEOUT_MS.success` | 4000  | Same                                         | 3000 to 6000  |
-| `TOAST_TIMEOUT_MS.warning` | 6000  | Longer copy, needs reading                   | 5000 to 8000  |
-| `TOAST_TIMEOUT_MS.error`   | 6000  | Same                                         | 5000 to 8000  |
-| `TOAST_ANSWER_TIMEOUT_MS`  | 10000 | Time to reach for Undo, never for good       | 8000 to 15000 |
-| `EXPLORER_UNDO_TOAST_MS`   | 5000  | A run of moves never piles up over the list  | 4000 to 8000  |
-| `TOAST_LIMIT`              | 3     | A burst of deletes never covers the screen   | 3 to 5        |
-| `TOAST_EXIT_HOLD_MS`       | 150   | The `micro` token `toast-out` runs at        | = `micro`     |
-| `TOAST_COLLAPSE_MS`        | 250   | The `long` token, the chrome ceiling         | = `long`      |
-| `TOAST_BELL_PULSE_MS`      | 200   | The `short` token                            | = `short`     |
-| `TOAST_HISTORY_LIMIT`      | 50    | Owner's choice: a session's worth to re-read | 20 to 100     |
-| `TOAST_HISTORY_SCOPES`     | 20    | Bounds storage to about 20 x 50 records      | 10 to 50      |
-| `TOAST_HISTORY_MERGE_MS`   | 10000 | `TOAST_ANSWER_TIMEOUT_MS`                    | 5000 to 15000 |
-| `TOAST_LIST_WIDTH_PX`      | 360   | Fits a 90-character message on two lines     | 320 to 400    |
-| `TOAST_EDGE_PX`            | 16    | The page gutter                              | 8 to 24       |
-| `TOAST_MAX_WIDTH_PX`       | 640   | A one-row card's widest, `sm:max-w-[40rem]`  | 576 to 704    |
-| `INLINE_ROW_CHARS`         | 78    | 14px characters in a 40rem card's row        | 72 to 84      |
-| `INLINE_BUTTON_CHARS`      | 4     | A button's padding and gap, in characters    | 3 to 5        |
-| `INLINE_LINES_MAX`         | 2     | A third line beside buttons reads as cramped | 1 to 2        |
-| `INLINE_PHONE_LABEL_CHARS` | 12    | Leaves the words 6rem on a 320px phone       | 10 to 14      |
+| Constant                   | Value | Provenance                                     | Safe range    |
+| -------------------------- | ----- | ---------------------------------------------- | ------------- |
+| `TOAST_TIMEOUT_MS.info`    | 4000  | The previous single timeout                    | 3000 to 6000  |
+| `TOAST_TIMEOUT_MS.success` | 4000  | Same                                           | 3000 to 6000  |
+| `TOAST_TIMEOUT_MS.warning` | 6000  | Longer copy, needs reading                     | 5000 to 8000  |
+| `TOAST_TIMEOUT_MS.error`   | 6000  | Same                                           | 5000 to 8000  |
+| `TOAST_ANSWER_TIMEOUT_MS`  | 10000 | Time to reach for Undo, never for good         | 8000 to 15000 |
+| `EXPLORER_UNDO_TOAST_MS`   | 5000  | A run of moves never piles up over the list    | 4000 to 8000  |
+| `TOAST_LIMIT`              | 3     | A burst of deletes never covers the screen     | 3 to 5        |
+| `TOAST_EXIT_HOLD_MS`       | 150   | The `micro` token `toast-out` runs at          | = `micro`     |
+| `TOAST_COLLAPSE_MS`        | 250   | The `long` token, the chrome ceiling           | = `long`      |
+| `TOAST_BELL_PULSE_MS`      | 200   | The `short` token                              | = `short`     |
+| `TOAST_HISTORY_LIMIT`      | 50    | Owner's choice: a session's worth to re-read   | 20 to 100     |
+| `TOAST_HISTORY_SCOPES`     | 20    | Bounds storage to about 20 x 50 records        | 10 to 50      |
+| `TOAST_HISTORY_MERGE_MS`   | 10000 | `TOAST_ANSWER_TIMEOUT_MS`                      | 5000 to 15000 |
+| `TOAST_LIST_WIDTH_PX`      | 360   | Fits a 90-character message on two lines       | 320 to 400    |
+| `TOAST_EDGE_PX`            | 16    | The page gutter                                | 8 to 24       |
+| `TOAST_MAX_WIDTH_PX`       | 640   | A one-row card's widest, `sm:max-w-[40rem]`    | 576 to 704    |
+| `INLINE_ROW_CHARS`         | 78    | 14px characters in a 40rem card's row          | 72 to 84      |
+| `INLINE_BUTTON_CHARS`      | 4     | A button's padding and gap, in characters      | 3 to 5        |
+| `INLINE_LINES_MAX`         | 2     | A third line beside buttons reads as cramped   | 1 to 2        |
+| `INLINE_NARROW_ROW_CHARS`  | 36    | The same row on a 390px phone                  | 32 to 40      |
+| `INLINE_NARROW_LINES_MAX`  | 3     | Three short lines read well, a fourth does not | 2 to 3        |
+| `INLINE_PHONE_LABEL_CHARS` | 12    | Leaves the words 6rem on a 320px phone         | 10 to 14      |
 
 `TOAST_FLOOR_SELECTOR`: `[data-toast-floor], [data-start-footer], [data-editor-tabbar], [data-zoom-cluster],
 [data-whiteboard-dock]`. The Explorer bottom bar carries `data-toast-floor`; a template

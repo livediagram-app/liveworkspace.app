@@ -73,7 +73,8 @@ never pushes a button out. The close button stays in the top row's corner, whate
 buttons beside the words, the words wrapping to two or three lines, while the buttons' own words are short (12
 characters or fewer between them: Undo, Show All, Open Inbox). Longer buttons (Keep and Delete from Storage, Leave Them
 and Move 3 Cards) stay on the row when the whole of it fits; when it does not, they would leave the words a column a
-word wide, so they stand on a foot row under them, aligned to the card's end, as a stacked card's do.
+word wide, so they stand on a foot row under them, aligned to the end of the words' column. So do short
+buttons whose words would take more than three lines beside them ("Can’t reach your account…", Try Again).
 
 **One row is wide, a paragraph is not.** Only a one-row card may reach 40rem. Until 2027-01-01 every toast kept one
 width, 36rem, and was never given a wider card (the owner, 2026-11-20, of the guest sign-in toast); the owner's words
