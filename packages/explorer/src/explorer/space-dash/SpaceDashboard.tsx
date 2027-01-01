@@ -32,6 +32,7 @@ import { useSpaceFree } from '../../teams/plan-badge';
 import { useClock } from '../../time';
 import { withLens, type ExplorerView } from '../../views';
 import { useExplorer } from '../context';
+import { useRootPlace } from '../root-place';
 import { filesViewOf, trashViewOf } from '../space-tabs/space';
 import { ActivityCard, type ActivityFace } from './ActivityCard';
 import { ChangedCard } from './ChangedCard';
@@ -108,6 +109,7 @@ export function SpaceDashboard({ team }: { team: string | null }) {
   const { dash, dueTaken, error, retry } = useSpaceDash(team);
   const { hasInbox } = useExplorer();
   // Where this Dashboard's Inbox-based widgets narrow to: this space (owner, 2026-12-13).
+  const rootPlace = useRootPlace(team);
   const dashSpace = useMemo<DashSpace>(() => ({ all: false, team }), [team]);
   // An answer is in: a widget its index sends nothing for is left out.
   const rawShown = dash !== null;
@@ -285,7 +287,7 @@ export function SpaceDashboard({ team }: { team: string | null }) {
     });
   }
 
-  const create = onCreate ? createAt(onCreate, { folderId: null, teamId: team }) : undefined;
+  const create = onCreate ? createAt(onCreate, rootPlace) : undefined;
   const showImages = gallery.status !== 'none';
   // Left out against an index older than them (no field in its answer).
   const showLinks = !dash || Boolean(dash.links);

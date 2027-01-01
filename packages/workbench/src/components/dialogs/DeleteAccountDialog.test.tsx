@@ -124,15 +124,14 @@ describe('DeleteAccountDialog', () => {
       expect(shared).toContain('What is in Ada’s Space stays with the other people in it');
       expect(shared).toContain('any paid plan for those teams, which ends straight away');
       expect(shared).toContain('If your card pays for Ada’s Space, a team or an organisation');
-      // Alone in it, or still a My Work, it goes with the account.
-      for (const gone of [said(true, 1), said(false, 2)]) {
-        expect(gone).not.toContain('stays with the other people');
-        expect(gone).toContain('any paid plan for Ada’s Space or those teams, which ends');
-        expect(gone).toContain('If your card pays for a team or an organisation');
-      }
-      // Only a shared My Work not converted yet goes for the others in it too.
-      expect(said(false, 2)).not.toContain('apart from what is in a space');
-      expect(said(true, 2)).toContain('apart from what is in a space other people are in');
+      // Still a My Work, it is made a space first, and stays the same (ending-a-space.md "Closing an account").
+      expect(said(false, 2)).toBe(shared);
+      // Alone in it, it goes with the account.
+      const gone = said(true, 1);
+      expect(gone).not.toContain('stays with the other people');
+      expect(gone).toContain('any paid plan for Ada’s Space or those teams, which ends');
+      expect(gone).toContain('If your card pays for a team or an organisation');
+      expect(shared).toContain('apart from what is in a space other people are in');
     } finally {
       forgetSpaces();
     }

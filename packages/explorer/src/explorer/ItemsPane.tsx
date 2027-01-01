@@ -67,6 +67,7 @@ import { Callout } from '@liveworkspace/ui/callout';
 import { noteArchiveCount } from '../data/archive-count';
 import { noteTrashCount } from '../data/trash-count';
 import { useEndFanInOnChange, useFirstLoadFanIn } from '../ui/first-load';
+import { useRootPlace } from './root-place';
 
 export function ItemsPane({ view }: { view: ItemsView }) {
   const ctx = useExplorer();
@@ -161,7 +162,10 @@ export function ItemsPane({ view }: { view: ItemsView }) {
             .then((made) => made && ctx.setRenamingId(made.id));
         }
       : undefined;
-  const createItem = place && !teamGone ? createAt(onCreate, place) : undefined;
+  // At the root of their own space's page, New makes it there, wherever new files go by default.
+  const ownRoot = useRootPlace(null);
+  const newPlace = view.kind === 'all' ? ownRoot : place;
+  const createItem = newPlace && !teamGone ? createAt(onCreate, newPlace) : undefined;
 
   // More's Archived also lists what is archived Offline (its own group below); only both empty is empty, and only once
   // Offline's has been read.

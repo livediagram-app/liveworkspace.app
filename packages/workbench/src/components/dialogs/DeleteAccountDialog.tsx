@@ -115,15 +115,13 @@ export function DeleteAccountDialog({
   useModalGuard(open);
   const { user, deleteAccount: endSession } = useDeferredAuth();
   const expectedEmail = user?.email ?? '';
-  // With other people in it their own space stays theirs, plan and all, but for one still called My Work, which closes
-  // for everyone (liveworkspace/docs/specs/003-accounts/own-space.md "Closing an account").
+  // With other people in it their own space stays theirs, plan and all, converted or not
+  // (liveworkspace/docs/specs/003-accounts/ending-a-space.md "Closing an account").
   const spaces = useSpacesHere();
   const ownName = spaces.own?.name ?? MY_WORK_NAME;
-  const ownStays = spaces.own?.converted === true && isSharedSpace(spaces, null);
+  const ownStays = spaces.own !== null && isSharedSpace(spaces, null);
   // Who is in the spaces isn't read yet, or never is on this page: nothing may be said to go that might stay.
   const whoUnknown = spaces.members === null;
-  // A shared My Work not converted yet closes for everyone in it, so it is no "space other people are in".
-  const sharedMyWork = spaces.own?.converted === false && isSharedSpace(spaces, null);
 
   const [step, setStep] = useState<Step>('confirm');
   const [typed, setTyped] = useState('');
@@ -264,8 +262,7 @@ export function DeleteAccountDialog({
                 <li>
                   every canvas, plan, document, design, space, knowledgebase and site in
                   livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and
-                  livesites, including the Trash
-                  {sharedMyWork ? null : ', apart from what is in a space other people are in'}
+                  livesites, including the Trash, apart from what is in a space other people are in
                 </li>
                 <li>your folders, settings and API tokens</li>
                 <li>any team you run on your own</li>
@@ -273,7 +270,7 @@ export function DeleteAccountDialog({
                   any paid plan for{' '}
                   {whoUnknown
                     ? 'those teams, or for a space nobody else is in'
-                    : ownStays
+                    : ownStays || spaces.none
                       ? 'those teams'
                       : `${ownName} or those teams`}
                   , which ends straight away

@@ -22,6 +22,7 @@ import { teamFilesView } from '../views';
 import { useTeams } from '../teams/context';
 import { useTeamDetails } from '../teams/team-details';
 import { lastAdmin } from '../teams/rules';
+import { spaceChoices } from '@liveworkspace/ui/space-choice';
 import { askTeamPage, type TeamPageAsk } from '../teams/change-organisation-ask';
 
 /** A team's own menu in the sidebar: Open, New Folder at its root, People, and (as the team's page offers them) Edit
@@ -43,15 +44,18 @@ export function TeamMenu({
   const [load] = useTeamDetails(team.id);
   const rename = onRename ?? setRenamingId;
   const details = load.state === 'found' ? load.details : null;
-  // A space made for someone has a name, but is in no organisation and isn't deleted (own-space.md "The mark"). A My
+  // A space made for someone is in no organisation (own-space.md "The mark"). A My
   // Work that isn't one yet is run on its People tab: nothing of it to edit (accounts.md "Sharing My Work").
   const madeForPerson = isMadeForPerson(details?.team ?? team, myTeams);
   const myWork = !madeForPerson && myWorkOwner(team.id) !== null;
   const word = myWork ? 'My Work' : madeForPerson ? 'Space' : 'Team';
   const admin = details?.team.myRole === 'admin' && !myWork;
   const rule = details ? lastAdmin(details.members, details.team.myMemberId) : null;
+  // Its page says why someone can't leave the only space they have.
   const canLeave =
-    details?.team.myMemberId != null && Boolean(rule?.canLeave) && !(madeForPerson && rule?.alone);
+    details?.team.myMemberId != null &&
+    Boolean(rule?.canLeave) &&
+    !(myTeams && spaceChoices(myTeams, team.id).length === 0);
   const run = (fn: () => void) => () => {
     onClose();
     fn();
@@ -99,12 +103,12 @@ export function TeamMenu({
           ) : null}
         </>
       ) : null}
-      {canLeave || (admin && !madeForPerson) ? <MenuGroupSeparator /> : null}
+      {canLeave || admin ? <MenuGroupSeparator /> : null}
       {canLeave ? (
         <MenuActionRow label={`Leave ${word}`} icon={<LogOutIcon />} onClick={open('leave')} />
       ) : null}
-      {admin && !madeForPerson ? (
-        <MenuActionRow label="Delete Team" icon={<TrashIcon />} onClick={open('delete')} />
+      {admin ? (
+        <MenuActionRow label={`Delete ${word}`} icon={<TrashIcon />} onClick={open('delete')} />
       ) : null}
     </PortalMenu>
   );

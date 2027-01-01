@@ -168,6 +168,10 @@ export type MyTeams = {
   /** The person's own space (liveworkspace/docs/specs/003-accounts/own-space.md), never among `teams`; null (or absent,
    *  from an older accounts) while it is still the My Work it was. */
   own?: OwnSpace | null;
+  /** They have no space of their own (ending-a-space.md): with `own` null alone, theirs isn't converted. */
+  noOwn?: boolean;
+  /** Where their new files go when nothing says where: `id` null is their own. `ask`: they are out of the one they had. */
+  defaultSpace?: DefaultSpace;
   /** The organisations the person is in (a team of theirs is in it, or they run it), with their role in each. */
   organisations?: OrganisationRef[];
   /** What waits on them from organisations: requests to answer and notices (none from an older accounts). */
@@ -183,6 +187,19 @@ export type OwnSpace = {
   memberCount: number;
   invitedCount: number;
   renamed: boolean;
+};
+
+export type DefaultSpace = { id: string | null; ask: boolean };
+
+/** What someone chose as they delete or leave a space (ending-a-space.md). `files`, of their own space alone. */
+export type SpaceEnding = {
+  files?: 'move' | 'delete';
+  /** For `move`: the space they go to. */
+  to?: string;
+  /** For `delete`: how many they were told. */
+  count?: number;
+  /** Their new default space, where this was it. */
+  defaultSpaceId?: string;
 };
 
 export type SharedMyWork = { id: string; members: number; invited: number };
@@ -271,14 +288,20 @@ export type TeamsHost = {
     teamId: string,
     patch: { name?: string; organisation?: string | null },
   ) => Promise<TeamResult<TeamRef & { organisation: string | null }>>;
-  remove: (teamId: string) => Promise<TeamResult<null>>;
+  remove: (teamId: string, ending?: SpaceEnding) => Promise<TeamResult<null>>;
+  /** Sets where the person's new files go: null for their own space. A host without it offers no choice. */
+  setDefaultSpace?: (spaceId: string | null) => Promise<TeamResult<null>>;
   invite: (
     teamId: string,
     input: { email: string; role: TeamRole },
   ) => Promise<TeamResult<TeamMember>>;
   setRole: (teamId: string, memberId: string, role: TeamRole) => Promise<TeamResult<null>>;
   /** Removes a member, withdraws or clears an invitation, or (one's own row) leaves. */
-  removeMember: (teamId: string, memberId: string) => Promise<TeamResult<RemovedMember>>;
+  removeMember: (
+    teamId: string,
+    memberId: string,
+    ending?: Pick<SpaceEnding, 'defaultSpaceId'>,
+  ) => Promise<TeamResult<RemovedMember>>;
   /** Emails an open invitation again and starts its 28 days over (admins; not within 10 minutes of the last). */
   resendInvite: (teamId: string, memberId: string) => Promise<TeamResult<null>>;
   /** The person accepts that whoever they add to My Work sees and edits everything in it (accounts.md "Sharing My
@@ -510,6 +533,8 @@ export function createTeamsHost({
               renamed: res.own.renamed === true,
             }
           : null,
+        noOwn: res.noOwn === true,
+        defaultSpace: res.defaultSpace ?? { id: null, ask: false },
         organisations: res.organisations ?? [],
         organisationInbox: {
           requests: res.organisationInbox?.requests ?? [],
@@ -640,12 +665,13 @@ export function createTeamsHost({
         const t = raw as { id: string; name: string; organisation: string | null };
         return { id: t.id, name: t.name, organisation: t.organisation ?? null };
       }),
-    remove: (teamId) => change(`/teams/${id(teamId)}`, 'DELETE', undefined, none),
+    remove: (teamId, ending) => change(`/teams/${id(teamId)}`, 'DELETE', ending, none),
+    setDefaultSpace: (spaceId) => change('/default-space', 'PUT', { spaceId }, none),
     invite: (teamId, input) => change(`/teams/${id(teamId)}/members`, 'POST', input),
     setRole: (teamId, memberId, role) =>
       change(`/teams/${id(teamId)}/members/${id(memberId)}`, 'PATCH', { role }, none),
-    removeMember: (teamId, memberId) =>
-      change(`/teams/${id(teamId)}/members/${id(memberId)}`, 'DELETE', undefined, (raw) => {
+    removeMember: (teamId, memberId, ending) =>
+      change(`/teams/${id(teamId)}/members/${id(memberId)}`, 'DELETE', ending, (raw) => {
         const r = raw as RemovedMember;
         return { teamDeleted: r.teamDeleted === true, removed: r.removed };
       }),

@@ -21,13 +21,16 @@ import { useSpacesHere } from '@liveworkspace/ui/own-space';
 import {
   isMadeForPerson,
   teamErrorMessage,
+  type SpaceEnding,
   type TeamDetails,
   type TeamMember,
   type TeamResult,
   type TeamRole,
 } from '../data/teams';
 import { useToast } from '../ui/Toasts';
+import { defaultChoice, spaceChoices } from '@liveworkspace/ui/space-choice';
 import { useTeams } from './context';
+import { LAST_SPACE } from './ending/words';
 import { InviteLinkDialog } from './InviteLinkDialog';
 import { deleteCopy, lastAdmin, memberName, removalCopy, removalOf, type SpaceWord } from './rules';
 import { TeamFormDialog } from './TeamFormDialog';
@@ -50,6 +53,15 @@ const SpaceLogoDialog = lazy(() =>
   import('./SpaceLogoDialog').then((m) => ({ default: m.SpaceLogoDialog })),
 );
 
+// Deleting or leaving the reader's own space, or the one their new files go to (ending-a-space.md): each asks more than a
+// yes, and loads when it opens.
+const DeleteSpaceDialog = lazy(() =>
+  import('./ending/DeleteSpaceDialog').then((m) => ({ default: m.DeleteSpaceDialog })),
+);
+const LeaveSpaceDialog = lazy(() =>
+  import('./ending/LeaveSpaceDialog').then((m) => ({ default: m.LeaveSpaceDialog })),
+);
+
 type Asking =
   | { kind: 'logo' }
   | { kind: 'remove'; member: TeamMember; self: boolean }
@@ -63,14 +75,17 @@ export type TeamActions = {
   /** Whether the space is a My Work that isn't an ordinary space yet (accounts.md "Sharing My Work"): the reader's `own`,
    *  or one they were added to. It has no name, logo, organisation or Delete Team, and its owner is always in it. */
   myWork: 'own' | 'theirs' | null;
-  /** Whether it is the reader's own space, which nobody leaves. */
+  /** Whether it is the reader's own space. */
   isOwn: boolean;
+  /** Why it can't be deleted or left just now: it is the only space they have. Null when it can. */
+  lastSpace: string | null;
   /** What its actions call it: "Edit Team", "Leave Space". */
   word: SpaceWord;
   /** Its name and logo are its admins' to change. */
   canEdit: boolean;
-  /** It can be in an organisation, and deleted: any space but one made for a person (own-space.md "The mark"). */
+  /** It can be in an organisation: any space but one made for a person (own-space.md "The mark"). */
   canOrganise: boolean;
+  /** Its admins delete it, unless it is a My Work not converted yet. */
   canDelete: boolean;
   /** Whether a member is the owner of the My Work this is. */
   isOwner: (m: TeamMember) => boolean;
@@ -120,7 +135,7 @@ export function useTeamActions({
   const { team } = details;
   const admin = team.myRole === 'admin';
   const { own } = useSpacesHere();
-  // The space a request that names none means: nobody leaves their own.
+  // The space a request that names none means.
   const isOwn = Boolean(own?.converted) && team.id === own?.id;
   const madeForPerson = isOwn || isMadeForPerson(team, teams.myTeams);
   const owner = madeForPerson ? null : myWorkOwner(team.id);
@@ -129,18 +144,24 @@ export function useTeamActions({
   const canEdit = admin && !myWork;
   const canOrganise = canEdit && !madeForPerson;
   const lastRule = lastAdmin(details.members, team.myMemberId);
-  // The last one out of a team deletes it, which a space made for a person can't be.
+  // Nobody gives up the last space they have; the page knows once accounts' list is read, and the server says so anyway.
+  const mine = teams.myTeams;
+  const inIt = team.myMemberId !== null;
+  const lastSpace = mine && inIt && spaceChoices(mine, team.id).length === 0 ? LAST_SPACE : null;
+  // The last one out of a space deletes it. Alone in their own, Delete Space asks what becomes of its files.
   const rule = {
     ...lastRule,
-    canLeave: lastRule.canLeave && !isOwn && myWork !== 'own' && !(madeForPerson && lastRule.alone),
+    canLeave:
+      lastRule.canLeave && myWork !== 'own' && !(isOwn && lastRule.alone) && lastSpace === null,
   };
+  const asksMore = isOwn || (mine !== null && inIt && defaultChoice(mine) === team.id);
   const me = details.members.find((m) => m.id === team.myMemberId);
   // The dialog an ask opens, if the person may: Leave Team when they may leave, the rest for its admins.
   const fromAsk = (ask: TeamPageAsk | null): Asking => {
     if (!ask) return null;
     if (ask === 'leave')
       return me && rule.canLeave ? { kind: 'remove', member: me, self: true } : null;
-    if (ask === 'organisation' || ask === 'delete') return canOrganise ? { kind: ask } : null;
+    if (ask === 'organisation') return canOrganise ? { kind: ask } : null;
     // A My Work is run on its People tab: nothing of it to edit.
     return canEdit ? { kind: ask } : null;
   };
@@ -193,13 +214,20 @@ export function useTeamActions({
     reload();
   }
 
-  async function remove(member: TeamMember, self: boolean) {
+  async function remove(
+    member: TeamMember,
+    self: boolean,
+    // From a dialog that stays open to say why it was refused.
+    ending?: Pick<SpaceEnding, 'defaultSpaceId'>,
+  ): Promise<TeamResult<unknown>> {
+    if (!ending) setAsking(null);
+    const result = await teams.removeMember(team.id, member.id, ending);
+    if (!result.ok && ending) return result;
     setAsking(null);
-    const result = await teams.removeMember(team.id, member.id);
     if (!result.ok) {
       fail(result.error);
       reload();
-      return;
+      return result;
     }
     if (self || result.value.teamDeleted) {
       toast.show(
@@ -207,7 +235,7 @@ export function useTeamActions({
         { tone: 'success' },
       );
       onGone();
-      return;
+      return result;
     }
     // Focus was handed back to the button on a row that is about to go: keep it on the team instead, so the
     // keyboard isn't dropped on the page's body when the list reloads.
@@ -217,17 +245,20 @@ export function useTeamActions({
       homeRef.current?.focus({ preventScroll: true });
     }
     reload();
+    return result;
   }
 
-  async function deleteTeam() {
-    setAsking(null);
-    const result = await teams.remove(team.id);
+  async function deleteTeam(ending?: SpaceEnding): Promise<TeamResult<unknown>> {
+    if (!ending) setAsking(null);
+    const result = await teams.remove(team.id, ending);
     if (!result.ok) {
-      fail(result.error);
-      return;
+      if (!ending) fail(result.error);
+      return result;
     }
+    setAsking(null);
     toast.show(`${team.name} was deleted.`, { tone: 'success' });
     onGone();
+    return result;
   }
 
   async function resend(member: TeamMember) {
@@ -272,11 +303,21 @@ export function useTeamActions({
         word,
       )
     : null;
-  const deleteWords = deleteCopy(team.name);
+  const deleteWords = deleteCopy(team.name, word);
+  const leavingWithMore = removing?.self && asksMore ? removing.member : null;
 
   const dialogs = (
     <>
-      {removing && removeWords ? (
+      {leavingWithMore ? (
+        <Suspense fallback={null}>
+          <LeaveSpaceDialog
+            space={team}
+            alone={rule.alone ? removeWords : null}
+            onClose={() => setAsking(null)}
+            onLeave={(ending) => remove(leavingWithMore, true, ending)}
+          />
+        </Suspense>
+      ) : removing && removeWords ? (
         <ConfirmDialog
           open
           title={removeWords.title}
@@ -286,7 +327,26 @@ export function useTeamActions({
           onConfirm={() => void remove(removing.member, removing.self)}
         />
       ) : null}
-      {asking?.kind === 'delete' ? (
+      {asking?.kind === 'delete' && lastSpace ? (
+        <ConfirmDialog
+          open
+          title={`${team.name} Can’t Be Deleted`}
+          message={lastSpace}
+          confirmLabel="OK"
+          cancelLabel="Close"
+          onCancel={() => setAsking(null)}
+          onConfirm={() => setAsking(null)}
+        />
+      ) : asking?.kind === 'delete' && asksMore ? (
+        <Suspense fallback={null}>
+          <DeleteSpaceDialog
+            space={team}
+            own={isOwn}
+            onClose={() => setAsking(null)}
+            onDelete={deleteTeam}
+          />
+        </Suspense>
+      ) : asking?.kind === 'delete' ? (
         <ConfirmDialog
           open
           title={deleteWords.title}
@@ -371,10 +431,11 @@ export function useTeamActions({
   return {
     myWork,
     isOwn: isOwn || myWork === 'own',
+    lastSpace,
     word,
     canEdit,
     canOrganise,
-    canDelete: canOrganise,
+    canDelete: canEdit,
     isOwner: (m) => owner !== null && m.userId === owner,
     admin,
     rule,

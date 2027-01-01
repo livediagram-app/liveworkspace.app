@@ -99,3 +99,56 @@ describe('joinRequestErrorMessage', () => {
     );
   });
 });
+
+// liveworkspace/docs/specs/003-accounts/ending-a-space.md
+describe('ending a space', () => {
+  const recording = (body: object) => {
+    const fetch = vi.fn(async () => Response.json(body));
+    const host = createTeamsHost({ baseUrl: '/a', fetch });
+    const sent = () => {
+      const [url, init] = fetch.mock.lastCall as unknown as [
+        string,
+        { method: string; body?: string },
+      ];
+      return [
+        init.method,
+        url,
+        init.body === undefined ? null : (JSON.parse(init.body) as unknown),
+      ];
+    };
+    return { host, sent };
+  };
+
+  it('sends what was chosen as a space is deleted or left, and nothing when nothing was', async () => {
+    const { host, sent } = recording({ removed: 'self' });
+    const ending = { files: 'delete' as const, count: 3, defaultSpaceId: 't2' };
+    expect(await host.remove('t/1', ending)).toEqual({ ok: true, value: null });
+    expect(sent()).toEqual(['DELETE', '/a/teams/t%2F1', ending]);
+    await host.remove('t1');
+    expect(sent()).toEqual(['DELETE', '/a/teams/t1', null]);
+    expect(await host.removeMember('t1', 'm1', { defaultSpaceId: 't2' })).toEqual({
+      ok: true,
+      value: { teamDeleted: false, removed: 'self' },
+    });
+    expect(sent()).toEqual(['DELETE', '/a/teams/t1/members/m1', { defaultSpaceId: 't2' }]);
+  });
+
+  it('sets the default space, null for their own', async () => {
+    const { host, sent } = recording({});
+    expect(await host.setDefaultSpace!(null)).toEqual({ ok: true, value: null });
+    expect(sent()).toEqual(['PUT', '/a/default-space', { spaceId: null }]);
+  });
+
+  it('reads who has no space of their own and where new files go, none from an older accounts', async () => {
+    const list = { teams: [], invitations: [] };
+    const now = recording({ ...list, noOwn: true, defaultSpace: { id: 't1', ask: true } });
+    expect(await now.host.myTeams()).toMatchObject({
+      noOwn: true,
+      defaultSpace: { id: 't1', ask: true },
+    });
+    expect(await recording(list).host.myTeams()).toMatchObject({
+      noOwn: false,
+      defaultSpace: { id: null, ask: false },
+    });
+  });
+});

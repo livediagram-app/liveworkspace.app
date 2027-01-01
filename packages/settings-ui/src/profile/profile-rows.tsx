@@ -20,6 +20,7 @@ const PROFILE_SECTIONS = {
   // Name, colour and time zone in one card (owner, 2026-12-12).
   name: 'Your Profile',
   timeZone: 'Your Profile',
+  files: 'New Files',
   security: 'Sign-in Methods',
   devices: 'Your Devices',
   account: 'Your Account',
@@ -107,7 +108,8 @@ function SignOutRow({ onSignOut }: { onSignOut: NonNullable<AccountSection['onSi
 
 /** The signed-in Profile's rows; none when the host has nothing to show. */
 export function profileRows(section: AccountSection): SettingsRow[] {
-  const { identity, profile, security, onSignOut, deleteAccount, setupHref } = section;
+  const { identity, profile, security, onSignOut, deleteAccount, setupHref, renderDefaultSpace } =
+    section;
   const rows: SettingsRow[] = [];
   if (identity) {
     rows.push({
@@ -143,6 +145,17 @@ export function profileRows(section: AccountSection): SettingsRow[] {
       keywords: TIME_ZONE_KEYWORDS,
       section: PROFILE_SECTIONS.timeZone,
       render: () => <TimeZoneSection host={profile} />,
+    });
+  }
+  if (renderDefaultSpace) {
+    rows.push({
+      kind: 'custom',
+      key: 'defaultSpace',
+      label: 'Default Space',
+      description: 'Where a new file goes in every app when you don’t choose a place for it.',
+      keywords: 'default space new files where save saved location team my work',
+      section: PROFILE_SECTIONS.files,
+      render: renderDefaultSpace,
     });
   }
   if (security) {
