@@ -143,7 +143,9 @@ export function SiteDashboard() {
       )}
       {status?.timed?.length || status?.asks?.some((a) => a.state === 'waiting') ? (
         <DashCard part="timed" label="Timed Changes" tint="violet" className="p-5">
-          <TimedSections status={status} />
+          <div className="flex flex-col gap-6">
+            <TimedSections status={status} />
+          </div>
         </DashCard>
       ) : null}
       {status && ready ? (
