@@ -7,7 +7,7 @@
 // Placements are strings so a selection compares by value: `unsorted`, `folder:<id>`, `team:<id>`,
 // `team:<id>:folder:<id>`.
 
-import { useOwnSpaceName, useSharedSpace } from '@liveworkspace/ui/own-space';
+import { useOwnSpaceName, useSharedSpace, useSpacesHere } from '@liveworkspace/ui/own-space';
 import { useMemo, useState, type ReactNode } from 'react';
 import { FOLDER_NAME_MAX } from '@liveworkspace/index-client';
 import { BackBar, Button, isComposingKey } from '@liveworkspace/ui';
@@ -90,7 +90,7 @@ export function PlacementBrowser({
   onCommitPlacement,
   folders,
   teams: hostTeams = [],
-  showPersonal = true,
+  showPersonal: offersPersonal = true,
   onCreateFolder,
   onCreateTeam,
   onFindTeam,
@@ -116,6 +116,9 @@ export function PlacementBrowser({
   const chosen = parsePlacement(placement);
   const ownName = useOwnSpaceName();
   const shared = useSharedSpace(null);
+  // Nowhere to put a thing for somebody with no space of their own.
+  const { none } = useSpacesHere();
+  const showPersonal = offersPersonal && !none;
   // Teams made here, shown at once (the host's list catches up after).
   const [made, setMade] = useState<PickerTeam[]>([]);
   const teams = useMemo(

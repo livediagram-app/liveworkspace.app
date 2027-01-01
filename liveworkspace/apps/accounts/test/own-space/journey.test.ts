@@ -554,7 +554,8 @@ describe('a space made for someone is as any other', () => {
     expect(rowOf(fresh)).toMatchObject({ team_id: own!.id, scope: `t:${own!.id}` });
     expect(await reads('bea', fresh)).toBe(404);
     expect((await asks('ada', 'PATCH', `/teams/${SPACE}`, { name: 'x' })).status).toBe(404);
-    // The new one is made for them too: in no organisation, and not to be deleted, whatever its id.
+    // The new one is made for them too: in no organisation, whatever its id, and not to be deleted until every service
+    // has heard of it (two of them are not here).
     const works = await asks('ada', 'POST', '/teams', { name: 'Works', organisation: 'Works Ltd' });
     const { organisationId } = works.body;
     for (const body of [{ name: 'Another Ltd' }, { organisationId }])
@@ -563,7 +564,7 @@ describe('a space made for someone is as any other', () => {
       organisationId: null,
     });
     expect((await asks('ada', 'DELETE', `/teams/${own!.id}`)).body['error']).toBe(
-      'made_for_person',
+      'own_space_not_ready',
     );
     expect((await asks('ada', 'GET', `/teams/${own!.id}/members`)).body['team']).toMatchObject({
       madeForPerson: true,
@@ -578,17 +579,16 @@ describe('a space made for someone is as any other', () => {
     ]);
   });
 
-  it('can’t be deleted, or left by the person whose it is; anyone else in it leaves', async () => {
+  it('can’t be deleted or left by someone with no other; anyone else in it leaves', async () => {
     await joins('bea', SPACE, 'ada', 'admin');
     const refusal = async (who: Who, method: string, path: string, body?: unknown) => {
       const res = await asks(who, method, path, body);
       return [res.status, res.body['error']];
     };
-    for (const who of ['ada', 'bea'] as const)
-      expect(await refusal(who, 'DELETE', `/teams/${SPACE}`)).toEqual([409, 'made_for_person']);
+    expect(await refusal('ada', 'DELETE', `/teams/${SPACE}`)).toEqual([409, 'last_space']);
     expect(
       await refusal('ada', 'DELETE', `/teams/${SPACE}/members/${memberId('ada', SPACE)}`),
-    ).toEqual([409, 'own_space']);
+    ).toEqual([409, 'last_space']);
     expect(
       (await asks('bea', 'DELETE', `/teams/${SPACE}/members/${memberId('bea', SPACE)}`)).status,
     ).toBe(200);

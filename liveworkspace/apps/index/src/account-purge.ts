@@ -79,7 +79,7 @@ export const budgetOf = (limits: { ms: number; calls: number }, now = Date.now()
   calls: limits.calls,
 });
 
-const spent = (budget: Budget) => budget.calls <= 0 || Date.now() >= budget.deadline;
+export const budgetSpent = (budget: Budget) => budget.calls <= 0 || Date.now() >= budget.deadline;
 
 type Db = D1Database;
 
@@ -87,7 +87,7 @@ type Db = D1Database;
 // Returns whether it finished.
 async function untilDone(budget: Budget, statement: () => D1PreparedStatement): Promise<boolean> {
   for (;;) {
-    if (spent(budget)) return false;
+    if (budgetSpent(budget)) return false;
     budget.calls--;
     const result = await statement().run();
     if ((result.meta.changes ?? 0) < CHUNK) return true;
@@ -130,7 +130,7 @@ async function purgeOwnItems(
 ): Promise<{ done: boolean; purged: string[] }> {
   const purged: string[] = [];
   for (;;) {
-    if (spent(budget)) return { done: false, purged };
+    if (budgetSpent(budget)) return { done: false, purged };
     budget.calls -= 2;
     const { results } = await db
       .prepare('SELECT id, app FROM items WHERE owner_id = ? LIMIT ?')
@@ -353,6 +353,17 @@ function personalStatements(
         .bind(teams, myWorkId(person)),
     // Which space was their own, and what putting it back would need (own-spaces.ts).
     byPerson('own_space_undo'),
+    // And their name on what they made in somebody else's.
+    () =>
+      db
+        .prepare(
+          `UPDATE own_space_undo SET made_by = ? WHERE rowid IN (
+             SELECT rowid FROM own_space_undo WHERE made_by = ? LIMIT ?)`,
+        )
+        .bind(ANONYMISED_PERSON, person, CHUNK),
+    // A space of theirs they were asked about and never deleted (space-end.ts).
+    byPerson('space_ends'),
+    byPerson('space_end_lists'),
     // The space made for them outlives them unless the request names it (accounts names it whenever it has closed). While
     // it does, whose it was is what says its files are the space's (own-spaces.ts `placeOf`): without it, what anyone made
     // there next would be filed as the closed account's own, and go in the next run. It then points at that space alone.
@@ -390,7 +401,7 @@ async function anonymiseThreads(db: Db, budget: Budget, person: string): Promise
   const swap = (column: string) =>
     `(SELECT json_group_array(CASE WHEN value = ? THEN ? ELSE value END) FROM json_each(${column}))`;
   for (;;) {
-    if (spent(budget)) return false;
+    if (budgetSpent(budget)) return false;
     budget.calls--;
     const [, removed] = await db.batch([
       db
@@ -436,7 +447,7 @@ async function scrubNames(
   person: string,
   given: readonly string[],
 ): Promise<boolean> {
-  if (spent(budget)) return false;
+  if (budgetSpent(budget)) return false;
   budget.calls--;
   const names = await namesOf(db, person, given);
   if (names.length === 0) return true;
@@ -465,7 +476,7 @@ export async function purgePerson(
     person.startsWith('guest_') ? [...new Set([...teamIds, myWorkId(person)])] : teamIds,
   );
   // What each app must hear (person-notices.ts), recorded before the rows that name them are rewritten.
-  if (spent(budget)) return { done: false, items: 0, purged: [] };
+  if (budgetSpent(budget)) return { done: false, items: 0, purged: [] };
   budget.calls--;
   // In the same batch, their webhooks: their own and a closed team's deleted, an outliving team's paused
   // (webhooks/purge.ts).
@@ -610,7 +621,7 @@ export async function continuePurges(
     .all<PurgeRow>();
   let finished = 0;
   for (const row of results) {
-    if (spent(budget)) break;
+    if (budgetSpent(budget)) break;
     const outcome = await purgePerson(env, row.person_id, teamIdsOf(row.team_ids), budget, now);
     await settleRequest(db, row, outcome.done, now);
     if (outcome.done) finished++;

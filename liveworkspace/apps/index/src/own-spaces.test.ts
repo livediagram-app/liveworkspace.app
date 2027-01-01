@@ -3,6 +3,7 @@
 // Worker's own routes. Ada's space is being converted; Bea was added to it; Cy never was, or was removed.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { countOwnSpace, convertOwnSpace, putBackOwnSpace } from './own-spaces';
+import { MAKER } from './makers';
 import { buildListQuery } from './lists';
 import { sweepDeletedTeams, sweepRanges } from './deleted-teams';
 import { body, call, h, makeItem, person, settle, useHarness } from './test-support';
@@ -439,6 +440,111 @@ describe('someone taken out of the space made for them', () => {
     const now = await adaWith(NEXT, []);
     expect((await ask(now, `/items/${made.live}`)).status).toBe(404);
     expect((await ask(bea, `/items/${made.live}`)).status).toBe(200);
+  });
+});
+
+describe('a file somebody else made there', () => {
+  // A My Work not converted stores its owner for everything in it, whoever made it.
+  const madeBy = async (who: Who, input: Record<string, unknown> = {}) =>
+    (await makeItem(who.auth!, { teamId: who.id === ADA ? null : SPACE, ...input })).id;
+  const ownerOf = (id: string) => rowOf(id)?.['owner_id'];
+
+  it('is its maker’s once the space is an ordinary one, and everyone still opens it', async () => {
+    const hers = await madeBy(ada);
+    const beas = await madeBy(bea);
+    const old = await madeBy(bea);
+    const guests = await madeBy(bea);
+    const closed = await madeBy(bea);
+    expect([hers, beas, old].map(ownerOf)).toEqual([ADA, ADA, ADA]);
+    // The event log keeps 30 days; a guest's work is nobody's account; a closed one is no longer named.
+    h.db.sql.prepare('DELETE FROM events WHERE item_id = ?').run(old);
+    for (const [id, actor] of [
+      [guests, 'guest_1'],
+      [closed, 'deleted'],
+    ] as const)
+      h.db.sql.prepare('UPDATE events SET actor_id = ? WHERE item_id = ?').run(actor, id);
+    await convert();
+    expect([hers, beas, old, guests, closed].map(ownerOf)).toEqual([
+      ADA,
+      'user_bea',
+      ADA,
+      ADA,
+      ADA,
+    ]);
+    for (const who of [bea, await adaWith(SPACE)])
+      for (const id of [hers, beas]) expect((await ask(who, `/items/${id}`)).status).toBe(200);
+    // And goes back to what it was with the rest.
+    expect(await body(await own('put_back'))).toMatchObject({ left: 0 });
+    expect(rowOf(beas)).toMatchObject({ owner_id: ADA, team_id: null, scope: `p:${ADA}` });
+  });
+
+  it('follows the moves that made it somebody’s', async () => {
+    const inTeam = (who: Who) => madeBy(who, { teamId: TEAM });
+    const move = async (who: Who, id: string, teamId: string | null) =>
+      ok(await ask(who, `/items/${id}`, 'PATCH', { teamId }));
+    // Bea puts her own file there, and one of Cy's.
+    const beas = await inTeam(bea);
+    await move(bea, beas, SPACE);
+    const cys = await inTeam(cy);
+    await move(bea, cys, SPACE);
+    // Bea brings one from her own space, which held it as hers.
+    const home = (await makeItem(bea.auth!, {})).id;
+    await move(bea, home, SPACE);
+    // Ada took one of Bea's into her own space: into their own, it is theirs.
+    const taken = await inTeam(bea);
+    await move(ada, taken, null);
+    // Filed in a folder since, by Ada: still Bea's.
+    const folderId = await makeFolder(ada, { name: 'Plans' });
+    await ok(await ask(ada, `/items/${beas}`, 'PATCH', { folderId }));
+    expect([beas, cys, home, taken].map(ownerOf)).toEqual([ADA, ADA, ADA, ADA]);
+    await convert();
+    expect([beas, cys, home, taken].map(ownerOf)).toEqual(['user_bea', 'user_cy', 'user_bea', ADA]);
+  });
+
+  it('is its maker’s too when it lands as the space converts', async () => {
+    const db = h.db.env.INDEX_DB;
+    const batch = db.batch.bind(db);
+    let raced = false;
+    db.batch = (async (statements: D1PreparedStatement[]) => {
+      if (!raced) {
+        raced = true;
+        await convertOwnSpace({ ...h.db.env, INDEX_DB: { ...db, batch } as never }, ADA, SPACE);
+      }
+      return batch(statements);
+    }) as D1Database['batch'];
+    const late = await madeBy(bea);
+    db.batch = batch;
+    expect(rowOf(late)).toMatchObject({ owner_id: 'user_bea', team_id: SPACE });
+  });
+
+  it('no longer names its maker, where putting it back would need it, once their account closes', async () => {
+    const beas = await madeBy(bea);
+    await convert();
+    h.db.sql.exec(`INSERT INTO own_space_undo (person_id, what, row_id, owner_id, scope, made_by)
+      VALUES ('user_zed', 'item', 'z', 'user_zed', 'p:user_zed', 'user_cy')`);
+    const closes = await call('/internal/purge-person', {
+      method: 'POST',
+      auth: 'merge-key',
+      body: { personId: 'user_bea', teamIds: [] },
+    });
+    expect(closes.status).toBeLessThan(300);
+    expect(sql('SELECT row_id, made_by FROM own_space_undo ORDER BY row_id')).toEqual(
+      expect.arrayContaining([
+        { row_id: beas, made_by: 'deleted' },
+        { row_id: 'z', made_by: 'user_cy' },
+      ]),
+    );
+    expect(await body(await own('put_back'))).toMatchObject({ left: 0 });
+    expect(ownerOf(beas)).toBe(ADA);
+  });
+
+  it('is found by an index, whatever the event log holds', () => {
+    const plan = h.db.sql
+      .prepare(`EXPLAIN QUERY PLAN SELECT ${MAKER('items')} FROM items WHERE id = 'x'`)
+      .all()
+      .map((row) => String((row as { detail: string }).detail));
+    expect(plan.some((line) => /events_item \(item_id=\?\)/.test(line))).toBe(true);
+    expect(plan.some((line) => /^SCAN (e|events|items)\b/.test(line))).toBe(false);
   });
 });
 

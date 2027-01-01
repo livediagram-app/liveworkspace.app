@@ -13,6 +13,7 @@ import {
   usePaletteTrayShown,
   useToolbarBox,
 } from './PaletteTray';
+import { EDITOR_VIEWPORT_EVENT } from '../../lib/editor-viewport';
 
 // docs/specs/007-editor/toolbar-layout.md "Layout details": messages hang from the strip as its tray.
 
@@ -133,6 +134,16 @@ describe('the palette tray', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it('follows the strip when a split pane moves after the window resized', () => {
+    mountStrip();
+    render(<Banner onAction={() => {}} />);
+    const card = document.querySelector('[data-tour-id="palette"]')!;
+    vi.mocked(card.getBoundingClientRect).mockReturnValue(new DOMRect(560, 12, 600, 46));
+    act(() => void window.dispatchEvent(new Event(EDITOR_VIEWPORT_EVENT)));
+    const slot = document.querySelector('[data-palette-tray]')!.parentElement!;
+    expect(slot.style.left).toBe('560px');
   });
 
   it('sits a mode banner just under the strip, apart from it and no wider', () => {

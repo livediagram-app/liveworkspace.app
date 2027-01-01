@@ -5,6 +5,7 @@
 // (docs/specs/015-api/mcp-server.md §4.18 "The element format, once").
 // It states facts about the tools, never rules for the caller (§4.15). isValidTab in the document package stays
 // the runtime guard: this string is guidance, not a second validator.
+import { placeShape } from '@liveworkspace/agent-verbs/mcp/place-schema';
 import { z } from 'zod';
 import { themeIdSchema } from '@liveworkspace/agent-verbs/mcp/theme-id';
 import { addTabFolder } from './tab-folder-tools';
@@ -246,6 +247,7 @@ export const createDocumentShape = {
   design: designField,
   style: styleField,
   font: fontField,
+  ...placeShape,
   // Making a document is a use (docs/specs/015-api/mcp-server.md §4.3).
   markUsed: z
     .boolean()

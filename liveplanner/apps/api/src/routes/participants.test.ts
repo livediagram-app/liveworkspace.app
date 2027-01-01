@@ -1,3 +1,4 @@
+import { describeParticipants } from '@liveworkspace/api-core/testing/participants-suite';
 import { makeTestRouteContext } from './test-route-context';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -21,6 +22,15 @@ vi.mock('../person/profiles', () => db);
 import type { RouteContext } from './context';
 import { handleParticipants } from './participants';
 
+describeParticipants({
+  handleParticipants,
+  makeTestRouteContext,
+  readProfile: db.getParticipant,
+  saveProfile: db.saveParticipant,
+  picture: null,
+  keepsNone: false,
+});
+
 // Guest-shaped context: resolveOwner yields 'owner-1' unless overridden.
 const makeCtx = (
   method: string,
@@ -38,17 +48,6 @@ beforeEach(() => {
 });
 
 describe('handleParticipants', () => {
-  it('GET is open and returns the participant', async () => {
-    db.getParticipant.mockResolvedValue({
-      id: 'p1',
-      name: 'Ann',
-      color: '#fff',
-      createdAt: 0,
-    });
-    const res = await handleParticipants(makeCtx('GET', '/api/participants/p1', { owner: null }));
-    expect(res.status).toBe(200);
-  });
-
   it('GET asks for the Google picture only for a signed-in account reader', async () => {
     db.getParticipant.mockResolvedValue({ id: 'p1', name: 'Ann', color: '#fff', createdAt: 0 });
     await handleParticipants(makeCtx('GET', '/api/participants/p1', { owner: 'user_reader' }));
@@ -63,104 +62,5 @@ describe('handleParticipants', () => {
       { pictures: false },
       { pictures: false },
     ]);
-  });
-
-  it('GET 404 for an unknown participant', async () => {
-    db.getParticipant.mockResolvedValue(null);
-    const res = await handleParticipants(makeCtx('GET', '/api/participants/p9'));
-    expect(res.status).toBe(404);
-  });
-
-  // docs/specs/015-api/api.md: a caller's own profile not saved yet is expected state, not an error.
-  it('GET answers null for the caller own id before a profile is saved', async () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {});
-    db.getParticipant.mockResolvedValue(null);
-    const res = await handleParticipants(makeCtx('GET', '/api/participants/owner-1'));
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ participant: null });
-    expect(info).toHaveBeenCalledWith('[participants] self_absent');
-  });
-
-  it('GET still 404s an absent id that is not the caller, signed out or as someone else', async () => {
-    db.getParticipant.mockResolvedValue(null);
-    for (const owner of [null, 'owner-2']) {
-      const res = await handleParticipants(makeCtx('GET', '/api/participants/owner-1', { owner }));
-      expect(res.status).toBe(404);
-    }
-  });
-
-  it('PUT 400 when no owner resolves', async () => {
-    const res = await handleParticipants(
-      makeCtx('PUT', '/api/participants/p1', { owner: null, body: { name: 'X', color: '#000' } }),
-    );
-    expect(res.status).toBe(400);
-  });
-
-  it('PUT 403 when the caller is not the participant (impersonation guard)', async () => {
-    const res = await handleParticipants(
-      makeCtx('PUT', '/api/participants/victim', {
-        owner: 'attacker',
-        body: { name: 'X', color: '#000' },
-      }),
-    );
-    expect(res.status).toBe(403);
-    expect(db.saveParticipant).not.toHaveBeenCalled();
-  });
-
-  it('PUT 400 on missing name/color', async () => {
-    const res = await handleParticipants(
-      makeCtx('PUT', '/api/participants/owner-1', { owner: 'owner-1', body: { name: '' } }),
-    );
-    expect(res.status).toBe(400);
-  });
-
-  it('PUT 400 on a name or colour that is not a string, or a colour that could load something', async () => {
-    for (const body of [
-      { name: {}, color: '#abc' },
-      { name: 'Ann', color: 7 },
-      { name: 'Ann', color: 'red),url(//tracker.example/x),linear-gradient(red' },
-    ]) {
-      const res = await handleParticipants(
-        makeCtx('PUT', '/api/participants/owner-1', { owner: 'owner-1', body }),
-      );
-      expect(res.status).toBe(400);
-    }
-    expect(db.saveParticipant).not.toHaveBeenCalled();
-  });
-
-  it('PUT 200 when the caller updates their own participant', async () => {
-    db.saveParticipant.mockImplementation(
-      async (_env: unknown, id: string, patch: { name: string; color: string }) => ({
-        id,
-        ...patch,
-        createdAt: 1,
-      }),
-    );
-    const res = await handleParticipants(
-      makeCtx('PUT', '/api/participants/owner-1', {
-        owner: 'owner-1',
-        body: { name: 'Ann', color: '#abc' },
-      }),
-    );
-    expect(res.status).toBe(200);
-    expect(db.saveParticipant).toHaveBeenCalledWith(expect.anything(), 'owner-1', {
-      name: 'Ann',
-      color: '#abc',
-    });
-  });
-
-  it('PUT answers the accounts Worker refusing a name with its code, and 503 when it is down', async () => {
-    const { ProfileError } = await import('@liveworkspace/auth-client');
-    db.saveParticipant.mockRejectedValueOnce(new ProfileError(400, 'invalid_name'));
-    const refused = await handleParticipants(
-      makeCtx('PUT', '/api/participants/owner-1', { body: { name: 'Ann', color: '#abc' } }),
-    );
-    expect(refused.status).toBe(400);
-    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    db.saveParticipant.mockRejectedValueOnce(new Error('down'));
-    const down = await handleParticipants(
-      makeCtx('PUT', '/api/participants/owner-1', { body: { name: 'Ann', color: '#abc' } }),
-    );
-    expect(down.status).toBe(503);
   });
 });

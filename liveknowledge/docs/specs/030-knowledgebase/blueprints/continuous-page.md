@@ -95,6 +95,19 @@ draft's `height`, which Save carries to the page. The narrow view never writes, 
 the stored page's and would store a height that is too tall for every full-width reader; two full-width Editors
 whose fonts differ cannot trade heights for ever, since the mark is spent after `ARTICLE_GROW_SETTLE_TRIES` writes.
 
+**A layout is settled into the page being edited, and only there.** `useArticles` hands what a layout settles to
+`settleTabs(map, typed)` (`useEditorDocument`), a tick that:
+
+- does nothing with no page being edited (`pageEditRef`), so a layout measured just before Cancel or Save and arriving
+  just after never reaches the saved page, which is not locked as it is stored;
+- runs over the page as it was being edited when asked for (`throughPageLens` reads the ref then, not when React runs the
+  map), so one queued before Cancel lands in the draft Cancel throws away;
+- with `typed` (`layout.local`) and no draft yet, leaves the saved page its height (`lowerPage`). Keys are laid out on the
+  next frame and committed after `ARTICLE_IDLE_COMMIT_MS`; before that first commit there is no draft, and the height was
+  written to the saved page, which the draft then kept as its own saved height. The layout after the commit gives it to the
+  draft; until then the page is drawn at its measure ("The drawn height"). A zone moved by the same layout makes the draft
+  itself, which is why lines typed above a drawing never showed this and lines below one did.
+
 **Writing done in the narrow view** (Work Tracker 1418: since the page widened, a desktop between the 760 and 960 px
 columns is in the narrow view too) stores the estimator's full-width height instead. `onLayout`'s narrow branch, for
 a layout of this person's own change (`layout.local`) that `articleEditRefused` lets through, calls
@@ -276,26 +289,27 @@ the measured height, "The drawn height"); nothing is painted for it
 
 ## Testing
 
-| Rule                                                     | Test                                                                                              |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| A new page is one article on one page                    | `knowledgebase-page.test.ts`, `editor-page-helpers.test.ts`                                       |
-| The continuous size, its limits, its parse               | `continuous-page.test.ts` "the continuous size", "a stored continuous page"                       |
-| The top never moves                                      | `continuous-page.test.ts` "where a continuous page sits"                                          |
-| Grows, shrinks, writes nothing when unchanged            | `continuous-page.test.ts` "withArticlePageHeight"                                                 |
-| One page however long, within budget                     | `continuous-page.test.ts` "a continuous page laid out without a browser"                          |
-| The height the layout pass asks for                      | `continuous-page-height.test.ts`                                                                  |
-| Templates carry no header, footer, page numbers or break | `article-templates.test.ts`                                                                       |
-| Nothing makes a slide or an infographic                  | `not-in-liveknowledge.test.ts`, `parse.test.ts`, `tab-pages-route.test.ts`, `pages-tools.test.ts` |
-| `write_article` starts on the continuous page            | `article-write.test.ts`                                                                           |
-| Read mode and a lock keep the mark; Edit settles it      | `useArticles.height.test.ts` "who settles the stored height"                                      |
-| A Viewer and the narrow view never write the height      | `useArticles.height.test.ts` "who settles the stored height"                                      |
-| The box is drawn at the taller of stored and measured    | `page-measured-height-store.test.ts`, `useArticles.height.test.ts` "the drawn height"             |
-| A press under the writing puts the caret at its end      | `article-press-pos.test.ts`                                                                       |
-| A page at the first width reads at the new one           | `continuous-page-width.test.ts`                                                                   |
-| The left edge stays put as the page widens               | `continuous-page.test.ts` "where a continuous page sits"                                          |
-| A peer's first-width pages patch reads at the new width  | `room-op-migrate.test.ts`                                                                         |
-| The absent writer's settle moves margin notes too        | `useArticles.height.test.ts`                                                                      |
-| Narrow-view writing stores the full-width estimate       | `useNarrowHeightEstimate.test.ts`, `useArticles.height.test.ts`                                   |
+| Rule                                                                                         | Test                                                                                                            |
+| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| A new page is one article on one page                                                        | `knowledgebase-page.test.ts`, `editor-page-helpers.test.ts`                                                     |
+| The continuous size, its limits, its parse                                                   | `continuous-page.test.ts` "the continuous size", "a stored continuous page"                                     |
+| The top never moves                                                                          | `continuous-page.test.ts` "where a continuous page sits"                                                        |
+| Grows, shrinks, writes nothing when unchanged                                                | `continuous-page.test.ts` "withArticlePageHeight"                                                               |
+| One page however long, within budget                                                         | `continuous-page.test.ts` "a continuous page laid out without a browser"                                        |
+| The height the layout pass asks for                                                          | `continuous-page-height.test.ts`                                                                                |
+| Templates carry no header, footer, page numbers or break                                     | `article-templates.test.ts`                                                                                     |
+| Nothing makes a slide or an infographic                                                      | `not-in-liveknowledge.test.ts`, `parse.test.ts`, `tab-pages-route.test.ts`, `pages-tools.test.ts`               |
+| `write_article` starts on the continuous page                                                | `article-write.test.ts`                                                                                         |
+| Read mode and a lock keep the mark; Edit settles it                                          | `useArticles.height.test.ts` "who settles the stored height"                                                    |
+| Cancel leaves the height as saved: typed and not yet written, a layout before it or after it | `lens.test.ts`, `page-edit-dirty.test.ts`, `useEditorDocument.settle.test.tsx`, the e2e `article-paste.spec.ts` |
+| A Viewer and the narrow view never write the height                                          | `useArticles.height.test.ts` "who settles the stored height"                                                    |
+| The box is drawn at the taller of stored and measured                                        | `page-measured-height-store.test.ts`, `useArticles.height.test.ts` "the drawn height"                           |
+| A press under the writing puts the caret at its end                                          | `article-press-pos.test.ts`                                                                                     |
+| A page at the first width reads at the new one                                               | `continuous-page-width.test.ts`                                                                                 |
+| The left edge stays put as the page widens                                                   | `continuous-page.test.ts` "where a continuous page sits"                                                        |
+| A peer's first-width pages patch reads at the new width                                      | `room-op-migrate.test.ts`                                                                                       |
+| The absent writer's settle moves margin notes too                                            | `useArticles.height.test.ts`                                                                                    |
+| Narrow-view writing stores the full-width estimate                                           | `useNarrowHeightEstimate.test.ts`, `useArticles.height.test.ts`                                                 |
 
 Not covered by a test: the layout pass itself on a continuous page (`article-measure.ts` reads live DOM rects, which
 jsdom does not lay out). None of this is verified in a browser yet.

@@ -1,14 +1,15 @@
+import {
+  itemSqliteD1,
+  purgeTestItem,
+  testIndexClient,
+  testLevelLink,
+  type ItemSqliteBinding,
+  type ItemSqliteD1,
+} from '@liveworkspace/api-core/testing/item-sqlite-d1';
 import { DatabaseSync } from 'node:sqlite';
-import { ItemDb } from '@liveworkspace/index-app';
 import { migrateDesignSchema } from './design-room/design-schema';
 import {
-  bindTestRooms,
-  nodeItemSql,
-  nodeTransaction,
-  testIndexGrant,
   testItemGrant,
-  testListFolders,
-  testOutboxFlush,
   testRequestGrant as requestTestGrant,
   testRoomNamespace,
   type TestGrantCaller,
@@ -25,85 +26,36 @@ import type { Env, DesignEnv } from './types';
 //
 // `env.DESIGN_ROOM` answers the design RPCs (design-client.ts) from those same tables, and hands `fetch` (the room's
 // relays) to the DESIGN_ROOM the test passed, if any. What the index holds in production (designs' rows, share
-// links, folders) is scaffolded in TEMP tables below. `flush` drains what the designs owe the index and the media
+// links, folders) is scaffolded in TEMP tables. `flush` drains what the designs owe the index and the media
 // service (design-outbox.ts), as each design's alarm would.
 //
 // Not a `.test.ts` file, so vitest doesn't collect it as a suite.
 
-export type SqliteD1 = {
-  // The worker's bindings and the designs' (DESIGN_DB): every content module runs against it.
-  env: DesignEnv;
-  // The raw handle, for arranging rows and asserting on them directly.
-  sql: DatabaseSync;
-  // Drain the designs' outboxes now, as their alarms would.
-  flush: () => Promise<void>;
+export { TEST_GRANT_HOOK } from '@liveworkspace/api-core/testing/item-sqlite-d1';
+
+export type SqliteD1 = ItemSqliteD1<DesignEnv>;
+
+export const sqliteD1 = (base: Partial<Env> = {}): SqliteD1 => itemSqliteD1(STORAGE, base);
+
+const STORAGE: ItemSqliteBinding<DesignEnv> = {
+  store: 'design',
+  rowColumns: ['opens_in', 'tab_kind'],
+  oldColumns: true,
+  links: 'level',
+  trash: false,
+  migrate: migrateDesignSchema,
+  database: 'DESIGN_DB',
+  room: 'DESIGN_ROOM',
+  flush: 'each',
+  drain: async (env, id) => (await import('./design-room/design-outbox')).drainOutbox(env, id),
+  rooms: testDesignRooms,
+  grantFor: testGrantFor,
 };
-
-export function sqliteD1(base: Partial<Env> = {}): SqliteD1 {
-  const sql = new DatabaseSync(':memory:');
-  sql.exec('PRAGMA foreign_keys = ON');
-  const designSql = nodeItemSql(sql);
-  migrateDesignSchema((q) => designSql.exec(q));
-  // Test scaffolding for what the index holds in production (liveworkspace/docs/specs/004-index/one-explorer.md): `test_designs`
-  // writes a started design's own row (what a create writes), and `test_share_links` holds the links the index
-  // would grant through. `testGrantFor` (below) reads both, as the index's access rule does.
-  sql.exec(`CREATE TEMP VIEW test_designs AS
-    SELECT id, owner_id, name, team_id, source, saved_at, created_at, opens_in, tab_kind,
-           0 AS shareable, NULL AS folder_id
-      FROM design`);
-  sql.exec(`CREATE TEMP TRIGGER test_designs_insert INSTEAD OF INSERT ON test_designs
-    BEGIN
-      INSERT INTO design (id, owner_id, name, team_id, source, saved_at, created_at, opens_in, tab_kind)
-      VALUES (NEW.id, NEW.owner_id, COALESCE(NEW.name, ''), NEW.team_id, NEW.source, COALESCE(NEW.saved_at, 0),
-              MAX(COALESCE(NEW.created_at, 1), 1), NEW.opens_in, NEW.tab_kind)
-      ON CONFLICT (id) DO UPDATE SET owner_id = excluded.owner_id, name = excluded.name,
-        team_id = excluded.team_id, source = excluded.source, saved_at = excluded.saved_at,
-        created_at = excluded.created_at;
-    END`);
-  sql.exec(`CREATE TEMP TABLE test_folders (
-    id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, team_id TEXT NULL, parent_id TEXT NULL, name TEXT NOT NULL)`);
-  sql.exec(`CREATE TEMP TABLE test_share_links (
-    code TEXT PRIMARY KEY, design_id TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'edit', level TEXT NULL,
-    tab_id TEXT NULL, created_at INTEGER NOT NULL DEFAULT 0, expires_at INTEGER NULL, expiry TEXT NULL)`);
-
-  // Drain what the designs owe the index and the media service now, as each design's alarm would.
-  const flush = testOutboxFlush(sql, {
-    itemColumn: 'design_id',
-    mode: 'each',
-    drain: async (id) => (await import('./design-room/design-outbox')).drainOutbox(env, id),
-  });
-
-  const designDb = new ItemDb(designSql, {
-    transaction: nodeTransaction(sql),
-    ensureSchema: () => {},
-    onWrite: () => {},
-  });
-  const env = { ...base, DESIGN_DB: designDb.asD1() } as unknown as DesignEnv;
-  Object.defineProperty(env, TEST_GRANT_HOOK, {
-    value: (designId: string, who: TestGrantCaller) => testGrantFor(sql, designId, who),
-    enumerable: false,
-  });
-  Object.defineProperty(env, TEST_SQL, { value: sql, enumerable: false });
-  // A test that sets env.DESIGN_ROOM later (its relay recorder) gets it wrapped the same way.
-  bindTestRooms(env, 'DESIGN_ROOM', base.DESIGN_ROOM, (rooms) => testDesignRooms(env, sql, rooms));
-  return { env, sql, flush };
-}
-
-const TEST_SQL = '__testSql';
 
 // The index as a test's caller reaches it (index-service.ts `indexFor` and `requestGrant`, mocked with these): its
 // grants by `testGrantFor`'s rule, and the folders in `test_folders` (a person's own, and their teams').
-export function testIndexFor(env: unknown, caller: GrantCaller): IndexClient | null {
-  const sql = (env as Record<string, unknown>)[TEST_SQL] as DatabaseSync | undefined;
-  if (!sql) return null;
-  const person = caller.kind === 'delegate' ? caller.personId : null;
-  const teams = caller.kind === 'delegate' ? caller.teams : [];
-  const client: Partial<IndexClient> = {
-    grant: testIndexGrant((itemId, who) => testGrantFor(sql, itemId, who), person, teams),
-    listFolders: testListFolders(sql, person, teams),
-  };
-  return client as IndexClient;
-}
+export const testIndexFor = (env: unknown, caller: GrantCaller): IndexClient | null =>
+  testIndexClient(env, caller, testGrantFor);
 
 export async function testRequestGrant(
   env: unknown,
@@ -117,10 +69,6 @@ export async function testRequestGrant(
 // What the index would grant on a design in a test (test-route-context.ts): the owner and a member of its team
 // edit; a live `test_share_links` code grants its level, on its tab. A create (no started design yet) is the
 // caller's own. Null for anything else.
-export const TEST_GRANT_HOOK = '__testGrant';
-
-export type { TestGrantCaller };
-
 function testGrantFor(sql: DatabaseSync, itemId: string, who: TestGrantCaller): DesignGrant | null {
   return testItemGrant(sql, itemId, who, {
     item: 'design',
@@ -249,28 +197,8 @@ function testDesignRooms(
     importCopy: async (designId: string, copy: unknown) =>
       (await import('./design-room/design-content')).importDesignCopy(env, designId, copy as never),
     // Everything the design stored goes, and the room hears it as it did (its `/purge`).
-    purge: async (designId: string) => {
-      sql.exec('SAVEPOINT purge');
-      try {
-        sql
-          .prepare(
-            `DELETE FROM tabs WHERE id IN (SELECT tab_id FROM design_tabs WHERE design_id = ?)`,
-          )
-          .run(designId);
-        sql.prepare('DELETE FROM design WHERE id = ?').run(designId);
-        sql.prepare('DELETE FROM outbox WHERE design_id = ?').run(designId);
-        sql.exec('RELEASE purge');
-      } catch (err) {
-        sql.exec('ROLLBACK TO purge');
-        sql.exec('RELEASE purge');
-        throw err;
-      }
-      const room = roomOf(id);
-      if (room) {
-        const res = await room.fetch('https://room/purge', { method: 'POST' });
-        if (!res.ok) throw new Error(`status ${res.status}`);
-      }
-    },
+    purge: (designId: string) => purgeTestItem(sql, 'design', designId, roomOf(id)),
+
     revokeCodes: async () => 0,
     // A room that never heard where the item stands refuses no grant (Work Tracker 1323).
     takeGrantStanding: async () => null,
@@ -286,11 +214,7 @@ export function testShareLink(
   _expiry: string = 'never',
   tabId: string | null = null,
 ): void {
-  db.sql
-    .prepare(
-      'INSERT INTO test_share_links (code, design_id, role, level, tab_id, created_at) VALUES (?, ?, ?, ?, ?, 1)',
-    )
-    .run(code, designId, role, role, tabId);
+  testLevelLink(db.sql, 'design_id', designId, code, role, tabId);
 }
 
 // A copy as the index makes one (its `copy-to` call, routes/internal-items.ts), then opened by its new owner, as

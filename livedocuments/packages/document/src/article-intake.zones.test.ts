@@ -183,6 +183,23 @@ describe('withZonesFitted: every kind of block', () => {
   });
 });
 
+describe('withZonesFitted: only what an edit gave need of room', () => {
+  const tight = tabOf([box('s', p1.x + 150, p1.y + 240)], [zone()]);
+  const none = { grows: () => false };
+
+  it('leaves a drawing nobody touched as it is, but for a text column made narrower than it', () => {
+    expect(withZonesFitted(tight, 'f', 640, 900, undefined, none)).toBe(tight);
+    const narrower = zoneOf(withZonesFitted(tight, 'f', 250, 900, undefined, none));
+    expect([narrower.width, narrower.height]).toEqual([250, 200]);
+  });
+
+  it('keeps room to spare at the scale a drawing is drawn at', () => {
+    const half = { grows: () => true, drawnAt: () => 0.5 };
+    expect(zoneOf(withZonesFitted(tight, 'f', 640, 900, undefined, half)).height).toBe(202);
+    expect(zoneOf(withZonesFitted(tight, 'f', 640)).height).toBe(214);
+  });
+});
+
 describe('withZoneContentsRemoved', () => {
   const inZone = box('a', p1.x + 150, p1.y + 150);
   it('takes the elements of the zones that left, and every arrow tied to them', () => {

@@ -44,8 +44,14 @@ import {
   stripIdentity,
   TABLE_CELL_EDITOR_SELECTOR,
 } from '@/lib/clipboard-payload';
+import {
+  copiedFromTab,
+  notePastedOnCanvas,
+  type CopiedHere,
+} from '@liveworkspace/document-editor/lib/article/pasted-together';
 import { offShutLayers } from '@liveworkspace/document-editor/lib/shut-layers';
 import { pasteTranslation } from '@liveworkspace/workbench/lib/paste-placement';
+import { articleHandleOf } from '@/lib/article/article-editor-store';
 import { addImageFileForDocument } from '@/lib/upload-image';
 import { track } from '@/lib/telemetry';
 import { trackDuplicated } from '@/lib/element-telemetry';
@@ -152,6 +158,8 @@ export function useClipboard(deps: ClipboardDeps) {
   // marker (lib/clipboard-payload.ts `clipboardWriteFor`) is recognised as
   // this window's own and not another's.
   const copyId = useRef('');
+  // The tab the last copy was made on, and what it took: a paste back there is of its own.
+  const copiedHere = useRef<CopiedHere | null>(null);
 
   // Copy and Cut both take what is selected; a Cut (`cut: true`) leaves out what its delete leaves (a locked
   // element, or one on a locked layer), so a paste never doubles what stayed.
@@ -183,6 +191,7 @@ export function useClipboard(deps: ClipboardDeps) {
       .map(stripIdentity);
     if (snapshot.length === 0) return;
     setClipboard(snapshot);
+    copiedHere.current = { tabId: activeTab.id, ids: new Set(snapshot.map((el) => el.id)) };
     // The elements themselves onto the OS clipboard, so another window can
     // paste them. This ALSO does what the old sentinel string was there for:
     // it displaces any image left on the clipboard by an earlier copy, which
@@ -236,6 +245,11 @@ export function useClipboard(deps: ClipboardDeps) {
     const { newElements: copies } = duplicateElements(merged, clipIds, dx, dy, onTab, activeTab.id);
     const newElements = offShutLayers(copies, activeTab.layers);
     if (newElements.length === 0) return;
+    // On an article's page the writing then takes them in, together unless they came from this tab.
+    notePastedOnCanvas({
+      ids: new Set(newElements.map((el) => el.id)),
+      fromHere: copiedFromTab(copied, activeTab, copiedHere.current),
+    });
     commit((els) => [...els, ...newElements]);
     if (newElements.length === 1) {
       setSelectedId(newElements[0]!.id);
@@ -308,7 +322,28 @@ export function useClipboard(deps: ClipboardDeps) {
     else toast.info(IN_APP_COPY_ELSEWHERE);
   };
 
+  // Elements copied from a canvas, pasted with the caret in an article's writing: true when that is what this was.
+  const pasteInWriting = (target: HTMLElement, data: DataTransfer | null): boolean => {
+    if (!data || data.files.length > 0) return false;
+    const flow = target.closest<HTMLElement>('[data-article-flow]')?.dataset.articleFlow;
+    const handle = flow ? articleHandleOf(flow) : undefined;
+    if (!handle) return false;
+    const text = data.getData('text/plain');
+    let copied = parseElementsPayload(text);
+    if (!copied) {
+      const id = inAppCopyIdOf(text);
+      if (id === null) return false;
+      if (id !== copyId.current) {
+        toast.info(IN_APP_COPY_ELSEWHERE);
+        return true;
+      }
+      copied = clipboard;
+    }
+    return !!copied && handle.pasteCanvas(copied);
+  };
+
   const pasteRef = useLatest({
+    pasteInWriting,
     pasteFromClipboard,
     pasteInAppCopy,
     pasteImageFile,
@@ -357,6 +392,12 @@ export function useClipboard(deps: ClipboardDeps) {
         target instanceof HTMLElement &&
         !!target.closest('[data-article-flow]') &&
         articlePasteIsCanvas(e.clipboardData ?? null);
+      // Copied elements go where the caret is, by the writing's own hand: placed, or refused saying why, whoever
+      // pastes (docs/specs/007-editor/article-pages.md "Drawings on the clipboard").
+      if (intoArticle && pasteRef.current.pasteInWriting(target, e.clipboardData)) {
+        e.preventDefault();
+        return;
+      }
       // An empty start search hands the editor a paste of canvas content (docs/specs/007-editor/start-diagramming.md
       // "Undo and redo reach the editor through an empty search"): elements copied from another tab land on this
       // new one rather than their JSON in the search. Text still searches.

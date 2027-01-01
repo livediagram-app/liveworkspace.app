@@ -908,7 +908,7 @@ describe('widgets you add', () => {
 });
 
 // Work Tracker 1784: on Home in no app, Recently Changed's empty New and Home's own Create are the same menu, and each
-// makes the app picked, in My Work's root.
+// makes the app picked, naming no place: it goes to their default space.
 describe('Home’s New in no app', () => {
   const EVERY_APP = ['livediagram', 'liveplanner', 'livedocuments'] as const;
   const labels = (menu: HTMLElement) =>

@@ -5,17 +5,9 @@
 // app's address and in an editor through the app's router (`/api/workspace/account`) by the app's access token.
 
 import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
-import {
-  isBrandLogo,
-  parseBrandKit,
-  type BrandKit,
-  type BrandKitAnswer,
-} from '@liveworkspace/settings/brand-kit';
-import { isSquareLogo } from '@liveworkspace/settings/square-logo';
+import type { BrandKit, BrandKitAnswer } from '@liveworkspace/settings/brand-kit';
 import type { TeamRef } from '../types';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
-import { errorCodeForStatus } from '@liveworkspace/ui/error-words';
-import { TEAM_CREATE_UNCONFIRMED } from './team-unconfirmed';
 import type {
   OrganisationRef,
   MergeChoice,
@@ -168,6 +160,10 @@ export type MyTeams = {
   /** The person's own space (liveworkspace/docs/specs/003-accounts/own-space.md), never among `teams`; null (or absent,
    *  from an older accounts) while it is still the My Work it was. */
   own?: OwnSpace | null;
+  /** They have no space of their own (ending-a-space.md): with `own` null alone, theirs isn't converted. */
+  noOwn?: boolean;
+  /** Where their new files go when nothing says where: `id` null is their own. `ask`: they are out of the one they had. */
+  defaultSpace?: DefaultSpace;
   /** The organisations the person is in (a team of theirs is in it, or they run it), with their role in each. */
   organisations?: OrganisationRef[];
   /** What waits on them from organisations: requests to answer and notices (none from an older accounts). */
@@ -183,6 +179,19 @@ export type OwnSpace = {
   memberCount: number;
   invitedCount: number;
   renamed: boolean;
+};
+
+export type DefaultSpace = { id: string | null; ask: boolean };
+
+/** What someone chose as they delete or leave a space (ending-a-space.md). `files`, of their own space alone. */
+export type SpaceEnding = {
+  files?: 'move' | 'delete';
+  /** For `move`: the space they go to. */
+  to?: string;
+  /** For `delete`: how many they were told. */
+  count?: number;
+  /** Their new default space, where this was it. */
+  defaultSpaceId?: string;
 };
 
 export type SharedMyWork = { id: string; members: number; invited: number };
@@ -236,28 +245,6 @@ export type SpaceLogos = {
   organisations: Record<string, string>;
 };
 
-/** Accounts' logos read through each logo's check: a team with no logo left is dropped, and so is an organisation. */
-export function readTeamLogos(raw: unknown): SpaceLogos {
-  const answer = (raw ?? {}) as { logos?: unknown; organisations?: unknown };
-  const out: SpaceLogos = { teams: {}, organisations: {} };
-  const { logos, organisations } = answer;
-  if (logos && typeof logos === 'object') {
-    for (const [teamId, value] of Object.entries(logos as Record<string, unknown>)) {
-      const v = (value ?? {}) as { light?: unknown; dark?: unknown; own?: unknown };
-      const light = isBrandLogo(v.light) ? v.light : null;
-      const dark = isBrandLogo(v.dark) ? v.dark : null;
-      const own = isSquareLogo(v.own) ? v.own : null;
-      if (light || dark || own) out.teams[teamId] = { light, dark, own };
-    }
-  }
-  if (organisations && typeof organisations === 'object') {
-    for (const [id, url] of Object.entries(organisations as Record<string, unknown>)) {
-      if (isSquareLogo(url)) out.organisations[id] = url;
-    }
-  }
-  return out;
-}
-
 /** Whose AI key a space has, by company. */
 export type SpaceAiKeyCompany = 'Anthropic' | 'OpenAI';
 
@@ -271,14 +258,20 @@ export type TeamsHost = {
     teamId: string,
     patch: { name?: string; organisation?: string | null },
   ) => Promise<TeamResult<TeamRef & { organisation: string | null }>>;
-  remove: (teamId: string) => Promise<TeamResult<null>>;
+  remove: (teamId: string, ending?: SpaceEnding) => Promise<TeamResult<null>>;
+  /** Sets where the person's new files go: null for their own space. A host without it offers no choice. */
+  setDefaultSpace?: (spaceId: string | null) => Promise<TeamResult<null>>;
   invite: (
     teamId: string,
     input: { email: string; role: TeamRole },
   ) => Promise<TeamResult<TeamMember>>;
   setRole: (teamId: string, memberId: string, role: TeamRole) => Promise<TeamResult<null>>;
   /** Removes a member, withdraws or clears an invitation, or (one's own row) leaves. */
-  removeMember: (teamId: string, memberId: string) => Promise<TeamResult<RemovedMember>>;
+  removeMember: (
+    teamId: string,
+    memberId: string,
+    ending?: Pick<SpaceEnding, 'defaultSpaceId'>,
+  ) => Promise<TeamResult<RemovedMember>>;
   /** Emails an open invitation again and starts its 28 days over (admins; not within 10 minutes of the last). */
   resendInvite: (teamId: string, memberId: string) => Promise<TeamResult<null>>;
   /** The person accepts that whoever they add to My Work sees and edits everything in it (accounts.md "Sharing My
@@ -415,6 +408,63 @@ export type TeamsHostOptions = {
 
 const id = encodeURIComponent;
 
+// What nobody needs until they act, or open an organisation's page or a dialog: data/team-calls.ts, out of the Explorer's
+// first load (site.md "Performance and limits").
+const READS = [
+  'organisation',
+  'searchOrganisations',
+  'mergeChoices',
+  'spaceAiKey',
+  'teamLogos',
+] as const satisfies readonly (keyof TeamsHost)[];
+const CHANGES = [
+  'renameOrganisation',
+  'setOrganisationDomains',
+  'setOrganisationAdmin',
+  'addTeamToOrganisation',
+  'joinEnteredTeam',
+  'requestForOrganisation',
+  'answerOrganisationRequest',
+  'changeOrganisation',
+  'checkPeopleImport',
+  'importPeople',
+  'setOrganisationAiOff',
+  'setOrganisationCommunityOff',
+  'removeFromOrganisation',
+  'dismissOrganisationNotice',
+  'deleteOrganisation',
+  'mergeOrganisations',
+  'create',
+  'update',
+  'remove',
+  'setDefaultSpace',
+  'invite',
+  'setRole',
+  'removeMember',
+  'resendInvite',
+  'resetInviteLink',
+  'shareMyWork',
+  'ownSpaceNameSeen',
+  'clearInviteLink',
+  'answer',
+  'brandKit',
+  'saveBrandKit',
+  'ownBrandKit',
+  'saveOwnBrandKit',
+  'setTeamLogo',
+  'setOrganisationLogo',
+] as const satisfies readonly (keyof TeamsHost)[];
+type Later = (typeof READS | typeof CHANGES)[number];
+export type LaterCalls = Required<Pick<TeamsHost, Later>>;
+/** How the host sends one of accounts' calls, and reads one. */
+export type Send = (
+  path: string,
+  method: string,
+  body?: unknown,
+  signal?: AbortSignal,
+) => Promise<Response>;
+export type Read = <T>(path: string, signal?: AbortSignal) => Promise<T>;
+
 export function createTeamsHost({
   baseUrl = '/api/account',
   fetch: doFetch,
@@ -449,43 +499,32 @@ export function createTeamsHost({
     return (await res.json()) as T;
   }
 
-  async function change<T>(
-    path: string,
-    method: string,
-    body?: unknown,
-    shape: (raw: unknown) => T = (raw) => raw as T,
-    // The error for a 504 that names none (the router's own deadline): the change may have happened.
-    timedOut = 'failed',
-  ): Promise<TeamResult<T>> {
-    let res: Response;
-    try {
-      res = await send(path, method, body);
-    } catch {
-      return { ok: false, error: 'offline' };
-    }
-    const raw = (await res.json().catch(() => null)) as { error?: unknown } | null;
-    if (!res.ok) {
-      const error =
-        typeof raw?.error === 'string'
-          ? raw.error
-          : res.status === 401
-            ? 'signed_out'
-            : res.status === 504
-              ? timedOut
-              : // Named by its status, so it reads as its class (error-words.md).
-                errorCodeForStatus(res.status);
-      const named = (raw as { organisation?: unknown } | null)?.organisation as
-        { id?: unknown; name?: unknown } | undefined;
-      return typeof named?.id === 'string' && typeof named.name === 'string'
-        ? { ok: false, error, organisation: { id: named.id, name: named.name } }
-        : { ok: false, error };
-    }
-    return { ok: true, value: shape(raw) };
-  }
-
-  const none = () => null;
+  // Every other call, from its own chunk with the first that is made.
+  let loading: Promise<LaterCalls> | null = null;
+  const load = () =>
+    (loading ??= import('./team-calls').then(
+      (m) => m.laterCalls(send, read),
+      (error: unknown) => {
+        loading = null;
+        throw error;
+      },
+    ));
+  const later =
+    (name: Later) =>
+    async (...sent: unknown[]) => {
+      const calls = await load().catch((error: unknown) => {
+        // A read fails as one that never arrived; a change answers that it wasn't made.
+        if ((READS as readonly string[]).includes(name)) throw error;
+        return null;
+      });
+      if (!calls) return { ok: false, error: 'offline' };
+      return (calls[name] as (...args: unknown[]) => unknown)(...sent);
+    };
 
   return {
+    ...(Object.fromEntries(
+      [...READS, ...CHANGES].map((name) => [name, later(name)]),
+    ) as LaterCalls),
     myTeams: async (signal) => {
       const res = await read<MyTeams>('/teams', signal);
       return {
@@ -510,6 +549,8 @@ export function createTeamsHost({
               renamed: res.own.renamed === true,
             }
           : null,
+        noOwn: res.noOwn === true,
+        defaultSpace: res.defaultSpace ?? { id: null, ask: false },
         organisations: res.organisations ?? [],
         organisationInbox: {
           requests: res.organisationInbox?.requests ?? [],
@@ -517,99 +558,6 @@ export function createTeamsHost({
         },
       };
     },
-    organisation: async (organisationId, signal) => {
-      try {
-        return await read<OrganisationPage>(`/organisations/${id(organisationId)}`, signal);
-      } catch (e) {
-        if (e instanceof TeamsError && (e.status === 404 || e.status === 403)) return null;
-        throw e;
-      }
-    },
-    renameOrganisation: (organisationId, name) =>
-      change(`/organisations/${id(organisationId)}`, 'PATCH', { name }, none),
-    setOrganisationDomains: (organisationId, domains) =>
-      change<{ domains: string[] }>(`/organisations/${id(organisationId)}/domains`, 'PUT', {
-        domains,
-      }),
-    setOrganisationAdmin: (organisationId, userId, admin) =>
-      admin
-        ? change(`/organisations/${id(organisationId)}/admins`, 'POST', { userId }, none)
-        : change(
-            `/organisations/${id(organisationId)}/admins/${id(userId)}`,
-            'DELETE',
-            undefined,
-            none,
-          ),
-    addTeamToOrganisation: (organisationId, teamId) =>
-      change(`/organisations/${id(organisationId)}/teams`, 'POST', { teamId }, none),
-    joinEnteredTeam: (organisationId, teamId) =>
-      change(
-        `/organisations/${id(organisationId)}/teams/${id(teamId)}/join`,
-        'POST',
-        undefined,
-        none,
-      ),
-    requestForOrganisation: (organisationId, kind, teamId) =>
-      change(`/organisations/${id(organisationId)}/requests`, 'POST', { kind, teamId }, (raw) => ({
-        added: (raw as { added?: unknown } | null)?.added === true,
-      })),
-    answerOrganisationRequest: (organisationId, requestId, accept) =>
-      change(
-        `/organisations/${id(organisationId)}/requests/${id(requestId)}/${accept ? 'accept' : 'refuse'}`,
-        'POST',
-        undefined,
-        none,
-      ),
-    searchOrganisations: async (query, signal) => {
-      const found = await read<{ exact?: NamedOrganisation | null; matches?: NamedOrganisation[] }>(
-        `/organisations/search?q=${id(query)}`,
-        signal,
-      );
-      return { exact: found.exact ?? null, matches: found.matches ?? [] };
-    },
-    changeOrganisation: (teamId, to) =>
-      change(`/teams/${id(teamId)}/organisation`, 'POST', to, (raw) => {
-        const r = raw as { moved?: unknown; requestId?: unknown } | null;
-        return {
-          moved: r?.moved === true || 'name' in to,
-          requestId: typeof r?.requestId === 'string' ? r.requestId : null,
-        };
-      }),
-    checkPeopleImport: (organisationId, input) =>
-      change<ImportReport>(`/organisations/${id(organisationId)}/import`, 'POST', {
-        ...input,
-        check: true,
-      }),
-    importPeople: (organisationId, input) =>
-      change<ImportDone>(`/organisations/${id(organisationId)}/import`, 'POST', {
-        ...input,
-        check: false,
-      }),
-    setOrganisationAiOff: (organisationId, off) =>
-      change<{ off: boolean }>(`/organisations/${id(organisationId)}/ai-off`, 'PUT', { off }),
-    setOrganisationCommunityOff: (organisationId, off) =>
-      change<{ off: boolean }>(`/organisations/${id(organisationId)}/community`, 'PUT', { off }),
-    removeFromOrganisation: (teamId) =>
-      change(`/teams/${id(teamId)}/organisation`, 'DELETE', undefined, (raw) => {
-        const r = raw as { organisationId?: unknown; deleted?: unknown } | null;
-        return {
-          organisationId: typeof r?.organisationId === 'string' ? r.organisationId : '',
-          deleted: r?.deleted === true,
-        };
-      }),
-    dismissOrganisationNotice: (noticeId) =>
-      change(`/organisations/notices/${id(noticeId)}/dismiss`, 'POST', undefined, none),
-    deleteOrganisation: (organisationId) =>
-      change(`/organisations/${id(organisationId)}`, 'DELETE', undefined, none),
-    mergeChoices: async (organisationId, signal) =>
-      (
-        await read<{ choices?: MergeChoice[] }>(
-          `/organisations/${id(organisationId)}/merge`,
-          signal,
-        )
-      ).choices ?? [],
-    mergeOrganisations: (into, from) =>
-      change(`/organisations/${id(into)}/merge`, 'POST', { from }, none),
     team: async (teamId, signal) => {
       try {
         return await read<TeamDetails>(`/teams/${id(teamId)}/members`, signal);
@@ -618,98 +566,6 @@ export function createTeamsHost({
         throw e;
       }
     },
-    create: ({ name, organisation, organisationId, joinOrganisationId, onItsOwn }) =>
-      change(
-        '/teams',
-        'POST',
-        {
-          name,
-          organisation: organisation ?? null,
-          ...(organisationId ? { organisationId } : {}),
-          ...(joinOrganisationId ? { joinOrganisationId } : {}),
-          ...(onItsOwn ? { onItsOwn: true } : {}),
-        },
-        (raw) => {
-          const t = raw as { id: string; name: string };
-          return { id: t.id, name: t.name };
-        },
-        TEAM_CREATE_UNCONFIRMED,
-      ),
-    update: (teamId, patch) =>
-      change(`/teams/${id(teamId)}`, 'PATCH', patch, (raw) => {
-        const t = raw as { id: string; name: string; organisation: string | null };
-        return { id: t.id, name: t.name, organisation: t.organisation ?? null };
-      }),
-    remove: (teamId) => change(`/teams/${id(teamId)}`, 'DELETE', undefined, none),
-    invite: (teamId, input) => change(`/teams/${id(teamId)}/members`, 'POST', input),
-    setRole: (teamId, memberId, role) =>
-      change(`/teams/${id(teamId)}/members/${id(memberId)}`, 'PATCH', { role }, none),
-    removeMember: (teamId, memberId) =>
-      change(`/teams/${id(teamId)}/members/${id(memberId)}`, 'DELETE', undefined, (raw) => {
-        const r = raw as RemovedMember;
-        return { teamDeleted: r.teamDeleted === true, removed: r.removed };
-      }),
-    resendInvite: (teamId, memberId) =>
-      change(`/teams/${id(teamId)}/members/${id(memberId)}/resend`, 'POST', undefined, none),
-    resetInviteLink: (teamId) => change(`/teams/${id(teamId)}/invite-link`, 'POST'),
-    shareMyWork: () => change<SharedMyWork>('/my-work/share', 'POST', { accepted: true }),
-    ownSpaceNameSeen: () => change('/own-space/name-seen', 'POST', undefined, none),
-    spaceAiKey: async (spaceId) => {
-      type Held = { id: string; key: { provider: string } | null };
-      const state = await read<{ myWork?: Held; teams?: Held[] }>('/ai-key').catch(() => null);
-      const held = [state?.myWork, ...(state?.teams ?? [])].find((space) => space?.id === spaceId);
-      const provider = held?.key?.provider;
-      return provider === 'anthropic' ? 'Anthropic' : provider === 'openai' ? 'OpenAI' : null;
-    },
-    clearInviteLink: (teamId) =>
-      change(`/teams/${id(teamId)}/invite-link`, 'DELETE', undefined, none),
-    answer: (invitationId, accept) =>
-      change(
-        `/invitations/${id(invitationId)}/${accept ? 'accept' : 'decline'}`,
-        'POST',
-        undefined,
-        (raw) => {
-          const r = raw as AnsweredInvitation;
-          return { teamId: r.teamId, teamName: r.teamName, status: r.status };
-        },
-      ),
-    brandKit: (teamId) => change(`/teams/${id(teamId)}/brand-kit`, 'GET', undefined, brandAnswer),
-    saveBrandKit: (teamId, kit) =>
-      kit
-        ? change(`/teams/${id(teamId)}/brand-kit`, 'PUT', { kit }, brandAnswer)
-        : change(`/teams/${id(teamId)}/brand-kit`, 'DELETE', undefined, brandAnswer),
-    ownBrandKit: () => change('/brand-kit', 'GET', undefined, brandAnswer),
-    saveOwnBrandKit: (kit) =>
-      kit
-        ? change('/brand-kit', 'PUT', { kit }, brandAnswer)
-        : change('/brand-kit', 'DELETE', undefined, brandAnswer),
-    teamLogos: async (signal) => readTeamLogos(await read('/brand-kit/team-logos', signal)),
-    setTeamLogo: (teamId, logo) =>
-      change(
-        `/teams/${id(teamId)}/logo`,
-        logo ? 'PUT' : 'DELETE',
-        logo ? { logo } : undefined,
-        logoAnswer,
-      ),
-    setOrganisationLogo: (organisationId, logo) =>
-      change(
-        `/organisations/${id(organisationId)}/logo`,
-        logo ? 'PUT' : 'DELETE',
-        logo ? { logo } : undefined,
-        logoAnswer,
-      ),
     onTeamsChanged,
   };
 }
-
-// A logo save's answer: the logo now kept, or none.
-const logoAnswer = (raw: unknown): { logo: string | null } => {
-  const logo = (raw as { logo?: unknown } | null)?.logo;
-  return { logo: isSquareLogo(logo) ? logo : null };
-};
-
-// A kit as accounts answered it, read through the kit's parser: the tab holds a valid kit or none.
-const brandAnswer = (raw: unknown): BrandKitAnswer => {
-  const r = (raw ?? {}) as { kit?: unknown; canEdit?: unknown };
-  return { kit: parseBrandKit(r.kit), canEdit: r.canEdit === true };
-};

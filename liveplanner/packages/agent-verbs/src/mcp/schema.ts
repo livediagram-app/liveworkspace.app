@@ -5,6 +5,7 @@
 // the caller: a description that tells a model how to behave, or steers it away from other tools, is a
 // connector-listing flag (docs/specs/015-api/mcp-server.md §4.15). isValidTab in the project package stays the runtime
 // guard.
+import { placeShape } from '@liveworkspace/agent-verbs/mcp/place-schema';
 import { z } from 'zod';
 import { themeIdSchema } from '@liveworkspace/agent-verbs/mcp/theme-id';
 import { addTabFolder } from './tab-folder-tools';
@@ -389,6 +390,7 @@ export const createProjectShape = {
     .describe('A single tab, shaped as one item of "tabs"; accepted as an alias for tabs: [tab].'),
   theme: themeField,
   finish: finishField,
+  ...placeShape,
   // Making a project is a use (docs/specs/015-api/mcp-server.md §4.3).
   markUsed: z
     .boolean()

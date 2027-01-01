@@ -108,6 +108,9 @@ export async function readCall(
       return textResult(stub);
     },
   };
+  // The folder tools reach an app's api, which the eval has none of: a step that finds or files, never a wrong pick.
+  if (name === 'list_folders' || name === 'move_item')
+    return { calls, answer: stub, discovery: true };
   if (CORE_NAMES.has(name)) {
     const result = (await runCore(ctx, name, input))!;
     const answer = result.content.map((c) => c.text ?? '').join('\n');

@@ -11,7 +11,7 @@ import { explorerHref } from '../../lib/explorer-href';
 import { useState } from 'react';
 import { Button, TrashIcon, buttonClassName } from '@liveworkspace/ui';
 import type { TrashReason } from '@liveworkspace/index-client';
-import { trashDaysLeft } from '@liveworkspace/api-schema/trash';
+import { trashLeftWords } from '@liveworkspace/api-schema/trash';
 
 // A file in the Trash, as the index says: when it went, why (deleted, or empty for too long), and when it is purged
 // (its space's tier's date, Work Tracker 1582; absent or null, 30 days after it went).
@@ -34,12 +34,6 @@ export function trashedCardHeading(
     : { label: 'Deleted', title: `This ${noun} was deleted` };
 }
 
-export function daysLeftLabel(trashedAt: number, now: number, purgeAt?: number | null): string {
-  const days = trashDaysLeft(trashedAt, now, purgeAt);
-  if (days === 0) return 'Removed at the next clean-up';
-  return days === 1 ? '1 day left' : `${days} days left`;
-}
-
 // The deleted card's lead for someone who may restore it, with the days left. `emptyDays` names how long an empty
 // item waited, where the app moves empty items on a clock (livediagram's and livehuddle's empty-document cleanup).
 export function trashedCardLead(row: TrashedFile, now: number, emptyDays?: number): string {
@@ -49,7 +43,7 @@ export function trashedCardLead(row: TrashedFile, now: number, emptyDays?: numbe
       : emptyDays === undefined
         ? 'It was empty, so it moved to the Trash'
         : `It was empty for ${emptyDays} days, so it moved to the Trash`;
-  return `${where} (${daysLeftLabel(row.trashedAt, now, row.purgeAt).toLowerCase()}).`;
+  return `${where} (${trashLeftWords(row.trashedAt, now, row.purgeAt).toLowerCase()}).`;
 }
 
 export type TrashedCardProps = {

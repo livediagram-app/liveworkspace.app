@@ -206,7 +206,8 @@ A Community visitor and a workbench session see an ordinary read-only diagram.
 
 ## Connecting
 
-Tools, Automate, **GitHub**, for a signed-in person. **Connect GitHub** signs them in on GitHub. Where the App is already installed, the
+Tools, Automate, **GitHub**, for a signed-in person. Where the space it is pressed from is on Free, **Upgrade to Pro** stands
+in Connect's place ([Pro](#pro)). **Connect GitHub** signs them in on GitHub. Where the App is already installed, the
 repositories it holds that they can push to connect at once; else GitHub asks which repositories to install it on. Only
 repositories they can push to are connected. The page then lists each repository, its diagrams and their states. **Disconnect**
 asks first and unlocks that person's diagrams; open pull requests stay open.
@@ -221,16 +222,38 @@ limit `githubDiagrams`. With Pro off in a deployment, every diagram may be kept.
 - **It follows the space the diagram is in**: that space's tier, a person's
   [own space](../../../../liveworkspace/docs/specs/003-accounts/own-space.md) included. Who connected GitHub, who
   unlocks it and what tier they have never matter.
-- **Connecting is open to everyone**, since one installation can hold diagrams of several spaces. The GitHub page says what needs Pro
-  before anybody connects.
+- **Connecting needs Pro too** (owner, Work Tracker 2163). Connecting is a person's act and one installation can hold diagrams of
+  several spaces, so what is asked is the space Connect is pressed from:
+
+  | The GitHub page is open on                                        | Whose plan is asked    |
+  | ----------------------------------------------------------------- | ---------------------- |
+  | A diagram in a space the person is in, whatever they may do there | That diagram's space   |
+  | A diagram that reached them only by a link, or an Offline one     | The person's own space |
+  | No diagram                                                        | The person's own space |
+
+  Their other spaces are never asked about; the page says to open a diagram in one that has Pro and connect from there. A link visitor is
+  never told the plan of the space the diagram is in.
+
+- **On Free, Upgrade to Pro takes Connect's place**, and Connect Another Account's: what Pro adds, that linking and syncing
+  copies stays free, and the usual upgrade for that space. A member who can't buy for it gets **Ask an Admin**. Connect is back as soon as
+  the space has Pro: when the plan is read again, or the window is looked at again, with no reload.
+- **The server decides**, when the trip to GitHub starts and again when it comes back, before anything is connected: `403
+github_needs_pro`, or back to the page with `#github=needs-pro`. Signing in to GitHub is open to all, as it connects nothing. An API token, so the CLI and
+  the MCP, can neither connect nor lock, on any plan.
+- **Connecting never decides a lock.** Each diagram is asked for by its own space at every sync, so a repository connected from a space
+  with Pro locks nothing in a Free one. A repository connected before its space went to Free stays connected and can be disconnected.
+- **Linking a repository and syncing copies one way** ([Repository link](repository-link.md)) is free, and asks about no plan.
 - **Nobody else is told a space's tier**: another person on the same installation sees only that a diagram didn't lock.
 - **In a Free space** a listed diagram doesn't lock. The page lists it as **Needs Pro**, with **Upgrade to Pro** for that
   space, or **Ask an Admin** for a team's member who can't.
 - **When a space moves to Free** its kept diagrams unlock at the next sync, an hour at most, and stay as they are, a holder's edits included.
-  The connection, the files and open pull requests stay.
+  The connection, the files and open pull requests stay. An unlock finds it out at once. So does a **Lock**: no pull request is
+  opened, the person is told why, and the diagram unlocks with their edits in it.
 - **When it has Pro again** they lock at the next sync, as if for the first time: main's version comes in, and what differed goes to History
   first. Opening the GitHub page looks again at once.
-- **A subscription service that can't say** moves nothing: nothing new locks and nothing unlocks.
+- **A subscription service that can't say** moves nothing: nothing new locks and nothing unlocks. A diagram already kept goes on
+  as it was, unlocking and locking included, and Connect stays open rather than offering an upgrade to someone who may have it: what it
+  connects locks nothing until the plan is known.
 - It gives no share role anything: a Participant and a Viewer see an ordinary diagram, as for any that isn't kept.
 
 ## The App

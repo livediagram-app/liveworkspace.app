@@ -1070,8 +1070,8 @@ what differs), and the frost's budget.
   right-click), it wears the brand ring, a brand tick before the name and the brand wash on the pocket, as a folder
   does. Dragged onto a folder, its place in the grid holds as an empty dashed slot saying "<title> was here" while
   the folder answers ("Move into <name>"). Under reduced motion nothing moves.
-- **In the Trash.** The sheet and its preview are greyed, the line says "Deletes in 12 days" ("Deletes today" on its
-  last day, "Removed at the next clean-up" once its date has come), and Restore sits at the end of the coin row; its menu holds Delete Forever. A space's Trash keeps its own
+- **In the Trash.** The sheet and its preview are greyed, the line says "Deletes in 12 days" ("Deletes today" in its
+  last 24 hours, "Removed at the next clean-up" once its date has come; [how days are counted](#days-left-in-the-trash)), and Restore sits at the end of the coin row; its menu holds Delete Forever. A space's Trash keeps its own
   page (the band, the space's header, Empty Trash) and offers Card and List (Details reads as List there): in Card
   view its items are these cards; in List view each row has the greyed dog-ear thumbnail, the same "Deletes in 12
   days" with its meter (amber near the end), when it was deleted, Restore and Delete Forever.
@@ -1090,6 +1090,22 @@ what differs), and the frost's budget.
   folder's budget; the faces and the capsule are near-opaque fills.
 - **Not yet.** Selecting several cards at once, and a bar of what they can all do, is a separate feature: the
   Explorer has no selection model.
+
+#### Days left in the Trash
+
+The words count **whole days, rounded down**, to the item's own purge date, so they never say more time than is left
+(Work Tracker 2166). They change nothing else: the order, the meter's length and the purge keep to the date itself.
+
+| Time left                                   | A card, and a row in List view | The Dashboard's card, Offline's Trash, a deleted file's own page |
+| ------------------------------------------- | ------------------------------ | ---------------------------------------------------------------- |
+| The whole stay, to the first 12 hours of it | Deletes in under 7 days        | Under 7 days left                                                |
+| 48 hours or more                            | Deletes in 2 days (or more)    | 2 days left (or more)                                            |
+| 24 hours to under 48                        | Deletes in 1 day               | 1 day left                                                       |
+| Under 24 hours                              | Deletes today                  | Less than a day left                                             |
+| Its date has come                           | Removed at the next clean-up   | Removed at the next clean-up                                     |
+
+A stay is 7 days on Free and 30 on Pro. In its first 12 hours an item names the whole stay ("under 7 days"), since "6 days"
+a moment after a delete reads as a day lost; from then on it is 6, 5, 4 and so on, with no number skipped.
 
 #### Cards on a phone
 
@@ -1745,11 +1761,15 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   Meeting). A host without `create` offers New Subfolder alone.
 - **Sync keeps its place.** Syncing an item that sits in a local folder offers the account folder of the same name
   in My Work (matched ignoring case, the shallowest first), or My Work's root when there is none: the Sync dialog
-  names where it will go. In the editor's panel it syncs and then moves there in place (the `sync-local` path, as a
+  names where it will go. **Pressed before the account's folders are in**, the dialog opens at once and says it is finding
+  that folder; Sync waits for them, 8 seconds at most, and Cancel works meanwhile. When they can't be read (or
+  take longer), it says so and that the item goes to My Work's root, with **Choose Folder** to pick another place. Once a
+  place has been offered it never changes by itself, whatever loads later. In the editor's panel it syncs and then moves there in place (the `sync-local` path, as a
   drop does). On the page, where Sync hands over to the editor, the Explorer notes the place in this browser
   (`liveworkspace:this-browser-sync-place:<app>`, the item's id and the folder's, for a day) and moves the item there
   the next time an Explorer on this address loads and finds it in the account; a note it can't use (the folder gone,
-  the item not synced within the day) is dropped and the item stays in My Work's root. **A folder whose last item
+  the item not synced within the day) is dropped and the item stays in My Work's root. liveworkspace.app's own Offline
+  list shows no folders, so an item synced from there goes to My Work's root. **A folder whose last item
   syncs is kept**, empty: folders are the person's own structure, and one that vanished on its own would surprise
   them. They delete it when they are done with it (the folder's ⋯, and a quiet Delete Folder link on its empty view).
 - **The store.** The folders live in the same localStorage list as the items (`liveworkspace:this-browser:<app>`),
@@ -2583,7 +2603,9 @@ The journeys, one way each:
    - **The ⋯ menu** in the header: Edit Team (name and organisation; admins), Invite Link (admins), Leave Team
      (anyone but the only admin while others remain; leaving alone deletes the team, and says so), Delete Team
      (admins). Both ways to delete it say where its work goes: "Work kept in the team goes to whoever made it, or to you
-     if their account is closed." **Leave Team** also stands under the side cards, off with why for the only admin. Each asks once.
+     if their account is closed." **Leave Team** also stands under the side cards, off with why for the only admin and for
+     someone's only space. Each asks once; the person's own space, and the one their new files go to, ask more
+     ([ending-a-space.md](../003-accounts/ending-a-space.md)).
      Leaving or deleting goes to the person's own space, with a toast, and the keyboard lands on its row in the sidebar.
    - **Removed elsewhere.** A team the person is removed from (by an admin, or from another device) leaves the
      sidebar without a reload: the page reads the person's teams again when they come back to the tab (at most

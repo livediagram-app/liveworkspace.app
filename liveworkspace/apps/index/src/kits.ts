@@ -28,9 +28,11 @@ import { touchItem } from './drive';
 import type { Env } from './env';
 import { getFolderRow, type FolderRow } from './folders';
 import { badRequest, forbidden, json, noContent, notFound, readObject } from './http';
+import { reachesFolder } from './fresh-teams';
 import { connectKitParts } from './kit-connections';
 import { isInOwnSpace } from './my-work';
-import { placeOf, settleOwnSpace } from './own-spaces';
+import { newFilePlace } from './new-file-place';
+import { settleOwnSpace } from './own-spaces';
 import { drainTombstonesSoon, purgeRows } from './purge';
 import { getItemRow, type ItemRow } from './rows';
 
@@ -46,16 +48,24 @@ export async function handleKits(ctx: PersonContext): Promise<Response> {
   return notFound();
 }
 
-// A folder of the person's own: personal, theirs.
+// A run's folder, by the id an earlier answer gave: one the person made, in a space they are in.
 async function ownFolder(env: Env, person: Person, id: string): Promise<FolderRow | null> {
   const row = await getFolderRow(env, id);
-  return row && isInOwnSpace(row, person) ? row : null;
+  if (!row) return null;
+  if (isInOwnSpace(row, person)) return row;
+  return row.owner_id === person.id && (await reachesFolder(env, person, row)) ? row : null;
 }
 
-// A new folder at the top of the person's My Work, as POST /folders makes one.
-async function newFolder(env: Env, person: Person, name: string): Promise<FolderRow> {
+// A new folder where the person's new files go, at the top, as POST /folders makes one.
+async function newFolder(
+  env: Env,
+  person: Person,
+  name: string,
+  canAsk: boolean,
+): Promise<FolderRow | Response> {
   const now = Date.now();
-  const place = await placeOf(env, person, null);
+  const place = await newFilePlace(env, person, { unnamed: true, canAsk });
+  if (place instanceof Response) return place;
   const row: FolderRow = {
     id: crypto.randomUUID(),
     name,
@@ -79,7 +89,7 @@ async function newFolder(env: Env, person: Person, name: string): Promise<Folder
   return row;
 }
 
-// An item that counts as a run's part: live, the person's own (not a team's), in the run's folder, of the part's app.
+// An item that counts as a run's part: live, made by the person, in the run's folder, of the part's app.
 const isOwnPart = (
   row: ItemRow | null,
   person: Person,
@@ -88,7 +98,6 @@ const isOwnPart = (
 ): row is ItemRow =>
   !!row &&
   row.owner_id === person.id &&
-  isInOwnSpace(row, person) &&
   row.folder_id === folderId &&
   row.app === part.app &&
   row.trashed_at === null &&
@@ -198,7 +207,8 @@ async function startKit(ctx: PersonContext): Promise<Response> {
   const { env, person } = ctx;
   const limited = await overRunLimit(env, `kit:${person.id}`);
   if (limited) return limited;
-  const input = readKitStartInput(await readObject(ctx.request));
+  const body = await readObject(ctx.request);
+  const input = readKitStartInput(body);
   if (!input) return badRequest();
   // The kit as this environment offers it (kits.md "Held apps"), narrowed to the pieces chosen.
   const offered = kitOffered(kitById(input.kit), (app) =>
@@ -209,7 +219,8 @@ async function startKit(ctx: PersonContext): Promise<Response> {
   const kit: Kit = { ...offered, parts: kitPieces(offered, input.pieces) };
   const folder = input.folderId
     ? await ownFolder(env, person, input.folderId)
-    : await newFolder(env, person, input.name);
+    : await newFolder(env, person, input.name, body?.ask === true);
+  if (folder instanceof Response) return folder;
   if (!folder) return notFound('folder_not_found');
   touchItem(ctx.drive, folder);
 
@@ -272,11 +283,7 @@ async function removeKit(ctx: PersonContext): Promise<Response> {
   const rows = (
     await Promise.all(Object.values(input.made).map((id) => getItemRow(env, id)))
   ).filter(
-    (row): row is ItemRow =>
-      !!row &&
-      row.owner_id === person.id &&
-      isInOwnSpace(row, person) &&
-      row.folder_id === folder.id,
+    (row): row is ItemRow => !!row && row.owner_id === person.id && row.folder_id === folder.id,
   );
   if (rows.length > 0) {
     await purgeRows(

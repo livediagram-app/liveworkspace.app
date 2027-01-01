@@ -16,6 +16,7 @@
 import { LINT_VIEW_NAME, TAB_VIEW_NAMES } from '@livediagram/api-schema';
 import { NAME_MAX_LENGTH } from '@livediagram/document';
 import { FIND_QUERY_MAX_LENGTH, VIEW_BUDGET_MAX } from '@livediagram/document-views';
+import { FOLDERS_TEAM_QUERY, moveRoutes } from '@liveworkspace/api-kit/move-openapi';
 import type { BodySchema } from '@liveworkspace/api-kit/openapi-types';
 import { TAB_DELTA_OPENAPI } from '@liveworkspace/api-kit/tab-delta-door';
 import { itemAutomationOperations } from '@liveworkspace/automations/room';
@@ -317,7 +318,8 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
         teamId: {
           type: ['string', 'null'],
           description:
-            "The team library to file into; absent or null = the caller's own space. " +
+            "The space to file into: a team's id, or null (or `personal`) for the caller's own. Absent, with no folderId: " +
+            'their default space, their own until they choose another in Settings. ' +
             'Requires a signed-in caller (or API token) who has joined the team.',
         },
         folderId: {
@@ -490,6 +492,13 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     responseSchema: wrap('document', 'DocumentSummary'),
     statuses: [200, 400, 401, 403, 404, 409],
   },
+  ...moveRoutes({
+    collection: 'documents',
+    tag: 'Documents',
+    word: 'document',
+    auth: 'guest-or-clerk' as const,
+    moved: wrap('document', 'DocumentSummary') as Record<string, unknown>,
+  }),
   {
     method: 'GET',
     path: '/documents/{id}/tabs/{tabId}',
@@ -993,8 +1002,16 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     summary:
       'Your GitHub sign-in and the repositories you connected, with what each keeps. 404 where livediagram has no GitHub App set up.',
     auth: 'clerk',
+    query: [
+      {
+        name: 'document',
+        required: false,
+        description:
+          'The diagram you would connect from: `needsPro` then answers for its space, else for your own.',
+      },
+    ],
     responseSchema: ref('GithubAccountResponse'),
-    statuses: [200, 401, 403, 404],
+    statuses: [200, 400, 401, 403, 404],
   },
   {
     method: 'POST',
@@ -1002,7 +1019,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'github',
     tag: 'GitHub',
     summary:
-      'Start connecting repositories: the GitHub address to send the browser to. `install` goes straight to choosing them there.',
+      'Start connecting repositories: the GitHub address to send the browser to. `install` goes straight to choosing them there. 403 `github_needs_pro` where the space of the diagram in `returnTo` (or your own) is on Free.',
     auth: 'clerk',
     requestSchema: {
       type: 'object',
@@ -1120,9 +1137,10 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/folders',
     segment: 'folders',
     tag: 'Folders',
-    summary: "List the folder tree of the caller's own space.",
+    summary: "List the folder tree of the caller's own space, or of another they are in.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
+    query: [FOLDERS_TEAM_QUERY],
     responseSchema: listOf('folders', 'Folder'),
     statuses: [200, 401],
   },

@@ -1,9 +1,12 @@
 // The caller's own folders, for API clients (the MCP server, the CLI, any script with an `lwt_` token):
-// GET /api/folders lists them, POST /api/folders makes one (the CLI's `folder create`). Every product's api binds it
+// GET /api/folders lists them (`?team=` another space's they are in, or `all` for every one), POST /api/folders makes one (the CLI's `folder create`). Every product's api binds it
 // once at module scope with its own answers, its owner check, its index client and its folder shape.
 
 import type { Folder, IndexClient } from '@liveworkspace/index-client';
 import { createFolderFor, indexRefusal, listAllFolders } from './lists';
+
+// Every space's folders in one list run longer than one space's: 20 pages, 4,000 folders.
+const ALL_SPACES_PAGES = 20;
 
 type FoldersContext = { request: Request; segments: readonly string[] };
 
@@ -39,7 +42,11 @@ export function createFoldersRoute<Ctx extends FoldersContext, Out>(
       return json({ folder: folderOf(made.folder) }, { status: 201 });
     }
     try {
-      const folders = await listAllFolders(client, 'personal');
+      const team = new URL(request.url).searchParams.get('team') ?? 'personal';
+      const folders =
+        team === 'all'
+          ? await listAllFolders(client, undefined, ALL_SPACES_PAGES)
+          : await listAllFolders(client, team);
       return json({ folders: folders.map(folderOf) });
     } catch (err) {
       const { status, error } = indexRefusal(err);

@@ -177,14 +177,15 @@ function MarkerSizeTiles({
     <div className="grid grid-cols-4 gap-1 px-2 pb-1.5">
       {(
         [
-          ['scale', <ScaleIcon key="s" />],
-          ['sm', <DotsIcon key="1" count={1} />],
-          ['md', <DotsIcon key="2" count={2} />],
-          ['lg', <DotsIcon key="3" count={3} />],
+          ['scale', 'Scale', <ScaleIcon key="s" />],
+          ['sm', 'Small', <DotsIcon key="1" count={1} />],
+          ['md', 'Medium', <DotsIcon key="2" count={2} />],
+          ['lg', 'Large', <DotsIcon key="3" count={3} />],
         ] as const
-      ).map(([size, glyph]) => (
+      ).map(([size, label, glyph]) => (
         <SizeButton
           key={size}
+          label={label}
           active={current === size}
           onClick={() => onSet(size)}
           onPointerEnter={onPreview ? onMouseHover(() => onPreview(size)) : undefined}

@@ -12,6 +12,7 @@ import {
   withRemoteOp,
   type RebasingHistory,
 } from '@liveworkspace/workbench/lib/remote-op-log';
+import { useUndoLeftSignal } from '@liveworkspace/workbench/hooks/editor/useUndoLeftNotice';
 import { endUndoBursts } from '@liveworkspace/workbench/lib/undo-bursts';
 
 // Bounded undo/redo over the tabs array. See docs/specs/008-canvas/canvas-and-palette.md ("Undo / Redo").
@@ -80,7 +81,7 @@ export function historyCommit(h: History, mapTabs: (tabs: Tab[]) => Tab[]): Hist
   if (sameTabs(h.present, present)) return h;
   return {
     ...h,
-    ...stacksAfterStep(h, HISTORY_LIMIT),
+    ...stacksAfterStep(h, HISTORY_LIMIT, present),
     present,
     depth: depthOf(h) + 1,
     branch: branchOf(h) + 1,
@@ -214,6 +215,7 @@ export function useSiteHistory(initialTabs: Tab[]): SiteHistory {
     present: initialTabs,
     future: [],
   });
+  useUndoLeftSignal(history.leftAsIs);
 
   const commit = (mapTabs: (tabs: Tab[]) => Tab[]) => {
     setHistory((h) => historyCommit(h, mapTabs));

@@ -25,6 +25,8 @@ Spec: [one-explorer.md "Offline, a Space"](../one-explorer.md#offline-a-space) a
   pill and Changed line, and `ThisBrowserItemMenu`.
 - `packages/explorer/src/explorer/this-browser-space/`: the sidebar row and its folder subtree, the folder card and
   its menu, the folder dialogs.
+- `packages/explorer/src/explorer/this-browser-space/SyncLocalDialog.tsx`: the `sync-local` dialog. Its `to` is a place the person
+  chose, or `{ named }`, the local folder's name, matched once the account's folders are in (`FOLDERS_WAIT_MS`, 8 seconds, at most).
 - `packages/explorer/src/explorer/this-browser-space/useSyncPlaces.ts`: applies the page's sync-place notes once the item is in the
   account.
 - Offline on liveworkspace.app (one-explorer.md "Offline on liveworkspace.app", contracts "Offline pointers"):

@@ -114,7 +114,7 @@ export function useChangesetFeed(opts: {
         { ...op, author: { ...op.author, name: authorNameOf(op) } },
         readBox,
       );
-      applyRemoteOp(remoteRoomOp(op));
+      applyRemoteOp(remoteRoomOp(op, saveBaseline.tabs.current));
       foldRemoteOpIntoBaseline(saveBaseline, op);
       countAppliedOp();
       if (op.tab && !loadedTabIdsRef.current.has(op.tabId)) markTabLoaded(op.tabId);

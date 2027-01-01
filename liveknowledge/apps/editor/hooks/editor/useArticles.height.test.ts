@@ -53,7 +53,7 @@ const laidOut: FlowLayout = {
   local: false,
 };
 
-function setup(tab: Tab, canEdit = true) {
+function setup(tab: Tab, canEdit = true, settleTabs?: (map: unknown, typed: boolean) => void) {
   const tickTabs = vi.fn();
   const hook = renderHook(
     ({ activeTab, canEdit }) =>
@@ -67,6 +67,7 @@ function setup(tab: Tab, canEdit = true) {
         canWrite: false,
         commitTabs: vi.fn(),
         tickTabs,
+        ...(settleTabs ? { settleTabs } : {}),
         undo: vi.fn(),
         redo: vi.fn(),
         clearSelection: vi.fn(),
@@ -83,6 +84,17 @@ function setup(tab: Tab, canEdit = true) {
 beforeEach(() => {
   clearArticleGrow('t', FLOW);
   resetMeasuredPageHeights();
+});
+
+describe('a layout of a page being edited', () => {
+  it('goes where the editing takes it, saying whether it is of writing typed here', () => {
+    const settleTabs = vi.fn((_map: unknown, _typed?: boolean) => {});
+    const { hook, tickTabs } = setup(stale(), true, settleTabs);
+    hook.result.current!.onLayout(laidOut);
+    hook.result.current!.onLayout({ ...laidOut, local: true });
+    expect(tickTabs).not.toHaveBeenCalled();
+    expect(settleTabs.mock.calls.map(([, typed]) => typed)).toEqual([false, true]);
+  });
 });
 
 describe('who settles the stored height', () => {

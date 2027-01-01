@@ -1,6 +1,7 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { useMenuCardFit } from '@liveworkspace/workbench/components/chrome/useMenuCardRoom';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
 import { toSurfacePx, uiScaleStyle } from '@liveworkspace/workbench/lib/ui-scale';
 import { PHONE_TOOLBAR_ITEMS } from './phone-toolbar-items';
@@ -34,14 +35,19 @@ export function ToolbarMenuCard({
   // strip, which is scaled already.
   const scale = useUiScale('toolbar');
   const scaled = !inline && scale !== 1;
+  // Beside a strip with nothing left to give, the logo's wordmark goes (`data-menu-form`, menu-card-form.ts).
+  const cardRef = useRef<HTMLDivElement>(null);
+  const { form } = useMenuCardFit(cardRef, !inline);
   return (
     <div
+      ref={cardRef}
       data-dock-button={dockButton ? '' : undefined}
       // Chrome, not canvas: the canvas's capture-phase gestures skip a press inside a floating
       // panel. Without it, a press here with a Draw pen in hand started a stroke instead.
       data-floating-panel=""
       data-tour-id={tourId}
       data-toolbar-menu=""
+      data-menu-form={form}
       data-region={region}
       style={
         scaled

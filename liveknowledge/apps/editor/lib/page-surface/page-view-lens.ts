@@ -59,6 +59,9 @@ type LensMeta = {
 
 const lenses = new WeakMap<Tab, { room: number; layout: NarrowLayout | undefined; lens: Tab }>();
 const metas = new WeakMap<Tab, LensMeta>();
+// Elements put down here clear of a zone as it is drawn, and inside it as it is stored (a zone is drawn smaller): the
+// zone each only seems to be in. Without it, the next lens took them for the zone's own and drew them shrunk into it.
+const clearOf = new WeakMap<Element, string>();
 
 const forward = (p: Point, t: Transform): Point => ({
   x: t.to.x + t.s * (p.x - t.from.x),
@@ -142,6 +145,11 @@ function build(tab: Tab, room: number, layout: NarrowLayout | undefined): Tab {
   const moved = new Map<string, { t: Transform; zone: string | null }>();
   let blocks = doc?.blocks;
   if (doc) {
+    const clear = new Map<string, string>();
+    for (const el of tab.elements) {
+      const zone = clearOf.get(el);
+      if (zone !== undefined) clear.set(el.id, zone);
+    }
     const out = doc.blocks.map((b) => {
       if (b.type !== 'zone' || !b.at || !(b.width > 0) || !(b.height > 0)) return b;
       const was = zoneCanvasRect(laidReal, b);
@@ -160,7 +168,7 @@ function build(tab: Tab, room: number, layout: NarrowLayout | undefined): Tab {
       const t: Transform = { from: was, to: now, s };
       zones.set(b.id, { real: b, lens, s, t });
       for (const id of zoneMemberIds(tab.elements, was))
-        if (!moved.has(id)) moved.set(id, { t, zone: b.id });
+        if (!moved.has(id) && clear.get(id) !== b.id) moved.set(id, { t, zone: b.id });
       return lens;
     });
     if (zones.size > 0) blocks = out;
@@ -245,6 +253,10 @@ export const isPageViewLens = (tab: Tab): boolean => metas.has(tab);
 /** The tab as stored behind a narrow lens; any other tab itself. */
 export const storedPageTab = (tab: Tab): Tab => metas.get(tab)?.real ?? tab;
 
+/** How much smaller than stored a narrow lens draws a zone; 1 for a zone drawn at its own size, and for any other tab. */
+export const zoneDrawnAt = (tab: Tab, zoneId: string): number =>
+  metas.get(tab)?.zones.get(zoneId)?.s ?? 1;
+
 /** Whether the room holds a page's column, so a page drawn there is the stored page itself. */
 export function pageViewNarrows(tab: Tab, room: number | null): boolean {
   return room !== null && pageViewLens(tab, room) !== tab;
@@ -292,14 +304,20 @@ export function lowerPageView(real: Tab, lens: Tab, mapped: Tab): Tab {
     const realById = new Map(real.elements.map((el) => [el.id, el]));
     const lensById = new Map(lens.elements.map((el) => [el.id, el]));
     const zoneTo = zonesNowOf(mapped, m);
+    const made = zonesMadeIn(mapped, m);
     const elements = mapped.elements.map((el) => {
       const was = realById.get(el.id);
       if (lensById.get(el.id) === el) return was ?? el;
+      // Taken into a zone this change put in: that zone is stored as it was made here, so what is in it is too, even
+      // what stood in a zone drawn smaller until now.
+      if (made.length > 0 && zoneHolding(el, mapped, made)) return el;
       const moved = m.moved.get(el.id);
       if (!moved) {
         // Added, or brought in from outside, onto a zone drawn narrow: back through that zone's inverse transform.
         const into = was && sameAnchor(was, el) ? undefined : lensZoneOf(el, mapped, m, zoneTo);
-        return into ? transformed(el, into, true) : el;
+        if (into) return transformed(el, into, true);
+        if (!was || clearOf.has(was)) noteClearOf(el, mapped, m);
+        return el;
       }
       // A margin note stands where the writing puts it: never moved by a change made here.
       const back =
@@ -342,19 +360,43 @@ function lensZoneOf(
   zoneTo: ReadonlyMap<string, Transform>,
 ): Transform | undefined {
   if (m.zones.size === 0) return undefined;
-  const p = zoneAnchorOf(el, mapped.elements);
-  for (const [id, z] of m.zones) {
+  const drawn = [...m.zones].flatMap(([id, z]) => {
     const rect = zoneCanvasRect(m.laidLens, z.lens);
-    if (
-      rect &&
-      p.x >= rect.x &&
-      p.x <= rect.x + rect.width &&
-      p.y >= rect.y &&
-      p.y <= rect.y + rect.height
-    )
-      return zoneTo.get(id) ?? z.t;
-  }
-  return undefined;
+    return rect ? [{ id, rect }] : [];
+  });
+  const id = zoneHolding(el, mapped, drawn);
+  return id === undefined ? undefined : (zoneTo.get(id) ?? m.zones.get(id)!.t);
+}
+
+type ZoneAt = { id: string; rect: { x: number; y: number; width: number; height: number } };
+
+/** The zones of the change the lens did not draw: put in by it, or standing nowhere before it. */
+function zonesMadeIn(mapped: Tab, m: LensMeta): ZoneAt[] {
+  const doc = mapped.articles?.[m.flow];
+  if (!doc || doc === m.lensDoc || !Array.isArray(doc.blocks)) return [];
+  return doc.blocks.flatMap((b) => {
+    if (b.type !== 'zone' || m.zones.has(b.id)) return [];
+    const rect = zoneCanvasRect(m.laidLens, b);
+    return rect ? [{ id: b.id, rect }] : [];
+  });
+}
+
+/** Which of some zones an element's anchor stands in, if any. */
+function zoneHolding(el: Element, mapped: Tab, zones: readonly ZoneAt[]): string | undefined {
+  const p = zoneAnchorOf(el, mapped.elements);
+  return zones.find(
+    ({ rect: r }) => p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height,
+  )?.id;
+}
+
+/** Remembers an element stored where it was put down, when a zone it was clear of here is stored there (`clearOf`). */
+function noteClearOf(el: Element, mapped: Tab, m: LensMeta): void {
+  const stored = [...m.zones].map(([id, { t, real }]) => ({
+    id,
+    rect: { ...t.from, width: real.width, height: real.height },
+  }));
+  const zone = zoneHolding(el, mapped, stored);
+  if (zone !== undefined) clearOf.set(el, zone);
 }
 
 /** Whether an element stands where it stood: its anchor is unmoved (a box's corner, an arrow's free ends). */

@@ -233,7 +233,7 @@ async function writeAct(
     file = {
       kind: DOCUMENT_ENVELOPE_KIND,
       schemaVersion: DOCUMENT_SCHEMA_VERSION,
-      document: { ...snapshot.document, tabs: snapshot.tabs },
+      document: { ...snapshot.fields, tabs: snapshot.tabs },
       livediagramSync: { host, tabs: snapshot.pulled },
     };
   } catch (err) {

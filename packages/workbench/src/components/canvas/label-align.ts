@@ -13,3 +13,10 @@ export const TEXT_ALIGN: Record<TextAlignX, 'left' | 'center' | 'right'> = {
   center: 'center',
   right: 'right',
 };
+
+/** What an alignment tile is called where it shows its glyph alone (a table cell's menu). */
+export const TEXT_ALIGN_LABEL = {
+  left: 'Align Left',
+  center: 'Align Centre',
+  right: 'Align Right',
+} as const;

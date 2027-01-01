@@ -1,13 +1,15 @@
-import { DatabaseSync } from 'node:sqlite';
-import { ItemDb } from '@liveworkspace/index-app';
 import {
-  bindTestRooms,
-  nodeItemSql,
-  nodeTransaction,
+  itemSqliteD1,
+  purgeTestItem,
+  testSqlOf,
+  type ItemSqliteBinding,
+  type ItemSqliteD1,
+} from '@liveworkspace/api-core/testing/item-sqlite-d1';
+import { DatabaseSync } from 'node:sqlite';
+import {
   testFolderPreviews,
   testIndexGrant,
   testItemGrant,
-  testOutboxFlush,
   testRoomNamespace,
   type TestGrantCaller,
 } from '@liveworkspace/index-app/testing';
@@ -30,75 +32,33 @@ import type { Env, DocumentEnv } from './types';
 // through and `test_folders` the folders it would list. `testGrantFor` (below) reads them, as the index's access rule
 // does. Not a `.test.ts` file, so vitest doesn't collect it as a suite.
 
-export type SqliteD1 = {
-  // The worker's bindings and the canvases' (DOCUMENT_DB): every content module runs against it.
-  env: DocumentEnv;
-  // The raw handle, for arranging rows and asserting on them directly.
-  sql: DatabaseSync;
-  // Drain what the canvases owe the index and the media service now.
-  flush: () => Promise<void>;
+export { TEST_GRANT_HOOK } from '@liveworkspace/api-core/testing/item-sqlite-d1';
+
+export type SqliteD1 = ItemSqliteD1<DocumentEnv>;
+
+export const sqliteD1 = (base: Partial<Env> = {}): SqliteD1 =>
+  itemSqliteD1(STORAGE, { PERSON_STORE: testPersonStores(), ...base });
+
+const STORAGE: ItemSqliteBinding<DocumentEnv> = {
+  store: 'document',
+
+  oldColumns: false,
+  links: 'password',
+  trash: true,
+  migrate: migrateDocumentSchema,
+  database: 'DOCUMENT_DB',
+  room: 'DOCUMENT_ROOM',
+  flush: 'reentrant',
+  drain: async (env, id) => (await import('./document-room/document-outbox')).drainOutbox(env, id),
+  rooms: testDocumentRooms,
+  grantFor: testGrantFor,
 };
-
-export function sqliteD1(base: Partial<Env> = {}): SqliteD1 {
-  const sql = new DatabaseSync(':memory:');
-  sql.exec('PRAGMA foreign_keys = ON');
-  const documentSql = nodeItemSql(sql);
-  migrateDocumentSchema((q) => documentSql.exec(q));
-  sql.exec(`CREATE TEMP VIEW test_documents AS
-    SELECT id, owner_id, name, team_id, source, saved_at, created_at FROM document`);
-  sql.exec(`CREATE TEMP TRIGGER test_documents_insert INSTEAD OF INSERT ON test_documents
-    BEGIN
-      INSERT INTO document (id, owner_id, name, team_id, source, saved_at, created_at)
-      VALUES (NEW.id, NEW.owner_id, COALESCE(NEW.name, ''), NEW.team_id, NEW.source, COALESCE(NEW.saved_at, 0),
-              MAX(COALESCE(NEW.created_at, 1), 1))
-      ON CONFLICT (id) DO UPDATE SET owner_id = excluded.owner_id, name = excluded.name,
-        team_id = excluded.team_id, source = excluded.source, saved_at = excluded.saved_at,
-        created_at = excluded.created_at;
-    END`);
-  sql.exec(`CREATE TEMP TABLE test_folders (
-    id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, team_id TEXT NULL, parent_id TEXT NULL, name TEXT NOT NULL)`);
-  sql.exec(`CREATE TEMP TABLE test_share_links (
-    code TEXT PRIMARY KEY, document_id TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'edit',
-    tab_id TEXT NULL, created_at INTEGER NOT NULL DEFAULT 0, expires_at INTEGER NULL, password TEXT NULL)`);
-  sql.exec(`CREATE TEMP TABLE test_trash (document_id TEXT PRIMARY KEY)`);
-
-  // Drain what they owe (their outboxes). A call made while a drain runs waits for it; one made from inside the
-  // drain (by its async context) returns at once.
-  const push = testOutboxFlush(sql, {
-    itemColumn: 'document_id',
-    mode: 'reentrant',
-    drain: async (id) => (await import('./document-room/document-outbox')).drainOutbox(env, id),
-  });
-
-  const documentDb = new ItemDb(documentSql, {
-    transaction: nodeTransaction(sql),
-    ensureSchema: () => {},
-    onWrite: () => {},
-  });
-  const env = {
-    PERSON_STORE: testPersonStores(),
-    ...base,
-    DOCUMENT_DB: documentDb.asD1(),
-  } as unknown as DocumentEnv;
-  Object.defineProperty(env, TEST_GRANT_HOOK, {
-    value: (documentId: string, who: TestGrantCaller) => testGrantFor(sql, documentId, who),
-    enumerable: false,
-  });
-  Object.defineProperty(env, TEST_SQL, { value: sql, enumerable: false });
-  // A test that sets env.DOCUMENT_ROOM later (its relay recorder) gets it wrapped the same way.
-  bindTestRooms(env, 'DOCUMENT_ROOM', base.DOCUMENT_ROOM, (rooms) =>
-    testDocumentRooms(env, sql, rooms),
-  );
-  return { env, sql, flush: push };
-}
-
-const TEST_SQL = '__testSql';
 
 // The index as a test's caller reaches it (index-service.ts `indexFor` and `requestGrant`, mocked with these): its
 // grants by `testGrantFor`'s rule, a link resolved from `test_share_links`, and the folders in `test_folders` (a
 // person's own, and their teams').
 export function testIndexFor(env: unknown, caller: GrantCaller): IndexClient | null {
-  const sql = (env as Record<string, unknown>)[TEST_SQL] as DatabaseSync | undefined;
+  const sql = testSqlOf(env);
   if (!sql) return null;
   const person = caller.kind === 'delegate' ? caller.personId : null;
   const teams = caller.kind === 'delegate' ? caller.teams : [];
@@ -137,10 +97,6 @@ export function testIndexFor(env: unknown, caller: GrantCaller): IndexClient | n
 // What the index would grant on a canvas in a test (test-route-context.ts): the owner and a member of its team
 // edit; a live `test_share_links` code grants its level, on its tab. A create (no started canvas yet) is the
 // caller's own. Null for anything else.
-export const TEST_GRANT_HOOK = '__testGrant';
-
-export type { TestGrantCaller };
-
 // A canvas in the Trash: its owner and team are granted, saying so; a link reaches nothing.
 function testGrantFor(sql: DatabaseSync, itemId: string, who: TestGrantCaller): ItemGrant | null {
   return testItemGrant(sql, itemId, who, {
@@ -385,28 +341,8 @@ function testDocumentRooms(
         copy as never,
       ),
     // Everything the document stored goes, and the room hears it as it did (its `/purge`).
-    purge: async (documentId: string) => {
-      sql.exec('SAVEPOINT purge');
-      try {
-        sql
-          .prepare(
-            `DELETE FROM tabs WHERE id IN (SELECT tab_id FROM document_tabs WHERE document_id = ?)`,
-          )
-          .run(documentId);
-        sql.prepare('DELETE FROM document WHERE id = ?').run(documentId);
-        sql.prepare('DELETE FROM outbox WHERE document_id = ?').run(documentId);
-        sql.exec('RELEASE purge');
-      } catch (err) {
-        sql.exec('ROLLBACK TO purge');
-        sql.exec('RELEASE purge');
-        throw err;
-      }
-      const room = roomOf(id);
-      if (room) {
-        const res = await room.fetch('https://room/purge', { method: 'POST' });
-        if (!res.ok) throw new Error(`status ${res.status}`);
-      }
-    },
+    purge: (documentId: string) => purgeTestItem(sql, 'document', documentId, roomOf(id)),
+
     revokeCodes: async () => 0,
     // A room that never heard where the item stands refuses no grant (Work Tracker 1323).
     takeGrantStanding: async () => null,

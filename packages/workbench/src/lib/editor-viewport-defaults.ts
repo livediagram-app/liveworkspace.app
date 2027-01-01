@@ -1,7 +1,7 @@
 // The constants every editor's useEditorViewport (hooks/canvas/useEditorViewport.ts) reads, and its view
-// comparison: one copy for every editor (docs/specs/008-canvas/canvas-and-palette.md "Canvas"). The hooks
-// themselves stay in each editor, whose views differ (livediagram's phone landing view, livehuddle's glide to
-// the fit, the fit glides of livedesign, livedocuments and liveplanner).
+// comparison: one copy for every editor (docs/specs/008-canvas/canvas-and-palette.md "Canvas"). The hook is
+// hooks/canvas/useEditorViewport, or the parts of it (hooks/canvas/useCanvasView) where an editor's views differ
+// (livediagram's phone landing view, livehuddle's glide to the fit, a site's page row).
 import type { ViewPose } from './viewport-glide';
 
 // Breakpoint at which we initialise the viewport at 60% zoom rather

@@ -21,7 +21,14 @@ export type ConfirmDialogProps = {
   title: string;
   message: string;
   confirmLabel?: string;
-  cancelLabel?: string;
+  // Null: nothing to decide, only something to read, so the one button closes it.
+  cancelLabel?: string | null;
+  // What the question is about is still loading: the confirm button keeps focus and ignores a press, Cancel works.
+  busy?: boolean;
+  // A third way on, between Cancel and the confirm button.
+  other?: { label: string; onSelect: () => void };
+  // Focus starts on Cancel, so an Enter carried over from what opened it changes nothing.
+  focusCancel?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -32,6 +39,9 @@ export function ConfirmDialog({
   message,
   confirmLabel = 'Delete',
   cancelLabel = 'Cancel',
+  busy = false,
+  other,
+  focusCancel = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -43,18 +53,26 @@ export function ConfirmDialog({
   // muscle-memory of window.confirm without the chrome.
   useEffect(() => {
     if (!open) return;
-    confirmRef.current?.focus();
-  }, [open]);
+    if (!focusCancel) confirmRef.current?.focus();
+  }, [open, focusCancel]);
 
   return (
     <Dialog open={open} onClose={onCancel} titleId={titleId}>
       <ConfirmBody titleId={titleId} title={title} message={message} />
       <DialogFooter>
-        <Button variant="secondary" onClick={onCancel}>
-          {cancelLabel}
-        </Button>
+        {cancelLabel === null ? null : (
+          <Button variant="secondary" onClick={onCancel} autoFocus={focusCancel}>
+            {cancelLabel}
+          </Button>
+        )}
+        {other ? (
+          <Button variant="secondary" onClick={other.onSelect}>
+            {other.label}
+          </Button>
+        ) : null}
         <Button
           ref={confirmRef}
+          busy={busy}
           // The dialog's primary action, a delete included: a delete is never painted red or yellow.
           variant="primary"
           onClick={onConfirm}
@@ -85,7 +103,10 @@ function ConfirmBody({
         <h2 id={titleId} className="text-base font-semibold text-slate-900 dark:text-slate-50">
           {title}
         </h2>
-        <p className="mt-2 whitespace-pre-line text-sm text-slate-600 dark:text-slate-300">
+        <p
+          aria-live="polite"
+          className="mt-2 whitespace-pre-line text-sm text-slate-600 dark:text-slate-300"
+        >
           {message}
         </p>
       </div>
@@ -93,7 +114,10 @@ function ConfirmBody({
   return (
     <>
       <HeroDialogHeader art={confirmHeroArt} titleId={titleId} title={title} />
-      <p className="whitespace-pre-line border-b border-slate-100 px-6 py-4 text-sm text-slate-600 dark:border-slate-800 dark:text-slate-300">
+      <p
+        aria-live="polite"
+        className="whitespace-pre-line border-b border-slate-100 px-6 py-4 text-sm text-slate-600 dark:border-slate-800 dark:text-slate-300"
+      >
         {message}
       </p>
     </>

@@ -539,6 +539,7 @@ export const INDEX_ERRORS = [
   'not_an_approver',
   'approval_not_found',
   'approval_conflict',
+  'pick_default_space',
   'approvals_unavailable',
   // Request Access (request-access.md): a caller that is no account in person, no open request with that id.
   'access_requests_need_a_person',

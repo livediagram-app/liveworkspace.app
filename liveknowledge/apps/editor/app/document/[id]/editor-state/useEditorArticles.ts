@@ -46,7 +46,7 @@ export function useEditorArticles({
   const { activeTab } = collaborationSlice;
   const { scrollIntoView } = viewportSlice;
   const { openActionPopover, openAssignActionDialog, assignActionFor } = commentsSlice;
-  const { articleFocusRef, pagesMode, guardedCommitTabs } = pagesSlice;
+  const { articleFocusRef, pagesMode, guardedCommitTabs, guardedTickTabs } = pagesSlice;
   const { undo, redo } = historySlice;
   // The writing of the active tab's article pages (docs/specs/007-editor/article-pages.md).
   const articles = useArticles({
@@ -62,6 +62,8 @@ export function useEditorArticles({
     // until a person names it (docs/specs/030-knowledgebase/knowledgebases-and-pages.md "A knowledgebase").
     commitTabs: participant.participating ? guardedCommitTabs : commitTabs,
     tickTabs,
+    joinTabs: participant.participating ? guardedTickTabs : tickTabs,
+    settleTabs: documentSlice.settleTabs,
     undo,
     redo,
     clearSelection: () => {

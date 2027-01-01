@@ -11,9 +11,14 @@ import {
   withZonesSettled,
   zoneCanvasRect,
   zoneMemberIds,
+  zonePlanFor,
   type Tab,
 } from '@liveknowledge/document';
 import type { ZoneModel } from '@liveworkspace/document-editor/lib/article/zone-paste';
+import {
+  drawingsNeedingRoom,
+  type RoomSide,
+} from '@liveworkspace/document-editor/lib/article/zone-room';
 
 const own = (tab: Tab, flow: string) => layOutPages(pagesOf(tab)).filter((p) => p.flow === flow);
 
@@ -29,4 +34,22 @@ export const ZONE_MODEL: ZoneModel = {
   withZonesSettled,
   withZoneContentsRemoved,
   withElementsIntoZone,
+  zonePlanFor,
 };
+
+const roomSideOf = (tab: Tab): RoomSide => ({
+  elements: tab.elements,
+  docs: articlesOf(tab),
+  boxes: () => {
+    const laid = layOutPages(pagesOf(tab));
+    return (flow, zone) =>
+      zoneCanvasRect(
+        laid.filter((p) => p.flow === flow),
+        zone,
+      );
+  },
+});
+
+/** The drawings an edit from `was` to `now` (both as stored) gave need of more room. */
+export const drawingsToGrow = (was: Tab, now: Tab): Set<string> =>
+  drawingsNeedingRoom(roomSideOf(was), roomSideOf(now), zoneMemberIds);

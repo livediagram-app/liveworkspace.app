@@ -11,7 +11,9 @@ import { myWorkId, myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { isMergeCaller, type Person } from './auth';
 import { isId } from './codec';
 import type { Env } from './env';
+import { MAKER } from './makers';
 import { badRequest, json, notFound, readObject, unauthorized } from './http';
+import { readyOwnSpaces } from './own-spaces-now';
 
 type Db = D1Database;
 
@@ -54,8 +56,26 @@ export async function placeOf(
   return { ownerId: personId, teamId: space, scope: `t:${space}` };
 }
 
+/** Before something is put in `person`'s own space on purpose (a file moved there, a folder made there): somebody with none
+ *  has one again from now on (ending-a-space.md), and it is the one named here. Accounts is asked each time: they may have
+ *  left the one their token and this index still call theirs, and nothing may land there. */
+export async function haveOwnSpace(env: Env, person: Person): Promise<void> {
+  if (person.kind !== 'account') return;
+  const held = await ownSpaceRow(env, person.id);
+  if (!held || !(await readyOwnSpaces(env, [person.id]))) return;
+  const now = (await ownSpaceRow(env, person.id))!.space_id;
+  // An accounts that can't say yet changes nothing here, and the token may name a newer one.
+  if (now === held.space_id && now === myWorkId(person.id) && person.own) return;
+  person.own = now;
+  person.teams = person.teams.filter((id) => id !== now);
+}
+
 const HOME = (table: string) =>
   `(SELECT o.space_id FROM own_spaces o WHERE o.person_id = ${table}.owner_id)`;
+
+// A file somebody else made is theirs as soon as it is in an ordinary space (makers.ts). A folder is no one person's.
+const MADE_BY = (table: 'items' | 'folders') =>
+  table === 'items' ? `owner_id = COALESCE(${MAKER('items')}, owner_id),` : '';
 
 /** For the end of a batch that may leave rows in the old form: those of `ids` whose owner is converted take the new one.
  *  What an owner alone sees (`a:<owner>`) is in no space, and stays. */
@@ -68,7 +88,7 @@ export function settleOwnSpace(
     table === 'items' ? "CASE WHEN archived_at IS NULL THEN '' ELSE 'a:' END ||" : '';
   return db
     .prepare(
-      `UPDATE ${table} SET team_id = ${HOME(table)}, scope = ${archived} 't:' || ${HOME(table)}
+      `UPDATE ${table} SET ${MADE_BY(table)} team_id = ${HOME(table)}, scope = ${archived} 't:' || ${HOME(table)}
        WHERE id IN (SELECT value FROM json_each(?)) AND team_id IS NULL
          AND scope IN ('p:' || owner_id, 'a:p:' || owner_id) AND ${HOME(table)} IS NOT NULL`,
     )
@@ -151,7 +171,7 @@ const OLD_FOLDERS = `owner_id = ?1 AND team_id IS NULL AND scope = 'p:' || ?1`;
 
 /**
  * Everything of `personId`'s in the old form takes the new one, in the space made for them, and `ownSpaceId` is their
- * own from now on. One batch: their folders and files are never apart, and a crash leaves either form whole. Run again,
+ * own from now on. A file somebody else made there is that person's from here on (makers.ts). One batch: their folders and files are never apart, and a crash leaves either form whole. Run again,
  * it finds only what was written since. Nothing says a file moved, for it hasn't.
  */
 export async function convertOwnSpace(
@@ -168,9 +188,10 @@ export async function convertOwnSpace(
   await db.batch([
     db
       .prepare(
-        `INSERT INTO own_space_undo (person_id, what, row_id, owner_id, team_id, scope)
-         SELECT ?1, 'item', id, owner_id, team_id, scope FROM items WHERE ${OLD_ITEMS}
-         ON CONFLICT DO UPDATE SET owner_id = excluded.owner_id, team_id = excluded.team_id, scope = excluded.scope`,
+        `INSERT INTO own_space_undo (person_id, what, row_id, owner_id, team_id, scope, made_by)
+         SELECT ?1, 'item', id, owner_id, team_id, scope, ${MAKER('items')} FROM items WHERE ${OLD_ITEMS}
+         ON CONFLICT DO UPDATE SET owner_id = excluded.owner_id, team_id = excluded.team_id, scope = excluded.scope,
+           made_by = excluded.made_by`,
       )
       .bind(personId),
     db
@@ -182,7 +203,7 @@ export async function convertOwnSpace(
       .bind(personId),
     db
       .prepare(
-        `UPDATE items SET team_id = ?2, scope = CASE WHEN scope = 'p:' || ?1 THEN 't:' || ?2 ELSE 'a:t:' || ?2 END
+        `UPDATE items SET ${MADE_BY('items')} team_id = ?2, scope = CASE WHEN scope = 'p:' || ?1 THEN 't:' || ?2 ELSE 'a:t:' || ?2 END
          WHERE ${OLD_ITEMS}`,
       )
       .bind(personId, space),
@@ -194,7 +215,8 @@ export async function convertOwnSpace(
 }
 
 /**
- * Puts an account back: each row converted that is still in the space, under the owner it had, returns to the old form
+ * Puts an account back: each row converted that is still in the space, under the owner it had or whoever made it, returns to
+ * the old form
  * (its Archive kept: a file archived since stays archived). A file made in the space since, or by somebody else in it,
  * was never in the old form and stays, as does a folder one of those is in, with everything in it: a file and its folder
  * are never apart. Answers how many rows stay. The pointer goes with the last of them; while any stays, so does the
@@ -214,7 +236,7 @@ export async function putBackOwnSpace(env: Env, personId: string): Promise<{ lef
       UNION SELECT i.folder_id FROM items i WHERE i.team_id = ?2 AND i.folder_id IS NOT NULL
         AND i.scope IN ('t:' || ?2, 'a:t:' || ?2) AND NOT EXISTS (
         SELECT 1 FROM own_space_undo u WHERE u.person_id = ?1 AND u.what = 'item' AND u.row_id = i.id
-          AND u.owner_id = i.owner_id)),
+          AND i.owner_id IN (u.owner_id, u.made_by))),
     kept(id) AS (
       SELECT id FROM fresh
       UNION SELECT f.parent_id FROM folders f JOIN kept k ON f.id = k.id WHERE f.parent_id IS NOT NULL),
@@ -223,12 +245,12 @@ export async function putBackOwnSpace(env: Env, personId: string): Promise<{ lef
       UNION SELECT f.id FROM folders f JOIN held h ON f.parent_id = h.id)`;
   const converted = (what: 'item' | 'folder', table: 'items' | 'folders') =>
     `EXISTS (SELECT 1 FROM own_space_undo u WHERE u.person_id = ?1 AND u.what = '${what}' AND u.row_id = ${table}.id
-       AND u.owner_id = ${table}.owner_id)`;
+       AND ${table}.owner_id IN (u.owner_id, u.made_by))`;
   await db.batch([
     // The files first, while the folders still say where they are.
     db
       .prepare(
-        `${kept} UPDATE items SET team_id = NULL,
+        `${kept} UPDATE items SET team_id = NULL, owner_id = ?1,
            scope = CASE WHEN scope = 't:' || ?2 THEN 'p:' || ?1 ELSE 'a:p:' || ?1 END
          WHERE team_id = ?2 AND scope IN ('t:' || ?2, 'a:t:' || ?2) AND ${converted('item', 'items')}
            AND (folder_id IS NULL OR folder_id NOT IN (SELECT id FROM held))`,
@@ -285,6 +307,30 @@ export async function pointOwnSpace(
   else await convertOwnSpace(env, personId, ownSpaceId, now);
 }
 
+/** Someone out of their own space may still have files nobody else sees (`a:<them>`, auth.ts), or that were made for them
+ *  meanwhile: they have a space of their own for those, made now. Not while the last one is still ending: they go with it.
+ *  `ended`: the one that has just ended, whether or not this index has heard that theirs is another. False when one is
+ *  needed and accounts can't say it is made. */
+export async function keepWithinReach(
+  env: Env,
+  personId: string,
+  ended: string | null = null,
+): Promise<boolean> {
+  if (!personId.startsWith('user_')) return true;
+  const held = `EXISTS (SELECT 1 FROM items WHERE scope = 'a:' || ?1 AND trashed_at IS NULL)
+    OR EXISTS (SELECT 1 FROM items WHERE scope = 'a:' || ?1 AND trashed_at IS NOT NULL)
+    OR EXISTS (SELECT 1 FROM own_spaces o JOIN items i ON i.scope = 't:' || o.space_id
+         WHERE o.person_id = ?1 AND o.space_id IS NOT ?2 AND i.trashed_at IS NULL)`;
+  const row = await env.INDEX_DB.prepare(
+    `SELECT 1 AS y FROM own_spaces WHERE person_id = ?1 AND (space_id <> 'my_' || ?1 OR space_id IS ?2) AND (${held})
+       AND NOT EXISTS (SELECT 1 FROM space_ends WHERE person_id = ?1 AND space_id IS NOT ?2)`,
+  )
+    .bind(personId, ended)
+    .first();
+  // Not answered: an ending isn't finished until it is, and the cron finds what is held under a space not made yet.
+  return !row || readyOwnSpaces(env, [personId]);
+}
+
 const OPS = ['convert', 'put_back', 'count', 'point'] as const;
 type Op = (typeof OPS)[number];
 
@@ -293,7 +339,7 @@ type Op = (typeof OPS)[number];
 const MEDIA_URL = 'https://media/api/media/internal/own-space';
 const MEDIA_TIMEOUT_MS = 30_000;
 
-async function tellMedia(env: Env, body: unknown): Promise<Response> {
+export async function tellMedia(env: Env, body: unknown): Promise<Response> {
   const key = env.INDEX_KEY_MEDIA?.trim();
   const away = () => json({ error: 'media_unavailable' }, { status: 503 });
   if (!env.MEDIA || !key) return away();
@@ -361,5 +407,9 @@ export async function handleOwnSpace(request: Request, env: Env): Promise<Respon
     case 'count':
       break;
   }
+  // `ending`: this index may not have heard yet that a space of theirs is going, and what only they saw with it. A space
+  // made to hold that now would be left empty: whoever empties the old one sees to it (space-end.ts `finishEnd`).
+  if ((op === 'convert' || op === 'point') && body?.ending !== true)
+    await keepWithinReach(env, personId);
   return json({ ...answer, counts: await countOwnSpace(env, personId) });
 }

@@ -79,8 +79,9 @@ here {d MMM} because it was empty". Each row offers **Restore** and **Delete
 permanently**; each group offers **Empty Trash**. Delete permanently and Empty
 Trash are always confirmed. Restore is not: it destroys nothing.
 
-"Days left" counts whole days until the purge is due, rounded up, so a site
-deleted a moment ago shows 7 on Free or 30 on Pro, and one due within the day shows 1. A site
+"Days left" counts whole days until the purge is due, rounded down, so it never says more time than is left
+([Days left in the Trash](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#days-left-in-the-trash)). A site
+deleted a moment ago shows under 7 on Free or under 30 on Pro, and one due within the day says so. A site
 past its 30 days but not yet swept reads "Removed at the next clean-up".
 
 The Trash is reached from the **Trash** row last in the Explorer sidebar's **More** group, after **Library** (the Image gallery,

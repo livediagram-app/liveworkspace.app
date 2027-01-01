@@ -13,7 +13,7 @@ import {
 import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import type { Env } from '../env';
 import type { ImageRow } from '../images';
-import { galleryNamed, type Gallery } from '../own-space/gallery';
+import { galleryNamed, NOBODY, type Gallery } from '../own-space/gallery';
 import {
   docKey,
   isFollowed,
@@ -180,7 +180,7 @@ export async function settlePictures(
 /** The account whose own a picture is: it came from their personal gallery, or is in the gallery of the space made for
  *  them. Null for a team's, a guest's, and one its gallery let go. */
 export const personOf = (image: Pick<ImageRow, 'owner' | 'private_to'>): string | null =>
-  image.private_to || personOfGallery(image.owner);
+  (image.private_to !== NOBODY && image.private_to) || personOfGallery(image.owner);
 
 // Those of the galleries `pictures` are in that are somebody's own space's.
 async function ownGalleries(env: Env, pictures: readonly Used[]): Promise<Set<string>> {

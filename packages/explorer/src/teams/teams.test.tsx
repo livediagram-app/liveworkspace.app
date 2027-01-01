@@ -595,7 +595,7 @@ describe('a team’s view', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Withdraw invite to kai.moss@x.test' }));
     const ask = await screen.findByRole('dialog', { name: 'Withdraw Invite?' });
     fireEvent.click(within(ask).getByRole('button', { name: 'Withdraw Invite' }));
-    await waitFor(() => expect(host.removeMember).toHaveBeenCalledWith('t1', 'm3'));
+    await waitFor(() => expect(host.removeMember).toHaveBeenCalledWith('t1', 'm3', undefined));
   });
 
   it('keeps focus on the card after a removal, not on the row that goes', async () => {
@@ -802,7 +802,7 @@ describe('a team’s view', () => {
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete Team' }));
     const ask = await screen.findByRole('dialog', { name: 'Delete Team?' });
     fireEvent.click(within(ask).getByRole('button', { name: 'Delete Team' }));
-    await waitFor(() => expect(host.remove).toHaveBeenCalledWith('t1'));
+    await waitFor(() => expect(host.remove).toHaveBeenCalledWith('t1', undefined));
     await waitFor(() => expect(onNavigate).toHaveBeenCalledWith({ kind: 'all' }, '/explorer/all'));
     expect(await screen.findByText('Design was deleted.')).toBeTruthy();
     // The card and its ⋯ are going: the keyboard lands on My Work's row, where the person now is, not the body.

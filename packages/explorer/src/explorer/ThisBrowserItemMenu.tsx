@@ -1,8 +1,8 @@
 'use client';
 
 // Offline's verbs for one item (open, archive, reload after a move), the pill and Changed line its rows
-// and cards carry, and its menu (ThisBrowserItemMenu), shared by the page, the panel and Home's cards.
-// ThisBrowser.tsx re-exports them.
+// and cards carry, shared by the page, the panel and Home's cards; its menu is its own chunk (OfflineItemMenu.tsx, through
+// lazy-row-menus.ts). ThisBrowser.tsx re-exports them.
 
 import { useCallback, useState } from 'react';
 import {
@@ -17,24 +17,10 @@ import {
 } from '../this-browser';
 import { MEDIUM_DATE_TIME } from '@liveworkspace/ui/date-format';
 import { relativeSince, useClock } from '../time';
-import {
-  ArchiveIcon,
-  FolderOpenIcon,
-  FolderOutlineIcon,
-  OpenIcon,
-  PencilIcon,
-  SyncIcon,
-  TrashIcon,
-} from '../ui/icons';
-import { viewOfLocalItem } from '../item-view';
-import { useOpenContainingFolder } from './containing-folder';
 import { quoted } from '../quoted';
-import { MenuActionRow, MenuGroupSeparator, MenuHeader, PortalMenu } from '../ui/Menu';
 import { useExplorer } from './context';
 import { BrowserIcon, useHostExtras } from './host';
-import { useSyncLocal } from './this-browser-space/space';
 import type { ThisBrowserHost } from './ThisBrowser';
-import { useLocalKind, useLocalUnavailable } from './local-item';
 import { HoverCard, Tooltip } from '@liveworkspace/ui';
 
 // A host's verb that moved an item (Sync, Take Offline) without a page load: the lists load again once it settles,
@@ -172,87 +158,5 @@ export function ChangedAgo({ at }: { at: number }) {
     <HoverCard title={MEDIUM_DATE_TIME.format(at)}>
       <time dateTime={new Date(at).toISOString()}>Changed {relativeSince(at, now)}</time>
     </HoverCard>
-  );
-}
-
-/** Offline's menu for one live item, from its card's on Home ⋯ or a right-click: Open; Sync (signed in: in
- *  place with `sync`, or the page's hand-over to the editor with `syncHref`), as Offline's rows offer it; and
- *  Delete, asked first, where the host deletes in place (`remove`). */
-export function ThisBrowserItemMenu({
-  item,
-  anchor,
-  onClose,
-  onRename,
-}: {
-  item: ThisBrowserItem;
-  anchor: HTMLElement | null;
-  onClose: () => void;
-  /** The open item's card: Rename opens its name field (one-explorer.md "This item"). */
-  onRename?: () => void;
-}) {
-  const { thisBrowser: host } = useHostExtras();
-  const { openDialog } = useExplorer();
-  const kind = useLocalKind(item);
-  const away = useLocalUnavailable(item);
-  const archive = useArchiveLocal();
-  const move = useMoveLocal();
-  const syncLocal = useSyncLocal();
-  // Open Containing Folder: Offline, at its local folder, unless that is on show.
-  const openFolder = useOpenContainingFolder(item.id, viewOfLocalItem(item));
-  const title = item.title || 'Untitled';
-  const run = (fn: () => void) => () => {
-    onClose();
-    fn();
-  };
-  if (!host) return null;
-  const verbs = localVerbs(host, away);
-  const sync = !away && syncLocal ? () => syncLocal(item) : null;
-  return (
-    <PortalMenu anchor={anchor} onClose={onClose} label={`Actions for ${title}`}>
-      <MenuHeader title={title} aside={<ThisBrowserPill inLink />} />
-      <MenuActionRow
-        label={away ? `Open (${away})` : 'Open'}
-        icon={<OpenIcon />}
-        disabled={Boolean(away)}
-        onClick={run(() => openThisBrowserItem(host, item))}
-      />
-      {openFolder ? (
-        <MenuActionRow
-          label="Open Containing Folder"
-          icon={<FolderOpenIcon />}
-          onClick={run(openFolder)}
-        />
-      ) : null}
-      {onRename && !away ? (
-        <MenuActionRow label="Rename" icon={<PencilIcon />} onClick={run(onRename)} />
-      ) : null}
-      {sync ? (
-        <MenuActionRow label={`Sync ${kind.one}`} icon={<SyncIcon />} onClick={run(sync)} />
-      ) : null}
-      {verbs.move ? (
-        <MenuActionRow
-          label="Move to Folder"
-          icon={<FolderOutlineIcon />}
-          onClick={run(() => move(item))}
-        />
-      ) : null}
-      {verbs.archive ? (
-        <MenuActionRow
-          label="Move to Archived"
-          icon={<ArchiveIcon />}
-          onClick={run(() => archive(item))}
-        />
-      ) : null}
-      {verbs.remove ? (
-        <>
-          <MenuGroupSeparator />
-          <MenuActionRow
-            label={`Delete ${kind.one}`}
-            icon={<TrashIcon />}
-            onClick={run(() => openDialog({ kind: 'delete-local', item }))}
-          />
-        </>
-      ) : null}
-    </PortalMenu>
   );
 }

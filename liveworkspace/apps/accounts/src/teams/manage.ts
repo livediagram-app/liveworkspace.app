@@ -1,5 +1,6 @@
 // Making, renaming and deleting a team (teams.ts).
 
+import { myWorkOwner } from '@liveworkspace/api-schema/my-work';
 import { deleteTeamAiKeyStatement } from '../ai-keys/store.ts';
 import { deleteTeamBrandKitStatement } from '../brand-kit.ts';
 import { deleteTeamLogoStatement } from '../space-logos.ts';
@@ -17,7 +18,24 @@ import {
   REV,
   teamEvent,
 } from './shared.ts';
-import { getTeamAuthority, JOINED_TEAMS, joinedTeamCount, type MyTeam } from './reads.ts';
+import {
+  getMembership,
+  getTeamAuthority,
+  JOINED_TEAMS,
+  joinedTeamCount,
+  type MyTeam,
+} from './reads.ts';
+import { defaultSpaceStatements } from './default-space.ts';
+import {
+  type CountFiles,
+  type Ending,
+  type EndingAsked,
+  endingStatement,
+  ownSpaceReady,
+  readEnding,
+  type SettleOwn,
+} from './ending.ts';
+import { afterLeavingStatements, IS_IN, MAY_LOSE } from './own-space.ts';
 import {
   findOrganisationByName,
   keyOrganisationNames,
@@ -264,6 +282,8 @@ export function deleteTeamRows(
   // Who deleted it (null: it closed with an account). Their row alone keeps `admin`, so the team's rows go on saying who
   // it was (deleted-team-work.ts).
   deletedBy: string | null = null,
+  // What must still be true as it is written (a space deleted by an admin). Its columns are `team`'s.
+  only?: { sql: string; args: unknown[] },
 ): D1PreparedStatement[] {
   return [
     db.prepare(BUMP),
@@ -276,9 +296,15 @@ export function deleteTeamRows(
              ? ''
              : ` AND NOT EXISTS (SELECT 1 FROM team_member o
                  WHERE o.teamId = team.id AND o.status = 'joined' AND o.id != ?)`
-         }`,
+         }${only ? ` AND ${only.sql}` : ''}`,
       )
-      .bind(now, now, teamId, ...(lastMemberId === null ? [] : [lastMemberId])),
+      .bind(
+        now,
+        now,
+        teamId,
+        ...(lastMemberId === null ? [] : [lastMemberId]),
+        ...(only?.args ?? []),
+      ),
     db.prepare(BUMP),
     db
       .prepare(
@@ -299,32 +325,105 @@ export function deleteTeamRows(
   ];
 }
 
+/** What a deletion asks outside this database. */
+export type DeletingWith = {
+  asked?: EndingAsked;
+  countFiles?: CountFiles;
+  settleOwn?: SettleOwn;
+};
+
+/**
+ * An admin deletes a space (ending-a-space.md). One batch, whose `UPDATE team` carries every rule, so whatever lands beside
+ * it can't leave the person deleting it with no space, nor end a space its own person has yet to be converted in; all that
+ * follows holds only if it landed. Everyone else left with none gets one of their own with it.
+ */
 export async function deleteTeam(
   db: D1Database,
   actor: Actor,
   teamId: string,
   now = Date.now(),
+  {
+    asked = {},
+    countFiles = async () => fail(503, 'files_unavailable'),
+    settleOwn = async () => false,
+  }: DeletingWith = {},
 ): Promise<Result<{ id: string }>> {
   const me = await getTeamAuthority(db, teamId, actor.id);
   if (!me) return fail(404, 'not_found');
   if (me.role !== 'admin') return fail(403, 'admin_only');
-  // Not yet (own-space.md "The mark").
-  if (me.madeForPerson) return fail(409, 'made_for_person');
+  // A My Work not converted yet ends only with its owner's account (accounts.md "Sharing My Work").
+  if (myWorkOwner(teamId) && !me.madeForPerson) return fail(409, 'my_work_fixed');
+  const holds = await db
+    .prepare(
+      `SELECT (SELECT person_id FROM own_space WHERE space_id = ?2) AS whose, ${MAY_LOSE('?1', '?2')} AS mayLose`,
+    )
+    .bind(actor.id, teamId)
+    .first<{ whose: string | null; mayLose: number }>();
+  if (!holds?.mayLose) return fail(409, 'last_space');
+  const { whose } = holds;
+  if (whose && !(await ownSpaceReady(db, whose, settleOwn)))
+    return fail(409, 'own_space_not_ready');
+  const isIn = async (space: string) =>
+    (await getMembership(db, space, actor.id)) !== null && space !== teamId;
+  let ending: Ending | null = null;
+  if (whose === actor.id) {
+    const read = await readEnding(asked, { spaceId: teamId, personId: actor.id }, isIn, countFiles);
+    if (!read.ok) return read;
+    ending = read.value;
+  }
+  const { defaultSpaceId } = asked;
+  const nextDefault =
+    typeof defaultSpaceId === 'string' && defaultSpaceId !== teamId ? defaultSpaceId : null;
+  const gone = {
+    sql: 'EXISTS (SELECT 1 FROM team WHERE id = ? AND deletedAt = ?)',
+    args: [teamId, now],
+  };
   // Nothing goes to the team's own audit log: the team is gone, so nobody can read it. Its organisation's log says so.
-  await db.batch([
-    ...deleteTeamRows(db, teamId, now, null, actor.id),
+  const [, deleted] = await db.batch([
+    ...deleteTeamRows(db, teamId, now, null, actor.id, {
+      sql: `deletedAt IS NULL AND ${MAY_LOSE('?', 'team.id')}
+        AND (EXISTS (SELECT 1 FROM team_member a WHERE a.teamId = team.id AND a.userId = ? AND a.status = 'joined'
+            AND a.role = 'admin')
+          OR EXISTS (SELECT 1 FROM organisation_admin a WHERE a.organisationId = team.organisationId AND a.userId = ?))
+        AND (SELECT person_id FROM own_space WHERE space_id = team.id) IS ?
+        AND NOT EXISTS (SELECT 1 FROM own_space WHERE space_id = team.id AND told_at IS NULL)
+        ${ending?.to ? `AND ${IS_IN('?', '?')}` : ''}`,
+      args: [
+        // `MAY_LOSE` names them three times, then the space's admin and its organisation's.
+        ...Array.from({ length: 5 }, () => actor.id),
+        whose,
+        ...(ending?.to ? [actor.id, ending.to] : []),
+      ],
+    }),
+    ...(ending ? [endingStatement(db, teamId, actor.id, ending, now, gone)] : []),
+    ...afterLeavingStatements(db, teamId, now),
+    ...(nextDefault ? defaultSpaceStatements(db, actor.id, nextDefault, now, gone) : []),
     ...(me.organisationId && me.organisation
       ? [
-          organisationEvent(db, {
-            organisationId: me.organisationId,
-            organisationName: me.organisation,
-            change: 'team_deleted',
-            actor,
-            at: now,
-            detail: { targetTeamId: teamId, targetTeamName: me.teamName },
-          }),
+          organisationEvent(
+            db,
+            {
+              organisationId: me.organisationId,
+              organisationName: me.organisation,
+              change: 'team_deleted',
+              actor,
+              at: now,
+              detail: { targetTeamId: teamId, targetTeamName: me.teamName },
+            },
+            gone,
+          ),
         ]
       : []),
   ]);
-  return ok({ id: teamId });
+  if (deleted?.meta.changes) return ok({ id: teamId });
+  // Something it rests on changed since it was read: said as it is now.
+  const after = await getTeamAuthority(db, teamId, actor.id);
+  if (!after) return fail(404, 'not_found');
+  if (after.role !== 'admin') return fail(403, 'admin_only');
+  if (ending?.to && !(await isIn(ending.to))) return fail(400, 'space_invalid');
+  const still = await db
+    .prepare(`SELECT ${MAY_LOSE('?1', '?2')} AS mayLose`)
+    .bind(actor.id, teamId)
+    .first<{ mayLose: number }>();
+  return fail(409, still?.mayLose ? 'own_space_not_ready' : 'last_space');
 }

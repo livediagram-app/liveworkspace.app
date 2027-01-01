@@ -142,6 +142,28 @@ describe('Top Contributors', () => {
     }
   });
 
+  it('counts a guest once by who they are, not by the name their row shows, and sends no id', async () => {
+    kit.db.sql.exec('DELETE FROM page_editors');
+    setTestProfile('guest_1', 'Sam Twin');
+    setTestProfile('guest_2', 'Sam Twin');
+    const saved = kit.db.sql.prepare(
+      `INSERT INTO page_editors (tab, who, by, kind, agent, first_at, last_at)
+       VALUES (?, ?, 'guest:Sam Twin (Guest)', 'human', NULL, ?, ?)`,
+    );
+    const now = Date.now();
+    saved.run('deploys', 'guest_1', now, now);
+    saved.run('rollbacks', 'guest_1', now - 1, now - 1);
+    saved.run('deploys', 'guest_2', now - 2, now - 2);
+    const sam = { name: 'Sam Twin', color: '#0ea5e9' };
+    const { writers, oneWriter } = await overview();
+    expect(writers).toEqual([
+      { person: sam, pages: 2, lastAt: now },
+      { person: sam, pages: 1, lastAt: now - 2 },
+    ]);
+    expect(oneWriter!.pages).toMatchObject([{ tab: 'rollbacks', writer: sam }]);
+    expect(JSON.stringify({ writers, oneWriter })).not.toContain('guest_');
+  });
+
   it('answers none with no writers', async () => {
     kit.db.sql.exec('DELETE FROM page_editors');
     expect((await overview()).writers).toEqual([]);
