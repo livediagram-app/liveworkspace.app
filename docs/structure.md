@@ -728,7 +728,7 @@ Each step is its own PR, and both products build and pass their tests after ever
      `lib/element-style-ops.ts`), the empty image face (each editor passes its brand ramp in
      `components/canvas/image-placeholder-tone.ts`), `useSplitView`, `useAddCustomColour`, and a page's animated
      background (`PageMotionLayer`, its export frame and `styles/motion-page.css`). Still per editor: the arrow drag
-     handlers and format painter, which lean on each product's own model functions, and `canvas-motion.css`.
+     handlers (shared since the eighteenth slice) and format painter, which lean on each product's own model functions, and `canvas-motion.css`.
    - Fifteenth slice, the tests every editor repeated over its own modules, and more of what they test.
      `@liveworkspace/editor-suites` (`packages/editor-suites`) holds one suite per test file, as `api-core`'s
      `testing/` does for the api Workers: a product's test file keeps its mocks and its own cases, and calls the suite
@@ -764,8 +764,23 @@ Each step is its own PR, and both products build and pass their tests after ever
      and liveknowledge's leading group are its slots) and pan, marquee and held Space (`createCanvasPanAndMarquee`,
      handed what a sweep takes of the product's elements). `@liveworkspace/ask` gains the editor panel's question
      (`search/editor-panel-ask`), which the panel takes as a prop since `ask` reads the workbench. Still per editor: the
-     Settings catalogue and dialog, `SplitViewFrame`, `ImagePicker`, `useEditorViewport`, `useRoomResync`, the
+     Settings catalogue and dialog, `ImagePicker`, `useRoomResync`, the
      changeset feed's and the Offline store's own code, and the near-copies the sixteenth slice names.
+   - Eighteenth slice, the canvas and palette code left from the fifteenth. To `@liveworkspace/workbench`, each bound once
+     in the editor's file at its old path: the split's frame (`createSplitViewFrame`, six editors, and the one
+     `SplitViewContext`); the canvas's view, as parts an editor puts together (`hooks/canvas/useCanvasView`,
+     `useRefittedTab`, `useRevealNewElement`, `useFocusGlide`), which livedesign, livedocuments, liveknowledge and
+     liveplanner take whole (`createEditorViewport`) and livediagram, livehuddle and livesites take with their own
+     fits; the arrow gestures and their moves (`createArrowDragHandlers`, `arrow-drag-apply`, and `ArrowDragState`, the
+     arrow half of every `DragState`), handed what an end snaps to and which tool takes a press; the table
+     (`createTableView`, with `TableCellView` and `TableCellMenu` still each editor's); and the element menu's Colours,
+     Border, Shadow and Finish (`createElementColourBorderSections`), the same for several
+     (`createMultiStyleSections`) and the several's Line, Pointer, Text and Table (`createMultiContentSections`). The
+     arrow moves' and the table's tests are suites in `lib/testing/`, run by the workbench and by every editor. Still
+     per editor, because what is left is the product's own: `BoxedElementView` and `CanvasElementsLayer` (each routes
+     its own kinds and layers), the rest of `MultiSelectionContextMenu` and the menu hosts (which sections, in which
+     order), the data sections, `TableCellView`, boxed drags, an arrow end's snapping, the format painter, a tab's
+     canvas export, and `canvas-motion.css`.
 5. **`api-core`** out of the two `apps/api` Workers.
    - First slices, the plumbing every product's api, MCP and CLI had in its own copy, each one copy
      now with the product's own names handed in:
