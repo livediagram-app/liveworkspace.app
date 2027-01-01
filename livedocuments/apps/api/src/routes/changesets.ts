@@ -94,7 +94,7 @@ export const { handleChangesetRoutes, refreshAfterWrite, refreshAfterRead, autho
     revert: ({ ctx, item, ...call }) =>
       revertChangeset({ ...call, ...callerOf(ctx, item.id), env: ctx.env, document: item }),
     noteWrite: null,
-    recordViews: {},
+    recordView: () => null,
     agentFields: () => ({}),
     showAgent: (env, documentId, agent) => refreshAgentPresence(env, { documentId, ...agent }),
   });

@@ -1,0 +1,81 @@
+// Central input limits for a product's api: the byte and length bounds that harden the worker against hostile or
+// accidental oversized payloads. One place so the caps stay consistent and tunable. Structural validity of tabs and
+// elements lives in each product's document model (isValidTab); these are the SIZE bounds a structurally valid payload
+// must also respect. Each api's `limits.ts` re-exports these beside the caps its own api-schema holds.
+
+/** Outer bound on any request body, enforced in index.ts before dispatch: a declared Content-Length over it is refused
+ *  before a byte is read, and every write body is then read through a byte counter that stops at it
+ *  (@liveworkspace/api-kit/request-body), so a chunked body that declares no length never reaches a route's req.json()
+ *  past it either. The per-route caps (bodyExceedsCap) bound what a route accepts below it. */
+export const MAX_BODY_BYTES = 8 * 1024 * 1024; // 8 MB
+
+/** A tab write refused for size at the storage layer (db/tabs.ts): every route that stores a tab catches it and answers
+ *  the named 413, so nothing reaches the item's SQLite that it would refuse. */
+export class TabTooLargeError extends Error {
+  readonly tabId: string;
+  readonly bytes: number;
+  readonly write: string;
+  constructor(tabId: string, bytes: number, write: string) {
+    super(`tab ${tabId} is ${bytes} bytes, over the tab cap`);
+    this.name = 'TabTooLargeError';
+    this.tabId = tabId;
+    this.bytes = bytes;
+    this.write = write;
+  }
+}
+
+/** Runs a tab write; false when the storage layer refused it for size (the caller answers 413). */
+export async function storeTab(write: () => Promise<unknown>): Promise<boolean> {
+  try {
+    await write();
+    return true;
+  } catch (error) {
+    if (error instanceof TabTooLargeError) return false;
+    throw error;
+  }
+}
+
+/** The one log line for a tab refused for size, over the product's own cap: `[tab-size] refused`, its write, bytes and
+ *  cap. */
+export const tabRefusedLog =
+  (cap: number) =>
+  (write: string, tabId: string, bytes: number): void => {
+    console.warn('[tab-size] refused', { write, tabId, bytes, cap });
+  };
+
+/** UTF-8 byte length of a string, for size-gating JSON payloads (a char count would under-count multi-byte content). */
+export function byteLength(s: string): number {
+  return new TextEncoder().encode(s).length;
+}
+
+/**
+ * The request's declared body size, or `null` when the client didn't give a usable one.
+ *
+ * This exists because the obvious spelling is wrong in a way that silently disables whatever cap it feeds:
+ *
+ *     const len = Number(request.headers.get('content-length'));
+ *     if (Number.isFinite(len) && len > CAP) reject();
+ *
+ * `headers.get` returns `null` for an absent header, `Number(null)` is `0`, and `0` IS finite, so a chunked or streamed
+ * body measured as zero bytes and sailed through. Empty and malformed headers coerce to `0` / `NaN` and belong on the
+ * same side of the fence, so the check is "finite and > 0", and everything else reads as "the client didn't tell us".
+ */
+export function declaredBodyBytes(request: Request): number | null {
+  const declared = Number(request.headers.get('content-length'));
+  return Number.isFinite(declared) && declared > 0 ? declared : null;
+}
+
+/**
+ * Whether an already-parsed JSON body exceeds `cap` bytes.
+ *
+ * Prefers the declared length, which is the exact byte count when the body IS the JSON and costs nothing to read: worth
+ * having on the hot autosave path. Falls back to measuring the parsed body when there's no usable header, so the cap
+ * holds for every request shape rather than only the well-behaved ones.
+ *
+ * Trusting a present header is sound here: a client that under-declares gets its body truncated by the runtime (and then
+ * fails structural validation), and one that over-declares only trips its own 413. Callers handling raw bytes rather
+ * than JSON should re-check after buffering instead: see the image route, which does exactly that.
+ */
+export function bodyExceedsCap(request: Request, body: unknown, cap: number): boolean {
+  return (declaredBodyBytes(request) ?? byteLength(JSON.stringify(body))) > cap;
+}

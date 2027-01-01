@@ -100,7 +100,7 @@ export const { handleChangesetRoutes, refreshAfterWrite, refreshAfterRead, autho
         project: item,
       }),
     noteWrite: null,
-    recordViews: {},
+    recordView: () => null,
     agentFields: () => ({}),
     showAgent: (env, projectId, agent) => refreshAgentPresence(env, { projectId, ...agent }),
   });

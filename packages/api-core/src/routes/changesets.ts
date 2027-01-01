@@ -148,11 +148,12 @@ export type ChangesetRouteBindings<
         author: RouteAuthor,
       ) => Promise<void>)
     | null;
-  /** More reads of one changeset, each `GET .../changesets/<changesetId>/<name>` for whoever reads its tab; `{}` for a
-   *  product with none. */
-  recordViews: Readonly<
-    Record<string, (ctx: C, item: Item, record: R, owner: string) => Promise<Response>>
-  >;
+  /** More reads of one changeset, each `GET .../changesets/<changesetId>/<name>` for whoever reads its tab; answers
+   *  null for a name the product has none at. The product compares the segment itself, so its parity test reads the
+   *  literal. */
+  recordView: (
+    segments: readonly string[],
+  ) => ((ctx: C, item: Item, record: R, owner: string) => Promise<Response>) | null;
   /** What a summary says of its agent beside that there was one; `{}` for a product that says no more. */
   agentFields: (record: R) => object;
   /** Shows an agent to the item's room. */
@@ -180,10 +181,7 @@ export function createChangesetRoutes<
     const list = segments.length === 4 && history && get;
     const one = segments.length === 5 && history && get;
     const revert = six && history && segments[5] === 'revert' && post;
-    const view =
-      six && history && get && Object.hasOwn(b.recordViews, segments[5]!)
-        ? b.recordViews[segments[5]!]
-        : undefined;
+    const view = six && history && get ? b.recordView(segments) : null;
     if (!submit && !list && !one && !revert && !view) return null;
 
     const owner = access.requireOwner(ctx);

@@ -98,7 +98,10 @@ function setup(
     },
     revert,
     noteWrite: over.noteWrite ?? null,
-    recordViews: { before: async (_ctx, _item, r, owner) => Response.json({ r: r.id, owner }) },
+    recordView: (segments) =>
+      segments[5] === 'before'
+        ? async (_ctx, _item, r, owner) => Response.json({ r: r.id, owner })
+        : null,
     agentFields: () => ({ credit: 'Claude' }),
     showAgent: async (_env, _id, agent) => shown.push(agent),
   });
@@ -138,7 +141,6 @@ describe('which paths are changeset routes', () => {
     ['POST', HISTORY],
     ['GET', REVERT],
     ['GET', `${HISTORY}/c1/after`],
-    ['GET', `${HISTORY}/c1/toString`],
     ['POST', `${HISTORY}/c1/before`],
     ['DELETE', `${HISTORY}/c1`],
   ])('leaves %s %s to the other routes', async (method, path) => {

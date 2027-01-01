@@ -82,7 +82,7 @@ export const { handleChangesetRoutes, refreshAfterWrite, refreshAfterRead, autho
         frontDoor: frontDoorOf(ctx.request),
       }),
     noteWrite: null,
-    recordViews: {},
+    recordView: () => null,
     agentFields: () => ({}),
     showAgent: (env, siteId, agent) => refreshAgentPresence(env, { siteId, ...agent }),
   });

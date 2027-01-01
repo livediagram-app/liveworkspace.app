@@ -1,25 +1,10 @@
 // POST /api/sites/<id>/notify-action: email a teammate about an action just assigned to them on this site
-// (docs/specs/012-collaboration/assigned-actions.md "The email"). Answered inside the site's Durable Object, which
-// keeps the email's once-only claim. The assignment itself is already in the site (the tab save); this only says so.
-//
-//   body: { teamId, assigneeUserId? | assigneeMemberId?, actionName, description?, email?, tabId?, elementId? }
-//
-// `email: false` (the dialog's Email box unticked) sends no email; the phone notification goes either way, to an
-// assignee with an account who can open the site, linking `tabId` and `elementId` when given
-// (docs/specs/014-identity/phone-notifications.md).
-//
-// The server establishes every fact that matters itself. The caller is a signed-in person (never an API token)
-// who can open the site (its grant) and has joined `teamId` (their token's teams). The assignee is one of that
-// team's joined or invited people (accounts), and never the caller. The site's name, the assigner's name and the
-// assignee's address come from server state, never the body. Whether the assignee can open the site decides
-// whether the email names it. 404, never 403, for anyone or anything the caller cannot name, so the route cannot
-// probe who exists. Answered 202 at once; the email goes in the background.
+// (docs/specs/012-collaboration/assigned-actions.md "The email"): @liveworkspace/api-core's route
+// (routes/notify-action.ts), which makes every check, bound to this app's people, emails and notifications.
 
-import { teamTargets, type TeamPerson } from '@liveworkspace/auth-client';
-import { getSiteMeta } from '../db';
-import { notifyActionAssigned } from '../email/notifications';
-import { teamPeople } from '../accounts/notify';
+import { createNotifyAction } from '@liveworkspace/api-core/routes/notify-action';
 import { isAccountOwner } from '../accounts/client';
+import { teamPeople } from '../accounts/notify';
 import { getParticipant } from '../accounts/profiles';
 import {
   siteItemUrl,
@@ -29,113 +14,33 @@ import {
   pushItemOf,
   pushTag,
 } from '../accounts/push';
+import { getSiteMeta } from '../db';
+import { notifyActionAssigned } from '../email/notifications';
 import { badRequest, forbidden, json, notFound } from '../responses';
 import { gateEdit, gateRead, readBody, requireOwner, type SiteRouteContext } from './context';
 
-// Body caps: generous against any real action, tight against abuse.
-const ACTION_NAME_MAX = 200;
-const ACTION_DESCRIPTION_MAX = 2000;
-const ID_MAX = 200;
-
-const optionalId = (value: unknown): string | null | false =>
-  value === undefined || value === null || value === ''
-    ? null
-    : typeof value === 'string' && value.length <= ID_MAX
-      ? value
-      : false;
-
-// Can the assignee open the site (assigned-actions.md §4)? It is in the assigning team's library (an invited
-// person gets in on accepting), they own it, they have joined its own team, or they opened it through a share
-// link before (the index, asked for them with no team).
-async function assigneeCanOpen(
-  ctx: SiteRouteContext,
-  siteItem: { id: string; ownerId: string; teamId: string | null },
-  teamId: string,
-  assignee: TeamPerson,
-): Promise<boolean> {
-  if (siteItem.teamId === teamId) return true;
-  const userId = assignee.userId;
-  if (!userId) return false;
-  // The shared check (item-readers.ts): a team site's maker only while they are one of its team's joined people.
-  return itemReaders.mayRead(ctx.env, siteItem, userId);
-}
-
-export async function handleNotifyAction(ctx: SiteRouteContext, id: string): Promise<Response> {
-  if (ctx.request.method !== 'POST') return notFound();
-  const owner = requireOwner(ctx);
-  if (owner instanceof Response) return owner;
-  const userId = ctx.verifiedUserId;
-  // A signed-in person's assignment: never a guest's, an API token's or a link visitor's.
-  if (ctx.token || !userId || userId !== owner || !isAccountOwner(userId)) return forbidden();
-  const body = await readBody(ctx);
-  if (body instanceof Response) return body;
-  const teamId = optionalId(body.teamId);
-  const assigneeUserId = optionalId(body.assigneeUserId);
-  const assigneeMemberId = optionalId(body.assigneeMemberId);
-  const actionName = typeof body.actionName === 'string' ? body.actionName.trim() : '';
-  const description =
-    typeof body.description === 'string' && body.description.trim() ? body.description : null;
-  const email = body.email !== false;
-  const tabId = optionalId(body.tabId);
-  const elementId = optionalId(body.elementId);
-  if (!teamId || assigneeUserId === false || assigneeMemberId === false) {
-    return badRequest('missing teamId');
-  }
-  if (tabId === false || elementId === false) return badRequest('invalid tabId/elementId');
-  if ((!assigneeUserId && !assigneeMemberId) || !actionName) {
-    return badRequest('missing assigneeUserId/actionName');
-  }
-  if (actionName.length > ACTION_NAME_MAX) return badRequest('actionName too long');
-  if (description && description.length > ACTION_DESCRIPTION_MAX) {
-    return badRequest('description too long');
-  }
-  // The caller has joined the team (their token says so) and can open the site (their grant).
-  if (!(ctx.teams ?? []).some((t) => t.id === teamId)) return notFound();
-  if (!(await gateRead(ctx, id))) return notFound();
-  // Assigning is an edit (assigned-actions.md §2, §7): a Viewer or Participant, who can open the site and so name
-  // it, is refused outright rather than allowed to send email in someone else's name.
-  if (!(await gateEdit(ctx, id))) return forbidden();
-  const siteItem = await getSiteMeta(ctx.env, id);
-  if (!siteItem) return notFound();
-  const people = await teamPeople(ctx.env, teamId);
-  // The token's claim, confirmed by the team as accounts holds it now (someone removed since stays out).
-  if (!people?.some((p) => p.userId === userId && p.status === 'joined')) return notFound();
-  const [assignee] = teamTargets(
-    people,
-    [{ userId: assigneeUserId || null, memberId: assigneeMemberId || null }],
-    userId,
-  );
-  if (!assignee) return notFound();
-  const [canOpen, assigner] = await Promise.all([
-    assigneeCanOpen(ctx, siteItem, teamId, assignee),
-    getParticipant(ctx.env, userId),
-  ]);
-  const assignerName = assigner?.name ?? ctx.accountEmail ?? null;
-  if (canOpen && assignee.userId)
-    ctx.waitUntil?.(
-      pusher.pushActionAssigned(ctx.env, {
-        item: pushItemOf(siteItem),
-        assignerId: userId,
-        assignerName,
-        assigneeUserId: assignee.userId,
-        url:
-          tabId && elementId
-            ? elementUrl(ctx.env, siteItem.id, tabId, elementId)
-            : siteItemUrl(ctx.env, siteItem.id),
-        tag: pushTag(siteItem.id, elementId || 'action'),
-      }),
-    );
-  if (!email) return json({ ok: true }, { status: 202 });
-  ctx.waitUntil?.(
-    notifyActionAssigned(ctx.env, {
-      assignee,
-      assignerUserId: userId,
-      assignerName,
-      site: { id: siteItem.id, name: siteItem.name },
-      assigneeCanOpen: canOpen,
-      actionName,
-      description,
-    }).catch(() => {}),
-  );
-  return json({ ok: true }, { status: 202 });
-}
+export const handleNotifyAction = createNotifyAction({
+  responses: { json, badRequest, forbidden, notFound },
+  requireOwner,
+  readBody,
+  gateRead: (ctx: SiteRouteContext, siteId) => gateRead(ctx, siteId),
+  gateEdit: (ctx, siteId) => gateEdit(ctx, siteId),
+  isAccount: isAccountOwner,
+  badTarget: { message: 'invalid tabId/elementId', said: 'first' },
+  readMore: () => ({}),
+  itemMeta: (...args) => getSiteMeta(...args),
+  teamPeople: (...args) => teamPeople(...args),
+  mayRead: (env, item, personId) => itemReaders.mayRead(env, item, personId),
+  getParticipant: (...args) => getParticipant(...args),
+  push: (env, { item, target, about, ...action }) =>
+    pusher.pushActionAssigned(env, {
+      ...action,
+      item: pushItemOf(item),
+      url: target
+        ? elementUrl(env, item.id, target.tabId, target.elementId)
+        : siteItemUrl(env, item.id),
+      tag: pushTag(item.id, about),
+    }),
+  email: (env, { item, ...action }) =>
+    notifyActionAssigned(env, { ...action, site: { id: item.id, name: item.name } }),
+});

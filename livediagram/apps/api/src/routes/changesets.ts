@@ -108,7 +108,7 @@ const { handleChangesetRoutes, refreshAfterRead, authorOf, summaryOf } = createC
   revert: ({ ctx, item, ...call }) =>
     revertChangeset({ ...call, ...callerOf(ctx, item.id), env: ctx.env, document: item }),
   noteWrite: null,
-  recordViews: { before: handleBefore },
+  recordView: (segments) => (segments[5] === 'before' ? handleBefore : null),
   agentFields: (record) => ({
     ...(record.tokenId !== null && record.agentName ? { agentName: record.agentName } : {}),
     credit: creditOf(record),
