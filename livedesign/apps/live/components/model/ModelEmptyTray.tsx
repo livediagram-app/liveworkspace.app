@@ -7,15 +7,19 @@ import { lucideGlyph } from '@liveworkspace/ui';
 import { lucidePackage } from '@liveworkspace/icons/lucide';
 import {
   PaletteTray,
+  PILL_TOP_PX,
   usePaletteStripBox,
 } from '@liveworkspace/workbench/components/chrome/PaletteTray';
 import { TopCenterBanner } from '@liveworkspace/workbench/components/chrome/TopCenter';
+import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
+import { belowToolbarStyle } from '@liveworkspace/workbench/lib/below-toolbar';
 
 const Glyph = lucideGlyph(lucidePackage, 15);
 export const EMPTY_MODEL_HINT = 'Pick a shape from the palette to start';
 
 export function ModelEmptyTray({ shown }: { shown: boolean }) {
   const strip = usePaletteStripBox(shown);
+  const toolbarScale = useUiScale('toolbar');
   if (!shown) return null;
   if (strip)
     return (
@@ -26,6 +30,7 @@ export function ModelEmptyTray({ shown }: { shown: boolean }) {
   return (
     <div
       data-yields-to-mode=""
+      style={belowToolbarStyle(PILL_TOP_PX, toolbarScale)}
       className="pointer-events-none fixed inset-x-0 top-20 z-[var(--z-chrome)] flex justify-center px-4"
     >
       <TopCenterBanner tone="brand" shape="card" className="gap-2 px-3 py-1.5 text-sm leading-snug">

@@ -5,6 +5,8 @@ import type {
   ReactNode,
 } from 'react';
 import { SOLID_BRAND_DARK } from '@liveworkspace/ui';
+import { belowToolbarStyle } from '../../lib/below-toolbar';
+import { useUiScale } from '../providers/ui-scale';
 
 // Shared top-centre overlay region (docs/specs/008-canvas/canvas-and-palette.md). Every floating status pill
 // that belongs at the top middle of the canvas — the owner / role badge,
@@ -52,6 +54,16 @@ const STACK_TOP: Record<'toolbar' | 'tray' | 'dock' | 'none', string> = {
   none: 'top-[4.75rem] sm:top-3',
 };
 
+// The same places in px from `sm:` up, for a toolbar drawn larger than its 100%: the stack then starts lower by what the
+// toolbar has grown (lib/below-toolbar.ts). With no bar across the top (`none`) it still goes under the row: the menu
+// card and the top right card grow with the toolbar, and a message beside them would run under their ends.
+const STACK_REST_PX: Record<keyof typeof STACK_TOP, number> = {
+  toolbar: 68,
+  tray: 116,
+  dock: 68,
+  none: 12,
+};
+
 export function TopCenterStack({
   children,
   below,
@@ -63,6 +75,8 @@ export function TopCenterStack({
   // 54 px).
   below?: 'toolbar' | 'tray' | 'dock';
 }) {
+  const place = below ?? 'none';
+  const toolbarScale = useUiScale('toolbar');
   return (
     // On mobile this stack starts BELOW the top row of chrome rather than
     // beside it: the stack spans the full width, so anything wide enough (the
@@ -79,7 +93,8 @@ export function TopCenterStack({
     // docs/specs/026-plan/plan-board.md "Maximised board").
     <div
       data-top-center-stack=""
-      className={`pointer-events-none absolute left-3 right-3 z-[var(--z-panel)] flex max-w-[calc(100%-1.5rem)] flex-col items-end gap-2 sm:left-1/2 sm:right-auto ${STACK_TOP[below ?? 'none']} sm:z-[var(--z-chrome)] sm:-translate-x-1/2 sm:items-center`}
+      style={belowToolbarStyle(STACK_REST_PX[place], toolbarScale)}
+      className={`pointer-events-none absolute left-3 right-3 z-[var(--z-panel)] flex max-w-[calc(100%-1.5rem)] flex-col items-end gap-2 sm:left-1/2 sm:right-auto ${STACK_TOP[place]} sm:z-[var(--z-chrome)] sm:-translate-x-1/2 sm:items-center`}
     >
       {children}
     </div>
