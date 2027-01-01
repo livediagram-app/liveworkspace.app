@@ -2,6 +2,7 @@
 // "On a phone"). Split out of ToolbarPalette.tsx.
 import type { ReactNode, RefObject } from 'react';
 import { atLeastInset, safeInlinePadding } from '@livedesign/ui';
+import { STRIP_RAIL_SCROLL } from '@liveworkspace/workbench/components/chrome/toolbar-surface';
 import { LANDSCAPE_HANDLE_ROOM } from '@liveworkspace/workbench/components/chrome/LandscapeBars';
 import { SnapWidth } from '@liveworkspace/workbench/components/primitives/SnapWidth';
 import {
@@ -57,7 +58,55 @@ export function StripRow({
 // Centred alone (desktop), the card is whole-pixel wide with the canvas's
 // parity (see SnapWidth). Beside the menu card (a phone) it is left-aligned
 // and may shrink to the row, its rail scrolling, so it is not snapped there.
-export function CardWidth({ swipe, children }: { swipe: boolean; children: ReactNode }) {
-  if (swipe) return <div className="flex min-w-0">{children}</div>;
+export function CardWidth({
+  swipe,
+  least,
+  children,
+}: {
+  swipe: boolean;
+  // Off a phone, a strip giving way fills its gap and no more, down to this, in the strip's own px (useStripCrowding's
+  // `least`).
+  least?: number | undefined;
+  children: ReactNode;
+}) {
+  if (swipe)
+    return (
+      <div
+        className={`flex min-w-0 ${least === undefined ? '' : 'max-w-full'}`}
+        style={{ minWidth: least }}
+      >
+        {children}
+      </div>
+    );
   return <SnapWidth matchParentParity>{children}</SnapWidth>;
+}
+
+/** The tools standing in the categories' place (a photo page's, a model tab's). `rail`: in a rail of their own, which
+ *  `scrolls` sideways while the strip has no room for them all. The span is the tools' parent either way, as they read
+ *  `data-strip-glyphs` off it. */
+export function ToolsInPlace({
+  rail,
+  scrolls,
+  glyphs,
+  children,
+}: {
+  rail: boolean;
+  scrolls: boolean;
+  glyphs: boolean;
+  children: ReactNode;
+}) {
+  const tools = (
+    <span className="contents" data-strip-glyphs={glyphs ? '' : undefined}>
+      {children}
+    </span>
+  );
+  if (!rail) return tools;
+  return (
+    <div
+      data-strip-rail=""
+      className={`flex items-center gap-0.5 ${scrolls ? `${STRIP_RAIL_SCROLL} [&>*]:shrink-0 [&>*>*]:shrink-0` : ''}`}
+    >
+      {tools}
+    </div>
+  );
 }

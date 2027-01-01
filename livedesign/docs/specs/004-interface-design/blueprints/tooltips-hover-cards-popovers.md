@@ -21,7 +21,7 @@ Scope, by file:
 | `packages/ui/src/index.ts`                           | Exports `Tooltip`, `HoverCard` and their prop types                                                                                             |
 | `packages/oxlint-config/native-title.ts`             | `liveworkspace/no-native-title`: native `title` outside the exceptions                                                                          |
 | `apps/live/components/palette/PaletteIconButton.tsx` | Which hint a palette tile carries (`tileHint`)                                                                                                  |
-| `apps/live/components/palette/palette-controls.tsx`  | `SizeButton` names its swatch with a Tooltip                                                                                                    |
+| `apps/live/components/palette/palette-controls.tsx`  | `SizeButton` names its swatch with a Tooltip (`label`), or inside a HoverCard by `name` alone                                                   |
 
 ## Domain and naming
 

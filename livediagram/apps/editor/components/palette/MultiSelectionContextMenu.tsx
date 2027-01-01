@@ -1,10 +1,6 @@
 import { SendToMenuRow } from '@liveworkspace/workbench/components/send-to/SendToMenuRow';
 import { sendToAsk } from '@/lib/send-to-ask';
 import {
-  arrowheadShapeOf,
-  arrowheadSizeOf,
-  arrowStyleOf,
-  arrowThicknessOf,
   supportsFillColor,
   defaultPadding,
   defaultStrokeColor,
@@ -31,26 +27,9 @@ import {
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import { AlignIcon as AlignLinesIcon } from '@liveworkspace/workbench/components/canvas/table-icons';
 import { AlignmentGrid } from '@/components/palette/palette-controls';
+import { ContextMenu } from '@liveworkspace/workbench/components/palette/ContextMenu';
 import {
-  ArrowLineControls,
-  ArrowPointerControls,
-} from '@liveworkspace/workbench/components/canvas/arrow-controls';
-import {
-  ContextMenu,
-  ContextMenuDivider,
-} from '@liveworkspace/workbench/components/palette/ContextMenu';
-import {
-  BoldIcon,
-  ItalicIcon,
-  StrikethroughIcon,
-  UnderlineIcon,
-} from '@/components/palette/palette-icons';
-import {
-  LineGlyph,
-  PointerGlyph,
   StyleMenuGlyph,
-  TableGlyph,
-  TextColourIcon,
   TextGlyph,
 } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 import {
@@ -58,25 +37,15 @@ import {
   MenuGroupSeparator,
 } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { MenuFlyoutSection } from '@liveworkspace/workbench/components/primitives/MenuFlyoutSection';
-import {
-  ColourRow,
-  MarkersMenuGlyph,
-  MarkerTiles,
-  MenuToggleRow,
-  TextToggle,
-} from '@/components/palette/context-menu-rows';
-import {
-  presetPxFor,
-  TextSizeControl,
-} from '@liveworkspace/workbench/components/palette/TextSizeControl';
+import { MarkersMenuGlyph, MarkerTiles } from '@/components/palette/context-menu-rows';
+import { presetPxFor } from '@liveworkspace/workbench/components/palette/TextSizeControl';
 import { TypographySections } from './TypographySections';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 import { ArrowPresetsSection, ShapePresetsSection, shapeSupportsPresets } from './PresetSections';
 import { MultiPlacementSections } from './MultiPlacementSections';
 import { MultiStyleSections } from './MultiStyleSections';
+import { MultiContentSections } from './MultiContentSections';
 import { useContextMenuScaffold } from '@liveworkspace/workbench/components/palette/useContextMenuScaffold';
-import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
-import { inkSwatch, shownColour } from '@liveworkspace/workbench/components/palette/ink-row';
 
 type MultiSelectionContextMenuProps = {
   props: EditorContextMenuProps;
@@ -96,8 +65,7 @@ export function MultiSelectionContextMenu({
   anchorBottom,
 }: MultiSelectionContextMenuProps) {
   const scaffold = useContextMenuScaffold(props);
-  const { sectionProps, flyoutProps, colorProps, textColorHandlers } = scaffold;
-  const surface = useCanvasSurface();
+  const { sectionProps, flyoutProps } = scaffold;
   // The selection toolbar carries Duplicate / Group / Lock / Export /
   // Delete, so this menu is purely the type-aware formatting categories
   // its ellipsis opens. It always renders: the placement band (Layer /
@@ -361,139 +329,15 @@ export function MultiSelectionContextMenu({
                 ) : null}
               </MenuFlyoutSection>
             ) : null}
-            {/* ── Content group: Line / Pointer / Text / Table ── */}
-            {(arrowSrc || contentTextSrc || tableSrc) && showMultiAppearance ? (
-              <MenuGroupSeparator />
-            ) : null}
-            {arrowSrc ? (
-              <>
-                <MenuAccordionSection title="Line" icon={<LineGlyph />} {...sectionProps('m-line')}>
-                  <div className="px-3 py-1.5">
-                    <ArrowLineControls
-                      thickness={arrowThicknessOf(arrowSrc)}
-                      style={arrowStyleOf(arrowSrc)}
-                      strokeStyle={arrowSrc.strokeStyle ?? 'solid'}
-                      onSetThickness={props.onSetArrowThickness}
-                      onSetStyle={props.onSetArrowStyle}
-                      // Hidden in a multi-selection: the row is a toggle
-                      // reflecting one arrow's state, and arrows in the
-                      // selection can disagree. Set it per arrow.
-                      routeBehind={null}
-                      exactStart={null}
-                      onSetExactStart={props.onSetArrowExactStart}
-                      onSetStrokeStyle={props.onSetArrowStrokeStyle}
-                      onSetRouteBehind={props.onSetArrowRouteBehind}
-                    />
-                  </div>
-                </MenuAccordionSection>
-                <MenuAccordionSection
-                  title="Pointer"
-                  icon={<PointerGlyph />}
-                  {...sectionProps('m-pointer')}
-                >
-                  <div className="px-3 py-1.5">
-                    <ArrowPointerControls
-                      ends={arrowSrc.arrowEnds ?? 'to'}
-                      headSize={arrowheadSizeOf(arrowSrc)}
-                      headShape={arrowheadShapeOf(arrowSrc)}
-                      onSetEnds={props.onSetArrowEnds}
-                      onSetHeadSize={props.onSetArrowheadSize}
-                      onSetHeadShape={props.onSetArrowheadShape}
-                    />
-                  </div>
-                </MenuAccordionSection>
-              </>
-            ) : null}
-            {/* Text — whole-element label formatting for labelled arrows /
-                  every cell of the selection's tables, mirroring the single
-                  menu's content Text section. */}
-            {contentTextSrc ? (
-              <MenuAccordionSection title="Text" icon={<TextGlyph />} {...sectionProps('m-text')}>
-                {contentTextSrc.type === 'table' ? (
-                  <p className="px-3 pt-1.5 text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                    Applies to every cell.
-                  </p>
-                ) : null}
-                <div className="flex gap-1 px-2 py-1.5">
-                  <TextToggle
-                    active={!!contentTextSrc.textBold}
-                    label="Bold"
-                    onClick={props.onToggleTextBold}
-                  >
-                    <BoldIcon />
-                  </TextToggle>
-                  <TextToggle
-                    active={!!contentTextSrc.textItalic}
-                    label="Italic"
-                    onClick={props.onToggleTextItalic}
-                  >
-                    <ItalicIcon />
-                  </TextToggle>
-                  <TextToggle
-                    active={!!contentTextSrc.textUnderline}
-                    label="Underline"
-                    onClick={props.onToggleTextUnderline}
-                  >
-                    <UnderlineIcon />
-                  </TextToggle>
-                  <TextToggle
-                    active={!!contentTextSrc.textStrikethrough}
-                    label="Strikethrough"
-                    onClick={props.onToggleTextStrikethrough}
-                  >
-                    <StrikethroughIcon />
-                  </TextToggle>
-                </div>
-                <TextSizeControl
-                  current={contentTextSrc.textSize ?? 'sm'}
-                  presetPx={presetPxFor(contentTextSrc.type)}
-                  onSet={props.onSetTextSize}
-                  onPreview={props.onPreviewTextSize}
-                  onPreviewEnd={props.onPreviewStyleEnd}
-                />
-                <ContextMenuDivider />
-                <ColourRow
-                  label="Colour"
-                  icon={<TextColourIcon />}
-                  value={shownColour(contentTextSrc, 'text', surface, '#0f172a')}
-                  ink={inkSwatch(contentTextSrc, 'text', surface)}
-                  {...textColorHandlers}
-                  {...colorProps('m-content-text')}
-                  {...props.colourPalette}
-                />
-              </MenuAccordionSection>
-            ) : null}
-            {/* Table — header row / column + zebra, applied to every table
-                  in the selection (the single menu's Table section,
-                  selection-wide). */}
-            {tableSrc ? (
-              <MenuAccordionSection
-                title="Table"
-                icon={<TableGlyph />}
-                {...sectionProps('m-table')}
-              >
-                <MenuToggleRow
-                  label="Header Row"
-                  description="Style the first row as a header."
-                  checked={tableSrc.headerRow ?? false}
-                  onToggle={props.onToggleTableHeaderRow}
-                />
-                <ContextMenuDivider />
-                <MenuToggleRow
-                  label="Header Column"
-                  description="Style the first column as a header."
-                  checked={tableSrc.headerColumn ?? false}
-                  onToggle={props.onToggleTableHeaderColumn}
-                />
-                <ContextMenuDivider />
-                <MenuToggleRow
-                  label="Zebra Striping"
-                  description="Tint alternate body rows."
-                  checked={tableSrc.zebra ?? false}
-                  onToggle={props.onToggleTableZebra}
-                />
-              </MenuAccordionSection>
-            ) : null}
+            <MultiContentSections
+              props={props}
+              scaffold={scaffold}
+              arrowSrc={arrowSrc}
+              textSrc={contentTextSrc}
+              tableSrc={tableSrc}
+              // The rule before them, under whatever appearance rows showed.
+              ruled={showMultiAppearance}
+            />
           </>
         );
       })()}

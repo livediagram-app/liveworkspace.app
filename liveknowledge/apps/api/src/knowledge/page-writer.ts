@@ -20,6 +20,9 @@ export type PageWriter = {
   kind: PageAuthorKind;
   agent?: string | null;
   via?: PageAuthorVia | null;
+  /** A guest whose stamp is their name (`savedWriter`): the id they are known by in this room's own rows
+   *  (page-editors.ts). A credential: it is never read back out of them into anything the api answers. */
+  guest?: string;
 };
 
 // The kind of each stamp and, for an agent's, its name and door. V17 noted people's writes alone, so a row from before
@@ -133,6 +136,13 @@ export function savedBy(owner: string, name: string | null | undefined): string 
   if (!isGuestOwner(owner)) return owner;
   const named = guestVerifier(name);
   return isGuestVerifier(named) && named.includes(':') ? named : owner;
+}
+
+/** The writer of a save: stamped as `savedBy` says, and a guest named there still told apart from another of the same
+ *  name (page-surface.md "Who made the page"). */
+export function savedWriter(owner: string, name: string | null | undefined): PageWriter {
+  const by = savedBy(owner, name);
+  return by === owner ? personWriter(owner) : { ...personWriter(by), guest: owner };
 }
 
 /** The guests' owner ids among stamps, once each: whose names to read. */

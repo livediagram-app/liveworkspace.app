@@ -426,7 +426,8 @@ so a new page load starts on the palette's landing.
   (`useMenuCardRoom`, `@liveworkspace/workbench`, measured from the strip's real place as it moves;
   `useMenuCardFit`, `menu-card-form.ts`), never capped:
   - **Whole** wherever the whole box fits.
-  - **Bare** below that; the menu button keeps its size at every width, never capped or cut.
+  - **Bare** below that: the logo's wordmark goes, leaving its mark (Work Tracker 2181). The menu button keeps its
+    height and its name at every width, never capped or cut.
 
   The strip decides where it goes from the box as it stands whole (`menuNaturalRight`, its width kept while the
   box is compact), so a compact form never un-crowds the strip and pulls it back over the box.

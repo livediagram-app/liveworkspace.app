@@ -6,25 +6,25 @@ Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS
 
 Scope, by file:
 
-| File                                                             | Role                                                                    |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `../packages/element-model/src/lane-gutter.ts`                   | `LANE_GUTTER_PX`, `LANE_BAND_PX`, `laneGutterEdge`, `laneSizeOfElement` |
-| `packages/document/src/lane-seam-snapping.ts`                    | `laneSeamCoordinates`, `alignmentCoordinates`, `snapSeamCoordinate`     |
-| `packages/document/src/shape-factory.ts`                         | `SHAPE_DEFAULT_SIZE.lane` (900 × 200) and the lane defaults             |
-| `packages/document/src/colors.ts`                                | `hasHeadingBand`                                                        |
-| `packages/document/src/svg-render-shapes.ts`                     | `svgLaneGutter`: the export's strip and rule                            |
-| `../packages/element-model/src/arrow-label-layout.ts`            | Lanes are not label obstacles                                           |
-| `apps/editor/lib/canvas.ts`                                      | `framesFirst`, container size donation                                  |
-| `../packages/element-model/src/containment.ts`                   | `isContainer`, `containerContents`: what a moved frame or lane carries  |
-| `apps/editor/components/canvas/LaneGutter.tsx`                   | The seam and its drag, over the shared strip (`LaneGutterStrip`)        |
-| `apps/editor/components/canvas/boxed-element-face-parts.tsx`     | Mounts `LaneGutter` behind the label                                    |
-| `apps/editor/components/canvas/useElementLayerHandlers.ts`       | Wires `onCommitHeaderSize` and `onSnapSeam`                             |
-| `apps/editor/app/document/[id]/useSelectionEditing.ts`           | `commitHeaderSize`                                                      |
-| `apps/editor/hooks/canvas/useColorStyleSetters.ts`               | `setHeaderFillSelected`                                                 |
-| `apps/editor/components/palette/ElementColourBorderSections.tsx` | The Heading colour row                                                  |
-| `apps/editor/components/palette/tile-defs/element-tiles.tsx`     | Tile `tools:lane`, section `build`                                      |
-| `packages/templates/src/template-builders-flows.ts`              | Swimlane (row lanes) and approval workflow (column lanes) templates     |
-| `packages/templates/src/template-builders-technical.ts`          | System architecture template: one lane per tier                         |
+| File                                                                           | Role                                                                    |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| `../packages/element-model/src/lane-gutter.ts`                                 | `LANE_GUTTER_PX`, `LANE_BAND_PX`, `laneGutterEdge`, `laneSizeOfElement` |
+| `packages/document/src/lane-seam-snapping.ts`                                  | `laneSeamCoordinates`, `alignmentCoordinates`, `snapSeamCoordinate`     |
+| `packages/document/src/shape-factory.ts`                                       | `SHAPE_DEFAULT_SIZE.lane` (900 × 200) and the lane defaults             |
+| `packages/document/src/colors.ts`                                              | `hasHeadingBand`                                                        |
+| `packages/document/src/svg-render-shapes.ts`                                   | `svgLaneGutter`: the export's strip and rule                            |
+| `../packages/element-model/src/arrow-label-layout.ts`                          | Lanes are not label obstacles                                           |
+| `apps/editor/lib/canvas.ts`                                                    | `framesFirst`, container size donation                                  |
+| `../packages/element-model/src/containment.ts`                                 | `isContainer`, `containerContents`: what a moved frame or lane carries  |
+| `apps/editor/components/canvas/LaneGutter.tsx`                                 | The seam and its drag, over the shared strip (`LaneGutterStrip`)        |
+| `apps/editor/components/canvas/boxed-element-face-parts.tsx`                   | Mounts `LaneGutter` behind the label                                    |
+| `apps/editor/components/canvas/useElementLayerHandlers.ts`                     | Wires `onCommitHeaderSize` and `onSnapSeam`                             |
+| `apps/editor/app/document/[id]/useSelectionEditing.ts`                         | `commitHeaderSize`                                                      |
+| `apps/editor/hooks/canvas/useColorStyleSetters.ts`                             | `setHeaderFillSelected`                                                 |
+| `../packages/workbench/src/components/palette/ElementColourBorderSections.tsx` | The Heading colour row                                                  |
+| `apps/editor/components/palette/tile-defs/element-tiles.tsx`                   | Tile `tools:lane`, section `build`                                      |
+| `packages/templates/src/template-builders-flows.ts`                            | Swimlane (row lanes) and approval workflow (column lanes) templates     |
+| `packages/templates/src/template-builders-technical.ts`                        | System architecture template: one lane per tier                         |
 
 ## Domain and naming
 

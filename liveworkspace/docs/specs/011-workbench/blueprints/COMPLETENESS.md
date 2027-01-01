@@ -118,3 +118,13 @@
 - [x] Testing
 - [x] Constants and configuration
 - [x] Assets and external resources
+
+## undo-with-others
+
+- [x] Domain and naming
+- [x] Interfaces and contracts
+- [x] Behaviour and state
+- [x] Errors and edge cases
+- [x] Performance and limits
+- [x] Testing
+- [x] Constants and configuration

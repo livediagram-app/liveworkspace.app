@@ -4,6 +4,7 @@ import { nodeItemSql } from '@liveworkspace/index-app/testing';
 import { migrateDocumentSchema } from '../document-room/document-schema';
 import {
   savedBy,
+  savedWriter,
   acceptedSuggestionWriter,
   guestOwnersOf,
   guestStampNamer,
@@ -133,5 +134,14 @@ describe('savedBy', () => {
     expect(savedBy('guest_7cf30592', '')).toBe('guest_7cf30592');
     expect(savedBy('guest_7cf30592', 'Guest')).toBe('guest_7cf30592');
     expect(savedBy('user_abc', 'Roger')).toBe('user_abc');
+  });
+  it('knows a guest named on a stamp by their id beside it, for the room’s own rows, and nobody else', () => {
+    expect(savedWriter('guest_7cf30592', 'Bright Marlin')).toEqual({
+      by: 'guest:Bright Marlin (Guest)',
+      kind: 'human',
+      guest: 'guest_7cf30592',
+    });
+    expect(savedWriter('guest_7cf30592', '')).toEqual({ by: 'guest_7cf30592', kind: 'human' });
+    expect(savedWriter('user_abc', 'Roger')).toEqual({ by: 'user_abc', kind: 'human' });
   });
 });

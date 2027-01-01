@@ -12,7 +12,7 @@ import { noteActivity } from '../knowledge/page-activity';
 import { getParticipants } from '../person/profiles';
 import { readPageAuthors } from '../knowledge/page-authors';
 import { guestOwnersOf, guestStampNamer } from '../knowledge/page-writer';
-import { readPageEditors } from '../knowledge/page-editors';
+import { editorsShown, readPageEditors } from '../knowledge/page-editors';
 import { pageHealthRows } from '../knowledge/page-health-read';
 import { verifyMoment } from '../knowledge/model-door';
 import { pageTreeRows } from '@liveknowledge/document';
@@ -135,7 +135,7 @@ export async function handlePageHealth(
       : seerFor(grant.role, caller, document.id);
   const { named, names, colors } = await stampsNamed(
     ctx,
-    [...(authors ? [authors.created, authors.updated] : []), ...editors],
+    [...(authors ? [authors.created, authors.updated] : []), ...editors.map((e) => e.stamp)],
     [
       knowledge.owner,
       knowledge.verifiedBy,
@@ -150,7 +150,7 @@ export async function handlePageHealth(
     ...(Object.keys(colors).length > 0 ? { colors } : {}),
     reads: use.week,
     ...(authors ? { created: named(authors.created), updated: named(authors.updated) } : {}),
-    ...(editors.length > 0 ? { editors: editors.map(named) } : {}),
+    ...(editors.length > 0 ? { editors: editorsShown(editors, named) } : {}),
     answered: wholeKnowledgebase
       ? answered.map((r) => ({ question: r.question, asked: r.asked }))
       : [],

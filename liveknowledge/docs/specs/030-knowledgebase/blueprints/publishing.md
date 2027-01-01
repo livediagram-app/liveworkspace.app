@@ -112,7 +112,7 @@ an identifier of this feature.
   Release · Releasing", never "Before a Release Releasing".
 - **P14 Writers** (only with `showWriters`): the people in `page_editors` of kind `human`, first first, their names
   read once a refresh through `getParticipants`; an agent, an id or an email is never written. A name that cannot be
-  read is left out.
+  read is left out, and so is a guest who only saved the page; one who made it is named.
 - **P15 The front page.** `/kb/<site>` serves the first page in the snapshot's order; its own address redirects there
   (`301`). The canonical of the front page is `/kb/<site>`.
 - **P16 Previous and Next** follow the snapshot's order (depth first), across levels. Each is a card

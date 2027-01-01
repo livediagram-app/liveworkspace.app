@@ -160,18 +160,19 @@ function knowledgeWrites(db: D1Database, { idList }: AnonymiseContext): D1Prepar
     // stays, naming the anonymised person. A published page that shows them as a writer is drawn again first, so the
     // public site drops their name at its next read (published-snapshot.ts nameWriters). Their ids and an id they had
     // as a guest can land on one page's row: OR REPLACE keeps one. An agent's key names the person it acts for
-    // (page-editors.ts editorKey), so it is rewritten too.
+    // (page-editors.ts editorKey), so it is rewritten too, and a guest's row is theirs by its key, whatever name it
+    // shows.
     db
       .prepare(
         `INSERT OR IGNORE INTO published_dirty (tab)
                SELECT DISTINCT e.tab FROM page_editors e JOIN published_pages p ON p.tab = e.tab
-                WHERE ${isAnySql('e.by', '?1')}`,
+                WHERE ${isAnySql('e.by', '?1')} OR ${isAnySql('e.who', '?1')}`,
       )
       .bind(idList),
     db
       .prepare(
         `UPDATE OR REPLACE page_editors SET who = CASE WHEN kind = 'ai' THEN 'ai:' || ?1 || ':' || COALESCE(agent, '') ELSE ?1 END, by = ?1
-              WHERE ${isAnySql('by', '?2')}`,
+              WHERE ${isAnySql('by', '?2')} OR ${isAnySql('who', '?2')}`,
       )
       .bind(ANONYMISED_PERSON, idList),
     db

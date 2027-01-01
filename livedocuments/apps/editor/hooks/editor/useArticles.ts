@@ -38,6 +38,7 @@ import {
 } from '@livedocuments/document';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { useArticleIntake } from './useArticleIntake';
+import { createStepJoin } from '@liveworkspace/document-editor/lib/article/article-step-join';
 import {
   useZonePaste,
   type ZonePasteView,
@@ -70,7 +71,8 @@ export type ArticlesView = {
   // A Participant writes and does nothing else (docs/specs/013-workspace/share-roles.md).
   reshape: boolean;
   // False when the writing is refused (no rights, the tab locked): the editor keeps it local.
-  onCommit: (flow: string, blocks: ArticleBlock[]) => boolean;
+  // `joins`: the rest of the writing's last commit, a block the room had not answered for yet, so part of its step.
+  onCommit: (flow: string, blocks: ArticleBlock[], joins?: boolean) => boolean;
   onLayout: (layout: FlowLayout) => void;
   undo: () => void;
   redo: () => void;
@@ -180,6 +182,9 @@ export function useArticles(deps: {
   onWritten?: (flow: string, blocks: ArticleBlock[]) => void;
   commitTabs: (map: (ts: Tab[]) => Tab[]) => void;
   tickTabs: (map: (ts: Tab[]) => Tab[]) => void;
+  // A commit that joins the step before it, held to what this person may change (a Participant's guard): tickTabs
+  // without one.
+  joinTabs?: (map: (ts: Tab[]) => Tab[]) => void;
   undo: () => void;
   redo: () => void;
   clearSelection: () => void;
@@ -209,27 +214,33 @@ export function useArticles(deps: {
     );
   }, []);
 
+  // The writing's last step, which the block the room had not answered for joins when it has.
+  const [step] = useState(() => createStepJoin(deps.localEditSeq));
   const onCommit = useCallback(
-    (flow: string, blocks: ArticleBlock[]) => {
+    (flow: string, blocks: ArticleBlock[], joins = false) => {
       const d = latest.current;
       if (articleEditRefused(d.canEdit || d.canWrite, d.activeTab, flow)) {
         debugLog('[article] writing refused (locked)', { tabId, flow });
         return false;
       }
-      d.commitTabs((ts) =>
+      const write = (ts: Tab[]) =>
         ts.map((t) => {
           if (t.id !== tabId || articleEditRefused(true, t, flow)) return t;
           const doc = articlesOf(t)[flow];
           // An article deleted meanwhile takes no writing.
           if (!doc) return t;
           return withArticleFlow(t, flow, doc.style ? { blocks, style: doc.style } : { blocks });
-        }),
-      );
+        });
+      if (joins && step.takes()) (d.joinTabs ?? d.tickTabs)(write);
+      else {
+        d.commitTabs(write);
+        step.made();
+      }
       d.onWritten?.(flow, blocks);
       debugLog('[article] writing committed', { tabId, flow, blocks: blocks.length });
       return true;
     },
-    [tabId],
+    [tabId, step],
   );
 
   // An article no writer here is settling: grown after an agent's write or as the tab loads, then the pages that grow

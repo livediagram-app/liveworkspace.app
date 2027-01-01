@@ -26,6 +26,7 @@ export * from './one-display';
 export * from './theme-edit';
 export * from './page-transition';
 export * from './site-steps';
+export * from './site-change';
 export * from './site-pictures';
 export * from './pictures';
 export * from './feature-details';

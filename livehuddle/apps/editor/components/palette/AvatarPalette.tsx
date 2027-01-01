@@ -26,10 +26,23 @@ import {
   useStripPopover,
 } from '@liveworkspace/workbench/components/palette/ToolbarStripPopover';
 import { useBarLabels } from '@liveworkspace/workbench/components/palette/useBarLabels';
-import { useStripCrowding } from '@liveworkspace/workbench/components/palette/useStripCrowded';
-import { CORNER_CARD_EVENT } from '@liveworkspace/workbench/components/canvas/menu-join';
+import {
+  STRIP_RAIL_GIVES,
+  useStripCrowding,
+} from '@liveworkspace/workbench/components/palette/useStripCrowded';
+import {
+  editorViewportOf,
+  watchEditorViewport,
+} from '@liveworkspace/workbench/lib/editor-viewport';
+import {
+  cornerCardClear,
+  CORNER_CARD_EVENT,
+  menuNaturalRight,
+  STRIP_SIDE_SPACE_PX,
+} from '@liveworkspace/workbench/components/canvas/menu-join';
 import { buildingStripWidth, centredRect, roomForBuildingStrip } from './strip-hold-room';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
+import { toSurfacePx } from '@liveworkspace/workbench/lib/ui-scale';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
 import {
   STRIP_CONTROL_GLYPH,
@@ -140,14 +153,6 @@ export type AvatarPaletteProps = AvatarPaletteActions & {
   speechCooling?: boolean;
 };
 
-// How far from the window's right edge a strip must end to clear the top-right corner card: its left edge and 16px.
-function cornerClear(): number {
-  const left = document
-    .querySelector<HTMLElement>('[data-corner-row]')
-    ?.getBoundingClientRect().left;
-  return left ? Math.ceil(window.innerWidth - left + 16) : 0;
-}
-
 export function AvatarPalette(props: AvatarPaletteProps) {
   const { hidden, leading, onSendMessage } = props;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -174,8 +179,7 @@ export function AvatarPalette(props: AvatarPaletteProps) {
   // squeezed the phone's strip into the tablet's gap, its look and actions gone and Say spilling off its card.
   const [railedWide, setRailed] = useState(false);
   const railed = railedWide && !swipe;
-  // The card is drawn afresh as the strip gives way (CardWidth), so the crowding measures the new one.
-  const crowding = useStripCrowding(cardRef, leading == null, railed);
+  const crowding = useStripCrowding(cardRef, leading == null);
   const [railRight, setRailRight] = useState(0);
   // Left of centre by as much as the building strip, started at this strip's x, would run under the corner card
   // (strip-hold-room): screen px.
@@ -189,14 +193,25 @@ export function AvatarPalette(props: AvatarPaletteProps) {
     const measure = () => {
       const card = cardRef.current;
       if (!card?.isConnected) return;
-      if (!card.querySelector(':scope > [data-strip-rail]'))
-        wholeWidth.current = card.getBoundingClientRect().width;
-      const menu =
-        document.querySelector<HTMLElement>('[data-toolbar-menu]')?.getBoundingClientRect().right ??
-        0;
-      const right = cornerClear();
+      // With its names, as useBarLabels keeps it on the card: names arriving and going in one frame are heard by both, and
+      // which hears first must not decide where the strip stands.
+      if (!card.querySelector(':scope > [data-strip-rail]')) {
+        const drawn = card.getBoundingClientRect().width;
+        wholeWidth.current =
+          drawn > 0 ? Math.max(drawn, Number(card.dataset.stripNaturalWidth) || 0) : 0;
+      }
+      // The box as it stands whole, as every strip goes by it: one that has dropped its wordmark for this strip must not
+      // give the strip its room back.
+      const box = document.querySelector<HTMLElement>('[data-toolbar-menu]');
+      const menu = box ? menuNaturalRight(box) : 0;
+      // The editor's box: the window, or its pane in a side by side split, which the corner card may not stand over.
+      const view = editorViewportOf(card);
+      const right = cornerCardClear(view.width, view.left);
       setRailRight(right);
-      setRailed(wholeWidth.current > window.innerWidth - right - (menu ? menu + 16 : 0));
+      const leftBound = menu ? menu + STRIP_SIDE_SPACE_PX : view.left;
+      // With no corner card over the editor, the strip still stands its 12px inset from the edge.
+      const rightBound = view.left + view.width - Math.max(right, 12);
+      setRailed(wholeWidth.current > rightBound - leftBound);
       // Not while the Edit | Walk switch holds the card off its place (strip-morph-dom holdPlace): measured from
       // there, the centre would be wrong.
       if (card.style.getPropertyValue('translate') || card.style.getPropertyValue('margin-left'))
@@ -212,8 +227,8 @@ export function AvatarPalette(props: AvatarPaletteProps) {
       setRoomShift(
         roomForBuildingStrip({
           centredLeft: centred.left,
-          leftBound: menu ? menu + 16 : 0,
-          rightBound: window.innerWidth - right,
+          leftBound,
+          rightBound,
           buildWidth: buildingStripWidth(card),
         }),
       );
@@ -221,11 +236,11 @@ export function AvatarPalette(props: AvatarPaletteProps) {
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(cardRef.current);
-    window.addEventListener('resize', measure);
+    const stopWatching = watchEditorViewport(measure);
     window.addEventListener(CORNER_CARD_EVENT, measure);
     return () => {
       observer.disconnect();
-      window.removeEventListener('resize', measure);
+      stopWatching();
       window.removeEventListener(CORNER_CARD_EVENT, measure);
     };
     // Measured afresh as the strip stands centred again or not (the crowded strip stands at the right).
@@ -235,7 +250,8 @@ export function AvatarPalette(props: AvatarPaletteProps) {
   const crowded = crowding.crowded && !railed;
   const layout = stripRootLayout({
     scale,
-    crowded,
+    // Giving way in a gap too short for it, it ends at the gap's right (stripGapAlign).
+    crowded: crowding.crowded,
     popoverOpen: bar.popover.open || say.open,
     hidden,
     between: railed
@@ -351,10 +367,11 @@ export function AvatarPalette(props: AvatarPaletteProps) {
       }}
     >
       <StripRow leading={leading} leadingRef={leadingRef}>
-        <CardWidth swipe={rail}>
+        <CardWidth swipe={rail} least={railed ? toSurfacePx(crowding.least, scale) : undefined}>
           <div
             ref={cardRef}
             data-tour-id="palette"
+            {...(swipe ? {} : { [STRIP_RAIL_GIVES]: '' })}
             data-floating-panel=""
             data-split-chrome=""
             className={`${

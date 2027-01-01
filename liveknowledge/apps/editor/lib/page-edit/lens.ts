@@ -120,9 +120,17 @@ const draftHaving = (record: TabDraft, change: ElementsChange): TabDraft =>
  * The real tab after a change made through the edit lens. The saved writing and the saved page's height are put
  * back; what the change wrote under the saved flow's id and the page height it laid out go to the draft, which the
  * first such change makes. Everything else the change made (a rename, an element) is kept as made. The real tab
- * itself when the change made nothing.
+ * itself when the change made nothing. `typed`: the change is the layout of writing typed here, which may still wait to
+ * be written. With no draft yet the height it asks for is that writing's, not the saved page's: the saved page keeps its
+ * own, and the draft takes the next layout's once the writing makes one.
  */
-export function lowerPage(real: Tab, lifted: Tab, mapped: Tab, writer: LensWriter): Tab {
+export function lowerPage(
+  real: Tab,
+  lifted: Tab,
+  mapped: Tab,
+  writer: LensWriter,
+  typed = false,
+): Tab {
   if (mapped === lifted) return real;
   const flow = savedFlowOf(real);
   if (!flow) return mapped;
@@ -140,7 +148,10 @@ export function lowerPage(real: Tab, lifted: Tab, mapped: Tab, writer: LensWrite
   const change = elementsChange(real, lifted, mapped, leaving);
   const elementsChanged = change.added.length > 0 || change.gone.length > 0;
   // No draft and only the saved page's own height settled: that is the saved page's, as it always was.
-  if (!draft && !writingChanged && !elementsChanged) return mapped;
+  if (!draft && !writingChanged && !elementsChanged) {
+    if (!typed || !heightChanged) return mapped;
+    return mapped.elements === lifted.elements ? real : { ...mapped, pages: real.pages };
+  }
   const savedHeight = heightOf(real, flow);
   const keptPages =
     savedHeight !== undefined
@@ -208,13 +219,14 @@ export function lowerTabs(
   mapped: Tab[],
   editing: string,
   writer: LensWriter,
+  typed = false,
 ): Tab[] {
   if (mapped === lifted) return real;
   const lens = lifted.find((t) => t.id === editing);
   const out = mapped.map((t) => {
     if (t.id !== editing || !lens) return t;
     const before = real.find((r) => r.id === editing);
-    return before ? lowerPage(before, lens, t, writer) : t;
+    return before ? lowerPage(before, lens, t, writer, typed) : t;
   });
   return out.length === real.length && out.every((t, i) => t === real[i]) ? real : out;
 }

@@ -305,6 +305,7 @@ describe('elements added onto an article page', () => {
     index: 0,
     x: 60,
     y: 80,
+    zones: [],
   };
 
   it('takes a picture into a new object zone, and counts it', () => {
