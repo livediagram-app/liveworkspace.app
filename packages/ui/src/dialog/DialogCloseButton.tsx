@@ -54,7 +54,7 @@ export function DialogCloseButton({
         onClick={() => dismiss(onClick)}
         aria-label={label}
         data-dialog-close=""
-        className={`flex size-11 shrink-0 cursor-pointer items-center justify-center ${tone === 'grouped' || tone === 'grouped-dark' ? 'rounded-r-full' : 'rounded-full'} transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 motion-reduce:transition-none ${TONES[tone]}`}
+        className={`flex size-11 shrink-0 cursor-pointer items-center justify-center ${tone === 'grouped' || tone === 'grouped-dark' ? 'rounded-r-full' : 'rounded-full'} transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:focus-visible:outline-brand-400 motion-reduce:transition-none ${TONES[tone]}`}
       >
         <CloseGlyph aria-hidden />
       </button>

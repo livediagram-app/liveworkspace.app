@@ -10,7 +10,7 @@ import { EllipsisIcon } from '@livediagram/ui';
 import type { WhiteboardDockModel } from '@/hooks/canvas/useWhiteboard';
 import { drawingRuns, type FoldableTool } from '@/lib/whiteboard-dock-fold';
 import { DockButton, DockDivider, DockToolbar } from './DockToolbar';
-import { useDrawingTools } from './drawing-tools';
+import { shapeInHand, useDrawingTools } from './drawing-tools';
 import type { DockFlyoutApi } from './useDockFlyout';
 
 export const MORE_TOOLS_LABEL = 'More Tools';
@@ -20,6 +20,7 @@ export function DrawingToolsGroup({
   ink,
   fly,
   folded,
+  shapesFolded,
   pickAndClose,
 }: {
   model: WhiteboardDockModel;
@@ -27,6 +28,8 @@ export function DrawingToolsGroup({
   fly: DockFlyoutApi;
   // The tools in More Tools rather than on the bar.
   folded: ReadonlySet<FoldableTool>;
+  // Shapes is in More Tools as well, which then says a shape is in hand.
+  shapesFolded: boolean;
   pickAndClose: (pick: () => void) => void;
 }) {
   const specOf = useDrawingTools(model, ink);
@@ -34,7 +37,8 @@ export function DrawingToolsGroup({
     model.prefs.pens.map((p) => p.id),
     folded,
   );
-  const foldedInHand = [...folded].some((tool) => specOf(tool)?.inHand);
+  const foldedInHand =
+    [...folded].some((tool) => specOf(tool)?.inHand) || (shapesFolded && shapeInHand(model));
   return (
     <DockToolbar label="Drawing tools" group="drawing">
       {runs.map((run, i) => (

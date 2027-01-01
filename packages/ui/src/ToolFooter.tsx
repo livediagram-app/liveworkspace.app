@@ -26,7 +26,7 @@ export function ToolFooter({
 }
 
 const BASE =
-  'flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-[13px] font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 disabled:cursor-default disabled:opacity-40';
+  'flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-[13px] font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:focus-visible:outline-brand-400 disabled:cursor-default disabled:opacity-40';
 const LOOK = {
   primary: 'bg-brand-700 text-white hover:bg-brand-800 disabled:hover:bg-brand-700',
   secondary:

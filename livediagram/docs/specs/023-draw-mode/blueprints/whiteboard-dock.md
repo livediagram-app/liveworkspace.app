@@ -63,7 +63,7 @@ slots are Most used and Recent), "More shapes" (merged into Shapes), "toolbar" f
 
 ### Groups
 
-- Order: Drawing tools, Shapes, Settings, always all three. The dock carries no Undo or Redo:
+- Order: Drawing tools, Shapes, Settings, all three but where the last step of the fit folds Settings or Shapes. The dock carries no Undo or Redo:
   the bottom-right cluster and the keyboard keep them in every mode, so `WhiteboardDock` takes
   only `{ model, ink }`.
 - **Where the groups live** (spec "What a whiteboard shows"): `CanvasChrome` renders the dock when
@@ -93,8 +93,9 @@ slots are Most used and Recent), "More shapes" (merged into Shapes), "toolbar" f
   first; then `DOCK_FOLD_ORDER` (`path`, `fill`, `third`, `eraser`, `second`, `text`, `main`)
   one at a time, More Tools' own tile counted once anything folds. With no room (`null`, not measured, or a
   phone) nothing folds. Where even the fully folded bar is wider than `room`, the fit is `bare`: the two hairlines between
-  the groups are left out (`dockBarWidth`'s `bare`, 14 dock px). `leastDockWidth` keeps them, so the menu card steps
-  down before they go.
+  the groups are left out (`dockBarWidth`'s `bare`, 14 dock px). Still wider, `openers` names the buttons in More Tools
+  (`DockOpener`: `settings`, then `shapes` too), tried with the hairlines left and then without (`LAST_STEPS`).
+  `leastDockWidth` keeps all four buttons and the hairlines, so the menu card steps down before any of them go.
 - `placeTopDock({ leftRoom, clear, wide, … })` chooses a top dock's placement: below `lg`
   (`wide`, `(min-width: 1024px)`) beside the card (`TOP_BESIDE_CARD`); from `lg` centred
   (`TOP_CENTRED`, `data-dock-centred`) when `fitDock` on the centred room
@@ -107,6 +108,9 @@ slots are Most used and Recent), "More shapes" (merged into Shapes), "toolbar" f
   tiles, 5 px hairlines (1 px and 2 px margins), 2 px gaps between the card's children and between
   each group's. Measured in Chromium against the scroller: 466 px of content plus 2 px border with
   one pin, as computed.
+- What the corner card leaves the narrowest (640 px) right pane at 140% (drawn at 1.61, 397 dock px), the menu card bare:
+  a guest 165 (the hairlines go), signed in with no Call about 185 (everything folded fits whole), signed in with Call
+  about 145 (Settings folds), with an approval's badge too about 105 (Shapes folds).
 - The room is `useDockRoom` (`components/canvas/whiteboard/useDockRoom.ts`): an invisible,
   zero-height probe (`data-dock-room`) with the wrapper's own placement classes, `w-full` and the
   same zoom, so its width is the wrapper's max width; read in a layout effect and from a
@@ -119,7 +123,9 @@ slots are Most used and Recent), "More shapes" (merged into Shapes), "toolbar" f
   (`MoreToolsFlyout`) is one row of `FlyoutOption` tiles, the folded tools in bar order; a press on
   a tool not in hand arms it and closes; on one in hand with a flyout (a marker, `fill`, `eraser`),
   `fly.open(<its kind>, moreButton)` replaces the menu with that flyout, its opener More Tools.
-  More Tools is pressed while a folded tool is in hand, and `aria-expanded` while the open flyout's
+  Folded openers are a second row of wide `FlyoutOption`s (`data-folded-openers`), each opening its flyout on More
+  Tools. With `shapes` folded, shapes do not drag and the S key's opener is More Tools.
+  More Tools is pressed while a folded tool (or, with Shapes folded, a shape) is in hand, and `aria-expanded` while the open flyout's
   opener is `more`.
 
 ### Flyouts
@@ -517,6 +523,7 @@ to measure` (warn).
 | Groups, order, tab stops, arrows, scroll re-anchoring     | `apps/editor/components/canvas/whiteboard/WhiteboardDock.test.tsx`                 |
 | 44 x 44 pads behind the tiles, the reach, no page pan     | `DockToolbar.test.tsx`, `WhiteboardDock.test.tsx` "on a touch screen"              |
 | Fold order, runs, bar width, pins before tools            | `apps/editor/lib/whiteboard-dock-fold.test.ts`                                     |
+| Guest, signed in, signed in with Call: what each gives up | `whiteboard-dock-fold.test.ts`, `MoreToolsFlyout.test.tsx` "corner card"           |
 | Centred from lg only where it folds no more               | `whiteboard-dock-fold.test.ts` "placeTopDock", `WhiteboardDock.test.tsx` "from lg" |
 | More Tools: folded tiles, pressed, arm, a tool's flyout   | `apps/editor/components/canvas/whiteboard/MoreToolsFlyout.test.tsx`                |
 | No sideways scroll from 640 to 1100 px (744, 768 too)     | `whiteboard-dock-position.spec.ts`                                                 |
