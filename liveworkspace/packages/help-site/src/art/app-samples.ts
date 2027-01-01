@@ -121,7 +121,7 @@ const SAMPLES: Record<ArtApp, AppSamples> = {
     element: 'Section',
   },
   // A person's file is named for the one it is about: invented names only.
-  livepeople: {
+  livemanage: {
     work: [
       'Priya Nair',
       'Owen Hughes',

@@ -82,7 +82,7 @@ function TakeSnapshotForm({
 
 // The Snapshots dialog's and the Take a Snapshot form's Help, in their headers' Help and close pill: the one article on
 // snapshots, which every app's help centre holds at the same path, so no host passes it.
-/** livepeople's help has a page of its own: a person has no tabs or History, and a deleted record stays in one. */
+/** livemanage's help has a page of its own: a person has no tabs or History, and a deleted record stays in one. */
 export function SnapshotsHelp({ noun }: { noun?: string }) {
   return (
     <HeaderHelpLink

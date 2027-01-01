@@ -442,7 +442,7 @@ const APP_LOOKS: Record<App, PieceLook> = {
   livehuddle: TEAM_POD,
   liveknowledge: KNOWLEDGE,
   livesites: LANDING,
-  livepeople: PERSON,
+  livemanage: PERSON,
 };
 
 /** The look of a kit's part: its template's, else its app's usual one. */

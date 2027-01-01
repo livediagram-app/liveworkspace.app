@@ -39,7 +39,7 @@ export function PasswordSection({
   helpHref?: ShareHelpHref;
   // Why it cannot be switched on now; a password already set can still be removed.
   lockedReason?: string | null;
-  // Whether the app serves embeds at all (livepeople never does), so the words don't promise a guard on none.
+  // Whether the app serves embeds at all (livemanage never does), so the words don't promise a guard on none.
   embeds?: boolean;
   // Resolves true once the index took it; false when it refused (the dialog has said so).
   onSet: (password: string | null) => Promise<boolean>;

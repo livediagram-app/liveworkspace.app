@@ -29,7 +29,7 @@ describe('COMPARED_TOOLS', () => {
       'squarespace',
       'wix',
     ]);
-    expect(comparedTools('livepeople')?.map((t) => t.slug)).toEqual([
+    expect(comparedTools('livemanage')?.map((t) => t.slug)).toEqual([
       'google-sheets',
       'google-docs',
       'fellow',

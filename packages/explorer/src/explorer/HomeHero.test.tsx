@@ -312,7 +312,7 @@ describe('Home’s hero', () => {
     ['livehuddle', 'huddle'],
     ['liveknowledge', 'tree'],
     ['livesites', 'columns'],
-    ['livepeople', 'timeline'],
+    ['livemanage', 'timeline'],
   ] as const)(
     'draws %s’s own backdrop behind the band, with that app chosen',
     async (app, backdrop) => {

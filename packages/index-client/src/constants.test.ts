@@ -110,13 +110,13 @@ describe('the levels each app offers a new link', () => {
     expect(linkLevelOffered('livehuddle', 'participate')).toBe(true);
   });
 
-  it('livepeople offers all three, starting at Viewer: its records are about a real person', () => {
-    expect(APP_LINK_LEVELS.livepeople).toEqual(['edit', 'participate', 'view']);
-    expect(APP_DEFAULT_LINK_LEVEL.livepeople).toBe('view');
+  it('livemanage offers all three, starting at Viewer: its records are about a real person', () => {
+    expect(APP_LINK_LEVELS.livemanage).toEqual(['edit', 'participate', 'view']);
+    expect(APP_DEFAULT_LINK_LEVEL.livemanage).toBe('view');
   });
 
   it('every other app offers all three, starting at Editor', () => {
-    for (const app of APPS.filter((a) => a !== 'livehuddle' && a !== 'livepeople')) {
+    for (const app of APPS.filter((a) => a !== 'livehuddle' && a !== 'livemanage')) {
       expect(APP_LINK_LEVELS[app]).toEqual(['edit', 'participate', 'view']);
       expect(APP_DEFAULT_LINK_LEVEL[app]).toBe('edit');
       expect(linkLevelOffered(app, 'view')).toBe(true);

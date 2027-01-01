@@ -197,7 +197,7 @@ describe('My Work’s People tab', () => {
   });
 
   it('says in Share My Work? that what is kept about people goes too, only when there is some', async () => {
-    open(accounts().host, { kind: 'people' }, [], null, [makeItem(3, { app: 'livepeople' })]);
+    open(accounts().host, { kind: 'people' }, [], null, [makeItem(3, { app: 'livemanage' })]);
     await invite();
     const dialog = await screen.findByRole('dialog', { name: 'Share My Work?' });
     expect(await within(dialog).findByText(/It holds people\./)).toBeTruthy();

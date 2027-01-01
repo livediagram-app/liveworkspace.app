@@ -347,7 +347,7 @@ const FRAMES: readonly [number, number, number, number][] = [
   [842, 272, 34, 62],
 ];
 
-// livepeople: one person's timeline, a rail with a record at each point. The blue one is a performance entry.
+// livemanage: one person's timeline, a rail with a record at each point. The blue one is a performance entry.
 const RECORDS = [
   [92, 128, 'fill-brand-500'],
   [160, 96, 'fill-blue-500'],

@@ -15,7 +15,7 @@ const REF = {
 const KIND_LIST =
   'diagram (livediagram), doc (livedocuments: slide decks, articles, infographics), plan (liveplanner: boards of ' +
   'cards, sheets, forms, dashboards), design (livedesign: logos, social posts, mockups), knowledgebase ' +
-  '(liveknowledge: a team wiki), site (livesites: a website of pages), person (livepeople: private notes on someone you work with)';
+  '(liveknowledge: a team wiki), site (livesites: a website of pages), person (livemanage: private notes on someone you work with)';
 
 const APP_TOOL_INPUT = {
   type: 'object',

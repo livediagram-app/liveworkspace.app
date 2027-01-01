@@ -1,6 +1,6 @@
 'use client';
 
-// liveknowledge and livepeople: a phone's footer has room for the view tabs and little else (docs/specs/030-knowledgebase/page-surface.md
+// liveknowledge and livemanage: a phone's footer has room for the view tabs and little else (docs/specs/030-knowledgebase/page-surface.md
 // "The footer"): the bar's other items (Learn, Tools, Settings, the appearance) stand behind this one More
 // button, in a card that opens above it. The items are the bar's own controls, drawn once, here.
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';

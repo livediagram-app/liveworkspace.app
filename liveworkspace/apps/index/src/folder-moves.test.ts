@@ -378,7 +378,7 @@ describe('the plan', () => {
     accounts();
     const { ada } = await people();
     const { root } = await tree(ada.auth, null);
-    await makeItem(ada.auth, { app: 'livepeople', title: 'Priya Nair', folderId: root });
+    await makeItem(ada.auth, { app: 'livemanage', title: 'Priya Nair', folderId: root });
     expect(await plan(ada.auth, root, 'sales')).toMatchObject({ files: 3, people: 1 });
   });
 

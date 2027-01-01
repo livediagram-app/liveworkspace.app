@@ -20,7 +20,7 @@ export const ALL_WELCOME_APPS: readonly BrandApp[] = [
   'livehuddle',
   'liveknowledge',
   'livesites',
-  'livepeople',
+  'livemanage',
 ];
 
 /** The apps the welcome shows (the step bar's colours and the Start step's row): every listed one, so an app held in

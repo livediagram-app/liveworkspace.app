@@ -383,7 +383,7 @@ Each app's spec holds its own tables; in short:
 | livedesign    | Component Changed, Agent Made Changes                                                                        | Add a Tab from a Template                                                    |
 | livehuddle    | Someone Arrived, Everyone Left, Suggestion Dropped                                                           | Clear the Suggestion Box, Add a Tab from a Template                          |
 | livesites     | its website triggers, Agent Made Changes                                                                     | Publish Site, Show or Hide a Section (no Add a Tab: a site has one tab)      |
-| livepeople    | Catchup Finished, Performance Added, Action Agreed, Action Overdue, Day Before a Catchup, Review Period Ends | Email Them a Summary; no AI, tab or comment steps                            |
+| livemanage    | Catchup Finished, Performance Added, Action Agreed, Action Overdue, Day Before a Catchup, Review Period Ends | Email Them a Summary; no AI, tab or comment steps                            |
 
 Each app also ships its own **Templates** (ready-made rules, opened in the builder to finish and save) and the
 pictures on its trigger and step tiles.

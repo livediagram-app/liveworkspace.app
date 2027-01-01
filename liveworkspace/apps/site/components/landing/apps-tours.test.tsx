@@ -28,7 +28,7 @@ describe('the apps’ tours on the front door', () => {
   it('has a tour for every listed app, or a scene in its place until it is cut', () => {
     expect(LISTED).toHaveLength(8);
     expect(SITES).toHaveLength(6);
-    expect(WAITING).toEqual(['livesites', 'livepeople']);
+    expect(WAITING).toEqual(['livesites', 'livemanage']);
     for (const site of WAITING) expect(SCENES[site], site).toBeDefined();
   });
 

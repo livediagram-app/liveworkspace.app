@@ -48,12 +48,12 @@ function callsOf(text: string, fn: string): string[] {
   return out;
 }
 
-// livepeople's room is handed the agent its route already read (person's `Caller`), so its one call names that instead;
+// livemanage's room is handed the agent its route already read (person's `Caller`), so its one call names that instead;
 // and it takes no changesets, each record being its own request.
 const READ_AT_THE_ROUTE: Readonly<Record<string, string>> = {
-  'livepeople/apps/api/src/person/room.ts': 'livepeople/apps/api/src/routes/persons.ts',
+  'livemanage/apps/api/src/person/room.ts': 'livemanage/apps/api/src/routes/persons.ts',
 };
-const NO_CHANGESETS = new Set(['livepeople']);
+const NO_CHANGESETS = new Set(['livemanage']);
 
 describe("every app's write path names its agent", () => {
   it('finds the apps', () => {

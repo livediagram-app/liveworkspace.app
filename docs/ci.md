@@ -24,7 +24,7 @@ stalled package download has no timeout of its own.
 | livehuddle    | `livehuddle/`                 | `@livehuddle/editor`    |
 | liveknowledge | `liveknowledge/`              | `@liveknowledge/editor` |
 | livesites     | `livesites/`                  | `@livesites/live`       |
-| livepeople    | `livepeople/`                 | `@livepeople/editor`    |
+| livemanage    | `livemanage/`                 | `@livemanage/editor`    |
 | platform      | `packages/`, `liveworkspace/` |                         |
 
 A group the change never reached runs no jobs. A product forked in-tree before its launch can be **held**
@@ -475,7 +475,7 @@ as `@liveworkspace/*` ([structure.md](structure.md), "Getting there, safest firs
 new copies across products** step (`.github/scripts/duplicate-guard.mjs`, also the pre-push hook's first
 step) lists the non-test source files (`.ts`, `.tsx`, `.js`, `.mjs` and the rest) that are byte-identical
 in two or more of `livediagram/`, `liveplanner/`, `livedocuments/`, `livedesign/`, `livehuddle/`,
-`liveknowledge/`, `livesites/` and `livepeople/`, and
+`liveknowledge/`, `livesites/` and `livemanage/`, and
 compares them with the committed baseline, `.github/scripts/duplicate-baseline.txt` (the copies that
 existed when it came in, one group per line). It leaves out generated files, each workspace's tool configs
 (`oxlint.config.ts`, `vitest.config.ts` and the like, a few lines over the shared config packages that every
@@ -603,7 +603,7 @@ text around it; an unchanged report writes nothing.
 
 ## Editor coverage floors
 
-The eight editors (livediagram, liveplanner, livedocuments, livehuddle, liveknowledge and livepeople's `apps/editor`, livedesign's
+The eight editors (livediagram, liveplanner, livedocuments, livehuddle, liveknowledge and livemanage's `apps/editor`, livedesign's
 and livesites's `apps/live`) hold most of each product's tests and have no per-file thresholds. Their coverage is held by a
 ratchet instead: it may never fall, and its floor rises as tests are added.
 

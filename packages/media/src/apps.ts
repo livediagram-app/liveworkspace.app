@@ -13,7 +13,7 @@ export const MEDIA_APPS = [
   'livehuddle.app',
   'liveknowledge.app',
   'livesites.app',
-  'livepeople.app',
+  'livemanage.app',
 ] as const satisfies readonly Exclude<SiteId, 'liveworkspace.app'>[];
 
 export type MediaApp = (typeof MEDIA_APPS)[number];

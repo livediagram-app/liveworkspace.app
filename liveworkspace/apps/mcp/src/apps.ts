@@ -16,7 +16,7 @@ export type Binding =
   | 'LIVEDESIGN'
   | 'LIVEKNOWLEDGE'
   | 'LIVESITES'
-  | 'LIVEPEOPLE';
+  | 'LIVEMANAGE';
 
 export type AppSpec = {
   app: AppId;
@@ -174,10 +174,10 @@ export const APPS: readonly AppSpec[] = [
     overrides: {},
   },
   {
-    // livepeople names its item a person in its own tools too, and only a human shares one.
-    app: 'livepeople',
+    // livemanage names its item a person in its own tools too, and only a human shares one.
+    app: 'livemanage',
     kind: 'person',
-    binding: 'LIVEPEOPLE',
+    binding: 'LIVEMANAGE',
     nounPhrase: 'a person: private notes on someone you work with',
     itemWord: 'person',
     itemNoun: 'person',

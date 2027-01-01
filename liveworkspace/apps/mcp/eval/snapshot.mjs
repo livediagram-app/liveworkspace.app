@@ -16,7 +16,7 @@ const APPS = [
   'livedesign',
   'liveknowledge',
   'livesites',
-  'livepeople',
+  'livemanage',
 ];
 
 const probe = (out) => `

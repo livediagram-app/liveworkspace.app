@@ -1,4 +1,4 @@
-/* What an editor's stylesheet needs whatever it edits (livepeople, livesites): the phone variants, the 16px inputs on a
+/* What an editor's stylesheet needs whatever it edits (livemanage, livesites): the phone variants, the 16px inputs on a
  * phone, the shared entrances and the reduced motion collapse. Import it after the other shared styles. */
 
 /* A phone: narrower than `sm`, or a touch screen under 500px tall (one held sideways). The JS twin

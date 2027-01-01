@@ -760,7 +760,7 @@ describe("the Profile banner's scene", () => {
       'livehuddle.app',
       'liveknowledge.app',
       'livesites.app',
-      'livepeople.app',
+      'livemanage.app',
     ]);
     const drawn = new Set<string>();
     for (const app of [...PROFILE_SCENE_APPS, null]) {

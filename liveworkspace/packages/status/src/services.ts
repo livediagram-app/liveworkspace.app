@@ -231,9 +231,9 @@ export function appGroup(site: Site, env: StatusEnvironment): ServiceGroup {
     {
       id: `${g}:realtime`,
       name: 'Realtime rooms',
-      // livepeople keeps each person's file in a room, with no live cursors.
+      // livemanage keeps each person's file in a room, with no live cursors.
       description:
-        g === 'livepeople'
+        g === 'livemanage'
           ? 'Keeps each person’s file, and saves every change to it.'
           : 'Live cursors and edits between everyone in the same piece of work.',
       icon: 'radio',

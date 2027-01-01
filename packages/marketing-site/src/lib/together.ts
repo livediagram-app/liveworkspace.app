@@ -38,12 +38,12 @@ const EVERY_APP: readonly SiteId[] = [
   'livehuddle.app',
   'liveknowledge.app',
   'livesites.app',
-  'livepeople.app',
+  'livemanage.app',
 ];
 
-// Every app but livepeople: Ask AI never reads a person's file, and its own AI drafts only on a press
-// (livepeople/docs/specs/014-ai/ai-help.md).
-const WITH_ASK_AI = EVERY_APP.filter((id) => id !== 'livepeople.app');
+// Every app but livemanage: Ask AI never reads a person's file, and its own AI drafts only on a press
+// (livemanage/docs/specs/014-ai/ai-help.md).
+const WITH_ASK_AI = EVERY_APP.filter((id) => id !== 'livemanage.app');
 
 export const TOGETHER: readonly TogetherCard[] = [
   {

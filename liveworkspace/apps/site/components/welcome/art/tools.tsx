@@ -15,7 +15,7 @@ const MCP_APPS: readonly BrandApp[] = [
   'livedesign',
   'liveknowledge',
   'livesites',
-  'livepeople',
+  'livemanage',
 ];
 // Where each stands under the prism: a row centred on it, however many there are.
 const appX = (k: number) => CX + (k - (MCP_APPS.length - 1) / 2) * 60;

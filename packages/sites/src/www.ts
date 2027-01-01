@@ -21,7 +21,7 @@ export const ACCOUNTS_ISSUER = `${WORKSPACE_WWW_ORIGIN}/api/auth`;
  * are inside that. The bare domains' page redirects stay after it.
  *
  * Only the domains that were live before the move, on purpose: livehuddle.app, liveknowledge.app, livesites.app and
- * livepeople.app opened on www., so nothing was ever minted or saved under a bare name of theirs that its check doesn't already hold
+ * livemanage.app opened on www., so nothing was ever minted or saved under a bare name of theirs that its check doesn't already hold
  * as it is (their APIs' audiences are registered bare, as every app's is, and are compared with themselves).
  */
 export const BARE_WWW_TRANSITION = {

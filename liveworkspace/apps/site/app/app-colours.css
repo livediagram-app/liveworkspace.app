@@ -220,8 +220,8 @@
   --color-brand-950: #10272c;
 }
 
-[data-explorer-app='livepeople'],
-[data-community-app='livepeople'] {
+[data-explorer-app='livemanage'],
+[data-community-app='livemanage'] {
   --color-brand-50: #fefbe8;
   --color-brand-100: #fdf5c4;
   --color-brand-200: #fbea8c;
@@ -234,8 +234,8 @@
   --color-brand-900: #4a3500;
   --color-brand-950: #2b1e00;
 }
-.dark [data-explorer-app='livepeople'],
-.dark [data-community-app='livepeople'] {
+.dark [data-explorer-app='livemanage'],
+.dark [data-community-app='livemanage'] {
   --color-brand-50: #f8f4e2;
   --color-brand-100: #f0e8c4;
   --color-brand-200: #e3d694;

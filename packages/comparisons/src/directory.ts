@@ -13,7 +13,7 @@ export type ComparingApp =
   | 'livehuddle'
   | 'liveknowledge'
   | 'livesites'
-  | 'livepeople';
+  | 'livemanage';
 
 export const COMPARED_TOOLS: Record<ComparingApp, readonly ComparedTool[]> = {
   livediagram: [
@@ -55,7 +55,7 @@ export const COMPARED_TOOLS: Record<ComparingApp, readonly ComparedTool[]> = {
     { slug: 'squarespace', name: 'Squarespace', job: 'All-in-one site builder' },
     { slug: 'wix', name: 'Wix', job: 'All-in-one site builder' },
   ],
-  livepeople: [
+  livemanage: [
     { slug: 'google-sheets', name: 'Google Sheets', job: 'One to one tracker' },
     { slug: 'google-docs', name: 'Google Docs', job: 'Running notes document' },
     { slug: 'fellow', name: 'Fellow', job: 'Meeting notes' },

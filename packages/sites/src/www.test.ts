@@ -68,7 +68,7 @@ describe('BARE_WWW_TRANSITION', () => {
       'livehuddle.app',
       'liveknowledge.app',
       'livesites.app',
-      'livepeople.app',
+      'livemanage.app',
     ]);
   });
 

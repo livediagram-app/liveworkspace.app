@@ -156,7 +156,7 @@ test('the committed floors name the eight editors, each a number with one decima
     'livedocuments',
     'livehuddle',
     'liveknowledge',
-    'livepeople',
+    'livemanage',
     'liveplanner',
     'livesites',
   ]);

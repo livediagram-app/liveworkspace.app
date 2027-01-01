@@ -56,7 +56,7 @@ const PLACES: Partial<Record<SiteId, { makes: string; glow: string }>> = {
     makes: 'Sites · pages · publishing',
     glow: 'from-cyan-400/20 dark:from-cyan-500/16',
   },
-  'livepeople.app': {
+  'livemanage.app': {
     makes: 'Catchups · actions · reviews',
     glow: 'from-yellow-400/25 dark:from-yellow-500/16',
   },

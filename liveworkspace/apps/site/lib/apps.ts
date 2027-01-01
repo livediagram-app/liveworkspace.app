@@ -99,7 +99,7 @@ export const APP_COPY: Partial<Record<SiteId, AppCopy>> = {
     tagline: 'Put it on the web.',
     action: 'Start a Site',
   },
-  'livepeople.app': {
+  'livemanage.app': {
     summary:
       'A private file for each person you manage or support: every catchup, note on performance, meeting and comment on one timeline, with what you agreed and what to bring up next time.',
     highlights: [

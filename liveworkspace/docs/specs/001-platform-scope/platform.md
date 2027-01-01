@@ -7,8 +7,8 @@ Tracker #189), liveknowledge (Knowledgebase: a team knowledgebase, for people an
 [liveknowledge's platform registration](../../../../liveknowledge/docs/specs/016-platform/platform-registration.md))
 livesites (Site: a real-time website builder, published at `<name>.livesites.app`; registered listed, held until its launch,
 [livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md))
-and livepeople (Person: a private file for each person someone works with, its catchups, performance and reviews; registered
-listed, held until its launch, [livepeople's platform registration](../../../../livepeople/docs/specs/016-platform/platform-registration.md)). A person has one account, one Explorer and one set of settings across all of them, at
+and livemanage (Person: a private file for each person someone works with, its catchups, performance and reviews; registered
+listed, held until its launch, [livemanage's platform registration](../../../../livemanage/docs/specs/016-platform/platform-registration.md)). A person has one account, one Explorer and one set of settings across all of them, at
 liveworkspace.app and on each app's own address.
 
 ## Why one platform

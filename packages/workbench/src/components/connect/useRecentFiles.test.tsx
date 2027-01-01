@@ -37,7 +37,7 @@ describe('useRecentFiles', () => {
   });
 
   it('leaves out people, whose files are never connected', async () => {
-    const priya = { ...item('p', 'Priya Nair'), app: 'livepeople' as const };
+    const priya = { ...item('p', 'Priya Nair'), app: 'livemanage' as const };
     const listItems = vi.fn().mockResolvedValue(page(priya, item('a', 'Roadmap')));
     const { result } = renderHook(() => useRecentFiles({ listItems }, 'host'));
     await waitFor(() => expect(titles(result.current)).toEqual(['Roadmap']));

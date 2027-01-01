@@ -20,7 +20,7 @@ Until 27 December 2026, the same token also works with liveworkspace's one MCP s
 
 ## You need an account
 
-API tokens are a **signed-in-only** feature.<NotFor app="livepeople"> The editor, sharing, and real-time collaboration all stay account-free for guests, but tokens require</NotFor> [signing in](/help/account-and-data/signing-in/), the same as [teams](/help/collaboration/teams/).
+API tokens are a **signed-in-only** feature.<NotFor app="livemanage"> The editor, sharing, and real-time collaboration all stay account-free for guests, but tokens require</NotFor> [signing in](/help/account-and-data/signing-in/), the same as [teams](/help/collaboration/teams/).
 
 ## Creating a token
 
@@ -111,11 +111,11 @@ curl https://www.livesites.app/api/sites \
 
 </AppNote>
 
-Every request authenticated this way acts as your account, with the same read and write access you have in the editor. <NotFor app="livepeople">A few rules are particular to tokens: edits go through changesets rather than whole-<TabWord /> saves, a token can't delete a <Noun />'s last <TabWord />, and each token has its own rate limits.</NotFor> Keep the `Authorization` header on each request; there is no separate login step.
+Every request authenticated this way acts as your account, with the same read and write access you have in the editor. <NotFor app="livemanage">A few rules are particular to tokens: edits go through changesets rather than whole-<TabWord /> saves, a token can't delete a <Noun />'s last <TabWord />, and each token has its own rate limits.</NotFor> Keep the `Authorization` header on each request; there is no separate login step.
 
 For what you can call and how, see the [Developers](/help/developers/api-overview/) section: [Authentication](/help/developers/authentication/), worked examples, and [errors and rate limits](/help/developers/errors-and-rate-limits/). The full machine-readable reference is published at `/api/openapi.json`.
 
-<NotFor app="liveknowledge,livepeople">
+<NotFor app="liveknowledge,livemanage">
 
 The worked examples are in <Per livediagram={<a href="/help/developers/working-with-documents/">Working with Documents</a>} liveplanner={<a href="/help/developers/working-with-projects/">Working with Projects</a>} livedocuments={<a href="/help/developers/working-with-documents/">Working with Documents</a>} livedesign={<a href="/help/developers/working-with-designs/">Working with Designs</a>} livesites={<a href="/help/developers/api-overview/#the-full-reference">the API reference</a>} livehuddle={<a href="/help/developers/working-with-documents/">Working with Documents</a>} all={<a href="/help/developers/working-with-documents/">Working with Documents</a>} />.
 

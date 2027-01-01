@@ -134,7 +134,7 @@ describe('livehuddle in accounts', () => {
     expect(email.subject).toBe('123456 is your livehuddle sign-in code');
     // The "one account" line, in every app's email and liveworkspace's own.
     const line =
-      'One free liveworkspace account signs you in to livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites and livepeople.';
+      'One free liveworkspace account signs you in to livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites and livemanage.';
     expect(email.text).toContain(line);
     expect(codeEmail('123456', emailBrand(env, null)).html).toContain(line);
   });

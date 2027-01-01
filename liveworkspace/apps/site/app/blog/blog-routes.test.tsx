@@ -35,7 +35,7 @@ describe('the blog’s static pages', () => {
       'livehuddle',
       'liveknowledge',
       'livesites', // a local stack's: held until launch in staging and production (lib/blog/blog.test.ts)
-      'livepeople',
+      'livemanage',
     ]);
     expect(topicParams().map((p) => p.topic)).toEqual([
       'meetings',

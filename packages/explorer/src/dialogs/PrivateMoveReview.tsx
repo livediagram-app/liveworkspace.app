@@ -1,7 +1,7 @@
 'use client';
 
-// Move's second step for a file that is private notes about someone (a livepeople person), when it goes into a team
-// (livepeople/docs/specs/013-workspace/sharing.md "Before it is shared"): what the team will be able to read, said
+// Move's second step for a file that is private notes about someone (a livemanage person), when it goes into a team
+// (livemanage/docs/specs/013-workspace/sharing.md "Before it is shared"): what the team will be able to read, said
 // before it moves. It fills the Move dialog's body and foot, as a folder's review does (FolderMoveReview.tsx).
 
 import { BackBar, Button } from '@liveworkspace/ui';

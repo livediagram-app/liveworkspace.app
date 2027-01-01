@@ -32,7 +32,7 @@ export const ITEMS = [
     name: 'Team handbook (knowledgebase)',
   },
   { app: 'livesites', kind: 'site', id: 'S-bakery', name: 'Bakery website (site)' },
-  { app: 'livepeople', kind: 'person', id: 'H-priya', name: 'Priya Nair (person)' },
+  { app: 'livemanage', kind: 'person', id: 'H-priya', name: 'Priya Nair (person)' },
 ] as const;
 
 const D = { documentId: 'D-checkout' };
@@ -210,17 +210,17 @@ export const REQUESTS: readonly EvalRequest[] = [
   {
     id: 'write-catchup',
     ask: 'I just had my catchup with Priya. She seemed good, and she will book the course by Friday. Write it down.',
-    expect: [e('livepeople', 'add_record', PRIYA)],
+    expect: [e('livemanage', 'add_record', PRIYA)],
   },
   {
     id: 'before-catchup',
     ask: 'I see Priya in ten minutes. What did we talk about last time?',
-    expect: [e('livepeople', 'read_person', PRIYA)],
+    expect: [e('livemanage', 'read_person', PRIYA)],
   },
   {
     id: 'late-actions',
     ask: 'Which actions from my catchups are overdue, across everyone I manage?',
-    expect: [e('livepeople', 'list_actions')],
+    expect: [e('livemanage', 'list_actions')],
   },
   {
     id: 'make-kb',

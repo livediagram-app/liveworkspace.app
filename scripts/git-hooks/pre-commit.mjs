@@ -21,7 +21,7 @@ export const PRODUCTS = [
   'livehuddle',
   'liveknowledge',
   'livesites',
-  'livepeople',
+  'livemanage',
 ];
 
 /**

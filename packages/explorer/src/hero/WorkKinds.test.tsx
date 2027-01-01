@@ -71,11 +71,11 @@ const EXPECTED: Record<App, { labels: string[]; queries: string[] }> = {
       'category=blog',
     ],
   },
-  livepeople: { labels: ['Person'], queries: ['category=person'] },
+  livemanage: { labels: ['Person'], queries: ['category=person'] },
 };
 
 // Each app ticked alone in Which apps (Work Tracker 1831): its best blank options, best first (BEST_BLANKS). The
-// apps with four show them all; liveknowledge and livepeople have one, so three other apps fill the gap.
+// apps with four show them all; liveknowledge and livemanage have one, so three other apps fill the gap.
 const BEST: Record<App, string[]> = {
   livediagram: ['Flowchart', 'Whiteboard', 'Mind Map', 'Workshop'],
   liveplanner: ['Board', 'Sheet', 'Form', 'Dashboard'],
@@ -84,9 +84,9 @@ const BEST: Record<App, string[]> = {
   livehuddle: ['Virtual Office', 'All-Hands Hall', 'Team Pod', 'Coworking Space'],
   liveknowledge: ['Knowledgebase'],
   livesites: ['Website', 'Blog', 'Landing Page', 'Portfolio'],
-  livepeople: ['Person'],
+  livemanage: ['Person'],
 };
-const FOUR = APPS.filter((a) => a !== 'liveknowledge' && a !== 'livepeople');
+const FOUR = APPS.filter((a) => a !== 'liveknowledge' && a !== 'livemanage');
 
 const tilesOf = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[data-work-kind]')];
 
@@ -286,7 +286,7 @@ describe('WorkKinds', () => {
     expect(new Set(shapes).size).toBe(1);
     for (const app of FOUR) expect(WORK_KINDS[app]).toHaveLength(WORK_KINDS_PER_APP);
     expect(WORK_KINDS.liveknowledge).toHaveLength(1);
-    expect(WORK_KINDS.livepeople).toHaveLength(1);
+    expect(WORK_KINDS.livemanage).toHaveLength(1);
   });
 
   it('lays an app’s four two by two once the hero is wide, and All’s eight three to a row, the last two centred', () => {

@@ -23,7 +23,7 @@ const THREADS: readonly Thread[] = [
   { app: 'livehuddle', x: 760, y: 374, exit: 380 },
   { app: 'liveknowledge', x: 825, y: 398, exit: 20 },
   { app: 'livesites', x: 890, y: 376, exit: 180 },
-  { app: 'livepeople', x: 955, y: 396, exit: 260 },
+  { app: 'livemanage', x: 955, y: 396, exit: 260 },
 ];
 
 const START = { x: 180, y: 520 };
@@ -120,7 +120,7 @@ function Work({ app, c }: { app: AppName; c: Record<number, string> }): ReactNod
         ))}
       </>
     );
-  if (app === 'livepeople')
+  if (app === 'livemanage')
     return (
       <>
         <path d="M-12 -11 V11" stroke={c[300]} strokeWidth="1.5" />

@@ -1,10 +1,10 @@
 # One AI connection
 
 One MCP server for every app with an MCP of its own (livediagram, liveplanner, livedocuments, livedesign,
-liveknowledge, livesites, livepeople), behind one OAuth consent and one token (Work Tracker 1370). livehuddle has no MCP, so it has
+liveknowledge, livesites, livemanage), behind one OAuth consent and one token (Work Tracker 1370). livehuddle has no MCP, so it has
 no tools here. livesites joined at its launch, after the fold, so it never had an MCP address of its own
 ([livesites's registration](../../../../livesites/docs/specs/016-platform/platform-registration.md#launch)), and
-livepeople came the same way ([its tools](../../../../livepeople/docs/specs/015-api/mcp.md)).
+livemanage came the same way ([its tools](../../../../livemanage/docs/specs/015-api/mcp.md)).
 
 **The one MCP.** The server runs at `https://mcp.liveworkspace.app/mcp` and is the only MCP any page, help
 article or listing names. It is the only MCP Worker: each app's tools are a package the app owns and this Worker
@@ -59,7 +59,7 @@ server is shaped to pick better than five servers, and the eval says whether it 
    An item is named by its **ref**, `<kind>:<id>` (`diagram:Ab3…`), which `find_items` and `create_item` answer.
    The kinds and the app each belongs to: `diagram` (livediagram), `doc` (livedocuments: a deck, an article or an
    infographic; `create_item` takes those three as kinds and answers a `doc:` ref), `plan` (liveplanner), `design`
-   (livedesign), `knowledgebase` (liveknowledge), `site` (livesites), `person` (livepeople: `share_item`
+   (livedesign), `knowledgebase` (liveknowledge), `site` (livesites), `person` (livemanage: `share_item`
    refuses one in words, as only a person shares someone's file).
 
 2. **Editing tools, on demand.** Each app's other tools (diagram elements, board cards, sheet cells, article
@@ -81,7 +81,7 @@ server is shaped to pick better than five servers, and the eval says whether it 
    - livesites's tools already say `site` and keep their names (`create_site`, `change_site`, `publish_site`), and
      one with no subject of its own gets the word as above (`list_site_threads`). A site is made of pages and
      sections, so it has no tool that draws elements, wireframe pages or components;
-   - livepeople's record, reminder and review tools say whose they are: `add_person_record`, `change_person_reminders`;
+   - livemanage's record, reminder and review tools say whose they are: `add_person_record`, `change_person_reminders`;
    - a handful read better by hand: liveplanner's `change_items` and `list_items` are `change_cards` and
      `list_cards`; liveknowledge's `get_context`, `report_gap`, `suggest_edit` and `request_approval` are
      `get_knowledge_context`, `report_knowledge_gap`, `suggest_knowledge_edit`, `request_knowledge_approval`.

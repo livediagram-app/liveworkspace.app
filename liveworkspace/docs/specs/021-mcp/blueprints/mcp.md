@@ -51,7 +51,7 @@ Derived from [mcp.md](../mcp.md). The spec decides; this file adds engineering p
 | `LIVEDESIGN_API`      | `livedesign-api`                                                   | `livedesign-api-staging`    |
 | `LIVEKNOWLEDGE_API`   | `liveknowledge-api`                                                | `liveknowledge-api-staging` |
 | `LIVESITES_API`       | `livesites-api`                                                    | `livesites-api-staging`     |
-| `LIVEPEOPLE_API`      | `livepeople-api`                                                   | `livepeople-api-staging`    |
+| `LIVEMANAGE_API`      | `livemanage-api`                                                   | `livemanage-api-staging`    |
 | `OAUTH_KV`            | provisioned by the first deploy (no `id` in `wrangler.toml`)       | the same, its own           |
 | `<APP>_TELEMETRY_KEY` | a secret per app, the same value as that app's api `TELEMETRY_KEY` | the staging values          |
 
@@ -59,7 +59,7 @@ Vars: `CONSENT_BASE_URL` (`https://www.liveworkspace.app`, staging `https://stag
 `http://localhost:3000`); `<APP>_BASE_URL`, each app's editor origin (`https://www.<app>.app`, staging
 `https://staging.<app>.app`, local its product block's first port); staging also `TELEMETRY_URL`. The font files
 the picture tools draw with load as `Data` modules (`[[rules]]`). Hosts: `mcp.liveworkspace.app` and the five
-`mcp.<app>.app` from before the fold (livesites and livepeople, which came after, have none), staging `mcp-staging.liveworkspace.app` and `mcp-staging.<app>.app` (custom domains, no
+`mcp.<app>.app` from before the fold (livesites and livemanage, which came after, have none), staging `mcp-staging.liveworkspace.app` and `mcp-staging.<app>.app` (custom domains, no
 `workers.dev`). Local: `wrangler dev` on 3013 (inspector 9139), which serves every app's tools in one process.
 Deploys in tier 1 (`TIER_OF` in `.github/scripts/ci-plan.mjs`), after the apis it binds.
 

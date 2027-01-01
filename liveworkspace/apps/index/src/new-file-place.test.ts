@@ -188,7 +188,7 @@ describe('a file kept in this browser until now', () => {
 });
 
 describe('a file about someone', () => {
-  const people = { app: 'livepeople' };
+  const people = { app: 'livemanage' };
   const noneOfTheirOwn = () => {
     converted('kept');
     h.spaces = (door) =>
@@ -228,8 +228,8 @@ describe('a file about someone', () => {
         headers: { 'X-Share-Code': link.code },
         env: {
           ...h.db.env,
-          INDEX_KEY_LIVEPEOPLE: 'people-key',
-          APP_ORIGIN_LIVEPEOPLE: 'https://www.livepeople.app',
+          INDEX_KEY_LIVEMANAGE: 'people-key',
+          APP_ORIGIN_LIVEMANAGE: 'https://www.livemanage.app',
         },
         body: { ask: true },
       }),

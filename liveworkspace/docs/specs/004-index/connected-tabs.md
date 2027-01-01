@@ -160,7 +160,7 @@ Who may connect:
   connects a file, not even into its own tab (owner, Work Tracker 1457), as the hidden entry above says.
 - To make the pass, the right to manage the target's share links: its owner, or a joined member of its team. Items
   the person may not share are listed but cannot be picked, saying why ("Only its owner can share it").
-- A person (livepeople) is never connected, either way: its pass would open every private note to whoever opens the
+- A person (livemanage) is never connected, either way: its pass would open every private note to whoever opens the
   host. The index refuses it (`private_file`, `isPrivateFile`), a linked pair answers `cannot`, and the picker leaves
   people out.
 - Both ways also needs the right to manage the host's share links, and Editor on the target (which managing gives).

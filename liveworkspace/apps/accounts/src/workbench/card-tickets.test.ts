@@ -221,7 +221,7 @@ describe('a card ticket', () => {
       'livedesign',
       'liveknowledge',
       'livesites',
-      'livepeople',
+      'livemanage',
     ]) {
       const res = await cardTicket({ target });
       expect(res.status).toBe(400);

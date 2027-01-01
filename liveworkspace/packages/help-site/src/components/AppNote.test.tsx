@@ -107,14 +107,14 @@ describe('app notes', () => {
 });
 
 describe('sameApps', () => {
-  it('never says livepeople works as another app does', () => {
-    const applies = ['livediagram', 'livedesign', 'liveknowledge', 'livepeople'] as const;
+  it('never says livemanage works as another app does', () => {
+    const applies = ['livediagram', 'livedesign', 'liveknowledge', 'livemanage'] as const;
     expect(sameApps(applies, ['livediagram'], 'livediagram')).toEqual([
       'livedesign',
       'liveknowledge',
     ]);
-    expect(sameApps(applies, ['livediagram'], 'livepeople')).toEqual([]);
-    expect(sameApps(applies, [], 'all')).not.toContain('livepeople');
+    expect(sameApps(applies, ['livediagram'], 'livemanage')).toEqual([]);
+    expect(sameApps(applies, [], 'all')).not.toContain('livemanage');
   });
 });
 
@@ -196,7 +196,7 @@ describe('scope words', () => {
           'livehuddle',
           'liveknowledge',
           'livesites',
-          'livepeople',
+          'livemanage',
         ],
         'all',
       ),

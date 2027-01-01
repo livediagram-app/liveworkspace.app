@@ -17,7 +17,7 @@ describe('apps', () => {
     expect(APPS).toHaveLength(8);
     expect(appWord('livediagram')).toBe('diagram');
     expect(appWord('livesites')).toBe('sites');
-    expect(appWord('livepeople')).toBe('people');
+    expect(appWord('livemanage')).toBe('people');
     expect(typeof appNoun('liveplanner')).toBe('string');
   });
 

@@ -450,7 +450,7 @@ function SitesScene() {
   );
 }
 
-// livepeople: one person's timeline read left to right, a card at each dated point, the performance entry in blue.
+// livemanage: one person's timeline read left to right, a card at each dated point, the performance entry in blue.
 function PeopleScene() {
   const record = (x: number, y: number, dot: string, share: boolean) => (
     <g key={x}>
@@ -584,7 +584,7 @@ const SCENES: Record<string, () => ReactNode> = {
   'livehuddle.app': HuddleScene,
   'liveknowledge.app': KnowledgeScene,
   'livesites.app': SitesScene,
-  'livepeople.app': PeopleScene,
+  'livemanage.app': PeopleScene,
 };
 
 /** The scene for `app`'s Profile banner; liveworkspace.app's (no app, or one without its own) otherwise. */

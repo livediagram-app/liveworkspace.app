@@ -59,9 +59,9 @@ export const COMMUNITY_APP_WORDS: Record<CommunityApp, CommunityWords> = {
     showcases: 'sites',
     cover: 'home page',
   },
-  // Only a blank template can be here, never a person's file (livepeople/docs/specs/013-workspace/privacy.md).
-  'livepeople.app': {
-    product: 'livepeople',
+  // Only a blank template can be here, never a person's file (livemanage/docs/specs/013-workspace/privacy.md).
+  'livemanage.app': {
+    product: 'livemanage',
     noun: 'template',
     nouns: 'templates',
     showcase: 'template',

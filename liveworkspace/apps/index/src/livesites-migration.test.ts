@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { body, call, makeItem, person, useHarness } from './test-support';
 
 // livesites's Sites in the index (0045_items_livesites.sql). What an items rebuild keeps is checked on the newest one
-// (livepeople-migration.test.ts).
+// (livemanage-migration.test.ts).
 
 describe('a livesites Site through the index service', () => {
   useHarness();

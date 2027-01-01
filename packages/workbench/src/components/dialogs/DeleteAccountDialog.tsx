@@ -265,7 +265,7 @@ export function DeleteAccountDialog({
                 <li>
                   every canvas, plan, document, design, space, knowledgebase, site and person in
                   livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge,
-                  livesites and livepeople, including the Trash, apart from what is in a space other
+                  livesites and livemanage, including the Trash, apart from what is in a space other
                   people are in
                 </li>
                 {ownStays ? null : (

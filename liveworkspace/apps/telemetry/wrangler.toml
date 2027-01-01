@@ -22,7 +22,7 @@ workers_dev = false
 #   TELEMETRY_KEY_LIVEHUDDLE    shared with livehuddle's api Worker as TELEMETRY_KEY
 #   TELEMETRY_KEY_LIVEKNOWLEDGE    shared with liveknowledge's api Worker as TELEMETRY_KEY
 #   TELEMETRY_KEY_LIVESITES         shared with livesites's api Worker as TELEMETRY_KEY
-#   TELEMETRY_KEY_LIVEPEOPLE         shared with livepeople's api Worker as TELEMETRY_KEY
+#   TELEMETRY_KEY_LIVEMANAGE         shared with livemanage's api Worker as TELEMETRY_KEY
 [vars]
 ENVIRONMENT = "production"
 TELEMETRY_ENABLED = "true"

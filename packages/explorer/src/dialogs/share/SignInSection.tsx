@@ -54,7 +54,7 @@ export function SignInSection({
   helpHref?: ShareHelpHref;
   // Why it cannot be switched on now (a listed Community post); a rule already in force can still be turned off.
   lockedReason?: string | null;
-  // The app never opens an item to a guest (livepeople), whatever is saved: the first switch reads on and is held.
+  // The app never opens an item to a guest (livemanage), whatever is saved: the first switch reads on and is held.
   always?: boolean;
   // Resolves true once the index took it; false when it refused (the dialog has said so).
   onSet: (rule: ShareSignInRule) => Promise<boolean>;

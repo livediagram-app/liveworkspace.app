@@ -19,13 +19,13 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="collaboration/sharing" title="Sharing and Embeds" description="Share links for live collaboration, optional passwords and expiry, and embeds." categoryTitle="Collaboration" categorySlug="collaboration" subArticles={getSubArticles("sharing")}>
 
-<NotFor app="livepeople">
+<NotFor app="livemanage">
 
 Sharing turns a <Noun /> into something other people can open. A share link lets anyone with the URL join your <Noun /> in real time, with everyone's presence and edits flowing between them. You can protect a link with a password, give it an expiry date, or embed the <Noun /> in another page. None of this needs the other person to sign in unless you ask for it: a share link can be handed to a guest who edits without an account, and you can create links as a guest too. When you want to know who is in, [Require Sign In](#require-sign-in-and-email-domains) asks everyone to sign in first, or only lets in people at your company's email domain.<ForApps app="livehuddle"> In livehuddle, everyone who joins is walking, talking and seeing each other live.</ForApps><ForApps app="liveknowledge"> In liveknowledge, a Knowledgebase's pages are what the Share dialog calls tabs: a link opens every page unless you [scope it to one](/help/collaboration/sharing/one-tab/).</ForApps>
 
 </NotFor>
 
-<ForApps app="livepeople">
+<ForApps app="livemanage">
 
 Sharing opens a person's file to someone else, **all of it**: private notes, performance entries and reviews included. Read [Before You Share a Person](/help/collaboration/before-you-share-a-person/) first. Everyone you share with needs an account, and a link always asks them to sign in. There are no guests, no public links and no embeds.
 
@@ -33,17 +33,17 @@ Sharing opens a person's file to someone else, **all of it**: private notes, per
 
 ## Opening the Share Dialog
 
-Press **Share** at the top right of the editor. You can also reach it from the <NotFor app="livesites,livepeople">[command palette](/help/tips-and-tricks/command-palette/)</NotFor><ForApps app="livesites,livepeople">[command palette](/help/search-panel/the-search-panel/command-palette/)</ForApps> or from a <Noun />'s menu in the Explorer.<ForApps app="livediagram,livedocuments,livedesign,livehuddle"> In the command palette, search "Share <Per livediagram="Canvas" livedocuments="Document" livedesign="Design" livesites="Site" livehuddle="Space" />".</ForApps><ForApps app="livesites"> In the command palette, search "Share <Per livediagram="Canvas" livedocuments="Document" livesites="Site" livehuddle="Space" />".</ForApps>
+Press **Share** at the top right of the editor. You can also reach it from the <NotFor app="livesites,livemanage">[command palette](/help/tips-and-tricks/command-palette/)</NotFor><ForApps app="livesites,livemanage">[command palette](/help/search-panel/the-search-panel/command-palette/)</ForApps> or from a <Noun />'s menu in the Explorer.<ForApps app="livediagram,livedocuments,livedesign,livehuddle"> In the command palette, search "Share <Per livediagram="Canvas" livedocuments="Document" livedesign="Design" livesites="Site" livehuddle="Space" />".</ForApps><ForApps app="livesites"> In the command palette, search "Share <Per livediagram="Canvas" livedocuments="Document" livesites="Site" livehuddle="Space" />".</ForApps>
 
 <NotFor app="liveplanner,liveknowledge">
 
-<NotFor app="livepeople">
+<NotFor app="livemanage">
 
 New to passes? **Show Me**, at the dialog's top right beside **Help**, walks you through issuing one: choosing what it lets people do, how long it lasts, creating it, managing your passes and adding a password. Every control stays live while it runs, so you can make a real pass as you go.
 
 </NotFor>
 
-The word **Share** wears the <Noun />'s colour for who can open it: green while it is Private, blue once it is Shared, violet for a Team<NotFor app="livepeople">, pink for Public</NotFor> and grey for Offline, blended when more than one applies. On a computer, hover it for a key to those colours, with **Change Access** to open the dialog.
+The word **Share** wears the <Noun />'s colour for who can open it: green while it is Private, blue once it is Shared, violet for a Team<NotFor app="livemanage">, pink for Public</NotFor> and grey for Offline, blended when more than one applies. On a computer, hover it for a key to those colours, with **Change Access** to open the dialog.
 
 </NotFor>
 
@@ -55,19 +55,19 @@ The <Noun />'s owner, and every member of the [team](/help/collaboration/teams/)
 
 ## Sharing Inside a Team
 
-A <Noun /> in a [team](/help/collaboration/teams/)'s library opens the Share dialog on its **Team** tab. Everyone in the team can already open it, so they need no pass: copy its link with **Copy Link** and send it to them, and they open it as Editors. The link grants nothing by itself, so someone outside the team who opens it sees Not Found. Under the link, **Team Members** lists everyone in the team who can open it, with their role. To share with someone outside the team, press **Issue a Pass** at the bottom of the tab (or the **Passes** tab) and issue them a pass. <Per livepeople="A person" all={<>A <Noun /></>} /> in [your own space](/help/explorer/personal-space/) opens on **Passes** while only you are in it.
+A <Noun /> in a [team](/help/collaboration/teams/)'s library opens the Share dialog on its **Team** tab. Everyone in the team can already open it, so they need no pass: copy its link with **Copy Link** and send it to them, and they open it as Editors. The link grants nothing by itself, so someone outside the team who opens it sees Not Found. Under the link, **Team Members** lists everyone in the team who can open it, with their role. To share with someone outside the team, press **Issue a Pass** at the bottom of the tab (or the **Passes** tab) and issue them a pass. <Per livemanage="A person" all={<>A <Noun /></>} /> in [your own space](/help/explorer/personal-space/) opens on **Passes** while only you are in it.
 
 ## Share Links
 
-The dialog draws every link as a **pass**, a ticket that lets whoever holds it in. Each pass carries a role, which sets what its holder can do<Per livepeople="." all=":" />
+The dialog draws every link as a **pass**, a ticket that lets whoever holds it in. Each pass carries a role, which sets what its holder can do<Per livemanage="." all=":" />
 
-<ForApps app="livepeople">
+<ForApps app="livemanage">
 
 See [Sharing Roles for a Person](/help/collaboration/person-roles/) for what an Editor, a Participant and a Viewer can each do.
 
 </ForApps>
 
-<NotFor app="livepeople">
+<NotFor app="livemanage">
 
 - An **Editor** pass lets the visitor change the <Noun /> with you, live.
 - A **Participant** pass lets them take part without reshaping the <Noun />.
@@ -79,11 +79,11 @@ See [Sharing Roles for a Person](/help/collaboration/person-roles/) for what an 
 
 Under **Issue a pass**, <Per livehuddle={<>the role card starts on <strong>Participant</strong>, the pass most meetings want. Press it to pick the other role it unfolds</>} all="press the role card and pick what the pass lets people do from the three roles it unfolds" />, then press **Create Pass**. The link is created and copied in one go, ready to paste. The role is printed on the coloured band across the pass's top.
 
-The line under the dialog's title always tells you who can get in right now: **Private** while only you can open it, **Shared** once <Per livediagram="a pass is live on a canvas outside a team" all="any pass is live" />, **Team** while it sits in a space other people are in<ForApps app="livediagram,livedesign,livesites"> (with a count of any live passes)</ForApps><NotFor app="livepeople">, and **Public** while it is listed in the [Community](/help/collaboration/sharing/community/)</NotFor>.
+The line under the dialog's title always tells you who can get in right now: **Private** while only you can open it, **Shared** once <Per livediagram="a pass is live on a canvas outside a team" all="any pass is live" />, **Team** while it sits in a space other people are in<ForApps app="livediagram,livedesign,livesites"> (with a count of any live passes)</ForApps><NotFor app="livemanage">, and **Public** while it is listed in the [Community](/help/collaboration/sharing/community/)</NotFor>.
 
 </NotFor>
 
-<ForApps app="livepeople">
+<ForApps app="livemanage">
 
 A link opens the file for **anyone signed in who has it**, so send it only to the person it is for, and revoke it when they are done. **Password Protection** in the Share dialog asks for a password too, on every link at once. Whoever opens one finds the person in [Shared With Me](/help/explorer/shared-with-you/) next time.
 
@@ -144,7 +144,7 @@ Below the levels, **Opens** chooses whether the link opens **All tabs** or only 
 
 <NotFor app="liveplanner,livehuddle,liveknowledge">
 
-<NotFor app="livepeople">
+<NotFor app="livemanage">
 
 A **Viewer** pass lets them watch, pan and zoom, follow along<NotFor app="livesites"> and point with the laser</NotFor>, and nothing else: no [comments](/help/collaboration/comments/)<ForApps app="livediagram">, votes, [polls](/help/collaboration/session-tools/polls/)</ForApps> or changes. Hand out a Participant pass to anyone who should chime in.
 
@@ -152,19 +152,19 @@ A **Viewer** pass lets them watch, pan and zoom, follow along<NotFor app="livesi
 
 </NotFor>
 
-<NotFor app="liveknowledge,livepeople">
+<NotFor app="liveknowledge,livemanage">
 
 A <Noun /> can have several links at once, so you can hand out <Per livediagram="an edit link to a co-facilitator, a Participant link to your team and a view link to everyone else" liveplanner="an Editor link to a co-facilitator, a Participant link to your team and a Viewer link to everyone else" livehuddle="an edit link to a co-facilitator and a Participant link to your team and everyone else" all="an edit link to a co-author, a Participant link to your team and a view link to everyone else" />.<ForApps app="livediagram,livedocuments,livedesign,livehuddle,livesites"> Newest passes sit at the top.</ForApps> Whoever opens a link joins the same realtime room, <Per liveplanner="and" livehuddle="so people and changes appear as they happen, and" all="so cursors and changes appear as they happen, and" /> the <Noun /> lands in their [Shared With Me](/help/explorer/shared-with-you/) list for next time.
 
 </NotFor>
 
-<NotFor app="livepeople">
+<NotFor app="livemanage">
 
 Each pass shows its link with a copy button inside it. A link opens every tab unless you [scope it to one tab](/help/collaboration/sharing/one-tab/). The person you send a one-tab link to sees that tab, and the rest of the <Noun /> never reaches their browser.
 
 </NotFor>
 
-<NotFor app="liveplanner,liveknowledge,livepeople">
+<NotFor app="liveplanner,liveknowledge,livemanage">
 
 Beneath the link, one row shows which tabs it **Opens** (on a <Noun /> with more than one tab) and how long it is **Valid**, with its **Embed** and **Live image** menus and the bin to revoke it at the right. On a phone the menus drop to a line of their own.
 
@@ -185,7 +185,7 @@ A pass with a lifetime moves to **Expired** when it runs out. There, **Extend** 
 
 </AppNote>
 
-<NotFor app="livepeople">
+<NotFor app="livemanage">
 
 ## Controlling Access
 
@@ -198,7 +198,7 @@ Self-serve controls let you bound who gets in and for how long:
 
 </NotFor>
 
-<NotFor app="liveplanner,liveknowledge,livepeople">
+<NotFor app="liveplanner,liveknowledge,livemanage">
 
 The <Noun />'s owner, and the members of its team, never need the password.
 
@@ -208,7 +208,7 @@ The <Noun />'s owner, and the members of its team, never need the password.
   At the foot of the dialog, **Password Protection** puts one password on every link to the plan.
 </AppNote>
 
-<NotFor app="livepeople">
+<NotFor app="livemanage">
 
 These are independent: you can use any of them together, or none. They are layered on top of the link role, not a replacement for it. [Share Link Security](/help/privacy-and-security/share-link-security/) explains what a link does and does not protect.
 
@@ -224,7 +224,7 @@ A <Noun /> listed in the [Community](/help/collaboration/sharing/community/) is 
 
 </NotFor>
 
-<NotFor app="livepeople">
+<NotFor app="livemanage">
 
 ## Embedding
 
@@ -232,7 +232,7 @@ An [embed](/help/collaboration/sharing/embeds/) puts a live copy of a <Noun /> i
 
 </NotFor>
 
-<NotFor app="liveplanner,liveknowledge,livepeople">
+<NotFor app="liveplanner,liveknowledge,livemanage">
 
 The embed honours the link's role: an Editor pass embeds an editable <Per livehuddle="Space" all="canvas" />, while a <Per livehuddle="Participant pass (or a legacy Viewer pass)" all="Participant or Viewer pass" /> embeds a read-only one with pan and zoom. Either way it hides the editor chrome and updates as the <Noun /> is edited. Each pass's **Embed** menu offers **Copy embed URL** for the bare URL and **Copy iframe** for a ready-made snippet to paste.
 
@@ -312,7 +312,7 @@ The embed honours the link's role: an Editor pass embeds an editable <Per livehu
 
 </AppNote>
 
-<NotFor app="livepeople">
+<NotFor app="livemanage">
 
 ## Sharing with Everyone
 
@@ -336,7 +336,7 @@ To stop a link working, press the bin (**Revoke link**) on its pass and confirm 
   link controls, with a button that uploads it to your account first.<ForApps app="livediagram,livedocuments,livedesign,livehuddle"> The button reads **Sync <Per livediagram="Canvas" livedocuments="Document" livedesign="Design" livesites="Site" livehuddle="Space" />**.</ForApps><ForApps app="livesites"> The button reads **Sync <Per livediagram="Canvas" livedocuments="Document" livesites="Site" livehuddle="Space" />**.</ForApps>
 </Note>
 
-<NotFor app="livepeople">
+<NotFor app="livemanage">
 
 <FeatureGrid>
   <Feature slug="embeds" title="Embeds">

@@ -6,7 +6,7 @@ bucket. Because a signed-in person is the same liveworkspace account in every ap
 follows them: a picture uploaded in livediagram can be placed in livedocuments or livedesign without
 uploading it again. liveknowledge is one of the apps it serves (`MEDIA_APPS`, its key `MEDIA_KEY_LIVEKNOWLEDGE`), so is
 livesites (`MEDIA_KEY_LIVESITES`, `APP_ORIGIN_LIVESITES`, since its registration and until the owner sets its key
-refused as any app without one), so is livepeople (`MEDIA_KEY_LIVEPEOPLE`, `APP_ORIGIN_LIVEPEOPLE`, the same way), and so is livehuddle, as it was while registered before its launch
+refused as any app without one), so is livemanage (`MEDIA_KEY_LIVEMANAGE`, `APP_ORIGIN_LIVEMANAGE`, the same way), and so is livehuddle, as it was while registered before its launch
 ([Registered before launch](../002-architecture/integrating-an-app.md#registered-before-launch)).
 
 ```

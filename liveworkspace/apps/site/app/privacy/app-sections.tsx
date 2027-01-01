@@ -314,13 +314,13 @@ export const APP_SECTIONS: LegalSection[] = [
     ),
   },
   {
-    app: 'livepeople.app',
-    id: 'livepeople-records-about-people',
+    app: 'livemanage.app',
+    id: 'livemanage-records-about-people',
     title: 'Records about people',
     body: (
       <>
         <p>
-          livepeople keeps what you write about the people you manage or support: their name, job
+          livemanage keeps what you write about the people you manage or support: their name, job
           role, team, how you know them and since when, and an email address if you add one;
           catchups and how they felt, performance entries, meetings, comments, actions, journeys,
           reviews and reminders; and which files you connected to them. A photo you add is kept in
@@ -331,7 +331,7 @@ export const APP_SECTIONS: LegalSection[] = [
         <ul>
           <li>
             <strong>Private until you share.</strong> Only you can open a person you add, until you
-            share them or move them to a team. Before either, livepeople says who will be able to
+            share them or move them to a team. Before either, livemanage says who will be able to
             read every record.
           </li>
           <li>
@@ -351,7 +351,7 @@ export const APP_SECTIONS: LegalSection[] = [
           </li>
           <li>
             <strong>AI reads it only when asked.</strong> When the owner or an editor asks for a
-            draft, livepeople sends what is on that form, their records, or both, to the AI the
+            draft, livemanage sends what is on that form, their records, or both, to the AI the
             space uses, built-in or your own key, without adding the person&rsquo;s name or email.
             Planning a journey sends only what was typed and their job role. Nothing is sent
             otherwise, and people are left out of Ask. An assistant you connect yourself can read

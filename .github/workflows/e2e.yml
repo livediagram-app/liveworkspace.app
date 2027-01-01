@@ -354,12 +354,12 @@ jobs:
       smoke-explorer: true
       signed-in-explorer: true
 
-  livepeople:
-    name: livepeople
+  livemanage:
+    name: livemanage
     needs: [plan, mirror]
     if: >-
-      contains(fromJSON(needs.plan.outputs.e2e), 'livepeople') ||
-      contains(fromJSON(needs.plan.outputs.sites), 'livepeople')
+      contains(fromJSON(needs.plan.outputs.e2e), 'livemanage') ||
+      contains(fromJSON(needs.plan.outputs.sites), 'livemanage')
     # A called workflow gets at most what its caller grants: actions: write, to fail fast; packages: read,
     # to pull the mirrored Playwright image.
     permissions:
@@ -369,10 +369,10 @@ jobs:
     uses: ./.github/workflows/e2e-product.yml
     with:
       playwright-image: ${{ needs.mirror.outputs.image }}
-      product: livepeople
-      editor-suites: ${{ contains(fromJSON(needs.plan.outputs.e2e), 'livepeople') }}
-      sites: ${{ contains(fromJSON(needs.plan.outputs.sites), 'livepeople') }}
-      editor: '@livepeople/editor'
+      product: livemanage
+      editor-suites: ${{ contains(fromJSON(needs.plan.outputs.e2e), 'livemanage') }}
+      sites: ${{ contains(fromJSON(needs.plan.outputs.sites), 'livemanage') }}
+      editor: '@livemanage/editor'
       editor-dir: apps/editor
       sites-cache: |
         apps/editor/.next/cache
@@ -393,7 +393,7 @@ jobs:
         livehuddle,
         liveknowledge,
         livesites,
-        livepeople,
+        livemanage,
       ]
     if: always()
     runs-on: ubuntu-latest

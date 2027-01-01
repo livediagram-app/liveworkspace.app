@@ -50,7 +50,7 @@ const SITE_OF_SCOPE: Record<HelpScope, SiteId> = {
   livehuddle: 'livehuddle.app',
   liveknowledge: 'liveknowledge.app',
   livesites: 'livesites.app',
-  livepeople: 'livepeople.app',
+  livemanage: 'livemanage.app',
   all: 'liveworkspace.app',
 };
 

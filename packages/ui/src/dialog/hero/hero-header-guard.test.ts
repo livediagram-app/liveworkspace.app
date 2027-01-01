@@ -23,7 +23,7 @@ const SCANNED = [
     'livehuddle',
     'liveknowledge',
     'livesites',
-    'livepeople',
+    'livemanage',
   ].map((p) => `${p}/apps`),
 ];
 // The help centre's illustrations draw pictures of dialogs, not dialogs.
@@ -49,7 +49,7 @@ const ALLOWED: Readonly<Record<string, string>> = {
   // Their header is drawn by a part in another file that wears the hero.
   'packages/explorer/src/library/HistoryDialog.tsx':
     'its header is HistoryParts’ HistoryHeader, which wears the hero',
-  'livepeople/apps/editor/components/settings/SettingsDialog.tsx':
+  'livemanage/apps/editor/components/settings/SettingsDialog.tsx':
     'its header is settings-ui’s SettingsView, which wears the hero',
   'packages/workbench/src/components/dialogs/EditorSettingsDialog.tsx':
     'its header is settings-ui’s SettingsView, which wears the hero',
@@ -80,7 +80,7 @@ const ALLOWED: Readonly<Record<string, string>> = {
     'Compare Versions: a screen over the editor with its own toolbar, not a modal',
   'liveplanner/apps/editor/components/roadmap/public/RoadmapDialogShell.tsx':
     'the public roadmap page’s dialogs, in that page’s own look for its visitors',
-  'livepeople/apps/editor/components/new/NewPerson.tsx':
+  'livemanage/apps/editor/components/new/NewPerson.tsx':
     'New Person: its head is the person’s own banner, the approved design (Work Tracker 2004)',
   'liveplanner/apps/editor/components/plan/ItemPanel.tsx':
     'the card itself: its title is the card’s title field',

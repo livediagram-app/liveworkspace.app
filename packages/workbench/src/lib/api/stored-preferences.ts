@@ -1,5 +1,5 @@
 // User preferences (liveworkspace/docs/specs/011-workbench/editor-preferences.md), for the editors whose api answers
-// 404 `preferences_not_stored` where a deployment keeps none (livedesign, livepeople, livesites). The others' is
+// 404 `preferences_not_stored` where a deployment keeps none (livedesign, livemanage, livesites). The others' is
 // preferences.ts.
 //
 // Kept with the person's liveworkspace account, or under a guest's id, so their choices follow them across devices,

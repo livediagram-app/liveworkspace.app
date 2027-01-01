@@ -16,7 +16,7 @@ const GROUND: Record<BrandApp, string> = {
   livehuddle: 'bg-emerald-200 dark:bg-emerald-900',
   liveknowledge: 'bg-lime-200 dark:bg-lime-900',
   livesites: 'bg-cyan-200 dark:bg-cyan-900',
-  livepeople: 'bg-yellow-200 dark:bg-yellow-900',
+  livemanage: 'bg-yellow-200 dark:bg-yellow-900',
 };
 
 const FRAME = 'relative aspect-video w-full overflow-hidden [container-type:inline-size]';

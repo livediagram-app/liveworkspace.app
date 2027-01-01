@@ -173,8 +173,8 @@ export function ShareDialog({
 }: ShareDialogProps) {
   // Approval (approvals.md): for an Editor where the editor offers approvals; the badge opens the dialog on it.
   const approvals = useApprovalDoor();
-  // A file of private notes about someone (livepeople): said before a pass is made, and never open to a guest.
-  const isPrivateRecord = item.app === 'livepeople';
+  // A file of private notes about someone (livemanage): said before a pass is made, and never open to a guest.
+  const isPrivateRecord = item.app === 'livemanage';
   const shows = passShows(item.title || 'Untitled', recordsIn(item));
   const approvalTab = Boolean(approvals?.door.canRequest);
   // Team (one-explorer-contracts.md "Sharing and access"): first, for an item in a space others are in.

@@ -261,7 +261,7 @@ export const StoreIcon = lucide(
   </>,
 );
 
-// livepeople's: a sheet of rows (a spreadsheet), a written page (a running document), a calendar with its meeting kept
+// livemanage's: a sheet of rows (a spreadsheet), a written page (a running document), a calendar with its meeting kept
 // (a meeting tool), a target (a people platform's goals) and a ticked clipboard (a check-in).
 export const FileSpreadsheetIcon = lucide(
   <>

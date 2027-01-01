@@ -12,7 +12,7 @@ const SITES: readonly SiteId[] = [
   'livehuddle.app',
   'liveknowledge.app',
   'livesites.app',
-  'livepeople.app',
+  'livemanage.app',
 ];
 
 export const EXTENSION_NAME = 'liveworkspace';

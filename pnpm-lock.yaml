@@ -5935,7 +5935,7 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
-  livepeople:
+  livemanage:
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
@@ -5965,18 +5965,18 @@ importers:
         specifier: ^4.176.0
         version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
-  livepeople/apps/api:
+  livemanage/apps/api:
     dependencies:
-      '@livepeople/api-schema':
+      '@livemanage/api-schema':
         specifier: workspace:*
         version: link:../../packages/api-schema
-      '@livepeople/people':
+      '@livemanage/people':
         specifier: workspace:*
         version: link:../../packages/people
-      '@livepeople/person-file':
+      '@livemanage/person-file':
         specifier: workspace:*
         version: link:../../packages/person-file
-      '@livepeople/templates':
+      '@livemanage/templates':
         specifier: workspace:*
         version: link:../../packages/templates
       '@liveworkspace/ai':
@@ -6059,15 +6059,15 @@ importers:
         specifier: ^4.176.0
         version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
-  livepeople/apps/cli:
+  livemanage/apps/cli:
     dependencies:
-      '@livepeople/agent-verbs':
+      '@livemanage/agent-verbs':
         specifier: workspace:*
         version: link:../../packages/agent-verbs
-      '@livepeople/api-schema':
+      '@livemanage/api-schema':
         specifier: workspace:*
         version: link:../../packages/api-schema
-      '@livepeople/person-file':
+      '@livemanage/person-file':
         specifier: workspace:*
         version: link:../../packages/person-file
       '@liveworkspace/agent-verbs':
@@ -6080,7 +6080,7 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/cli-kit
     devDependencies:
-      '@livepeople/people':
+      '@livemanage/people':
         specifier: workspace:*
         version: link:../../packages/people
       '@liveworkspace/oxlint-config':
@@ -6105,24 +6105,24 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
-  livepeople/apps/editor:
+  livemanage/apps/editor:
     dependencies:
-      '@livepeople/api-schema':
+      '@livemanage/api-schema':
         specifier: workspace:*
         version: link:../../packages/api-schema
-      '@livepeople/help-registry':
+      '@livemanage/help-registry':
         specifier: workspace:*
         version: link:../../packages/help-registry
-      '@livepeople/people':
+      '@livemanage/people':
         specifier: workspace:*
         version: link:../../packages/people
-      '@livepeople/person-file':
+      '@livemanage/person-file':
         specifier: workspace:*
         version: link:../../packages/person-file
-      '@livepeople/templates':
+      '@livemanage/templates':
         specifier: workspace:*
         version: link:../../packages/templates
-      '@livepeople/ui':
+      '@livemanage/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@liveworkspace/ai':
@@ -6201,7 +6201,7 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@livepeople/tailwind-config':
+      '@livemanage/tailwind-config':
         specifier: workspace:*
         version: link:../../packages/tailwind-config
       '@liveworkspace/next-config':
@@ -6253,12 +6253,12 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
-  livepeople/apps/marketing:
+  livemanage/apps/marketing:
     dependencies:
-      '@livepeople/api-schema':
+      '@livemanage/api-schema':
         specifier: workspace:*
         version: link:../../packages/api-schema
-      '@livepeople/ui':
+      '@livemanage/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@liveworkspace/account-menu':
@@ -6319,10 +6319,10 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@livepeople/licences':
+      '@livemanage/licences':
         specifier: workspace:*
         version: link:../../packages/licences
-      '@livepeople/tailwind-config':
+      '@livemanage/tailwind-config':
         specifier: workspace:*
         version: link:../../packages/tailwind-config
       '@liveworkspace/agent-markdown':
@@ -6374,12 +6374,12 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
-  livepeople/apps/mcp:
+  livemanage/apps/mcp:
     dependencies:
-      '@livepeople/agent-verbs':
+      '@livemanage/agent-verbs':
         specifier: workspace:*
         version: link:../../packages/agent-verbs
-      '@livepeople/api-schema':
+      '@livemanage/api-schema':
         specifier: workspace:*
         version: link:../../packages/api-schema
       '@liveworkspace/mcp-kit':
@@ -6417,7 +6417,7 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
-  livepeople/apps/router:
+  livemanage/apps/router:
     dependencies:
       '@liveworkspace/community-site':
         specifier: workspace:*
@@ -6435,7 +6435,7 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^5.20261217.1
         version: 5.20261217.1
-      '@livepeople/api-schema':
+      '@livemanage/api-schema':
         specifier: workspace:*
         version: link:../../packages/api-schema
       '@liveworkspace/help-registry':
@@ -6463,18 +6463,18 @@ importers:
         specifier: ^4.176.0
         version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
-  livepeople/packages/agent-verbs:
+  livemanage/packages/agent-verbs:
     dependencies:
-      '@livepeople/api-schema':
+      '@livemanage/api-schema':
         specifier: workspace:*
         version: link:../api-schema
-      '@livepeople/people':
+      '@livemanage/people':
         specifier: workspace:*
         version: link:../people
-      '@livepeople/person-file':
+      '@livemanage/person-file':
         specifier: workspace:*
         version: link:../person-file
-      '@livepeople/templates':
+      '@livemanage/templates':
         specifier: workspace:*
         version: link:../templates
       '@liveworkspace/agent-verbs':
@@ -6509,9 +6509,9 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
-  livepeople/packages/api-schema:
+  livemanage/packages/api-schema:
     dependencies:
-      '@livepeople/people':
+      '@livemanage/people':
         specifier: workspace:*
         version: link:../people
       '@liveworkspace/api-kit':
@@ -6546,7 +6546,7 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
-  livepeople/packages/help-registry:
+  livemanage/packages/help-registry:
     dependencies:
       '@liveworkspace/help-registry':
         specifier: workspace:*
@@ -6562,7 +6562,7 @@ importers:
         specifier: ^7.1.2
         version: 7.1.2
 
-  livepeople/packages/licences:
+  livemanage/packages/licences:
     dependencies:
       '@liveworkspace/licences':
         specifier: workspace:*
@@ -6590,7 +6590,7 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
-  livepeople/packages/people:
+  livemanage/packages/people:
     dependencies:
       '@liveworkspace/automations':
         specifier: workspace:^
@@ -6621,12 +6621,12 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
-  livepeople/packages/person-file:
+  livemanage/packages/person-file:
     dependencies:
-      '@livepeople/api-schema':
+      '@livemanage/api-schema':
         specifier: workspace:*
         version: link:../api-schema
-      '@livepeople/people':
+      '@livemanage/people':
         specifier: workspace:*
         version: link:../people
       '@liveworkspace/index-client':
@@ -6658,15 +6658,15 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
-  livepeople/packages/tailwind-config:
+  livemanage/packages/tailwind-config:
     dependencies:
       '@liveworkspace/tailwind-config':
         specifier: workspace:*
         version: link:../../../packages/tailwind-config
 
-  livepeople/packages/templates:
+  livemanage/packages/templates:
     dependencies:
-      '@livepeople/people':
+      '@livemanage/people':
         specifier: workspace:*
         version: link:../people
     devDependencies:
@@ -6689,9 +6689,9 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
-  livepeople/packages/ui:
+  livemanage/packages/ui:
     dependencies:
-      '@livepeople/api-schema':
+      '@livemanage/api-schema':
         specifier: workspace:*
         version: link:../api-schema
       '@liveworkspace/api-schema':
@@ -9195,9 +9195,9 @@ importers:
       '@liveknowledge/cli':
         specifier: workspace:*
         version: link:../../../liveknowledge/apps/cli
-      '@livepeople/cli':
+      '@livemanage/cli':
         specifier: workspace:*
-        version: link:../../../livepeople/apps/cli
+        version: link:../../../livemanage/apps/cli
       '@liveplanner/cli':
         specifier: workspace:*
         version: link:../../../liveplanner/apps/cli
@@ -9539,9 +9539,9 @@ importers:
       '@liveknowledge/ui':
         specifier: workspace:*
         version: link:../../../liveknowledge/packages/ui
-      '@livepeople/api-schema':
+      '@livemanage/api-schema':
         specifier: workspace:*
-        version: link:../../../livepeople/packages/api-schema
+        version: link:../../../livemanage/packages/api-schema
       '@liveplanner/sheets':
         specifier: workspace:*
         version: link:../../../liveplanner/packages/sheets
@@ -9660,18 +9660,18 @@ importers:
       '@liveknowledge/tailwind-config':
         specifier: workspace:*
         version: link:../../../liveknowledge/packages/tailwind-config
-      '@livepeople/agent-verbs':
+      '@livemanage/agent-verbs':
         specifier: workspace:*
-        version: link:../../../livepeople/packages/agent-verbs
-      '@livepeople/help-registry':
+        version: link:../../../livemanage/packages/agent-verbs
+      '@livemanage/help-registry':
         specifier: workspace:*
-        version: link:../../../livepeople/packages/help-registry
-      '@livepeople/people':
+        version: link:../../../livemanage/packages/help-registry
+      '@livemanage/people':
         specifier: workspace:*
-        version: link:../../../livepeople/packages/people
-      '@livepeople/tailwind-config':
+        version: link:../../../livemanage/packages/people
+      '@livemanage/tailwind-config':
         specifier: workspace:*
-        version: link:../../../livepeople/packages/tailwind-config
+        version: link:../../../livemanage/packages/tailwind-config
       '@liveplanner/agent-verbs':
         specifier: workspace:*
         version: link:../../../liveplanner/packages/agent-verbs
@@ -9829,9 +9829,9 @@ importers:
       '@liveknowledge/mcp':
         specifier: workspace:*
         version: link:../../../liveknowledge/apps/mcp
-      '@livepeople/mcp':
+      '@livemanage/mcp':
         specifier: workspace:*
-        version: link:../../../livepeople/apps/mcp
+        version: link:../../../livemanage/apps/mcp
       '@liveplanner/mcp':
         specifier: workspace:*
         version: link:../../../liveplanner/apps/mcp
@@ -9881,9 +9881,9 @@ importers:
       '@liveknowledge/api-schema':
         specifier: workspace:*
         version: link:../../../liveknowledge/packages/api-schema
-      '@livepeople/api-schema':
+      '@livemanage/api-schema':
         specifier: workspace:*
-        version: link:../../../livepeople/packages/api-schema
+        version: link:../../../livemanage/packages/api-schema
       '@liveplanner/agent-verbs':
         specifier: workspace:^
         version: link:../../../liveplanner/packages/agent-verbs
@@ -10088,12 +10088,12 @@ importers:
       '@liveknowledge/api-schema':
         specifier: workspace:*
         version: link:../../../liveknowledge/packages/api-schema
-      '@livepeople/api-schema':
+      '@livemanage/api-schema':
         specifier: workspace:*
-        version: link:../../../livepeople/packages/api-schema
-      '@livepeople/ui':
+        version: link:../../../livemanage/packages/api-schema
+      '@livemanage/ui':
         specifier: workspace:*
-        version: link:../../../livepeople/packages/ui
+        version: link:../../../livemanage/packages/ui
       '@liveplanner/api-schema':
         specifier: workspace:*
         version: link:../../../liveplanner/packages/api-schema
@@ -10257,12 +10257,12 @@ importers:
       '@liveknowledge/templates':
         specifier: workspace:*
         version: link:../../../liveknowledge/packages/templates
-      '@livepeople/agent-verbs':
+      '@livemanage/agent-verbs':
         specifier: workspace:*
-        version: link:../../../livepeople/packages/agent-verbs
-      '@livepeople/templates':
+        version: link:../../../livemanage/packages/agent-verbs
+      '@livemanage/templates':
         specifier: workspace:*
-        version: link:../../../livepeople/packages/templates
+        version: link:../../../livemanage/packages/templates
       '@liveplanner/agent-verbs':
         specifier: workspace:*
         version: link:../../../liveplanner/packages/agent-verbs
@@ -10436,9 +10436,9 @@ importers:
       '@liveknowledge/api-schema':
         specifier: workspace:*
         version: link:../../../liveknowledge/packages/api-schema
-      '@livepeople/api-schema':
+      '@livemanage/api-schema':
         specifier: workspace:*
-        version: link:../../../livepeople/packages/api-schema
+        version: link:../../../livemanage/packages/api-schema
       '@liveplanner/api-schema':
         specifier: workspace:*
         version: link:../../../liveplanner/packages/api-schema

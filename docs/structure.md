@@ -128,9 +128,9 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ apps/                    the same set as livedesign's: live (its editor), api, mcp (a package), cli, marketing, router
 │  ├─ packages/                @livesites/*, wireframe pages only (no photo-engine or model-engine)
 │  └─ docs/specs               its specs (005-project-roadmap/build-plan.md has the steps)
-└─ livepeople/                 written new on the shared packages, not forked (a private file for each person you manage)
+└─ livemanage/                 written new on the shared packages, not forked (a private file for each person you manage)
    ├─ apps/                    editor, api, mcp and cli (packages the one MCP and the one CLI run), marketing, router
-   ├─ packages/                @livepeople/*: people (the model and its rules), person-file (what may be asked of a file, on SQLite in the API and in memory in the browser), agent-verbs, templates, ui
+   ├─ packages/                @livemanage/*: people (the model and its rules), person-file (what may be asked of a file, on SQLite in the API and in memory in the browser), agent-verbs, templates, ui
    └─ docs/specs               its specs (005-project-roadmap/places.md lists everywhere it appears)
 ```
 
@@ -147,7 +147,7 @@ name renamed and its ports moved to the 37xx block, and cut down to wireframe pa
 wireframe page drawn at Desktop, Tablet and Phone (livesites/docs/specs/005-project-roadmap/build-plan.md). Logo, photo
 and 3D model pages stay in livedesign (livesites/docs/specs/002-project-scope/not-in-livesites.md).
 
-livepeople is the first product that is not a fork. Its item is a person, with records inside it, not a canvas, so it
+livemanage is the first product that is not a fork. Its item is a person, with records inside it, not a canvas, so it
 binds none of the workbench's canvas: a page over the shared UI, Explorer, share, settings, automations, snapshots,
 offline and Drive pieces, and one Durable Object for each person.
 

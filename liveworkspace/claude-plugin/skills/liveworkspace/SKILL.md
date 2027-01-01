@@ -1,6 +1,6 @@
 ---
 name: liveworkspace
-description: Work in the person's liveworkspace through its connector. Use whenever they mention liveworkspace or one of its apps (livediagram, livedocuments, liveplanner, livedesign, livesites, liveknowledge, livepeople), ask to find, open, share, rename, restyle, trash or restore something they keep there, or ask for work that crosses apps, such as turning a retro board into a write-up or a knowledgebase into a deck.
+description: Work in the person's liveworkspace through its connector. Use whenever they mention liveworkspace or one of its apps (livediagram, livedocuments, liveplanner, livedesign, livesites, liveknowledge, livemanage), ask to find, open, share, rename, restyle, trash or restore something they keep there, or ask for work that crosses apps, such as turning a retro board into a write-up or a knowledgebase into a deck.
 ---
 
 # Working in liveworkspace
@@ -20,7 +20,7 @@ win.
 | A logo, or a wireframe of an app or a website                             | `design`        | livedesign    | `livedesign`    |
 | A website people can visit                                                | `site`          | livesites     | `livesites`     |
 | A team's pages of knowledge, or an answer from them                       | `knowledgebase` | liveknowledge | `liveknowledge` |
-| Private notes on someone they manage: catchups, actions, reviews          | `person`        | livepeople    | `livepeople`    |
+| Private notes on someone they manage: catchups, actions, reviews          | `person`        | livemanage    | `livemanage`    |
 
 Some words fit two apps. A roadmap people will move cards on is a plan; one to show in a meeting is a diagram or a
 slide. A "document" with prose is a doc's article; a "document" of boxes and arrows is a diagram. Decide from the

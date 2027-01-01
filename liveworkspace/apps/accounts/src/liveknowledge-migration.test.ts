@@ -134,7 +134,7 @@ describe('liveknowledge in accounts', () => {
     const email = codeEmail('123456', brand);
     expect(email.subject).toBe('123456 is your liveknowledge sign-in code');
     const line =
-      'One free liveworkspace account signs you in to livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites and livepeople.';
+      'One free liveworkspace account signs you in to livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites and livemanage.';
     expect(email.text).toContain(line);
     expect(codeEmail('123456', emailBrand(env, null)).html).toContain(line);
   });

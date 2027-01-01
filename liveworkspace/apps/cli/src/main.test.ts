@@ -12,7 +12,7 @@ for (const name of [
   'livedesign',
   'liveknowledge',
   'livesites',
-  'livepeople',
+  'livemanage',
 ])
   vi.doMock(`@${name}/cli/entry`, () => ({ run: async () => 0, nodeIo: () => name }));
 import { APPS, appOf, type AppEntry, type AppSpec } from './apps';
@@ -61,7 +61,7 @@ describe('the one CLI', () => {
     expect((await suite(['kb', 'search', 'Wiki', 'deploys'])).ran).toEqual([
       { app: 'knowledge', words: ['search', 'Wiki', 'deploys'] },
     ]);
-    for (const word of ['person', 'people', 'livepeople'])
+    for (const word of ['person', 'people', 'livemanage'])
       expect((await suite([word, 'action', 'ls'])).ran).toEqual([
         { app: 'person', words: ['action', 'ls'] },
       ]);

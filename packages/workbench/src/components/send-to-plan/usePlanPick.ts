@@ -1,5 +1,5 @@
 // Picking a plan, and its board and column (liveworkspace/docs/specs/004-index/send-to-plan.md "The picker"): what Send to
-// Plan's picker reads, and a person's Actions setting in livepeople.
+// Plan's picker reads, and a person's Actions setting in livemanage.
 import { useEffect, useEffectEvent, useState } from 'react';
 import type { AutomationTargetDescription, Item } from '@liveworkspace/index-client';
 import { useReturnCount } from '@liveworkspace/explorer/return-to-tab';

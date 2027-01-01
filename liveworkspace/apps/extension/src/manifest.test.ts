@@ -13,7 +13,7 @@ describe('manifest', () => {
       m.host_permissions?.every((h) => h.startsWith('https://www.') && h.endsWith('.app/*')),
     ).toBe(true);
     expect(m.host_permissions).toContain('https://www.livesites.app/*');
-    expect(m.host_permissions).toContain('https://www.livepeople.app/*');
+    expect(m.host_permissions).toContain('https://www.livemanage.app/*');
     expect(m.optional_host_permissions).toEqual(['<all_urls>']);
     // Only the sites' own pages may message it (Settings › Browser Extension asking whether it is installed).
     expect(m.externally_connectable).toEqual({ matches: hostPermissions('production') });

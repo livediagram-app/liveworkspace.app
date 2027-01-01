@@ -10,7 +10,7 @@ export type SiteId =
   | 'livehuddle.app'
   | 'liveknowledge.app'
   | 'livesites.app'
-  | 'livepeople.app';
+  | 'livemanage.app';
 
 export type Site = {
   id: SiteId;
@@ -40,7 +40,7 @@ export const LOCAL_PORTS: Record<SiteId, number> = {
   'livehuddle.app': 3500,
   'liveknowledge.app': 3600,
   'livesites.app': 3700,
-  'livepeople.app': 3800,
+  'livemanage.app': 3800,
 };
 
 // Declared here rather than through @types/node: the apps that compile this source don't all load
@@ -183,9 +183,9 @@ export const APP_SITES: readonly Site[] = [
     light: '#22d3ee',
   },
   {
-    id: 'livepeople.app',
-    name: 'livepeople',
-    url: siteUrl('livepeople.app', 'https://www.livepeople.app'),
+    id: 'livemanage.app',
+    name: 'livemanage',
+    url: siteUrl('livemanage.app', 'https://www.livemanage.app'),
     pitch: 'A private file for each person you work with',
     accent: '#f5c518',
     deep: '#7d5a00',
@@ -259,7 +259,7 @@ export type AppName =
   | 'livehuddle'
   | 'liveknowledge'
   | 'livesites'
-  | 'livepeople';
+  | 'livemanage';
 
 export type AppItems = {
   // The site, for its name, address and colours.
@@ -527,9 +527,9 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
     share: shareOf(itemTabsPath('sites'), 'livesites tab', itemCommunityPath('sites')),
   },
   // A person's file is private records about someone real, so it has no embed, live image, tab passes or Community post
-  // (livepeople/docs/specs/013-workspace/privacy.md).
-  livepeople: {
-    site: 'livepeople.app',
+  // (livemanage/docs/specs/013-workspace/privacy.md).
+  livemanage: {
+    site: 'livemanage.app',
     noun: 'Person',
     nouns: 'People',
     apiNoun: 'person',
@@ -538,7 +538,7 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
     offlinePath: '/explorer/offline',
     offlineConversions: true,
     offlineNew: true,
-    offlineStore: { db: 'livepeople-offline', store: 'persons' },
+    offlineStore: { db: 'livemanage-offline', store: 'persons' },
     sharePath: '/person/shared?s=',
     imagesPath: '/api/images',
     shapeLibrariesPath: null,

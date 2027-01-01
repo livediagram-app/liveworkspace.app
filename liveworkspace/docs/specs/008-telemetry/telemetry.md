@@ -23,7 +23,7 @@ The same three fields as before, plus the app it came from:
 
 | Field      | What it is                                                                                                                                                                                                                                       |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `app`      | The app's site: `livediagram.app`, `liveplanner.app`, `livedocuments.app`, `livedesign.app`, `livehuddle.app`, `liveknowledge.app`, `livesites.app` or `livepeople.app` (`TELEMETRY_APPS`), or a held app's (`HELD_TELEMETRY_APPS`, empty today) |
+| `app`      | The app's site: `livediagram.app`, `liveplanner.app`, `livedocuments.app`, `livedesign.app`, `livehuddle.app`, `liveknowledge.app`, `livesites.app` or `livemanage.app` (`TELEMETRY_APPS`), or a held app's (`HELD_TELEMETRY_APPS`, empty today) |
 | `category` | The parent, such as `Document` or `Element`                                                                                                                                                                                                      |
 | `action`   | The verb, such as `Created` or `Added`                                                                                                                                                                                                           |
 | `type`     | Optional. One short reference token, such as `Square`; never user content                                                                                                                                                                        |
@@ -32,7 +32,7 @@ The same three fields as before, plus the app it came from:
 There is no identity, IP address, owner id or document id. Each app keeps its own closed vocabulary
 in its own api-schema (`telemetry-schema.ts`), because its editors and its vocabulary change
 together. The service imports each sending app's vocabulary (livediagram's, liveplanner's,
-livedocuments', livedesign's, livehuddle's, liveknowledge's, livesites's and livepeople's), and only stores an event that its app could have sent. The check
+livedocuments', livedesign's, livehuddle's, liveknowledge's, livesites's and livemanage's), and only stores an event that its app could have sent. The check
 itself is one copy (`@liveworkspace/telemetry` `telemetryEventCheck`): each api-schema binds it to its categories,
 actions and its page-view, call-to-action and timing checks.
 
@@ -218,7 +218,7 @@ the app's to report, so each change is counted once.
 ## The dashboard
 
 `https://www.liveworkspace.app/telemetry` shows **All Apps**. `?app=livediagram.app`,
-`?app=liveplanner.app`, `?app=livedocuments.app`, `?app=livedesign.app`, `?app=livehuddle.app`, `?app=liveknowledge.app`, `?app=livesites.app` or `?app=livepeople.app` opens one app's own dashboard, with all of
+`?app=liveplanner.app`, `?app=livedocuments.app`, `?app=livedesign.app`, `?app=livehuddle.app`, `?app=liveknowledge.app`, `?app=livesites.app` or `?app=livemanage.app` opens one app's own dashboard, with all of
 its tabs, catalogues and explanations. Picking an app on the page updates the link.
 
 - **All Apps** adds every app's events together, in the shape of an app's own dashboard: the three windows (today,
@@ -701,9 +701,9 @@ the repo root runs the site with this Worker behind it, at http://localhost:3000
 
 ## Which apps send
 
-livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites and livepeople send events, and each has
+livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites and livemanage send events, and each has
 its own dashboard data under `apps/site/app/telemetry/<app>/` (`livediagram/`, `liveplanner/`, `livedocuments/`,
-`livedesign/`, `livehuddle/`, `liveknowledge/`, `livesites/`, `livepeople/`). Each folder's tests read that app's source: every event an emitter can send must be
+`livedesign/`, `livehuddle/`, `liveknowledge/`, `livesites/`, `livemanage/`). Each folder's tests read that app's source: every event an emitter can send must be
 in its vocabulary and have a chart (`metric-emitters.test.ts`, `computed-emitters.ts`), and every
 event has an explanation (`event-explanation.test.ts`). An event of a removed feature goes in the app's
 `retired-events.ts`, and the dashboard drops it before any chart (`_shared/retired-events.ts`). livehuddle's checks also
@@ -766,10 +766,10 @@ was never held either, so the app picker and All Apps have counted it since: it 
 dashboard at `apps/site/app/telemetry/livesites/` started from livedesign's, checked against its own api-schema's
 vocabulary (`@livesites/api-schema`) and its settings catalogue (`@liveworkspace/settings/catalogues/livesites`). Its
 events arrive once its Workers deploy at its launch, with the `TELEMETRY_KEY_LIVESITES` the deploy's service-key top-up
-sets on its api, accounts, the one MCP and telemetry. livepeople joined the same way
-([livepeople's platform registration](../../../../livepeople/docs/specs/016-platform/platform-registration.md)), with a dashboard at
-`apps/site/app/telemetry/livepeople/` and a vocabulary that names the kind of thing done and never a feeling, a rating or a
-person ([its telemetry](../../../../livepeople/docs/specs/017-telemetry/telemetry.md)). livehuddle was: it launched (Work Tracker #189) before its dashboard was
+sets on its api, accounts, the one MCP and telemetry. livemanage joined the same way
+([livemanage's platform registration](../../../../livemanage/docs/specs/016-platform/platform-registration.md)), with a dashboard at
+`apps/site/app/telemetry/livemanage/` and a vocabulary that names the kind of thing done and never a feeling, a rating or a
+person ([its telemetry](../../../../livemanage/docs/specs/017-telemetry/telemetry.md)). livehuddle was: it launched (Work Tracker #189) before its dashboard was
 built, and moved into `TELEMETRY_APPS` with its dashboard (Work Tracker #400). It is checked against its own
 api-schema's vocabulary (`@livehuddle/api-schema`). Its dashboard has no MCP or CLI views, and its checks leave
 out livehuddle's `apps/mcp`, `apps/cli` and `packages/agent-verbs`: livehuddle drops its MCP server and CLI

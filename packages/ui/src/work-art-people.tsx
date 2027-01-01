@@ -1,4 +1,4 @@
-// livepeople's work in miniature: someone's timeline. In work-art's house style and contract (work-art.tsx): it draws into the
+// livemanage's work in miniature: someone's timeline. In work-art's house style and contract (work-art.tsx): it draws into the
 // box it is handed, in SVG user units, static. A person is a plain disc: no face, no name and no initials.
 import { Bar, Paper, type WorkBox } from './work-art-parts';
 

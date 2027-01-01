@@ -36,8 +36,8 @@ describe('Better together', () => {
   );
 
   it('names the product in its own chips', () => {
-    // livepeople hands nothing on, so it has no chips (lib/together.test.ts).
-    for (const { id, name } of APP_SITES.filter((s) => s.id !== 'livepeople.app')) {
+    // livemanage hands nothing on, so it has no chips (lib/together.test.ts).
+    for (const { id, name } of APP_SITES.filter((s) => s.id !== 'livemanage.app')) {
       const chips = [...render(id).querySelectorAll(`${HANDOFF_SELECTOR} p span`)].map(
         (s) => s.textContent,
       );

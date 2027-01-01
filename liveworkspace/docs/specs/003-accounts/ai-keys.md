@@ -316,10 +316,10 @@ provider }`, in the same batch as the change. An unshared My Work has no audit l
   never answers a personal key.
 - **A key only to an app that calls a model.** `want: 'key'` is answered only to the apps listed in
   `AI_KEY_READERS` (every product: livediagram, liveplanner, livedocuments, livedesign, livehuddle,
-  liveknowledge, livesites and livepeople, since [Every AI feature honours the choice](#every-ai-feature-honours-the-choice); an app that
-  adopts the key is added in the same change), else `403 not_a_key_reader`. livepeople sends
+  liveknowledge, livesites and livemanage, since [Every AI feature honours the choice](#every-ai-feature-honours-the-choice); an app that
+  adopts the key is added in the same change), else `403 not_a_key_reader`. livemanage sends
   a person's records only when someone presses for a draft
-  ([AI Help](../../../../livepeople/docs/specs/014-ai/ai-help.md)). Every registered app may ask `which`.
+  ([AI Help](../../../../livemanage/docs/specs/014-ai/ai-help.md)). Every registered app may ask `which`.
 - **No AI first.** A person with No AI on is answered `403 ai_off` for either `want`, before the master secret is
   checked, so it holds on a deployment that keeps no keys too; `aiKeyFor` reads it as `off`.
 - **`want`**: `key` answers `{ source: 'team', provider, model, key }` (`team` for any space, the person's own included); `which` answers the same without

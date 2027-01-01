@@ -46,14 +46,14 @@ function useCopiedTo(space: string): { name: string; you: boolean } | null {
   return asked ?? marked;
 }
 
-/** Whether the reader's own space holds files about people (livepeople), which whoever is added will read. */
+/** Whether the reader's own space holds files about people (livemanage), which whoever is added will read. */
 function useHoldsPeople(client: ReturnType<typeof useExplorer>['client']): boolean {
   const [holds, setHolds] = useState(false);
   useEffect(() => {
     const abort = new AbortController();
     client
       .listItems(
-        { view: 'all', team: 'personal', app: 'livepeople', limit: 1 },
+        { view: 'all', team: 'personal', app: 'livemanage', limit: 1 },
         { signal: abort.signal },
       )
       .then((page) => setHolds(page.items.length > 0))

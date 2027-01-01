@@ -23,7 +23,7 @@ const KEY_OF: Record<MediaApp, keyof Env> = {
   'livehuddle.app': 'TELEMETRY_KEY_LIVEHUDDLE',
   'liveknowledge.app': 'TELEMETRY_KEY_LIVEKNOWLEDGE',
   'livesites.app': 'TELEMETRY_KEY_LIVESITES',
-  'livepeople.app': 'TELEMETRY_KEY_LIVEPEOPLE',
+  'livemanage.app': 'TELEMETRY_KEY_LIVEMANAGE',
 };
 
 const windows = new Map<string, { startedAt: number; sent: number }>();

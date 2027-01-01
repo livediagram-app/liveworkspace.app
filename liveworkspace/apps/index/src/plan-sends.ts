@@ -99,7 +99,7 @@ export function placeLink(
     if (place.app === PLAN_APP) {
       parts.push(`item=${enc(place.elementId)}`);
       if (place.kind === 'thread' && place.part) parts.push(`thread=${enc(place.part)}`);
-    } else if (place.app === 'livepeople') parts.push(`r=${enc(place.elementId)}`);
+    } else if (place.app === 'livemanage') parts.push(`r=${enc(place.elementId)}`);
     else {
       parts.push(`el=${enc(place.elementId)}`);
       if (place.kind === 'thread') parts.push('open=comments');
@@ -189,7 +189,7 @@ async function sendToPlan(ctx: RouteContext, planId: string): Promise<Response> 
   const source = await loadItem(env, sourceId, { person, share: null }, 'view');
   if (source instanceof Response) return source.status === 403 ? notFound() : source;
   // A private file sends only an action, and its card never says whose file it was in
-  // (livepeople/docs/specs/013-workspace/privacy.md).
+  // (livemanage/docs/specs/013-workspace/privacy.md).
   const hidden = isPrivateFile(source.row.app);
   if (hidden && places.some((p) => p.kind !== 'action')) return badRequest('private_file');
   const sourceTitle = hidden ? PRIVATE_FILE_NAME : source.row.title;

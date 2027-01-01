@@ -57,7 +57,7 @@ sees the call and can join."
   else is a new-Space call's: the same call row and Participant link, made by Call, named "<item title> Call", the
   item's pill, Join, Meetings, Invite, Wrap Up and the Trash when it ends. The starter and everyone who joins from
   the item land in the Meeting view; **Go to Space** there reaches the room.
-- **Items a Screen can't show** (a livesites site, a livepeople person) start their calls just the same, with nothing on the Screen.
+- **Items a Screen can't show** (a livesites site, a livemanage person) start their calls just the same, with nothing on the Screen.
 - The call's tab is named for the item, so pressing Call or Join again brings the open call's tab to the front instead
   of opening another, and **Open Item** in the call brings the item's tab back.
 - The tab enters the call through livehuddle's no-click sign-in (`/api/auth/silent?return=<the call's address>`,

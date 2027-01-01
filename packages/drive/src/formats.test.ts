@@ -19,7 +19,7 @@ describe('APP_FILE_FORMATS', () => {
       'livedocuments',
       'livehuddle',
       'liveknowledge',
-      'livepeople',
+      'livemanage',
       'liveplanner',
       'livesites',
     ]);
@@ -66,11 +66,11 @@ describe('APP_FILE_FORMATS', () => {
         mimeType: 'application/vnd.livesites+json',
         extension: '.livesites',
       },
-      livepeople: {
-        app: 'livepeople',
-        kind: 'livepeople.person',
-        mimeType: 'application/vnd.livepeople+json',
-        extension: '.livepeople',
+      livemanage: {
+        app: 'livemanage',
+        kind: 'livemanage.person',
+        mimeType: 'application/vnd.livemanage+json',
+        extension: '.livemanage',
       },
     });
   });

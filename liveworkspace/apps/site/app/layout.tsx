@@ -35,7 +35,7 @@ const FIRST_TOUCH_BOOT = FIRST_TOUCH ? trustedConstant(FIRST_TOUCH) : null;
 const APPEARANCE_BOOT = trustedConstant(siteAppearanceBootScript());
 
 const TITLE = 'liveworkspace: Live apps for every kind of work';
-const DESCRIPTION = `liveworkspace is a set of real-time apps, shared with your team and your AI agents, each built for one kind of work: livediagram for diagrams and whiteboards, liveplanner for boards, sheets and forms, livedocuments for articles, slides and infographics, livedesign for logos, wireframes, photos and 3D models, livehuddle for meetings in real 3D Spaces, with a character for everyone, liveknowledge for a team knowledgebase, for people and for AI, livesites for websites built and published from your work, and livepeople for private notes on the people you manage. ${proOn() ? 'Free to use' : 'Completely free'}, shared by link, no trackers.`;
+const DESCRIPTION = `liveworkspace is a set of real-time apps, shared with your team and your AI agents, each built for one kind of work: livediagram for diagrams and whiteboards, liveplanner for boards, sheets and forms, livedocuments for articles, slides and infographics, livedesign for logos, wireframes, photos and 3D models, livehuddle for meetings in real 3D Spaces, with a character for everyone, liveknowledge for a team knowledgebase, for people and for AI, livesites for websites built and published from your work, and livemanage for private notes on the people you manage. ${proOn() ? 'Free to use' : 'Completely free'}, shared by link, no trackers.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.liveworkspace.app'),

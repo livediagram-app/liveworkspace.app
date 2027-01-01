@@ -30,7 +30,7 @@ export function communityViewerPath(app: CommunityApp, shareCode: string, copy =
       ? 'design'
       : app === 'livesites.app'
         ? 'site'
-        : app === 'livepeople.app'
+        : app === 'livemanage.app'
           ? 'person'
           : app === 'liveplanner.app'
             ? 'project'

@@ -94,4 +94,4 @@ content (its claims, its counts, its help links, its motion budget).
 | livehuddle    | [marketing-site.md](../../livehuddle/docs/specs/019-marketing/marketing-site.md)    |
 | liveknowledge | [marketing-site.md](../../liveknowledge/docs/specs/019-marketing/marketing-site.md) |
 | livesites     | [marketing-site.md](../../livesites/docs/specs/019-marketing/marketing-site.md)     |
-| livepeople    | [marketing-site.md](../../livepeople/docs/specs/019-marketing/marketing-site.md)    |
+| livemanage    | [marketing-site.md](../../livemanage/docs/specs/019-marketing/marketing-site.md)    |

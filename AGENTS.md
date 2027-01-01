@@ -3,7 +3,7 @@
 The liveworkspace monorepo. Read README.md and docs/structure.md first.
 
 - Each product folder (`livediagram/`, `liveplanner/`, `livedocuments/`, `livedesign/`, `livehuddle/`, `liveknowledge/`,
-  `livesites/`, `livepeople/`) and `liveworkspace/` has its own AGENTS.md with its rules. They apply, but read their `apps/…` and `packages/…` paths as relative
+  `livesites/`, `livemanage/`) and `liveworkspace/` has its own AGENTS.md with its rules. They apply, but read their `apps/…` and `packages/…` paths as relative
   to the product folder.
 - One pnpm workspace and lockfile at the root. Add dependencies with
   `corepack pnpm --filter <package> add …`, never with a nested install.
@@ -34,7 +34,7 @@ The liveworkspace monorepo. Read README.md and docs/structure.md first.
   | livehuddle                    | 3500 onward |
   | liveknowledge                 | 3600 onward |
   | livesites                     | 3700 onward |
-  | livepeople                    | 3800 onward |
+  | livemanage                    | 3800 onward |
 
   Each product's router (or the liveworkspace site) takes the first port of its block, and its
   other apps the next ones. The one help centre (`liveworkspace/apps/help`) serves every product's

@@ -11,7 +11,7 @@ export type BrandApp =
   | 'livehuddle'
   | 'liveknowledge'
   | 'livesites'
-  | 'livepeople';
+  | 'livemanage';
 
 export type BrandIdentity = {
   // The wordmark after "live".
@@ -329,10 +329,10 @@ export const BRAND_APPS: Record<BrandApp, BrandIdentity> = {
       950: '#083344',
     },
   },
-  // Gold, one colour in light and dark shades of itself (livepeople/docs/specs/004-interface-design/colour.md). Yellower
+  // Gold, one colour in light and dark shades of itself (livemanage/docs/specs/004-interface-design/colour.md). Yellower
   // than livedocuments' amber.
-  livepeople: {
-    word: 'people',
+  livemanage: {
+    word: 'manage',
     palettes: {
       light: {
         light: '#f7d033',

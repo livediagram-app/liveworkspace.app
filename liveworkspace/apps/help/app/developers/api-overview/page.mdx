@@ -162,13 +162,13 @@ curl https://www.livehuddle.app/api/documents \
 
 </AppNote>
 
-API tokens are a [signed-in-only](/help/account-and-data/signing-in/) feature. [Authentication](/help/developers/authentication/) covers how to create one<NotFor app="livepeople"> and how token access compares to the guest path</NotFor>.
+API tokens are a [signed-in-only](/help/account-and-data/signing-in/) feature. [Authentication](/help/developers/authentication/) covers how to create one<NotFor app="livemanage"> and how token access compares to the guest path</NotFor>.
 
 ## What you can do
 
 The token-callable surface mirrors the app:
 
-<ForApps app="livepeople">
+<ForApps app="livemanage">
 
 - **People and records**: list, create, rename, copy and delete people; read and change their records, reminders, actions, reviews and connected files. See [Assistants and the CLI](/help/developers/people-assistants/).
 - **Folders**, **Trash** and **Sharing**: file people, restore one, and create a share link. Listing, extending and revoking links are in the Share dialog.
@@ -203,11 +203,11 @@ The token-callable surface mirrors the app:
 
 </AppNote>
 
-<NotFor app="liveplanner,liveknowledge,livepeople">
+<NotFor app="liveplanner,liveknowledge,livemanage">
 
 - **<Noun plural capital /> and tabs**: list, read, create, rename, <Per livediagram="copy, and delete" livedocuments="copy, archive and delete" livedesign="copy, archive and delete" livesites="copy, archive and delete" livehuddle="copy, and delete" all="copy, archive and delete" /> <Noun plural />; read a tab as JSON, as a text view or as an SVG picture; change a tab with changesets, and revert one.
 
-<NotFor app="livepeople">
+<NotFor app="livemanage">
 
 - <Per
     livediagram={
@@ -269,7 +269,7 @@ The token-callable surface mirrors the app:
 
 </AppNote>
 
-<NotFor app="liveknowledge,livesites,livepeople">
+<NotFor app="liveknowledge,livesites,livemanage">
 
 <Per
   livediagram={<a href="/help/developers/working-with-documents/">Working with Canvases</a>}

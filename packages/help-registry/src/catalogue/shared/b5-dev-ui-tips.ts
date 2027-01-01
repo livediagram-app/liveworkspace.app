@@ -21,7 +21,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
-      'livepeople',
+      'livemanage',
     ],
   },
   {
@@ -41,10 +41,10 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
-      'livepeople',
+      'livemanage',
     ],
     byApp: {
-      livepeople: {
+      livemanage: {
         description:
           'Press Cmd/Ctrl+K to run any editor command by name: share, export, settings and more.',
       },
@@ -118,7 +118,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
-      'livepeople',
+      'livemanage',
     ],
   },
   {
@@ -265,7 +265,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
-      'livepeople',
+      'livemanage',
     ],
     byApp: {
       livediagram: { title: 'The livediagram API' },
@@ -291,10 +291,10 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
-      'livepeople',
+      'livemanage',
     ],
     byApp: {
-      livepeople: {
+      livemanage: {
         description: 'Authenticate API requests with a bearer token, and how to keep one safe.',
       },
     },
@@ -315,7 +315,7 @@ export const articles: Article[] = [
       'livedesign',
       'liveknowledge',
       'livesites',
-      'livepeople',
+      'livemanage',
     ],
     byApp: {
       livediagram: { title: 'The livediagram CLI' },
@@ -388,7 +388,7 @@ export const articles: Article[] = [
       'livedesign',
       'liveknowledge',
       'livesites',
-      'livepeople',
+      'livemanage',
     ],
   },
   {
@@ -408,7 +408,7 @@ export const articles: Article[] = [
       'livedesign',
       'liveknowledge',
       'livesites',
-      'livepeople',
+      'livemanage',
     ],
   },
   {
@@ -447,7 +447,7 @@ export const articles: Article[] = [
       'livedesign',
       'liveknowledge',
       'livesites',
-      'livepeople',
+      'livemanage',
     ],
   },
   {
@@ -465,7 +465,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
-      'livepeople',
+      'livemanage',
     ],
   },
   {
@@ -666,7 +666,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
       'livesites',
-      'livepeople',
+      'livemanage',
     ],
   },
   {

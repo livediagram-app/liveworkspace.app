@@ -26,7 +26,7 @@ describe('held apps', () => {
       'livehuddle.app',
       'liveknowledge.app',
       'livesites.app',
-      'livepeople.app',
+      'livemanage.app',
     ]);
     expect(TELEMETRY_SENDERS).toContain('livehuddle.app');
     expect(TELEMETRY_APP_ORIGINS['liveknowledge.app']).toContain('https://www.liveknowledge.app');

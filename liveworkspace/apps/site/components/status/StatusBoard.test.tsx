@@ -64,7 +64,7 @@ describe('StatusBoard', () => {
       'livehuddle',
       'liveknowledge',
       'livesites',
-      'livepeople',
+      'livemanage',
     ]);
     for (const id of ids) expect(host!.querySelector(`#${id}-title`)?.textContent).toContain(id);
   });
@@ -115,7 +115,7 @@ describe('StatusBoard', () => {
       'livehuddleAll up',
       'liveknowledgeAll up',
       'livesitesAll up',
-      'livepeopleAll up',
+      'livemanageAll up',
     ]);
   });
 

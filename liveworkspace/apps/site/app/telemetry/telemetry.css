@@ -23,7 +23,7 @@
 /* The telemetry dashboard shows the apps' own numbers in the apps' own accents: livediagram's sky
  * (the shared tailwind-config's default brand scale, which the platform's slate replaced above) for every app and
  * for livediagram, liveplanner's violet, livedocuments' amber, livedesign's rose, livehuddle's emerald,
- * liveknowledge's lime, livesites's cyan and livepeople's gold inside their own. */
+ * liveknowledge's lime, livesites's cyan and livemanage's gold inside their own. */
 [data-app] {
   --color-brand-400: #38bdf8;
   --color-brand-500: #0ea5e9;
@@ -116,8 +116,8 @@
   --color-brand-950: #083344;
 }
 
-/* livepeople's gold (livepeople/packages/tailwind-config/theme.css). */
-[data-app='livepeople.app'] {
+/* livemanage's gold (livemanage/packages/tailwind-config/theme.css). */
+[data-app='livemanage.app'] {
   --color-brand-50: #fefbe8;
   --color-brand-100: #fdf5c4;
   --color-brand-200: #fbea8c;

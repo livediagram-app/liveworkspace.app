@@ -199,7 +199,7 @@ describe('SettingsPanel', () => {
       '/settings/livedocuments.app',
       '/settings/livehuddle.app',
       '/settings/liveknowledge.app',
-      '/settings/livepeople.app',
+      '/settings/livemanage.app',
       '/settings/livesites.app',
     ]);
     // Account, Apps and Developers; no app has a group of its own.

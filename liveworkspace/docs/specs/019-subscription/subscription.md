@@ -220,11 +220,11 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
   Pro keeps serving when they move to Free (nothing is deleted because a tier changed); only adding one is refused.
   The free `<name>.livesites.app` address is every tier's. With Pro off a deployment that has custom domains set up has
   them for every site ([custom-domains.md](../../../../livesites/docs/specs/040-publishing/custom-domains.md)).
-- **Reviews and rating scales in livepeople**: Free holds 2 performance reviews in one person's file (`personReviews`) and
+- **Reviews and rating scales in livemanage**: Free holds 2 performance reviews in one person's file (`personReviews`) and
   the 1 to 5 scale; Pro has any number and a scale of your own (`ownRatingScale`). They follow the file's owner (its space's
   tier), decided on the server. A downgrade deletes nothing: reviews past the limit and a scale already in use stay, and
   only starting another or changing the scale waits
-  ([limits.md](../../../../livepeople/docs/specs/013-workspace/limits.md)).
+  ([limits.md](../../../../livemanage/docs/specs/013-workspace/limits.md)).
 - **Pro's features**, the ones Free has none of: Public Roadmaps, Public Knowledgebases (Publish to the Web),
   Subscribe to Calendar, Custom Domains, Your Own Rating Scale, Google Drive Sync and Diagrams Kept in GitHub. Everything else works on every tier, with the limits
   above (Reader Insights with its last 7 days).
@@ -277,7 +277,7 @@ spend these amounts and the screens say them from one table (`AI_CREDIT_COSTS` i
 | livedocuments: AI on selected text (built-in)          | 1                    | two asks at most, 4,000 tokens written each         |
 | livediagram: Draw with AI (built-in)                   | 2                    | three asks at most, 2,000 tokens written each       |
 | livediagram: Diagram Check's Write with AI (built-in)  | 1                    | one picture or the tab's outline, 300 written       |
-| livepeople: a draft or Generate With AI (built-in)     | 1                    | 12,000 characters of notes or records read          |
+| livemanage: a draft or Generate With AI (built-in)     | 1                    | 12,000 characters of notes or records read          |
 
 - **Said before, in the words the operation's own screen uses:** "Uses 2 AI credits" beside the button that starts
   it, "Each run of this step uses 1 AI credit." in a step's panel, and for a photo, "Read 60 notes with AI · Uses 3

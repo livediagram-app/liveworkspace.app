@@ -1,0 +1,44 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { NextCatchupScene } from '@/editions/livemanage/components/illustrations/catchups';
+
+export const metadata = helpMetadata({
+  title: 'Why Use livemanage?',
+  description:
+    'Why managers keep one-to-ones, actions and evidence in livemanage: you walk in prepared, nothing agreed is lost and reviews start from facts.',
+  path: '/help/about/why-livemanage/',
+});
+
+<ArticleLayout path="about/why-livemanage" title="Why Use livemanage?" description="One private place for one-to-ones, actions and evidence, so a review is written from the whole period and not from memory." categoryTitle="About livemanage" categorySlug="about">
+
+Most people keep one-to-one notes in a doc, actions in a list and everything else in their head. It works until a review is due. livemanage keeps the three together, one file for each person.
+
+## You Walk In Prepared
+
+The Timeline opens with your next catchup and what to bring to it: the reminders you set, the actions still open and what you wrote last time.
+
+<Figure caption="What to bring to the next catchup, ready before it starts.">
+  <NextCatchupScene />
+</Figure>
+
+## Nothing You Agreed Gets Lost
+
+An action has someone to do it and a date. [One list](/help/catchups/the-action-list/) covers everyone, with what is overdue at the top.
+
+## Reviews Come From Evidence
+
+Pick a period and livemanage [pulls in every record](/help/reviews/review-evidence/) dated within it. You write from the whole half year, not from the last three weeks.
+
+## You Notice When It Has Been Too Long
+
+Each person has a [rhythm](/help/catchups/rhythm-and-nudges/). If a gap runs longer than usual, you get a nudge, and only you.
+
+## It Is Private
+
+These are notes about a real person, so the file is closed by default. AI reads it only when you ask, no link opens it without signing in, and Search shows only the name, how many records there are and when it last changed. See [Records About People](/help/privacy-and-security/records-about-people/).
+
+## Free and Open Source
+
+People, records and actions have no limit on the Free plan. [Pro](/help/people/people-limits/) removes the limit on reviews and adds your own rating scale. The code is public, so anyone can check what livemanage does with a file.
+
+</ArticleLayout>

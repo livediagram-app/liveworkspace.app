@@ -63,9 +63,9 @@ export type Limits = {
    *  Every tier records and shows the last 7 days; this is its longer history, 30 days, all time and 180 days kept: Pro
    *  only (Thomas, 2026-12-18, Work Tracker 1933; 2026-12-19, Work Tracker 1971). Free keeps an open 7 days. */
   readerInsights: boolean;
-  /** Reviews a person's file in livepeople holds (livepeople/docs/specs/013-workspace/limits.md). */
+  /** Reviews a person's file in livemanage holds (livemanage/docs/specs/013-workspace/limits.md). */
   personReviews: number | null;
-  /** Whether a person's rating scale in livepeople may be the owner's own. On Free, one already in use stays. */
+  /** Whether a person's rating scale in livemanage may be the owner's own. On Free, one already in use stays. */
   ownRatingScale: boolean;
   /** One credit is one AI operation, per owner, per month. */
   aiCreditsPerMonth: number;

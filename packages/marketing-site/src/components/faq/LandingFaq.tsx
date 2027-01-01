@@ -3,7 +3,7 @@ import { EYEBROW } from '../../lib/eyebrow';
 import type { FaqItem as FaqEntry } from '../../lib/faq';
 import { FaqItem } from './FaqItem';
 
-// A landing page's "Questions, answered" (livepeople, livesites), anchored #faq: some of /faq's questions as FaqItem
+// A landing page's "Questions, answered" (livemanage, livesites), anchored #faq: some of /faq's questions as FaqItem
 // cards, the copy on the left from `lg`, then a link to the rest. Native <details>, so it opens with no script.
 export function LandingFaq({ items, lead }: { items: readonly FaqEntry[]; lead: string }) {
   return (

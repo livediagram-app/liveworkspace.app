@@ -76,7 +76,7 @@ const doorCalls = () => h.appCalls.filter((c) => c.url.endsWith('/connected-tabs
 
 describe('a person’s file', () => {
   it('is never connected into another, by either way, and no pass is made', async () => {
-    const { ada, host, target, grant } = await pair({ target: 'livepeople' });
+    const { ada, host, target, grant } = await pair({ target: 'livemanage' });
     for (const input of [{}, { level: 'view' }, { both: true }]) {
       const res = await connect(
         ada.auth,

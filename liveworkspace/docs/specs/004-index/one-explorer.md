@@ -195,7 +195,7 @@ The lines say what the option makes, or, where it matters more, where it lands:
 
 | Option                        | Its line                                                                                                                                                                                                                                                                                                                                                                    |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| An app's New                  | The app's (`APP_LINES`): livediagram "Diagrams, flows and whiteboards", liveplanner "Boards, sheets and forms", livedocuments "Decks, articles and infographics", livedesign "Graphics, photos and 3D", livehuddle "Rooms for calls and huddles", liveknowledge "Pages your team can search", livesites "Websites from your work", livepeople "Catchups, notes and reviews" |
+| An app's New                  | The app's (`APP_LINES`): livediagram "Diagrams, flows and whiteboards", liveplanner "Boards, sheets and forms", livedocuments "Decks, articles and infographics", livedesign "Graphics, photos and 3D", livehuddle "Rooms for calls and huddles", liveknowledge "Pages your team can search", livesites "Websites from your work", livemanage "Catchups, notes and reviews" |
 | An app's New, in a team       | "Shared with everyone in the team"                                                                                                                                                                                                                                                                                                                                          |
 | An app's New, without folders | "Saved to My Work", by the space's name (Recent, Search, Home: what is made there lands in My Work)                                                                                                                                                                                                                                                                         |
 | New Subfolder                 | "Inside this folder" (a folder, or a team's folder)                                                                                                                                                                                                                                                                                                                         |
@@ -392,7 +392,7 @@ the tiles stand two by two in the hero's right column; below `lg` they sit under
 phone included (smaller there, so the hero stays short), inside the page's 16 px gutter. No app's set keeps the same
 tile: a tighter 4 px gap and 11 px names below `sm` so the longest name holds one line on a 390 px phone, and three to
 a row, each tile the same size, its name centred under its picture. A last row is never one tile alone (seven, as
-before livepeople): Start a Project then leaves its bar under the grid and fills that row beside the seventh, a card as tall
+before livemanage): Start a Project then leaves its bar under the grid and fills that row beside the seventh, a card as tall
 as the tiles, its marks and chevron over its name and line (Thomas, 2026-12-29); a last row of two stands centred
 (`allLayout`). The same set shows on a first run, in the welcome's hero. A tile's tooltip ("New
 Canvas in livediagram", on hover or keyboard focus) opens below the tile, and above it only when there is no room
@@ -442,9 +442,9 @@ in no app.
 | livehuddle    | Virtual Office (`virtual-office`), Team Pod (`team-pod`) and Coworking Space (`coworking-space`) under Office, All-Hands Hall (Events, `all-hands-hall`)                             |
 | liveknowledge | Knowledgebase (Company), its Company Wiki's group: one kind, so no card                                                                                                              |
 | livesites     | Website (Blank Pages, `blank-wireframe-browser`), then Landing Page (`landing`), Portfolio (`portfolio`) and Blog (`blog`): a category each, so no card                              |
-| livepeople    | Person (`blank-person`): one kind, so no card                                                                                                                                        |
+| livemanage    | Person (`blank-person`): one kind, so no card                                                                                                                                        |
 
-livepeople has one kind too, the Person (`blank-person`): a file is always the same work, about somebody else.
+livemanage has one kind too, the Person (`blank-person`): a file is always the same work, about somebody else.
 
 liveknowledge has one kind, the Knowledgebase: every knowledgebase is the same kind of work, its structures only
 differ in their first pages, so it opens the start once, on the group of its best known structure (until Work
@@ -467,7 +467,7 @@ app's **best blank options** (`BEST_BLANKS` in `hero/work-kinds.tsx`, each an en
 | livehuddle    | Virtual Office, All-Hands Hall, Team Pod, Coworking Space |
 | liveknowledge | Knowledgebase (its Company Wiki start)                    |
 | livesites     | Website, Blog, Landing Page, Portfolio                    |
-| livepeople    | Person                                                    |
+| livemanage    | Person                                                    |
 
 Each list puts first what most people start with, then the option least like it, so an app's two best are two
 different kinds of work (a Flowchart and a Whiteboard, not a Flowchart and a Mind Map). liveknowledge has one: every
@@ -512,7 +512,7 @@ header reads too ([The start header](#the-start-header-wears-the-same-theme)).
 | livehuddle    | **Huddle**: a room's voice: rings every 28 px spread from the band's top right corner, fading into the paper as they go; in the gap a round table seen from above, its seats taken and the one speaking ringed, a speech bubble over them, and a pill in the bottom right ("LIVE · 5 HERE").                                         |
 | liveknowledge | **Tree**: plain paper with an index's two ruled hairlines down the left edge; in the gap a page with three pages under it, joined the way a page tree joins them. The heading keeps the page's own face. In a start header: the paper, and the page with two under it in the gap.                                                    |
 | livesites     | **Columns**: a site's layout grid, its columns a faint wash with the gutters left as paper; in the gap the same page at its three breakpoints, Desktop over Tablet over Phone, cascading down, joined down the left by a dashed cascade line, as a larger breakpoint's style cascades to the smaller ones.                           |
-| livepeople    | **Timeline**: one person's timeline, a rail with a record at each point, most of them gold and a performance entry blue; the gap holds its cards, drawn without a word in them.                                                                                                                                                      |
+| livemanage    | **Timeline**: one person's timeline, a rail with a record at each point, most of them gold and a performance entry blue; the gap holds its cards, drawn without a word in them.                                                                                                                                                      |
 
 The textures (dots, lanes, grid, baseline grid, rings, columns) and the corner pieces run the band's full width at every size. The pieces
 drawn in the gap between the words and the tiles show only from `xl`, where that gap is wide enough that they never
@@ -1941,10 +1941,10 @@ every app's Explorer and on liveworkspace.app.
   Explorer writes the record's `name` and `savedAt` into the app's offline store (`renameThisBrowserRecord`, as the
   editor's own rename writes them; the page shares the app's origin), then its row in the list, the mark kept. Where
   it can't reach the store, a toast says it couldn't rename. Delete deletes it for good, as any Offline item. On liveworkspace.app, which can't read an app's store, Offline's Archive tab and Archived list the archived ones from the pointers each app sends ([Offline on liveworkspace.app](#offline-on-liveworkspaceapp)): Bring Back, Change Folder and Delete go to the app's action page, and Rename isn't offered.
-- **A person going into a team is said first** (livepeople, whose files are private notes about someone): Change Folder
+- **A person going into a team is said first** (livemanage, whose files are private notes about someone): Change Folder
   says **Continue**, then who will see how many records, and moves only from **Move to the Team**; a drop on a team opens
   that step, and syncing one kept Offline into a team says the same (`dialogs/shows-a-team.ts`,
-  [sharing.md](../../../../livepeople/docs/specs/013-workspace/sharing.md)).
+  [sharing.md](../../../../livemanage/docs/specs/013-workspace/sharing.md)).
 - **Move Folder** offers what Change Folder does: "Choose a Space" (My Work and every space the person can add to, New
   Team), then the folders of the one chosen, and New Folder. The folder itself and what is under it are never offered,
   and neither is Archived. It opens on the space the folder is in. A person in no team is shown My Work alone, headed by
@@ -2380,7 +2380,7 @@ Libraries and Trash, and Offline are the full Explorer's, one link away in the p
 - **New <Kind>.** The panel header's first control (owner, Work Tracker 1915: "add a New Canvas button to the left of
   Edit Widgets"), makes a new item of the app's kind without leaving for the dashboard: **New
   Canvas** in livediagram, **New Plan** in liveplanner, **New Document** in livedocuments, **New Design** in
-  livedesign, **New Knowledgebase** in liveknowledge, **New Site** in livesites and **New Person** in livepeople; in livehuddle, which makes a Space or a Meeting, it is **New**
+  livedesign, **New Knowledgebase** in liveknowledge, **New Site** in livesites and **New Person** in livemanage; in livehuddle, which makes a Space or a Meeting, it is **New**
   with a chevron opening the same choice as its dashboard's New. It is Home's New (`NewItemButton`, with no place):
   the panel is no place of its own, so the item lands where Home's New puts it, through the editor's own create path, the same `/new` flow, defaults and `Created` event, and opens.
   It looks like Edit Widgets after it (a ghost button: the plus and its words, 14 px icon, the same height, weight and

@@ -201,9 +201,9 @@ function byAppOrder(notes: readonly FoundNote[]): FoundNote[] {
   return [...notes].sort((a, b) => rank(a) - rank(b));
 }
 
-// livepeople keeps its own rules (no guests, no public links, no AI), told in its own words with no note, so it is never
+// livemanage keeps its own rules (no guests, no public links, no AI), told in its own words with no note, so it is never
 // said to work the same as another app, nor another app as it.
-const OWN_RULES: AppId = 'livepeople';
+const OWN_RULES: AppId = 'livemanage';
 
 /** The apps the same-in line may name: those the article applies to, with no note, other than the one being read. */
 export function sameApps(

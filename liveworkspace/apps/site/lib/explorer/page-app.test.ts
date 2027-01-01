@@ -58,7 +58,7 @@ describe('where the page is', () => {
     expect(appOfPageHost('localhost:3000')).toBeNull();
     expect(appOfPageHost('localhost:3602')).toBe('liveknowledge');
     expect(appOfPageHost('localhost:3702')).toBe('livesites');
-    expect(appOfPageHost('localhost:3802')).toBe('livepeople');
+    expect(appOfPageHost('localhost:3802')).toBe('livemanage');
     expect(appOfPageHost('localhost:3950')).toBeNull();
     expect(appOfPageHost('example.com:3102')).toBeNull();
     // Return addresses are vetted by appOfHost, which knows each router's port alone.
@@ -104,7 +104,7 @@ describe('where the page is', () => {
         'livehuddle',
         'liveknowledge',
         'livesites',
-        'livepeople',
+        'livemanage',
       ]),
     );
   });

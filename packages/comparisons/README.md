@@ -37,7 +37,7 @@ the app's `brand-*` Tailwind ramp, so the accent is the app's; each app's `globa
 | livehuddle    | Gather, Kumospace                                                          | [marketing-site.md](../../livehuddle/docs/specs/019-marketing/marketing-site.md)    |
 | liveknowledge | Notion, Confluence, Slite, Guru, GitBook, Outline                          | [marketing-site.md](../../liveknowledge/docs/specs/019-marketing/marketing-site.md) |
 | livesites     | Webflow, Framer, Squarespace, Wix                                          | [marketing-site.md](../../livesites/docs/specs/019-marketing/marketing-site.md)     |
-| livepeople    | Google Sheets, Google Docs, Fellow, Lattice, 15Five                        | [marketing-site.md](../../livepeople/docs/specs/019-marketing/marketing-site.md)    |
+| livemanage    | Google Sheets, Google Docs, Fellow, Lattice, 15Five                        | [marketing-site.md](../../livemanage/docs/specs/019-marketing/marketing-site.md)    |
 
 liveworkspace.app keeps none. Its old `/alternatives/<slug>` addresses redirect permanently (301) to the
 same slug on the app that answers it, and its `/alternatives` to `/compare`, a page that points at
@@ -47,7 +47,7 @@ each app's comparisons ([site.md](../../liveworkspace/docs/specs/010-site/site.m
 
 In the rules below, "us" is the app, and "document" is whatever that app calls the thing a person
 makes: a document (livediagram, livedocuments), a plan (liveplanner), a design (livedesign), a knowledgebase
-(liveknowledge), a site (livesites) or a person (livepeople).
+(liveknowledge), a site (livesites) or a person (livemanage).
 
 ## Why they exist
 
@@ -249,12 +249,12 @@ livedocuments' page.
 **The set**: Webflow, Framer, Squarespace and Wix. **Candidates** for later: Carrd (one-page sites), WordPress.com
 (blogs and sites) and Google Sites (team sites), each needing an honest angle first.
 
-## livepeople
+## livemanage
 
 - **Compete on their ground**: Google Sheets as a one to one tracker, Google Docs as a running notes document, Fellow as
-  meeting notes, Lattice and 15Five as tools a company buys for one to ones and reviews. livepeople is one writer's
+  meeting notes, Lattice and 15Five as tools a company buys for one to ones and reviews. livemanage is one writer's
   private file on each person, and the pages say so.
-- **Where livepeople is behind**, said on the pages it bears on: nothing is shared with the person beyond a summary email
+- **Where livemanage is behind**, said on the pages it bears on: nothing is shared with the person beyond a summary email
   someone chooses to send, so there is no shared agenda; no meeting recording or transcription; no company-wide review
   cycles, engagement surveys, goals or HR records; no formulas (Sheets) and no free-form page (Docs).
 - **Never claimed**: that the person is told or can answer, shared meetings, AI that reads a file without being asked, embeds, a public link, a

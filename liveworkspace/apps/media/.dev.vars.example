@@ -7,7 +7,7 @@ MEDIA_KEY_LIVEDESIGN=dev-livedesign-media-key
 MEDIA_KEY_LIVEHUDDLE=dev-livehuddle-media-key
 MEDIA_KEY_LIVEKNOWLEDGE=dev-liveknowledge-media-key
 MEDIA_KEY_LIVESITES=dev-livesites-media-key
-MEDIA_KEY_LIVEPEOPLE=dev-livepeople-media-key
+MEDIA_KEY_LIVEMANAGE=dev-livemanage-media-key
 # The data export's service: the same as its MEDIA_KEY_EXPORT.
 MEDIA_KEY_EXPORT=dev-media-export-key
 # Send Feedback's captures: the same as the Community Worker's FEEDBACK_MEDIA_KEY.
@@ -21,7 +21,7 @@ APP_ORIGIN_LIVEDESIGN=http://localhost:3400
 APP_ORIGIN_LIVEHUDDLE=http://localhost:3500
 APP_ORIGIN_LIVEKNOWLEDGE=http://localhost:3600
 APP_ORIGIN_LIVESITES=http://localhost:3700
-APP_ORIGIN_LIVEPEOPLE=http://localhost:3800
+APP_ORIGIN_LIVEMANAGE=http://localhost:3800
 # Deleted teams (liveworkspace/docs/specs/006-media/libraries.md "Account and guest lifecycle"): the same as accounts'
 # ACCOUNTS_KEY_MEDIA. Without it the daily run keeps every team's Library.
 ACCOUNTS_KEY_MEDIA=dev-accounts-media-key

@@ -3,7 +3,7 @@
 Make and change your liveworkspace work from Claude: diagrams in livediagram, slide decks, articles and
 infographics in livedocuments, boards, sheets, dashboards and forms in liveplanner, logos and wireframes in
 livedesign, websites in livesites, your team's knowledgebases in liveknowledge, and private notes on the people you
-manage in livepeople. Ask in your own words ("draw our checkout flow", "turn
+manage in livemanage. Ask in your own words ("draw our checkout flow", "turn
 this retro board into a write-up", "what does our handbook say about leave?") and Claude finds, reads, creates and
 edits the items in your account.
 

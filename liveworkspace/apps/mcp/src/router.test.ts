@@ -577,7 +577,7 @@ describe('core verbs', () => {
       'livediagram.find_documents',
       'livedocuments.find_documents',
       'liveknowledge.find_documents',
-      'livepeople.find_persons',
+      'livemanage.find_persons',
       'liveplanner.find_projects',
       'livesites.find_sites',
     ]);
@@ -726,7 +726,7 @@ describe('core verbs', () => {
   it('create_item starts a person with a starter, and never with a theme', async () => {
     await tool('create_item', { kind: 'person', name: 'Ada', template: 'new-starter' });
     expect(calls.find((c) => c.method === 'tools/call')).toMatchObject({
-      app: 'livepeople',
+      app: 'livemanage',
       name: 'create_person',
       args: { name: 'Ada', starter: 'new-starter' },
     });
@@ -739,7 +739,7 @@ describe('core verbs', () => {
     ['style_item', { ref: 'person:H1', theme: 'forest' }, /style_person/],
     ['read_item', { ref: 'person:H1', tabId: 'T1' }, /no tabs/],
   ])(
-    '%s refuses a person what one has no place for, before livepeople is asked',
+    '%s refuses a person what one has no place for, before livemanage is asked',
     async (name, args, words) => {
       const refused = await tool(name, args);
       expect(refused.isError).toBe(true);

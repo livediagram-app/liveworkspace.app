@@ -1,4 +1,4 @@
-// A person's file (livepeople) at every door the apps share (livepeople/docs/specs/013-workspace/sharing.md "Kept
+// A person's file (livemanage) at every door the apps share (livemanage/docs/specs/013-workspace/sharing.md "Kept
 // private everywhere"): its links always ask for an account and none is public, and neither it nor its name goes into
 // another file, a call or a message by the platform's own doing.
 import { PRIVATE_FILE_NAME, type SentFrom } from '@liveworkspace/index-client';
@@ -12,7 +12,7 @@ const NAME = 'Priya Nair';
 async function world() {
   const ada = await person('user_ada');
   const ben = await person('user_ben');
-  const priya = await makeItem(ada.auth, { app: 'livepeople', title: NAME });
+  const priya = await makeItem(ada.auth, { app: 'livemanage', title: NAME });
   await settle();
   h.appCalls = [];
   return { ada, ben, priya };
@@ -77,7 +77,7 @@ describe('a person and other files', () => {
     const kb = await makeItem(ada.auth, { app: 'liveknowledge', title: 'Notes' });
     await settle();
     h.appCalls = [];
-    const place = { app: 'livepeople', itemId: priya.id, tabId: 't1', elementId: 'e1' };
+    const place = { app: 'livemanage', itemId: priya.id, tabId: 't1', elementId: 'e1' };
     const asks: [string, unknown][] = [
       [
         `/items/${plan.id}/plan-sends`,
@@ -99,7 +99,7 @@ describe('a person and other files', () => {
           place: { page: 'page-1', after: 'h-2' },
           heading: 'H',
           markdown: 'M',
-          source: { app: 'livepeople', itemId: priya.id, tabId: 't1', elementIds: ['e1'] },
+          source: { app: 'livemanage', itemId: priya.id, tabId: 't1', elementIds: ['e1'] },
         },
       ],
       [
@@ -141,7 +141,7 @@ describe('a person and other files', () => {
             title: 'T',
             column: 'To Do',
             done: false,
-            sentFrom: { app: 'livepeople', itemId: priya.id, text: 'T' },
+            sentFrom: { app: 'livemanage', itemId: priya.id, text: 'T' },
           },
         ],
       },

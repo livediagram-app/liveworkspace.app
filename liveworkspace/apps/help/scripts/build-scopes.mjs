@@ -34,7 +34,7 @@ const APPS = [
   'livehuddle',
   'liveknowledge',
   'livesites',
-  'livepeople',
+  'livemanage',
 ];
 const SCOPES = ['all', ...APPS];
 const DEFAULT_SCOPE = 'livediagram';
@@ -48,7 +48,7 @@ const THEMES = {
   livehuddle: { theme: '@livehuddle/tailwind-config', print: ['#047857', '#10b981'] },
   liveknowledge: { theme: '@liveknowledge/tailwind-config', print: ['#3f6212', '#4d7c0f'] },
   livesites: { theme: '@livesites/tailwind-config', print: ['#155e75', '#0e7490'] },
-  livepeople: { theme: '@livepeople/tailwind-config', print: ['#7d5a00', '#7d5a00'] },
+  livemanage: { theme: '@livemanage/tailwind-config', print: ['#7d5a00', '#7d5a00'] },
   all: { theme: '@liveworkspace/tailwind-config', print: ['#334155', '#64748b'] },
 };
 
@@ -61,7 +61,7 @@ const tsNote = NOTE.split('\n')
 const cssNote = `/* ${NOTE.split('\n').join('\n * ')} */`;
 
 // The scopes with no ui package of their own: their edition carries its hero band.
-const OWN_THEME = new Set(['all', 'livepeople']);
+const OWN_THEME = new Set(['all', 'livemanage']);
 
 /** The generated files for `scope`, by path under the app. */
 export function generatedFiles(scope) {

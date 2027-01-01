@@ -1,5 +1,5 @@
-// Files that are private notes about someone (livepeople's people), and what is said before one goes into a team
-// (livepeople/docs/specs/013-workspace/sharing.md "Before it is shared").
+// Files that are private notes about someone (livemanage's people), and what is said before one goes into a team
+// (livemanage/docs/specs/013-workspace/sharing.md "Before it is shared").
 
 import { isPrivateFile, type Item } from '@liveworkspace/index-client';
 import { isOwnSpace, isSharedSpace, spacesHere } from '@liveworkspace/ui/own-space';

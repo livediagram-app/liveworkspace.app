@@ -12,9 +12,9 @@ import { APP_DIR, articleFile } from '../testing/scoped-articles';
 // Three places keep such a list: an article's `apps` in the catalogue, a note or figure's `app="..."` in an
 // article's page, and the apps' own catalogue entries (every app has its About articles).
 
-// livepeople came later still and keeps its own list of shared articles (catalogue/livepeople.ts).
+// livemanage came later still and keeps its own list of shared articles (catalogue/livemanage.ts).
 const BEFORE_LIVEKNOWLEDGE: readonly AppId[] = APP_ORDER.filter(
-  (app) => app !== 'liveknowledge' && app !== 'livepeople',
+  (app) => app !== 'liveknowledge' && app !== 'livemanage',
 );
 
 const names = (apps: readonly string[]) => BEFORE_LIVEKNOWLEDGE.every((app) => apps.includes(app));

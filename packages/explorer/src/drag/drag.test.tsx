@@ -160,7 +160,7 @@ describe('drag and drop on the Explorer page', () => {
     const index = createFakeIndex({
       items: [
         makeItem(1, {
-          app: 'livepeople',
+          app: 'livemanage',
           kind: 'person',
           title: 'Priya Nair',
           summary: { records: 46 },

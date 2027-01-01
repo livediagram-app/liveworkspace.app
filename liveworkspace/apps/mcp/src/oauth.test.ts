@@ -7,7 +7,7 @@ import * as livedocuments from '@livedocuments/api-schema';
 import * as liveknowledge from '@liveknowledge/api-schema';
 import * as liveplanner from '@liveplanner/api-schema';
 import * as livesites from '@livesites/api-schema';
-import * as livepeople from '@livepeople/api-schema';
+import * as livemanage from '@livemanage/api-schema';
 import { SUITE } from '@liveworkspace/cli-kit/suite';
 import { describe, expect, it, vi } from 'vitest';
 import { CLI_CLIENTS, grantOwner } from './oauth';
@@ -21,7 +21,7 @@ describe('CLI clients', () => {
       livedesign,
       liveknowledge,
       livesites,
-      livepeople,
+      livemanage,
     ];
     expect(Object.keys(CLI_CLIENTS).toSorted()).toEqual(
       [SUITE.clientId, ...products.map((p) => p.CLI_CLIENT_ID)].toSorted(),

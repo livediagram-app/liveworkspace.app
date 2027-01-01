@@ -12,7 +12,7 @@ import { BrandMark } from '@liveworkspace/brand';
 import type { App } from '@liveworkspace/index-client';
 import { RailFoot, RailFootButton, type RailFootColours } from '../start/RailFoot';
 
-// Every connectable app's logo in the row's icon slot, in the same order in every app. Not livepeople's: a person's
+// Every connectable app's logo in the row's icon slot, in the same order in every app. Not livemanage's: a person's
 // file is private and never shows inside another app.
 const FAN: readonly App[] = [
   'livediagram',

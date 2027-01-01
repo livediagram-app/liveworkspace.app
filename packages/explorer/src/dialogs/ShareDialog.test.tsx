@@ -83,7 +83,7 @@ const passwordSwitch = () =>
   });
 
 describe('a person’s file', () => {
-  const priya = { id: 'p1', app: 'livepeople', kind: 'person', sharedVia: null } as const;
+  const priya = { id: 'p1', app: 'livemanage', kind: 'person', sharedVia: null } as const;
 
   it('says what a pass opens before one is made, and never offers a guest a way in', async () => {
     renderDialog({ item: { ...priya, title: 'Priya Nair', summary: { records: 46 } } });

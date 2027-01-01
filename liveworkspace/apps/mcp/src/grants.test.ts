@@ -63,7 +63,7 @@ describe('what a connection may reach', () => {
     await keepGrant(kv, 'narrow', ['livediagram']);
     const { allowed, notOffered } = await grantOf(kv, 'narrow');
     expect(names(allowed)).toEqual(['livediagram']);
-    expect([...notOffered]).toEqual(['livesites', 'livepeople']);
+    expect([...notOffered]).toEqual(['livesites', 'livemanage']);
     expect(refusalWords(plan, notOffered)).toContain('liveplanner was left unticked');
   });
 
@@ -72,6 +72,6 @@ describe('what a connection may reach', () => {
     await keepGrant(kv, 'odd', ['livediagram', '!livesites', 'nonsense', 7], ['livesites', null]);
     const { allowed, notOffered } = await grantOf(kv, 'odd');
     expect(names(allowed)).toEqual(['livediagram']);
-    expect([...notOffered]).toEqual(['livepeople']);
+    expect([...notOffered]).toEqual(['livemanage']);
   });
 });

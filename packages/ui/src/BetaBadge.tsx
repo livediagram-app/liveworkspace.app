@@ -1,4 +1,4 @@
-// The "Beta" badge beside an app's logo, in its landing page's header and the editor's logo card: livesites and livepeople
+// The "Beta" badge beside an app's logo, in its landing page's header and the editor's logo card: livesites and livemanage
 // wear it (Thomas, 2026-12-29 and 2027-01-01). A small tinted pill, read as words, not part of the logo.
 export function BetaBadge({ className = '' }: { className?: string }) {
   return (

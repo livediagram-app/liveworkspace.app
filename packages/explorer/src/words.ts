@@ -144,7 +144,7 @@ export const APP_LINES: Record<App, string> = {
   livehuddle: 'Rooms for calls and huddles',
   liveknowledge: 'Pages your team can search',
   livesites: 'Websites from your work',
-  livepeople: 'Catchups, notes and reviews',
+  livemanage: 'Catchups, notes and reviews',
 };
 
 /** Where a New menu files what it makes: a space others are in (shared with them), inside a folder, and whether the view holds

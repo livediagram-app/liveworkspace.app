@@ -42,7 +42,7 @@ const STEP_NUMBER: Record<BrandApp, string> = {
   livehuddle: 'bg-emerald-700 dark:bg-emerald-400',
   liveknowledge: 'bg-lime-700 dark:bg-lime-400',
   livesites: 'bg-cyan-700 dark:bg-cyan-400',
-  livepeople: 'bg-[#7d5a00] dark:bg-yellow-400',
+  livemanage: 'bg-[#7d5a00] dark:bg-yellow-400',
 };
 
 export const BUTTON =

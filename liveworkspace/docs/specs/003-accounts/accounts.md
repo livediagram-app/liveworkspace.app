@@ -951,7 +951,7 @@ background request one day, but neither works in every browser, so the bounce st
 
 Beside its HttpOnly refresh cookie (on `/api/auth`), each app's API keeps four readable cookies on its
 whole site, so its public pages can tell who is signed in without loading the session. Every app has a prefix of its own (`ld_` livediagram, `lp_` liveplanner, `ldoc_`
-livedocuments, `ldes_` livedesign, `lh_` livehuddle, `lkb_` liveknowledge, `lsite_` livesites, `lpeople_` livepeople), on these and on its refresh, PKCE and silent sign-in cookies,
+livedocuments, `ldes_` livedesign, `lh_` livehuddle, `lkb_` liveknowledge, `lsite_` livesites, `lpeople_` livemanage), on these and on its refresh, PKCE and silent sign-in cookies,
 because cookies ignore the port: every app on `localhost` in development shares one cookie jar, and two apps with one
 name would read and overwrite each other's session:
 
@@ -1427,7 +1427,7 @@ Every check of a liveworkspace token (`@liveworkspace/auth-client` `createVerifi
 each app's API, the index, Drive and this Worker's own bearer check) accepts the issuer it is configured with and its
 twin on the other host, and the same for each audience. The twins are one named constant,
 `BARE_WWW_TRANSITION` in `@liveworkspace/sites/www`, with the date before which they must not be dropped. It lists
-liveworkspace.app and the four apps that were live before the move: livehuddle, liveknowledge, livesites and livepeople opened on `www.`, so
+liveworkspace.app and the four apps that were live before the move: livehuddle, liveknowledge, livesites and livemanage opened on `www.`, so
 no token, file or origin of theirs from before it exists to keep working. The key
 set is the same on both hosts, so a check fetches it from wherever its `ACCOUNTS_URL` points. Two places check tokens
 inside Better Auth, which only knows its own issuer: the account API's `vouchedPerson` and closing an account both
@@ -1508,7 +1508,7 @@ Each setting is stored in one scope:
   (`COMMON_SETTING_KEYS`, below). Its
   `splitSettings` and `joinSettings` turn an editor's flat preferences into the two scopes and back.
 - **an app's site id** (`livediagram.app`, `liveplanner.app`, `livedocuments.app`, `livedesign.app`,
-  `livehuddle.app`, `liveknowledge.app`, `livesites.app` and `livepeople.app`, as `REGISTERED_APP_SITES` in `@liveworkspace/sites` spells them):
+  `livehuddle.app`, `liveknowledge.app`, `livesites.app` and `livemanage.app`, as `REGISTERED_APP_SITES` in `@liveworkspace/sites` spells them):
   shown by that app only.
 
 An app reads its own scope and `all`, and shows only the settings that mean something to it. It

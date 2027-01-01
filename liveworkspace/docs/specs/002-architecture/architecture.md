@@ -265,7 +265,7 @@ forwards each service's paths, so `http://localhost:3000` works as liveworkspace
 root AGENTS.md); the Workers keep their own ports (8787 and up, 3010 and 3011). Each app has a block of its own:
 livediagram 3100, liveplanner 3200, livedocuments 3300, livedesign 3400, livehuddle 3500, liveknowledge 3600 (its
 api on 9287 and its MCP on 9288, outside the block as every product's Workers are), livesites 3700 (router
-3700, marketing 3701, editor 3702, its api on 9387) and livepeople 3800 (router 3800, marketing 3801, editor 3802, its
+3700, marketing 3701, editor 3702, its api on 9387) and livemanage 3800 (router 3800, marketing 3801, editor 3802, its
 api on 9487).
 
 `dev:workspace` runs liveworkspace's eight services in one `wrangler dev` (`liveworkspace/packages/local-workers`): one wrangler,

@@ -6,7 +6,7 @@ import { BrowserRepairTool as DocumentsBrowserRepairTool } from '@/editions/live
 import { BrowserRepairTool as DesignBrowserRepairTool } from '@/editions/livedesign/components/BrowserRepairTool';
 import { BrowserRepairTool as HuddleBrowserRepairTool } from '@/editions/livehuddle/components/BrowserRepairTool';
 import { BrowserRepairTool as KnowledgeBrowserRepairTool } from '@/editions/liveknowledge/components/BrowserRepairTool';
-import { BrowserRepairTool as PeopleBrowserRepairTool } from '@/editions/livepeople/components/BrowserRepairTool';
+import { BrowserRepairTool as ManageBrowserRepairTool } from '@/editions/livemanage/components/BrowserRepairTool';
 
 export const metadata = helpMetadata({
   title: 'Repair This Browser',
@@ -43,8 +43,8 @@ If a <Noun /> opens for a colleague but not for you, something saved in your bro
   <KnowledgeBrowserRepairTool />
 </Figure>
 
-<Figure app="livepeople">
-  <PeopleBrowserRepairTool />
+<Figure app="livemanage">
+  <ManageBrowserRepairTool />
 </Figure>
 
 ## What a Repair Clears
@@ -53,7 +53,7 @@ If a <Noun /> opens for a colleague but not for you, something saved in your bro
 - Tips and banners you dismissed in this browser, which may show again once.
 - The cached list of recent <Noun plural />, which reloads from the server.
 
-<NotFor app="livepeople">
+<NotFor app="livemanage">
 
 - Saved share-link passwords, so a protected link asks for its password again.
 
@@ -63,7 +63,7 @@ If a <Noun /> opens for a colleague but not for you, something saved in your bro
 
 - **Your <Noun plural />.** <Noun plural capital /> stored on the server stay there, and a repair never touches them.
 
-<NotFor app="livepeople">
+<NotFor app="livemanage">
 
 - **Your guest identity.** If you use <AppName /> without an account, the <Noun plural /> you made belong to an identity saved in this browser. A repair keeps it, so your <Noun plural /> stay in your list.
 
@@ -79,15 +79,15 @@ If a <Noun /> opens for a colleague but not for you, something saved in your bro
 
 ## Copy Diagnostics
 
-**Copy Diagnostics** copies a short report about this browser: whether storage and cookies work, whether the browser's database opens, and whether the browser is up to date. Paste it into a message to [support](/help/contact/) so we can see what is going on. It never includes what is in your <Noun plural /><NotFor app="livepeople">, and it carries only the start of a guest id</NotFor>. From the editor it also includes the <Noun />'s address and, if you are signed in, your account id.
+**Copy Diagnostics** copies a short report about this browser: whether storage and cookies work, whether the browser's database opens, and whether the browser is up to date. Paste it into a message to [support](/help/contact/) so we can see what is going on. It never includes what is in your <Noun plural /><NotFor app="livemanage">, and it carries only the start of a guest id</NotFor>. From the editor it also includes the <Noun />'s address and, if you are signed in, your account id.
 
 When a <Noun /> fails to load, the editor offers the same two buttons on its error screen while you are online, and its report also says how far the load got.
 
 ## If It Still Does Not Load
 
-<ForApps app="livepeople">Work through [A Person Will Not Open](/help/troubleshooting/person-will-not-open/).</ForApps><NotFor app="liveknowledge,livepeople">Work through the "will not load" article for your app first: <Per livediagram={<a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>} liveplanner={<a href="/help/troubleshooting/project-not-loading/">A Plan Will Not Load</a>} livedocuments={<a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>} livedesign={<a href="/help/troubleshooting/design-not-loading/">A Design Will Not Load</a>} livesites={<a href="/help/troubleshooting/design-not-loading/">A Site Will Not Load</a>} livehuddle={<a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>} all={<><a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>, <a href="/help/troubleshooting/design-not-loading/">A Design Will Not Load</a> or <a href="/help/troubleshooting/project-not-loading/">A Plan Will Not Load</a></>} />.</NotFor>
+<ForApps app="livemanage">Work through [A Person Will Not Open](/help/troubleshooting/person-will-not-open/).</ForApps><NotFor app="liveknowledge,livemanage">Work through the "will not load" article for your app first: <Per livediagram={<a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>} liveplanner={<a href="/help/troubleshooting/project-not-loading/">A Plan Will Not Load</a>} livedocuments={<a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>} livedesign={<a href="/help/troubleshooting/design-not-loading/">A Design Will Not Load</a>} livesites={<a href="/help/troubleshooting/design-not-loading/">A Site Will Not Load</a>} livehuddle={<a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>} all={<><a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>, <a href="/help/troubleshooting/design-not-loading/">A Design Will Not Load</a> or <a href="/help/troubleshooting/project-not-loading/">A Plan Will Not Load</a></>} />.</NotFor>
 
-<NotFor app="livepeople">
+<NotFor app="livemanage">
 
 If you are a guest, [signing in](/help/getting-started/guest-vs-account/) moves your <Noun plural /> to an account, which also rules out anything saved in this browser.
 

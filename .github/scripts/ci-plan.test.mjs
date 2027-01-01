@@ -207,7 +207,7 @@ test('no product the one MCP binds is held', () => {
   const bound = [
     ...read('liveworkspace/apps/mcp/wrangler.toml').matchAll(/service = "([a-z]+)-api"/g),
   ].map((m) => m[1]);
-  assert.ok(bound.includes('livepeople'));
+  assert.ok(bound.includes('livemanage'));
   const held = read('.github/scripts/ci-plan.mjs')
     .split(/\n {2}\{\n/)
     .filter((group) => group.includes('held: true,'))

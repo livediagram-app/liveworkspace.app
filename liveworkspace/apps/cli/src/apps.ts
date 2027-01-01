@@ -63,9 +63,9 @@ export const APPS: readonly AppSpec[] = [
   {
     id: 'person',
     aliases: ['people', 'persons'],
-    command: 'livepeople',
+    command: 'livemanage',
     summary: 'people: private notes, catchups, actions, reviews',
-    load: () => import('@livepeople/cli/entry'),
+    load: () => import('@livemanage/cli/entry'),
   },
 ];
 

@@ -245,12 +245,12 @@ moves between them, and the one account that joins them.
    To assistive tech and AI tools the preview is a figure whose caption is a line on what the tour shows (the
    `label` in `Apps.tsx`). From `lg` the tour takes the wider column, alternating sides from app to app; below `lg`
    it sits between the summary and the three things it does, its box reserved so nothing shifts.
-   An app with no tour yet (livesites and livepeople, until their own are cut) shows its scene in the same place, a figure drawn as the
+   An app with no tour yet (livesites and livemanage, until their own are cut) shows its scene in the same place, a figure drawn as the
    front door's browser windows are (`components/landing/SiteScene.tsx`, through `SCENES` in `Apps.tsx`): its editor
    with one site's home page at Desktop 1280 and Phone 390 (Harbour & Hearth, the bakery the livesites marketing site
    builds too, down to its order band), a heading selected and a collaborator's cursor, every word
-   drawn rather than written and the window named once for assistive tech. livepeople's is the Timeline its own landing
-   page draws (`@livepeople/ui/scene/timeline`). Neither has a video, transcript or
+   drawn rather than written and the window named once for assistive tech. livemanage's is the Timeline its own landing
+   page draws (`@livemanage/ui/scene/timeline`). Neither has a video, transcript or
    `VideoObject`, and `apps-tours.test.tsx` holds these two to being the only apps waiting for a tour.
    Every logo is the app's own UI package `Brand`, with its hover
    shimmer, "live" in the app's deep shade on light and its own 400 on dark, which reads at AA on a dark card where its 500
@@ -441,14 +441,14 @@ sentence is that calls are never recorded, and livehuddle's "Relayed, never reco
 The terms have a Calls section saying the same in a sentence, and that calls may be limited to audio or paused (the
 [calls kill switch](../../../../livehuddle/docs/specs/016-platform/calls-kill-switch.md)). Every app is MIT-licensed, and the terms say so app by app. Wherever
 either page names all the apps (each page's description, the terms' opening and The software), it names every listed
-app (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites and livepeople), and so do the site's own
+app (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites and livemanage), and so do the site's own
 description (`app/layout.tsx`, which the Open Graph and X cards reuse; it says the apps are shared with your team and your AI agents, in its first sentence so a search result's cut never drops that) and its install manifest; `app/app-lists.test.ts` fails when a listed app is missing from
 any of them. Each listed app has its own part under App by app, if only to say it does nothing beyond the rest. livesites's
 part, in both pages, says that a site its owner publishes (at `www.livesites.app/live/<name>`, or its own domain) is public web content its owner
 is responsible for, that anyone can report one, and that one may be taken down
-([livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md)). livepeople's
+([livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md)). livemanage's
 part in the policy, and the terms' **Records about people**, say what a file about someone holds, who can read it, and that
-whoever keeps it answers for having a reason to ([privacy.md](../../../../livepeople/docs/specs/013-workspace/privacy.md)). A
+whoever keeps it answers for having a reason to ([privacy.md](../../../../livemanage/docs/specs/013-workspace/privacy.md)). A
 sentence about a feature only some apps have (Image search: every app, but in liveplanner only its Forms builder) names just those. Both share
 `components/LegalPage.tsx`, and their date and contact form are in `lib/legal.ts`. Change them when what an app stores or who it uses changes.
 

@@ -206,7 +206,7 @@ export function lapsedChanges(
           },
         ]
       : []),
-    // Reviews already started stay and can be finished; a scale of one's own stays in use (livepeople/docs/specs/).
+    // Reviews already started stay and can be finished; a scale of one's own stays in use (livemanage/docs/specs/).
     ...(summary.limits.personReviews !== null
       ? [
           {

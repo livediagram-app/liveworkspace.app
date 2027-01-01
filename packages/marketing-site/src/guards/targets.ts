@@ -14,7 +14,7 @@ export const PRODUCTS = [
   'livehuddle',
   'liveknowledge',
   'livesites',
-  'livepeople',
+  'livemanage',
 ] as const;
 
 type GuardTarget = {

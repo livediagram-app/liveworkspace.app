@@ -149,7 +149,7 @@ function Tile({
 // included; All's tiles three to a row at every width, so every tile keeps one size and spacing and a long name
 // ("Knowledgebase") has room on a phone. The rows are six half-columns, each tile two of them. A last row of one is never left alone: Start a Project leaves its bar under the grid and takes the
 // rest of that row beside it, a card as tall as the tiles (2026-12-29); a last row of two (All's
-// eight, one per app since livepeople) stands centred.
+// eight, one per app since livemanage) stands centred.
 // From 100rem the hero's column widens to 44rem: an app's four stand in one row, All's stay three to a row with
 // room for "Knowledgebase" whole (six in a row broke it mid-word) (Work Tracker 1568).
 const GRID = {

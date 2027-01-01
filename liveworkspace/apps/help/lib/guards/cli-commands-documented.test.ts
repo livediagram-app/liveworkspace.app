@@ -6,7 +6,7 @@ import * as livedesign from '@livedesign/agent-verbs';
 import * as livediagram from '@livediagram/agent-verbs';
 import * as livedocuments from '@livedocuments/agent-verbs';
 import * as liveknowledge from '@liveknowledge/agent-verbs';
-import * as livepeople from '@livepeople/agent-verbs';
+import * as livemanage from '@livemanage/agent-verbs';
 import * as liveplanner from '@liveplanner/agent-verbs';
 import * as livesites from '@livesites/agent-verbs';
 import { isAppId } from '@liveworkspace/help-registry';
@@ -25,7 +25,7 @@ import { scopeWords } from '../testing/scoped-articles';
 
 type Catalogue = {
   VERBS: readonly { id: string }[];
-  /** None in livepeople, whose resources have one name each. */
+  /** None in livemanage, whose resources have one name each. */
   RESOURCE_ALIASES?: Readonly<Record<string, string>>;
   /** None in livesites: `edit` and `schema` drew elements, which a site never holds. */
   COMMAND_ALIASES?: Readonly<Record<string, string>>;
@@ -38,7 +38,7 @@ const APPS: Record<string, Catalogue> = {
   livedesign,
   liveknowledge,
   livesites,
-  livepeople,
+  livemanage,
 };
 
 const DEVELOPERS = fileURLToPath(new URL('../../app/developers/', import.meta.url));

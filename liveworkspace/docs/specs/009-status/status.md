@@ -163,8 +163,8 @@ public MCP host. No app group has an MCP row. The per-app hosts (`mcp.<app>`) ar
 five rows for them always moved together and none named the real endpoint; they are no longer probed. The old
 `<app>:mcp` services are retired: they are off the list, their open incidents are closed on the next run, and their history
 is left out of the page (the retired-service path in "Behaviour and state"). Every listed app is on the page, in `APP_SITES`'
-order, so livepeople's group is last
-([livepeople's platform registration](../../../../livepeople/docs/specs/016-platform/platform-registration.md)), and it reads down until its Workers first deploy. A held app
+order, so livemanage's group is last
+([livemanage's platform registration](../../../../livemanage/docs/specs/016-platform/platform-registration.md)), and it reads down until its Workers first deploy. A held app
 ([Registered before launch](../002-architecture/integrating-an-app.md#registered-before-launch)) is not on the page
 until it launches; none is held today (livesites's row went into `APP_SITES` at its registration, so its group showed,
 down, until its Workers first deployed at its launch). One round probes 34 services in production (33 on

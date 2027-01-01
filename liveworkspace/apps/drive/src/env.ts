@@ -37,7 +37,7 @@ export interface Env {
   DRIVE_KEY_LIVEHUDDLE?: string;
   DRIVE_KEY_LIVEKNOWLEDGE?: string;
   DRIVE_KEY_LIVESITES?: string;
-  DRIVE_KEY_LIVEPEOPLE?: string;
+  DRIVE_KEY_LIVEMANAGE?: string;
   // Where each app answers its doors, and opens an item.
   APP_ORIGIN_LIVEDIAGRAM?: string;
   APP_ORIGIN_LIVEPLANNER?: string;
@@ -46,7 +46,7 @@ export interface Env {
   APP_ORIGIN_LIVEHUDDLE?: string;
   APP_ORIGIN_LIVEKNOWLEDGE?: string;
   APP_ORIGIN_LIVESITES?: string;
-  APP_ORIGIN_LIVEPEOPLE?: string;
+  APP_ORIGIN_LIVEMANAGE?: string;
   DRIVE_MIRROR: DurableObjectNamespace<DriveMirror>;
 }
 
@@ -58,7 +58,7 @@ const KEY_OF: Record<AppName, keyof Env> = {
   livehuddle: 'DRIVE_KEY_LIVEHUDDLE',
   liveknowledge: 'DRIVE_KEY_LIVEKNOWLEDGE',
   livesites: 'DRIVE_KEY_LIVESITES',
-  livepeople: 'DRIVE_KEY_LIVEPEOPLE',
+  livemanage: 'DRIVE_KEY_LIVEMANAGE',
 };
 
 const ORIGIN_OF: Record<AppName, keyof Env> = {
@@ -69,7 +69,7 @@ const ORIGIN_OF: Record<AppName, keyof Env> = {
   livehuddle: 'APP_ORIGIN_LIVEHUDDLE',
   liveknowledge: 'APP_ORIGIN_LIVEKNOWLEDGE',
   livesites: 'APP_ORIGIN_LIVESITES',
-  livepeople: 'APP_ORIGIN_LIVEPEOPLE',
+  livemanage: 'APP_ORIGIN_LIVEMANAGE',
 };
 
 export const setting = (value: unknown): string | undefined =>

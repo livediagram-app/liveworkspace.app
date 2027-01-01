@@ -90,7 +90,7 @@ describe('parsing', () => {
       'livehuddle',
       'liveknowledge',
       'livesites',
-      'livepeople',
+      'livemanage',
     ]);
     const match = compileLens(lens, 0, { text: false });
     expect(match(itemSubject(makeItem(1, { app: 'livediagram' }), null))).toBe(true);

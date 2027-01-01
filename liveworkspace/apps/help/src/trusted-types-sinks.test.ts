@@ -13,7 +13,7 @@ describeTrustedTypesSinks({
   sources: ['apps/help'],
   apps: [],
   csp: String(SECURITY_HEADERS['Content-Security-Policy']),
-  // Markup fed in unsanitised through the escape hatch: our own constants. All Apps' and livepeople's bindings wrap
+  // Markup fed in unsanitised through the escape hatch: our own constants. All Apps' and livemanage's bindings wrap
   // the shared pre-paint appearance script (the other products' bindings re-export theirs from each packages/ui).
-  builderMarkup: ['apps/help/lib/bindings/all.tsx', 'apps/help/lib/bindings/livepeople.ts'],
+  builderMarkup: ['apps/help/lib/bindings/all.tsx', 'apps/help/lib/bindings/livemanage.ts'],
 });

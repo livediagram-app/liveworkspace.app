@@ -11,7 +11,7 @@ side imports, so a change here is a change there.
 | item   | One Canvas, Plan, Document, Design, Space, Knowledgebase, Site or Person. Its id is a UUID the index   |
 |        | gives it when it is made.                                                                              |
 | app    | `livediagram`, `liveplanner`, `livedocuments`, `livedesign`, `livehuddle`, `liveknowledge`,            |
-|        | `livesites` or `livepeople` (below).                                                                   |
+|        | `livesites` or `livemanage` (below).                                                                   |
 | kind   | `canvas`, `plan`, `document`, `design`, `space`, `knowledgebase`, `site` or `person`: one per app, the |
 |        | word people see.                                                                                       |
 | person | Who is asking: an account (`user_…`) or a guest (`guest_…`). The same id in every app.                 |
@@ -35,12 +35,12 @@ level (Editor, Participant, Viewer), Editor the default, as livedesign, which it
 the third rebuild (`0045_items_livesites.sql`, rehearsed on a production export before it deploys:
 [blueprints/items.md](blueprints/items.md#rebuilding-items)), and nothing pushes one until `INDEX_KEY_LIVESITES` is set.
 
-livepeople (its kind `person`, a person's "Person") is an app since its registration
-([livepeople's platform registration](../../../../livepeople/docs/specs/016-platform/platform-registration.md)): every link level (Editor, Participant,
+livemanage (its kind `person`, a person's "Person") is an app since its registration
+([livemanage's platform registration](../../../../livemanage/docs/specs/016-platform/platform-registration.md)): every link level (Editor, Participant,
 Viewer), **Viewer** the default, as what is shared is a private record. Its apiNoun is `person` and its editor route
-`/person/<id>`. The `items` table takes `livepeople` and `person` since the fourth rebuild (`0054_items_livepeople.sql`, to be
+`/person/<id>`. The `items` table takes `livemanage` and `person` since the fourth rebuild (`0054_items_livemanage.sql`, to be
 rehearsed on a production export before it deploys: [blueprints/items.md](blueprints/items.md#rebuilding-items)), and nothing
-pushes one until `INDEX_KEY_LIVEPEOPLE` is set. The index is told how many records a file holds, never what is in one.
+pushes one until `INDEX_KEY_LIVEMANAGE` is set. The index is told how many records a file holds, never what is in one.
 
 livehuddle (its kind `space`, a person's "Space") was registered before its launch
 ([Registered before launch](../002-architecture/integrating-an-app.md#registered-before-launch)) and is listed since
@@ -670,7 +670,7 @@ steps, dueAt?, audience, people?, mine?, counts?, teams?}], admin, name}`. An ac
     organisation's admin. 404 for someone in none of it.
   - **`?own=1`**: the open courses of the live knowledgebases in the person's own space, converted or not, as a team's are:
     accounts is asked who is in it, and everyone in it is counted. Where accounts holds no record of it they are alone in
-    it, and its admin. `name` is empty. livepeople's Journeys reads it, and a team's, to offer a course as a step.
+    it, and its admin. `name` is empty. livemanage's Journeys reads it, and a team's, to offer a course as a step.
   - At most `SPACE_COURSES_MAX` (200), the person's own not yet passed first, then by due date.
 
 ## Closing an account

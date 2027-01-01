@@ -432,8 +432,8 @@ export const COMMUNITY_APP_CATEGORIES = {
     },
     OTHER,
   ],
-  // Blank templates only: a person's file is never published (livepeople/docs/specs/013-workspace/privacy.md).
-  'livepeople.app': [
+  // Blank templates only: a person's file is never published (livemanage/docs/specs/013-workspace/privacy.md).
+  'livemanage.app': [
     {
       id: 'meetings',
       label: 'Catchups',

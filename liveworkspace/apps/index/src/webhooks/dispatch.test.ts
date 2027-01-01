@@ -121,16 +121,16 @@ describe('a delivery', () => {
   });
 
   it('never says which person a rule in their file is about', async () => {
-    Object.assign(h.db.env, { INDEX_KEY_LIVEPEOPLE: 'people-key' });
+    Object.assign(h.db.env, { INDEX_KEY_LIVEMANAGE: 'people-key' });
     const ada = await person('user_wd0');
-    const priya = await makeItem(ada.auth, { app: 'livepeople', title: 'Priya Nair' });
+    const priya = await makeItem(ada.auth, { app: 'livemanage', title: 'Priya Nair' });
     const hook = await addWebhook(ada.auth, priya.id, {});
     await sendThrough(
       priya.id,
       hook.webhook.id,
       'An action is overdue',
       {},
-      { name: 'livepeople', key: 'people-key' },
+      { name: 'livemanage', key: 'people-key' },
     );
     await run();
     expect(sent.at(-1)!.body).toContain(PRIVATE_FILE_NAME);

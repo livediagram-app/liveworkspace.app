@@ -17,7 +17,7 @@ this spec owns what they share: the package, the entry, sign-in, the config, upd
 | Command                                    | Runs                                                                                                                                |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `liveworkspace <app> <words…>`             | That app's CLI with the rest of the words, exactly as its own spec says                                                             |
-| `livediagram <words…>`                     | `liveworkspace diagram <words…>`; likewise `liveplanner`, `livedocuments`, `livedesign`, `liveknowledge`, `livesites`, `livepeople` |
+| `livediagram <words…>`                     | `liveworkspace diagram <words…>`; likewise `liveplanner`, `livedocuments`, `livedesign`, `liveknowledge`, `livesites`, `livemanage` |
 | `liveworkspace --help`                     | The apps, one line each, and how to sign in                                                                                         |
 | `liveworkspace help <app> [words…]`        | That app's help for those words, as `liveworkspace <app> <words…> --help`                                                           |
 | `liveworkspace --version`                  | The package's version                                                                                                               |
@@ -29,8 +29,8 @@ this spec owns what they share: the package, the entry, sign-in, the config, upd
 `<app>` is `diagram`, `plan`, `doc`, `design`, `knowledge`, `site` or `person`, the one MCP's kinds (`knowledgebase` and `kb`
 are accepted for `knowledge`, `document` and `docs` for `doc`, `planner` for `plan`, `sites`, `website` and
 `websites` for `site`). livesites joined at its launch ([livesites's registration](../../../../livesites/docs/specs/016-platform/platform-registration.md#launch));
-its commands are livedesign's fork, their resource named for a site (`liveworkspace site site ls`, `livesites site ls`; the fork's `design` and `doc` still reach it), and `find` lists sites with `site ls`. livepeople's are its own (`liveworkspace person person ls`, `livepeople person ls`:
-[its commands](../../../../livepeople/docs/specs/015-api/mcp.md)). An
+its commands are livedesign's fork, their resource named for a site (`liveworkspace site site ls`, `livesites site ls`; the fork's `design` and `doc` still reach it), and `find` lists sites with `site ls`. livemanage's are its own (`liveworkspace person person ls`, `livemanage person ls`:
+[its commands](../../../../livemanage/docs/specs/015-api/mcp.md)). An
 unknown app is a usage error (exit 2) naming the seven. Flags may come before the app word (`liveworkspace --profile local diagram document ls`):
 they are handed on to the app, `--host` and `--profile` with their values. Flags alone print the suite help, or the
 version with `--version`. In any app a leading `help` word is `--help` (`livediagram help tab view`).

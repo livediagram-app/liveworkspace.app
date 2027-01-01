@@ -21,7 +21,7 @@ const listeners = createListeners();
 export function meetingItemOf(call: Pick<SpaceCall, 'item'> | null): MeetingItem | null {
   if (!call) return null;
   const { app, id } = call.item;
-  if (app === 'livehuddle' || app === 'livesites' || app === 'livepeople') return null;
+  if (app === 'livehuddle' || app === 'livesites' || app === 'livemanage') return null;
   return {
     live: { app, itemId: id },
     title: call.item.title.trim() || 'Untitled',

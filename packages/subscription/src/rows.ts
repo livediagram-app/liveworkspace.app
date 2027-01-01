@@ -28,7 +28,7 @@ export const ROW_APPS = [
   'livehuddle',
   'liveknowledge',
   'livesites',
-  'livepeople',
+  'livemanage',
 ] as const;
 /** An app a row applies to: each one's logo is drawn beside the row (owner, 2026-11-22: never liveworkspace's). */
 export type RowApp = (typeof ROW_APPS)[number];
@@ -184,7 +184,7 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     key: 'personReviews',
     label: 'Reviews for a Person',
     group: 'People',
-    apps: ['livepeople'],
+    apps: ['livemanage'],
     info: [
       'Performance reviews in one person’s file.',
       'Everything else in the file is on every plan.',
@@ -197,7 +197,7 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     key: 'ownRatingScale',
     label: 'Your Own Rating Scale',
     group: 'People',
-    apps: ['livepeople'],
+    apps: ['livemanage'],
     info: [
       'Rename, add or remove the ratings a review uses.',
       'Every plan has the 1 to 5 scale.',

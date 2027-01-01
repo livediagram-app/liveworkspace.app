@@ -64,7 +64,7 @@ const TONES = {
     primary: 'shadow-[0_10px_30px_-10px_rgb(163_230_53/0.6)] hover:bg-brand-100',
     art: 'shadow-[0_30px_80px_-30px_rgb(163_230_53/0.6)]',
   },
-  // livepeople: gold, yellower than livedocuments's amber.
+  // livemanage: gold, yellower than livedocuments's amber.
   gold: {
     glow: 'bg-[radial-gradient(circle,rgb(202_138_4/0.35),transparent_65%)]',
     eyebrow: 'text-[#fde047]',

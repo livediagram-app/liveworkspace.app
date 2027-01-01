@@ -12,7 +12,7 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="privacy-and-security/data-privacy" title="Data Privacy" description="Where your work lives, what gets stored, and how you stay in control of your own data." categoryTitle="Privacy and Security" categorySlug="privacy-and-security">
 
-Your <Noun plural /> are the whole point, so it helps to know exactly where they live and who can reach them. <AppName /> stores <Noun plural /> on Cloudflare infrastructure behind an authenticated API, never in a third-party analytics product, and you keep control of them<NotFor app="livepeople"> whether you sign in or stay a guest</NotFor>. This page explains how it works; the [Privacy Policy](https://www.liveworkspace.app/privacy), which covers every liveworkspace app, is the formal statement for the hosted service.
+Your <Noun plural /> are the whole point, so it helps to know exactly where they live and who can reach them. <AppName /> stores <Noun plural /> on Cloudflare infrastructure behind an authenticated API, never in a third-party analytics product, and you keep control of them<NotFor app="livemanage"> whether you sign in or stay a guest</NotFor>. This page explains how it works; the [Privacy Policy](https://www.liveworkspace.app/privacy), which covers every liveworkspace app, is the formal statement for the hosted service.
 
 ## Where Your Work Lives
 
@@ -66,7 +66,7 @@ feature that needs one:
 
 <NotFor app="livedocuments">
 
-<NotFor app="livepeople">
+<NotFor app="livemanage">
 
 - **Image search** sends what you type in the **Search** tab of <Per liveplanner="a form" all="the image picker" /> straight from your browser to Openverse, the open image search engine<ForApps app="liveplanner">, which sees it and your IP address under its own privacy policy</ForApps>; no <AppName /> server sees it.
 
@@ -101,7 +101,7 @@ feature that needs one:
   <WorkStorage />
 </Figure>
 
-<NotFor app="livepeople">
+<NotFor app="livemanage">
 
 ## AI Features
 
@@ -127,7 +127,7 @@ AI features run only when you use them, and only on what that feature needs. You
   Describe a Plan sends the words you write, and a card's AI steps send the card.
 </AppNote>
 
-<ForApps app="livepeople">
+<ForApps app="livemanage">
 
 ## AI
 
@@ -139,7 +139,7 @@ See [Records About People](/help/privacy-and-security/records-about-people/) for
 
 ## What Is Stored, and Who Can Read It
 
-A <Noun /> is owned by an identity. That identity is either a signed-in account<NotFor app="livepeople"> or, for guests, a guest identity that liveworkspace gives your browser, which is the same in every liveworkspace app</NotFor>. Only the owner, people holding a valid [share link](/help/collaboration/sharing/), and the members of the [team](/help/collaboration/teams/) whose library the <Noun /> is in can read a <Noun /><NotFor app="livepeople">, unless you make it public by publishing it or sharing it to the Community</NotFor>. Opening a <Noun /> you cannot access returns a plain "not found", so its contents and name are never revealed.
+A <Noun /> is owned by an identity. That identity is either a signed-in account<NotFor app="livemanage"> or, for guests, a guest identity that liveworkspace gives your browser, which is the same in every liveworkspace app</NotFor>. Only the owner, people holding a valid [share link](/help/collaboration/sharing/), and the members of the [team](/help/collaboration/teams/) whose library the <Noun /> is in can read a <Noun /><NotFor app="livemanage">, unless you make it public by publishing it or sharing it to the Community</NotFor>. Opening a <Noun /> you cannot access returns a plain "not found", so its contents and name are never revealed.
 
 <ForApps app="livediagram">
 
@@ -201,7 +201,7 @@ The [Privacy Policy](https://www.liveworkspace.app/privacy#livehuddle-calls) say
 
 ## Staying in Control
 
-<NotFor app="livepeople">
+<NotFor app="livemanage">
 
 - **Guest by default.** You can build and share <Noun plural /> without ever creating an account. See [working as a guest](/help/getting-started/guest-vs-account/).
 
@@ -209,7 +209,7 @@ The [Privacy Policy](https://www.liveworkspace.app/privacy#livehuddle-calls) say
 
 - **Keep it in the browser.** [Offline Mode](/help/privacy-and-security/offline-mode/) keeps a <Noun /> off the server entirely.
 
-<NotFor app="livepeople">
+<NotFor app="livemanage">
 
 - **Share on your terms.** Add a [share password](/help/privacy-and-security/share-link-security/) to a <Noun /> or an expiry to a share link, and revoke links at any time.
 
@@ -217,19 +217,19 @@ The [Privacy Policy](https://www.liveworkspace.app/privacy#livehuddle-calls) say
 
 - **Delete what you own.** Deleting a <Noun /> moves it to the [Trash](/help/account-and-data/trash/) for 7 days on Free or 30 on Pro, then removes it with its <TabWord plural />, comments and share links; you can delete it permanently from the Trash sooner. Signed-in users can [delete their whole account](/help/account-and-data/deleting-your-data/#deleting-your-account), which removes their personal <Noun plural />, folders, tokens and preferences straight away.<NotFor app="liveplanner,liveknowledge"> Deleting your account also removes your images.</NotFor><NotFor app="livedocuments,liveknowledge"> <Noun plural capital /> in a team library stay with the team when you delete your account.</NotFor>
 
-<ForApps app="livepeople">
+<ForApps app="livemanage">
 
 - **Connected files keep their own access.** Connecting a file to a person never shares it. Each reader needs their own access to open it. See [Connected Files](/help/people/person-files/).
 
 </ForApps>
 
-<NotFor app="livepeople">
+<NotFor app="livemanage">
 
 - **Link items knowingly.** A connected tab makes a share link on the item it opens, which you can delete from that item's Share, and anyone who can open the first item follows it. A live embed shows each reader only what their own account can already open, except on a published knowledgebase or site, where everyone who visits sees it.
 
 </NotFor>
 
-<NotFor app="livepeople">
+<NotFor app="livemanage">
 
 - **Forum posts are public.** What you write in the Community Forum is shown with your account's name, is read by a safety model before it is listed, and is removed if you delete the post or your account.
 

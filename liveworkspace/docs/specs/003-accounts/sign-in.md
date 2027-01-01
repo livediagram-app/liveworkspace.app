@@ -271,7 +271,7 @@ What a deploy never writes, set once per environment and kept across deploys:
    registered without one is given it with `scripts/map-clients.ts`.
 
    A database that doesn't take the app yet (a local one built before the migration that added the app, such as
-   `0018_livehuddle.sql`, `0024_liveknowledge.sql`, `0034_livesites.sql` or `0039_livepeople.sql`) refuses to record which app the client is. Registration then removes the client it just
+   `0018_livehuddle.sql`, `0024_liveknowledge.sql`, `0034_livesites.sql` or `0039_livemanage.sql`) refuses to record which app the client is. Registration then removes the client it just
    made, so nothing is left half-registered, and answers `500 client_app_refused`, naming the app and saying to
    apply the migrations. Locally, each service's `dev` script applies its local migrations before it starts, so a
    database catches up on its own; registering again then works.
@@ -292,7 +292,7 @@ app has a fixed local OAuth client, kept in one fixture (`apps/accounts/scripts/
 | livehuddle    | `local-livehuddle`    | the same on 3500                                                              |
 | liveknowledge | `local-liveknowledge` | the same on 3600                                                              |
 | livesites     | `local-livesites`     | the same on 3700                                                              |
-| livepeople    | `local-livepeople`    | the same on 3800                                                              |
+| livemanage    | `local-livemanage`    | the same on 3800                                                              |
 
 Each secret is `local-<app>-client-secret`, the resource `http://localhost/api` (development's only one), and each
 client is recorded as its app ([accounts.md](accounts.md#which-app-a-client-is)). They are local values, as

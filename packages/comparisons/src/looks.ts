@@ -215,7 +215,7 @@ export const COMPETITOR_LOOK: Record<string, CompetitorLook> = {
     glyph: 'text-orange-700 dark:text-orange-300',
   },
 
-  // livepeople's: where people keep one to one notes today, and the tools made for them.
+  // livemanage's: where people keep one to one notes today, and the tools made for them.
   'google-sheets': {
     icon: FileSpreadsheetIcon,
     panel: 'from-green-100 to-emerald-50 dark:from-green-500/15 dark:to-emerald-500/5',

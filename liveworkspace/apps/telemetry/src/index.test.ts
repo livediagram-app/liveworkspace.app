@@ -29,7 +29,7 @@ describe('telemetry worker', () => {
                 : {
                     category:
                       (
-                        { 'liveplanner.app': 'Project', 'livepeople.app': 'Person' } as Record<
+                        { 'liveplanner.app': 'Project', 'livemanage.app': 'Person' } as Record<
                           string,
                           string
                         >
@@ -52,7 +52,7 @@ describe('telemetry worker', () => {
     await send('livehuddle.app');
     await send('liveknowledge.app');
     await send('livesites.app');
-    await send('livepeople.app');
+    await send('livemanage.app');
     await send('liveworkspace.app');
 
     const all = (await (
@@ -68,7 +68,7 @@ describe('telemetry worker', () => {
       'livehuddle.app': 1,
       'liveknowledge.app': 1,
       'livesites.app': 1,
-      'livepeople.app': 1,
+      'livemanage.app': 1,
       // The Explorer on liveworkspace.app, filtered to All Apps.
       'liveworkspace.app': 1,
     });
