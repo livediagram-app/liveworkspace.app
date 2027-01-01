@@ -68,7 +68,9 @@ describe('every way into the Explorer from an app', () => {
       }
     };
     expect(read('editor') + read('live')).toContain(`'${guestTokenStorageKey(app)}'`);
-    const api = readFileSync(resolve(root, 'api/src/routes/auth.ts'), 'utf8');
+    // livepeople's sign-in sits beside its other platform routes.
+    const routes = app === 'livepeople' ? 'workspace.ts' : 'auth.ts';
+    const api = readFileSync(resolve(root, 'api/src/routes', routes), 'utf8');
     expect(api).toContain(`app: '${app}'`);
   });
 });

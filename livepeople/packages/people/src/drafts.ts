@@ -2,7 +2,7 @@
 // model's answer. Anything that isn't what was asked for is left out, and nothing here is saved.
 import { isDay } from './dates';
 import { RECORD_LIMITS } from './records';
-import { isFields } from './read';
+import { isFields, type Fields } from './read';
 
 /** The most characters of typed words sent to AI at once. */
 export const DRAFT_SENT_MAX = 12_000;
@@ -113,10 +113,11 @@ const READ: { [K in DraftKind]: (found: Record<string, unknown>) => Drafts[K] | 
 /** The draft in a model's answer, whatever it wrote round it. Null where there is none. */
 export function readDraft<K extends DraftKind>(kind: K, answer: string): Drafts[K] | null {
   try {
-    const found: unknown = JSON.parse(
+    // From its first brace to its last, so what parses is always an object.
+    const found = JSON.parse(
       answer.slice(answer.indexOf('{'), answer.lastIndexOf('}') + 1),
-    );
-    return isFields(found) ? READ[kind](found) : null;
+    ) as Fields;
+    return READ[kind](found);
   } catch {
     return null;
   }

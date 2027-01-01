@@ -319,8 +319,11 @@ describe('Home’s hero', () => {
       chooseApp(app);
       renderHome(createFakeIndex(), { app });
       const heading = await screen.findByRole('heading', { level: 1 });
-      const layer = document.querySelector('[data-home-hero] [data-hero-backdrop]');
-      expect(layer?.getAttribute('data-hero-backdrop')).toBe(backdrop);
+      const layer = await waitFor(() => {
+        const found = document.querySelector(`[data-home-hero] [data-hero-backdrop="${backdrop}"]`);
+        expect(found).toBeTruthy();
+        return found;
+      });
       expect(layer?.getAttribute('aria-hidden')).toBe('true');
       // Only the Typesetter sets the heading in serif.
       expect(heading.className.includes('font-serif')).toBe(backdrop === 'typesetter');

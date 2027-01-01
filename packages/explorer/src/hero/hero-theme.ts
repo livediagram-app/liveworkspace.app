@@ -57,3 +57,6 @@ export const COLUMN_PX = 72;
 export const GUTTER_PX = 24;
 /** Board lanes, named at the hero's foot. */
 export const LANE_NAMES = ['To do · 4', 'Doing · 2/3', 'Review · 1', 'Done · 12'] as const;
+
+/** A backdrop's layer, behind the hero's words. */
+export const LAYER = 'pointer-events-none absolute inset-0';

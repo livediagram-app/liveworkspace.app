@@ -191,3 +191,89 @@ describe('the timeline', () => {
     ]);
   });
 });
+
+describe('reading a journey and an action of its own', () => {
+  const act = (id: string) => ({ id, text: 'Do it', due: null, doneOn: null, assignee: null });
+  const step = (id: string, over: object = {}) => ({
+    id,
+    title: 'A step',
+    text: '',
+    doneOn: null,
+    action: null,
+    ...over,
+  });
+  const journey = {
+    kind: 'journey',
+    date: '2027-01-01',
+    title: 'New Starter',
+    phases: [
+      {
+        id: 'p1',
+        title: 'Before',
+        steps: [
+          step('a', { action: 'x' }),
+          step('b', { doneOn: '2027-01-02', course: { itemId: 'k_1', courseId: 'c-1' } }),
+        ],
+      },
+    ],
+    actions: [act('x')],
+  };
+  const withSteps = (...steps: object[]) => ({ phases: [{ id: 'p', title: 'One', steps }] });
+
+  it('takes both as they are', () => {
+    expect(ok(journey)).toEqual(journey);
+    const solo = { kind: 'action', date: '2027-01-01', actions: [{ ...act('x'), sentTo: 'plan' }] };
+    expect(ok(solo)).toEqual(solo);
+  });
+
+  it('fills in what a short one leaves out, and drops an action no step names', () => {
+    const read = ok({
+      kind: 'journey',
+      date: '2027-01-01',
+      title: 'x',
+      phases: [
+        { id: 'p', title: 'One', steps: [{ id: 'a', title: 'A step' }] },
+        { id: 'q', title: 'Two' },
+      ],
+      actions: [act('nobody')],
+    });
+    expect(read).toMatchObject({
+      phases: [{ steps: [step('a')] }, { steps: [] }],
+      actions: [],
+    });
+    expect(ok({ kind: 'journey', date: '2027-01-01', title: 'x' })).toMatchObject({
+      phases: [],
+      actions: [],
+    });
+  });
+
+  it('keeps done to the action, where a step has one', () => {
+    const read = ok({ ...journey, ...withSteps(step('a', { action: 'x', doneOn: '2027-01-02' })) });
+    expect(read).toMatchObject({ phases: [{ steps: [{ doneOn: null, action: 'x' }] }] });
+  });
+
+  it('refuses steps that can’t be right', () => {
+    const phases = [
+      withSteps(step('a', { action: 'gone' })),
+      withSteps(step('a', { action: 'x' }), step('b', { action: 'x' })),
+      withSteps(step('a', { course: { itemId: 'a/b', courseId: 'c' } })),
+      {
+        phases: ['p', 'q'].map((id) => ({ id, title: 'x', steps: [step('same')] })),
+      },
+      {
+        phases: ['p', 'q'].map((id) => ({
+          id,
+          title: 'x',
+          steps: Array.from({ length: 101 }, (_, i) => step(`${id}${i}`)),
+        })),
+      },
+    ];
+    for (const over of phases) expect(why(over, journey)).toBe('phases');
+  });
+
+  it('takes one action alone', () => {
+    const solo = { kind: 'action', date: '2027-01-01', actions: [] as object[] };
+    expect(why({}, solo)).toBe('actions');
+    expect(why({ actions: [act('a'), act('b')] }, solo)).toBe('actions');
+  });
+});

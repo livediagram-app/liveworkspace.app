@@ -151,6 +151,11 @@ export function requestSuite(testPerson: () => PersonRows) {
         { owner: 200, edit: 200, participate: 403, view: 403, none: 404 },
       ],
       [
+        'marks an action as sent to a board, even their own',
+        (f) => ['PUT', `records/${f.catchup}/actions/a1`, { sentTo: 'plan1' }],
+        { owner: 200, edit: 200, participate: 403, view: 403, none: 404 },
+      ],
+      [
         'starts a review',
         () => ['POST', 'reviews', { content: REVIEW }],
         { owner: 201, edit: 201, participate: 403, view: 403, none: 404 },
@@ -277,6 +282,7 @@ export function requestSuite(testPerson: () => PersonRows) {
         ['POST', 'records', null],
         ['PUT', `records/${f.catchup}`, { version: 1, record: { ...CATCHUP, date: 'soon' } }],
         ['PUT', `records/${f.catchup}/actions/a1`, { doneOn: 'soon' }],
+        ['PUT', `records/${f.catchup}/actions/a1`, { sentTo: 'a plan' }],
         ['PATCH', '', { name: '  ' }],
         ['PATCH', '', { details: { email: 'not an email' } }],
         ['POST', 'reviews', { content: { start: '2026-12-01', end: '2026-01-01' } }],

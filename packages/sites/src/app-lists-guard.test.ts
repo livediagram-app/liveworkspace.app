@@ -33,10 +33,6 @@ const MARKED: Readonly<Record<string, Mark>> = {
     'The apps with Send to Plan; livepeople keeps its own actions',
     'livepeople',
   ),
-  'liveworkspace/apps/accounts/src/ai-keys/internal.ts': mark(
-    "Apps whose API may read a person's AI key; livepeople never sends a record to a model",
-    'livepeople',
-  ),
   'livediagram/apps/editor/components/dialogs/RetiredPartsDialog.tsx': mark(
     MIGRATION,
     'livehuddle',

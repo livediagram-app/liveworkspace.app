@@ -277,6 +277,7 @@ spend these amounts and the screens say them from one table (`AI_CREDIT_COSTS` i
 | livedocuments: AI on selected text (built-in)          | 1                    | two asks at most, 4,000 tokens written each         |
 | livediagram: Draw with AI (built-in)                   | 2                    | three asks at most, 2,000 tokens written each       |
 | livediagram: Diagram Check's Write with AI (built-in)  | 1                    | one picture or the tab's outline, 300 written       |
+| livepeople: a draft or Generate With AI (built-in)     | 1                    | 12,000 characters of notes or records read          |
 
 - **Said before, in the words the operation's own screen uses:** "Uses 2 AI credits" beside the button that starts
   it, "Each run of this step uses 1 AI credit." in a step's panel, and for a photo, "Read 60 notes with AI · Uses 3

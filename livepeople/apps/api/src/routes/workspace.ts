@@ -53,7 +53,7 @@ const NO_STORE = { 'Cache-Control': 'no-store' };
 const HOME = '/explorer/home';
 
 const auth = createAppAuth<Env>({
-  app: INDEX_APP,
+  app: 'livepeople',
   hintCookie: SIGNED_IN_HINT_COOKIE,
   pkceCookie: 'lpeople_pkce',
   refreshCookie: 'lpeople_refresh',

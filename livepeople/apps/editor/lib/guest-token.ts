@@ -3,8 +3,7 @@
 // Explorer who is kept in it (docs/specs/007-editor/offline.md).
 import { createGuestTokens } from '@liveworkspace/index-client/browser';
 import { API_BASE } from '@liveworkspace/workbench/lib/api/base';
-
-export const GUEST_TOKEN_STORAGE_KEY = 'livepeople:v2:guest-token';
+import { GUEST_TOKEN_STORAGE_KEY } from './guest-token-key';
 
 export const { readGuestToken, clearGuestToken, completeGuestHandoff, ensureGuestToken } =
   createGuestTokens({

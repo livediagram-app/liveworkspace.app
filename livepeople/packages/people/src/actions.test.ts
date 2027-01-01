@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actionsOf, isOverdue } from './actions';
+import { actionsIn, actionsOf, agreedIn, isOverdue, sourceWord, withActions } from './actions';
 import type { Action, PersonRecord } from './records';
 
 const action = (id: string, over: Partial<Action> = {}): Action => ({
@@ -55,5 +55,35 @@ describe('the action list', () => {
     expect(isOverdue(due, '2026-12-23')).toBe(true);
     expect(isOverdue({ ...due, doneOn: '2026-12-30' }, '2026-12-31')).toBe(false);
     expect(isOverdue(action('y'), '2030-01-01')).toBe(false);
+  });
+});
+
+describe('the actions in a record', () => {
+  const meeting: PersonRecord = { kind: 'meeting', date: '2026-12-01', title: 'x', text: '' };
+  const comment: PersonRecord = { kind: 'comment', date: '2026-12-01', text: 'x' };
+  const solo: PersonRecord = { kind: 'action', date: '2026-12-01', actions: [action('only')] };
+  const done = (a: Action): Action => ({ ...a, doneOn: '2026-12-02' });
+
+  it('are none in a meeting from before they had any, a comment, or what a draft has agreed', () => {
+    expect(actionsIn(meeting)).toEqual([]);
+    expect(actionsIn(comment)).toEqual([]);
+    const { record } = catchup('c', '2026-12-01', [action('a')], true);
+    expect(actionsIn(record)).toHaveLength(1);
+    expect(agreedIn(record)).toEqual([]);
+  });
+
+  it('are changed where there are any, and nothing else is', () => {
+    expect(withActions(solo, done)).toEqual({ ...solo, actions: [done(action('only'))] });
+    expect(withActions({ ...meeting, actions: [action('a')] }, done)).toEqual({
+      ...meeting,
+      actions: [done(action('a'))],
+    });
+    expect(withActions(comment, done)).toBe(comment);
+  });
+
+  it('say what they came from', () => {
+    expect(
+      (['meeting', 'journey', 'action', 'catchup', undefined] as const).map(sourceWord),
+    ).toEqual(['Meeting', 'Journey', 'Action', 'Catchup', 'Catchup']);
   });
 });

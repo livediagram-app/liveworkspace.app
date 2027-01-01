@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { GUEST_TOKEN_STORAGE_KEY } from '@/lib/guest-token';
+import { GUEST_TOKEN_STORAGE_KEY } from '@/lib/guest-token-key';
 import { guestTokenFor } from '@liveworkspace/index-client/testing';
 import GuestHandoffPage from './page';
 

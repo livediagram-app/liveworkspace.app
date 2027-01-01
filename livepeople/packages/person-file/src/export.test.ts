@@ -151,3 +151,54 @@ it('writes what is missing as nothing, and keeps a review without its version', 
   );
   expect(readFile(personFile(plain))?.reviews[0]).toMatchObject({ id: 'v1', status: 'draft' });
 });
+
+it('writes a meeting, a journey, an action of its own and a comment', () => {
+  const row = (id: string, record: PersonDTO['records'][number]['record']) => ({
+    ...by,
+    id,
+    addedAt: 1,
+    record,
+  });
+  const act = { id: 'a', text: 'Order it', due: null, doneOn: null, assignee: null };
+  const step = (id: string, title: string, doneOn: string | null) => ({
+    id,
+    title,
+    text: '',
+    doneOn,
+    action: null,
+  });
+  const text = timelineText({
+    ...p,
+    records: [
+      row('m', {
+        kind: 'meeting',
+        date: '2026-04-04',
+        title: 'Planning',
+        text: 'The quarter',
+        actions: [act],
+      }),
+      row('j', {
+        kind: 'journey',
+        date: '2026-04-03',
+        title: 'New Starter',
+        phases: [
+          {
+            id: 'p',
+            title: 'Before',
+            steps: [step('1', 'Laptop', '2026-04-03'), step('2', 'Buddy', null)],
+          },
+        ],
+        actions: [],
+      }),
+      row('s', { kind: 'action', date: '2026-04-02', actions: [{ ...act, text: 'Say thanks' }] }),
+      row('c', { kind: 'comment', date: '2026-04-01', text: 'Kind to Ella' }),
+    ],
+  });
+  for (const part of [
+    /: Meeting\n\nPlanning\n\nThe quarter\n\n[^#]*Order it/,
+    /: Journey\n\nNew Starter\n\n### Before\n\n- \[x\] Laptop\n- \[ \] Buddy/,
+    /: Action\n\n[^#]*Say thanks/,
+    /: Comment\n\nKind to Ella/,
+  ])
+    expect(text).toMatch(part);
+});

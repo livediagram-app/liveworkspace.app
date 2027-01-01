@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SCALE } from './reviews';
-import { newDetails, readDetails, readName } from './person';
+import { isBoard, isKeptPhoto, newDetails, readDetails, readName } from './person';
 
 const good = (value: unknown) => {
   const read = readDetails(value);
@@ -82,5 +82,39 @@ describe('changing details', () => {
     expect(why({ planned: 4 })).toBe('planned');
     expect(why({ scale: ['One'] })).toBe('scale');
     expect(why({ style: { colour: 'pink', backdrop: 'dots' } })).toBe('style');
+  });
+});
+
+describe('where actions go, and a photo', () => {
+  const board = { planId: 'p', board: 'b', column: 'To Do' };
+  const read = (value: unknown) => {
+    const found = readDetails(value);
+    return found.ok ? found.details : found.why;
+  };
+
+  it('is a whole board, this file or the Inbox', () => {
+    for (const actionsTo of [board, 'file', null])
+      expect(read({ actionsTo })).toEqual({ actionsTo });
+    expect(read({ actionsTo: { ...board, column: '' } })).toBe('actionsTo');
+    expect(read({ actionsTo: 'inbox' })).toBe('actionsTo');
+    expect([board, 'file' as const, null, undefined].map(isBoard)).toEqual([
+      true,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it('is an id from a gallery or a picture kept here, and never an address', () => {
+    const kept = 'data:image/png;base64,AAAA';
+    for (const photo of ['image_1', kept, null]) expect(read({ photo })).toEqual({ photo });
+    for (const photo of ['https://example.com/a.png', 'data:text/html;base64,AAAA', 4])
+      expect(read({ photo })).toBe('photo');
+    expect([kept, 'image_1'].map(isKeptPhoto)).toEqual([true, false]);
+  });
+
+  it('may be planned for a day, or not at all', () => {
+    for (const planned of [{ date: '2027-01-12' }, null])
+      expect(read({ planned })).toEqual({ planned });
   });
 });
