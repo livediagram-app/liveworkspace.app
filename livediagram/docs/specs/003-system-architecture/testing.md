@@ -125,6 +125,8 @@ export default defineProject({ test: { environment: 'jsdom' } });
   behaviour lives in the schema: cascades, primary-key collisions, `INSERT OR IGNORE` outcomes. It answers the
   `DOCUMENT_ROOM` RPCs from the same tables, stands in for the index (grants, share links, folders), and gives each
   person an in-memory store (`PERSON_STORE`).
+  Its core, and `routes/test-route-context.ts`'s, is the monorepo's `@liveworkspace/api-core/testing/item-sqlite-d1` and
+  `testing/route-context`; this api binds its tables, its rooms' RPCs and its context.
 - **A document's own Durable Object in tests.** `nodeItemSql` and `nodeTransaction` (`@liveworkspace/index-app/testing`) put
   `ctx.storage.sql` (`exec`) and `transactionSync` over `node:sqlite`, and
   `vitest.config.ts` aliases `cloudflare:workers` to a stub base class, so

@@ -1,5 +1,7 @@
+import { describeOutbox } from '@liveworkspace/api-core/testing/outbox-suite';
+import { fakeIndex, outboxKit, T0 } from '@liveworkspace/api-core/testing/outbox-kit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FLUSH_RETRY_MS, recordItemEditor } from '@liveworkspace/index-app';
+import { recordItemEditor } from '@liveworkspace/index-app';
 import type { Element } from '@liveplanner/project';
 import { deleteTabRow, upsertTab } from '../db/tabs';
 import { insertItems } from '../db/items';
@@ -13,85 +15,40 @@ import {
   readContentSummary,
   PLAN_OUTBOX,
 } from './plan-outbox';
-import {
-  IndexError,
-  type AppEvent,
-  type CollabPush,
-  type IndexAppClient,
-  type ItemSummary,
-} from '@liveworkspace/index-client';
+
 import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
+
+const outbox = {
+  item: 'project',
+  store: 'plan',
+  sqliteD1,
+  shape: 'square',
+};
+
+describeOutbox({
+  ...outbox,
+  OUTBOX: PLAN_OUTBOX,
+  DRAIN_TABS,
+  drainOutbox,
+  readContentSummary,
+  itemSummaryOf,
+  upsertTab,
+  deleteTabRow,
+  inbox: true,
+  closers: false,
+  namesRows: true,
+  contentRule: false,
+  images: false,
+  reportedSaves: () => ({ env: ACCOUNTS_ON, activity: stubAccounts().activity }),
+  articleCount: null,
+});
+
+const { started, keys, rows, box: anyBox } = outboxKit<SqliteD1>(outbox);
+const box = (id: string, extra?: Record<string, unknown>) =>
+  anyBox(id, extra) as unknown as Element;
 
 // What a plan pushes to the index (plan-outbox.ts): the triggers key each change in the write's own transaction,
 // and a drain pushes the keys with this app's key. Real SQLite (test-sqlite-d1.ts); the index is a recording fake.
-
-const T0 = 1_700_000_000_000;
-
-const box = (id: string, extra: Record<string, unknown> = {}): Element => ({
-  id,
-  type: 'shape',
-  shape: 'square',
-  x: 0,
-  y: 0,
-  width: 10,
-  height: 10,
-  label: id,
-  ...extra,
-});
-
-const actionOn = (id: string): Element =>
-  box(id, {
-    action: {
-      id: `act-${id}`,
-      name: 'Do it',
-      description: '',
-      assignee: { userId: 'owner', name: 'Owner' },
-      teamId: null,
-      assignerId: 'owner',
-      assignerName: 'Owner',
-      status: 'open',
-      createdAt: T0,
-      updatedAt: T0,
-    },
-  });
-
-function plan(): SqliteD1 {
-  const db = sqliteD1();
-  db.sql.exec(`INSERT INTO test_plans (id, owner_id, name, saved_at, created_at)
-               VALUES ('P', 'owner', 'P', ${T0}, ${T0})`);
-  return db;
-}
-
-const rows = (db: SqliteD1, query: string) => db.sql.prepare(query).all();
-const keys = (db: SqliteD1) =>
-  rows(db, "SELECT kind || ':' || key AS k FROM outbox WHERE plan_id = 'P' ORDER BY id").map((r) =>
-    String(r.k),
-  );
-
-// The index as the drain sees it: every push recorded, a failure on demand.
-function fakeIndex(fail: (kind: string) => Error | null = () => null) {
-  const collab: { tab: string; push: CollabPush }[] = [];
-  const summaries: { summary: ItemSummary; savedAt: number | undefined }[] = [];
-  const events: AppEvent[][] = [];
-  const client = {
-    pushEvents: async (_id: string, batch: AppEvent[]) => {
-      const err = fail('events');
-      if (err) throw err;
-      events.push(batch);
-    },
-    pushCollab: async (_id: string, tab: string, push: CollabPush) => {
-      const err = fail('collab');
-      if (err) throw err;
-      collab.push({ tab, push });
-    },
-    pushSummary: async (_id: string, summary: ItemSummary, savedAt?: number) => {
-      const err = fail('summary');
-      if (err) throw err;
-      summaries.push({ summary, savedAt });
-    },
-  } as unknown as IndexAppClient;
-  return { client, collab, summaries, events };
-}
 
 describe('the outbox', () => {
   afterEach(() => {
@@ -99,68 +56,8 @@ describe('the outbox', () => {
     vi.restoreAllMocks();
   });
 
-  it('keeps one edit key per person at their latest write, and reports them all in one batch', async () => {
-    const db = plan();
-    await drainOutbox(db.env, 'P', fakeIndex().client);
-    const exec = (q: string, ...b: (string | number)[]) => db.sql.prepare(q).run(...b);
-    recordItemEditor(exec, PLAN_OUTBOX, 'P', 'user_a', T0 + 1);
-    recordItemEditor(exec, PLAN_OUTBOX, 'P', 'user_b', T0 + 2);
-    recordItemEditor(exec, PLAN_OUTBOX, 'P', 'user_a', T0 + 3);
-    // A person whose id starts like another's keeps their own key.
-    recordItemEditor(exec, PLAN_OUTBOX, 'P', 'user_ab', T0 + 4);
-    expect(keys(db)).toEqual([
-      `edit:user_b@${T0 + 2}`,
-      `edit:user_a@${T0 + 3}`,
-      `edit:user_ab@${T0 + 4}`,
-    ]);
-
-    const failing = fakeIndex((kind) => (kind === 'events' ? new Error('down') : null));
-    // A failed push keeps its keys, each waiting a minute for its next try.
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    await drainOutbox(db.env, 'P', failing.client);
-    vi.setSystemTime(Date.now() + FLUSH_RETRY_MS);
-    expect(keys(db)).toHaveLength(3);
-
-    const index = fakeIndex();
-    await drainOutbox(db.env, 'P', index.client);
-    expect(index.events).toEqual([
-      [
-        { type: 'edited', actorId: 'user_b', at: T0 + 2 },
-        { type: 'edited', actorId: 'user_a', at: T0 + 3 },
-        { type: 'edited', actorId: 'user_ab', at: T0 + 4 },
-      ],
-    ]);
-    expect(keys(db)).toEqual([]);
-  });
-
-  it('keys a tab write in the same transaction, and a drain pushes its Inbox rows and summary and empties it', async () => {
-    const db = plan();
-    await upsertTab(db.env, 'P', { id: 't1', name: 'Board', elements: [actionOn('a')] }, 0);
-    expect(keys(db)).toEqual(['tab:t1', 'summary:']);
-    const index = fakeIndex();
-
-    const pushed = await drainOutbox(db.env, 'P', index.client);
-
-    expect(pushed).toMatchObject({ more: false, pushes: 2 });
-    expect(keys(db)).toEqual([]);
-    expect(index.collab).toHaveLength(1);
-    expect(index.collab[0]!.tab).toBe('t1');
-    expect(index.collab[0]!.push.actions.map((a) => a.actionId)).toEqual(['act-a']);
-    // The tab's name and each action's note and names ride along, for the Inbox's rows.
-    expect(index.collab[0]!.push.tabName).toBe('Board');
-    expect(Object.keys(index.collab[0]!.push.actions[0]!)).toEqual(
-      expect.arrayContaining(['description', 'assigneeName', 'assignerName']),
-    );
-    expect(index.summaries[0]!.summary).toMatchObject({
-      elements: 1,
-      empty: false,
-      hasContent: true,
-    });
-  });
-
   it('pushes a row per Sheet cell thread, keyed by cell and named by its A1 from the stored sheet', async () => {
-    const db = plan();
+    const db = started();
     db.sql
       .exec(`INSERT INTO sheets (plan_id, id, tab_id, title, layout, rev, created_at, updated_at, updated_by)
       VALUES ('P', 'sheet01', 't1', 'Budget', '{"rows":["row001","row002"],"cols":["cola01","colb01"]}', 0, 1, 1, '{}')`);
@@ -196,7 +93,7 @@ describe('the outbox', () => {
   });
 
   it('pushes the tab again when a line moves its cell threads, and only for a tab carrying them', async () => {
-    const db = plan();
+    const db = started();
     db.sql
       .exec(`INSERT INTO sheets (plan_id, id, tab_id, title, layout, rev, created_at, updated_at, updated_by)
       VALUES ('P', 'sheet01', 't1', 'Budget', '{"rows":["row001","row002"],"cols":["cola01"]}', 0, 1, 1, '{}'),
@@ -231,70 +128,6 @@ describe('the outbox', () => {
     await drainOutbox(db.env, 'P', index.client);
     expect(index.collab.at(-1)!.push.threads.map((t) => t.elementLabel)).toEqual(['Budget!A3']);
   });
-
-  // liveworkspace's onboarding emails read when someone last saved (liveworkspace/docs/specs/003-accounts/accounts.md "Onboarding
-  // emails"): the plan's owner, reported with its summary, never a guest.
-  it("reports the owner's newest save to the accounts Worker with the summary", async () => {
-    const accounts = stubAccounts();
-    try {
-      const db = sqliteD1(ACCOUNTS_ON);
-      db.sql.exec(`INSERT INTO test_plans (id, owner_id, name, saved_at, created_at)
-                   VALUES ('P', 'user_owner', 'P', ${T0}, ${T0}),
-                          ('G', 'guest_0f5ca4af-9a8a-4a60-be5e-1179e5555880', 'G', ${T0}, ${T0})`);
-      await upsertTab(db.env, 'P', { id: 't1', name: 'Board', elements: [actionOn('a')] }, 0);
-      await upsertTab(db.env, 'G', { id: 't2', name: 'Board', elements: [actionOn('b')] }, 0);
-      await drainOutbox(db.env, 'P', fakeIndex().client);
-      await drainOutbox(db.env, 'G', fakeIndex().client);
-      expect(accounts.activity).toHaveLength(1);
-      expect(accounts.activity[0]!.userId).toBe('user_owner');
-      expect(accounts.activity[0]!.at).toBeGreaterThan(0);
-    } finally {
-      vi.unstubAllGlobals();
-    }
-  });
-
-  it('pushes an empty collab for a tab that is gone', async () => {
-    const db = plan();
-    await upsertTab(db.env, 'P', { id: 't1', name: 'Board', elements: [actionOn('a')] }, 0);
-    await drainOutbox(db.env, 'P', fakeIndex().client);
-    await deleteTabRow(db.env, 'P', 't1');
-    const index = fakeIndex();
-    await drainOutbox(db.env, 'P', index.client);
-    expect(index.collab).toEqual([{ tab: 't1', push: { threads: [], actions: [] } }]);
-  });
-
-  it('keeps the keys of a failed push for the next drain, and drops those the index does not hold', async () => {
-    const db = plan();
-    await upsertTab(db.env, 'P', { id: 't1', name: 'Board', elements: [actionOn('a')] }, 0);
-    // A failed push keeps its keys, each waiting a minute for its next try.
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    await drainOutbox(
-      db.env,
-      'P',
-      fakeIndex((k) => (k === 'summary' ? new Error('down') : null)).client,
-    );
-    expect(keys(db)).toEqual(['summary:']);
-    vi.setSystemTime(Date.now() + FLUSH_RETRY_MS);
-    const gone = fakeIndex(() => new IndexError(404, 'not_found'));
-    await drainOutbox(db.env, 'P', gone.client);
-    expect(keys(db)).toEqual([]);
-  });
-
-  it(`takes at most ${DRAIN_TABS} tabs a drain, saying there is more`, async () => {
-    const db = plan();
-    for (let i = 0; i < DRAIN_TABS + 5; i++) {
-      await upsertTab(db.env, 'P', { id: `t${i}`, name: `T${i}`, elements: [] }, i);
-    }
-    expect(keys(db).filter((k) => k.startsWith('tab:')).length).toBe(DRAIN_TABS + 5);
-    const index = fakeIndex();
-    const first = await drainOutbox(db.env, 'P', index.client);
-    expect(first.more).toBe(true);
-    expect(index.collab).toHaveLength(DRAIN_TABS);
-    const second = await drainOutbox(db.env, 'P', index.client);
-    expect(second.more).toBe(false);
-    expect(keys(db)).toEqual([]);
-  });
 });
 
 describe('the cards push', () => {
@@ -325,7 +158,7 @@ describe('the cards push', () => {
     });
 
   it('keys a card write, and names its hashed assignee from the people the plan knows', async () => {
-    const db = plan();
+    const db = started();
     await upsertTab(db.env, 'P', { id: 't1', name: 'Sprint', elements: [board()] }, 0);
     await drainOutbox(db.env, 'P', fakeIndex().client);
     const exec = (q: string, ...b: (string | number)[]) => db.sql.prepare(q).run(...b);
@@ -391,7 +224,7 @@ describe('the cards push', () => {
   });
 
   it('leaves a custom assignee out of the push, never counting them as unmatched', async () => {
-    const db = plan();
+    const db = started();
     await upsertTab(db.env, 'P', { id: 't1', name: 'Sprint', elements: [board()] }, 0);
     await drainOutbox(db.env, 'P', fakeIndex().client);
     await insertItems(db.env, 'P', [
@@ -412,7 +245,7 @@ describe('the cards push', () => {
 
   // The My Work calendar feed (docs/specs/026-plan/calendar-feed.md "The My Work feed"): an assigned card's days.
   it("carries an assigned card's Start and Due days, plain days only", async () => {
-    const db = plan();
+    const db = started();
     await upsertTab(db.env, 'P', { id: 't1', name: 'Sprint', elements: [board()] }, 0);
     await drainOutbox(db.env, 'P', fakeIndex().client);
     await insertItems(db.env, 'P', [
@@ -438,7 +271,7 @@ describe('the cards push', () => {
   });
 
   it("pushes one action a person a card's notifying Person fields tell, by its type", async () => {
-    const db = plan();
+    const db = started();
     await upsertTab(db.env, 'P', { id: 't1', name: 'Sprint', elements: [board()] }, 0);
     await drainOutbox(db.env, 'P', fakeIndex().client);
     const type = (id: string, extra: Record<string, unknown>) => ({
@@ -490,7 +323,7 @@ describe('the cards push', () => {
   // Card prefixes across plans (docs/specs/026-plan/item-types.md "Card number prefixes" "Across plans"): the Inbox,
   // its notices and My Work have no plan's types, so each card carries its prefixed ref.
   it("carries each card's prefixed ref, none for a type the catalogue lacks", async () => {
-    const db = plan();
+    const db = started();
     await upsertTab(db.env, 'P', { id: 't1', name: 'Sprint', elements: [board()] }, 0);
     await drainOutbox(db.env, 'P', fakeIndex().client);
     db.sql.prepare(`UPDATE plan SET item_types = ? WHERE id = 'P'`).run(
@@ -528,7 +361,7 @@ describe('the cards push', () => {
   });
 
   it('pushes 1,000 cards among 500 known people within budget', async () => {
-    const db = plan();
+    const db = started();
     await upsertTab(db.env, 'P', { id: 't1', name: 'Sprint', elements: [board()] }, 0);
     const people = Array.from({ length: 500 }, (_, i) => `user_${i}`);
     const exec = (q: string, ...b: (string | number)[]) => db.sql.prepare(q).run(...b);
@@ -556,7 +389,7 @@ const dashboardOf = (content: unknown) => ({
 
 describe('readContentSummary', () => {
   it('counts a Form tab with no elements as content', async () => {
-    const db = plan();
+    const db = started();
     await upsertTab(
       db.env,
       'P',
@@ -577,7 +410,7 @@ describe('readContentSummary', () => {
     ],
     ['a Session', { session: { setup: { typeIds: [], statuses: [] } } }],
   ])('counts %s as content', async (_name, held) => {
-    const db = plan();
+    const db = started();
     await upsertTab(db.env, 'P', { id: 't', name: 'T', elements: [], ...held } as never, 0);
     expect((await readContentSummary(db.env, 'P')).summary.hasContent).toBe(true);
     db.sql.exec('UPDATE tabs SET element_count = 0');
@@ -585,20 +418,14 @@ describe('readContentSummary', () => {
   });
 
   it('is empty for a Dashboard whose slots hold nothing', async () => {
-    const db = plan();
+    const db = started();
     const tab = { id: 't', name: 'T', elements: [], dashboard: dashboardOf(undefined) };
     await upsertTab(db.env, 'P', tab as never, 0);
     expect((await readContentSummary(db.env, 'P')).summary.hasContent).toBe(false);
   });
 
-  it('is empty for a plan of empty tabs', async () => {
-    const db = plan();
-    await upsertTab(db.env, 'P', { id: 't', name: 'T', elements: [] }, 0);
-    expect((await readContentSummary(db.env, 'P')).summary.hasContent).toBe(false);
-  });
-
   it('counts a card as content, even with no board drawn', async () => {
-    const db = plan();
+    const db = started();
     await upsertTab(db.env, 'P', { id: 't', name: 'T', elements: [] }, 0);
     const owner = { id: await itemPersonId('owner'), name: 'owner', color: '#000' };
     await insertItems(db.env, 'P', [
@@ -616,17 +443,5 @@ describe('readContentSummary', () => {
       },
     ]);
     expect((await readContentSummary(db.env, 'P')).summary.hasContent).toBe(true);
-  });
-});
-
-// The index's daily empty clean-up reads `hasContent` (liveworkspace/apps/index/src/purge.ts sweepEmpty).
-describe('itemSummaryOf', () => {
-  it('tells the index whether any tab holds anything', () => {
-    const blank = { firstTabCount: null, tabCounts: {}, stats: null, hasContent: false };
-    expect(itemSummaryOf(blank)).toMatchObject({ empty: true, hasContent: false });
-    expect(itemSummaryOf({ ...blank, firstTabCount: 0, hasContent: true })).toMatchObject({
-      empty: true,
-      hasContent: true,
-    });
   });
 });
