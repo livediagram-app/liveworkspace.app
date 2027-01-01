@@ -17,7 +17,9 @@ const OpenIcon = lucideGlyph(lucideExternalLink, 14);
 /** The places the sidebar's links jump to. */
 export const DASH_PARTS = ['publishing', 'needs', 'visits', 'pages', 'from'] as const;
 export type DashPart = (typeof DASH_PARTS)[number];
-export const dashPartId = (part: DashPart) => `site-dashboard-${part}`;
+/** A card with no link of its own in the sidebar: there only while the site has timed changes. */
+type CardPart = DashPart | 'timed';
+export const dashPartId = (part: CardPart) => `site-dashboard-${part}`;
 
 const TINT = {
   brand: 'before:from-cyan-100/70 dark:before:from-cyan-500/10',
@@ -35,7 +37,7 @@ export function DashCard({
   className = '',
   children,
 }: {
-  part: DashPart;
+  part: CardPart;
   /** Its name, where its heading is not the card's own words. */
   label?: string;
   tint: keyof typeof TINT;

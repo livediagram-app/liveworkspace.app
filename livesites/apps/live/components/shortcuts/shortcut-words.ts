@@ -215,6 +215,8 @@ export function sectionDatesWords(
   now: number,
   up: boolean,
   locale?: string,
+  /** It goes live by itself: nothing else of the site is published with it. */
+  live = false,
 ): { title: string; line: string; over: boolean } {
   const { on, at, until } = trigger;
   const over = nextAt == null || nextAt < now;
@@ -230,12 +232,14 @@ export function sectionDatesWords(
   if (up && until)
     return {
       title: `Shows ${span}`,
-      line: `Comes down ${moment(until.on, until.at)}. The site publishes then.`,
+      line: `Comes down ${moment(until.on, until.at)}. ${live ? 'Only this section changes.' : 'The site publishes then.'}`,
       over,
     };
   return {
     title: `Shows ${span}`,
-    line: `Goes up ${moment(on, at)}. The site publishes ${until ? 'both times' : 'then'}.`,
+    line: `Goes up ${moment(on, at)}. ${
+      live ? 'Only this section goes live.' : `The site publishes ${until ? 'both times' : 'then'}.`
+    }`,
     over,
   };
 }

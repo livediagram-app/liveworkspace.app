@@ -259,5 +259,6 @@ export async function purge(room: SiteRoom, siteId?: string): Promise<void> {
   // Its rules went with its SQLite: nothing is heard and nothing of theirs wakes it.
   forgetRoomAutomations(room);
   room.sources.forget();
+  room.timed.forget();
   console.info('[room] purged');
 }

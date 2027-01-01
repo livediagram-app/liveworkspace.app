@@ -297,6 +297,17 @@ export const articles: Article[] = [
     apps: ['livesites'],
   },
   {
+    slug: 'timed-changes',
+    title: 'Timed Changes',
+    description:
+      'Put up a closure notice, an offer or new words for set dates, and have them come down by themselves.',
+    keywords:
+      'timed change changes closed for the holidays christmas closure notice banner bar announcement sale offer schedule scheduled dates every year yearly temporary opening hours sold out put back take down automatically preview date approve words',
+    category: 'Publishing',
+    categorySlug: 'publishing',
+    apps: ['livesites'],
+  },
+  {
     slug: 'site-dashboard',
     title: 'Site Dashboard',
     description:

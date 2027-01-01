@@ -24,6 +24,8 @@
 // content, waiting changes, a section shown or hidden), with On a Date, Approval Given and Publish a Site: 61,435 after
 // trimming each one's format. Raised to 62,900 for the two together: 62,761.
 // Raised to 63,100 for Work Tracker 2112 and 2142 together: 63,041.
+// Raised to 64,200 for timed changes in change_rules (Work Tracker 2114: Show a Notice, Change Part of a Page, Put It
+// Back, a date every year and a card moving to a column): 64,065 after saying the link's shape and what goes live once.
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({
@@ -34,7 +36,7 @@ vi.mock('./image-result', () => ({
 import { compactToolList } from '@liveworkspace/mcp-kit/tool-list-compact';
 import { connectTestClient } from './mcp-test-client';
 
-export const TOOL_LIST_BUDGET_BYTES = 63_100;
+export const TOOL_LIST_BUDGET_BYTES = 64_200;
 
 type Listed = {
   name: string;

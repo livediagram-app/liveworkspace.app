@@ -866,6 +866,8 @@ yet it is disabled, and its hover card says why ("Add a page to preview the site
   renderer the published build uses (the site model's `renderSitePage`), with the site's theme, fonts, pictures and
   connected content as the editor reads them. It follows the draft live: an edit in the editor redraws the preview,
   keeping the place it was scrolled to.
+- **Its date:** on a site with [timed changes](../040-publishing/timed-changes.md), the bar has the day too: the page as
+  it will look then, As It's Live or With My Edits, each change outlined.
 - **Links:** a link to another page of the site goes to that page inside the preview
   (`/site/<id>/preview/<route>`, so Back and Forward step through the pages tried and a reload stays on the page),
   with the site's Page Transition played on the page's frame as on the canvas (the way out, then the new page's way

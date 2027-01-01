@@ -61,10 +61,16 @@ export async function runsOfMonthUsed(
   store: MonthStore,
   tier: Pick<ItemTier, 'spend'> | null | undefined,
   at: number,
+  // Taken together, or none of them: a change that goes up and comes down pays for both at once.
+  runs = 1,
 ): Promise<boolean> {
   if (store.monthUsed(at)) return true;
-  const spent = await tier?.spend('automationRuns');
+  const spent = await (runs === 1
+    ? tier?.spend('automationRuns')
+    : tier?.spend('automationRuns', runs));
   if (!spent || spent.ok || refusedByService(spent)) return false;
+  // One may be left where two were asked for: only a refused one says the month is used.
+  if (runs > 1) return true;
   // Refused at a limit: never an unlimited one.
   store.runsUsed = { at, until: nextMonthStart(at), used: spent.used, max: spent.limit! };
   return true;

@@ -3,6 +3,8 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SelectionStoreProvider } from '../../hooks/canvas/useSelectionStore';
 import { createSelectionStore } from '../../lib/selection-store';
+import { UNSCALED } from '../../lib/ui-scale';
+import { UiScaleProvider } from '../providers/ui-scale';
 import {
   ModifierHint,
   ModifierHintBanner,
@@ -170,5 +172,26 @@ describe('ModifierHint', () => {
     mount('t', true);
     holdShift(true);
     expect(screen.getByText(/click cells to select several/i)).toBeTruthy();
+  });
+});
+
+describe('the pill at each toolbar size', () => {
+  const topAt = (toolbar: number) => {
+    const { unmount } = render(
+      <UiScaleProvider value={{ ...UNSCALED, toolbar }}>
+        <ModifierHintBanner drag={null} hasElements altHint="Insert it between" />
+      </UiScaleProvider>,
+    );
+    const pill = screen.getByText('Insert it between').closest<HTMLElement>('.fixed')!;
+    const top = pill.style.top;
+    unmount();
+    return top;
+  };
+
+  it('keeps its usual place at 100% and on a phone, and starts under a larger toolbar', () => {
+    expect(topAt(1)).toBe('');
+    expect(topAt(1.15)).toBe('');
+    for (const scale of [1.44, 1.61])
+      expect(parseFloat(topAt(scale))).toBeGreaterThan(12 + 46 * scale);
   });
 });

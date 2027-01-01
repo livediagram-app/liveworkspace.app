@@ -80,15 +80,17 @@ describe('Show Between Dates', () => {
     const world = await shown();
     fireEvent.click(screen.getByRole('switch', { name: 'Show Between Dates' }));
     expect(await screen.findByText('Showing for 31 days')).toBeTruthy();
-    expect(screen.getByText(/The site publishes on both days/)).toBeTruthy();
+    expect(screen.getByText(/Only this section goes live on both days/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Set Dates' }));
     await waitFor(() => expect(hidden()).toBe(true));
     const [rule] = world.rules();
     expect(rule).toMatchObject({
       trigger: { kind: 'on_date', at: '09:00', until: { at: '09:00' } },
-      steps: [{ kind: 'show_section', section: section.id, show: true }, { kind: 'publish_site' }],
+      steps: [{ kind: 'show_section', section: section.id, show: true, live: true }],
       enabled: true,
     });
+    // It goes live by itself: nothing else of the site is published with it.
+    expect(rule!.steps).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Set Dates' })).toBeNull();
     // The switch has gone: focus is on the card that took its place.
     await waitFor(() =>
@@ -114,7 +116,9 @@ describe('Show Between Dates', () => {
     fireEvent.click(control);
     const dialog = await screen.findByRole('dialog', { name: 'Show Between Dates' });
     await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
-    expect(screen.getByText(/It stays hidden until then\. Visitors stop seeing it/)).toBeTruthy();
+    expect(
+      screen.getByText(/It is hidden outside these dates\. Visitors stop seeing it/),
+    ).toBeTruthy();
     fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(document.activeElement).toBe(control);
@@ -178,6 +182,16 @@ describe('Show Between Dates', () => {
     await waitFor(() => expect(document.activeElement).toBe(back));
     expect(world.rules()).toEqual([]);
     expect(hidden()).toBe(true);
+  });
+
+  it('keeps a rule made before it could go live by itself as it was', async () => {
+    const world = await shown(rulesWorld([dated()]), setSectionShown(start(), section.id, false));
+    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+    expect(await screen.findByText(/The site publishes on both days/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Set Dates' }));
+    await waitFor(() => expect(world.client.update).toHaveBeenCalled());
+    expect(world.rules()[0]!.steps.map((x) => x.kind)).toEqual(['show_section', 'publish_site']);
+    expect(world.rules()[0]!.steps[0]).not.toHaveProperty('live');
   });
 
   it('says dates that have gone, and offers new ones', async () => {

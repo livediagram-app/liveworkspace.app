@@ -2,6 +2,9 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { dismissEmptyCard, emptyCardDismissed } from '../canvas/empty-card-dismissed';
+import { UNSCALED } from '../../lib/ui-scale';
+import { UiScaleProvider } from '../providers/ui-scale';
+import { useDockPillShown } from '../chrome/PaletteTray';
 import { StartAgainTray } from './StartAgainTray';
 
 // Bringing a start back (each editor's docs/specs/007-editor/start-diagramming.md "Bringing it back").
@@ -31,6 +34,10 @@ function mountBox(attr: string, rect: DOMRect, palette = false) {
 const pill = () =>
   screen.getByText(/Tab 1 is empty/).closest('[data-yields-to-mode]') as HTMLElement;
 
+function Probe() {
+  return <output data-testid="pill">{String(useDockPillShown())}</output>;
+}
+
 describe('StartAgainTray', () => {
   it('says nothing while the start is open', () => {
     render(<StartAgainTray closedKey="t:pages" tabName="Tab 1" />);
@@ -57,10 +64,15 @@ describe('StartAgainTray', () => {
     dismissEmptyCard('t:draw');
     mountBox('data-whiteboard-dock', new DOMRect(100, 12, 400, 48));
     render(
-      <StartAgainTray closedKey="t:draw" tabName="Tab 1" dockSelector="[data-whiteboard-dock]" />,
+      <>
+        <StartAgainTray closedKey="t:draw" tabName="Tab 1" dockSelector="[data-whiteboard-dock]" />
+        <Probe />
+      </>,
     );
     expect(pill().className).not.toContain('top-20');
     expect(pill().style.top).toBe('70px');
+    // The message stack starts below it.
+    expect(screen.getByTestId('pill').textContent).toBe('true');
   });
 
   it('beside a dock that is not on screen, falls back to below the top chrome', () => {
@@ -70,6 +82,19 @@ describe('StartAgainTray', () => {
     );
     expect(pill().style.top).toBe('80px');
   });
+
+  it.each([undefined, '[data-whiteboard-dock]'])(
+    'starts under the top row of chrome at the largest toolbar size (dock: %s)',
+    (dockSelector) => {
+      dismissEmptyCard('t:draw');
+      render(
+        <UiScaleProvider value={{ ...UNSCALED, toolbar: 1.61 }}>
+          <StartAgainTray closedKey="t:draw" tabName="Tab 1" dockSelector={dockSelector} />
+        </UiScaleProvider>,
+      );
+      expect(parseFloat(pill().style.top)).toBeGreaterThan(12 + 46 * 1.61);
+    },
+  );
 
   it('with the strip on screen, hangs from it as its tray, Show Templates its action', () => {
     dismissEmptyCard('t:diagram');

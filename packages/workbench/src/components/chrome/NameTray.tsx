@@ -15,8 +15,10 @@ import {
   pillPlace,
   usePaletteStripBox,
   useToolbarBox,
+  useUnderDockPill,
 } from './PaletteTray';
 import { useViewportHeight } from '../../hooks/ui/useViewportHeight';
+import { useUiScale } from '../providers/ui-scale';
 
 const UserGlyph = lucideGlyph(lucideUser, 15);
 
@@ -41,6 +43,8 @@ export function NameTray({
   const strip = usePaletteStripBox();
   const dock = useToolbarBox(dockSelector ?? '[data-name-tray-no-dock]', !strip && !!dockSelector);
   const viewportHeight = useViewportHeight();
+  useUnderDockPill(dock, viewportHeight, !strip && !!dockSelector);
+  const toolbarScale = useUiScale('toolbar');
   const lead = <UserGlyph />;
   const end = (
     <>
@@ -71,7 +75,7 @@ export function NameTray({
     <div
       data-name-tray=""
       className="pointer-events-none fixed inset-x-0 z-[var(--z-chrome)] flex justify-center px-4 [body[data-explorer-open]_&]:hidden"
-      style={pillPlace(dockSelector ? dock : null, viewportHeight)}
+      style={pillPlace(dockSelector ? dock : null, viewportHeight, toolbarScale)}
     >
       <PaletteTrayCard lead={lead} end={end} standing first quietOnPhone>
         {message}

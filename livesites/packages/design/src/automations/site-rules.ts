@@ -89,9 +89,10 @@ export const republishRule = (source: { id: string; name: string }, made: Made):
   );
 };
 
-/** Show Between Dates: up on one day, and down on another when it has one. */
+/** Show Between Dates: up on one day, and down on another when it has one. It goes live by itself; `draft`, for a rule
+ *  made before it could, changes the draft and publishes everything, as that rule always has. */
 export const sectionDatesRule = (
-  section: { id: string; name: string; except?: SectionDevice[] },
+  section: { id: string; name: string; except?: SectionDevice[]; draft?: boolean },
   dates: { from: DateTime; until: DateTime | null },
   made: Made,
 ): ItemRuleBody =>
@@ -109,8 +110,9 @@ export const sectionDatesRule = (
         show: true,
         name: section.name,
         ...(section.except?.length ? { except: section.except } : {}),
+        ...(section.draft ? {} : { live: true as const }),
       } satisfies ShowSection,
-      publish,
+      ...(section.draft ? [publish] : []),
     ],
     made.timeZone,
     made.rules,
@@ -194,10 +196,11 @@ export const sectionDatesRuleOf = <R extends Rule>(
       const [first, second] = r.steps;
       return (
         r.conditions.length === 0 &&
-        r.steps.length === 2 &&
         first!.kind === SHOW_SECTION &&
         first!['show'] === true &&
-        second!.kind === PUBLISH_SITE
+        (first!['live'] === true
+          ? r.steps.length === 1
+          : r.steps.length === 2 && second!.kind === PUBLISH_SITE)
       );
     },
   );
