@@ -179,5 +179,8 @@ describe('the strip at the narrowest pane', () => {
     const root = document.querySelector<HTMLElement>('[data-toolbar-palette]')!;
     expect(root.style.alignItems).toBe('flex-end');
     expect(parseFloat(root.style.paddingRight)).toBeGreaterThan(0);
+    // The menu box gives way to it: held at the box's whole width, a wide corner card left no width and pushed the
+    // strip under the card.
+    expect(root.style.paddingLeft).toBe('12px');
   });
 });

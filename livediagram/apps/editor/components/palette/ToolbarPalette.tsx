@@ -424,7 +424,10 @@ export function ToolbarPalette(props: Props) {
       style={{
         ...(scale === 1 ? {} : { ...uiScaleStyle(scale), top: toSurfacePx(12, scale) }),
         alignItems: stripGapAlign(between && crowded),
-        paddingLeft: between ? toSurfacePx(Math.max(clear, 12), scale) : 0,
+        // Crowded, only the right side holds: `clear` is where the menu box ends whole, which gives way to the strip, and
+        // with a wide corner card (signed in, a large toolbar) the two paddings would leave no width and push the strip
+        // under the card. A phone's strip swipes inside both.
+        paddingLeft: between ? toSurfacePx(crowded && !swipe ? 12 : Math.max(clear, 12), scale) : 0,
         paddingRight: between ? crowdedPaddingRight(clearRight, scale) : 0,
       }}
       // While one of its popovers is open (a category's flyout, More, Search) the strip rises to the popover layer,
