@@ -35,7 +35,9 @@ describe('anonymiseDocument, the knowledgebase rows', () => {
         ('deploys', 'ai:Coding Agent', '${CLOSED}', 'ai', 'Coding Agent', 3, 3),
         ('deploys', 'ai:${CLOSED}:Coding Agent', '${CLOSED}', 'ai', 'Coding Agent', 5, 5),
         ('deploys', '${OTHER}', '${OTHER}', 'human', NULL, 4, 4),
-        ('holidays', '${OTHER}', '${OTHER}', 'human', NULL, 1, 1);
+        ('holidays', '${OTHER}', '${OTHER}', 'human', NULL, 1, 1),
+        ('rollbacks', '${GUEST}', 'guest:Priya (Guest)', 'human', NULL, 1, 1),
+        ('rollbacks', 'guest_other', 'guest:Priya (Guest)', 'human', NULL, 2, 2);
       INSERT INTO page_approvals (tab, state, requested_by, requested_at, decided_by, decided_at) VALUES
         ('deploys', 'pending', '${CLOSED}', 1, NULL, NULL),
         ('rollbacks', 'approved', '${OTHER}', 1, '${GUEST}', 2);
@@ -47,7 +49,8 @@ describe('anonymiseDocument, the knowledgebase rows', () => {
         VALUES (1, 'handbook', NULL, 0, 1, '${CLOSED}', 1);
       INSERT INTO published_pages (tab, address, parent, position, title, icon, description, html, text, writers, saved_at)
         VALUES ('deploys', 'deploys', NULL, 0, 'Deploys', NULL, '', '', 'x', '["Priya","Olu"]', 1),
-               ('holidays', 'holidays', NULL, 1, 'Holidays', NULL, '', '', 'x', '["Olu"]', 1);
+               ('holidays', 'holidays', NULL, 1, 'Holidays', NULL, '', '', 'x', '["Olu"]', 1),
+               ('rollbacks', 'rollbacks', NULL, 2, 'Rollbacks', NULL, '', '', 'x', '["Priya"]', 1);
       DELETE FROM published_dirty;
       INSERT INTO knowledge_email_marks (kind, key, at) VALUES
         ('review-owner', '${CLOSED}', 1), ('review-owner', '${OTHER}', 1),
@@ -73,6 +76,13 @@ describe('anonymiseDocument, the knowledgebase rows', () => {
       { who: ANONYMISED_PERSON, by: ANONYMISED_PERSON, kind: 'human' },
       { who: OTHER, by: OTHER, kind: 'human' },
     ]);
+    // A page they saved as a guest is theirs by its key, whatever name it shows; another guest of that name keeps theirs.
+    expect(
+      rows("SELECT who, by FROM page_editors WHERE tab = 'rollbacks' ORDER BY first_at"),
+    ).toEqual([
+      { who: ANONYMISED_PERSON, by: ANONYMISED_PERSON },
+      { who: 'guest_other', by: 'guest:Priya (Guest)' },
+    ]);
     expect(rows('SELECT tab, requested_by, decided_by FROM page_approvals ORDER BY tab')).toEqual([
       { tab: 'deploys', requested_by: ANONYMISED_PERSON, decided_by: null },
       { tab: 'rollbacks', requested_by: OTHER, decided_by: ANONYMISED_PERSON },
@@ -89,8 +99,11 @@ describe('anonymiseDocument, the knowledgebase rows', () => {
     expect(rows('SELECT published_by FROM published_site')).toEqual([
       { published_by: ANONYMISED_PERSON },
     ]);
-    // Only the published page they wrote is drawn again.
-    expect(rows('SELECT tab FROM published_dirty')).toEqual([{ tab: 'deploys' }]);
+    // Only the published pages they wrote are drawn again.
+    expect(rows('SELECT tab FROM published_dirty ORDER BY tab')).toEqual([
+      { tab: 'deploys' },
+      { tab: 'rollbacks' },
+    ]);
     expect(rows('SELECT kind, key FROM knowledge_email_marks ORDER BY kind, key')).toEqual([
       { kind: 'reading-remind', key: `deploys ${OTHER}` },
       { kind: 'review-owner', key: OTHER },

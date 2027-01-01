@@ -750,7 +750,12 @@ moved goes back through the inverse transform, the stored element itself when it
 the same. An element the lens did not move that lands in a zone through it (a tile pressed or dropped into a drawing
 on a page drawn narrow, or a loose element dragged in) goes back through that zone's inverse transform too, so it
 stands in the stored zone where it was put in the drawn one (browser sweep 2026-12-11: a Timeline dropped into a
-drawing with Page Info open stood 105 px left of the press, poking out of its zone). Writing typed through it lowers as it is (the edit lens then sends it to the draft). When nothing but
+drawing with Page Info open stood 105 px left of the press, poking out of its zone). Two cases go by where the element
+is now, never by where it was. One standing in a zone **the change put in** (`zonesMadeIn`) is stored as it stands: that
+zone is stored as it was made here, so taking the element back through the small drawing it came down over left the new
+drawing empty and the shapes far below it, 2.6 times their size on a phone. One **put down clear of a drawn zone** whose
+larger stored box reaches there is remembered as clear of it (`clearOf`, by the element itself, in this window), or the
+next lens would take it for the zone's own and draw it shrunk into it before the intake has read where it is. Writing typed through it lowers as it is (the edit lens then sends it to the draft). When nothing but
 layout changed, the real tab itself comes back, and `lowerTabs` returns the real array, so a narrow layout can never
 start a commit and render loop.
 

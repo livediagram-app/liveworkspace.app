@@ -648,7 +648,7 @@ This is the one list of columns that hold an owner id (a guest id or an account 
 **The knowledgebase's own rows about its pages** name people by id too, and the same `anonymise` door takes each
 closed account (and each guest merged into it) off every one, in one batch with the rest: their page comments,
 reactions, watches, I've Read This marks and place on chosen lists (as their specs say); the creator and last
-editor of each page (`page_authors`) and its writers (`page_editors`, an agent they ran keeping its own row); a page's
+editor of each page (`page_authors`) and its writers (`page_editors`, an agent they ran keeping its own row, a page they saved as a guest theirs by its key); a page's
 approval request and decision (`page_approvals`); who put a page in the page Trash, id and name (`page_trash`), and
 what the pages in it say of them; who made a course, last asked its audience, wrote a question or signs one off
 (`courses`, `course_questions`); who made a page Required Reading (`page_required_reading.set_by`); who published the site (`published_site.published_by`);

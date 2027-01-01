@@ -70,6 +70,7 @@ import {
   insertFootnote,
   removeFootnoteTr,
 } from '@liveworkspace/article/article-footnote-editor';
+import { zoneClearPlugin } from '@liveworkspace/article/article-zone-clear';
 import { FootnoteNotes } from '@liveworkspace/document-editor/lib/article/article-footnote-notes';
 import { commitWritingOnLeave } from '@liveworkspace/workbench/lib/article/article-open-edit';
 import type { ArticleEditorProps, SlashState } from './article-editor-types';
@@ -249,6 +250,11 @@ export function mountArticleView({
       // The footnotes' numbers and the breaks above their notes; a press on a reference puts the caret in its note.
       footnotesPlugin((n) => {
         if (latest.current.editable) notesRef.current?.focus(n);
+      }),
+      // A drawing or an object too wide to stand beside a wrapped one starts under it.
+      zoneClearPlugin(() => {
+        const p = latest.current;
+        return flowFrame(p.pages, p.margin, p.topMin).columnWidth;
       }),
       ...tablePlugins(),
       gapCursor(),
