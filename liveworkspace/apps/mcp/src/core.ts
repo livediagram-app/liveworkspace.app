@@ -22,6 +22,7 @@ import { toolArguments } from './tool-arguments';
 import { CORE_NAMES, CORE_TOOLS } from './core-tools';
 import { listFolders, moveItem, type FolderReader } from './folder-tools';
 import { viewImage, type PictureReader } from './view-image';
+import { NOT_AN_ITEM_ADDRESS, appOfAddress, isAddress, type AppOrigins } from './item-links';
 
 export { CORE_NAMES, CORE_TOOLS };
 
@@ -37,6 +38,8 @@ export type CoreContext = {
   call: (spec: AppSpec, appTool: string, args: Record<string, unknown>) => Promise<ToolResult>;
   // The app's own MCP guidance, for list_app_tools; absent (the eval), none is given.
   guide?: (spec: AppSpec) => Promise<string>;
+  // Where each app's editor is, for an item named by its address; absent, on its own site.
+  origins?: AppOrigins;
 } & PictureReader &
   FolderReader;
 
@@ -58,6 +61,13 @@ function notAllowed(ctx: CoreContext, spec: AppSpec): ToolResult {
 }
 
 function byRef(ctx: CoreContext, args: Record<string, unknown>) {
+  // An address goes on as it is: the app's own tool opens it, as the person (@liveworkspace/mcp-kit/item-link).
+  if (isAddress(args.ref)) {
+    const spec = appOfAddress(args.ref, ctx.origins);
+    if (!spec) return { error: refused(NOT_AN_ITEM_ADDRESS) };
+    if (!allowedSpec(ctx, spec)) return { error: notAllowed(ctx, spec) };
+    return { spec, id: args.ref.trim() };
+  }
   const parsed = parseRef(args.ref);
   if (!parsed)
     return {
@@ -127,6 +137,17 @@ function inTrash(
   return limit ? found.slice(0, limit) : found;
 }
 
+// Where find_items looks besides the library, and how an app's find tool is asked for each.
+const FIND_ASKS: Readonly<Record<string, Record<string, unknown>>> = {
+  archived: { archived: true },
+  shared: { shared: true },
+};
+
+// A search of the library that finds nothing says where else the item may be, and asks nothing more itself: a second
+// list in every app would double what every miss costs (mcp.md "Items shared with the person").
+const SHARED_NOTE =
+  'Nothing in the library matches. To search what other people shared with the person, call find_items again with where "shared".';
+
 async function findItems(ctx: CoreContext, args: Record<string, unknown>): Promise<ToolResult> {
   const kind = typeof args.kind === 'string' ? args.kind : null;
   const asked = kind ? appOfKind(kind) : null;
@@ -134,7 +155,9 @@ async function findItems(ctx: CoreContext, args: Record<string, unknown>): Promi
   if (kind && !only)
     return asked ? notAllowed(ctx, asked) : refused(`kind must be one of ${KINDS.join(', ')}.`);
   const specs = only ? [only] : ctx.allowed;
-  const where = args.where === 'trash' || args.where === 'archived' ? args.where : 'library';
+  const where = args.where ?? 'library';
+  if (typeof where !== 'string' || !['library', 'trash', ...Object.keys(FIND_ASKS)].includes(where))
+    return refused('where must be one of library, shared, archived, trash.');
   const limit =
     typeof args.limit === 'number' ? Math.min(50, Math.max(1, Math.floor(args.limit))) : undefined;
   const answers = await Promise.all(
@@ -145,7 +168,7 @@ async function findItems(ctx: CoreContext, args: Record<string, unknown>): Promi
             ? await ctx.call(spec, spec.core.listTrash, {})
             : await ctx.call(spec, spec.core.find, {
                 ...(typeof args.query === 'string' && args.query ? { query: args.query } : {}),
-                ...(where === 'archived' ? { archived: true } : {}),
+                ...FIND_ASKS[where],
                 ...(limit ? { limit } : {}),
               });
         if (result.isError) return { spec, error: errorText(result) };
@@ -159,7 +182,13 @@ async function findItems(ctx: CoreContext, args: Record<string, unknown>): Promi
   );
   const items = answers.flatMap((a) => a.items ?? []);
   const failed = answers.filter((a) => a.error).map((a) => ({ kind: a.spec.kind, error: a.error }));
-  const value = { count: items.length, items, ...(failed.length ? { failed } : {}) };
+  const missed = where === 'library' && items.length === 0 && typeof args.query === 'string';
+  const value = {
+    count: items.length,
+    items,
+    ...(missed && args.query ? { note: SHARED_NOTE } : {}),
+    ...(failed.length ? { failed } : {}),
+  };
   return { ...textResult(value), structuredContent: value };
 }
 
@@ -317,6 +346,8 @@ function withAppId(
   const args = { ...given };
   const current = args[spec.idParam];
   const asRef = (value: unknown) => {
+    // An address is the app tool's to open, and to refuse when it is another app's.
+    if (isAddress(value)) return value.trim();
     const parsed = parseRef(value);
     return parsed && parsed.spec.app === spec.app ? parsed.id : null;
   };

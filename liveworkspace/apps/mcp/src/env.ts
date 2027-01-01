@@ -5,6 +5,7 @@
 // origin, with each app's MCP package as a `Fetcher` under the app's binding name (app-workers.ts builds them), and
 // one app api to check account tokens on.
 import type { Binding } from './apps';
+import type { AppOrigins } from './item-links';
 
 export type Env = Record<Binding, Fetcher> & {
   OAUTH_KV: KVNamespace;
@@ -15,6 +16,9 @@ export type Env = Record<Binding, Fetcher> & {
   // Each app's api, by its binding name, for view_image's read of the app's picture route (mcp.md "Seeing a
   // picture") and the folder tools ("Folders and moving"). Unset (a test's stubs) reads neither.
   APIS?: Partial<Record<Binding, Fetcher>>;
+  // Each app's editor origin, for an item named by its address (mcp.md "Items shared with the person"). Unset is the
+  // hosted apps.
+  APP_ORIGINS?: AppOrigins;
 };
 
 type PerApp<Suffix extends string, T> = { [B in Binding as `${B}${Suffix}`]: T };

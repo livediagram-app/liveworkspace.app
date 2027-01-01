@@ -69,6 +69,11 @@ let pictures: Map<string, Picture>;
 let readers: Map<string, Set<string>>;
 let reads: { app: string; url: string; auth: string | null }[];
 let routeStatus: number | null;
+// What each share code opens (an item, or the api's refusal), and the code each picture read carried.
+let links: Map<string, string | Response>;
+let codes: (string | null)[];
+// The item is behind a share password, which is no fault of the token.
+let lockedItem: boolean;
 
 function pictureRoute(app: string): Fetcher {
   return {
@@ -77,6 +82,16 @@ function pictureRoute(app: string): Fetcher {
       const url = new URL(request.url);
       const auth = request.headers.get('Authorization');
       reads.push({ app, url: `${url.pathname}${url.search}`, auth });
+      if (url.pathname.startsWith('/api/share/')) {
+        const link = links.get(url.pathname.split('/').pop()!);
+        return link instanceof Response
+          ? link
+          : link
+            ? Response.json({ project: { id: link }, role: 'view', tabId: null })
+            : Response.json({ error: 'not_found' }, { status: 404 });
+      }
+      codes.push(request.headers.get('X-Share-Code'));
+      if (lockedItem) return Response.json({ error: 'password_required' }, { status: 401 });
       if (routeStatus) return new Response(null, { status: routeStatus });
       const id = decodeURIComponent(url.pathname.replace('/api/images/', ''));
       const item = url.searchParams.get('p') ?? url.searchParams.get('d');
@@ -134,6 +149,9 @@ beforeEach(() => {
   readers = new Map([[PLAN, new Set([ADA, BOB])]]);
   reads = [];
   routeStatus = null;
+  links = new Map();
+  codes = [];
+  lockedItem = false;
   drawn.bytesAt = () => 1000;
   drawn.edges = [];
   env = {
@@ -187,6 +205,54 @@ const view = async (args: Record<string, unknown>, account = ADA) =>
   (await call(args, account)).result!;
 const textOf = (r: Result) => r.content[0]!.text!;
 const imageOf = (r: Result) => r.content.find((c) => c.type === 'image');
+
+describe('an item named by its share link', () => {
+  const at = (code: string) => `https://www.liveplanner.app/project/shared?s=${code}`;
+  const locked = () => Response.json({ error: 'password_required' }, { status: 401 });
+
+  it('is opened through the share door, and the picture read with its code', async () => {
+    pictures.set('img-1', { bytes: png(800, 600), owner: ADA, on: [PLAN] });
+    links.set('AB12', PLAN);
+    const result = await view({ ref: at('AB12'), picture: 'img-1' }, BOB);
+    expect(JSON.parse(textOf(result))).toMatchObject({ ref: `plan:${PLAN}`, picture: 'img-1' });
+    expect(codes).toEqual(['AB12']);
+    // Its own address needs no door.
+    const own = await view(
+      { ref: `https://www.liveplanner.app/project/${PLAN}`, picture: 'img-1' },
+      BOB,
+    );
+    expect(own.isError).toBeUndefined();
+    expect(codes).toEqual(['AB12', null]);
+  });
+
+  it('is refused in words when it opens nothing, and the sign-in stays', async () => {
+    links.set('LOCKED', locked());
+    const words = async (args: Record<string, unknown>) => {
+      const result = await view({ picture: 'img-1', ...args });
+      expect(result.isError).toBe(true);
+      return textOf(result);
+    };
+    expect(await words({ ref: at('LOCKED') })).toContain('Never ask for the password');
+    expect(await words({ ref: at('GONE') })).toContain('doesn’t open anything');
+    for (const ref of [
+      'https://example.com/project/shared?s=A',
+      'https://www.liveplanner.app/explorer/home',
+      'https://www.liveplanner.app/project/shared',
+      'https://',
+    ])
+      expect(await words({ ref }), ref).toContain('isn’t an item’s');
+    links.set('AB12', PLAN);
+    expect(
+      await words({
+        ref: at('AB12'),
+        picture: 'https://www.liveplanner.app/api/images/img-1?p=another',
+      }),
+    ).toContain('two different items');
+    // The item itself behind a password, by its ref.
+    lockedItem = true;
+    expect(await words({ ref: `plan:${PLAN}` })).toContain('behind a share password');
+  });
+});
 
 describe('who sees a picture: the app’s route decides', () => {
   it('shows the owner their picture on an item, as stored, with what it is first', async () => {

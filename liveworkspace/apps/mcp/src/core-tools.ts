@@ -9,7 +9,7 @@ import { VIEW_IMAGE_TOOL } from './view-image';
 const REF = {
   type: 'string',
   description:
-    'The item’s ref, "<kind>:<id>" (such as "diagram:Ab3dE"), as find_items or create_item answer it.',
+    'The item’s ref, "<kind>:<id>" (such as "diagram:Ab3dE"), as find_items or create_item answer it, or a share link’s address.',
 };
 
 const KIND_LIST =
@@ -25,7 +25,7 @@ const APP_TOOL_INPUT = {
     ref: {
       type: 'string',
       description:
-        'The item it works on, as a ref ("plan:<id>"): it goes in as the tool’s own id argument, so that can be left out.',
+        'The item it works on, as a ref ("plan:<id>") or a share link’s address: it goes in as the tool’s own id argument, so that can be left out.',
     },
   },
   required: ['tool'],
@@ -40,7 +40,7 @@ export const CORE_TOOLS: readonly ListedTool[] = [
       'Find the person’s items by name across their liveworkspace apps: ' +
       KIND_LIST +
       '. Answers each match with its ref ("diagram:<id>"), which every other tool takes. Pass kind to look in one ' +
-      'app only, and where "archived" or "trash" to look there. Not for what a knowledgebase says: for that, ' +
+      'app only; where "shared" for what other people shared with the person, "archived" or "trash" to look there. Not for what a knowledgebase says: for that, ' +
       'search_knowledge_pages (list_app_tools with kind "knowledgebase").',
     inputSchema: {
       type: 'object',
@@ -52,8 +52,9 @@ export const CORE_TOOLS: readonly ListedTool[] = [
         kind: { type: 'string', enum: [...KINDS], description: 'Only this kind of item.' },
         where: {
           type: 'string',
-          enum: ['library', 'archived', 'trash'],
-          description: 'Where to look: the library (default), archived items, or the Trash.',
+          enum: ['library', 'shared', 'archived', 'trash'],
+          description:
+            'Where to look: the library (default: the person’s own and their spaces’ items), items others shared with the person by link, archived items, or the Trash.',
         },
         limit: {
           type: 'integer',
