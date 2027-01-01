@@ -5,4 +5,5 @@ export * from './triggers';
 export * from './website';
 export * from './timed';
 export * from './site-rules';
+export * from './holiday-rules';
 export * from './templates';

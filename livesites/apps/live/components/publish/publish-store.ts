@@ -17,6 +17,7 @@ import {
   type PublishWho,
 } from './publish-client';
 import { STEP_DONE_AT } from './publish-words';
+import type { Covered } from '../timed/covered';
 import { track } from '@/lib/telemetry';
 
 export type RunStep = { step: PublishStep; detail: string; done: boolean };
@@ -44,6 +45,8 @@ export type PublishState = {
   /** The form a rule is set from, open over the panel's foot (Publish Later, Publish on a Schedule). */
   form: PublishForm | null;
   run: PublishRun | null;
+  /** A publish waiting on These Words Are Covered (timed-changes.md): its address, if it claims one, and the parts. */
+  covering: { name: string | undefined; parts: readonly Covered[] } | null;
 };
 
 export type PublishForm = 'later' | 'schedule';
@@ -58,6 +61,7 @@ const EMPTY: PublishState = {
   open: false,
   form: null,
   run: null,
+  covering: null,
 };
 
 let state: PublishState = EMPTY;
@@ -197,10 +201,25 @@ export function runAfter(run: PublishRun, event: PublishEvent): PublishRun {
   };
 }
 
-/** Publishes the open site, the run's steps going into the store as they arrive. */
-export async function startPublish(name?: string): Promise<void> {
+// What the page says under what a rule shows, read as a publish is pressed (components/timed/TimedHost.tsx).
+let coveredNow: () => readonly Covered[] = () => [];
+export function setCoveredReader(read: () => readonly Covered[]): () => void {
+  coveredNow = read;
+  return () => {
+    if (coveredNow === read) coveredNow = () => [];
+  };
+}
+export const askCovered = (covering: PublishState['covering']): void => set({ covering });
+
+/** Publishes the open site, the run's steps going into the store as they arrive. Words changed under what a rule shows
+ *  are asked about first, unless `mine` answers: the parts whose own words show from now on. */
+export async function startPublish(name?: string, answer?: { mine: string[] }): Promise<void> {
   const { siteId, who } = state;
   if (!siteId || !who || (state.run && state.run.outcome === null)) return;
+  if (!answer) {
+    const parts = coveredNow();
+    if (parts.length) return set({ covering: { name, parts } });
+  }
   let run: PublishRun = {
     steps: [],
     percent: 2,
@@ -209,12 +228,13 @@ export async function startPublish(name?: string): Promise<void> {
     warnings: [],
     startedAt: Date.now(),
   };
-  set({ run });
-  const last = await publishSite(who, siteId, name, (event) => {
+  set({ run, covering: null });
+  const onEvent = (event: PublishEvent) => {
     if (siteId !== state.siteId) return;
     run = runAfter(run, event);
     set({ run });
-  });
+  };
+  const last = await publishSite(who, siteId, name, onEvent, answer?.mine);
   if (siteId !== state.siteId) return;
   if (last.type === 'done') {
     // A publish that went live, as the closed vocabulary words an item sent out (Document·Exported); never a name.

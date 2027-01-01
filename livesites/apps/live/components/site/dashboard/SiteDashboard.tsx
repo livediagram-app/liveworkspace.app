@@ -38,6 +38,7 @@ import {
 } from './dashboard-store';
 import { useWatchParts } from './current-part';
 import { useBelowReady } from './useBelowReady';
+import { TimedSections } from '@/components/timed/TimedSections';
 import { CardTitle, CopyLink, DashCard, TOUCH, type DashPart } from './dash-ui';
 import { LiveCard } from './LiveCard';
 import { NeedsYouCard } from './NeedsYouCard';
@@ -140,6 +141,11 @@ export function SiteDashboard() {
       ) : (
         <Waiting part="publishing" className="h-[266px]" />
       )}
+      {status?.timed?.length || status?.asks?.some((a) => a.state === 'waiting') ? (
+        <DashCard part="timed" label="Timed Changes" tint="violet" className="p-5">
+          <TimedSections status={status} />
+        </DashCard>
+      ) : null}
       {status && ready ? (
         <NeedsYouCard
           status={status}

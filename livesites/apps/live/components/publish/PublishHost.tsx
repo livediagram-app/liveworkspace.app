@@ -14,6 +14,7 @@ import {
   refreshPublishStatus,
   usePublishState,
 } from './publish-store';
+import { TimedHost } from '../timed/TimedHost';
 import { useKeepUp } from './useKeepUp';
 
 const PublishSheet = dynamic(() => import('./PublishSheet').then((m) => m.PublishSheet), {
@@ -82,5 +83,10 @@ export function PublishHost({
     return () => window.clearTimeout(timer);
   }, [editsVersion, loaded, never]);
 
-  return open ? <PublishSheet siteName={siteName} onUpgrade={onUpgrade} /> : null;
+  return (
+    <>
+      {open ? <PublishSheet siteName={siteName} onUpgrade={onUpgrade} /> : null}
+      {editor ? <TimedHost /> : null}
+    </>
+  );
 }

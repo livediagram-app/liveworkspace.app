@@ -111,6 +111,15 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
     </Glyph>
   ),
+  // A page with a bar across its top, and a clock on its corner.
+  'timed-changes': (
+    <Glyph>
+      <path d="M20 10V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h5" />
+      <path d="M3 8h17" />
+      <circle cx="17" cy="17" r="4.5" />
+      <path d="M17 14.8V17l1.5 1" />
+    </Glyph>
+  ),
   // A page of cards, a line of visits rising across the widest.
   'site-dashboard': (
     <Glyph>
