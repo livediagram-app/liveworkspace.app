@@ -25,7 +25,7 @@ server is shaped to pick better than five servers, and the eval says whether it 
 
    | Tool                   | Does                                                                                                                                      |
    | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-   | `find_items`           | Finds items by name across the apps; `kind` narrows to one kind, `where` reads archived or the Trash                                      |
+   | `find_items`           | Finds items by name across the apps; `kind` narrows to one kind, `where` reads what is shared with the person, archived or the Trash      |
    | `read_item`            | Reads one item (its tabs and their content, as the app's own read tool does)                                                              |
    | `create_item`          | Makes an item of a `kind`: diagram, deck, article, infographic, plan, design, knowledgebase, site, in a folder or space when one is named |
    | `share_item`           | Shares an item by link with a role                                                                                                        |
@@ -152,7 +152,7 @@ answers "try again". An app that refuses the token (its 401) ends the connection
 too ([One app refusing](#one-app-refusing)).
 
 The core verbs map to each app's existing tools: `find_items` to `find_documents`, `find_projects` or
-`find_designs` (or `list_trash` with `where: "trash"`, which takes no query: the one MCP keeps the items whose name
+`find_designs` (with `shared: true` for `where: "shared"`, [below](#items-shared-with-the-person); or `list_trash` with `where: "trash"`, which takes no query: the one MCP keeps the items whose name
 holds every word of `query`, case aside, at most `limit` of them), across every allowed app at once, six at most,
 each app's matches marked with their refs; `read_item` to the app's read tool (`list_pages` for a knowledgebase); `create_item`
 to its create tool, a deck, article or infographic starting from livedocuments' blank slide deck, blank article or
@@ -163,6 +163,36 @@ before the app is called); the rest to the matching share, rename, delete and re
 during `find_items` is named in the answer with its error; the others still answer.
 
 Each app's tool list is read from its package once per isolate and kept 10 minutes.
+
+### Items shared with the person
+
+An assistant finds and reads what other people shared with the person, as the Explorer's Shared With Me page does.
+
+- **What counts as shared with me** is exactly that page: an item in someone else's space that the person opened
+  through a share link, while the link is live and the item is not in the Trash. Nothing the person owns or reaches through a
+  space is there, nor an item dismissed from the page. A link someone was sent and never opened isn't found by name; its
+  address can be read (below). It is the same read of the index, asked through each app's api as the person.
+- **Finding.** `find_items` with `where: "shared"` lists them in every app the connection may reach, or in one `kind`,
+  each word of `query` in the name, the last opened first. Each match carries `shared: true`, `role` (`view`,
+  `participate` or `edit`, what the person's link lets them do) and `owner`, the owner's name, where the page shows one:
+  an item in someone's team has none, and a name that can't be read is left out. `library` is `"shared"`.
+- **Nothing in the library.** A search of the library with a `query` that finds nothing answers a `note`: shared items are
+  found with `where: "shared"`. It never searches them by itself, so one call never costs two lists in every app.
+- **Its place stays private.** No answer names the folder or the space a shared item is in.
+- **Reading one found this way** is reading any item: its ref goes to `read_item` and to every tool that takes the
+  item's id. Each call is checked as the editor's is, when it is made: the link the person opened must still be live, at
+  its level and on its tab. Once the link is removed, lapses or changes, the next call hears so.
+- **A share link's address** (`https://www.liveplanner.app/project/shared?s=<code>`) is taken wherever a tool takes the
+  item's ref or id, as is the item's own address (`/project/<id>`). It is opened through the app's own share door, the
+  one the editor opens it with, so it is read at the link's level and listed in Shared With Me afterwards, as
+  opening it in the browser lists it. An address on another site, or one that names no item, is refused in words.
+- **What a link refuses, in words**: one behind a share password (the person opens it in the
+  app; an assistant never asks for a password and no tool takes one), one for signed-in people at named email domains, one that no longer works, and a tab outside the one
+  a tab's own link opens. None of these signs the connection out.
+- **Changes follow the role.** An Editor's assistant changes the item; a Participant's takes part as they do in the
+  editor (comments, a sheet's cells); a Viewer's reads. The
+  item's owner and their space alone share, move, archive or delete it. A connection that only reads, or reaches only some
+  apps, keeps that limit here.
 
 ### Comments that ask for a response
 
@@ -570,6 +600,6 @@ picking.
 - A contact sheet draws at most 12 pictures, 100 million pixels each (a WebP 12.6 million) and 250 million together.
 - An SVG is at most 2 MB and drawn at most 2048 pixels on its longest side.
 - `list_folders` answers at most 300 folders, saying to narrow it past that, and reads at most 4,000.
-- One `find_items` call is at most six app calls; `list_folders` is two reads of one app's api, and `move_item` up to four
+- One `find_items` call is at most six app calls, whatever `where` is; a share link's address adds one api call to open it; `list_folders` is two reads of one app's api, and `move_item` up to four
   of its item's (the spaces, the folders, what the move would do, the move); any other call is one app call (two for the first call in an
   isolate, which also reads that app's tool list).

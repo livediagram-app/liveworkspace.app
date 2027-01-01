@@ -1250,7 +1250,8 @@ How an app takes the grant is its own business; liveplanner's is the first, and 
   which still says who is asking). The api checks it offline with `createGrantVerifier` (`aud` the app),
   that `item` is the plan in the path, and the level the route needs (`view` < `participate` < `edit`, a
   `tab` confining it to one tab). A caller without one, such as an API token from the CLI or an AI tool,
-  gets one from the index as a delegated caller (above), cached until a minute before it lapses. The item's room
+  gets one from the index as a delegated caller (above), cached until a minute before it lapses; one that came through a
+  share link is not kept, so each request asks again and a link removed or changed holds from the next. The item's room
   refuses a cached grant from before the item was archived or trashed ("Where an item stands"), and the worker then
   drops it.
 - **WebSocket**: a socket cannot send headers, so the grant rides the upgrade as `?t=<grant>`. A session
