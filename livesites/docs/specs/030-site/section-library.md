@@ -454,6 +454,7 @@ A project that links to a website shows its share picture at a sensible size ins
 - **Missing or broken.** A share picture that can't be fetched is left out, frame and all, in the editor, the preview and
   the published page, and the project reads as words alone. Publishing says so and goes ahead.
 - **A link card's** picture ([Videos and embeds](video-and-embeds.md)) is a share picture too: whole, in the same frame.
+  Beside the words it keeps the picture's usual third of the card, so the words are never squeezed.
 
 ### A project's link
 

@@ -181,7 +181,7 @@ const cardHtml = (
   // The website's own picture (not one the person chose): whole, in a share picture's frame.
   share = !!still && !node.props.embed?.own,
 ) =>
-  `<a ${ctx.attrs('ls-lc')} href="${ctx.esc(e.url)}" target="_blank" rel="noopener noreferrer"><span class="ls-lc-pic"${share ? ` style="aspect-ratio:${SHARE_FRAME};min-height:0;--ls-fit:scale-down"` : ''}>${stillHtml(node, still, '', ctx, share)}</span><span class="ls-lc-words"><b>${ctx.esc(e.title ?? domainOf(e.url))}</b>${e.line ? `<span>${ctx.esc(e.line)}</span>` : ''}<small>${ctx.esc(domainOf(e.url))}${OUT}<span class="ls-md-sr"> (opens in a new tab)</span></small></span></a>`;
+  `<a ${ctx.attrs('ls-lc')} href="${ctx.esc(e.url)}" target="_blank" rel="noopener noreferrer"><span class="ls-lc-pic"${share ? ` style="aspect-ratio:${SHARE_FRAME};min-width:0;min-height:0;--ls-fit:scale-down"` : ''}>${stillHtml(node, still, '', ctx, share)}</span><span class="ls-lc-words"><b>${ctx.esc(e.title ?? domainOf(e.url))}</b>${e.line ? `<span>${ctx.esc(e.line)}</span>` : ''}<small>${ctx.esc(domainOf(e.url))}${OUT}<span class="ls-md-sr"> (opens in a new tab)</span></small></span></a>`;
 
 /** An embed's name to the site's own people: a file's own, unless one was typed. */
 export const embedName = (e: SiteEmbed): string =>
