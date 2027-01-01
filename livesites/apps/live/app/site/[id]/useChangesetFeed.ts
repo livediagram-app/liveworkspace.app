@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, type MutableRefObject } from 'react';
 import type { ChangesetRoomOp } from '@livesites/api-schema';
 import type { Tab } from '@livesites/design';
 import { apiListChangesets, apiRevertChangeset } from '@/lib/api-client';
+import { sideOf } from '@liveworkspace/workbench/lib/away-edits';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { track } from '@/lib/telemetry';
 import type { useToast } from '@/hooks/ui/useToast';
@@ -93,7 +94,7 @@ export function useChangesetFeed(opts: {
       // Applied as a peer's op, to the tabs on screen and to the save baseline alike
       // (docs/specs/012-collaboration/collab-race-hardening.md), in one batch with the seen revision
       // so a save never claims it before its content is on screen (useChangesetSeen).
-      applyRemoteOp(remoteRoomOp(op, saveBaseline.tabs.current));
+      applyRemoteOp(remoteRoomOp(op, saveBaseline.tabs.current, sideOf()));
       foldRemoteOpIntoBaseline(saveBaseline, op);
       countAppliedOp();
       if (op.tab && !loadedTabIdsRef.current.has(op.tabId)) markTabLoaded(op.tabId);

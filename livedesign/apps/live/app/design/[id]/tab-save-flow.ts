@@ -59,7 +59,7 @@ export function prepareTabSave(
   const changes = tabSaveChangesHeader(before, tab, previous);
   if (!writes) return { ops, release: null, changes, refetch };
   const elementOps = ops.flatMap((op) => (op.kind === 'el' ? [op.op] : []));
-  return { ops, release: holdOwnWrites(writes, tab.id, elementOps), changes, refetch };
+  return { ops, release: holdOwnWrites(writes, tab.id, elementOps, before), changes, refetch };
 }
 
 export async function saveTabAndRelay<R>(
@@ -140,7 +140,7 @@ export async function relayParticipantChanges(
 ): Promise<null> {
   if (!room()) throw new Error(ROOM_CLOSED);
   const ops = participantElementOps(before, tab);
-  const release = writes ? holdOwnWrites(writes, tab.id, ops) : null;
+  const release = writes ? holdOwnWrites(writes, tab.id, ops, before) : null;
   const imageIds = claimImages ? placedImageIds(ops) : [];
   if (imageIds.length > 0) {
     await claimImages!(imageIds);

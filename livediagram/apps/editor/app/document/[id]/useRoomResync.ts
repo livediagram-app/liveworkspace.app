@@ -7,6 +7,7 @@ import {
 } from 'react';
 import { peerElements } from './room-op-apply';
 import type { Tab } from '@livediagram/document';
+import type { LiveDoc } from '@livediagram/api-schema';
 import { apiLoadDocument, apiLoadShared, apiLoadTabRevisioned } from '@/lib/api-client';
 import { track } from '@/lib/telemetry';
 import { closeStartsOnReplacedTabs } from '@liveworkspace/workbench/components/start/replaced-tab-starts';
@@ -20,11 +21,13 @@ import {
 import {
   closeSaveWindow,
   openSaveWindow,
-  withElementOpsSince,
+  withOpsSince,
   type RemoteOpJournal,
 } from './save-baseline';
 import { loadResyncTabs, olderThanOwnSave } from '@liveworkspace/workbench/lib/resync-own-saves';
 import { baseWithOwnSaves } from '@liveworkspace/workbench/lib/own-unanswered-saves';
+import { tabsStoredSince } from '@liveworkspace/workbench/lib/api/tab-stamps';
+import { sideOf, type Side } from '@liveworkspace/workbench/lib/away-edits';
 import { announceUnheardSave } from '@liveworkspace/workbench/lib/api/tab-saved';
 import {
   applyTabList,
@@ -103,22 +106,31 @@ export function useRoomResync(opts: {
   const run = useCallback(
     async (scope?: ResyncScope): Promise<ResyncMissed> => {
       if (!documentId) return { tabIds: [], list: false };
-      if (!scope?.tabIds && !scope?.again) track('Error', 'Client', 'RealtimeResync');
+      if (!scope?.tabIds && !scope?.again && !scope?.joined)
+        track('Error', 'Client', 'RealtimeResync');
+      const journal = remoteOpJournalRef?.current;
+      const mark = journal ? openSaveWindow(journal) : 0;
+      // Joining the room: the list says which tabs were stored since the page read them, and only those are read.
+      let storedSince: string[] | null = null;
+      const readHead = () =>
+        loadDocumentHead(selfId, documentId, sessionShareCode, (stored) => {
+          storedSince = tabsStoredSince(documentId, stored);
+        });
+      const joinedHead = scope?.joined ? await readHead() : null;
+      const wanted = scope?.joined ? (storedSince ?? []) : scope?.tabIds;
       // Only tabs we actually hold content for. An unvisited placeholder has
       // nothing to correct, and usePerTabLoad will fetch it on first open
       // anyway — refetching it here would just race that.
       const targets = tabsRef.current
         .map((t) => t.id)
         .filter((id) => loadedTabIdsRef.current.has(id))
-        .filter((id) => !scope?.tabIds || scope.tabIds.includes(id));
+        .filter((id) => !wanted || wanted.includes(id));
       // Read again later (useResyncRetry): a tab whose read failed, or that a save from here overtook twice.
       const missed = new Set<string>();
-      const journal = remoteOpJournalRef?.current;
-      const mark = journal ? openSaveWindow(journal) : 0;
       let entries: RemoteOpJournal['entries'] = [];
       const [head, fetched] = await Promise.all([
         // The tab list and deck, on a full resync only: a narrowed refetch is about content alone.
-        scope?.tabIds ? null : loadDocumentHead(selfId, documentId, sessionShareCode),
+        scope?.tabIds ? null : scope?.joined ? joinedHead : readHead(),
         // A copy that a save from here overtook on the wire is fetched once more (loadResyncTabs).
         loadResyncTabs(
           targets,
@@ -156,10 +168,19 @@ export function useRoomResync(opts: {
           continue;
         }
         const saved = lastSavedTabsRef.current.find((t) => t.id === loaded.tab.id);
-        byId.set(loaded.tab.id, withElementOpsSince(entries, mark, loaded.tab, saved));
+        byId.set(loaded.tab.id, withOpsSince(entries, mark, loaded.tab, saved));
         holds.push(loaded.hold);
         revs.set(loaded.tab.id, loaded.rev);
       }
+      // Nothing was stored in between: nothing to put on screen.
+      const savedNow = lastSavedTabsRef.current;
+      if (
+        scope?.joined &&
+        byId.size === 0 &&
+        list?.name === lastSavedNameRef.current &&
+        applyTabList(savedNow, list, loadedTabIdsRef.current) === savedNow
+      )
+        return { tabIds: [...missed], list: false };
       if (byId.size === 0 && !list) {
         // Every read failed: almost certainly the same outage that broke the socket. What is here stays, as the
         // better copy right now, and the reads are tried again (useResyncRetry).
@@ -195,19 +216,22 @@ export function useRoomResync(opts: {
       if (list) closeStartsOnReplacedTabs(savedTabs, list.tabs, startClosedKeys);
       // The list first, as a peer's `document-meta` op is applied (useRoomConnection): a tab added or deleted here
       // and not saved yet stays as it is here.
-      const taken = (prev: Tab[]) =>
+      const side = sideOf(scope?.away === true);
+      const taken = (by?: Side) => (prev: Tab[]) =>
         (list ? applyTabListOnScreen(prev, list, loaded, savedTabs) : prev).map((t) => {
           const next = byId.get(t.id);
           if (!next) return t;
           return {
-            ...rebaseLocalEdits(next, t, savedBefore.get(t.id)),
+            ...rebaseLocalEdits(next, t, savedBefore.get(t.id), by),
             folder: t.folder,
             folderColor: t.folderColor,
           };
         });
       // An undo snapshot keeps its own edits the same way, but for what others changed in an element meanwhile, which is
       // theirs (liveworkspace/docs/specs/011-workbench/undo-with-others.md).
-      applyRemoteOp(peerElements.wholeTabs(taken, [...savedBefore.values()], [...byId.values()]));
+      applyRemoteOp(
+        peerElements.wholeTabs(taken(side), [...savedBefore.values()], [...byId.values()], taken()),
+      );
       // The name as a peer's `document-meta` op sets it, except a rename here not saved yet, which
       // stays on screen while the baseline moves (so the autosave still writes it).
       if (list && list.name !== lastSavedNameRef.current) {
@@ -261,6 +285,8 @@ async function loadDocumentHead(
   selfId: string,
   documentId: string,
   shareCode: string | null,
+  // Told the stored tabs as listed, each with the time it was last stored.
+  onRead: (stored: LiveDoc['tabs']) => void,
 ): Promise<{ list: ResyncTabList | null; presentation: string | null } | null> {
   try {
     const document = shareCode
@@ -269,6 +295,7 @@ async function loadDocumentHead(
         )
       : await apiLoadDocument(selfId, documentId);
     if (!document) return null;
+    onRead(document.tabs);
     return { list: tabListOf(document), presentation: document.presentation ?? null };
   } catch {
     return null;

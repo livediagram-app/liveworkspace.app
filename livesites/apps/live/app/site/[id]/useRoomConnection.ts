@@ -21,6 +21,7 @@ import { migrateRoomOp } from './room-op-migrate';
 import { roomOpIsWellFormed } from './room-op-shape';
 import { presenceRows, syncRoomPresence } from '@liveworkspace/workbench/lib/room-presence';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { watchRoom } from '@liveworkspace/workbench/lib/away-edits';
 import { joinRefusedBecauseTrashed } from './room-refusal';
 import { receiveRoomOp } from './room-op-receive';
 import type { RoomConnectionOptions } from './useRoomConnection.types';
@@ -125,6 +126,9 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
       if (!joinedRef.current) {
         joinedRef.current = true;
         roomJoined();
+        // What somebody changed between the page's read and this moment reached no one here
+        // (docs/specs/012-collaboration/resync-without-reload.md "Joining").
+        void resyncFromServer({ joined: true });
       }
       setLivePresence(presenceRows(participants, lastSeenRef.current, now, isProfilePictureUrl));
       // Each arrival seeded, the colour a later joiner yields, and what goes with whoever left
@@ -211,6 +215,7 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
       return;
     }
     joinedRef.current = false;
+    const room = watchRoom();
     // Batched cursor presence, committed one Map update
     // per animation frame instead of one per packet: see the coalescer.
     // Created per effect run, so a reconnect starts with empty buffers.
@@ -221,7 +226,11 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
 
     const handlers: RoomHandlers = {
       onCollabKey: (key) => roomCollabKey(key),
-      onPresence: (participants, agents) => roomPresence(participants, agents),
+      onClose: () => room.dropped(),
+      onPresence: (participants, agents) => {
+        room.joined();
+        roomPresence(participants, agents);
+      },
       // Elements in a former stored shape from a peer loaded before a deploy are migrated
       // before anything applies them (docs/specs/006-site/stroke-points.md); an op that is not the
       // shape its kind promises is dropped first (room-op-shape.ts).
@@ -282,6 +291,7 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
     return () => {
       stopGrant();
       presence.cancel();
+      room.leave();
       openedRoom.close();
       roomRef.current = null;
       // The room closed: anything still held goes too (it was handed over as the room was made).

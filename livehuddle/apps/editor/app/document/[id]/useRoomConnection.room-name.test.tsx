@@ -40,6 +40,7 @@ async function mount(localName: string) {
       },
       sessionShareCodeRef: { current: null },
       roomRef: { current: null },
+      resyncFromServer: vi.fn(),
       markSeen: vi.fn(),
       loadedTabIdsRef: { current: new Set<string>() },
       roomNameSync: sync,
