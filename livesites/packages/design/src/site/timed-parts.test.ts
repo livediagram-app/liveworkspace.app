@@ -212,6 +212,10 @@ describe('picking a part', () => {
     const flour = 'Stoneground wheat and rye from a mill inland, delivered every Monday.';
     expect(said(flour)).toBeNull();
     expect(said('Sunday lunch, from farm to table.')).toBeNull();
+    // A range of days anywhere on the site beats a sentence that only sounds like hours.
+    const both = site();
+    both.sections[0]!.root.children!.unshift(text('t0', 'Closed on Mondays so we can sleep.'));
+    expect(hoursPart(both)?.text).toBe('Tuesday to Sunday');
   });
 });
 

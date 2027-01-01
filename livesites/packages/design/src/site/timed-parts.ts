@@ -243,9 +243,11 @@ const DAY_RANGE = new RegExp(String.raw`${DAY}\s*(?:to\b|until\b|and\b|&|-|–)\
 const CLOCK_WORD = /\b\d{1,2}([:.]\d{2})?\s?(am|pm)\b|\b\d{1,2}[:.]\d{2}\b/i;
 const HOURS_WORD = /\b(open(ing)?|closed|hours|daily|noon|midnight|late)\b/i;
 
-/** The first words on the site that read like opening hours ("Tuesday to Sunday", "Open 9am to 5pm"), or null. */
+/** The words on the site that read most like opening hours, or null: the first that joins two days ("Tuesday to
+ *  Sunday"), else the first with two of a day, a time and a word for hours ("Open 9am to 5pm"). */
 export function hoursPart(site: Site): (PickedPart & { text: string }) | null {
   const seen = new Set<string>();
+  let other: (PickedPart & { text: string }) | null = null;
   for (const page of site.pages)
     for (const part of pickableParts(site, page.id)) {
       if (!part.fields.includes('text') || part.fields.includes('link') || seen.has(part.nodeId))
@@ -253,8 +255,9 @@ export function hoursPart(site: Site): (PickedPart & { text: string }) | null {
       seen.add(part.nodeId);
       const text = readWords(site, part);
       if (text.length > 160) continue;
-      const signs = [DAY_WORD, CLOCK_WORD, HOURS_WORD].filter((r) => r.test(text)).length;
-      if (signs >= 2 || DAY_RANGE.test(text)) return { ...part, text };
+      if (DAY_RANGE.test(text)) return { ...part, text };
+      if ([DAY_WORD, CLOCK_WORD, HOURS_WORD].filter((r) => r.test(text)).length >= 2)
+        other ??= { ...part, text };
     }
-  return null;
+  return other;
 }
