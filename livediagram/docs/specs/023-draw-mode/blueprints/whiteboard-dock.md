@@ -434,7 +434,8 @@ Keys come from a closed catalogue and are validated on read; telemetry carries f
   menu button, the editor mode switch and on a computer the tab's name, so its width is measured, not assumed
   (12 + 98 px on a phone with the switch's icon). Until measured the fallbacks are the old guesses: 4.125rem on
   a phone, 7.5rem on a tablet. Top corner stacks drop to
-  68 px when it reaches them (D34); the top-centre stack starts at `top-[4.25rem]`, as under the strip.
+  68 px when it reaches them (D34); the top-centre stack starts at `top-[4.25rem]`, as under the strip, and lower by what the dock has grown past the
+  toolbar's 100% (`belowToolbarStyle`, [UI scale](../../007-editor/blueprints/ui-scale.md)).
 - Wrapper at the **bottom**: bottom centre, `bottom-4` from 1760 px wide (D9), lifted above the
   bottom-right cluster below it.
 - Either way: one card, the strip's (`TOOLBAR_CARD`), that is also the horizontal scroller

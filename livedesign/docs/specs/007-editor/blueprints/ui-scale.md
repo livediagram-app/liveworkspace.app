@@ -122,6 +122,12 @@ What makes room for a scaled surface:
   `useUiScale('cornerButtons')`, so snap detection matches the landing.
 - `toolbarTopClearancePx(scale)` in `CanvasChrome`: `12 + 46 × scale + 10` at
   the toolbar's scale, the top corners' offset while the strip spans them.
+- `belowToolbarStyle(restPx, scale)` (`../packages/workbench/src/lib/below-toolbar.ts`, shared by every editor): where
+  a message at the top of the canvas starts, `max(restPx, 68) + 46 × (scale - 1.15)` at the toolbar's drawn scale.
+  At or under the toolbar's 100% (1.15) and on a phone (1) it returns nothing and the message's own class stands.
+  `TopCenterStack` uses it for every `below` (rest 68, or 116 under the tray), and so do the pills drawn without a
+  strip (`pillPlace`, `StartAgainTray`, `ModifierHintPill`, `AskCitationBar`, and this app's `ModelEmptyTray` and `ModelReviewPill`). Worked out from the scale alone,
+  never measured.
 - `useStripCrowdsCorners` takes a `scaleKey` (`"<toolbar>/<panels>"`) and
   `useStripTileLimit` the toolbar's `scale`, as effect dependencies: they
   measure in screen px already, but a zoom change resizes no observed box.
@@ -216,6 +222,7 @@ dashboard's `APPEARANCE_SETTINGS` stack.
 | Panel keeps screen position          | `MovablePanel` test: `left` = `x / scale`, `zoom` set              |
 | A panel reads only the panels part   | `MovablePanel` test, provider with differing parts                 |
 | Nothing outside the provider scales  | `useUiScale(part)` is 1 with no provider                           |
+| Messages start under the toolbar     | `../packages/workbench/src/lib/below-toolbar.test.ts`              |
 | Toolbar More popover stays unscaled  | `../packages/workbench/src/lib/ui-scale.test.ts` `uiUnscaleStyle`  |
 | Bottom-right clearance scales        | `apps/live/lib/panel-layout.test.ts`                               |
 
