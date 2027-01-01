@@ -254,6 +254,7 @@ describe('the Publish sheet', () => {
     expect(screen.getAllByRole('button', { name: /^Roll back to/ })).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Unpublish' }));
     expect(screen.getByText(/stays yours for 30 days/)).toBeTruthy();
+    expect(screen.getByText(/After 30 days its published versions are deleted/)).toBeTruthy();
   });
 
   it('stops saying the site is live once it is unpublished', async () => {
