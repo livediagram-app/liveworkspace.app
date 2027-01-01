@@ -13,7 +13,7 @@ import type { EditorPageRender } from './site-render-cache';
 import { liveBadgeCss, updatedBadgeCss, type UpdatedSection } from './connected/live-badge';
 import { hiddenSections, hiddenSectionsCss, syncHiddenTags } from './hidden-sections';
 import { useSectionTags } from '@/components/shortcuts/section-tags';
-import { deferPictures, fillPictures } from './pictures/site-pictures';
+import { deferPictures, fillPictures, leaveOutBroken } from './pictures/site-pictures';
 import { selectForTyping } from './text-caret';
 import { onHeaderMenu } from './add-line';
 import {
@@ -357,6 +357,7 @@ function SiteFrameImpl(props: Props) {
         setHtml(tmp, builtMarkup(deferPictures(s.html)));
         el = tmp.firstElementChild ?? tmp;
         fillPictures(el, ownerId);
+        leaveOutBroken(el);
         if (had) had.el.replaceWith(el);
       }
       els.push(el);
