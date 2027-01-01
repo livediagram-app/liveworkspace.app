@@ -3,7 +3,7 @@
 // Holidays", "Picking a part"). One window for both: a closure, with its notice and what else changes while it is up,
 // and one part changed between two dates. The page shows what is being set as it is typed; a part is picked by
 // pressing it there, or from a list. It writes an ordinary rule, or changes the one it wrote before.
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState, useEffect, useRef } from 'react';
 import {
   Button,
   DateInput,
@@ -46,6 +46,7 @@ import {
   NOTICE_WORDS_MAX,
   pickableParts,
   pickPart,
+  readWords,
   type PartPick,
   type PickedPart,
   type Site,
@@ -116,6 +117,14 @@ export function TimedWindow({ kind, site, shortcut, ruleId, start, onClose }: Pr
   const [picking, setPicking] = useState(kind === 'part' && form.parts.length === 0);
   const [refused, setRefused] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
+  const wasPicking = useRef(picking);
+  useEffect(() => {
+    const ended = wasPicking.current && !picking;
+    wasPicking.current = picking;
+    // In the page's frame the keys are the page's own: the panel takes them back, with what was picked.
+    if (ended && document.activeElement?.tagName === 'IFRAME') panel.current?.focus();
+  }, [picking]);
   const current = useSiteEditor((s) => s.pageId);
   const pages = useMemo(() => site.pages.filter((p) => !isCollectionRoute(p.route)), [site]);
   const [pageId, setPageId] = useState(
@@ -340,7 +349,9 @@ export function TimedWindow({ kind, site, shortcut, ruleId, start, onClose }: Pr
           </p>
         </div>
         <div
-          className={`min-h-0 overflow-y-auto overscroll-contain p-5 sm:w-[22rem] sm:shrink-0 ${picking && phone ? 'hidden' : 'max-sm:flex-1'}`}
+          ref={panel}
+          tabIndex={-1}
+          className={`min-h-0 overflow-y-auto overscroll-contain p-5 outline-none sm:w-[22rem] sm:shrink-0 ${picking && phone ? 'hidden' : 'max-sm:flex-1'}`}
         >
           {fields}
         </div>
@@ -375,10 +386,9 @@ export function TimedWindow({ kind, site, shortcut, ruleId, start, onClose }: Pr
   );
 }
 
-const wordsNow = (site: Site, part: ChangePart): string => {
-  const at = pickPart(site, part.section, part.node);
-  return at.ok ? (at.part.name.split(' · ').slice(1).join(' · ') ?? '') : '';
-};
+// The whole of the words, never the name they are picked by, which is cut short.
+const wordsNow = (site: Site, part: ChangePart): string =>
+  readWords(site, { sectionId: part.section, nodeId: part.node });
 
 const Problem = ({ words }: { words: string }) => (
   <p role="alert" className="text-xs text-red-700 dark:text-red-300">

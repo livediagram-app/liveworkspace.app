@@ -111,6 +111,8 @@ export function PickPage({
       <iframe
         ref={frame}
         title={label}
+        // Tab walks the page's parts while one is being picked, and passes it by otherwise: its links go nowhere.
+        tabIndex={picking ? 0 : -1}
         sandbox={PREVIEW_SANDBOX}
         data-timed-page=""
         className="absolute left-0 top-0 origin-top-left border-0 bg-white outline-none"

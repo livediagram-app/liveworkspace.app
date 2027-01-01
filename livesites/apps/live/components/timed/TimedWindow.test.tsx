@@ -170,6 +170,27 @@ describe('Change Part of a Page', () => {
     expect(screen.getByLabelText('Page').closest('div')!.className).toBe('w-36 shrink-0');
   });
 
+  it('starts a picked part’s words with all of them, not the short name it goes by', async () => {
+    const long =
+      'We bake sourdough, cardamom buns and pastries every morning in the wood-fired oven.';
+    const on = site();
+    on.sections[0]!.root.children![0]!.props.text = long;
+    await open('part', on);
+    fireEvent.change(screen.getByLabelText('Pick From a List'), { target: { value: '0' } });
+    expect((await screen.findByLabelText<HTMLTextAreaElement>('Words')).value).toBe(long);
+  });
+
+  it('lets Tab into the page only while picking, and takes the keyboard back after', async () => {
+    await open('part');
+    const page = document.querySelector<HTMLIFrameElement>('[data-timed-page]')!;
+    expect(page.tabIndex).toBe(0);
+    page.focus();
+    fireEvent.change(screen.getByLabelText('Pick From a List'), { target: { value: '1' } });
+    await screen.findByText('Button · Book Now');
+    expect(page.tabIndex).toBe(-1);
+    expect(document.activeElement!.contains(screen.getByText('Button · Book Now'))).toBe(true);
+  });
+
   it('starts with nothing picked, takes a pick from the list, and changes only that', async () => {
     const { world, onClose } = await open('part');
     expect(screen.getByText('Nothing Picked Yet')).toBeTruthy();
