@@ -283,21 +283,24 @@ export function StartJourney({ template, onClose }: { template?: string; onClose
           <Describe onPlan={(draft) => setPlan(made(draft))} />
         )}
       </div>
-      <DialogFoot>
-        {plan ? (
-          <>
-            <Press look="plain" className="mr-auto" disabled={busy} onClick={() => setPlan(null)}>
+      <DialogFoot
+        aside={
+          plan ? (
+            <Press look="plain" disabled={busy} onClick={() => setPlan(null)}>
               Back
             </Press>
-            <Press
-              look="own"
-              className="!min-h-11 !text-sm"
-              disabled={busy || !plan.title.trim()}
-              onClick={() => void start()}
-            >
-              Start Journey
-            </Press>
-          </>
+          ) : null
+        }
+      >
+        {plan ? (
+          <Press
+            look="own"
+            className="!min-h-11 !text-sm"
+            disabled={busy || !plan.title.trim()}
+            onClick={() => void start()}
+          >
+            Start Journey
+          </Press>
         ) : (
           <Press look="plain" onClick={onClose}>
             Cancel
