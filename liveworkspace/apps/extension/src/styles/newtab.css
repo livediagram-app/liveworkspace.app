@@ -7,5 +7,6 @@
 @source '../../../../../packages/brand/src';
 @source '../../../../../packages/ui/src/icons';
 @source '../../../../../packages/ui/src/Switch.tsx';
+@source '../../../../../packages/ui/src/hint/hint-constants.ts';
 @source '../../../../../packages/explorer/src/hero';
 @source '../../../../../packages/ui/src/work-art*.tsx';
