@@ -12,7 +12,7 @@
     "lint": "oxlint",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "eval": "esbuild eval/run.ts --bundle --platform=node --format=esm --packages=external --outfile=.wrangler/eval/run.mjs --log-level=warning && node .wrangler/eval/run.mjs",
+    "eval": "esbuild eval/run.ts --bundle --platform=node --format=esm --external:@anthropic-ai/sdk --loader:.wasm=empty --loader:.ttf=empty --loader:.otf=empty --outfile=.wrangler/eval/run.mjs --log-level=warning && node .wrangler/eval/run.mjs",
     "eval:snapshot": "node eval/snapshot.mjs",
     "clean": "rm -rf dist .wrangler node_modules .turbo coverage"
   },
