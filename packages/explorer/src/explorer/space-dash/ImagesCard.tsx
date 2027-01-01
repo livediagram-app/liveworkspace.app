@@ -1,6 +1,6 @@
 'use client';
 
-// Most Used Images and Image Storage on a space's Dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "A
+// Most Used Images and File Storage on a space's Dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "A
 // space's Dashboard"): the space's pictures placed by the most items, three to a row with a use badge, each opening
 // Assets › Images at itself; and the pictures' bytes all told, against the limit with Pro on, split by format. Both
 // read the one Gallery read the Assets tab shares (library/gallery-cache.ts); each picture's bytes load only as its
@@ -173,7 +173,7 @@ export function StorageCard({
   toLabel,
 }: {
   gallery: DashGallery;
-  /** The space's Image Storage limit with Pro on; null without one to show. */
+  /** The space's File Storage limit with Pro on; null without one to show. */
   limit: number | null;
   to: ExplorerView;
   toLabel: string;
@@ -189,7 +189,7 @@ export function StorageCard({
   return (
     <DashCard
       id="storage"
-      title="Image Storage"
+      title="File Storage"
       busy={loading}
       link={<CardLink view={to} label={toLabel} />}
     >

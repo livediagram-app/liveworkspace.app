@@ -120,7 +120,7 @@ describe('Most Used Images', () => {
   });
 });
 
-describe('Image Storage', () => {
+describe('File Storage', () => {
   it('splits the bytes by format, from the type or the name, the rest as Other', () => {
     const split = storageSplit([
       image('a', { contentType: 'image/png', byteSize: 300 }),

@@ -437,7 +437,7 @@ describe('gauges', () => {
     expect(db.sql.prepare('SELECT COUNT(*) AS n FROM gauge_entries').get()).toEqual({ n: 0 });
   });
 
-  it('holds nothing of what media counts: Image Storage and Walkthroughs Stored are not gauges here', async () => {
+  it('holds nothing of what media counts: File Storage and Walkthroughs Stored are not gauges here', async () => {
     for (const body of [
       { gauge: 'imageStorageBytes', op: 'set', value: 77 },
       { gauge: 'publicRoadmaps', op: 'set', value: 77 },

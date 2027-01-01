@@ -269,6 +269,8 @@ describe('an entitlement', () => {
       ...own,
       // A key this build knows and an older service does not: absent.
       historyDays: undefined,
+      // Nor does a service from before files could be uploaded send Largest File.
+      fileMaxBytes: undefined,
       // Not numbers.
       aiCreditsPerMonth: '2000',
       imageMaxBytes: Number.NaN,

@@ -180,7 +180,7 @@ export type DashGallery =
 // Tracker 1719). A failed read is not kept: the return asks again.
 const lastGallery = new WeakMap<object, Map<string, DashGallery>>();
 
-/** The space's Gallery for Most Used Images and Image Storage: none where the host keeps no gallery for it. */
+/** The space's Gallery for Most Used Images and File Storage: none where the host keeps no gallery for it. */
 export function useDashGallery(team: string | null): DashGallery {
   const owner = useLibraryHost();
   const { gallery } = useSpaceHosts(team);

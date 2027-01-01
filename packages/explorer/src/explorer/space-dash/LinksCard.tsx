@@ -2,7 +2,7 @@
 
 // Shared by Link on a space's Dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "A space's Dashboard", Work
 // Tracker 1687, design option 2): what in the space is open to people outside it. One bar split by each item's most
-// open link, with a legend, as Image Storage splits its bytes; then the items to look at first (an Editor or Public
+// open link, with a legend, as File Storage splits its bytes; then the items to look at first (an Editor or Public
 // link, or one expiring within the week), then the last changed, each with its level. A row opens the item, whose
 // Share holds its links; "+4 more" unfolds the rest the read holds, in place.
 

@@ -1,5 +1,5 @@
-// Largest Image and Image Storage with Pro on (liveworkspace/docs/specs/006-media/media.md "With Pro on"): the tier's
-// limits in place of the legacy caps, Largest Image by the better of the uploader's and the item owner's and Image
+// A picture's own ceiling and File Storage with Pro on (liveworkspace/docs/specs/006-media/media.md "With Pro on"): the tier's
+// limits in place of the legacy caps, the ceiling by the better of the uploader's and the item owner's and File
 // Storage by the uploader's own alone, nothing a request claims trusted, a declared size refused before the body is
 // read, and the gallery's storage answer.
 import {
@@ -100,7 +100,7 @@ describe('with Pro off', () => {
   });
 });
 
-describe('Largest Image', () => {
+describe('a picture’s own ceiling', () => {
   it('takes an image of exactly 25 MB and refuses one byte more, saying the limit', async () => {
     const sub = subscriptionStub();
     const env = { ...db.env, ...sub.env };
@@ -211,7 +211,7 @@ describe('who pays', () => {
     expect(sub.asked).toEqual(expect.arrayContaining([`p:${owner}`, 'p:user_someone_free']));
   });
 
-  it('holds a guest to Largest Image, alone or in a paying owner’s item', async () => {
+  it('holds a guest to a picture’s own ceiling, alone or in a paying owner’s item', async () => {
     const sub = subscriptionStub({ 'p:user_host': 'pro' });
     const env = { ...db.env, ...sub.env };
     const guest = 'guest:0123abcd';
@@ -246,7 +246,7 @@ describe('who pays', () => {
   });
 });
 
-describe('Image Storage', () => {
+describe('File Storage', () => {
   it('fills at Free’s 500 MB by bytes, with no count cap, and names whose limit it is', async () => {
     const sub = subscriptionStub();
     const env = { ...db.env, ...sub.env };

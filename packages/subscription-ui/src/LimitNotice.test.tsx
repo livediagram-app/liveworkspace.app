@@ -118,8 +118,8 @@ describe('LimitNotice', () => {
         used={500_000_000}
         limit={500_000_000}
         owner={ownerView(ME, 'upgrade')}
-        title="Image Storage Is Full"
-        sentence="Your images are all safe."
+        title="File Storage Is Full"
+        sentence="Your files are all safe."
         secondaryAction={manage}
       />,
     );

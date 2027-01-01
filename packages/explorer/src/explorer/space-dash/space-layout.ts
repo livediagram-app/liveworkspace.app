@@ -39,7 +39,7 @@ export type SpaceColumns = [string[], string[], string[]];
 const ADDED_MAX = { folder: 4, knowledge: 4 } as const;
 
 /** What each space shows before the person arranges it: the Dashboard as it always was. A team's Activity sits under
- *  Image Storage, or under its Trash when the space keeps no images, so no gap opens. A team's opens its right column
+ *  File Storage, or under its Trash when the space keeps no images, so no gap opens. A team's opens its right column
  *  with Live Now (owner, 2026-12-13). */
 export function defaultSpaceColumns(team: boolean, images: boolean): SpaceColumns {
   if (!team)

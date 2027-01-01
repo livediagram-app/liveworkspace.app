@@ -103,18 +103,18 @@ rule holds in every app, from one helper (`itemPayer` in `@liveworkspace/subscri
 **Pictures and walkthroughs are the uploader's.** A picture lives in the gallery of whoever uploaded it, and a
 walkthrough belongs to whoever recorded it, in every app, so their storage counts against that person, not the item.
 
-- **What they keep is their own tier's, always.** Image Storage and Walkthroughs Stored follow the uploader's own
+- **What they keep is their own tier's, always.** File Storage and Walkthroughs Stored follow the uploader's own
   tier, whatever item the upload is for. A guest is Free. A grant on someone else's item never makes a person's own
   gallery bigger: it would be theirs to fill in every app, charged to nobody.
 - **What one upload may be is the better of two tiers.** Walkthrough Length is the larger of the uploader's own and,
   when the upload is for an item, that item's owner's: a Free person working in a Pro space's item records thirty
-  minutes there, and a Pro person keeps their own in a Free owner's item. Largest Image is weighed the same way, but
-  it is 25 MB on every tier (owner, 2026-11-23: no point gating Pro on it), so nothing is lent.
+  minutes there, and a Pro person keeps their own in a Free owner's item. A picture's own 25 MB ceiling is weighed the
+  same way, but it is the same on every tier (owner, 2026-11-23: no point gating Pro on it), so nothing is lent.
 - **Only someone who may add to the item is lent its owner's limit:** an Editor or a Participant, by the owner's or
   team's own grant or by a share link the owner made at that level. A Viewer is lent nothing, and so is anyone who
   came by a Community post's public link, which only ever views. An item in the Trash lends nothing.
-- The offer at Image Storage or Walkthroughs Stored is for the uploader's own account. The offer at Walkthrough
-  Length is for whichever tier set it. Largest Image makes no offer: no tier takes more.
+- The offer at File Storage or Walkthroughs Stored is for the uploader's own account. The offer at Walkthrough
+  Length is for whichever tier set it. Largest File and a picture's own ceiling make no offer: no tier takes more.
 - **Walkthrough Length is also weighed.** The service cannot time a recording, so it holds the media to the bytes
   that length makes ([walkthroughs.md](../006-media/walkthroughs.md) "Length, checked by size").
 
@@ -136,8 +136,8 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
 | Diagrams Kept in GitHub            | included           | not included | included               |
 | Custom Domains                     | included           | not included | included               |
 | AI Credits, a month                | not counted        | 50           | 300 a member, pooled   |
-| Image Storage                      | 1 GiB              | 500 MB       | 5 GB a member, pooled  |
-| Largest Image                      | 10 MB              | 25 MB        | 25 MB                  |
+| File Storage                       | 1 GiB              | 500 MB       | 5 GB a member, pooled  |
+| Largest File                       | 50 MB              | 50 MB        | 50 MB                  |
 | Version History and Snapshots kept | 30 days, five kept | 7 days       | none                   |
 | Trash                              | 30 days            | 7 days       | 30 days                |
 | Walkthrough Length                 | 10 minutes         | 5 min        | 30 min                 |
@@ -166,9 +166,18 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
   caps. They are abuse bounds, and their refusals carry no upgrade.
 - **Per member, pooled:** the space's limit is the per-member figure times its seats, shared by everyone in it. Seats are
   its joined members, never fewer than 1 and with no most: a Pro My Work nobody else is in has one, and a space of 300
-  has 300. **Image Storage** pools too: one seat keeps 5 GB, three 15 GB, ten 50 GB. Storage is bytes only, never a
-  count of images. A space that holds more than its pool (fewer seats, or a larger figure it had before) keeps every
-  image; only new uploads wait until it is under.
+  has 300. **File Storage** pools too: one seat keeps 5 GB, three 15 GB, ten 50 GB. Storage is bytes only, never a
+  count of files. A space that holds more than its pool (fewer seats, or a larger figure it had before) keeps every
+  file and picture; only new uploads wait until it is under.
+- **File Storage** is one pool for the files uploaded to the Explorer and the pictures added in every app. Its key is
+  `imageStorageBytes`, the name it is stored under, sent as and read by every deployed Worker and page, so the key keeps
+  that name while every screen says File Storage.
+- **Largest File** (`fileMaxBytes`) is the most one uploaded file may be: 50 MB (50 x 1,024 x 1,024 bytes) on every tier.
+  Settings, Subscription lists it as "50 MB" with nothing about Pro beside it, since Pro gives no more. An answer
+  from a service deployed before it had the limit has none, and the reader fills in its own 50 MB.
+- **A picture's own ceiling** (`imageMaxBytes`) is 25 MB on every tier, and 10 MB with Pro off. A picture put straight on
+  a canvas goes through a Worker that holds it in memory, so it stays below Largest File. It is a technical limit: no
+  list of limits shows it, and the notice at it speaks of images alone ("This Image Is Over 25 MB").
 - **Bring Your Own AI** is free on every tier (owner, 2026-11-22): a space's own Claude or OpenAI key, set in My Work
   or another space, runs the AI that takes one, in every app, and spends no AI credits. An automation rule's AI steps
   always use the built-in AI and spend credits (018-automations "Which AI"), and the row's note says so.
@@ -228,7 +237,7 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
   Pro month of credits can be spent ("Credits first, ceilings behind" below). The hourly caps, and the caps that
   hold on every path (a key's too), stay as they are. With Pro off the daily caps and their words are as they were.
 - **A call minute** is one person in a call for one minute. Nobody limits how many people join a call.
-- **Largest Image** and the hourly form and email caps stay in force beside the tier limits.
+- **Largest File**, a picture's own ceiling and the hourly form and email caps stay in force beside the tier limits.
 - A space over a new limit keeps what it has: nothing is ever deleted because a tier changed, except history older than
   the tier keeps. What it can't do is add more until it is under.
 - **Snapshots** keep the latest five for 7 days each on Free and the latest 50 with no age limit on Pro
@@ -423,7 +432,7 @@ on its usual sweep.
   reached.
 - **Gauges** are counts the Worker holds per owner: Public Roadmaps (one entry per published roadmap) and Public
   Knowledgebases (one entry per knowledgebase published to the web, keyed by its document id).
-- **Image Storage and Walkthroughs Stored** are counted by media, live, from the same rows it enforces them on. The
+- **File Storage and Walkthroughs Stored** are counted by media, live, from the same rows it enforces them on. The
   Worker keeps no copy: when a person reads their usage it asks media for every owner in one call, so the figure
   shown can never drift from the one enforced, whatever changed it (an upload, a delete, a release, a sweep, a
   copy, a guest signing up, an account deleted). If media cannot answer, those two figures are left out.
@@ -843,7 +852,7 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   - The words "Free Plan" in a card with its own upgrade button (the Plan card, the Usage tab, a space's Dashboard,
     Settings' Your Spaces) are no badge: the button beside them is the way.
 - **A space's Dashboard** (Work Tracker 1757): a Free space's Dashboard, My Work's or a team's, carries a slim
-  Upgrade to Pro card under its stats, with the three limits Pro raises there (Image Storage, Trash, AI Credits) in
+  Upgrade to Pro card under its stats, with the three limits Pro raises there (File Storage, Trash, AI Credits) in
   the comparison's own figures: Upgrade to Pro for My Work's owner or a team's admin (Open Teams, to the
   organisation's Teams tab and its Pro switches, when the reader runs an organisation that already pays and doesn't cover this team),
   Ask an Admin for a team's member. Not Now hides it on that space for 14 days. It reads the tier the limits use, so
@@ -865,7 +874,7 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
     use, with up to 5 people in a space. Pro makes room for more, raises the limits on features that cost us money to
     run, and funds what we build next.", See Limits, which scrolls to the comparison, and What's Free?, which scrolls
     to Everything Else Is Completely Free (`#free`). The cards sit in the same band, one hero.
-  - **Free**, £0 always: What You Get (members in a space, every app with unlimited items, version history, images) and
+  - **Free**, £0 always: What You Get (members in a space, every app with unlimited items, version history, file storage) and
     Each Month (automation runs, call minutes, form responses, AI credits or a space's own key), and **Start Free**.
   - **Pro**, twice as wide, inked and wearing the solid badge, "£6 a member a month", lists **every** Pro feature in
     four groups: Each Member Adds, for Everyone to Share; Only on Pro; Unlimited; More Room, Kept for Longer. Then **Get
@@ -906,7 +915,7 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
     Automation Runs.
     A subscriber's line under the cards says where their own subscription stands (the day it renews or ends, in amber
     while a renewal has failed) in place of the visitor's line, so the page does not move when it is read. A row with
-    nothing to count (Walkthrough Length) leaves its usage cell quiet. Largest Image is left out of the comparison: it
+    nothing to count (Walkthrough Length) leaves its usage cell quiet. Largest File is left out of the comparison: it
     is the same on every tier (owner, 2026-11-23). In development the page hands a `?currency=` of its
     own on to the service (`/pricing?currency=USD`), so each currency can be looked at; a production build has none
     of that.
@@ -934,12 +943,12 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   checkout gained: the owner this browser left to subscribe, now paid. Where that cannot be known nothing is said.
   It is a card at the foot of the page, in the toast stack where every notice sits ([Toasts](../016-notifications/toasts.md)
   "One place for everything that pops up"), standing on the bottom chrome, never a dialog: the tier, the three things it changed in the contract's own
-  figures (automation runs a member, as many people as you like, and AI credits, images and version history), and See Limits. It leaves
+  figures (automation runs a member, as many people as you like, and AI credits, file storage and version history), and See Limits. It leaves
   by itself after twenty seconds, waiting while the pointer rests on it or the keyboard is inside it, or when
   dismissed, and does not come back on a reload.
 - **You're Back on Free:** when a person opens Subscription within 30 days of their paid tier ending, a card over
   their tier says Pro has ended and nothing was deleted, and lists what works differently now with where each
-  stands: Automation Runs (Lower Limit), Members in a Space (nobody leaves; nobody can be added while over 5), Image Storage (Uploads Paused when over Free's storage,
+  stands: Automation Runs (Lower Limit), Members in a Space (nobody leaves; nobody can be added while over 5), File Storage (Uploads Paused when over Free's storage,
   otherwise Lower Limit), Version History and Snapshots (Lower Limit) and Subscribe to Calendar (Paused: calendar
   links show no cards until Pro is back, nothing deleted; Work Tracker 1666), Reader Insights (Lower Limit: readers
   from the last 7 days, what was recorded on Pro kept to its 180 days; Work Tracker 1971) and Google

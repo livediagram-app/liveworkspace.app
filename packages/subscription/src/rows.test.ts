@@ -10,13 +10,15 @@ import {
   limitRow,
   ROW_APPS,
   rowAppsName,
+  UNSHOWN_LIMIT_ROWS,
 } from './rows';
 import { TIER_LIMITS, type LimitKey } from './tiers';
 
 describe('the comparison', () => {
   it('has one row for every limit, each in a known group', () => {
-    expect(LIMIT_ROWS.map((row) => row.key).sort()).toEqual(Object.keys(TIER_LIMITS.free).sort());
-    for (const row of LIMIT_ROWS) {
+    const rows = [...LIMIT_ROWS, ...UNSHOWN_LIMIT_ROWS];
+    expect(rows.map((row) => row.key).sort()).toEqual(Object.keys(TIER_LIMITS.free).sort());
+    for (const row of rows) {
       expect(LIMIT_GROUPS).toContain(row.group);
       expect(row.info.length, row.key).toBeGreaterThan(0);
       for (const point of row.info) expect(point.endsWith('.'), `${row.key}: ${point}`).toBe(true);
@@ -27,6 +29,15 @@ describe('the comparison', () => {
   it('finds a row by its limit, and says so when there is none', () => {
     expect(limitRow('spaceMembers').label).toBe('Members in a Space');
     expect(() => limitRow('nothing' as LimitKey)).toThrow('No comparison row for nothing');
+  });
+
+  it('shows File Storage and Largest File, and never a picture’s own ceiling', () => {
+    expect(limitRow('imageStorageBytes').label).toBe('File Storage');
+    expect(limitRow('fileMaxBytes').label).toBe('Largest File');
+    expect(LIMIT_ROWS.some((row) => row.key === 'imageMaxBytes')).toBe(false);
+    expect(limitRow('imageMaxBytes').unit).toBe('bytes');
+    // The same on every tier, so left out of the comparison.
+    expect(limitRow('fileMaxBytes').compared).toBe(false);
   });
 
   it('writes bytes in decimal units', () => {
@@ -73,6 +84,10 @@ describe('the comparison', () => {
     expect(cell('imageStorageBytes', 'pro')).toBe('5 GB a member');
     expect(cell('walkthroughsStored', 'pro')).toBe('250');
     expect(cell('imageStorageBytes', 'free')).toBe('500 MB');
+    // 50 x 1,024 x 1,024 bytes, said as 50 and not 52.
+    expect(cell('fileMaxBytes', 'free')).toBe('50 MB');
+    expect(cell('fileMaxBytes', 'pro')).toBe('50 MB');
+    expect(cell('imageMaxBytes', 'pro')).toBe('25 MB');
     expect(cell('historyDays', 'free')).toBe('7 days');
     expect(cell('historyDays', 'pro')).toBe('Unlimited');
     expect(cell('walkthroughMaxMs', 'free')).toBe('5 minutes');

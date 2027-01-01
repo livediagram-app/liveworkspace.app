@@ -56,7 +56,7 @@ export type GalleryHost = {
   /** Add one. A refusal throws an Error whose message is said as it is (an UploadLimitError where a tier's limit
    *  refused it, which the pane draws as the shared notice). Without it there is no upload. */
   upload?: (file: File) => Promise<void>;
-  /** With Pro on: what the last `list` said the gallery uses of its owner's Image Storage, for the meter. Null with
+  /** With Pro on: what the last `list` said the gallery uses of its owner's File Storage, for the meter. Null with
    *  Pro off, or before a list. */
   storage?: () => ImageStorage | null;
   /** Whether the person may delete its pictures, as the last `list` said: a team's gallery's admins alone (media.md

@@ -2,8 +2,8 @@
 
 // A space's Dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "A space's Dashboard", Work Tracker 1673,
 // design A "Bento overview"): the first tab of My Work and of every team, and the one the space opens on. The stats
-// row, a Free space's Upgrade to Pro (ProCard, Work Tracker 1757), then the widgets as cards: Recently Changed over Shared by Link, Most Used Images over Image Storage, a team's
-// People over the Trash (My Work's Trash over Activity), and a team's Activity under Image Storage (Work Tracker 1687).
+// row, a Free space's Upgrade to Pro (ProCard, Work Tracker 1757), then the widgets as cards: Recently Changed over Shared by Link, Most Used Images over File Storage, a team's
+// People over the Trash (My Work's Trash over Activity), and a team's Activity under File Storage (Work Tracker 1687).
 // Every part leads to the tab that holds its detail. One bounded index read (useSpaceDash), the Gallery's read shared
 // with the Assets tab, the team's members from its page's own read (DashTeamContext), and the subscription the page
 // already holds: no request of a widget's own. From its own chunk (lazy-panes.ts SpaceDashboard).

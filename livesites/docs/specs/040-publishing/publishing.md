@@ -157,7 +157,7 @@ The editor shows how many **changes** the live site is behind the saved site: "3
 | One page's HTML        | 512 KB      | A page that big is never fast                     |
 | The site's stylesheet  | 256 KB      | The same                                          |
 | Pictures in one build  | 300         | Each picture is processed once per publish        |
-| One picture            | 25 MB       | The media service's Largest Image                 |
+| One picture            | 25 MB       | The media service's largest picture               |
 | Publishes, per site    | 60 an hour  | A build costs work and storage; Roll Back is free |
 | Publishes, per account | 10 a minute | Bursts from a script                              |
 | Builds kept whole      | 10          | Roll Back's reach                                 |

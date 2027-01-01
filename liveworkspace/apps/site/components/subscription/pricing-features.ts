@@ -35,7 +35,7 @@ export const FREE_FEATURES: readonly PricingFeatureGroup[] = [
       counted('spaceMembers', 'free', (n) => `Up to ${n} members in a space`),
       { key: 'apps', words: 'Every app, with unlimited items' },
       counted('historyDays', 'free', (n) => `${n} of version history`),
-      counted('imageStorageBytes', 'free', (n) => `${n} of images`),
+      counted('imageStorageBytes', 'free', (n) => `${n} of file storage`),
     ],
   },
   {
@@ -65,7 +65,7 @@ export const PRO_FEATURES: readonly PricingFeatureGroup[] = [
         'pro',
         (n) => `${n} AI credits a month, or add your own key to a space`,
       ),
-      counted('imageStorageBytes', 'pro', (n) => `${n} of images`),
+      counted('imageStorageBytes', 'pro', (n) => `${n} of file storage`),
     ],
   },
   {

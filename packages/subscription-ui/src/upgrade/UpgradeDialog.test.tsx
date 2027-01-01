@@ -64,7 +64,7 @@ const picker = (dialog: HTMLElement) =>
 const pickerShown = (dialog: HTMLElement) =>
   waitFor(() => expect(dialog.querySelector('select')).not.toBeNull());
 
-// The rows the comparison draws: every row the tiers differ on (Largest Image is the same on every tier).
+// The rows the comparison draws: every row the tiers differ on (Largest File is the same on every tier).
 const COMPARED = LIMIT_ROWS.filter((row) => row.compared !== false);
 
 describe('UpgradeDialog', () => {
@@ -125,7 +125,7 @@ describe('UpgradeDialog', () => {
     expect(cell('publicRoadmaps')).toBe('Not applicable');
     expect(cell('walkthroughMaxMs')).toBe('Not applicable');
     // The same on every tier, so not compared (owner, 2026-11-23).
-    expect(table.querySelector('[data-limit-row="imageMaxBytes"]')).toBeNull();
+    expect(table.querySelector('[data-limit-row="fileMaxBytes"]')).toBeNull();
     // Free's 100 a month, none taken yet: counted all the same.
     expect(cell('formResponsesPerMonth')).toBe('0 of 100 this month');
     expect(table.querySelector('[data-limit-row="webhookDeliveriesPerMonth"]')).toBeNull();

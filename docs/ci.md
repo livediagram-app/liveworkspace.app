@@ -526,6 +526,12 @@ staging twin): the one address is `https://mcp.liveworkspace.app/mcp`. The Check
 tests, the migration note, specs, the developer docs and `docs/diagrams/`. Every group runs it, so a change that touches only
 marketing or help files is covered. Its tests run with `node --test .github/scripts/*.test.mjs`.
 
+## The storage limits' names
+
+The limits are **File Storage** and **Largest File** (liveworkspace/docs/specs/019-subscription/subscription.md "Tiers and
+limits"). `.github/scripts/limit-names.test.mjs`, one of the platform's CI script tests, reads every tracked text file but
+migrations and fails on one that still says the names they had while only pictures counted.
+
 ## One path for markup
 
 Every raw HTML sink goes through `packages/trusted-types/src/html.ts` (livediagram/docs/specs/016-platform/trusted-types.md,

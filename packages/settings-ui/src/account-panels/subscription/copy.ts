@@ -149,15 +149,15 @@ export function lapsedChanges(
     over
       ? {
           key: 'images',
-          name: 'Image Storage',
-          what: `${formatAmount(limitRow('imageStorageBytes'), stored)} of ${now('imageStorageBytes')}. Every image stays; uploads pause until ${where} is under.`,
+          name: 'File Storage',
+          what: `${formatAmount(limitRow('imageStorageBytes'), stored)} of ${now('imageStorageBytes')}. Every file stays; uploads pause until ${where} is under.`,
           state: 'Uploads Paused',
           waiting: true,
         }
       : {
           key: 'images',
-          name: 'Image Storage',
-          what: `${now('imageStorageBytes')} again, down from ${before('imageStorageBytes')}. Every image stays.`,
+          name: 'File Storage',
+          what: `${now('imageStorageBytes')} again, down from ${before('imageStorageBytes')}. Every file stays.`,
           state: 'Lower Limit',
           waiting: false,
         },

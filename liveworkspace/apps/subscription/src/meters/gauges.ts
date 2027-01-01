@@ -1,5 +1,5 @@
 // Gauges (subscription.md "Meters"): counts the service holds per owner, one entry per thing (a published roadmap).
-// What media holds (Image Storage, Walkthroughs Stored) is not kept here: media counts it live (src/media-usage.ts).
+// What media holds (File Storage, Walkthroughs Stored) is not kept here: media counts it live (src/media-usage.ts).
 
 import {
   GAUGE_LIMIT,

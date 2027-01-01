@@ -326,7 +326,7 @@ describe('Settings › Subscription, My Work', () => {
     expect(change('members')).toContain('Up to 5 again.');
     // Over Free's storage: every image stays, and uploads wait.
     expect(change('images')).toBe(
-      'Image Storage2.1 GB of 500 MB. Every image stays; uploads pause until My Work is under.Uploads Paused',
+      'File Storage2.1 GB of 500 MB. Every file stays; uploads pause until My Work is under.Uploads Paused',
     );
     expect(change('history')).toContain('kept for 7 days.');
     expect(
@@ -343,7 +343,7 @@ describe('Settings › Subscription, My Work', () => {
     await ready(tier);
     const card = tier.querySelector('[data-back-on-free]') as HTMLElement;
     expect(card.querySelector('[data-lapsed-change="images"]')!.textContent).toBe(
-      'Image Storage500 MB again, down from 5 GB a member. Every image stays.Lower Limit',
+      'File Storage500 MB again, down from 5 GB a member. Every file stays.Lower Limit',
     );
     fireEvent.click(within(card).getByRole('button', { name: 'Dismiss: My Work' }));
     expect(tier.querySelector('[data-back-on-free]')).toBeNull();
@@ -802,6 +802,11 @@ describe('Settings › Subscription, your usage', () => {
     const history = LIMIT_ROWS.find((row) => row.key === 'historyDays')!;
     expect(within(line('historyDays')).queryByRole('meter')).toBeNull();
     expect(line('historyDays').textContent).toContain(formatTierLimit(history, 'free'));
+    // The same on every tier: the figure alone, and nothing about Pro. A picture's own ceiling is never listed.
+    expect(line('imageStorageBytes').textContent).toContain('File Storage');
+    expect(line('fileMaxBytes').querySelector('[data-usage-value]')?.textContent).toBe('50 MB');
+    expect(line('fileMaxBytes').textContent).not.toContain('on Pro');
+    expect(line('imageMaxBytes')).toBeNull();
     // Free's 100 a month, none taken yet: a meter like the rest.
     expect(
       within(line('formResponsesPerMonth')).getByRole('meter', { name: 'Form Responses' }),

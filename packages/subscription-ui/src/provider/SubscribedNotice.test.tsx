@@ -60,7 +60,7 @@ describe('SubscribedNotice', () => {
     expect(said).toContain('2,000 automation runs a month for each member, up from 250.');
     expect(said).toContain('As many people as you like, up from 5.');
     expect(said).toContain(
-      '300 AI credits a month and 5 GB of images for each member, and every version kept.',
+      '300 AI credits a month and 5 GB of file storage for each member, and every version kept.',
     );
     expect(screen.getByRole('link', { name: 'See Limits' }).getAttribute('href')).toBe('/pricing');
   });

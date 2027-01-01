@@ -76,7 +76,7 @@ const ROWS: readonly SettingsRow[] = [
     label: USAGE_SECTION,
     description: 'What you have used of every limit, and what the space’s tier allows.',
     keywords:
-      'usage limits automation runs members ai credits images storage history walkthroughs call minutes',
+      'usage limits automation runs members ai credits files images storage history walkthroughs call minutes',
     section: USAGE_SECTION,
     render: renderUsage,
   },

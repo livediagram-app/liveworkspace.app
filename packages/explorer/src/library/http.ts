@@ -156,7 +156,7 @@ function galleryHost(
   const q = teamQuery(team);
   const item = APP_ITEMS[app];
   const itemUrl = (id: string) => `${origin}${item.itemPath}${encodeURIComponent(id)}`;
-  // What the last list said the gallery uses of its owner's Image Storage (Pro on only).
+  // What the last list said the gallery uses of its owner's File Storage (Pro on only).
   let storage: ImageStorage | null = null;
   // A team's gallery: whether the person is one of its admins, who alone delete (the last list's `space`).
   let admin = team === null;
