@@ -9,7 +9,8 @@ export const CLOSING_SECTIONS: LegalSection[] = [
     title: 'Security',
     body: (
       <p>
-        Every request is checked for authentication and access. If you find a security
+        Every request for your work is checked for who is asking and what they may open. What is
+        public (a published site, a Community post) is open to anyone. If you find a security
         vulnerability, please report it to us privately through{' '}
         <a href={SECURITY_ADVISORY_URL}>GitHub&rsquo;s private advisory form</a>, not the contact
         form or a public issue.
@@ -22,8 +23,8 @@ export const CLOSING_SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          Google Drive sync belongs to a space: your own, or a team. If you run a space and connect
-          your Google Drive for it, liveworkspace asks Google for access to{' '}
+          Google Drive sync belongs to a space: your own, or a team. It is part of Pro. If you run a
+          space and connect your Google Drive for it, liveworkspace asks Google for access to{' '}
           <strong>only the files it creates, or that you open with it</strong> (the{' '}
           <code>drive.file</code> scope), and to appear in Drive&rsquo;s Open with menu (
           <code>drive.install</code>). It cannot see any other file in your Drive.
@@ -31,9 +32,10 @@ export const CLOSING_SECTIONS: LegalSection[] = [
         <ul>
           <li>
             Our Drive service keeps a copy of everything in that space, from every app, in those
-            files. That includes what other people in the space make, so everyone in it can see that
-            the sync is on and whose Google Drive it copies to. It runs on our servers, so it keeps
-            up whether or not you have a tab open.
+            files, except what is archived, in the Trash or kept in Offline Mode. That includes what
+            other people in the space make, so everyone in it can see that the sync is on and whose
+            Google Drive it copies to. It runs on our servers, so it keeps up whether or not you
+            have a tab open.
           </li>
           <li>
             The sync stops when you leave the space, are removed from it or delete your account,
@@ -53,9 +55,10 @@ export const CLOSING_SECTIONS: LegalSection[] = [
           </li>
           <li>
             Any admin of the space can pause or disconnect the sync. Disconnecting deletes what we
-            stored, the token included, and so does leaving the space. Deleting your account also
-            revokes our access at Google; you can do that yourself at any time in your Google
-            Account. Your files stay in your Drive.
+            stored, the token included, and so does leaving the space, apart from the folder&rsquo;s
+            name and why the sync stopped, which the space&rsquo;s admins see until it is connected
+            again. Deleting your account also revokes our access at Google; you can do that yourself
+            at any time in your Google Account. Your files stay in your Drive.
           </li>
         </ul>
         <p>
@@ -89,8 +92,9 @@ export const CLOSING_SECTIONS: LegalSection[] = [
           <li>
             <strong>On your device.</strong> Your extension settings are kept in your browser&apos;s
             storage, which your browser may sync between your own devices. To open quickly, it keeps
-            your latest lists and item previews on your device. They are deleted when you sign out
-            or remove the extension.
+            your latest lists and item previews on your device. Removing the extension deletes them
+            all. When you sign out, the previews are deleted soon after, and the lists the next time
+            the extension opens.
           </li>
           <li>
             <strong>Pages you use it on.</strong> It reads the page you are on only when you use it
@@ -127,20 +131,20 @@ export const CLOSING_SECTIONS: LegalSection[] = [
         <ul>
           <li>
             <strong>To give you the service you asked for</strong>: your account, storing and
-            sharing your work, signing you in, the emails and notifications about your account and
-            your work, and a paid plan. This is needed to perform our agreement with you (the Terms
-            of Use).
+            sharing and publishing your work, signing you in, the AI features, calls and Reader
+            Insights, the emails and notifications about your account and your work, and a paid
+            plan. This is needed to perform our agreement with you (the Terms of Use).
           </li>
           <li>
             <strong>To keep the service secure and working well</strong>: session records, abuse
-            checks and rate limits, reports, logs, the anonymous product events, the first-touch
-            channel, onboarding tips, and the invitations and automation emails other people send.
-            This is our legitimate interest in running a safe, useful service, weighed against
-            yours; you can object at any time (see <a href="#your-rights">Your rights</a>), and turn
-            the events and tips off in Settings.
+            checks and rate limits, reports, feedback, logs, the anonymous product events, the
+            first-touch channel, onboarding tips, and the invitations and automation emails other
+            people send. This is our legitimate interest in running a safe, useful service, weighed
+            against yours; you can object at any time (see <a href="#your-rights">Your rights</a>),
+            and turn the events and tips off in Settings.
           </li>
           <li>
-            <strong>What you turn on yourself</strong>: phone notifications, Google Drive, a
+            <strong>What you turn on yourself</strong>: phone notifications, Google Drive, GitHub, a
             connected tool, an AI key you add to a space, the browser extension&rsquo;s Live Links
             and a Community post with your name on it. This rests on your consent, which you can
             withdraw at any time by turning it off.
@@ -160,9 +164,8 @@ export const CLOSING_SECTIONS: LegalSection[] = [
         <p>You have the right to:</p>
         <ul>
           <li>
-            <strong>See your data</strong>: Settings, Your Data, Download Your Data gives you
-            everything in your own space as one file, or ask us for a copy of what we hold about
-            you.
+            <strong>See your data</strong>: Settings, Your Data, Download Your Data gives you your
+            own space as one file, or ask us for a copy of what we hold about you.
           </li>
           <li>
             <strong>Correct it</strong>: change the name others see, and whether your Google picture
@@ -170,7 +173,7 @@ export const CLOSING_SECTIONS: LegalSection[] = [
           </li>
           <li>
             <strong>Delete it</strong>: delete documents yourself, or your whole account from
-            Settings, Account, Delete Account, or ask us.
+            Settings, Profile, Delete Account, or ask us.
           </li>
           <li>
             <strong>Take it with you</strong>: the download is yours to use anywhere, and each
