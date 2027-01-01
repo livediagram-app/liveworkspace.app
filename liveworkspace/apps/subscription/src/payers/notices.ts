@@ -6,6 +6,7 @@ import { sendBillingNotice, type BillingNotice } from '@liveworkspace/auth-clien
 import { accountCredentials } from '@liveworkspace/auth-client/api-tokens';
 import {
   ADMINS_NOTICE_MS,
+  CANCEL_SHOWS_WITHIN_MS,
   NOTICE_TIMEOUT_MS,
   NOTICES_PER_RUN,
   PAYER_RECHECK_EVERY_MS,
@@ -13,9 +14,9 @@ import {
 } from '../config';
 import { accountsUrl, type Env } from '../env';
 import { atAccounts } from '../spaces';
-import { liveUntil, type SubscriptionRow } from '../subscriptions/state';
+import { liveUntil, stateAt, type SubscriptionRow } from '../subscriptions/state';
 import { readSubscription } from '../subscriptions/store';
-import type { PayerRow } from './store';
+import { readPayer, type PayerRow } from './store';
 
 /** Those with an email still to go: confirmed stopped, never before, since that is what it says. */
 export const NOTICES_DUE = `SELECT p.* FROM subscription_payers p
@@ -211,5 +212,101 @@ export async function tellAboutAdmins(
         .bind(payer.subscription, from)
         .run();
   }
+  return told;
+}
+
+/** Cancels by another admin that whoever pays is still to be told of. */
+export const CANCELS_TO_TELL = `SELECT subscription FROM subscription_payers
+  WHERE cancelled_by IS NOT NULL ORDER BY cancelled_at LIMIT ?`;
+
+/** Tells whoever pays that another admin cancelled it, once it is set to end, and drops it where that is no longer so.
+ *  Claimed first, so a cancel is never told of twice. Answers whether it went; never throws for an email that didn't. */
+export async function tellAboutCancel(
+  env: Env,
+  subscription: string,
+  now: number,
+  fetcher: typeof fetch = fetch,
+): Promise<boolean> {
+  const db = env.SUBSCRIPTION_DB;
+  const payer = await readPayer(db, subscription);
+  const by = payer?.cancelled_by;
+  if (!payer || !by) return false;
+  const held = await readSubscription(db, payer.owner);
+  const row = held?.provider_ref === subscription ? held : null;
+  const state = row ? stateAt(row, now) : 'ended';
+  const theirs = payer.account !== null && payer.left_at === null && payer.replaced_at === null;
+  if (!row || !theirs || state !== 'cancelling') {
+    // Stripe may have taken a cancel whose answer was lost: its webhook says so soon, or it never was.
+    const mayShow =
+      theirs && state !== 'ended' && payer.cancelled_at! > now - CANCEL_SHOWS_WITHIN_MS;
+    if (!mayShow)
+      await db
+        .prepare(
+          'UPDATE subscription_payers SET cancelled_by = NULL WHERE subscription = ? AND cancelled_by = ?',
+        )
+        .bind(subscription, by)
+        .run();
+    return false;
+  }
+  const credentials = accountCredentials({ ...env, ACCOUNTS_URL: accountsUrl(env) });
+  if (!credentials) return false;
+  // The clock now, not the request's: every request that began before this is the same cancel.
+  const claimedAt = Date.now();
+  const claimed = await db
+    .prepare(
+      `UPDATE subscription_payers SET cancelled_by = NULL, cancelled_at = ?3
+       WHERE subscription = ?1 AND cancelled_by = ?2`,
+    )
+    .bind(subscription, by, claimedAt)
+    .run();
+  if (claimed.meta.changes !== 1) return false;
+  try {
+    const sent = await sendBillingNotice(
+      credentials,
+      {
+        kind: 'cancelled',
+        owner: atAccounts(payer.owner),
+        payer: payer.account!,
+        endsAt: liveUntil(row),
+        paidUntilThen: row.grace_end === null,
+        by,
+        mayResume: payer.handed_to === null,
+      },
+      (input, init) => fetcher(input, { ...init, signal: AbortSignal.timeout(NOTICE_TIMEOUT_MS) }),
+    );
+    if (sent === 'sent') return true;
+    await db
+      .prepare(
+        `UPDATE subscription_payers SET cancelled_by = ?2
+         WHERE subscription = ?1 AND cancelled_by IS NULL AND cancelled_at = ?3`,
+      )
+      .bind(subscription, by, claimedAt)
+      .run();
+    console.warn('[subscription] a payer was not told of a cancel: trying again next run', {
+      sent,
+    });
+  } catch (error) {
+    console.error(
+      '[subscription] a payer may not have been told of a cancel, and is not asked again',
+      {
+        error: String(error),
+      },
+    );
+  }
+  return false;
+}
+
+/** The sweep's: every cancel still to be told of. Answers how many were. */
+export async function tellAboutCancels(
+  env: Env,
+  now: number,
+  fetcher: typeof fetch = fetch,
+): Promise<number> {
+  const { results } = await env.SUBSCRIPTION_DB.prepare(CANCELS_TO_TELL)
+    .bind(NOTICES_PER_RUN)
+    .all<{ subscription: string }>();
+  let told = 0;
+  for (const { subscription } of results)
+    if (await tellAboutCancel(env, subscription, now, fetcher)) told++;
   return told;
 }

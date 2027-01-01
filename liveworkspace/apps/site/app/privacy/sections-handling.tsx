@@ -102,10 +102,12 @@ export const HANDLING_SECTIONS: LegalSection[] = [
             space&rsquo;s admins whenever its AI key is added, replaced or removed, a note when an
             API token is made or a tool or the command line is connected to your account, a note
             when someone asks you for access or gives it to you, a note to a space&rsquo;s other
-            admins when its Google Drive sync stops because someone left, a link when a download of
-            your data, or of a team&rsquo;s you are an admin of, is ready (or a note if it failed),
-            a note if one of your forms is suspended after reports, and what visitors send through a
-            contact form on your site, if you chose email.
+            admins when its Google Drive sync stops because someone left, notes about whose card
+            pays for Pro in a space or organisation (when it stops paying, and when another admin
+            can cancel it or has), a link when a download of your data, or of a team&rsquo;s you are
+            an admin of, is ready (or a note if it failed), a note if one of your forms is suspended
+            after reports, and what visitors send through a contact form on your site, if you chose
+            email.
           </li>
           <li>
             <strong>Notifications about your work</strong>: when someone first opens a document you

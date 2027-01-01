@@ -637,6 +637,20 @@ the hourly sweep, once their space has another admin (or its organisation has), 
 (`admins_from`). Until then, and whenever the email can't be sent, nothing changes for that subscription: it is asked about
 again a day later. A person's own My Work not converted yet is theirs alone to pay for, and none of this applies.
 
+**The payer is told when another admin cancels** (owner, 2027-01-01), a space's or an organisation's: who did, the day Pro ends,
+that their card won't be charged again unless it is resumed, and how to resume. Where an organisation takes the space on
+next, nothing is said of resuming.
+
+- **Once for each cancel.** Who cancelled is noted before Stripe is asked (`cancelled_by`, `cancelled_at`), and the email is
+  claimed and sent once the subscription is set to end. Two admins at once, a repeated request and Stripe's webhooks send
+  no second one. Resumed and cancelled again is another cancel.
+- **It never holds the cancel up.** It is sent after the answer. When accounts says nobody was sent it, the hourly sweep asks
+  again; when no answer came, it may have gone, and is not repeated.
+- **Dropped** when there is nothing left to say: resumed, ended, paid by another card, the payer has left (they are sent
+  "your card won't be charged again"), or not set to end an hour after it was asked for.
+- As every billing email, it goes only to a verified address and can't be turned off.
+- Not sent when the payer cancels themselves, or when another admin pays instead.
+
 **When the payer leaves**, their card is not charged again. Leaving is: they leave the space, are removed, or close
 their account, **whether or not they are an admin of its organisation** (the owner's decision: whoever leaves or is removed
 from the space they pay for is not charged again, for every space). They have left when they had joined it while they

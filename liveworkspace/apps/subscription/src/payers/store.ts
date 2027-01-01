@@ -30,6 +30,9 @@ export type PayerRow = {
   /** From when their space's other admins may cancel it or pay instead: once they have been told. */
   admins_from: number | null;
   admins_asked_at: number;
+  /** The other admin who cancelled it, until whoever pays is told (./notices.ts `tellAboutCancel`). */
+  cancelled_by: string | null;
+  cancelled_at: number | null;
   created_at: number;
   updated_at: number;
 };
@@ -173,6 +176,23 @@ export async function noteChecked(
        WHERE subscription = ?1`,
     )
     .bind(subscription, now, found.stopped ? 1 : 0, found.over ? 1 : 0)
+    .run();
+}
+
+/** Notes who is about to cancel what somebody else pays for, so that person is told of it. Not for a request from before the
+ *  last was told of: that is the same cancel. */
+export async function noteCancelledBy(
+  db: D1Database,
+  subscription: string,
+  account: string,
+  now: number,
+): Promise<void> {
+  await db
+    .prepare(
+      `UPDATE subscription_payers SET cancelled_by = ?2, cancelled_at = ?3
+       WHERE subscription = ?1 AND (cancelled_at IS NULL OR cancelled_at < ?3)`,
+    )
+    .bind(subscription, account, now)
     .run();
 }
 

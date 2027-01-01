@@ -61,6 +61,8 @@ export const PAYERS_LET_THROUGH = 5;
 export const TAKE_OVER_MARGIN_MS = 3 * 60 * 60 * 1000;
 /** From the email to a payer that their space's other admins may cancel or pay instead, until they may. */
 export const ADMINS_NOTICE_MS = 7 * DAY_MS;
+/** How long a cancel asked for by another admin may take to show before its email is dropped. */
+export const CANCEL_SHOWS_WITHIN_MS = 60 * 60 * 1000;
 /** One run stops, or checks again, no more payers' subscriptions than this. */
 export const PAYER_STOPS_PER_RUN = 20;
 /** One stopped for someone who left is looked at again this often until its provider says it is over, and one whose payer

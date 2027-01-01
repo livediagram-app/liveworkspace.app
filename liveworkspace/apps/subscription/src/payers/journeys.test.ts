@@ -977,3 +977,138 @@ describe('what the other admins may do', () => {
     expect(await row(TEAM)).toMatchObject({ provider: 'organisation', state: 'cancelling' });
   });
 });
+
+describe('the payer, when another admin cancels', () => {
+  const told = () => accounts.state.notices.filter((n) => n.kind === 'cancelled');
+  const sub = (id: string) => stripe.state.subscriptions.get(id)!;
+  const notice = {
+    kind: 'cancelled',
+    owner: TEAM,
+    payer: 'user_ada',
+    endsAt: MONTH,
+    paidUntilThen: true,
+    by: 'user_bea',
+    mayResume: true,
+  };
+  const resumes = async (id: string) => {
+    sub(id).cancel_at_period_end = false;
+    await hears(id);
+  };
+
+  it('is told once: not again for a repeat, a webhook or the sweep', async () => {
+    await pays('user_ada', 'sub_a');
+    expect((await post('user_bea', '/cancel')).status).toBe(200);
+    expect(told()).toEqual([notice]);
+    await post('user_bea', '/cancel');
+    await hears('sub_a');
+    await on(START + HOUR);
+    await on(START + 2 * HOUR);
+    expect(told()).toHaveLength(1);
+    expect(await payer('sub_a')).toMatchObject({ cancelled_by: null });
+  });
+
+  it('is told once when two admins cancel at the same moment', async () => {
+    await pays('user_ada', 'sub_a');
+    join('user_dee', 'admin');
+    await Promise.all([post('user_bea', '/cancel'), post('user_dee', '/cancel')]);
+    await on(START + HOUR);
+    expect(told()).toHaveLength(1);
+  });
+
+  it('is told again when they resume it and it is cancelled again', async () => {
+    await pays('user_ada', 'sub_a');
+    await post('user_bea', '/cancel');
+    vi.setSystemTime(START + HOUR);
+    await resumes('sub_a');
+    vi.setSystemTime(START + 2 * HOUR);
+    expect((await post('user_bea', '/cancel')).status).toBe(200);
+    expect(told()).toHaveLength(2);
+  });
+
+  it('is never told of their own cancel, nor of another admin paying instead', async () => {
+    await pays('user_ada', 'sub_a');
+    sub('sub_a').cancel_at_period_end = true;
+    await hears('sub_a');
+    await resumes('sub_a');
+    await pays('user_bea', 'sub_b');
+    await on(START + HOUR);
+    expect(told()).toEqual([]);
+  });
+
+  it('is told by the next sweep when accounts sent nobody one, and the cancel stands', async () => {
+    await pays('user_ada', 'sub_a');
+    const sends = accounts.state.notice;
+    accounts.state.notice = () => new Response(null, { status: 502 });
+    expect((await post('user_bea', '/cancel')).status).toBe(200);
+    expect(await row()).toMatchObject({ state: 'cancelling' });
+    expect(await payer('sub_a')).toMatchObject({ cancelled_by: 'user_bea' });
+    accounts.state.notice = sends;
+    await on(START + HOUR);
+    await on(START + 2 * HOUR);
+    expect(told()).toHaveLength(2);
+  });
+
+  it('is not asked about again when no answer came, as it may have gone', async () => {
+    await pays('user_ada', 'sub_a');
+    const sends = accounts.state.notice;
+    accounts.state.notice = () => Promise.reject(new Error('timed out'));
+    expect((await post('user_bea', '/cancel')).status).toBe(200);
+    expect(await row()).toMatchObject({ state: 'cancelling' });
+    accounts.state.notice = sends;
+    await on(START + HOUR);
+    expect(told()).toHaveLength(1);
+  });
+
+  it('is told once Stripe’s word comes, when its answer to the cancel was lost', async () => {
+    await pays('user_ada', 'sub_a');
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+      const answer = await stripe.fetcher(input, init);
+      return init?.method === 'POST' ? new Response(null, { status: 500 }) : answer;
+    });
+    expect((await post('user_bea', '/cancel')).status).toBe(503);
+    expect(told()).toEqual([]);
+    vi.stubGlobal('fetch', stripe.fetcher);
+    await hears('sub_a');
+    await on(START + HOUR / 2);
+    expect(told()).toEqual([notice]);
+  });
+
+  it('is told nothing when it never took, was resumed first, or they have left', async () => {
+    await pays('user_ada', 'sub_a');
+    const sends = accounts.state.notice;
+    vi.stubGlobal('fetch', async () => new Response(null, { status: 500 }));
+    expect((await post('user_bea', '/cancel')).status).toBe(503);
+    vi.stubGlobal('fetch', stripe.fetcher);
+    await on(START + HOUR / 2);
+    expect(await payer('sub_a')).toMatchObject({ cancelled_by: 'user_bea' });
+    await on(START + 2 * HOUR);
+    expect(await payer('sub_a')).toMatchObject({ cancelled_by: null });
+
+    accounts.state.notice = () => new Response(null, { status: 502 });
+    await post('user_bea', '/cancel');
+    accounts.state.notices.length = 0;
+    await resumes('sub_a');
+    accounts.state.notice = sends;
+    await on(START + 4 * HOUR);
+    expect(told()).toEqual([]);
+
+    accounts.state.notice = () => new Response(null, { status: 502 });
+    await post('user_bea', '/cancel');
+    accounts.state.notices.length = 0;
+    accounts.state.notice = sends;
+    leave('user_ada');
+    await nudge('user_ada');
+    await on(START + 6 * HOUR);
+    expect(told()).toEqual([]);
+    expect(accounts.state.notices.map((n) => n.kind)).toContain('stopped');
+  });
+
+  it('is told of an organisation’s too', async () => {
+    accounts.state.organisationAdmins.org_1 = ['user_ada', 'user_bea'];
+    northAtAccounts();
+    const org = organisationScope('org_1');
+    await pays('user_ada', 'sub_o', org);
+    await post('user_bea', '/cancel', 'admin', org);
+    expect(told()).toEqual([{ ...notice, owner: org }]);
+  });
+});
