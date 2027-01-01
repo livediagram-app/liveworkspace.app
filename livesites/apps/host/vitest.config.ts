@@ -1,7 +1,7 @@
 import { defineProject } from '@liveworkspace/vitest-config';
 
 // The example sites' modules are written by wrangler's build (wrangler.toml [build]), so a test run has none on disk:
-// each is built here from the same documents, by the same function, as it is imported.
+// each is built here from the same sources, by the same function, as it is imported.
 const GENERATED = /\/generated\/([a-z]+)\.txt$/;
 const exampleSites = {
   name: 'example-sites',

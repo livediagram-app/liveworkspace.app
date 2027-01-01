@@ -7,7 +7,7 @@ import { clearLookupCache } from './lookup';
 import { ctx, TestHTMLRewriter } from './testing';
 
 // The three example sites the landing page links to (docs/specs/040-publishing/hosting.md "Example sites"), built from
-// their documents and asked of the host: an address, page, link, picture or font that stops working fails here.
+// their sources and asked of the host: an address, page, link, picture or font that stops working fails here.
 
 const ORIGIN = 'https://www.livesites.app';
 const touched = () => {

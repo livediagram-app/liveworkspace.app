@@ -1,5 +1,5 @@
 // The layouts the example sites share (docs/specs/019-marketing/marketing-site.md "Example sites"), made from the
-// Section Library's own parts, so an example is a site document like anyone's: pages, sections and nodes, every size a
+// Section Library's own parts, so an example is a site like anyone's: pages, sections and nodes, every size a
 // text style or space token. What is a site's own (its words, pictures and theme) is in its own file.
 import {
   SITE_FOOTER,

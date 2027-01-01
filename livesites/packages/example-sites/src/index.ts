@@ -1,5 +1,5 @@
-// The example sites the landing page shows (docs/specs/019-marketing/marketing-site.md "Example sites"): three site
-// documents, each at its own free address, which the host answers from files shipped with its deploy
+// The example sites the landing page shows (docs/specs/019-marketing/marketing-site.md "Example sites"): three
+// sites, each at its own free address, which the host answers from files shipped with its deploy
 // (docs/specs/040-publishing/hosting.md "Example sites").
 import type { ExampleSiteName } from '@livesites/api-schema/publish';
 import type { Site } from '@livesites/design/site';

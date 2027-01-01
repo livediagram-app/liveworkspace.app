@@ -38,7 +38,7 @@ assets, which no name can reach: a name starts with a letter or a digit.
 The three sites the landing page shows ([Marketing site](../019-marketing/marketing-site.md) "Example sites") are real
 sites at `/live/harbourandhearth`, `/live/northwind` and `/live/okaforlowe`, on every environment.
 
-- They are **site documents kept in the repo** (`packages/example-sites`), built by the same static build as everyone's
+- They are **sites kept in the repo** (`packages/example-sites`), built by the same static build as everyone's
   sites each time the host is built, so they show what the product publishes and can't fall behind it.
 - They belong to no account and have no registry entry. Their names are reserved, so nobody can claim, edit, unpublish
   or lose one, and a deploy is all production needs.
