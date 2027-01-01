@@ -183,7 +183,7 @@ describe('a team’s view', () => {
     page({ kind: 'team', id: 't1', tab: 'people' }, fakeHost());
     expect(await card()).toBeTruthy();
     expect(screen.getByRole('tab', { name: /People/ }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByText('you')).toBeTruthy();
+    expect(await screen.findByText('you')).toBeTruthy();
     expect(screen.getByText('kai.moss@x.test')).toBeTruthy();
     expect(screen.getByText('Invited')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Waiting to Join' })).toBeTruthy();

@@ -10,7 +10,16 @@
 // team's folders the page stays, Files lit, with the folder under it, and the badge and name open the team
 // (one-explorer.md "A folder keeps its space's head", Work Tracker 1836).
 
-import { lazy, Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import {
   coursesTabShown,
   coursesToDo,
@@ -66,7 +75,9 @@ import { useTeamActions, type TeamActions } from '../useTeamActions';
 import { copyText } from './copy-link';
 import type { InviteComposerHandle } from './InviteComposer';
 import { RowMenu } from './PeopleList';
-import { PeopleTab } from './PeopleTab';
+import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
+import { SkeletonRows } from '../../explorer/EmptyPane';
+import { whenIdle } from '../../explorer/when-idle';
 import { LazyDriveSyncPill, useDriveHost } from '../../drive/drive-context';
 import { OwnBrandTab, TeamBrandTab } from './TeamBrandTab';
 import { SpaceBadge } from '../SpaceBadge';
@@ -74,6 +85,12 @@ import { useTeams } from '../context';
 import { teamErrorMessage } from '../../data/teams';
 import { Callout } from '@liveworkspace/ui/callout';
 import { useExplorer } from '../../explorer/context';
+
+// The People tab, its boxes and their pictures, loaded when it opens: every other tab draws none of it.
+const PeopleTab = lazyPanel('people', () => import('./PeopleTab').then((m) => m.PeopleTab), {
+  fallback: SkeletonRows,
+  onFail: 'throw',
+});
 
 // The Courses tab's code, loaded only when it opens (one-explorer.md "A space's Courses tab").
 const SpaceCoursesTab = lazy(() =>
@@ -121,7 +138,16 @@ export function TeamView({
   const space = { team: named };
   const hostKinds = useAssetKinds(space);
   const goSpaceTab = useSpaceTabNav(space);
-  const composer = useRef<InviteComposerHandle>(null);
+  useEffect(() => whenIdle(() => void PeopleTab.preload()), []);
+  const composer = useRef<InviteComposerHandle | null>(null);
+  // Invite People pressed from another tab: the field takes the keyboard once its tab has drawn.
+  const toInvite = useRef(false);
+  const holdComposer = useCallback((handle: InviteComposerHandle | null) => {
+    composer.current = handle;
+    if (!handle || !toInvite.current) return;
+    toInvite.current = false;
+    handle.focus();
+  }, []);
   // A Member who follows an Audit Log link lands on Files, as with no tab named: the log is the admins' alone.
   // Usage only while the service has the team (Pro on, answered): a link to it lands on Files until then.
   const usage = useTeamSubscription(named) !== null;
@@ -166,6 +192,7 @@ export function TeamView({
   const teamId = details.team.id;
   const openSpace = useOpenSpace(space);
   const go = (next: SpaceTab) => {
+    toInvite.current = false;
     // In a folder Files is lit, and pressing it opens the team's Files root.
     if (next === shown && !(next === 'files' && inFolderView(view))) return;
     if (next === DEFAULT_TEAM_TAB) navigate({ kind: 'team', id: teamId });
@@ -179,9 +206,9 @@ export function TeamView({
     } else goSpaceTab(next);
   };
   const invite = () => {
+    if (composer.current) return composer.current.focus();
     go('people');
-    // After the tab has drawn the field.
-    requestAnimationFrame(() => composer.current?.focus());
+    toInvite.current = true;
   };
   return (
     <div className="flex flex-col gap-5" data-team-page={details.team.id}>
@@ -238,7 +265,7 @@ export function TeamView({
             actions={actions}
             reload={reload}
             helpHref={helpHref}
-            composer={composer}
+            composer={holdComposer}
             at={at}
             planOf={named}
             beforeAdding={beforeAdding}
