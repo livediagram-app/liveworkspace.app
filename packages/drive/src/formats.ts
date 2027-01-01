@@ -83,9 +83,17 @@ export function formatOfKind(kind: unknown): AppFileFormat | null {
   return Object.values(APP_FILE_FORMATS).find((f) => f.kind === kind) ?? null;
 }
 
-/** The Drive file name for an item: its name plus its app's extension. */
-export const driveFileName = (app: AppName, name: string) =>
-  `${name}${APP_FILE_FORMATS[app].extension}`;
+/** What an uploaded file's item says its app is (@liveworkspace/index-client FILE_APP): none of them. In Drive it is the
+ *  file itself, under its own name and type. */
+export const UPLOADED_FILE = 'liveworkspace';
+/** Whose an item in a sync is. */
+export type MirrorApp = AppName | typeof UPLOADED_FILE;
+export const isMirrorApp = (value: unknown): value is MirrorApp =>
+  value === UPLOADED_FILE || isAppName(value);
+
+/** The Drive file name for an item: its name plus its app's extension; an uploaded file's has its own. */
+export const driveFileName = (app: MirrorApp, name: string) =>
+  app === UPLOADED_FILE ? name : `${name}${APP_FILE_FORMATS[app].extension}`;
 
 /** The item name a Drive file name stands for: any app's extension dropped, trimmed, cut to `max`. Null when
  *  nothing is left, so an empty rename in Drive keeps the old name. */

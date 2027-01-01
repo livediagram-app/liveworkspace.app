@@ -69,6 +69,11 @@ APP_ORIGIN_LIVESITES = "https://www.livesites.app"
 binding = "INDEX"
 service = "liveworkspace-index"
 
+# The uploaded files' bytes (liveworkspace/docs/specs/005-drive/drive.md "An uploaded file").
+[[services]]
+binding = "MEDIA"
+service = "liveworkspace-media"
+
 # Accounts, which access and guest tokens' key set is fetched through (src/auth.ts): a Worker's fetch to another
 # Worker's route on its own zone can stall (2026-11-13). Without it the public route is used.
 [[services]]
@@ -107,6 +112,10 @@ APP_ORIGIN_LIVESITES = "https://staging.livesites.app"
 [[env.staging.services]]
 binding = "INDEX"
 service = "liveworkspace-index-staging"
+
+[[env.staging.services]]
+binding = "MEDIA"
+service = "liveworkspace-media-staging"
 
 [[env.staging.services]]
 binding = "ACCOUNTS"

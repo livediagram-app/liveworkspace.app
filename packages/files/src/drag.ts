@@ -21,10 +21,15 @@ export type FileDrag = {
   height?: number;
 };
 
-type Transfer = Pick<DataTransfer, 'types' | 'getData' | 'setData'>;
+// The browser's DataTransfer, as much as is used of it: this package is read in Workers too, which have none.
+type Transfer = {
+  readonly types: readonly string[];
+  getData(type: string): string;
+  setData(type: string, data: string): void;
+};
 
 /** Whether a drag over a target is a file of the Explorer's: all that can be known before the drop. */
-export const hasFileDrag = (transfer: Pick<DataTransfer, 'types'> | null): boolean =>
+export const hasFileDrag = (transfer: Pick<Transfer, 'types'> | null): boolean =>
   transfer !== null && Array.from(transfer.types).includes(FILE_DRAG_MIME);
 
 export function writeFileDrag(transfer: Transfer, file: FileDrag): void {

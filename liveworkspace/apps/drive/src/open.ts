@@ -80,8 +80,9 @@ export async function resolveOpen(rt: Runtime, target: OpenTarget): Promise<Driv
     return { action: 'import', app, name, reason: 'copy' };
   }
   const own = await rt.index.readItem(itemId);
-  const url = own && rt.doors.itemUrl(own.app, itemId);
-  if (!own || !url) {
+  // An uploaded file is its own file in Drive, and no app's: `appOfFile` has answered for it above.
+  const url = own && isAppName(own.app) ? rt.doors.itemUrl(own.app, itemId) : null;
+  if (!own || !isAppName(own.app) || !url) {
     driveLog('open-with', { outcome: 'shared' });
     return { action: 'import', app, name, reason: 'shared' };
   }

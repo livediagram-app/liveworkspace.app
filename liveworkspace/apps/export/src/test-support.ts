@@ -148,6 +148,8 @@ export function testStore(): { store: JobStore; sql: Sql; db: DatabaseSync } {
 export type FakeItem = ListedItem & {
   file?: string | null;
   fileFails?: number;
+  // An uploaded file's bytes; a function answers by which read it is.
+  bytes?: Uint8Array<ArrayBuffer> | null | ((read: number) => Uint8Array<ArrayBuffer> | null);
   svg?: Record<string, string | null>;
   tables?: ExportTable[] | 'fail';
   threads?: ExportThread[] | 'fail';
@@ -164,6 +166,7 @@ type FakeSources = Sources & {
   // Whose images were asked for.
   imageOwners: string[];
   scopes: { scope: ExportScope; requestedBy: string }[];
+  fileReads: { scope: ExportScope; requestedBy: string; id: string }[];
   // The apps the service has no origin or key for.
   unreachable: Set<App>;
 };
@@ -188,6 +191,7 @@ function fakeSources(): FakeSources {
     listFails: 0,
     imageOwners: [],
     scopes: [],
+    fileReads: [],
     unreachable: new Set(),
     reachable: (app) => !s.unreachable.has(app),
     async listItems(scope, requestedBy, cursor) {
@@ -216,6 +220,18 @@ function fakeSources(): FakeSources {
       s.calls += 1;
       return s.images.find((i) => i.id === id)?.bytes ?? null;
     },
+    async fileBytes(scope, requestedBy, id) {
+      s.calls += 1;
+      s.fileReads.push({ scope, requestedBy, id });
+      const item = s.items.find((i) => i.id === id);
+      if (item?.fileFails) {
+        item.fileFails -= 1;
+        throw new Error('media down');
+      }
+      const bytes =
+        typeof item?.bytes === 'function' ? item.bytes(s.fileReads.length) : item?.bytes;
+      return bytes ? new Blob([bytes]).stream() : null;
+    },
     doors: {
       async exportFile(_app, id) {
         s.calls += 1;
@@ -225,7 +241,7 @@ function fakeSources(): FakeSources {
           throw new Error('door down');
         }
         if (!item || item.file === null) return null;
-        return { body: item.file ?? envelope(item.app, item.name, []), version: 1 };
+        return { body: item.file ?? envelope(item.app as App, item.name, []), version: 1 };
       },
       async exportSvg(_app, id, tabId) {
         s.calls += 1;

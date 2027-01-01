@@ -3,6 +3,7 @@
 
 import { EXPORT_FAILURES_MAX, EXPORT_TAB_PICTURES_MAX } from '@liveworkspace/data-export';
 import type { ExportThread } from '@liveworkspace/index-app';
+import { FILE_APP, type App } from '@liveworkspace/index-client';
 import {
   APP_EXTENSION,
   commentRows,
@@ -11,9 +12,10 @@ import {
   safeName,
   tabsOfEnvelope,
   uniqueNames,
+  uploadedFileName,
   type CommentRow,
 } from '../files';
-import { zipFile, type ZipFile } from '../zip/zip';
+import { zipFile, zipStream, type ZipFile } from '../zip/zip';
 import { type Job, type Problem, type QueueRow } from './store';
 import type { RunContext } from './steps';
 
@@ -37,7 +39,8 @@ async function twice<T>(call: () => Promise<T>): Promise<T> {
 // the list adds nothing; one whose file the app can't answer is named in the README, and so is one whose app the
 // service has no origin or key for (data-export.md "The apps"), without a request.
 export async function itemFiles(ctx: RunContext, job: Job, row: QueueRow): Promise<Made> {
-  const app = row.app!;
+  if (row.app === FILE_APP) return uploadedFile(ctx, job, row);
+  const app = row.app as App;
   const doors = ctx.sources.doors;
   const made: Made = { files: [], comments: [], problems: [] };
   if (!ctx.sources.reachable(app)) {
@@ -108,6 +111,37 @@ export async function itemFiles(ctx: RunContext, job: Job, row: QueueRow): Promi
   const onlyBy = job.scope.kind === 'personal' ? job.scope.personId : null;
   made.comments = commentRows({ app, id: row.ref, name: row.name }, threads ?? [], onlyBy);
   return made;
+}
+
+// An uploaded file, as it is. Up to 50 MB, so it is never held: read for its CRC, then again into the zip (zip.ts
+// `zipStream`). One gone since the list adds nothing.
+async function uploadedFile(ctx: RunContext, job: Job, row: QueueRow): Promise<Made> {
+  const none: Made = { files: [], comments: [], problems: [] };
+  const read = () => ctx.sources.fileBytes(job.scope, job.requestedBy, row.ref);
+  const first = await twice(read).catch(() => 'failed' as const);
+  if (first === null) return none;
+  const problem: Problem = {
+    app: FILE_APP,
+    name: row.name || row.ref,
+    reason: 'its file could not be read',
+  };
+  if (first === 'failed') return { ...none, problems: [problem] };
+  let next: ReadableStream<Uint8Array> | null = first;
+  const open = async () => {
+    const stream = next ?? (await read());
+    next = null;
+    // Gone between the two reads: the chunk is tried again, and finds it gone at the first.
+    if (!stream) throw new Error('export: file gone');
+    return stream;
+  };
+  try {
+    return {
+      ...none,
+      files: [await zipStream(uploadedFileName(row.name, row.ref), open, row.updatedAt)],
+    };
+  } catch {
+    return { ...none, problems: [problem] };
+  }
 }
 
 const IMAGE_EXTENSIONS: Record<string, string> = {

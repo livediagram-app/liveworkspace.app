@@ -8490,6 +8490,9 @@ importers:
       '@liveworkspace/drive':
         specifier: workspace:*
         version: link:../../../packages/drive
+      '@liveworkspace/files':
+        specifier: workspace:^
+        version: link:../../../packages/files
       '@liveworkspace/index-app':
         specifier: workspace:*
         version: link:../../../packages/index-app
@@ -8545,6 +8548,9 @@ importers:
       '@liveworkspace/data-export':
         specifier: workspace:*
         version: link:../../../packages/data-export
+      '@liveworkspace/files':
+        specifier: workspace:^
+        version: link:../../../packages/files
       '@liveworkspace/index-app':
         specifier: workspace:*
         version: link:../../../packages/index-app
