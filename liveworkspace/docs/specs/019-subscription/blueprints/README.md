@@ -404,6 +404,28 @@ From `liveworkspace/apps/subscription/src/config.ts`:
 | `PEOPLE_PER_POKE`             | 20         | The most people one poke names                                                        |
 | `PRICES_MAX_AGE_SECONDS`      | 300        | How long a browser may keep the prices                                                |
 
+## Back from the checkout, in the browser
+
+`packages/subscription-ui/src/provider/`, all in the `SubscriptionDriver` chunk.
+
+| File                      | Role                                                                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `return-marker.ts`        | The word of leaving, the return address and its `subscribed` param, `claimWelcome`                                                         |
+| `useSubscribedWelcome.ts` | What to say and when: the gain, the wait, the one showing                                                                                  |
+| `SubscribedNotice.tsx`    | The modal: the shared `Dialog` with `surface="ink"`, `modal` and `initialFocus="container"`, its pill `HeaderCloseWell` with `tone="dark"` |
+
+- `liveworkspace:subscription:leaving` (session storage): `{ owner, kind, id, paid?, arrived? }`, written as the browser
+  leaves for the checkout or the portal. `owner` is any payer, an organisation's included; `id` is new for each leaving;
+  `paid` says the owner was on a paid tier already, as last read.
+- A page that opens with a `checkout` word that isn't `paid` has an arrival. It marks the word `arrived`, so the
+  focus reread leaves it alone. The word goes when the modal shows, or once the read says the owner is still Free.
+- The gain is the owner's summary in `/me` (an entered team's included), or an organisation's `GET /organisation`, read
+  again with each `/me` until it is paid.
+- It shows after `WELCOME_SETTLE_MS` (300 ms) with `consentCoveredNow()` false (`@liveworkspace/ui/consent-cover`: an open
+  modal, or a start panel's `data-lw-sheet-open`), and looks again every 300 ms while covered.
+- `liveworkspace:subscription:welcomed` (local storage): the `id` last shown. A tab that finds its own `id` there (a
+  duplicated tab carries the same session storage) says nothing. Local storage refused: that tab shows it.
+
 ## The client an app's Worker holds
 
 `subscriptionClientOf(env, app)` (`packages/subscription/src/client.ts`):

@@ -18,6 +18,7 @@ import { saveFailureStatus } from './save-failure';
 import { isDocumentDeleted } from '@liveworkspace/workbench/lib/document-tombstones';
 import { isDocumentTrashedError } from '@/lib/document-trashed';
 import { computeTabSaveDiff } from './editor-page-helpers';
+import { metaTabFields } from './resync-tab-list';
 import { prepareTabSave, relayParticipantChanges, saveTabAndRelay } from './tab-save-flow';
 import { expectFirstSave, savePageAfterParent } from './page-save-order';
 import type { OwnElementWrites } from './own-element-writes';
@@ -77,9 +78,7 @@ const DEPS: AutosaveDeps<
   },
   apiSaveMeta: (...args) => apiSaveDocumentMeta(...args),
   metaKind: 'document-meta',
-  // A page's parent rides the metadata save and its op (docs/specs/030-knowledgebase/blueprints/page-tree.md
-  // "Storage"): null at the top level, so a page moved out to it says so.
-  metaTabFields: (tab) => ({ parent: tab.parent ?? null }),
+  metaTabFields,
   reportSaveFailure: (err) => reportSaveFailure(err),
   saveFailureStatus: (err) => saveFailureStatus(err),
   isItemDeleted: (id) => isDocumentDeleted(id),

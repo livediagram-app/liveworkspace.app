@@ -7,7 +7,13 @@ import {
 } from '@liveplanner/project';
 import type { RoomOp, RoomOutgoing } from '@liveplanner/api-schema';
 import { openRoom, relayInSteps } from '@liveworkspace/workbench/lib/participant-relay';
-import { announceTabSave, opsWithinRelay } from '@liveworkspace/workbench/lib/api/tab-saved';
+import { watchForGap } from '@liveworkspace/workbench/lib/away-edits';
+import {
+  announceSaveAfterGap,
+  announceTabSave,
+  opsOfSave,
+  opsWithinRelay,
+} from '@liveworkspace/workbench/lib/api/tab-saved';
 import { tabBroadcastOps } from './tab-broadcast-ops';
 import {
   holdOwnDashboardWrites,
@@ -51,6 +57,7 @@ type PreparedTabSave = {
   release: (() => void) | null;
   releaseLayout?: (() => void) | null;
   refetch?: boolean;
+  crossedGap?: () => boolean;
 };
 
 type FormChange = Extract<RoomOp, { kind: 'tab-meta' }> & { formPatch: FormPatch };
@@ -63,7 +70,7 @@ export function prepareTabSave(
   writes?: OwnElementWrites,
 ): PreparedTabSave {
   const { ops, refetch } = opsWithinRelay(tabBroadcastOps(before, tab));
-  if (!writes) return { ops, release: null, refetch };
+  if (!writes) return { ops, release: null, refetch, crossedGap: watchForGap() };
   const elementOps = ops.flatMap((op) => (op.kind === 'el' ? [op.op] : []));
   const layout = ops.find((op) => op.kind === 'dashboard-delta');
   const form = ops.find(isFormChange);
@@ -76,6 +83,7 @@ export function prepareTabSave(
     release: () => releases.forEach((end) => end()),
     releaseLayout: layout ? holdOwnDashboardWrites(writes, tab.id, layout.patch) : null,
     refetch,
+    crossedGap: watchForGap(),
   };
 }
 
@@ -119,7 +127,14 @@ export async function saveTabAndRelay<R>(
     release?.();
     throw err;
   }
-  relay(rest, room(), release);
+  // The room was gone at the snapshot, or has been since: the ops were made over what was there before, so everyone reads
+  // what is stored instead (liveworkspace two-people-one-element.md "When only the live connection is down").
+  if (prepared.crossedGap?.()) {
+    release?.();
+    announceSaveAfterGap(tab.id, saved, room());
+    return saved;
+  }
+  relay(opsOfSave(rest, saved), room(), release);
   // A save that wrote a revision announces it (`tab-saved`, docs/specs/006-project/delta-saves.md "A peer's save moves
   // the base copy"): after its element ops on the same socket, and before the save settles.
   // A save whose ops were too large to relay asks every peer to read the tab again.

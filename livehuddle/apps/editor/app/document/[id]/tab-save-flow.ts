@@ -1,7 +1,13 @@
 import { diffToElementOps, type ElementOp, type Tab } from '@livehuddle/document';
 import type { RoomOp, RoomOutgoing } from '@livehuddle/api-schema';
 import { openRoom, relayInSteps } from '@liveworkspace/workbench/lib/participant-relay';
-import { announceTabSave, opsWithinRelay } from '@liveworkspace/workbench/lib/api/tab-saved';
+import { watchForGap } from '@liveworkspace/workbench/lib/away-edits';
+import {
+  announceSaveAfterGap,
+  announceTabSave,
+  opsOfSave,
+  opsWithinRelay,
+} from '@liveworkspace/workbench/lib/api/tab-saved';
 import { tabBroadcastOps } from './tab-broadcast-ops';
 import { holdOwnWrites, type OwnElementWrites } from './own-element-writes';
 
@@ -29,7 +35,12 @@ export type SaveRoom = {
 // An op too large for the room's frame (a whole-tab op after a large import or paste;
 // docs/specs/006-document/delta-saves.md "A save asking for a refetch") is never sent: the room would drop it unread.
 // The save is marked `refetch` instead, and its `tab-saved` asks every peer to read the tab again.
-type PreparedTabSave = { ops: RoomOp[]; release: (() => void) | null; refetch?: boolean };
+type PreparedTabSave = {
+  ops: RoomOp[];
+  release: (() => void) | null;
+  refetch?: boolean;
+  crossedGap?: () => boolean;
+};
 
 export function prepareTabSave(
   before: Tab | undefined,
@@ -37,9 +48,14 @@ export function prepareTabSave(
   writes?: OwnElementWrites,
 ): PreparedTabSave {
   const { ops, refetch } = opsWithinRelay(tabBroadcastOps(before, tab));
-  if (!writes) return { ops, release: null, refetch };
+  if (!writes) return { ops, release: null, refetch, crossedGap: watchForGap() };
   const elementOps = ops.flatMap((op) => (op.kind === 'el' ? [op.op] : []));
-  return { ops, release: holdOwnWrites(writes, tab.id, elementOps, before), refetch };
+  return {
+    ops,
+    release: holdOwnWrites(writes, tab.id, elementOps, before),
+    refetch,
+    crossedGap: watchForGap(),
+  };
 }
 
 export async function saveTabAndRelay<R>(
@@ -59,7 +75,14 @@ export async function saveTabAndRelay<R>(
     release?.();
     throw err;
   }
-  relay(ops, room(), release);
+  // The room was gone at the snapshot, or has been since: the ops were made over what was there before, so everyone reads
+  // what is stored instead (liveworkspace two-people-one-element.md "When only the live connection is down").
+  if (prepared.crossedGap?.()) {
+    release?.();
+    announceSaveAfterGap(tab.id, saved, room());
+    return saved;
+  }
+  relay(opsOfSave(ops, saved), room(), release);
   // A save that wrote a revision announces it (`tab-saved`, docs/specs/006-document/delta-saves.md "A peer's save moves
   // the base copy"): after its element ops on the same socket, and before the save settles.
   // A save whose ops were too large to relay asks every peer to read the tab again.
