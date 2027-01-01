@@ -274,7 +274,7 @@ describe('the daily runs', () => {
     s.pics.objects.set('unplaced', { bytes: text('x') });
     const id = await uploads('ada', {}, 'Photo.png');
     s.later(400 * DAY);
-    await media.scheduled!({} as ScheduledController, s.pics.env, {} as ExecutionContext);
+    await media.scheduled!({} as ScheduledController, s.pics.env);
     expect(await sweepUnusedImages(s.pics.env, s.now())).toBe(0);
     // The picture went, so the sweep ran; the file is as it was.
     expect(s.pics.objects.has('unplaced')).toBe(false);
@@ -323,7 +323,7 @@ describe('the same upload sent again', () => {
     const first = await put('ada', id, text('abc'), { name: 'a.txt' });
     const again = await put('ada', id, text('abc'), { name: 'a.txt' });
     expect([first.status, again.status]).toEqual([201, 201]);
-    expect((again.body as { item: { id: string } }).item.id).toBe(id);
+    expect((again.body as unknown as { item: { id: string } }).item.id).toBe(id);
     // Somebody else's id is nobody's to send to.
     expect((await put('bea', id, text('abc'), { name: 'a.txt' })).status).toBe(409);
     expect(files()).toHaveLength(1);
@@ -335,11 +335,9 @@ describe('the same upload sent again', () => {
     const sent = await Promise.all(
       ids.map((id) => put('ada', id, text('x'), { name: 'Same.pdf' })),
     );
-    expect(sent.map((r) => (r.body as { item: { title: string } }).item.title).sort()).toEqual([
-      'Same (1).pdf',
-      'Same (2).pdf',
-      'Same.pdf',
-    ]);
+    expect(
+      sent.map((r) => (r.body as unknown as { item: { title: string } }).item.title).sort(),
+    ).toEqual(['Same (1).pdf', 'Same (2).pdf', 'Same.pdf']);
     whole();
   });
 });
