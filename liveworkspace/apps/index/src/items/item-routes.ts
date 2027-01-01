@@ -18,7 +18,7 @@ import {
   placedAfterMove,
 } from '../item-moves';
 import { mintGrant } from '../grants';
-import { MADE_BY_HELD, MADE_BY_LEFT } from '../makers';
+import { MADE_BY_BACK, MADE_BY_HELD, MADE_BY_LEFT } from '../makers';
 import {
   notFound,
   json,
@@ -191,9 +191,11 @@ async function tryUpdate(
     const place = await placeOf(env, person, target);
     ({ ownerId, teamId } = placedAfterMove(person.id, row, place, target === null));
     madeBy =
-      teamId === null
-        ? { sql: MADE_BY_HELD('?'), args: [makerAfterMove(person.id, row, place)] }
-        : { sql: MADE_BY_LEFT, args: [] };
+      teamId !== null
+        ? { sql: MADE_BY_LEFT, args: [] }
+        : place.ownerId === person.id
+          ? { sql: MADE_BY_BACK('?'), args: [person.id, person.id] }
+          : { sql: MADE_BY_HELD('?'), args: [makerAfterMove(person.id, row, place)] };
     // Its folder was in the old scope.
     folderId = null;
   }

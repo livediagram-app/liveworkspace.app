@@ -20,7 +20,7 @@ import { inTeamNow } from './fresh-teams';
 import { badRequest, forbidden, json, notFound, readObject, unauthorized } from './http';
 import { keepMadeSpaces } from './item-call-sweep';
 import { myWorkId } from './my-work';
-import { MADE_BY_HELD, MADE_BY_LEFT, MAKER, settleMakers, UNKNOWN } from './makers';
+import { MADE_BY_BACK, MADE_BY_HELD, MADE_BY_LEFT, MAKER, settleMakers, UNKNOWN } from './makers';
 import {
   keepWithinReach,
   placeOf,
@@ -282,6 +282,12 @@ export async function moveTheirs(
     const list = results.map((r) => r.id);
     const ids = JSON.stringify(list);
     const still = `scope IN (SELECT value FROM json_each(?1)) AND owner_id IN (SELECT value FROM json_each(?2))`;
+    const madeBy =
+      place.teamId !== null
+        ? MADE_BY_LEFT
+        : place.ownerId === end.personId
+          ? MADE_BY_BACK('?7')
+          : MADE_BY_HELD('CASE WHEN ?6 <> ?7 THEN ?7 END');
     const written = await db.batch<{ id: string }>([
       db
         .prepare(
@@ -302,7 +308,7 @@ export async function moveTheirs(
         ),
       db
         .prepare(
-          `UPDATE items SET made_by = ${place.teamId === null ? MADE_BY_HELD('CASE WHEN ?6 <> ?7 THEN ?7 END') : MADE_BY_LEFT},
+          `UPDATE items SET made_by = ${madeBy},
              team_id = ?4, scope = CASE WHEN archived_at IS NULL THEN '' ELSE 'a:' END || ?5,
              folder_id = CASE WHEN EXISTS (SELECT 1 FROM folders f WHERE f.id = items.folder_id
                AND (f.scope = ?5 OR (?4 IS NULL AND f.scope = 't:' || (

@@ -7,11 +7,13 @@ import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FREQUENT_CRON, purgePerson } from './account-purge';
 import { budgetOf } from './budget';
+import { returnTeamsWork } from './deleted-teams';
 import { sweepEvents } from './events';
 import worker from './index';
-import { backfillMakers, MAKER, settleMakers, UNKNOWN } from './makers';
+import { backfillMakers, MADE_BY_BACK, MADE_BY_LEFT, MAKER, settleMakers, UNKNOWN } from './makers';
 import { convertOwnSpace, putBackOwnSpace } from './own-spaces';
-import { body, call, h, makeItem, person, settle, useHarness } from './test-support';
+import { moveTheirs } from './space-end';
+import { BASE, body, call, h, makeItem, person, settle, useHarness } from './test-support';
 
 useHarness();
 
@@ -20,6 +22,7 @@ const BEA = 'user_bea';
 const CY = 'user_cy';
 const SPACE = `my_${ADA}`;
 const TEAM = 'team_design';
+const OTHER = 'team_other';
 const DAY = 24 * 60 * 60 * 1000;
 const plenty = () => budgetOf({ ms: 60_000, calls: 1_000 });
 type Who = { id: string; auth: string | null };
@@ -29,7 +32,7 @@ let cy: Who;
 
 beforeEach(async () => {
   const teams: Record<string, string[]> = {
-    [ADA]: [SPACE, TEAM],
+    [ADA]: [SPACE, TEAM, OTHER],
     [BEA]: [SPACE, TEAM],
     [CY]: [TEAM],
   };
@@ -43,7 +46,7 @@ beforeEach(async () => {
           })),
         })
       : new Response(null, { status: 200 });
-  ada = await person(ADA, { teams: [{ id: TEAM }] });
+  ada = await person(ADA, { teams: [{ id: TEAM }, { id: OTHER }] });
   bea = await person(BEA, { teams: [{ id: SPACE }, { id: TEAM }] });
   cy = await person(CY, { teams: [{ id: TEAM }] });
 });
@@ -127,16 +130,15 @@ describe('moving one', () => {
     expect(row(closed)).toMatchObject({ owner_id: ADA, made_by: null });
   });
 
-  it('by its owner into their own space makes it theirs, and filing or renaming changes nothing', async () => {
+  it('by its owner into their own space makes somebody else’s theirs, and filing or renaming changes nothing', async () => {
     const beas = await makes(bea);
     const { folder } = await ok('/folders', ada, 'POST', { name: 'Plans' });
     await moves(ada, beas, { folderId: folder.id });
     await moves(ada, beas, { title: 'Renamed' });
     expect(makerOf(beas)).toBe(BEA);
-    await moves(ada, beas, { teamId: TEAM });
-    expect(row(beas)).toMatchObject({ owner_id: ADA, team_id: TEAM });
-    await moves(ada, beas, { teamId: null });
-    expect(row(beas)).toEqual({ owner_id: ADA, team_id: null, made_by: null });
+    const cys = await makes(cy, TEAM);
+    await moves(ada, cys, { teamId: null });
+    expect(row(cys)).toEqual({ owner_id: ADA, team_id: null, made_by: null });
   });
 
   it('leaves a file nobody knows the maker of marked so, until somebody else brings it', async () => {
@@ -175,9 +177,167 @@ describe('moving one', () => {
   });
 });
 
-describe('the files from before', () => {
-  const settled = async () => backfillMakers(h.db.env, plenty());
+const settled = async () => backfillMakers(h.db.env, plenty());
 
+// Converts Ada's My Work and deletes it with her files for good, as the dialog and accounts do.
+const forGood = async () => {
+  await convertOwnSpace(h.db.env, ADA, SPACE);
+  const own = await person(ADA, { teams: [{ id: SPACE, own: true }, { id: TEAM }] });
+  const { mine, unknown } = await ok(`/spaces/${SPACE}/ending`, own, 'GET');
+  const res = await worker.fetch(
+    new Request(`${BASE}/internal/space-end`, {
+      method: 'POST',
+      headers: { authorization: 'Bearer merge-key', 'content-type': 'application/json' },
+      body: JSON.stringify({ spaceId: SPACE, personId: ADA, count: mine, unknown }),
+    }),
+    h.db.env,
+    { waitUntil: () => {}, passThroughOnException: () => {} } as unknown as ExecutionContext,
+  );
+  const { ticket } = (await res.json()) as { ticket: string };
+  accountsDeleted(SPACE, [ADA, BEA, CY], { personId: ADA, choice: 'delete', ticket, to: null });
+  h.spaces = (door) => door === 'own-spaces' && { people: [{ personId: ADA, spaceId: 'fresh' }] };
+  expect(await returnTeamsWork(h.db.env, [SPACE], plenty())).toMatchObject({ done: true });
+};
+/** Accounts, once `id` is deleted; `open` are the accounts still there. */
+const accountsDeleted = (id: string, open: string[], end?: Record<string, unknown>) => {
+  h.appAnswer = (c) => {
+    const { ids } = (c.body ?? {}) as { ids?: string[] };
+    if (c.url.endsWith('/teams-deleted'))
+      return Response.json({
+        deleted: ids!.filter((i) => i === id).map(() => ({ id, admin: CY, ...(end && { end }) })),
+      });
+    if (c.url.endsWith('/people'))
+      return Response.json({
+        people: ids!.filter((i) => open.includes(i)).map((i) => ({ id: i })),
+      });
+    return new Response(null, { status: 200 });
+  };
+};
+const wentHome = (id: string) =>
+  expect(row(id)).toEqual({ owner_id: BEA, team_id: null, made_by: null });
+
+describe('a file its owner took out of their My Work and brings back', () => {
+  // Bea's and Ada's, in Ada's My Work.
+  const both = async () => [await makes(bea), await makes(ada)] as const;
+  const ends = async (beas: string, hers: string) => {
+    expect(makerOf(beas)).toBe(BEA);
+    await forGood();
+    wentHome(beas);
+    expect(row(hers)).toBeUndefined();
+  };
+
+  it('keeps its maker, undone or moved back by hand', async () => {
+    const [beas, hers] = await both();
+    // The toast's Undo names the folder too; by hand names the space.
+    for (const back of [{ teamId: null, folderId: null }, { teamId: null }]) {
+      await moves(ada, beas, { teamId: TEAM });
+      await moves(ada, beas, back);
+    }
+    await ends(beas, hers);
+  });
+
+  it('keeps its maker by way of two teams', async () => {
+    const [beas, hers] = await both();
+    await moves(ada, beas, { teamId: TEAM });
+    await moves(ada, beas, { teamId: OTHER });
+    await moves(ada, beas, { teamId: null });
+    await ends(beas, hers);
+  });
+
+  it('keeps its maker with its folder, moved back by hand', async () => {
+    const [beas, hers] = await both();
+    const { folder } = await ok('/folders', ada, 'POST', { name: 'Plans' });
+    for (const id of [beas, hers]) await moves(ada, id, { folderId: folder.id });
+    await ok(`/folders/${folder.id}`, ada, 'PATCH', { teamId: TEAM });
+    await ok(`/folders/${folder.id}`, ada, 'PATCH', { teamId: null });
+    await ends(beas, hers);
+  });
+
+  it('is theirs once somebody else took it for their own in between', async () => {
+    const [beas, hers] = await both();
+    const taken = await makes(bea);
+    await moves(ada, taken, { teamId: TEAM });
+    await moves(cy, taken, { teamId: null });
+    expect(row(taken)).toMatchObject({ owner_id: CY, made_by: null });
+    await moves(cy, taken, { teamId: TEAM });
+    await moves(ada, taken, { teamId: null });
+    expect(row(taken)).toEqual({ owner_id: ADA, team_id: null, made_by: null });
+    await ends(beas, hers);
+    expect(row(taken)).toBeUndefined();
+  });
+
+  const teamGoes = async () => {
+    accountsDeleted(TEAM, [ADA, BEA, CY]);
+    expect(await returnTeamsWork(h.db.env, [TEAM], plenty())).toMatchObject({ done: true });
+  };
+
+  it('keeps its maker when the team it was in is deleted and it comes back to them', async () => {
+    const [beas, hers] = await both();
+    await moves(ada, beas, { teamId: TEAM });
+    await teamGoes();
+    await ends(beas, hers);
+  });
+
+  it('goes straight home from a deleted team when its owner is converted', async () => {
+    const [beas] = await both();
+    await moves(ada, beas, { teamId: TEAM });
+    await convertOwnSpace(h.db.env, ADA, SPACE);
+    await teamGoes();
+    expect(row(beas)).toMatchObject({ owner_id: BEA });
+  });
+
+  it('loses the old name when a deleted team sends it to somebody else', async () => {
+    const [beas] = await both();
+    await moves(ada, beas, { teamId: TEAM });
+    accountsDeleted(TEAM, [BEA, CY]);
+    await returnTeamsWork(h.db.env, [TEAM], plenty());
+    expect(row(beas)).toMatchObject({ owner_id: CY, made_by: null });
+  });
+
+  it('keeps its maker when a space’s end moves it back', async () => {
+    const [beas, hers] = await both();
+    await moves(ada, beas, { teamId: TEAM });
+    const end = { personId: ADA, choice: 'move' as const, to: SPACE, ticket: null };
+    await moveTheirs(h.db.env, plenty(), TEAM, end, [ADA]);
+    await ends(beas, hers);
+  });
+
+  it('keeps its maker when it left before the cron settled it and came back after', async () => {
+    const [beas, hers] = await both();
+    fromBefore(beas);
+    shared(200);
+    await moves(ada, beas, { teamId: TEAM });
+    expect(makerOf(beas)).toBe(BEA);
+    await daysPass(31);
+    await settled();
+    await moves(ada, beas, { teamId: null });
+    await ends(beas, hers);
+  });
+
+  it('keeps its maker on old events alone, out and back before makers were kept', async () => {
+    const [beas, hers] = await both();
+    await moves(ada, beas, { teamId: TEAM });
+    await moves(ada, beas, { teamId: OTHER });
+    await moves(ada, beas, { teamId: null });
+    fromBefore(beas);
+    shared(200);
+    await settled();
+    await ends(beas, hers);
+  });
+
+  it('is not known, never its owner’s, where only the moves out and back are left', async () => {
+    const [beas] = await both();
+    await moves(ada, beas, { teamId: TEAM });
+    await moves(ada, beas, { teamId: null });
+    fromBefore(beas);
+    run(`DELETE FROM events WHERE item_id = ? AND type = 'created'`, beas);
+    shared(200);
+    await settled();
+    expect(makerOf(beas)).toBe('unknown');
+  });
+});
+
+describe('the files from before', () => {
   it('are filled in from their events, and marked where none is left, once', async () => {
     shared(200);
     const gone = await makes(bea);
@@ -356,7 +516,7 @@ describe('the plans', () => {
     );
 
   it('read a file by its id, its events by theirs, and never walk a table', () => {
-    for (const text of [MAKER('items'), UNKNOWN('items')]) {
+    for (const text of [MAKER('items'), UNKNOWN('items'), MADE_BY_LEFT, MADE_BY_BACK("'x'")]) {
       const lines = plan(`SELECT ${text} FROM items WHERE id = 'x'`);
       expect(scans(lines)).toEqual([]);
       expect(lines.join('\n')).toMatch(/events_item \(item_id=\?\)/);
@@ -423,12 +583,27 @@ describe('0053_item_makers.sql', () => {
     audit(SPACE, 'my_work_shared', 50);
     audit('my_user_zed', 'drive_connected', 5);
     audit(TEAM, 'team_joined', 5);
-    for (const id of ['brought', 'taken', 'hers', 'again', 'newer', 'silent', 'guests']) item(id);
+    for (const id of [
+      'brought',
+      'taken',
+      'hers',
+      'again',
+      'newer',
+      'silent',
+      'guests',
+      'back',
+      'older',
+    ])
+      item(id);
     item('zeds', 'user_zed');
     item('left', ADA, TEAM);
     into('brought', BEA, 10, CY);
     into('taken', ADA, 10, CY);
     into('hers', BEA, 10);
+    // The owner bringing what was already theirs: the move before decides, and alone it says nothing.
+    into('back', ADA, 10);
+    into('older', BEA, 10, CY);
+    into('older', ADA, 20);
     into('again', BEA, 10, CY);
     into('again', BEA, 20, BEA);
     into('newer', BEA, 10, CY);
@@ -466,6 +641,8 @@ describe('0053_item_makers.sql', () => {
       brought: CY,
       taken: ADA,
       hers: ADA,
+      back: null,
+      older: CY,
       again: BEA,
       newer: null,
       silent: null,

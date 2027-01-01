@@ -26,8 +26,9 @@ INSERT INTO maker_backfill (space_id, shared_at)
    GROUP BY team_id;
 
 -- The one record older than the event log: a move out of a team, which that team's audit log keeps a year. By the rules a
--- move follows (item-moves.ts): what the owner took into their own space is theirs, what somebody else brought is whoever's
--- it was. Only where the event log, which is newer, says nothing. One read of the audit log, then each file by its id.
+-- move follows (item-moves.ts): what the owner took into their own space from somebody else is theirs, what somebody else
+-- brought is whoever's it was. The owner bringing what was already theirs says nothing: they may have taken it out of their
+-- My Work before (makers.ts `SAYS`). Only where the event log, which is newer, says nothing. One read of the audit log, then each file by its id.
 UPDATE items SET made_by = m.maker
 FROM (
   SELECT i.id, CASE
@@ -38,6 +39,7 @@ FROM (
   FROM team_audit_events a CROSS JOIN items i ON i.id = a.item_id
   WHERE a.type = 'moved' AND json_valid(a.detail)
     AND json_extract(a.detail, '$.fromTeamId') IS NOT NULL AND json_extract(a.detail, '$.teamId') IS NULL
+    AND (json_extract(a.detail, '$.fromOwnerId') IS NOT NULL OR a.actor_id <> i.owner_id)
     AND i.team_id IS NULL
     AND EXISTS (SELECT 1 FROM maker_backfill b WHERE b.space_id = 'my_' || i.owner_id)
     AND NOT EXISTS (SELECT 1 FROM events e WHERE e.item_id = i.id AND (e.type IN ('created', 'synced')

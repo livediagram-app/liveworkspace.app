@@ -21,13 +21,16 @@ export const isAccount = (id: string): boolean => id.startsWith('user_');
 const EVENT = (key: string) =>
   `CASE WHEN json_valid(e.detail) THEN json_extract(e.detail, '$.${key}') END`;
 
-// The item's own events that say whose it is, by `events_item`: it was made, or a move took it out of a team or changed whose
-// it was. Archiving names one team twice, and is no move of that kind.
+// The item's own events that say whose it is, by `events_item`: it was made, or a move changed whose it was, or somebody
+// else took it out of a team. A move that left its owner, made by them or by nobody (a space ending), says nothing new: they
+// may only be bringing back what they took out, so the event before it decides. Archiving names one team twice, and is no
+// move of that kind.
 const SAYS = (
   i: string,
 ) => `FROM events e WHERE e.item_id = ${i}.id AND (e.type IN ('created', 'synced')
     OR (e.type = 'moved' AND (${EVENT('fromOwnerId')} IS NOT NULL
-      OR (${EVENT('fromTeamId')} IS NOT NULL AND ${EVENT('fromTeamId')} IS NOT ${EVENT('teamId')}))))`;
+      OR (e.actor_id IS NOT NULL AND e.actor_id IS NOT ${i}.owner_id
+        AND ${EVENT('fromTeamId')} IS NOT NULL AND ${EVENT('fromTeamId')} IS NOT ${EVENT('teamId')}))))`;
 
 // What the last of them says, by the rules a move follows (item-moves.ts): what its owner took into their own space is
 // theirs; what somebody else brought there is whoever's it was, or theirs when it came from a My Work.
@@ -65,8 +68,15 @@ export const STILL_UNKNOWN = `CASE WHEN ${UNKNOWN('items')} THEN '${UNKNOWN_MAKE
  *  (item-moves.ts `makerAfterMove`). */
 export const MADE_BY_HELD = (maker: string): string => `COALESCE(${maker}, ${STILL_UNKNOWN})`;
 
-/** SQL: the same, moved anywhere else. `owner_id` says whose it is there; who had made it is left for an Undo of the move. */
-export const MADE_BY_LEFT = `CASE WHEN ${UNKNOWN('items')} THEN '${UNKNOWN_MAKER}' ELSE items.made_by END`;
+/** SQL: the same, moved anywhere else. `owner_id` says whose it is there; who made it stays, for when it comes back. One
+ *  leaving a My Work still to be settled has it written down from its events now, which the move would hide. */
+export const MADE_BY_LEFT = `CASE WHEN ${UNKNOWN('items')} THEN '${UNKNOWN_MAKER}'
+    WHEN items.made_by IS NULL AND items.team_id IS NULL THEN ${MAKER('items')} ELSE items.made_by END`;
+
+/** SQL: `made_by` of `items` going to `person`'s My Work, theirs there, by their own move or a space's end. One they still
+ *  own is one they took out and bring back: it keeps whoever made it. Anyone else's is theirs from now on. `person`: SQL. */
+export const MADE_BY_BACK = (person: string): string => `CASE WHEN items.owner_id = ${person}
+    THEN COALESCE(NULLIF(items.made_by, ${person}), ${STILL_UNKNOWN}) ELSE ${STILL_UNKNOWN} END`;
 
 /** Writes down who made each file `personId`'s My Work held before makers were kept, and that it is done. In the form a
  *  converted space has, the maker is the owner. Does nothing for a space with nothing to settle, or settled already. */

@@ -47,9 +47,9 @@ export function placedAfterMove(
   return { ...place, ownerId: toOwn || row.team_id === null ? personId : row.owner_id };
 }
 
-/** Who made the file, where `place` holds it as somebody else's (makers.ts); null where its owner says it. What its owner takes
- *  into their own space is theirs. What somebody else brings there is whoever's it was, or theirs when it comes from a My
- *  Work. */
+/** Who made the file, where `place` holds it as somebody else's (makers.ts); null where its owner says it. What somebody else
+ *  brings there is whoever's it was, or theirs when it comes from a My Work. The owner's own move into their space is not
+ *  said here but against the row as it is written (makers.ts `MADE_BY_BACK`). */
 export function makerAfterMove(
   personId: string,
   row: Pick<ItemRow, 'owner_id' | 'team_id'>,

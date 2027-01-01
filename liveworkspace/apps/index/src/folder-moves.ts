@@ -42,7 +42,7 @@ import {
   movedItemStatements,
   placedAfterMove,
 } from './item-moves';
-import { MADE_BY_HELD, MADE_BY_LEFT } from './makers';
+import { MADE_BY_BACK, MADE_BY_HELD, MADE_BY_LEFT } from './makers';
 import { spaceSeenBy } from './my-work';
 import { haveOwnSpace, placeOf, settleOwnSpace, type Place } from './own-spaces';
 import { tellPictures } from './picture-moves';
@@ -250,29 +250,36 @@ function chunks<T>(all: readonly T[]): T[][] {
 }
 
 // Puts rows in their new space, each its new owner's: `table` is `items` or `folders`. A file's `madeBy` is who made it where
-// its owner doesn't say so (makers.ts); undefined for one put back where it was, which keeps what it said there.
+// its owner doesn't say so (makers.ts); undefined for one put back where it was, which keeps what it said there. `mover`:
+// who moves them, who into their own My Work keeps the maker of what they took out of it.
 const placeRows = (
   db: D1Database,
   table: 'items' | 'folders',
   rows: readonly { id: string; ownerId: string; madeBy?: string | null }[],
   place: Place,
+  mover: string,
 ): D1PreparedStatement[] =>
-  chunks(rows).map((some) =>
-    db
+  chunks(rows).map((some) => {
+    const writes = table === 'items' && some[0]!.madeBy !== undefined;
+    const back = writes && place.teamId === null && place.ownerId === mover;
+    const madeBy =
+      place.teamId !== null
+        ? MADE_BY_LEFT
+        : back
+          ? MADE_BY_BACK('?4')
+          : MADE_BY_HELD("json_extract(m.value, '$[2]')");
+    return db
       .prepare(
-        `UPDATE ${table} SET ${
-          table === 'folders' || some[0]!.madeBy === undefined
-            ? ''
-            : `made_by = ${place.teamId === null ? MADE_BY_HELD("json_extract(m.value, '$[2]')") : MADE_BY_LEFT},`
-        } owner_id = json_extract(m.value, '$[1]'), team_id = ?2, scope = ?3
+        `UPDATE ${table} SET ${writes ? `made_by = ${madeBy},` : ''} owner_id = json_extract(m.value, '$[1]'), team_id = ?2, scope = ?3
          FROM json_each(?1) m WHERE ${table}.id = json_extract(m.value, '$[0]')`,
       )
       .bind(
         JSON.stringify(some.map((r) => [r.id, r.ownerId, r.madeBy ?? null])),
         place.teamId,
         place.scope,
-      ),
-  );
+        ...(back ? [mover] : []),
+      );
+  });
 
 /** Whose each file was before the move `moveId`, which `person` made out of the space `to` within the hour; null when a
  *  file in the folder did not come with it. */
@@ -406,8 +413,8 @@ export async function moveFolder(
     try {
       await db.batch([
         stillThere(db, root, tree, place, input.parentId),
-        ...placeRows(db, 'folders', folderRows, place),
-        ...placeRows(db, 'items', moved, place),
+        ...placeRows(db, 'folders', folderRows, place, person.id),
+        ...placeRows(db, 'items', moved, place, person.id),
         db
           .prepare(
             'UPDATE folders SET parent_id = ?, name = COALESCE(?, name), updated_at = ? WHERE id = ?',
