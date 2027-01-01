@@ -222,7 +222,8 @@ reaches above the middle of the screen.
 `toastPlacement()` gives the stack its `bottom` and, from 640px, a `right`: the bottom-right cluster
 (`TOAST_SIDE_SELECTOR`, `[data-zoom-cluster]`) that intrudes on the centred column (640px, `TOAST_MAX_WIDTH_PX`) is taken as a side, not a
 floor, so the stack stands level with its bottom (`innerHeight - rect.bottom`, never below the other floors) with its
-right edge `TOAST_FLOOR_GAP_PX` left of it, toasts aligned to the end. Under 640px it is a floor (`toastFloor`).
+right edge `TOAST_FLOOR_GAP_PX` left of it, toasts aligned to the end. With less than `TOAST_MIN_BESIDE_SIDE_PX`
+(432) left of it, and under 640px, it is a floor (`toastFloor`). A start column needs `TOAST_MIN_BESIDE_PX` (320).
 
 ## Errors and edge cases
 

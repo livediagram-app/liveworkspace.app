@@ -26,8 +26,11 @@ export const TOAST_START_SELECTOR = '[data-toast-start]';
 export const TOAST_EDGE_PX = 16;
 /** The gap between the stack and the chrome it stands on. */
 export const TOAST_FLOOR_GAP_PX = 8;
-/** The narrowest a toast stands beside a side; with less room left of it the side is a floor. */
+/** The narrowest a toast stands in a start column, short of the side on its line. */
 export const TOAST_MIN_BESIDE_PX = 320;
+/** The least room a toast needs left of a side to stand beside it; with less the side is a floor. Wide enough for the
+ *  unread Inbox notice's one row: at 320 it wrapped its words to three lines beside Open Inbox. */
+export const TOAST_MIN_BESIDE_SIDE_PX = 432;
 /** A toast's widest, from 640px up: a one-row card's (`sm:max-w-[40rem]`); a stacked one stops at 36rem. */
 export const TOAST_MAX_WIDTH_PX = 640;
 /** Below Tailwind's `sm`, toasts span the screen. */
@@ -149,7 +152,7 @@ export function toastPlacement(input: {
     if (r.width <= 0 || r.height <= 0) continue;
     if (r.top >= h || (r.top < h / 2 && !r.beside)) continue;
     // Too little room on its left for a toast (a row spanning the screen): it is a floor, stood on centred.
-    if (r.left - TOAST_FLOOR_GAP_PX - TOAST_EDGE_PX < TOAST_MIN_BESIDE_PX) {
+    if (r.left - TOAST_FLOOR_GAP_PX - TOAST_EDGE_PX < TOAST_MIN_BESIDE_SIDE_PX) {
       if (r.right > left && r.left < right)
         floorAbove = Math.max(floorAbove, h - r.top + TOAST_FLOOR_GAP_PX);
       continue;

@@ -4,6 +4,7 @@ import {
   TOAST_FLOOR_GAP_PX,
   TOAST_FLOOR_SELECTOR,
   TOAST_MAX_WIDTH_PX,
+  TOAST_MIN_BESIDE_SIDE_PX,
   toastFloor,
   toastPlacement,
   TOAST_PHONE_FLOOR_SELECTOR,
@@ -129,7 +130,7 @@ describe('toastPlacement', () => {
   });
 
   it('still stands beside a cluster with just enough room on its left', () => {
-    const narrow = rect(16 + TOAST_FLOOR_GAP_PX + 320, 790, 300, 46);
+    const narrow = rect(16 + TOAST_FLOOR_GAP_PX + TOAST_MIN_BESIDE_SIDE_PX, 790, 300, 46);
     const placed = toastPlacement({
       viewportWidth: 1440,
       viewportHeight: 900,
@@ -137,6 +138,14 @@ describe('toastPlacement', () => {
       sides: [narrow],
     });
     expect(placed.right).not.toBeNull();
+  });
+
+  // An 800px tablet leaves 320px left of the cluster, where the unread notice wrapped to three lines beside its button.
+  it('stands above the cluster where a toast beside it would be squeezed', () => {
+    const tablet = rect(344, 690, 440, 46);
+    expect(
+      toastPlacement({ viewportWidth: 800, viewportHeight: 800, floors: [], sides: [tablet] }),
+    ).toEqual({ bottom: 800 - 690 + TOAST_FLOOR_GAP_PX, right: null });
   });
 
   // liveworkspace/docs/specs/022-interface-design/undo-not-confirm.md: an Undo toast never covers Tools' Present.
