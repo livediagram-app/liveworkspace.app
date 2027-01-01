@@ -74,7 +74,7 @@ describe('a site whose published files have gone', () => {
     await s.go();
     const made = await s.rule({
       name: 'Every Friday',
-      trigger: { kind: 'on_date', on: '2027-01-20', at: '09:00' } as never,
+      trigger: { kind: 'on_date', on: '2027-01-20', at: '09:00' },
       steps: [{ kind: 'publish_site' }] as never,
     });
     expect(made.id).toBeTruthy();

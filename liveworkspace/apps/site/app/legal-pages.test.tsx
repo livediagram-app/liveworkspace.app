@@ -71,7 +71,7 @@ describe.each([true, false])('the legal pages with Pro %s', (pro) => {
   it('says what becomes of a published site that is held, taken down or left offline', async () => {
     const docs = await pages(pro);
     const said = (path: keyof typeof docs) =>
-      docs[path].querySelector('main')!.textContent!.replace(/\s+/g, ' ');
+      (docs[path].querySelector('main')?.textContent ?? '').replace(/\s+/g, ' ');
     const privacy = said('/privacy');
     for (const words of [
       'We email its owner when we do',

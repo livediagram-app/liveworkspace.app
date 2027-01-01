@@ -122,7 +122,7 @@ site for 30 days so publishing again brings it back. The builds are kept, so pub
 After 30 days unpublished, the address is released and the published files are deleted: every build, and the copies of
 pictures, videos and captions made for them. The site itself stays as it was in the editor, with its own pictures,
 content and version history. Its publish history keeps its lines, without Roll Back, and publishing again builds
-everything afresh, at an address chosen then.
+everything afresh, at the old address while nobody has taken it, else at one chosen then.
 
 - The api's daily run deletes them, oldest first, a fixed number of sites a day, so files go within days of their
   thirtieth, not to the hour.
