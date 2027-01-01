@@ -89,6 +89,7 @@ export const GITHUB_KEEP_ERRORS = [
   'github_file_problem',
   'github_not_holder',
   'github_busy',
+  'github_needs_pro',
   'github_late',
   'kept_in_github',
 ] as const;
@@ -165,6 +166,9 @@ export type GithubConnectionView = {
 export type GithubAccountResponse = {
   login: string | null;
   connections: GithubConnectionView[];
+  // The space that needs Pro before this person may connect from here (`p:<id>` or `t:<id>`): that of the diagram named in `?document=`,
+  // or their own. Absent when they may connect, and when the plan can't be read.
+  needsPro?: string;
 };
 
 /** `POST /api/github/connect` and `/sign-in`: where to send the person. */
@@ -177,6 +181,7 @@ export const GITHUB_OUTCOMES = [
   'requested',
   'failed',
   'no-push',
+  'needs-pro',
 ] as const;
 export type GithubOutcome = (typeof GITHUB_OUTCOMES)[number];
 

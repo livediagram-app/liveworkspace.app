@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TRASH_RETENTION_MS } from '@liveworkspace/index-client';
-import { TrashedCard, daysLeftLabel, trashedCardHeading, trashedCardLead } from './TrashedCard';
+import { TrashedCard, trashedCardHeading, trashedCardLead } from './TrashedCard';
 
 afterEach(() => cleanup());
 
@@ -23,8 +23,11 @@ describe('TrashedCard', () => {
 
   it('counts the days left before the clean-up', () => {
     const now = 1_000 * DAY;
-    expect(daysLeftLabel(now - TRASH_RETENTION_MS, now)).toBe('Removed at the next clean-up');
-    expect(daysLeftLabel(now - TRASH_RETENTION_MS + DAY, now)).toBe('1 day left');
+    const lead = (left: number) =>
+      trashedCardLead({ trashedAt: now - TRASH_RETENTION_MS + left * DAY, reason: null }, now);
+    expect(lead(0)).toBe('It is in the Trash (removed at the next clean-up).');
+    expect(lead(0.5)).toBe('It is in the Trash (less than a day left).');
+    expect(lead(1.9)).toBe('It is in the Trash (1 day left).');
     expect(
       trashedCardLead({ trashedAt: now - TRASH_RETENTION_MS + 3 * DAY, reason: 'empty' }, now),
     ).toBe('It was empty, so it moved to the Trash (3 days left).');
@@ -36,8 +39,6 @@ describe('TrashedCard', () => {
   // Work Tracker 1582: the index's date, by the space's tier, over the 30 days.
   it('counts to the index’s purge date where it gives one', () => {
     const now = 1_000 * DAY;
-    expect(daysLeftLabel(now, now, now + 7 * DAY)).toBe('7 days left');
-    expect(daysLeftLabel(now, now, null)).toBe('30 days left');
     expect(
       trashedCardLead({ trashedAt: now - DAY, reason: null, purgeAt: now + 6 * DAY }, now),
     ).toBe('It is in the Trash (6 days left).');
