@@ -149,7 +149,7 @@ function Published({
             <a
               href={liveUrl}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener"
               className="block truncate pt-0.5 text-sm font-medium text-emerald-800 underline-offset-2 hover:underline dark:text-emerald-300"
             >
               {label}
