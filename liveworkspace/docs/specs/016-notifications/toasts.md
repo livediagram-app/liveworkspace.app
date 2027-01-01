@@ -30,8 +30,6 @@ the screen"):
 - **Suggestions** ([Suggestions](./suggestions.md)): Make These a Plan, Write It Up and the rest.
 - **The paste notice** (livediagram's board scenes): what a paste from Excalidraw or Microsoft Whiteboard changed.
 - **Google Drive sync is paused** ([Drive](../005-drive/drive.md)), with Reconnect, in the Explorer.
-- **You're on Pro** ([Subscription](../019-subscription/subscription.md) "Back from the checkout"), which keeps its own
-  ink card: the one celebration in the stack.
 
 Nothing pops up at the top of the screen, in a corner or over the canvas's middle. A notice keeps its own rules (when
 it shows, how long it stays, what closing it means); only where and how it looks are the toast's. It is not one of the
