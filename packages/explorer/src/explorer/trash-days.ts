@@ -10,6 +10,7 @@ import { DAY_MONTH } from '@liveworkspace/ui/date-format';
 import {
   TRASH_DAYS_FREE,
   TRASH_DAYS_MAX,
+  TRASH_DAYS_PHRASE,
   TRASH_NEXT_CLEAN_UP,
   trashDaysLeft,
   trashLeavingSoon,
@@ -18,9 +19,7 @@ import {
   trashStayDays,
 } from '@liveworkspace/api-schema/trash';
 import type { Tier } from '@liveworkspace/subscription';
-import type { Words } from '../words';
 import { ownSpaceName } from '@liveworkspace/ui/own-space';
-import type { ShelfStat } from './ShelfIntro';
 
 /** What the Offline Mode Trash keeps, on every tier: nothing in this browser knows one. */
 export const TRASH_DAYS = TRASH_DAYS_MAX;
@@ -59,17 +58,21 @@ export function staySpan(item: Dated, now: number): number {
 }
 
 /**
- * How long this space's Trash keeps what is deleted now, for the band: the owner's tier where it is known (with Pro
- * on), else the stay the newest item was given, else the longest. Free keeps 7, every other tier 30.
+ * How long this space's Trash keeps what is deleted now, for its box: the space's tier where it is known, else the stay
+ * the newest item was given, else null (nothing says). Free keeps 7, every other tier 30.
  */
-export function trashKeepDays(tier: Tier | null, items: readonly Dated[], now: number): number {
+export function trashKeepDays(
+  tier: Tier | null,
+  items: readonly Dated[],
+  now: number,
+): number | null {
   if (tier !== null) return tier === 'free' ? TRASH_DAYS_FREE : TRASH_DAYS_MAX;
   let newest: Dated | null = null;
   for (const item of items) {
     if (item.trashedAt === null) continue;
     if (newest === null || item.trashedAt > (newest.trashedAt ?? 0)) newest = item;
   }
-  return newest ? staySpan(newest, now) : TRASH_DAYS_MAX;
+  return newest ? staySpan(newest, now) : null;
 }
 
 /** The days at the end of an item's stay in which it is leaving soon (the shared rule, `trashSoonWindow`). */
@@ -85,32 +88,34 @@ export function keptForLabel(days: number): string {
   return `Kept for ${days === 1 ? '1 day' : `${days} days`}`;
 }
 
-/** The band's line: how long deleted items wait, and what Restore does. */
-export function trashLine(many: string, days: number): string {
-  return `Deleted ${many} wait here for ${days === 1 ? '1 day' : `${days} days`}, then they are removed for good. Restoring one puts it back where it was.`;
+/** The box's title, its days null while nothing says whose plan the space is on. */
+export function trashTitle(days: number | null): string {
+  if (days === null) return `Kept for ${TRASH_DAYS_PHRASE}`;
+  return `Kept for ${days === 1 ? '1 Day' : `${days} Days`}`;
+}
+/** The box's line: what happens then, and what Restore does. */
+export const TRASH_LINE = 'Then removed for good. Restoring an item puts it back where it was.';
+
+/** Pro's offer inside the box, on Free. Its line over a Trash that holds something is what the index does when a space
+ *  gets Pro: it moves what is already there out to 30 days (trash-retention.ts `extendTrashDates`). */
+export const TRASH_OFFER_TITLE = `${TRASH_DAYS_MAX} Days With Pro`;
+export const trashOfferLine = (empty: boolean): string =>
+  empty ? 'Three more weeks to change your mind.' : 'What’s in here now gets the longer stay too.';
+
+/** An empty Trash's line. */
+export function trashEmptyLine(days: number | null): string {
+  const stay = days === null ? TRASH_DAYS_PHRASE : days === 1 ? '1 day' : `${days} days`;
+  return `Delete an item and it waits here for ${stay}, so you can restore it.`;
 }
 
-/** The quiet Free line's words (the shared ProNote): what Free keeps, and what Pro keeps. */
-export function trashProNoteWords(many: string): string {
-  return `Free keeps deleted ${many} for ${TRASH_DAYS_FREE} days. Pro keeps Trash for ${TRASH_DAYS_MAX} days.`;
+/** The list's header: how many the Trash holds ("12+ items" while more pages wait). */
+export function trashCountLabel(count: number, more: boolean): string {
+  return `${count.toLocaleString()}${more ? '+' : ''} ${count === 1 && !more ? 'item' : 'items'}`;
 }
 
-/** The band's figures: how many the Trash holds ("12+" while more pages wait) and how many are leaving soon, each by
- *  its own stay (soonWindow). */
-export function trashStats(
-  items: readonly Dated[],
-  now: number,
-  more: boolean,
-  words: Words,
-): ShelfStat[] {
-  const n = items.length;
-  const stats: ShelfStat[] = [
-    {
-      label: `${n.toLocaleString()}${more ? '+' : ''} ${n === 1 && !more ? words.lowerOne : words.lowerMany}`,
-    },
-  ];
+/** How many are in the last part of their stay, each by its own (soonWindow). */
+export function trashSoonCount(items: readonly Dated[], now: number): number {
   let soon = 0;
   for (const item of items) if (leavingSoon(item, now)) soon += 1;
-  if (soon > 0) stats.push({ label: `${soon.toLocaleString()} leaving soon`, tone: 'soon' });
-  return stats;
+  return soon;
 }

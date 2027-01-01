@@ -600,8 +600,10 @@ describe('<Explorer>', () => {
     const meter = document.querySelector<HTMLElement>('[data-days-left]')!;
     expect(meter.textContent).toBe('Deletes in 30 days');
     expect(meter.hasAttribute('data-days-soon')).toBe(false);
-    expect(document.querySelector('[data-trash-intro]')?.textContent).toContain('1 file');
-    expect(document.querySelector('[data-trash-intro]')?.textContent).not.toContain('this week');
+    expect(screen.getByRole('region', { name: '1 item' })).toBeTruthy();
+    expect(screen.queryByText(/leaving soon/)).toBeNull();
+    // The space is named once, by its page's header.
+    expect(document.querySelector('[data-trash-group]')!.textContent).not.toContain('My Work');
     // The menu's words, and the name after them (the accessible name starts with what the button shows).
     expect(screen.getByRole('button', { name: 'Delete Forever: Item 1' }).textContent).toBe(
       'Delete Forever',
@@ -631,12 +633,9 @@ describe('<Explorer>', () => {
     expect(of('2').textContent).toBe('Removed at the next clean-up');
     expect(screen.getByText(/because it was empty/)).toBeTruthy();
     expect(of('3').hasAttribute('data-days-soon')).toBe(false);
-    const intro = document.querySelector('[data-trash-intro]')!;
-    expect(intro.textContent).toContain('3 files');
-    expect(intro.textContent).toContain('2 leaving soon');
-    expect(
-      within(document.querySelector<HTMLElement>('[data-trash-group="mine"]')!).getByText('3'),
-    ).toBeTruthy();
+    const counts = document.querySelector('[data-trash-counts]')!;
+    expect(counts.textContent).toContain('3 items');
+    expect(counts.textContent).toContain('2 leaving soon');
     // The Trash runs the pane's whole width: no cap, and its rows stand in two columns from an 80rem list and three
     // from 130rem, so a wide screen shows more of them (Work Tracker 1913).
     const group = document.querySelector('[data-trash-group="mine"]')!;
@@ -672,12 +671,7 @@ describe('<Explorer>', () => {
       [...document.querySelectorAll('[data-trash-row]')].at(-1),
     );
     const shown = document.querySelectorAll('[data-trash-row]').length;
-    expect(document.querySelector('[data-trash-intro]')!.textContent).toContain(`${shown}+ `);
-    expect(
-      within(document.querySelector<HTMLElement>('[data-trash-group="mine"]')!).queryByText(
-        String(shown),
-      ),
-    ).toBeNull();
+    expect(screen.getByRole('region', { name: `${shown}+ items` })).toBeTruthy();
   });
 
   it('empties one space’s Trash of every app’s items, the team’s too', async () => {
@@ -694,7 +688,7 @@ describe('<Explorer>', () => {
       { teams: [{ id: 'team_1', name: 'Design' }] },
     );
     await screen.findByRole('heading', { name: 'My Work' });
-    fireEvent.click(await screen.findByRole('button', { name: 'Empty Trash: My Work' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Empty Trash' }));
     const confirm = screen.getByRole('dialog');
     expect(within(confirm).getByText(/Everything in your Trash is deleted for good/)).toBeTruthy();
     await act(async () => {
@@ -713,7 +707,7 @@ describe('<Explorer>', () => {
         teams={[{ id: 'team_1', name: 'Design' }]}
       />,
     );
-    fireEvent.click(await screen.findByRole('button', { name: 'Empty Trash: Design' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Empty Trash' }));
     expect(
       screen.getByText(/Design’s Trash is deleted for good, for everyone in the space/),
     ).toBeTruthy();
