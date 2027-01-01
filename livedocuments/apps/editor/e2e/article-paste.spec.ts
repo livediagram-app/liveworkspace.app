@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { holdLiveConnection } from '@liveworkspace/e2e-kit/connection';
 import { settled } from '@liveworkspace/e2e-kit/settled';
 import { expect, expectNoPageErrors, pageOwnerHeaders, serverNewUrl, test } from './fixtures';
 
@@ -376,65 +377,72 @@ for (const y of [550, 700])
 
 // article-pages.md "Holding a paragraph": on a page others may be on, the words wait for the room's answer and the rest
 // of the cut does not; it is one step all the same. Offline every hold is given at once, so this needs a shared page.
-test('words and a drawing cut together on a shared page come back in one undo, for both people', async ({
-  page,
-  browser,
-  baseURL,
-  pageErrors,
-}) => {
-  const address = await serverNewUrl(page, '/new?template=article');
-  await page.goto(address);
-  const editor = page.locator('.ProseMirror').first();
-  await editor.waitFor({ timeout: 30_000 });
-  const id = new URL(page.url()).pathname.split('/').filter(Boolean).pop()!;
-  await editor.locator('p.article-body').first().click();
-  await page.keyboard.press('End');
-  await pasteBoxes(page, ['Cut One', 'Cut Two']);
-  const shapesOn = (p: Page) =>
-    p.locator('[data-canvas-a11y-root] [data-element-id]').filter({ hasText: /^Cut (One|Two)/ });
-  await expect(shapesOn(page)).toHaveCount(2);
-  const headers = await pageOwnerHeaders(page, { Origin: new URL(baseURL!).origin }, id);
-  const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? '/api';
-  const share = await page.request.post(`${apiBase}/documents/${id}/share`, {
-    headers,
-    data: { role: 'edit' },
-  });
-  const { link } = (await share.json()) as { link: { code: string } };
-  const context = await browser.newContext({ baseURL: baseURL! });
-  const peer = await context.newPage();
-  await peer.goto(`/document/${id}?s=${link.code}`);
-  await peer.getByRole('button', { name: 'Keep It' }).click();
-  const peerEditor = peer.locator('.ProseMirror').first();
-  await peerEditor.waitFor();
-  await expect(shapesOn(peer)).toHaveCount(2);
-  const words = (await editor.locator('p.article-body').first().textContent())!;
+// Held back: what one person does while the other's live connection is still starting used never to reach them
+// (docs/specs/012-collaboration/resync-without-reload.md "Joining").
+for (const held of [0, 5_000])
+  test(`words and a drawing cut together on a shared page come back in one undo, for both people${held ? ', one of them joining slowly' : ''}`, async ({
+    page,
+    browser,
+    baseURL,
+    pageErrors,
+  }) => {
+    const address = await serverNewUrl(page, '/new?template=article');
+    await page.goto(address);
+    const editor = page.locator('.ProseMirror').first();
+    await editor.waitFor({ timeout: 30_000 });
+    const id = new URL(page.url()).pathname.split('/').filter(Boolean).pop()!;
+    await editor.locator('p.article-body').first().click();
+    await page.keyboard.press('End');
+    await pasteBoxes(page, ['Cut One', 'Cut Two']);
+    const shapesOn = (p: Page) =>
+      p.locator('[data-canvas-a11y-root] [data-element-id]').filter({ hasText: /^Cut (One|Two)/ });
+    await expect(shapesOn(page)).toHaveCount(2);
+    const headers = await pageOwnerHeaders(page, { Origin: new URL(baseURL!).origin }, id);
+    const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? '/api';
+    const share = await page.request.post(`${apiBase}/documents/${id}/share`, {
+      headers,
+      data: { role: 'edit' },
+    });
+    const { link } = (await share.json()) as { link: { code: string } };
+    const context = await browser.newContext({ baseURL: baseURL! });
+    const peer = await context.newPage();
+    if (held) {
+      test.setTimeout(60_000);
+      await holdLiveConnection(peer, held);
+    }
+    await peer.goto(`/document/${id}?s=${link.code}`);
+    await peer.getByRole('button', { name: 'Keep It' }).click();
+    const peerEditor = peer.locator('.ProseMirror').first();
+    await peerEditor.waitFor();
+    await expect(shapesOn(peer)).toHaveCount(2);
+    const words = (await editor.locator('p.article-body').first().textContent())!;
 
-  await editor
-    .locator('p.article-body')
-    .first()
-    .click({ position: { x: 60, y: 8 } });
-  await editor
-    .locator('.article-zone ~ p.article-body')
-    .nth(1)
-    .click({ position: { x: 60, y: 8 }, modifiers: ['Shift'] });
-  await page.keyboard.press('ControlOrMeta+x');
-  for (const [p, e] of [
-    [page, editor],
-    [peer, peerEditor],
-  ] as const) {
-    await expect(shapesOn(p)).toHaveCount(0);
-    await expect(e.locator('.article-zone')).toHaveCount(0);
-    await expect(e.locator('p.article-body').first()).not.toHaveText(words);
-  }
-  await page.keyboard.press('ControlOrMeta+z');
-  for (const [p, e] of [
-    [page, editor],
-    [peer, peerEditor],
-  ] as const) {
-    await expect(e.locator('p.article-body').first()).toHaveText(words);
-    await expect(e.locator('.article-zone')).toHaveCount(1);
-    await expect(shapesOn(p)).toHaveCount(2);
-  }
-  await context.close();
-  expectNoPageErrors(pageErrors);
-});
+    await editor
+      .locator('p.article-body')
+      .first()
+      .click({ position: { x: 60, y: 8 } });
+    await editor
+      .locator('.article-zone ~ p.article-body')
+      .nth(1)
+      .click({ position: { x: 60, y: 8 }, modifiers: ['Shift'] });
+    await page.keyboard.press('ControlOrMeta+x');
+    for (const [p, e] of [
+      [page, editor],
+      [peer, peerEditor],
+    ] as const) {
+      await expect(shapesOn(p)).toHaveCount(0);
+      await expect(e.locator('.article-zone')).toHaveCount(0);
+      await expect(e.locator('p.article-body').first()).not.toHaveText(words);
+    }
+    await page.keyboard.press('ControlOrMeta+z');
+    for (const [p, e] of [
+      [page, editor],
+      [peer, peerEditor],
+    ] as const) {
+      await expect(e.locator('p.article-body').first()).toHaveText(words);
+      await expect(e.locator('.article-zone')).toHaveCount(1);
+      await expect(shapesOn(p)).toHaveCount(2);
+    }
+    await context.close();
+    expectNoPageErrors(pageErrors);
+  });
