@@ -134,6 +134,16 @@ describe('Waiting for You', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Don’t Use' }));
     await waitFor(() => expect(sent[0]!.body).toEqual({ say: 'no' }));
   });
+
+  it.each([
+    ['waiting', 'Live now', 'Would become'],
+    ['unused', 'Live now', 'Would become'],
+    ['live', 'Before', 'Put live'],
+    ['replaced', 'Before', 'Asked for'],
+  ] as const)('says what each side is for one that is %s', async (state, was, now) => {
+    await show({ asks: [ask({ state, saidAt: Date.now(), by: 'Ben' })] });
+    expect(screen.getAllByRole('term').map((t) => t.textContent)).toEqual([was, now]);
+  });
 });
 
 describe('History', () => {

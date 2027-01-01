@@ -35,6 +35,13 @@ export function AskCard({ ask, can }: { ask: TimedAsk; can: boolean }) {
   const waiting = ask.state === 'waiting';
   // One turned down, or that nobody got to, can still be put live.
   const late = ask.state === 'unused' || ask.state === 'dropped';
+  // Once answered, the left side is what was there when it was asked, not what is live now.
+  const words =
+    ask.state === 'live'
+      ? { was: 'Before', now: 'Put live' }
+      : waiting || late
+        ? { was: 'Live now', now: 'Would become' }
+        : { was: 'Before', now: 'Asked for' };
   return (
     <div
       data-timed-ask={ask.state}
@@ -56,11 +63,11 @@ export function AskCard({ ask, can }: { ask: TimedAsk; can: boolean }) {
         {ask.parts.map((p) => (
           <div key={p.key} className="grid gap-x-3 gap-y-1 text-xs sm:grid-cols-2">
             <div className="min-w-0">
-              <dt className="text-slate-600 dark:text-slate-300">Live now</dt>
+              <dt className="text-slate-600 dark:text-slate-300">{words.was}</dt>
               <dd className="break-words text-slate-800 dark:text-slate-100">{wasWords(p)}</dd>
             </div>
             <div className="min-w-0">
-              <dt className="text-slate-600 dark:text-slate-300">Would become</dt>
+              <dt className="text-slate-600 dark:text-slate-300">{words.now}</dt>
               <dd className="break-words font-semibold text-slate-900 dark:text-slate-50">
                 {partNow(p)}
               </dd>
