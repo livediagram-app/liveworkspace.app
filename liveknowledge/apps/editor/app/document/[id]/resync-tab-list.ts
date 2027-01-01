@@ -59,3 +59,8 @@ export function applyTabListOnScreen(
 ): Tab[] {
   return keepUnsavedTabChanges(tabs, applyTabList(tabs, list, loaded), savedBefore);
 }
+
+/** What a page's entry in the metadata save and its op carries besides its name and folder
+ *  (docs/specs/030-knowledgebase/blueprints/page-tree.md "Storage"): its parent, null at the top level, so a page moved
+ *  out to it says so. */
+export const metaTabFields = (tab: Tab) => ({ parent: tab.parent ?? null });
