@@ -39,7 +39,7 @@ Accounts tells each service with `POST …/internal/own-space`, on the key and b
 it on to media, which accounts has no link to.
 
 ```
-{ personId, ownSpaceId, op: 'convert' | 'put_back' | 'count' | 'point' | 'end', to? }
+{ personId, ownSpaceId, op: 'convert' | 'put_back' | 'count' | 'point' | 'end', to?, ending? }
 ```
 
 | op         | Does                                                                                                    |

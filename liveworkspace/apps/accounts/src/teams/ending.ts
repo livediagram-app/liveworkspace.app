@@ -155,6 +155,13 @@ export const endingsDone = async (
     .run();
 };
 
+/** Whether the index has still to see to the files of a space `personId` deleted. */
+export const endingUnderWay = async (db: D1Database, personId: string): Promise<boolean> =>
+  (await db
+    .prepare('SELECT 1 AS y FROM space_end WHERE person_id = ? AND done_at IS NULL LIMIT 1')
+    .bind(personId)
+    .first()) !== null;
+
 /** Whether the files of every space `personId` deleted are where they said, asking the index to finish any that aren't. */
 export async function endingsSettled(env: Env, personId: string): Promise<boolean> {
   const db = env.AUTH_DB;

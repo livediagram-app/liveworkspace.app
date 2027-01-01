@@ -1,6 +1,7 @@
 // Telling the services which space is someone's own once it is made or changes (blueprints/own-space.md): right after the
 // request, and again from the cron until every one has taken it. Each call may be repeated freely.
 import type { Env } from '../env.ts';
+import { endingUnderWay } from '../teams/ending.ts';
 import { readOwnSpace, untoldOf } from '../teams/own-space.ts';
 import { callOwnSpace, servicesFor, type OwnSpaceCall } from './services.ts';
 
@@ -16,7 +17,12 @@ export async function tellOwnSpace(
   // `convert` moves whatever is still in the old form and sets which space is theirs: right for a new account, which has
   // little or nothing, and for someone just taken out of the space made for them. Each is told whatever another answers.
   const who = { personId, ownSpaceId: own.space_id };
-  const answers = await Promise.all(servicesFor(personId).map((s) => call(s, 'convert', who)));
+  const ending = await endingUnderWay(db, personId);
+  const answers = await Promise.all(
+    servicesFor(personId).map((s) =>
+      call(s, 'convert', s === 'index' && ending ? { ...who, ending: true } : who),
+    ),
+  );
   if (answers.includes(null)) return false;
   await db
     .prepare(

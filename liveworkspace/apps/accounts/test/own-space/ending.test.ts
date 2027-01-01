@@ -316,6 +316,34 @@ describe('what only they see of their own space', () => {
     expect(s.items().map((row) => row['id'])).toEqual([f.beas]);
   });
 
+  it('has no empty space made for it on its way out, whichever word reaches the index first', async () => {
+    await furnished();
+    const hers = await alone();
+    // The index hears that the space is no longer her own before it hears that it is going.
+    s.sent.length = 0;
+    s.drop = (sent) => sent.path === 'teams-deleted';
+    expect((await deletes('ada', SPACE, { files: 'delete', count: 5 })).status).toBe(200);
+    expect((await spaces('ada'))['noOwn']).toBe(true);
+    expect(s.sent.find((c) => c.service === 'index' && c.path === 'own-space')?.body).toMatchObject(
+      { op: 'convert', ending: true },
+    );
+    s.drop = null;
+    await cronsRun();
+    expect(item(hers)).toBeUndefined();
+    expect((await spaces('ada'))['noOwn']).toBe(true);
+  });
+
+  it('has a space to be found in once a move is over, whichever word reaches the index first', async () => {
+    const f = await furnished();
+    const hers = await alone();
+    s.drop = (sent) => sent.path === 'teams-deleted';
+    expect((await deletes('ada', SPACE, { files: 'move', to: f.works })).status).toBe(200);
+    s.drop = null;
+    await cronsRun();
+    expect((await spaces('ada'))['own']).not.toBeNull();
+    expect(await opensAt('ada', hers)).toEqual({ reads: 200, listed: true });
+  });
+
   it('is moved once: an ending the index’s cron finished is over for accounts too', async () => {
     const f = await furnished();
     s.drop = (sent) => sent.path === 'teams-deleted';

@@ -407,6 +407,9 @@ export async function handleOwnSpace(request: Request, env: Env): Promise<Respon
     case 'count':
       break;
   }
-  if (op === 'convert' || op === 'point') await keepWithinReach(env, personId);
+  // `ending`: this index may not have heard yet that a space of theirs is going, and what only they saw with it. A space
+  // made to hold that now would be left empty: whoever empties the old one sees to it (space-end.ts `finishEnd`).
+  if ((op === 'convert' || op === 'point') && body?.ending !== true)
+    await keepWithinReach(env, personId);
   return json({ ...answer, counts: await countOwnSpace(env, personId) });
 }

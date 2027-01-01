@@ -74,7 +74,10 @@ runs. A My Work not converted yet with others in it fails the batch, and is conv
 - Then media is told (`POST /internal/own-space`, `op: 'end'`); `keepWithinReach` has accounts make the person a space of
   their own if `a:<person>` holds anything (or something was filed under the one reserved for them); accounts is told it is
   over (`spaces-ended`), whether a request or the cron finished it; and the rows here go. Each step may be repeated, and one
-  that isn't answered leaves the rest to the cron.
+  that isn't answered leaves the rest to the cron. Accounts also tells the index that the
+  space is no longer the person's own (`convert`), and that may arrive first: it says `ending: true` while `space_end` has a
+  row of theirs not done, and the index then leaves `keepWithinReach` to the ending. Without it, a file about to be deleted
+  for good had an empty space made to hold it.
 - **`newFilePlace`** (`new-file-place.ts`) is the one place that decides where a file goes when nothing says: `POST /items`,
   `POST /items/:id/copy` through a link and `POST /kits`. `ask: true` in the body is a page that can
   ask: `409 pick_default_space` when accounts says to. The top of the person's own space, named on purpose, asks accounts
