@@ -270,7 +270,8 @@ export function differences(before: Counts, after: Counts): string[] {
   const wrong: string[] = [];
   for (const service of ['index', 'media'] as const)
     for (const [name, n] of Object.entries(before[service])) {
-      if (typeof n !== 'number' || name === 'old') continue;
+      // `alone` is counted in `archived` too, which those files join as the space converts.
+      if (typeof n !== 'number' || name === 'old' || name === 'alone') continue;
       const now = after[service][name];
       if (typeof now !== 'number' || now < n) wrong.push(`${service}.${name} ${n} to ${now}`);
     }

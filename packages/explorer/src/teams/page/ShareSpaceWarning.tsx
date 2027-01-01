@@ -82,6 +82,9 @@ export function ShareSpaceWarning({
             myWork ? 'you made while it was only yours' : 'was made while you were alone in it'
           }.${sharedAlready(items)}`}
         </p>
+        <p className="m-0" data-share-browse="">
+          They can also browse its Archive and its picture gallery, including pictures no file uses.
+        </p>
         {myWork ? null : (
           <p className="m-0" data-share-equally="">
             You share it equally. Nobody owns it: any admin can change what people can do in it, or

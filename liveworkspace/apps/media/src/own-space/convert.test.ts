@@ -218,3 +218,41 @@ describe('the pointer', () => {
     expect(all('own_spaces')).toMatchObject([{ space_id: 'team_new', converted_at: at }]);
   });
 });
+
+describe('opening', () => {
+  it('shows everyone in the space what was one person’s, let-go ones and the Library too, and may run twice', async () => {
+    const p = w.picture(ADA, ['doc']);
+    const left = w.picture(`left:${ADA}`, []);
+    item('i1');
+    await w.own('convert');
+    expect(await w.sees(OWN, BEA)).toEqual([]);
+    for (const _ of [1, 2]) {
+      expect((await w.own('open')).status).toBe(200);
+      expect(await w.sees(OWN, BEA)).toEqual([p]);
+      expect(await w.sees(ADA)).toEqual([p]);
+      expect(w.row(left)).toMatchObject({ owner: `left:${OWN}`, private_to: null });
+      expect(all('library_items')).toMatchObject([{ id: 'i1', scope_id: SPACE, private_to: null }]);
+    }
+  });
+
+  it('loses nothing when the account is put back afterwards', async () => {
+    const p = w.picture(ADA, ['doc']);
+    await w.own('convert');
+    await w.own('open');
+    await w.own('put_back');
+    expect(await w.sees(ADA)).toEqual([p]);
+    expect(w.holds('doc')).toEqual([p]);
+  });
+
+  it('does nothing before the space is converted, for another space, for anyone else’s, or for a guest', async () => {
+    const p = w.picture(ADA, []);
+    await w.own('open');
+    expect(w.row(p)).toMatchObject({ owner: ADA, private_to: null });
+    expect(await w.sees(OWN, BEA)).not.toEqual([p]);
+    await w.own('convert');
+    await w.own('open', 'team_other');
+    await w.own('open', SPACE, BEA);
+    expect((await w.own('open', 'my_guest_1', 'guest_1')).status).toBe(200);
+    expect(w.row(p)).toMatchObject({ owner: OWN, private_to: ADA });
+  });
+});

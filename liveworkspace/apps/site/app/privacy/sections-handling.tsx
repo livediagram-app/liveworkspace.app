@@ -334,9 +334,9 @@ export const HANDLING_SECTIONS: LegalSection[] = [
           you remove it in your Google account, and a download is deleted by itself after 3 days. A
           space only you are in goes. You leave every other space, and one you were the only admin
           of passes to its longest-standing member. What is in a space with other people in it stays
-          with them, what you made there included. What only you could see there goes: a file in its
-          Archive with your account, and a picture in its gallery once no document shows it. That
-          goes for the space made for you too, whether or not it is still called My Work.
+          with them, what you made there included. A picture in its gallery that only you could see
+          goes once no document shows it. All of this goes for the space made for you too, whether
+          or not it is still called My Work.
         </p>
         <p>
           Other things are kept only as long as they are useful: anonymous product events for 60
