@@ -302,9 +302,19 @@ export function TimedWindow({ kind, site, shortcut, ruleId, start, onClose }: Pr
         titleId={titleId}
         title={title}
         subtitle={
-          kind === 'holidays'
-            ? 'A notice goes up on one date and comes down on another. Your page goes back to how it was.'
-            : 'It changes on one date and goes back on another. Your page is as you left it.'
+          // A phone's header holds two short lines beside the close, so it says the short form there.
+          <>
+            <span className="sm:hidden">
+              {kind === 'holidays'
+                ? 'A notice goes up and comes down on your dates.'
+                : 'It changes, then goes back, on your dates.'}
+            </span>
+            <span className="max-sm:hidden">
+              {kind === 'holidays'
+                ? 'A notice goes up on one date and comes down on another. Your page goes back to how it was.'
+                : 'It changes on one date and goes back on another. Your page is as you left it.'}
+            </span>
+          </>
         }
         help={<HelpArticleLink article="timedChanges" variant="header" />}
         onClose={onClose}
