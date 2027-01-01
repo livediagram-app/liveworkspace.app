@@ -106,6 +106,31 @@ describe('coming back to the Explorer', () => {
     expect((await screen.findAllByText('My Diagram')).length).toBeGreaterThan(0);
   });
 
+  it('counts it on the Files tab, on the Dashboard', async () => {
+    const index = createFakeIndex({ items: [makeItem(2, { ownerId: GUEST, title: 'Kept' })] });
+    render(explorer(index, { kind: 'dashboard' }));
+    const files = await screen.findByRole('tab', { name: /Files/ });
+    await waitFor(() => expect(files.textContent).toMatch(/Files\s*1$/));
+    index.items.push(synced());
+    act(comeBackToPage);
+    // The old count stays until the new one lands: the badge never goes.
+    expect(files.textContent).toMatch(/Files\s*1$/);
+    await waitFor(() => expect(files.textContent).toMatch(/Files\s*2$/));
+  });
+
+  it('keeps the Files tab’s count when the read on a return fails', async () => {
+    const index = createFakeIndex({ items: [makeItem(2, { ownerId: GUEST, title: 'Kept' })] });
+    render(explorer(index, { kind: 'dashboard' }));
+    const files = await screen.findByRole('tab', { name: /Files/ });
+    await waitFor(() => expect(files.textContent).toMatch(/Files\s*1$/));
+    const before = index.count('listItems');
+    index.fail.set('listItems', new IndexError(503, 'unavailable'));
+    act(comeBackToPage);
+    await waitFor(() => expect(index.count('listItems')).toBeGreaterThan(before));
+    await act(async () => {});
+    expect(files.textContent).toMatch(/Files\s*1$/);
+  });
+
   it('asks the index once for Home, however many parts of it want the answer', async () => {
     const index = createFakeIndex({ items: [synced()] });
     render(explorer(index, HOME));

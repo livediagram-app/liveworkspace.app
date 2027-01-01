@@ -846,7 +846,8 @@ from Home.
 
 Files are made, synced and renamed in the apps, each in its own tab, while the Explorer stays open. So when the person
 comes back to it, what is on screen is read again, in every view: Home (its first run too), a space's Files and
-Dashboard, a folder, the Trash, Recent, Search and the rest, and Home's Folder widgets. It is quiet: the rows and the
+Dashboard, a folder, the Trash, Recent, Search and the rest, Home's Folder widgets, and the Files tab's count beside a
+space's other tabs. It is quiet: the count, the rows and the
 pages already scrolled to stay until the answer lands, and stay if the read fails. One return is one read of each list,
 and Home's is still one request; two returns within a second count as one (`useReturnCount`).
 
