@@ -21,7 +21,7 @@ import {
   type TabConnection,
 } from '@liveworkspace/index-client';
 import { previewItemPath, previewSharePath } from '@liveworkspace/media';
-import { accessTo, loadItem, ownAccess } from './access';
+import { accessTo, loadAppItem, ownAccess, getAppItemRow, type AppItemRow } from './access';
 import { callAppForJson } from './app-calls';
 import type { Caller, Person } from './auth';
 import { generateShareCode, isPartId } from './codec';
@@ -47,7 +47,7 @@ import {
 } from './http';
 import { tellApp } from './notices';
 import { verifyOwnGrant, type OwnGrant } from './own-grants';
-import { getItemRow, type ItemRow } from './rows';
+
 import { guessVisitorOf } from './share-guesses';
 import { eventStatements } from './events';
 
@@ -127,11 +127,11 @@ export async function hostForConnect(
   ctx: RouteContext,
   person: Person,
   hostId: string,
-): Promise<ItemRow | Response> {
+): Promise<AppItemRow | Response> {
   const { request, env } = ctx;
   const [grant, host] = await Promise.all([
     verifyOwnGrant(env, request.headers.get(ITEM_GRANT_HEADER)),
-    getItemRow(env, hostId),
+    getAppItemRow(env, hostId),
   ]);
   if (
     !grant ||
@@ -163,7 +163,7 @@ export async function makeConnection(ctx: RouteContext, hostId: string): Promise
 
   // The target: live, and the person may share it (its owner or a joined member of its team).
   const self: Caller = { person, share: null };
-  const loaded = await loadItem(env, input.targetId, self, 'edit', { manage: true });
+  const loaded = await loadAppItem(env, input.targetId, self, 'edit', { manage: true });
   if (loaded instanceof Response) return loaded;
   const target = loaded.row;
   if (target.trashed_at !== null || target.archived_at !== null) return notFound();
@@ -175,8 +175,8 @@ export async function makeConnection(ctx: RouteContext, hostId: string): Promise
 export async function connectTo(
   ctx: RouteContext,
   person: Person,
-  host: ItemRow,
-  target: ItemRow,
+  host: AppItemRow,
+  target: AppItemRow,
   input: { tabId: string; level?: Level; both?: boolean },
 ): Promise<Response> {
   const { env } = ctx;
@@ -289,8 +289,8 @@ export async function connectTo(
 async function writeReverse(
   ctx: RouteContext,
   person: Person,
-  host: ItemRow,
-  target: ItemRow,
+  host: AppItemRow,
+  target: AppItemRow,
   reverse: { id: string; code: string; level: Level },
 ): Promise<ConnectionMade['reverse']> {
   const { env } = ctx;
@@ -491,7 +491,7 @@ async function linkedOpen(
   base: Pick<ConnectionOpen, 'app' | 'itemId' | 'name'>,
 ): Promise<Response> {
   if (person) {
-    const loaded = await loadItem(env, targetId, { person, share: null }, 'view');
+    const loaded = await loadAppItem(env, targetId, { person, share: null }, 'view');
     if (!(loaded instanceof Response)) {
       const { access, row } = loaded;
       if (access.via !== 'link') {

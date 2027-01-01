@@ -3,6 +3,7 @@
 // through the host app's connected tab door, as a connection's reverse is. A tab that could not be written takes its
 // row and pass back; the rest stand.
 
+import { type AppItemRow } from './access';
 import {
   itemConnectedTabsPath,
   kitPassLevel,
@@ -16,9 +17,8 @@ import { APP_CALL_CONCURRENCY, CONNECTION_REVERSE_TIMEOUT_MS } from './config';
 import { dropStatements, newConnectionId } from './connection-rows';
 import { insertConnection, insertPass, sharedEvent } from './connections';
 import type { Env } from './env';
-import type { ItemRow } from './rows';
 
-type Link = { id: string; code: string; host: ItemRow; target: ItemRow; level: Level };
+type Link = { id: string; code: string; host: AppItemRow; target: AppItemRow; level: Level };
 
 type KitConnections = { made: number; failed: number };
 
@@ -28,7 +28,7 @@ const key = (host: string, target: string) => `${host}>${target}`;
 export async function connectKitParts(
   env: Env,
   personId: string,
-  parts: readonly ItemRow[],
+  parts: readonly AppItemRow[],
   level: Level,
 ): Promise<KitConnections> {
   const db = env.INDEX_DB;

@@ -19,14 +19,15 @@ import {
   type SheetRangeRead,
   type SourceChange,
 } from '@liveworkspace/index-client';
-import { loadItem } from './access';
+import { loadAppItem } from './access';
 import { callApp, eachLimited } from './app-calls';
 import { isId } from './codec';
 import type { RouteContext } from './context';
 import { appKey, appOrigin, type Env } from './env';
 import { badRequest, fail, json, notFound, readObject } from './http';
 import { verifyOwnGrant } from './own-grants';
-import type { Loaded } from './access';
+import type { AppItemRow } from './access';
+import type { Access } from './rows';
 
 // Watchers told at once, as the workbench close calls its items.
 export const SOURCE_SIGNAL_CONCURRENCY = 10;
@@ -44,10 +45,13 @@ export const doorsFor = (env: Env): AppDoors =>
 // The plan as the person reaches it themselves: their own access (owner, team, or a live link they opened), any
 // level. A share code sent with the request, a public (Community) link, an app acting for them, and an item in an app
 // with no sheets all answer as missing.
-export async function ownSource(ctx: RouteContext, id: string): Promise<Loaded | Response> {
+export async function ownSource(
+  ctx: RouteContext,
+  id: string,
+): Promise<{ row: AppItemRow; access: Access } | Response> {
   const { person, share } = ctx.caller;
   if (!person || share || person.app || person.drive || person.export) return notFound();
-  const loaded = await loadItem(ctx.env, id, ctx.caller, 'view');
+  const loaded = await loadAppItem(ctx.env, id, ctx.caller, 'view');
   if (loaded instanceof Response) return loaded.status === 403 ? notFound() : loaded;
   if (!isSheetSourceApp(loaded.row.app) || loaded.access.public) return notFound();
   return loaded;

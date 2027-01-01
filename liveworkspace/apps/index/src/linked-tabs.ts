@@ -23,7 +23,7 @@ import {
   type LinkedTabsRead,
   type LinkedTabsSourceRead,
 } from '@liveworkspace/index-client';
-import { loadItem } from './access';
+import { loadAppItem, type AppItemRow } from './access';
 import { callApp, callAppForJson } from './app-calls';
 import type { Person } from './auth';
 import { isId, isPartId } from './codec';
@@ -34,7 +34,6 @@ import type { RouteContext } from './context';
 import type { Env } from './env';
 import { badRequest, forbidden, json, notFound, readObject, unauthorized } from './http';
 import { overRunLimit } from './kits';
-import type { ItemRow } from './rows';
 
 type Row = {
   id: string;
@@ -46,14 +45,14 @@ type Row = {
 
 // `whole`: the person reads all of it (no one-tab link, no public link). Only such a file may be linked into another,
 // since a connected file's whole text can reach the host's readers (a knowledgebase's sources).
-type File = { row: ItemRow; canEdit: boolean; whole: boolean };
+type File = { row: AppItemRow; canEdit: boolean; whole: boolean };
 
 const UNTITLED = 'Untitled';
 
 // One file as the person reaches it with their own access (owner, team, a link they opened; never a code sent with
 // this request), live. Editor on the whole of it may change its tabs.
 async function fileOf(env: Env, person: Person, id: string): Promise<File | Response> {
-  const loaded = await loadItem(env, id, { person, share: null }, 'view');
+  const loaded = await loadAppItem(env, id, { person, share: null }, 'view');
   if (loaded instanceof Response) return loaded;
   const { row, access } = loaded;
   if (row.trashed_at !== null || row.archived_at !== null) return notFound();
@@ -129,8 +128,8 @@ const pairStatement = (db: D1Database, a: string, b: string) =>
 async function writeTab(
   env: Env,
   id: string,
-  host: ItemRow,
-  other: ItemRow,
+  host: AppItemRow,
+  other: AppItemRow,
 ): Promise<LinkedTabOutcome> {
   const write: ConnectedTabWrite = {
     name: other.title.trim() || UNTITLED,

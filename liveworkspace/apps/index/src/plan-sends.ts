@@ -40,7 +40,7 @@ import {
 } from '@liveworkspace/index-client';
 import { APP_ITEMS } from '@liveworkspace/sites';
 import { cutText } from '@liveworkspace/model-core/text-cut';
-import { loadItem } from './access';
+import { loadAppItem, getAppItemRow, type AppItemRow } from './access';
 import { callApp, callAppForJson, eachLimited } from './app-calls';
 import { makeOnce } from './attempts';
 import type { Caller, Person } from './auth';
@@ -53,7 +53,7 @@ import type { Env } from './env';
 import { mintGrant } from './grants';
 import { badRequest, fail, forbidden, json, notFound, readObject, unauthorized } from './http';
 import { overRunLimit } from './kits';
-import { getItemRow, toItem, type ItemRow } from './rows';
+import { toItem } from './rows';
 import { SOURCE_SIGNAL_CONCURRENCY } from './sheet-sources';
 import { callLineOf, keepCallPlan } from './item-call-plans';
 import { linkFiles } from './linked-tabs';
@@ -177,13 +177,13 @@ async function sendToPlan(ctx: RouteContext, planId: string): Promise<Response> 
     return badRequest();
 
   // The plan: the person's Editor access on the whole of it, live, a plan.
-  const plan = await loadItem(env, planId, { person, share: null }, 'edit');
+  const plan = await loadAppItem(env, planId, { person, share: null }, 'edit');
   if (plan instanceof Response) return plan;
   if (plan.row.app !== PLAN_APP || plan.access.tabId !== null) return forbidden();
   if (plan.row.trashed_at !== null || plan.row.archived_at !== null) return notFound();
 
   // The source: the person's own read, any level, every app.
-  const source = await loadItem(env, sourceId, { person, share: null }, 'view');
+  const source = await loadAppItem(env, sourceId, { person, share: null }, 'view');
   if (source instanceof Response) return source.status === 403 ? notFound() : source;
   if (places.some((p) => p.app !== source.row.app)) return badRequest();
 
@@ -330,7 +330,7 @@ async function sendToPlan(ctx: RouteContext, planId: string): Promise<Response> 
 /** GET /items/:id/plan-sends: the source's sends whose plans the reader can open, newest first. */
 async function readSends(ctx: RouteContext, sourceId: string): Promise<Response> {
   const { env, caller } = ctx;
-  const source = await loadItem(env, sourceId, caller, 'view');
+  const source = await loadAppItem(env, sourceId, caller, 'view');
   if (source instanceof Response) return source;
   const person = caller.person;
   // A visitor with no identity holds no plan to see a card in.
@@ -349,7 +349,7 @@ async function readSends(ctx: RouteContext, sourceId: string): Promise<Response>
   const open = new Map<string, string>();
   await Promise.all(
     plans.map(async (planId) => {
-      const plan = await loadItem(env, planId, { person, share: null }, 'view');
+      const plan = await loadAppItem(env, planId, { person, share: null }, 'view');
       if (plan instanceof Response) {
         await plan.body?.cancel();
         return;
@@ -403,7 +403,7 @@ export async function handleNewPlanForSend(ctx: PersonContext): Promise<Response
       ),
   );
   const id = res.ok ? res.body.id : undefined;
-  const row = isId(id) ? await getItemRow(env, id) : null;
+  const row = isId(id) ? await getAppItemRow(env, id) : null;
   if (!row || row.owner_id !== person.id || row.app !== PLAN_APP) {
     console.warn('[index] new plan not made', { error: res.ok ? 'invalid_item' : res.error });
     return fail(503, 'plan_unavailable');
@@ -421,8 +421,8 @@ export async function handleNewPlanForSend(ctx: PersonContext): Promise<Response
 }
 
 // The plan an app's call names: liveplanner's, and the calling app's.
-async function ownPlan(env: Env, app: App, planId: string): Promise<ItemRow | Response> {
-  const row = await getItemRow(env, planId);
+async function ownPlan(env: Env, app: App, planId: string): Promise<AppItemRow | Response> {
+  const row = await getAppItemRow(env, planId);
   if (!row) return notFound();
   if (row.app !== app || app !== PLAN_APP) return fail(403, 'wrong_app');
   return row;
@@ -537,9 +537,9 @@ export async function handleAgentPlanSends(
   if (plan instanceof Response) return plan;
   const read = readAgentCards(await readObject(request));
   if (!read) return badRequest();
-  const sources = new Map<string, ItemRow | null>();
+  const sources = new Map<string, AppItemRow | null>();
   for (const id of new Set(read.cards.map((c) => c.sentFrom.itemId))) {
-    const loaded = await loadItem(env, id, asPerson(read.person), 'view');
+    const loaded = await loadAppItem(env, id, asPerson(read.person), 'view');
     if (loaded instanceof Response) {
       await loaded.body?.cancel();
       sources.set(id, null);

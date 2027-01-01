@@ -3,7 +3,7 @@
 // POST /internal/item-teams { items: [{ app, id }] } answers { items: [{ app, id, team, owner }] } for the items the
 // index holds, in the Trash or not; `team` is null for a person's own. An item it doesn't hold is left out.
 
-import { isApp } from '@liveworkspace/index-client';
+import { isItemApp } from '@liveworkspace/index-client';
 import { isMediaCaller } from './auth';
 import { isId } from './codec';
 import type { Env } from './env';
@@ -17,7 +17,7 @@ type Asked = { app: string; id: string };
 const isAsked = (value: unknown): value is Asked =>
   typeof value === 'object' &&
   value !== null &&
-  isApp((value as Asked).app) &&
+  isItemApp((value as Asked).app) &&
   isId((value as Asked).id);
 
 export async function handleItemTeams(request: Request, env: Env): Promise<Response> {

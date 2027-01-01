@@ -3,7 +3,7 @@
 // with the key the two Workers share. Null is no answer: the run stops there and keeps its place.
 
 import { isMediaApp, type MediaApp } from '@liveworkspace/media';
-import { INDEX_ID_MAX } from '@liveworkspace/index-client';
+import { FILE_APP, INDEX_ID_MAX } from '@liveworkspace/index-client';
 import { indexAppOf, type Env } from '../env';
 
 // Items or pairs a call, the doors' own limits (index ITEM_TEAMS_MAX, accounts MAX_TEAM_MEMBER_PAIRS).
@@ -88,6 +88,26 @@ export async function placesOf(
   return places;
 }
 
+/** The same for uploaded files, by their id. */
+export async function filePlacesOf(
+  doors: Doors,
+  ids: readonly string[],
+): Promise<Map<string, Place> | null> {
+  const places = new Map<string, Place>();
+  for (let i = 0; i < ids.length; i += ASK_CHUNK) {
+    const body = await ask<{ items?: unknown }>(doors.index, ITEM_TEAMS, doors.indexKey, {
+      items: ids.slice(i, i + ASK_CHUNK).map((id) => ({ app: FILE_APP, id })),
+    });
+    if (!Array.isArray(body?.items)) return null;
+    for (const row of body.items as Record<string, unknown>[]) {
+      if (typeof row?.id !== 'string' || typeof row.owner !== 'string') return null;
+      const team = typeof row.team === 'string' && row.team !== '' ? row.team : null;
+      places.set(row.id, { team, owner: row.owner });
+    }
+  }
+  return places;
+}
+
 export type Pair = { team: string; person: string };
 export const pairKey = (pair: Pair) => `${pair.team}\n${pair.person}`;
 
@@ -112,7 +132,8 @@ export async function joinedOf(doors: Doors, pairs: readonly Pair[]): Promise<Se
 export type Cursor = { at: number; id: string };
 /** A file's move: the space it left (a team, or a person's My Work), and when. */
 export type Move = { doc: Doc; from: Place; at: number };
-export type MovesPage = { moves: Move[]; next: Cursor; more: boolean };
+/** `files`: the uploaded files among them, by their item's id. */
+export type MovesPage = { moves: Move[]; files: string[]; next: Cursor; more: boolean };
 
 /** The moves between spaces after `after`, oldest first, a page. */
 export async function movesAfter(doors: Doors, after: Cursor): Promise<MovesPage | null> {
@@ -132,5 +153,8 @@ export async function movesAfter(doors: Doors, after: Cursor): Promise<MovesPage
     };
     return [{ doc, from: place, at: m.at }];
   });
-  return { moves, next: { at: next.at, id: next.id }, more: body.more === true };
+  const files = (body.moves as Record<string, unknown>[]).flatMap((m) =>
+    m?.app === FILE_APP && typeof m.item === 'string' ? [m.item] : [],
+  );
+  return { moves, files, next: { at: next.at, id: next.id }, more: body.more === true };
 }

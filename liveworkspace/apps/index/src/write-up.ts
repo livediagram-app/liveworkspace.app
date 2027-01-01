@@ -11,7 +11,7 @@ import {
   type WriteUpTarget,
 } from '@liveworkspace/index-client';
 import { cutText } from '@liveworkspace/model-core/text-cut';
-import { loadItem } from './access';
+import { loadAppItem, getAppItemRow } from './access';
 import { attemptPageIds } from './attempts';
 import type { Person } from './auth';
 import { takeTargetedStep } from './automation-steps';
@@ -21,7 +21,6 @@ import { badRequest, forbidden, json, notFound, readObject, unauthorized } from 
 import { itemLink } from './item-call-reads';
 import { defaultKnowledgebase } from './knowledgebase-default';
 import { overRunLimit } from './kits';
-import { getItemRow } from './rows';
 
 // An account in person, never an app, the Drive mirror or an export acting for them.
 function account(ctx: RouteContext): Person | Response {
@@ -36,7 +35,7 @@ function account(ctx: RouteContext): Person | Response {
 async function readTarget(ctx: RouteContext, itemId: string): Promise<Response> {
   const person = account(ctx);
   if (person instanceof Response) return person;
-  const item = await loadItem(ctx.env, itemId, ctx.caller, 'edit');
+  const item = await loadAppItem(ctx.env, itemId, ctx.caller, 'edit');
   if (item instanceof Response) return item;
   if (item.row.app === 'liveknowledge')
     return json({ knowledgebase: null } satisfies WriteUpTarget);
@@ -49,14 +48,14 @@ async function writeUp(ctx: RouteContext, itemId: string): Promise<Response> {
   const { env } = ctx;
   const person = account(ctx);
   if (person instanceof Response) return person;
-  const item = await loadItem(env, itemId, ctx.caller, 'edit');
+  const item = await loadAppItem(env, itemId, ctx.caller, 'edit');
   if (item instanceof Response) return item;
   if (item.row.trashed_at !== null) return notFound();
   const limited = await overRunLimit(env, `write-up:${person.id}`);
   if (limited) return limited;
   const ask = readWriteUpAsk(await readObject(ctx.request));
   if (!ask) return badRequest();
-  const kb = await getItemRow(env, ask.knowledgebase);
+  const kb = await getAppItemRow(env, ask.knowledgebase);
   if (!kb || kb.app !== 'liveknowledge' || kb.id === itemId) return badRequest();
   const answered = await takeTargetedStep(
     env,

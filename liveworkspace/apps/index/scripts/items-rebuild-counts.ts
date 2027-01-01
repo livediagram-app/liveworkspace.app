@@ -1,4 +1,4 @@
-// The items rebuild's rehearsal (the newest rebuild, migrations/0045_items_livesites.sql; before it
+// The items rebuild's rehearsal (the newest rebuild, migrations/0054_items_files.sql; before it
 // 0026_items_liveknowledge.sql, and the first 0009_items_livehuddle.sql, Work Tracker #286): proves on a copy of the
 // index's data that the migration keeps every row of every table, every index, foreign key and cascade, and that
 // livesites's Sites then go in. Reads local files only; it never reaches Cloudflare.

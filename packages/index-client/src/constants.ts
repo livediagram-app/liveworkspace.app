@@ -22,6 +22,8 @@ export const KINDS = [
   'space',
   'knowledgebase',
   'site',
+  // A file somebody uploaded (liveworkspace/docs/specs/006-media/files.md): the platform's own, made by no app.
+  'file',
 ] as const;
 export type Kind = (typeof KINDS)[number];
 
@@ -34,6 +36,17 @@ export const APP_KINDS: Record<App, Kind> = {
   liveknowledge: 'knowledgebase',
   livesites: 'site',
 };
+
+// What a file's item says its app is: the platform's own. Never one of APPS: no app makes, opens or keeps a file, so
+// anything that goes to an item's app asks `isApp` first.
+export const FILE_APP = 'liveworkspace';
+export const FILE_KIND = 'file';
+/** Whose an item is: an app's, or a file. */
+export type ItemApp = App | typeof FILE_APP;
+export const isItemApp = (value: unknown): value is ItemApp => value === FILE_APP || isApp(value);
+/** A caller that knows what a file is says so here on every call: without it lists leave files out, so a page or a
+ *  tool from before there were any is never handed an item of no app it knows. */
+export const INDEX_FILES_HEADER = 'X-Index-Files';
 
 export const isApp = (value: unknown): value is App =>
   typeof value === 'string' && (APPS as readonly string[]).includes(value);
@@ -420,7 +433,9 @@ export const DEFAULT_LINK_LEVEL: Level = 'edit';
 // made without a level grants. livehuddle offers no new Viewer link: a space is shared to bring people into a
 // meeting. A link already holding a level no longer offered keeps working; a public link is always `view`.
 const EVERY_LINK_LEVEL: readonly Level[] = ['edit', 'participate', 'view'];
-export const APP_LINK_LEVELS: Record<App, readonly Level[]> = {
+export const APP_LINK_LEVELS: Record<ItemApp, readonly Level[]> = {
+  // A file is looked at, or looked after: there is nothing in it to take part in.
+  liveworkspace: ['edit', 'view'],
   livediagram: EVERY_LINK_LEVEL,
   liveplanner: EVERY_LINK_LEVEL,
   livedocuments: EVERY_LINK_LEVEL,
@@ -429,7 +444,8 @@ export const APP_LINK_LEVELS: Record<App, readonly Level[]> = {
   liveknowledge: EVERY_LINK_LEVEL,
   livesites: EVERY_LINK_LEVEL,
 };
-export const APP_DEFAULT_LINK_LEVEL: Record<App, Level> = {
+export const APP_DEFAULT_LINK_LEVEL: Record<ItemApp, Level> = {
+  liveworkspace: 'view',
   livediagram: DEFAULT_LINK_LEVEL,
   liveplanner: DEFAULT_LINK_LEVEL,
   livedocuments: DEFAULT_LINK_LEVEL,
@@ -439,7 +455,7 @@ export const APP_DEFAULT_LINK_LEVEL: Record<App, Level> = {
   livesites: DEFAULT_LINK_LEVEL,
 };
 // Whether a new link to one of `app`'s items may grant `level`.
-export const linkLevelOffered = (app: App, level: Level): boolean =>
+export const linkLevelOffered = (app: ItemApp, level: Level): boolean =>
   APP_LINK_LEVELS[app].includes(level);
 
 export const ITEM_SOURCES = ['person', 'ai', 'import', 'template'] as const;
@@ -565,6 +581,8 @@ export const INDEX_ERRORS = [
   'item_exists',
   // A named id whose purged item's content its app has not dropped yet: try again shortly.
   'item_purging',
+  // A file is kept by an account: a guest signs up first.
+  'account_required',
   'folder_not_found',
   'cycle',
   // A folder's move to another space (one-explorer-contracts.md "Moving a folder to another space"): what is in it

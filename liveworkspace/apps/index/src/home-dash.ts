@@ -11,7 +11,7 @@ import {
   LIVE_NOW_MAX,
   normaliseHomeLayout,
   PINS_MAX,
-  type App,
+  type ItemApp,
   type HomeLayout,
   type ItemEditor,
   type ItemPresence,
@@ -37,7 +37,7 @@ export type LiveNowRow = ItemRow & { editor: string | null };
 export function buildPinsQuery(
   person: Person,
   now: number,
-  app?: App | null,
+  app?: ItemApp | null,
   // Only these scopes' pins: a space's Dashboard (one-explorer.md "One set of widgets").
   scopes?: readonly string[],
 ): BuiltQuery {
@@ -74,7 +74,7 @@ export function buildPinsQuery(
 export function buildLiveNowQuery(
   // The person's every scope (Home), or the scopes of one space's Dashboard (one-explorer.md "One set of widgets").
   who: Person | readonly string[],
-  app: App | undefined,
+  app: ItemApp | undefined,
   minutes: number,
   now: number,
 ): BuiltQuery {

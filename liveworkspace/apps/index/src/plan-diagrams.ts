@@ -34,7 +34,7 @@ import {
 } from '@liveworkspace/index-client';
 import { APP_ITEMS } from '@liveworkspace/sites';
 import { cutText } from '@liveworkspace/model-core/text-cut';
-import { loadItem } from './access';
+import { loadAppItem, getAppItemRow } from './access';
 import { callAppForJson, eachLimited } from './app-calls';
 import { makeOnce } from './attempts';
 import type { Caller, Person } from './auth';
@@ -54,7 +54,7 @@ import {
   sendOf,
   type SendInsertRow,
 } from './plan-sends';
-import { getItemRow, type ItemRow } from './rows';
+import { type ItemRow } from './rows';
 
 const PLAN_APP = 'liveplanner' as const;
 const DIAGRAM_APP = 'livediagram' as const;
@@ -89,7 +89,7 @@ async function planFor(
   person: Person,
   level: 'edit' | 'view',
 ): Promise<{ row: ItemRow; level: Level; code: string | null } | Response> {
-  const plan = await loadItem(env, planId, { person, share: null }, level);
+  const plan = await loadAppItem(env, planId, { person, share: null }, level);
   if (plan instanceof Response) return plan;
   if (plan.row.app !== PLAN_APP) return forbidden();
   if (plan.access.tabId !== null) return forbidden();
@@ -149,7 +149,7 @@ async function makePlanCards(ctx: RouteContext, planId: string): Promise<Respons
   const plan = await planFor(env, planId, person, 'edit');
   if (plan instanceof Response) return plan;
   // The diagram: the person's own read, any level, a diagram.
-  const source = await loadItem(env, ask.source.itemId, { person, share: null }, 'view');
+  const source = await loadAppItem(env, ask.source.itemId, { person, share: null }, 'view');
   if (source instanceof Response) return source.status === 403 ? notFound() : source;
   if (source.row.app !== DIAGRAM_APP) return badRequest();
 
@@ -355,7 +355,7 @@ async function viewAsDiagram(ctx: RouteContext, planId: string): Promise<Respons
   });
   // The diagram stands drawn whether or not the plan could remember it; it is then the drawing as of now.
   if (!watched.ok) console.warn('[index] plan view not watched', { error: watched.error });
-  const row = await getItemRow(env, drawn.id);
+  const row = await getAppItemRow(env, drawn.id);
   const critical = graph.nodes.filter((n) => n.critical).length;
   console.info('[index] plan view', { cards: graph.nodes.length, links: graph.edges.length });
   return json(
@@ -417,8 +417,8 @@ export async function handlePlanDiagramRoutes(
 // Whether the maker may still keep the view: reads the whole plan, edits the whole diagram, neither in the Trash.
 async function makerMay(env: Env, planId: string, diagramId: string, person: string) {
   const [plan, diagram] = await Promise.all([
-    loadItem(env, planId, asPerson(person), 'view'),
-    loadItem(env, diagramId, asPerson(person), 'edit'),
+    loadAppItem(env, planId, asPerson(person), 'view'),
+    loadAppItem(env, diagramId, asPerson(person), 'edit'),
   ]);
   for (const r of [plan, diagram]) if (r instanceof Response) await r.body?.cancel();
   if (plan instanceof Response || diagram instanceof Response) return false;
@@ -435,7 +435,7 @@ export async function handlePlanDiagrams(
   planId: string,
 ): Promise<Response> {
   if (request.method !== 'POST') return notFound();
-  const row = await getItemRow(env, planId);
+  const row = await getAppItemRow(env, planId);
   if (!row) return notFound();
   if (row.app !== app || app !== PLAN_APP) return fail(403, 'wrong_app');
   const views = readPlanViewRedraws(await readObject(request));

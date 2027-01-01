@@ -28,7 +28,7 @@ import {
   type KnowledgeSentFrom,
 } from '@liveworkspace/index-client';
 import { cutText } from '@liveworkspace/model-core/text-cut';
-import { loadItem } from './access';
+import { loadAppItem, getAppItemRow } from './access';
 import { callAppForJson } from './app-calls';
 import type { Caller, Person } from './auth';
 import { APP_CALL_TIMEOUT_MS, KIT_CREATE_TIMEOUT_MS } from './config';
@@ -39,7 +39,7 @@ import { mintGrant } from './grants';
 import { badRequest, fail, forbidden, json, notFound, readObject } from './http';
 import { overRunLimit } from './kits';
 import { placeLink, sender } from './plan-sends';
-import { getItemRow, type ItemRow } from './rows';
+import { type ItemRow } from './rows';
 
 const KNOWLEDGE_APP = 'liveknowledge' as const;
 const TITLE_MAX = 200;
@@ -96,7 +96,7 @@ async function editableKnowledgebase(
   kbId: string,
   person: Person,
 ): Promise<Kb | Response> {
-  const kb = await loadItem(env, kbId, { person, share: null }, 'edit');
+  const kb = await loadAppItem(env, kbId, { person, share: null }, 'edit');
   if (kb instanceof Response) return kb;
   if (kb.row.app !== KNOWLEDGE_APP) return badRequest();
   if (kb.access.tabId !== null) return forbidden();
@@ -139,7 +139,7 @@ export async function handleKnowledgeSends(ctx: PersonContext): Promise<Response
   if (ask.knowledgebase === ask.source.itemId) return badRequest();
 
   // The source: the person's own read, any level, every app.
-  const source = await loadItem(env, ask.source.itemId, { person, share: null }, 'view');
+  const source = await loadAppItem(env, ask.source.itemId, { person, share: null }, 'view');
   if (source instanceof Response) return source.status === 403 ? notFound() : source;
   if (source.row.app !== ask.source.app) return badRequest();
 
@@ -254,7 +254,7 @@ async function openTitles(
   const open = new Map<string, OpenItem>();
   await Promise.all(
     [...new Set(ids)].slice(0, KNOWLEDGE_SEND_ITEMS_CHECKED_MAX).map(async (id) => {
-      const item = await loadItem(env, id, { person, share: null }, 'view');
+      const item = await loadAppItem(env, id, { person, share: null }, 'view');
       if (item instanceof Response) {
         await item.body?.cancel();
         return;
@@ -276,7 +276,7 @@ export async function readKnowledgeSends(
   if (request.method !== 'GET') return notFound();
   if (rest.length === 1 && rest[0] === 'outline') return readOutline(ctx, itemId);
   if (rest.length > 0) return notFound();
-  const item = await loadItem(env, itemId, caller, 'view');
+  const item = await loadAppItem(env, itemId, caller, 'view');
   if (item instanceof Response) return item;
   const person = caller.person;
   const received = new URL(request.url).searchParams.get('received') === '1';
@@ -361,13 +361,13 @@ export async function handleAgentKnowledgeSends(
   kbId: string,
 ): Promise<Response> {
   if (request.method !== 'POST') return notFound();
-  const kb = await getItemRow(env, kbId);
+  const kb = await getAppItemRow(env, kbId);
   if (!kb) return notFound();
   if (kb.app !== app || app !== KNOWLEDGE_APP) return fail(403, 'wrong_app');
   const body = await readObject(request);
   const read = readAgentKnowledgeSend(body);
   if (!read || read.source.itemId === kbId) return badRequest();
-  const source = await loadItem(env, read.source.itemId, asPerson(read.person), 'view');
+  const source = await loadAppItem(env, read.source.itemId, asPerson(read.person), 'view');
   if (source instanceof Response) {
     await source.body?.cancel();
     return json({ sentFrom: null });

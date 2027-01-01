@@ -2,7 +2,9 @@
 
 import { inTeamNow } from '../fresh-teams';
 import {
+  FILE_KIND,
   isApp,
+  type App,
   ITEM_SOURCES,
   APP_KINDS,
   parseItemAgent,
@@ -25,6 +27,7 @@ import { type ItemRow, type Access, decorate, memberAccess } from '../rows';
 import { eventStatements } from '../events';
 import { isAccount } from '../makers';
 import { drainTombstonesSoon } from '../purge';
+import { NAME_TAKEN } from '../files/free-name';
 import { DEFAULT_TITLE } from './shared';
 
 export async function itemFor(env: Env, person: Person | null, row: ItemRow, access: Access) {
@@ -34,6 +37,53 @@ export async function itemFor(env: Env, person: Person | null, row: ItemRow, acc
 
 export const optionalId = (value: unknown): value is string | null | undefined =>
   value === undefined || value === null || isId(value);
+
+/** Where a new item goes, from what its maker named (`teamId`, `folderId`, both checked ids already): the place and the
+ *  folder in it, or the refusal. `app` null: a file, which has no default folder of its own. */
+export async function askedPlace(
+  env: Env,
+  person: Person,
+  body: Record<string, unknown>,
+  app: App | null,
+  intent: unknown = null,
+): Promise<{ place: Place; folderId: string | null } | Response> {
+  const teamId = (body.teamId as string | null | undefined) ?? null;
+  let place: Place;
+  let folderId = (body.folderId as string | null | undefined) ?? null;
+  // A file kept in this browser until now was theirs alone, and stays so where it names no place.
+  const kept =
+    body.synced === true && teamId === null && folderId === null
+      ? await ownPlace(env, person)
+      : null;
+  // No place named (no `folderId` key, no team) and an intent: the person's default folder for it, if any.
+  const placed =
+    !('folderId' in body) && teamId === null && intent !== null && app !== null
+      ? await defaultPlacement(env, person, app, intent as string)
+      : null;
+  if (placed && (!kept || placed.scope === kept.scope)) {
+    folderId = placed.folderId;
+    place = { ownerId: placed.ownerId, teamId: placed.teamId, scope: placed.scope };
+  } else if (kept) {
+    place = kept;
+  } else if (teamId !== null || folderId !== null) {
+    place = await placeOf(env, person, teamId);
+    if (folderId) {
+      const folder = await getFolderRow(env, folderId);
+      if (folder && folder.scope !== place.scope && teamId === null)
+        place = (await folderPlace(env, person, folder)) ?? place;
+      if (!folder || folder.scope !== place.scope) return notFound('folder_not_found');
+    }
+  } else {
+    // Neither: their default space, or the top of their own when that is what a null says (new-file-place.ts).
+    const found = await newFilePlace(env, person, {
+      unnamed: !('folderId' in body) && !('teamId' in body),
+      canAsk: body.ask === true,
+    });
+    if (found instanceof Response) return found;
+    place = found;
+  }
+  return { place, folderId };
+}
 
 // POST /items: the index makes the id; the item's Durable Object starts empty when first opened with
 // the grant.
@@ -64,45 +114,14 @@ export async function createItem(ctx: PersonContext): Promise<Response> {
   if (agent === undefined) return badRequest('invalid_agent');
   const teamId = body.teamId ?? null;
   if (teamId && !(await inTeamNow(env, person, teamId))) return forbidden('not_team_member');
-  let place: Place;
-  let folderId = body.folderId ?? null;
-  // A file kept in this browser until now was theirs alone, and stays so where it names no place.
-  const kept =
-    body.synced === true && teamId === null && folderId === null
-      ? await ownPlace(env, person)
-      : null;
-  // No place named (no `folderId` key, no team) and an intent: the person's default folder for it, if any.
-  const placed =
-    !('folderId' in body) && teamId === null && intent !== null
-      ? await defaultPlacement(env, person, body.app, intent as string)
-      : null;
-  if (placed && (!kept || placed.scope === kept.scope)) {
-    folderId = placed.folderId;
-    place = { ownerId: placed.ownerId, teamId: placed.teamId, scope: placed.scope };
-  } else if (kept) {
-    place = kept;
-  } else if (teamId !== null || folderId !== null) {
-    place = await placeOf(env, person, teamId);
-    if (folderId) {
-      const folder = await getFolderRow(env, folderId);
-      if (folder && folder.scope !== place.scope && teamId === null)
-        place = (await folderPlace(env, person, folder)) ?? place;
-      if (!folder || folder.scope !== place.scope) return notFound('folder_not_found');
-    }
-  } else {
-    // Neither: their default space, or the top of their own when that is what a null says (new-file-place.ts).
-    const found = await newFilePlace(env, person, {
-      unnamed: !('folderId' in body) && !('teamId' in body),
-      canAsk: body.ask === true,
-    });
-    if (found instanceof Response) return found;
-    place = found;
-  }
+  const placed = await askedPlace(env, person, body, body.app, intent);
+  if (placed instanceof Response) return placed;
+  const { place, folderId } = placed;
   // Without a key there would be no grant to open it with: refuse before making the row.
   if (!(await signingKey(env))) return fail(503, 'grants_unavailable');
 
   const now = Date.now();
-  const row: ItemRow = {
+  const row: ItemRow & { app: App } = {
     id: (body.id as string | undefined) ?? crypto.randomUUID(),
     app: body.app,
     kind: APP_KINDS[body.app],
@@ -178,6 +197,13 @@ export class ItemPurgingError extends Error {
   }
 }
 
+/** A file whose name another took in its folder as it was made (files/make.ts tries the next). */
+export class FileNameTakenError extends Error {
+  constructor() {
+    super('file_name_taken');
+  }
+}
+
 const isPurging = async (env: Env, id: string): Promise<boolean> =>
   (await env.INDEX_DB.prepare('SELECT 1 FROM purge_tombstones WHERE item_id = ?')
     .bind(id)
@@ -196,12 +222,14 @@ export async function insertItem(
   // Who made it: its owner, but for one made in someone else's My Work.
   actorId: string = row.owner_id,
 ): Promise<void> {
+  const file = row.kind === FILE_KIND;
   const db = env.INDEX_DB;
   const insert = db
     .prepare(
       `INSERT INTO items (id, app, kind, owner_id, team_id, scope, folder_id, title, source, intent, summary,
        created_at, updated_at, made_by) SELECT ?, ?, ?, ?, ?, ?, ${FOLDER_IN}, ?, ?, ?, ?, ?, ?, ?
        WHERE NOT EXISTS (SELECT 1 FROM purge_tombstones WHERE item_id = ?)
+       ${file ? `AND NOT ${NAME_TAKEN('?', '?', FOLDER_IN, '?')}` : ''}
        RETURNING folder_id`,
     )
     .bind(
@@ -222,6 +250,8 @@ export async function insertItem(
       // Kept for as long as the file is, where the row's owner is somebody else (makers.ts).
       row.team_id === null && actorId !== row.owner_id && isAccount(actorId) ? actorId : null,
       row.id,
+      // A file's name is its own in its folder (files/free-name.ts): asked in the insert, so two at once can't share one.
+      ...(file ? [row.scope, row.folder_id, row.scope, row.title, row.id] : []),
     );
   const [made] = await db.batch<{ folder_id: string | null }>([
     insert,
@@ -236,7 +266,10 @@ export async function insertItem(
     settleOwnSpace(db, 'items', [row.id]),
   ]);
   const placed = made?.results[0];
-  if (!placed) throw new ItemPurgingError();
+  if (!placed) {
+    if (file && !(await isPurging(env, row.id))) throw new FileNameTakenError();
+    throw new ItemPurgingError();
+  }
   row.folder_id = placed.folder_id;
 }
 

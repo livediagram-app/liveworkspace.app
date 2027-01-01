@@ -11,8 +11,8 @@ import {
   FOLDER_PREVIEW_COUNT_CAP,
   FOLDER_PREVIEW_IDS_MAX,
   FOLDER_PREVIEW_ITEMS,
-  isApp,
-  type App,
+  isItemApp,
+  type ItemApp,
   type FolderPreview,
 } from '@liveworkspace/index-client';
 import { scopesOf, spacesIn, type Person } from './auth';
@@ -32,7 +32,7 @@ export type BuiltQuery = { sql: string; args: unknown[] };
 export function folderPreviewQueries(
   person: Person,
   folderIds: string[],
-  app: App | null,
+  app: ItemApp | null,
 ): { items: BuiltQuery; counts: BuiltQuery; apps: BuiltQuery } {
   const ids = JSON.stringify(folderIds);
   const scopes = JSON.stringify(scopesOf(person));
@@ -72,7 +72,7 @@ export function folderPreviewQueries(
   };
 }
 
-async function readPreviews(env: Env, person: Person, folderIds: string[], app: App | null) {
+async function readPreviews(env: Env, person: Person, folderIds: string[], app: ItemApp | null) {
   const q = folderPreviewQueries(person, folderIds, app);
   const db = env.INDEX_DB;
   const [items, counts, apps] = (await db.batch([
@@ -82,7 +82,7 @@ async function readPreviews(env: Env, person: Person, folderIds: string[], app: 
   ])) as [
     D1Result<ItemRow>,
     D1Result<{ folder_id: string; n: number }>,
-    D1Result<{ folder_id: string; app: App; n: number }>,
+    D1Result<{ folder_id: string; app: ItemApp; n: number }>,
   ];
   return { items, counts, apps };
 }
@@ -107,7 +107,7 @@ async function folderPreviews(
   env: Env,
   person: Person,
   folderIds: string[],
-  app: App | null,
+  app: ItemApp | null,
 ): Promise<FolderPreview[]> {
   if (folderIds.length === 0) return [];
   let read = await readPreviews(env, person, folderIds, app);
@@ -145,6 +145,6 @@ export async function handleFolderPreviews(ctx: PersonContext): Promise<Response
   if (ids.length > FOLDER_PREVIEW_IDS_MAX || !ids.every(isId)) return badRequest('invalid_query');
   // An app acting for a person sees only its own items.
   const app = person.app ?? url.searchParams.get('app');
-  if (app !== null && !isApp(app)) return badRequest('invalid_app');
+  if (app !== null && !isItemApp(app)) return badRequest('invalid_app');
   return json({ previews: await folderPreviews(env, person, ids, app) });
 }

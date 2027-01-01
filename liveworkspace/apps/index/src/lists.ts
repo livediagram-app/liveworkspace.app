@@ -4,10 +4,11 @@
 // (lists.test.ts "query plans").
 
 import {
+  FILE_KIND,
   LIST_COUNT_CAP,
   LIVE_NOW_MINUTES,
   USE_WINDOW_DAYS,
-  type App,
+  type ItemApp,
   type HomeDash,
   type Item,
   type ItemOwner,
@@ -48,7 +49,7 @@ import {
 // The Explorer's filters (its lens), checked by the route. Values of one combine with or.
 export type ListFilters = {
   // The apps the items open in (the lens's Opens in).
-  apps?: App[];
+  apps?: ItemApp[];
   // Search words: each in the title or the folder's name.
   words?: string[];
   source?: ItemSource[];
@@ -64,7 +65,7 @@ export type ListFilters = {
 
 export type ListSpec = ListFilters & {
   view: ItemView;
-  app?: App;
+  app?: ItemApp;
   // A folder the person can reach (checked by the route).
   folder?: string;
   // With `folder`: its subfolders' items too, at any depth.
@@ -247,7 +248,7 @@ export function filterClauses(
 // the table rather than walk each scope's newest few. Each index's condition is in every such list's WHERE.
 function scopeIndex(
   view: 'all' | 'unsorted' | 'trash' | 'search' | 'archived',
-  app: App | undefined,
+  app: ItemApp | undefined,
 ): string {
   if (view === 'trash') return 'items_trash';
   if (view === 'unsorted') return 'items_unsorted';
@@ -379,6 +380,8 @@ function tailClauses(
 ): { where: string[]; args: unknown[] } {
   const where: string[] = [];
   const args: unknown[] = [];
+  // A caller from before files is listed none (auth.ts `files`): here, so its pages stay full.
+  if (!person.files) where.push(`i.kind <> '${FILE_KIND}'`);
   if (spec.app) {
     where.push('i.app = ?');
     args.push(spec.app);
@@ -602,7 +605,7 @@ export async function listItems(env: Env, person: Person, spec: ListSpec): Promi
   return out;
 }
 
-type CountRow = { app: App; n: number };
+type CountRow = { app: ItemApp; n: number };
 
 /** The two counts as the answer's: one row past the cap says there are more (the list's own, or the space's walk by
  *  app), the numbers then the cap's. */
@@ -671,7 +674,7 @@ export function buildListCountsQuery(
  */
 export function buildMineCountQuery(
   person: Person,
-  app: App | undefined,
+  app: ItemApp | undefined,
   limit: number,
   now = Date.now(),
 ): BuiltQuery {
@@ -683,7 +686,11 @@ export function buildMineCountQuery(
  * Whether the person can open anything at all (Search's reach, in the app asked): Home's first-run question. Two
  * existence checks, each stopping at its first live item: one in their scopes, or one reached through a live link.
  */
-export function buildAnyQuery(person: Person, app: App | undefined, now = Date.now()): BuiltQuery {
+export function buildAnyQuery(
+  person: Person,
+  app: ItemApp | undefined,
+  now = Date.now(),
+): BuiltQuery {
   const scopes = JSON.stringify(scopesOf(person));
   const inApp = app ? ' AND i.app = ?' : '';
   const appArgs = app ? [app] : [];

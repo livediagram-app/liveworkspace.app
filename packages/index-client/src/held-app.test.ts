@@ -40,7 +40,7 @@ describe('liveknowledge in the index', () => {
     expect(APPS.at(-2)).toBe('liveknowledge');
     expect(isApp('liveknowledge')).toBe(true);
     expect(APP_KINDS.liveknowledge).toBe('knowledgebase');
-    expect(KINDS.at(-2)).toBe('knowledgebase');
+    expect(KINDS.at(-3)).toBe('knowledgebase');
     expect(APP_LINK_LEVELS.liveknowledge).toEqual(['edit', 'participate', 'view']);
     expect(APP_DEFAULT_LINK_LEVEL.liveknowledge).toBe('edit');
   });
@@ -52,7 +52,9 @@ describe('livesites in the index', () => {
     expect(APPS.at(-1)).toBe('livesites');
     expect(isApp('livesites')).toBe(true);
     expect(APP_KINDS.livesites).toBe('site');
-    expect(KINDS.at(-1)).toBe('site');
+    expect(KINDS.at(-2)).toBe('site');
+    // The last kind is no app's: an uploaded file (constants.ts FILE_KIND).
+    expect(KINDS.at(-1)).toBe('file');
     expect(APP_LINK_LEVELS.livesites).toEqual(['edit', 'participate', 'view']);
     expect(APP_DEFAULT_LINK_LEVEL.livesites).toBe('edit');
   });

@@ -34,7 +34,7 @@ import {
   type SpaceCall,
 } from '@liveworkspace/index-client';
 import { cutText } from '@liveworkspace/model-core/text-cut';
-import { loadItem } from './access';
+import { loadAppItem, getAppItemRow, type AppItemRow } from './access';
 import { approvalCandidates, checkNameable } from './approval-people';
 import { attemptPageIds, makeOnce } from './attempts';
 import { callApp, callAppForJson } from './app-calls';
@@ -75,7 +75,6 @@ import {
 import { touchItem } from './drive';
 import { overRunLimit } from './kits';
 import { drainTombstonesSoon, purgeRows } from './purge';
-import { getItemRow, type ItemRow } from './rows';
 
 const NAME_MAX = 120;
 // The Screen's file name: a live embed's (@liveworkspace/element-model LIVE_NAME_MAX).
@@ -118,7 +117,7 @@ async function startCall(ctx: RouteContext, itemId: string): Promise<Response> {
   const raw = await readObject(ctx.request);
   const ask = raw && readItemCallAsk(raw);
   if (!ask) return badRequest();
-  const item = await loadItem(env, itemId, ctx.caller, 'view');
+  const item = await loadAppItem(env, itemId, ctx.caller, 'view');
   if (item instanceof Response) return item;
   // The Community (a public link) starts and joins no calls (item-calls.md "Who may do what").
   if (item.access.public) return notFound();
@@ -175,7 +174,7 @@ async function startCall(ctx: RouteContext, itemId: string): Promise<Response> {
           ),
   );
   const spaceId = res.ok ? res.body.id : undefined;
-  const space = isId(spaceId) ? await getItemRow(env, spaceId) : null;
+  const space = isId(spaceId) ? await getAppItemRow(env, spaceId) : null;
   if (!space || space.owner_id !== person.id || space.app !== ITEM_CALL_APP) {
     console.warn('[index] call not made', { error: res.ok ? 'invalid_item' : res.error });
     return fail(503, 'call_unavailable');
@@ -246,7 +245,7 @@ async function markAndAnswer(
 /** The person's Calls Space, when they may choose it now: their own or their team's (never one reached through a
  *  link), livehuddle's, out of the Trash and Archived. */
 async function callsSpace(env: RouteContext['env'], person: Person, id: string) {
-  const loaded = await loadItem(env, id, { person, share: null }, 'edit', { manage: true });
+  const loaded = await loadAppItem(env, id, { person, share: null }, 'edit', { manage: true });
   if (loaded instanceof Response) {
     await loaded.body?.cancel();
     return null;
@@ -263,7 +262,7 @@ async function callsSpace(env: RouteContext['env'], person: Person, id: string) 
 async function startInCallsSpace(
   ctx: RouteContext,
   person: Person,
-  item: ItemRow,
+  item: AppItemRow,
   spaceId: string,
   now: number,
 ): Promise<Response | CallSpaceFallback> {
@@ -326,7 +325,7 @@ async function startInCallsSpace(
 async function keepSpace(ctx: RouteContext, spaceId: string): Promise<Response> {
   const person = account(ctx);
   if (person instanceof Response) return person;
-  const loaded = await loadItem(ctx.env, spaceId, { person, share: null }, 'edit', {
+  const loaded = await loadAppItem(ctx.env, spaceId, { person, share: null }, 'edit', {
     manage: true,
   });
   if (loaded instanceof Response) return loaded;
@@ -338,7 +337,7 @@ async function keepSpace(ctx: RouteContext, spaceId: string): Promise<Response> 
 /** GET /items/:id/calls: the item's live call and its meetings, on the reader's own access. */
 async function readCalls(ctx: RouteContext, itemId: string): Promise<Response> {
   const { env, caller } = ctx;
-  const item = await loadItem(env, itemId, caller, 'view');
+  const item = await loadAppItem(env, itemId, caller, 'view');
   if (item instanceof Response) return item;
   // A Community visitor hears of no call: neither who was in one, nor its way in.
   if (item.access.public) return json({ live: null, meetings: [] } satisfies ItemCallsRead);
@@ -367,15 +366,15 @@ async function callOfSpace(
   ctx: RouteContext,
   spaceId: string,
   level: Level = 'view',
-): Promise<{ call: CallRow; item: ItemRow } | null | Response> {
+): Promise<{ call: CallRow; item: AppItemRow } | null | Response> {
   const { env } = ctx;
   const call = await newestCallOfSpace(env, spaceId);
   if (!call) return null;
-  const space = await loadItem(env, spaceId, ctx.caller, level);
+  const space = await loadAppItem(env, spaceId, ctx.caller, level);
   if (space instanceof Response) return space;
   // A Space opened through the Community shows none of its call.
   if (space.access.public) return null;
-  const item = await getItemRow(env, call.item_id);
+  const item = await getAppItemRow(env, call.item_id);
   if (!item || item.trashed_at !== null) return null;
   return { call, item };
 }
@@ -423,7 +422,7 @@ async function readInvitePeople(ctx: RouteContext, spaceId: string): Promise<Res
   const found = await callOfSpace(ctx, spaceId, 'participate');
   if (found instanceof Response) return found;
   if (!found) return notFound();
-  const reaches = await loadItem(ctx.env, found.item.id, { person, share: null }, 'view');
+  const reaches = await loadAppItem(ctx.env, found.item.id, { person, share: null }, 'view');
   if (reaches instanceof Response) return reaches;
   return json({
     teamId: found.item.team_id,
@@ -445,7 +444,7 @@ async function sendSummary(ctx: RouteContext, spaceId: string): Promise<Response
   if (limited) return limited;
   const ask = readCallSummaryAsk(await readObject(ctx.request));
   if (!ask) return badRequest();
-  const kb = await getItemRow(env, ask.knowledgebase);
+  const kb = await getAppItemRow(env, ask.knowledgebase);
   if (!kb || kb.app !== 'liveknowledge') return badRequest();
   const answered = await takeTargetedStep(
     env,
@@ -499,7 +498,7 @@ async function invite(ctx: RouteContext, spaceId: string): Promise<Response> {
   if (found instanceof Response) return found;
   if (!found) return notFound();
   const { call, item } = found;
-  const reaches = await loadItem(env, item.id, { person, share: null }, 'view');
+  const reaches = await loadAppItem(env, item.id, { person, share: null }, 'view');
   if (reaches instanceof Response) return reaches;
   const limited = await overRunLimit(env, `item-call:${person.id}`);
   if (limited) return limited;

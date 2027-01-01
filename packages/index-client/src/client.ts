@@ -9,6 +9,7 @@ import {
   DELEGATED_TEAMS_MAX,
   INDEX_API_PATH,
   INDEX_APP_HEADER,
+  INDEX_FILES_HEADER,
   INDEX_PERSON_HEADER,
   INDEX_TEAMS_HEADER,
   ITEM_GRANT_HEADER,
@@ -185,6 +186,7 @@ export function createIndexClient({
 
   async function send(path: string, options: CallOptions): Promise<Response> {
     const headers = new Headers(fixedHeaders);
+    headers.set(INDEX_FILES_HEADER, '1');
     const token = await getToken();
     if (token) headers.set('Authorization', `Bearer ${token}`);
     if (options.share) {
