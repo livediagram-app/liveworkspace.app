@@ -9,6 +9,8 @@ Follow the references below only as needed; never upfront.
   drawer wears, on a phone and a desktop, and what keeps its own (popovers, search fields, bars)
 - ./error-words.md - when writing what an error says: the voice (what happened, then what to do), the classes
   (offline, signed out, no access, not found, conflict, rate limited, server) and their words, and when Try Again shows
+- ./focus-ring.md - when giving a shared control its keyboard focus ring, or adding or changing an app's brand colour:
+  the 3 to 1 every ring reaches, its colour in light and in dark mode, and the test that measures it
 - ./linked-text.md - when drawing text a person or an assistant wrote (a comment, a reply, a form's description), or
   changing which addresses in it become links: what is safe, what stays text, how a link looks and behaves, and where
 - ./tab-bar-touch-targets.md - when changing a control on any editor's footer tab bar: its 44 x 44 tap area on a
