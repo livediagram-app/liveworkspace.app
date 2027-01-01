@@ -8428,7 +8428,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             "type": "boolean"
           },
           "poster": {
-            "description": "Its picture before it opens: https, or a small raster of our own file.",
+            "description": "Its picture before it opens (https). A file of ours keeps none: its site link draws it (render-media.ts fileStill).",
             "type": "string"
           },
           "title": {
@@ -8480,7 +8480,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             "type": "string"
           },
           "name": {
-            "description": "The file's own name when it was chosen, for the editor alone, as its `poster` is: a published page asks for both through the site link instead (render-media.ts). `title` is only ever what a person typed.",
+            "description": "The file's own name when it was chosen, for the editor alone: a published page asks for it, as for the file's picture, through the site link instead (render-media.ts). `title` is only ever what a person typed.",
             "type": "string"
           },
           "own": {
@@ -8489,7 +8489,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             "type": "boolean"
           },
           "poster": {
-            "description": "Its picture before it opens: https, or a small raster of our own file.",
+            "description": "Its picture before it opens (https). A file of ours keeps none: its site link draws it (render-media.ts fileStill).",
             "type": "string"
           },
           "tab": {

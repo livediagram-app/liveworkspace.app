@@ -347,3 +347,12 @@ export function relayoutDashboard(
   const next = dashboardFromPreset(presetId, id);
   return layout.background ? { ...next, background: layout.background } : next;
 }
+
+/** The files a stored Dashboard's slots show, once each. */
+export function dashboardEmbedIds(dashboard: unknown): string[] {
+  const ids = new Set<string>();
+  for (const row of readDashboard(dashboard)?.rows ?? [])
+    for (const { content } of row.slots)
+      if (content?.type === 'embed' && content.liveItem) ids.add(content.liveItem.itemId);
+  return [...ids];
+}

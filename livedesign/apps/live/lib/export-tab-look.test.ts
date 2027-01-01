@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { COARSE_PICTURE } from '@liveworkspace/model-core/testing/pictures';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Tab } from '@livedesign/design';
 import { renderTabToCanvas, renderTabToSvg } from './export-tab';
@@ -84,7 +85,7 @@ describe('image exports carry the tab look the canvas draws', () => {
   });
 
   it("draws a live embed's snapshot, not an empty picture", async () => {
-    const poster = 'data:image/png;base64,iVBORw0KGgo=';
+    const poster = COARSE_PICTURE;
     const embed = { type: 'video', embedProvider: 'live', livePoster: poster };
     const drawn = await pictures(tabOf(embed, {}));
     expect(drawn).toHaveLength(2);

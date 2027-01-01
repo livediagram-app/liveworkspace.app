@@ -55,6 +55,11 @@ export const EMBED_GONE = {
  *  names and pictures"): through the site link, each time, so what isn't shared any more is nowhere to be found. */
 export const FILE_PATH = '/_file/';
 type FileEmbed = Extract<SiteEmbed, { kind: 'file' }>;
+/** The file's picture as its own site link shows it, for the editor: everyone who edits the site holds that link. With
+ *  the link gone (Stop Sharing) there is none. */
+export const fileStill = (e: FileEmbed): string | undefined =>
+  e.code ? `/api/previews/share/${encodeURIComponent(e.code)}/image.svg` : undefined;
+
 const filePath = (e: FileEmbed, part = '') =>
   `${FILE_PATH}${encodeURIComponent(e.code)}${part}${e.tab ? `?tab=${encodeURIComponent(e.tab.id)}` : ''}`;
 
@@ -221,7 +226,7 @@ function embedHtml(node: SiteNode, e: SiteEmbed | undefined, ctx: MediaCtx): str
   const published = e.kind === 'file' && !!ctx.state.fileHref;
   const still = stillOf(
     p,
-    (published ? filePath(e, '/still') : e.poster) ??
+    (e.kind === 'file' ? (published ? filePath(e, '/still') : fileStill(e)) : e.poster) ??
       (e.kind === 'file' ? undefined : ctx.state.posters?.[e.url]),
     ctx,
   );
