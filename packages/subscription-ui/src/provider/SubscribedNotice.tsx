@@ -42,23 +42,23 @@ export function SubscribedNotice({
       modal
     >
       <div data-subscribed-notice={tier} className="flex flex-col gap-3.5 p-5 max-sm:pt-0">
-        <div className="flex items-start gap-3">
-          <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
-            <ProBadge form="solid" ground="ink" tooltip={false} label="Pro" />
-            <p
-              id={titleId}
-              className="max-w-full text-lg leading-tight font-bold tracking-tight [overflow-wrap:anywhere]"
-            >
-              {name ? `${name} Is on ${tierName}` : `You’re on ${tierName}`}
-            </p>
-            <p className="text-[13px] leading-normal text-slate-300">
-              Your {organisation ? 'teams’' : 'space’s'} new limits are live in every app.
-            </p>
-          </div>
-          {/* Drawn up into the card's corner, so the pill adds nothing to its height. */}
-          <div className="-mt-2 -mr-2 flex shrink-0">
+        <div>
+          {/* Floated into the card's corner, so the words beside it make room for it and those below have the full width. */}
+          <div className="float-right -mt-2 -mr-2 ml-3">
             <HeaderCloseWell tone="dark" help={<ProHelp />} onClose={onClose} />
           </div>
+          <div className="mb-2 flex">
+            <ProBadge form="solid" ground="ink" tooltip={false} label="Pro" />
+          </div>
+          <p
+            id={titleId}
+            className="mb-2 text-lg leading-tight font-bold tracking-tight [overflow-wrap:anywhere]"
+          >
+            {name ? `${name} Is on ${tierName}` : `You’re on ${tierName}`}
+          </p>
+          <p className="text-[13px] leading-normal text-slate-300">
+            Your {organisation ? 'teams’' : 'space’s'} new limits are live in every app.
+          </p>
         </div>
         <ul className="flex flex-col gap-2 border-t border-white/10 pt-3.5">
           {subscribedGains(tier).map((gain) => (
