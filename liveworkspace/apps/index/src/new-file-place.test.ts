@@ -61,25 +61,32 @@ describe('a file nothing says a place for', () => {
     expect(await makes()).toMatchObject({ team_id: 'fresh', scope: 't:fresh' });
   });
 
-  it('goes where a place is named, without asking', async () => {
+  it('goes where a place is named: their own only once accounts says it still is, another without asking', async () => {
     converted();
-    says('works');
+    says('works', { own: OWN });
     const ada = await person(ADA, {
       teams: [WORKS, { id: OWN, name: 'Ada', role: 'admin', own: true }],
     });
     expect(await makes({ folderId: null }, ada)).toMatchObject({ team_id: OWN });
     expect(await makes({ teamId: null }, ada)).toMatchObject({ team_id: OWN });
+    expect(asked).toBe(2);
     expect(await makes({ teamId: 'works' }, ada)).toMatchObject({ team_id: 'works' });
-    // Kept in this browser until now: theirs alone, and it stays so.
-    expect(await makes({ synced: true }, ada)).toMatchObject({ team_id: OWN });
-    expect(asked).toBe(0);
+    expect(asked).toBe(2);
   });
 
   it('goes to the default when the top of their own is asked for and they have none', async () => {
     converted('kept');
     says('works');
-    for (const input of [{ folderId: null }, { teamId: null }, { synced: true }])
+    for (const input of [{ folderId: null }, { teamId: null }])
       expect(await makes(input)).toMatchObject(inWorks);
+  });
+
+  it('never goes to the space they have just left, though their token and the index still call it theirs', async () => {
+    converted();
+    says('works');
+    const ada = await person(ADA, { teams: [WORKS, { id: OWN, role: 'admin', own: true }] });
+    for (const input of [{ folderId: null }, { teamId: null }, {}])
+      expect(await makes(input, ada)).toMatchObject(inWorks);
   });
 
   it('is asked about where the page can ask, and nowhere else', async () => {
@@ -117,6 +124,69 @@ describe('a file nothing says a place for', () => {
   });
 });
 
+describe('a file kept in this browser until now', () => {
+  const makesOwn = (spaceId = 'fresh') => {
+    h.spaces = (door) =>
+      door === 'own-spaces'
+        ? { people: [{ personId: ADA, spaceId }] }
+        : { spaceId: 'works', ask: false, own: null };
+  };
+  const folderIn = (id: string, space: string) => {
+    h.db.sql
+      .prepare(
+        `INSERT INTO folders (id, name, owner_id, team_id, scope, created_at, updated_at) VALUES (?, 'F', ?, ?, ?, 1, 1)`,
+      )
+      .run(id, ADA, space, `t:${space}`);
+    h.db.sql
+      .prepare(
+        `INSERT INTO placement_defaults (person_id, default_key, folder_id, updated_at) VALUES (?, 'liveplanner', ?, 1)
+         ON CONFLICT (person_id, default_key) DO UPDATE SET folder_id = excluded.folder_id`,
+      )
+      .run(ADA, id);
+  };
+
+  it('goes to a space of their own, made for them when they have none, whatever their default is', async () => {
+    converted('kept');
+    makesOwn();
+    expect(await makes({ synced: true })).toMatchObject({ team_id: 'fresh', scope: 't:fresh' });
+  });
+
+  it('never goes to one they have just left', async () => {
+    converted();
+    makesOwn();
+    const ada = await person(ADA, { teams: [WORKS, { id: OWN, role: 'admin', own: true }] });
+    expect(await makes({ synced: true }, ada)).toMatchObject({ team_id: 'fresh' });
+  });
+
+  it('goes to their default folder for its kind only in their own space', async () => {
+    converted('fresh');
+    makesOwn();
+    const ada = await person(ADA, { teams: [WORKS, { id: 'fresh', role: 'admin', own: true }] });
+    const sync = { synced: true, intent: 'board' };
+    folderIn('shared', 'works');
+    expect(await makes({ intent: 'board' }, ada)).toMatchObject({ folder_id: 'shared' });
+    expect(await makes(sync, ada)).toMatchObject({ team_id: 'fresh', folder_id: null });
+    folderIn('mine', 'fresh');
+    expect(await makes(sync, ada)).toMatchObject({ team_id: 'fresh', folder_id: 'mine' });
+  });
+
+  it('is theirs in the old form, and a guest’s, with nobody asked', async () => {
+    h.spaces = () => {
+      throw new Error('asked');
+    };
+    expect(await makes({ synced: true })).toMatchObject({ team_id: null, scope: `p:${ADA}` });
+    const guest = await person('guest_1', { guest: true });
+    expect(await makes({ synced: true }, guest)).toMatchObject({ scope: 'p:guest_1' });
+  });
+
+  it('goes where it was told to, when it was', async () => {
+    converted('fresh');
+    makesOwn();
+    const ada = await person(ADA, { teams: [WORKS] });
+    expect(await makes({ synced: true, teamId: 'works' }, ada)).toMatchObject(inWorks);
+  });
+});
+
 describe('something put in their own space on purpose', () => {
   // A move and a new folder say the person's own; somebody with none has one again from then on (ending-a-space.md).
   const folderIn = async (who?: By) => {
@@ -126,7 +196,7 @@ describe('something put in their own space on purpose', () => {
     return h.db.sql.prepare('SELECT scope FROM folders WHERE id = ?').get(folder.id);
   };
 
-  it('makes them one when they have none, and asks nothing while theirs is known', async () => {
+  it('makes them one when they have none, and asks each time which it is', async () => {
     converted('kept');
     const made: string[] = [];
     h.spaces = (door) => {
@@ -139,7 +209,29 @@ describe('something put in their own space on purpose', () => {
       teams: [{ id: 'fresh', name: 'Ada', role: 'admin', own: true }],
     });
     expect(await folderIn(known)).toEqual({ scope: 't:fresh' });
-    expect(made).toHaveLength(1);
+    expect(made).toHaveLength(2);
+  });
+
+  it('is never the one they have just left, though their token and the index still call it theirs', async () => {
+    converted();
+    h.spaces = () => ({ people: [{ personId: ADA, spaceId: 'fresh' }] });
+    const ada = await person(ADA, { teams: [WORKS, { id: OWN, role: 'admin', own: true }] });
+    expect(await folderIn(ada)).toEqual({ scope: 't:fresh' });
+    const id = ((await makes({ teamId: 'works', id: 'mine' }, ada)) as object) && 'mine';
+    h.db.sql.prepare(`UPDATE own_spaces SET space_id = ?`).run(OWN);
+    const moved = await call(`/items/${id}`, {
+      method: 'PATCH',
+      auth: ada.auth,
+      body: { teamId: null },
+    });
+    expect(moved.status).toBe(200);
+    expect(row(id)).toMatchObject({ team_id: 'fresh' });
+  });
+
+  it('keeps the space a newer token names while accounts has no such door', async () => {
+    converted();
+    const newer = await person(ADA, { teams: [{ id: 'fresh', role: 'admin', own: true }] });
+    expect(await folderIn(newer)).toEqual({ scope: 't:fresh' });
   });
 
   it('is kept under the one that is to be while accounts can’t make it', async () => {

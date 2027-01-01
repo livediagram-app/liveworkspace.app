@@ -63,10 +63,15 @@ runs. A My Work not converted yet with others in it fails the batch, and is conv
   - What is left goes home. Before anything goes to a person, `own-spaces` has said where theirs is.
 - Then media is told (`POST /internal/own-space`, `op: 'end'`), and the rows here go. Each step may be repeated.
 - **`newFilePlace`** (`new-file-place.ts`) is the one place that decides where a file goes when nothing says: `POST /items`,
-  `POST /items/:id/copy` through a link, `POST /kits` and the migration's handoff. `ask: true` in the body is a page that can
-  ask: `409 pick_default_space` when accounts says to. A file synced from this browser stays the person's own.
+  `POST /items/:id/copy` through a link and `POST /kits`. `ask: true` in the body is a page that can
+  ask: `409 pick_default_space` when accounts says to. The top of the person's own space, named on purpose, asks accounts
+  too once they are converted: it says whether they are still in it. Any other place named asks nothing.
+- **`ownPlace`** (the same file) is for a file that was theirs alone until now: one synced from a browser (`synced: true`) that
+  names no place, and the migration's handoff. It is `haveOwnSpace`, then their own, never their default.
 - **`haveOwnSpace`** (`own-spaces.ts`) runs before something is put in a person's own space on purpose (a move, a folder made
-  there): somebody with none has one made, and it is the one named.
+  there, `ownPlace`): somebody with none has one made, and it is the one named. It asks accounts each time for someone
+  converted, as their token and this index may still name one they have left. While accounts can't answer, the id kept here
+  stands.
 - An app acting for a person that names a folder alone makes the file in that folder's space, once accounts says the person
   is in it: how a kit's parts land beside each other in any space.
 

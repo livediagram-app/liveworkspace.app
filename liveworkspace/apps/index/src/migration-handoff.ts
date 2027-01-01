@@ -12,7 +12,7 @@ import { isId } from './codec';
 import { HANDOFF_APP_TIMEOUT_MS, HANDOFF_MAX_BYTES } from './config';
 import { sendDriveSignals } from './drive';
 import { myWorkId } from './my-work';
-import { newFilePlace } from './new-file-place';
+import { ownPlace } from './new-file-place';
 import type { Env } from './env';
 import { readTitle } from './folders';
 import { badRequest, conflict, fail, forbidden, json, notFound, unauthorized } from './http';
@@ -84,12 +84,11 @@ export async function handleMigrationHandoff(
 
   // Made as POST /items makes one: the person's, at the top of their own space, in no team.
   const now = Date.now();
-  const place = await newFilePlace(
-    env,
-    { id: person, kind: person.startsWith('guest_') ? 'guest' : 'account', teams: [] },
-    { unnamed: false },
-  );
-  if (place instanceof Response) return place;
+  const place = await ownPlace(env, {
+    id: person,
+    kind: person.startsWith('guest_') ? 'guest' : 'account',
+    teams: [],
+  });
   const row: ItemRow = {
     id,
     app: target,

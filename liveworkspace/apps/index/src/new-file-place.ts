@@ -7,9 +7,9 @@ import type { Person } from './auth';
 import type { Env } from './env';
 import type { FolderRow } from './folders';
 import { conflict } from './http';
-import { myWorkId, spaceIdOf } from './my-work';
+import { spaceIdOf } from './my-work';
 import { newFileSpace } from './own-spaces-now';
-import { ownSpaceRow, placeOf, type Place } from './own-spaces';
+import { haveOwnSpace, ownSpaceRow, placeOf, type Place } from './own-spaces';
 
 /** The refusal a page that can ask its person is answered with: they are out of their default space, so they pick another
  *  and it tries again. */
@@ -38,10 +38,9 @@ export async function newFilePlace(
   // A guest has the one space.
   if (person.kind !== 'account') return placeOf(env, person, null);
   const held = await ownSpaceRow(env, person.id);
-  // Theirs on purpose: asked about only where what they have may not be what it was. A token names their own only while they
-  // are in it; an app acting for them is told which it is and no more, so past the first one it is asked about.
-  const sure = held && held.space_id === (person.app ? myWorkId(person.id) : person.own);
-  if (!unnamed && (!held || sure)) return placeOf(env, person, null);
+  // In the old form theirs is always there. Once it is an ordinary space they may be out of it, and neither their token nor
+  // the index need have heard yet, so accounts is asked each time: nothing lands in a space they have just left.
+  if (!unnamed && !held) return placeOf(env, person, null);
   const now = await newFileSpace(env, person.id);
   // It can't be asked: theirs alone, never somewhere others would see it. With no space of their own it is kept under the
   // one that is to be, which accounts makes as soon as it hears.
@@ -57,6 +56,13 @@ export async function newFilePlace(
   if (now.spaceId === null) return own();
   if (!person.teams.includes(now.spaceId)) person.teams.push(now.spaceId);
   return placeOf(env, person, now.spaceId);
+}
+
+/** The place of a file that was theirs alone until now (kept in one browser, or the old app's): always a space of their
+ *  own, made for them when they have none. Nobody is there to ask, so never their default, which others may see into. */
+export async function ownPlace(env: Env, person: Person): Promise<Place> {
+  await haveOwnSpace(env, person);
+  return placeOf(env, person, null);
 }
 
 /** The place of a file an app makes for someone in a folder it names alone (a kit's part): the folder's own space, once

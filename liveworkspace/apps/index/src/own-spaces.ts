@@ -56,14 +56,15 @@ export async function placeOf(
 }
 
 /** Before something is put in `person`'s own space on purpose (a file moved there, a folder made there): somebody with none
- *  has one again from now on (ending-a-space.md), and it is the one named here. Asked only where theirs may be another than
- *  the first one made for them, or than their token says. */
+ *  has one again from now on (ending-a-space.md), and it is the one named here. Accounts is asked each time: they may have
+ *  left the one their token and this index still call theirs, and nothing may land there. */
 export async function haveOwnSpace(env: Env, person: Person): Promise<void> {
   if (person.kind !== 'account') return;
   const held = await ownSpaceRow(env, person.id);
-  const sure = !held || held.space_id === (person.app ? myWorkId(person.id) : person.own);
-  if (sure || !(await readyOwnSpaces(env, [person.id]))) return;
+  if (!held || !(await readyOwnSpaces(env, [person.id]))) return;
   const now = (await ownSpaceRow(env, person.id))!.space_id;
+  // An accounts that can't say yet changes nothing here, and the token may name a newer one.
+  if (now === held.space_id && now === myWorkId(person.id) && person.own) return;
   person.own = now;
   person.teams = person.teams.filter((id) => id !== now);
 }
