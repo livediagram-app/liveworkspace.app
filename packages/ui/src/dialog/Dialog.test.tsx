@@ -59,6 +59,26 @@ describe('Dialog placement', () => {
   });
 });
 
+// liveworkspace/docs/specs/019-subscription/subscription.md "Back from the checkout": a card dark in both appearances.
+describe('Dialog surface', () => {
+  it('is the page’s white or slate by default, and ink in both appearances when asked', () => {
+    const { rerender } = render(
+      <Dialog open onClose={vi.fn()} ariaLabel="Card">
+        <p>Body</p>
+      </Dialog>,
+    );
+    const classes = () => screen.getByRole('dialog').className.split(' ');
+    expect(classes()).toContain('bg-white');
+    rerender(
+      <Dialog open onClose={vi.fn()} ariaLabel="Card" surface="ink">
+        <p>Body</p>
+      </Dialog>,
+    );
+    expect(classes()).toEqual(expect.arrayContaining(['bg-slate-900', 'text-white']));
+    expect(classes()).not.toContain('bg-white');
+  });
+});
+
 // docs/specs/007-editor/editor-app.md "Escape closes the dialog on top alone".
 describe('Dialog Escape', () => {
   it('closes an open dialog', () => {
