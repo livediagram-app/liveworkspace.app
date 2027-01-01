@@ -8,6 +8,7 @@ import {
   type HeaderWellSize,
   type HeaderWellTone,
 } from './header-well-tone';
+import { HELP_HINT } from '../help-hint';
 import { helpOpened } from './help-opened';
 
 // Help's half of a header's Help and close pill (liveworkspace/docs/specs/022-interface-design/close-button.md "Help and
@@ -37,8 +38,9 @@ const SIZES: Record<HeaderWellSize, string> = {
 
 type HeaderHelpLinkProps = {
   href: string;
-  /** Its name and the hover card's title, the article's ("Learn about Import"). */
+  /** Its name, the article's ("Learn about Import"). Its tooltip is HELP_HINT, as every help icon's is. */
   title: string;
+  /** What the article covers, for assistive technology. */
   description?: string;
   /** The app's telemetry for opening a help article; left out, the app's bound one (./help-opened). */
   onClick?: MouseEventHandler<HTMLAnchorElement>;
@@ -61,7 +63,7 @@ export function HeaderHelpLink({
   const sized = size ?? wellSize;
   const toned = tone ?? wellTone;
   return (
-    <HoverCard title={title} description={description}>
+    <HoverCard title={title} line={HELP_HINT} description={description}>
       <a
         href={href}
         target="_blank"

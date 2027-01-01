@@ -12,10 +12,17 @@ import { HintSurface } from './hint/HintSurface';
 import { useHint } from './hint/useHint';
 
 export type HoverCardProps = {
-  // Bold first line: names the control.
+  // The control's name. Shown alone where there is nothing more to say, or over the description with `titled`.
   title: ReactNode;
-  // What the control does, why it is disabled, what a badge means.
-  description?: string;
+  // What the control does, why it is disabled, what a badge means: the one line shown, and the control's accessible
+  // description.
+  description?: string | undefined;
+  // The one line shown in the description's place, where the description is too long or says too little without the
+  // title. The description stays the control's accessible one.
+  line?: string | undefined;
+  // The bold title over the description, only where one line can't explain the control (spec "One line, one look"):
+  // a person and what they are doing, an item and where it is, why an icon with no name on screen is off.
+  titled?: boolean | undefined;
   // Render the wrapper as a full-width flex container, so a control in a
   // grid cell or flex parent can still stretch. Default `inline-flex` keeps
   // toolbar controls from reflowing.
@@ -36,13 +43,14 @@ export type HoverCardProps = {
   children: ReactNode;
 };
 
-// A hover card: a bold title over a short description, shown at once on
-// hover and on keyboard focus (docs/specs/004-interface-design/tooltips-hover-cards-popovers.md).
-// Use it where a control needs explaining; use Tooltip where only its name
-// is worth saying.
+// A hover card: one line on what a control does, with a tooltip's look and timing
+// (docs/specs/004-interface-design/tooltips-hover-cards-popovers.md). Use it where a control needs explaining; use
+// Tooltip where only its name is worth saying.
 export function HoverCard({
   title,
   description,
+  line,
+  titled = false,
   block = false,
   className,
   style,
@@ -58,8 +66,9 @@ export function HoverCard({
   // is described by (its title is the name the control already carries): one control element is described
   // directly; anything else, through the wrapper.
   const describedBy = useId();
+  const spoken = description || (line === title ? undefined : line);
   const control =
-    description && isValidElement(children) && typeof children.type !== 'symbol'
+    spoken && isValidElement(children) && typeof children.type !== 'symbol'
       ? cloneElement(children as ReactElement<{ 'aria-describedby'?: string }>, {
           'aria-describedby': [
             (children.props as { 'aria-describedby'?: string })['aria-describedby'],
@@ -76,12 +85,12 @@ export function HoverCard({
         {...triggerProps}
         className={`${block ? 'flex w-full' : 'inline-flex'}${className ? ` ${className}` : ''}`}
         style={style}
-        aria-describedby={description && !control ? describedBy : undefined}
+        aria-describedby={spoken && !control ? describedBy : undefined}
       >
         {control ?? children}
-        {description ? (
+        {spoken ? (
           <span id={describedBy} hidden>
-            {description}
+            {spoken}
           </span>
         ) : null}
       </span>
@@ -95,13 +104,15 @@ export function HoverCard({
           // stays hoverable, so its control can be reached.
           passThrough={!action}
         >
-          <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">{title}</p>
-          {description ? (
-            <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-              {description}
-            </p>
-          ) : null}
-          {action ? <div className="mt-2.5 flex">{action}</div> : null}
+          {titled && description ? (
+            <>
+              <p className="font-semibold text-slate-900 dark:text-slate-100">{title}</p>
+              <p className="mt-0.5 font-normal text-slate-600 dark:text-slate-300">{description}</p>
+            </>
+          ) : (
+            (line ?? (description || title))
+          )}
+          {action ? <div className="mt-2 flex">{action}</div> : null}
         </HintSurface>
       ) : null}
     </>
