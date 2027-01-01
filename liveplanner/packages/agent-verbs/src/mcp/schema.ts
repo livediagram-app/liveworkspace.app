@@ -9,7 +9,7 @@ import { placeShape } from '@liveworkspace/agent-verbs/mcp/place-schema';
 import { z } from 'zod';
 import { themeIdSchema } from '@liveworkspace/agent-verbs/mcp/theme-id';
 import { addTabFolder } from './tab-folder-tools';
-import { findArchived, findArchivedIn } from './archive-tools';
+import { findArchived, findArchivedIn, findShared } from './archive-tools';
 import {
   CARD_PANEL_LAYOUT_GUIDE,
   FLOW_RANGES,
@@ -287,6 +287,7 @@ export const findProjectsShape = {
   limit: z.number().int().min(1).max(50).optional().describe('Max results (default 20).'),
   archived: findArchived,
   archivedIn: findArchivedIn,
+  shared: findShared,
 };
 
 // What read_project fits every view to unless told otherwise (docs/specs/024-agents/project-views.md
@@ -297,7 +298,7 @@ export const READ_PROJECT_DEFAULT_BUDGET = 8000;
 const EDITS_MAX_CHARS = 40_000;
 
 export const readProjectShape = {
-  projectId: z.string().describe('The plan id (from find_projects).'),
+  projectId: z.string().describe('The plan id (from find_projects), or a share link.'),
   tabId: z.string().optional().describe('Which tab to read; defaults to the first.'),
   view: z
     .enum(TAB_VIEW_NAMES)

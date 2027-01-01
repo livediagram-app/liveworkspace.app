@@ -54,3 +54,4 @@ export { workbenchNameOf, workbenchOriginOf } from './verbs/workbench';
 export { apiRefusalOf, deleteRefusal, namedDeleteRefusal } from './api-refusal';
 export * from './images';
 export * from './site';
+export { AGENT_PRODUCT } from './agent-product';

@@ -18,5 +18,6 @@ export const {
   readLibraries,
   matchFiles: matchDocuments,
   searchFiles: searchDocuments,
+  sharedFiles: sharedDocuments,
   listAllFiles: listAllDocuments,
 } = createFind<DocumentSummary, Folder, 'documents'>(AGENT_PRODUCT);

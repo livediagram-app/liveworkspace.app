@@ -8,6 +8,8 @@ export const {
   unarchive: mcpUnarchiveDocument,
   findArchived,
   findArchivedIn,
+  findShared,
+  foundShared,
   foundArchived,
 } = createArchiveTools(AGENT_PRODUCT, 'documentId');
 

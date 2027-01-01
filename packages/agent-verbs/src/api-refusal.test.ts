@@ -19,7 +19,7 @@ describe('apiRefusalOf', () => {
       message: 'The api refused it: the token is not accepted: sign in again.',
     });
     expect(refusal(403)?.message).toBe(
-      'The api refused it: you may view this sketch but not change it (or not this part of it).',
+      'The api refused it: you may view this sketch but not change it (or not this part of it), or it is no longer shared with you.',
     );
     expect(refusal(404)?.message).toBe(
       'The api refused it: no such sketch, or it is not shared with you. find_sketches lists them.',

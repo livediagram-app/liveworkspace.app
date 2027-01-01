@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { BREAKPOINTS } from '@livesites/design/site';
 import { SITE_DESCRIBE_MAX } from '@livesites/templates/site/describe';
 import { themeIdSchema } from '@liveworkspace/agent-verbs/mcp/theme-id';
-import { findArchived, findArchivedIn } from './archive-tools';
+import { findArchived, findArchivedIn, findShared } from './archive-tools';
 import { TAB_VIEW_NAMES, VIEW_BUDGET_MAX } from '@livesites/api-schema';
 import {
   FINISHES,
@@ -68,6 +68,7 @@ export const findSitesShape = {
   limit: z.number().int().min(1).max(50).optional().describe('Max results (default 20).'),
   archived: findArchived,
   archivedIn: findArchivedIn,
+  shared: findShared,
 };
 
 // What read_site fits every view to unless told otherwise (docs/specs/024-agents/site-views.md
@@ -78,7 +79,7 @@ export const READ_SITE_DEFAULT_BUDGET = 8000;
 const REF_MAX_LENGTH = 256;
 
 export const readSiteShape = {
-  siteId: z.string().describe('The site id (from find_sites).'),
+  siteId: z.string().describe('The site id (from find_sites), or a share link.'),
   tabId: z.string().optional().describe('Which tab to read; defaults to the first.'),
   view: z
     .enum(['site', ...TAB_VIEW_NAMES])

@@ -30,6 +30,15 @@ describe('tabIdNamed', () => {
     expect(tabIdNamed(TABS, ' overview ')).toBe('t1');
   });
 
+  it('refuses a tab outside the one a tab’s share link opens, naming the one it does', () => {
+    const hidden = { id: 'x', name: '', outOfScope: true };
+    expect(() => tabIdNamed([hidden, TABS[0]!], 'x')).toThrow(
+      'That tab is not shared: the share link opens "Overview" (t1) alone.',
+    );
+    expect(() => tabIdNamed([hidden], 'x')).toThrow('the share link opens one tab alone');
+    expect(tabIdNamed([hidden, TABS[0]!], 'overview')).toBe('t1');
+  });
+
   it('answers nothing for a name two tabs share, or one no tab has', () => {
     expect(tabIdNamed(TABS, 'Notes')).toBeUndefined();
     expect(tabIdNamed(TABS, 'Budget')).toBeUndefined();

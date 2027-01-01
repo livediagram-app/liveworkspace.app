@@ -34,12 +34,25 @@ export function archiveRefusalWords(
   };
 }
 
+// A share link's refusals (liveworkspace/docs/specs/021-mcp/mcp.md "Items shared with the person"), by the index's code. An
+// agent is never to ask for the password: the person opens the link themselves.
+export function shareRefusalWords(
+  product: Pick<AgentProduct, 'noun' | 'word'>,
+): Readonly<Record<string, string>> {
+  const word = product.word ?? product.noun;
+  return {
+    password_required: `this ${word} is behind a share password, so it can only be opened in the browser. Never ask for the password: its owner can share it without one, or add the person to its space.`,
+    domain_not_allowed: `this ${word} is shared only with people signed in at certain email domains, which can't be checked here. Open it in the browser.`,
+    sign_in_required: `this ${word} is shared only with signed-in people: sign in again.`,
+  };
+}
+
 export function createApiRefusal(product: Pick<AgentProduct, 'noun' | 'collection' | 'word'>) {
   const { noun, collection } = product;
   const word = product.word ?? noun;
   const BY_STATUS: Readonly<Record<number, string>> = {
     401: 'the token is not accepted: sign in again.',
-    403: `you may view this ${word} but not change it (or not this part of it).`,
+    403: `you may view this ${word} but not change it (or not this part of it), or it is no longer shared with you.`,
     404: `no such ${word}, or it is not shared with you. find_${collection} lists them.`,
     410: `that ${word} is in the Trash: restore it with restore_${noun} first.`,
     413: `that is more than the ${word} can hold.`,
@@ -48,6 +61,7 @@ export function createApiRefusal(product: Pick<AgentProduct, 'noun' | 'collectio
   };
   const BY_CODE: Readonly<Record<string, string>> = {
     ...archiveRefusalWords(product),
+    ...shareRefusalWords(product),
     [READ_ONLY_TOKEN_CODE]: READ_ONLY_TOKEN_WORDS,
   };
 

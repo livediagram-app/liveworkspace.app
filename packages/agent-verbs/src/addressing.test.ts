@@ -12,7 +12,7 @@ import {
   WORDED_PRODUCT,
 } from './testing/product';
 
-const { listAllFiles } = createFind<FileSummary, never, 'sketches'>(TEST_PRODUCT);
+const { listAllFiles, sharedFiles } = createFind<FileSummary, never, 'sketches'>(TEST_PRODUCT);
 const {
   parseFileUrl: parseDocumentUrl,
   resolveFile: resolveDocument,
@@ -266,5 +266,34 @@ describe('the address log', () => {
       'address tab prefix 1 matches',
       'address tab first 0 matches',
     ]);
+  });
+});
+
+describe('a name none of the caller’s libraries holds', () => {
+  const { resolveFile } = createAddressing({ product: TEST_PRODUCT, listAllFiles, sharedFiles });
+  const SHARED = '/sketches?shared=1&limit=200';
+  const theirs = { id: 'cccc3333', name: 'Team budget', savedAt: 1, role: 'view' };
+  const routes = { ...library, [SHARED]: { sketches: [theirs] } };
+
+  it('is looked for in what is shared with them, by name or prefix, only then', async () => {
+    const api = fakeApi(routes);
+    const found = { id: theirs.id, name: theirs.name };
+    expect(await resolveFile(api, 'team BUDGET', HOST)).toEqual(found);
+    expect(await resolveFile(api, 'cccc', HOST)).toEqual(found);
+    const own = fakeApi(routes);
+    expect((await resolveFile(own, 'Shop', HOST)).id).toBe(DOC_C);
+    expect(own.calls).not.toContain(SHARED);
+  });
+
+  it('is not found when nothing there has it either, or the api cannot list it', async () => {
+    const failing = { ...library, [SHARED]: () => new Response('down', { status: 503 }) };
+    for (const api of [fakeApi(routes), fakeApi(library), fakeApi(failing)])
+      expect(await failureOf(resolveFile(api, 'Nothing', HOST))).toMatchObject({
+        kind: 'not-found',
+      });
+    // What is shared is among the nearest names offered.
+    expect(
+      (await failureOf(resolveFile(fakeApi(routes), 'budget', HOST))).candidates,
+    ).toMatchObject([{ name: 'Team budget', detail: 'shared' }]);
   });
 });

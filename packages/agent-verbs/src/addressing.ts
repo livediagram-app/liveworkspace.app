@@ -67,11 +67,14 @@ export type AddressingBinding<N extends string> = {
   product: AgentProduct<N>;
   // The product's sweep of every file the caller reaches (./find `listAllFiles`).
   listAllFiles: (api: ApiClient) => Promise<FoundFile[]>;
+  // What others shared with the caller (./find `sharedFiles`), asked only when no library holds what was named.
+  sharedFiles?: (api: ApiClient) => Promise<FoundFile[]>;
 };
 
 export function createAddressing<N extends string>({
   product,
   listAllFiles,
+  sharedFiles,
 }: AddressingBinding<N>) {
   const { cli, noun, collection } = product;
   const word = wordOf(product);
@@ -183,13 +186,21 @@ export function createAddressing<N extends string>({
       )[noun];
       return { id: file.id, name: file.name };
     }
-    const all = await listAllFiles(api);
     const lower = input.toLowerCase();
-    const matches = all.filter(
-      (d) =>
-        (input.length >= REF_MIN_PREFIX && d.id.startsWith(input)) ||
-        d.name.toLowerCase() === lower,
-    );
+    const named = (files: readonly FoundFile[]) =>
+      files.filter(
+        (d) =>
+          (input.length >= REF_MIN_PREFIX && d.id.startsWith(input)) ||
+          d.name.toLowerCase() === lower,
+      );
+    let all = await listAllFiles(api);
+    let matches = named(all);
+    if (matches.length === 0 && sharedFiles) {
+      // Best-effort, as the teams' libraries are: an api that can't list them leaves the name not found.
+      const shared = await sharedFiles(api).catch(() => []);
+      matches = named(shared);
+      all = [...all, ...shared];
+    }
     // Every address is tried as a name; `prefix` only when an id prefix is what matched.
     const how = matches.some((d) => d.name.toLowerCase() !== lower) ? 'prefix' : 'name';
     log(`address ${noun} ${how} ${matches.length} matches`);

@@ -88,5 +88,27 @@ export function createArchiveTools<K extends string>(product: AgentProduct, idKe
     .optional()
     .describe(`Present when the ${word} is archived: unarchive_${noun} brings it back.`);
 
-  return { archive, unarchive, findArchived, findArchivedIn, foundArchived };
+  // And for what others shared with the person (mcp.md "Items shared with the person").
+  const findShared = z
+    .boolean()
+    .optional()
+    .describe(`true: only ${words} others shared with the person.`);
+  const foundShared = {
+    shared: z.literal(true).optional().describe('Present when someone else shared it.'),
+    role: z
+      .enum(['view', 'participate', 'edit'])
+      .optional()
+      .describe('Shared: what the person may do.'),
+    owner: z.string().optional().describe('Shared: whose it is, when known.'),
+  };
+
+  return {
+    archive,
+    unarchive,
+    findArchived,
+    findArchivedIn,
+    foundArchived,
+    findShared,
+    foundShared,
+  };
 }

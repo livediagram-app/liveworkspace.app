@@ -8,6 +8,8 @@ export const {
   unarchive: mcpUnarchiveDesign,
   findArchived,
   findArchivedIn,
+  findShared,
+  foundShared,
   foundArchived,
 } = createArchiveTools(AGENT_PRODUCT, 'designId');
 

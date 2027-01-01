@@ -20,6 +20,35 @@ describe('columns', () => {
 });
 
 describe('document ls', () => {
+  it('lists what others shared with --shared, with the role and the owner, and takes no other list with it', async () => {
+    const theirs = { savedAt: Date.UTC(2026, 8, 1), teamId: null, role: 'view' };
+    const api = fakeApi({
+      '/documents?shared=1&limit=200&q=budget': {
+        documents: [
+          { ...theirs, id: DOC_C, name: 'Team budget', ownerName: 'Ada' },
+          { ...theirs, id: DOC_A, name: 'Budget' },
+        ],
+      },
+    });
+    const ls = (input: object) => documentLs.run!(contextOf(api), documentLs.input.parse(input));
+    const shared = await ls({ shared: true, query: 'budget', limit: '1' });
+    expect(shared.documents[0]).toMatchObject({ id: DOC_C, role: 'view', owner: 'Ada' });
+    expect(documentLs.text!(shared)).toEqual([
+      'bbbb  "Team budget"  shared · view · Ada  2026-09-01',
+      '… 1 more; --limit 2, or narrow with a query',
+    ]);
+    expect(api.calls).toEqual(['/documents?shared=1&limit=200&q=budget']);
+    const bare = fakeApi({ '/documents?shared=1&limit=200': { documents: [] } });
+    expect(
+      await documentLs.run!(contextOf(bare), documentLs.input.parse({ shared: true })),
+    ).toEqual({
+      documents: [],
+      more: 0,
+    });
+    for (const more of [{ archived: true }, { team: 'personal' }, { trash: true }])
+      await expect(ls({ shared: true, ...more })).rejects.toMatchObject({ code: 'usage' });
+  });
+
   it('lists the Archived alone with --archived, from the index', async () => {
     const api = fakeApi({
       '/documents?team=all&limit=200&archived=1': {
