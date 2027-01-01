@@ -1,3 +1,4 @@
+import { describeCommentEmails } from '@liveworkspace/api-core/testing/comment-emails-suite';
 import { describeTeamNotices } from '@liveworkspace/api-core/testing/team-notices-suite';
 import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 import {
@@ -7,6 +8,7 @@ import {
   OWNER,
   person,
   TEAM,
+  type NoticeComment,
 } from '@liveworkspace/api-core/testing/team-notices-kit';
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../person/profiles', () => import('../test-profiles'));
@@ -31,6 +33,7 @@ import { sqliteD1, testShareLink } from '../test-sqlite-d1';
 import { makeTestRouteContext } from '../routes/test-route-context';
 import { handleProjects } from '../routes/projects';
 import { handleInternalItems } from '../routes/internal-items';
+import { afterChangeset } from '../changesets/after';
 import { sendEmail } from './client';
 import { notifyMentions, notifyMilestone } from './notifications';
 
@@ -68,6 +71,20 @@ const notices = {
   sendEmail: vi.mocked(sendEmail),
 };
 
+// A Sheet cell's: canvas elements take no comment (docs/specs/026-plan/plan-mode.md).
+const commented = (comment: NoticeComment) => ({
+  id: 'e1',
+  type: 'shape',
+  shape: 'plan-sheet',
+  x: 0,
+  y: 0,
+  width: 10,
+  height: 10,
+  cellComments: { 'row001:cola01': { comments: [comment], resolved: false } },
+});
+
+describeCommentEmails({ ...notices, afterChangeset, commented });
+
 describeTeamNotices({
   cpu: { cpuBudgetMs, cpuNowMs },
   ...notices,
@@ -76,17 +93,7 @@ describeTeamNotices({
   notifyMilestone,
   notifyMentions,
   testShareLink,
-  // A Sheet cell's: canvas elements take no comment (docs/specs/026-plan/plan-mode.md).
-  commented: (comment) => ({
-    id: 'e1',
-    type: 'shape',
-    shape: 'plan-sheet',
-    x: 0,
-    y: 0,
-    width: 10,
-    height: 10,
-    cellComments: { 'row001:cola01': { comments: [comment], resolved: false } },
-  }),
+  commented,
 });
 
 describe('an approval request (the index’s approval_requested notice)', () => {
@@ -165,6 +172,25 @@ describe('a mention in a plan', () => {
       `#item=${encodeURIComponent(item.id)}&amp;thread=${threadId}`,
     );
     expect(sent()[0]!.subject).toBe('Owen mentioned you in Roadmap');
+  });
+
+  it('a card comment that mentions the plan’s owner sends them the mention alone', async () => {
+    const { item } = await (
+      await route('POST', '/api/projects/d1/items', {
+        body: { type: 'task', fields: { title: 'A' } },
+      })
+    ).json<ItemResponse>();
+    const start = (mentions: unknown[]) =>
+      route('POST', `/api/projects/d1/items/${item.id}/threads`, {
+        body: { text: 'look', mentions },
+        as: BOB,
+      });
+    expect((await start([mention(OWNER)])).status).toBe(201);
+    expect((await start([])).status).toBe(201);
+    expect(sent().map((e) => [e.to, e.kind])).toEqual([
+      ['owner@x.test', 'Mentioned'],
+      ['owner@x.test', 'CommentNotification'],
+    ]);
   });
 
   it('holds a sender to the hourly cap across every plan, each in its own Durable Object', async () => {

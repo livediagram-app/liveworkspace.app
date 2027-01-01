@@ -13,8 +13,7 @@ import { getParticipant } from '../accounts/profiles';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import { commentThreadOf, findCommentHost, removeComment, threadsOfTab } from '../comments';
 import { getSite, getTab, isTabRevStale, tabIdsWithComments, upsertTabAtRev } from '../db';
-import { emailEnabled } from '../email/client';
-import { notifyMentions, notifyNewComment } from '../email/notifications';
+import { emailComments } from '../email/comment-emails';
 import { storeTab } from '../limits';
 import * as answers from '../responses';
 import { relayElementDelta, relayRoomOps } from '../room-client';
@@ -99,21 +98,12 @@ export const { handleCommentRoutes } = createCommentRoutes<
       );
     },
   },
-  emailEnabled,
-  emailOwner: (env, site, comment) =>
-    notifyNewComment(
-      env,
-      { id: site.id, ownerId: site.ownerId, name: site.name, teamId: site.teamId ?? null },
-      comment.authorName,
-      comment.ai === true,
-    ),
-  emailMentioned: (ctx, site, authorId, comment, at) =>
-    notifyMentions(ctx.env, {
-      site: { id: site.id, name: site.name, teamId: site.teamId },
-      authorId,
+  emailComment: (ctx, { comment, ...posted }) =>
+    emailComments(ctx.env, {
+      ...posted,
+      authorName: comment.authorName,
       authorFallbackName: ctx.accountEmail,
-      comments: [comment],
-      at,
+      comments: () => [comment],
     }),
   mentionedAt: (tabId, { elements }) => ({ tabId, elements }),
   push: (env, site, posted) => pushNewComments(env, { site: pushItemOf(site), ...posted }),

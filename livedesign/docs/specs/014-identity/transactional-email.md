@@ -52,7 +52,10 @@ notification, **someone joined my design**, read from the person's
    **immediately** (no cron). Never includes the comment text. On the tab save
    it counts only the saver's own new comments: a save can carry a peer's
    comment that reached the saver live first, and that is not the saver
-   commenting.
+   commenting. **One comment, one email:** when
+   every new comment reached the owner as a mention email (which quotes it), this one is not
+   sent. Whenever a mention email did not go, this one does
+   ([Comment mentions](../012-collaboration/comment-mentions.md) "The email").
 4. **Action assigned** (opt-out `notifyActionAssigned`): a teammate assigned
    the recipient an action ([Assigned actions](../012-collaboration/assigned-actions.md)).
 5. **Mentioned** (opt-out `notifyMentions`): a teammate @-mentioned the

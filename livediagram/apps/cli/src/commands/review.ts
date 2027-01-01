@@ -14,6 +14,7 @@ import {
   REVIEW_PNG_SCALE,
 } from '../link/constants';
 import { reviewCommentText, type TabPictures } from '../link/review-comment';
+import { undrawnChanges } from '../link/review-details';
 import {
   reviewDocuments,
   type DocumentReview,
@@ -52,6 +53,9 @@ const marksOf = (tab: TabReview, side: 'before' | 'after'): ReviewMark[] =>
         ...tab.removed.map((id) => ({ id, kind: 'removed' as const })),
         ...tab.changed.map((id) => ({ id, kind: 'changed' as const })),
       ];
+
+const tabNamesOf = (at: ReviewFile | null) =>
+  new Map((at?.file.document.tabs ?? []).map((tab) => [tab.id, tab.name]));
 
 export async function linkReview(io: CliIo, input: ReviewInput): Promise<ReviewOutput> {
   const log = debugLog(io, PRODUCT, 'review');
@@ -100,6 +104,7 @@ export async function linkReview(io: CliIo, input: ReviewInput): Promise<ReviewO
     tab: TabReview,
     side: 'before' | 'after',
     placeholders: Map<string, PlaceholderOf>,
+    imageIds: Set<string>,
   ): Promise<string | null> => {
     const shown = tab[side];
     if (shown === null) return null;
@@ -111,6 +116,7 @@ export async function linkReview(io: CliIo, input: ReviewInput): Promise<ReviewO
         : await reviewImages(io, shown, head, base);
     if (images.placeholders.size > 0)
       log(`placeholders ${doc.id} ${tab.tabId} ${side} ${images.placeholders.size}`);
+    for (const id of images.hrefs.keys()) imageIds.add(id);
     // By image id: one missing on both sides is named once.
     for (const [id, placeholder] of images.placeholders) placeholders.set(id, placeholder);
     const svg = reviewSvg(shown, marksOf(tab, side), images.hrefs);
@@ -125,13 +131,27 @@ export async function linkReview(io: CliIo, input: ReviewInput): Promise<ReviewO
     }
     return file;
   };
+  // Two drawings that come out as the same picture (a new stacking order with nothing overlapping) look the same too.
+  const sameBytes = async (a: string, b: string): Promise<boolean> => {
+    const [x, y] = await Promise.all(
+      [a, b].map((file) => io.files.readBytes(posix.join(outDir, file))),
+    );
+    return Buffer.from(x!).equals(y!);
+  };
   for (const { doc, tab } of tabs.slice(0, REVIEW_MAX_TABS)) {
     const placeholders = new Map<string, PlaceholderOf>();
-    pictures.set(tab, {
-      before: await draw(doc, tab, 'before', placeholders),
-      after: await draw(doc, tab, 'after', placeholders),
-      placeholders,
+    const images = new Set<string>();
+    const before = await draw(doc, tab, 'before', placeholders, images);
+    const after = await draw(doc, tab, 'after', placeholders, images);
+    const same =
+      before !== null && after !== null && (before === after || (await sameBytes(before, after)));
+    const details = undrawnChanges(tab, {
+      same,
+      images,
+      tabNames: { before: tabNamesOf(doc.before), after: tabNamesOf(doc.after) },
     });
+    log(`details ${doc.id} ${tab.tabId} ${details.length}${same ? ' same' : ''}`);
+    pictures.set(tab, { before, after, placeholders, same, details });
   }
   const comment = reviewCommentText({
     documents: reviewed.documents,

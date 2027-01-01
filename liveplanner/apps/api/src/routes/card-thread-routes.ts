@@ -6,6 +6,7 @@
 // directly when that is this plan, else over its `threadWrite`.
 
 import { peopleForReader } from '@liveworkspace/api-kit/hidden-people';
+import { shownName } from '@liveworkspace/model-core/comment-author';
 import { queueComment, queueResolved } from './automation-source';
 import { collabKeyFor } from '@liveworkspace/api-kit/collab-key';
 import {
@@ -390,7 +391,7 @@ async function react(
   if (!isReactionId(emoji)) return badRequest('unknown emoji');
   if (typeof on !== 'boolean') return badRequest('missing on');
   const actor = await actorOf(ctx, r.caller, false);
-  const name = (await getParticipant(ctx.env, r.caller.owner))?.name ?? 'Someone';
+  const name = shownName((await getParticipant(ctx.env, r.caller.owner))?.name);
   const by = await collabKeyFor(r.caller.owner);
   const out = await throughHome(ctx, r, threadId, {
     kind: 'change',
@@ -417,7 +418,7 @@ async function setResolved(
   resolved: boolean,
 ): Promise<Response> {
   const actor = await actorOf(ctx, r.caller, false);
-  const by = (await getParticipant(ctx.env, r.caller.owner))?.name ?? 'Someone';
+  const by = (await getParticipant(ctx.env, r.caller.owner))?.name.trim() || 'Someone';
   const out = await throughHome(ctx, r, threadId, {
     kind: 'change',
     change: { kind: 'resolve', resolved, by, byId: await itemPersonId(r.caller.owner) },

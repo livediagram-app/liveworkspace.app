@@ -36,7 +36,10 @@ emails below are never held.
    **immediately** (no cron), at most once a document per 15 minutes. Never
    includes the comment text. On the tab save it counts only the saver's own
    new comments: a save can carry a peer's comment that reached the saver live
-   first, and that is not the saver commenting.
+   first, and that is not the saver commenting. **One comment, one email:** when
+   every new comment reached the owner as a mention email (which quotes it), this one is not
+   sent. Whenever a mention email did not go, this one does
+   ([Comment mentions](../012-collaboration/comment-mentions.md) "The email").
 4. **API-token expiry**: not sent by livedocuments: API tokens belong to the
    liveworkspace account ([Public API + tokens](../015-api/public-api-and-tokens.md)),
    and liveworkspace warns the owner a week before one expires, for every app
