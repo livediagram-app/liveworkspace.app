@@ -53,7 +53,8 @@ async function answer(
   ctx: PlanRouteContext,
   projectId: string,
   tabId: string,
-  // Null for a reader with only a grant (another app's api, asked for a person): it has seen nothing to count from.
+  // Null for a link's visitor with no identity: it has seen nothing to count from. Another app's api, asked for a
+  // person with their grant alone, reads as that person.
   owner: string | null,
   editor: boolean,
   // Known already (the reader has just seen them all): no need to ask the index.
@@ -140,7 +141,12 @@ export async function handleFormLinkRoutes(ctx: PlanRouteContext): Promise<Respo
   if (!(await gateRead(ctx, projectId, doc.ownerId, doc.teamId, tabId)))
     return deniedOnTab(ctx, doc);
   const editor = await gateEdit(ctx, projectId, doc.ownerId, doc.teamId, tabId);
-  if (grantRead) return answer(ctx, projectId, tabId, caller, editor);
+  if (grantRead) {
+    // With no caller, the person the grant is for (livesites's dashboard counts their new answers): never a link's
+    // visitor, whose grant names no one here.
+    const person = ctx.grant?.shareCode === null ? (ctx.grant.sub ?? null) : null;
+    return answer(ctx, projectId, tabId, caller ?? person, editor);
+  }
   const owner = caller!;
   // The Inbox's Form Responses (forms/form-inbox.ts), told after the answer.
   const later = (work: Promise<void>) => (ctx.waitUntil ? ctx.waitUntil(work) : void work);
