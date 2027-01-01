@@ -2,11 +2,20 @@ import { act, cleanup, render } from '@testing-library/react';
 import { createElement, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentType } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  answerArticleClaim,
+  getLocalArticleHold,
+  receiveArticleHold,
+  resetArticleHoldsForTests,
+  setArticleHoldsLive,
+  setArticleHoldsTab,
+  syncArticleHolders,
+} from '@liveworkspace/workbench/lib/article/article-holds-store';
 import type { TestElement, TestTab } from './bindings';
 
 // Shapes copied from a canvas and pasted into an article's writing (each product's docs/specs/007-editor/article-pages.md
 // "Drawings on the clipboard"), through the editor as it is mounted: the writing's view, the canvas's own paste
-// listener, the tab's edits and their undo. Run by livedocuments and liveknowledge over their own modules.
+// listener, the tab's edits and their undo; and a drawing cut with the words around it. Run by livedocuments and liveknowledge over their own modules.
 
 type Block = { id: string; type: string; [field: string]: unknown };
 type Zone = Block & {
@@ -43,6 +52,7 @@ export type CanvasPasteBindings = {
   /** ProseMirror's own, from the app. */
   caretAt: (doc: never, pos: number) => unknown;
   pickAt: (doc: never, pos: number) => unknown;
+  spanAt: (doc: never, from: number, to: number) => unknown;
   /** The most elements a copy puts on the clipboard. */
   mostCopied: number;
   mostOnTab: number;
@@ -273,6 +283,11 @@ export function describeCanvasPaste(b: CanvasPasteBindings): void {
         : 0;
       return new DOMRect(0, i * 300, 400, 240);
     });
+    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return [this.getBoundingClientRect()] as unknown as DOMRectList;
+    });
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(400);
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
@@ -281,6 +296,7 @@ export function describeCanvasPaste(b: CanvasPasteBindings): void {
   });
   afterEach(() => {
     cleanup();
+    resetArticleHoldsForTests();
     b.setArticleCapsToast(null);
     vi.restoreAllMocks();
   });
@@ -460,6 +476,184 @@ export function describeCanvasPaste(b: CanvasPasteBindings): void {
       paste([{ id: 'i', type: 'image', imageId: 'x', x: 0, y: 0, width: 200, height: 100 }]);
       expect(zones()).toMatchObject([{ zone: 'object', width: 200, height: 100 }]);
       expect(tab.elements).toMatchObject([{ width: 200, height: 100, ...at(zones()[0]!) }]);
+    });
+  });
+
+  // A drawing beside the text, made smaller for it: 16 px to spare under its shape, where a new one has 24.
+  const beside = (y: number): Block => ({
+    id: 'dr',
+    type: 'zone',
+    zone: 'drawing',
+    wrap: 'left',
+    width: 300,
+    height: 176,
+    at: { page: 'p1', x: 0, y },
+  });
+  const held = (y: number) => shape('held', pageAt.x + 20, pageAt.y + y + 16, { height: 144 });
+  const pasteOnCanvas = (elements: TestElement[]) => {
+    act(() => {
+      (document.activeElement as HTMLElement | null)?.blur();
+    });
+    const e = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(e, 'clipboardData', {
+      value: {
+        getData: (k: string) => (k === 'text/plain' ? copied(elements) : ''),
+        types: ['text/plain'],
+        files: [],
+        items: [],
+      },
+    });
+    act(() => void document.body.dispatchEvent(e));
+  };
+
+  describe('shapes copied from a canvas, pasted with no caret in the writing', () => {
+    const page = () =>
+      tabOf(
+        [
+          words('t', 'The Title', 'title'),
+          words('s', 'And its subtitle', 'subtitle'),
+          beside(600),
+          words('b', 'Below'),
+        ],
+        [held(600)],
+      );
+
+    it('go under the title wherever they come down, and one step undoes it', async () => {
+      const start = page();
+      await open(start);
+      pasteOnCanvas([
+        shape('one', pageAt.x, pageAt.y - 20),
+        shape('two', pageAt.x + 200, pageAt.y),
+      ]);
+      expect(writing()).toEqual(['The Title', 'And its subtitle', 'drawing', 'drawing', 'Below']);
+      expect(wholeIn(zones()[0]!)).toEqual(['one', 'two']);
+      act(() => undo());
+      expect(tab).toBe(start);
+    });
+
+    it('stay together over a drawing already there, which keeps its size, its shapes and no more', async () => {
+      await open(page());
+      // One comes down in the drawing, reaching past its foot, and one beside it.
+      pasteOnCanvas([
+        shape('one', pageAt.x + 100, pageAt.y + 690),
+        shape('two', pageAt.x + 400, pageAt.y + 690),
+      ]);
+      const made = zones().find((z) => z.id !== 'dr')!;
+      const old = zones().find((z) => z.id === 'dr')!;
+      expect(zones()).toHaveLength(2);
+      expect(wholeIn(made)).toEqual(['one', 'two']);
+      expect(wholeIn(old)).toEqual(['held']);
+      expect([old.width, old.height]).toEqual([300, 176]);
+    });
+
+    it('leave the drawing they push down with its own shapes, and take none of it', async () => {
+      await open(page());
+      // Nearest the top of the drawing, so the new one takes its place and it moves down.
+      pasteOnCanvas([
+        shape('one', pageAt.x + 20, pageAt.y + 560),
+        shape('two', pageAt.x + 200, pageAt.y + 560),
+      ]);
+      expect(writing()).toEqual(['The Title', 'And its subtitle', 'drawing', 'drawing', 'Below']);
+      const [made, old] = zones();
+      expect(old!.at!.y).toBeGreaterThan(made!.at!.y);
+      expect(wholeIn(made!)).toEqual(['one', 'two']);
+      expect(wholeIn(old!)).toEqual(['held']);
+      expect(old!.height).toBe(176);
+    });
+
+    it('join the drawing they were copied in, beside what they were copied from', async () => {
+      await open(page());
+      act(() => copyAll());
+      pasteOnCanvas([held(600)]);
+      expect(zones()).toHaveLength(1);
+      expect(tab.elements).toHaveLength(2);
+    });
+
+    it('leave an empty title its place on a new page', async () => {
+      await open(tabOf([words('t', '', 'title'), words('b', '')]));
+      pasteOnCanvas([shape('one', pageAt.x, pageAt.y), shape('two', pageAt.x + 200, pageAt.y)]);
+      expect(blocks()[0]).toMatchObject({ id: 't', style: 'title' });
+      expect(zones()).toHaveLength(1);
+    });
+  });
+
+  describe('a drawing cut with the words around it', () => {
+    const start = () =>
+      tabOf([words('a', 'Above it'), beside(300), words('b', 'Below us')], [held(300)]);
+    const cut = () => {
+      act(() => {
+        const v = view();
+        v.dispatch(
+          v.state.tr.setSelection(b.spanAt(v.state.doc as never, posOf('a') + 6, posOf('b') + 6)),
+        );
+      });
+      const e = new Event('cut', { bubbles: true, cancelable: true });
+      Object.defineProperty(e, 'clipboardData', {
+        value: { clearData: () => {}, setData: () => {}, getData: () => '', types: [], files: [] },
+      });
+      act(() => void view().dom.dispatchEvent(e));
+    };
+    const answer = () => act(() => answerArticleClaim(getLocalArticleHold()!.seq, true));
+    const CUT = ['Above it'.slice(0, 5) + 'Below us'.slice(5)];
+
+    it('comes back with them in one undo, and goes again in one redo', async () => {
+      const was = start();
+      await open(was);
+      cut();
+      expect([writing(), tab.elements]).toEqual([CUT, []]);
+      act(() => undo());
+      expect(tab).toBe(was);
+      act(() => redo());
+      expect([writing(), tab.elements]).toEqual([CUT, []]);
+    });
+
+    it('is one step in a shared page too, where the words wait for the room', async () => {
+      const was = start();
+      await open(was);
+      setArticleHoldsLive(true);
+      cut();
+      // The paragraph is not ours to write yet: everything else of the cut is.
+      expect(tab.elements).toEqual([]);
+      expect(writing()).toEqual(['Above it']);
+      answer();
+      await vi.waitFor(() => expect(writing()).toEqual(CUT));
+      act(() => undo());
+      expect(tab).toBe(was);
+      act(() => redo());
+      expect([writing(), tab.elements]).toEqual([CUT, []]);
+    });
+
+    it('comes back in one undo pressed before the room has answered, and redoes whole', async () => {
+      await open(start());
+      setArticleHoldsLive(true);
+      cut();
+      const undoKey = new KeyboardEvent('keydown', {
+        key: 'z',
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      act(() => void view().dom.dispatchEvent(undoKey));
+      expect(writing()).toEqual(['Above it', 'drawing', 'Below us']);
+      expect(tab.elements).toHaveLength(1);
+      answer();
+      expect(writing()).toEqual(['Above it', 'drawing', 'Below us']);
+      act(() => redo());
+      expect([writing(), tab.elements]).toEqual([CUT, []]);
+    });
+
+    it('leaves the words to someone else who had them first, and one undo brings the rest back', async () => {
+      const was = start();
+      await open(was);
+      setArticleHoldsLive(true);
+      setArticleHoldsTab('t');
+      syncArticleHolders([{ id: 'ann', name: 'Ann', color: '#ff0000' }]);
+      cut();
+      act(() => receiveArticleHold('ann', { tabId: 't', flow: 'f', blockId: 'a' }));
+      answer();
+      expect([writing(), tab.elements]).toEqual([['Above it'], []]);
+      act(() => undo());
+      expect(tab).toBe(was);
     });
   });
 

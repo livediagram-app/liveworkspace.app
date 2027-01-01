@@ -47,6 +47,7 @@ import {
 } from '@liveknowledge/document';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { useArticleIntake } from './useArticleIntake';
+import { createStepJoin } from '@liveworkspace/document-editor/lib/article/article-step-join';
 import {
   useZonePaste,
   type ZonePasteView,
@@ -82,7 +83,8 @@ export type ArticlesView = {
   // A Participant writes and does nothing else (docs/specs/013-workspace/share-roles.md).
   reshape: boolean;
   // False when the writing is refused (no rights, the tab locked): the editor keeps it local.
-  onCommit: (flow: string, blocks: ArticleBlock[]) => boolean;
+  // `joins`: the rest of the writing's last commit, a block the room had not answered for yet, so part of its step.
+  onCommit: (flow: string, blocks: ArticleBlock[], joins?: boolean) => boolean;
   onLayout: (layout: FlowLayout) => void;
   undo: () => void;
   redo: () => void;
@@ -198,6 +200,12 @@ export function useArticles(deps: {
   onWritten?: (flow: string, blocks: ArticleBlock[]) => void;
   commitTabs: (map: (ts: Tab[]) => Tab[]) => void;
   tickTabs: (map: (ts: Tab[]) => Tab[]) => void;
+  // A commit that joins the step before it, held to what this person may change (a Participant's guard): tickTabs
+  // without one.
+  joinTabs?: (map: (ts: Tab[]) => Tab[]) => void;
+  // What a layout settles (the page's height, its zones and notes), written only while the page is being edited.
+  // `typed`: the layout is of writing typed here, which may not be written yet (useEditorDocument settleTabs).
+  settleTabs?: (map: (ts: Tab[]) => Tab[], typed: boolean) => void;
   undo: () => void;
   redo: () => void;
   clearSelection: () => void;
@@ -259,28 +267,41 @@ export function useArticles(deps: {
     );
   }, []);
 
+  // The writing's last step, which the block the room had not answered for joins when it has.
+  const [step] = useState(() => createStepJoin(deps.localEditSeq));
   const onCommit = useCallback(
-    (flow: string, blocks: ArticleBlock[]) => {
+    (flow: string, blocks: ArticleBlock[], joins = false) => {
       const d = latest.current;
       if (articleEditRefused(d.canEdit || d.canWrite, d.activeTab, flow)) {
         debugLog('[article] writing refused (locked)', { tabId, flow });
         return false;
       }
-      d.commitTabs((ts) =>
+      const write = (ts: Tab[]) =>
         ts.map((t) => {
           if (t.id !== tabId || articleEditRefused(true, t, flow)) return t;
           const doc = articlesOf(t)[flow];
           // An article deleted meanwhile takes no writing.
           if (!doc) return t;
           return withArticleFlow(t, flow, doc.style ? { blocks, style: doc.style } : { blocks });
-        }),
-      );
+        });
+      if (joins && step.takes()) (d.joinTabs ?? d.tickTabs)(write);
+      else {
+        d.commitTabs(write);
+        step.made();
+      }
       d.onWritten?.(flow, blocks);
       debugLog('[article] writing committed', { tabId, flow, blocks: blocks.length });
       return true;
     },
-    [tabId],
+    [tabId, step],
   );
+
+  // What a layout settles goes where the page's editing takes it (settleTabs), a plain tick without one.
+  const settle = useCallback((map: (ts: Tab[]) => Tab[], typed = false) => {
+    const d = latest.current;
+    if (d.settleTabs) d.settleTabs(map, typed);
+    else d.tickTabs(map);
+  }, []);
 
   // An article no writer here is settling: grown after an agent's write or as the tab loads, then the pages that grow
   // added settled on the next few lay-outs, measured on the real pages (docs/specs/024-agents/pages-for-agents.md
@@ -308,7 +329,7 @@ export function useArticles(deps: {
           // The zones, and the margin notes beside their text: a page read at a wider width than it was written at
           // (continuous-page-width.ts) has both only estimated until this settle.
           if (layout.zones.length > 0 || layout.notes.length > 0) {
-            d.tickTabs((ts) => {
+            settle((ts) => {
               const out = ts.map((x) =>
                 x.id === tabId && x.locked !== true
                   ? withNotesSettled(withZonesSettled(x, flow, layout.zones), flow, layout.notes)
@@ -325,7 +346,7 @@ export function useArticles(deps: {
           flow,
           height: layout.heightNeeded,
         });
-        d.tickTabs((ts) => {
+        settle((ts) => {
           const out = ts.map((x) =>
             x.id === tabId && x.locked !== true && articlesOf(x)[flow]
               ? withArticlePageHeight(x, flow, layout.heightNeeded!)
@@ -348,7 +369,7 @@ export function useArticles(deps: {
         // with a zone and its chart where the writing will put them roughly) stand in their zones from the first
         // open by an Editor (Work Tracker 1177). Only zones that moved change; a locked page holds them as they are.
         if (!locked && layout.zones.length > 0) {
-          d.tickTabs((ts) => {
+          settle((ts) => {
             const out = ts.map((x) =>
               x.id === tabId && x.locked !== true ? withZonesSettled(x, flow, layout.zones) : x,
             );
@@ -372,7 +393,7 @@ export function useArticles(deps: {
         const now = pagesOf(x).filter((p) => p.flow === flow).length;
         return now === own.length ? count : Math.max(count, now);
       };
-      d.tickTabs((ts) => {
+      settle((ts) => {
         const out = ts.map((x) =>
           x.id === tabId && x.locked !== true && articlesOf(x)[flow]
             ? withArticlePageCount(x, flow, absentCount(x))
@@ -381,9 +402,9 @@ export function useArticles(deps: {
         return out.every((x, i) => x === ts[i]) ? ts : out;
       });
     },
-    [tabId],
+    [tabId, settle],
   );
-  const estimateNarrowHeight = useNarrowHeightEstimate(tabId, deps.tickTabs);
+  const estimateNarrowHeight = useNarrowHeightEstimate(tabId, settle);
   const onLayout = useCallback(
     (layout: FlowLayout) => {
       const d = latest.current;
@@ -416,7 +437,7 @@ export function useArticles(deps: {
         return;
       }
       if (articleEditRefused(d.canEdit, d.activeTab, layout.flow)) return;
-      d.tickTabs((ts) => {
+      settle((ts) => {
         const out = ts.map((t) => {
           if (t.id !== tabId || !articlesOf(t)[layout.flow]) return t;
           // A locked page holds the article as it is: no page added or dropped, no zone moved.
@@ -436,9 +457,9 @@ export function useArticles(deps: {
           return settled;
         });
         return out.every((t, i) => t === ts[i]) ? ts : out;
-      });
+      }, layout.local);
     },
-    [tabId, growForAbsentWriter, estimateNarrowHeight],
+    [tabId, settle, growForAbsentWriter, estimateNarrowHeight],
   );
 
   // Every article of the tab as it loads may be grown once (a writer who left before settling).

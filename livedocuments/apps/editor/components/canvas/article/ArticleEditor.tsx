@@ -80,6 +80,8 @@ export default function ArticleEditor(props: ArticleEditorProps) {
     latest.current = props;
   });
   const idle = useRef<number | null>(null);
+  // The last commit left a block out, its hold not answered yet: that block's words are part of the same step.
+  const heldStep = useRef(false);
   const lastLocal = useRef(0);
   const measureFrame = useRef<number | null>(null);
   const repeatTries = useRef(0);
@@ -110,6 +112,8 @@ export default function ArticleEditor(props: ArticleEditorProps) {
   const [undoSeq, setUndoSeq] = useState(0);
   const undoRedo = (which: 'undo' | 'redo') => {
     const run = () => {
+      // A step half written (below) is whole before it is undone: its other half lands and goes with it.
+      if (which === 'undo' && heldStep.current) flush(true);
       markUndoing();
       if (which === 'undo') latest.current.onUndo();
       else latest.current.onRedo();
@@ -176,8 +180,9 @@ export default function ArticleEditor(props: ArticleEditorProps) {
   });
 
   // Everything below reads the view through the ref; created once, below.
-  // Writes what was typed since the last commit; true when it wrote something.
-  const flush = (): boolean => {
+  // Writes what was typed since the last commit; true when it wrote something. `whole`: the block waiting on the room
+  // too, for an undo of the step it is part of.
+  const flush = (whole = false): boolean => {
     const view = viewRef.current;
     if (idle.current !== null) {
       window.clearTimeout(idle.current);
@@ -186,21 +191,27 @@ export default function ArticleEditor(props: ArticleEditorProps) {
     if (!view) return false;
     // A block whose hold the room has not answered commits as it was until it does
     // (docs/specs/007-editor/article-pages.md "Holding a paragraph"); the answer commits it.
+    const typed = docToBlocks(view.state.doc, committed.current.blocks);
     const blocks = heldBackBlocks(
-      docToBlocks(view.state.doc, committed.current.blocks),
+      typed,
       committed.current.blocks,
-      pendingArticleHoldBlock(latest.current.flow),
+      whole ? null : pendingArticleHoldBlock(latest.current.flow),
     );
-    if (blocks === committed.current.blocks) return false;
+    if (blocks === committed.current.blocks) {
+      if (blocks === typed) heldStep.current = false;
+      return false;
+    }
     // Taken as written only once the host accepts it (a tab locked meanwhile refuses): refused,
     // it stays local and goes with the next commit.
-    if (latest.current.onCommit(latest.current.flow, blocks) === false) return false;
+    if (latest.current.onCommit(latest.current.flow, blocks, heldStep.current) === false)
+      return false;
+    heldStep.current = blocks !== typed;
     committed.current = { ...committed.current, blocks };
     return true;
   };
   const scheduleCommit = () => {
     if (idle.current !== null) window.clearTimeout(idle.current);
-    idle.current = window.setTimeout(flush, ARTICLE_IDLE_COMMIT_MS);
+    idle.current = window.setTimeout(() => flush(), ARTICLE_IDLE_COMMIT_MS);
   };
 
   const measure = () =>
@@ -393,7 +404,15 @@ export default function ArticleEditor(props: ArticleEditorProps) {
   }, [changed]);
 
   // Collaborators' holds in this article, and the room's answers to ours.
-  useWritingHolds({ flow: props.flow, viewRef, committed, scheduleCommit });
+  useWritingHolds({
+    flow: props.flow,
+    viewRef,
+    committed,
+    onGranted: () => void (heldStep.current ? flush() : scheduleCommit()),
+    onRefused: () => {
+      heldStep.current = false;
+    },
+  });
 
   // A link hovered: its address, Open, Edit and Remove (made after the view, which it listens on).
   const linkCard = useArticleLinkHover(viewRef, props.editable);
