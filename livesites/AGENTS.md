@@ -219,6 +219,7 @@ packages/
   ui/             # this product's own UI (Brand, SiteHeader, Select, chrome icons), re-exporting @liveworkspace/ui
   design/       # the site's data model (Tab, Element types + element helpers) over @liveworkspace/model-core
   site-build/   # the static build: a site snapshot and its connected content in, a published site's files out (pure)
+  example-sites/  # the three example sites the landing page opens: their documents, pictures and fonts, packed for the host
   templates/      # the site templates and the Section Library (Start a Site + MCP + CLI)
   help-registry/  # livesites's slice of the one help catalogue (@liveworkspace/help-registry), for the editor's search, CLI and MCP
   site-views/     # read-only text views of a site (pages and sections, comments, the overview) for agents and scripts
