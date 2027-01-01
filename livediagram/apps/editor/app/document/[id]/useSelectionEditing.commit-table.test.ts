@@ -48,6 +48,9 @@ function setup(el: Element) {
     editing: result.current,
     table: () => elements[0] as TableElement,
     commits: () => commits,
+    arrives: (el: Element) => {
+      elements = [el];
+    },
   };
 }
 
@@ -183,5 +186,19 @@ describe('commitTable undo steps', () => {
       colWidths: [90, null, null],
     });
     expect(s.history().past).toHaveLength(1);
+  });
+});
+
+// liveworkspace/docs/specs/011-workbench/two-people-one-element.md.
+describe('commitTable beside someone else', () => {
+  it('keeps the words someone else put in another cell since this table was drawn', () => {
+    const base = createTable(40, 60);
+    const cell = (row: number, text: string) =>
+      base.cells.map((cells, r) => (r === row ? [text, ...cells.slice(1)] : cells));
+    const s = setup(base);
+    s.arrives({ ...base, cells: cell(2, 'theirs') });
+    s.editing.commitTable(base.id, { cells: cell(1, 'mine') });
+    expect(s.table().cells[1]![0]).toBe('mine');
+    expect(s.table().cells[2]![0]).toBe('theirs');
   });
 });

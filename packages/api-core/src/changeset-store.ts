@@ -4,7 +4,7 @@
 
 type ChangesetPart = 'ops' | 'inverse' | 'results';
 
-type ChangesetCounts = { added: number; changed: number; removed: number };
+export type ChangesetCounts = { added: number; changed: number; removed: number };
 
 /** Each element a changeset touched, as it found it and as it left it (CS17), and, when it reordered, the order it
  *  found the elements it kept in: what the merge on save compares a save's order against. */

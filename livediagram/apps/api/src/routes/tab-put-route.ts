@@ -31,8 +31,7 @@ import { mergeChangesetsIntoSave } from '../changesets/plans';
 import { elementsForReader, newCommentsBy, rewriteCommentAuthors } from '../comments';
 import { changesetMergePages, getTab, isTabRevStale, upsertTabAtRev } from '../db';
 import { getParticipant } from '../liveworkspace/profiles';
-import { emailEnabled } from '../email/client';
-import { notifyNewComment } from '../email/notifications';
+import { emailComments } from '../email/comment-emails';
 import { pushItemOf, pushNewComments } from '../liveworkspace/push';
 import { MAX_TAB_BYTES, bodyExceedsCap, storeTab } from '../limits';
 import { capStoredName } from '@liveworkspace/api-kit/stored-name';
@@ -265,22 +264,17 @@ export async function writeTabSave(
     // (document-room/document-outbox.ts), at most once a minute.
     // docs/specs/014-identity/transactional-email.md (#1): an edit-role visitor adding a comment
     // notifies the owner. Their own comment only, read from the authors the server just set.
-    // A new comment that @-mentions the owner leaves them the mention email alone (email/comment-owner-email.ts).
-    const added =
-      emailEnabled(env) && owner !== existing.ownerId
-        ? newCommentsBy(sanitised.elements, existingTab?.elements ?? [], owner)
-        : [];
-    if (added.length > 0) {
-      ctx.waitUntil?.(
-        notifyNewComment(
-          env,
-          { id, ownerId: existing.ownerId, name: existing.name, teamId: existing.teamId },
-          writerParticipant?.name ?? null,
-          false,
-          added,
-        ),
-      );
-    }
+    // A new comment that @-mentions the owner leaves them the mention email alone (email/comment-emails.ts).
+    ctx.waitUntil?.(
+      emailComments(env, {
+        item: { id, ownerId: existing.ownerId, name: existing.name, teamId: existing.teamId },
+        authorId: owner,
+        authorName: writerParticipant?.name ?? null,
+        // A token never does a whole-tab save (refuseTokenTabPut).
+        agent: false,
+        comments: () => newCommentsBy(sanitised.elements, existingTab?.elements ?? [], owner),
+      }),
+    );
     // Phone notifications for the writer's new comments (docs/specs/014-identity/phone-notifications.md), email or
     // not. A token never gets here (refuseTokenTabPut), so this is always a person's save.
     ctx.waitUntil?.(

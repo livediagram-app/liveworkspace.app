@@ -1,13 +1,18 @@
+import {
+  describeChangesetChecks,
+  describeRevertChecks,
+} from '@liveworkspace/api-core/testing/changeset-checks-suite';
 import { describeChangesetRoutes } from '@liveworkspace/api-core/testing/changesets-routes-suite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sentJson } from '@liveworkspace/vitest-config/sent-request';
-import { CHANGESET_MAX_OPERATIONS } from '@livehuddle/api-schema';
+import { CHANGESET_MAX_OPERATIONS, CHANGESET_PART_MAX_BYTES } from '@livehuddle/api-schema';
 import { elementFingerprint, type Element } from '@livehuddle/document';
 import { accountsServiceFor } from '../test-accounts-service';
 import { sqliteD1, testShareLink, type SqliteD1 } from '../test-sqlite-d1';
 import type { Env } from '../types';
 import { captureTelemetry, TELEMETRY_ON } from '@liveworkspace/telemetry/testing';
 import type { TelemetryWireEvent } from '@liveworkspace/telemetry';
+import { TabTooLargeError } from '../limits';
 import { makeTestRouteContext } from './test-route-context';
 import { refreshAfterRead } from './changesets';
 import { handleDocuments } from './documents';
@@ -373,4 +378,34 @@ describe('agent presence after a read (docs/specs/024-agents/agent-presence.md "
       },
     ]);
   });
+});
+
+const checksKit = {
+  item: 'document',
+  storeOf: (db: SqliteD1) => db.env.DOCUMENT_DB,
+  linkTable: 'document_tabs',
+  tabTooLarge: () => new TabTooLargeError('t1', 1, 'test'),
+  box,
+  call,
+  setUp,
+  stored,
+  records,
+};
+describeChangesetChecks({
+  ...checksKit,
+  submit,
+  elementComments: true,
+  pagesTemplate: null,
+  maxOperations: CHANGESET_MAX_OPERATIONS,
+});
+describeRevertChecks({
+  ...checksKit,
+  partMaxBytes: CHANGESET_PART_MAX_BYTES,
+  change: async (db: SqliteD1, edit = 'label') => {
+    const body =
+      edit === 'swap'
+        ? { replace: { elements: stored(db).toReversed() } }
+        : { operations: [{ op: 'set', target: 'a', fields: { label: 'new' } }] };
+    return (await (await submit(db, body, {})).json<{ changeset: { id: string } }>()).changeset.id;
+  },
 });

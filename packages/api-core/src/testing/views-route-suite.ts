@@ -387,6 +387,18 @@ export function describeViewsRoute(
     }
 
     describe('views behind the read gate (E22, E23, E25)', () => {
+      it("reads the one tab a tab's own link opens", async () => {
+        quiet();
+        const db = await setUp();
+        const theItem = (await getItem(db.env, 'D'))!;
+        const parsed: ParsedView = { request: { view: 'outline' }, json: false };
+        const ctx = makeTestRouteContext('GET', `/api/${item}s/D`, { env: db.env, owner: OWNER });
+        const lines = async (scope: string | null) =>
+          (await (await answerOverview(ctx, parsed, theItem, scope)).text()).split('\n');
+        expect(await lines(null)).toHaveLength(3);
+        expect(await lines((theItem.tabs[0] as { id: string }).id)).toHaveLength(2);
+      });
+
       it('gives a stranger exactly what the plain read gives', async () => {
         quiet();
         const db = await setUp();

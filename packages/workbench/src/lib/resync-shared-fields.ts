@@ -110,14 +110,21 @@ export function mergeThreads(max: number): SharedFieldRule<unknown> {
   };
 }
 
-/** A checklist's rows as they are here, each tick not changed here taking the fetched one. Rows have no id, so a row
- *  is its text, as its delta names it. */
+const rowsOf = (v: unknown) =>
+  Array.isArray(v) ? (v as { text?: unknown; done?: unknown }[]) : [];
+
+/** A checklist's rows as the side that wrote in them has them (here, when both did), each tick not changed on that side
+ *  taking the other's. Rows have no id, so a row is its text, as its delta names it. */
 export const mergeTicks: SharedFieldRule<unknown> = (theirs, mine, base) => {
-  const list = (v: unknown) =>
-    Array.isArray(v) ? (v as { text?: unknown; done?: unknown }[]) : [];
+  const words = (v: unknown) => (Array.isArray(v) ? rowsOf(v).map((row) => row.text) : v);
+  return same(words(mine), words(base)) ? ticksOn(theirs, mine, base) : ticksOn(mine, theirs, base);
+};
+
+// `mine`'s rows, each tick it did not change as `theirs` has it.
+const ticksOn: SharedFieldRule<unknown> = (mine, theirs, base) => {
   if (!Array.isArray(mine)) return mine;
-  const [stored, was] = [list(theirs), list(base)];
-  return list(mine).map((row, i) => {
+  const [stored, was] = [rowsOf(theirs), rowsOf(base)];
+  return rowsOf(mine).map((row, i) => {
     const at = <T extends { text?: unknown }>(rows: T[]) =>
       rows[i]?.text === row.text ? rows[i] : rows.find((r) => r.text === row.text);
     const [there, before] = [at(stored), at(was)];

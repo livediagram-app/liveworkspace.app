@@ -92,7 +92,9 @@ slots are Most used and Recent), "More shapes" (merged into Shapes), "toolbar" f
   fewest folded tools whose bar width (`dockBarWidth`) is at most `room`. Pins go first, the last
   first; then `DOCK_FOLD_ORDER` (`path`, `fill`, `third`, `eraser`, `second`, `text`, `main`)
   one at a time, More Tools' own tile counted once anything folds. With no room (`null`, not measured, or a
-  phone) nothing folds.
+  phone) nothing folds. Where even the fully folded bar is wider than `room`, the fit is `bare`: the two hairlines between
+  the groups are left out (`dockBarWidth`'s `bare`, 14 dock px). `leastDockWidth` keeps them, so the menu card steps
+  down before they go.
 - `placeTopDock({ leftRoom, clear, wide, … })` chooses a top dock's placement: below `lg`
   (`wide`, `(min-width: 1024px)`) beside the card (`TOP_BESIDE_CARD`); from `lg` centred
   (`TOP_CENTRED`, `data-dock-centred`) when `fitDock` on the centred room

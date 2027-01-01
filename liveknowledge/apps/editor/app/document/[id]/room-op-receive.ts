@@ -9,6 +9,8 @@ import { foldRemoteOpIntoBaseline } from './save-baseline';
 import { withoutPeerKnowledge } from './peer-knowledge';
 import { isSupersededByOwnWrite, withoutSupersededArticleOps } from './own-element-writes';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { sideOf } from '@liveworkspace/workbench/lib/away-edits';
+import { isTabWriteHeld, peerOpBeforeOwnWrite } from '@liveworkspace/workbench/lib/own-writes';
 import { shareLinkOpEffect } from '@liveworkspace/workbench/lib/share-link-ops';
 import { endPeerDragPreview, receivePeerDragPreview } from '@/hooks/collab/peer-drag-previews';
 import { receiveArticleCaret } from '@liveworkspace/workbench/lib/article/article-carets-store';
@@ -92,17 +94,28 @@ export function receiveRoomOp(
     // before it is applied (a removed element's box) and before their drag preview ends (it showed the drag).
     opts.receivePeerEdit?.(from, op);
     endPeerDragPreview(from);
-    // Ordered before our own pending write of the same element, which replaces it on every screen: showing it
-    // here alone would leave this screen on the peer's copy (realtime-conflict-resolution.md "Same-element
-    // edits converge").
+    // Ordered before our own pending write of the same element, which replaces it on every screen. What it changed
+    // goes beside what we wrote, here alone, and the next save gives everyone both
+    // (realtime-conflict-resolution.md "Same-element edits converge"). Edited here while the room was
+    // gone, theirs stands where both changed the same (away-edits.ts).
+    const side = sideOf();
     if (ownWrites && isSupersededByOwnWrite(ownWrites, op)) {
-      debugLog('[room] peer update superseded by our pending write');
+      const ours = peerOpBeforeOwnWrite(ownWrites, saveBaseline.tabs.current, op, (tabs) =>
+        applyRoomOpToTabs(tabs, op),
+      );
+      debugLog('[room] peer update ordered before our pending write', { kept: ours !== null });
+      if (ours) applyRemoteOp(remoteRoomOp(op, ours.before, side));
+      if (ours && !ours.written) {
+        foldRemoteOpIntoBaseline(saveBaseline, op, true);
+        countAppliedOp();
+      }
       return;
     }
     // The same for the blocks and cells of an article this editor is writing (own-element-writes.ts). A page's own
     // fields come from the api alone: a peer's op loses them (peer-knowledge.ts).
     const fromPeer = withoutPeerKnowledge(from, op);
-    const incoming = ownWrites ? withoutSupersededArticleOps(ownWrites, fromPeer) : fromPeer;
+    const withoutOurs = ownWrites ? withoutSupersededArticleOps(ownWrites, fromPeer) : fromPeer;
+    const incoming = side.keep === 'theirs' ? fromPeer : withoutOurs;
     if (incoming === null) {
       debugLog('[room] peer writing superseded by our pending write');
       return;
@@ -116,10 +129,10 @@ export function receiveRoomOp(
       incoming.kind === 'document-meta'
         ? (prev) => keepUnsavedTabChanges(prev, applyRoomOpToTabs(prev, incoming), savedBefore)
         : incoming.kind === 'tab'
-          ? remoteTabOp(incoming, savedBefore)
-          : remoteRoomOp(incoming, savedBefore),
+          ? remoteTabOp(incoming, savedBefore, side)
+          : remoteRoomOp(incoming, savedBefore, side),
     );
-    foldRemoteOpIntoBaseline(saveBaseline, incoming);
+    foldRemoteOpIntoBaseline(saveBaseline, incoming, incoming !== withoutOurs);
     // In the same batch as the tabs update, so the render that shows the op also counts it.
     countAppliedOp();
   } else if (op.kind === 'select') {
@@ -206,7 +219,9 @@ export function receiveRoomOp(
       return;
     }
     const tab = saveBaseline.tabs.current.find((t) => t.id === op.tabId);
-    if (tab) receiveTabSaved?.(tab, op.rev, op.digest);
+    // Not while a save from here is going out: it was made over the copy before (own-writes.ts).
+    if (tab && !(ownWrites && isTabWriteHeld(ownWrites, op.tabId)))
+      receiveTabSaved?.(tab, op.rev, op.digest);
   } else if (op.kind === 'changeset') {
     // An agent's changeset, applied, outlined and toasted by useChangesetFeed. System-only, like
     // the share ops: the room refuses one from a client socket.

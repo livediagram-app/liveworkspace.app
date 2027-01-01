@@ -52,7 +52,10 @@ notification, **someone joined my site**, read from the person's
    **immediately** (no cron). Never includes the comment text. On the tab save
    it counts only the saver's own new comments: a save can carry a peer's
    comment that reached the saver live first, and that is not the saver
-   commenting.
+   commenting. **One comment, one email:** when
+   every new comment reached the owner as a mention email (which quotes it), this one is not
+   sent. Whenever a mention email did not go, this one does
+   ([Comment mentions](../012-collaboration/comment-mentions.md) "The email").
 4. **Action assigned** (opt-out `notifyActionAssigned`): a teammate assigned
    the recipient an action ([Assigned actions](../012-collaboration/assigned-actions.md)).
 5. **Mentioned** (opt-out `notifyMentions`): a teammate @-mentioned the
@@ -117,7 +120,8 @@ autosaves is one request, and a guest's is never sent.
   address redacted), so email is always best-effort and never blocks or fails the caller.
 - `apps/api/src/email/send-test-email.test.ts`: a manual preview harness (`EMAIL_PREVIEW=1`) that renders
   each template through the client into `apps/api/.wrangler/email-preview/`.
-- `apps/api/src/email/templates.ts`: the `{ kind, subject, html }` builders
+- `apps/api/src/email/templates.ts`: the `{ kind, subject, html }` builders; the ones every app sends are
+  `createItemEmails` (`@liveworkspace/email/item-emails`), bound here
   (on-brand, inline-styled HTML; links use `APP_BASE_URL`). `kind` is the
   template's telemetry token (see below): it rides on the builder's return so
   it reaches `sendEmail` through the spread every caller already writes,

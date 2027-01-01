@@ -9,7 +9,7 @@ import {
   type ArticleFlow,
   type ArticleRun,
 } from './article-flow';
-import type { ArticleOp } from './article-flow-ops';
+import { applyArticleOps, diffArticleFlow, type ArticleOp } from './article-flow-ops';
 import {
   MAX_ARTICLE_TABLE_CHARS,
   MAX_ARTICLE_TABLE_COLS,
@@ -172,5 +172,98 @@ export function articleOpsOnSnapshot(
     if (w && m && sameArticleValue(w, op.block)) return { ...op, block: m };
     told(op.block.id, op.block);
     return op;
+  });
+}
+
+/** An article two people wrote in since `was`, the copy both had: `mine` as it is here, not saved yet, and `theirs` as
+ *  someone else left it (each product's docs/specs/012-collaboration/resync-without-reload.md "Fault 2"). Block by block,
+ *  and a table cell by cell. Where both wrote in the same block or cell `keep` says whose stands; `leave` is told of each
+ *  of mine that gave way. A block they removed and I wrote in comes back when mine stands, as do my words in a row they
+ *  removed; one I removed and they wrote in stays when theirs does. */
+export function rebaseArticleFlow(
+  theirs: ArticleFlow | undefined,
+  mine: ArticleFlow,
+  was: ArticleFlow | undefined,
+  side: { keep: 'mine' | 'theirs'; leave: Leave },
+): ArticleFlow {
+  if (!theirs) return mine;
+  const ops = diffArticleFlow(was, mine);
+  if (!was) return applyArticleOps(theirs, ops);
+  const { keep, leave } = side;
+  const index = (flow: ArticleFlow) => new Map(flow.blocks.map((b) => [b.id, b] as const));
+  const [before, here, there] = [index(was), index(mine), index(theirs)];
+  // After the block before it here that is still there too: a block brought back has lost its place.
+  const placeOf = (id: string): { after: string | null } => {
+    const at = mine.blocks.findIndex((b) => b.id === id);
+    return { after: mine.blocks.slice(0, at).findLast((b) => there.has(b.id))?.id ?? null };
+  };
+  const done = new Set<string>();
+  return applyArticleOps(
+    theirs,
+    ops.flatMap((op): ArticleOp[] => {
+      if (op.kind === 'style') {
+        if (keep === 'mine' || sameArticleValue(theirs.style, was.style)) return [op];
+        if (!sameArticleValue(theirs.style, mine.style)) leave('style', mine.style);
+        return [];
+      }
+      const id = op.kind === 'put' ? op.block.id : op.kind === 'cell' ? op.block : op.id;
+      const [w, m, t] = [before.get(id), here.get(id), there.get(id)];
+      // New here.
+      if (!w) return [op];
+      const theyWrote = !sameArticleValue(t, w);
+      if (op.kind === 'remove' || !m) {
+        if (keep === 'mine' || !theyWrote || !t) return [op];
+        leave(id, null);
+        return [];
+      }
+      const iWrote = !sameArticleValue(m, w);
+      if (!t) {
+        if (!iWrote) return [];
+        if (done.has(id)) return [];
+        done.add(id);
+        if (keep === 'mine') return [{ kind: 'put', block: m, ...placeOf(id) }];
+        leave(id, m);
+        return [];
+      }
+      const put = op.kind === 'put' ? op : null;
+      if (w.type === 'table' && m.type === 'table' && t.type === 'table') {
+        // One put for the whole table, however many of its cells changed.
+        if (done.has(id)) return [];
+        done.add(id);
+        const block =
+          keep === 'mine' ? tableWithChange(t, w, m, () => {}) : tableWithChange(m, w, t, leave);
+        return [{ ...put, kind: 'put', block }];
+      }
+      if (!theyWrote || keep === 'mine' || sameArticleValue(m, t)) {
+        // Moved here and written there: my place, their words.
+        return [
+          theyWrote && !iWrote
+            ? { ...put, kind: 'put', block: t }
+            : { ...put, kind: 'put', block: m },
+        ];
+      }
+      if (iWrote) leave(id, m);
+      return [{ ...put, kind: 'put', block: t }];
+    }),
+  );
+}
+
+/** A peer's article ops that came while the article was being read, as they stand now in `saved`, the article as this
+ *  editor last saved it with them: a block or cell written again here since keeps that later change. */
+export function articleOpsAsSaved(
+  ops: readonly ArticleOp[],
+  saved: ArticleFlow | undefined,
+): ArticleOp[] {
+  if (!saved) return [...ops];
+  const now = new Map(saved.blocks.map((b) => [b.id, b] as const));
+  return ops.flatMap((op): ArticleOp[] => {
+    if (op.kind === 'style') return [{ kind: 'style', style: saved.style }];
+    if (op.kind === 'remove') return now.has(op.id) ? [] : [op];
+    if (op.kind === 'put') {
+      const block = now.get(op.block.id);
+      return [block ? { ...op, block } : { kind: 'remove', id: op.block.id }];
+    }
+    const block = now.get(op.block);
+    return block ? [{ kind: 'put', block }] : [];
   });
 }

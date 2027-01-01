@@ -14,6 +14,7 @@ import {
   type LeaveMine,
   type TableChange,
 } from './table-change';
+import { followTracks } from './table-tracks';
 import type { OpElement } from './element-ops';
 
 /** Fields that mean something only together: changed by both, the whole group is the other person's. */
@@ -173,4 +174,45 @@ export function withPeerChange<E extends OpElement>(
     for (const f of GRID_FIELDS) if (next[f] !== grid[f]) put(f, next[f]);
   }
   return (out as E | null) ?? mine;
+}
+
+/** Whose value stands where both changed the same thing. */
+export type KeepWhose = 'mine' | 'theirs';
+
+/** An element two people changed since `was`, the copy both had: `mine` as it is here with edits nobody else has yet,
+ *  `theirs` as someone else left it. Every change of either is in the result; where both changed the same thing `keep`
+ *  says whose stands (liveworkspace/docs/specs/011-workbench/two-people-one-element.md). `leave` is told of each part of
+ *  mine that gave way. `apart`: fields the caller settles itself, left as the side kept has them. `live`: fields everyone
+ *  writes, theirs when both changed them. */
+export function mergeEdits<E extends OpElement>(
+  was: E,
+  mine: E,
+  theirs: E,
+  by: { keep: KeepWhose; live?: readonly string[]; apart?: readonly string[] },
+  leave: LeaveMine,
+): E {
+  const { keep, live = [], apart = [] } = by;
+  const mineKept = keep === 'mine';
+  // Made another kind of element by either: nothing of the two can be told apart.
+  if (was.type !== theirs.type || (was.type !== mine.type && !mineKept)) {
+    leave('type', mine);
+    return theirs;
+  }
+  const change = mineKept ? peerChange(was, mine, live) : peerChange(was, theirs, live);
+  if (!change) return mine;
+  if (isTable(was)) {
+    const grid = (el: E) => el as unknown as GridFields;
+    followTracks(grid(was), grid(mine));
+    followTracks(grid(was), grid(theirs));
+  }
+  const steps = change.steps.filter(
+    (s) =>
+      !s.fields.some((f) => apart.includes(f)) &&
+      (!mineKept ||
+        !s.fields.some((f) => live.includes(f)) ||
+        sameJsonValue(values(theirs, s.fields), s.was)),
+  );
+  return mineKept
+    ? withPeerChange(theirs, { ...change, steps }, () => {})
+    : withPeerChange(mine, { ...change, steps }, leave);
 }

@@ -169,6 +169,10 @@ describe('a form read back', () => {
     const odd = { ...form('mine', 'b') };
     odd.form = { ...odd.form!, sections: [...odd.form!.sections, ...odd.form!.sections] };
     expect(rebaseLocalEdits(form('a', 'theirs'), odd, form('a', 'b')).form).toEqual(odd.form);
+    // A form made here where the stored tab has none stays.
+    expect(rebaseLocalEdits(tab([]), form('mine', 'b'), tab([])).form).toEqual(
+      form('mine', 'b').form,
+    );
   });
 
   it('gives an undo snapshot others’ changes, theirs winning', () => {

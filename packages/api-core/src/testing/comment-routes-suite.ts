@@ -1,3 +1,4 @@
+import { sentJson } from '@liveworkspace/vitest-config/sent-request';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Bound, ItemNoun, SqliteD1, TestElement, TestEnv, TestRouteOptions } from './bindings';
 
@@ -44,6 +45,8 @@ export function describeCommentRoutes(
     OWNER: string;
     /** The store the product seeded for this test. */
     sql: () => SqliteD1;
+    /** The env's room binding (`DOCUMENT_ROOM`). */
+    room: string;
     /** What every write is answered, in a product with no comments. */
     gone?: { status: number; code: string };
     /** Where a new comment goes when a thread sits on a cell, so the product tests the rest of that itself. */
@@ -52,7 +55,8 @@ export function describeCommentRoutes(
     setProfile?: (owner: string, name: string, color: string) => void;
   },
 ): void {
-  const { item, db, makeTestRouteContext, handleItems, OWNER, sql, gone, onCells, setProfile } = f;
+  const { item, db, makeTestRouteContext, handleItems, OWNER, sql, room, gone } = f;
+  const { onCells, setProfile } = f;
   describe('comment routes', () => {
     let pending: Promise<unknown>[];
 
@@ -93,11 +97,13 @@ export function describeCommentRoutes(
       owner?: string | null;
       code?: string;
       token?: string;
+      /** The item, when not `d1`. */
+      of?: string;
     };
 
-    function call({ method = 'POST', path, body, owner = OWNER, code, token }: Call) {
+    function call({ method = 'POST', path, body, owner = OWNER, code, token, of = 'd1' }: Call) {
       return handleItems(
-        makeTestRouteContext(method, `/api/${item}s/d1${path}`, {
+        makeTestRouteContext(method, `/api/${item}s/${of}${path}`, {
           env: sql().env,
           owner,
           ...(code ? { headers: { 'X-Share-Code': code } } : {}),
@@ -224,6 +230,63 @@ export function describeCommentRoutes(
     }
 
     if (!gone) {
+      describe('whom every write refuses first', () => {
+        const place = onCells ? { cell: onCells.cell } : {};
+        const WRITES = [
+          ['an add', 'POST', '', { elementId: 'a', text: 'x', ...place }],
+          ['a delete', 'DELETE', '/c1', undefined],
+          ['a reply', 'POST', '/c1/reply', { text: 'x' }],
+          ['a resolve', 'POST', '/c1/resolve', undefined],
+        ] as const;
+
+        it.each(WRITES)(
+          'refuses %s from nobody at all, and on an item that is not there',
+          async (_what, method, rest, body) => {
+            const thread = { resolved: false, comments: [comment('c1', { authorId: OWNER })] };
+            seed([shape('a', { ...onCells?.host, commentThread: thread })]);
+            const before = await stored();
+            const write = { method, path: `/tabs/t1/comments${rest}`, body };
+            const nobody = await call({ ...write, owner: null, code: 'VIEW' });
+            expect(nobody.status).toBe(400);
+            expect((await call({ ...write, of: 'd9' })).status).toBe(404);
+            expect(await stored()).toEqual(before);
+          },
+        );
+      });
+
+      describe('what the room hears of a comment', () => {
+        it('tells it an add and a reply without who wrote them by id, or the token they came by', async () => {
+          const heard: unknown[] = [];
+          Reflect.set(sql().env, room, {
+            idFromName: (name: string) => name,
+            get: () => ({
+              fetch: async (_url: string, init?: RequestInit) => {
+                heard.push(init?.body ? sentJson(init) : null);
+                return new Response(null, { status: 204 });
+              },
+            }),
+          });
+          seed([shape('a', onCells?.host)]);
+          const add = await call({
+            path: '/tabs/t1/comments',
+            body: { elementId: 'a', text: 'first', ...(onCells ? { cell: onCells.cell } : {}) },
+            token: 'tok_secret',
+          });
+          const { comment: posted } = await add.json<{ comment: Comment }>();
+          expect(posted).toMatchObject({ authorId: OWNER, tokenId: 'tok_secret' });
+          const path = `/tabs/t1/comments/${posted.id}/reply`;
+          expect((await call({ path, body: { text: 'second' } })).status).toBe(201);
+          await Promise.all(pending);
+          const deltas = heard
+            .map((body) => JSON.stringify(body))
+            .filter((op) => /comment-add/.test(op));
+          expect(deltas).toHaveLength(2);
+          expect(deltas[0]).toContain('first');
+          expect(deltas[1]).toContain('second');
+          for (const delta of deltas) expect(delta).not.toMatch(/authorId|tokenId|tok_secret/);
+        });
+      });
+
       describe('who a comment is by', () => {
         const GUEST = 'guest_00000000-0000-4000-8000-0000000000b1';
 

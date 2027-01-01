@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Element, Tab } from '@livesites/design';
+import { defaultSiteTheme } from '@livesites/design/site';
 import { rebaseLocalEdits } from './rebase-local-edits';
 
 // docs/specs/012-collaboration/resync-without-reload.md "Fault 2": a resync keeps what was not saved yet.
@@ -58,5 +59,70 @@ describe('rebaseLocalEdits', () => {
     const out = rebaseLocalEdits(fetched, screen, baseline);
     expect('font' in out).toBe(false);
     expect((out.elements[0] as { x: number }).x).toBe(4);
+  });
+
+  it('keeps a page each person added', () => {
+    const pages = (...ids: string[]) =>
+      ({
+        pages: ids.map((id) => ({ id, name: id, orientation: 'portrait' })),
+      }) as never;
+    const ids = (t: Tab) => (t as unknown as { pages: { id: string }[] }).pages.map((p) => p.id);
+    const was = tab([], pages('one'));
+    const out = rebaseLocalEdits(
+      tab([], pages('one', 'theirs')),
+      tab([], pages('one', 'mine')),
+      was,
+    );
+    expect(ids(out).sort()).toEqual(['mine', 'one', 'theirs']);
+  });
+});
+
+// liveworkspace/docs/specs/011-workbench/two-people-one-element.md: a site's words merge node by node.
+describe('a site two people changed', () => {
+  const site = (a: string, b: string): Tab =>
+    tab([], {
+      site: {
+        v: 1,
+        settings: { name: 'Bakery' },
+        theme: defaultSiteTheme(),
+        pages: [{ id: 'home', route: '/', title: 'Home' }],
+        sections: [
+          {
+            id: 's',
+            pageId: 'home',
+            kind: 'text',
+            root: {
+              id: 's-root',
+              type: 'section',
+              props: {},
+              children: [
+                { id: 'a', type: 'text', props: { text: a } },
+                { id: 'b', type: 'text', props: { text: b } },
+              ],
+            },
+          },
+        ],
+      },
+    });
+
+  it('keeps both, mine where both changed the same words, theirs after a gap', () => {
+    const was = site('a', 'b');
+    expect(rebaseLocalEdits(site('a', 'theirs'), site('mine', 'b'), was)).toEqual(
+      site('mine', 'theirs'),
+    );
+    expect(rebaseLocalEdits(site('theirs', 'b'), site('mine', 'b'), was)).toEqual(
+      site('mine', 'b'),
+    );
+    const leave = vi.fn();
+    const away = { keep: 'theirs' as const, leave };
+    expect(rebaseLocalEdits(site('theirs', 'b'), site('mine', 'mine'), was, away)).toEqual(
+      site('theirs', 'mine'),
+    );
+    expect(leave).toHaveBeenCalled();
+  });
+
+  it('keeps a site made here where the stored tab has none', () => {
+    const mine = site('mine', 'b');
+    expect(rebaseLocalEdits(tab([]), mine, tab([]))).toEqual(mine);
   });
 });

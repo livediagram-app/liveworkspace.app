@@ -1,3 +1,4 @@
+import { tablePatchNow } from '@liveworkspace/element-model/table-change';
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { useRef, type Dispatch, type SetStateAction } from 'react';
 import { isUntitledDesignName } from '@livedesign/templates';
@@ -151,8 +152,14 @@ export function useSelectionEditing(opts: {
     elementId: string,
     patch: Partial<Pick<TableElement, 'cells' | 'colWidths' | 'rowHeights' | 'cellStyles'>>,
   ) => {
+    // Made from the table as it was last drawn; a collaborator's edit may have landed since (tablePatchNow).
+    const drawn = activeTab.elements.find((e) => e.id === elementId && e.type === 'table');
+    const patchNow = (el: TableElement) =>
+      tablePatchNow(el, drawn as TableElement | undefined, patch);
     commit((els) =>
-      els.map((el) => (el.id === elementId && el.type === 'table' ? { ...el, ...patch } : el)),
+      els.map((el) =>
+        el.id === elementId && el.type === 'table' ? { ...el, ...patchNow(el) } : el,
+      ),
     );
   };
 

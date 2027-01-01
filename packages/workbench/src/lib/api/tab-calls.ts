@@ -2,6 +2,7 @@
 // another item, and delete (each product's docs/specs/006-*/per-tab-storage.md). Every editor's lib/api/tabs.ts binds
 // this once with its api core, its item path (`documents`, `designs`, `projects`), its offline store and the few
 // places its copy had drifted, and keeps only its own extra calls.
+import { noteTabStamp } from './tab-stamps';
 import {
   TAB_BASE_REV_HEADER,
   TAB_STALE_BASE,
@@ -189,14 +190,17 @@ async function isStaleRefusal(res: Response): Promise<boolean> {
 // The revision a save wrote and the elements it stored, from the tab the api echoes; null when the answer names none.
 async function savedEchoOf(
   res: Response,
-): Promise<{ rev: number | null; elements: unknown[] | null }> {
+): Promise<{ rev: number | null; elements: unknown[] | null; updatedAt?: unknown }> {
   try {
-    const body = (await res.json()) as { tab?: { rev?: unknown; elements?: unknown } };
+    const body = (await res.json()) as {
+      tab?: { rev?: unknown; elements?: unknown; updatedAt?: unknown };
+    };
     const rev = body.tab?.rev;
     const elements = body.tab?.elements;
     return {
       rev: typeof rev === 'number' ? rev : null,
       elements: Array.isArray(elements) ? elements : null,
+      updatedAt: body.tab?.updatedAt,
     };
   } catch {
     return { rev: null, elements: null };
@@ -249,15 +253,15 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
     });
     const body = await core.expectOkOrNull<{ tab: Record<string, unknown> }>(res, 'load tab');
     if (!body) return null;
-    const { [config.idKey]: _id, orderIndex: _oi, updatedAt: _ua, rev, ...rest } = body.tab;
+    const { [config.idKey]: _id, orderIndex: _oi, updatedAt, rev, ...rest } = body.tab;
     void _id;
     void _oi;
-    void _ua;
     const clientTab = rest as unknown as Tab;
     const stored = clientTab.elements;
     // The base copy is the elements as stored, so it is taken before the load's own fixes below. With `hold: false`
     // the caller holds it once the copy is on screen: until then a save is still made over the older one.
     const hold = () => {
+      noteTabStamp(itemId, tabId, updatedAt);
       if (deltas && typeof rev === 'number' && Array.isArray(stored)) {
         deltas.hold(itemId, tabId, rev, stored as DeltaElement[]);
         unanswered.moved(itemId, tabId, rev);
@@ -387,6 +391,7 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
       if (baseRev !== null && (await isStaleRefusal(res))) throw new TabStaleError(tab.id);
       await core.expectOkVoid(res, 'save tab');
       const echo = await savedEchoOf(res);
+      noteTabStamp(itemId, tab.id, echo.updatedAt);
       if (echo.rev !== null) deltas?.noteRev(itemId, tab.id, echo.rev);
       // The echo is what the api stored, merges and all: the next delta's base copy.
       if (deltas && echo.rev !== null && echo.elements) {

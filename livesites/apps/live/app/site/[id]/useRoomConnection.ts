@@ -21,6 +21,7 @@ import { migrateRoomOp } from './room-op-migrate';
 import { roomOpIsWellFormed } from './room-op-shape';
 import { presenceRows, syncRoomPresence } from '@liveworkspace/workbench/lib/room-presence';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { watchRoom } from '@liveworkspace/workbench/lib/away-edits';
 import { emitPublishChanged } from '@/components/publish/publish-signal';
 import { joinRefusedBecauseTrashed } from './room-refusal';
 import { receiveRoomOp } from './room-op-receive';
@@ -126,6 +127,9 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
       if (!joinedRef.current) {
         joinedRef.current = true;
         roomJoined();
+        // What somebody changed between the page's read and this moment reached no one here
+        // (docs/specs/012-collaboration/resync-without-reload.md "Joining").
+        void resyncFromServer({ joined: true });
       }
       setLivePresence(presenceRows(participants, lastSeenRef.current, now, isProfilePictureUrl));
       // Each arrival seeded, the colour a later joiner yields, and what goes with whoever left
@@ -212,6 +216,7 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
       return;
     }
     joinedRef.current = false;
+    const room = watchRoom();
     // The socket dropped: what the room said of a publish meanwhile was missed, so it is asked once joined again.
     let dropped = false;
     // Batched cursor presence, committed one Map update
@@ -224,15 +229,17 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
 
     const handlers: RoomHandlers = {
       onCollabKey: (key) => roomCollabKey(key),
+      onClose: () => {
+        dropped = true;
+        room.dropped();
+      },
       onPresence: (participants, agents) => {
         if (dropped) {
           dropped = false;
           emitPublishChanged({ rules: true });
         }
+        room.joined();
         roomPresence(participants, agents);
-      },
-      onClose: () => {
-        dropped = true;
       },
       // A publish by anyone (docs/specs/040-publishing/publishing.md "An open editor keeps up").
       onPublishChanged: (msg) => emitPublishChanged(msg),
@@ -296,6 +303,7 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
     return () => {
       stopGrant();
       presence.cancel();
+      room.leave();
       openedRoom.close();
       roomRef.current = null;
       // The room closed: anything still held goes too (it was handed over as the room was made).

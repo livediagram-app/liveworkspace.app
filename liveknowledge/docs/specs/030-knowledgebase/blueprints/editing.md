@@ -83,6 +83,9 @@ States of a page, per editor: **reading** and **editing**; per page in the knowl
   not follow it (`usePageNameFromTitle` and the live tree title stand down) until Save.
 - **Undo** works inside the editing session: Edit marks the history, Save and Discard reset it, so undo never
   reaches behind the session or undoes a save. Undo is off while reading (the lens is locked).
+  A snapshot from before the draft's first change has no draft: a peer's op that changes the draft (its `article` ops, its
+  record in a `tab-meta`) puts one of the saved writing in it first (`withDraftToWriteIn`, `rebase-local-edits.ts`), so an
+  Undo of that change keeps what they wrote. The same on screen while that Undo is not saved yet.
 - **Read mode for everyone.** The read lens hides the draft, so a reader, an Editor reading and a Viewer draw the same
   saved page. The room never sends a Viewer or a link visitor the draft (Security and trust).
 

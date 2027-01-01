@@ -115,6 +115,7 @@ describeCommentRoutes({
   handleItems: handleDocuments,
   OWNER: 'guest_00000000-0000-4000-8000-000000000001',
   sql: () => sql,
+  room: 'DOCUMENT_ROOM',
   gone: { status: 410, code: 'comments_gone' },
 });
 

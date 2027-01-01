@@ -13,112 +13,33 @@
 // page); these read at most @liveworkspace/index-app's LIST_PAGES pages (1,000 sites), which is what the clients that call them can use.
 
 import {
-  allPages,
-  indexRefusal,
-  listAllFolders,
-  listAllItems,
-  listItemsAsked,
-  type ListAsked,
-} from '@liveworkspace/index-app';
-import {
-  type Folder as IndexFolder,
-  type IndexClient,
-  type Item,
-  type ShareLinkExpiry,
-} from '@liveworkspace/index-client';
-import {
-  isAccessLevel,
-  type Folder,
-  type SiteSummary,
-  type ShareLink,
-} from '@livesites/api-schema';
+  createIndexAdapters,
+  folderOf as indexFolderOf,
+} from '@liveworkspace/api-core/index-adapters';
+import { allPages, listAllFolders } from '@liveworkspace/index-app';
+import type { Folder as IndexFolder, Item } from '@liveworkspace/index-client';
+import type { Folder, SiteSummary, ShareLink } from '@livesites/api-schema';
 import { INDEX_APP, indexFor } from '../index-service';
 import { json } from '../responses';
 import { grantCallerOf, type RouteContext } from './context';
 
-// The index as this caller reaches it, or the 503 a deployment without one answers.
-export function clientFor(ctx: RouteContext): IndexClient | Response {
-  const client = indexFor(ctx.env, grantCallerOf(ctx));
-  return client ?? json({ error: 'index_unavailable' }, { status: 503 });
-}
-
-// The index's refusal as this api answers it: its status and code.
-export function refusal(err: unknown): Response {
-  // A share's sign-in refusal carries its domains, for the visitor's restricted page.
-  const { status, ...answer } = indexRefusal(err);
-  return json(answer, { status });
-}
-
 export { allPages };
 
-// An index item as a site summary. What the index does not keep (the stats' mode, the creation intent) reads as
-// unknown.
-export function summaryOf(item: Item): SiteSummary {
-  const s = item.summary ?? {};
-  const elements = typeof s.elements === 'number' ? s.elements : null;
-  return {
-    id: item.id,
-    ownerId: item.ownerId,
-    name: item.title,
-    shareable: false,
-    shareCode: item.sharedVia,
-    folderId: item.folderId,
-    teamId: item.teamId,
-    source: item.source === 'ai' ? 'mcp' : null,
-    savedAt: item.updatedAt,
-    createdAt: item.createdAt,
-    empty: s.empty === true,
-    stats:
-      elements === null
-        ? null
-        : {
-            mode: 'pages',
-            elements,
-            comments: typeof s.comments === 'number' ? s.comments : 0,
-            bytes: typeof s.bytes === 'number' ? s.bytes : 0,
-          },
-    opensIn: null,
-    tabKind: null,
-  };
-}
+const adapters = createIndexAdapters({
+  app: INDEX_APP,
+  indexFor: (ctx: RouteContext) => indexFor(ctx.env, grantCallerOf(ctx)),
+  json,
+  itemKey: 'siteId',
+  intentOf: () => ({}),
+  modeOf: () => ({ mode: 'pages' as const }),
+  // What the index does not keep reads as unknown.
+  unknown: { opensIn: null, tabKind: null },
+  linkFields: {},
+});
 
-export function folderOf(f: IndexFolder): Folder {
-  return {
-    id: f.id,
-    ownerId: f.ownerId,
-    parentId: f.parentId,
-    teamId: f.teamId,
-    name: f.name,
-    createdAt: f.createdAt,
-    updatedAt: f.updatedAt,
-  };
-}
-
-export function shareLinkOf(link: {
-  code: string;
-  itemId: string;
-  level: string;
-  tabId: string | null;
-  expiry: ShareLinkExpiry;
-  expiresAt: number | null;
-  createdAt: number;
-}): ShareLink {
-  return {
-    code: link.code,
-    siteId: link.itemId,
-    role: isAccessLevel(link.level) ? link.level : 'view',
-    createdAt: link.createdAt,
-    expiry: link.expiry,
-    expiresAt: link.expiresAt,
-    tabId: link.tabId,
-  };
-}
-
-export const listItems = (client: IndexClient, team: string) =>
-  listAllItems(client, INDEX_APP, team);
-
-// An API client's list as it asked (@liveworkspace/index-app `listAskedOf`).
-export const listAsked = (client: IndexClient, asked: ListAsked) =>
-  listItemsAsked(client, INDEX_APP, asked);
-
+export const { clientFor, refusal, listItems, listAsked } = adapters;
+export const summaryOf: (item: Item) => SiteSummary = adapters.summaryOf;
+export const folderOf: (folder: IndexFolder) => Folder = indexFolderOf;
+export const shareLinkOf: (link: Parameters<typeof adapters.shareLinkOf>[0]) => ShareLink =
+  adapters.shareLinkOf;
 export const listFolders = listAllFolders;

@@ -119,8 +119,14 @@ pages and, in the editors' own account menu (`AuthControls` in `@liveworkspace/w
 same label and four-tile icon (`ExplorerIcon`). It goes to the one Explorer on liveworkspace.app
 (`explorerHrefHere()`: `/explorer` on liveworkspace.app itself, else `explorerUrl(<app>)` from
 `@liveworkspace/sites` on the matching liveworkspace origin, so it opens with that app's logo), never through the
-app's own `/explorer` redirect; `explorerHref` overrides it. A guest's menu has no Explorer: it would only ask them to
-sign in, which the menu already offers. The control keeps its own colours, light and dark: custom properties its root sets
+app's own `/explorer` redirect; `explorerHref` overrides it. **A guest's menu has the same Explorer item** (Work Tracker 2199, owner, 2027-01-01: "Guests should see the Explorer in
+the account dropdowns"): the same label, hint, icon and address on each surface, since a guest has a space of their own
+and the Explorer opens it without asking them to sign in, on its empty state when they have made nothing. Sign In stays
+first and filled, then Create Account, then a hairline, then Explorer and, where the surface has it, Settings. It is a
+plain link: opening the menu asks nothing and makes no guest; the Explorer itself does, as it loads. In the editors
+**Sign In** stays a link of its own, one press away, and a small chevron beside it (named "Account menu") opens the
+guest's menu: Sign In, Create Account, a hairline, Explorer. On a phone the editors' Apps drawer already has an Explorer
+tile for everyone and its Sign In row. The control keeps its own colours, light and dark: custom properties its root sets
 (`palette.ts`), read only by its classes, with no `dark:` class of its own. The dark variant weighs no more than a
 plain class, so a page's own stylesheet loaded after the site's (the telemetry dashboard's, the Explorer's, the
 Community's) could otherwise repaint it with a light class it emits again; this way the menu looks the same whatever
@@ -155,8 +161,9 @@ size until it knows:
 - **Except in the editors, where it hugs its name** (Work Tracker 1990, Thomas 2026-12-19: "why is there a big empty
   gap between share and sign in?"). The editors' `AuthControls` keeps no sizer: loaded, Sign In or the account is as
   wide as its name (up to 3rem, 12px type in the corner card and 10px in the bar over a loading page, cut past it), so it stands at the corner card's own gap from Share in every
-  state. Only its skeleton holds the full room while the session loads, so the corner never starts empty and settles
-  by a few pixels at most.
+  state. A guest's menu chevron tucks into Sign In's own right padding, adding 20px (36px on a touch screen, where it is
+  as wide as the card's other buttons). Only its skeleton holds the full room while the session loads, so the corner
+  never starts empty and settles by a few pixels with a mouse.
 - **The skeleton** is the avatar's disc and a bar for the name (with the chevron on the sites, in the pending
   colour), at the same right edge: `AccountMenuPlaceholder`
   (`@liveworkspace/account-menu/placeholder`) on this site, the Explorer and every app's marketing header, and

@@ -226,6 +226,35 @@ export function describeTeamNotices(
         expect(sent()).toEqual([expect.objectContaining({ to: 'bob@x.test', kind: 'Mentioned' })]);
       });
 
+      // docs/specs/012-collaboration/comment-mentions.md, docs/specs/014-identity/phone-notifications.md: a person's
+      // alone. An assistant's comment reaches nobody's mail or phone.
+      it('a posted comment emails and pushes to who it mentions, and an API token’s to nobody', async () => {
+        const first = {
+          id: 'c1',
+          text: 'first',
+          createdAt: 1,
+          authorName: 'Owen',
+          authorColor: '#000',
+        };
+        const body = {
+          id: 't1',
+          name: 'Board',
+          elements: [f.commented({ ...first, authorId: OWNER })],
+        };
+        expect((await route('PUT', `/api/${item}s/d1/tabs/t1`, { body })).status).toBe(200);
+        const reply = (token: boolean) =>
+          route('POST', `/api/${item}s/d1/tabs/t1/comments/c1/reply`, {
+            body: { text: 'over to you @bob', mentions: [mention(BOB)] },
+            token,
+          });
+        const pushes = () => accounts().calls.filter((c) => c.path.replace(/^\//, '') === 'push');
+        expect((await reply(true)).status).toBe(201);
+        expect([sent(), pushes()]).toEqual([[], []]);
+        expect((await reply(false)).status).toBe(201);
+        expect(sent()).toEqual([expect.objectContaining({ to: 'bob@x.test', kind: 'Mentioned' })]);
+        expect(JSON.stringify(pushes().map((c) => c.body))).toContain(BOB);
+      });
+
       it('only from a joined member of the item’s own team, and only to its people', async () => {
         const c = {
           id: 'c',

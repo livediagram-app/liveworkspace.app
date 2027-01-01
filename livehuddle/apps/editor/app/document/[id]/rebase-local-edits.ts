@@ -1,12 +1,9 @@
-// A resync's fetched tab with this editor's unsaved edits put back on top (docs/specs/012-collaboration/
-// resync-without-reload.md "Fault 2"). A resync re-reads a tab because ops were missed, but what was edited
-// here and not yet saved (offline, or inside the debounce) is not on the server: overwriting with the fetched
-// copy threw it away. Each element changed, added or deleted here since the last save (judged against the save
-// baseline, by content, since a peer's op makes new objects on both sides) is applied to the fetched elements, but
-// for the content everyone shares on it (resync-shared-fields.ts); so is each tab field changed here. The baseline then moves to the fetched copy, so the next save sends exactly
-// these edits. Pure.
+// What was edited here and not saved yet, kept when someone else's work arrives under it: this editor's rules for
+// @liveworkspace/workbench/lib/unsaved-edits (docs/specs/012-collaboration/resync-without-reload.md "Fault 2"). Every way
+// it arrives goes through these: a tab read again, a peer's whole tab, and each op. Pure.
 import {
   COMMENTS_MAX,
+  LIVE_ELEMENT_FIELDS,
   NOTES_MAX,
   arcadeTableWith,
   boardTakes,
@@ -15,10 +12,10 @@ import {
   type Tab,
   type WhiteboardMark,
 } from '@livehuddle/document';
+import { createUnsavedEdits } from '@liveworkspace/workbench/lib/unsaved-edits';
 import {
   mergeById,
   mergeThread,
-  rebaseSharedFields,
   takeMine,
   takeTheirs,
   type SharedFieldRule,
@@ -53,69 +50,10 @@ const SHARED = {
   pieceTimer: takeMine,
   piecePlay: takeTheirs,
 };
-const rebaseElement = (theirs: Element, mine: Element, was: Element) =>
-  rebaseSharedFields(theirs, mine, was, SHARED);
+const unsaved = createUnsavedEdits<Tab, Element>({ live: LIVE_ELEMENT_FIELDS, shared: SHARED });
 
-const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
-
-export function rebaseLocalEdits(fetched: Tab, screen: Tab, baseline: Tab | undefined): Tab {
-  if (!baseline) return fetched;
-  const baseById = new Map(baseline.elements.map((e) => [e.id, e] as const));
-  const screenIds = new Set(screen.elements.map((e) => e.id));
-  const changed = new Map<string, { el: Element; was: Element }>();
-  const added: Element[] = [];
-  for (const el of screen.elements) {
-    const was = baseById.get(el.id);
-    if (!was) added.push(el);
-    else if (!same(was, el)) changed.set(el.id, { el, was });
-  }
-  const deleted = new Set(baseline.elements.filter((e) => !screenIds.has(e.id)).map((e) => e.id));
-  const fields: Partial<Tab> = {};
-  // A field cleared here is a field the screen no longer has (a tab look reset deletes its font, an
-  // ended timer is dropped), so the keys come from both sides: one only the baseline holds
-  // is an edit too, and the fetched copy must lose it.
-  const cleared: (keyof Tab)[] = [];
-  const keys = new Set([...Object.keys(screen), ...Object.keys(baseline)] as (keyof Tab)[]);
-  for (const key of keys) {
-    if (key === 'elements') continue;
-    if (same(screen[key], baseline[key])) continue;
-    if (key in screen) Object.assign(fields, { [key]: screen[key] });
-    else cleared.push(key);
-  }
-  if (
-    changed.size === 0 &&
-    added.length === 0 &&
-    deleted.size === 0 &&
-    Object.keys(fields).length === 0 &&
-    cleared.length === 0
-  )
-    return fetched;
-  const fetchedIds = new Set(fetched.elements.map((e) => e.id));
-  const elements = [
-    ...fetched.elements
-      .filter((e) => !deleted.has(e.id))
-      .map((e) => {
-        const own = changed.get(e.id);
-        return own ? rebaseElement(e, own.el, own.was) : e;
-      }),
-    ...added.filter((e) => !fetchedIds.has(e.id)),
-  ];
-  const out: Tab = { ...fetched, ...fields, elements };
-  for (const key of cleared) delete out[key];
-  return out;
-}
-
-/** A peer's whole-tab op on screen: `applied` is `prev` with the op, and `savedBefore` the save baseline from before it.
- *  The op is the peer's tab as they saved it, so what was edited here and not saved yet is put back on top, or a paste
- *  of many elements would take it off the screen and, the baseline moving too, out of every save. */
-export function keepUnsavedEdits(
-  prev: Tab[],
-  applied: Tab[],
-  savedBefore: readonly Tab[],
-  tabId: string,
-): Tab[] {
-  const mine = prev.find((t) => t.id === tabId);
-  const saved = savedBefore.find((t) => t.id === tabId);
-  if (!mine || !saved || mine === saved) return applied;
-  return applied.map((t) => (t.id === tabId ? rebaseLocalEdits(t, mine, saved) : t));
-}
+/** The fetched tab with the edits made here since the save baseline back on top. */
+export const rebaseLocalEdits = unsaved.rebase;
+/** A peer's whole-tab op on screen, and any other op, the edits made here and not saved yet kept. */
+export const keepUnsavedEdits = unsaved.wholeTab;
+export const keepUnsavedAfterOp = unsaved.afterOp;

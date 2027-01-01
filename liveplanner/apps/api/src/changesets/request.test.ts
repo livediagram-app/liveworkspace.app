@@ -57,6 +57,13 @@ describe('parseChangesetRequest', () => {
     });
     expect(replace({ elements: [] })).toEqual({ kind: 'replace', replace: { elements: [] } });
     expect(replace({ elements: [], layout: 'auto' })).toBe('invalid_body');
+    expect(replace({ elements: [], kind: 'sheet' })).toEqual({
+      kind: 'replace',
+      replace: { elements: [] },
+      tabKind: 'sheet',
+    });
+    expect(replace({ elements: [], kind: 'gantt' })).toBe('invalid_body');
+    expect(replace({ template: 'kanban', kind: 'sheet' })).toBe('invalid_body');
     expect(replace({ elements: [], template: 'kanban' })).toBe('invalid_body');
     expect(replace({ elements: {} })).toBe('invalid_body');
     expect(replace({ elements: [], finish: 'sketch' })).toEqual({

@@ -37,7 +37,7 @@ Scope, by file:
 | `apps/api/src/db/tabs.ts`                                                                                                                           | `tabIdsWithComments(env, documentId)`                                                                                                                                               |
 | `../packages/api-kit/src/person-tag.ts`                                                                                                             | `personTagFor(documentId, ownerId)`                                                                                                                                                 |
 | `apps/api/src/comments.ts`                                                                                                                          | `tokenId` locked by `rewriteCommentAuthors`, blanked by `redactCommentAuthorIds`; `threadsOfTab`                                                                                    |
-| `apps/api/src/routes/comment-routes.ts` (+ test)                                                                                                    | `handleCommentRoutes`: add, delete-own (moved, PR28), reply, resolve, reopen, list                                                                                                  |
+| `apps/api/src/routes/comment-routes.ts` (+ test)                                                                                                    | `handleCommentRoutes`: add, delete-own (moved, PR28), reply, resolve, reopen, list; binds `@liveworkspace/api-core/routes/comment-routes`                                           |
 | `../packages/document-views/src/document/comments.ts`                                                                                               | `commentHosts(model)`: the elements holding a thread in outline order, with ref and label                                                                                           |
 | `apps/api/src/routes/agent-presence-routes.ts` (+ test), `../packages/api-kit/src/refusal-log.ts` (+ test)                                          | `handleAgentPresenceRoute`: `PUT` / `DELETE .../tabs/:tabId/presence`; `logRefusal` for both route families                                                                         |
 | `apps/api/src/routes/document-subresource-routes.ts`                                                                                                | Dispatches to the two handlers above; loses the inline add and delete-own                                                                                                           |
@@ -75,7 +75,7 @@ Scope, by file:
 | Refresh         | `refreshAgentPresence`, room mode `refresh`                              | A changeset extending the entry, keeping status and focus               |
 | Person tag      | `personTag`, `X-Verified-Person`                                         | Opaque per-document stand-in for an owner id, held inside the room only |
 | Joins           | `AgentPresence.joins`, `AgentPresence.self`, `AgentPresence.person`      | Which roster sessions are the same person as the agent, per recipient   |
-| Thread verbs    | reply, resolve, reopen (`ThreadVerb`, `comment-routes.ts`)               | The comment endpoints beside add and delete-own                         |
+| Thread verbs    | reply, resolve, reopen (`comment-routes.ts`)                             | The comment endpoints beside add and delete-own                         |
 | Thread listing  | `DocumentCommentThread`, `CommentListStatus` (`open`, `resolved`, `all`) | One thread across the document, with its element's ref and label        |
 | Comment's token | `Comment.tokenId`                                                        | The token a comment was posted with; audit only                         |
 | Effective level | `AgentPresence.role`                                                     | The level the gates resolve for the token on this document (PR27)       |
@@ -190,13 +190,13 @@ does; the add's route answers 201 too, as the OpenAPI manifest says. Resolve and
 
 Side effects, all in `waitUntil` (PR24, PR25):
 
-| Verb    | Room                                | Email                                                                                                                             |
-| ------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| add     | the change relayed as an `el-delta` | `afterCommentPosted`: `notifyNewComment` when the caller is not the owner; `notifyMentions` on a team document, never for a token |
-| reply   | as add                              | as add                                                                                                                            |
-| resolve | as add                              | none                                                                                                                              |
-| reopen  | as add                              | none                                                                                                                              |
-| delete  | as add                              | none                                                                                                                              |
+| Verb    | Room                                | Email                                                                                                                                                          |
+| ------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| add     | the change relayed as an `el-delta` | `emailComments`: `notifyMentions` on a team document, never for a token; `notifyNewComment` when the caller is not the owner and no mention email reached them |
+| reply   | as add                              | as add                                                                                                                                                         |
+| resolve | as add                              | none                                                                                                                                                           |
+| reopen  | as add                              | none                                                                                                                                                           |
+| delete  | as add                              | none                                                                                                                                                           |
 
 `DocumentCommentThread`:
 

@@ -10,6 +10,10 @@ type SignedBy = { name?: string | null; color?: string | null };
 const firstNamed = (values: (string | null | undefined)[], last: string): string =>
   values.find((value) => value?.trim()) ?? last;
 
+/** The name someone is shown under: theirs, or the unknown author's when it is missing or blank. */
+export const shownName = (name: string | null | undefined): string =>
+  firstNamed([name], UNKNOWN_AUTHOR_NAME);
+
 /** A comment's author fields: the writer's own name and colour, each taken from `otherwise` and then from the unknown
  *  author when it is missing or blank (a name of only spaces is blank), so no comment is stored under no name. */
 export function commentAuthor(
