@@ -1,12 +1,11 @@
 // Canvas-level calls: load, create and save-meta, the shared-tabs summary, the snapshot, and the room ticket.
 // Listing, copying, deleting and sharing canvases are the index's (@liveworkspace/workbench/lib/index-client.ts, the shared Explorer).
+import { previewPicture } from '@liveworkspace/workbench/lib/preview-picture';
 import { withPreviewReader } from '@liveworkspace/media/preview-reader';
 import { isPasswordRefusal } from '@liveworkspace/workbench/lib/api/core';
 import {
   DOCUMENT_CONVERSION_HEADER,
   indexIntentOf,
-  scalableSnapshotSvg,
-  svgBackgroundColor,
   type CreationIntent,
   type DocumentConversion,
   type SharedTabsSummary,
@@ -288,24 +287,18 @@ export async function apiFetchDocumentThumbnailUrl(
   documentId: string,
   opts: ThumbnailFetch = {},
 ): Promise<{ url: string; backgroundColor: string | null } | null> {
-  const svg = await apiFetchDocumentThumbnailSvg(ownerId, documentId, opts);
-  if (svg == null) return null;
-  // The letterbox matches the document's own background (svgBackgroundColor, the snapshot's first
-  // rect) instead of a generic slate.
-  const backgroundColor = svgBackgroundColor(svg);
-  const scalable = scalableSnapshotSvg(svg);
-  const blobUrl = URL.createObjectURL(new Blob([scalable], { type: 'image/svg+xml' }));
-  return { url: blobUrl, backgroundColor };
+  const answer = await apiFetchDocumentThumbnail(ownerId, documentId, opts);
+  return answer && previewPicture(answer);
 }
 
-// The document's preview SVG, liveworkspace's (liveworkspace/docs/specs/006-media/previews.md: the router sends /api/previews there),
+// The document's preview (a file's is its thumbnail), liveworkspace's (liveworkspace/docs/specs/006-media/previews.md: the router sends /api/previews there),
 // through the authenticated client; null on 404 / 503 (nothing drawn, no access, the service down). `version` is
 // only the browser's cache key. Behind the Explorer's thumbnails.
-export async function apiFetchDocumentThumbnailSvg(
+export async function apiFetchDocumentThumbnail(
   ownerId: string,
   documentId: string,
   opts: ThumbnailFetch = {},
-): Promise<string | null> {
+): Promise<Response | null> {
   const params = new URLSearchParams();
   if (opts.version != null) params.set('v', String(opts.version));
   if (opts.appearance) params.set('appearance', opts.appearance);
@@ -314,8 +307,7 @@ export async function apiFetchDocumentThumbnailSvg(
   const headers = new Headers(await apiHeaders(ownerId, { share: opts.shareCode ?? null }));
   // Named for this reader, so the browser's day-long copy is never another account's (previews.md).
   const res = await apiFetch(await withPreviewReader(url, headers), { headers });
-  if (!res.ok) return null;
-  return res.text();
+  return res.ok ? res : null;
 }
 
 // Mint a one-time WebSocket room ticket (docs/specs/015-api/api.md "Realtime model"). The WS upgrade

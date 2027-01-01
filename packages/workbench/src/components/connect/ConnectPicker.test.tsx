@@ -5,7 +5,7 @@
 // failure says why on its row; a connected row goes to its tab; loading, empty and failed lists.
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { IndexError, type Item } from '@liveworkspace/index-client';
+import { APPS, IndexError, type Item } from '@liveworkspace/index-client';
 import { ConnectPicker, type ConnectInk } from './ConnectPicker';
 import { CONNECT_RECENT_LIMIT } from './useRecentFiles';
 
@@ -70,7 +70,7 @@ describe('ConnectPicker', () => {
     expect(screen.getByRole('list', { name: 'Loading recent files' })).toBeTruthy();
     await screen.findByRole('list', { name: 'Recent files' });
     expect(listItems).toHaveBeenCalledWith(
-      { view: 'recent', limit: CONNECT_RECENT_LIMIT },
+      { view: 'recent', apps: APPS, limit: CONNECT_RECENT_LIMIT },
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
     expect(row('host')).toBeNull();
