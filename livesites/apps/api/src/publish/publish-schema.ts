@@ -49,6 +49,9 @@ const STEPS: readonly string[] = [
    )`,
 ];
 
+/** `publish_builds.kept` of a build whose files are being deleted: 1 is whole, 0 gone. */
+export const BUILD_GOING = 2;
+
 const ready = new WeakSet<D1Database>();
 
 export async function ensurePublishSchema(db: D1Database): Promise<void> {

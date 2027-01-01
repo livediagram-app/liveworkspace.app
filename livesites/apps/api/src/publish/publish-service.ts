@@ -54,7 +54,7 @@ import { ensureVideos, fetchWebVideo } from './videos';
 import { ensureCaptions, readMedia } from './media';
 import { fetchWebFile } from './site-files';
 import { fileHrefFrom } from '../site-media/lookup';
-import { ensurePublishSchema, type BuildRow } from './publish-schema';
+import { BUILD_GOING, ensurePublishSchema, type BuildRow } from './publish-schema';
 import type { RegistryCore, RegistrySite } from './registry-core';
 
 // A Concept Graphic section's picture is drawn by the canvas export's renderer (section-library.md "Concept graphics").
@@ -79,6 +79,19 @@ export type RegistryApi = {
       | 'untrash'
       | 'unverifiedDomains'
       | 'releaseDomain'
+      | 'forget'
+      | 'forgotFiles'
+      | 'leftHostnames'
+      | 'isLeftHostname'
+      | 'settleHostname'
+      | 'filesDue'
+      | 'claimFiles'
+      | 'filesDeleted'
+      | 'filesLater'
+      | 'dropOldReports'
+      | 'owedMail'
+      | 'claimMail'
+      | 'settleMail'
   ]: (...args: Parameters<RegistryCore[K]>) => Promise<Awaited<ReturnType<RegistryCore[K]>>>;
 };
 
@@ -640,13 +653,16 @@ export async function deletePrefix(bucket: R2Bucket, prefix: string): Promise<vo
 async function prune(pc: PublishContext, liveBuild: string): Promise<void> {
   const { results } = await pc.db
     .prepare(
-      `SELECT id, kind = 'rollback' OR timed IS NOT NULL AS passing FROM publish_builds
-        WHERE kept = 1 ORDER BY at DESC, rowid DESC`,
+      `SELECT id, kept, kind = 'rollback' OR timed IS NOT NULL AS passing FROM publish_builds
+        WHERE kept > 0 ORDER BY at DESC, rowid DESC`,
     )
-    .all<{ id: string; passing: number }>();
+    .all<{ id: string; kept: number; passing: number }>();
+  const whole = results.filter((r) => r.kept === 1);
   const old = [
-    ...results.filter((r) => !r.passing).slice(KEEP_BUILDS),
-    ...results.filter((r) => r.passing).slice(KEEP_TIMED_BUILDS),
+    ...whole.filter((r) => !r.passing).slice(KEEP_BUILDS),
+    ...whole.filter((r) => r.passing).slice(KEEP_TIMED_BUILDS),
+    // Left by a deletion that stopped part way (clear-published.ts).
+    ...results.filter((r) => r.kept === BUILD_GOING),
   ];
   for (const { id } of old) {
     if (id === liveBuild) continue;
@@ -663,7 +679,7 @@ export async function rollBack(
 ): Promise<{ gone: TimedPart[] }> {
   await ensurePublishSchema(pc.db);
   const reg = await pc.registry.site(pc.siteId);
-  if (!reg?.buildId) throw new PublishFailure('not_published', 'Publish the site first.', 409);
+  if (!reg) throw new PublishFailure('not_published', 'Publish the site first.', 409);
   const row = await pc.db
     .prepare("SELECT * FROM publish_builds WHERE id = ? AND kind = 'publish'")
     .bind(input.buildId)
@@ -706,7 +722,11 @@ export async function rollBack(
     buildId: row.id,
     ...(frames ? { frameOrigins: frames } : {}),
   });
-  if (!live.ok) throw new PublishFailure('taken_down', 'This site can’t be published.', 403);
+  if (!live.ok)
+    // Its address was released, so there is nowhere to put it back: a publish chooses one.
+    throw live.error === 'name_needed'
+      ? new PublishFailure('name_invalid', 'Choose an address and publish instead.', 409)
+      : new PublishFailure('taken_down', 'This site can’t be published.', 403);
   await pc.db
     .prepare(
       `INSERT INTO publish_builds (id, at, by, by_name, kind, of_build, pages, bytes, manifest, kept)

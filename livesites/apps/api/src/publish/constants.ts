@@ -37,7 +37,7 @@ export const STOPPED = 'stopped:';
 export const STOPPED_SHOWN_MAX = 20;
 /** How long a name given up by Change Address redirects, and stays the site's. */
 export const NAME_HOLD_MS = 30 * DAY;
-/** How long an unpublished site keeps its name. */
+/** How long an unpublished site keeps its name, and its published files. */
 export const UNPUBLISHED_RELEASE_MS = 30 * DAY;
 /** Check Again asks Cloudflare at most this often. */
 export const DOMAIN_CHECK_FLOOR_MS = 10_000;
@@ -64,3 +64,14 @@ export const VIDEOS_MAX = 12;
 export const FETCH_TIMEOUT_MS = 15_000;
 
 export const HOUR_MS = HOUR;
+
+/** Sites whose published files the daily run deletes, and how many at once. Safe range 50 to 500: each is a call to its
+ *  site's own object, inside one scheduled run's subrequests and its 15 minutes. */
+export const FILES_SWEEP_A_DAY = 200;
+export const FILES_SWEEP_AT_ONCE = 5;
+/** Custom hostnames left at Cloudflare that one daily run asks it to delete. */
+export const LEFT_HOSTNAMES_A_DAY = 100;
+/** Emails about a hold, a takedown or a restore that one daily run sends. */
+export const OWED_MAIL_A_DAY = 100;
+/** How long a send of one may take before another may try: past the email's own 10 s and the reads before it. */
+export const MAIL_HOLD_MS = 5 * MINUTE;
