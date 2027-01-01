@@ -276,3 +276,54 @@ export function withPastedZones(
   );
   return { ...next, elements: [...next.elements, ...placed] };
 }
+
+/** A zone the writing has just put in for some elements, and where it and every other zone of the writing lie now. */
+type LandedZone = Place & { blocks: readonly ArticleBlock[]; zones: readonly Place[] };
+
+/**
+ * The tab with elements already on it taken into the zone the writing has just put in for them. What the new zone pushed
+ * down moves first, each drawing with its own, and only then do the elements go in: an element is its zone's by its
+ * place, so put in first they stood where a drawing below had just been, and went on down with it. `drawn` is the tab as
+ * this window shows it, `stored` the same page as stored (the two differ in a window too narrow for it). The same tab
+ * when the zone has no place in it.
+ */
+export function withElementsTakenIn(
+  drawn: Tab,
+  stored: Tab,
+  flow: string,
+  landed: LandedZone,
+  ids: ReadonlySet<string>,
+  plan: { zone: ArticleZoneBlock['zone']; bounds: Box; scale: number },
+  model: ZoneModel,
+): Tab {
+  const elements = drawn.elements.filter((el) => ids.has(el.id));
+  const boxesIn = (tab: Tab) =>
+    zonesOf(model.articlesOf(tab)[flow]).flatMap((z) => model.zoneBox(tab, flow, z) ?? []);
+  const next = withPastedZones(
+    { ...drawn, elements: drawn.elements.filter((el) => !ids.has(el.id)) },
+    flow,
+    {
+      blocks: landed.blocks,
+      places: [...landed.zones.filter((z) => z.id !== landed.id), landed],
+      gone: [],
+    },
+    [
+      {
+        id: landed.id,
+        copy: {
+          zone: plan.zone,
+          wrap: 'inline',
+          align: 'center',
+          roomAbove: false,
+          box: plan.bounds,
+        },
+        scale: plan.scale,
+        elements,
+      },
+    ],
+    model,
+    stored === drawn ? [] : [...boxesIn(stored), ...boxesIn(drawn)],
+  );
+  const there = new Set(next.elements.map((el) => el.id));
+  return elements.every((el) => there.has(el.id)) ? next : drawn;
+}

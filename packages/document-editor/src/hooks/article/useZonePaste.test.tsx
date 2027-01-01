@@ -9,7 +9,7 @@ import {
   type Tab,
 } from '@liveworkspace/document-model';
 import { describe, expect, it, vi } from 'vitest';
-import type { ZoneModel } from '../../lib/article/zone-paste';
+import { withElementsTakenIn, type ZoneModel } from '../../lib/article/zone-paste';
 import { useZonePaste } from './useZonePaste';
 
 // The tab's side of a drawing on the clipboard, over a model of one page at the canvas origin whose zones stand where
@@ -297,5 +297,57 @@ describe('landing a paste', () => {
     expect(now().elements).toEqual([]);
     paste.land('f', [copied([box('a', 10)])], { blocks: [], places: [] });
     expect(now().elements).toEqual([]);
+  });
+});
+
+describe('elements on the page taken into a new zone', () => {
+  const plan = {
+    zone: 'drawing' as const,
+    bounds: { x: 20, y: 110, width: 40, height: 40 },
+    scale: 1,
+  };
+  // The new zone at 0 pushes the old one from 100 down to 200; `one` came down where the old one stood.
+  const landed = {
+    id: 'new',
+    blocks: [zone('new', null), zone('old', 100)],
+    index: 0,
+    x: 0,
+    y: 0,
+    zones: [
+      { id: 'new', index: 0, x: 0, y: 5 },
+      { id: 'old', index: 0, x: 0, y: 200 },
+    ],
+  };
+  const tab = tabOf([zone('old', 100)], [box('kept', 120), box('one', 110)]);
+  const settled: Tab[] = [];
+  const watching: ZoneModel = {
+    ...model,
+    withZonesSettled: (t, f, places) => {
+      settled.push(t);
+      return model.withZonesSettled(t, f, places);
+    },
+  };
+
+  it('go in once what it pushed down has moved, so the drawing below never takes them along', () => {
+    const out = withElementsTakenIn(tab, tab, 'f', landed, new Set(['one']), plan, watching);
+    expect(settled.at(-1)!.elements.map((e) => e.id)).toEqual(['kept']);
+    expect(out.elements).toMatchObject([{ id: 'kept' }, { id: 'one', x: 0, y: 0 }]);
+    expect(out.articles!.f!.blocks).toMatchObject([{ at: { y: 0 } }, { at: { y: 200 } }]);
+  });
+
+  it('stand clear of what is stored elsewhere than a narrow window draws it', () => {
+    const stored = tabOf([zone('old', 0), zone('unplaced', null)], []);
+    const plain = { ...tab, articles: { f: { blocks: [zone('old', 100)] } } } as Tab;
+    const out = withElementsTakenIn(plain, stored, 'f', landed, new Set(['one']), plan, model);
+    expect(out.articles!.f).not.toHaveProperty('style');
+    // Under the old drawing where it is stored (0 to 100) and where it is drawn (100 to 200).
+    expect(out.articles!.f!.blocks[0]).toMatchObject({ id: 'new', at: { y: 216 } });
+  });
+
+  it('stay loose as they were when the zone has no place', () => {
+    const gone = { ...landed, blocks: [zone('old', 100)] };
+    expect(withElementsTakenIn(tab, tab, 'f', gone, new Set(['one']), plan, model)).toBe(tab);
+    const bare = { ...tab, articles: undefined } as unknown as Tab;
+    expect(withElementsTakenIn(bare, tab, 'f', gone, new Set(['one']), plan, model)).toBe(bare);
   });
 });
