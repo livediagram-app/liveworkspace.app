@@ -1,10 +1,9 @@
-import { keepUnsavedEdits } from './rebase-local-edits';
 import { parseViewport } from '@liveworkspace/api-schema/viewport';
 import { setRemoteBesideTab } from '@liveworkspace/workbench/lib/split-presence';
 import { parseArticleCaret, parseArticleHold } from '@liveknowledge/api-schema';
 import type { RoomHandlers } from '@/lib/api-client';
 import type { PresenceCoalescer } from '@liveworkspace/workbench/lib/presence-coalescer';
-import { applyRoomOpToTabs, remoteRoomOp } from './room-op-apply';
+import { applyRoomOpToTabs, remoteRoomOp, remoteTabOp } from './room-op-apply';
 import { keepUnsavedTabChanges } from '@liveworkspace/document-editor/lib/meta-keep-local';
 import { foldRemoteOpIntoBaseline } from './save-baseline';
 import { withoutPeerKnowledge } from './peer-knowledge';
@@ -117,9 +116,8 @@ export function receiveRoomOp(
       incoming.kind === 'document-meta'
         ? (prev) => keepUnsavedTabChanges(prev, applyRoomOpToTabs(prev, incoming), savedBefore)
         : incoming.kind === 'tab'
-          ? (prev) =>
-              keepUnsavedEdits(prev, applyRoomOpToTabs(prev, incoming), savedBefore, incoming.tabId)
-          : remoteRoomOp(incoming),
+          ? remoteTabOp(incoming, savedBefore)
+          : remoteRoomOp(incoming, savedBefore),
     );
     foldRemoteOpIntoBaseline(saveBaseline, incoming);
     // In the same batch as the tabs update, so the render that shows the op also counts it.

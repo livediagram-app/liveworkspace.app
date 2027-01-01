@@ -1,4 +1,3 @@
-import { keepUnsavedEdits } from './rebase-local-edits';
 import { parseViewport } from '@liveworkspace/api-schema/viewport';
 import { setRemoteBesideTab } from '@liveworkspace/workbench/lib/split-presence';
 import { explorerHref } from '@liveworkspace/workbench/lib/explorer-href';
@@ -6,7 +5,7 @@ import type { RoomHandlers } from '@/lib/api-client';
 import { parseLaserConfig } from '@/lib/laser-config';
 import type { PresenceCoalescer } from '@liveworkspace/workbench/lib/presence-coalescer';
 import { remoteSelectionOf } from '@/lib/presence-rows';
-import { applyRoomOpToTabs, remoteRoomOp, type PendingIdeaIds } from './room-op-apply';
+import { applyRoomOpToTabs, remoteRoomOp, remoteTabOp, type PendingIdeaIds } from './room-op-apply';
 import { keepUnsavedTabChanges } from './meta-keep-local';
 import { peerModeSwitchOf } from '@/lib/peer-mode-switch';
 import { foldRemoteOpIntoBaseline } from './save-baseline';
@@ -115,8 +114,8 @@ export function receiveRoomOp(
       op.kind === 'document-meta'
         ? (prev) => keepUnsavedTabChanges(prev, applyRoomOpToTabs(prev, op), savedBefore)
         : op.kind === 'tab'
-          ? (prev) => keepUnsavedEdits(prev, applyRoomOpToTabs(prev, op), savedBefore, op.tabId)
-          : remoteRoomOp(op, pendingNow),
+          ? remoteTabOp(op, savedBefore)
+          : remoteRoomOp(op, savedBefore, pendingNow),
     );
     foldRemoteOpIntoBaseline(saveBaseline, op);
     const switched = peerModeSwitchOf(op);
