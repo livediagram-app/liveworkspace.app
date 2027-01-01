@@ -127,6 +127,16 @@ describe('undo of the change that made the draft', () => {
     ['the title', (t) => withBlock(t, para('title', 'mine'))],
     ['a new row', (t) => withBlock(t, grid(...ROWS, ['r3', '', '']))],
     [
+      'a new column',
+      (t) => {
+        const was = grid(...ROWS.map((row) => [...row, '']));
+        return withBlock(t, {
+          ...was,
+          cols: ['c1', 'c2', 'c3'].map((id) => ({ id, w: 1 / 3 })),
+        } as ArticleBlock);
+      },
+    ],
+    [
       'a drawing',
       (t) => ({
         ...withBlock(t, para('p1', 'words')),
@@ -150,7 +160,7 @@ describe('undo of the change that made the draft', () => {
     return {
       ...now,
       rows: now.rows.map((r) =>
-        r.id === 'r2' ? { ...r, cells: [[{ text: 'theirs' }], r.cells[1]!] } : r,
+        r.id === 'r2' ? { ...r, cells: [[{ text: 'theirs' }], ...r.cells.slice(1)] } : r,
       ),
     };
   };
