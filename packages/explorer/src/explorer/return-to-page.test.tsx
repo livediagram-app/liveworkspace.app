@@ -2,7 +2,7 @@
 // page"). A guest's synced diagram left Offline, whose list is read again on a return, and showed in none of the lists,
 // which were not: it looked lost until a reload.
 import { act, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IndexError } from '@liveworkspace/index-client';
 import { comeBackToPage, leaveReturnClock } from '../data/return-to-tab-testing';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
@@ -73,6 +73,21 @@ function explorer(
 const HOME: ExplorerView = { kind: 'home' };
 
 describe('coming back to the Explorer', () => {
+  // The dashboard's panels are chunks of their own: cold, the first test to draw them waits on their transforms,
+  // which on a busy runner is longer than a find waits.
+  beforeAll(
+    () =>
+      Promise.all([
+        import('./home/ContinuePanel'),
+        import('./home/PinnedPanel'),
+        import('./home/RecentWidget'),
+        import('./home/InboxWidget'),
+        import('./home/LiveNowWidget'),
+        import('./home/MostUsedWidget'),
+        import('./home/WidgetEditBar'),
+      ]),
+    60_000,
+  );
   beforeEach(() => localStorage.clear());
   afterEach(leaveReturnClock);
 
@@ -82,7 +97,9 @@ describe('coming back to the Explorer', () => {
     expect(await screen.findByRole('heading', { name: 'Start Blank' })).toBeTruthy();
     index.items.push(synced());
     act(comeBackToPage);
-    expect((await screen.findAllByText('My Diagram')).length).toBeGreaterThan(0);
+    // The welcome gives way to a dashboard drawn from nothing, its reads and panels landing in turn.
+    const found = await screen.findAllByText('My Diagram', {}, { timeout: 5_000 });
+    expect(found.length).toBeGreaterThan(0);
     expect(screen.queryByRole('heading', { name: 'Start Blank' })).toBeNull();
   });
 
