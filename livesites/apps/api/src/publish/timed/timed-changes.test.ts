@@ -435,6 +435,27 @@ describe('a site that can’t take it yet', () => {
     expect((await s.card())!.state).toBe('showing');
   });
 
+  it('waits for a part that was added but never published, rather than calling it deleted', async () => {
+    const s = await timedWorld(outside);
+    await s.go();
+    s.edit((site) => {
+      const root = site.sections.find((x) => x.id === 'menu1')!.root;
+      root.children!.push({ id: 'new1', type: 'text', props: { text: 'Order by Friday' } });
+    });
+    await s.rule({
+      name: 'Orders',
+      trigger: closed().trigger,
+      steps: [{ kind: 'change_part', section: 'menu1', node: 'new1', text: 'Orders are closed' }],
+    });
+    await s.at(UP);
+    expect(await s.card()).toMatchObject({ state: 'waiting', waits: 'no_copy' });
+    expect(s.runs()[0]).toMatchObject({ result: 'skipped' });
+    await s.go();
+    await s.at('2026-12-17T10:00:00Z');
+    expect((await s.card())!.state).toBe('showing');
+    expect(await s.page('menu/index.html')).toContain('Orders are closed');
+  });
+
   it('comes back from Unpublish without what ended meanwhile', async () => {
     const s = await timedWorld(outside);
     await s.go();

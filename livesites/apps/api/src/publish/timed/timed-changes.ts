@@ -12,7 +12,7 @@ import {
 import { ITEM_TIME_EVENT, type ItemRule } from '@liveworkspace/automations/item';
 import { ANONYMISED_PERSON, ruleKeyOf } from '@liveworkspace/index-client';
 import { isTimedRule, timedPictures } from '@livesites/design/automations';
-import { partKey, readPart, sameValue, type Site, type TimedPart } from '@livesites/design/site';
+import { partFits, partKey, readPart, sameValue, type Site, type TimedPart } from '@livesites/design/site';
 import type { BuildSummary } from '@livesites/api-schema/publish';
 import { grantOwnImages, servableImageIds } from '../../db';
 import type { SiteRoom } from '../../site-room/site-room';
@@ -27,7 +27,7 @@ import {
   TIMED_UP_FOR_MS,
 } from '../constants';
 import { ensurePublishSchema, metaGet, metaSet } from '../publish-schema';
-import { PublishFailure, withinHour, type PublishContext } from '../publish-service';
+import { PublishFailure, savedSite, withinHour, type PublishContext } from '../publish-service';
 import { NO_SITE_ACCESS, RULES_LIMIT, RuleSite } from '../rule-publish';
 import { problemWords, UNFINISHED } from '../run-publish';
 import { kitMail } from '../../site-room/automations/kit-mail';
@@ -311,6 +311,7 @@ export class TimedChanges {
           ...layersOf(record),
         ],
       });
+      if (laid?.buildId === '' && (await this.onlyInDraft(pc, record))) throw new NoCopy();
       if (!laid || laid.buildId === '') {
         await this.missed({ ...record, gone: record.parts.map(partKey) }, ALL_GONE, before);
         return { ok: false, text: ALL_GONE, pause: true };
@@ -331,6 +332,12 @@ export class TimedChanges {
       }
       return this.failedUp(record, before, failureWords(err));
     }
+  }
+
+  // Whether what it changes is on the saved site after all, and has only never been published: that is no deletion.
+  private async onlyInDraft(pc: PublishContext, record: TimedRecord): Promise<boolean> {
+    const draft = await savedSite(pc.db, pc.siteId);
+    return !!draft && record.parts.some((p) => p.kind === 'part' && partFits(draft, p));
   }
 
   // Its time came while the site could not take it: it goes up with the next publish, if that is before its end.
