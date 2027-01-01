@@ -376,6 +376,32 @@ export function describeUndoWithOthers(b: UndoWithOthersBindings): void {
       ]);
     });
 
+    it('takes back my words one at a time and never theirs, in an empty table of the same few words', () => {
+      const [me, peer] = room(table(Array.from({ length: 3 }, () => ['', '', ''])));
+      me.type(2, 0, 'no');
+      peer.type(2, 2, 'yes');
+      me.type(1, 0, 'yes');
+      peer.type(1, 2, 'no');
+      const rows = (...of: string[]) => of.map((r) => r.split('|'));
+      const after = [
+        rows('||', 'yes||no', 'no||yes'),
+        rows('||', '||no', 'no||yes'),
+        rows('||', '||no', '||yes'),
+      ];
+      expect(me.cells()).toEqual(after[0]);
+      for (const [press, want] of [
+        [me.undo, after[1]],
+        [me.undo, after[2]],
+        [me.redo, after[1]],
+        [me.redo, after[0]],
+      ] as const) {
+        press();
+        expect(me.cells()).toEqual(want);
+        expect(peer.cells()).toEqual(want);
+        expect(me.left()).toBe(false);
+      }
+    });
+
     it('keeps their cell when it came in a whole tab', () => {
       const [me, peer] = room(table(grid()));
       me.type(1, 0, 'mine');
