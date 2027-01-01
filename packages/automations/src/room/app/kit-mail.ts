@@ -4,7 +4,7 @@
 // and the unsubscribes are the engine's, kept in the item's SQLite. Null without email set up, so the step says
 // "Email isn't set up here".
 import type { SenderAllowance } from '@liveworkspace/index-app';
-import { notSent } from '../automation-addresses';
+import { maybeSent, notSent } from '../automation-addresses';
 import type { ItemMailer, ItemMessage } from '../item/kit';
 import {
   itemAutomationAddressEmail,
@@ -34,9 +34,13 @@ export interface KitMailInput {
   // The owner's allowance at accounts (index-app accountsAllowance).
   allowance: SenderAllowance;
   // Where a person of the item gets mail: undefined for no verified address, or for someone who turned it off.
-  addressOf(personId: string): Promise<string | undefined>;
+  // `direct`: a visitor's words for this person alone, which no notification setting holds back.
+  addressOf(personId: string, direct?: boolean): Promise<string | undefined>;
   // The app's sender: `false` or `{ sent: false }` for an email it could not send (it never throws for one).
-  send(email: ItemRenderedEmail & { to: string; oneClick?: true }): Promise<unknown>;
+  // `{ sent: false, unsure: true }` for one that may have gone.
+  send(
+    email: ItemRenderedEmail & { to: string; oneClick?: true; replyTo?: string },
+  ): Promise<unknown>;
 }
 
 export function kitMail(input: KitMailInput | null): ItemMailer | null {
@@ -48,7 +52,9 @@ export function kitMail(input: KitMailInput | null): ItemMailer | null {
     rule: message.rule,
     itemName: await input.itemName(),
     url: input.itemUrl,
+    ...(message.direct ? { direct: true as const } : {}),
   });
+  const replies = (message: ItemMessage) => (message.replyTo ? { replyTo: message.replyTo } : {});
   return {
     allowance: input.allowance,
     optOutDoor: (token) => optOutDoorUrl(baseUrl, itemId, token),
@@ -57,14 +63,17 @@ export function kitMail(input: KitMailInput | null): ItemMailer | null {
       input.send({
         to: address,
         ...itemAutomationAddressEmail(look, { ...(await about(message)), ...links }),
+        ...replies(message),
       }),
     sendToPerson: async (personId, message) => {
-      const to = await input.addressOf(personId);
+      const to = await input.addressOf(personId, message.direct === true);
       if (!to) return false;
       const answered = await input.send({
         to,
         ...itemAutomationEmail(look, await about(message)),
+        ...replies(message),
       });
+      if (maybeSent(answered)) return 'unsure';
       return notSent(answered) ? 'unsent' : true;
     },
   };

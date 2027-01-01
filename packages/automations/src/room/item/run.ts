@@ -14,6 +14,8 @@ import {
   itemNames,
   itemTriggerLine,
   itemValueResolver,
+  sentenceText,
+  stepWords,
   type ItemEvent,
   type ItemFillContext,
   type ItemHoldContext,
@@ -41,6 +43,7 @@ import {
   budgetLineId,
   claimRun,
   dropRun,
+  handRunId,
   monthLineId,
   noteLineOnce,
   runsToday,
@@ -62,9 +65,10 @@ import {
   type CrossAppStep,
 } from '@liveworkspace/index-client';
 import { runSummarise, type AiCount } from './ai';
-import type { ItemActionContext, ItemDeps, ItemSource } from './kit';
+import type { ItemActionContext, ItemDeps, ItemSource, StepOutcome } from './kit';
 import { stampLastSave } from './schema';
 import { ITEM_TELEMETRY_ACTION, tallyItemRun } from './telemetry';
+import type { RunWatch, WatchedOutcome } from './watch';
 import { withItemWriter } from './writer';
 import { RUNS_USED, runsOfMonthUsed } from '../tier';
 
@@ -92,7 +96,12 @@ export type ItemRunState = AiCount & {
   monthNoted?: Set<string>;
 };
 
-export type ItemRunOptions = { dry?: boolean };
+// `hand`: a person asked for this run of a rule's steps (an app's own door, never Run Rule): no run is spent or counted
+// against the day, and how it ends says nothing of the rule.
+export type ItemRunOptions = { dry?: boolean; hand?: boolean };
+
+// A message the connection holds too many of is tried again this much later.
+const FULL_RETRY_MS = 60 * 60 * 1000;
 
 export const itemRunId = (eventId: string, ruleId: string): Promise<string> =>
   sha256Hex(`${eventId}:${ruleId}`);
@@ -184,6 +193,9 @@ async function monthOfRunsUsed(
 
 type ItemDepsSql = ReturnType<ItemDeps['sql']>;
 
+// A value in a step's own words, which a visitor's run leaves unfilled.
+const VALUES = /\{\{[^{}]*\}\}/g;
+
 /** One rule answering one trigger: the run, or null when it never started (its own change, the budget spent, the
  *  owner's month used, ran already, or a chain stop whose conditions did not hold). The budget spent sets
  *  `state.spent`, the month used `state.monthUsed`, and each writes the rule's one line for the day. */
@@ -194,18 +206,42 @@ export async function runItemRule(
   event: ItemEvent,
   opts: ItemRunOptions = {},
 ): Promise<ItemRun | null> {
+  const watch = opts.dry ? null : (deps.kit.watch?.(rule, event) ?? null);
+  const held: { why?: 'day' | 'month' } = {};
+  const run = await runOne(deps, state, rule, event, opts, watch, held);
+  watch?.over(run, held.why);
+  return run;
+}
+
+async function runOne(
+  deps: ItemDeps,
+  state: ItemRunState,
+  rule: ItemRule,
+  event: ItemEvent,
+  opts: ItemRunOptions,
+  watch: RunWatch | null,
+  held: { why?: 'day' | 'month' },
+): Promise<ItemRun | null> {
   if (event.rule === rule.id) return null;
   const { kit, store } = deps;
   const { kinds } = kit;
   const sql = deps.sql();
-  const id = await itemRunId(event.id, rule.id);
   const at = Date.now();
   const dry = opts.dry === true;
+  const hand = opts.hand === true;
+  const hashed = await itemRunId(event.id, rule.id);
+  const id = hand ? handRunId(hashed) : hashed;
+  const def = kinds.trigger(rule.trigger.kind);
+  // The steps are separate things to do, so one that fails is kept here and the rest go on.
+  const keepsGoing = def?.keepsGoing === true;
   if (!dry) {
     // The day's count read again when another request claimed a run since this one last did, with no await before
     // the claim: runs at once never pass the day between them, and a wake alone reads it once.
     if (state.claims !== store.claims) state.today = runsToday(sql, at);
-    if (state.today >= store.runsPerDay) return (noteBudgetSpent(sql, state, rule, at), null);
+    if (!hand && state.today >= store.runsPerDay) {
+      held.why = 'day';
+      return (noteBudgetSpent(sql, state, rule, at), null);
+    }
     if (!claimRun(sql, id, rule.id, at)) return null;
     store.claims += 1;
     state.claims = store.claims;
@@ -237,6 +273,7 @@ export async function runItemRule(
     // The day's budget counts what ran: a No Match is logged but costs nothing.
     if (result !== 'no_match') state.today += 1;
     if (
+      !hand &&
       (result === 'done' || result === 'failed' || result === 'waiting') &&
       store.settle(rule.id, result === 'waiting' ? 'done' : result, reason ?? '', at, {
         ...(webhook ? { webhook } : {}),
@@ -258,8 +295,8 @@ export async function runItemRule(
     lines.push(itemTriggerLine(rule, event, kinds, names));
     if (resume && rule.edited.at !== event.edited) return end('skipped', WAIT_RULE_CHANGED);
     const stop = chainStop(event, deps, rule);
-    const held = event.tab === undefined ? undefined : outline.tabs.find((t) => t.id === event.tab);
-    const tab = held ? { id: held.id, name: held.name, url: kit.tabUrl(held.id) } : null;
+    const open = event.tab === undefined ? undefined : outline.tabs.find((t) => t.id === event.tab);
+    const tab = open ? { id: open.id, name: open.name, url: kit.tabUrl(open.id) } : null;
     // A tab since removed is still what the run is about, by the name its event kept.
     if (event.tab !== undefined)
       subject = {
@@ -306,16 +343,24 @@ export async function runItemRule(
     }
     if (!holds) return resume ? end('no_match', WAIT_CONDITIONS) : end('no_match');
     // The app may know the run would do nothing, or put it off: free either way.
-    const before = !dry && !resume ? ((await kit.before?.(rule, event)) ?? null) : null;
+    const before = !dry && !resume && !hand ? ((await kit.before?.(rule, event)) ?? null) : null;
     if (before && 'later' in before) return (dropRun(sql, id), null);
     if (before && 'skip' in before) {
       lines.push(action(false, before.skip));
       return end('skipped', before.skip);
     }
+    if (before && 'pause' in before) {
+      lines.push(action(false, before.pause));
+      if (store.pauseNow(rule.id, before.pause, at))
+        state.tally?.track(kit.category, ITEM_TELEMETRY_ACTION, 'AutomationPaused');
+      return end('skipped', before.pause);
+    }
     // The run acts: one of the owner's runs this month, spent before its first step (a run going on after a Wait
     // spent when it started). The month used drops the claim, so the run never started.
-    if (!dry && !resume && !before && (await monthOfRunsUsed(deps, state, at)))
+    if (!dry && !resume && !hand && !before && (await monthOfRunsUsed(deps, state, at))) {
+      held.why = 'month';
       return (dropRun(sql, id), noteMonthUsed(sql, state, rule, at), null);
+    }
 
     // The chain across apps this run goes on in: its event's, or one it starts.
     const cross: CrossAppChain = chainOf(event.cross, id);
@@ -338,34 +383,83 @@ export async function runItemRule(
     };
     // A step the day's limit held back skips only itself: the run goes on and is Skipped once the rest is done.
     let capped: string | undefined;
-    const shared = {
-      deps,
-      cap: (reason: string) => {
-        capped ??= reason;
-      },
+    const cap = (reason: string) => {
+      capped ??= reason;
     };
+    // The first failure of a run whose steps go on past one.
+    let broke: { text: string; gone?: AutomationGone; webhook?: string } | undefined;
+    // A failed step: the run ends here, or goes on and ends with it. Null: it goes on.
+    const fail = (text: string, gone?: AutomationGone, about?: string): ItemRun | null => {
+      if (!keepsGoing) {
+        webhook = about;
+        return end('failed', text, gone);
+      }
+      broke ??= { text, ...(gone ? { gone } : {}), ...(about ? { webhook: about } : {}) };
+      return null;
+    };
+    const finish = (): ItemRun => {
+      if (broke) {
+        webhook = broke.webhook;
+        return end('failed', broke.text, broke.gone);
+      }
+      return capped === undefined ? end('done') : end('skipped', capped);
+    };
+    // What a step says once it is done. A run someone outside set off never repeats their words here: the step's name
+    // stands for the line its texts would fill.
+    const doneText = (step: ItemPart, text: string): string =>
+      def?.visitor === undefined
+        ? text
+        : `Done: ${sentenceText(stepWords(kinds, step, names)).replace(VALUES, '…')}`;
+    // A watched step's start: what it is to pass over (null: nothing), or true when it is done already.
+    const begun = (step: ItemPart, place: string): true | { except?: readonly string[] } => {
+      const start = dry ? null : (watch?.begin(step, place) ?? null);
+      if (!start) return {};
+      if ('except' in start) return start;
+      lines.push(action(true, start.skip));
+      return true;
+    };
+    const ended = (step: ItemPart, place: string, outcome: WatchedOutcome) =>
+      watch?.ended(step, place, outcome);
     // One action: what it would do (a dry run), or done through its runner inside the rule's own write window.
     // `answered`: what a step of the app's own said beside its line (nothing to do, or its author's right lost).
-    let answered: { skip?: true; pause?: true } = {};
-    const act = async (step: ItemPart): Promise<AutomationActionLine> => {
+    let answered: Partial<Extract<StepOutcome, { ok: false }>> = {};
+    const act = async (
+      step: ItemPart,
+      place: string,
+      except?: readonly string[],
+    ): Promise<AutomationActionLine> => {
       answered = {};
-      const def = kinds.action(step.kind);
-      if (!def) return action(false, `${step.kind} is not a step here`);
-      if (dry) return action(true, def.would(step, { fill, names }));
+      const kind = kinds.action(step.kind);
+      if (!kind) return action(false, `${step.kind} is not a step here`);
+      if (dry) return action(true, kind.would(step, { fill, names }));
       const runner = SHARED_RUNNERS.get(step.kind);
       const mine = Object.hasOwn(kit.run, step.kind) ? kit.run[step.kind] : undefined;
-      if (!runner && !mine) return action(false, `${def.name} can’t run here`);
+      if (!runner && !mine) return action(false, `${kind.name} can’t run here`);
       try {
         const outcome = await withItemWriter(
           sql,
           { who: source, own: true },
-          () => (runner ? runner(step, ctx, shared) : mine!(step, ctx)),
-          def.writes !== false && deps.fed(),
+          () =>
+            runner
+              ? runner(step, ctx, { deps, cap, ...(except ? { except } : {}) })
+              : mine!(step, ctx),
+          kind.writes !== false && deps.fed(),
         );
         if (!outcome.ok) answered = outcome;
-        return action(outcome.ok, outcome.text, outcome.ok ? undefined : outcome.gone);
+        ended(step, place, outcome);
+        return outcome.ok
+          ? action(true, doneText(step, outcome.text))
+          : action(false, outcome.text, outcome.gone);
       } catch (error) {
-        if (error instanceof Failed) return action(false, error.message, (error as Failed).gone);
+        if (error instanceof Failed) {
+          ended(step, place, { ok: false, text: error.message });
+          return action(false, error.message, (error as Failed).gone);
+        }
+        ended(step, place, { ok: false, text: WENT_WRONG });
+        if (keepsGoing) {
+          console.warn('[automations] step.threw', { kind: step.kind, error: String(error) });
+          return action(false, WENT_WRONG);
+        }
         throw error;
       }
     };
@@ -376,7 +470,7 @@ export async function runItemRule(
         const wait = step as unknown as AutomationWait;
         // A test plans past every Wait.
         if (dry) {
-          lines.push(await act(step));
+          lines.push(await act(step, String(i)));
           continue;
         }
         const going: ItemEvent = filling.summary
@@ -394,7 +488,7 @@ export async function runItemRule(
         if (until === null) {
           const full = waitFullWords(kit.itemWord);
           lines.push(action(false, full));
-          return end('failed', full);
+          return fail(full) ?? finish();
         }
         waitsUntil = until;
         // The room's alarm asks again: this run may be the earliest to go on.
@@ -403,17 +497,21 @@ export async function runItemRule(
       }
       if (step.kind === 'notify' && !dry) {
         const message = step as unknown as AutomationOutgoing;
+        const place = String(i);
+        if (begun(step, place) === true) continue;
         const sent: AutomationActionLine[] = [];
         const out = await sendMessages(
           {
             client: kit.sends,
             itemId: kit.itemId,
-            runId: id,
+            runId: watch?.key(step, place) ?? id,
             rule: rule.name,
             subject: tab ? { title: tab.name, url: tab.url } : null,
             at,
             // With Pro on, one of the owner's Automation Runs for the message, spent before it is pushed.
-            ...(deps.tier ? { spend: (n: number) => deps.tier!.spend('automationRuns', n) } : {}),
+            ...(deps.tier && !hand
+              ? { spend: (n: number) => deps.tier!.spend('automationRuns', n) }
+              : {}),
           },
           [
             {
@@ -428,11 +526,17 @@ export async function runItemRule(
           0,
         );
         lines.push(sent[0]!);
+        ended(step, place, {
+          ok: sent[0]!.ok,
+          text: sent[0]!.text,
+          ...(out.full ? { limit: { until: Date.now() + FULL_RETRY_MS } } : {}),
+          ...(out.skipped !== undefined ? { month: true as const } : {}),
+        });
         // Held back for the owner's month, with nothing wrong with the rule: the run goes on and is Skipped.
-        if (out.skipped !== undefined) shared.cap(out.skipped);
+        if (out.skipped !== undefined) cap(out.skipped);
         else if (out.failed !== undefined) {
-          webhook = out.webhook;
-          return end('failed', out.failed);
+          const over = fail(out.failed, undefined, out.webhook);
+          if (over) return over;
         }
         continue;
       }
@@ -445,12 +549,17 @@ export async function runItemRule(
         });
         lines.push(summarised.line);
         if (summarised.line.ai) asked += 1;
-        if (summarised.capped) shared.cap(summarised.capped);
-        else if (!summarised.line.ok) return end('failed', summarised.line.text);
+        if (summarised.capped) cap(summarised.capped);
+        else if (!summarised.line.ok) {
+          const over = fail(summarised.line.text);
+          if (over) return over;
+        }
         filling.summary = summarised.summary ?? '';
         continue;
       }
       if (isCrossAppKind(step.kind) && !dry) {
+        const place = String(i);
+        if (begun(step, place) === true) continue;
         const out = await runCrossAppStep(
           {
             client: kit.crossApp?.client ?? null,
@@ -462,46 +571,54 @@ export async function runItemRule(
             author: rule.edited.by.id === ANONYMISED_PERSON ? null : rule.edited.by.id,
             from: { title: outline.name, url: tab?.url ?? outline.url },
             chain: cross,
-            key: `${id}:${i}`,
+            key: watch?.key(step, place) ?? `${id}:${i}`,
             now: at,
           },
           kit.crossApp ? fillCrossAppStep(step as unknown as CrossAppStep, fill) : null,
         );
-        lines.push(action(out.ok, out.text));
+        lines.push(action(out.ok, out.ok ? doneText(step, out.text) : out.text));
+        ended(step, place, out);
         state.tally?.track(kit.category, ITEM_TELEMETRY_ACTION, crossAppEvent(out));
         if (out.ok) continue;
         if (out.skip) {
-          shared.cap(out.text);
+          cap(out.text);
           continue;
         }
-        if (out.pause && store.pauseNow(rule.id, out.text, at))
+        if (out.pause && !keepsGoing && !hand && store.pauseNow(rule.id, out.text, at))
           state.tally?.track(kit.category, ITEM_TELEMETRY_ACTION, 'AutomationPaused');
-        return end('failed', out.text);
+        const over = fail(out.text);
+        if (over) return over;
+        continue;
       }
       const branch = step.kind === 'if' ? (step as unknown as ItemIf) : null;
-      const list = branch ? (check(branch.conditions) ? branch.then : branch.else) : [step];
-      for (const one of list) {
+      const held = branch ? check(branch.conditions) : true;
+      const list = branch ? (held ? branch.then : branch.else) : [step];
+      for (const [j, one] of list.entries()) {
+        const place = branch ? `${i}.${held ? 'then' : 'else'}.${j}` : String(i);
         // A step this app no longer offers is never run: its line says why, the rest goes on, and the run ends
         // Skipped with the reason (automations.md "A step an app no longer offers").
         const gone = kinds.action(one.kind) ? undefined : kinds.unavailable(one.kind);
         if (gone) {
           lines.push(action(false, gone.reason));
-          shared.cap(gone.reason);
+          cap(gone.reason);
           continue;
         }
-        const line = await act(one);
+        const start = begun(one, place);
+        if (start === true) continue;
+        const line = await act(one, place, start.except);
         lines.push(line);
         if (line.ok) continue;
         if (answered.skip) {
-          shared.cap(line.text);
+          cap(line.text);
           continue;
         }
-        if (answered.pause && store.pauseNow(rule.id, line.text, at))
+        if (answered.pause && !keepsGoing && !hand && store.pauseNow(rule.id, line.text, at))
           state.tally?.track(kit.category, ITEM_TELEMETRY_ACTION, 'AutomationPaused');
-        return end('failed', line.text, line.gone);
+        const over = fail(line.text, line.gone);
+        if (over) return over;
       }
     }
-    return capped === undefined ? end('done') : end('skipped', capped);
+    return finish();
   } catch (error) {
     console.warn('[automations] run.threw', { error: String(error) });
     state.tally?.track(kit.category, ITEM_TELEMETRY_ACTION, 'AutomationCrashed');

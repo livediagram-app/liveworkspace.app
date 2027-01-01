@@ -4,13 +4,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   defaultSiteTheme,
+  contactPage,
   hostContacts,
-  parseSendTo,
-  parseStoredSendTo,
+  oldSendTos,
+  readOldSendTo,
   parseSite,
   renderSitePage,
-  stampContactChoosers,
-  withoutContactChoosers,
+  SITE_FOOTER,
+  withoutOldSendTo,
   type Site,
   type SiteNode,
   type SiteSection,
@@ -132,69 +133,23 @@ describe('the published form', () => {
   });
 });
 
-describe('where the answers go', () => {
-  it("names each form's fields in order, emailing the owner by default", () => {
-    expect(hostContacts(siteWith())).toEqual({
-      sec_1: {
-        fields: [
-          { id: 'f_name', label: 'Your Name', kind: 'text' },
-          { id: 'f_email', label: 'Email', kind: 'email' },
-          { id: 'f_msg', label: 'Message', kind: 'textarea' },
-        ],
-        sendTo: { kind: 'email' },
-      },
-    });
+describe('what the host and the api need of a form', () => {
+  it('names each form, its fields in order and its page, and never where its answers go', () => {
+    const contacts = hostContacts(siteWith());
+    expect(contacts?.sec_1?.fields).toEqual([
+      { id: 'f_name', label: 'Your Name', kind: 'text' },
+      { id: 'f_email', label: 'Email', kind: 'email' },
+      { id: 'f_msg', label: 'Message', kind: 'textarea' },
+    ]);
+    expect(Object.keys(contacts!.sec_1!)).toEqual(['fields', 'page']);
   });
 
-  it('sends to a plan only once its plan, type and column are all chosen', () => {
-    const plan = { kind: 'plan', planId: 'p1', cardTypeId: 'lead', status: 'new' } as const;
-    expect(hostContacts(siteWith({ sendTo: plan }))?.sec_1?.sendTo).toEqual(plan);
-    expect(hostContacts(siteWith({ sendTo: { ...plan, status: '' } }))?.sec_1?.sendTo).toEqual({
-      kind: 'email',
-    });
-  });
-
-  it('reads back only a whole destination', () => {
-    expect(
-      parseSendTo({ kind: 'plan', planId: 'p1', cardTypeId: 'lead', status: 'new', x: 1 }),
-    ).toEqual({
-      kind: 'plan',
-      planId: 'p1',
-      cardTypeId: 'lead',
-      status: 'new',
-    });
-    expect(
-      parseSendTo({ kind: 'plan', planId: 'bad id', cardTypeId: 'lead', status: 'new' }),
-    ).toBeUndefined();
-    expect(parseSendTo({ kind: 'fax' })).toBeUndefined();
-    const site = parseSite(
-      JSON.parse(JSON.stringify(siteWith({ sendTo: { kind: 'email' } }))),
-      defaultSiteTheme(),
-    );
-    expect(site?.sections[0]?.sendTo).toEqual({ kind: 'email' });
-  });
-
-  it('keeps Plan chosen before its plan is picked, and builds it as email', () => {
-    const chosen = { kind: 'plan', planId: '', cardTypeId: '', status: '' } as const;
-    const site = parseSite(
-      JSON.parse(JSON.stringify(siteWith({ sendTo: chosen }))),
-      defaultSiteTheme(),
-    );
-    expect(site?.sections[0]?.sendTo).toEqual(chosen);
-    expect(hostContacts(site!)?.sec_1?.sendTo).toEqual({ kind: 'email' });
-    expect(parseStoredSendTo({ kind: 'plan', planId: 'p1', planName: 'Leads' })).toEqual({
-      kind: 'plan',
-      planId: 'p1',
-      planName: 'Leads',
-      cardTypeId: '',
-      status: '',
-    });
-    expect(
-      parseStoredSendTo({ kind: 'plan', planId: 'bad id', cardTypeId: 'x', status: 'y' }),
-    ).toEqual(chosen);
-    expect(parseStoredSendTo({ kind: 'email' })).toEqual({ kind: 'email' });
-    expect(parseStoredSendTo({ kind: 'fax' })).toBeUndefined();
-    expect(parseStoredSendTo(null)).toBeUndefined();
+  it('names the page as people do', () => {
+    const site = siteWith();
+    expect(contactPage(site, { pageId: SITE_FOOTER })).toBe('Every Page');
+    expect(contactPage({ pages: [] }, { pageId: 'gone' })).toBe('a Page');
+    const [page] = site.pages;
+    expect(contactPage(site, { pageId: page!.id })).toBe(page!.title || page!.route);
   });
 
   it('has no forms to name on a site without a Contact form', () => {
@@ -202,52 +157,42 @@ describe('where the answers go', () => {
   });
 });
 
-describe('who chose the plan (section-library.md "Who chose the plan")', () => {
-  const plan = (planId: string, chosenBy?: string) => ({
-    kind: 'plan' as const,
-    planId,
-    cardTypeId: 'lead',
-    status: 'new',
-    ...(chosenBy ? { chosenBy } : {}),
-  });
-  const siteOf = (...sections: { id: string; sendTo?: unknown }[]) => ({ sections });
+// docs/specs/040-publishing/enquiries.md "Forms made before this".
+describe('the old setting', () => {
+  const plan = { kind: 'plan', planId: 'p1', cardTypeId: 'lead', status: 'new' } as const;
 
-  it('keeps the stored chooser for the same plan, whatever the save claims', () => {
-    const stored = siteOf({ id: 'a', sendTo: plan('p1', 'u1') });
-    const next = siteOf({ id: 'a', sendTo: plan('p1', 'mallory') });
-    expect(stampContactChoosers(next, stored, 'u2').sections[0]!.sendTo).toEqual(plan('p1', 'u1'));
-  });
-
-  it('names the writer for a new plan, a changed plan, or a form the stored site lacks', () => {
-    const stored = siteOf({ id: 'a', sendTo: plan('p1', 'u1') });
-    const next = siteOf(
-      { id: 'a', sendTo: plan('p2', 'u1') },
-      { id: 'b', sendTo: plan('p1') },
-      { id: 'c', sendTo: { kind: 'email' } },
-    );
-    const out = stampContactChoosers(next, stored, 'u2');
-    expect(out.sections.map((s) => s.sendTo)).toEqual([
-      plan('p2', 'u2'),
-      plan('p1', 'u2'),
+  it('reads a whole plan with who chose it, and anything less as the owner’s email', () => {
+    expect(readOldSendTo({ ...plan, chosenBy: 'user_1', planName: 'Leads', x: 1 })).toEqual({
+      ...plan,
+      planName: 'Leads',
+      chosenBy: 'user_1',
+    });
+    expect(readOldSendTo({ ...plan, chosenBy: '<x>' })).toEqual(plan);
+    for (const v of [
       { kind: 'email' },
-    ]);
+      { ...plan, status: '' },
+      { ...plan, planId: 'bad id' },
+      { kind: 'fax' },
+      null,
+      undefined,
+    ])
+      expect(readOldSendTo(v)).toEqual({ kind: 'email' });
   });
 
-  it('answers the same site when nothing changes', () => {
-    const stored = siteOf({ id: 'a', sendTo: plan('p1', 'u1') }, { id: 'c' });
-    const next = siteOf({ id: 'a', sendTo: plan('p1', 'u1') }, { id: 'c' });
-    expect(stampContactChoosers(next, stored, 'u2')).toBe(next);
-    expect(stampContactChoosers(undefined, stored, 'u2')).toBeUndefined();
+  it('finds the sections that still hold one', () => {
+    const site = { sections: [{ id: 'a', sendTo: plan }, { id: 'b' }, null, { sendTo: plan }] };
+    expect([...oldSendTos(site)]).toEqual([['a', plan]]);
+    expect(oldSendTos(undefined).size).toBe(0);
+    expect(oldSendTos({ sections: 'x' }).size).toBe(0);
   });
 
-  it('takes every chooser off a copy', () => {
-    const out = withoutContactChoosers(siteOf({ id: 'a', sendTo: plan('p1', 'u1') }));
-    expect(out.sections[0]!.sendTo).toEqual(plan('p1'));
-  });
-
-  it('reads a stored chooser back, and drops one that is no account id', () => {
-    expect(parseSendTo(plan('p1', 'u1'))).toEqual(plan('p1', 'u1'));
-    expect(parseSendTo({ ...plan('p1'), chosenBy: '<x>' })).toEqual(plan('p1'));
-    expect(parseStoredSendTo(plan('p1', 'u1'))).toEqual(plan('p1', 'u1'));
+  it('is never written again: not by a parse, nor by a save that still carries it', () => {
+    const raw = JSON.parse(JSON.stringify(siteWith())) as { sections: object[] };
+    raw.sections = raw.sections.map((s) => ({ ...s, sendTo: plan }));
+    expect(JSON.stringify(parseSite(raw, defaultSiteTheme()))).not.toContain('sendTo');
+    expect(JSON.stringify(withoutOldSendTo(raw))).not.toContain('sendTo');
+    const clean = siteWith();
+    expect(withoutOldSendTo(clean)).toBe(clean);
+    expect(withoutOldSendTo(undefined)).toBeUndefined();
   });
 });
