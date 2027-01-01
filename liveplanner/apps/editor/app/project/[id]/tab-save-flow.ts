@@ -68,7 +68,7 @@ export function prepareTabSave(
   const layout = ops.find((op) => op.kind === 'dashboard-delta');
   const form = ops.find(isFormChange);
   const releases = [
-    holdOwnWrites(writes, tab.id, elementOps),
+    holdOwnWrites(writes, tab.id, elementOps, before),
     ...(form ? [holdOwnFormWrites(writes, tab.id, form.formPatch)] : []),
   ];
   return {
@@ -162,7 +162,7 @@ export async function relayParticipantChanges(
 ): Promise<null> {
   if (!room()) throw new Error('participant save: the room is not open');
   const ops = participantElementOps(before, tab);
-  const release = writes ? holdOwnWrites(writes, tab.id, ops) : null;
+  const release = writes ? holdOwnWrites(writes, tab.id, ops, before) : null;
   await sendParticipantOps(
     ops.map((op) => ({ kind: 'el', tabId: tab.id, op })),
     room,

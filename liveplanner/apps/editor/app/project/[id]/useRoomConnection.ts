@@ -20,6 +20,7 @@ import { migrateRoomOp } from './room-op-migrate';
 import { roomOpIsWellFormed } from './room-op-shape';
 import { presenceRows, syncRoomPresence } from '@liveworkspace/workbench/lib/room-presence';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { watchRoom } from '@liveworkspace/workbench/lib/away-edits';
 import { prunePeerDragPreviews } from '@/hooks/collab/peer-drag-previews';
 import { joinRefusedBecauseTrashed } from './room-refusal';
 import { receiveRoomOp } from './room-op-receive';
@@ -124,6 +125,9 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
       if (!joinedRef.current) {
         joinedRef.current = true;
         roomJoined();
+        // What somebody changed between the page's read and this moment reached no one here
+        // (docs/specs/012-collaboration/resync-without-reload.md "Joining").
+        void resyncFromServer({ joined: true });
       }
       // Each peer's server-verified role, read when their drag preview arrives: only an editor's is
       // drawn (docs/specs/008-canvas/drag-preview.md).
@@ -212,6 +216,7 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
       return;
     }
     joinedRef.current = false;
+    const room = watchRoom();
     // Batched cursor presence, committed one Map update per animation frame
     // instead of one per packet — see the coalescer. Created per effect run,
     // so a reconnect starts with empty buffers.
@@ -222,7 +227,9 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
       onFollowers: (ids) => roomFollowers(ids),
       onCardReleased: (msg) => roomCardReleased(msg),
       onSourceChanged: (msg) => emitSourceChanged(msg),
+      onClose: () => room.dropped(),
       onPresence: (participants, agents) => {
+        room.joined();
         // Buffered packets from anyone who has left go before the roster prunes their state, so
         // the next frame's flush cannot bring a departed peer's cursor back.
         presence.prune(new Set(participants.map((p) => p.id)));
@@ -281,6 +288,7 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
     return () => {
       stopGrant();
       presence.cancel();
+      room.leave();
       openedRoom.close();
       roomRef.current = null;
       // The room closed: anything still held goes too (it was handed over as the room was made).

@@ -1,3 +1,5 @@
+import { noteTabStamp } from '@liveworkspace/workbench/lib/api/tab-stamps';
+import { noteRoomCaughtUp, onEditLeft, watchRoom } from '@liveworkspace/workbench/lib/away-edits';
 import { useTabRevisions } from '@liveworkspace/workbench/hooks/editor/useTabRevisions';
 import { TabStaleError } from '@liveworkspace/workbench/lib/api/tab-stale';
 import { act, renderHook } from '@testing-library/react';
@@ -19,6 +21,10 @@ const store = {
   unanswered: [] as unknown[],
   // Someone saves again after every read here.
   racing: false,
+  // The item's own answer, its tabs listed with the time each was stored, and how often it and a tab were read.
+  item: null as unknown,
+  itemReads: 0,
+  reads: 0,
 };
 
 export const apiClientMock = (noun: string): object => ({
@@ -42,6 +48,7 @@ export const apiClientMock = (noun: string): object => ({
     return store.rev;
   },
   apiLoadTabRevisioned: async () => {
+    store.reads++;
     if (store.failReads > 0) {
       store.failReads--;
       throw new Error('offline');
@@ -54,7 +61,10 @@ export const apiClientMock = (noun: string): object => ({
       unanswered: store.unanswered,
     };
   },
-  [`apiLoad${nounCapitalised(noun)}`]: async () => null,
+  [`apiLoad${nounCapitalised(noun)}`]: async () => {
+    store.itemReads++;
+    return store.item;
+  },
   apiLoadShared: async () => null,
   apiDeleteTab: async () => {},
   [`apiSave${nounCapitalised(noun)}Meta`]: async () => {},
@@ -75,7 +85,10 @@ type Tabs = TestTab[];
 export type SaveOverNewerBindings = {
   noun: string;
   useAutosave: Bound<[options: object], unknown>;
-  useRoomResync: Bound<[options: object], (scope?: { tabIds: string[] }) => Promise<void>>;
+  useRoomResync: Bound<
+    [options: object],
+    (scope?: { tabIds?: string[]; joined?: boolean }) => Promise<void>
+  >;
   createRemoteOpJournal: () => { next: number };
   foldRemoteOpIntoBaseline: Bound<[baseline: object, op: object], void>;
   applyRoomOpToTabs: Bound<[tabs: Tabs, op: object], Tabs>;
@@ -196,6 +209,9 @@ export function describeSaveOverNewer({
       racing: false,
       dropAnswer: false,
       unanswered: [],
+      item: null,
+      itemReads: 0,
+      reads: 0,
     });
   });
   afterEach(() => vi.useRealTimers());
@@ -266,6 +282,109 @@ export function describeSaveOverNewer({
       });
       expect(labels(view.result.current.tabs[0])).toEqual(['a', 'live']);
       expect(labels(refs.lastSavedTabsRef.current[0])).toEqual(['a', 'live']);
+    });
+
+    it("keeps a peer's whole tab, and their name for it, that arrive while the tab is being read", async () => {
+      const { view, refs } = editor();
+      await act(async () => {
+        const read = view.result.current.resync({ tabIds: ['t1'] });
+        const baseline = {
+          tabs: refs.lastSavedTabsRef,
+          name: refs.lastSavedNameRef,
+          journal: refs.remoteOpJournalRef,
+        };
+        for (const op of [
+          { kind: 'tab', tabId: 't1', tab: tabOf('pasted', 'live') },
+          { kind: 'tab-meta', tabId: 't1', patch: { name: 'Theirs' } },
+          { kind: 'el-delta', tabId: 't1', elementId: 'a', delta: { kind: 'none' } },
+        ]) {
+          foldRemoteOpIntoBaseline(baseline, op);
+          view.result.current.setTabs((prev) => applyRoomOpToTabs(prev, op));
+        }
+        await read;
+      });
+      expect(labels(view.result.current.tabs[0])).toEqual(['pasted', 'live']);
+      expect(view.result.current.tabs[0]!.name).toBe('Theirs');
+    });
+  });
+
+  // docs/specs/012-collaboration/resync-without-reload.md "Joining": what someone saved between this page's read and its
+  // join of the room was relayed to nobody here.
+  describe('joining the room', () => {
+    const item = (updatedAt: number, ...more: string[]) => ({
+      id: 'd1',
+      name: 'D',
+      tabs: ['t1', ...more].map((id, orderIndex) => ({ id, name: 'A', orderIndex, updatedAt })),
+    });
+    const join = (view: ReturnType<typeof editor>['view']) =>
+      act(async () => view.result.current.resync({ joined: true }));
+
+    it('reads only the list when nothing was stored since, and changes nothing', async () => {
+      const { view, refs } = editor();
+      noteTabStamp('d1', 't1', 5);
+      store.item = item(5);
+      const [tabs, saved] = [view.result.current.tabs, refs.lastSavedTabsRef.current];
+      await join(view);
+      expect([store.itemReads, store.reads]).toEqual([1, 0]);
+      expect(view.result.current.tabs).toBe(tabs);
+      expect(refs.lastSavedTabsRef.current).toBe(saved);
+    });
+
+    it('takes in what was stored since, and keeps what was typed here before it', async () => {
+      const { view } = editor();
+      noteTabStamp('d1', 't1', 5);
+      Object.assign(store, { tab: tabOf('a', 'theirs'), rev: 2, item: item(6) });
+      act(() => view.result.current.setTabs([tabOf('mine', 'b')]));
+      await join(view);
+      expect([store.itemReads, store.reads]).toEqual([1, 1]);
+      expect(labels(view.result.current.tabs[0])).toEqual(['mine', 'theirs']);
+      await pass(900);
+      expect(labels(store.tab)).toEqual(['mine', 'theirs']);
+    });
+
+    it('takes in a tab added since without reading the ones here again', async () => {
+      const { view } = editor();
+      noteTabStamp('d1', 't1', 5);
+      store.item = item(5, 't2');
+      await join(view);
+      expect(view.result.current.tabs.map((t) => t.id)).toEqual(['t1', 't2']);
+      expect(store.reads).toBe(0);
+    });
+
+    it('reads everything a little later when the list could not be read', async () => {
+      const { view } = editor();
+      Object.assign(store, { tab: tabOf('a', 'theirs'), rev: 2 });
+      await join(view);
+      expect(labels(view.result.current.tabs[0])).toEqual(['a', 'b']);
+      store.item = item(6);
+      await pass(3_000);
+      expect(labels(view.result.current.tabs[0])).toEqual(['a', 'theirs']);
+    });
+  });
+
+  describe('a resync after the room was gone', () => {
+    it("leaves someone else's change to the same thing, and says so", async () => {
+      const told = vi.fn();
+      const stop = onEditLeft(told);
+      const room = watchRoom();
+      room.joined();
+      const { view } = editor();
+      room.dropped();
+      act(() => view.result.current.setTabs([tabOf('mine', 'mine too')]));
+      Object.assign(store, { tab: tabOf('a', 'theirs'), rev: 2 });
+      await act(async () => view.result.current.resync());
+      expect(labels(view.result.current.tabs[0])).toEqual(['mine', 'theirs']);
+      await pass(900);
+      expect(told).toHaveBeenCalledOnce();
+      expect(labels(store.tab)).toEqual(['mine', 'theirs']);
+      // Caught up: from here on the later change stands.
+      Object.assign(store, { tab: tabOf('theirs', 'theirs'), rev: 9 });
+      act(() => view.result.current.setTabs([tabOf('later', 'theirs')]));
+      await act(async () => view.result.current.resync());
+      expect(labels(view.result.current.tabs[0])).toEqual(['later', 'theirs']);
+      noteRoomCaughtUp();
+      room.leave();
+      stop();
     });
   });
 

@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   catchUpToasts,
   changesetAuthorName,
   changesetLandedInView,
   duringRoomCatchUp,
   inRoomCatchUp,
+  pageHidden,
   type ChangesetListed,
 } from './changeset-unseen';
 
@@ -22,6 +23,32 @@ describe('changesetLandedInView', () => {
     expect(changesetLandedInView({ ...landing, activeTabId: null })).toBe(false);
     expect(changesetLandedInView({ ...landing, hidden: true })).toBe(false);
     expect(changesetLandedInView({ ...landing, catchUp: true })).toBe(false);
+  });
+});
+
+describe('pageHidden', () => {
+  it("is the page's own word, and no where there is no page", () => {
+    expect(pageHidden()).toBe(false);
+    vi.stubGlobal('document', { visibilityState: 'hidden' });
+    expect(pageHidden()).toBe(true);
+    vi.unstubAllGlobals();
+  });
+});
+
+describe('catchUpToasts on its own', () => {
+  it('names a person by their own name', () => {
+    const listed = {
+      id: 'c',
+      tabId: 't',
+      rev: 2,
+      author: { name: 'Ann' },
+      agent: true,
+      summary: null,
+      counts: { added: 1, changed: 0, removed: 0 },
+      revertOf: null,
+      createdAt: 1,
+    };
+    expect(catchUpToasts([listed], () => true).map((t) => t.name)).toEqual(['Ann']);
   });
 });
 

@@ -29,7 +29,8 @@ import {
   type Element,
 } from '@livedocuments/document';
 import type { RoomOp } from '@livedocuments/api-schema';
-import { keepUnsavedEdits } from './rebase-local-edits';
+import { MINE_LATER, type Side } from '@liveworkspace/workbench/lib/away-edits';
+import { keepUnsavedAfterOp, keepUnsavedEdits } from './rebase-local-edits';
 import { META_SKIP, mergeRemoteTab } from './tab-broadcast-ops';
 import { markArticleGrow } from '@liveworkspace/workbench/lib/article/article-grow-store';
 
@@ -226,12 +227,18 @@ function applyElementRun(
 }
 
 // The op as the undo history logs it (historyApplyRemoteOp, docs/specs/012-collaboration/realtime-conflict-resolution.md
-// "Locked decisions"): on screen a pure function of the tabs; on a snapshot only what it changed in `base`, the tabs as
-// everyone had them before it (the save baseline), so undo takes back an edit made here before it. An element op (a
+// "Locked decisions"): on screen a pure function of the tabs, what was edited here since `base` and not saved yet kept
+// (`side`); on a snapshot only what it changed in `base`, the tabs as everyone had them before it (the save baseline), so undo takes back an edit made here before it. An element op (a
 // peer's `el`, a changeset that creates no tab) has the run it can join with the ops beside it, so a snapshot catching up
 // on many of them walks the tab once.
-export function remoteRoomOp(op: RoomOp, base?: readonly Tab[]): RemoteOp<Tab[]> {
+export function remoteRoomOp(
+  op: RoomOp,
+  base?: readonly Tab[],
+  side: Side = MINE_LATER,
+): RemoteOp<Tab[]> {
   const apply = (tabs: Tab[]) => applyRoomOpToTabs(tabs, op);
+  // What was edited here and not saved yet stays beside what the op changed (unsaved-edits.ts).
+  const onScreen = (tabs: Tab[]) => keepUnsavedAfterOp(tabs, apply, op, base, side);
   if (op.kind === 'article' && 'ops' in op) {
     const was = base?.find((t) => t.id === op.tabId);
     const onSnapshot = (tabs: Tab[], leave: LeaveAsIs) => {
@@ -242,10 +249,13 @@ export function remoteRoomOp(op: RoomOp, base?: readonly Tab[]): RemoteOp<Tab[]>
       const changed = articleOpsOnSnapshot(ops, before, mine, (what, v) => leave(op, what, v));
       return applyRoomOpToTabs(tabs, { ...op, ops: changed });
     };
-    return Object.assign(apply, { onSnapshot });
+    return Object.assign(onScreen, { onSnapshot });
   }
   const run = elementRunOf(op, base);
-  return run ? Object.assign(apply, { run: { ...run, applyAll: applyElementRun } }) : apply;
+  return Object.assign(
+    onScreen,
+    run ? { run: { ...run, applyAll: applyElementRun } } : { onSnapshot: apply },
+  );
 }
 
 // The element ops an op applies to one tab whatever else the tabs hold: an `el` op, or a changeset that creates no tab.
@@ -265,11 +275,12 @@ function elementRunOf(
 export function remoteTabOp(
   op: Extract<RoomOp, { kind: 'tab' }>,
   savedBefore: readonly Tab[],
+  side: Side = MINE_LATER,
 ): RemoteOp<Tab[]> {
-  const take = (prev: Tab[]) =>
-    keepUnsavedEdits(prev, applyRoomOpToTabs(prev, op), savedBefore, op.tabId);
+  const take = (by: Side) => (prev: Tab[]) =>
+    keepUnsavedEdits(prev, applyRoomOpToTabs(prev, op), savedBefore, op.tabId, by);
   const theirs = [{ ...op.tab, id: op.tabId }];
-  return peerElements.wholeTabs(take, savedBefore, theirs);
+  return peerElements.wholeTabs(take(side), savedBefore, theirs, take(MINE_LATER));
 }
 
 // Replace one tab by id, keeping the array (and so the autosave's identity

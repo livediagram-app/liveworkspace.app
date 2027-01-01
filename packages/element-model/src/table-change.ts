@@ -237,6 +237,23 @@ export function withTableChange(
   return GRID_FIELDS.every((f) => out[f] === mine[f]) ? mine : out;
 }
 
+/** What a patch of a table does to the table as it is now (`now`), when it was made from the one last drawn (`drawn`):
+ *  somebody else's edit can land between the two, and a patch carries every cell. The very patch when nothing did. */
+export function tablePatchNow<P extends Partial<GridFields>>(
+  now: GridFields,
+  drawn: GridFields | undefined,
+  patch: P,
+): P {
+  if (!drawn || GRID_FIELDS.every((f) => drawn[f] === now[f])) return patch;
+  const change = tableChange(drawn, { ...drawn, ...patch });
+  if (!change) return {} as P;
+  followTracks(drawn, now);
+  const next = withTableChange(now, change, () => {});
+  return Object.fromEntries(
+    GRID_FIELDS.filter((f) => next[f] !== now[f]).map((f) => [f, next[f]]),
+  ) as P;
+}
+
 // Told of each row or column they removed that the older copy holds otherwise: what was done there cannot come back. By
 // the places everyone had, so that two copies can be told apart there (HeldCells).
 function leaveGone(

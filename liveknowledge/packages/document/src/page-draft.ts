@@ -136,6 +136,24 @@ export function draftHavingTaken(record: TabDraft, gone: readonly TakenElement[]
   return { ...record, taken };
 }
 
+/** The record of a draft two people changed since `was`, the one both had: `theirs` with the elements `mine` says were added
+ *  and taken off. Undefined once they saved or discarded it. */
+export function draftWithBoth(
+  theirs: TabDraft | undefined,
+  mine: TabDraft | undefined,
+  was: TabDraft | undefined,
+): TabDraft | undefined {
+  if (!theirs) return was ? undefined : mine;
+  // Gone here (an Undo of the change that made it): gone, unless they have changed it since.
+  if (!mine) return sameArticleValue(theirs, was) ? undefined : theirs;
+  return draftHavingMade(draftHavingTaken(theirs, mine.taken ?? []), newIn(mine.made, theirs.made));
+}
+
+const newIn = (ids: readonly string[] = [], known: readonly string[] = []): string[] => {
+  const has = new Set(known);
+  return ids.filter((id) => !has.has(id));
+};
+
 const savedCache = new WeakMap<object, Readonly<Record<string, ArticleFlow>>>();
 
 /** The page's saved writing: every flow but the draft's. The same object back while the tab's `articles` is. */

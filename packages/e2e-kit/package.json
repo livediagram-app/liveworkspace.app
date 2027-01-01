@@ -5,6 +5,7 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./connection": "./src/connection.ts",
     "./contrast": "./src/contrast.ts",
     "./optical": "./src/optical.ts",
     "./optical-snap": "./src/optical-snap.ts",

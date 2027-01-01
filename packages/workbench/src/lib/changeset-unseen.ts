@@ -4,15 +4,19 @@
 // Show and Undo: a changeset on another tab, one that arrived while the page was hidden, and the catch-up of changes
 // made since the page loaded (the room's catch-up replay after a reconnect, and the join check's re-read).
 
+import { noteRoomCaughtUp } from './away-edits';
+
 let replaying = 0;
 
-/** Runs the room's catch-up replay: every op it hands on meanwhile arrived late, not live. */
+/** Runs the room's catch-up replay: every op it hands on meanwhile arrived late, not live. After it nothing is missing
+ *  here any more (away-edits.ts). */
 export function duringRoomCatchUp(run: () => void): void {
   replaying += 1;
   try {
     run();
   } finally {
     replaying -= 1;
+    noteRoomCaughtUp();
   }
 }
 

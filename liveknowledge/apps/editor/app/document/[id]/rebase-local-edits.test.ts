@@ -126,4 +126,19 @@ describe('rebaseLocalEdits', () => {
       ...said('old', 'theirs', 'mine'),
     });
   });
+
+  it('keeps a page each person added', () => {
+    const pages = (...ids: string[]) =>
+      ({
+        pages: ids.map((id) => ({ id, name: id, orientation: 'portrait' })),
+      }) as never;
+    const ids = (t: Tab) => (t as unknown as { pages: { id: string }[] }).pages.map((p) => p.id);
+    const was = tab([], pages('one'));
+    const out = rebaseLocalEdits(
+      tab([], pages('one', 'theirs')),
+      tab([], pages('one', 'mine')),
+      was,
+    );
+    expect(ids(out).sort()).toEqual(['mine', 'one', 'theirs']);
+  });
 });

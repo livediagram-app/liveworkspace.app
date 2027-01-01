@@ -128,3 +128,13 @@
 - [x] Performance and limits
 - [x] Testing
 - [x] Constants and configuration
+
+## two-people-one-element
+
+- [x] Domain and naming
+- [x] Interfaces and contracts
+- [x] Behaviour and state
+- [x] Errors and edge cases
+- [x] Performance and limits
+- [x] Testing
+- [x] Constants and configuration

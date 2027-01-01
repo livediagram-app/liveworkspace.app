@@ -10,6 +10,7 @@ import {
   DRAFT_TAKEN_MAX,
   draftHavingMade,
   draftHavingTaken,
+  draftWithBoth,
   elementsAsPlaced,
   zoneMembersLeaving,
   draftIsStale,
@@ -667,5 +668,37 @@ describe('what a draft did to the elements on the page, thrown away with it', ()
     // A drawing not laid out yet has no place to look in.
     const unplaced = { blocks: [...was.blocks, { ...zone('x', 0), at: undefined }] } as ArticleFlow;
     expect([...zoneMembersLeaving(tab, unplaced, was)]).toEqual([]);
+  });
+});
+
+// docs/specs/030-knowledgebase/editing.md "Edit mode": a draft two people changed at once.
+describe('draftWithBoth', () => {
+  const draft = (made?: string[], taken?: string[]) => ({
+    by: 'a',
+    at: 1,
+    base: {},
+    ...(made ? { made } : {}),
+    ...(taken ? { taken: taken.map((id) => ({ element: { id }, at: 0 })) } : {}),
+  });
+  type D = Parameters<typeof draftWithBoth>[0];
+  const both = (theirs: unknown, mine: unknown, was: unknown) =>
+    draftWithBoth(theirs as D, mine as D, was as D);
+
+  it('says what each of them added and took off, each once', () => {
+    const out = both(draft(['x', 'y']), draft(['y', 'z'], ['gone']), draft());
+    expect([...(out!.made ?? [])].sort()).toEqual(['x', 'y', 'z']);
+    expect(out!.taken!.map((t) => t.element.id)).toEqual(['gone']);
+    expect(both(draft(['x']), draft(), draft())).toEqual(draft(['x']));
+    expect(both(draft(), draft(['z']), draft())).toEqual(draft(['z']));
+  });
+
+  it('is gone once they ended it, and a new one stands where there was none', () => {
+    expect(both(undefined, draft(['z']), draft())).toBeUndefined();
+    expect(both(undefined, draft(['z']), undefined)).toEqual(draft(['z']));
+  });
+
+  it('undone here, is gone unless they have changed it since', () => {
+    expect(both(draft(), undefined, draft())).toBeUndefined();
+    expect(both(draft(['x']), undefined, draft())).toEqual(draft(['x']));
   });
 });

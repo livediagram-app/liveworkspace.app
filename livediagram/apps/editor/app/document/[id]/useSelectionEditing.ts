@@ -1,3 +1,4 @@
+import { tablePatchNow } from '@liveworkspace/element-model/table-change';
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { useRef, type Dispatch, type SetStateAction } from 'react';
 import { isUntitledName } from '@livediagram/api-schema';
@@ -159,11 +160,16 @@ export function useSelectionEditing(opts: {
   // and dropping pinned widths / styles. One patch, one commit, no drift.
   const commitTable = (
     elementId: string,
-    patch: Partial<Pick<TableElement, 'cells' | 'colWidths' | 'rowHeights' | 'cellStyles'>>,
+    made: Partial<Pick<TableElement, 'cells' | 'colWidths' | 'rowHeights' | 'cellStyles'>>,
   ) => {
+    // Made from the table as it was last drawn; a collaborator's edit may have landed since (tablePatchNow).
+    const drawn = activeTab.elements.find((e) => e.id === elementId && e.type === 'table');
+    const patchNow = (el: TableElement) =>
+      tablePatchNow(el, drawn as TableElement | undefined, made);
     commit((els) =>
       els.map((el) => {
         if (el.id !== elementId || el.type !== 'table') return el;
+        const patch = patchNow(el);
         // Writing what the table holds keeps the same element, so the history pushes no empty step
         // (docs/specs/009-elements/table-rows-fit-text.md "One step per edit").
         if (tablePatchChangesNothing(el, patch)) return el;

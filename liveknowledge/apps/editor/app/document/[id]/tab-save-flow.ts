@@ -59,7 +59,7 @@ export function prepareTabSave(
   const { ops, refetch } = opsWithinRelay(tabBroadcastOps(before, tab, previous));
   const changes = tabSaveChangesHeader(before, tab, previous);
   if (!writes) return { ops, release: null, changes, refetch };
-  return { ops, release: holdOwnRoomWrites(writes, ops), changes, refetch };
+  return { ops, release: holdOwnRoomWrites(writes, ops, before), changes, refetch };
 }
 
 export async function saveTabAndRelay<R>(
@@ -138,7 +138,7 @@ export async function relayParticipantChanges(
   // A tab first seen in this save has no writing of the Participant's in it yet: it never sends a whole article.
   const writing = before ? tabArticleOps(before, tab) : [];
   const roomOps = [...ops.map((op): RoomOp => ({ kind: 'el', tabId: tab.id, op })), ...writing];
-  const release = writes ? holdOwnRoomWrites(writes, roomOps) : null;
+  const release = writes ? holdOwnRoomWrites(writes, roomOps, before) : null;
   await sendParticipantOps(roomOps, room, release);
   return null;
 }

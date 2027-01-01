@@ -350,11 +350,14 @@ export function useEditorPlanData(
     setProjectName,
     setSelfParticipant,
     receiveProjectTrashed: () => projectTrashed.setProjectTrashed(true),
-    resyncFromServer: async () => {
-      planItems.refetch();
-      cardThreads.refetch();
-      sheets.resync();
-      await resyncFromServer();
+    resyncFromServer: async (scope) => {
+      // Joining reads these for itself (onRoomJoined), and one tab read again says nothing of them.
+      if (!scope?.joined && !scope?.tabIds) {
+        planItems.refetch();
+        cardThreads.refetch();
+        sheets.resync();
+      }
+      await resyncFromServer(scope);
     },
     receiveChangeset: changesetFeed.receiveChangeset,
     receivePeerEdit: peerEdits.receivePeerEdit,

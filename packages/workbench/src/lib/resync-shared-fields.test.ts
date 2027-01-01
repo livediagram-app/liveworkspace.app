@@ -133,6 +133,12 @@ describe('mergeTicks', () => {
       row('two', true),
     ]);
     expect(mergeTicks(theirs, undefined, base)).toBeUndefined();
+    // Only ticked here: the rows a peer wrote, with the ticks made here.
+    const ticked = [row('one', true), row('two'), row('three')];
+    expect(mergeTicks([row('new'), row('one')], ticked, base)).toEqual([
+      row('new'),
+      row('one', true),
+    ]);
     expect(mergeTicks(undefined, mine, base)).toEqual(mine);
   });
 });
