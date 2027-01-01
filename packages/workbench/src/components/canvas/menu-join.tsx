@@ -54,6 +54,13 @@ export function menuNaturalRight(menu: HTMLElement): number {
   return right;
 }
 
+/** What the box gives back as its mode switch drops to its icon (useMenuCardFit's `icon`), in screen px; 0 for a box
+ *  with no switch, or joined. Kept from its last whole form, so it reads the same whichever form the box is in. */
+export function menuNameRoom(menu: HTMLElement | null): number {
+  if (!menu || menu.hasAttribute('data-menu-joined')) return 0;
+  return Number(menu.dataset.menuNameRoom) || 0;
+}
+
 /** The width the palette strip may take beside the menu box (`menu`, the `[data-toolbar-menu]` card), in an editor
  *  `viewWidth` wide whose left edge is at `viewLeft`. Centred across the editor, it keeps the strip's gap from the box
  *  on both sides; joined (`data-menu-joined`), the strip centres in what shows beside the sidebar instead, as a page

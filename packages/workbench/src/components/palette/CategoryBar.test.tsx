@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRef, useState } from 'react';
 import { configureWorkbench, resetWorkbenchForTests } from '../../bindings';
 import { testBindings } from '../../lib/testing/bindings';
-import { MORE_CATEGORIES_LABEL } from './CategoryBarMore';
+import { MORE_CATEGORIES_LABEL, type MoreTool } from './CategoryBarMore';
 import {
   CategoryBarButtons,
   HOVER_CLOSE_MS,
@@ -48,6 +48,7 @@ function Bar({
   tourAnchors,
   scrollable,
   ariaLabel,
+  moreTools,
 }: {
   shown?: number | null;
   onOpen?: () => void;
@@ -55,6 +56,7 @@ function Bar({
   tourAnchors?: boolean;
   scrollable?: boolean;
   ariaLabel?: string;
+  moreTools?: MoreTool[];
 }) {
   const root = useRef<HTMLDivElement>(null);
   const bar = useCategoryBar<Cat>(root, { onOpen, widthOf: (c) => c.width ?? 416 });
@@ -72,6 +74,7 @@ function Bar({
         {...(tourAnchors === undefined ? {} : { tourAnchors })}
         {...(scrollable === undefined ? {} : { scrollable })}
         {...(ariaLabel === undefined ? {} : { ariaLabel })}
+        {...(moreTools === undefined ? {} : { moreTools })}
       />
       <button
         type="button"
@@ -316,6 +319,37 @@ describe('More', () => {
     fireEvent.click(button('Open Ghost'));
     expect(flyout()).toBeNull();
     expect(track).not.toHaveBeenCalled();
+  });
+});
+
+describe('quick tools folded into More (Work Tracker 2181)', () => {
+  const pen: MoreTool = {
+    id: 'pen',
+    label: 'Pen',
+    icon: <svg />,
+    active: false,
+    onChoose: vi.fn(),
+  };
+
+  it('list ahead of the folded categories', () => {
+    render(<Bar shown={0} moreTools={[pen]} />);
+    fireEvent.click(screen.getByRole('button', { name: MORE_CATEGORIES_LABEL }));
+    expect(screen.getAllByRole('menuitem').map((row) => row.textContent)).toEqual([
+      'Pen',
+      'Shapes',
+      'Lines',
+      'Media',
+    ]);
+  });
+
+  it('keep More where one category alone would stand in its place', () => {
+    render(<Bar shown={2} moreTools={[pen]} />);
+    expect(screen.queryByRole('button', { name: 'Media' })).toBeNull();
+    const more = screen.getByRole('button', { name: MORE_CATEGORIES_LABEL });
+    // The arrow keys still reach it after the last category.
+    screen.getByRole('button', { name: 'Lines' }).focus();
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(more);
   });
 });
 

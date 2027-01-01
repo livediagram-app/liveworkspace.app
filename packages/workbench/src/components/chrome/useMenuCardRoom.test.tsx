@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { useRef } from 'react';
+import { EDITOR_VIEWPORT_EVENT } from '../../lib/editor-viewport';
 import { menuNaturalRight } from '../canvas/menu-join';
 import { menuCardFormFor, useMenuCardFit, useMenuCardRoom } from './useMenuCardRoom';
 
@@ -69,6 +70,16 @@ describe('useMenuCardRoom', () => {
       window.dispatchEvent(new Event('resize'));
     });
     expect(screen.getByTestId('card').textContent).toBe(String(500 - 8 - 12));
+  });
+
+  // Work Tracker 2181: a strip at its gap's right stands still while the divider moves the card.
+  it('follows the card as its pane moves under a strip that stays', () => {
+    mountStrip(new DOMRect(331, 12, 425, 46));
+    render(<Probe />);
+    const card = screen.getByTestId('card');
+    card.getBoundingClientRect = () => new DOMRect(112, 12, 400, 46);
+    act(() => void window.dispatchEvent(new Event(EDITOR_VIEWPORT_EVENT)));
+    expect(card.textContent).toBe(String(331 - 8 - 112));
   });
 
   it('is never negative', () => {
@@ -178,5 +189,130 @@ describe('useMenuCardFit', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  // A box whose whole and icon widths are the test's, with a mode switch whose name takes 50px and a caret after it.
+  let sizes = { full: 120, icon: 70 };
+  let resized: () => void = () => {};
+  function SwitchProbe() {
+    const ref = useRef<HTMLDivElement>(null);
+    const { form } = useMenuCardFit(ref, true);
+    return (
+      <div
+        ref={(el) => {
+          ref.current = el;
+          if (!el) return;
+          el.getBoundingClientRect = () =>
+            new DOMRect(12, 12, el.dataset.menuForm === 'full' ? sizes.full : sizes.icon, 46);
+        }}
+        data-menu-form={form}
+        data-testid="card"
+      >
+        {form === 'full' ? (
+          <span
+            data-switch-label=""
+            ref={(el) => {
+              if (el) el.getBoundingClientRect = () => new DOMRect(50, 12, 44, 20);
+            }}
+          />
+        ) : null}
+        <span
+          ref={(el) => {
+            if (el) el.getBoundingClientRect = () => new DOMRect(100, 12, 12, 20);
+          }}
+        />
+      </div>
+    );
+  }
+  const withObserver = (run: () => void) => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: () => void) {
+          resized = cb;
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    try {
+      run();
+    } finally {
+      vi.unstubAllGlobals();
+      sizes = { full: 120, icon: 70 };
+    }
+  };
+
+  it('keeps what the switch’s name takes, in every form, and nothing for a box with no switch', () => {
+    mountStrip(new DOMRect(130, 12, 425, 46));
+    render(<SwitchProbe />);
+    const card = screen.getByTestId('card');
+    expect(card.dataset.menuForm).toBe('icon');
+    expect(card.dataset.menuNameRoom).toBe('50');
+    cleanup();
+    render(<FitProbe />);
+    expect(screen.getByTestId('card').dataset.menuNameRoom).toBe('0');
+  });
+
+  // Work Tracker 2181: narrowed past the width that drops the wordmark, the compact box shrank while the strip went on
+  // clearing the whole box it had been.
+  it('measures the whole box afresh once its compact form is not that box’s', () => {
+    withObserver(() => {
+      mountStrip(new DOMRect(130, 12, 425, 46));
+      render(<SwitchProbe />);
+      const card = screen.getByTestId('card');
+      expect(card.dataset.menuForm).toBe('icon');
+      sizes = { full: 90, icon: 40 };
+      act(() => resized());
+      // Whole, it is 90 wide now, which fits.
+      expect(card.dataset.menuForm).toBe('full');
+      expect(card.dataset.menuNaturalWidth).toBe('90');
+      // And again the next time round.
+      sizes = { full: 120, icon: 70 };
+      act(() => resized());
+      expect(card.dataset.menuForm).toBe('icon');
+      sizes = { full: 90, icon: 40 };
+      act(() => resized());
+      expect(card.dataset.menuForm).toBe('full');
+    });
+  });
+
+  // Heading the docked Contents the box is the sidebar's width, 300px here, and holds a logo 180px in.
+  function JoinedProbe({ logo = true }: { logo?: boolean }) {
+    const ref = useRef<HTMLDivElement>(null);
+    const { form } = useMenuCardFit(ref, true, true);
+    return (
+      <div
+        ref={(el) => {
+          ref.current = el;
+          if (el) el.getBoundingClientRect = () => new DOMRect(12, 12, 300, 46);
+        }}
+        data-menu-form={form}
+        data-testid="card"
+      >
+        {logo ? (
+          <button
+            ref={(el) => {
+              if (el) el.getBoundingClientRect = () => new DOMRect(18, 12, 174, 36);
+            }}
+          />
+        ) : null}
+      </div>
+    );
+  }
+
+  it('joined, keeps its wordmark until the strip reaches it', () => {
+    const form = (left: number, logo = true) => {
+      cleanup();
+      document.body.innerHTML = '';
+      mountStrip(new DOMRect(left, 12, 200, 46));
+      render(<JoinedProbe logo={logo} />);
+      return screen.getByTestId('card').dataset.menuForm;
+    };
+    // Over the sidebar, but 8px clear of the logo.
+    expect(form(200)).toBe('full');
+    expect(form(199)).toBe('bare');
+    expect(form(100, false)).toBe('full');
   });
 });

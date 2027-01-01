@@ -8,6 +8,8 @@ import {
   CORNER_CARD_EVENT,
   STRIP_NAMED_EVENT,
 } from '../canvas/menu-join';
+import { railGiveOf } from './useStripCrowded';
+import { useStripCard } from './useStripCard';
 
 // Whether the category bar names its categories (docs/specs/007-editor/toolbar-layout.md "The category bar"), from
 // the strip's REAL sizes, as useStripTileLimit fits tiles: the centred strip may take the editor's width less the
@@ -33,13 +35,16 @@ export function useBarLabels(
   // The strip's width with names, in screen px, for the categories and UI scale it was measured with.
   const named = useRef<{ key: string; width: number } | null>(null);
 
+  const drawnCard = useStripCard(cardRef);
   useLayoutEffect(() => {
     const card = cardRef.current;
     if (!enabled || !card || typeof ResizeObserver === 'undefined') return;
     const key = `${categoriesKey}@${scale}`;
     const measure = () => {
-      const width = card.getBoundingClientRect().width;
-      if (width <= 0) return;
+      const drawn = card.getBoundingClientRect().width;
+      if (drawn <= 0) return;
+      // A strip whose rail is giving way is drawn no wider than its room: its names are judged by the whole of it.
+      const width = railGiveOf(card)?.natural ?? drawn;
       if (labels) {
         named.current = { key, width };
         // The strip's width with its names, kept on the card: where it stands (useStripCrowding) goes by this, so
@@ -80,7 +85,7 @@ export function useBarLabels(
       stopWatching();
       window.removeEventListener(CORNER_CARD_EVENT, measure);
     };
-  }, [cardRef, enabled, categoriesKey, labels, scale]);
+  }, [cardRef, drawnCard, enabled, categoriesKey, labels, scale]);
 
   return enabled && labels;
 }
