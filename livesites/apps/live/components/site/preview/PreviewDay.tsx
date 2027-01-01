@@ -67,7 +67,7 @@ export function PreviewDay(props: PreviewDayProps) {
         className="pointer-events-auto flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-left text-xs font-medium text-slate-900 shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
       >
         <DayIcon aria-hidden />
-        <span className="min-w-0 truncate">{words}</span>
+        <span className="text-optical-line min-w-0 truncate">{words}</span>
       </button>
       {anchor ? (
         <ResponsivePopover open anchor={anchor} titleId={titleId} onClose={() => setAnchor(null)}>
