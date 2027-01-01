@@ -58,6 +58,7 @@ import { handleKits } from './kits';
 import { handleOfflinePointers } from './offline-pointers';
 import { handleTeamAudit } from './team-audit-read';
 import { handleItemShare, handleShareCode, handleShared } from './sharing';
+import { handleSpaceEnd, readEnding } from './space-end';
 import { handleSpacePreviews } from './space-previews';
 import { handleSheetList, handleSheetRange } from './sheet-sources';
 import { handlePlanData } from './live-data';
@@ -85,7 +86,11 @@ const PERSON_ROUTES: Record<string, (ctx: PersonContext) => Promise<Response>> =
   folders: handleFolders,
   // Home's old Spaces panel: no page asks any more, but a page loaded before the dashboard shipped still does, until
   // it reloads. Goes in a later release.
-  spaces: handleSpacePreviews,
+  spaces: (ctx) =>
+    // How many files a space's end would touch (space-end.ts).
+    ctx.segments.length === 3 && ctx.segments[2] === 'ending' && ctx.request.method === 'GET'
+      ? readEnding(ctx, ctx.segments[1]!)
+      : handleSpacePreviews(ctx),
   'recent-hidden': handleRecentHidden,
   // Home's pins and layout (pins.ts).
   pins: handlePins,
@@ -218,6 +223,8 @@ const routeLabel = createApiRouteLabel(
     'purge-person',
     'own-space',
     'teams-deleted',
+    'space-end',
+    'ending',
     'assistant-revoked',
     'workbench-close',
     'jwks',
@@ -327,6 +334,10 @@ async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise
   // Accounts naming teams just deleted, whose work goes to whoever made it (deleted-teams.ts).
   if (segments[0] === 'internal' && segments[1] === 'teams-deleted' && segments.length === 2) {
     return handleTeamsDeleted(request, env);
+  }
+  // Accounts about to delete a person's own space with the files they made in it (space-end.ts).
+  if (segments[0] === 'internal' && segments[1] === 'space-end' && segments.length === 2) {
+    return handleSpaceEnd(request, env);
   }
   // Accounts telling the apps an AI tool's last token was revoked (assistant-notices.ts).
   if (segments[0] === 'internal' && segments[1] === 'assistant-revoked' && segments.length === 2) {

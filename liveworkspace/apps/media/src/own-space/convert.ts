@@ -35,7 +35,7 @@ export async function countOwnSpace(env: Env, person: string): Promise<OwnSpaceC
 
 // The rows of `from` that can take the name `to`: a gallery holds the same bytes once under one name, so a picture whose
 // bytes are already there keeps the name it has. Both forms are read as one gallery, so it is lost to nobody.
-const free = (from: string, to: string) =>
+export const freeRows = (from: string, to: string) =>
   `owner = ${from} AND NOT EXISTS (SELECT 1 FROM images there WHERE there.owner = ${to} AND there.sha256 = images.sha256)`;
 
 /** Everything kept as `person`'s alone becomes the gallery and Library of the space made for them, still for only them to
@@ -58,11 +58,11 @@ export async function convertOwnSpace(
       db
         .prepare(
           `INSERT OR REPLACE INTO own_space_undo (person_id, what, row_id, scope, owner)
-           SELECT ?1, 'image', id, NULL, owner FROM images WHERE ${free('?2', '?3')}`,
+           SELECT ?1, 'image', id, NULL, owner FROM images WHERE ${freeRows('?2', '?3')}`,
         )
         .bind(person, from, to),
       db
-        .prepare(`UPDATE images SET owner = ?3, private_to = ?1 WHERE ${free('?2', '?3')}`)
+        .prepare(`UPDATE images SET owner = ?3, private_to = ?1 WHERE ${freeRows('?2', '?3')}`)
         .bind(person, from, to),
     ]),
     db
@@ -108,7 +108,7 @@ export async function putBackOwnSpace(env: Env, person: string): Promise<number>
       db
         .prepare(
           `UPDATE images SET owner = ?3, private_to = NULL
-            WHERE ${free('?2', '?3')} AND private_to = ?1 AND ${undo('image')}`,
+            WHERE ${freeRows('?2', '?3')} AND private_to = ?1 AND ${undo('image')}`,
         )
         .bind(person, from, to),
     ),

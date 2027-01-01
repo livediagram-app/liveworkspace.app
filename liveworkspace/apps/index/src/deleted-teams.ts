@@ -16,7 +16,7 @@
 // too or unknown) is left exactly as it is, the team's folders with it, and counted in the log.
 
 import { accountsFetch, deadlineSignal } from '@liveworkspace/auth-client';
-import { budgetOf, type Budget } from './account-purge';
+import { budgetOf, budgetSpent as spent, type Budget } from './account-purge';
 import { NAMES_PER_CALL, TIMEOUT_MS } from './accounts-access';
 import { archiveScopeOf, isMergeCaller, teamScope } from './auth';
 import { isId } from './codec';
@@ -25,6 +25,16 @@ import { sendDriveSignals, touchItem, type DriveTouched } from './drive';
 import { accountsUrl, type Env } from './env';
 import { eventId } from './events';
 import { settleOwnSpace } from './own-spaces';
+import { readyOwnSpaces } from './own-spaces-now';
+import {
+  beginEnd,
+  deleteTheirs,
+  finishEnd,
+  moveTheirs,
+  readSpaceEnd,
+  type SpaceEnd,
+  unfinishedEnds,
+} from './space-end';
 import { badRequest, json, notFound, readObject, unauthorized } from './http';
 
 type Db = D1Database;
@@ -43,8 +53,6 @@ export const OWN_PER_RUN = 400;
 // How much one invocation may spend: wall time, and calls to D1 and accounts.
 const CALL_BUDGET = { ms: 5_000, calls: 200 };
 const CRON_BUDGET = { ms: 20_000, calls: 300 };
-
-const spent = (budget: Budget) => budget.calls <= 0 || Date.now() >= budget.deadline;
 
 /** One run: the teams accounts called deleted, the items moved, the folders removed, the items with nobody to go to,
  *  and whether all of it was looked at (no: accounts couldn't say, or the budget ran out). */
@@ -97,6 +105,8 @@ type DeletedTeam = {
   deletedBy: string | null;
   organisations: string[];
   admin: string | null;
+  // What the person whose own space it was chose for the files they made in it (space-end.ts).
+  end: SpaceEnd | null;
 };
 
 const idOrNull = (value: unknown): string | null => (isId(value) ? value : null);
@@ -120,6 +130,7 @@ async function deletedAmong(
         deletedBy: idOrNull(team.deletedBy),
         organisations: Array.isArray(team.organisations) ? team.organisations.filter(isId) : [],
         admin: idOrNull(team.admin),
+        end: readSpaceEnd(team.end),
       },
     ];
   });
@@ -304,6 +315,15 @@ async function returnOne(
   out: TeamsReturned,
 ): Promise<void> {
   const db = env.INDEX_DB;
+  const { end } = team;
+  // Its person's choice first, whoever else has files in it: these are the ones they agreed to, and no other.
+  if (end) await beginEnd(env, team.id, end);
+  if (end?.choice === 'delete') {
+    const deleted = await deleteTheirs(env, budget, team.id, end);
+    out.items += deleted.items;
+    out.done &&= deleted.done;
+    if (!deleted.done) return;
+  }
   const live = await ownersOf(db, budget, teamScope(team.id));
   const archived = await ownersOf(db, budget, archiveScopeOf(teamScope(team.id)));
   const owners = [...live, ...archived];
@@ -328,7 +348,17 @@ async function returnOne(
     else left += n;
   }
   out.left += left;
+  // What goes where they said: theirs, and what would come to them for want of its maker.
+  const moving = end?.choice === 'move' && end.to !== null ? { ...end, to: end.to } : null;
+  const theirs = moving ? Object.keys(to).filter((owner) => to[owner] === moving.personId) : [];
+  for (const owner of theirs) delete to[owner];
   if (Object.keys(to).length > 0) {
+    // Everyone files are due to has a space of their own for them, and the one kept here is it.
+    budget.calls -= 2;
+    if (!(await readyOwnSpaces(env, [...new Set(Object.values(to))]))) {
+      out.done = false;
+      return;
+    }
     for (const fromArchive of [false, true]) {
       if ((fromArchive ? archived : live).length === 0) continue;
       const moved = await moveItems(env, budget, team.id, to, fromArchive);
@@ -337,11 +367,22 @@ async function returnOne(
       if (!moved.done) return;
     }
   }
+  if (moving) {
+    const went = await moveTheirs(env, budget, team.id, moving, [
+      ...new Set([moving.personId, ...theirs]),
+    ]);
+    out.items += went.items;
+    out.done &&= went.done;
+    if (!went.done) return;
+  }
   // Someone's work stays: the folders it is filed in stay with it.
-  if (left > 0) return;
-  const removed = await removeFolders(db, budget, teamScope(team.id));
-  out.folders += removed.folders;
-  out.done &&= removed.done;
+  if (left === 0) {
+    const removed = await removeFolders(db, budget, teamScope(team.id));
+    out.folders += removed.folders;
+    out.done &&= removed.done;
+    if (!removed.done) return;
+  }
+  if (end && !(await finishEnd(env, team.id, end))) out.done = false;
 }
 
 /** Hands back the work of those of `teamIds` that accounts names as deleted, while the budget lasts. */
@@ -458,9 +499,13 @@ export function sweepRanges(now: number) {
 /** The frequent cron: every team the index holds items or folders for, up to TEAMS_PER_RUN, asked about and, where
  *  accounts names it as deleted, its work handed back. */
 export async function sweepDeletedTeams(env: Env, now = Date.now()): Promise<TeamsReturned> {
-  const out = none();
-  if (!env.MERGE_KEY?.trim()) return { ...out, done: false };
+  if (!env.MERGE_KEY?.trim()) return { ...none(), done: false };
   const budget = budgetOf(CRON_BUDGET);
+  // Spaces ending as their person chose, first: somebody is waiting for these.
+  const ending = await unfinishedEnds(env, TEAMS_PER_CALL, now);
+  // One of them waiting on another service keeps no team waiting.
+  const ends = ending.length > 0 ? await returnTeamsWork(env, ending, budget) : none();
+  const out: TeamsReturned = { ...ends, done: true };
   let teams = 0;
   for (const range of sweepRanges(now)) {
     const { prefix, to } = range;
@@ -482,5 +527,5 @@ export async function sweepDeletedTeams(env: Env, now = Date.now()): Promise<Tea
       if (results.length < TEAMS_PER_CALL) break;
     }
   }
-  return out;
+  return { ...out, done: ends.done };
 }

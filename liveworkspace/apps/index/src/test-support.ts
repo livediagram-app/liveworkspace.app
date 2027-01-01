@@ -30,6 +30,9 @@ type Harness = {
   // What an app's internal route answers; 200 by default.
   appAnswer: (call: AppCall) => Response | Promise<Response>;
   pending: Promise<unknown>[];
+  // Accounts' doors about people's own spaces (own-spaces-now.ts), by name. With none it has no such door, as before
+  // anybody could be without one: everyone's own space is there, and their new files go to it.
+  spaces: ((door: string, body: Record<string, unknown>) => unknown) | null;
 };
 
 export const h: Harness = {
@@ -37,6 +40,7 @@ export const h: Harness = {
   appCalls: [],
   appAnswer: () => new Response(null, { status: 200 }),
   pending: [],
+  spaces: null,
 };
 
 /** The calls to the apps: every one but accounts asked whose spaces somebody is in, which anyone turned away from a
@@ -57,12 +61,22 @@ export function useHarness(overrides: Partial<Env> = {}) {
     h.appCalls = [];
     h.appAnswer = () => new Response(null, { status: 200 });
     h.pending = [];
+    h.spaces = null;
     clearFreshTeamsForTests();
     clearShareCodeGuessesForTests();
     clearVisitorMemoryForTests();
     vi.stubGlobal('fetch', async (input: RequestInfo | URL, init: RequestInit = {}) => {
       const url = String(input instanceof Request ? input.url : input);
       if (url === `${ISSUER}/jwks`) return Response.json({ keys: [accountsJwk] });
+      const door = /\/api\/account\/index\/(own-spaces|new-file-space)$/.exec(url)?.[1];
+      if (door) {
+        const answer = h.spaces?.(door, JSON.parse(String(init.body)) as Record<string, unknown>);
+        return answer instanceof Response
+          ? answer
+          : answer
+            ? Response.json(answer)
+            : new Response(null, { status: 404 });
+      }
       const call: AppCall = {
         method: init.method ?? 'GET',
         url,

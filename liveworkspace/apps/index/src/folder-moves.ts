@@ -42,7 +42,7 @@ import {
   placedAfterMove,
 } from './item-moves';
 import { spaceSeenBy } from './my-work';
-import { placeOf, settleOwnSpace, type Place } from './own-spaces';
+import { haveOwnSpace, placeOf, settleOwnSpace, type Place } from './own-spaces';
 import { tellPictures } from './picture-moves';
 import { directAccess, LIVE_LINK, type ItemRow } from './rows';
 import { bulkItemAuditStatement } from './team-audit';
@@ -319,6 +319,7 @@ export async function moveFolder(
   const to = targetOf(person, input.teamId);
   const refused = await mayMoveBetween(env, person, fromOf(first, person).space, to);
   if (refused) return refused;
+  if (to === null) await haveOwnSpace(env, person);
   let place = await placeOf(env, person, to);
   const moveId = crypto.randomUUID();
 

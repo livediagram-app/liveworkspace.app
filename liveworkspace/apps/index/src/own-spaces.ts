@@ -12,6 +12,7 @@ import { isMergeCaller, type Person } from './auth';
 import { isId } from './codec';
 import type { Env } from './env';
 import { badRequest, json, notFound, readObject, unauthorized } from './http';
+import { readyOwnSpaces } from './own-spaces-now';
 
 type Db = D1Database;
 
@@ -52,6 +53,19 @@ export async function placeOf(
   const theirs = held.space_id === myWorkId(whose) ? (person.own ?? held.space_id) : held.space_id;
   const space = teamId ?? theirs;
   return { ownerId: personId, teamId: space, scope: `t:${space}` };
+}
+
+/** Before something is put in `person`'s own space on purpose (a file moved there, a folder made there): somebody with none
+ *  has one again from now on (ending-a-space.md), and it is the one named here. Asked only where theirs may be another than
+ *  the first one made for them, or than their token says. */
+export async function haveOwnSpace(env: Env, person: Person): Promise<void> {
+  if (person.kind !== 'account') return;
+  const held = await ownSpaceRow(env, person.id);
+  const sure = !held || held.space_id === (person.app ? myWorkId(person.id) : person.own);
+  if (sure || !(await readyOwnSpaces(env, [person.id]))) return;
+  const now = (await ownSpaceRow(env, person.id))!.space_id;
+  person.own = now;
+  person.teams = person.teams.filter((id) => id !== now);
 }
 
 const HOME = (table: string) =>
@@ -285,6 +299,24 @@ export async function pointOwnSpace(
   else await convertOwnSpace(env, personId, ownSpaceId, now);
 }
 
+/** Someone out of their own space may still have files nobody else sees (`a:<them>`, auth.ts), or that were made for them
+ *  meanwhile: they have a space of their own for those, made now. Not while the last one is still ending: they go with it. */
+export async function keepWithinReach(env: Env, personId: string): Promise<void> {
+  if (!personId.startsWith('user_')) return;
+  const held = `EXISTS (SELECT 1 FROM items WHERE scope = 'a:' || ?1 AND trashed_at IS NULL)
+    OR EXISTS (SELECT 1 FROM items WHERE scope = 'a:' || ?1 AND trashed_at IS NOT NULL)
+    OR EXISTS (SELECT 1 FROM own_spaces o JOIN items i ON i.scope = 't:' || o.space_id
+         WHERE o.person_id = ?1 AND i.trashed_at IS NULL)`;
+  const row = await env.INDEX_DB.prepare(
+    `SELECT 1 AS y FROM own_spaces WHERE person_id = ?1 AND space_id <> 'my_' || ?1 AND (${held})
+       AND NOT EXISTS (SELECT 1 FROM space_ends WHERE person_id = ?1)`,
+  )
+    .bind(personId)
+    .first();
+  // Not answered: the cron finds what is held under a space not made yet, and asks again.
+  if (row) await readyOwnSpaces(env, [personId]);
+}
+
 const OPS = ['convert', 'put_back', 'count', 'point'] as const;
 type Op = (typeof OPS)[number];
 
@@ -293,7 +325,7 @@ type Op = (typeof OPS)[number];
 const MEDIA_URL = 'https://media/api/media/internal/own-space';
 const MEDIA_TIMEOUT_MS = 30_000;
 
-async function tellMedia(env: Env, body: unknown): Promise<Response> {
+export async function tellMedia(env: Env, body: unknown): Promise<Response> {
   const key = env.INDEX_KEY_MEDIA?.trim();
   const away = () => json({ error: 'media_unavailable' }, { status: 503 });
   if (!env.MEDIA || !key) return away();
@@ -361,5 +393,6 @@ export async function handleOwnSpace(request: Request, env: Env): Promise<Respon
     case 'count':
       break;
   }
+  if (op === 'convert' || op === 'point') await keepWithinReach(env, personId);
   return json({ ...answer, counts: await countOwnSpace(env, personId) });
 }
