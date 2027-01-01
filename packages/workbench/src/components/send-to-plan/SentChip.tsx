@@ -37,6 +37,7 @@ export function SentChip({
   const words = chipWords(newest);
   return (
     <HoverCard
+      titled
       title={newest.card.title || 'Card'}
       description={`${words}${more > 0 ? `, and ${more} more card${more === 1 ? '' : 's'}` : ''}. Opens in liveplanner.`}
     >

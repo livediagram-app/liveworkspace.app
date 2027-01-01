@@ -301,7 +301,7 @@ export function IconButton({
   );
   if (refused) {
     return (
-      <HoverCard title={label} description={disabledReason}>
+      <HoverCard titled title={label} description={disabledReason}>
         {button}
       </HoverCard>
     );
@@ -309,7 +309,7 @@ export function IconButton({
   if (disabled) return button;
   if (hintKind === 'tooltip') return <Tooltip label={label}>{button}</Tooltip>;
   return (
-    <HoverCard title={label} description={description} disabled={hintOff}>
+    <HoverCard title={label} line={label} description={description} disabled={hintOff}>
       {button}
     </HoverCard>
   );

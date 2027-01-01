@@ -24,7 +24,7 @@ export function MindOutlineToolButton({
   children: ReactNode;
 }) {
   return (
-    <HoverCard title={label} description={`Shortcut: ${shortcut}.`}>
+    <HoverCard title={label} line={`${label} (${shortcut})`} description={`Shortcut: ${shortcut}.`}>
       <button
         type="button"
         aria-label={label}

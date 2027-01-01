@@ -107,6 +107,11 @@ function DataBadge({ view, word, left }: { view: DataLinkView; word: string; lef
   return (
     <HoverCard
       title={`${field}: ${word}`}
+      line={
+        view.state === 'live'
+          ? `${field}: ${word}, from ${view.read.sourceName} in ${view.read.itemName}`
+          : `${field}: ${word}`
+      }
       description={
         view.state === 'live' ? `From ${view.read.sourceName} in ${view.read.itemName}.` : ''
       }

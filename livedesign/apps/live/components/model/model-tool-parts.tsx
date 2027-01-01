@@ -46,7 +46,11 @@ export function ToolButton({
   const split = Boolean(useSplitViewContext()?.pair);
   // The canvas toolbars' hover card: the name, and the key under it (tooltips-hover-cards-popovers.md).
   return (
-    <HoverCard title={label} description={shortcut ? `Shortcut: ${shortcut}` : undefined}>
+    <HoverCard
+      title={label}
+      line={shortcut ? `${label} (${shortcut})` : label}
+      description={shortcut ? `Shortcut: ${shortcut}` : undefined}
+    >
       <button
         ref={buttonRef}
         type="button"

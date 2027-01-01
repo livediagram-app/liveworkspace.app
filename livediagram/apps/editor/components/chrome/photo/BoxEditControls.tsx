@@ -106,7 +106,11 @@ export function BoxEditControls({
               </Tooltip>
             );
           })}
-          <HoverCard title="Delete this box" description="Shortcut: Del">
+          <HoverCard
+            title="Delete this box"
+            line="Delete this box (Del)"
+            description="Shortcut: Del"
+          >
             <GlyphDisc
               size={20}
               as="button"

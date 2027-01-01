@@ -48,8 +48,14 @@ export function Segment(props: {
   children?: ReactNode;
 }) {
   const named = useContext(CallNames);
+  // A title that is a state ("Mic: Live" on Mute) stays over its line: who hears or sees you has to be plain. One that
+  // is only the button's name goes.
   return (
-    <HoverCard title={props.title} description={props.description}>
+    <HoverCard
+      titled={props.title !== props.label}
+      title={props.title}
+      description={props.description}
+    >
       <button
         type="button"
         onPointerDown={(e) => e.stopPropagation()}

@@ -268,7 +268,7 @@ function ViewToggle({
   };
   const button = (m: ViewMode, label: string, description: string, icon: ReactNode) =>
     modes.includes(m) ? (
-      <HoverCard title={label} description={description}>
+      <HoverCard title={label} line={label} description={description}>
         <button
           type="button"
           onClick={() => choose(m)}
