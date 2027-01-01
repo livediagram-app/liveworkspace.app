@@ -280,7 +280,7 @@ function DomainCard({ domain, canManage }: { domain: DomainStatus; canManage: bo
           <a
             href={`https://${domain.hostname}`}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="noopener"
             className="text-sm font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300"
           >
             Open
