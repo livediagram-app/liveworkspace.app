@@ -7,6 +7,7 @@
 import { useId } from 'react';
 import { Tooltip } from '@liveworkspace/ui';
 import { FOCUS_RING } from '../../ui/classes';
+import { WIDGET_DRAG, type WidgetDrag } from './drag-session';
 import { GripIcon, RemoveIcon } from './home-icons';
 
 // 32 px under a mouse, 44 px on a touch screen (the editors' panel's sheet, a tablet).
@@ -31,7 +32,8 @@ export function WidgetEditBar({
   place: { index: number; size: number };
   /** Its column's name ("Main column", "Left column"). */
   column: string;
-  onGrab: (e: React.PointerEvent) => void;
+  /** A press on the grip, with the drag's own code to start it. */
+  onGrab: (e: React.PointerEvent, drag: WidgetDrag) => void;
   onStep: (by: -1 | 1) => void;
   /** Left (-1) or Right (1) to the next column. */
   onCross: (by: -1 | 1) => void;
@@ -59,7 +61,7 @@ export function WidgetEditBar({
           type="button"
           aria-label={`Drag ${name}`}
           aria-describedby={hintId}
-          onPointerDown={onGrab}
+          onPointerDown={(e) => onGrab(e, WIDGET_DRAG)}
           onKeyDown={onKey}
           className={`${MOVE_BUTTON} cursor-grab touch-none active:cursor-grabbing`}
         >

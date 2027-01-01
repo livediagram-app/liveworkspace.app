@@ -43,6 +43,8 @@ the store and in a guest's localStorage, and `normaliseHomeLayout` puts one neit
 default column. `hasTopRow` (Continue first in main, Pinned first in side) draws the two in a row (`data-home-top`) and
 the columns below hold the rest, so each column may be two `data-home-column` pieces: `dropPlace` counts the places in
 the piece before. A widget drawn anew by a move keeps its drag (`usePointerDrag`'s `find`) and its grip's focus.
+The drag's own code (`home/drag-session.ts`: `startDrag`, Home's `dropPlace`) comes with the grips, which hand it to
+`begin` on a press, so Home's first load leaves it out.
 
 EP2c. In the panel (`host`) the top row is 6 and 6 of 12 parts, not 7 and 5, and Continue's look is `over` (Work Tracker
 2094): at 64rem its preview is about 450 by 260 px and a pin's tile 142 by 196, where 56rem gave 238 by 412 and 97 by 196.

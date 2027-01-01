@@ -52,7 +52,8 @@ import { editorWords, type LiveInfo } from './live-info';
 import { HomeLayoutBar } from './HomeLayoutBar';
 import { LayoutBar } from './LayoutBar';
 import { useFlip, usePointerDrag, type DragPoint } from './motion';
-import { dropPlace, widgetName, widgetShown, withHidden } from './widget-layout';
+import type { WidgetDrag } from './drag-session';
+import { widgetName, widgetShown, withHidden } from './widget-layout';
 import { usePaneWidth } from './pane-width';
 import { usePins } from './pins';
 import { HomeNothing, TopSkeleton, WidgetSkeleton } from './placeholders';
@@ -98,7 +99,7 @@ const VERY_WIDE_FROM = 1920;
 const HOME_READ_MORE = 16;
 
 // Kept here too, where the space Dashboard and the tests have always found them.
-export { dropPlace, WIDGET_NAMES, widgetName, widgetShown, withHidden } from './widget-layout';
+export { WIDGET_NAMES, widgetName, widgetShown, withHidden } from './widget-layout';
 export { usePaneWidth } from './pane-width';
 
 type HomeColumn = 'main' | 'side';
@@ -344,7 +345,12 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
   });
   const canArrange = host ? host.arrange : !single;
   const arranging = editing && canArrange;
-  const over = useCallback((point: DragPoint) => dropPlace(grid.current, point), []);
+  // Where a widget lands comes with the grip pressed (drag-session.ts).
+  const landing = useRef<WidgetDrag['place'] | null>(null);
+  const over = useCallback(
+    (point: DragPoint) => landing.current?.(grid.current, point) ?? null,
+    [],
+  );
   const places = useRef(() => {});
   const begin = usePointerDrag<{ column: HomeColumn; index: number }>({
     arranging,
@@ -469,12 +475,13 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
         <WidgetEditBar
           name={nameOf(id)}
           place={place}
-          onGrab={(e) => {
+          onGrab={(e, drag) => {
             const el = widgetEl(id);
             if (!el) return;
             dragging.current = id;
             // Another column draws it anew: the drag goes on with that one.
-            begin(e, el, () => widgetEl(id));
+            landing.current = drag.place;
+            begin(drag.start, e, el, () => widgetEl(id));
           }}
           onStep={(by) => moveByKey(id, stepWidget(layout, id, by))}
           column={place.column === 'main' ? 'Main column' : 'Side column'}
