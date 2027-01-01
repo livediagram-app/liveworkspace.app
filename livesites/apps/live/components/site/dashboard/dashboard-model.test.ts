@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { dayPlus, type PageVisits, type SiteVisits } from '@livesites/api-schema/site-visits';
 import type { SitePage } from '@livesites/design/site';
+import type { PublishStatus } from '@livesites/api-schema/publish';
 import { liveStatus } from '@/components/publish/publish-testing';
 import {
   changeOnWords,
@@ -177,7 +178,7 @@ describe('the pages', () => {
 });
 
 describe('where the site stands', () => {
-  const at = (over: object) => ({ ...liveStatus(), ...over }) as ReturnType<typeof liveStatus>;
+  const at = (over: Partial<PublishStatus>) => liveStatus(over);
   it('is said in one line and one tag', () => {
     expect(headline(at({ changes: 3 }), 'Bakery', false)).toBe('3 changes are waiting');
     expect(headline(at({ changes: 1 }), 'Bakery', false)).toBe('1 change is waiting');
@@ -185,7 +186,7 @@ describe('where the site stands', () => {
     expect(headline(at({ state: 'never' }), 'Bakery', false)).toBe('Put Bakery on the web');
     expect(headline(at({ state: 'never' }), ' ', false)).toBe('Put your site on the web');
     expect(headline(at({}), 'Bakery', true)).toBe('Going live now');
-    for (const state of ['unpublished', 'suspended', 'taken-down'])
+    for (const state of ['unpublished', 'suspended', 'taken-down'] as const)
       expect(headline(at({ state }), 'Bakery', false)).toMatch(/^Your site (is|was) /);
     expect(publishingTag(null)).toBeNull();
     expect(publishingTag(at({ changes: 3 }))).toEqual({ words: '3 Changes', tone: 'pending' });

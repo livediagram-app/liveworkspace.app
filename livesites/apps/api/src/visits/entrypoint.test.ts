@@ -33,10 +33,10 @@ describe('the public api', () => {
   it('has no door that takes a count', async () => {
     const { default: worker } = await import('../index');
     for (const path of ['/api/site-visits', '/api/visits', '/api/sites/s1/publish/visits']) {
-      const res = await worker.fetch!(
-        new Request(`https://www.livesites.app${path}`, { method: 'POST', body: '[]' }) as never,
-        {} as never,
-        { waitUntil() {}, passThroughOnException() {} } as never,
+      const res = await worker.fetch(
+        new Request(`https://www.livesites.app${path}`, { method: 'POST', body: '[]' }),
+        {} as Env,
+        { waitUntil() {}, passThroughOnException() {} } as unknown as ExecutionContext,
       );
       expect(res.status).toBeGreaterThanOrEqual(400);
     }

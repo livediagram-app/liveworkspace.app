@@ -61,7 +61,7 @@ export function PagesCard({
                 className="group flex w-full cursor-pointer flex-col gap-2 rounded-xl text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-4 dark:focus-visible:ring-offset-slate-900"
               >
                 <span
-                  className={`relative block w-full overflow-hidden rounded-xl transition-shadow duration-short group-active:opacity-90 motion-reduce:transition-none ${
+                  className={`relative block w-full overflow-hidden rounded-xl transition-shadow duration-micro group-active:opacity-90 motion-reduce:transition-none ${
                     on
                       ? 'ring-2 ring-brand-600 dark:ring-brand-400'
                       : 'ring-1 ring-slate-900/10 group-hover:shadow-md group-hover:ring-slate-900/20 dark:ring-white/12 dark:group-hover:ring-white/25'

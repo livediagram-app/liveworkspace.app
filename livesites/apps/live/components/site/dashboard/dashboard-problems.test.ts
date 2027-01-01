@@ -7,8 +7,11 @@ import { addPage } from '@livesites/design/site';
 import { answersSoFar, fixesByPage, newAnswers, siteProblems } from './dashboard-problems';
 
 // docs/specs/040-publishing/site-dashboard.md "Needs You".
-const node = (id: string, props: SiteNode['props'], type: SiteNode['type'] = 'link'): SiteNode =>
-  ({ id, type, props }) as SiteNode;
+const node = (id: string, props: SiteNode['props'], type: SiteNode['type'] = 'link'): SiteNode => ({
+  id,
+  type,
+  props,
+});
 
 /** A site with nothing wrong, then whatever is put on its second page. */
 function site(children: SiteNode[] = []): Site {

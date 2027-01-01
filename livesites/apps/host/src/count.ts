@@ -34,7 +34,7 @@ function add(siteId: string, day: string, v: Visit): void {
   if (!count) {
     if (entries >= BUFFER_MAX) return;
     count = { day, page: v.page, views: 0, visits: 0, from: {} };
-    if (!pages) gathered.set(siteId, (pages = new Map()));
+    if (!pages) gathered.set(siteId, (pages = new Map<string, PageCount>()));
     pages.set(key, count);
     entries += 1;
   }

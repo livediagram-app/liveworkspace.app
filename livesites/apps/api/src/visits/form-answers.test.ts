@@ -11,7 +11,7 @@ function site(): Site {
   const home = s.pages[0]!.id;
   const form = (id: string, over: object = {}): SiteSection =>
     ({
-      ...s.sections.find((x) => x.kind === 'menu' || x.pageId === home)!,
+      ...s.sections.find((x) => x.pageId === home)!,
       id,
       kind: 'form',
       pageId: home,

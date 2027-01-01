@@ -91,7 +91,7 @@ beforeEach(() => {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const url = String(input);
+      const url = input instanceof Request ? input.url : input.toString();
       calls.push(`${init?.method ?? 'GET'} ${url.split('/publish')[1]}`);
       if (url.endsWith('/visits'))
         return typeof server.visits === 'number'

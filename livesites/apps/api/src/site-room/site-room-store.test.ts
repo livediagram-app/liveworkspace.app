@@ -104,7 +104,7 @@ describe("the site's counts", () => {
     const w = world();
     await create(w, 'A');
     const held = w.items.get('A')!;
-    const room = held.room as SiteRoom;
+    const room = held.room;
     const before = held.db.prepare('SELECT COUNT(*) AS n FROM outbox').get();
     const writes = room.writes;
     await room.recordVisits('A', [page()]);
@@ -124,7 +124,7 @@ describe("the site's counts", () => {
     const w = world();
     await create(w, 'A');
     const held = w.items.get('A')!;
-    const room = held.room as SiteRoom;
+    const room = held.room;
     await room.recordVisits('A', [page()]);
     await room.purge('A');
     await room.recordVisits('A', [page()]);
@@ -139,7 +139,7 @@ describe("the site's counts", () => {
     const w = world();
     await create(w, 'A');
     const held = w.items.get('A')!;
-    const room = held.room as SiteRoom;
+    const room = held.room;
     await room.noteAnswer('A', 'contact1');
     room.visits.markSeen('user_gone', 'contact1');
     room.visits.markSeen('user_here', 'contact1');

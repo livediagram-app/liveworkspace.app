@@ -12,10 +12,10 @@ const siteWith = (urls: string[]): Site => {
     ...section.root,
     children: urls.map((url, i) => ({
       id: `l${i}`,
-      type: 'link' as const,
-      props: { text: 'x', link: { kind: 'url' as const, url } },
+      type: 'link',
+      props: { text: 'x', link: { kind: 'url', url } },
     })),
-  } as typeof section.root;
+  };
   site.sections = [section];
   return site;
 };
