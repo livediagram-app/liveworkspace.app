@@ -1,0 +1,67 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Timed Changes',
+  description:
+    'Put up a closure notice, an offer or new words on your livesites site for set dates, and have them come down by themselves, without publishing anything else.',
+  path: '/help/publishing/timed-changes/',
+});
+
+<ArticleLayout path="publishing/timed-changes" title="Timed Changes" description="Have your site say something for a while, and go back to how it was by itself." categoryTitle="Publishing" categorySlug="publishing">
+
+A **timed change** is something your live site says for a while: that you are closed over Christmas, that there is a sale this week, or that an event is sold out. It goes up on one date and comes down on another, by itself.
+
+**Only that change goes live.** Edits you haven't published stay with you, and when it comes down your page is as you left it, with anything you published meanwhile.
+
+## Say You're Closed for the Holidays
+
+1. Press **Publish**, then the arrow beside the blue button, and pick **Closed for the Holidays**. It is also in the **Templates** of [Automations](/help/tools/automations/), and **Describe a Rule** makes one from "say we're closed over Christmas".
+2. Choose when it **Goes Up** and **Comes Down**.
+3. Check **What It Says**. The words follow your dates until you type your own. Turn on **Add a Link** to send people somewhere.
+4. Under **Also Change While It's Up**, add your opening hours, or press a button or any other part on the page.
+5. Leave **Every Year** on to have it again next year. The owner is emailed a week before, to check the words.
+6. Press **Turn On**.
+
+The notice is a bar across the top of every page, in your site's own colours. Visitors can't close it.
+
+## Change Words, a Picture or a Link
+
+Pick **Change Part of a Page** from the same arrow. Press the part on the page, say what it becomes, and choose the dates. With a keyboard, **Tab** moves from part to part, **Enter** picks one and **Esc** stops, or use **Pick From a List**.
+
+Some parts can't be picked, and say why: words that come from a plan, an article or a knowledgebase (change them there), a form's fields, and anything in a hidden section.
+
+## See What Is Coming
+
+Press **Publish**. **Timed Changes** lists each one: when it goes up, what is showing now and until when, and what went wrong if something did. The [Dashboard](/help/publishing/site-dashboard/) shows the same.
+
+- **Preview** opens your site as it will look that day. Move the slider, or pick a date. **As It's Live** shows the published page and **With My Edits** shows yours.
+- **Take Down Now** takes it down at once. It costs nothing.
+- On the page you edit, the notice shows as an outlined bar and a changed part wears a tag. You always edit your own words underneath.
+
+## If You Edit Words That Are Covered
+
+When you publish new words for a part a rule is changing, you are asked which to show:
+
+- **Show Mine When It Comes Down** publishes your words underneath. Visitors see them when the change comes down.
+- **Show Mine Now** shows yours at once, and the rule stops changing that part.
+
+## If Something Goes Wrong
+
+- **It couldn't go up.** It is tried again every 20 minutes for a day, and the owner is emailed. If its time passes, press **Put Up Now** while its end is still ahead.
+- **It couldn't come down.** It is tried every 20 minutes until it works, and the owner is emailed each day.
+- **The part was deleted.** The rest still goes up, and the card says what is gone. Press **Pick Another**.
+- **Your site isn't live yet.** It goes up when you publish, if that is before its end.
+
+## Words From Outside Your Site
+
+A rule can use words from a card, a form, a comment or another tool. Those are never put live without a person's yes. Everyone who can edit the whole site is asked by email and in the editor, and **Waiting for You** in the Publish panel shows what is live now and what it would become. Press **Put Live** or **Don't Use**. If the words change, you are asked again, and with no answer they are dropped after 7 days.
+
+## Good to Know
+
+- Each change uses 2 automation runs, both taken when it goes up, so it always comes down.
+- If two changes cover the same thing, the one that went up last shows. When it comes down, the other shows again.
+- Times are in the time zone of whoever made the site's first timed change, and the window says so when it isn't yours.
+- **Roll Back** keeps what is showing now, and never brings an old notice back.
+
+</ArticleLayout>

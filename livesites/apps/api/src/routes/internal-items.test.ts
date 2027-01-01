@@ -15,6 +15,7 @@ vi.mock('../room-access-client', async (importOriginal) => ({
 }));
 // Where it stands, kept by the room for its rules (@liveworkspace/automations/room standing.ts).
 const stoodRooms = vi.hoisted(() => [] as string[]);
+const owedRooms = vi.hoisted(() => [] as string[]);
 vi.mock('../site-client', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../site-client')>();
   return {
@@ -24,6 +25,8 @@ vi.mock('../site-client', async (importOriginal) => {
       takeStanding: async (standing: { archived: boolean; trashed: boolean }) => {
         stoodRooms.push(`${args[1]}:${standing.archived || standing.trashed ? 'away' : 'live'}`);
       },
+      // Back or live: what its rules have up is looked at again (timed-changes.md).
+      timedOwed: async () => void owedRooms.push(String(args[1])),
     }),
   };
 });
@@ -55,6 +58,8 @@ describe('POST /api/internal/items/:id/standing', () => {
     expect(closeArchivedSessions).toHaveBeenCalledTimes(1);
     // Each room keeps where it stands first, for its rules.
     expect(stoodRooms).toEqual(['A:away', 'B:away', 'C:live', 'D:away']);
+    // One in the Trash has nothing to put up or take down until it is back.
+    expect(owedRooms).toEqual(['B', 'C']);
   });
 });
 

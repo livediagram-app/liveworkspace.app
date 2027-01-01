@@ -33,7 +33,7 @@ export const tileLine = sentence;
 export const sharedTriggerLines = (item: ItemWord): Readonly<Record<string, string>> =>
   worded(item, {
     scheduled: 'A time comes round: every day, every weekday, weekly or monthly.',
-    on_date: 'One day you pick comes, once.',
+    on_date: 'One day you pick comes, once or every year.',
     manual: 'An Editor presses Run Rule on this rule.',
     incoming_webhook:
       'Another tool, such as CI or a form, sends this rule’s address JSON, proved with its secret.',

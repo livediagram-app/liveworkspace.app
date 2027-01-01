@@ -23,4 +23,8 @@ One row per default applied where a spec is silent or qualitative.
 | P17 | site-dashboard | Where the counts live                     | The site's own Durable Object, so deleting the site deletes them                                       |
 | P18 | site-dashboard | How long views gather                     | 10 s in each running copy of the host                                                                  |
 | P19 | site-dashboard | Which day a view is                       | The UTC day                                                                                            |
+| P21 | timed-changes  | How often a failed one is tried           | Every 20 minutes: 24 hours going up, without end coming down                                           |
+| P22 | timed-changes  | How many timed builds are kept            | The last 3, apart from the 10 of people's                                                              |
+| P23 | timed-changes  | How long a question waits                 | 7 days, and 10 answers are shown                                                                       |
+| P24 | timed-changes  | The time zone of a new one                | The zone of the site's other timed changes, else its maker's                                           |
 | P20 | site-dashboard | Who sees the numbers                      | Who may publish: an Editor of the whole site, signed in                                                |

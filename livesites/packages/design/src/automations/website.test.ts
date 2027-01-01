@@ -216,8 +216,13 @@ describe('the shortcuts’ rules', () => {
     expect(republishRuleOf([any], 'd1')).toEqual({ rule: any, own: false });
     // Its own rule wins over a wider one.
     expect(republishRuleOf([any, news], 'd1')).toEqual({ rule: news, own: true });
-    const hides = { ...dates, steps: [{ ...dates.steps[0]!, show: false }, dates.steps[1]!] };
+    const hides = { ...dates, steps: [{ ...dates.steps[0]!, show: false }] };
     expect(sectionDatesRuleOf([hides], 's1')).toEqual({ rule: hides, own: false });
+    // One made before it could go live by itself is still its own, and written as it was.
+    const before = sectionDatesRule({ ...section, draft: true }, { from: when, until: null }, made);
+    expect(before.steps.map((s) => s.kind)).toEqual(['show_section', 'publish_site']);
+    expect(before.steps[0]).not.toHaveProperty('live');
+    expect(sectionDatesRuleOf([before], 's1')).toEqual({ rule: before, own: true });
   });
 
   it('count the next weekday from the day after today', () => {

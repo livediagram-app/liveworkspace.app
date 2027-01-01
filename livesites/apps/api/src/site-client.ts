@@ -110,6 +110,7 @@ type SiteRoomClient = {
   // Where the site stands at the index (@liveworkspace/automations/room standing.ts): put away, its rules run
   // nothing.
   takeStanding(standing: ItemStanding): Promise<void>;
+  timedOwed(): Promise<void>;
   // Whether the room refuses a grant as put away (Work Tracker 1323): the room-ticket door asks.
   standingRefusal(grant: StandingGrant): Promise<PutAwayRefusal | null>;
   // A Sheet a linked chart reads changed (the index's source-changed door): the room tells every open session.
@@ -163,6 +164,7 @@ export function siteRoom(env: Pick<Env, 'SITE_ROOM'>, siteId: string): SiteRoomC
     incomingHook: (ruleId, call) => room.incomingHook(siteId, ruleId, call),
     emailOptOut: (token) => room.emailOptOut(siteId, token),
     takeStanding: (standing) => room.takeStanding(siteId, standing),
+    timedOwed: () => room.timedOwed(siteId),
     standingRefusal: (grant) => room.takeGrantStanding(grant),
     sourceChanged: (change) => room.sourceChanged(siteId, change),
     shownChanged: (change) => room.shownChanged(siteId, change),
@@ -209,6 +211,7 @@ type SiteRoomRpc = {
   incomingHook(siteId: string, ruleId: string, call: HookCall): Promise<HookAnswer>;
   emailOptOut(siteId: string, token: string): Promise<boolean>;
   takeStanding(siteId: string, standing: ItemStanding): Promise<void>;
+  timedOwed(siteId: string): Promise<void>;
   takeGrantStanding(grant: StandingGrant): Promise<PutAwayRefusal | null>;
   sourceChanged(siteId: string, change: SourceChange): Promise<void>;
   shownChanged(siteId: string, change: ShownChange): Promise<void>;

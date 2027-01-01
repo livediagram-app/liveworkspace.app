@@ -10,6 +10,7 @@ import { PublishHistory } from './PublishHistory';
 import { PublishOverview } from './PublishOverview';
 import { PublishSpeed } from './PublishSpeed';
 import { SitePictures } from './pictures/SitePictures';
+import { TimedSections } from '../timed/TimedSections';
 
 const nothing = () => {};
 
@@ -22,6 +23,7 @@ export function PublishReader({ status }: { status: PublishStatus }) {
       {published ? <PublishAddresses status={status} /> : null}
       <CustomDomainSection status={status} onUpgrade={nothing} />
       <SitePictures status={status} />
+      <TimedSections status={status} />
       {published && status.liveBuild ? (
         <PublishSpeed build={status.liveBuild} showFixes={false} />
       ) : null}

@@ -22,6 +22,11 @@ describeTrustedTypesSinks({
     // previewPage over renderSitePage), every word, address and colour escaped or checked, into a sandboxed
     // frame that runs no script.
     'apps/live/components/site/preview/PreviewFrame.tsx',
+    // The same page in the window that sets up a timed change, into a frame with the Preview's own sandbox.
+    'apps/live/components/timed/PickPage.tsx',
+    // A timed change's notice on the canvas: noticeBarHtml (@livesites/design/site) writes one bar of its own tags,
+    // with the words escaped and the link's address checked by safeHref.
+    'apps/live/components/timed/timed-marks.ts',
     // The same page drawn off screen for Export Site's PNG and PDF.
     'apps/live/lib/site-export.ts',
     'apps/live/lib/stale-html-guard.ts',
