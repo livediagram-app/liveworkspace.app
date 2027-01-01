@@ -4,6 +4,7 @@
 import type { RecordDTO } from '@livepeople/api-schema';
 import type { PersonRecord } from '@livepeople/people';
 import { useRef, useState } from 'react';
+import { track } from '@/lib/telemetry';
 import type { Refusal } from './client';
 import { useAutosave, type SaveAnswer } from './useAutosave';
 import type { Act } from './usePerson';
@@ -39,6 +40,7 @@ export function useSavedRecord<R extends PersonRecord>({
         ? await act<RecordDTO>('PUT', `records/${known.current}`, { version, record })
         : await act<RecordDTO>('POST', 'records', { record });
       if (answer.ok) {
+        if (!known.current && record.kind === 'catchup') track('Record', 'Created', 'Catchup');
         known.current = answer.body.id;
         setId(answer.body.id);
         return { ok: true, saved: { version: answer.body.version, value } };
