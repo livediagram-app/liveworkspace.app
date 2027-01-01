@@ -1,28 +1,40 @@
 // @vitest-environment jsdom
 import { cleanup, render } from '@testing-library/react';
+import {
+  describeOfflineActionSync,
+  mounted,
+} from '@liveworkspace/editor-suites/offline-action-suite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // The action page the Explorer on liveworkspace.app sends an Offline document's verbs to
 // (liveworkspace/docs/specs/004-index/one-explorer.md "Offline on liveworkspace.app"): this app's delete and sync, as
-// the person once known. The page itself is the workbench's, tested there.
-const seen = vi.hoisted(() => ({ props: null as Record<string, unknown> | null }));
+// the person once known. The page itself is the workbench's, tested there; here
+// it runs the app's own Sync into a folder.
 const auth = vi.hoisted(() => ({
   value: { accountUserId: null as string | null, authLoaded: false },
   guest: null as string | null,
 }));
 
-vi.mock('@liveworkspace/workbench/components/offline-action/OfflineActionPage', () => ({
-  OfflineActionPage: (props: Record<string, unknown>) => {
-    seen.props = props;
-    return null;
-  },
-}));
+// The page and the app's own Sync are the real ones, over the shared suites' api, store and index.
+const action = vi.hoisted(() => () => import('@liveworkspace/editor-suites/offline-action-suite'));
+const convert = vi.hoisted(
+  () => () => import('@liveworkspace/editor-suites/offline-convert-suite'),
+);
+vi.mock(
+  '@liveworkspace/workbench/components/offline-action/OfflineActionPage',
+  async (importActual) => (await action()).actionPageMock(importActual),
+);
+vi.mock('@liveworkspace/workbench/lib/index-client', async () =>
+  (await action()).actionIndexClientMock(),
+);
+vi.mock('@/lib/api-client', async () => (await convert()).apiClientMock('document'));
+vi.mock('@/lib/api/core', async () => (await convert()).apiCoreMock());
+vi.mock('@/lib/offline/offline-images', async () => (await convert()).offlineImagesMock());
 vi.mock('@/hooks/persistence/useAccountBootstrap', () => ({
   useAccountBootstrap: () => auth.value,
 }));
 vi.mock('@/hooks/persistence/useSignedGuestId', () => ({ useSignedGuestId: () => auth.guest }));
-vi.mock('@/lib/offline/offline-convert', () => ({ saveOfflineToCloud: vi.fn() }));
-vi.mock('@/lib/offline/offline-store', () => ({ offlineDeleteDocument: vi.fn() }));
+vi.mock('@/lib/offline/offline-store', async () => (await convert()).offlineStoreMock('document'));
 
 const { default: Page, metadata } = await import('./page');
 const { saveOfflineToCloud } = await import('@/lib/offline/offline-convert');
@@ -30,7 +42,7 @@ const { offlineDeleteDocument } = await import('@/lib/offline/offline-store');
 
 afterEach(() => {
   cleanup();
-  seen.props = null;
+  mounted.props = null;
 });
 
 describe('/offline-action', () => {
@@ -41,7 +53,7 @@ describe('/offline-action', () => {
   it('mounts the action page with this app’s delete and sync, no one known yet', () => {
     auth.value = { accountUserId: null, authLoaded: false };
     render(<Page />);
-    expect(seen.props).toMatchObject({
+    expect(mounted.props).toMatchObject({
       app: 'liveknowledge',
       noun: 'document',
       identity: null,
@@ -53,17 +65,24 @@ describe('/offline-action', () => {
   it('names an account as signed in', () => {
     auth.value = { accountUserId: 'u1', authLoaded: true };
     render(<Page />);
-    expect(seen.props?.identity).toEqual({ ownerId: 'u1', signedIn: true });
+    expect(mounted.props?.identity).toEqual({ ownerId: 'u1', signedIn: true });
   });
 
   it('names this browser’s guest as not signed in, before its id is known too', () => {
     auth.value = { accountUserId: null, authLoaded: true };
     auth.guest = 'guest_1';
     render(<Page />);
-    expect(seen.props?.identity).toEqual({ ownerId: 'guest_1', signedIn: false });
+    expect(mounted.props?.identity).toEqual({ ownerId: 'guest_1', signedIn: false });
     cleanup();
     auth.guest = null;
     render(<Page />);
-    expect(seen.props?.identity).toEqual({ ownerId: '', signedIn: false });
+    expect(mounted.props?.identity).toEqual({ ownerId: '', signedIn: false });
   });
+});
+
+describeOfflineActionSync({
+  app: 'liveknowledge',
+  noun: 'document',
+  Page,
+  signIn: () => void (auth.value = { accountUserId: 'u1', authLoaded: true }),
 });

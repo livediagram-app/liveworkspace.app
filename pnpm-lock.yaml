@@ -11171,6 +11171,9 @@ importers:
       '@liveworkspace/element-model':
         specifier: workspace:*
         version: link:../element-model
+      '@liveworkspace/explorer':
+        specifier: workspace:^
+        version: link:../explorer
       '@liveworkspace/icons':
         specifier: workspace:*
         version: link:../icons
