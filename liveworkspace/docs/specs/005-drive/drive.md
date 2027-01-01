@@ -728,7 +728,8 @@ service: the index's `drive_teams` flag (below) is the only record outside it.
 ### The index
 
 The service reaches the index through its `INDEX` service binding, and the uploaded files' bytes
-([An uploaded file](#an-uploaded-file)) through its `MEDIA` one.
+([An uploaded file](#an-uploaded-file)) through its `MEDIA` one. To sync files with no binding, as on a
+machine of your own, set `MEDIA_URL` to the media service's address (`http://localhost:8792` locally).
 
 - **The space's flag.** `PUT /app/teams/:id/drive` `{ actorId, folderName }`, `PATCH` the same with `from` (a rename) or
   `paused`, and `DELETE` the same with `stopped` when it stopped by itself, with the service's key: the `drive_teams` row

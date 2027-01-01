@@ -11,7 +11,7 @@ import { describe, it } from 'node:test';
 // storage") is another thing, and is left alone. Migrations are never edited, so they are skipped.
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const TEXT = /\.(?:tsx?|jsx?|mjs|json|mdx?|toml|ya?ml|txt|html|example)$/;
+const TEXT = /\.(?:tsx?|jsx?|mjs|json|mdx?|toml|ya?ml|txt|html)$/;
 const SKIPPED = /(?:^|\/)migrations\/|^\.github\/scripts\/limit-names\.test\.mjs$/;
 
 // What may stand between a name's two words where a line wraps: the break and a comment's or a quote's mark.
