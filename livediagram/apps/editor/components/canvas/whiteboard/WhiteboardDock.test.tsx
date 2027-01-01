@@ -134,6 +134,8 @@ describe('WhiteboardDock scrolling', () => {
     const spy = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
       this: Element,
     ) {
+      // The room, wide enough for the whole bar.
+      if (this.hasAttribute('data-dock-room')) return new DOMRect(0, 0, 1000, 0);
       const left = (this as HTMLElement).dataset.dockItem === 'settings' ? cogLeft : 0;
       return {
         left,

@@ -174,9 +174,8 @@ test("nothing covers Draw's dock at 140% in the narrowest right pane", async ({
     .or(page.getByRole('menuitemradio', { name: /^Draw/ }))
     .click();
   const dock = page.locator('[data-whiteboard-dock]');
-  for (const width of [1400, 1450, 1600]) {
-    await narrowest(width);
-    for (const name of ['Select', 'More Tools', 'Shapes', 'Settings']) {
+  const whole = async (names: string[], width: number) => {
+    for (const name of names) {
       const button = dock.getByRole('button', { name, exact: true });
       // Its two ends and its middle: a button cut in half still answers at one of them.
       await expect
@@ -192,6 +191,28 @@ test("nothing covers Draw's dock at 140% in the narrowest right pane", async ({
         )
         .toBe(true);
     }
+  };
+  for (const width of [1400, 1450, 1600]) {
+    await narrowest(width);
+    await whole(['Select', 'More Tools', 'Shapes', 'Settings'], width);
   }
+
+  // Work Tracker 2206: signed in on a synced canvas the card holds Call, and no guest's chevron. Drawn here as a
+  // button of Call's size: Settings goes into More Tools, and what is left is whole.
+  await page.evaluate(() => {
+    const card = document.querySelector('[data-corner-actions]')!;
+    card.querySelector<HTMLElement>('[data-guest-menu]')!.style.display = 'none';
+    const call = document.createElement('button');
+    call.className = 'h-9 w-9 shrink-0';
+    card.prepend(call);
+  });
+  for (const width of [1400, 1450, 1600]) {
+    await narrowest(width);
+    await expect(dock.getByRole('button', { name: 'Settings', exact: true })).toHaveCount(0);
+    await whole(['Select', 'More Tools', 'Shapes'], width);
+  }
+  await dock.getByRole('button', { name: 'More Tools' }).click();
+  await page.locator('#whiteboard-flyout-more').getByRole('button', { name: 'Settings' }).click();
+  await expect(page.locator('#whiteboard-flyout-settings')).toBeVisible();
   expectNoPageErrors(pageErrors);
 });

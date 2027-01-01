@@ -34,6 +34,10 @@ type DrawingToolSpec = {
   arm: () => void;
 };
 
+/** Any shape in hand (a catalogue shape, the sticky note included). */
+export const shapeInHand = (model: WhiteboardDockModel) =>
+  model.tool === 'shape' || model.armedShape !== null;
+
 export function useDrawingTools(
   model: WhiteboardDockModel,
   ink: string,

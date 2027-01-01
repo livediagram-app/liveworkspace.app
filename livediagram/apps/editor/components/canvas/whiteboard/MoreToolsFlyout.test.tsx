@@ -5,6 +5,7 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { dockModel, renderDock } from './dock-test-utils';
+import { WhiteboardDock } from './WhiteboardDock';
 
 // The room the probe reports, in screen px (the dock draws at scale 1 in tests).
 function stubRoom(width: number) {
@@ -114,5 +115,59 @@ describe('a dock too wide for its room', () => {
     fireEvent.click(more());
     fireEvent.click(more());
     expect(document.getElementById('whiteboard-flyout-more')).toBeNull();
+  });
+});
+
+// Work Tracker 2206: the rooms each corner card leaves the narrowest right pane of a split view at the largest toolbar
+// size (whiteboard-dock-fold.test.ts works them out).
+describe('a dock beside each corner card in the narrowest pane', () => {
+  const onBar = () =>
+    [...document.querySelectorAll<HTMLElement>('[data-whiteboard-dock] [data-dock-item]')].map(
+      (el) => el.dataset.dockItem,
+    );
+  const dividers = () => document.querySelectorAll('[data-dock-group-divider]').length;
+
+  it.each([
+    ['signed in with no Call', 185, ['select', 'more', 'shapes', 'settings'], 2],
+    ['a guest', 165, ['select', 'more', 'shapes', 'settings'], 0],
+    ['signed in with Call', 145, ['select', 'more', 'shapes'], 1],
+    ['signed in with Call and an approval', 105, ['select', 'more'], 0],
+  ])('%s', (_who, room, items, hairlines) => {
+    stubRoom(room);
+    renderDock(dockModel('pen', { pinnedShapes: ['arrow', 'rectangle'] }));
+    expect(onBar()).toEqual(items);
+    expect(dividers()).toBe(hairlines);
+  });
+
+  it('opens Settings from More Tools, in the menu’s place, and Escape goes back to it', () => {
+    stubRoom(145);
+    renderDock(dockModel('pen'));
+    fireEvent.click(more());
+    expect(within(menu()).queryByRole('button', { name: 'Shapes' })).toBeNull();
+    fireEvent.click(within(menu()).getByRole('button', { name: 'Settings' }));
+    expect(document.getElementById('whiteboard-flyout-more')).toBeNull();
+    const settings = screen.getByRole('group', { name: 'Settings' });
+    expect(within(settings).getByRole('button', { name: 'Grid' })).toBeTruthy();
+    expect(more().getAttribute('aria-controls')).toBe('whiteboard-flyout-settings');
+    expect(more().getAttribute('aria-expanded')).toBe('true');
+    fireEvent.keyDown(settings, { key: 'Escape' });
+    expect(screen.queryByRole('group', { name: 'Settings' })).toBeNull();
+    expect(document.activeElement).toBe(more());
+  });
+
+  it('opens Shapes from More Tools and by S, and says a shape is in hand', () => {
+    stubRoom(105);
+    const { view } = renderDock(dockModel('shape', { pinnedShapes: ['arrow'] }));
+    expect(more().getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(more());
+    const shapes = within(menu()).getByRole('button', { name: 'Shapes' });
+    expect(shapes.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(shapes);
+    expect(document.getElementById('whiteboard-flyout-shapes')).toBeTruthy();
+    fireEvent.click(more());
+    fireEvent.click(more());
+    expect(document.getElementById('whiteboard-flyout-more')).toBeNull();
+    view.rerender(<WhiteboardDock model={dockModel('pen', { shapesRequest: 1 })} ink="#1c1917" />);
+    expect(document.getElementById('whiteboard-flyout-shapes')).toBeTruthy();
   });
 });
