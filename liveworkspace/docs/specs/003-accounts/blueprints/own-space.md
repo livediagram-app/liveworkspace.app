@@ -53,8 +53,10 @@ it on to media, which accounts has no link to.
 Each is one D1 batch, so an account is never half converted in a service, and each may be repeated freely. Each service
 keeps `own_spaces (person_id PRIMARY KEY, space_id, converted_at)`.
 
-**Closing and removing.** `ownSpaceLeavingStep` runs before the other leaving steps. While `told_at` is null it converts
-the person in every service, in the job's own order, then sets it. A close goes on without that only when nobody else is in
+**Closing and removing.** `ownSpaceLeavingStep` runs first of the leaving steps for a removal, and for a close after those
+that can refuse it (`files_moving`, `drive_unavailable`; `TURN` in `teams/leaving.ts`). While `told_at` is null it gives the
+row a `ready_at` 20 minutes on, when it has none, so that the cron finishes what a service or the person leaves undone; then
+it converts the person in every service, in the job's own order, and sets `told_at`. A close goes on without that only when nobody else is in
 the space made for them; a My Work not converted yet that others are in is converted, whatever the switches say; a removal from their own space never does. The batch that closes the account checks both again, and
 fails whole if someone joined meanwhile. `POST /api/auth/delete-account/check`, which an app asks before it deletes its own
 part, does the same, and answers `ownSpace: true` for anyone who has one, so the app leaves the files to the index.

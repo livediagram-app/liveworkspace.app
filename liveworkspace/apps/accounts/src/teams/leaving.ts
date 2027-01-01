@@ -40,9 +40,13 @@ export interface LeavingStep {
   refusal: string;
   /** Stops it, and answers once it has: what to do after they have gone, null for nothing, or `failed`. */
   stop(leaving: Leaving): Promise<AfterLeaving | null | 'failed'>;
-  /** Done before the others start, which then find what it leaves. */
-  first?: boolean;
+  /** When it is done, by why they are going (`TURN`): each turn starts once the one before has stopped, and finds what it
+   *  left. With none, last. */
+  turn?(reason: Leaving['reason']): number;
 }
+
+/** `late`: what an account that stays open would have been changed by for nothing, so after all that can refuse. */
+export const TURN = { first: 0, refusing: 1, late: 2, rest: 3 } as const;
 
 /** Every step, for a request: what `removeMember`, an organisation's admin's removal and an account's close run. */
 export const leavingSteps = (env: Env): LeavingStep[] => [
@@ -61,7 +65,8 @@ export const stopBeforeLeaving =
   async (leaving) => {
     if (leaving.spaces.length === 0) return ok(async () => {});
     const after: AfterLeaving[] = [];
-    for (const turn of [steps.filter((s) => s.first), steps.filter((s) => !s.first)]) {
+    for (const now of Object.values(TURN)) {
+      const turn = steps.filter((s) => (s.turn?.(leaving.reason) ?? TURN.rest) === now);
       const outcomes = await Promise.all(turn.map((step) => step.stop(leaving)));
       const failed = outcomes.indexOf('failed');
       if (failed >= 0) return fail(503, turn[failed]!.refusal);

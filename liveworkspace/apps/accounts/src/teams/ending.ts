@@ -4,7 +4,7 @@
 
 import type { Env } from '../env.ts';
 import { indexPurgeConfig } from '../index-purge.ts';
-import type { LeavingStep } from './leaving.ts';
+import { TURN, type LeavingStep } from './leaving.ts';
 import { IS_IN, readOwnSpace } from './own-space.ts';
 import { fail, ok, type Result } from './shared.ts';
 
@@ -174,7 +174,7 @@ export async function endingsSettled(env: Env, personId: string): Promise<boolea
 /** Before an account closes: files still on their way would be left with nobody, or go with the account. */
 export const endingLeavingStep = (env: Env): LeavingStep => ({
   refusal: 'files_moving',
-  first: true,
+  turn: () => TURN.first,
   stop: async ({ userId, reason }) =>
     reason !== 'closed' || (await endingsSettled(env, userId)) ? null : 'failed',
 });

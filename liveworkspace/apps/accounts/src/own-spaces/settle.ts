@@ -2,8 +2,8 @@
 // while a service still keeps what they had as theirs alone, it would go with their account, or follow them out of the
 // space, though the space and whoever else is in it stay.
 import { myWorkId } from '@liveworkspace/api-schema/my-work';
-import type { LeavingStep } from '../teams/leaving.ts';
-import { ownSpaceStatements, readOwnSpace } from '../teams/own-space.ts';
+import { TURN, type LeavingStep } from '../teams/leaving.ts';
+import { ownSpaceStatements, readOwnSpace, TOKENS_RUN_OUT_MS } from '../teams/own-space.ts';
 import { callOwnSpace, convertEverywhere, type OwnSpaceCall } from './services.ts';
 import type { Env } from '../env.ts';
 
@@ -18,12 +18,22 @@ export async function settled(
 ): Promise<boolean> {
   const own = await readOwnSpace(db, personId);
   if (!own || own.told_at !== null) return true;
+  const now = Date.now();
+  // One service may take it and the next not, or nobody come back: the cron (tell.ts) finishes what has a `ready_at`, once
+  // every token that doesn't name the space has run out.
+  await db
+    .prepare(
+      `UPDATE own_space SET ready_at = ? WHERE person_id = ? AND space_id = ? AND told_at IS NULL AND ready_at IS NULL`,
+    )
+    .bind(now + TOKENS_RUN_OUT_MS, personId, own.space_id)
+    .run();
   if (!(await convertEverywhere(call, { personId, ownSpaceId: own.space_id }))) return false;
   await db
     .prepare(
-      'UPDATE own_space SET told_at = ? WHERE person_id = ? AND space_id = ? AND told_at IS NULL',
+      `UPDATE own_space SET told_at = ?1, ready_at = MIN(COALESCE(ready_at, ?1), ?1)
+       WHERE person_id = ?2 AND space_id = ?3 AND told_at IS NULL`,
     )
-    .bind(Date.now(), personId, own.space_id)
+    .bind(now, personId, own.space_id)
     .run();
   return true;
 }
@@ -51,17 +61,23 @@ export async function readyToClose(
     )?.y === 1;
   if (!(await readOwnSpace(db, personId)) && (await others()))
     await db.batch(
-      ownSpaceStatements(db, personId, myWorkId(personId), { now, readyAt: null, renamed: true }),
+      ownSpaceStatements(db, personId, myWorkId(personId), {
+        now,
+        // Should the close be given up part way, the cron finishes it.
+        readyAt: now + TOKENS_RUN_OUT_MS,
+        renamed: true,
+      }),
     );
   if (await settled(db, call, personId)) return true;
   return !(await others());
 }
 
-/** The step for teams/leaving.ts: before an account closes, and before someone is taken out of their own space. First, as
- *  the others stop what is theirs in the space as it then is. */
+/** The step for teams/leaving.ts: before an account closes, and before someone is taken out of their own space. Before what
+ *  stops theirs in the space as it then is (its key, its bill). As an account closes, after all that can refuse it, so one
+ *  that stays open isn't converted for nothing. */
 export const ownSpaceLeavingStep = (env: Env): LeavingStep => ({
   refusal: OWN_SPACE_UNAVAILABLE,
-  first: true,
+  turn: (reason) => (reason === 'closed' ? TURN.late : TURN.first),
   async stop({ userId, spaces, reason }) {
     const db = env.AUTH_DB;
     const call = callOwnSpace(env);

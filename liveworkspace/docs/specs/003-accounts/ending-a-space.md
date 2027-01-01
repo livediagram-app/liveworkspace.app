@@ -77,6 +77,19 @@ converted yet with other people in it is converted first, so that it can carry o
 account stays open (`503 own_space_unavailable`). So it does while files of a space they deleted are still being moved
 (`503 files_moving`).
 
+**When that one conversion happens.** It is the only one made while the switches are off, and only for a My Work with somebody
+else in it:
+
+- **As the account closes**, after everything that can refuse the close: the code is right, no files of theirs are still
+  moving, and their Google Drive syncs have stopped. Only then, and just before the code is used up.
+- **When an app asks whether it may delete its own part** (`POST /api/auth/delete-account/check`), once the code is right and
+  no files are still moving. The app deletes straight after, so it can't wait for the close.
+
+An account that stays open before that point is not converted. One that stops part way (a service can't confirm it, or the
+person goes no further) is **finished by the cron**, 20 minutes on, when no token is left that doesn't name the space. Until
+then everyone opens what they could before, and the space can't be deleted or left (`409 own_space_not_ready`); after it, it
+is an ordinary space.
+
 ## The default space
 
 **Each person has a default space for new files**, their own to begin with.
