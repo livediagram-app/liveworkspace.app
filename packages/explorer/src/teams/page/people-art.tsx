@@ -194,14 +194,15 @@ export function PlacesArt({
   }
   const shown = joined.slice(0, joined.length > FACES_MAX + 1 ? FACES_MAX : FACES_MAX + 1);
   const more = joined.length - shown.length;
+  // Overlapped by less than the ring and the margin round the initials, so the next disc never cuts a letter off.
   return (
-    <span className="flex pl-2 pr-4">
+    <span className="flex pl-1 pr-4">
       {shown.map((m) => (
-        <Face key={m.id} member={m} className="-ml-2" />
+        <Face key={m.id} member={m} className="-ml-1" />
       ))}
       {more > 0 ? (
         <span
-          className={`${DISC} -ml-2 bg-indigo-600 text-[13px] font-semibold text-white ring-[3px] ring-white dark:ring-slate-800`}
+          className={`${DISC} -ml-1 bg-indigo-600 text-[13px] font-semibold text-white ring-[3px] ring-white dark:ring-slate-800`}
         >
           <span className="text-optical-line">+{more}</span>
         </span>
