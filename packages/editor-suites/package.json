@@ -17,6 +17,7 @@
     "./settings-tokens-row-suite": "./src/settings-tokens-row-suite.tsx",
     "./settings-illustrations-suite": "./src/settings-illustrations-suite.tsx",
     "./settings-icons-suite": "./src/settings-icons-suite.tsx",
+    "./accounts-bridge-suite": "./src/accounts-bridge-suite.tsx",
     "./settings-dialog-suite": "./src/settings-dialog-suite.tsx",
     "./settings-scope-suite": "./src/settings-scope-suite.tsx",
     "./*": "./src/*.ts"
