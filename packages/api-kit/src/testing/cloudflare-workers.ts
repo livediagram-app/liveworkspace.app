@@ -10,3 +10,14 @@ export class DurableObject<Env = unknown> {
     this.env = env;
   }
 }
+
+/** A Worker's named entrypoint, keeping its context and env as the runtime's does. */
+export class WorkerEntrypoint<Env = unknown> {
+  protected ctx: ExecutionContext;
+  protected env: Env;
+
+  constructor(ctx: ExecutionContext, env: Env) {
+    this.ctx = ctx;
+    this.env = env;
+  }
+}

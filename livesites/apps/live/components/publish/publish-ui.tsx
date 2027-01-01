@@ -175,7 +175,9 @@ export function RowButton({
         <a
           href={href}
           target="_blank"
-          rel="noopener noreferrer"
+          // Not `noreferrer`: the published site is told it was opened from here, and counts no visit
+          // (site-dashboard.md "What is counted").
+          rel="noopener"
           aria-label={label}
           className={look}
         >

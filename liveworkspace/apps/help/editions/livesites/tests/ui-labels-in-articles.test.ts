@@ -97,6 +97,10 @@ function uiLabels(): Map<string, Set<string>> {
   walk(`${ROOT}/apps/live`);
   walk(EXPLORER_PACKAGE, true);
   walk(SETTINGS_PACKAGE);
+  // The telemetry dashboard prints its windows from a table ("Last 7 days"). A site's own dashboard says "Last 7 Days",
+  // so both spellings are on screen and the article about each is right.
+  const windows = readFileSync(`${TELEMETRY_SITE}/_shared/windows.ts`, 'utf8');
+  for (const m of windows.matchAll(/(?<![\w-])label: '([^']{3,30})'/g)) add(m[1]!);
   return byLower;
 }
 

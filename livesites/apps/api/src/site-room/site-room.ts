@@ -31,7 +31,12 @@ import { createRoomElementGate } from '@liveworkspace/api-kit/room-element-ops';
 import { type InternalRoom } from '../room-internal';
 import { readSessionAttachment, type SessionAttachment } from '../room-session';
 import { siteHasTab } from '../db/tabs';
-import type { ExportCommentsResult, ExportQuery, ExportResult } from '@liveworkspace/index-app';
+import type {
+  ExportCommentsResult,
+  ExportTablesResult,
+  ExportQuery,
+  ExportResult,
+} from '@liveworkspace/index-app';
 import { siteShares, type ShareAnswer, type ShareMessage, type SharedTabCopy } from './tab-shares';
 import { hasSiteSchema } from './site-schema';
 import {
@@ -67,6 +72,9 @@ import {
   exportImage,
   exportFile,
   exportComments,
+  exportTables,
+  noteAnswer,
+  recordVisits,
   addConnectedTab,
   removeConnectedTab,
   servesImage,
@@ -121,6 +129,7 @@ import {
   SITE_SOURCES_KEY,
   type SiteSources,
 } from './automations/site-sources';
+import { roomVisitStore, type VisitStore } from '../visits/visit-store';
 import { newNotedSources } from '../connected/source-people';
 import { LinkChanges } from '@liveworkspace/api-kit/room-link-changes';
 import type { IsOwnId } from '@liveworkspace/api-kit/hidden-people';
@@ -264,6 +273,8 @@ export class SiteRoom extends DurableObject<Env> {
   readonly sources: SiteSources;
   // Who a connected source came from, noted from the live ops before anyone has saved it (connected/source-people.ts).
   readonly noted = newNotedSources();
+  // The published site's counts (docs/specs/040-publishing/site-dashboard.md "What is kept").
+  readonly visits: VisitStore;
 
   // The tab write queue. Every write this room makes to this site's tabs
   // runs through here ONE AT A TIME. A Durable Object only serialises the
@@ -302,6 +313,7 @@ export class SiteRoom extends DurableObject<Env> {
   constructor(state: DurableObjectState, env?: Env) {
     super(state, env as Env);
     this.state = state;
+    this.visits = roomVisitStore(state.storage);
     this.db = new ItemDb(state.storage.sql, {
       transaction: (fn) => state.storage.transactionSync(fn),
       ensureSchema: () => ensureSchema(this),
@@ -321,6 +333,7 @@ export class SiteRoom extends DurableObject<Env> {
           ROOM_PEOPLE: () => roomPeople(this),
           SNAPSHOT_REVERTED: () => closeAllReverted(this, this.ledger),
           PUBLISH_CHANGED: () => this.broadcast({ kind: 'publish-changed' }),
+          VISITS: this.visits,
         }
       : undefined;
     this.tier = roomTier({
@@ -409,6 +422,19 @@ export class SiteRoom extends DurableObject<Env> {
 
   exportFile(siteId: string, query: ExportQuery): Promise<ExportResult> {
     return exportFile(this, siteId, query);
+  }
+
+  // The host's totals, and an answer a Contact form sent on (site-room-doors.ts).
+  recordVisits(siteId: string, pages: unknown[]): Promise<void> {
+    return recordVisits(this, siteId, pages);
+  }
+
+  noteAnswer(siteId: string, section: string): Promise<void> {
+    return noteAnswer(this, siteId, section);
+  }
+
+  exportTables(siteId: string): Promise<ExportTablesResult> {
+    return exportTables(this, siteId);
   }
 
   exportComments(siteId: string): Promise<ExportCommentsResult> {

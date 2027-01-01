@@ -22,6 +22,7 @@ import { handleAutomationHook } from './routes/automation-hook-route';
 import { handleEmailOptOut } from './routes/email-optout-route';
 import { handleModeration } from './publish/moderation';
 import { handleSiteReports } from './publish/site-reports';
+import { SiteCounts } from './visits/entrypoint';
 import { handleSiteContact } from './publish/site-contact';
 import { handleSiteChallenge } from './publish/challenge';
 import { handleSiteFile } from './publish/site-file';
@@ -468,5 +469,8 @@ const worker = {
       );
   },
 } satisfies ExportedHandler<Env>;
+
+// The host's visits, over its COUNTS binding (docs/specs/040-publishing/site-dashboard.md).
+export { SiteCounts };
 
 export default serviceKeysHandler(worker);

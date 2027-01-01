@@ -447,6 +447,10 @@ export function fixtureReader(
         { tabId: 'tab_form', name: 'Class Bookings', code: 'AbCdEfGhIjKlMnOpQrStUv', open: true },
       ];
     },
+    async formAnswers() {
+      fail();
+      return { responses: 38, unseen: 3 };
+    },
     async cardTargets() {
       fail();
       return [

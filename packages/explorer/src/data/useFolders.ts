@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
 import type { Folder, IndexClient } from '@liveworkspace/index-client';
-import { LIST_LIMIT_MAX } from '@liveworkspace/index-client';
+import { listAllFolders } from '../sync-into-place';
 import type { OrganiseTelemetry } from '../types';
 import { failureText, isAbort } from './errors';
 import { sendSpaceMove, type SpaceMoveResult } from './folder-space-move';
@@ -46,9 +46,6 @@ type Saving = {
   refused: boolean;
 };
 
-// Folders past this many pages are not loaded (100,000 folders); a guard, not a limit anyone meets.
-const MAX_PAGES = 500;
-
 export function useFolderStore(
   client: IndexClient,
   onError: (text: string) => void,
@@ -74,17 +71,7 @@ export function useFolderStore(
     const made: Folder[] = [];
     madeSince.current = made;
     (async () => {
-      const all: Folder[] = [];
-      let cursor: string | undefined;
-      for (let page = 0; page < MAX_PAGES; page++) {
-        const res = await client.listFolders(
-          { limit: LIST_LIMIT_MAX, cursor },
-          { signal: controller.signal },
-        );
-        all.push(...res.folders);
-        if (!res.nextCursor) break;
-        cursor = res.nextCursor;
-      }
+      const all = await listAllFolders(client, controller.signal);
       const listed = new Set(all.map((f) => f.id));
       setFolders([...all, ...made.filter((f) => !listed.has(f.id))]);
       setError(false);

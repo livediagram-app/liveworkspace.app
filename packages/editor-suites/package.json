@@ -9,6 +9,7 @@
     "./colour-picker-suite": "./src/colour-picker-suite.tsx",
     "./image-element-view-suite": "./src/image-element-view-suite.tsx",
     "./menu-tile-names-suite": "./src/menu-tile-names-suite.tsx",
+    "./offline-action-suite": "./src/offline-action-suite.tsx",
     "./search-panel-suite": "./src/search-panel-suite.tsx",
     "./*": "./src/*.ts"
   },
@@ -19,6 +20,7 @@
   },
   "dependencies": {
     "@liveworkspace/element-model": "workspace:*",
+    "@liveworkspace/explorer": "workspace:^",
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/index-client": "workspace:*",
     "@liveworkspace/model-core": "workspace:*",

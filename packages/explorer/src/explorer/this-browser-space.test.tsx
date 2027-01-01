@@ -19,8 +19,7 @@ import {
 import type { ExplorerView } from '../views';
 import { Explorer } from './Explorer';
 import { useThisBrowserList, type ThisBrowserHost } from './ThisBrowser';
-import { sameNameFolder } from './this-browser-space/space';
-import { FOLDERS_WAIT_MS } from './this-browser-space/SyncLocalDialog';
+import { FOLDERS_WAIT_MS, sameNameFolder } from '../sync-into-place';
 import { EXPANDED_KEY } from './sidebar/expansion';
 
 const APP = 'liveplanner' as const;

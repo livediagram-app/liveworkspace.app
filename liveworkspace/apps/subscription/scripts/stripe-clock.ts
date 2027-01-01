@@ -37,7 +37,7 @@ const SEAT = 600;
 const SETTLED = DAY / 12;
 
 type Clock = { id: string; status: string; frozen_time: number };
-type Charge = { amount: number; paid: boolean; created: number };
+type Charge = { amount: number; paid: boolean };
 
 let price: string;
 let product: string;
@@ -209,14 +209,15 @@ describe(`Stripe's test mode, ${STRIPE_API_VERSION}`, () => {
     expect(Math.abs((await row())!.period_end - ends)).toBeLessThan(2000);
     await sync(first);
     expect((await row())?.provider_ref).toBe(second);
+    // A charge is dated by the real clock, not the test clock, so the day is read from either side of it.
+    await on(ends - SETTLED);
+    expect(await charged(bea)).toEqual([]);
     await on(ends + SETTLED);
     await sync(second);
     await sweepPayers(db.env, now());
     const [charge, ...more] = await charged(bea);
     expect(more).toEqual([]);
     expect(charge).toMatchObject({ amount: 2 * SEAT });
-    expect(charge!.created * 1000).toBeGreaterThanOrEqual(ends - 1000);
-    expect(charge!.created * 1000).toBeLessThan(ends + DAY);
     expect(await charged(ada)).toHaveLength(1);
     expect(await row()).toMatchObject({ provider_ref: second, state: 'active' });
   });
