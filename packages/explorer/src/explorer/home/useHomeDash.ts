@@ -3,7 +3,7 @@
 // Home's dashboard read (one-explorer.md "Home's dashboard", "The read"): the pins, Live Now over the past hour, the
 // saved layout and the live calls, all riding on Home's one items read (`dash`, data/homeReads.ts). The optimistic
 // overlay is laid over the pins and Live Now's items as over every list, so a rename or a Trash here shows at once.
-// Coming back to the tab reads again quietly (Live Now is about now, and the layout may have changed in an editor's
+// Coming back to the page (`returns`) reads again quietly (Live Now is about now, and the layout may have changed in an editor's
 // panel or another tab), keeping what is on screen until the answer lands.
 
 import {
@@ -19,13 +19,8 @@ import type { HomeDash, LiveNowItem } from '@liveworkspace/index-client';
 import { readDashForHome } from '../../data/homeReads';
 import { isAbort } from '../../data/errors';
 import type { ShownItem } from '../../data/overlay';
-import { useReturnToTab } from '../../data/useReturnToTab';
 import { useExplorer } from '../context';
 import type { LayoutRead } from './useHomeLayout';
-
-// How far apart two returns must be to read again: enough to fold one return's events into one read, short enough that
-// a layout changed in an editor's panel shows on Home straight after.
-const RETURN_GAP_MS = 5_000;
 
 export type ShownLive = Omit<LiveNowItem, 'item'> & { item: ShownItem };
 
@@ -52,12 +47,9 @@ type Loaded = {
   error: boolean;
 };
 
-/** `ownReturns`: read again on coming back to the tab. Off in the editors' panel, which counts the returns itself
- *  (`returns`), none while it is closed. */
-export function useHomeDash(enabled = true, ownReturns = true): HomeDashState {
+export function useHomeDash(enabled = true): HomeDashState {
   const { client, overlay, epoch, only, returns } = useExplorer();
   const [attempt, setAttempt] = useState(0);
-  const [quiet, setQuiet] = useState(0);
   const base = `${only ?? 'all'}#${epoch}@${attempt}`;
   const key = base;
   const [loaded, setLoaded] = useState<Loaded | null>(null);
@@ -99,9 +91,7 @@ export function useHomeDash(enabled = true, ownReturns = true): HomeDashState {
       },
     );
     return () => controller.abort();
-  }, [client, base, key, enabled, quiet, only, returns]);
-
-  useReturnToTab(() => setQuiet((n) => n + 1), RETURN_GAP_MS, enabled && ownReturns);
+  }, [client, base, key, enabled, only, returns]);
 
   const current = loaded && loaded.base === base ? loaded : null;
   const version = useSyncExternalStore(overlay.subscribe, overlay.version, overlay.version);

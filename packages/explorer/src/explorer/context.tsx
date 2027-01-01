@@ -204,8 +204,8 @@ type ExplorerContextValue = {
   onFolderShown?: (shown: FolderShown) => void;
   // The host's take on an item just archived (HostArchived): Offline's archive asks it too.
   hostArchived?: HostArchived;
-  // Bumped by the host to read its lists again quietly, the rows on screen kept (the editors' panel: a return to the
-  // page while it shows, Work Tracker 1461). 0 where the host never asks.
+  // Bumped to read the lists again quietly, the rows on screen kept: a return to the page (the Explorer's own, and the
+  // editors' panel's while it shows, Work Tracker 1461). 0 where nothing counts them.
   returns: number;
 };
 

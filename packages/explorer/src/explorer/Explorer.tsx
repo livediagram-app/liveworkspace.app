@@ -24,6 +24,7 @@ import { APPS, type App } from '@liveworkspace/index-client';
 import { EXPLORER_MAIN, EXPLORER_PANE } from '../ui/classes';
 import { noteExplorerView } from '../ui/first-load';
 import { useItemCount } from '../data/useItemCount';
+import { useReturnCount } from '../data/useReturnToTab';
 import { ToastProvider } from '../ui/Toasts';
 import { LibraryHostProvider } from '../library/context';
 import type { LibraryHostProps } from '../library/types';
@@ -245,6 +246,9 @@ function ExplorerInner({
     setNavOpenAt(viewKey);
   }, [viewKey]);
   const closeNav = useCallback(() => setNavOpenAt(null), []);
+  // Work made or synced in an app's own tab shows when the person comes back here (one-explorer.md "Coming back to the
+  // page"): one count, so the page's reads go out together and Home's stay one request.
+  const returns = useReturnCount();
   const driveMarks = useDriveMarks(drive);
   const reconnect = toReconnect(driveMarks);
   // An item's link pointed at or focused: the host fetches ahead what opening it needs (use-intent-prefetch.ts).
@@ -307,6 +311,7 @@ function ExplorerInner({
         defaultFolderOptions={defaultFolderOptions}
         onFolderShown={onFolderShown}
         onLensSelected={onLensSelected}
+        returns={returns}
       >
         <DriveSyncProvider host={drive} marks={driveMarks}>
           <ExtrasProvider
@@ -485,8 +490,8 @@ function BarSearch({ toolbar }: { toolbar?: ReactNode }) {
 
 /** The hero with My Work's count: asked for only while the hero is in the page. */
 function HeroWithCount({ startHref, onHide }: { startHref?: StartHref; onHide: () => void }) {
-  const { client, app, epoch, only, apps } = useExplorerContext();
-  const indexed = useItemCount(client, true, epoch, only);
+  const { client, app, epoch, only, apps, returns } = useExplorerContext();
+  const indexed = useItemCount(client, true, epoch, only, returns);
   // What this browser keeps is the person's too, and Most Used and Recent lists it: the pill counts it beside the index's.
   const { live: local } = useThisBrowserItems();
   const items = useMemo(
