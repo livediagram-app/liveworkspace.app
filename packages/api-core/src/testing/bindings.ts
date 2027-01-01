@@ -72,3 +72,8 @@ export type ReachedContext = {
   request: Request;
   env: object;
 };
+
+/** The CPU clock and its budgets (`@liveworkspace/vitest-config/cpu-time`), for a suite with a speed budget. A product
+ *  hands them in, so its own test file names that import: `vitest-budgets` reruns the files that do without coverage,
+ *  where a budget holds, and a budget behind a suite's import alone is never held in CI. */
+export type CpuClock = { cpuNowMs: () => number; cpuBudgetMs: (ms: number) => number };
