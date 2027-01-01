@@ -134,7 +134,8 @@ first 25 purged items are drained at once, and person notices sent.
    `@<handle>` in `latest_text` become `@Deleted account` and `@deleted-account`, whole matches at an `@` that starts a word
    (read 500 at a time in key order, rewritten where they changed and still as read).
 3. Items and folders in a space that outlives them, their own included: owner becomes `deleted`.
-4. Every item still theirs (those in spaces closed with them, those that name no space, and what only they could see): tombstones in, rows out.
+4. What others made in their My Work, still held as theirs (`MAKER`, `makers.ts`), becomes its maker's in `t:my_<them>` or
+   its Archive, for the deleted teams' run to take home. Then every item still theirs (those in spaces closed with them, those that name no space, and what only they could see): tombstones in, rows out.
 5. Everything else theirs: folders (defaults cascade), opens, use days, Shared with me, placement defaults,
    form reads, thread people; their id in threads' participants and mentions becomes `deleted`, and a thread's
    `latest_author_name` `Deleted account` where its `latest_author_id` is them; actions assigned to
@@ -166,7 +167,7 @@ within 20 s and 300 calls, up to `TEAMS_PER_RUN` (2,000):
    account closed, which is nobody), else `admin`; asked about the same way.
 4. The items of everyone with somebody to go to, `CHUNK` (200) a batch, every statement guarded by the team's scope: a
    `moved` event (no actor, `{ folderName: null, teamId: null, fromTeamId }`), `item_calls.made` 0, then `owner_id`,
-   `team_id` null, `scope` `p:<owner>`, `folder_id` null, then `settleOwnSpace` for an owner who is converted. Then the Drive signals of the team and each new owner.
+   `team_id` null, `scope` `p:<owner>`, `folder_id` null (`made_by` keeps only `unknown`), then `settleOwnSpace` for an owner who is converted. Then the Drive signals of the team and each new owner.
 5. No item left: the team's folders, `CHUNK` a statement. An item with nobody to go to keeps them, and is counted (`left`).
 
 A team with such items costs its reads again each run and no write. Logged `[index] deleted teams` with

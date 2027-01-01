@@ -24,10 +24,10 @@ makes the space of each of `who` that has none at all; `makeOwnSpaces(ids)` make
 - `space_end (space_id PRIMARY KEY, person_id, choice, to_space, ticket, files, ended_at, done_at)`: what its person chose
   for the files they made, written in the batch that deletes the space.
 
-**Deleting** (`deleteTeam`, `DELETE /api/account/teams/:id { files?, to?, count?, defaultSpaceId? }`) is one batch. Its one
+**Deleting** (`deleteTeam`, `DELETE /api/account/teams/:id { files?, to?, count?, unknown?, defaultSpaceId? }`) is one batch. Its one
 `UPDATE team` carries every rule: still open, the actor still runs it, isn't losing their last space, the space is whose it
 was read to be and converted, and `to` is a space they are in. Everything after it holds only if it landed. Refusals:
-`last_space`, `own_space_not_ready`, `400 files_choice_required`, `400 space_invalid`, `409 files_changed { files }`,
+`last_space`, `own_space_not_ready`, `400 files_choice_required`, `400 space_invalid`, `409 files_changed { files, unknown }`,
 `503 files_unavailable`.
 
 **Leaving and removing** (`removeMember`): the `UPDATE team_member` carries `HAS_ANOTHER_SPACE` for someone leaving, beside
@@ -54,14 +54,15 @@ runs. A My Work not converted yet with others in it fails the batch, and is conv
 ## index (migration 0052)
 
 - `space_end_lists (ticket PRIMARY KEY, space_id, person_id, asked_at)` and `space_end_items (ticket, item_id)`: the files
-  counted for a delete for good. `POST /internal/space-end { spaceId, personId, count }` (accounts' key) writes them in one
-  batch, only while there are exactly `count` of them, and answers `{ ticket }` or `409 files_changed { files }`. **One list a
+  counted for a delete for good. `POST /internal/space-end { spaceId, personId, count, unknown }` (accounts' key) writes them in
+  one batch, only while there are exactly `count` of them, `unknown` of those with a maker nobody knows (`UNKNOWN`; not sent is
+  0), and answers `{ ticket }` or `409 files_changed { files, unknown }`. **One list a
   request**: an overlapping or refused one writes its own or nothing, and never touches the list another is using. A list
   nobody agreed to goes in a week.
 - `space_ends (space_id PRIMARY KEY, person_id, asked_at)`: a space whose ending is under way.
-- `GET /spaces/:id/ending`: `{ mine, others }` for the dialog, for someone in the space. It and the list leave out a file
-  another account made (`MAKER`, [own-space.md](own-space.md)), and an ending begins by storing that account as its owner, for
-  a space converted before makers were kept.
+- `GET /spaces/:id/ending`: `{ mine, others, unknown }` for the dialog, for someone in the space; `unknown` of `mine` may be
+  other people's. It and the list leave out a file another account made (`MAKER`, [own-space.md](own-space.md)). An ending
+  begins with `settleMakers`, for a space whose makers the cron has not reached.
 - **`returnTeamsWork`** does the choice first, for a space accounts says has ended with one:
   - `delete`: the items on the ticket's own list, while still that person's and in the space, go as a permanent delete
     does (a tombstone each, and the passes of their connected tabs), 200 a batch. One that has left the space since keeps
@@ -117,6 +118,7 @@ puts a file. The list of spaces to choose between, and who sees into each, is `@
 | `apps/accounts/src/teams/ending.test.ts`         | the last-space rule and every role; overlapping leaves, removals, deletions, closings and conversions  |
 | `apps/accounts/src/teams/default-space.test.ts`  | the default, who is asked, their own before the longest-standing                                       |
 | `apps/index/src/space-end.test.ts`               | the count, the ticket, both choices, a stop at every step, nobody else's file touched                  |
+| `apps/index/src/makers.test.ts`                  | who made each file, 31 days on; every move; the files from before, twice; accounts that close; plans   |
 | `apps/index/src/new-file-place.test.ts`          | every way in with nothing named                                                                        |
 | `apps/accounts/test/own-space/ending.test.ts`    | the whole of it over the real accounts, index, media and subscription, stopped at each step            |
 | `apps/accounts/test/own-space/stories.test.ts`   | whole stories over the real services: whose each file is after, who opens it, and that none is missing |
