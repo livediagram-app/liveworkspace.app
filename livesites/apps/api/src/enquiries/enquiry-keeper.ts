@@ -516,11 +516,11 @@ export class Enquiries {
   // ---- By hand ---------------------------------------------------------------------------------------------------------
 
   /** Where a form's answers go: its rules' places, else the owner's email. */
-  places(section: string): { places: Place[]; rule: ItemRule | null } {
+  places(section: string): { places: Place[]; rule: ItemRule | null; sends: boolean } {
     const found = formRulesOf(this.room.automations.store.list(), section);
     if (found.kind === 'none' || found.places.length === 0)
-      return { places: placesOf({ steps: [ownerEmail()] }), rule: null };
-    return { places: found.places, rule: found.rule };
+      return { places: placesOf({ steps: [ownerEmail()] }), rule: null, sends: false };
+    return { places: found.places, rule: found.rule, sends: found.rule.enabled };
   }
 
   /** Sends kept ones on, free, with the form's rule on, off, paused or gone. */
@@ -633,7 +633,7 @@ export class Enquiries {
     const held = this.store.forms();
     const counts = this.store.countsByForm(Date.now());
     const states = [...pages].map(([section, page]) => {
-      const { places, rule } = this.places(section);
+      const { places, rule, sends } = this.places(section);
       const n = counts.get(section) ?? { total: 0, unsent: 0 };
       return {
         rule,
@@ -643,6 +643,7 @@ export class Enquiries {
           page,
           rule: held.get(section)?.rule ?? null,
           moved: held.get(section)?.moved ?? false,
+          sends,
           places: places.map((p) => ({ key: p.key, label: placeLabel(p.step), kind: p.step.kind })),
           ...n,
         } satisfies FormState,

@@ -7,8 +7,12 @@ import { useMemo } from 'react';
 import {
   SITE_FOOTER,
   SITE_HEADER,
+  contactFields,
+  contactPage,
   isCollectionRoute,
+  isContactForm,
   isConnected,
+  sectionRoot,
   sectionTitle,
   type Site,
 } from '@livesites/design/site';
@@ -17,11 +21,21 @@ import { useSite } from '@/components/site/useSite';
 
 export type SiteSectionRef = { id: string; name: string; page: string };
 export type SiteSourceRef = { id: string; name: string; app: string };
-export type SiteRefs = { section: readonly SiteSectionRef[]; source: readonly SiteSourceRef[] };
+/** A Contact form, named by the page it is on, with its fields as its visitors read them. */
+export type SiteFormRef = {
+  id: string;
+  name: string;
+  fields: readonly { id: string; label: string }[];
+};
+export type SiteRefs = {
+  section: readonly SiteSectionRef[];
+  source: readonly SiteSourceRef[];
+  form: readonly SiteFormRef[];
+};
 
 /** The sections in the order of their pages, and each item or folder the pages show, once. */
 export function siteRefs(site: Site | null): SiteRefs {
-  if (!site) return { section: [], source: [] };
+  if (!site) return { section: [], source: [], form: [] };
   const pages = [
     { id: SITE_HEADER, title: 'Every Page' },
     ...site.pages.map((p) => ({ id: p.id, title: p.title || p.route })),
@@ -40,7 +54,30 @@ export function siteRefs(site: Site | null): SiteRefs {
     const app = KIND_APP[s.source.kind];
     source.set(s.source.itemId, { id: s.source.itemId, name: s.source.name || app, app });
   }
-  return { section, source: [...source.values()] };
+  const form = site.sections
+    .filter((s) => isContactForm(site, s))
+    .map((s) => ({
+      id: s.id,
+      name: contactPage(site, s),
+      fields: contactFields(sectionRoot(site, s)).map(({ id, label }) => ({ id, label })),
+    }));
+  return { section, source: [...source.values()], form };
+}
+
+/** The fields a form's answers are in: one form's, or every form's, each named with its page where two forms have one
+ *  of the same label. */
+export function formFields(
+  forms: readonly SiteFormRef[],
+  form: string | undefined,
+): { id: string; label: string }[] {
+  const heard = form === undefined ? forms : forms.filter((f) => f.id === form);
+  const all = heard.flatMap((f) => f.fields.map((field) => ({ ...field, page: f.name })));
+  const held = new Map<string, number>();
+  for (const f of all) held.set(f.label, (held.get(f.label) ?? 0) + 1);
+  return all.map(({ id, label, page }) => ({
+    id,
+    label: held.get(label)! > 1 && heard.length > 1 ? `${label} (${page})` : label,
+  }));
 }
 
 /** The open site's, held while nothing in them changes. */

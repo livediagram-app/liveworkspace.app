@@ -5,7 +5,7 @@
 // primary button, whose menu offers Publish Later, Publish on a Schedule and every rule on the site. The forms load
 // as the menu opens.
 
-import { useState, type ReactNode, type Ref } from 'react';
+import { useState, type Ref } from 'react';
 import { Button, lucideGlyph } from '@livesites/ui';
 import {
   lucideCalendarClock,
@@ -21,13 +21,13 @@ import {
   MenuGroupSeparator,
   PortalMenu,
 } from '@liveworkspace/workbench/components/primitives/PortalMenu';
-import { useMenuItemProps } from '@liveworkspace/workbench/components/primitives/menu-item-props';
 import type { PublishStatus } from '@livesites/api-schema/publish';
 import { closePublish, openPublishForm, startPublish } from '@/components/publish/publish-store';
 import { useShowProblem } from '@/components/publish/useShowProblem';
 import { openTimed } from '@/components/timed/timed-store';
 import { PublishTimeForm } from './publish-form-panel';
 import { otherStops, publishRulesOf, stopOf } from './publish-rules';
+import { MenuRow } from './MenuRow';
 import { RuleState } from './RuleState';
 import type { CardAction } from './ShortcutCard';
 import {
@@ -155,38 +155,6 @@ export function PublishRuleLines({
         onOpen={(rule) => leaveFor(() => shortcut.openRule(rule))}
       />
     </div>
-  );
-}
-
-function MenuRow({
-  icon,
-  label,
-  line,
-  onClick,
-}: {
-  icon: ReactNode;
-  label: string;
-  line: string;
-  onClick: () => void;
-}) {
-  const { itemProps } = useMenuItemProps({ disabled: false });
-  return (
-    <button
-      type="button"
-      {...itemProps}
-      onClick={onClick}
-      className="flex min-h-12 w-full cursor-pointer items-start gap-3 px-3 py-2 text-left transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
-    >
-      <span aria-hidden className="mt-0.5 text-slate-500 dark:text-slate-400">
-        {icon}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[13px] font-medium text-slate-900 dark:text-slate-100">
-          {label}
-        </span>
-        <span className="block text-xs text-slate-500 dark:text-slate-400">{line}</span>
-      </span>
-    </button>
   );
 }
 

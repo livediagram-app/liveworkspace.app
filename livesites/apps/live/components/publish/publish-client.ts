@@ -77,11 +77,6 @@ export async function publishCall<T>(
 export const loadPublishStatus = (who: PublishWho, siteId: string) =>
   publishCall<PublishStatus>(who, publishBase(siteId));
 
-/** The Contact forms whose plan its chooser can no longer edit, by section id (section-library.md "Who chose the
- *  plan"). */
-export const loadContactReach = (who: PublishWho, siteId: string, signal?: AbortSignal) =>
-  publishCall<{ unreachable: string[] }>(who, `${publishBase(siteId)}/contact-reach`, { signal });
-
 export const rollBackTo = (who: PublishWho, siteId: string, buildId: string) =>
   publishCall<PublishStatus>(who, `${publishBase(siteId)}/rollback`, {
     method: 'POST',

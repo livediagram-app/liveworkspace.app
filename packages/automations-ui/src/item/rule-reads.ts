@@ -55,7 +55,12 @@ type ValueGroupId = (typeof VALUE_GROUPS)[number];
 
 /** Insert a Value's groups at a place: the item, the tab, this trigger's own, who and when, AI; an Incoming Webhook
  *  rule's end with Webhook Field. An empty group is left out. */
-export function itemValueGroups(kinds: ItemKinds, place: ItemValuePlace): ValueGroup[] {
+export function itemValueGroups(
+  kinds: ItemKinds,
+  place: ItemValuePlace,
+  /** What the item gives this trigger, by label (`ownValues`). */
+  own: readonly { name: string; label: string }[] = [],
+): ValueGroup[] {
   const labels: Readonly<Record<ValueGroupId, string>> = {
     item: itemWordTitle(kinds.itemWord),
     tab: inTabWords('Tab', kinds.itemWord),
@@ -79,6 +84,11 @@ export function itemValueGroups(kinds: ItemKinds, place: ItemValuePlace): ValueG
       { kind: 'value', id: `value:${option.name}`, label: option.label, name: option.name },
     ]);
   }
+  if (own.length)
+    held.set('trigger', [
+      ...(held.get('trigger') ?? []),
+      ...own.map((o): ValueOption => ({ kind: 'value', id: `value:${o.name}`, ...o })),
+    ]);
   return [
     ...VALUE_GROUPS.filter((id) => held.has(id)).map((id) => ({
       id,

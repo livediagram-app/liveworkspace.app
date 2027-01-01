@@ -13,6 +13,7 @@ export function EmailPanel({
   recipient,
   addresses,
   onAddresses,
+  replies,
   subject,
   onSubject,
   body,
@@ -26,6 +27,8 @@ export function EmailPanel({
   // The typed-in addresses, when To is Email Addresses; null otherwise.
   addresses: readonly string[] | null;
   onAddresses: (next: string[]) => void;
+  // Who a reply goes to, where the app offers it.
+  replies?: ReactNode;
   subject: string;
   onSubject: (next: string) => void;
   body: string;
@@ -46,6 +49,7 @@ export function EmailPanel({
           onChange={onAddresses}
         />
       ) : null}
+      {replies}
       <ValueTextField
         label="Subject"
         multiline={false}

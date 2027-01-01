@@ -20,6 +20,7 @@ import {
   ChromeToolsMenu,
   type ChromeToolsItem,
 } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
+import { useEnquiriesToolsItem } from '@/components/enquiries/use-enquiries-tool';
 import { useAutomationsToolsItem } from '@liveworkspace/automations-ui/automations-tools-item';
 
 // Learn's line under its title: this app's curriculum, first step to last (liveworkspace/docs/specs/011-workbench/learn.md).
@@ -70,6 +71,8 @@ export function ChromeControls({
   // Automations, in the Automate group (docs/specs/013-workspace/automations.md "Where it is"): there inside the
   // editor's Automations host for whoever may use it, or must sign in or sync first; nowhere else.
   const automations = useAutomationsToolsItem();
+  // What visitors sent, beside the rules that send it on (docs/specs/040-publishing/enquiries.md).
+  const enquiries = useEnquiriesToolsItem();
   return (
     // One cluster, its controls 4px apart from `sm` up so every gap reads the same (Work Tracker 1557); a
     // phone lays them straight into the bar (`contents`), at the bar's own gap.
@@ -80,7 +83,11 @@ export function ChromeControls({
       <TourOfferButton labelled={labelled} learn={LEARN} />
       {/* Tools (liveworkspace/docs/specs/004-index/footer-tools-menu.md): the tools that work on the
           whole item, in one menu, drawn only while it holds one. */}
-      <ChromeToolsMenu app="livesites" labelled={labelled} items={[search, automations]} />
+      <ChromeToolsMenu
+        app="livesites"
+        labelled={labelled}
+        items={[search, automations, enquiries]}
+      />
       {github ? (
         <>
           {/* Open-source repo link (the codebase is public + MIT, docs/specs/002-project-scope/open-source-and-business-model.md). An

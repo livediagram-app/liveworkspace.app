@@ -115,6 +115,12 @@ export interface ItemAutomationsKitInput {
   /** A hook: what the open item has of the app's own references, for its panels and so the Rules list says when one a
    *  rule names is gone. The same object while nothing in it changed. */
   useOwned?: () => ItemOwned;
+  /** Values the item itself gives a trigger, each with its own label: a form's fields under the trigger that hears it.
+   *  Offered with the trigger's own, and read for their labels with the trigger's kind empty (every one there is). */
+  ownValues?: (
+    trigger: ItemPart,
+    outline: ItemUiOutline,
+  ) => readonly { name: string; label: string }[];
   /** The templates Add a Tab from a Template offers. Needed when `kinds.tabTemplates`. */
   tabTemplates?: readonly ItemTabTemplate[];
   /** The app's OWN kinds only, by kind: a shared kind named here throws. Every own trigger and action needs an

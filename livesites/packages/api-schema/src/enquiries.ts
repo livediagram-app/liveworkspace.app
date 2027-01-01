@@ -94,7 +94,10 @@ export type FormState = {
   rule: string | null;
   /** Its place was a setting before, and nobody has closed the notice that says so. */
   moved: boolean;
+  /** Where Send On offers to send them: the form's rules' places, or the owner's email with none. */
   places: FormPlace[];
+  /** A rule that is on sends them somewhere as they come. */
+  sends: boolean;
   unsent: number;
   total: number;
   /** Its rule's author can't edit the plan it sends to now, by plan id. */

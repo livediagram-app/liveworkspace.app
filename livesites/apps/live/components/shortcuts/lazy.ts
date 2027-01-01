@@ -9,6 +9,9 @@ export const RepublishRow = lazyPanel('RepublishRow', () =>
 export const RepublishChoice = lazyPanel('RepublishChoice', () =>
   import('./RepublishSwitch').then((m) => m.RepublishChoice),
 );
+export const WhereAnswersGo = lazyPanel('WhereAnswersGo', () =>
+  import('../enquiries/WhereAnswersGo').then((m) => m.WhereAnswersGo),
+);
 export const SectionDates = lazyPanel('SectionDates', () =>
   import('./SectionDates').then((m) => m.SectionDates),
 );

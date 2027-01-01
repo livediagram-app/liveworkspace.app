@@ -204,7 +204,7 @@ const GROUP_GLYPHS: Record<string, ReturnType<typeof lucideGlyph>> = {
   Motion: lucideGlyph(lucideSparkles, 14),
   Orientation: lucideGlyph(lucideSmartphone, 14),
   Pattern: lucideGlyph(lucideGrid3x3, 14),
-  'Send Answers To': lucideGlyph(lucideSend, 14),
+  'Where Answers Go': lucideGlyph(lucideSend, 14),
   Size: lucideGlyph(lucideScaling, 14),
   Visibility: lucideGlyph(lucideEye, 14),
   'Around the Pages': lucideGlyph(lucidePanelsTopLeft, 14),

@@ -187,6 +187,7 @@ export function ShortcutSwitch({
   hint,
   checked,
   busy = false,
+  disabled = false,
   size = 'sm',
   onChange,
   ref,
@@ -195,6 +196,7 @@ export function ShortcutSwitch({
   hint?: ReactNode;
   checked: boolean;
   busy?: boolean;
+  disabled?: boolean;
   /** `md` among a section's Visibility switches, which are. */
   size?: 'sm' | 'md';
   onChange: (on: boolean) => void;
@@ -218,6 +220,7 @@ export function ShortcutSwitch({
           coversRow
           checked={checked}
           busy={busy}
+          disabled={disabled}
           labelledBy={id}
           describedBy={hint ? `${id}-hint` : undefined}
           onChange={onChange}

@@ -9,9 +9,15 @@
 
 import type { ComponentType } from 'react';
 import {
+  ANSWER,
+  ANSWER_ALL,
+  ANSWER_CARD,
+  ANSWER_EMAIL,
+  ANSWER_FIELD,
   CHANGE_PART,
   CHANGES_WAITING,
   CONNECTED_CHANGED,
+  CONTACT_ANSWERED,
   KINDS,
   PUBLISH_FAILED,
   PUBLISH_SITE,
@@ -39,6 +45,7 @@ import { lucideGlyph } from '@liveworkspace/ui';
 import {
   lucideEye,
   lucideGlobe,
+  lucideInbox,
   lucideMegaphone,
   lucideTextCursorInput,
   lucideUndo2,
@@ -51,7 +58,8 @@ import { API_BASE, apiFetch, apiHeaders } from '@/lib/api/core';
 import { openTimed } from '@/components/timed/timed-store';
 import { useSiteItem } from './site-item';
 import { SITE_AUTOMATIONS_PLUMBING } from './site-plumbing';
-import { useSiteRefs } from './site-refs';
+import { AnswerCardPanel, AnswerPanel, ContactAnsweredPanel } from './enquiry-panels';
+import { formFields, useSiteRefs, type SiteFormRef } from './site-refs';
 import { SITE_ACTION_SCENES, SITE_TRIGGER_SCENES } from './site-scenes';
 import { ChangePartPanel, PutBackPanel, ShowNoticePanel } from './timed-panels';
 import {
@@ -110,6 +118,22 @@ export const SITE_AUTOMATIONS_KIT = defineItemAutomationsKit({
   plumbing: SITE_AUTOMATIONS_PLUMBING,
   useItem: useSiteItem,
   useOwned: useSiteRefs,
+  // One for each of the form's fields, named by its label and kept by its id.
+  ownValues: ({ kind, form }, outline) => {
+    if (kind !== CONTACT_ANSWERED && kind !== '') return [];
+    const forms = (outline.owned?.['form'] ?? []) as readonly SiteFormRef[];
+    const fields = formFields(forms, typeof form === 'string' ? form : undefined);
+    return [
+      // With no trigger the labels are asked for, and these are offered only under the form's.
+      ...(kind === ''
+        ? [
+            { name: ANSWER_ALL, label: 'Every Answer' },
+            { name: ANSWER_EMAIL, label: 'Visitor’s Email' },
+          ]
+        : []),
+      ...fields.map((f) => ({ name: `${ANSWER_FIELD}${f.id}`, label: f.label })),
+    ];
+  },
   oneTab: true,
   snapshots,
   own: {
@@ -123,10 +147,12 @@ export const SITE_AUTOMATIONS_KIT = defineItemAutomationsKit({
       [PUBLISH_FAILED]: trigger(PUBLISH_FAILED),
       [CONNECTED_CHANGED]: trigger(CONNECTED_CHANGED, ConnectedChangedPanel),
       [CHANGES_WAITING]: trigger(CHANGES_WAITING, ChangesWaitingPanel),
+      [CONTACT_ANSWERED]: trigger(CONTACT_ANSWERED, ContactAnsweredPanel),
     },
     conditions: {
       [SITE_UNPUBLISHED]: condition('Has Unpublished Changes', 'Has No Unpublished Changes'),
       [SITE_PROBLEMS]: condition('Has Problems', 'Has No Problems'),
+      [ANSWER]: { Panel: asPanel<ItemOwnCondition['Panel']>(AnswerPanel) },
     },
     actions: {
       [PUBLISH_SITE]: {
@@ -153,6 +179,11 @@ export const SITE_AUTOMATIONS_KIT = defineItemAutomationsKit({
         scene: SITE_ACTION_SCENES[SHOW_SECTION]!,
         glyph: lucideGlyph(lucideEye, 16),
         Panel: asPanel<ItemOwnAction['Panel']>(ShowSectionPanel),
+      },
+      [ANSWER_CARD]: {
+        scene: SITE_ACTION_SCENES[ANSWER_CARD]!,
+        glyph: lucideGlyph(lucideInbox, 16),
+        Panel: asPanel<ItemOwnAction['Panel']>(AnswerCardPanel),
       },
     },
     tones: { [WEBSITE_GROUP]: 'blue' },

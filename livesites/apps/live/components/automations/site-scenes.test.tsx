@@ -5,6 +5,7 @@ import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import {
   ADD_TAB_UNAVAILABLE,
+  ENQUIRY_ACTIONS,
   SITE_TRIGGERS,
   WEBSITE_ACTIONS,
   WEBSITE_CONDITIONS,
@@ -35,7 +36,7 @@ describe('the site’s own pictures', () => {
 
   it('draws one for each of its own steps, moving the same way', () => {
     expect(Object.keys(SITE_ACTION_SCENES).sort()).toEqual(
-      WEBSITE_ACTIONS.map((a) => a.kind).sort(),
+      [...WEBSITE_ACTIONS, ...ENQUIRY_ACTIONS].map((a) => a.kind).sort(),
     );
     for (const [kind, scene] of Object.entries(SITE_ACTION_SCENES)) {
       const { container } = render(<>{scene({ tone: TONES.blue })}</>);
