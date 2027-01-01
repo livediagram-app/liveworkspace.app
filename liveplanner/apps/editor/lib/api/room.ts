@@ -5,7 +5,6 @@
 // (eventually) any other client share one definition. `RoomHandlers`
 // below is the client-side callback shape only — not on the wire —
 // so it stays here next to the connect helper.
-import { duringRoomCatchUp } from '@liveworkspace/workbench/lib/changeset-unseen';
 import {
   ACCESS_CHANGED_CLOSE,
   PROJECT_TRASHED_CLOSE,
@@ -31,6 +30,7 @@ import { noteServerBuild, noteServerFormat } from '@liveworkspace/workbench/lib/
 import { startEditorTiming } from '../timing';
 import { wsUrl } from './core';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { createHeldChanges, type SavedList } from '@liveworkspace/workbench/lib/held-changes';
 import { getOnline } from '@liveworkspace/workbench/lib/online-status';
 
 export type RoomHandlers = {
@@ -81,7 +81,13 @@ export type RoomHandlers = {
   // The room could not bridge our reconnect gap from its op log (docs/specs/012-collaboration/realtime-conflict-resolution.md,
   // Level 1): we're too far behind, or it restarted. The caller re-hydrates
   // from D1 (the same recovery the error boundary uses — a full reload).
-  onResync?: () => void;
+  onResync?: () => void | Promise<void>;
+  // A tab was saved or read again here while the room was gone, or the tab list was saved
+  // (docs/specs/012-collaboration/resync-without-reload.md "Work done while disconnected"): the tabs stored since the
+  // copies here are read again, with the item's own list.
+  onReadAgain?: () => Promise<void>;
+  // The item's name and tabs as the save baseline has them, for a list held while the room was gone.
+  savedList?: () => SavedList;
 };
 
 // connectRoom's options: the ticket that admits the socket, and how to mint a fresh one for a reconnect.
@@ -121,14 +127,8 @@ export function roomQueryString(ticket: string | null): string {
 // no longer ends live collaboration for the rest of the session.
 const MAX_RECONNECT_ATTEMPTS = 6;
 
-// Ops held while the socket is down (docs/specs/012-collaboration/collab-race-hardening.md). A change made in that window
-// used to be dropped on the floor: the save still carried it to D1, but no
-// peer saw it until they reloaded, and a dot or an answer never reached the
-// room's ledger at all. Only what changes the project or a poll is held: a
-// cursor or a selection from a minute ago means nothing. Bounded, so a long
-// outage can't grow it without end; past the bound, newer ops are dropped
-// and the next save still carries the state to D1.
-const OUTBOX_MAX = 500;
+// Which messages are held while the socket is down: only what changes the file, or a poll. A cursor or a selection from a
+// minute ago means nothing (@liveworkspace/workbench/lib/held-changes says how each is held).
 export function isOutboxOp(msg: RoomOutgoing): boolean {
   if (msg.kind !== 'op') return false;
   const kind = (msg.op as { kind?: unknown }).kind;
@@ -199,9 +199,8 @@ export function connectRoom(
   // room, which replays what we missed or tells us to re-hydrate.
   let lastEpoch: string | null = null;
   let lastSeq = 0;
-  // See OUTBOX_MAX. Flushed, in order, once a (re)opened socket has said
-  // hello and asked for what it missed.
-  let outbox: RoomOutgoing[] = [];
+  // What is changed while the socket is down, and what is said of it on the reconnect (held-changes.ts).
+  const held = createHeldChanges(projectId, isOutboxOp);
   // Ops waiting for the room to say it sequenced them, by the `ref` each was sent with. A socket that
   // drops answers them all false: the room may never have read them.
   let lastRef = 0;
@@ -229,7 +228,8 @@ export function connectRoom(
   const applyOp = (from: string, op: RoomOp, seq?: number, epoch?: string) => {
     if (typeof seq === 'number') lastSeq = seq;
     if (typeof epoch === 'string') lastEpoch = epoch;
-    handlers.onOp(from, op);
+    const heard = held.heard(op);
+    if (heard) handlers.onOp(from, heard);
   };
 
   // The current socket's keepalive, stopped when the caller closes the connector (a dead socket may never fire close).
@@ -294,6 +294,7 @@ export function connectRoom(
           JSON.stringify({ kind: 'sync', epoch: lastEpoch, lastSeq } satisfies RoomOutgoing),
         );
       }
+      const changes = held.opened(opened);
       opened = true;
       // A new socket is a new presence id: nobody follows it yet.
       handlers.onFollowers?.([]);
@@ -301,9 +302,7 @@ export function connectRoom(
       // from an agent, docs/specs/024-agents/agent-changesets.md "Held elements") and our tab are
       // said again, including when they were set before this socket first opened.
       for (const msg of lastSaid.values()) socket.send(JSON.stringify(msg));
-      const held = outbox;
-      outbox = [];
-      for (const msg of held) socket.send(JSON.stringify(msg));
+      for (const msg of changes) socket.send(JSON.stringify(held.sending(msg, () => ++lastRef)));
     });
     socket.addEventListener('message', (e) => {
       lastHeard = Date.now();
@@ -342,6 +341,7 @@ export function connectRoom(
             lastEpoch = msg.epoch;
             if (msg.seq > lastSeq) lastSeq = msg.seq;
           }
+          held.answered(msg.ref);
           if (msg.ref !== undefined) awaitingRef.get(msg.ref)?.(true);
         } else if (msg.kind === 'followers') {
           if (Array.isArray(msg.ids)) {
@@ -366,22 +366,18 @@ export function connectRoom(
           // An element op the room refused (docs/specs/012-collaboration/realtime-conflict-resolution.md "An
           // invalid element"): it reached nobody, so a save waiting on it stops waiting.
           console.warn('[room] op refused', { op: msg.op, reason: msg.reason, field: msg.field });
+          held.answered(msg.ref);
           if (msg.ref !== undefined) awaitingRef.get(msg.ref)?.(false);
         } else if (msg.kind === 'catchup') {
+          // On a resync, adopt the room's cursor first so we don't loop on the same gap; the caller re-hydrates.
           if (msg.resync) {
-            // Adopt the room's cursor first so we don't loop on the same
-            // gap, then hand off to the caller's full re-hydrate.
             lastEpoch = msg.epoch;
             lastSeq = msg.seq;
-            handlers.onResync?.();
-          } else {
-            // Late, not live: a changeset in it raises its toast (agent-changesets.md "In the editor").
-            duringRoomCatchUp(() => {
-              for (const o of msg.ops) applyOp(o.from, o.op, o.seq, msg.epoch);
-            });
-            lastEpoch = msg.epoch;
-            if (msg.seq > lastSeq) lastSeq = msg.seq;
           }
+          // What was missed, but for what is older than the copy here, then what was held for after it.
+          held.catchUp(msg, handlers, (from, op, seq) => applyOp(from, op, seq, msg.epoch), send);
+          lastEpoch = msg.epoch;
+          if (msg.seq > lastSeq) lastSeq = msg.seq;
         }
       } catch {
         debugLog('[room] malformed frame ignored');
@@ -392,6 +388,7 @@ export function connectRoom(
       closeHandled = true;
       stopKeepalive();
       settleAll(false);
+      held.dropped();
       handlers.onClose?.();
       if (closed) {
         settleTimings(false);
@@ -532,8 +529,8 @@ export function connectRoom(
     ) {
       lastSaid.set(msg.op.kind, msg);
     }
-    if (ws && isOpen()) ws.send(JSON.stringify(msg));
-    else if (!closed && isOutboxOp(msg) && outbox.length < OUTBOX_MAX) outbox.push(msg);
+    if (ws && isOpen()) ws.send(JSON.stringify(held.sending(msg, () => ++lastRef)));
+    else if (!closed) held.hold(msg);
   };
 
   return {
@@ -583,7 +580,7 @@ export function connectRoom(
       closed = true;
       stopResuming();
       settleTimings(false);
-      outbox = [];
+      held.clear();
       settleAll(false);
       if (reconnectTimer !== null) clearTimeout(reconnectTimer);
       stopSocketKeepalive();
