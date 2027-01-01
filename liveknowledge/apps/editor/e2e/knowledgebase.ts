@@ -93,8 +93,12 @@ const saveButton = (page: Page): Locator => page.getByRole('button', { name: 'Sa
 
 /** Edit mode on the open page (docs/specs/030-knowledgebase/editing.md): Edit pressed when the page is being read. */
 export async function ensureEditing(page: Page): Promise<void> {
-  if (await editButton(page).isVisible()) await editButton(page).click();
-  await expect(writing(page)).toHaveAttribute('contenteditable', 'true');
+  // A page reopened onto your own unsaved changes goes back into edit mode by itself, and can do so between
+  // seeing Edit and pressing it: try again rather than wait on a button that has gone.
+  await expect(async () => {
+    if (await editButton(page).isVisible()) await editButton(page).click({ timeout: 1_000 });
+    await expect(writing(page)).toHaveAttribute('contenteditable', 'true', { timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
 }
 
 /** Edit mode on a page with no writing (a canvas-only page): Edit pressed when the page is being read, then Save shows
