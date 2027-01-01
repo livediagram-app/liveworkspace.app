@@ -16,11 +16,11 @@ import { fileReadCopies } from '@liveworkspace/cli-kit/app/read-copies';
 import { createRun } from '@liveworkspace/cli-kit/app/run';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { exportAll, type ExportInput } from './commands/export';
-import { pullDesign, type PullInput } from './commands/pull';
+import { pullDesign } from './commands/pull';
 import { pullFileOf, pullFileView, type ViewInput } from './commands/pull-file-views';
 import { pushFile, type PushInput } from './commands/push';
 import { waitFor, type WaitInput } from './commands/wait';
-import { watch, type WatchInput } from './commands/watch';
+import { watch } from './commands/watch';
 import { route } from './dispatch/route';
 import { resourceHelp, topHelp, verbHelp } from './help/help';
 import { inCliWords } from './output/tool-names';
@@ -57,10 +57,9 @@ export const run = createRun<CliIo, Tab>({
       );
     },
     export: ({ io, ctx, profile }, input) => exportAll(io, ctx, profile.host, input as ExportInput),
-    pull: ({ io, ctx }, input) => pullDesign(io, ctx, input as PullInput),
+    pull: ({ io, ctx }, input) => pullDesign(io, ctx, input),
     push: ({ io, ctx, profile }, input) => pushFile(io, ctx, profile.host, input as PushInput),
     wait: ({ io, ctx, apiBase }, input) => waitFor(io, ctx, apiBase, input as WaitInput),
-    watch: ({ io, ctx, apiBase, json }, input) =>
-      watch(io, ctx, apiBase, input as WatchInput, json),
+    watch: ({ io, ctx, apiBase, json }, input) => watch(io, ctx, apiBase, input, json),
   },
 });

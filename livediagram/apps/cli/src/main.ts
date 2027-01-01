@@ -20,13 +20,13 @@ import { inputReader } from '@liveworkspace/cli-kit/input';
 import { exportAll, type ExportInput } from './commands/export';
 import type { FromCodeInput } from './commands/from-code';
 import { linkInit, linkLs, linksFor, linkStatus } from './commands/link';
-import { pullDocument, type PullInput } from './commands/pull';
+import { pullDocument } from './commands/pull';
 import { pullFileOf, pullFileView, type ViewInput } from './commands/pull-file-views';
 import { pushFile, type PushInput } from './commands/push';
 import type { ReviewInput } from './commands/review';
 import { syncLinks } from './commands/sync';
 import { waitFor, type WaitInput } from './commands/wait';
-import { watch, type WatchInput } from './commands/watch';
+import { watch } from './commands/watch';
 import { route } from './dispatch/route';
 import { resourceHelp, topHelp, verbHelp } from './help/help';
 import type { CliIo } from './io';
@@ -100,11 +100,10 @@ export const run = createRun<CliIo, Tab, readonly LinkFile[]>({
       );
     },
     export: ({ io, ctx, profile }, input) => exportAll(io, ctx, profile.host, input as ExportInput),
-    pull: ({ io, ctx }, input) => pullDocument(io, ctx, input as PullInput),
+    pull: ({ io, ctx }, input) => pullDocument(io, ctx, input),
     push: ({ io, ctx, profile }, input) => pushFile(io, ctx, profile.host, input as PushInput),
     wait: ({ io, ctx, apiBase }, input) => waitFor(io, ctx, apiBase, input as WaitInput),
-    watch: ({ io, ctx, apiBase, json }, input) =>
-      watch(io, ctx, apiBase, input as WatchInput, json),
+    watch: ({ io, ctx, apiBase, json }, input) => watch(io, ctx, apiBase, input, json),
     'link.init': ({ io, ctx }, input) => linkInit(io, ctx, input),
     'link.from-code': async ({ io, ctx, log }, input) => {
       const { linkFromCode } = await import('./commands/from-code');

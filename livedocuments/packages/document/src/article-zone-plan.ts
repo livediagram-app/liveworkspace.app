@@ -9,6 +9,7 @@ import {
 import { zoneAnchorOf } from './article-zones';
 import { isBoxed, type Element } from './index';
 import { type PageRect } from './page';
+import { drawnExtent } from '@liveworkspace/element-model/drawn-extent';
 import type { ShapeKind } from '@liveworkspace/document-model/shape-kind';
 
 // The shapes a diagram is drawn with: these, arrows, text, sticky notes and pen strokes go into a
@@ -75,7 +76,8 @@ export type ZonePlan = {
 };
 
 /** The zone a set of newly added elements goes into: an object zone hugging a single object, else
- *  a drawing zone the text's width, tall enough for them with room to spare. */
+ *  a drawing zone the text's width, tall enough for all of them as drawn with room to spare. Elements that stand
+ *  further apart than a zone may be are scaled down together, so none is cut off. */
 export function zonePlanFor(
   added: readonly Element[],
   all: readonly Element[],
@@ -94,15 +96,23 @@ export function zonePlanFor(
       scale,
     };
   }
+  // The whole of what is drawn, not only the points the elements belong to a zone by: an arrow's far end counts.
+  const drawn = drawnExtent(added, all) ?? bounds;
+  const extent = { ...drawn, width: Math.max(1, drawn.width), height: Math.max(1, drawn.height) };
   const width = Math.round(textWidth);
+  const most = zoneHeightMax(textHeight);
+  const scale = Math.min(
+    1,
+    (width - 2 * ARTICLE_DRAWING_PAD) / extent.width,
+    Math.max(1, most - 2 * ARTICLE_DRAWING_PAD) / extent.height,
+  );
   const height = Math.round(
     Math.min(
-      zoneHeightMax(textHeight),
-      Math.max(ARTICLE_DRAWING_MIN_HEIGHT, bounds.height + 2 * ARTICLE_DRAWING_PAD),
+      most,
+      Math.max(ARTICLE_DRAWING_MIN_HEIGHT, extent.height * scale + 2 * ARTICLE_DRAWING_PAD),
     ),
   );
-  const scale = Math.min(1, (width - 2 * ARTICLE_DRAWING_PAD) / bounds.width);
-  return { zone: 'drawing', width, height, bounds, scale };
+  return { zone: 'drawing', width, height, bounds: extent, scale };
 }
 
 /** How much an object is scaled to sit in its zone: never past the text width, nor past the text area's height

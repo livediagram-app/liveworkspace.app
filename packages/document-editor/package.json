@@ -84,6 +84,7 @@
     "./lib/article/canvas-text-measure": "./src/lib/article/canvas-text-measure.ts",
     "./lib/article/zone-clip-store": "./src/lib/article/zone-clip-store.ts",
     "./lib/article/zone-paste": "./src/lib/article/zone-paste.ts",
+    "./lib/article/zone-room": "./src/lib/article/zone-room.ts",
     "./lib/auto-align": "./src/lib/auto-align.ts",
     "./lib/auto-align-lines": "./src/lib/auto-align-lines.ts",
     "./lib/auto-layout-choices": "./src/lib/auto-layout-choices.ts",

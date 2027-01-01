@@ -27,6 +27,7 @@ import {
   stateCookieName,
 } from '@liveworkspace/github-app';
 import { logRefusal } from '@liveworkspace/api-kit/refusal-log';
+import { CONNECT_NEEDS_PRO, connectNeedsPro, documentOf } from '../github/connect-tier';
 import { disconnectGithub } from '../github/disconnect';
 import {
   GITHUB_COOKIE_PREFIX,
@@ -96,6 +97,7 @@ async function webhook(request: Request, env: Env, config: GithubKeepConfig): Pr
 
 const CODE_MAX = 200;
 const PERSON_ID_MAX = 200;
+const DOCUMENT_ID = /^[\w-]{1,200}$/;
 // Where a trip may come back to: a diagram, or the Explorer.
 const RETURN_TO = /^\/(?:document\/[\w-]{1,200})?$/;
 
@@ -150,6 +152,11 @@ async function callback(
   // An organisation's owner has to approve the App first.
   if (url.searchParams.get('setup_action') === 'request')
     return back(env, returnTo, 'requested', spent);
+  // Asked again here: the space may have moved to Free since, and this is where a repository is connected.
+  if (kind === 'connect' && (await connectNeedsPro(env, personId, documentOf(returnTo)))) {
+    console.info('[github-diagrams] connect', { outcome: 'needs-pro' });
+    return back(env, returnTo, 'needs-pro', spent);
+  }
   const code = url.searchParams.get('code') ?? '';
   if (!isUrlSafe(code, CODE_MAX)) return failed('code', returnTo, spent);
   const now = Date.now();
@@ -279,13 +286,17 @@ async function answer(ctx: RouteContext, config: GithubKeepConfig): Promise<Resp
   if (!personId) return forbidden();
   if (segments.length === 2) {
     if (request.method !== 'GET') return methodNotAllowed();
+    const from = url.searchParams.get('document');
+    if (from !== null && !DOCUMENT_ID.test(from)) return badRequest('invalid document');
     const account = await personStore(env, personId).githubAccount();
-    const views = await Promise.all(
-      account.installations.map(async (i) => githubInstallation(env, i)?.view(personId) ?? null),
-    );
+    const [needsPro, ...views] = await Promise.all([
+      connectNeedsPro(env, personId, from),
+      ...account.installations.map(async (i) => githubInstallation(env, i)?.view(personId) ?? null),
+    ]);
     const body: GithubAccountResponse = {
       login: account.login,
       connections: views.flatMap((v) => (v ? [v] : [])),
+      ...(needsPro ? { needsPro } : {}),
     };
     return json(body);
   }
@@ -297,6 +308,10 @@ async function answer(ctx: RouteContext, config: GithubKeepConfig): Promise<Resp
     const returnTo = body.returnTo ?? '/';
     if (typeof returnTo !== 'string' || !RETURN_TO.test(returnTo))
       return badRequest('invalid returnTo');
+    if (kind === 'connect') {
+      const space = await connectNeedsPro(env, personId, documentOf(returnTo));
+      if (space) return json({ ...CONNECT_NEEDS_PRO, space }, { status: 403 });
+    }
     const install = kind === 'connect' && body.install === true;
     const next = await begin(env, config, personId, kind, returnTo, install, url);
     const start: GithubStartResponse = { url: next.url };

@@ -197,7 +197,7 @@ export function articlePasteIsCanvas(data: DataTransfer | null): boolean {
   if (data.files && data.files.length > 0) return true;
   for (const item of Array.from(data.items ?? []))
     if (item.kind === 'file' && item.type.startsWith('image/')) return true;
-  return parseElementsPayload(data.getData('text/plain')) !== null;
+  return holdsCopiedElements(data.getData('text/plain'));
 }
 
 // Formatted writing beside whatever else: HTML with plain text that is not just an address (a browser's

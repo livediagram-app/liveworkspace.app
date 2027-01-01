@@ -26,7 +26,7 @@ const schema = new Schema({
     paragraph: {
       group: 'block',
       content: 'text*',
-      attrs: { id: { default: '' } },
+      attrs: { id: { default: '' }, style: { default: 'body' } },
       parseDOM: [{ tag: 'p' }],
       toDOM: () => ['p', 0],
     },
@@ -207,13 +207,14 @@ describe('copying and pasting a zone', () => {
   });
 
   it('keeps a copy past the limits in this window, the last one made', () => {
-    const many = Array.from({ length: 6 }, (_, i) => ({ id: `e${i}` }));
+    const many = Array.from({ length: 6 }, (_, i) => ({ id: `many-${i}` }));
     const from = setUp([zone('z'), zone('y')], {
       contents: { z: { copy: copyOf(), elements: many }, y: drawing.z },
     });
     from.pick(0);
     const html = from.copy();
-    expect(html).not.toContain('e5');
+    // Not a short id such as `e5`: the copy's own random id can hold that by chance.
+    expect(html).not.toContain('many-5');
     expect(from.said).toEqual([
       'Copied 6 elements: too many for the clipboard, so paste in this window.',
     ]);
@@ -320,4 +321,73 @@ it('finds where each zone stands, to the half pixel', () => {
     { id: 'z', index: 1, x: 1.5, y: 2 },
     { id: '', index: 1, x: 1.5, y: 2 },
   ]);
+});
+
+describe('words and a zone pasted together on a zone selected whole', () => {
+  it('go after it', () => {
+    const from = setUp([p('one'), zone('z')], { contents: drawing });
+    const html = from.view.serializeForClipboard(from.view.state.doc.slice(0, 6)).dom.innerHTML;
+    const to = setUp([zone('own'), p('last')]);
+    to.pick(0);
+    to.paste(html);
+    expect(to.shape()).toEqual(['zone', 'one', 'zone', 'last']);
+    expect(to.view.state.doc.child(0).attrs.id).toBe('own');
+  });
+});
+
+describe('putting elements copied from a canvas in the writing', () => {
+  const zoneOf = (more: Partial<ZoneCopy> = {}) => ({
+    copy: copyOf(more),
+    elements: [{ id: 'a' }],
+  });
+  const titled = (text: string) =>
+    schema.node('paragraph', { id: text, style: 'title' }, [schema.text(text)]);
+
+  it('goes where the caret is, the paragraph split round it, and is handed on scaled to fit', () => {
+    const to = setUp([p('before after')]);
+    to.pick(8, 8);
+    to.zones.put(to.view, zoneOf({ box: { x: 0, y: 0, width: 1_200, height: 240 } }));
+    expect(to.shape()).toEqual(['before ', 'zone', 'after']);
+    expect(to.flush).toHaveBeenCalledOnce();
+    expect(to.zones.take(to.view)).toMatchObject([{ scale: 0.5, elements: [{ id: 'a' }] }]);
+    // Typing carries on under it.
+    expect(to.view.state.selection.$from.parent.textContent).toBe('after');
+  });
+
+  it('goes before or after a paragraph at its ends, and in the place of an empty one', () => {
+    const at = (pos: number, doc: PMNode[]) => {
+      const to = setUp(doc);
+      to.pick(pos, pos);
+      to.zones.put(to.view, zoneOf());
+      return to.shape();
+    };
+    expect(at(1, [p('one')])).toEqual(['zone', 'one']);
+    expect(at(4, [p('one')])).toEqual(['one', 'zone']);
+    expect(at(6, [p('one'), p(''), p('two')])).toEqual(['one', 'zone', 'two']);
+  });
+
+  it('goes under a title, never through it, and after a zone selected whole', () => {
+    const to = setUp([titled('A title'), zone('z'), p('two')]);
+    to.pick(3, 3);
+    to.zones.put(to.view, zoneOf());
+    expect(to.shape()).toEqual(['A title', 'zone', 'zone', 'two']);
+    expect(to.view.state.doc.child(2).attrs.id).toBe('z');
+    to.pick(10);
+    to.zones.put(to.view, zoneOf());
+    expect(to.shape()).toEqual(['A title', 'zone', 'zone', 'zone', 'two']);
+    expect(to.view.state.doc.child(2).attrs.id).toBe('z');
+  });
+
+  it('takes the place of picked words, and leaves the writing alone when it is refused', () => {
+    const to = setUp([p('one two')]);
+    to.pick(1, 5);
+    to.zones.put(to.view, zoneOf());
+    expect(to.shape()).toEqual(['zone', 'two']);
+    const no = setUp([p('one')], { refuse: () => 'table' });
+    no.zones.put(no.view, zoneOf());
+    expect(no.shape()).toEqual(['one']);
+    expect(no.said).toEqual(['A table can’t hold a drawing. Paste it above or below the table.']);
+    expect(no.flush).not.toHaveBeenCalled();
+    expect(no.zones.take(no.view)).toBeNull();
+  });
 });

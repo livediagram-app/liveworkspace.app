@@ -210,7 +210,8 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
 - **Diagrams Kept in GitHub are Pro's** (Thomas, 2026-12-31): a repository in charge of a livediagram diagram, which then
   locks and changes by pull request ([github-diagrams.md](../../../../livediagram/docs/specs/027-repositories/github-diagrams.md#pro)),
   is `githubDiagrams` in the limits, a yes or no as Google Drive Sync is. It follows the diagram's owner (its space's tier),
-  never who connected GitHub. A diagram in a Free space doesn't lock, and one that was locked unlocks and stays as it is when
+  never who connected GitHub. Connecting a repository is refused from a space on Free, with Upgrade to Pro in Connect's place
+  (Work Tracker 2163); linking one and syncing copies one way stays free. A diagram in a Free space doesn't lock, and one that was locked unlocks and stays as it is when
   its space moves to Free: the connection is kept, and it locks again once the space has Pro. A service that can't say changes nothing.
 - **Custom Domains are Pro's** (livesites, build plan step 10): a published site served at the owner's own domain
   (Cloudflare for SaaS custom hostnames) is `customDomains` in the limits, a yes or no as Subscribe to Calendar is:

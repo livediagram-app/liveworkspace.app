@@ -466,6 +466,11 @@ export function mountArticleView({
     lastLocal,
     flush,
     undoRedo,
+    putCanvas: (elements) => {
+      const { flow, zonePaste } = latest.current;
+      const zone = zonePaste.fromCanvas(flow, elements);
+      if (zone) zones.put(view, zone);
+    },
     noteRoots: () => notesRef.current?.roots() ?? [],
   });
   const unregister = registerArticleHandle(handleRef.current);

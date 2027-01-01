@@ -74,6 +74,31 @@ export function trashDaysLeft(trashedAt: number, now: number, purgeAt?: number |
   return Math.max(0, Math.ceil((trashPurgeDueAt(trashedAt, purgeAt) - now) / DAY_MS));
 }
 
+/** What an item whose purge date has come says, wherever a Trash is drawn. */
+export const TRASH_NEXT_CLEAN_UP = 'Removed at the next clean-up';
+
+/** The days left as words count them: rounded down, so they never promise more time than is left. 0 is the last 24
+ *  hours. In the first half day of its stay an item is `under` the whole stay: "under 7 days", not 6. For words alone: the order,
+ *  the meter and the purge keep to the date itself. */
+export function trashCountdown(
+  trashedAt: number,
+  now: number,
+  purgeAt?: number | null,
+): { days: number; under: boolean } {
+  const left = Math.max(0, trashPurgeDueAt(trashedAt, purgeAt) - now) / DAY_MS;
+  const stay = trashStayDays(trashedAt, purgeAt);
+  const under = stay > 1 && left < stay && left > stay - 0.5;
+  return { days: under ? stay : Math.floor(left), under };
+}
+
+/** "12 days left", "1 day left", "Less than a day left", "Under 7 days left" just after a delete, "Removed at the next clean-up". */
+export function trashLeftWords(trashedAt: number, now: number, purgeAt?: number | null): string {
+  if (isTrashExpired(trashedAt, now, purgeAt)) return TRASH_NEXT_CLEAN_UP;
+  const { days, under } = trashCountdown(trashedAt, now, purgeAt);
+  if (days === 0) return 'Less than a day left';
+  return `${under ? 'Under ' : ''}${trashDaysWords(days)} left`;
+}
+
 /** "7 days", "1 day". */
 export function trashDaysWords(days: number): string {
   return days === 1 ? '1 day' : `${days} days`;

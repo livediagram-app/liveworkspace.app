@@ -11,6 +11,7 @@ import {
   nextArticleBlockId,
   type ArticleBlock,
   type ArticleFlow,
+  type Element as CanvasElement,
   type LaidOutPage,
 } from '@livedocuments/document';
 import { docToBlocks } from '@/lib/article/article-convert';
@@ -149,6 +150,7 @@ export function createArticleHandle({
   barsCache,
   flush,
   undoRedo,
+  putCanvas,
   noteRoots,
 }: {
   view: EditorView;
@@ -160,6 +162,8 @@ export function createArticleHandle({
   flush: () => void;
   // An undo or redo asked for from the writing.
   undoRedo: (which: 'undo' | 'redo') => void;
+  // Elements copied from a canvas put in the writing at the caret, as a zone.
+  putCanvas?: (elements: readonly CanvasElement[]) => void;
   // The boxes of notes at the pages' feet (footnotes), drawn with the writing.
   noteRoots?: () => readonly HTMLElement[];
 }): ArticleEditorHandle {
@@ -319,6 +323,12 @@ export function createArticleHandle({
       } catch {
         return null;
       }
+    },
+    pasteCanvas: (elements) => {
+      // A reader's writing takes nothing.
+      if (!view.editable || !putCanvas) return false;
+      putCanvas(elements);
+      return true;
     },
     placedZones: () => {
       const places = zonesPlaced();
