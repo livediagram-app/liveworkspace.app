@@ -333,7 +333,7 @@ export class GithubInstallation extends DurableObject<Env> {
       return 'gone';
     }
     const people = new Map<string, ConnectorAccess>();
-    const tierOf = keepIncluded(this.env);
+    const tierOf = keepIncluded(this.env).of;
     const access = (personId: string) => {
       const held = people.get(personId) ?? connectorAccess(this.env, personId, tierOf);
       people.set(personId, held);

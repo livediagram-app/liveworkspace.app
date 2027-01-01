@@ -87,9 +87,14 @@ export async function apiGithubMove(
   return { ok: true, github: (await expectOk<GithubKeepResponse>(res, 'move github')).github };
 }
 
-/** A person's connections, or null where this livediagram has no GitHub App (or they may not have any). */
-export async function apiGithubAccount(ownerId: string): Promise<GithubAccountResponse | null> {
-  const res = await apiFetch(`${API_BASE}/github`, { headers: await apiHeaders(ownerId) });
+/** A person's connections, and whether they may connect from this diagram; null where this livediagram has no GitHub App
+ *  (or they may not have any). */
+export async function apiGithubAccount(
+  ownerId: string,
+  documentId: string | null,
+): Promise<GithubAccountResponse | null> {
+  const from = documentId ? `?document=${encodeURIComponent(documentId)}` : '';
+  const res = await apiFetch(`${API_BASE}/github${from}`, { headers: await apiHeaders(ownerId) });
   return expectOkOrNull<GithubAccountResponse>(res, 'load github account');
 }
 

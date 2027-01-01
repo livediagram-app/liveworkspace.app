@@ -12,9 +12,11 @@ import {
   TRASH_DAYS_PRO,
   TRASH_PURGE_AT_HEADER,
   TRASH_RETENTION_MS,
+  trashCountdown,
   trashDaysLeft,
   trashDaysWords,
   trashLeavingSoon,
+  trashLeftWords,
   trashPurgeDueAt,
   trashSoonWindow,
   trashStayDays,
@@ -155,5 +157,37 @@ describe('compareTrashDue', () => {
       'free-new',
       'pro-new',
     ]);
+  });
+});
+
+describe('the days left, in words', () => {
+  const HOUR = DAY / 24;
+  const words = (hours: number, stay = 7) =>
+    trashLeftWords(T0 + (hours - stay * 24) * HOUR, T0, T0 + hours * HOUR);
+
+  it('rounds down, so it never says more than is left', () => {
+    expect([0, 1, 23, 24, 25, 47, 49].map((h) => words(h))).toEqual([
+      'Removed at the next clean-up',
+      'Less than a day left',
+      'Less than a day left',
+      '1 day left',
+      '1 day left',
+      '1 day left',
+      '2 days left',
+    ]);
+  });
+
+  it('names the whole stay for the first half day', () => {
+    expect(words(168)).toBe('7 days left');
+    expect(words(167)).toBe('Under 7 days left');
+    expect(words(156)).toBe('6 days left');
+    expect(words(719, 30)).toBe('Under 30 days left');
+    // A one day stay has no whole day to name.
+    expect(words(23, 1)).toBe('Less than a day left');
+  });
+
+  it('counts nothing below zero, and 30 days without a date', () => {
+    expect(trashCountdown(T0 - 40 * DAY, T0)).toEqual({ days: 0, under: false });
+    expect(trashCountdown(T0, T0)).toEqual({ days: 30, under: false });
   });
 });

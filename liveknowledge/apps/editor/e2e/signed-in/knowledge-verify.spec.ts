@@ -57,7 +57,8 @@ test('a new knowledgebase is saved to the account, and Verify shows who vouches 
   // One press, no confirmation.
   await health(page).getByRole('button', { name: 'Verify', exact: true }).click();
   await expect(meta(page)).toContainText(`Verified by ${who.firstName} ${who.lastName}`);
-  await expect(meta(page)).toContainText(/Review due \w+ \d+, \d{4}/);
+  // The year shows only when it isn't this one.
+  await expect(meta(page)).toContainText(/Review due \w+ \d+(, \d{4})?/);
   await expect(health(page).getByRole('button', { name: 'Verify Again' })).toBeVisible();
   // The row now offers Verify Again (asking first), never a one-press verify.
   await expect(meta(page).getByRole('button', { name: 'Verify Again' })).toBeVisible();
