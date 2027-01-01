@@ -135,7 +135,7 @@ describe('deleting the reader’s own space', () => {
     const move = await within(dialog).findByRole<HTMLInputElement>('radio', { name: /Move Them/ });
     expect(spaceEnding.mock.calls[0]![0]).toBe(OWN);
     expect(move.checked).toBe(true);
-    expect(dialog.textContent).toContain('The 3 files You Made in It');
+    expect(dialog.textContent).toContain('The 3 Files You Made in It');
     expect(dialog.textContent).toContain(
       '2 files other people made go back to them, in their own spaces.',
     );
@@ -300,9 +300,9 @@ describe('the last space somebody has', () => {
     expect(dialog.textContent).toContain('Make or join another first');
     fireEvent.click(button(dialog, 'OK'));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    // One way out, not two buttons that do the same.
     await fromMenu(NAME, 'Delete Space');
-    fireEvent.click(button(await screen.findByRole('dialog'), 'Close'));
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(within(await screen.findByRole('dialog')).getAllByRole('button')).toHaveLength(1);
     expect(calls.remove).not.toHaveBeenCalled();
   });
 });

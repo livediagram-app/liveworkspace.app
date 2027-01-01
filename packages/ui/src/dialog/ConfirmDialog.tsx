@@ -21,7 +21,8 @@ export type ConfirmDialogProps = {
   title: string;
   message: string;
   confirmLabel?: string;
-  cancelLabel?: string;
+  // Null: nothing to decide, only something to read, so the one button closes it.
+  cancelLabel?: string | null;
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -50,9 +51,11 @@ export function ConfirmDialog({
     <Dialog open={open} onClose={onCancel} titleId={titleId}>
       <ConfirmBody titleId={titleId} title={title} message={message} />
       <DialogFooter>
-        <Button variant="secondary" onClick={onCancel}>
-          {cancelLabel}
-        </Button>
+        {cancelLabel === null ? null : (
+          <Button variant="secondary" onClick={onCancel}>
+            {cancelLabel}
+          </Button>
+        )}
         <Button
           ref={confirmRef}
           // The dialog's primary action, a delete included: a delete is never painted red or yellow.

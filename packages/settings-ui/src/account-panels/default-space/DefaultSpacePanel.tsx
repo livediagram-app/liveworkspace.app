@@ -61,6 +61,10 @@ export function DefaultSpacePanel() {
           You’re no longer in the space new files went to. Choose another.
         </Callout>
       ) : null}
+      {/* Seen as well as heard: the help pages send people to it by name. */}
+      <p aria-hidden className="text-sm font-medium text-slate-900 dark:text-slate-100">
+        Default Space
+      </p>
       <SpaceChoices
         label="Default Space"
         choices={spaceChoices(list)}

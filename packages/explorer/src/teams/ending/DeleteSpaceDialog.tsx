@@ -132,7 +132,7 @@ export function DeleteSpaceDialog({
             {asks ? (
               <fieldset className="m-0 flex flex-col gap-2 border-0 p-0" disabled={busy}>
                 <legend className="mb-2 p-0 text-[13px] font-medium text-slate-900 dark:text-slate-100">
-                  {`The ${files(count.mine)} You Made in It`}
+                  {`The ${files(count.mine).replace('file', 'File')} You Made in It`}
                 </legend>
                 <Option
                   checked={choice === 'move'}
@@ -154,7 +154,11 @@ export function DeleteSpaceDialog({
                   checked={choice === 'delete'}
                   onSelect={() => setChoice('delete')}
                   label="Delete Them for Good"
-                  line={`All ${files(count.mine)}, any in its Trash and Archive included. They don’t go to the Trash, and this can’t be undone.`}
+                  line={
+                    count.mine === 1
+                      ? 'The one file, even if it’s in its Trash or Archive. It doesn’t go to the Trash, and this can’t be undone.'
+                      : `All ${files(count.mine)}, any in its Trash and Archive included. They don’t go to the Trash, and this can’t be undone.`
+                  }
                   data="delete"
                 >
                   <label className="flex min-h-9 cursor-pointer items-center gap-2.5 text-[13px] text-slate-900 pointer-coarse:min-h-11 dark:text-slate-100">

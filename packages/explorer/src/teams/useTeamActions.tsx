@@ -333,7 +333,7 @@ export function useTeamActions({
           title={`${team.name} Can’t Be Deleted`}
           message={lastSpace}
           confirmLabel="OK"
-          cancelLabel="Close"
+          cancelLabel={null}
           onCancel={() => setAsking(null)}
           onConfirm={() => setAsking(null)}
         />
