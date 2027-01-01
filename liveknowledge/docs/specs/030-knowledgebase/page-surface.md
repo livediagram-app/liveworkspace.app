@@ -125,7 +125,7 @@ shows their name."
 - **What.** 28 px discs side by side, 4 px apart, never overlapping (owner 2026-11-22), the creator first, then everyone else who saved the page in the order they
   first did: a person by their initials on their presence colour, the one their cursor and avatar wear in every app
   (their own, else the one Automatic picks from their name; Work Tracker 1497; a person nobody here can name is
-  "Guest"), an
+  "Guest"; two guests of one name are two discs), an
   agent as a sparkle on its owner's colour (owner 2026-12-16, Work Tracker 1888: "those icons ... aren't color coded to
   my account. So it's not obvious that they're my agents unless I hover over them"), the colour the owner's own disc,
   cursor and their agent's presence wear, so two people's agents on one page read in two colours; the sparkle takes the

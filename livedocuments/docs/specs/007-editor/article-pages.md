@@ -489,6 +489,11 @@ it, on its own or among the words around it.
   at either end it goes before or after, and an empty paragraph gives it its place. In a title, a heading or code it goes
   just under, never through it. Shapes that stood too far apart for the page are scaled down together until all of them
   fit, arrows and all, so none is cut off. What is already on the page stays where it is in the writing, with what is in it.
+- **With no caret in the writing** they paste as on a canvas, and the writing then takes them in: all of them together, as
+  one drawing of their own at the block boundary nearest where they came down, never above the title and subtitle the
+  article opens with (or the heading it opens with, when it has neither). Whatever drawings they come down over keep their
+  size and hold only what they held. Shapes copied from this same page come down beside what they were copied from, so
+  those that come down in a drawing join it, as on a canvas.
 - What the canvas's own copy leaves behind is left behind here too: comments and assigned actions stay with the
   original. An arrow that ran from the drawing to something outside it keeps its place, its outer end free.
 - Pasted into another page or document of livedocuments it works the same. The clipboard carries the drawing itself, never a
@@ -903,7 +908,8 @@ types in it until they let go. Nothing about what is stored changes, and no lett
   selecting its text holds nothing. A hold is the room's to give: the first claim to reach the room
   wins, and the room tells the claimant it has it. Until it answers (one socket round trip), what
   was typed in the block stays on the writer's screen and is not committed; once it answers it is
-  committed as usual. When the room cannot answer (the socket down, or no answer within the
+  committed as usual. An edit that reached further than that block (words cut with the drawing between them) is one step
+  to undo all the same: what waited joins the rest of it, and an undo pressed before the answer takes back both. When the room cannot answer (the socket down, or no answer within the
   room's confirm timeout, 2 s), the writing goes ahead as it does today.
 - **Losing a race.** Two people who start in one paragraph before either sees the other's hold:
   the room gives it to the first claim it receives, and the second person's few letters in that
