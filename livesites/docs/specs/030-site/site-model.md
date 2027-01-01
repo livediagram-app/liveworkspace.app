@@ -90,7 +90,8 @@ note? }[], label? }` (at most 8 rows, a label at most 60 characters and a note 4
   the image picker), a web address (`https://`), or, on an Offline site, the picture itself (`data:`). Removing the
   picture shows the built-in one again. A picture cut out by **Remove Background** keeps the one it was cut out of
   in `originalSrc` (a picture address as `src`), for Restore Background; it is the editor's, never published
-  ([Images](../009-elements/images.md) "A site's pictures").
+  ([Images](../009-elements/images.md) "A site's pictures"). One known to be a link's share picture keeps its address in
+  `shareSrc` ([Section library](section-library.md#a-links-share-picture)).
 - A section's or a group's **background** (`background`) is one colour or a **fill** (Thomas, 2026-12-29: "ATM we
   can set background color, I want background to be a whole seciton where I can choose colour, picture, video or
   even the things in livedocuments like designs, and then pull over the designs we have there which make sense for

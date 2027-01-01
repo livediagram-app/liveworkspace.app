@@ -118,3 +118,49 @@ describe('a feature’s subtitle and detail', () => {
     expect(parts(more({ title: 'Junior' })).at(-1)).toEqual({});
   });
 });
+
+describe('a link’s share picture', () => {
+  const link = { url: 'https://tool.example/' };
+  const added = (img: object, to: object = link) =>
+    image(add('work.grid', { items: [{ title: 'Tool', image: img, link: to }] }).site).shareSrc;
+
+  it('is recorded when its address says so, or the agent does, and not otherwise', () => {
+    expect(added({ src: 'https://www.tool.example/og.png' })).toBe(
+      'https://www.tool.example/og.png',
+    );
+    expect(added({ src: SRC })).toBeUndefined();
+    expect(added({ src: SRC, share: true })).toBe(SRC);
+    expect(added({ src: SRC, share: false })).toBeUndefined();
+    expect(added({ src: 'https://tool.example/og.png' }, { email: 'a@b.example' })).toBeUndefined();
+    expect(
+      refusal(
+        [
+          {
+            op: 'add_section',
+            variant: 'work.grid',
+            content: { items: [{ image: { src: SRC, share: 'yes' } }] },
+          } as never,
+        ],
+        blank(),
+      ),
+    ).toContain('share is true or false');
+  });
+
+  it('goes with its picture through a swap, and not to the one that takes its place', () => {
+    const { site } = add('work.grid', {
+      items: [{ title: 'Tool', image: { src: SRC, share: true }, link }],
+    });
+    const swapped = run(
+      [{ op: 'swap_section', section: last(site).id, variant: 'work.showcase' }],
+      site,
+    ).site;
+    expect(image(swapped).shareSrc).toBe(SRC);
+    const other = 'https://photos.example/harbour.jpg';
+    expect(image(fill(swapped, { items: [{ image: { src: other } }] }).site)).toMatchObject({
+      src: other,
+    });
+    expect(
+      image(fill(swapped, { items: [{ image: { src: other } }] }).site).shareSrc,
+    ).toBeUndefined();
+  });
+});

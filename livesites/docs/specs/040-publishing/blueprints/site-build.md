@@ -97,6 +97,11 @@ The renderer draws a picture as `<img src="<address>" alt="…">`. The build rew
 ([Hosting](../hosting.md) "Pictures"), its `og:image` size 1200 by 630. Generated art (inline SVG) is left as it is. An address not in `assets.images`
 is a problem (`picture_missing`).
 
+A link's share picture (`data-share`, left out of the published HTML; [Section
+library](../../030-site/section-library.md#a-links-share-picture)) differs in two ways. Its `sizes` are never wider than the
+picture (`min(…, <width>px)`), since a browser takes `sizes` for the width of a picture with a `srcset` and would blow a
+small one up. And one that could not be fetched is left out with its frame, as a warning.
+
 ## Checks (`checkBuild`)
 
 Before any check, the renderer writes a link or picture address only as `safeHref` and `safeSrc`
@@ -117,6 +122,7 @@ a site path or a raster `data:` picture for a picture. Never a path a browser re
 | `h1_count`        | More than one `<h1>` on a page                          | no (warning) | no (warning)  |
 | `picture_missing` | A picture the build could not fetch                     | yes          | yes           |
 | `picture_missing` | A favicon or social picture it could not fetch          | no (warning) | no (warning)  |
+| `picture_missing` | A link’s share picture it could not fetch, left out     | no (warning) | no (warning)  |
 | `picture_small`   | A favicon or social picture smaller than it needs       | no (warning) | no (warning)  |
 
 Each problem is `{ code, route, sectionId?, message }`, `message` the panel's sentence.

@@ -89,6 +89,19 @@ export function fillPictures(root: ParentNode, ownerId: string | null): void {
   }
 }
 
+/** Leaves out each link's share picture under `root` that can't be loaded, frame and all, as a published page does
+ *  (docs/specs/030-site/section-library.md "A link's share picture"). */
+export function leaveOutBroken(root: ParentNode & EventTarget): void {
+  const leaveOut = (img: Element) => {
+    const frame = img.closest<HTMLElement>('figure,.ls-lc-pic');
+    if (frame) frame.style.display = 'none';
+  };
+  for (const img of root.querySelectorAll<HTMLImageElement>('img[data-share]')) {
+    if (img.complete && img.src && !img.naturalWidth) leaveOut(img);
+    else img.addEventListener('error', () => leaveOut(img), { once: true });
+  }
+}
+
 /** A picture's address as one to show in the editor's own chrome (the Design panel's thumbnail): null while it is
  *  fetched, or when it can't be. */
 export function useShownPicture(ownerId: string | null, src: string | undefined): string | null {

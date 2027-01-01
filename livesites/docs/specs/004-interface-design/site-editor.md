@@ -572,7 +572,9 @@ that is visual is picked by its picture, never by a word list.
   as a row of frames with **Auto** first, and in Showcase **Size** as a slider (Small, Medium, Large, Full, with its px).
   A line under them says what Auto is and how many pictures have their own choice. A Work section with no choice made,
   one from before there was one, opens with a notice that the edges of its pictures may be cut off and **Show Whole**. A
-  section of videos alone has Shape and Size only.
+  section of videos alone has Shape and Size only. A link's share picture
+  ([Section library](../030-site/section-library.md#a-links-share-picture)) reads as Whole and is never said to be cut; a
+  line says it keeps its own size until a Shape or Size is chosen.
 - **Content** (a Features item selected; [Section library](../030-site/section-library.md#a-features-subtitle-and-detail)):
   its **Title**, **Subtitle**, **Detail** and **Text** as fields, those it has. A quiet dashed button adds each part it
   lacks (**Add Subtitle**, **Add Detail**; **Show 2018 to 2022** for a detail kept hidden), putting the typing in its new
