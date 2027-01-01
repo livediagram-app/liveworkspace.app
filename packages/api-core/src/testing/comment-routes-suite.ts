@@ -257,7 +257,7 @@ export function describeCommentRoutes(
       describe('what the room hears of a comment', () => {
         it('tells it an add and a reply without who wrote them by id, or the token they came by', async () => {
           const heard: unknown[] = [];
-          Reflect.set(sql().env as object, room, {
+          Reflect.set(sql().env, room, {
             idFromName: (name: string) => name,
             get: () => ({
               fetch: async (_url: string, init?: RequestInit) => {
