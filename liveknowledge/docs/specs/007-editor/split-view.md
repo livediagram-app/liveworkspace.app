@@ -144,6 +144,11 @@ Chrome that sizes itself to the room it has measures the editor's box, not the w
 The palette strip ([Toolbar layout](toolbar-layout.md)) is the first: in a pane it fits the tiles
 a window of the pane's width would, and refits as the divider moves.
 
+The strip, the menu box beside it and the corner card stand where a fresh load at the same size would put them, whatever
+the window or the divider did before. A window's `resize` is heard before the pane has moved, and a pane can move without
+changing size, so the frame says when the pane has its new place (`EDITOR_VIEWPORT_EVENT`, before paint) and that chrome
+measures again then (`watchEditorViewport`). The menu box is read where it rests, not where the slide between panes has it.
+
 ## Motion
 
 The other pane arrives from the right when the split opens (250 ms, house ease-out) and leaves the
