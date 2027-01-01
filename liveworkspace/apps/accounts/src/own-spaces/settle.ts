@@ -3,7 +3,7 @@
 // space, though the space and whoever else is in it stay.
 import { myWorkId } from '@liveworkspace/api-schema/my-work';
 import type { LeavingStep } from '../teams/leaving.ts';
-import { readOwnSpace } from '../teams/own-space.ts';
+import { ownSpaceStatements, readOwnSpace } from '../teams/own-space.ts';
 import { callOwnSpace, convertEverywhere, type OwnSpaceCall } from './services.ts';
 import type { Env } from '../env.ts';
 
@@ -11,7 +11,11 @@ export const OWN_SPACE_UNAVAILABLE = 'own_space_unavailable';
 
 /** Whether every service has what is `personId`'s in their own space, asking those that may not to convert it now
  *  (`told_at` says they all have). True for someone with none: there is nothing to convert. */
-async function settled(db: D1Database, call: OwnSpaceCall, personId: string): Promise<boolean> {
+export async function settled(
+  db: D1Database,
+  call: OwnSpaceCall,
+  personId: string,
+): Promise<boolean> {
   const own = await readOwnSpace(db, personId);
   if (!own || own.told_at !== null) return true;
   if (!(await convertEverywhere(call, { personId, ownSpaceId: own.space_id }))) return false;
@@ -24,24 +28,33 @@ async function settled(db: D1Database, call: OwnSpaceCall, personId: string): Pr
   return true;
 }
 
-/** Whether anyone else is in the space made for `person` (an SQL expression), as SQL. */
-export const OTHERS_IN_MADE_SPACE = (person: string) =>
+/** Whether anyone else is in the My Work of `person`, or the space it became (an SQL expression), as SQL. */
+export const OTHERS_IN_MY_WORK = (person: string) =>
   `EXISTS (SELECT 1 FROM team mt JOIN team_member mm ON mm.teamId = mt.id
-     WHERE mt.id = 'my_' || ${person} AND mt.madeForPerson = 1 AND mt.deletedAt IS NULL
-       AND mm.status = 'joined' AND mm.userId IS NOT ${person})`;
+     WHERE mt.id = 'my_' || ${person} AND mt.deletedAt IS NULL AND mm.status = 'joined' AND mm.userId IS NOT ${person})`;
 
-/** Before an account closes: converted, or nobody else is in the space, and all of it goes with the account. */
+/** Before an account closes: converted, or nobody else is in its My Work, and all of it goes with the account. One not
+ *  asked for yet that other people are in is made an ordinary space here, so that it carries on (ending-a-space.md
+ *  "Closing an account"): only for someone who is going, whatever the switches say, as it is what they would lose. */
 export async function readyToClose(
   db: D1Database,
   call: OwnSpaceCall,
   personId: string,
+  now = Date.now(),
 ): Promise<boolean> {
+  const others = async () =>
+    (
+      await db
+        .prepare(`SELECT ${OTHERS_IN_MY_WORK('?1')} AS y`)
+        .bind(personId)
+        .first<{ y: number }>()
+    )?.y === 1;
+  if (!(await readOwnSpace(db, personId)) && (await others()))
+    await db.batch(
+      ownSpaceStatements(db, personId, myWorkId(personId), { now, readyAt: null, renamed: true }),
+    );
   if (await settled(db, call, personId)) return true;
-  const others = await db
-    .prepare(`SELECT ${OTHERS_IN_MADE_SPACE('?1')} AS y`)
-    .bind(personId)
-    .first<{ y: number }>();
-  return others?.y !== 1;
+  return !(await others());
 }
 
 /** The step for teams/leaving.ts: before an account closes, and before someone is taken out of their own space. First, as

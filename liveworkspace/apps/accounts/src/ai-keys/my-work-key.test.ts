@@ -2,6 +2,7 @@
 // as any space's, before its owner has shared it and after, and carried on when they do. Personal keys have no route.
 import { describe, expect, it } from 'vitest';
 import { shareMyWork } from '../teams/my-work.ts';
+import { ownSpaceStatements } from '../teams/own-space.ts';
 import { readSpaceKey } from './store.ts';
 import {
   ADA,
@@ -68,6 +69,18 @@ describe('a My Work’s key', () => {
     k.sql.prepare(`UPDATE team_member SET role = 'admin' WHERE id = 'my-bea'`).run();
     expect((await putKey(PATH, { provider: 'openai', key: TEAM_KEY })).status).toBe(200);
     expect(await stored()).toMatchObject({ provider: 'openai', setBy: 'user_bea' });
+  });
+
+  it('is nobody’s for someone with no space of their own', async () => {
+    await k.env.AUTH_DB.batch(
+      ownSpaceStatements(k.env.AUTH_DB, 'user_ada', 'my_user_ada', { now: 1, readyAt: 1 }),
+    );
+    expect(await (await call('/ai-key')).json()).toMatchObject({
+      myWork: { id: 'my_user_ada', canManage: true, noAi: false },
+    });
+    // Gone, and the next one not made yet (ending-a-space.md).
+    k.sql.prepare(`UPDATE own_space SET space_id = 'kept'`).run();
+    expect(await (await call('/ai-key')).json()).toMatchObject({ myWork: null });
   });
 
   it('is no other space’s', async () => {

@@ -25,7 +25,9 @@ import { handleInternal } from './account-api/internal.ts';
 import {
   handleCommunityOrganisations,
   handleIndexCommunitySpaces,
+  handleIndexNewFileSpace,
   handleIndexOrganisationTeams,
+  handleIndexOwnSpaces,
   handleIndexSpaceMembers,
   handleIndexPeople,
   handleIndexTeams,
@@ -80,6 +82,12 @@ export async function handleAccountApi(
   }
   if (parts[0] === 'index' && parts[1] === 'teams-deleted' && parts.length === 2) {
     return handleIndexTeamsDeleted(request, env);
+  }
+  if (parts[0] === 'index' && parts[1] === 'new-file-space' && parts.length === 2) {
+    return handleIndexNewFileSpace(request, env);
+  }
+  if (parts[0] === 'index' && parts[1] === 'own-spaces' && parts.length === 2) {
+    return handleIndexOwnSpaces(request, env);
   }
   if (parts[0] === 'index' && parts[1] === 'space-members' && parts.length === 2) {
     return handleIndexSpaceMembers(request, env);

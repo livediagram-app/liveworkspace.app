@@ -312,7 +312,15 @@ async function putBack(
   const guest = id.startsWith('guest_');
   let left = 0;
   // From here on no service is known to have it converted, whatever this reaches (settle.ts reads it so).
-  await db.prepare('UPDATE own_space SET told_at = NULL WHERE person_id = ?').bind(id).run();
+  const held = await db
+    .prepare('UPDATE own_space SET told_at = NULL WHERE person_id = ? AND space_id = ?')
+    .bind(id, myWorkId(id))
+    .run();
+  // They left or deleted it since it was read: it is no longer theirs to have back.
+  if (own && !held.meta.changes) {
+    await finish(db, id, 'failed', now, { ...extra, ms: spent(), error: 'not_theirs_to_put_back' });
+    return;
+  }
   // The other way round from converting, so nothing is ever ahead of the plan and the pictures it needs.
   if (!guest) await take(call('subscription', 'put_back', who));
   left += (await take(call('index', 'put_back', who))).left ?? 0;

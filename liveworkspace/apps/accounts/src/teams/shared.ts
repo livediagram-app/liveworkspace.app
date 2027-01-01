@@ -27,6 +27,9 @@ export const MAX_DECLINE_HASHES = 4;
 // The shortest gap between an invitation's sending and an admin sending it again, so nobody floods an inbox.
 export const RESEND_GAP_MS = 10 * 60 * 1000;
 
+/** What a closed account's team rows say in place of its address (as the apps say it in place of its name). */
+export const DELETED_MEMBER_EMAIL = 'Deleted account';
+
 export type TeamRole = 'admin' | 'member';
 export type MemberStatus = 'invited' | 'joined' | 'declined' | 'removed';
 

@@ -13,6 +13,8 @@ import type { Env } from '../env.ts';
 import { USER_ID } from '../ids.ts';
 import { MAX_PROFILE_IDS, readProfiles } from '../profiles.ts';
 import { teamsClaim } from '../teams.ts';
+import { readDefaultSpace } from '../teams/default-space.ts';
+import { makeOwnSpaces, reservedFor } from '../teams/own-space.ts';
 import { listMyOrganisations } from '../organisations/reads.ts';
 import { isOrganisationId } from '../organisations/shared.ts';
 import { error, json, readBody } from './http.ts';
@@ -94,7 +96,33 @@ export async function handleIndexTeamsDeleted(request: Request, env: Env): Promi
   if (!Array.isArray(ids) || ids.length > MAX_DELETED_TEAM_IDS) return error(400, 'too_many_ids');
   const asked = ids.filter((v): v is string => typeof v === 'string' && v.length > 0);
   const deleted = await deletedTeams(env.AUTH_DB, asked);
+  // Something is held under an id kept for somebody's own space, which has not been made yet: made now, so they have it.
+  const theirs = await reservedFor(env.AUTH_DB, asked);
+  if (theirs.length > 0) await makeOwnSpaces(env.AUTH_DB, theirs);
   return json({ deleted: await whoDeleted(env.AUTH_DB, deleted) });
+}
+
+// POST /api/account/index/new-file-space {userId}: where a new file of theirs goes when nothing says where, now
+// (ending-a-space.md "The default space"): `spaceId` null for their own, `ask` when they are out of the one they had, and
+// `own` which their own is, null while they have none.
+export async function handleIndexNewFileSpace(request: Request, env: Env): Promise<Response> {
+  const refused = await refuseIndexCall(request, env);
+  if (refused) return refused;
+  const { userId } = await readBody(request);
+  if (typeof userId !== 'string' || !USER_ID.test(userId)) return error(400, 'invalid_user');
+  const { id, ask, own } = await readDefaultSpace(env.AUTH_DB, userId);
+  return json({ spaceId: id, ask, own });
+}
+
+// POST /api/account/index/own-spaces {ids}: files are due to these people, so each has a space of their own, made now for
+// one with none (ending-a-space.md "Where the files go"). Answers whose is where, for those converted.
+export async function handleIndexOwnSpaces(request: Request, env: Env): Promise<Response> {
+  const refused = await refuseIndexCall(request, env);
+  if (refused) return refused;
+  const { ids } = await readBody(request);
+  if (!Array.isArray(ids) || ids.length > MAX_PROFILE_IDS) return error(400, 'too_many_ids');
+  const people = ids.filter((v): v is string => typeof v === 'string' && USER_ID.test(v));
+  return json({ people: await makeOwnSpaces(env.AUTH_DB, people) });
 }
 
 // The most members a space's read names per team: a course's progress counts at most this many there.

@@ -109,16 +109,20 @@ async function readState(env: Env, userId: string) {
     // A page from before keys belonged to spaces reads a personal key here: there is none.
     key: null,
     // Their own space, and what it is called once it is an ordinary one: its admins manage its key.
-    myWork: {
-      id: myWork,
-      shared: shared !== null,
-      key: ownKey && !canManage ? { ...ownKey, hint: '' } : ownKey,
-      ...(me && {
-        name: me.teamName,
-        canManage,
-        noAi: teamsOff.get(myWork)?.team ?? false,
-      }),
-    },
+    // Null for someone with no space of their own (ending-a-space.md): there is no key to show or add.
+    myWork:
+      held && !me
+        ? null
+        : {
+            id: myWork,
+            shared: shared !== null,
+            key: ownKey && !canManage ? { ...ownKey, hint: '' } : ownKey,
+            ...(me && {
+              name: me.teamName,
+              canManage,
+              noAi: teamsOff.get(myWork)?.team ?? false,
+            }),
+          },
     teams: spaces.map((team) => {
       const { canManage } = team;
       const state = team.key ? stateOf(team.key) : null;

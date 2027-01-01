@@ -1,7 +1,8 @@
 // A team's key (liveworkspace/docs/specs/003-accounts/ai-keys.md): who may set, change and remove it, what each
 // member is told of it, and what takes it away.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { leaveAllTeams, removeMember } from '../teams/members.ts';
+import { leaveAllTeams } from '../teams/closing.ts';
+import { removeMember } from '../teams/members.ts';
 import { addUser } from '../test-d1.ts';
 import { readSpaceKey } from './store.ts';
 import {

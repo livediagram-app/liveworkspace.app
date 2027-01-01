@@ -16,7 +16,8 @@ import type { Env } from '../env.ts';
 import { teamMemberCounts } from '../notify.ts';
 import { organisationBilling } from '../organisations/reads.ts';
 import { writeProfile } from '../profiles.ts';
-import { leaveAllTeams, teamsClaim } from '../teams.ts';
+import { readyToClose } from '../own-spaces/settle.ts';
+import { isOwnSpaceUnsettled, leaveAllTeams, teamsClaim } from '../teams.ts';
 import { addUser, testD1 } from '../test-d1.ts';
 
 const BASE = 'https://liveworkspace.app';
@@ -444,16 +445,17 @@ describe('sharing My Work', () => {
     });
   });
 
-  it('ends with its owner’s account and is never handed on', async () => {
+  it('is made an ordinary space before its owner’s account leaves it to the others', async () => {
     await share();
-    await join('ada', MY_WORK, 'bea', 'admin');
-    await leaveAllTeams(db, idOf('ada'));
-    expect((await as('bea', 'GET', '/teams')).body.teams).toEqual([]);
-    expect(
-      sql.prepare('SELECT deletedAt IS NOT NULL AS gone FROM team WHERE id = ?').get(MY_WORK),
-    ).toEqual({
-      gone: 1,
-    });
+    await join('ada', MY_WORK, 'bea');
+    const refused = await leaveAllTeams(db, idOf('ada')).catch((error: unknown) => error);
+    expect(isOwnSpaceUnsettled(refused)).toBe(true);
+    expect((await as('bea', 'GET', '/teams')).body.teams).toHaveLength(1);
+    expect(await readyToClose(db, async () => ({}), idOf('ada'))).toBe(true);
+    expect(await leaveAllTeams(db, idOf('ada'))).toEqual([]);
+    expect((await as('bea', 'GET', '/teams')).body.teams).toMatchObject([
+      { id: MY_WORK, role: 'admin' },
+    ]);
   });
 
   it('does not count among the 50 spaces its owner may be in, and counts one person before it is shared', async () => {

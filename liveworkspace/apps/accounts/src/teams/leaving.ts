@@ -17,6 +17,7 @@ import { billingLeavingStep } from '../billing-notice.ts';
 import { driveLeavingStep } from '../drive-leaving.ts';
 import type { Env } from '../env.ts';
 import { ownSpaceLeavingStep } from '../own-spaces/settle.ts';
+import { endingLeavingStep } from './ending.ts';
 import { readOwnSpace } from './own-space.ts';
 import { type Actor, fail, ok, type Result } from './shared.ts';
 
@@ -46,6 +47,7 @@ export interface LeavingStep {
 /** Every step, for a request: what `removeMember`, an organisation's admin's removal and an account's close run. */
 export const leavingSteps = (env: Env): LeavingStep[] => [
   ownSpaceLeavingStep(env),
+  endingLeavingStep(env),
   driveLeavingStep(env),
   aiKeyLeavingStep(env),
   billingLeavingStep(env),

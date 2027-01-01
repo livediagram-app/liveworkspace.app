@@ -1,7 +1,7 @@
 // Telling the services which space is someone's own once it is made or changes (blueprints/own-space.md): right after the
 // request, and again from the cron until every one has taken it. Each call may be repeated freely.
 import type { Env } from '../env.ts';
-import { readOwnSpace } from '../teams/own-space.ts';
+import { readOwnSpace, untoldOf } from '../teams/own-space.ts';
 import { callOwnSpace, servicesFor, type OwnSpaceCall } from './services.ts';
 
 /** Tells every service about one person. True once all have taken it; what changed meanwhile is told again. */
@@ -37,6 +37,20 @@ export const tellOwnSpaceSoon = (
     tellOwnSpace(env.AUTH_DB, callOwnSpace(env), personId).catch((error: unknown) =>
       console.warn('[own-space] not told', { error: String(error) }),
     ),
+  );
+
+/** The same for everyone a deleted space was the own of, or who has a new one by it. */
+export const tellUntoldOf = (
+  env: Env,
+  waitUntil: (promise: Promise<unknown>) => void,
+  spaceId: string,
+): void =>
+  waitUntil(
+    untoldOf(env.AUTH_DB, spaceId)
+      .then((people) =>
+        Promise.all(people.map((id) => tellOwnSpace(env.AUTH_DB, callOwnSpace(env), id))),
+      )
+      .catch((error: unknown) => console.warn('[own-space] not told', { error: String(error) })),
   );
 
 // People told by one cron run, at most.

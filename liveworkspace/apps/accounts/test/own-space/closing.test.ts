@@ -261,11 +261,9 @@ describe('closing an account nobody else is in the space of', () => {
     }
   });
 
-  it('asks nothing of anyone for a My Work never made a space, and closes it for everyone', async () => {
+  it('asks nothing of anyone for a My Work never made a space', async () => {
     await s.makes('ada');
     s.picture('pic');
-    await s.asks('ada', 'POST', '/my-work/share', { accepted: true });
-    await s.joins('bea', SPACE, 'ada');
     s.sent.length = 0;
     expect((await close()).status).toBe(200);
     expect(conversions()).toEqual([]);
@@ -277,7 +275,63 @@ describe('closing an account nobody else is in the space of', () => {
     await s.forgets(ADA);
     expect(s.items()).toEqual([]);
     expect(s.images()).toEqual([]);
-    expect((await s.asks('bea', 'GET', '/teams')).body['teams']).toEqual([]);
+  });
+});
+
+describe('closing an account whose My Work other people are in, with nobody asking for it to be converted', () => {
+  const shared = async () => {
+    const hers = await s.makes('ada');
+    s.picture('pic');
+    await s.asks('ada', 'POST', '/my-work/share', { accepted: true });
+    await s.joins('bea', SPACE, 'ada');
+    return hers;
+  };
+
+  it('makes it a space first, so it carries on with somebody to run it', async () => {
+    const hers = await shared();
+    const his = await s.makes('bea', { teamId: SPACE });
+    expect((await close()).status).toBe(200);
+    await cronsRun();
+    await s.forgets(ADA);
+    expect((await s.asks('bea', 'GET', '/teams')).body['teams']).toMatchObject([
+      { id: SPACE, role: 'admin', memberCount: 1 },
+    ]);
+    for (const id of [hers, his]) expect(await s.reads('bea', id)).toBe(200);
+    expect(s.images()).toHaveLength(1);
+    // The job was never on, and nobody else was converted.
+    expect(s.sql.prepare('SELECT * FROM own_space_switch').all()).toEqual([]);
+    expect(s.sql.prepare('SELECT * FROM own_space').all()).toEqual([]);
+  });
+
+  it('stays open, with nothing lost, while a service can’t take it', async () => {
+    const hers = await shared();
+    s.drop = (sent) => sent.path === 'own-space';
+    const refused = await close();
+    expect([refused.status, refused.body['error']]).toEqual([503, 'own_space_unavailable']);
+    for (const who of ['ada', 'bea'] as const) expect(await s.reads(who, hers)).toBe(200);
+    s.drop = null;
+    expect((await close()).status).toBe(200);
+    expect(await s.reads('bea', hers)).toBe(200);
+  });
+
+  it('is made one though somebody joins only as it closes', async () => {
+    const hers = await s.makes('ada');
+    await s.asks('ada', 'POST', '/my-work/share', { accepted: true });
+    const invited = await s.asks('ada', 'POST', `/teams/${SPACE}/members`, {
+      email: PEOPLE.bea.email,
+      role: 'member',
+    });
+    const batch = s.db.batch.bind(s.db);
+    let joined = false;
+    vi.spyOn(s.db, 'batch').mockImplementation(async (statements) => {
+      if (!joined) {
+        joined = true;
+        await s.asks('bea', 'POST', `/invitations/${invited.body['id']}/accept`);
+      }
+      return batch(statements);
+    });
+    expect((await close()).status).toBe(200);
+    expect(await s.reads('bea', hers)).toBe(200);
   });
 });
 
