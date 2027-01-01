@@ -337,13 +337,17 @@ only as far as it must, in this order:
    **Marker 2**, **Text**, and last of all **Marker 1**, only where nothing else is left to fold
    (a large toolbar UI scale in a narrow window). Select, Shapes and Settings never fold. A group
    of tools that folds whole takes its hairline with it.
+3. **Last, the two hairlines** between the groups go, only where the fully folded bar is still wider than its
+   room beside the corner card (a guest's, with the account menu's chevron beside Sign In, in the narrowest split view
+   pane at the largest toolbar UI scale). They come back as soon as the bar fits with them.
 
 With the default bar and tab name, at the default toolbar UI scale, that is: from about 795 px
 nothing folds; at 768 and 744 only the pin leaves; at 720 the Path tool and Fill fold too; at 660
 Marker 3 as well, and at 640 the Eraser. A longer tab name or a larger UI scale folds a little sooner; a wider window
 unfolds again at once. The room is measured, not a set of breakpoints, so a bar with seven pins
 on a wide window folds its pins the same way. At the largest toolbar UI scale (161%) the fully
-folded bar (Select, More Tools, Shapes, Settings) is about 280 px wide and fits from 640 px, so
+folded bar (Select, More Tools, Shapes, Settings) is about 280 px wide, 258 px without its hairlines, and fits from
+640 px, so
 nothing scrolls anywhere from 640 px up at any scale. Should a future setting make even that bar
 wider than its room, it scrolls sideways inside its card, as on a phone, rather than fold Select,
 Shapes or Settings.

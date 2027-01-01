@@ -3,7 +3,8 @@
 // The header's account control, one copy for every editor (docs/specs/007-editor/editor-app.md "Header actions";
 // `live-app.md` in livedesign):
 //
-//   - signed out → a "Sign in" action that returns here after sign-in
+//   - signed out → a "Sign in" action that returns here after sign-in, and beside it a chevron opening the guest's
+//     account menu: Sign In, Create Account and the same Explorer (GuestControls, Work Tracker 2199)
 //   - signed in  → the account's picture (over its two initials, as liveworkspace.app's) and first name, opening a menu with
 //     Explorer (every account menu's first item, from @liveworkspace/account-menu), Account and Sign Out
 //
@@ -24,7 +25,7 @@ import {
   EXPLORER_ITEM_LABEL,
   explorerHrefHere,
 } from '@liveworkspace/account-menu/explorer-item';
-import { lucideUser } from '@liveworkspace/icons/lucide';
+import { lucideChevronDown, lucideUser } from '@liveworkspace/icons/lucide';
 import {
   Glyph,
   PictureDisc,
@@ -77,6 +78,9 @@ const MENU_ITEM =
   'flex w-full cursor-pointer items-center gap-2.5 rounded px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700';
 const MENU_ICON = 'shrink-0 text-slate-400';
 const AccountIcon = lucideGlyph(lucideUser, 15);
+const ChevronIcon = lucideGlyph(lucideChevronDown, 14);
+// The menus' hairline.
+const MENU_LINE = 'my-1 h-px bg-slate-100 dark:bg-slate-700';
 
 export function AuthControls({ onOpenAccount, picture }: AuthControlsProps) {
   const { authLoaded, isSignedIn, user, signOut } = useDeferredAuth();
@@ -91,8 +95,6 @@ export function AuthControls({ onOpenAccount, picture }: AuthControlsProps) {
   } = useMenuButton();
   const menuRef = useRef<HTMLDivElement>(null);
   const nameId = useId();
-  // Return here after sign-in (must run before the early returns below).
-  const { signInHref } = useAuthHrefs();
   const savedLook = useSavedLook();
 
   // Click-outside closes the menu; the listener installs only while it is open.
@@ -100,24 +102,7 @@ export function AuthControls({ onOpenAccount, picture }: AuthControlsProps) {
 
   if (!authLoaded) return <AccountSkeleton />;
 
-  if (!isSignedIn) {
-    return (
-      <>
-        {/* Named by its aria-label: where the card drops its names (a phone, a compact card) the label's span hides. */}
-        <Link
-          href={signInHref}
-          aria-label="Sign In"
-          data-account-control=""
-          className={`${HEADER_ACTION_BTN} ${HEADER_ACTION_TONE}`}
-        >
-          <HeaderGlyph>
-            <SignInIcon />
-          </HeaderGlyph>
-          <span className={ACCOUNT_NAME_SLOT}>Sign In</span>
-        </Link>
-      </>
-    );
-  }
+  if (!isSignedIn) return <GuestControls />;
 
   const displayName = user?.fullName ?? user?.username ?? user?.email ?? '';
   // The pill shows the first name only (or the username): the picture and first name are the recognisable "this is
@@ -181,23 +166,10 @@ export function AuthControls({ onOpenAccount, picture }: AuthControlsProps) {
               ) : null}
             </div>
           ) : null}
-          {displayName ? (
-            <div role="separator" className="my-1 h-px bg-slate-100 dark:bg-slate-700" />
-          ) : null}
+          {displayName ? <div role="separator" className={MENU_LINE} /> : null}
           {/* Explorer first, as in every account menu: the one Explorer on liveworkspace.app, the same label and icon
               (liveworkspace/docs/specs/010-site/site.md "The header", Work Tracker 1877). */}
-          <a
-            href={explorerHrefHere()}
-            role="menuitem"
-            tabIndex={-1}
-            onClick={closeMenu}
-            className={MENU_ITEM}
-          >
-            <span aria-hidden className={MENU_ICON}>
-              <ExplorerIcon className="size-[15px]" />
-            </span>
-            {EXPLORER_ITEM_LABEL}
-          </a>
+          <ExplorerItem onPress={closeMenu} />
           {/* Account (docs/specs/007-editor/user-preferences.md): identity, email notifications and account deletion
               all live in the Settings dialog, so this opens it on its Account category, in place when the host can. */}
           {onOpenAccount ? (
@@ -248,6 +220,98 @@ export function AuthControls({ onOpenAccount, picture }: AuthControlsProps) {
             </span>
             Sign Out
           </button>
+        </AccountMenu>
+      ) : null}
+    </div>
+  );
+}
+
+// The Explorer, the same item in the signed-in menu and the guest's.
+function ExplorerItem({ onPress }: { onPress: () => void }) {
+  return (
+    <a
+      href={explorerHrefHere()}
+      role="menuitem"
+      tabIndex={-1}
+      onClick={onPress}
+      className={MENU_ITEM}
+    >
+      <span aria-hidden className={MENU_ICON}>
+        <ExplorerIcon className="size-[15px]" />
+      </span>
+      {EXPLORER_ITEM_LABEL}
+    </a>
+  );
+}
+
+// Signed out: Sign In, one press away as ever, and a chevron beside it opening the guest's account menu (Sign In first
+// and filled, Create Account, then the Explorer), as the sites' Guest menu orders them
+// (liveworkspace/docs/specs/010-site/site.md "The header"). The pair lights as one under the pointer, the chevron a
+// shade more when it is the one pointed at; the corner card draws both as its buttons (styles/corner-actions.css).
+// Opening the menu asks nothing and makes no guest: every item is a plain link.
+function GuestControls() {
+  const { open, close, toggle, trigger, setTrigger, onTriggerKeyDown } = useMenuButton();
+  const ref = useRef<HTMLDivElement>(null);
+  // Return here after signing in or up.
+  const { signInHref, signUpHref } = useAuthHrefs();
+  useClickOutside(ref, close, open);
+  return (
+    <div
+      ref={ref}
+      data-guest-account=""
+      className="relative flex h-full transition hover:bg-slate-50 dark:hover:bg-slate-800"
+    >
+      {/* Named by its aria-label: where the card drops its names (a phone, a compact card) the label's span hides. */}
+      <Link
+        href={signInHref}
+        aria-label="Sign In"
+        data-account-control=""
+        className={`${HEADER_ACTION_BTN} ${HEADER_ACTION_TONE}`}
+      >
+        <HeaderGlyph>
+          <SignInIcon />
+        </HeaderGlyph>
+        <span className={ACCOUNT_NAME_SLOT}>Sign In</span>
+      </Link>
+      <button
+        ref={setTrigger}
+        type="button"
+        data-guest-menu=""
+        onClick={toggle}
+        onKeyDown={onTriggerKeyDown}
+        aria-label="Account menu"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className="-ml-1 flex h-full w-6 shrink-0 cursor-pointer items-center justify-center text-slate-500 transition hover:bg-slate-200 hover:text-slate-900 aria-expanded:bg-slate-200 aria-expanded:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white dark:aria-expanded:bg-slate-700 dark:aria-expanded:text-white"
+      >
+        <ChevronIcon aria-hidden className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open ? (
+        <AccountMenu trigger={trigger} onClose={close}>
+          <Link
+            href={signInHref}
+            role="menuitem"
+            tabIndex={-1}
+            onClick={close}
+            className="m-1 flex cursor-pointer items-center justify-center gap-2 rounded bg-slate-900 px-3 py-2 text-sm font-semibold text-white outline-none transition hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 focus-visible:outline-solid dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 dark:focus-visible:outline-white"
+          >
+            <SignInIcon size={15} />
+            Sign In
+          </Link>
+          <Link
+            href={signUpHref}
+            role="menuitem"
+            tabIndex={-1}
+            onClick={close}
+            className={MENU_ITEM}
+          >
+            <span aria-hidden className={MENU_ICON}>
+              <CreateAccountIcon />
+            </span>
+            Create Account
+          </Link>
+          <div role="separator" className={MENU_LINE} />
+          <ExplorerItem onPress={close} />
         </AccountMenu>
       ) : null}
     </div>
@@ -307,6 +371,18 @@ function AccountMenu({
     >
       {children}
     </div>
+  );
+}
+
+// A person with a plus beside them, the sites' Create Account glyph at this menu's size.
+function CreateAccountIcon() {
+  return (
+    <Glyph size={15} units={24}>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M19 8v6" />
+      <path d="M22 11h-6" />
+    </Glyph>
   );
 }
 

@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AccountMenu, SIGN_OUT_REFUSED } from './AccountMenu';
 import { AppAccountMenu } from './AppAccountMenu';
+import { appOfSite, appOrigins, APP_SITES, type AppSiteId } from '@liveworkspace/sites';
 import { explorerHrefHere, explorerLandingHrefHere } from './explorer-item';
 import { APP_TOKEN_ASK_TIMEOUT_MS, appAccountOf, appSignOut, resetAppAccount } from './app-account';
 import { ACCOUNT_NAME_RESERVE, ACCOUNT_NAME_SLOT, ACCOUNT_TRIGGER_BOX } from './face';
@@ -93,14 +94,50 @@ describe('AppAccountMenu', () => {
     expect(items.map((i) => i.textContent)).toEqual([
       'Sign In',
       'Create AccountFree, and one account for every app',
+      'ExplorerYour work in every app',
     ]);
     expect(items[0]!.getAttribute('href')).toBe('/api/auth/sign-in?return_to=%2Fpricing%3Fx%3D1');
     expect(items[1]!.getAttribute('href')).toBe(
       '/api/auth/sign-in?return_to=%2Fpricing%3Fx%3D1&screen=sign-up',
     );
+    expect(items[2]!.getAttribute('href')).toBe(explorerLandingHrefHere());
     expect(fetchMock).not.toHaveBeenCalled();
     window.history.replaceState(null, '', '/');
   });
+
+  // Work Tracker 2199: a guest's Explorer is the signed-in menu's, at the same address, on every app's own pages.
+  it.each(APP_SITES.map((site) => [appOfSite(site.id)!, site.id] as const))(
+    'opens the same Explorer for a guest as signed in on %s’s own pages',
+    (app, id) => {
+      for (const deployment of ['production', 'staging'] as const) {
+        const origin = appOrigins(id as AppSiteId, deployment)[0]!;
+        vi.stubGlobal('location', {
+          origin,
+          host: new URL(origin).host,
+          pathname: '/',
+          search: '',
+          hash: '',
+        });
+        const explorerOf = (name: RegExp) => {
+          fireEvent.click(screen.getByRole('button', { name }));
+          const item = screen.getByRole('menuitem', { name: /^Explorer/ });
+          return { html: item.outerHTML, href: item.getAttribute('href')! };
+        };
+        setCookies();
+        const guest = render(<AppAccountMenu hint={HINT} />);
+        const asGuest = explorerOf(/^Guest/);
+        guest.unmount();
+        setCookies('lp_signed_in=1', 'lp_account=Ada');
+        const person = render(<AppAccountMenu hint={HINT} />);
+        const signedInItem = explorerOf(/^Ada/);
+        person.unmount();
+        expect(asGuest.html).toBe(signedInItem.html);
+        expect(new URL(asGuest.href).pathname).toBe('/explorer');
+        expect(new URL(asGuest.href).host).toMatch(/liveworkspace\.app$/);
+        expect(new URL(asGuest.href).searchParams.get('apps')).toBe(app);
+      }
+    },
+  );
 
   it('holds the avatar’s place in the static HTML, signed in or not, so hydration matches', () => {
     const placeholder = renderToString(<AccountMenuPlaceholder />);
@@ -461,7 +498,17 @@ describe('AccountMenu as Guest', () => {
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Guest, account menu' }));
-    const settings = screen.getAllByRole('menuitem')[2]!;
+    const items = screen.getAllByRole('menuitem');
+    // Sign In first, as ever; the Explorer leads the second group, before Settings.
+    expect(items.map((i) => i.textContent)).toEqual([
+      'Sign In',
+      'Create AccountFree, and one account for every app',
+      'ExplorerYour work in every app',
+      'SettingsKept in this browser',
+    ]);
+    // Not given: the one Explorer, from this page.
+    expect(items[2]!.getAttribute('href')).toBe(explorerHrefHere());
+    const settings = items[3]!;
     expect(settings.textContent).toBe('SettingsKept in this browser');
     fireEvent.pointerEnter(settings);
     expect(onPrepareSettings).toHaveBeenCalled();
