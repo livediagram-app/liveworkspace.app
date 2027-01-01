@@ -425,6 +425,14 @@ describe('the writes on a thread', () => {
     ).toBe(403);
   });
 
+  it('says Someone resolved it for a blank profile name', async () => {
+    setTestProfile('visitor', '  ', '#16a34a');
+    const who = { owner: 'visitor', code: 'PART' };
+    const path = `/threads/${t.id}/resolve`;
+    const r = await call<CardThreadWriteResponse>('p1', 'POST', path, undefined, who);
+    expect(r.body.thread).toMatchObject({ resolved: true, resolvedBy: 'Someone' });
+  });
+
   it('renames, goes back to the automatic title, and refuses too long, and an agent', async () => {
     const r = await call<CardThreadWriteResponse>('p1', 'PUT', `/threads/${t.id}/title`, {
       title: ' Basket  bug ',
@@ -532,6 +540,12 @@ describe('the writes on a thread', () => {
       expect(threadRelays()).toHaveLength(3);
       const [read] = await threads('p1', { owner: 'visitor', code: 'LOOK' });
       expect(read!.comments[0]!.reactions).toHaveLength(3);
+    });
+
+    it.each(['', '   '])('shows Anonymous for a profile name of %j', async (name) => {
+      setTestProfile('visitor', name, '#16a34a');
+      const { body } = await react({ emoji: 'eyes', on: true }, { owner: 'visitor', code: 'PART' });
+      expect(body.thread?.comments[0]?.reactions).toMatchObject([{ name: 'Anonymous' }]);
     });
 
     it('takes one back, and answers nothing when nothing changes', async () => {

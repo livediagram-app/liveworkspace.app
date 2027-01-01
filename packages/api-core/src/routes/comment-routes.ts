@@ -499,7 +499,7 @@ export function createCommentRoutes<
       commentId,
       emoji,
       by: await collabKeyFor(caller.owner),
-      name: writer?.name ?? 'Anonymous',
+      name: commentAuthor(writer).authorName,
       // The reactor's hashed person id, so a closed account's reactions can be found and anonymised.
       person: await reactionPersonFor(caller.owner),
       on,

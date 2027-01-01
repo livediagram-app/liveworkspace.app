@@ -533,6 +533,13 @@ describe('react', () => {
     expect(JSON.stringify(relayed)).not.toContain(OWNER);
   });
 
+  it.each(['', '   '])('reacts as Anonymous under a profile name of %j', async (name) => {
+    const getParticipant = async () => ({ name, color: '#222' });
+    const { call, relayed } = kit([box('a', [comment('c1')])], { getParticipant });
+    await call(...react({ emoji: 'heart', on: true }));
+    expect(relayed).toMatchObject([{ name: 'Anonymous' }]);
+  });
+
   it('refuses a token, a bad body and a resolved thread, and takes one back', async () => {
     const { call, saw, relayed } = kit([box('a', [comment('c1')], true)]);
     const on = { emoji: 'heart', on: true };
