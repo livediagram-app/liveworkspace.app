@@ -25,6 +25,8 @@
 //   colours and loses the link, for the same reason;
 // - a live embed (`liveItem`, liveworkspace/docs/specs/004-index/live-embeds.md) keeps its snapshot and loses the link,
 //   for the same reason;
+// - a linked file (`linkedFile`, liveworkspace/docs/specs/004-index/linked-files.md) keeps its name and facts and names no
+//   file, for the same reason;
 // - a tab drawn from files (`sources`, livediagram/docs/specs/027-repositories/diagram-sources.md) keeps its drawing
 //   and loses the record of the files, which holds their text.
 //
@@ -38,6 +40,9 @@ type PeopleAction = {
   assignerId: string;
   assignerName: string | null;
 };
+
+// A link that names no file (@liveworkspace/element-model/linked-file NO_LINKED_FILE).
+const NO_LINKED_FILE = 'none';
 
 const neutralIds = (ids: readonly unknown[], prefix: string) =>
   ids.map((_, i) => `${prefix}${i + 1}`);
@@ -72,6 +77,7 @@ type PeopleFields = {
   chartSheetSource?: unknown;
   dataLink?: unknown;
   liveItem?: unknown;
+  linkedFile?: unknown;
   // A Screen's tab (livehuddle, Work Tracker 1427): goes with its link.
   liveTab?: unknown;
 };
@@ -114,6 +120,7 @@ function hasPeople(e: PeopleFields): boolean {
     e.chartSheetSource !== undefined ||
     e.dataLink !== undefined ||
     e.liveItem !== undefined ||
+    e.linkedFile !== undefined ||
     e.liveTab !== undefined,
   );
 }
@@ -129,10 +136,13 @@ export function redactElementsForCommunity<E extends object>(elements: E[]): E[]
       dataLink: _data,
       liveItem: _live,
       liveTab: _tab,
+      linkedFile: _file,
       addedBy: _adder,
       ...rest
     } = e;
     const out = { ...rest } as E & PeopleFields;
+    if (e.linkedFile && typeof e.linkedFile === 'object')
+      out.linkedFile = { ...e.linkedFile, id: NO_LINKED_FILE };
     if (e.action) out.action = anonymiseAction(e.action);
     if (Array.isArray(e.actions)) out.actions = e.actions.map(anonymiseAction);
     if (Array.isArray(e.responses)) {

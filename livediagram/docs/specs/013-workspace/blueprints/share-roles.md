@@ -125,7 +125,7 @@ Permitted fields on another's element:
 | `text` with `sizing` set  | also `width` and `height`: a text box that hugs its words follows them (SR10)                                                                                                                             |
 | mind node                 | also `x`, `y` (`PARTICIPANT_MIND_FIELDS`): growing a map re-lays it; a taller `height` with a changed label, up to the stored height plus `MIND_GROW_PX_PER_CHAR` (`TEXT_PX_MAX` × 2) per label character |
 | mind connector            | the `anchor` of `from` and `to`, each end still pinned to the same node                                                                                                                                   |
-| `image`                   | also `imageId`, `naturalWidth`, `naturalHeight`, `alt`, `credit` (`PARTICIPANT_IMAGE_FIELDS`): its picture                                                                                                |
+| `image`                   | also `imageId`, `linkedFile`, `naturalWidth`, `naturalHeight`, `alt`, `credit` (`PARTICIPANT_IMAGE_FIELDS`): its picture                                                                                  |
 
 `addableOn(tab, el)`: `sticky`, `text` and `image` anywhere; a `shape` only as a mind node whose `mindParentId` names
 a mind node on the tab; an `arrow` only pinned at both ends to mind nodes on the tab (a mind connector). An own
@@ -295,6 +295,7 @@ export const PARTICIPANT_MIND_FIELDS: readonly ['x', 'y'];
 export const MIND_GROW_PX_PER_CHAR: number; // TEXT_PX_MAX * 2
 export const PARTICIPANT_IMAGE_FIELDS: readonly [
   'imageId',
+  'linkedFile',
   'naturalWidth',
   'naturalHeight',
   'alt',

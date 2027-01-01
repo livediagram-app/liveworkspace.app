@@ -6,6 +6,7 @@
 // an old copy of the board back: a permitted field lands, a forbidden field stays as stored, a forbidden add or
 // remove is refused with the op that puts the sender's screen back.
 
+import { linkedFileIn } from '@liveworkspace/element-model/linked-file';
 import { isFlowchartLane, isFlowchartStep } from './flowchart';
 import { isBehaviourShape } from './behaviour-shapes';
 import { LIVE_ELEMENT_FIELDS } from './comments';
@@ -47,6 +48,7 @@ const PARTICIPANT_LANE_FIELDS = ['x', 'y', 'width', 'height'] as const;
 // What a Participant may change on anyone's image: the picture it shows.
 const PARTICIPANT_IMAGE_FIELDS = [
   'imageId',
+  'linkedFile',
   'naturalWidth',
   'naturalHeight',
   'alt',
@@ -303,7 +305,7 @@ function mergeOthers(tab: Tab, stored: Element, incoming: Element): Element {
   }
   if (stored.type === 'image') {
     for (const field of PARTICIPANT_IMAGE_FIELDS) copyField(next, inc, field);
-    if (inc.imageId !== s.imageId) {
+    if (inc.imageId !== s.imageId || linkedFileIn(incoming)?.id !== linkedFileIn(stored)?.id) {
       for (const field of PARTICIPANT_SWAP_FIELDS) copyField(next, inc, field);
     }
   }

@@ -1,6 +1,7 @@
 // The pictures a page's thumbnail draws (docs/specs/007-editor/pages-mode.md "Contents"): its image
 // elements' and its picture fill's gallery ids, for useImageSources to fetch, and the resolver the
 // headless renderer takes, which hands an Offline Mode picture (its bytes as a data: URI) back as it is.
+import { linkedFileHrefKey, linkedFilesIn } from '@liveworkspace/element-model/linked-file';
 import { elementsImageIds, type Element, type PageBackground } from '@livedocuments/document';
 
 /** The image ids a thumbnail of these elements on this page shows (inline ones included). */
@@ -13,6 +14,8 @@ export function thumbImageIds(
   if (fill?.kind === 'image') ids.push(fill.imageId);
   // An image's picture and a quote's photo (docs/specs/009-elements/quote.md).
   ids.push(...elementsImageIds(elements));
+  // The Explorer's files (liveworkspace/docs/specs/004-index/linked-files.md), by the key their drawing asks for.
+  ids.push(...linkedFilesIn(elements).map((file) => linkedFileHrefKey(file.id)));
   return ids;
 }
 

@@ -42,6 +42,8 @@ export function useInsertCanvasProps({
     insertLibraryItem,
     isReadOnly,
     openCellLinkPicker,
+    linkedFileSizeAt,
+    placeLinkedFile,
     pendingDraw,
     spawnConnectSelected,
   } = useEditorContext();
@@ -72,6 +74,8 @@ export function useInsertCanvasProps({
     onAddText: addText,
     onAddSticky: addSticky,
     onDropFile: isReadOnly ? undefined : dropBoardFile,
+    onDropLinkedFile: placeLinkedFile,
+    linkedFileSizeAt,
     onDropLibraryItem:
       isReadOnly || !dropLibraryItem
         ? undefined

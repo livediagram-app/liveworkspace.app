@@ -82,6 +82,9 @@
 @source '../../../../packages/automations-ui/src';
 /* Ask AI, the tool every app's Tools holds (@liveworkspace/ask). */
 @source '../../../../packages/ask/src';
+/* The Explorer's file viewer (liveworkspace/docs/specs/006-media/file-viewer.md). */
+@source '../../../../packages/file-viewer/src';
+@source not '../../../../packages/file-viewer/src/**/*.test.tsx';
 @source '../../../../packages/capture/src';
 @source '../../../../packages/walkthrough/src';
 /* The Community's cards, bar and Share tab, every app's (@liveworkspace/community-ui). */

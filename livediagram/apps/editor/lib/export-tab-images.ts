@@ -6,6 +6,7 @@
 // onto the export canvas without tainting it — then decode it to an
 // HTMLImageElement for the canvas path. Browser-only (uses Image / FileReader);
 // never reached in the no-DOM test runs.
+import { linkedFileHrefKey, linkedFilesIn } from '@liveworkspace/element-model/linked-file';
 import type { Tab } from '@livediagram/document';
 import { apiFetchImageDataUrl } from './api/images';
 
@@ -31,10 +32,14 @@ function tabImageIds(tab: Pick<Tab, 'elements'>): string[] {
   );
 }
 
+/** The Explorer's files a tab shows, by the keys their drawing asks for. */
+const tabFileKeys = (tab: Pick<Tab, 'elements'>): string[] =>
+  linkedFilesIn(tab.elements).map((file) => linkedFileHrefKey(file.id));
+
 /** Those ids sorted and joined: the key a tab's bitmaps are fetched on, so an edit that moves a
  *  shape, or one on another tab, does not fetch every photo again. */
 export function tabImageKey(tab: Pick<Tab, 'elements'>): string {
-  return tabImageIds(tab).sort().join(',');
+  return [...tabImageIds(tab), ...tabFileKeys(tab)].sort().join(',');
 }
 
 // Identify + de-duplicate the image ids on a tab (tabImageIds), fetch + decode each once,
@@ -66,6 +71,14 @@ export async function loadTabImages(
       }
     }),
   );
+  // Files from the Explorer, each with this person's own access (liveworkspace/docs/specs/004-index/linked-files.md
+  // "Exports and everywhere else"); one left out is drawn as its quiet box.
+  if (tabFileKeys(tab).length > 0) {
+    const files = await import('@liveworkspace/workbench/components/linked-file/linked-file-export')
+      .then((m) => m.linkedFileExports(tab.elements))
+      .catch(() => []);
+    for (const { key, href, image } of files) map.set(key, { href, image });
+  }
   return map;
 }
 

@@ -1,6 +1,8 @@
 // One boxed element's export markup (docs/specs/020-import-export/export-fidelity.md): its body, border, face,
 // accent edge, inline icon and label, in the tab's finish. svg-render.ts re-exports it and draws the whole tab.
 
+import { isLinkedPicture, linkedFileIn } from '@liveworkspace/element-model/linked-file';
+import { svgLinkedFile } from '@liveworkspace/element-model/svg-render-linked-file';
 import {
   hasShapeSilhouette,
   scaledPolygonPoints,
@@ -189,7 +191,11 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
       fontFamily,
     )}</g>`;
   }
-  if (shape.kind === 'image') {
+  // A linked file that is no photo, or a photo nobody could read (linked-files.md "Exports and everywhere else").
+  const linked = linkedFileIn(el);
+  if (linked && shape.kind === 'image' && !(shape.href && isLinkedPicture(linked))) {
+    shapeStr = svgLinkedFile(el, linked, { href: shape.href, surface, fontFamily });
+  } else if (shape.kind === 'image') {
     shapeStr =
       (shape.href
         ? svgImageShape(el, shape.href, shape.objectFit, shape.radius)

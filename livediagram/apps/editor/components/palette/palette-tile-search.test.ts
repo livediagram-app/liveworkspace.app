@@ -56,6 +56,9 @@ describe('elementTileSections', () => {
       ['phone', 'devices:phone'],
       ['hero', 'components:hero'],
       ['banner', 'components:banner'],
+      ['file', 'media:file'],
+      ['pdf', 'media:file'],
+      ['photo', 'media:file'],
     ] as const)
       expect(
         ids(searchElementTiles({ query, mode: 'diagram', hasImage: true }).here),
@@ -192,6 +195,13 @@ describe("Draw mode's markers", () => {
 });
 
 describe('tile and element signatures', () => {
+  it('tells a linked file from a picture', () => {
+    const linkedFile = { id: 'f', name: 'Contract.pdf', group: 'pdf' };
+    expect(elementSignature(el({ type: 'image', linkedFile }))).toBe('file');
+    expect(elementSignature(el({ type: 'image' }))).toBe('image');
+    expect(tileSignature(tileById('media:file')!)).toBe('file');
+  });
+
   const sigOf = (id: string) => tileSignature(tileById(id)!);
 
   it('tell apart the choices an element records', () => {

@@ -187,6 +187,15 @@ export const WORKBENCH_HELP = {
       apps: ['liveknowledge'],
     },
   ],
+  // A file from the Explorer: its chooser here, and its viewer over the editor.
+  uploadedFiles: [
+    {
+      path: 'explorer/uploaded-files',
+      title: 'Learn about files you upload',
+      description: 'Keep files in the Explorer, and put one in your work.',
+      apps: ALL_APPS,
+    },
+  ],
   liveData: [
     {
       path: 'palette/tools/data-elements/live-data',

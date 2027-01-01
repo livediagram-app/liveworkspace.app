@@ -47,6 +47,8 @@ type PaletteTileAction =
   | { type: 'sticky' }
   | { type: 'table' }
   | { type: 'image' }
+  // A file from the Explorer (liveworkspace/docs/specs/004-index/linked-files.md): opens its chooser, arming nothing.
+  | { type: 'file' }
   | { type: 'link-card' }
   | { type: 'component'; kind: ComponentKind }
   // Dynamic icon tiles (palette-dynamic-tiles.tsx): a single line-art /

@@ -169,6 +169,7 @@ export const ELEMENT_FIELD_NAMES = {
     'componentMember',
     ...BOX_FIELDS,
     'imageId',
+    'linkedFile',
     'naturalWidth',
     'naturalHeight',
     'objectFit',

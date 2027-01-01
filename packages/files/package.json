@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./client": "./src/client.ts",
+    "./drag": "./src/drag.ts",
     "./kinds": "./src/kinds.ts",
     "./names": "./src/names.ts"
   },

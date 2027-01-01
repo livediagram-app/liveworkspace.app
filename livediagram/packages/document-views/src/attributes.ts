@@ -1,5 +1,6 @@
 // The attributes of one element's line, in order (docs/specs/024-agents/blueprints/document-views.md
 // "Attributes", VW14): draft, icon, link, alt, locked, action or actions, note, comments, then style.
+import { linkedFileIn } from '@liveworkspace/element-model/linked-file';
 import {
   holdsAsContainer,
   iconActsAsShape,
@@ -96,6 +97,8 @@ export function attributesOf(el: Element, context: AttributeContext): ViewAttrib
     ...(iconActsAsShape(el) ? [flagAttribute('shape')] : []),
     ...(holdsAsContainer(el) ? [flagAttribute('container')] : []),
     ...linkAttribute(el, context.tabRefOf),
+    // The Explorer's file it shows, by its name alone (linked-files.md "Exports and everywhere else").
+    ...cutAttribute('file', linkedFileIn(el)?.name ?? null, ALT_CUT_CHARS),
     ...(el.type === 'image' ? cutAttribute('alt', textField(el, 'alt'), ALT_CUT_CHARS) : []),
     ...(flagField(el, 'locked') ? [flagAttribute('locked')] : []),
     ...actionAttributes(el),

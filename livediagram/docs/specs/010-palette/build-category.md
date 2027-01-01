@@ -37,7 +37,7 @@ two categories first named **Concepts** and **Layout**; since Work Tracker 1641 
 so each says what is inside. **Diagrams** opens with a **Structures** group (Mind node, Org chart, Flowchart, Sequence: the structures you type
 into) before the concept graphics, and **Containers** takes the rest: **Grouping** (Lane, Frame, Stack, Boundary,
 Table), **Parts** (Diagram key, Card, Badge, Step number, then **Infrastructure**: one tile
-whose popover offers the C4 tiles below and the Entity, as the Card's offers its presets), then **Pictures**, then **Files**: **Embed File** (`media:embed-live`, Work Tracker 1375), a file from any of our apps shown live and read-only ([Live embeds](../013-workspace/embeds.md#live-embeds)), which leaves the strip's search-only embeds for Containers. Tile ids are unchanged. Workshop offers its own **Containers** (no Table, C4 tiles or Entity),
+whose popover offers the C4 tiles below and the Entity, as the Card's offers its presets), then **Pictures**, then **Files**: **Embed File** (`media:embed-live`, Work Tracker 1375), a file from any of our apps shown live and read-only ([Live embeds](../013-workspace/embeds.md#live-embeds)), and beside it **File** (`media:file`), one from the Explorer ([Linked files](../009-elements/images.md#linked-files)); Embed File leaves the strip's search-only embeds for Containers. Tile ids are unchanged. Workshop offers its own **Containers** (no Table, C4 tiles or Entity),
 with the Timeline after the Boundary.
 
 **The C4 model** sits in the popover of Containers' **Infrastructure** tile (in Parts, after the Step number), with the

@@ -30,6 +30,8 @@ import { imagePlaceholderTone } from '@/components/canvas/image-placeholder-tone
 import { useImageBlobUrl } from '@/hooks/persistence/useImageBlobUrl';
 import { bodySetClass } from '@liveworkspace/document-editor/lib/animation-classes';
 import { track } from '@/lib/telemetry';
+import { LinkedFileFace } from '@liveworkspace/workbench/components/linked-file/linked-file-face';
+import type { ImageBlobState } from '@liveworkspace/workbench/hooks/persistence/useImageBlobUrl';
 import { Glyph } from '@livedocuments/ui';
 import { ImageCropOverlay } from '@liveworkspace/workbench/components/canvas/ImageCropOverlay';
 import { endImageCrop, useIsImageCropping } from '@liveworkspace/workbench/lib/image-crop-store';
@@ -75,6 +77,9 @@ type ImageElementViewProps = {
   // finished crop lands through, present only for an Editor who may change this image.
   isSelected?: boolean;
   onCommitCrop?: (elementId: string, result: CropResult) => void;
+  // The picture's bytes, already had: a linked file's (liveworkspace/docs/specs/004-index/linked-files.md), which is no
+  // gallery picture. Absent, they are fetched by `imageId`.
+  source?: ImageBlobState;
 };
 
 function ImageElementViewImpl({
@@ -86,9 +91,11 @@ function ImageElementViewImpl({
   fontFamily,
   isSelected = false,
   onCommitCrop,
+  source,
 }: ImageElementViewProps) {
   const { imageId } = element;
-  const state = useImageBlobUrl(ownerId, imageId, { documentId, shareCode });
+  const fetched = useImageBlobUrl(ownerId, source ? null : imageId, { documentId, shareCode });
+  const state = source ?? fetched;
   // A picture whose bytes arrived but will not decode (a truncated data: URL, a corrupt upload) is unavailable too:
   // left to the browser it drew its own broken-image glyph on a white box. Keyed to the source, so a new one retries.
   const [undecodable, setUndecodable] = useState<string | null>(null);
@@ -127,7 +134,7 @@ function ImageElementViewImpl({
         : null;
   // Cropping this image: only while it is selected, has a picture to crop and may be changed; anything else ends it.
   const cropping = useIsImageCropping(element.id);
-  const canCrop = isSelected && !!onCommitCrop && !!imageId && !element.locked;
+  const canCrop = isSelected && !!onCommitCrop && !!(imageId || source) && !element.locked;
   useEffect(() => {
     if (cropping && !canCrop) endImageCrop();
   }, [cropping, canCrop]);
@@ -177,7 +184,7 @@ function ImageElementViewImpl({
     [surface, theme],
   );
 
-  if (!imageId) {
+  if (!imageId && !source) {
     // Empty: the app's empty state on the canvas, with a Select Image button. Double-clicking the
     // box opens the picker too (BoxedElementView), and a single click still selects, so the
     // placeholder can be moved and resized. Someone who cannot pick sees the face with no button.
@@ -331,7 +338,30 @@ function ImageElementViewImpl({
   );
 }
 
-export const ImageElementView = memo(ImageElementViewImpl);
+// A linked file (linked-files.md "What is drawn"): a photo its reader can open is drawn by the view above, with its crop
+// and its corners; anything else the shared face draws.
+function LinkedOrGalleryImage(props: ImageElementViewProps) {
+  const { element } = props;
+  const { linkedFile } = element;
+  if (!linkedFile) return <ImageElementViewImpl {...props} />;
+  return (
+    <LinkedFileFace
+      element={{ id: element.id, width: element.width, height: element.height, linkedFile }}
+      canChoose={!!props.onOpenPicker}
+      goneRow={false}
+      picture={(source, name) => (
+        <ImageElementViewImpl
+          {...props}
+          element={{ ...element, alt: element.alt ?? name }}
+          source={source}
+        />
+      )}
+    />
+  );
+}
+
+export const ImageElementView = memo(LinkedOrGalleryImage);
+
 function BrokenIcon({ size }: { size: number }) {
   return (
     <Glyph size={size} units={24}>

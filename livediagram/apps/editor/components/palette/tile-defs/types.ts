@@ -100,6 +100,8 @@ type PaletteTileAction =
   | { type: 'sticky'; fill?: string; esKind?: EventStormingNoteKind }
   | { type: 'table' }
   | { type: 'image' }
+  // A file from the Explorer (liveworkspace/docs/specs/004-index/linked-files.md): opens its chooser, arming nothing.
+  | { type: 'file' }
   | { type: 'annotation' }
   | { type: 'link-card' }
   | { type: 'component'; kind: ComponentKind }

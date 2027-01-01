@@ -1,3 +1,4 @@
+import { pressLinkedFile } from '@liveworkspace/workbench/components/linked-file/linked-file-face';
 import { useRightClickRelease } from '@liveworkspace/workbench/hooks/canvas/useRightClickRelease';
 import { useRef, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import { isSelfDrawingShape } from '@livedocuments/document';
@@ -147,6 +148,8 @@ export function useBoxedElementGestures({
     // beginEdit branch doesn't apply. A single click stays the
     // selection / drag gesture so the user can move + resize the
     // placeholder freely without the picker popping up.
+    // A linked file opens (liveworkspace/docs/specs/004-index/linked-files.md "Selected"), whatever this person's role.
+    if (pressLinkedFile(element, !!imageContext?.onOpenPicker)) return;
     if (element.type === 'image' && imageContext?.onOpenPicker) {
       imageContext.onOpenPicker(element.id);
       return;

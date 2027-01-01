@@ -222,6 +222,43 @@ describe('SearchPanel', () => {
     );
   });
 
+  it('lists an uploaded file with its own sign, and opens its page in a tab of its own', async () => {
+    const file = {
+      id: 'f1',
+      title: 'Roof.pdf',
+      app: 'liveworkspace',
+      sharedVia: null,
+      trashedAt: null,
+    };
+    const listItems = vi.fn(async () => ({ items: [file] as Item[], nextCursor: null }));
+    const onSelectWorkspaceItem = vi.fn();
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    render(
+      <SearchPanel
+        items={[]}
+        folders={[]}
+        onSelectItem={vi.fn()}
+        workspace={{ client: { listItems } as unknown as IndexClient }}
+        onSelectWorkspaceItem={onSelectWorkspaceItem}
+        onClose={vi.fn()}
+      />,
+    );
+    fireEvent.change(screen.getByRole('combobox', { name: 'Search' }), {
+      target: { value: 'roof' },
+    });
+    const group = await screen.findByRole('group', { name: 'Every App' });
+    const row = within(group).getByRole('option');
+    expect(row.querySelector('[data-file-sign="pdf"]')).not.toBeNull();
+    fireEvent.click(row);
+    expect(open).toHaveBeenCalledWith(
+      expect.stringMatching(/\/file\/f1$/),
+      '_blank',
+      expect.stringContaining('noopener'),
+    );
+    expect(onSelectWorkspaceItem).not.toHaveBeenCalled();
+    open.mockRestore();
+  });
+
   it('asks the index nothing without a client, and shows nothing when it fails', async () => {
     const listItems = vi.fn(async () => {
       throw new Error('offline');

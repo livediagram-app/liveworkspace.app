@@ -64,4 +64,16 @@ describe('MOVABLE_PANEL_INSIDE', () => {
     fireEvent.mouseDown(undo);
     expect(onOutside).not.toHaveBeenCalled();
   });
+
+  it('keeps the panel open while the uploads it started are looked at', () => {
+    const onOutside = vi.fn();
+    render(<Panel onOutside={onOutside} onConfirm={vi.fn()} />);
+    for (const mark of ['data-uploads', 'data-uploads-scrim']) {
+      const part = document.createElement('div');
+      part.setAttribute(mark, '');
+      document.body.append(part);
+      fireEvent.pointerDown(part);
+    }
+    expect(onOutside).not.toHaveBeenCalled();
+  });
 });

@@ -1,3 +1,4 @@
+import { chooseLinkedFile } from '@liveworkspace/workbench/components/linked-file/linked-file-desk';
 import { requestPaletteCategory } from '@liveworkspace/workbench/lib/palette-category-request';
 import type { ComponentKind, ShapeKind } from '@livediagram/document';
 import type { EmbedProvider, EventStormingNoteKind } from '@livediagram/document';
@@ -113,6 +114,8 @@ function placeHandler(def: PaletteTileDef, actions: PaletteTileActions): () => v
       return actions.addTable;
     case 'image':
       return actions.addImage;
+    case 'file':
+      return () => chooseLinkedFile(null);
     case 'annotation':
       return actions.addAnnotation;
     case 'link-card':
@@ -190,6 +193,7 @@ export function tileActive(
     // render thousands of tiles, so pressed-state matching per glyph buys
     // nothing the mode banner and cursor don't already say.
     case 'annotation':
+    case 'file':
     case 'sticker':
     case 'icon':
     case 'tech-icon':

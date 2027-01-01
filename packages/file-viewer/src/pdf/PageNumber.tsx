@@ -2,6 +2,7 @@
 
 // The page shown, out of how many, with a page to type (liveworkspace/docs/specs/006-media/file-viewer.md "How each file
 // opens").
+import { isComposingKey } from '@liveworkspace/ui/composing-key';
 import { useState } from 'react';
 import { FOCUS, Tool } from '../chrome/controls';
 import { DownIcon, UpIcon } from '../chrome/glyphs';
@@ -45,7 +46,7 @@ export function PageNumber({
           if (typed !== null) go();
         }}
         onKeyDown={(e) => {
-          if (e.key !== 'Enter') return;
+          if (e.key !== 'Enter' || isComposingKey(e)) return;
           e.preventDefault();
           go();
           e.currentTarget.select();

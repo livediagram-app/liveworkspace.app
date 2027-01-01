@@ -577,3 +577,16 @@ O6 to O9 exist; the cap, R2 and retention logs are the service's own ([media.md]
 | `createImage` size            | 200 × 150                                 | D49                                                         |
 | `WRITE_RATE_LIMITER`          | 300 per 60 s                              | `wrangler.toml`, namespace `1001`                           |
 | Buckets                       | `livediagram-images`, `…-images-staging`  | Legacy image bytes only; separate per environment           |
+
+## Linked files
+
+Derived from [images.md "Linked files"](../images.md#linked-files) and the platform's
+[blueprint](../../../../../liveworkspace/docs/specs/004-index/blueprints/linked-files.md).
+
+- `ImageElementView` hands an element with `linkedFile` to `LinkedFileFace`, and draws a photo it is given the bytes of
+  (`source`) as its own.
+- `usePaletteDrop` takes the drop (`onDropLinkedFile`); `Canvas` mounts `FileDropOutline`; `useEditorCreation` holds
+  `useLinkedFilePlacing`; `EditorElementDialogs` mounts `LinkedFileHost`.
+- `canReplace` and Choose Another File follow `imageContext.onOpenPicker`, as Select Image does.
+- The palette's tile is `media:file` (`action: { type: 'file' }`), which opens the chooser and arms nothing.
+- `loadTabImages` adds each file's picture under `file:<id>`.

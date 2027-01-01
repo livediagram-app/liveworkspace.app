@@ -209,6 +209,8 @@ export function boxedNeedsSvgRaster(
   if (el.type === 'video' && el.livePoster) return true;
   // A picture's hero caption card (svgHeroCaption) is drawn by the SVG alone.
   if (el.type === 'image' && el.heroCaption) return true;
+  // A linked file's frame, and the box that stands for one (svgLinkedFile), too.
+  if (el.type === 'image' && el.linkedFile) return true;
   // Wordmark type (tracking, weight, case, an arc) is drawn by the SVG alone.
   if (el.type === 'text' && hasWordmarkType(el)) return true;
   if (el.type === 'shape' && (hasShapeSilhouette(el.shape) || el.shape === 'stadium')) return true;
