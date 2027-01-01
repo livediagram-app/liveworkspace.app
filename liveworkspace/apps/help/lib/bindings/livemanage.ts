@@ -22,7 +22,7 @@ export const PUBLIC_VIEWPORT: Viewport = { themeColor: '#f5c518', colorScheme: '
 
 export const renderSocialCard = /* @__PURE__ */ createSocialCard({
   markSvg: brandMarkSvg({ app: 'livemanage', variant: 'full', scheme: 'light' }),
-  wordmark: 'people',
+  wordmark: 'manage',
   domain: 'livemanage.app',
   headline: 'Remember every catchup,',
   pitch: () => `${SITE_PITCH}.`,

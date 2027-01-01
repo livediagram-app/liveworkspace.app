@@ -3,7 +3,8 @@
 // Edit Layout and its arranging controls, Home's and every space's Dashboard's alike (one-explorer.md "Edit layout",
 // "One set of widgets"). On a space's Dashboard from `lg` they sit at the right end of the tab bar, in the slot the
 // Files list's controls use (space-tabs/controls-slot.ts, Work Tracker 1854), so the widgets start straight under the
-// tabs; elsewhere they keep a row of their own over the widgets. Pressing Edit Layout puts focus on the first arranging
+// tabs; Home's are on its heading's line while it has one (HomeLayoutBar.tsx); elsewhere they keep a row of their own over
+// the widgets. Pressing Edit Layout puts focus on the first arranging
 // control, and leaving (Done, Cancel or Escape) puts it back on Edit Layout, so the keyboard never drops to the page.
 
 import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react';
@@ -33,7 +34,8 @@ export function LayoutBar({
   isDefault: boolean;
   /** What arranging is, said while it is on. */
   hint: string;
-  /** The tab bar's slot to stand in (from `lg` under a space's tabs); null keeps the bar's own row. */
+  /** The slot to stand in (a space's tab bar from `lg`, Home's heading line, the panel's header); null keeps the bar's
+   *  own row. */
   slot?: HTMLElement | null;
   /** The start button's own words and icon (the editors' panel's "Edit Widgets"); null for Edit Layout. */
   start?: { label: string; icon: ReactNode } | null;
