@@ -208,7 +208,13 @@ dropped.
   automations.md "Snapshot steps"). **Summarise with AI** is not in liveplanner yet (its Summarise Card summarises one
   card), so its Add Action offers none and its templates name none.
 
-A failed step stops the run; the steps before it stay done. Ten failed runs in a row turn the rule off ("Paused"),
+**Replies Go To**, on Send Email, is Nobody (as ever) or **The Visitor**, offered only under a trigger that has a visitor
+(livesites' Contact Form Answered): the address they gave becomes the email's Reply-To. An outsider's address is never an
+email's To, whatever a rule or an API call says.
+
+A failed step stops the run; the steps before it stay done. A trigger may say the later steps go all the same
+(livesites' Contact Form Answered, whose steps are separate places for one answer): the run is Failed once the rest is
+done, and a step in another app whose author lost access there is then a failure like any other, never a pause at once. Ten failed runs in a row turn the rule off ("Paused"),
 with the reason on the rule and **Resume** beside it.
 
 ### Revert to Snapshot
@@ -299,6 +305,12 @@ With Pro on ([subscription.md](../019-subscription/subscription.md) "Tiers and l
 - **What an app's own step may answer.** Beside done and failed, a step may be **skipped** (nothing to do, or a limit
   of the app's own: the rest of the rule goes on and the run ends Skipped with the reason) or **pause the rule** (its
   author lost the right it acts with, as a step in another app does, with Take Over Rule).
+- **A run its item watches.** An app may watch each step of a run as it starts and ends, to keep its own record of what
+  was reached: a step already done is passed over when the trigger comes again, and the app is told when a run never
+  started for the day or the month. What such a run writes on the Audit Trail names its steps, never the words an
+  outsider gave it.
+- **By hand, free.** An app may run a rule's steps for a person who asks (livesites' Send On): no run is spent, no
+  failure counts toward a pause. It is on the Audit Trail as any run.
 - **A run with nothing to do is free.** An app may say, before a run spends anything, that the rule would do nothing
   now (livesites: nothing new to publish): the run is Skipped with the reason and spends none of the month's runs.
 - **A run paid for already.** An app may take a pair of runs together when the first starts (livesites: a change that

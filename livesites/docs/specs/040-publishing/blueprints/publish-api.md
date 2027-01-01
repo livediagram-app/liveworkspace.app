@@ -76,19 +76,18 @@ A build id is `b_` and 20 base32 characters from `crypto.getRandomValues`.
 All under `/api/sites/<id>/publish`, answered inside the site's Durable Object after the grant
 (`src/routes/publish-routes.ts`). JSON in and out; DTOs in `@livesites/api-schema` (`publish.ts`).
 
-| Method and path                  | Needs         | Body           | Answers                                                                          |
-| -------------------------------- | ------------- | -------------- | -------------------------------------------------------------------------------- |
-| `GET  .../publish`               | participate   |                | `PublishStatus`                                                                  |
-| `POST .../publish`               | edit, account | `{ name? }`    | `PublishResult`, or NDJSON `PublishEvent`s with `Accept: application/x-ndjson`   |
-| `POST .../publish/rollback`      | edit, account | `{ buildId }`  | `PublishStatus`                                                                  |
-| `POST .../publish/unpublish`     | manage        |                | `PublishStatus`                                                                  |
-| `GET  .../publish/address?name=` | edit          |                | `{ name, ok, reason? }`                                                          |
-| `PUT  .../publish/address`       | manage        | `{ name }`     | `PublishStatus`                                                                  |
-| `POST .../publish/domain`        | manage, Pro   | `{ hostname }` | `PublishStatus`                                                                  |
-| `POST .../publish/domain/check`  | edit          |                | `PublishStatus` (asks Cloudflare, 10 s floor)                                    |
-| `DELETE .../publish/domain`      | manage        |                | `PublishStatus`                                                                  |
-| `PUT  .../publish/badge`         | manage, Pro   | `{ show }`     | `PublishStatus` (takes effect at the next publish)                               |
-| `GET  .../publish/contact-reach` | edit          |                | `{ unreachable: [section id] }`: Contact forms whose plan its chooser can't edit |
+| Method and path                  | Needs         | Body           | Answers                                                                        |
+| -------------------------------- | ------------- | -------------- | ------------------------------------------------------------------------------ |
+| `GET  .../publish`               | participate   |                | `PublishStatus`                                                                |
+| `POST .../publish`               | edit, account | `{ name? }`    | `PublishResult`, or NDJSON `PublishEvent`s with `Accept: application/x-ndjson` |
+| `POST .../publish/rollback`      | edit, account | `{ buildId }`  | `PublishStatus`                                                                |
+| `POST .../publish/unpublish`     | manage        |                | `PublishStatus`                                                                |
+| `GET  .../publish/address?name=` | edit          |                | `{ name, ok, reason? }`                                                        |
+| `PUT  .../publish/address`       | manage        | `{ name }`     | `PublishStatus`                                                                |
+| `POST .../publish/domain`        | manage, Pro   | `{ hostname }` | `PublishStatus`                                                                |
+| `POST .../publish/domain/check`  | edit          |                | `PublishStatus` (asks Cloudflare, 10 s floor)                                  |
+| `DELETE .../publish/domain`      | manage        |                | `PublishStatus`                                                                |
+| `PUT  .../publish/badge`         | manage, Pro   | `{ show }`     | `PublishStatus` (takes effect at the next publish)                             |
 
 - **participate**: `gateParticipate`. **edit**: `gateEdit`. **account**: `ctx.verifiedUserId` (a guest is
   `403 sign_in_required`). **manage**: edit, an account, and a grant with no share code (the owner, or a team member
@@ -259,19 +258,8 @@ of `APP_BASE_URL`; Cloudflare's test keys need no hostname.
 
 ## A message sent twice
 
-`POST /api/site-contact` takes an optional `sendId` (`[A-Za-z0-9_-]{16,64}`). `contact-sends.ts` (`ContactSends`, in the
-SiteRegistry's SQLite, its own `CREATE TABLE IF NOT EXISTS`, no migration) keeps
-`contact_sends (key TEXT PRIMARY KEY, step TEXT, busy_until INTEGER, at INTEGER)`, `key` being `<site id>:<sendId>`.
-
-1. `contactState(key)` after the limits and before the token: `sent` is 201, `busy` 409 `sending`, `unsure` 409 `unsure`.
-2. `claimContact(key, 'plan' | 'email')` holds it for 60 s (`SEND_HOLD_MS`). A claim that runs out is open again when its
-   step was `plan` (liveplanner makes the card once by the id), and `unsure` when it was `email`.
-3. `settleContact(key, end)`: `sent`; `none` (nothing was made: the row goes); `plan` (a card may have been, so a later
-   403 or `not_checked` is 503, never an email); `email` (one may have gone).
-
-An email's refusal with Email Service's `code` is `none`; a timeout leaves the claim until the send settles, under
-`waitUntil`; a failure with no code is `email`. Rows older than 15 minutes (`SEND_KEPT_MS`) go with the next claim.
-liveplanner is given 15 s. `contact-sends.test.ts`, `site-contact.test.ts`.
+`POST /api/site-contact` takes an optional `sendId` (`[A-Za-z0-9_-]{16,64}`), the enquiry's id
+([enquiries.md](enquiries.md) "Taking an answer"). The note the site registry kept before (`contact_sends`) is dropped.
 
 ## Tests
 

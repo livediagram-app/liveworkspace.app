@@ -313,7 +313,6 @@ words (`Fri, 5 Mar 2027, 14:30`). The site's own page is never refilled: it is o
 | Failure                                                                                     | Offers                                         |
 | ------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | A service down or silent, the check refused, unfinished or unavailable, too many, too quick | Try Again                                      |
-| Still being sent (an earlier try has the message)                                           | Try Again in a minute, never sent twice        |
 | An answer refused or too long                                                               | That answer to change there, then Try Again    |
 | The same, when one is a choice, a date or a mark                                            | Back to the page, and the answers to copy      |
 | The form closed, full or gone, its plan gone, the site offline, nothing written             | The answers to copy                            |
@@ -344,30 +343,22 @@ happened, and the page's title says it too. A changed answer's error is its fiel
 
 A Contact section's form ([Section library](../030-site/section-library.md) "Where the answers go") posts to its
 site's address, `POST /_contact/<section id>`. The build writes `/_host/contact.json` (never served): each form's
-fields (id, label, kind) and where its answers go, so a post can choose nothing itself. The host takes a post only for
+fields (id, label, kind), so a post can choose nothing itself; where answers go is the form's rule
+([Enquiries](enquiries.md)). The host takes a post only for
 a section that file names, at most 64 KB, with the honeypot and the time trap a Form section's has, and passes
 `{ siteId, sectionId, answers, challenge }` (each field's first value by field id, trimmed, at most 10,000 characters,
 at most 50 fields, the form's own `_`-prefixed parts and the Turnstile token never among them; `challenge` the token,
 once the check page has one, and `sendId` the post's own id) to the livesites api's `POST /api/site-contact` over the `API` binding with the visitor's network. The api checks the
 token ("The person check"), reads the live build's `contact.json` again, keeps only the answers to the fields it names, limits posts per network
-and per site (`CONTACT_RATE_LIMITER`, 5 a minute each), and either emails the site owner's verified account email
-(`EMAIL`, Reply-To the visitor) or asks liveplanner's internal `POST /api/internal/site-contact` for one card with
-livesites's key (`LIVEPLANNER_KEY`, liveplanner's `LIVEPLANNER_KEY_LIVESITES`), with each answer by its field's label
-(`answers: [{ label, value }]`) so the card fills the fields its type has of the same names. Nothing is kept by livesites beyond
-the 10 minutes the check page holds the answers. A card refused (403), or one liveplanner says it never made because
-it couldn't tell whether it may (503 `not_checked`), is emailed instead ([Section library](../030-site/section-library.md)
-"Who chose the plan"); the api sends a Contact email before it answers, and one that fails is refused (503). The visitor
+and per site (`CONTACT_RATE_LIMITER`, 5 a minute each), and hands them to the site's own storage, where they are kept
+before the visitor is thanked. Sending them on is the site's, after: [Enquiries](enquiries.md). An answer that couldn't
+be kept is refused (503). The visitor
 is sent back to the page at the form's sent message (its `Referer`'s path on the same host, and never one that starts `//`, else the home page) (`#form-sent-<section id>`), or gets
 their message back ("When it can't be sent").
 
-**A message sent twice is delivered once.** The api notes each message's `sendId` in the site registry: that it is being
-sent, and then that it was. A try that finds it sent is answered as sent, and one that finds another try still sending
-it is told so (409 `sending`). A card is made by the same id, so a plan may be asked again after a silence. An email
-can't be: when the email service gives no answer the message counts as still being sent until it does, and if it never
-does the message is not sent again (409 `unsure`). A message whose card may have been made is never emailed as well. The
-note is the id and a time, nothing of the message or its writer, and is cleared by the next message after 15 minutes.
-The host waits at most 40 seconds for the api. A page with a Contact form carries the one form
-script a Form section's does.
+**A message sent twice is kept once.** Its `sendId` is the enquiry's id, so a try that finds it kept is answered as sent,
+before its spent token is looked at, and makes nothing more. The host waits at most 40 seconds for the api. A page with
+a Contact form carries the one form script a Form section's does.
 
 ## Local development
 

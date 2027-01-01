@@ -31,21 +31,21 @@ that writes that ordinary rule ([Shortcuts](#shortcuts)). A setting is for how t
 to it. What was considered, and what was decided (Thomas, 2026-12-31: "do add some shortcuts ... Just make your own
 decisions there"):
 
-| Part                                                                                  | Decision | Why                                                                                        |
-| ------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------ |
-| On a Date, Approval Given (triggers, shared by every app)                             | Built    | a day once, and a sign-off, are any item's                                                 |
-| Site Published, Publish Failed, Connected Content Changed, Changes Waiting (triggers) | Built    | the moments a website has                                                                  |
-| Publish Site, Show or Hide a Section (steps)                                          | Built    | what a person does by hand on a schedule                                                   |
-| Publish a Site from another app's rule                                                | Built    | "when this plan's card is Done, publish the site"                                          |
-| Has Unpublished Changes, Has Problems (conditions)                                    | Built    | the two questions the Publish panel answers                                                |
-| Site Address, What Changed, Problems Found (values)                                   | Built    | a message worth reading names them                                                         |
-| Problem Found, and the dashboard's Tell Me When This Happens                          | Later    | they come with the dashboard's own checks (Work Tracker 2107)                              |
-| Custom Domain Changed (trigger)                                                       | Later    | rare, and the panel says it already                                                        |
-| Show a Notice, Change Part of a Page, Put It Back (steps)                             | Built    | a closure notice that comes and goes ([Timed Changes](../040-publishing/timed-changes.md)) |
-| Show or hide a whole page (step)                                                      | Later    | a page's address, navigation and links go with it                                          |
-| A contact form is answered (trigger)                                                  | Later    | visitors' details need their own care (Work Tracker 2113)                                  |
-| Visits Reached (trigger)                                                              | Dropped  | a number to watch belongs on the dashboard                                                 |
-| Roll Back (step)                                                                      | Dropped  | a failed publish never replaces the live site, so there is nothing to undo                 |
+| Part                                                                                  | Decision | Why                                                                                              |
+| ------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------ |
+| On a Date, Approval Given (triggers, shared by every app)                             | Built    | a day once, and a sign-off, are any item's                                                       |
+| Site Published, Publish Failed, Connected Content Changed, Changes Waiting (triggers) | Built    | the moments a website has                                                                        |
+| Publish Site, Show or Hide a Section (steps)                                          | Built    | what a person does by hand on a schedule                                                         |
+| Publish a Site from another app's rule                                                | Built    | "when this plan's card is Done, publish the site"                                                |
+| Has Unpublished Changes, Has Problems (conditions)                                    | Built    | the two questions the Publish panel answers                                                      |
+| Site Address, What Changed, Problems Found (values)                                   | Built    | a message worth reading names them                                                               |
+| Problem Found, and the dashboard's Tell Me When This Happens                          | Later    | they come with the dashboard's own checks (Work Tracker 2107)                                    |
+| Custom Domain Changed (trigger)                                                       | Later    | rare, and the panel says it already                                                              |
+| Show a Notice, Change Part of a Page, Put It Back (steps)                             | Built    | a closure notice that comes and goes ([Timed Changes](../040-publishing/timed-changes.md))       |
+| Show or hide a whole page (step)                                                      | Later    | a page's address, navigation and links go with it                                                |
+| Contact Form Answered (trigger), and sending a form's answers by a rule               | Built    | one way to send things, with the answer kept first ([Enquiries](../040-publishing/enquiries.md)) |
+| Visits Reached (trigger)                                                              | Dropped  | a number to watch belongs on the dashboard                                                       |
+| Roll Back (step)                                                                      | Dropped  | a failed publish never replaces the live site, so there is nothing to undo                       |
 
 Other settings looked at, and left as they are: **Republish daily** and **Notify me on publish** never existed as
 settings and are rules now; **Built with livesites**, the address, pictures and the Theme say how the site is; a custom
@@ -56,7 +56,7 @@ section once a connected form closes, and leave a page out of the navigation bet
 
 Beside the shared ones (Scheduled, On a Date, Run by Hand, Incoming Webhook, Tab Added, Tab Removed, Edited, Then
 Quiet, Not Edited For, Snapshot Taken, Someone Joined, Access Requested, Approval Given, and the comment and action
-triggers). The first four stand in a **Website** group of their own in the pickers:
+triggers). The first five stand in a **Website** group of their own in the pickers:
 
 | Trigger                       | Kind                | Starts when                                                                        | Picks                                    |
 | ----------------------------- | ------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------- |
@@ -64,6 +64,7 @@ triggers). The first four stand in a **Website** group of their own in the picke
 | **Publish Failed**            | `publish_failed`    | a publish was stopped by a check, a source or an error; the live site is as it was | none                                     |
 | **Connected Content Changed** | `connected_changed` | something the site shows from another app was edited, then left for five minutes   | which one; a card's move (both optional) |
 | **Changes Waiting**           | `changes_waiting`   | changes have waited unpublished for a number of days, checked daily at a time      | the days (1 to 90) and the time          |
+| **Contact Form Answered**     | `contact_answered`  | a visitor sent a Contact form, and the answer is kept                              | the form (optional)                      |
 | **Agent Made Changes**        | `agent_changed`     | an agent (an API token) changes the site of a tab                                  | a tab (optional)                         |
 
 - **Site Published** and **Publish Failed** hear a rule's publish as well as a person's, whatever that rule's "Let this
@@ -78,6 +79,9 @@ triggers). The first four stand in a **Website** group of their own in the picke
   site doesn't show is never heard, and the first look only learns where the cards are.
 - **Changes Waiting** counts from the first save after the last publish, and runs once for each such stretch. A site
   never published, or one whose changes were undone, has none waiting.
+- **Contact Form Answered** is spam-checked before it starts, and the answer is in Enquiries before it does. "Every
+  answer is kept in Enquiries first, then the steps run. If one step fails, the others still go." It carries the
+  answer's id, never its words.
 - Site Published and Publish Failed name who published; Connected Content Changed and Changes Waiting have nobody
   behind them.
 
@@ -92,15 +96,16 @@ The [blueprint](blueprints/automations.md) holds how livesites wires the platfor
 
 ## Steps of its own
 
-| Step                       | Kind           | Does                                                            | Picks                     |
-| -------------------------- | -------------- | --------------------------------------------------------------- | ------------------------- |
-| **Publish Site**           | `publish_site` | sends every waiting change live, as the **Publish** button does | none                      |
-| **Show or Hide a Section** | `show_section` | shows a section, or hides it, on every device                   | the section; Show or Hide |
-| **Show a Notice**          | `show_notice`  | puts a bar of words across the top of every page                | the words; a link         |
-| **Change Part of a Page**  | `change_part`  | changes chosen words, a picture or a link on the live site      | the part; what it becomes |
-| **Put It Back**            | `put_back`     | takes down what this rule, or another, put up                   | which rule's change       |
+| Step                            | Kind           | Does                                                                                     | Picks                       |
+| ------------------------------- | -------------- | ---------------------------------------------------------------------------------------- | --------------------------- |
+| **Publish Site**                | `publish_site` | sends every waiting change live, as the **Publish** button does                          | none                        |
+| **Show or Hide a Section**      | `show_section` | shows a section, or hides it, on every device                                            | the section; Show or Hide   |
+| **Show a Notice**               | `show_notice`  | puts a bar of words across the top of every page                                         | the words; a link           |
+| **Change Part of a Page**       | `change_part`  | changes chosen words, a picture or a link on the live site                               | the part; what it becomes   |
+| **Put It Back**                 | `put_back`     | takes down what this rule, or another, put up                                            | which rule's change         |
+| **Make a Card from the Answer** | `answer_card`  | makes a card in a plan, every answer in its own field (only under Contact Form Answered) | the plan, card type, status |
 
-The last three, and Show or Hide a Section when made from now on, go live by themselves and take nobody's unfinished
+Show a Notice, Change Part of a Page, Put It Back, and Show or Hide a Section when made from now on, go live by themselves and take nobody's unfinished
 edits with them: [Timed Changes](../040-publishing/timed-changes.md) is their spec. They need no Publish Site after
 them. Show a Notice and Change Part of a Page may **Ask a Person First**, and always do for words from outside the site.
 
@@ -145,12 +150,14 @@ what it needs. It is never an edit, so it starts no Edited, Then Quiet.
 
 ## Conditions of its own
 
-| Condition                   | Kind               | Holds when                                                                          |
-| --------------------------- | ------------------ | ----------------------------------------------------------------------------------- |
-| **Has Unpublished Changes** | `site_unpublished` | the site, or something it shows, differs from what is live (or, with Not, does not) |
-| **Has Problems**            | `site_problems`    | the checks that stop a publish would stop one now (or, with Not, would not)         |
+| Condition                   | Kind               | Holds when                                                                                       |
+| --------------------------- | ------------------ | ------------------------------------------------------------------------------------------------ |
+| **Has Unpublished Changes** | `site_unpublished` | the site, or something it shows, differs from what is live (or, with Not, does not)              |
+| **Has Problems**            | `site_problems`    | the checks that stop a publish would stop one now (or, with Not, would not)                      |
+| **Answer**                  | `answer`           | a field of the answer contains some words, is exactly them, or is empty (or, with Not, does not) |
+| **Not Replied**             | `not_replied`      | nobody has marked the enquiry as replied; asked again after a Wait                               |
 
-Each is worked out only for a rule that names it. In a rule's sentence they read as part of it: "if the site has
+The last two stand only under Contact Form Answered. Each is worked out only for a rule that names it. In a rule's sentence they read as part of it: "if the site has
 unpublished changes".
 
 A rule saved before (the fork offered the step) still holding one is the platform's
@@ -162,15 +169,18 @@ the rest is done; and saving the rule again is refused, on that step, until it i
 
 ## Values of its own
 
-| Value               | Chip               | Reads                                                                                                 |
-| ------------------- | ------------------ | ----------------------------------------------------------------------------------------------------- |
-| `{{site.address}}`  | **Site Address**   | the live site's address; empty before a first publish                                                 |
-| `{{site.changes}}`  | **What Changed**   | what the publish sent ("Home, Menu and the Theme"), or, under any other trigger, what is waiting      |
-| `{{card.title}}`    | **Card Title**     | the card whose move started the rule; empty under any other trigger                                   |
-| `{{card.column}}`   | **Card Column**    | the column it moved to                                                                                |
-| `{{site.problems}}` | **Problems Found** | what stopped the publish, or what it found worth a look; under any other trigger, the same checks now |
+| Value                | Chip                | Reads                                                                                                 |
+| -------------------- | ------------------- | ----------------------------------------------------------------------------------------------------- |
+| `{{site.address}}`   | **Site Address**    | the live site's address; empty before a first publish                                                 |
+| `{{site.changes}}`   | **What Changed**    | what the publish sent ("Home, Menu and the Theme"), or, under any other trigger, what is waiting      |
+| `{{card.title}}`     | **Card Title**      | the card whose move started the rule; empty under any other trigger                                   |
+| `{{card.column}}`    | **Card Column**     | the column it moved to                                                                                |
+| `{{site.problems}}`  | **Problems Found**  | what stopped the publish, or what it found worth a look; under any other trigger, the same checks now |
+| `{{answer.all}}`     | **Every Answer**    | every answer under its question, only under Contact Form Answered                                     |
+| `{{answer.email}}`   | **Visitor's Email** | the form's first email field, when it reads as an address                                             |
+| `{{answer.<field>}}` | the field's label   | one answer. Kept by the field's id, so renaming a label breaks nothing                                |
 
-None holds anything a visitor typed: form answers are never a value here. A card's words come from outside the site, so
+An answer's words, like a card's, come from outside the site, so
 a person is asked before they are put on it.
 
 ## Templates
@@ -197,6 +207,10 @@ a person is asked before they are put on it.
 | **Sale or Offer**                       | On a Date with an end → Show a Notice                                                        |
 | **Event Finished**                      | On a Date → Change Part of a Page to "See You Next Year", its link taken away                |
 | **Update From a Plan**                  | Connected Content Changed, a card moves to Sold Out → Change Part of a Page to "Sold Out"    |
+
+Five are for a Contact form's answers, in a section of their own: **Email Me Each Enquiry**, **Make Each Enquiry a
+Card**, **Enquiries to Slack**, **Right Person for Each Enquiry** (an If / Else on the Answer) and **Follow Up if Nobody
+Has Replied** (Wait 2 days, if Not Replied, email the owner).
 
 Each Post to Slack leaves its connection to pick, the offer its section, and Event Finished and Update From a Plan the
 part they change; nothing else is left to the person. The
@@ -242,6 +256,7 @@ over this app's kinds, with pictures of its own in the pickers:
 | **Publish Failed**            | a page stopped at a barrier, the live one untouched             | none                                     |
 | **Connected Content Changed** | an article's line redrawn, then the page's                      | what changes (Anything Connected or one) |
 | **Changes Waiting**           | three waiting marks and a calendar                              | the days and the time                    |
+| **Contact Form Answered**     | a form's button pressed, and its words dropping into a tray     | the form (Any Form or one)               |
 
 - The Templates gallery holds the table above in five sections: **Run the Website** (the eleven that publish or change the live site, first), **Feedback and Handoff** (Feedback to Slack, Feedback
   Addressed, Ready for Build), **Stay in the Loop** (Tell Slack When This Changes, Weekly Summary by Email, Access
@@ -256,7 +271,7 @@ over this app's kinds, with pictures of its own in the pickers:
 
 ## Shortcuts
 
-Three places offer the rule a person is likely to want beside the button it is about. Each writes an **ordinary rule**
+Four places offer the rule a person is likely to want beside the button it is about. Each writes an **ordinary rule**
 through the ordinary route: it is listed in Automations, where it can be changed, turned off or deleted. No rule is
 marked as a shortcut's. A place finds its rule again by **what the rule does**; one edited into something else is no
 longer its own, and the place then offers a new one, or, where the rule still does that and more, **Open Rule**.
@@ -265,6 +280,7 @@ longer its own, and the place then offers a new one, or, where the rule still do
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | The **Publish panel**'s arrow                                 | **Publish Later**, **Publish on a Schedule**, **Closed for the Holidays**, **Change Part of a Page** | On a Date, or Scheduled → Publish Site; or a [timed change](../040-publishing/timed-changes.md) |
 | **Connect Content**, and a connected section's **From** group | **Republish When This Changes**                                                                      | Connected Content Changed (this source) → Publish Site                                          |
+| A Contact form's **Where Answers Go**                         | **Email**, **Plan** and Add Another Place ([Enquiries](../040-publishing/enquiries.md))              | Contact Form Answered (this form) → a step for each place                                       |
 | A section's **Visibility** group                              | **Show Between Dates**                                                                               | On a Date (with an end) → Show the section, live by itself                                      |
 
 - **Only an Editor of the whole site, signed in, sees them.** A guest sees Sign In where they do now; an Offline site

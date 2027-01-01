@@ -73,18 +73,18 @@ yet, numbers that could not be read (with Try Again), and a guest asked to sign 
 The all clear speaks only for what was looked at. For a guest Editor, or when the links or answers could not be asked
 for, it says nothing of links or answers, and why. A page removed since publishing keeps its name in What Has Changed.
 
-| Problem                                                    | Its button     | Opens                                                       |
-| ---------------------------------------------------------- | -------------- | ----------------------------------------------------------- |
-| A link to a page the site doesn't have                     | Show Me        | The link, selected on its page                              |
-| A link to another website that can't be found any more     | Show Me        | The link                                                    |
-| A social site's placeholder link                           | Show Me        | The link                                                    |
-| A page with no title                                       | Name Page      | That page's settings                                        |
-| No social picture for the site                             | Choose Picture | The Social Picture window                                   |
-| A picture with no description                              | Show Me        | The picture                                                 |
-| A connected section with nothing connected, or a plan lost | Show Me        | The section                                                 |
-| A scheduled or automatic publish that was stopped          | See Why        | The Publish panel                                           |
-| A form's or a Contact form's new answers                   | Open Plan      | The plan they are kept in                                   |
-| New answers sent by email                                  | Mark as Seen   | Nothing: they are in the owner's email, and no copy is kept |
+| Problem                                                    | Its button     | Opens                                       |
+| ---------------------------------------------------------- | -------------- | ------------------------------------------- |
+| A link to a page the site doesn't have                     | Show Me        | The link, selected on its page              |
+| A link to another website that can't be found any more     | Show Me        | The link                                    |
+| A social site's placeholder link                           | Show Me        | The link                                    |
+| A page with no title                                       | Name Page      | That page's settings                        |
+| No social picture for the site                             | Choose Picture | The Social Picture window                   |
+| A picture with no description                              | Show Me        | The picture                                 |
+| A connected section with nothing connected, or a plan lost | Show Me        | The section                                 |
+| A scheduled or automatic publish that was stopped          | See Why        | The Publish panel                           |
+| A form's new answers                                       | Open Plan      | The plan they are kept in                   |
+| A Contact form's new answers                               | See Enquiries  | The Enquiries window, which marks them seen |
 
 - **Links to other websites** (`https` ones) are asked for once a day at most, when the dashboard is opened: at most 40 of a site's
   links, through the SSRF-safe fetch every outside address goes through. Only a website that isn't there (its name
@@ -92,9 +92,8 @@ for, it says nothing of links or answers, and why. A page removed since publishi
   moment is not.
 - **New answers.** A Form section's are liveplanner's own: how many the form holds and how many this person has not
   seen, as its Form tab says, asked with the person's own access. A form in a plan they can't open is left out.
-- **Contact answers** go to a plan or the owner's email and no copy is kept, so the site keeps only one number for
-  each form (never what was sent or who sent it) and how many each person has seen. Opening the plan, or Mark as Seen,
-  marks them seen.
+- **Contact answers** are kept in [Enquiries](enquiries.md). The dashboard shows one number for each form (never what was
+  sent or who sent it) and how many each person has not seen. See Enquiries opens the window and marks them seen.
 
 ## What is counted
 
