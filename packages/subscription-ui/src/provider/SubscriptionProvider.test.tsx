@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { SubscriptionProvider, SUBSCRIPTION_STALE_MS } from './SubscriptionProvider';
 import {
   useBilling,
@@ -29,6 +29,12 @@ function Tier({ id }: { id: string }) {
   const load = useSubscription();
   return <p data-testid={id}>{load.status === 'ready' ? load.me.personal.tier : load.status}</p>;
 }
+
+// The working half is its own chunk. Loaded before the clock of the first test's wait starts: on a busy CI runner that
+// one load took longer than the second a wait allows.
+beforeAll(async () => {
+  await import('./SubscriptionDriver');
+}, 60_000);
 
 afterEach(() => {
   window.history.replaceState(null, '', '/');
