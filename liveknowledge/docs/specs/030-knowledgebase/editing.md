@@ -120,6 +120,8 @@ editing share live (everyone who may edit joins them) and that no Viewer sees un
   untouched for 30 days is thrown away by the room's daily upkeep.
 - Undo and redo work within the draft: Edit starts the undo history and Save or Discard ends it, so undo never
   undoes a save. Version history records saves only, never draft keystrokes.
+- Undoing the change that made the draft takes back that change alone: what someone else has written in the draft since
+  stays, in a draft of its own. With nothing of theirs in it, the page has no unsaved changes again.
 
 ## What reads the saved page only
 

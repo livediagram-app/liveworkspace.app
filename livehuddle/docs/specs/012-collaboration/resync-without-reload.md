@@ -79,6 +79,9 @@ Three details it has to get right:
   `@liveworkspace/workbench`): its comments, a board's strokes and notes, High Scores, a clock, a game. An element changed here holds that content as it was before the gap, so each
   such field is settled on its own against the save baseline: unchanged here, the fetched value; changed on both sides, both
   sides' additions and removals. Moving a box offline loses no comment a peer left on it meanwhile. A clock pressed on both sides is the one pressed here, whose held press lands last; a game played on both sides is the room's.
+- **An element both changed keeps both changes** (`@liveworkspace/workbench/lib/unsaved-edits`): told against the save
+  baseline field by field, a table cell by cell. It used to go back whole, over what someone else had changed in it
+  ([Two people, one element](../../../../liveworkspace/docs/specs/011-workbench/two-people-one-element.md)).
 - **`lastSavedTabsRef` moves with it.** Otherwise the next autosave tick diffs
   fresh server content against a stale baseline and PUTs the pre-resync tabs
   straight back over it.
@@ -87,7 +90,7 @@ Three details it has to get right:
   that could not be read are read again after 2 seconds, then 4, 8 and so on up to a minute, until they are
   (`useResyncRetry` in `@liveworkspace/workbench`).
 - **A peer's change that lands during the read is kept.** The copy may have been read before it was stored, so each
-  element op that arrived since the read began goes onto it (`withElementOpsSince`, `save-baseline.ts`). An element changed again here
+  op that arrived since the read began goes onto it (`withOpsSince`, `save-baseline.ts`). An element changed again here
   after such an op, and saved, keeps that later change: the element goes on as the save baseline has it (`opAsSaved`).
 - **A peer's whole-tab op keeps unsaved edits the same way** (`keepUnsavedEdits`). A change of more than 20 elements at
   once (a paste, a tidy, a theme) goes out as the whole tab, which replaced everything on the receiver's screen and
@@ -125,9 +128,25 @@ content). A list that can't be read leaves the list as it is; the content
 refetch still runs. A refetch narrowed to named tabs (an agent's oversize
 changeset) reads no list. The document's own name comes with the list, applied as that op applies it: on screen and in the save baseline, unless the name here was changed and not saved yet, which stays (and the next autosave writes it).
 
+## Work done while disconnected
+
+What was edited between the drop and the catch-up goes back on top like any unsaved edit, whether the catch-up is a
+replay, a resync, or the tab read again for a refused save that came first. Where someone else changed the same thing
+meanwhile, the edit here is the older one: theirs stays, and one toast says so
+([Two people, one element](../../../../liveworkspace/docs/specs/011-workbench/two-people-one-element.md)).
+
+## Joining
+
+A page reads its item and then joins the room. What someone changed in between was relayed to the room before this
+editor was in it, so on a slow connection it never arrived: the two people saw different things until one of them typed
+or reloaded. So at the first join the editor asks once more for the item, whose answer lists every tab with the time it
+was last stored, and reads again only the loaded tabs stored since the copy it shows (`resyncFromServer` with `joined`).
+With nothing stored in between that one small request is all it costs, and nothing on screen changes. What was typed here
+before the join goes back on top, as live edits do.
+
 ## No toast
 
-The recovery is silent. It's an internal correction the user didn't cause and
+The recovery is silent, but for an edit made here that gave way to someone else's (above). It's an internal correction the user didn't cause and
 can't act on, and the content simply becoming current is the right outcome to
 present. The `RealtimeResync` telemetry still fires, which is how we'd notice a
 regression, and now the metric measures something real rather than counting

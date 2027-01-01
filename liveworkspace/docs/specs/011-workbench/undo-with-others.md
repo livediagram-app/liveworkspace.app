@@ -19,8 +19,8 @@ every element once anybody else had touched it, not only for tables (Work Tracke
 ## The rule
 
 - **Only what they changed.** When somebody's edit arrives, the editor works out what it changed against the element as
-  everyone had it just before. Each undo and redo step takes that change and nothing else. What is on screen, what is
-  sent and what is stored are as they were.
+  everyone had it just before. Each undo and redo step takes that change and nothing else. What is on screen is
+  [Two people, one element](two-people-one-element.md)'s.
 - **Field by field.** You move a box and someone recolours it: Undo puts it back where it was, in their colour.
 - **The same field is theirs.** You renamed a box and someone renamed it after you: Undo leaves their name.
 - **Fields that mean something only together** go together: if they changed any of a group and you had changed it too,
@@ -76,7 +76,8 @@ where the one who added, removed or moved any left them, theirs when both did.
 
 When a press of Undo or Redo leaves something because somebody else has changed it since, one toast says so:
 "Someone else has changed this since, so their change stays." Once per press, and only for the step whose edit it was.
-The rest of that step is still taken back. A cancelled drag says nothing.
+The rest of that step is still taken back. A cancelled drag says nothing. The same words say it when an edit made while
+disconnected gave way ([Two people, one element](two-people-one-element.md)).
 
 ## Not covered
 

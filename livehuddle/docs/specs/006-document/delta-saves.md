@@ -89,8 +89,9 @@ made over, and one made over an older copy than the stored one is never written:
   tab is newer. Without the header (an editor from before it) the save is stored as sent.
 - **The editor reads the tab again** (`catchUpRef`, the resync narrowed to that tab, [Resync without a
   reload](../012-collaboration/resync-without-reload.md)): what is stored comes on screen, the unsaved edits here go
-  back on top, and the save goes again at once. The header shows Saving throughout. An element both people changed is
-  this editor's, as it always was.
+  back on top, and the save goes again at once. The header shows Saving throughout. An element both people
+  changed keeps what each changed, and the same thing is this editor's, unless it was edited while disconnected
+  ([Two people, one element](../../../../liveworkspace/docs/specs/011-workbench/two-people-one-element.md)).
 - **A tab that can't be read** is a failed save: the header and the banner say so, and it is tried again as any failed
   save is. It is never written over the copy this editor could not see.
 - **Never for good.** After four refusals in a row (`STALE_SAVES_MAX`), people saving the tab without a pause, the save
