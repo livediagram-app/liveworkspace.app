@@ -125,7 +125,7 @@ shows their name."
 - **What.** 28 px discs side by side, 4 px apart, never overlapping (owner 2026-11-22), the creator first, then everyone else who saved the page in the order they
   first did: a person by their initials on their presence colour, the one their cursor and avatar wear in every app
   (their own, else the one Automatic picks from their name; Work Tracker 1497; a person nobody here can name is
-  "Guest"; two guests of one name are two discs), an
+  "Guest"; one guest is one disc however often they save, and two guests of one name are two), an
   agent as a sparkle on its owner's colour (owner 2026-12-16, Work Tracker 1888: "those icons ... aren't color coded to
   my account. So it's not obvious that they're my agents unless I hover over them"), the colour the owner's own disc,
   cursor and their agent's presence wear, so two people's agents on one page read in two colours; the sparkle takes the
@@ -134,7 +134,10 @@ shows their name."
   Created", "Claude for Priya Shah, Edited" (an agent names the person it acted for: [Verification](verification.md)
   "Made by a person or an agent").
 - **Kept.** One row a page and writer, `page_editors` (schema step V33), written in the same batch as the creator and
-  last change (`page_authors`) on every write that counts; a person is one row, each agent its own, keyed by the person it acts for and its name, so two people's agents of one name (both "Claude") are two rows and two discs, each its owner's (Work Tracker 1888). A row written before that is keyed by the agent's name alone and names whoever wrote through it last; it is read as it is and folded into its owner's newer row of that agent, with no migration. Page Health
+  last change (`page_authors`) on every write that counts; a person is one row, each agent its own, keyed by the person it acts for and its name, so two people's agents of one name (both "Claude") are two rows and two discs, each its owner's (Work Tracker 1888). A row written before that is keyed by the agent's name alone and names whoever wrote through it last; it is read as it is and folded into its owner's newer row of that agent, with no migration. A guest's row is keyed by their own id, which
+  never leaves the api, and holds the name they last saved under, which is what Page Health, and so the disc, is given; a
+  save's "Updated by" reads that name too. A row written before that is keyed by the name alone: it is read as it is, as
+  the first guest of that name on the page, with no migration. Page Health
   returns them as `editors`, the first writer first, 12 at most. A page not saved since the table began shows none.
 - **Roles.** Everyone who can read the page sees it. Offline there is no Page Health, so no stack.
 
