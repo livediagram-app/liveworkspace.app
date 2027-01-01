@@ -5,7 +5,7 @@ import type { RecordDTO } from '@livepeople/api-schema';
 import { actionsIn, type Action, type Catchup, type Performance } from '@livepeople/people';
 import type { ReactNode } from 'react';
 import { fullDay, howLong } from '@/lib/person/dates';
-import { dueWords } from '@/lib/person/reading';
+import { addedByAnother, dueWords } from '@/lib/person/reading';
 import { useTick } from '@/lib/person/useTick';
 import { ActionRows, useWhose } from './ActionRows';
 import {
@@ -35,12 +35,14 @@ const Themes = ({ themes }: { themes: readonly string[] }) =>
     </Pill>
   ));
 
+const useAddedBy = (row: RecordDTO) => addedByAnother(row, usePersonPage().as.who.name);
+
 /** Said only when it wasn't the reader: another person, or an assistant. */
 function AddedBy({ row }: { row: RecordDTO }) {
-  const { as } = usePersonPage();
-  const { agent, name } = row.addedBy;
-  if (agent) return <Pill icon={<Icon.Link size={14} />}>{`Added by ${agent}`}</Pill>;
-  return row.mine || !name || name === as.who.name ? null : <Pill>{`Added by ${name}`}</Pill>;
+  const by = useAddedBy(row);
+  return by ? (
+    <Pill icon={row.addedBy.agent ? <Icon.Link size={14} /> : undefined}>{`Added by ${by}`}</Pill>
+  ) : null;
 }
 
 function Heading({
@@ -85,7 +87,7 @@ function CatchupCard({ row, record }: Of<Catchup>) {
     record.minutes ? howLong(record.minutes) : null,
     record.draft ? 'draft' : null,
   ].filter(Boolean);
-  const pills = record.themes.length > 0 || !row.mine || !!row.addedBy.agent;
+  const pills = useAddedBy(row) !== null || record.themes.length > 0;
   const body = record.headline || parts.length > 0 || pills || record.actions.length > 0;
   return (
     <Card className="overflow-hidden !p-0">
@@ -144,6 +146,7 @@ function CatchupCard({ row, record }: Of<Catchup>) {
 }
 
 function PerformanceCard({ row, record }: Of<Performance>) {
+  const addedBy = useAddedBy(row);
   return (
     <Card className="flex flex-col gap-3.5 !p-5 max-sm:!p-4">
       <div className="flex flex-wrap items-start gap-3">
@@ -168,7 +171,7 @@ function PerformanceCard({ row, record }: Of<Performance>) {
       {record.text ? (
         <Quiet className="text-[15px] wrap-anywhere whitespace-pre-line">{record.text}</Quiet>
       ) : null}
-      {record.themes.length > 0 || !row.mine || row.addedBy.agent ? (
+      {record.themes.length > 0 || addedBy ? (
         <div className="flex flex-wrap gap-2 empty:hidden">
           <Themes themes={record.themes} />
           <AddedBy row={row} />
@@ -221,6 +224,7 @@ function NoteCard({
   const remove = useDeleteRecord();
   const mayEdit = can(kind === 'comment' ? 'edit-comment' : 'edit', { mine: row.mine });
   // A journey's are its steps, on its own tab. An action's card is the action.
+  const addedBy = useAddedBy(row);
   const actions = kind === 'journey' || kind === 'action' ? [] : actionsIn(row.record);
   return (
     <Card className="overflow-hidden !p-0">
@@ -243,7 +247,7 @@ function NoteCard({
           </div>
         ) : null}
       </header>
-      {text || children || actions.length > 0 || !row.mine || row.addedBy.agent ? (
+      {text || children || actions.length > 0 || addedBy ? (
         <div className="flex flex-col gap-3.5 p-5 max-sm:p-4">
           {text ? (
             <Quiet className="text-[15px] wrap-anywhere whitespace-pre-line">{text}</Quiet>

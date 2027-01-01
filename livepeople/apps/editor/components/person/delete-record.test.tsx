@@ -35,3 +35,18 @@ it('asks first about what could not come back whole, and never about performance
   await waitFor(() => expect(page.file().records.some((r) => r.id === 'p2')).toBe(false));
   expect(page.opened).toHaveLength(1);
 });
+
+it('goes by the name a record carries once it has been offline', async () => {
+  const records = FULL.records!.map((r) =>
+    r.id === 'n1' ? { ...r, addedBy: { name: 'Priya Nair', agent: null } } : r,
+  );
+  const page = onScreen(<Deletes />, { file: { ...FULL, records }, synced: true });
+  press('n1');
+  expect(page.opened).toEqual([{ kind: 'delete-record', id: 'n1' }]);
+  cleanup();
+
+  const theirs = onScreen(<Deletes />, { file: FULL, synced: true });
+  press('n1');
+  await waitFor(() => expect(theirs.file().records.some((r) => r.id === 'n1')).toBe(false));
+  expect(theirs.opened).toEqual([]);
+});

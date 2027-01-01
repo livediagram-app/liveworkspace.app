@@ -3,6 +3,7 @@
 import type { RecordDTO } from '@livepeople/api-schema';
 import { actionsIn } from '@livepeople/people';
 import { useUndoableAction } from '@liveworkspace/ui/undo';
+import { addedByAnother } from '@/lib/person/reading';
 import { usePersonPage } from './context';
 
 const WORDS = {
@@ -16,7 +17,7 @@ const WORDS = {
 /** Deletes a record. It goes at once with Undo, unless it couldn't come back as it was: then it asks first. A performance
  *  entry never asks. */
 export function useDeleteRecord(): (row: RecordDTO) => void {
-  const { person, change, open } = usePersonPage();
+  const { person, change, open, as } = usePersonPage();
   const offerUndo = useUndoableAction();
   return (row) => {
     // Added back, it is the reader's own: it would lose another author, and a comment its place in a review.
@@ -26,7 +27,7 @@ export function useDeleteRecord(): (row: RecordDTO) => void {
     const { kind } = row.record;
     if (
       kind === 'catchup' ||
-      (kind !== 'performance' && (sent || !row.mine || row.addedBy.agent || pinned))
+      (kind !== 'performance' && (sent || pinned || addedByAnother(row, as.who.name) !== null))
     )
       return open({ kind: 'delete-record', id: row.id });
     const word = WORDS[kind];

@@ -26,6 +26,13 @@ export const rowsOf = <K extends RecordDTO['record']['kind']>(
   );
 
 /** By the day it is about, then by when it was written down. */
+/** Who added a record, where it wasn't the reader: an assistant, or another person. One that has been offline, or came
+ *  from a file, says only a name. */
+export const addedByAnother = (
+  { mine, addedBy: { agent, name } }: Pick<RecordDTO, 'mine' | 'addedBy'>,
+  reader: string,
+): string | null => agent ?? (mine || name === reader ? null : name || null);
+
 export const newest = (rows: readonly RecordDTO[]): RecordDTO[] =>
   byNewest(rows.map((row) => ({ row, date: row.record.date, addedAt: row.addedAt }))).map(
     ({ row }) => row,

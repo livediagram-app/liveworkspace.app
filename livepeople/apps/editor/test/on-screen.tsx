@@ -16,6 +16,8 @@ type Shown = {
   file?: Partial<PersonFile>;
   level?: Level;
   offline?: boolean;
+  /** Put in an account from this browser or a file. */
+  synced?: boolean;
   members?: PersonPage['members'];
   over?: Over | null;
   reviewId?: string | null;
@@ -35,6 +37,8 @@ export function onScreen(children: ReactNode, shown: Shown = {}) {
   const store = new MemoryPerson(
     keptPerson({ id: 'p1', ownerId: ME.id }, { ...NOBODY_YET, ...shown.file }, 1),
   );
+  // The server keeps no account beside what came from a file.
+  if (shown.synced) for (const row of store.kept.records) row.addedById = '';
   const asked: { method: string; path: string; body: unknown }[] = [];
   const opened: (Over | null)[] = [];
   const views: View[] = [];

@@ -58,7 +58,7 @@ The main view.
   or Post Comment adds it, Shift and Enter starts a new line. The other buttons give way while there are words in it.
 - **Records** are grouped by month, newest first. Months load as they are scrolled to.
   A line joins each record to the next, so a lone one has none. A comment's card has Edit and Delete. Deleting your own goes
-  at once with Undo; one by someone else or an assistant, or pinned to a review, asks first, as it can't come back the same.
+  at once with Undo; one by someone else or an assistant, or pinned to a review, asks first, as it can't come back the same. A record that has been offline, or came from a file, carries only its author's name: under the reader's own name it is theirs here.
 - **Beside them**: open actions, Performance, What Keeps Coming Up and Connected Files. An empty one isn't drawn.
 
 ## Actions
