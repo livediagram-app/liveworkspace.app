@@ -1,11 +1,10 @@
-// A peer's tab list (a `document-meta` op) on screen without undoing what this editor has not saved yet
-// (docs/specs/012-collaboration/collab-race-hardening.md "Tab lists"): the list is the peer's last save, so a tab
+// A peer's tab list (a `document-meta` op, or the product's own) on screen without undoing what this editor has not saved yet
+// (each product's docs/specs/012-collaboration/collab-race-hardening.md "Tab lists"): the list is the peer's last save, so a tab
 // added here since the last save (not in the baseline) is not in it, and one deleted here since (still in the
 // baseline) is. Replacing the screen with it dropped the new tab before its save, and brought the deleted one
 // back as an empty placeholder whose next save emptied the real tab for everyone. Pure.
-import type { Tab } from '@livehuddle/document';
 
-export function keepUnsavedTabChanges(
+export function keepUnsavedTabChanges<Tab extends { readonly id: string }>(
   // The tabs as they were before the peer's list, and as the list leaves them.
   before: readonly Tab[],
   after: Tab[],

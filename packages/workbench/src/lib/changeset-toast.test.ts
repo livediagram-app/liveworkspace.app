@@ -1,17 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { CHANGESET_TOAST_COALESCE_MS, type ChangesetRoomOp } from '@livedocuments/api-schema';
 import {
   changesetToastCopy,
-  coalesceChangesetToast,
+  coalesceChangesetToast as coalesceWithin,
   touchedIdsOf,
   undoneCopy,
   type ChangesetToast,
+  type ChangesetToastOp,
 } from './changeset-toast';
 
-// The toast a relayed changeset raises (docs/specs/024-agents/blueprints/agent-changesets.md "The
+// The toast a relayed changeset raises (each product's docs/specs/024-agents/blueprints/agent-changesets.md "The
 // editor", "Presentation and UX").
 
-const op = (over: Partial<ChangesetRoomOp> = {}): ChangesetRoomOp => ({
+// Each api-schema's own window.
+const CHANGESET_TOAST_COALESCE_MS = 10_000;
+
+const coalesceChangesetToast = (
+  toasts: ReadonlyMap<string, ChangesetToast>,
+  changeset: ChangesetToastOp,
+  now: number,
+) => coalesceWithin(toasts, changeset, now, CHANGESET_TOAST_COALESCE_MS);
+
+// A relayed changeset whole, as every product's room sends one.
+const relayed = {
   kind: 'changeset',
   tabId: 't1',
   id: 'cs_0000000001',
@@ -30,8 +40,8 @@ const op = (over: Partial<ChangesetRoomOp> = {}): ChangesetRoomOp => ({
     { kind: 'remove', id: 'r' },
     { kind: 'reorder', ids: ['n'] },
   ],
-  ...over,
-});
+} as const;
+const op = (over: object = {}): ChangesetToastOp => ({ ...relayed, ...over });
 
 describe('changesetToastCopy', () => {
   it('names the author and every element changed, adds and removals included, then the summary', () => {
