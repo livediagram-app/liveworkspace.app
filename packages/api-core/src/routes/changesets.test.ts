@@ -211,7 +211,7 @@ describe('a submit', () => {
     const conflicts = [{ now: { secret: false } }, { now: { secret: true } }, { now: null }];
     const result = { status: 409, body: { error: 'conflict', conflicts } };
     const asked = async (owner: string) =>
-      (await (await setup({ result, owner }).ask('POST', SUBMIT, '{}'))!.json()) as object;
+      await (await setup({ result, owner }).ask('POST', SUBMIT, '{}'))!.json<object>();
     expect(await asked('user_ana')).toEqual(result.body);
     expect(await asked('user_bo')).toEqual({
       error: 'conflict',
@@ -226,7 +226,7 @@ describe('a submit', () => {
 describe('the history', () => {
   it('lists the changesets, the token named to their author alone', async () => {
     const { ask, listChangesets } = setup();
-    const mine = (await (await ask('GET', HISTORY))!.json()) as { changesets: object[] };
+    const mine = await (await ask('GET', HISTORY))!.json<{ changesets: object[] }>();
     expect(mine.changesets[0]).toEqual({
       id: 'c1',
       tabId: 't1',
@@ -242,7 +242,7 @@ describe('the history', () => {
     });
     expect(listChangesets).toHaveBeenCalledWith({}, 'i1', { limit: 20 });
     const theirs = await setup({ owner: 'user_bo' }).ask('GET', HISTORY);
-    expect(((await theirs!.json()) as { changesets: object[] }).changesets[0]).not.toHaveProperty(
+    expect((await theirs!.json<{ changesets: object[] }>()).changesets[0]).not.toHaveProperty(
       'tokenId',
     );
   });

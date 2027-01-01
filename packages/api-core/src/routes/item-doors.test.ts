@@ -74,6 +74,8 @@ function setup(
         .then((body) => body as Record<string, unknown>)
         .catch(() => new Response('unread', { status: 400 })),
     indexService: {
+      app: 'liveplanner',
+      requestGrant: async () => ({ ok: true, grant: grant() }),
       clientFor: () => client as unknown as IndexClient,
       verifyGrant: async () => (signed === null ? null : grant()),
       forgetGrant,
@@ -372,9 +374,9 @@ describe('an item’s tabs alone', () => {
   };
 
   it('are for whoever reads it, a tab’s link its own tab', async () => {
-    const all = (await (await list({})).json()) as { tabs: object[] };
+    const all = await (await list({})).json<{ tabs: object[] }>();
     expect(all.tabs).toHaveLength(2);
-    const one = (await (await list({ tabScope: 't2' })).json()) as { tabs: object[] };
+    const one = await (await list({ tabScope: 't2' })).json<{ tabs: object[] }>();
     expect(one.tabs).toEqual([expect.objectContaining({ id: 't2' })]);
     expect((await list(null)).status).toBe(404);
   });

@@ -110,7 +110,7 @@ const tabPut: Put = createTabPut<SiteRouteContext, TabSaveSite, Tab, StoredTab>(
   write: ({ ctx, item, owner, stored }, tab, { orderIndex, expected, connection }) =>
     upsertTabAtRev(ctx.env, item.id, tab, orderIndex, expected, { by: owner, stored }, connection),
   storeTab,
-  isStale: isTabRevStale,
+  isStale: (err) => isTabRevStale(err),
   saysWhoMadeTab: true,
   written: null,
   indexApp: indexAppClient,

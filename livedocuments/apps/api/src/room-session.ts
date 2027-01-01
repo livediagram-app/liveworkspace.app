@@ -1,4 +1,4 @@
-// One session's state in the document's room (docs/specs/015-api/api.md, Realtime model): what every room pins on a
+// One session's state in a livedocuments document's room (docs/specs/015-api/api.md, Realtime model): what every room pins on a
 // socket at the upgrade is @liveworkspace/api-core's (room-session.ts); this adds what only this room reads.
 
 import {

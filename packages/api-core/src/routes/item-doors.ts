@@ -86,7 +86,7 @@ export function createItemDoors<C extends ItemRouteContext<IndexEnv>, D extends 
   async function create(ctx: C): Promise<Response> {
     const { request, env } = ctx;
     if (request.method !== 'POST') return notFound();
-    const read = await b.readBody({ ...ctx, request: request.clone() as Request });
+    const read = await b.readBody({ ...ctx, request: request.clone() });
     if (read instanceof Response) return read;
     const owner = b.requireOwner(ctx);
     if (owner instanceof Response) return owner;
@@ -148,7 +148,7 @@ export function createItemDoors<C extends ItemRouteContext<IndexEnv>, D extends 
     const grant = await b.resolveGrant(ctx, id);
     let renamedTo: string | null = null;
     if (segments.length === 3 && request.method === 'PUT' && b.renamesAtIndex(ctx)) {
-      const body = await b.readBody({ ...ctx, request: request.clone() as Request });
+      const body = await b.readBody({ ...ctx, request: request.clone() });
       if (!(body instanceof Response) && typeof body.name === 'string') renamedTo = body.name;
     }
     if (grant instanceof Response) return grant;

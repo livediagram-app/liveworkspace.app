@@ -1,6 +1,6 @@
 // /api/documents/<id>/room-ticket + /ws: joining a document's realtime room (docs/specs/015-api/api.md "Realtime model").
 // Who is let in, and every header the room believes, is @liveworkspace/api-core's (routes/room-routes.ts); this binds
-// it to this app's grants and room, and adds the headers only this room reads.
+// it to liveknowledge's grants and room, and adds the headers only this room reads.
 
 import { createRoomRoutes, ownerStamps } from '@liveworkspace/api-core/routes/room-routes';
 import { noteTokenRoom, noteWorkbenchRoom } from '../auth/workbench-session';

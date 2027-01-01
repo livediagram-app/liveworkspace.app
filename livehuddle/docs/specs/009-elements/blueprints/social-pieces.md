@@ -4,66 +4,66 @@ Derived from [Social pieces](../social-pieces.md).
 
 ## Files
 
-| File                                                             | Role                                                                                                             |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `packages/document/src/office-social.ts`                         | The drawings (`OFFICE_SOCIAL_ART`), `pondParts`; re-exports the fields module below                              |
-| `packages/document/src/office-social-fields.ts`                  | The note and zone types, limits and validators, and `isJukeboxSource`                                            |
-| `packages/document/src/office-recreation.ts`                     | The second set's drawings (`OFFICE_RECREATION_ART`): pool, foosball, dartboard, vending, bean bag, reading nook  |
-| `packages/document/src/furniture-parts.ts`                       | `rect`, `ellipse`, `path`, `allSides`: the part builders every office drawing module shares                      |
-| `packages/document/src/office.ts`                                | The kinds join `OfficeKind`; the pond is a sized kind                                                            |
-| `packages/document/src/participant-content.ts`                   | `mergeNoticeNotes`: a Participant adds and removes only its own notes                                            |
-| `packages/document/src/element-deltas.ts`                        | The `notice-pin` and `notice-unpin` deltas, applied on every screen and in the store                             |
-| `packages/document/src/validate-shape.ts`                        | `noticeNotes`, `clockZones` (accepted, ignored), `jukeboxSource` validation                                      |
-| `packages/avatar/src/office-geometry.ts`                         | Footprints (`OFFICE_FOOTPRINT`), the fixed seats, `isWallPieceShape`                                             |
-| `packages/avatar/src/seats.ts`                                   | `PING_PONG_SEATS`, `BENCH_SEATS`, `PICNIC_TABLE_SEATS`, `HAMMOCK_SEATS`, `BEAN_BAG_SEATS`, `READING_NOOK_SEATS`  |
-| `packages/avatar/src/walk.ts`                                    | `elementUnderFeet` skips wall pieces                                                                             |
-| `apps/editor/components/canvas/collab/SocialArt.tsx`             | The live parts drawn over a piece's art: rally, fire, water, screen, jukebox lights, night glow                  |
-| `apps/editor/components/canvas/collab/SocialFaces.tsx`           | The Notice Board's cards and Notes button, the Clock's face, the Jukebox's button                                |
-| `apps/editor/lib/piece-control.ts`                               | `pieceControlProps`, `isPieceControlPress`: a face's control keeps its press from the canvas                     |
-| `apps/editor/components/canvas/collab/NoticeBoardPopover.tsx`    | The note list and add box                                                                                        |
-| `apps/editor/components/canvas/collab/PondView.tsx`              | The pond at its own size                                                                                         |
-| `apps/editor/components/canvas/collab/useSocialPieces.ts`        | Which jukebox's area you stand in, the Insert Coin bubble, the audio element                                     |
-| `apps/editor/lib/minute-clock.ts`                                | The one shared minute timer (`useMinuteNow`), `localClock` (the viewer's own hour and minute)                    |
-| `apps/editor/lib/real-3d/models/outdoor.ts`                      | The Clock's 3D model (`'world-clock'`): one round dial at `ModelContext.clock`                                   |
-| `apps/editor/lib/jukebox-listening.ts`                           | The viewer's off / on / muted choice (this device), the shared audio element                                     |
-| `packages/document/src/jukebox-tunes.ts`                         | `JUKEBOX_TUNES` (id and name), `jukeboxTuneOf`, `jukeboxPlays` (the first tune when none is set)                 |
-| `apps/editor/lib/jukebox-tunes/tunes.ts`                         | The six tunes as data: tempo, swing, sections, the form, a line of steps per voice                               |
-| `apps/editor/lib/jukebox-tunes/sequencer.ts`                     | Pure: parses the lines, compiles a tune to timed notes, `eventsBetween` round the loop, `tunePosition`           |
-| `apps/editor/lib/jukebox-tunes/synth.ts`                         | The voices (drums from noise, bass, keys, pads, leads, bells) and the bus: filter, reverb, compressor            |
-| `apps/editor/lib/jukebox-tunes/tune-player.ts`                   | `startTune` / `stopTune`: a look-ahead scheduler on the clock; loaded the first time a tune plays                |
-| `apps/editor/components/palette/SocialMenuSections.tsx`          | `JukeboxMenuSection`                                                                                             |
-| `apps/editor/app/social-motion.css`                              | The CSS loops, none under reduced motion                                                                         |
-| `packages/api-schema/src/table-game.ts`                          | The game wire: `GameInputOp`, `GameEventOp`, `parseGameInput`, `parseGameEvent`, `GAME_INPUT_MS`                 |
-| `apps/api/src/room-op-gate.ts`                                   | Drops a Viewer's `game-input` and `game-event`, and a malformed one from anyone                                  |
-| `apps/editor/lib/table-games/ping-pong.ts`                       | The game as pure functions: the ball's flight, a strike, service and winning, `applyPongEvent`                   |
-| `apps/editor/lib/table-games/table-game-inbox.ts`                | `receiveGameOp` (from the room connection), `onGameOp` (the table showing a game)                                |
-| `apps/editor/lib/table-games/game-seats.ts`                      | `gameSeats`: the player on each seat of a game piece (Editors and Participants only), `sameGameSeats`            |
-| `apps/editor/lib/table-games/table-game-scene.ts`                | The tab's scene (you, who sits where, the room), `useGameSeats`, `sendGameOp`, `setGameOn` / `useGameOn`         |
-| `apps/editor/lib/table-games/useTableGameScene.ts`               | The canvas publishes the scene (from useCanvasAvatar): your seat, each peer's seat and role, the sender          |
-| `apps/editor/lib/table-games/pong-session.ts`                    | `PongSession`: one table's game on one screen: seats, trust, your moments, the silent rule, the scoreboard       |
-| `apps/editor/components/canvas/collab/usePingPong.ts`            | The session wired to the seats, the inbox, the keys and one rAF loop that draws through refs                     |
-| `apps/editor/components/canvas/collab/PingPongGame.tsx`          | The ball, both paddles, the scoreboard and your paddle's pointer control, over the table's art (a social face)   |
-| `apps/editor/components/canvas/collab/PongCourt.tsx`             | `PongPieces` (both paddles and the ball on a frame), `usePongRefs`, `drawPong`: one drawing moved through refs   |
-| `apps/editor/components/canvas/collab/PongScoreboard.tsx`        | `Scoreboard` (on the table's art, or `inline` in the panel) and `scoreboardText`                                 |
-| `apps/editor/components/canvas/collab/PingPongPanel.tsx`         | The game panel: the scoreboard, the table from above, the seats, the hint, a player's pointer control            |
-| `apps/editor/components/canvas/collab/PingPongHeroArt.tsx`       | The panel's hero art (`ping-pong`): a table from above, a paddle at each end, the ball bobbing twice             |
-| `apps/editor/components/canvas/collab/usePieceOpenKeys.ts`       | Enter / Space open the piece whose bubble shows (the Arcade Machine's panel, the Ping-Pong Table's)              |
-| `apps/editor/lib/table-games/game-camera.ts`                     | `gameCameraView`, `GAME_CAMERA`: the view that brings a game table close on a small screen, or null (pure)       |
-| `apps/editor/components/canvas/collab/useTableGameCamera.ts`     | Glides in when you sit down to play on a small screen, and back when you stand, unless you zoomed meanwhile      |
-| `packages/avatar/src/key-claims.ts`                              | `claimAvatarKeys`, `avatarKeyClaimed`: keys a piece takes from the walk and the action keys while it holds them  |
-| `packages/document/src/arcade-scores.ts`                         | `ArcadeScore`, `MOON_MAIL_SCORING`, `arcadeScoreCeiling`, `isArcadeScore(s)`, `arcadeTableWith`, `arcadePlaceOf` |
-| `packages/document/src/element-deltas.ts`                        | The `arcade-score` and `arcade-clear` deltas, applied on every screen and in the store                           |
-| `packages/document/src/collab-ledger.ts`                         | The latest clear and the ten best scores after it, per machine; merged into saves and a Participant's answers    |
-| `apps/api/src/document-room-rules.ts`                            | `answersAsSelf`: a Participant's `arcade-score` only when its `by` is the adder key; never its `arcade-clear`    |
-| `apps/editor/lib/arcade/moon-mail.ts`                            | Moon Mail as a deterministic model: `newRun`, `hop`, `advance` (fixed 60 Hz steps), seeded spawns                |
-| `apps/editor/lib/arcade/moon-mail-paint.ts`                      | `createMoonMailPainter`: draws a run on a 2D canvas in play units, its sky cached, its moments in fixed slots    |
-| `apps/editor/lib/arcade/arcade-post.ts`                          | `arcadeScoreFor`: the score a finished run posts and the place it takes, or null; `arcadePlaceLine`              |
-| `apps/editor/components/canvas/collab/ArcadeFace.tsx`            | The Insert Coin bubble, the cabinet's press and Enter / Space while you stand at it, the lazy panel's mount      |
-| `apps/editor/components/canvas/collab/arcade/ArcadePanel.tsx`    | The panel (loaded by `lazy()`): who may play, the screen, posting, the High Scores, a Viewer's scores-only view  |
-| `apps/editor/components/canvas/collab/arcade/useMoonMail.ts`     | One run on this screen: its phase, the strip, the keys, pausing, and one rAF loop that paints through a ref      |
-| `apps/editor/components/canvas/collab/arcade/MoonMailScreen.tsx` | The square canvas, its Start / Paused / Game Over cards, the strip with the Pause button                         |
-| `apps/editor/components/canvas/collab/arcade/HighScores.tsx`     | The table: rank, name (and **You**), score, day; the new row lit; **No scores yet**                              |
-| `apps/editor/components/palette/ArcadeMenuSection.tsx`           | The Editor's menu section: the table's count and **Clear High Scores**, asked first                              |
+| File                                                             | Role                                                                                                                                                      |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/document/src/office-social.ts`                         | The drawings (`OFFICE_SOCIAL_ART`), `pondParts`; re-exports the fields module below                                                                       |
+| `packages/document/src/office-social-fields.ts`                  | The note and zone types, limits and validators, and `isJukeboxSource`                                                                                     |
+| `packages/document/src/office-recreation.ts`                     | The second set's drawings (`OFFICE_RECREATION_ART`): pool, foosball, dartboard, vending, bean bag, reading nook                                           |
+| `packages/document/src/furniture-parts.ts`                       | `rect`, `ellipse`, `path`, `allSides`: the part builders every office drawing module shares                                                               |
+| `packages/document/src/office.ts`                                | The kinds join `OfficeKind`; the pond is a sized kind                                                                                                     |
+| `packages/document/src/participant-content.ts`                   | `mergeNoticeNotes`: a Participant adds and removes only its own notes                                                                                     |
+| `packages/document/src/element-deltas.ts`                        | The `notice-pin` and `notice-unpin` deltas, applied on every screen and in the store                                                                      |
+| `packages/document/src/validate-shape.ts`                        | `noticeNotes`, `clockZones` (accepted, ignored), `jukeboxSource` validation                                                                               |
+| `packages/avatar/src/office-geometry.ts`                         | Footprints (`OFFICE_FOOTPRINT`), the fixed seats, `isWallPieceShape`                                                                                      |
+| `packages/avatar/src/seats.ts`                                   | `PING_PONG_SEATS`, `BENCH_SEATS`, `PICNIC_TABLE_SEATS`, `HAMMOCK_SEATS`, `BEAN_BAG_SEATS`, `READING_NOOK_SEATS`                                           |
+| `packages/avatar/src/walk.ts`                                    | `elementUnderFeet` skips wall pieces                                                                                                                      |
+| `apps/editor/components/canvas/collab/SocialArt.tsx`             | The live parts drawn over a piece's art: rally, fire, water, screen, jukebox lights, night glow                                                           |
+| `apps/editor/components/canvas/collab/SocialFaces.tsx`           | The Notice Board's cards and Notes button, the Clock's face, the Jukebox's button                                                                         |
+| `apps/editor/lib/piece-control.ts`                               | `pieceControlProps`, `isPieceControlPress`: a face's control keeps its press from the canvas                                                              |
+| `apps/editor/components/canvas/collab/NoticeBoardPopover.tsx`    | The note list and add box                                                                                                                                 |
+| `apps/editor/components/canvas/collab/PondView.tsx`              | The pond at its own size                                                                                                                                  |
+| `apps/editor/components/canvas/collab/useSocialPieces.ts`        | Which jukebox's area you stand in, the Insert Coin bubble, the audio element                                                                              |
+| `apps/editor/lib/minute-clock.ts`                                | The one shared minute timer (`useMinuteNow`), `localClock` (the viewer's own hour and minute)                                                             |
+| `apps/editor/lib/real-3d/models/outdoor.ts`                      | The Clock's 3D model (`'world-clock'`): one round dial at `ModelContext.clock`                                                                            |
+| `apps/editor/lib/jukebox-listening.ts`                           | The viewer's off / on / muted choice (this device), the shared audio element                                                                              |
+| `packages/document/src/jukebox-tunes.ts`                         | `JUKEBOX_TUNES` (id and name), `jukeboxTuneOf`, `jukeboxPlays` (the first tune when none is set)                                                          |
+| `apps/editor/lib/jukebox-tunes/tunes.ts`                         | The six tunes as data: tempo, swing, sections, the form, a line of steps per voice                                                                        |
+| `apps/editor/lib/jukebox-tunes/sequencer.ts`                     | Pure: parses the lines, compiles a tune to timed notes, `eventsBetween` round the loop, `tunePosition`                                                    |
+| `apps/editor/lib/jukebox-tunes/synth.ts`                         | The voices (drums from noise, bass, keys, pads, leads, bells) and the bus: filter, reverb, compressor                                                     |
+| `apps/editor/lib/jukebox-tunes/tune-player.ts`                   | `startTune` / `stopTune`: a look-ahead scheduler on the clock; loaded the first time a tune plays                                                         |
+| `apps/editor/components/palette/SocialMenuSections.tsx`          | `JukeboxMenuSection`                                                                                                                                      |
+| `apps/editor/app/social-motion.css`                              | The CSS loops, none under reduced motion                                                                                                                  |
+| `packages/api-schema/src/table-game.ts`                          | The game wire: `GameInputOp`, `GameEventOp`, `parseGameInput`, `parseGameEvent`, `GAME_INPUT_MS`                                                          |
+| `apps/api/src/room-op-gate.ts`                                   | Drops a Viewer's `game-input` and `game-event`, and a malformed one from anyone                                                                           |
+| `apps/editor/lib/table-games/ping-pong.ts`                       | The game as pure functions: the ball's flight, a strike, service and winning, `applyPongEvent`                                                            |
+| `apps/editor/lib/table-games/table-game-inbox.ts`                | `receiveGameOp` (from the room connection), `onGameOp` (the table showing a game)                                                                         |
+| `apps/editor/lib/table-games/game-seats.ts`                      | `gameSeats`: the player on each seat of a game piece (Editors and Participants only), `sameGameSeats`                                                     |
+| `apps/editor/lib/table-games/table-game-scene.ts`                | The tab's scene (you, who sits where, the room), `useGameSeats`, `sendGameOp`, `setGameOn` / `useGameOn`                                                  |
+| `apps/editor/lib/table-games/useTableGameScene.ts`               | The canvas publishes the scene (from useCanvasAvatar): your seat, each peer's seat and role, the sender                                                   |
+| `apps/editor/lib/table-games/pong-session.ts`                    | `PongSession`: one table's game on one screen: seats, trust, your moments, the silent rule, the scoreboard                                                |
+| `apps/editor/components/canvas/collab/usePingPong.ts`            | The session wired to the seats, the inbox, the keys and one rAF loop that draws through refs                                                              |
+| `apps/editor/components/canvas/collab/PingPongGame.tsx`          | The ball, both paddles, the scoreboard and your paddle's pointer control, over the table's art (a social face)                                            |
+| `apps/editor/components/canvas/collab/PongCourt.tsx`             | `PongPieces` (both paddles and the ball on a frame), `usePongRefs`, `drawPong`: one drawing moved through refs                                            |
+| `apps/editor/components/canvas/collab/PongScoreboard.tsx`        | `Scoreboard` (on the table's art, or `inline` in the panel) and `scoreboardText`                                                                          |
+| `apps/editor/components/canvas/collab/PingPongPanel.tsx`         | The game panel: the scoreboard, the table from above, the seats, the hint, a player's pointer control                                                     |
+| `apps/editor/components/canvas/collab/PingPongHeroArt.tsx`       | The panel's hero art (`ping-pong`): a table from above, a paddle at each end, the ball bobbing twice                                                      |
+| `apps/editor/components/canvas/collab/usePieceOpenKeys.ts`       | Enter / Space open the piece whose bubble shows (the Arcade Machine's panel, the Ping-Pong Table's)                                                       |
+| `apps/editor/lib/table-games/game-camera.ts`                     | `gameCameraView`, `GAME_CAMERA`: the view that brings a game table close on a small screen, or null (pure)                                                |
+| `apps/editor/components/canvas/collab/useTableGameCamera.ts`     | Glides in when you sit down to play on a small screen, and back when you stand, unless you zoomed meanwhile                                               |
+| `packages/avatar/src/key-claims.ts`                              | `claimAvatarKeys`, `avatarKeyClaimed`: keys a piece takes from the walk and the action keys while it holds them                                           |
+| `packages/document/src/arcade-scores.ts`                         | `ArcadeScore`, `MOON_MAIL_SCORING`, `arcadeScoreCeiling`, `isArcadeScore(s)`, `arcadeTableWith`, `arcadePlaceOf`                                          |
+| `packages/document/src/element-deltas.ts`                        | The `arcade-score` and `arcade-clear` deltas, applied on every screen and in the store                                                                    |
+| `packages/document/src/collab-ledger.ts`                         | The latest clear and the ten best scores after it, per machine; merged into saves and a Participant's answers                                             |
+| `apps/api/src/document-room-rules.ts`                            | `answersAsSelf`: a Participant's `arcade-score` only when its `by` is the adder key; never its `arcade-clear`; binds `@liveworkspace/api-core/room-rules` |
+| `apps/editor/lib/arcade/moon-mail.ts`                            | Moon Mail as a deterministic model: `newRun`, `hop`, `advance` (fixed 60 Hz steps), seeded spawns                                                         |
+| `apps/editor/lib/arcade/moon-mail-paint.ts`                      | `createMoonMailPainter`: draws a run on a 2D canvas in play units, its sky cached, its moments in fixed slots                                             |
+| `apps/editor/lib/arcade/arcade-post.ts`                          | `arcadeScoreFor`: the score a finished run posts and the place it takes, or null; `arcadePlaceLine`                                                       |
+| `apps/editor/components/canvas/collab/ArcadeFace.tsx`            | The Insert Coin bubble, the cabinet's press and Enter / Space while you stand at it, the lazy panel's mount                                               |
+| `apps/editor/components/canvas/collab/arcade/ArcadePanel.tsx`    | The panel (loaded by `lazy()`): who may play, the screen, posting, the High Scores, a Viewer's scores-only view                                           |
+| `apps/editor/components/canvas/collab/arcade/useMoonMail.ts`     | One run on this screen: its phase, the strip, the keys, pausing, and one rAF loop that paints through a ref                                               |
+| `apps/editor/components/canvas/collab/arcade/MoonMailScreen.tsx` | The square canvas, its Start / Paused / Game Over cards, the strip with the Pause button                                                                  |
+| `apps/editor/components/canvas/collab/arcade/HighScores.tsx`     | The table: rank, name (and **You**), score, day; the new row lit; **No scores yet**                                                                       |
+| `apps/editor/components/palette/ArcadeMenuSection.tsx`           | The Editor's menu section: the table's count and **Clear High Scores**, asked first                                                                       |
 
 ## Domain and naming
 

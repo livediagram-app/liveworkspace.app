@@ -1,5 +1,5 @@
 // The caller's teams, a team's library and its people, and making one: @liveworkspace/api-core's routes (routes/teams.ts),
-// bound to this app's index and accounts.
+// bound to livedocuments's index and accounts.
 
 import { createTeamRoutes } from '@liveworkspace/api-core/routes/teams';
 import { accountCredentials } from '../auth/accounts';

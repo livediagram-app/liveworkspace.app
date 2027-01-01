@@ -117,7 +117,7 @@ function setup(
   };
   const ticket = async (more?: Partial<Ctx>, query = '') => {
     const res = (await ask('POST', `room-ticket${query}`, more))!;
-    return (await res.json()) as Record<string, unknown> & { ticket: string };
+    return await res.json<Record<string, unknown> & { ticket: string }>();
   };
   const join = async (t = 'signed', headers = {}) =>
     (await ask('GET', `ws?t=${encodeURIComponent(t)}`, {}, headers))!;

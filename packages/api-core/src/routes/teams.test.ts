@@ -68,10 +68,9 @@ afterEach(() => void vi.restoreAllMocks());
 
 describe('the caller’s teams', () => {
   it('are their token’s, with their own space beside them where the product says it', async () => {
-    const { teams, own } = (await (await setup().ask('teams')).json()) as {
-      teams: object[];
-      own: unknown;
-    };
+    const { teams, own } = await (
+      await setup().ask('teams')
+    ).json<{ teams: object[]; own: unknown }>();
     expect(teams[0]).toEqual({
       id: 'team1',
       name: 'Team team1',
@@ -82,7 +81,7 @@ describe('the caller’s teams', () => {
       memberCount: 0,
     });
     expect(own).toBeDefined();
-    const bare = (await (await setup({ saysOwnSpace: false }).ask('teams')).json()) as object;
+    const bare = await (await setup({ saysOwnSpace: false }).ask('teams')).json<object>();
     expect(Object.keys(bare)).toEqual(['teams']);
   });
 
@@ -135,7 +134,7 @@ describe('a team’s library', () => {
 describe('a team’s people', () => {
   it('are for a person in it, never an API token', async () => {
     const { ask, teamPeople } = setup();
-    const { members } = (await (await ask('teams/team1/members')).json()) as { members: object[] };
+    const { members } = await (await ask('teams/team1/members')).json<{ members: object[] }>();
     expect(members[0]).toEqual({
       ...person,
       teamId: 'team1',

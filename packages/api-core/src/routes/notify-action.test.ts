@@ -40,12 +40,12 @@ function setup(
       notFound: () => new Response(null, { status: 404 }),
     },
     requireOwner: (ctx) => ctx.resolveOwner() ?? new Response(null, { status: 400 }),
-    readBody: async (ctx) => (await ctx.request.json()) as Record<string, unknown>,
+    readBody: async (ctx) => await ctx.request.json<Record<string, unknown>>(),
     gateRead: async () => true,
     gateEdit: async () => true,
     isAccount: (id) => id.startsWith('user_'),
     badTarget: { message: 'bad target', said: 'first' },
-    readMore: ({ due }) => (due === 'bad' ? 'bad due' : due ? { due: String(due) } : {}),
+    readMore: ({ due }) => (due === 'bad' ? 'bad due' : typeof due === 'string' ? { due } : {}),
     itemMeta: async () =>
       item === undefined ? { id: 'i1', ownerId: 'user_ana', teamId: 'team1', name: 'Plan' } : item,
     teamPeople: async () =>

@@ -69,7 +69,7 @@ afterEach(() => void vi.restoreAllMocks());
 describe('the Trash', () => {
   it('lists every page, each item with its team and its purge date', async () => {
     const { ask, client } = setup();
-    const { trash } = (await (await ask('GET')).json()) as { trash: Record<string, unknown>[] };
+    const { trash } = await (await ask('GET')).json<{ trash: Record<string, unknown>[] }>();
     expect(trash[0]).toEqual({
       id: 'i1',
       name: 'Plan',

@@ -1,5 +1,5 @@
 // /api/account: deleting an account, and the code emailed to confirm it: @liveworkspace/api-core's routes
-// (routes/account.ts), bound to what this app holds of a person and to its emails.
+// (routes/account.ts), bound to what livehuddle holds of a person and to its emails.
 
 import { createAccountRoutes } from '@liveworkspace/api-core/routes/account';
 import { deleteAccount } from '../db';

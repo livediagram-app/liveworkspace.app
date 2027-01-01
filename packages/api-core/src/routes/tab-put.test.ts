@@ -108,7 +108,7 @@ function setup(
       grant === null
         ? null
         : { role: 'edit' as const, tabScope: scope, shareCode: null, community: false },
-    readBody: async (ctx) => (await ctx.request.json()) as Record<string, unknown>,
+    readBody: async (ctx) => await ctx.request.json<Record<string, unknown>>(),
     migrate: (body) => body as unknown as Tab,
     isValidTab: (t) => Array.isArray(t.elements),
     tooLarge: (_request, t) => t.name === 'huge',
@@ -411,7 +411,7 @@ describe('a connected tab', () => {
   it('keeps the connection a save makes, and confirms it with the index', async () => {
     const made = setup({ tabs: [null] });
     const res = await made.save({ ...tab({ elements: [] }), connection });
-    const body = (await res.json()) as { tab: { connection?: object } };
+    const body = await res.json<{ tab: { connection?: object } }>();
     expect(body.tab.connection).toMatchObject(connection);
     expect(made.write.mock.calls[0]![2]).toMatchObject({ connection });
     expect(made.waits).toHaveLength(3);

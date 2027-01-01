@@ -224,9 +224,9 @@ describe('filing an item', () => {
     expect(client.updateItem).toHaveBeenCalledWith('i1', { folderId: 'f1' });
     const nowhere = await ask('POST', '/i1/move', {});
     expect([nowhere.status, await nowhere.json()]).toEqual([400, { error: 'invalid_body' }]);
-    const plan = (await (
+    const plan = await (
       await ask('GET', '/i1/move?team=team1', undefined, {}, IN_TEAM)
-    ).json()) as object;
+    ).json<object>();
     expect(plan).toHaveProperty('move');
     expect(teamPeople).toHaveBeenCalledWith({}, 'team1');
     const nobody = await ask('POST', '/i1/move', {}, {}, { resolveOwner: () => null });
