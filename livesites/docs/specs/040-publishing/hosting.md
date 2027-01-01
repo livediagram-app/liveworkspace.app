@@ -218,6 +218,11 @@ its own address and the app's (the check page). The visitor is sent back to the 
 gets their answers back ("When it can't be sent"). A response that gets no answer in 20 seconds counts as failed, and
 each try carries the same `sendId`, so liveplanner takes it once. Answers go through the `PLANNER_API` binding; `FORMS_API_ORIGIN`, set only in local development, names liveplanner's api instead and wins when set.
 
+A **Date and Time** answer is the day and time the visitor chose, on their own clock: the check page's script sends the
+browser's time zone with the token, and the host passes the answer on as its UTC instant with that zone
+(`2027-01-05T13:00:00Z[Europe/Paris]`), as liveplanner's own form does. A post with no script is never sent ("The
+person check"), so no zone is guessed for one. A line break in a written answer counts as one character.
+
 ## The person check
 
 Every Form and Contact answer must pass a Cloudflare Turnstile check that the livesites api makes with Siteverify

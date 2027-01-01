@@ -15,6 +15,7 @@ import {
   failedPageAnswer,
   siteKeyOf,
   TOKEN_FIELD,
+  ZONE_FIELD,
 } from './challenge';
 import {
   appOrigin,
@@ -173,7 +174,7 @@ export async function answerCheck(
       CHALLENGE_JS,
       {
         path: 'check.js',
-        etag: '"check-2"',
+        etag: '"check-3"',
         size: null,
         contentType: 'text/javascript; charset=utf-8',
       },
@@ -212,7 +213,8 @@ export async function answerCheck(
     console.warn('[host] check back address not the site', { siteId: kept.siteId });
     return keptFailed(env, entry, failure('gone', 410));
   }
-  const outcome = await deliverKept(env, kept, token, request.headers.get('cf-connecting-ip'));
+  const ip = request.headers.get('cf-connecting-ip');
+  const outcome = await deliverKept(env, kept, token, ip, form.get(ZONE_FIELD));
   if (!outcome.ok) return keptFailed(env, entry, outcome);
   await markSent(env.SITES_KV, id, kept);
   const to = `${kept.back}${messageAnchor(kept.section, true)}`;
@@ -252,20 +254,15 @@ async function deliverKept(
   kept: KeptCheck,
   token: string,
   ip: string | null,
+  zone: string | null,
 ): Promise<Outcome> {
   try {
     const site = await lookupSite(env.SITES_KV, kept.siteId);
     if (site?.state !== 'live') return failure('closed', 410);
-    const deliver = kept.kind === 'form' ? deliverForm : deliverContact;
-    return await deliver(
-      env,
-      kept,
-      kept.target,
-      new URLSearchParams(kept.body),
-      token,
-      ip,
-      kept.send,
-    );
+    const body = new URLSearchParams(kept.body);
+    return kept.kind === 'form'
+      ? await deliverForm(env, kept, kept.target, body, token, ip, kept.send, zone)
+      : await deliverContact(env, kept, kept.target, body, token, ip, kept.send);
   } catch (err) {
     console.error('[host] check crashed', { siteId: kept.siteId, reason: String(err) });
     return failure('failed', 502);

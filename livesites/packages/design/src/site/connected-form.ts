@@ -4,6 +4,10 @@
 // (`website`) and a stamp (`_ts`) its small script fills catch the simplest spam. Sent and failed messages show
 // with no script, by their anchors (`#form-sent-<id>`), and the script shows them in place.
 import type { ConnectedForm, ConnectedFormField } from '@liveworkspace/connected-content';
+import {
+  FORM_PARAGRAPH_MAX,
+  FORM_SHORT_ANSWER_MAX,
+} from '@liveworkspace/model-core/form-answer-limits';
 import type { ConnectedCtx } from './connected-html';
 import { escapeHtml, safeHref } from './render-html';
 import type { SectionSource } from './types';
@@ -45,7 +49,7 @@ function fieldHtml(f: ConnectedFormField, sid: string, ctx: ConnectedCtx): strin
     }
     case 'paragraph': {
       const ph = f.placeholder ? ` placeholder="${escapeHtml(f.placeholder)}"` : '';
-      return `<div class="ls-cx-q ls-cx-wide"><label for="${id}">${label}</label>${help}<textarea id="${id}" name="${name}" rows="5" maxlength="10000"${ph}${req}${described}${inert}></textarea></div>`;
+      return `<div class="ls-cx-q ls-cx-wide"><label for="${id}">${label}</label>${help}<textarea id="${id}" name="${name}" rows="5" maxlength="${FORM_PARAGRAPH_MAX}"${ph}${req}${described}${inert}></textarea></div>`;
     }
     case 'single':
     case 'multi':
@@ -83,7 +87,7 @@ function fieldHtml(f: ConnectedFormField, sid: string, ctx: ConnectedCtx): strin
         f.type === 'number'
           ? `${f.min !== undefined ? ` min="${f.min}"` : ''}${f.max !== undefined ? ` max="${f.max}"` : ''} step="${f.whole ? '1' : 'any'}" inputmode="${f.whole ? 'numeric' : 'decimal'}"`
           : f.type === 'short'
-            ? ' maxlength="500"'
+            ? ` maxlength="${FORM_SHORT_ANSWER_MAX}"`
             : '';
       return `<div class="ls-cx-q"><label for="${id}">${label}</label>${help}<input id="${id}" type="${type}" name="${name}"${ph}${auto}${range}${req}${described}${inert}></div>`;
     }

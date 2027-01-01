@@ -58,12 +58,15 @@ export function contactAnswers(form: URLSearchParams): Record<string, string> {
   const answers: Record<string, string> = {};
   for (const key of new Set(form.keys())) {
     if (!isAnswer(key)) continue;
-    const value = (form.get(key) ?? '').trim();
+    const value = written(form.get(key) ?? '');
     if (value) answers[key] = value.slice(0, ANSWER_MAX);
     if (Object.keys(answers).length >= FIELDS_MAX) break;
   }
   return answers;
 }
+
+/** An answer as the visitor typed it: a plain post sends a line break as two characters. */
+const written = (value: string) => value.replace(/\r\n/g, '\n').trim();
 
 /** A field's name in the post that is an answer's. */
 const isAnswer = (name: string) =>
@@ -80,7 +83,7 @@ const fail = (code: Failure['code'], status: number, message: string): Failure =
 export function tooLong(form: URLSearchParams): Failure | null {
   const errors: Record<string, string> = {};
   for (const [name, value] of form) {
-    const length = value.trim().length;
+    const length = written(value).length;
     if (isAnswer(name) && length > ANSWER_MAX)
       errors[name] =
         `This is ${length.toLocaleString('en-GB')} characters. Keep it to ${ANSWER_MAX.toLocaleString('en-GB')}.`;

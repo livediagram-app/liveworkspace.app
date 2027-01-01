@@ -314,7 +314,8 @@ name.
   sends it, a sheet or a board, as liveplanner already does. The site keeps nothing. A site never posts a form to an
   address the author typed ([Abuse](../040-publishing/abuse.md)).
 - **Validation**: the browser's own (required, email, number ranges, URL) before sending, and liveplanner's after;
-  its refusals are shown beside their questions.
+  its refusals are shown beside their questions. A short answer's box stops at 200 characters and a long answer's at
+  2,000, liveplanner's own limits, from one shared place (`@liveworkspace/model-core/form-answer-limits`).
 - **Spam**: a hidden honeypot field (liveplanner's `website`, dropped silently when filled), and a time trap: the
   form's small script stamps when the page loaded, and the host refuses a post made less than 3 seconds after it
   ("That was quick. Wait a moment and send it again."). A post with no stamp (the script didn't run) is held to the

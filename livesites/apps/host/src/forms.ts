@@ -4,6 +4,10 @@
 // `connect-src 'self'`. Only a code the live build names is passed on (`_host/forms.json`, never served). A filled
 // honeypot is thanked and dropped; a post made under 3 seconds after its page loaded (the form script's `_ts`) is
 // refused; then the person check on the app's host (check.ts). The site keeps nothing.
+import {
+  FORM_PARAGRAPH_MAX,
+  FORM_SHORT_ANSWER_MAX,
+} from '@liveworkspace/model-core/form-answer-limits';
 import type { Env } from './env';
 import { CHALLENGE_WORDS, checkFormToken, TOKEN_FIELD } from './challenge';
 import {
@@ -20,6 +24,7 @@ import {
 } from './form-post';
 import { giveBack } from './give-back';
 import { readHostFile } from './host-files';
+import { momentIn } from './moment';
 
 const CODE = /^[A-Za-z0-9]{22}$/;
 const SECTION = /^[A-Za-z0-9_-]{1,100}$/;
@@ -37,9 +42,11 @@ type HostForm = {
   fields?: { id: string; label: string; type: string }[];
 };
 
-/** The longest answer liveplanner takes, by question type (@liveplanner/forms limits.ts `PARAGRAPH_MAX`,
- *  `SHORT_ANSWER_MAX`), only to tell a visitor: liveplanner is who refuses one. */
-const LONGEST: Readonly<Record<string, number>> = { paragraph: 2_000, short: 200 };
+/** The longest answer liveplanner takes, by question type, to tell a visitor: liveplanner is who refuses one. */
+const LONGEST: Readonly<Record<string, number>> = {
+  paragraph: FORM_PARAGRAPH_MAX,
+  short: FORM_SHORT_ANSWER_MAX,
+};
 
 /** What is wrong with an answer, in words. */
 function answerError(code: string, id: string, shape: HostForm): string {
@@ -92,24 +99,31 @@ async function formOf(
 }
 
 /** The answers in liveplanner's shape: several for a multi question, a number for a number or a rating, `true` for
- *  a tick, else the words. Empty answers are left out. */
-export function answersOf(form: URLSearchParams, shape: HostForm): Record<string, unknown> {
+ *  a tick, a date and time as the moment it is in the visitor's zone, else the words. A line break is one character,
+ *  as the page's box counts it (a plain post sends two). Empty answers are left out. */
+export function answersOf(
+  form: URLSearchParams,
+  shape: HostForm,
+  zone: string | null = null,
+): Record<string, unknown> {
   const answers: Record<string, unknown> = {};
   const multi = new Set(shape.multi);
   const numbers = new Set(shape.numbers);
   const ticks = new Set(shape.ticks);
+  const moments = new Set(shape.fields?.filter((f) => f.type === 'datetime').map((f) => f.id));
   for (const key of new Set(form.keys())) {
     if (!key.startsWith('q.')) continue;
     const id = key.slice(2);
     if (!QUESTION.test(id)) continue;
     const values = form
       .getAll(key)
-      .map((v) => v.trim())
+      .map((v) => v.replace(/\r\n/g, '\n').trim())
       .filter(Boolean);
     if (!values.length) continue;
     if (multi.has(id)) answers[id] = values.slice(0, 100);
     else if (ticks.has(id)) answers[id] = true;
     else if (numbers.has(id) && /^-?\d+(\.\d+)?$/.test(values[0]!)) answers[id] = Number(values[0]);
+    else if (moments.has(id)) answers[id] = momentIn(values[0]!, zone);
     else answers[id] = values[0]!.slice(0, 10_000);
   }
   return answers;
@@ -139,13 +153,17 @@ async function passOn(
   shape: HostForm,
   ip: string | null,
   sendId: string | undefined,
+  zone: string | null,
 ): Promise<Outcome> {
   const headers = new Headers({ 'Content-Type': 'application/json', Accept: 'application/json' });
   if (ip) headers.set('CF-Connecting-IP', ip);
   const init: RequestInit = {
     method: 'POST',
     headers,
-    body: JSON.stringify({ answers: answersOf(form, shape), ...(sendId ? { sendId } : {}) }),
+    body: JSON.stringify({
+      answers: answersOf(form, shape, zone),
+      ...(sendId ? { sendId } : {}),
+    }),
     signal: AbortSignal.timeout(FORM_TIMEOUT_MS),
   };
   const path = `/api/forms/${code}/responses`;
@@ -193,6 +211,8 @@ export async function deliverForm(
   ip: string | null,
   /** The response's own id, the same on every try. */
   sendId?: string,
+  /** The visitor's time zone, which a date and time answer is read in. */
+  zone: string | null = null,
 ): Promise<Outcome> {
   const shape = await formOf(env.SITES_BUCKET, site, code);
   if (!shape) return fail('gone', 404, FORM_WORDS.gone);
@@ -203,7 +223,7 @@ export async function deliverForm(
       : checked === 'limited'
         ? fail('limited', 429, FORM_WORDS.limited)
         : fail('failed', 502, FORM_WORDS.failed);
-  const outcome = await passOn(env, code, form, shape, ip, sendId);
+  const outcome = await passOn(env, code, form, shape, ip, sendId, zone);
   if (!outcome.ok) console.info(`[host] form ${outcome.status}`, { siteId: site.siteId });
   return outcome;
 }

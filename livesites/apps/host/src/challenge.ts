@@ -12,6 +12,8 @@ import { esc, page } from './pages';
 export const TURNSTILE_ORIGIN = 'https://challenges.cloudflare.com';
 /** The field the Turnstile widget puts its token in. */
 export const TOKEN_FIELD = 'cf-turnstile-response';
+/** The field the check page's script puts the browser's time zone in, for a date and time answer. */
+export const ZONE_FIELD = '_tz';
 /** Where the check page and its files are, on the app's host. */
 export const CHECK_PREFIX = '/live/_check/';
 export const CHECK_CSS_PATH = `${CHECK_PREFIX}host.css`;
@@ -27,7 +29,7 @@ const TOKEN_TIMEOUT_MS = 15_000;
 /** The check page's script: renders the widget (compact where a phone is too narrow for the normal one), then sends
  *  the token once it answers. Send waits for the widget, and opens without it when it fails or takes over 10 seconds:
  *  the host then gives back what was written. It sends once. */
-export const CHALLENGE_JS = `(()=>{const f=document.querySelector('form[data-challenge]');if(!f)return;const b=f.querySelector('button'),open=()=>{if(!gone)b.disabled=false};let gone=false;b.disabled=true;setTimeout(open,10000);f.addEventListener('submit',e=>{if(gone){e.preventDefault();return}gone=true;b.disabled=true});addEventListener('pageshow',e=>{if(e.persisted)location.reload()});const s=document.createElement('script');s.src='${TURNSTILE_ORIGIN}/turnstile/v0/api.js?render=explicit';s.async=true;s.onerror=open;s.onload=()=>{const c=f.querySelector('.ls-challenge');if(window.turnstile)turnstile.render(c,{sitekey:f.dataset.challenge,action:f.dataset.action,cData:f.dataset.site,size:c.clientWidth<300?'compact':'normal','error-callback':open,callback:()=>f.requestSubmit?f.requestSubmit():f.submit()})};document.head.append(s)})();`;
+export const CHALLENGE_JS = `(()=>{const f=document.querySelector('form[data-challenge]');if(!f)return;const b=f.querySelector('button'),open=()=>{if(!gone)b.disabled=false};let gone=false;b.disabled=true;const z=document.createElement('input');z.type='hidden';z.name='${ZONE_FIELD}';z.value=Intl.DateTimeFormat().resolvedOptions().timeZone||'';f.append(z);setTimeout(open,10000);f.addEventListener('submit',e=>{if(gone){e.preventDefault();return}gone=true;b.disabled=true});addEventListener('pageshow',e=>{if(e.persisted)location.reload()});const s=document.createElement('script');s.src='${TURNSTILE_ORIGIN}/turnstile/v0/api.js?render=explicit';s.async=true;s.onerror=open;s.onload=()=>{const c=f.querySelector('.ls-challenge');if(window.turnstile)turnstile.render(c,{sitekey:f.dataset.challenge,action:f.dataset.action,cData:f.dataset.site,size:c.clientWidth<300?'compact':'normal','error-callback':open,callback:()=>f.requestSubmit?f.requestSubmit():f.submit()})};document.head.append(s)})();`;
 
 /** The failed page's policy on the app's host: its stylesheet and its own post. What a visitor wrote is on it, so no
  *  script runs there, Turnstile's included. */
