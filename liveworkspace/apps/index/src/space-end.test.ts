@@ -331,6 +331,48 @@ describe('moving them', () => {
     });
   });
 
+  it('takes the form of a My Work that converts at the same moment, folders and all', async () => {
+    h.db.sql
+      .prepare(
+        `INSERT INTO folders (id, name, owner_id, team_id, scope, created_at, updated_at) VALUES ('f', 'F', ?, ?, ?, 1, 1)`,
+      )
+      .run(ADA, OWN, `t:${OWN}`);
+    h.db.sql.exec(`UPDATE items SET folder_id = 'f' WHERE id = 'live'`);
+    const db = h.db.env.INDEX_DB;
+    const real = db.batch.bind(db);
+    const fill = () => {
+      for (const id of ['live2', 'live3']) add(id, ADA, `t:${OWN}`);
+    };
+    // Bea's converts just before the `at`-th write of the move.
+    for (const at of [0, 1]) {
+      let n = 0;
+      db.batch = (async (statements: D1PreparedStatement[]) => {
+        if (n++ === at) await convertOwnSpace({ ...h.db.env, INDEX_DB: asIs }, BEA, `my_${BEA}`);
+        return real(statements);
+      }) as D1Database['batch'];
+      const asIs = new Proxy(db, {
+        get: (target, key) =>
+          key === 'batch' ? real : (Reflect.get(target, key) as () => unknown).bind(target),
+      });
+      await moveTheirs(h.db.env, plenty(), OWN, { ...end, to: `my_${BEA}` }, [ADA]);
+      db.batch = real;
+      const moved = rows().filter((r) => !['elsewhere', 'alone', 'beas'].includes(r.id));
+      for (const row of moved) expect(row.scope, `${at} ${row.id}`).toMatch(/^(a:)?t:my_user_bea$/);
+      expect(h.db.sql.prepare(`SELECT scope FROM folders`).get()).toEqual({
+        scope: 't:my_user_bea',
+      });
+      expect(h.db.sql.prepare(`SELECT folder_id FROM items WHERE id = 'live'`).get()).toEqual({
+        folder_id: 'f',
+      });
+      // And once more, the other way round.
+      h.db.sql.exec(`DELETE FROM own_spaces WHERE person_id = '${BEA}';
+        UPDATE items SET owner_id = '${ADA}', team_id = '${OWN}', scope = CASE WHEN archived_at IS NULL THEN 't:${OWN}' ELSE 'a:t:${OWN}' END
+          WHERE id IN ('live', 'trashed', 'archived');
+        UPDATE folders SET owner_id = '${ADA}', team_id = '${OWN}', scope = 't:${OWN}'`);
+      if (at === 0) fill();
+    }
+  });
+
   it('stops at its budget and is carried on, its folders kept', async () => {
     expect(await moveTheirs(h.db.env, budgetOf({ ms: 60_000, calls: 2 }), OWN, end, [ADA])).toEqual(
       { items: 0, done: false },

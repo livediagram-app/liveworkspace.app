@@ -21,7 +21,13 @@ import { badRequest, forbidden, json, notFound, readObject, unauthorized } from 
 import { keepMadeSpaces } from './item-call-sweep';
 import { myWorkId } from './my-work';
 import { MAKER } from './makers';
-import { keepWithinReach, placeOf, tellMedia } from './own-spaces';
+import {
+  keepWithinReach,
+  placeOf,
+  settleOwnerSpace,
+  settleOwnSpace,
+  tellMedia,
+} from './own-spaces';
 import { tellPictures } from './picture-moves';
 
 // Files a batch.
@@ -227,21 +233,23 @@ export async function moveTheirs(
 ): Promise<{ items: number; done: boolean }> {
   const db = env.INDEX_DB;
   const from = teamScope(spaceId);
-  // Into somebody's My Work not converted yet, a file is its owner's, as every file there is (own-spaces.ts).
-  const place = await placeOf(env, { id: end.personId }, end.to);
-  const base = place.teamId === null ? place.scope : teamScope(place.teamId);
+  // Into somebody's My Work not converted yet, a file is its owner's, as every file there is (own-spaces.ts). Read again
+  // for each batch, which ends by giving what it wrote the new form should that space have converted in between.
+  const placeNow = () => placeOf(env, { id: end.personId }, end.to);
+  const first = await placeNow();
   budget.calls -= 2;
-  await db
-    .prepare(
-      `UPDATE folders SET team_id = ?2, scope = ?3, owner_id = CASE WHEN ?2 IS NULL THEN ?4 ELSE owner_id END,
+  await db.batch([
+    db
+      .prepare(
+        `UPDATE folders SET team_id = ?2, scope = ?3, owner_id = CASE WHEN ?2 IS NULL THEN ?4 ELSE owner_id END,
          parent_id = CASE WHEN parent_id IN (${HOLDING} SELECT id FROM holding) THEN parent_id END
        WHERE scope = ?1 AND id IN (${HOLDING} SELECT id FROM holding)`,
-    )
-    .bind(from, place.teamId, base, place.ownerId)
-    .run();
+      )
+      .bind(from, first.teamId, first.scope, first.ownerId),
+    ...(first.teamId === null ? [settleOwnerSpace(db, 'folders', first.ownerId)] : []),
+  ]);
   const scopes = JSON.stringify(ownScopesOf(spaceId, end.personId));
   const whose = JSON.stringify(owners);
-  const detail = JSON.stringify({ folderName: null, teamId: place.teamId, fromTeamId: spaceId });
   let items = 0;
   for (;;) {
     if (budgetSpent(budget)) return { items, done: false };
@@ -251,6 +259,9 @@ export async function moveTheirs(
       .bind(scopes, whose, CHUNK)
       .all<{ id: string }>();
     if (results.length === 0) return { items, done: true };
+    budget.calls--;
+    const place = await placeNow();
+    const detail = JSON.stringify({ folderName: null, teamId: place.teamId, fromTeamId: spaceId });
     const at = Date.now();
     const list = results.map((r) => r.id);
     const ids = JSON.stringify(list);
@@ -276,14 +287,16 @@ export async function moveTheirs(
       db
         .prepare(
           `UPDATE items SET team_id = ?4, scope = CASE WHEN archived_at IS NULL THEN '' ELSE 'a:' END || ?5,
-             folder_id = CASE WHEN EXISTS (SELECT 1 FROM folders f WHERE f.id = items.folder_id AND f.scope = ?5)
-               THEN folder_id END,
+             folder_id = CASE WHEN EXISTS (SELECT 1 FROM folders f WHERE f.id = items.folder_id
+               AND (f.scope = ?5 OR (?4 IS NULL AND f.scope = 't:' || (
+                 SELECT o.space_id FROM own_spaces o WHERE o.person_id = ?6)))) THEN folder_id END,
              owner_id = CASE WHEN ?4 IS NULL THEN ?6 WHEN owner_id = ?7 THEN owner_id ELSE ?7 END
            WHERE id IN (SELECT value FROM json_each(?3)) AND ${still} RETURNING id`,
         )
-        .bind(scopes, whose, ids, place.teamId, base, place.ownerId, end.personId),
+        .bind(scopes, whose, ids, place.teamId, place.scope, place.ownerId, end.personId),
       ...(place.teamId ? movedCourseStatements(db, list, place.teamId) : []),
       keepMadeSpaces(db, list),
+      settleOwnSpace(db, 'items', ids),
     ]);
     items += written[1]!.results.length;
     if (place.teamId)

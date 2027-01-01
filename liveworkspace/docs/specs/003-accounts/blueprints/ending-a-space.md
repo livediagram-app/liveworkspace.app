@@ -65,7 +65,8 @@ runs. A My Work not converted yet with others in it fails the batch, and is conv
     does (a tombstone each, and the passes of their connected tabs), 200 a batch. One that has left the space since keeps
     everything. A ticket that isn't there deletes nothing.
   - `move`: other people's files go home first; then one batch moves the person's (and those of closed accounts) with
-    the folders they are in, an event each.
+    the folders they are in, an event each. Each of its batches ends with `settleOwnSpace`, as an ordinary move's does, so
+    what goes into a My Work that is converted at that moment takes the new form.
   - What is left goes home. Before anything goes to a person, `own-spaces` has said where theirs is.
 - Then media is told (`POST /internal/own-space`, `op: 'end'`), and the rows here go. Each step may be repeated.
 - **`newFilePlace`** (`new-file-place.ts`) is the one place that decides where a file goes when nothing says: `POST /items`,
