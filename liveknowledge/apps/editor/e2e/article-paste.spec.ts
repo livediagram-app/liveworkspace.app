@@ -372,6 +372,106 @@ test('shapes pasted with no caret go under the title, and leave the drawings the
   expectNoPageErrors(pageErrors);
 });
 
+// article-pages.md "Wrap": a drawing is a box of a set width, so one too wide for the room beside a wrapped one was laid
+// over it. Only a browser lays a page out.
+test('a drawing pasted after a wrapped one starts under it, never over it', async ({
+  page,
+  pageErrors,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('/new?template=article');
+  const editor = page.locator('.ProseMirror').first();
+  await editor.waitFor({ timeout: 30_000 });
+  await ensureEditing(page);
+  await editor.locator('p.article-body').first().click();
+  await page.keyboard.press('End');
+  await pasteBoxes(page, ['Own One', 'Own Two'], { height: 300 });
+  const own = editor.locator('.article-zone').first();
+  await expect(own).toBeVisible();
+  await own.click({ position: { x: 8, y: 8 } });
+  await page.getByRole('button', { name: 'Wrap Left' }).click();
+  await expect(own).toHaveClass(/article-zone-left/);
+  // With the drawing picked, a paste goes in just after it.
+  await own.click({ position: { x: 8, y: 8 } });
+  await expect(editor.locator('.article-zone.ProseMirror-selectednode')).toHaveCount(1);
+  await pasteBoxes(page, ['New One', 'New Two']);
+  const made = editor.locator('.article-zone-left + .article-zone-inline');
+  await expect(made).toHaveCount(1);
+  await expect
+    .poll(async () => {
+      const [a, b] = [(await own.boundingBox())!, (await made.boundingBox())!];
+      return b.y - (a.y + a.height);
+    }, 'under the wrapped drawing')
+    .toBeGreaterThanOrEqual(0);
+  const shape = page
+    .locator('[data-canvas-a11y-root] [data-element-id]')
+    .filter({ hasText: 'New One' });
+  await expect
+    .poll(async () => {
+      const [a, s] = [(await own.boundingBox())!, (await shape.boundingBox())!];
+      return s.y - (a.y + a.height);
+    }, 'and its shapes with it')
+    .toBeGreaterThanOrEqual(0);
+  expectNoPageErrors(pageErrors);
+});
+
+// The same paste on a phone, which draws a drawing smaller and elsewhere than it is stored: its shapes were stored far
+// below the new drawing, some 2.6 times their size, over the writing there.
+for (const y of [-400, 700])
+  test(`shapes pasted on a phone with no caret are in the new drawing for good, from y ${y}`, async ({
+    page,
+    pageErrors,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/new?template=article');
+    const editor = page.locator('.ProseMirror').first();
+    await editor.waitFor({ timeout: 30_000 });
+    await ensureEditing(page);
+    await editor.locator('p.article-body').first().click();
+    await page.keyboard.press('End');
+    await pasteBoxes(page, ['Own One', 'Own Two'], { height: 300 });
+    const zones = editor.locator('.article-zone');
+    await expect(zones).toHaveCount(1);
+    const own = await zones.first().getAttribute('data-block-id');
+    /** Each shape, the drawing it stands wholly inside, and how wide it is. */
+    const held = () =>
+      page.evaluate((own) => {
+        const boxes = [...document.querySelectorAll<HTMLElement>('.ProseMirror > .article-zone')];
+        return [...document.querySelectorAll('[data-canvas-a11y-root] [data-element-id]')]
+          .filter((el) => el.textContent.trim())
+          .map((el) => {
+            const s = el.getBoundingClientRect();
+            const zone = boxes.find((b) => {
+              const z = b.getBoundingClientRect();
+              return (
+                s.left >= z.left && s.top >= z.top && s.right <= z.right && s.bottom <= z.bottom
+              );
+            });
+            const where = zone ? (zone.dataset.blockId === own ? 'own' : 'new') : 'loose';
+            return `${el.textContent.trim()}: ${where}${s.width > 125 ? `, ${s.width} px wide` : ''}`;
+          })
+          .sort();
+      }, own);
+    const own2 = ['Own One: own', 'Own Two: own'];
+    await expect.poll(held).toEqual(own2);
+    await page.evaluate(() => {
+      getSelection()?.removeAllRanges();
+      (document.activeElement as HTMLElement | null)?.blur();
+    });
+    await pasteBoxes(page, ['New One', 'New Two'], { x: -200, y });
+    const all = ['New One: new', 'New Two: new', ...own2];
+    await expect(zones).toHaveCount(2);
+    await expect.poll(held, 'as it is pasted').toEqual(all);
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(editor).toHaveAttribute('contenteditable', 'false');
+    await page.reload();
+    await expect.poll(held, 'saved, and opened again').toEqual(all);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.reload();
+    await expect.poll(held, 'opened in a wide window').toEqual(all);
+    expectNoPageErrors(pageErrors);
+  });
+
 // article-pages.md "Holding a paragraph": on a page others may be on, the words wait for the room's answer and the rest
 // of the cut does not; it is one step all the same. Offline every hold is given at once, so this needs a shared page.
 test('words and a drawing cut together on a shared page come back in one undo, for both people', async ({

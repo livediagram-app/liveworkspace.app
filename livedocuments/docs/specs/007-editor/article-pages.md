@@ -427,7 +427,8 @@ laid out with it, holding ordinary canvas elements that move with it.
 - **Wrap**: **In Line** (default; on its own line between blocks, aligned left, centre (default)
   or right), **Wrap Left** (at the left of the text, the text running down its right) or **Wrap
   Right**. A wrapped zone is at most two thirds of the text width; it keeps 14 px clear of the
-  text beside it.
+  text beside it. Two zones are never drawn over each other: one in line that is too wide for the room beside a wrapped
+  one starts under it, and one narrow enough to stand beside it, where its own alignment puts it, stays there.
 - **Elements belong to a zone** while their centre (an arrow: the midpoint of its ends) is inside
   it, and **move with it** whenever the writing moves it (typing above it, a page break, a new
   style, a page turned). **An object dragged** (an image, a chart, any object zone's element)

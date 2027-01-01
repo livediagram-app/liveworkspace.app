@@ -275,6 +275,48 @@ test('shapes pasted with no caret go under the title, and leave the drawings the
   expectNoPageErrors(pageErrors);
 });
 
+// article-pages.md "Wrap": a drawing is a box of a set width, so one too wide for the room beside a wrapped one was laid
+// over it. Only a browser lays a page out.
+test('a drawing pasted after a wrapped one starts under it, never over it', async ({
+  page,
+  pageErrors,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('/new?template=article');
+  const editor = page.locator('.ProseMirror').first();
+  await editor.waitFor({ timeout: 30_000 });
+  await editor.locator('p.article-body').first().click();
+  await page.keyboard.press('End');
+  await pasteBoxes(page, ['Own One', 'Own Two'], { height: 300 });
+  const own = editor.locator('.article-zone').first();
+  await expect(own).toBeVisible();
+  await own.click({ position: { x: 8, y: 8 } });
+  await page.getByRole('button', { name: 'Wrap Left' }).click();
+  await expect(own).toHaveClass(/article-zone-left/);
+  // With the drawing picked, a paste goes in just after it.
+  await own.click({ position: { x: 8, y: 8 } });
+  await expect(editor.locator('.article-zone.ProseMirror-selectednode')).toHaveCount(1);
+  await pasteBoxes(page, ['New One', 'New Two']);
+  const made = editor.locator('.article-zone-left + .article-zone-inline');
+  await expect(made).toHaveCount(1);
+  await expect
+    .poll(async () => {
+      const [a, b] = [(await own.boundingBox())!, (await made.boundingBox())!];
+      return b.y - (a.y + a.height);
+    }, 'under the wrapped drawing')
+    .toBeGreaterThanOrEqual(0);
+  const shape = page
+    .locator('[data-canvas-a11y-root] [data-element-id]')
+    .filter({ hasText: 'New One' });
+  await expect
+    .poll(async () => {
+      const [a, s] = [(await own.boundingBox())!, (await shape.boundingBox())!];
+      return s.y - (a.y + a.height);
+    }, 'and its shapes with it')
+    .toBeGreaterThanOrEqual(0);
+  expectNoPageErrors(pageErrors);
+});
+
 // article-pages.md "Holding a paragraph": on a page others may be on, the words wait for the room's answer and the rest
 // of the cut does not; it is one step all the same. Offline every hold is given at once, so this needs a shared page.
 test('words and a drawing cut together on a shared page come back in one undo, for both people', async ({
