@@ -2,7 +2,8 @@
 // A showing change's own window, opened by pressing its notice on the page (docs/specs/040-publishing/
 // timed-changes.md "What people see"): its card, and what the notice says, changed in place.
 import { useId, useState } from 'react';
-import { Button, HeaderCloseWell, TextArea } from '@liveworkspace/ui';
+import { Button, TextArea } from '@liveworkspace/ui';
+import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { SHOW_NOTICE, wordsFromOutside } from '@livesites/design/automations';
 import { NOTICE_WORDS_MAX } from '@livesites/design/site';
@@ -10,6 +11,7 @@ import type { TimedChange } from '@livesites/api-schema/publish';
 import type { ShortcutRules } from '../shortcuts/use-shortcut-rules';
 import { LABEL } from './PartFields';
 import { TimedCard } from './TimedCard';
+import { noticeHeroArt } from './TimedHeroArt';
 
 export function NoticeCard({
   change,
@@ -38,16 +40,14 @@ export function NoticeCard({
   };
   return (
     <Dialog open onClose={onClose} titleId={titleId} size="sm">
-      <div className="flex flex-col gap-4 p-5">
-        <div className="flex items-center gap-3">
-          <h2
-            id={titleId}
-            className="min-w-0 flex-1 truncate text-base font-bold text-slate-900 dark:text-slate-50"
-          >
-            {change.name}
-          </h2>
-          <HeaderCloseWell onClose={onClose} closeLabel="Close" />
-        </div>
+      <HeroDialogHeader
+        art={noticeHeroArt}
+        titleId={titleId}
+        title={change.name}
+        subtitle="A notice across the top of every page."
+        onClose={onClose}
+      />
+      <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-5">
         <TimedCard change={change} leaves={['history']} />
         {mayWrite ? (
           <form

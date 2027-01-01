@@ -17,6 +17,7 @@ import type { ItemRoomKit, StepOutcome } from './kit';
 import { deferSettle } from './settles';
 import { ANA, TEST_KINDS, queued, rowsOf, world, type World } from './test-kit';
 import { runItemAutomations } from './wake';
+import { runsOfMonthUsed } from '../tier';
 
 const NOW = Date.parse('2027-01-14T10:00:00Z');
 const quiet = 5 * 60_000;
@@ -178,6 +179,26 @@ describe('a run the app paid for itself', () => {
     await wake(w);
     expect(w.cleared.count).toBe(1);
     expect(spend).not.toHaveBeenCalled();
+  });
+});
+
+describe('runs taken together', () => {
+  const store = () => ({ monthUsed: () => null, runsUsed: null });
+  const at = Date.parse('2026-12-17T09:00:00Z');
+
+  it('are asked for in one go, and taken or not as one', async () => {
+    const spend = vi.fn().mockResolvedValueOnce({ ok: true });
+    expect(await runsOfMonthUsed(store(), { spend }, at, 2)).toBe(false);
+    expect(spend).toHaveBeenCalledWith('automationRuns', 2);
+    const one = store();
+    const refuses = vi.fn().mockResolvedValue({ ok: false, used: 99, limit: 100 });
+    expect(await runsOfMonthUsed(one, { spend: refuses }, at, 2)).toBe(true);
+    // One is still left, so the month isn't said to be used.
+    expect(one.runsUsed).toBeNull();
+  });
+
+  it('cost nothing where nothing is metered', async () => {
+    expect(await runsOfMonthUsed(store(), null, at, 2)).toBe(false);
   });
 });
 

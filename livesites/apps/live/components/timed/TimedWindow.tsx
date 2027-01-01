@@ -4,14 +4,8 @@
 // and one part changed between two dates. The page shows what is being set as it is typed; a part is picked by
 // pressing it there, or from a list. It writes an ordinary rule, or changes the one it wrote before.
 import { useId, useMemo, useState, useEffect, useRef } from 'react';
-import {
-  Button,
-  DateInput,
-  HeaderCloseWell,
-  TextArea,
-  TextInput,
-  useMediaQuery,
-} from '@liveworkspace/ui';
+import { Button, DateInput, TextArea, TextInput, useMediaQuery } from '@liveworkspace/ui';
+import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { lucideGlyph } from '@livesites/ui';
 import { lucidePlus, lucideTrash2 } from '@liveworkspace/icons/lucide';
 import { addDays, localDay } from '@liveworkspace/automations';
@@ -59,6 +53,7 @@ import { LinkField } from '../site/design/LinkField';
 import { useSiteEditor } from '../site/site-editor-store';
 import { HINT, LABEL, PartFields } from './PartFields';
 import { PickPage } from './PickPage';
+import { changePartHeroArt, holidaysHeroArt } from './TimedHeroArt';
 
 /** A part as a step names it. */
 export type Picked = {
@@ -302,23 +297,18 @@ export function TimedWindow({ kind, site, shortcut, ruleId, start, onClose }: Pr
       onClose={onClose}
       className="h-[min(46rem,calc(100dvh-2rem))] max-h-none overflow-hidden"
     >
-      <header className="flex shrink-0 items-start gap-3 border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
-        <div className="min-w-0 flex-1">
-          <h2 id={titleId} className="text-base font-bold text-slate-900 dark:text-slate-50">
-            {title}
-          </h2>
-          <p className="text-[13px] text-pretty text-slate-600 dark:text-slate-300">
-            {kind === 'holidays'
-              ? 'A notice goes up on one date and comes down on another. Your page goes back to how it was.'
-              : 'It changes on one date and goes back on another. Your page is as you left it.'}
-          </p>
-        </div>
-        <HeaderCloseWell
-          onClose={onClose}
-          closeLabel={`Close ${title}`}
-          help={<HelpArticleLink article="timedChanges" variant="header" />}
-        />
-      </header>
+      <HeroDialogHeader
+        art={kind === 'holidays' ? holidaysHeroArt : changePartHeroArt}
+        titleId={titleId}
+        title={title}
+        subtitle={
+          kind === 'holidays'
+            ? 'A notice goes up on one date and comes down on another. Your page goes back to how it was.'
+            : 'It changes on one date and goes back on another. Your page is as you left it.'
+        }
+        help={<HelpArticleLink article="timedChanges" variant="header" />}
+        onClose={onClose}
+      />
       <div className="flex min-h-0 flex-1 max-sm:flex-col">
         <div
           className={`flex min-w-0 flex-col border-slate-200 sm:flex-1 sm:border-r dark:border-slate-800 ${picking ? 'max-sm:min-h-0 max-sm:flex-1' : 'max-sm:h-[32dvh] max-sm:shrink-0 max-sm:border-b'}`}

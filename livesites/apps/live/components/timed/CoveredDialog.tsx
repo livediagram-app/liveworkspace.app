@@ -5,9 +5,10 @@
 import { useId, useState } from 'react';
 import { Button } from '@livesites/ui';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
-import { HeaderCloseWell } from '@liveworkspace/ui';
+import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import type { PartValue } from '@livesites/design/site';
 import type { Covered } from './covered';
+import { coveredHeroArt } from './TimedHeroArt';
 import { dayOnly } from './timed-words';
 
 const said = (v: PartValue): string =>
@@ -65,25 +66,25 @@ export function CoveredDialog({
   ];
   return (
     <Dialog open onClose={onClose} titleId={titleId} size="sm">
+      <HeroDialogHeader
+        art={coveredHeroArt}
+        titleId={titleId}
+        title="These Words Are Covered"
+        subtitle={
+          <>
+            “{part.ruleName}” is showing its own in their place.
+            {parts.length > 1 ? ` ${at + 1} of ${parts.length}.` : ''}
+          </>
+        }
+        onClose={onClose}
+      />
       <form
-        className="flex flex-col gap-4 p-5"
+        className="flex min-h-0 flex-col gap-4 overflow-y-auto p-5"
         onSubmit={(e) => {
           e.preventDefault();
           next();
         }}
       >
-        <div className="flex items-start gap-3">
-          <div className="min-w-0 flex-1">
-            <h2 id={titleId} className="text-base font-bold text-slate-900 dark:text-slate-50">
-              These Words Are Covered
-            </h2>
-            <p className="text-[13px] text-pretty text-slate-600 dark:text-slate-300">
-              “{part.ruleName}” is showing its own in their place.
-              {parts.length > 1 ? ` ${at + 1} of ${parts.length}.` : ''}
-            </p>
-          </div>
-          <HeaderCloseWell onClose={onClose} closeLabel="Close, Without Publishing" />
-        </div>
         <dl className="flex flex-col gap-2 rounded-xl border border-slate-200 p-3.5 text-[13px] dark:border-slate-700">
           {(
             [
