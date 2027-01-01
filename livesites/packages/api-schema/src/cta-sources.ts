@@ -68,6 +68,9 @@ export const CTA_SOURCES = {
   // The Community app (docs/specs/025-community/community.md): its header. Its Share Your Own buttons open
   // Explorer Home, not /new, so they are not funnel sources.
   Community: ['Header', 'HeaderBlank', 'HeaderDraw', 'HeaderIllustration', 'HeaderSession'],
+  // The example sites (docs/specs/019-marketing/marketing-site.md "Example sites"): Start your own site, in each one's
+  // footer and on the page its order, sign-up or contact button opens.
+  Example: ['StartYourOwn'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type CtaSurface = keyof typeof CTA_SOURCES;
