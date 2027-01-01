@@ -1,17 +1,36 @@
 // What a Form section's post and a Contact form's share (docs/specs/040-publishing/hosting.md "Form answers",
 // "Contact answers"): the capped body, the answer (JSON to a script, else a redirect back to the page at the form's
-// sent or failed message), the honeypot and the stamp, and the way to the person check (check.ts).
+// sent message, or the page that gives a failed one's answers back, give-back.ts), the honeypot and the stamp, and the way to the person check (check.ts).
 import { CHALLENGE_WORDS, siteKeyOf } from './challenge';
-import { keepCheck, type KeptCheck } from './check';
+import { keepCheck } from './check';
 import type { Env } from './env';
+import type { FailCode } from './failed-page';
+import { giveBack, type Form } from './give-back';
 
 /** The largest form body the host reads. */
-const MAX_FORM_BYTES = 64 * 1024;
+export const MAX_FORM_BYTES = 64 * 1024;
+/** The largest body it gives back: one too large to send is still shown to who wrote it. */
+export const MAX_SHOWN_BYTES = 512 * 1024;
 /** A post made sooner than this after its page loaded is a script's, not a person's. */
 export const MIN_FILL_MS = 3000;
 
-export type Outcome =
-  { ok: true } | { ok: false; status: number; message: string; errors?: Record<string, string> };
+/** `errors`: what is wrong with an answer, by its field's name in the post. */
+export type Failure = {
+  ok: false;
+  code: FailCode;
+  status: number;
+  message: string;
+  errors?: Record<string, string>;
+};
+export type Outcome = { ok: true } | Failure;
+
+/** A question's answers all too long for one post: the longest is the one to shorten. */
+export function longestOf(form: URLSearchParams, isAnswer: (name: string) => boolean): string[] {
+  let longest: [string, number] | null = null;
+  for (const [name, value] of form)
+    if (isAnswer(name) && value.length > (longest?.[1] ?? 0)) longest = [name, value.length];
+  return longest ? [longest[0]] : [];
+}
 
 /** Where a site is, as the visitor sees it: its address's origin and path (`https://www.bakery.com`, or
  *  `https://www.livesites.app/live/bakery`), and the address in words for the check page. */
@@ -74,7 +93,22 @@ export function formPost(
     headers.set('Cache-Control', 'no-store');
     if (wantsJson) {
       headers.set('Content-Type', 'application/json; charset=utf-8');
-      return new Response(JSON.stringify(outcome), {
+      // A script knows a question by its id alone.
+      const said = outcome.ok
+        ? outcome
+        : {
+            ok: false,
+            status: outcome.status,
+            message: outcome.message,
+            ...(outcome.errors
+              ? {
+                  errors: Object.fromEntries(
+                    Object.entries(outcome.errors).map(([k, v]) => [k.replace(/^q\./, ''), v]),
+                  ),
+                }
+              : {}),
+          };
+      return new Response(JSON.stringify(said), {
         status: outcome.ok ? 200 : outcome.status,
         headers,
       });
@@ -96,7 +130,7 @@ export function botOutcome(form: URLSearchParams, now: number, quick: string): O
   if ((form.get('website') ?? '').trim()) return { ok: true };
   const stamp = Number(form.get('_ts'));
   if (form.get('_ts') && Number.isFinite(stamp) && now - stamp < MIN_FILL_MS)
-    return { ok: false, status: 429, message: quick };
+    return { ok: false, code: 'quick', status: 429, message: quick };
   return null;
 }
 
@@ -106,21 +140,29 @@ export async function toCheck(
   env: Env,
   post: FormPost,
   form: URLSearchParams,
-  kept: Pick<KeptCheck, 'kind' | 'siteId' | 'buildId' | 'target'>,
+  site: { siteId: string; buildId: string },
+  of: Form,
   place: Place,
   words: { limited: string; failed: string },
 ): Promise<Response> {
-  const siteKey = post.wantsJson ? null : await siteKeyOf(env.SITES_BUCKET, kept);
-  if (!siteKey) return post.reply({ ok: false, status: 403, message: CHALLENGE_WORDS.refused });
+  const fail = (failure: Failure) => giveBack(env, post, form, site, of, place, failure);
+  const siteKey = post.wantsJson ? null : await siteKeyOf(env.SITES_BUCKET, site);
+  // A build with no site key has no check to send anyone to, now or on another try.
+  if (!siteKey)
+    return fail({ ok: false, code: 'closed', status: 403, message: CHALLENGE_WORDS.refused });
   const check = await keepCheck(env, post.ip, {
-    ...kept,
+    ...site,
+    kind: of.kind,
+    target: of.target,
     section: post.section,
     body: form.toString(),
     back: `${place.base}${post.back}`,
     label: place.label,
   });
-  if (check === 'limited') return post.reply({ ok: false, status: 429, message: words.limited });
-  if (check === 'failed') return post.reply({ ok: false, status: 502, message: words.failed });
+  if (check === 'limited')
+    return fail({ ok: false, code: 'limited', status: 429, message: words.limited });
+  if (check === 'failed')
+    return fail({ ok: false, code: 'failed', status: 502, message: words.failed });
   const headers = new Headers(post.security);
   headers.set('Cache-Control', 'no-store');
   headers.set('Location', check.url);

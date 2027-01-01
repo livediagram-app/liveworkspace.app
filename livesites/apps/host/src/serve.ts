@@ -58,7 +58,7 @@ export const hostCss = (request: Request, security: Headers): Response =>
   answer(
     request,
     HOST_CSS,
-    { path: 'host.css', etag: '"host-2"', size: null, contentType: 'text/css; charset=utf-8' },
+    { path: 'host.css', etag: '"host-3"', size: null, contentType: 'text/css; charset=utf-8' },
     security,
   );
 
