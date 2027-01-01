@@ -154,8 +154,9 @@ export function ToastStack({ toasts, on }: { toasts: ToastEntry[]; on: ToastAnsw
         {...{ [TOAST_STACK_ATTR]: '' }}
         aria-label="Notifications"
         // Above the modal rung (z-toast) so a failure shows over an open dialog. Side padding clears a
-        // landscape notch; the bottom clears the home indicator and the bottom chrome (toast-floor.ts).
-        className={`pointer-events-none fixed inset-x-0 z-[var(--z-toast)] flex flex-col gap-2 ${atStart ? 'items-start' : beside ? 'items-end' : 'items-center'}`}
+        // landscape notch; the bottom clears the home indicator and the bottom chrome (toast-floor.ts). A size container:
+        // a card with long buttons answers to the room the stack has (ToastCard).
+        className={`@container/toasts pointer-events-none fixed inset-x-0 z-[var(--z-toast)] flex flex-col gap-2 ${atStart ? 'items-start' : beside ? 'items-end' : 'items-center'}`}
         style={{
           bottom: `max(${placement.bottom}px, calc(16px + ${safeInset('bottom')}))`,
           // At a start column's left edge (liveknowledge's page column), else clear of a landscape notch.

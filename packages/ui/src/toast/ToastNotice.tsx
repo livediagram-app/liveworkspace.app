@@ -20,7 +20,7 @@ export function ToastNotice({ hold = true, children }: { hold?: boolean; childre
   return (
     <div
       data-toast-notice-alone=""
-      className="pointer-events-none fixed inset-x-0 bottom-4 z-[var(--z-toast)] flex flex-col items-center gap-2 px-4"
+      className="@container/toasts pointer-events-none fixed inset-x-0 bottom-4 z-[var(--z-toast)] flex flex-col items-center gap-2 px-4"
     >
       {children}
     </div>

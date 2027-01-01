@@ -28,8 +28,8 @@ export const TOAST_EDGE_PX = 16;
 export const TOAST_FLOOR_GAP_PX = 8;
 /** The narrowest a toast stands beside a side; with less room left of it the side is a floor. */
 export const TOAST_MIN_BESIDE_PX = 320;
-/** A toast's widest, from 640px up (`sm:max-w-[36rem]`). */
-export const TOAST_MAX_WIDTH_PX = 576;
+/** A toast's widest, from 640px up: a one-row card's (`sm:max-w-[40rem]`); a stacked one stops at 36rem. */
+export const TOAST_MAX_WIDTH_PX = 640;
 /** Below Tailwind's `sm`, toasts span the screen. */
 export const TOAST_PHONE_MAX_PX = 639;
 

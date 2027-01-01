@@ -1,12 +1,12 @@
 'use client';
 
 // The notice card (inbox-notices.md "How a notice looks"): a notice in the toast stack, bottom centre, where every toast
-// sits (toasts.md "One place for everything that pops up"), in the toast's stacked card: the kind's icon, who and what
+// sits (toasts.md "One place for everything that pops up"), in the toast's card, stacked: the kind's icon, who and what
 // as its title, the quote and the place under it at the card's full width, or a group's first three rows each a link
 // of their own and "and n more", and its one link on the foot row. Dismiss at its top right. It holds the notice slot
 // while it shows, takes no focus; Escape inside it dismisses; the pointer on it or focus in it holds it on screen.
 // Announced once, politely. The notice on opening a file is the count alone (inbox-notices.md "On opening a file"):
-// the Inbox icon, "You have 3 unread Inbox items" as its title, and Open Inbox at the newest unread row.
+// the Inbox icon, "You have 3 unread Inbox items" as its title, and Open Inbox at the newest unread row, on one row.
 
 import {
   useEffect,
