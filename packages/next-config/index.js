@@ -41,7 +41,9 @@ export function isTurbopack(env = process.env) {
  *
  * An app's own build-time values go in `inlineEnv`, merged after the shared ones, so no app replaces the shared `env`.
  *
- * @param {{ env?: NodeJS.ProcessEnv, exportInDev?: boolean, reactCompiler?: boolean, now?: Date, inlineEnv?: Record<string, string> }} [options]
+ * `devProxyBodyMax` raises the largest request the dev server forwards (Next cuts one at 10 MB); production has no such proxy.
+ *
+ * @param {{ env?: NodeJS.ProcessEnv, exportInDev?: boolean, reactCompiler?: boolean, now?: Date, inlineEnv?: Record<string, string>, devProxyBodyMax?: `${number}mb` }} [options]
  * @returns {import('next').NextConfig}
  */
 // The hosts the routers forward as in local dev (each product's wrangler.toml routes), and their subdomains.
@@ -64,6 +66,7 @@ export function liveworkspaceNextConfig({
   reactCompiler = false,
   now = new Date(),
   inlineEnv = {},
+  devProxyBodyMax,
 } = {}) {
   const exporting = exportInDev || env.NODE_ENV === 'production';
   const turbopack = isTurbopack(env);
@@ -94,6 +97,9 @@ export function liveworkspaceNextConfig({
       // No turbopackLazyDynamicImports: in dev it left dynamic imports without their chunk (a ChunkLoadError,
       // docs/specs/016-platform/nextjs.md).
       ...(turbopack ? { turbopackGc: true } : {}),
+      ...(devProxyBodyMax && env.NODE_ENV !== 'production'
+        ? { proxyClientMaxBodySize: devProxyBodyMax }
+        : {}),
     },
   };
 }

@@ -20,6 +20,11 @@ import { buttonClassName, Spinner } from '@liveworkspace/ui';
 import { SharePasswordGate } from '@liveworkspace/workbench/components/dialogs/SharePasswordGate';
 import { restrictedWords } from '@liveworkspace/workbench/components/dialogs/ShareRestricted';
 import {
+  readLocalStorageSafe,
+  removeLocalStorageSafe,
+  writeLocalStorageSafe,
+} from '@liveworkspace/workbench/lib/local-storage-safe';
+import {
   SHARE_LIMITED_WORDS,
   shareRestrictionOf,
   type ShareRestriction,
@@ -33,31 +38,19 @@ import { Header } from '../Header';
 const index = createIndexClient({ getToken: workspaceToken });
 const files = createFilesClient({ getToken: workspaceToken });
 const noChange = () => () => {};
-// The password typed for a link, kept for this tab, so a reload opens it again.
-const passwordKey = (code: string) => `liveworkspace:file-link:${code}`;
+// The password a link took, kept in this browser as every share page keeps one (livediagram's share-password.md
+// "Remembered per link"), so opening it again doesn't ask.
+const passwordKey = (code: string) => `liveworkspace:share-password:${code}`;
 
 export type SharedFile =
   | { kind: 'loading' }
   | { kind: 'ready'; item: Item; level: Level; password: string | null }
-  | { kind: 'password'; invalid: boolean }
+  | { kind: 'password'; invalid: boolean; changed?: boolean }
   | { kind: 'restricted'; restriction: ShareRestriction }
   | { kind: 'missing' }
   | { kind: 'failed'; limited: boolean };
 
-const remembered = (code: string): string | null => {
-  try {
-    return sessionStorage.getItem(passwordKey(code));
-  } catch {
-    return null;
-  }
-};
-const remember = (code: string, password: string) => {
-  try {
-    sessionStorage.setItem(passwordKey(code), password);
-  } catch {
-    // Asked again after a reload.
-  }
-};
+const remembered = (code: string) => readLocalStorageSafe(passwordKey(code));
 
 /** What a link opens, or why it doesn't. */
 export async function readSharedFile(
@@ -91,20 +84,24 @@ export function SharedFilePage() {
   const state: SharedFile = code === null ? { kind: 'missing' } : read;
   const latest = useRef(0);
   const ask = useCallback(
-    (password: string | null) => {
+    (typed: string | null) => {
       if (!code) return;
+      const password = typed ?? remembered(code);
       const mine = ++latest.current;
       void readSharedFile(code, password).then((next) => {
         if (mine !== latest.current) return;
-        if (next.kind === 'ready' && password) remember(code, password);
-        setRead(next);
+        if (next.kind === 'ready' && password) writeLocalStorageSafe(passwordKey(code), password);
+        if (next.kind !== 'password' || !next.invalid) return setRead(next);
+        // Refused, so never sent again. One this browser remembered was changed since: no mistake of the visitor's.
+        removeLocalStorageSafe(passwordKey(code));
+        setRead(typed ? next : { kind: 'password', invalid: false, changed: true });
       });
     },
     [code],
   );
   useEffect(() => {
-    if (code) ask(remembered(code));
-  }, [code, ask]);
+    ask(null);
+  }, [ask]);
 
   if (state.kind === 'ready' && code) return <Viewer code={code} {...state} />;
   return (
@@ -122,6 +119,7 @@ export function SharedFilePage() {
           <SharePasswordGate
             noun="file"
             invalid={state.invalid}
+            changed={state.changed}
             ownerName={null}
             onSubmit={(password) => ask(password)}
           />
@@ -146,7 +144,7 @@ export function SharedFilePage() {
               className={buttonClassName({ size: 'md', className: 'mt-6' })}
               onClick={() => {
                 setRead({ kind: 'loading' });
-                ask(code ? remembered(code) : null);
+                ask(null);
               }}
             >
               Try Again

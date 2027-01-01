@@ -814,13 +814,14 @@ The pages, their layout and their states are in [site.md](../site.md); the share
 
 The site keeps nothing on a server. In the browser:
 
-| Key                                 | Storage          | Written by                   | Holds                                                 |
-| ----------------------------------- | ---------------- | ---------------------------- | ----------------------------------------------------- |
-| `liveworkspace:explorer-app`        | `localStorage`   | `lib/explorer/host.ts`       | the last app the person came from                     |
-| the device preferences key per host | `localStorage`   | `@liveworkspace/settings-ui` | device settings (read by `lib/explorer/telemetry.ts`) |
-| `liveworkspace:handoff`             | `sessionStorage` | `lib/accounts.ts`            | the hand-off bind for this tab                        |
-| `liveworkspace:google`              | `sessionStorage` | `sign-in-flow-model.ts`      | the Google return-trip mark                           |
-| `liveworkspace:drive-consent`       | `sessionStorage` | `lib/drive/pages.ts`         | the Drive consent's state and return path             |
+| Key                                   | Storage          | Written by                   | Holds                                                 |
+| ------------------------------------- | ---------------- | ---------------------------- | ----------------------------------------------------- |
+| `liveworkspace:explorer-app`          | `localStorage`   | `lib/explorer/host.ts`       | the last app the person came from                     |
+| the device preferences key per host   | `localStorage`   | `@liveworkspace/settings-ui` | device settings (read by `lib/explorer/telemetry.ts`) |
+| `liveworkspace:handoff`               | `sessionStorage` | `lib/accounts.ts`            | the hand-off bind for this tab                        |
+| `liveworkspace:share-password:<code>` | `localStorage`   | `SharedFilePage.tsx`         | the password that opened a file's link                |
+| `liveworkspace:google`                | `sessionStorage` | `sign-in-flow-model.ts`      | the Google return-trip mark                           |
+| `liveworkspace:drive-consent`         | `sessionStorage` | `lib/drive/pages.ts`         | the Drive consent's state and return path             |
 
 Every access is wrapped so a blocked storage reads as empty.
 

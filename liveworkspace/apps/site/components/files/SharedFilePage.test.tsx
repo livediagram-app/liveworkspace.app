@@ -32,7 +32,7 @@ const refused = (status: number, code: string) => new IndexError(status, code);
 
 beforeEach(() => {
   resolveShare.mockReset();
-  sessionStorage.clear();
+  localStorage.clear();
   viewer = null;
   window.history.replaceState(null, '', '/file/share/xyz');
 });
@@ -45,10 +45,10 @@ describe('a file shared by link', () => {
     expect(resolveShare).toHaveBeenCalledWith('xyz', null);
     expect(viewer!.files).toMatchObject([{ id: 'f1', access: 'view', share: { code: 'xyz' } }]);
     expect(Object.keys(viewer!.actions)).toEqual(['onCopyLink']);
-    expect(document.title).toContain('Plan.pdf');
+    await waitFor(() => expect(document.title).toContain('Plan.pdf'));
   });
 
-  it('asks for the password, says when it is wrong, and keeps the right one for the tab', async () => {
+  it('asks for the password, says when it is wrong, and keeps the right one', async () => {
     resolveShare.mockImplementation(async (_: string, password: string | null) => {
       if (password === 'right') return { item, level: 'edit' };
       throw refused(401, password ? 'password_invalid' : 'password_required');
@@ -70,6 +70,16 @@ describe('a file shared by link', () => {
     render(<SharedFilePage />);
     await screen.findByTestId('viewer');
     expect(resolveShare).toHaveBeenCalledWith('xyz', 'right');
+  });
+
+  it('asks for the new password, without calling it a mistake, when the remembered one was changed', async () => {
+    localStorage.setItem('liveworkspace:share-password:xyz', 'old');
+    resolveShare.mockRejectedValue(refused(401, 'password_invalid'));
+    render(<SharedFilePage />);
+    expect(await screen.findByText(/password for this file was changed/)).toBeTruthy();
+    expect(resolveShare).toHaveBeenCalledWith('xyz', 'old');
+    expect(screen.queryByText(/didn.t match/)).toBeNull();
+    expect(localStorage.getItem('liveworkspace:share-password:xyz')).toBeNull();
   });
 
   it('sends a link for signed in people only to sign in', async () => {

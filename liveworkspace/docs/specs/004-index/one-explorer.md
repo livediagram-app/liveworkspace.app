@@ -1172,8 +1172,8 @@ it; next and previous replace it. Opened directly, the viewer is over the Explor
 person there. A file that is deleted, or not theirs, says **File Not Found** and nothing of which it was.
 
 `/file/share/<code>` is its link's, for anyone with it, an account or not: the viewer over an empty page, to look and download.
-A password, a sign-in rule and a domain are asked as every share page asks them, and a link that is off says File Not
-Found. Both pages are kept from search engines (`noindex`) and send no other site their address (`no-referrer`). One static
+A password, a sign-in rule and a domain are asked as every share page asks them (a password that opened the file is
+remembered in that browser, and forgotten once it is refused), and a link that is off says File Not Found. Both pages are kept from search engines (`noindex`) and send no other site their address (`no-referrer`). One static
 page serves each, through the site's Worker.
 
 ##### Dragging a file into an app
