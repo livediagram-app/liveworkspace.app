@@ -13,6 +13,7 @@ import {
 import { usePublishStatus } from '@/components/publish/usePublishStatus';
 import { useSite } from '../useSite';
 import { numberWords, publishingTag, spanOf } from './dashboard-model';
+import { pinPart, useCurrentPart } from './current-part';
 import { useDashboard } from './dashboard-store';
 import { dashPartId, Tag, type DashPart } from './dash-ui';
 import { useNeeds } from './useNeeds';
@@ -30,6 +31,7 @@ export function jumpTo(part: DashPart): void {
   const el = document.getElementById(dashPartId(part));
   if (!el) return;
   const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  pinPart(part);
   el.focus({ preventScroll: true });
   el.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
 }
@@ -39,6 +41,7 @@ export function DashboardNav() {
   const status = usePublishStatus();
   const visits = useDashboard((s) => s.visits);
   const needs = useNeeds();
+  const current = useCurrentPart();
   if (!site) return null;
   const standing = publishingTag(status);
   const count = (n: number) => <Quiet>{numberWords(n)}</Quiet>;
@@ -58,7 +61,12 @@ export function DashboardNav() {
           <Tag tone="live">None</Tag>
         ),
     },
-    { part: 'visits', label: 'Visits', tag: visits ? count(spanOf(visits, 30).visits) : null },
+    {
+      part: 'visits',
+      label: 'Visits',
+      // Nothing is counted before a publish, so no 0 says otherwise.
+      tag: visits && status && status.state !== 'never' ? count(spanOf(visits, 30).visits) : null,
+    },
     { part: 'pages', label: 'Pages', tag: count(site.pages.length) },
     { part: 'from', label: 'Came From', tag: null },
   ];
@@ -72,14 +80,18 @@ export function DashboardNav() {
               <a
                 href={`#${dashPartId(part)}`}
                 data-dash-jump={part}
+                aria-current={part === current ? 'location' : undefined}
                 onClick={(e) => {
                   // The address keeps its own hash, which names the tab.
                   e.preventDefault();
                   jumpTo(part);
                 }}
-                className="flex h-10 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium text-slate-700 outline-none transition-colors duration-micro hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-brand-500 active:bg-slate-200 motion-reduce:transition-none dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white dark:active:bg-slate-700"
+                className="group flex h-10 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium text-slate-700 aria-[current]:bg-brand-50 aria-[current]:text-slate-900 dark:aria-[current]:bg-brand-950/60 dark:aria-[current]:text-white outline-none transition-colors duration-micro hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-brand-500 active:bg-slate-200 motion-reduce:transition-none dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white dark:active:bg-slate-700"
               >
-                <Glyph aria-hidden className="shrink-0 text-slate-500 dark:text-slate-400" />
+                <Glyph
+                  aria-hidden
+                  className="shrink-0 text-slate-500 group-aria-[current]:text-brand-700 dark:text-slate-400 dark:group-aria-[current]:text-brand-300"
+                />
                 <span className="min-w-0 flex-1 truncate">{label}</span>
                 {tag}
               </a>

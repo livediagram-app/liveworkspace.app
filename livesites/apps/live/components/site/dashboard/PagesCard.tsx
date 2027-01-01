@@ -2,14 +2,17 @@
 // Card 4, Pages (docs/specs/040-publishing/site-dashboard.md "What it shows, in order" 4): each page as its picture with its
 // views, most visited first. Choosing one shows that page's own last 7 and 30 days and where its visitors came from.
 import { useId, useState } from 'react';
-import { Button } from '@livesites/ui';
+import { Button, lucideGlyph } from '@livesites/ui';
+import { lucideTriangleAlert } from '@liveworkspace/icons/lucide';
 import type { Site } from '@livesites/design/site';
 import { countWords, numberWords, sourcesOf, type PageRow } from './dashboard-model';
 import { Bar, CardTitle, DashCard, PagePicture, Tag, TOUCH } from './dash-ui';
 import { SourceList } from './VisitsCard';
 
-/** Pages shown before Show All: two rows of four. */
-const FIRST = 8;
+/** Pages shown before Show All: two rows of five. */
+const FIRST = 10;
+
+const FixIcon = lucideGlyph(lucideTriangleAlert, 12);
 
 export function PagesCard({
   site,
@@ -44,7 +47,7 @@ export function PagesCard({
       >
         Pages
       </CardTitle>
-      <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 @2xl:grid-cols-3 @4xl:grid-cols-4">
+      <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 @2xl:grid-cols-3 @[60rem]:grid-cols-5">
         {shown.map((row) => {
           const { page } = row;
           const fix = fixes.get(page.id) ?? 0;
@@ -68,21 +71,36 @@ export function PagesCard({
                   }`}
                 >
                   <PagePicture site={site} pageId={page.id} className="aspect-[16/10] w-full" />
-                  {edited.has(page.id) || fix > 0 ? (
-                    <span className="absolute left-2 top-2 flex gap-1">
-                      {edited.has(page.id) ? <Tag tone="idle">Edited</Tag> : null}
-                      {fix > 0 ? <Tag tone="pending">{fix} to Fix</Tag> : null}
+                  {edited.has(page.id) ? (
+                    <span className="absolute left-2 top-2 flex">
+                      <Tag tone="idle">Edited</Tag>
+                    </span>
+                  ) : null}
+                  {fix > 0 ? (
+                    <span
+                      data-dash-fix=""
+                      className="absolute bottom-2 left-2 inline-flex h-5 items-center gap-1 rounded-md bg-white/95 px-1.5 text-[11px] font-semibold text-slate-800 shadow-sm ring-1 ring-slate-900/10 dark:bg-slate-900/95 dark:text-slate-100 dark:ring-white/14"
+                    >
+                      <span aria-hidden className="text-amber-700 dark:text-amber-300">
+                        <FixIcon />
+                      </span>
+                      <span className="text-optical-line tabular-nums">{fix} to Fix</span>
                     </span>
                   ) : null}
                 </span>
-                <span className="flex w-full items-baseline gap-2 text-sm">
-                  <span className="min-w-0 flex-1 truncate font-medium text-slate-900 dark:text-slate-100">
+                {/* A number too long to stand beside the name takes the next line. */}
+                <span className="flex w-full flex-wrap items-baseline justify-between gap-x-2 text-sm">
+                  <span className="max-w-full truncate font-medium text-slate-900 dark:text-slate-100">
                     {name}
                   </span>
                   {counted ? (
-                    <span className="tabular-nums text-slate-600 dark:text-slate-300">
-                      {numberWords(row.views30)}
-                      <span className="sr-only">{row.views30 === 1 ? ' view' : ' views'}</span>
+                    <span data-dash-views="" className="ml-auto whitespace-nowrap">
+                      <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                        {numberWords(row.views30)}
+                      </span>
+                      <span className="text-xs text-slate-600 dark:text-slate-400">
+                        {row.views30 === 1 ? ' view' : ' views'}
+                      </span>
                     </span>
                   ) : null}
                 </span>

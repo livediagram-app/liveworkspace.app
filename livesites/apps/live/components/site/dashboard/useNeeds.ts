@@ -20,8 +20,7 @@ export function useNeeds(): {
   const unreached = useContactReach(site);
   const dead = useDashboard((s) => s.dead);
   const answers = useDashboard((s) => s.answers);
-  // Once the visits have been answered, or refused, so have these been asked for: what never came is not waited on.
-  const asked = useDashboard((s) => s.visits !== null || s.visitsError !== null);
+  const settled = useDashboard((s) => s.settled);
   const signedIn = usePublishState((s) => s.status?.can.signedIn === true);
   const items = useMemo(
     () =>
@@ -34,5 +33,5 @@ export function useNeeds(): {
     [site, status, dead, answers, unreached],
   );
   const unchecked = !signedIn ? 'guest' : answers === null || dead === null ? 'failed' : null;
-  return { items, checking: signedIn && !asked, unchecked };
+  return { items, checking: signedIn && !settled, unchecked };
 }

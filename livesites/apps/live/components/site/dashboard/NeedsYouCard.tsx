@@ -14,10 +14,9 @@ import {
   lucideRocket,
   lucideUnlink,
 } from '@liveworkspace/icons/lucide';
-import type { Site } from '@livesites/design/site';
 import type { PublishStatus } from '@livesites/api-schema/publish';
 import { ACTION_WORDS, type NeedsIcon, type NeedsItem } from './dashboard-problems';
-import { CardTitle, CopyLink, DashCard, OpenSite, PagePicture, TOUCH } from './dash-ui';
+import { CardTitle, DashCard, TOUCH } from './dash-ui';
 
 const ICON = {
   link: lucideGlyph(lucideUnlink, 18),
@@ -41,7 +40,6 @@ const Tick = lucideGlyph(lucideCheck, 18);
 const Rocket = lucideGlyph(lucideRocket, 18);
 
 export function NeedsYouCard({
-  site,
   status,
   items,
   checking,
@@ -49,7 +47,6 @@ export function NeedsYouCard({
   answersLine,
   onAct,
 }: {
-  site: Site;
   status: PublishStatus;
   items: readonly NeedsItem[];
   /** The answers and links are still being asked for: nothing is called clear yet. */
@@ -126,7 +123,7 @@ export function NeedsYouCard({
           ))}
         </div>
       ) : (
-        <AllClear site={site} status={status} unchecked={unchecked} answersLine={answersLine} />
+        <AllClear status={status} unchecked={unchecked} answersLine={answersLine} />
       )}
     </DashCard>
   );
@@ -147,54 +144,35 @@ function allClearWords(live: boolean, upToDate: boolean, unchecked: 'guest' | 'f
     : 'Every link works, and every page has its title and picture. Answers from your forms show here once you publish.';
 }
 
+/** A calm row: the top card above already pictures the site and offers its address. */
 function AllClear({
-  site,
   status,
   unchecked,
   answersLine,
 }: {
-  site: Site;
   status: PublishStatus;
   unchecked: 'guest' | 'failed' | null;
   answersLine: string | null;
 }) {
-  const home = site.pages.find((p) => p.route === '/') ?? site.pages[0];
   const live = status.state === 'live';
-  const url = live ? (status.address?.url ?? null) : null;
   const upToDate = live && !status.changes;
   return (
-    <div
-      data-all-clear=""
-      className="mt-4 flex flex-col items-center gap-x-9 gap-y-6 @xl:flex-row @xl:items-center"
-    >
-      {home ? (
-        <div className="relative w-full max-w-[280px] shrink-0">
-          <div className="overflow-hidden rounded-xl ring-1 ring-slate-900/10 dark:ring-white/12">
-            <PagePicture site={site} pageId={home.id} className="aspect-[16/10] w-full" />
-          </div>
-          <span
-            aria-hidden
-            className={`absolute -bottom-3 -right-3 flex size-11 items-center justify-center rounded-full text-white ring-4 ring-white dark:ring-slate-900 ${live ? 'bg-emerald-600' : 'bg-brand-700'}`}
-          >
-            {live ? <Tick /> : <Rocket />}
-          </span>
-        </div>
-      ) : null}
-      <div className="flex min-w-0 flex-1 flex-col items-center text-center @xl:items-start @xl:text-left">
-        <p className="text-lg font-bold text-slate-900 dark:text-slate-50">
+    <div data-all-clear="" className="mt-3 flex items-start gap-3.5">
+      <span
+        aria-hidden
+        className={`flex size-10 shrink-0 items-center justify-center rounded-full text-white ${live ? 'bg-emerald-600' : 'bg-brand-700'}`}
+      >
+        {live ? <Tick /> : <Rocket />}
+      </span>
+      <div className="min-w-0 flex-1 leading-snug">
+        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
           {live ? 'Nothing needs you' : 'Ready when you are'}
         </p>
-        <p className="mt-1 max-w-[46ch] text-sm leading-relaxed text-pretty text-slate-600 dark:text-slate-300">
+        <p className="text-[13px] text-pretty text-slate-600 dark:text-slate-400">
           {allClearWords(live, upToDate, unchecked)}
         </p>
         {live && answersLine ? (
-          <p className="mt-1 text-[13px] text-slate-600 dark:text-slate-400">{answersLine}</p>
-        ) : null}
-        {url ? (
-          <div className="mt-4 flex flex-wrap gap-2">
-            <OpenSite url={url} />
-            <CopyLink url={url} />
-          </div>
+          <p className="text-[13px] text-slate-600 dark:text-slate-400">{answersLine}</p>
         ) : null}
       </div>
     </div>

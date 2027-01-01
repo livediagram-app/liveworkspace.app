@@ -197,8 +197,8 @@ describe('Needs You', () => {
     const { container } = await show(liveStatus({ changes: 0 }));
     const clear = container.querySelector('[data-all-clear]')!;
     expect(clear.textContent).toContain('Nothing needs you');
-    expect(clear.querySelector('[data-picture]')).toBeTruthy();
-    expect(within(clear as HTMLElement).getByRole('button', { name: 'Copy Link' })).toBeTruthy();
+    // A calm row: the top card above already has the picture, the link and its buttons.
+    expect(clear.querySelector('[data-picture], button, a')).toBeNull();
   });
 
   it('calls nothing clear that a guest’s dashboard never looked at', async () => {
@@ -291,6 +291,113 @@ describe('Needs You', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Mark as Seen/ }));
     await waitFor(() => expect(screen.getByText('Nothing needs you')).toBeTruthy());
     expect(calls.filter((c) => c === 'POST /answers/seen')).toHaveLength(2);
+  });
+});
+
+describe('the top card', () => {
+  it('has the address as a marked link, with Copy and Open as named icons beside it', async () => {
+    await show(liveStatus({ changes: 0 }));
+    const top = card('publishing');
+    const link = top.getByRole('link', { name: 'livesites.app/live/harbour-and-hearth' });
+    expect(link.getAttribute('href')).toContain('?ls-look=');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(top.getByRole('button', { name: 'Copy Link' }).textContent).toBe('');
+    const open = top.getByRole('link', { name: 'Open Site' });
+    expect(open.textContent).toBe('');
+    expect(open.getAttribute('href')).toContain('?ls-look=');
+    expect(link.parentElement!.contains(open)).toBe(true);
+  });
+
+  it('lists speed as rows, with how it is worked out behind Estimated', async () => {
+    const speed = {
+      route: '/',
+      title: 'Home',
+      bytes: 74_000,
+      imageCount: 0,
+      imageBytesPhone: 0,
+      lcpMs: 600,
+      cls: 0,
+      inpMs: 44,
+      ratings: { lcp: 'good', cls: 'good', inp: 'good' } as const,
+      fixes: [],
+    };
+    const liveBuild = {
+      id: 'b1',
+      at: Date.now(),
+      by: 'Dee',
+      kind: 'publish' as const,
+      ofBuild: null,
+      pages: 2,
+      bytes: 1,
+      kept: true,
+      speed: [speed],
+    };
+    await show(liveStatus({ changes: 0, liveBuild }));
+    const top = card('publishing');
+    expect(document.querySelectorAll('#site-dashboard-publishing [data-speed-row]')).toHaveLength(
+      3,
+    );
+    const how = top.getByRole('button', { name: 'Estimated' });
+    const words = document.getElementById(how.getAttribute('aria-describedby')!)!;
+    expect(words.textContent).toContain('4G connection');
+  });
+
+  it('says what a first publish sends, at the address from the site’s own name', async () => {
+    delete ctx.site!.settings.socialImage;
+    ctx.site!.settings.name = 'Harbour & Hearth';
+    server.visits = none;
+    await show(
+      liveStatus({ state: 'never', address: null, changes: null, suggestion: 'untitled-site' }),
+    );
+    const top = card('publishing');
+    expect(top.getByRole('heading', { name: 'What Gets Published' })).toBeTruthy();
+    expect(top.getByText('2 pages')).toBeTruthy();
+    expect(top.getByText('1 thing worth a look')).toBeTruthy();
+    expect(top.getByText('It doesn’t stop the publish')).toBeTruthy();
+    expect(document.querySelector('[data-dash-address]')!.textContent).toContain(
+      '/harbour-and-hearth',
+    );
+    const nav = screen.getByRole('navigation', { name: 'Dashboard' });
+    expect(within(nav).getByRole('link', { name: 'Visits' }).textContent).toBe('Visits');
+  });
+});
+
+describe('arriving', () => {
+  it('draws everything under the top card at once, when the reads have answered', async () => {
+    let answer!: () => void;
+    const held = new Promise<void>((done) => (answer = done));
+    const real = fetch;
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+      if ((input instanceof Request ? input.url : input.toString()).endsWith('/dead-links'))
+        await held;
+      return real(input, init);
+    });
+    const { container } = await show(liveStatus({ changes: 0 }));
+    const cards = () =>
+      [...container.querySelectorAll('[data-dash-card]')].map((e) =>
+        e.getAttribute('data-dash-card'),
+      );
+    expect(cards()).toEqual(['publishing']);
+    await act(async () => answer());
+    await waitFor(() => expect(cards()).toHaveLength(5));
+  });
+
+  it('names each page’s views in words, and tags one with something to fix', async () => {
+    ctx.site!.pages[1]!.title = '';
+    await show(liveStatus({ changes: 0 }));
+    const views = [...document.querySelectorAll('[data-dash-views]')].map((e) => e.textContent);
+    expect(views).toContain('30 views');
+    expect(document.querySelector('[data-dash-fix]')!.textContent).toBe('1 to Fix');
+  });
+
+  it('marks the part jumped to in the jump list', async () => {
+    await show(liveStatus({ changes: 0 }));
+    const nav = within(screen.getByRole('navigation', { name: 'Dashboard' }));
+    document.getElementById('site-dashboard-pages')!.scrollIntoView = vi.fn();
+    const pages = nav.getByRole('link', { name: /^Pages/ });
+    fireEvent.click(pages);
+    expect(pages.getAttribute('aria-current')).toBe('location');
+    expect(nav.getAllByRole('link').filter((l) => l.hasAttribute('aria-current'))).toHaveLength(1);
   });
 });
 

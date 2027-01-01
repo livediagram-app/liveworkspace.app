@@ -36,6 +36,8 @@ import {
   useDashboard,
   useDashboardReads,
 } from './dashboard-store';
+import { useWatchParts } from './current-part';
+import { useBelowReady } from './useBelowReady';
 import { CardTitle, CopyLink, DashCard, TOUCH, type DashPart } from './dash-ui';
 import { LiveCard } from './LiveCard';
 import { NeedsYouCard } from './NeedsYouCard';
@@ -59,6 +61,8 @@ export function SiteDashboard() {
   const visitsError = useDashboard((s) => s.visitsError);
   const answers = useDashboard((s) => s.answers);
   const needs = useNeeds();
+  const ready = useBelowReady(status?.can.signedIn === true);
+  useWatchParts(`${!!status}${ready}${visits !== null}`);
   const glideTo = useGlideToSection();
   // What a row's button opened here: the Social Picture window, or a page's settings to name it.
   const [open, setOpen] = useState<{ item: NeedsItem; anchor: HTMLElement } | null>(null);
@@ -114,7 +118,12 @@ export function SiteDashboard() {
         Dashboard
       </h2>
       {status ? (
-        <LiveCard site={site} status={status} siteName={ctx?.siteName ?? site.settings.name} />
+        <LiveCard
+          site={site}
+          status={status}
+          siteName={ctx?.siteName ?? site.settings.name}
+          problems={needs.items}
+        />
       ) : loadError ? (
         <Blank part="publishing" title="Publishing">
           <CompactEmptyState
@@ -129,11 +138,10 @@ export function SiteDashboard() {
           />
         </Blank>
       ) : (
-        <Waiting part="publishing" className="h-56" />
+        <Waiting part="publishing" className="h-[266px]" />
       )}
-      {status ? (
+      {status && ready ? (
         <NeedsYouCard
-          site={site}
           status={status}
           items={needs.items}
           checking={needs.checking}
@@ -142,7 +150,7 @@ export function SiteDashboard() {
           onAct={act}
         />
       ) : null}
-      {status ? (
+      {status && ready ? (
         <Numbers status={status} error={visitsError !== null && visits === null}>
           {visits && visits.since !== null ? (
             <div className="grid gap-5 @2xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -152,15 +160,19 @@ export function SiteDashboard() {
           ) : null}
         </Numbers>
       ) : null}
-      <PagesCard
-        site={site}
-        rows={pages.rows}
-        elsewhere={pages.elsewhere}
-        counted={counted}
-        edited={edited}
-        fixes={fixes}
-        onOpenPage={(pageId) => setSiteEditor({ view: 'pages', pageId, selection: null })}
-      />
+      {(status && ready) || (!status && loadError) ? (
+        <PagesCard
+          site={site}
+          rows={pages.rows}
+          elsewhere={pages.elsewhere}
+          counted={counted}
+          edited={edited}
+          fixes={fixes}
+          onOpenPage={(pageId) => setSiteEditor({ view: 'pages', pageId, selection: null })}
+        />
+      ) : (
+        <Waiting part="below" className="h-[720px]" />
+      )}
       <p className="px-1 text-[13px] text-pretty text-slate-600 dark:text-slate-400">
         {sinceWords(visits ?? { since: null, today: '' })}{' '}
         <HelpArticleLink article="siteDashboard" variant="text" label="How Visits Are Counted" />
@@ -276,7 +288,7 @@ function Blank({ part, title, children }: { part: DashPart; title: string; child
   );
 }
 
-const Waiting = ({ part, className }: { part: DashPart; className: string }) => (
+const Waiting = ({ part, className }: { part: DashPart | 'below'; className: string }) => (
   <div
     role="status"
     aria-label="Loading"

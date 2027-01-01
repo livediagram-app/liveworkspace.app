@@ -20,6 +20,8 @@ export type DashboardState = {
   visitsError: PublishError | null;
   answers: SiteAnswers | null;
   dead: DeadLinks | null;
+  /** All three have been answered or refused since this site's dashboard opened. */
+  settled: boolean;
 };
 
 const EMPTY: DashboardState = {
@@ -28,6 +30,7 @@ const EMPTY: DashboardState = {
   visitsError: null,
   answers: null,
   dead: null,
+  settled: false,
 };
 
 let state = EMPTY;
@@ -77,6 +80,7 @@ export async function refreshDashboard(): Promise<void> {
       () => {},
     ),
   ]);
+  land({ settled: true });
 }
 
 /** This person has seen every answer of a Contact form: gone from the list at once, and back if the server disagrees. */

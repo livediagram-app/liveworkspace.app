@@ -2,9 +2,10 @@
 // The dashboard's shared parts (docs/specs/040-publishing/blueprints/site-dashboard.md "Presentation"): a card, its
 // heading, a picture of a page, a small tag and a thin bar.
 import { useMemo, type ReactNode } from 'react';
-import { buttonClassName, lucideGlyph, Button, useCopiedFlash } from '@livesites/ui';
+import { lucideGlyph, Button, Tooltip, useCopiedFlash } from '@livesites/ui';
 import { lucideCheck, lucideCopy, lucideExternalLink } from '@liveworkspace/icons/lucide';
 import type { Site } from '@livesites/design/site';
+import { lookUrl } from '@livesites/api-schema/site-visits';
 import type { Tone } from '@/components/publish/publish-words';
 import { renderEditorPage } from '../site-render-cache';
 import { TopOfPage } from '../start/template-preview';
@@ -139,10 +140,14 @@ export function BrowserPicture({
   site,
   pageId,
   address,
+  muted = false,
 }: {
   site: Site;
   pageId: string;
-  address: string;
+  /** Null where there is none to show yet. */
+  address: string | null;
+  /** Greyed: not on the web yet. */
+  muted?: boolean;
 }) {
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm shadow-slate-900/5 dark:border-slate-700 dark:bg-slate-800">
@@ -155,11 +160,17 @@ export function BrowserPicture({
             <span key={i} className="size-1.5 rounded-full bg-slate-300 dark:bg-slate-600" />
           ))}
         </span>
-        <span className="min-w-0 flex-1 truncate rounded bg-white px-2 py-0.5 text-center text-[10px] text-slate-600 ring-1 ring-slate-900/5 dark:bg-slate-900 dark:text-slate-300 dark:ring-white/10">
-          {address}
-        </span>
+        {address ? (
+          <span className="min-w-0 flex-1 truncate rounded bg-white px-2 py-0.5 text-center text-[10px] text-slate-600 ring-1 ring-slate-900/5 dark:bg-slate-900 dark:text-slate-300 dark:ring-white/10">
+            {address}
+          </span>
+        ) : null}
       </div>
-      <PagePicture site={site} pageId={pageId} className="aspect-[16/10] w-full" />
+      <PagePicture
+        site={site}
+        pageId={pageId}
+        className={`aspect-[16/10] w-full ${muted ? 'opacity-70 grayscale' : ''}`}
+      />
     </div>
   );
 }
@@ -167,30 +178,45 @@ export function BrowserPicture({
 /** A finger's 44 px on a phone. */
 export const TOUCH = 'phone:min-h-11';
 
+/** An icon beside the address: 32 px for a pointer, 44 for a finger. */
+const ICON_BUTTON =
+  'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-600 outline-none transition-colors duration-micro hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-brand-500 active:bg-slate-200 motion-reduce:transition-none pointer-coarse:size-11 phone:size-11 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white';
+
+function useCopy(url: string) {
+  const { copied, flash } = useCopiedFlash();
+  const copy = () =>
+    void navigator.clipboard?.writeText(url).then(
+      () => flash(),
+      () => {},
+    );
+  return { copied, copy };
+}
+
 export function CopyLink({
   url,
-  variant = 'secondary',
+  icon = false,
 }: {
   url: string;
-  variant?: 'primary' | 'secondary';
+  /** The icon alone, named by its label and tooltip. */
+  icon?: boolean;
 }) {
-  const { copied, flash } = useCopiedFlash();
+  const { copied, copy } = useCopy(url);
+  const words = copied ? 'Copied' : 'Copy Link';
+  const glyph = copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />;
   return (
     <>
-      <Button
-        size="sm"
-        variant={variant}
-        className={TOUCH}
-        onClick={() =>
-          void navigator.clipboard?.writeText(url).then(
-            () => flash(),
-            () => {},
-          )
-        }
-      >
-        {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
-        {copied ? 'Copied' : 'Copy Link'}
-      </Button>
+      {icon ? (
+        <Tooltip label={words}>
+          <button type="button" aria-label={words} className={ICON_BUTTON} onClick={copy}>
+            {glyph}
+          </button>
+        </Tooltip>
+      ) : (
+        <Button size="sm" variant="secondary" className={TOUCH} onClick={copy}>
+          {glyph}
+          {words}
+        </Button>
+      )}
       <span className="sr-only" aria-live="polite">
         {copied ? 'Link copied' : ''}
       </span>
@@ -198,18 +224,39 @@ export function CopyLink({
   );
 }
 
-/** Opens the published site. It says it came from the editor (no `noreferrer`), so the host never counts the look as a
- *  visit (site-dashboard.md "What is counted"). */
-export function OpenSite({ url }: { url: string }) {
+/** A link to the published site from the editor: marked as a look, and not `noreferrer`, so nothing of it is counted
+ *  (site-dashboard.md "What is counted"). */
+export function SiteLink({
+  url,
+  className,
+  label,
+  children,
+}: {
+  url: string;
+  className: string;
+  label?: string;
+  children: ReactNode;
+}) {
   return (
     <a
-      href={url}
+      href={lookUrl(url)}
       target="_blank"
       rel="noopener"
-      className={buttonClassName({ size: 'sm', variant: 'secondary', className: TOUCH })}
+      {...(label ? { 'aria-label': label } : {})}
+      data-dash-site-link=""
+      className={className}
     >
-      <OpenIcon aria-hidden />
-      <span className="text-optical-centre">Open Site</span>
+      {children}
     </a>
+  );
+}
+
+export function OpenSiteIcon({ url }: { url: string }) {
+  return (
+    <Tooltip label="Open Site">
+      <SiteLink url={url} label="Open Site" className={ICON_BUTTON}>
+        <OpenIcon aria-hidden />
+      </SiteLink>
+    </Tooltip>
   );
 }
