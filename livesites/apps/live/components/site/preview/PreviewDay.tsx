@@ -10,7 +10,7 @@ import { clockMoment, localDay } from '@liveworkspace/automations';
 import { localZone } from '@liveworkspace/automations-ui/screen-clock';
 import { dateFormat } from '@liveworkspace/ui/date-format';
 import type { TimedChange } from '@livesites/api-schema/publish';
-import { DAY_MS, nextTurn } from '@/components/timed/timed-words';
+import { DAY_MS, INTO_TURN_MS, nextTurn } from '@/components/timed/timed-words';
 import type { PreviewOf } from './usePreviewDay';
 
 const DayIcon = lucideGlyph(lucideCalendarClock, 14);
@@ -105,8 +105,7 @@ function DayControls({
   const at = Math.round((moment - start) / DAY_MS);
   const jump = (back: boolean) => {
     const turn = nextTurn(timed, moment, back);
-    // A minute in, so what goes up then is up.
-    if (turn !== null) onMoment(turn + 60_000);
+    if (turn !== null) onMoment(turn + INTO_TURN_MS);
   };
   return (
     <>

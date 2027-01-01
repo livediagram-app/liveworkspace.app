@@ -119,5 +119,9 @@ describe('a day', () => {
     expect(nextTurn([change()], NOW)).toBe(utc('2027-01-02T07:00:00Z'));
     expect(nextTurn([change()], NOW, true)).toBe(utc('2026-12-17T09:00:00Z'));
     expect(nextTurn([change()], utc('2027-02-01T00:00:00Z'))).toBeNull();
+    // Standing just past a turn, as a jump leaves it, back goes on to the one before.
+    expect(nextTurn([change()], utc('2027-01-02T07:01:00Z'), true)).toBe(
+      utc('2026-12-17T09:00:00Z'),
+    );
   });
 });

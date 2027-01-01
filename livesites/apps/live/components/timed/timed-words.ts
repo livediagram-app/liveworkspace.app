@@ -289,6 +289,9 @@ export function upAt(changes: readonly TimedChange[], moment: number): TimedChan
     .map(({ c }) => c);
 }
 
+/** How far past a turn Preview stands when it jumps to one, so what goes up then is up. */
+export const INTO_TURN_MS = 60_000;
+
 /** The next moment something goes up or comes down after (or, back, before) a moment; null for none. */
 export function nextTurn(
   changes: readonly TimedChange[],
@@ -298,7 +301,7 @@ export function nextTurn(
   const turns = changes
     .filter((c) => SHOWS.has(c.state))
     .flatMap((c) => roundsNear(c, moment).flatMap((r) => [r.from, r.until]))
-    .filter((t): t is number => t !== null && (back ? t < moment : t > moment));
+    .filter((t): t is number => t !== null && (back ? t < moment - INTO_TURN_MS : t > moment));
   if (!turns.length) return null;
   return back ? Math.max(...turns) : Math.min(...turns);
 }
