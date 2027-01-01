@@ -333,7 +333,7 @@ export function WhiteboardDock({ model: ownModel, ink, onDrawn }: WhiteboardDock
         folded={fit.folded}
         pickAndClose={pickAndClose}
       />
-      <DockDivider data-dock-group-divider="" />
+      {fit.bare ? null : <DockDivider data-dock-group-divider="" />}
       <ShapesGroup
         model={model}
         pinned={pins.onBar}
@@ -343,7 +343,7 @@ export function WhiteboardDock({ model: ownModel, ink, onDrawn }: WhiteboardDock
         refusing={refusing}
         pickAndClose={pickAndClose}
       />
-      <DockDivider data-dock-group-divider="" />
+      {fit.bare ? null : <DockDivider data-dock-group-divider="" />}
       <SettingsGroup fly={fly} />
       {drag ? (
         <SlotGhost dragKey={drag.source.key} x={drag.x} y={drag.y} refusing={refusing} />

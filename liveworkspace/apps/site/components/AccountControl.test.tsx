@@ -64,6 +64,19 @@ describe('AccountControl', () => {
     expect(state.wraps).toBe(0);
   });
 
+  it('offers a visitor the Explorer, after Sign In and Create Account (Work Tracker 2199)', () => {
+    state.session = { state: 'out' };
+    act(() => root.render(<AccountControl />));
+    act(() => menuButton()!.click());
+    const items = [...host.querySelectorAll('[role="menuitem"]')];
+    expect(items.map((i) => i.textContent)).toEqual([
+      'Sign In',
+      'Create AccountFree, and one account for every app',
+      'ExplorerYour work in every app',
+    ]);
+    expect(items[2]!.getAttribute('href')).toBe('/explorer');
+  });
+
   it('draws the signed-in menu inside the subscription provider once its code is in', async () => {
     state.session = SIGNED_IN;
     await act(async () => root.render(<AccountControl />));

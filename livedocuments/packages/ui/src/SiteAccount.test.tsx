@@ -31,6 +31,10 @@ describe('the site header account menu', () => {
     expect(screen.getByRole('menuitem', { name: /Create Account/ }).getAttribute('href')).toBe(
       '/api/auth/sign-in?return_to=%2F&screen=sign-up',
     );
+    // A guest's Explorer, as signed in (Work Tracker 2199).
+    expect(screen.getByRole('menuitem', { name: /^Explorer/ }).getAttribute('href')).toBe(
+      '/explorer',
+    );
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

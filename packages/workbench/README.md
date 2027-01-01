@@ -127,7 +127,7 @@ The open editor has no header bar: its actions are the corner card's (`component
 not found, a failed create): the app's logo to the Explorer and the account control. Each editor's
 `components/chrome/EditorHeader.tsx` is a thin door that hands in its logo (`app`), the logo's way to the Explorer and
 its account control (`account`), and re-exports `SaveStatus`. The account control is one copy too
-(`components/chrome/AuthControls`, with the `SignInIcon` every sign-in affordance wears): an editor passes only where
+(`components/chrome/AuthControls`, with the `SignInIcon` every sign-in affordance wears; signed out, Sign In and the guest's account menu beside it): an editor passes only where
 Account goes (`onOpenAccount`) and, for livedocuments and livedesign, the picture from their own-picture store
 (`picture`); Sign Out is tracked through the `track` binding. The Settings panel's host
 (`components/dialogs/settings/settings-panel-host`'s `createSettingsPanelHost`: the app's id and logos, the bearer

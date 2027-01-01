@@ -67,6 +67,8 @@ export function dockBarWidth(
   pins: number,
   folded: ReadonlySet<FoldableTool>,
   dragSeparator = false,
+  // Without the hairlines between the three groups, the last step of the fit.
+  bare = false,
 ): number {
   const runs = drawingRuns(pens, folded);
   const drawing: number[] = [];
@@ -80,13 +82,14 @@ export function dockBarWidth(
   const separator = pins > 0 || dragSeparator ? [DOCK_DIVIDER_PX] : [];
   const shapes = [...Array<number>(pins).fill(DOCK_TILE_PX), ...separator, DOCK_TILE_PX];
   const settings = [DOCK_TILE_PX];
+  const between = bare ? [] : [DOCK_DIVIDER_PX];
   return (
-    DOCK_CARD_CHROME_PX +
-    row([row(drawing), DOCK_DIVIDER_PX, row(shapes), DOCK_DIVIDER_PX, row(settings)])
+    DOCK_CARD_CHROME_PX + row([row(drawing), ...between, row(shapes), ...between, row(settings)])
   );
 }
 
-type DockFit = { pins: number; folded: ReadonlySet<FoldableTool> };
+// `bare`: the hairlines between the groups are dropped, since even the fully folded bar was wider than the room.
+type DockFit = { pins: number; folded: ReadonlySet<FoldableTool>; bare?: boolean };
 
 // Half a pixel of give: the room is a rounded measurement.
 const FIT_SLACK_PX = 0.5;
@@ -94,7 +97,8 @@ const FIT_SLACK_PX = 0.5;
 /**
  * What the bar shows in `room` dock px: the most of its `pins` and the fewest folded tools that fit.
  * Pins leave first, the last first; then DOCK_FOLD_ORDER, one tool at a time. With no room measured
- * (null) nothing folds; a room too small for even the fully folded bar gets the fully folded bar.
+ * (null) nothing folds; a room too small for even the fully folded bar gets the fully folded bar without the
+ * hairlines between its groups.
  */
 export function fitDock({
   room,
@@ -119,12 +123,13 @@ export function fitDock({
   let folded: Set<FoldableTool> = new Set();
   for (const tool of order) {
     folded = new Set([...folded, tool]);
-    if (fits(0, folded)) break;
+    if (fits(0, folded)) return { pins: 0, folded };
   }
-  return { pins: 0, folded };
+  return { pins: 0, folded, bare: true };
 }
 
-/** The bar's width with everything folded that can be, in dock px: the least it is ever drawn whole in. */
+/** The bar's width with everything folded that can be, its hairlines still between the groups, in dock px: what it
+ *  asks of the menu card, which steps down for it before the hairlines go. */
 export function leastDockWidth(args: Omit<Parameters<typeof fitDock>[0], 'room'>): number {
   const { pins, folded } = fitDock({ ...args, room: 0 });
   return dockBarWidth(args.pens, pins, folded, args.canDrag && pins === args.pins);
@@ -133,8 +138,9 @@ export function leastDockWidth(args: Omit<Parameters<typeof fitDock>[0], 'room'>
 const isPen = (tool: FoldableTool): tool is WhiteboardPenId =>
   tool === 'main' || tool === 'second' || tool === 'third';
 
-// How far a fit folded: the pins it took off the bar and the tools it folded.
-const depthOf = (fit: DockFit, pins: number) => pins - fit.pins + fit.folded.size;
+// How far a fit folded: the pins it took off the bar, the tools it folded and the hairlines it dropped.
+const depthOf = (fit: DockFit, pins: number) =>
+  pins - fit.pins + fit.folded.size + Number(!!fit.bare);
 
 /**
  * Where a top dock sits and what it shows (docs/specs/023-draw-mode/draw-mode.md "Where the dock
@@ -174,6 +180,7 @@ export function placeTopDock({
     centred.pins,
     centred.folded,
     canDrag && centred.pins === pins,
+    centred.bare,
   );
   return depthOf(centred, pins) <= depthOf(beside, pins) && barWidth <= centredRoom + FIT_SLACK_PX
     ? { centred: true, fit: centred }
