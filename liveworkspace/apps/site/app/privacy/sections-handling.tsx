@@ -213,11 +213,11 @@ export const HANDLING_SECTIONS: LegalSection[] = [
               currency, chosen from the country your connection comes from. From Stripe we keep its
               customer and subscription ids, the plan, its state, the number of members, the
               currency, the amount and the billing dates. We keep which account&rsquo;s card pays,
-              and since when: a space&rsquo;s other admins see that person&rsquo;s name, never their
-              card, address or invoices. If they leave, we keep their Stripe customer id with the
-              subscription they paid for, for refunds and our legal records, and show it to nobody.
-              When a member of a space asks its admins for Pro, we keep who asked, their name and
-              their note.
+              and since when: a space&rsquo;s other admins see that person&rsquo;s name, what it
+              costs and when it renews, never their card, address or invoices. If they leave, we
+              keep their Stripe customer id with the subscription they paid for, for refunds and our
+              legal records, and show it to nobody. When a member of a space asks its admins for
+              Pro, we keep who asked, their name and their note.
             </p>
           ),
         },

@@ -603,7 +603,9 @@ export async function readPayerStandings(
 }
 
 export type BillingNotice = {
-  kind: 'stopped' | 'card_needed' | 'reminder';
+  /** `admins_may_manage`: to the payer alone, that from `endsAt` the other admins may cancel it or pay instead. Sent only
+   *  where there is another; `not_sent` where there is none. */
+  kind: 'stopped' | 'card_needed' | 'reminder' | 'admins_may_manage';
   owner: string;
   /** The account whose card it was. */
   payer: string;

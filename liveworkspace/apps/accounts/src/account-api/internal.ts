@@ -469,15 +469,16 @@ export async function handleInternal(
       return error(400, 'invalid_notice');
     if (typeof endsAt !== 'number' || !Number.isFinite(endsAt)) return error(400, 'invalid_notice');
     try {
-      return json({
-        sent: await sendBillingNotice(env, {
-          kind: known,
-          owner,
-          payer,
-          endsAt,
-          free: paidUntilThen === true,
-        }),
+      const sent = await sendBillingNotice(env, {
+        kind: known,
+        owner,
+        payer,
+        endsAt,
+        free: paidUntilThen === true,
       });
+      // What it tells of waits until they have been told, so nobody told is said apart.
+      if (known === 'admins_may_manage' && sent === 0) return error(409, 'nobody_to_tell');
+      return json({ sent });
     } catch {
       console.error('[billing] a billing email failed', { kind: known });
       return error(502, 'email_failed');

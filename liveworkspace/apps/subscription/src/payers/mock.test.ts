@@ -136,9 +136,25 @@ describe('the mock’s payer', () => {
     expect(me.teams[0]).toMatchObject({ role, payer: { who: 'you', left: false, manage: true } });
   });
 
+  it('may be cancelled by another admin, or paid by them instead', async () => {
+    const ada = await pays('user_ada');
+    vi.setSystemTime(START + DAY);
+    await pays('user_bea');
+    expect(await row()).toMatchObject({ state: 'active', period_end: MONTH });
+    expect(await readPayer(db.env.SUBSCRIPTION_DB, ada)).toMatchObject({
+      replaced_at: START + DAY,
+    });
+    const token = await keys.token('user_ada', {
+      teams: [{ id: 'team_1', name: 'T', role: 'admin' }],
+    });
+    const cancel = await call(db.env, '/cancel', fromPage(token, { owner: TEAM }));
+    expect(cancel.status).toBe(200);
+    expect(await row()).toMatchObject({ state: 'cancelling', period_end: MONTH });
+  });
+
   it('leaves alone a space that ends on Free, and one paid for already', async () => {
     await pays('user_ada');
-    expect((await opens('user_bea', 'checkout')).status).toBe(409);
+    expect((await opens('user_ada', 'checkout')).status).toBe(409);
     expect((await opens('user_bea', 'portal')).status).toBe(403);
     await leaves('user_ada');
     await sweepSubscriptions(db.env, MONTH + DAY);

@@ -19,7 +19,7 @@ space made for them.
 ## accounts (migration 0036)
 
 - `team.madeForPerson INTEGER NOT NULL DEFAULT 0`: the mark.
-- `own_space (person_id PRIMARY KEY, space_id, named, renamed_at, name_seen_at, made_at, told_at)`. `named` 0: still
+- `own_space (person_id PRIMARY KEY, space_id, named, renamed_at, name_seen_at, made_at, told_at, gallery_told_at, gallery_opened_at)`. `named` 0: still
   "My Space", taking a name when the person gives their first. `told_at` null: the other services haven't all taken it,
   or a put back has begun.
 - `own_space_switch (name PRIMARY KEY, is_on, changed_at)`: `signups`, `job`, `guests`. No row is off.

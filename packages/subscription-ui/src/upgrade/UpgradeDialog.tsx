@@ -213,7 +213,7 @@ export function UpgradeDialog({ target, onClose }: { target: UpgradeTarget; onCl
               ) : null}
             </p>
             {/* What pressing the button agrees to, before the checkout (subscription.md "The terms before payment"). */}
-            {action.kind === 'checkout' ? <TermsConsent className="" /> : null}
+            {action.kind === 'checkout' ? <TermsConsent className="" admins="space" /> : null}
           </div>
           <div className="flex items-center gap-2 max-sm:w-full max-sm:justify-end">
             <TierPrice

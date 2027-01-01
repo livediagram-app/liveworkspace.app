@@ -102,6 +102,7 @@ function Shell({ children, ...props }: SubscriptionProviderProps) {
       openAskAdmin,
       checkout: notYet,
       portal: notYet,
+      cancel: notYet,
       askTeam: notYet,
       dismissEnded: nothing,
       pricingHref: pricingHrefOn(origin),

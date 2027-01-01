@@ -6,6 +6,7 @@ import type { Currency, PayerScope, PaidTier } from '@liveworkspace/subscription
 import { MOCK_CHECKOUT_TTL_MS, MOCK_PORTAL_TTL_MS } from '../config';
 import { siteOrigin, type Env } from '../env';
 import { canLeaveSql, heldSql } from '../spaces';
+import { applyChange } from '../subscriptions/store';
 import type { BillingProvider } from './provider';
 import type { PayerAsked } from '@liveworkspace/auth-client';
 
@@ -144,6 +145,10 @@ export function mockProvider(env: Env): BillingProvider {
         .bind(id, open.owner, open.ownerName, open.returnTo, open.by, now, now + MOCK_PORTAL_TTL_MS)
         .run();
       return { url: `${site}/subscription/billing?session=${id}` };
+    },
+    async cancel(row, now) {
+      const done = await applyChange(db, row.owner, { kind: 'cancel' }, now);
+      return typeof done === 'string' ? 'not_subscribed' : 'cancelled';
     },
   };
 }

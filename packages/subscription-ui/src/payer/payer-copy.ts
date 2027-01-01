@@ -21,6 +21,16 @@ export function mayManageBilling(paid: Pick<Paid, 'payer'>, admin: boolean): boo
   return paid.payer ? paid.payer.manage : admin;
 }
 
+/** Whether the reader, an admin whose card doesn't pay, has our own billing page for it (BillingDialog). */
+export function mayOpenBilling({ state, payer }: Pick<Paid, 'state' | 'payer'>, admin: boolean) {
+  return (
+    admin &&
+    payer?.who === 'other' &&
+    !payer.left &&
+    (payer.cancel === true || (state === 'cancelling' && payer.addCard))
+  );
+}
+
 const possessive = (payer: SpacePayer) => (payer.name ? `${payer.name}’s` : 'Another admin’s');
 
 /** The quiet line that says whose card it is. Null when nobody knows, and once they left, when the notice says it. */
@@ -36,7 +46,32 @@ export function payerLine(
 
 /** What an admin whose card it isn't can do instead of opening the billing page. */
 export function askPayer(payer: SpacePayer, space: string): string {
-  return `${possessive(payer)} card pays for ${space}. Ask them to change or cancel it`;
+  return `${possessive(payer)} card pays for ${space}. ${
+    payer.cancel
+      ? 'You can cancel it or pay instead from Manage Billing'
+      : 'Ask them to change or cancel it'
+  }`;
+}
+
+/** What paying with one's own card means for whoever pays now, and when it is first charged. */
+export function payInstead(payer: SpacePayer): string {
+  const theirs = `${possessive(payer)} card won’t be charged again.`;
+  return payer.chargedFrom === null
+    ? `Pay with your card instead: it’s charged today, for a month. ${theirs}`
+    : `Pay with your card instead: nothing is charged today, and the first payment is on ${formatDay(payer.chargedFrom)}. ${theirs}`;
+}
+
+/** The question before an admin cancels what somebody else's card pays for. */
+export function cancelQuestion(
+  paid: Paid & { graceEnds?: number | null },
+  name: string,
+): { title: string; message: string } {
+  const pro = TIER_NAMES[paid.tier];
+  const end = paid.state === 'past_due' ? paid.graceEnds : paid.periodEnd;
+  return {
+    title: `Cancel ${pro} in ${name}?`,
+    message: `${pro} stays on${end ? ` until ${formatDay(end)}` : ' for now'}, then ${name} goes back to Free. Nothing is deleted at once, but Free’s smaller limits apply. ${paid.payer ? possessive(paid.payer) : 'The'} card won’t be charged again.`,
+  };
 }
 
 export type PayerNoticeWords = { title: string; body: string; tone: 'info' | 'warning' };
@@ -80,7 +115,7 @@ export function payerNotice(
         : payer.name
           ? `${payer.name}’s card paid for it and won’t be charged again.`
           : 'The card that paid for it won’t be charged again.'
-      : `${who} cancelled it, so it won’t renew.`;
+      : 'It was cancelled, so it won’t renew.';
   if (payer.takenOn)
     return {
       tone: 'info',

@@ -27,6 +27,9 @@ export type PayerRow = {
   told_payer_at: number | null;
   told_admins_at: number | null;
   reminded_at: number | null;
+  /** From when their space's other admins may cancel it or pay instead: once they have been told. */
+  admins_from: number | null;
+  admins_asked_at: number;
   created_at: number;
   updated_at: number;
 };
@@ -75,14 +78,16 @@ export function notePayerStatement(
     customer: string | null;
     /** When `account`'s payment began, or null when that isn't known: never when it is written down here. */
     since: number | null;
+    /** Whether the page they paid from said what the other admins may do. */
+    told?: boolean;
   },
   now: number,
 ): D1PreparedStatement {
   return db
     .prepare(
       `INSERT INTO subscription_payers
-         (subscription, owner, provider, account, unknown_why, customer, paying_since, checked_at, created_at, updated_at)
-       SELECT ?1, ${heldSql('?2')}, ?3, ?4, ?5, ?6, ?8, ?7, ?7, ?7 WHERE ${HELD}
+         (subscription, owner, provider, account, unknown_why, customer, paying_since, checked_at, created_at, updated_at, admins_from)
+       SELECT ?1, ${heldSql('?2')}, ?3, ?4, ?5, ?6, ?8, ?7, ?7, ?7, ?9 WHERE ${HELD}
        ON CONFLICT (subscription) DO UPDATE SET
          account = COALESCE(subscription_payers.account, excluded.account),
          unknown_why = CASE WHEN COALESCE(subscription_payers.account, excluded.account) IS NULL
@@ -93,6 +98,7 @@ export function notePayerStatement(
            ELSE subscription_payers.paying_since END,
          checked_at = CASE WHEN subscription_payers.account IS NULL THEN excluded.checked_at
            ELSE subscription_payers.checked_at END,
+         admins_from = COALESCE(subscription_payers.admins_from, excluded.admins_from),
          updated_at = excluded.updated_at`,
     )
     .bind(
@@ -104,11 +110,12 @@ export function notePayerStatement(
       payer.customer,
       now,
       payer.since,
+      payer.told ? now : null,
     );
 }
 
 /** The statement that puts away the subscription `held` once `by` has taken its place in the owner's row, for the same
- *  batch, after it. `over`: nothing of it is left at a provider (the mock's). */
+ *  batch, after it. Due at once in the sweep, which makes sure that it takes no more. `over`: nothing of it is left at a provider (the mock's). */
 export function replacedStatement(
   db: D1Database,
   held: SubscriptionRow,
@@ -120,8 +127,8 @@ export function replacedStatement(
     .prepare(
       `INSERT INTO subscription_payers
          (subscription, owner, provider, replaced_at, over_at, checked_at, created_at, updated_at)
-       SELECT ?4, ${heldSql('?2')}, ?5, ?6, ?7, ?6, ?6, ?6 WHERE ${HELD}
-       ON CONFLICT (subscription) DO UPDATE SET replaced_at = excluded.replaced_at,
+       SELECT ?4, ${heldSql('?2')}, ?5, ?6, ?7, 0, ?6, ?6 WHERE ${HELD}
+       ON CONFLICT (subscription) DO UPDATE SET replaced_at = excluded.replaced_at, checked_at = 0,
          over_at = COALESCE(excluded.over_at, subscription_payers.over_at), updated_at = excluded.updated_at`,
     )
     .bind(

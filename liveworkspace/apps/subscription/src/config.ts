@@ -56,6 +56,11 @@ export const PAYER_CHECKS_PER_SWEEP = 500;
 /** While more payers read as gone at once than is believable, one run lets through this many of those accounts holds a
  *  record of leaving for (src/payers/leaving.ts). */
 export const PAYERS_LET_THROUGH = 5;
+/** How long before it renews another admin's card may still take over from one that is renewing: a checkout stays open for
+ *  an hour, and the sweep that makes sure of the old one comes within another. */
+export const TAKE_OVER_MARGIN_MS = 3 * 60 * 60 * 1000;
+/** From the email to a payer that their space's other admins may cancel or pay instead, until they may. */
+export const ADMINS_NOTICE_MS = 7 * DAY_MS;
 /** One run stops, or checks again, no more payers' subscriptions than this. */
 export const PAYER_STOPS_PER_RUN = 20;
 /** One stopped for someone who left is looked at again this often until its provider says it is over, and one whose payer

@@ -527,6 +527,7 @@ describe('another admin adds a card', () => {
       manage: false,
       addCard: true,
       chargedFrom: MONTH,
+      cancel: false,
       takenOn: false,
     });
     await pays('user_bea', 'sub_b');
@@ -588,7 +589,8 @@ describe('another admin adds a card', () => {
     expect([first, second]).toContain(open[0]!.id);
     stripe.complete(open[0]!.id, { id: 'sub_b' });
     await hears('sub_b', 'checkout.session.completed');
-    expect((await post('user_eve', '/checkout')).status).toBe(409);
+    const paid = open[0]!.id === first ? 'user_bea' : 'user_eve';
+    expect((await post(paid, '/checkout')).status).toBe(409);
   });
 
   it('leaves one checkout open when another is started as the first is being made', async () => {
@@ -673,10 +675,8 @@ describe('another admin adds a card', () => {
     expect((await row())?.state).toBe('active');
   });
 
-  it('is for one set to end, whoever ended it, and no other', async () => {
+  it('is for one set to end, whoever ended it, never for the one who ended it', async () => {
     await pays('user_ada', 'sub_a');
-    expect((await post('user_bea', '/checkout')).status).toBe(409);
-    expect(await shown('user_bea')).toMatchObject({ manage: false, addCard: false, left: false });
     stripe.state.subscriptions.get('sub_a')!.cancel_at_period_end = true;
     await hears('sub_a');
     // The one who cancelled resumes in their billing page instead.
@@ -728,8 +728,9 @@ describe('who may open the billing page', () => {
       name: 'Ada Byron',
       left: false,
       manage: false,
-      addCard: false,
-      chargedFrom: null,
+      addCard: true,
+      chargedFrom: MONTH,
+      cancel: true,
       takenOn: false,
     });
     expect((await post('user_cy', '/portal', 'member')).status).toBe(403);
@@ -796,22 +797,27 @@ describe('someone who cancels', () => {
   });
 });
 
+/** Organisation North, which pays for the team. */
+function northAtAccounts() {
+  const inner = accounts.env.ACCOUNTS!.fetch;
+  accounts.env.ACCOUNTS!.fetch = db.env.ACCOUNTS!.fetch = async (input, init) => {
+    const url = typeof input === 'string' ? input : (input as Request).url;
+    if (url.endsWith('/organisations/event')) return Response.json({ ok: true });
+    if (!url.endsWith('/organisations/read')) return inner(input, init);
+    return Response.json({
+      organisation: { id: 'org_1', name: 'North' },
+      admins: accounts.state.organisationAdmins.org_1,
+      teams: [{ id: 'team_1', name: 'Garden', members: people().length, seats: people().length }],
+      seats: people().length,
+    });
+  };
+}
+
 describe('an organisation’s subscription', () => {
   it('is stopped the same way when the admin whose card it is stops being one', async () => {
     const owner = organisationScope('org_1');
     accounts.state.organisationAdmins.org_1 = ['user_ada', 'user_bea'];
-    const inner = accounts.env.ACCOUNTS!.fetch;
-    accounts.env.ACCOUNTS!.fetch = db.env.ACCOUNTS!.fetch = async (input, init) => {
-      const url = typeof input === 'string' ? input : (input as Request).url;
-      if (url.endsWith('/organisations/event')) return Response.json({ ok: true });
-      if (!url.endsWith('/organisations/read')) return inner(input, init);
-      return Response.json({
-        organisation: { id: 'org_1', name: 'North' },
-        admins: accounts.state.organisationAdmins.org_1,
-        teams: [{ id: 'team_1', name: 'Garden', members: people().length, seats: people().length }],
-        seats: people().length,
-      });
-    };
+    northAtAccounts();
     await pays('user_ada', 'sub_o', owner);
     expect(await row(TEAM)).toMatchObject({ provider: 'organisation', state: 'active' });
     // A member of one of its spaces going, its payer included, touches nothing.
@@ -834,5 +840,140 @@ describe('an organisation’s subscription', () => {
     expect(charged('cus_sub_o')).toHaveLength(1);
     expect(charged('cus_sub_p')).toHaveLength(1);
     expect((await row(TEAM))?.state).toBe('active');
+  });
+});
+
+describe('what the other admins may do', () => {
+  const ends = (id: string) => stripe.state.subscriptions.get(id)?.cancel_at_period_end;
+  /** One from before the checkout said it. */
+  async function paidBefore(user: string, id: string, owner: string = TEAM) {
+    stripe.complete(await opens(user, owner), { id });
+    delete (stripe.state.subscriptions.get(id)!.metadata as Record<string, string>).told_admins;
+    await hears(id, 'checkout.session.completed');
+  }
+
+  it('cancels it with the month paid for, and only where somebody else pays', async () => {
+    await pays('user_ada', 'sub_a');
+    for (const [user, role] of [
+      ['user_ada', 'admin'],
+      ['user_cy', 'member'],
+      // Whose token still says admin.
+      ['user_cy', 'admin'],
+    ] as const)
+      expect((await post(user, '/cancel', role)).status).toBe(403);
+    expect(ends('sub_a')).toBe(false);
+    expect((await post('user_bea', '/cancel')).status).toBe(200);
+    expect(ends('sub_a')).toBe(true);
+    expect(await row()).toMatchObject({ state: 'cancelling', period_end: MONTH });
+    expect(await shown('user_bea')).toMatchObject({ cancel: false, addCard: true });
+    // Twice does nothing more, and whoever pays may still resume in their billing page.
+    expect((await post('user_bea', '/cancel')).status).toBe(403);
+    expect((await post('user_ada', '/portal')).status).toBe(200);
+    await on(MONTH + DAY);
+    expect(charged('cus_sub_a')).toHaveLength(1);
+  });
+
+  it('cancels nothing while accounts or Stripe can’t be asked', async () => {
+    await pays('user_ada', 'sub_a');
+    accounts.state.down = true;
+    expect((await post('user_bea', '/cancel')).status).toBe(503);
+    accounts.state.down = false;
+    vi.stubGlobal('fetch', async () => new Response(null, { status: 500 }));
+    expect((await post('user_bea', '/cancel')).status).toBe(503);
+    vi.stubGlobal('fetch', stripe.fetcher);
+    expect(ends('sub_a')).toBe(false);
+    expect(await row()).toMatchObject({ state: 'active' });
+  });
+
+  it('is pay with their own card while it renews: the old one is never charged again, nor the new one early', async () => {
+    await pays('user_ada', 'sub_a');
+    vi.setSystemTime(START + 5 * DAY);
+    expect((await sees('user_bea')).payer).toMatchObject({ addCard: true, chargedFrom: MONTH });
+    await pays('user_bea', 'sub_b');
+    // At once, not by the next sweep.
+    expect(ends('sub_a')).toBe(true);
+    expect(await row()).toMatchObject({ provider_ref: 'sub_b', state: 'active' });
+    expect(charged('cus_sub_b')).toEqual([]);
+    await on(MONTH + DAY);
+    expect(charged('cus_sub_a')).toHaveLength(1);
+    expect(charged('cus_sub_b')).toHaveLength(1);
+    expect(sent()).toEqual([]);
+  });
+
+  it('leaves the old card renewing when the checkout is never paid', async () => {
+    await pays('user_ada', 'sub_a');
+    await opens('user_bea');
+    await on(MONTH + DAY);
+    expect(await row()).toMatchObject({ provider_ref: 'sub_a', state: 'active' });
+    expect(charged('cus_sub_a')).toHaveLength(2);
+  });
+
+  it('stops the old card by the next sweep when Stripe fails as the new one is paid', async () => {
+    await pays('user_ada', 'sub_a');
+    vi.setSystemTime(START + 5 * DAY);
+    stripe.complete(await opens('user_bea'), { id: 'sub_b' });
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) =>
+      String(input).includes('/subscriptions/sub_a')
+        ? new Response('{}', { status: 500 })
+        : stripe.fetcher(input, init),
+    );
+    await hears('sub_b', 'checkout.session.completed');
+    expect(ends('sub_a')).toBe(false);
+    vi.stubGlobal('fetch', stripe.fetcher);
+    await on(START + 5 * DAY + HOUR);
+    expect(ends('sub_a')).toBe(true);
+  });
+
+  it('may not take over in the hours before it renews, when both could be charged', async () => {
+    await pays('user_ada', 'sub_a');
+    vi.setSystemTime(MONTH - 2 * HOUR);
+    expect((await post('user_bea', '/checkout')).status).toBe(409);
+    expect(await shown('user_bea')).toMatchObject({ addCard: false, cancel: true });
+  });
+
+  it('waits a week after whoever paid before is told, once', async () => {
+    await paidBefore('user_ada', 'sub_a');
+    expect(await shown('user_bea')).toMatchObject({ cancel: false, addCard: false });
+    expect((await post('user_bea', '/cancel')).status).toBe(403);
+    await on(START + HOUR);
+    await on(START + 2 * HOUR);
+    const from = START + HOUR + 7 * DAY;
+    expect(accounts.state.notices).toEqual([
+      {
+        kind: 'admins_may_manage',
+        owner: TEAM,
+        payer: 'user_ada',
+        endsAt: from,
+        paidUntilThen: false,
+      },
+    ]);
+    vi.setSystemTime(from - 1);
+    expect((await post('user_bea', '/cancel')).status).toBe(403);
+    vi.setSystemTime(from);
+    expect((await post('user_bea', '/cancel')).status).toBe(200);
+  });
+
+  it('never begins while nobody was told, and asks again a day later', async () => {
+    await paidBefore('user_ada', 'sub_a');
+    accounts.state.notice = () => Response.json({ error: 'nobody_to_tell' }, { status: 409 });
+    await on(START + HOUR);
+    await on(START + 2 * HOUR);
+    expect(accounts.state.notices).toHaveLength(1);
+    expect(await payer('sub_a')).toMatchObject({ admins_from: null });
+    accounts.state.notice = () => Response.json({ sent: 1 });
+    await on(START + 2 * DAY);
+    expect(await payer('sub_a')).toMatchObject({ admins_from: START + 9 * DAY });
+  });
+
+  it('is an organisation’s other admins’ too', async () => {
+    accounts.state.organisationAdmins.org_1 = ['user_ada', 'user_bea'];
+    northAtAccounts();
+    const org = organisationScope('org_1');
+    await pays('user_ada', 'sub_o', org);
+    expect((await post('user_cy', '/cancel', 'admin', org)).status).toBe(403);
+    expect((await post('user_bea', '/cancel', 'admin', org)).status).toBe(200);
+    expect(await row(org)).toMatchObject({ state: 'cancelling' });
+    // The spaces it pays for follow at once.
+    expect(await row(TEAM)).toMatchObject({ provider: 'organisation', state: 'cancelling' });
   });
 });
