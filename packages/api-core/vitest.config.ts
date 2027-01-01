@@ -21,6 +21,12 @@ export default defineProject({
         'src/changesets/write.ts': WHOLE,
         'src/changesets/revert.ts': WHOLE,
         'src/changesets/room-op.ts': WHOLE,
+        // A gap here writes a changeset its author may not, or shows a history to somebody who cannot open its tab.
+        'src/routes/changesets.ts': WHOLE,
+        // A gap here lets somebody into a room they may not join, or lets them say who they are.
+        'src/routes/room-routes.ts': WHOLE,
+        // A gap here saves over somebody's newer work, or lets a one-tab link past its tab.
+        'src/routes/tab-put.ts': WHOLE,
         // A gap here lets a caller graft in a tab they cannot edit, or put one into an item they cannot.
         'src/routes/tab-link.ts': WHOLE,
         // A gap here lets somebody write, reword or remove a comment they may not, or lists threads they cannot read.
