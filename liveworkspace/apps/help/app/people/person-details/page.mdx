@@ -1,0 +1,49 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { DetailsScene } from '@/editions/livemanage/components/illustrations/person';
+
+export const metadata = helpMetadata({
+  title: 'A Person’s Details',
+  description:
+    'Set a person’s job, team, start date and email in livemanage, and see what each detail is used for.',
+  path: '/help/people/person-details/',
+});
+
+<ArticleLayout path="people/person-details" title="A Person’s Details" description="Change a name, job role, team, how you know them, since when and their email. You type all of it, and only a name and team are needed." categoryTitle="People" categorySlug="people">
+
+A person's details sit in the banner at the top of their file. A name and a team are needed. The rest is there when it helps.
+
+## What You Can Fill In
+
+<Figure caption="Everything about a person that you can fill in. A name and a team are needed.">
+  <DetailsScene />
+</Figure>
+
+| Detail                     | What it is for                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------------- |
+| **Name**                   | What the file is called, here and in the Explorer                                                 |
+| **Team** | Groups people in the sidebar, and shown under the name |
+| **Job Role** | Shown under the name in the banner, and suggests [journeys](/help/people/journeys/) that suit it. Pick one or type it                                                              |
+| **How you know them**      | For example "Reports to you"                                                                      |
+| **Since**                  | When you started working together                                                                 |
+| **Email**                  | Only used to send [catchup summaries](/help/catchups/summary-email/), and only if you set that up |
+
+Open **Details** from the **...** menu beside the person in the sidebar. These are on its **About Them** tab. How often you catch up, the next catchup and reminders are on **Catchups**, and **Actions** sets [where actions go](/help/catchups/person-actions/).
+
+You type all of these. Nothing is looked up, and nothing changes by itself when someone changes job or team.
+
+## The Email
+
+An email is optional. Without one, everything works except the summary email, which is not sent. Adding an address sends nothing by itself and does not invite or tell the person.
+
+## The Picture
+
+Choose **Upload Photo** in **Details**, or when you first add them. The photo goes into the Image Gallery of the space they are in, and everyone who can open the person can see it. **Remove Photo** takes it off the person and leaves it in the gallery. Someone kept Offline has their photo in that browser only.
+
+Until you add one, each person has their initials, on the colour you chose for them in **Style**.
+
+## Who Can Change Them
+
+The Owner and Editors can change a person's details. See [Sharing Roles](/help/collaboration/person-roles/).
+
+</ArticleLayout>

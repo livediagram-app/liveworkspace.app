@@ -287,3 +287,25 @@ describe("a verb's own refusal", () => {
     expect(failureOf(refusal, HOST)).toMatchObject({ exit: EXIT.usage, code: 'usage' });
   });
 });
+
+describe("the api's no in the product's own words", () => {
+  const inWords = (err: unknown) =>
+    failureIn(err, HOST, PRODUCT, (e) =>
+      e instanceof ApiError && e.code === 'needs_a_person' ? 'Only a person can do this' : null,
+    );
+
+  it('says them in place of the code, and keeps the exit', () => {
+    const failure = inWords(apiError(403, { error: 'needs_a_person' }));
+    expect(failure).toMatchObject({
+      exit: EXIT.auth,
+      code: 'needs_a_person',
+      message: 'Only a person can do this',
+    });
+    expect(failure.hint).toBeUndefined();
+  });
+
+  it('leaves any other failure as it was', () => {
+    const other = apiError(404, { error: 'gone' });
+    expect(inWords(other)).toEqual(failureOf(other, HOST));
+  });
+});

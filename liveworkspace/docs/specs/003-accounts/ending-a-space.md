@@ -125,6 +125,9 @@ is an ordinary space.
 - **A file kept in one browser and synced later is never put where others see it.** It was its person's alone, and nobody is
   there to ask, so it goes to a space of their own, made for them when they have none. A default folder for its kind is used
   only when that folder is in their own space. A file brought over from the old app goes the same way.
+- **A file about someone ([livemanage](../../../../livemanage/docs/specs/013-workspace/sharing.md)) never goes to a shared
+  space by default.** With no place named it goes to a space of the person's own, made for them when they have none, a copy
+  made from a link included. Nobody is asked to pick, and a default folder is used only when it is in their own space.
 - **Nothing made for their own space lands in one they have just left.** Accounts is asked which is theirs as each such file
   is made or moved, since their token and the index may not have heard yet.
 

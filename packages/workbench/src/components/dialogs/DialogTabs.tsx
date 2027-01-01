@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 export function DialogTabs<T extends string>({
   tabs,
   labels,
+  icons,
   value,
   onChange,
   idPrefix,
@@ -17,6 +18,8 @@ export function DialogTabs<T extends string>({
 }: {
   tabs: readonly T[];
   labels: Record<T, string>;
+  /** One before each name. They make the tabs larger too, for a dialog whose tabs are its first choice. */
+  icons?: Record<T, ReactNode>;
   value: T;
   onChange: (tab: T) => void;
   idPrefix: string;
@@ -46,17 +49,18 @@ export function DialogTabs<T extends string>({
                 onChange(next);
                 document.getElementById(`${idPrefix}-tab-${next}`)?.focus();
               }}
-              className={`relative cursor-pointer px-2 py-2.5 text-[13px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 ${
+              className={`relative flex cursor-pointer items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 ${icons ? 'min-h-13 gap-2 px-4 text-[15px] font-semibold whitespace-nowrap max-sm:gap-1.5 max-sm:px-2 max-sm:text-[13px]' : 'px-2 py-2.5 text-[13px] font-medium'} ${
                 on
                   ? 'text-slate-900 dark:text-slate-50'
                   : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
+              {icons?.[t]}
               {labels[t]}
               {on ? (
                 <span
                   aria-hidden
-                  className="absolute inset-x-1 bottom-0 h-0.5 rounded-full bg-brand-500"
+                  className={`absolute inset-x-1 bottom-0 rounded-full bg-brand-500 ${icons ? 'h-[3px]' : 'h-0.5'}`}
                 />
               ) : null}
             </button>

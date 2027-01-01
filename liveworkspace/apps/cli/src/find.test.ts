@@ -58,6 +58,7 @@ describe('liveworkspace find', () => {
       ['design', 'ls', 'auth', '--trash', '--json'],
       ['document', 'ls', 'auth', '--trash', '--json'],
       ['site', 'ls', 'auth', '--trash', '--json'],
+      ['person', 'ls', 'auth', '--trash', '--json'],
     ]);
     expect(out).toBe(
       `diagram:${ID(1)}  "Auth flow"  livediagram\nplan:${ID(2)}     "Auth roadmap"  liveplanner\n`,
@@ -97,7 +98,7 @@ describe('liveworkspace find', () => {
       failure: {
         exit: 2,
         message:
-          '--kind sheet is not a kind; the kinds are diagram, plan, doc, design, knowledgebase, site',
+          '--kind sheet is not a kind; the kinds are diagram, plan, doc, design, knowledgebase, site, person',
       },
     });
     await expect(run(['--kind', ''], LISTS)).rejects.toMatchObject({
@@ -120,6 +121,7 @@ describe('liveworkspace find', () => {
       design: 4,
       knowledge: 4,
       site: 4,
+      person: 4,
     });
     expect(all).toMatchObject({ code: 4, out: '' });
   });

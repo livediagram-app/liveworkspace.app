@@ -15,6 +15,7 @@ const HOSTS = [
   'livedocuments/apps/editor/components/panels/Explorer.tsx',
   'liveknowledge/apps/editor/components/panels/Explorer.tsx',
   'livesites/apps/live/components/panels/Explorer.tsx',
+  'livemanage/apps/editor/components/panels/Explorer.tsx',
 ];
 
 describe("every editor's Explorer panel", () => {

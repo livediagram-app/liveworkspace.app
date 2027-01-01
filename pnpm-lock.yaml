@@ -5935,6 +5935,818 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
+  livemanage:
+    devDependencies:
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../packages/oxlint-config
+      '@liveworkspace/prettier-config':
+        specifier: workspace:*
+        version: link:../packages/prettier-config
+      esbuild:
+        specifier: ^0.28.1
+        version: 0.28.2
+      oxlint:
+        specifier: ^1.98.0
+        version: 1.98.0(oxlint-tsgolint@7.1.2000)
+      oxlint-tsgolint:
+        specifier: ^7.1.2000
+        version: 7.1.2000
+      prettier:
+        specifier: ^3.10.3
+        version: 3.10.3
+      turbo:
+        specifier: ^2.11.17
+        version: 2.11.17
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      wrangler:
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
+
+  livemanage/apps/api:
+    dependencies:
+      '@livemanage/api-schema':
+        specifier: workspace:*
+        version: link:../../packages/api-schema
+      '@livemanage/people':
+        specifier: workspace:*
+        version: link:../../packages/people
+      '@livemanage/person-file':
+        specifier: workspace:*
+        version: link:../../packages/person-file
+      '@livemanage/templates':
+        specifier: workspace:*
+        version: link:../../packages/templates
+      '@liveworkspace/ai':
+        specifier: workspace:*
+        version: link:../../../packages/ai
+      '@liveworkspace/api-core':
+        specifier: workspace:*
+        version: link:../../../packages/api-core
+      '@liveworkspace/api-kit':
+        specifier: workspace:*
+        version: link:../../../packages/api-kit
+      '@liveworkspace/api-schema':
+        specifier: workspace:*
+        version: link:../../../packages/api-schema
+      '@liveworkspace/ask':
+        specifier: workspace:*
+        version: link:../../../packages/ask
+      '@liveworkspace/attribution':
+        specifier: workspace:*
+        version: link:../../../packages/attribution
+      '@liveworkspace/auth-client':
+        specifier: workspace:*
+        version: link:../../../packages/auth-client
+      '@liveworkspace/automations':
+        specifier: workspace:^
+        version: link:../../../packages/automations
+      '@liveworkspace/email':
+        specifier: workspace:*
+        version: link:../../../packages/email
+      '@liveworkspace/icons':
+        specifier: workspace:*
+        version: link:../../../packages/icons
+      '@liveworkspace/index-app':
+        specifier: workspace:*
+        version: link:../../../packages/index-app
+      '@liveworkspace/index-client':
+        specifier: workspace:*
+        version: link:../../../packages/index-client
+      '@liveworkspace/media':
+        specifier: workspace:*
+        version: link:../../../packages/media
+      '@liveworkspace/settings':
+        specifier: workspace:*
+        version: link:../../../packages/settings
+      '@liveworkspace/snapshots':
+        specifier: workspace:*
+        version: link:../../../packages/snapshots
+      '@liveworkspace/subscription':
+        specifier: workspace:^
+        version: link:../../../packages/subscription
+      '@liveworkspace/telemetry':
+        specifier: workspace:*
+        version: link:../../../packages/telemetry
+    devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../../../packages/oxlint-config
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../../../packages/vitest-config
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      oxlint:
+        specifier: ^1.98.0
+        version: 1.98.0(oxlint-tsgolint@7.1.2000)
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+      wrangler:
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
+
+  livemanage/apps/cli:
+    dependencies:
+      '@livemanage/agent-verbs':
+        specifier: workspace:*
+        version: link:../../packages/agent-verbs
+      '@livemanage/api-schema':
+        specifier: workspace:*
+        version: link:../../packages/api-schema
+      '@livemanage/person-file':
+        specifier: workspace:*
+        version: link:../../packages/person-file
+      '@liveworkspace/agent-verbs':
+        specifier: workspace:*
+        version: link:../../../packages/agent-verbs
+      '@liveworkspace/api-schema':
+        specifier: workspace:*
+        version: link:../../../packages/api-schema
+      '@liveworkspace/cli-kit':
+        specifier: workspace:*
+        version: link:../../../packages/cli-kit
+    devDependencies:
+      '@livemanage/people':
+        specifier: workspace:*
+        version: link:../../packages/people
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../../../packages/oxlint-config
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../../../packages/vitest-config
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      oxlint:
+        specifier: ^1.98.0
+        version: 1.98.0(oxlint-tsgolint@7.1.2000)
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+
+  livemanage/apps/editor:
+    dependencies:
+      '@livemanage/api-schema':
+        specifier: workspace:*
+        version: link:../../packages/api-schema
+      '@livemanage/help-registry':
+        specifier: workspace:*
+        version: link:../../packages/help-registry
+      '@livemanage/people':
+        specifier: workspace:*
+        version: link:../../packages/people
+      '@livemanage/person-file':
+        specifier: workspace:*
+        version: link:../../packages/person-file
+      '@livemanage/templates':
+        specifier: workspace:*
+        version: link:../../packages/templates
+      '@livemanage/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      '@liveworkspace/ai':
+        specifier: workspace:*
+        version: link:../../../packages/ai
+      '@liveworkspace/api-schema':
+        specifier: workspace:*
+        version: link:../../../packages/api-schema
+      '@liveworkspace/attribution':
+        specifier: workspace:*
+        version: link:../../../packages/attribution
+      '@liveworkspace/auth-client':
+        specifier: workspace:*
+        version: link:../../../packages/auth-client
+      '@liveworkspace/automations':
+        specifier: workspace:*
+        version: link:../../../packages/automations
+      '@liveworkspace/automations-ui':
+        specifier: workspace:*
+        version: link:../../../packages/automations-ui
+      '@liveworkspace/brand':
+        specifier: workspace:*
+        version: link:../../../packages/brand
+      '@liveworkspace/element-model':
+        specifier: workspace:*
+        version: link:../../../packages/element-model
+      '@liveworkspace/explorer':
+        specifier: workspace:*
+        version: link:../../../packages/explorer
+      '@liveworkspace/feedback':
+        specifier: workspace:*
+        version: link:../../../packages/feedback
+      '@liveworkspace/icons':
+        specifier: workspace:*
+        version: link:../../../packages/icons
+      '@liveworkspace/index-client':
+        specifier: workspace:*
+        version: link:../../../packages/index-client
+      '@liveworkspace/settings-ui':
+        specifier: workspace:*
+        version: link:../../../packages/settings-ui
+      '@liveworkspace/sites':
+        specifier: workspace:*
+        version: link:../../../packages/sites
+      '@liveworkspace/snapshots':
+        specifier: workspace:*
+        version: link:../../../packages/snapshots
+      '@liveworkspace/subscription':
+        specifier: workspace:*
+        version: link:../../../packages/subscription
+      '@liveworkspace/subscription-ui':
+        specifier: workspace:*
+        version: link:../../../packages/subscription-ui
+      '@liveworkspace/telemetry':
+        specifier: workspace:*
+        version: link:../../../packages/telemetry
+      '@liveworkspace/telemetry-client':
+        specifier: workspace:*
+        version: link:../../../packages/telemetry-client
+      '@liveworkspace/trusted-types':
+        specifier: workspace:*
+        version: link:../../../packages/trusted-types
+      '@liveworkspace/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+      '@liveworkspace/workbench':
+        specifier: workspace:*
+        version: link:../../../packages/workbench
+      next:
+        specifier: ^16.5.2
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@livemanage/tailwind-config':
+        specifier: workspace:*
+        version: link:../../packages/tailwind-config
+      '@liveworkspace/next-config':
+        specifier: workspace:*
+        version: link:../../../packages/next-config
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../../../packages/oxlint-config
+      '@liveworkspace/style-guards':
+        specifier: workspace:*
+        version: link:../../../packages/style-guards
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../../../packages/vitest-config
+      '@playwright/test':
+        specifier: ^1.66.1
+        version: 1.66.1
+      '@tailwindcss/postcss':
+        specifier: ^4.3.5
+        version: 4.3.5
+      '@testing-library/react':
+        specifier: ^16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
+      '@types/react':
+        specifier: ^19.3.4
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.4)
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      jsdom:
+        specifier: ^31.3.0
+        version: 31.3.0(@noble/hashes@2.4.0)
+      oxlint:
+        specifier: ^1.98.0
+        version: 1.98.0(oxlint-tsgolint@7.1.2000)
+      tailwindcss:
+        specifier: ^4.3.5
+        version: 4.3.5
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+
+  livemanage/apps/marketing:
+    dependencies:
+      '@livemanage/api-schema':
+        specifier: workspace:*
+        version: link:../../packages/api-schema
+      '@livemanage/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      '@liveworkspace/account-menu':
+        specifier: workspace:*
+        version: link:../../../packages/account-menu
+      '@liveworkspace/api-schema':
+        specifier: workspace:*
+        version: link:../../../packages/api-schema
+      '@liveworkspace/attribution':
+        specifier: workspace:*
+        version: link:../../../packages/attribution
+      '@liveworkspace/brand':
+        specifier: workspace:*
+        version: link:../../../packages/brand
+      '@liveworkspace/community':
+        specifier: workspace:*
+        version: link:../../../packages/community
+      '@liveworkspace/community-ui':
+        specifier: workspace:*
+        version: link:../../../packages/community-ui
+      '@liveworkspace/comparisons':
+        specifier: workspace:*
+        version: link:../../../packages/comparisons
+      '@liveworkspace/feedback':
+        specifier: workspace:*
+        version: link:../../../packages/feedback
+      '@liveworkspace/icons':
+        specifier: workspace:*
+        version: link:../../../packages/icons
+      '@liveworkspace/licences':
+        specifier: workspace:*
+        version: link:../../../packages/licences
+      '@liveworkspace/marketing-site':
+        specifier: workspace:*
+        version: link:../../../packages/marketing-site
+      '@liveworkspace/sites':
+        specifier: workspace:*
+        version: link:../../../packages/sites
+      '@liveworkspace/subscription':
+        specifier: workspace:*
+        version: link:../../../packages/subscription
+      '@liveworkspace/subscription-ui':
+        specifier: workspace:*
+        version: link:../../../packages/subscription-ui
+      '@liveworkspace/trusted-types':
+        specifier: workspace:*
+        version: link:../../../packages/trusted-types
+      '@liveworkspace/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+      next:
+        specifier: ^16.5.2
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@livemanage/licences':
+        specifier: workspace:*
+        version: link:../../packages/licences
+      '@livemanage/tailwind-config':
+        specifier: workspace:*
+        version: link:../../packages/tailwind-config
+      '@liveworkspace/agent-markdown':
+        specifier: workspace:*
+        version: link:../../../packages/agent-markdown
+      '@liveworkspace/help-registry':
+        specifier: workspace:*
+        version: link:../../../packages/help-registry
+      '@liveworkspace/next-config':
+        specifier: workspace:*
+        version: link:../../../packages/next-config
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../../../packages/oxlint-config
+      '@liveworkspace/style-guards':
+        specifier: workspace:*
+        version: link:../../../packages/style-guards
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../../../packages/vitest-config
+      '@tailwindcss/postcss':
+        specifier: ^4.3.5
+        version: 4.3.5
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
+      '@types/react':
+        specifier: ^19.3.4
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.4)
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      jsdom:
+        specifier: ^31.3.0
+        version: 31.3.0(@noble/hashes@2.4.0)
+      oxlint:
+        specifier: ^1.98.0
+        version: 1.98.0(oxlint-tsgolint@7.1.2000)
+      tailwindcss:
+        specifier: ^4.3.5
+        version: 4.3.5
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+
+  livemanage/apps/mcp:
+    dependencies:
+      '@livemanage/agent-verbs':
+        specifier: workspace:*
+        version: link:../../packages/agent-verbs
+      '@livemanage/api-schema':
+        specifier: workspace:*
+        version: link:../../packages/api-schema
+      '@liveworkspace/mcp-kit':
+        specifier: workspace:*
+        version: link:../../../packages/mcp-kit
+      '@modelcontextprotocol/sdk':
+        specifier: ^1.32.3
+        version: 1.32.3(zod@4.6.7)
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../../../packages/oxlint-config
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../../../packages/vitest-config
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      oxlint:
+        specifier: ^1.98.0
+        version: 1.98.0(oxlint-tsgolint@7.1.2000)
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+
+  livemanage/apps/router:
+    dependencies:
+      '@liveworkspace/community-site':
+        specifier: workspace:*
+        version: link:../../../packages/community-site
+      '@liveworkspace/media':
+        specifier: workspace:*
+        version: link:../../../packages/media
+      '@liveworkspace/sites':
+        specifier: workspace:*
+        version: link:../../../packages/sites
+      '@liveworkspace/telemetry':
+        specifier: workspace:*
+        version: link:../../../packages/telemetry
+    devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
+      '@livemanage/api-schema':
+        specifier: workspace:*
+        version: link:../../packages/api-schema
+      '@liveworkspace/help-registry':
+        specifier: workspace:*
+        version: link:../../../packages/help-registry
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../../../packages/oxlint-config
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../../../packages/vitest-config
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
+      oxlint:
+        specifier: ^1.98.0
+        version: 1.98.0(oxlint-tsgolint@7.1.2000)
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+      wrangler:
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
+
+  livemanage/packages/agent-verbs:
+    dependencies:
+      '@livemanage/api-schema':
+        specifier: workspace:*
+        version: link:../api-schema
+      '@livemanage/people':
+        specifier: workspace:*
+        version: link:../people
+      '@livemanage/person-file':
+        specifier: workspace:*
+        version: link:../person-file
+      '@livemanage/templates':
+        specifier: workspace:*
+        version: link:../templates
+      '@liveworkspace/agent-verbs':
+        specifier: workspace:*
+        version: link:../../../packages/agent-verbs
+      '@liveworkspace/api-client':
+        specifier: workspace:*
+        version: link:../../../packages/api-client
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../../../packages/oxlint-config
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../../../packages/vitest-config
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      oxlint:
+        specifier: ^1.98.0
+        version: 1.98.0(oxlint-tsgolint@7.1.2000)
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+
+  livemanage/packages/api-schema:
+    dependencies:
+      '@livemanage/people':
+        specifier: workspace:*
+        version: link:../people
+      '@liveworkspace/api-kit':
+        specifier: workspace:*
+        version: link:../../../packages/api-kit
+      '@liveworkspace/api-schema':
+        specifier: workspace:*
+        version: link:../../../packages/api-schema
+      '@liveworkspace/telemetry':
+        specifier: workspace:*
+        version: link:../../../packages/telemetry
+    devDependencies:
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../../../packages/oxlint-config
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../../../packages/vitest-config
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      oxlint:
+        specifier: ^1.98.0
+        version: 1.98.0(oxlint-tsgolint@7.1.2000)
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+
+  livemanage/packages/help-registry:
+    dependencies:
+      '@liveworkspace/help-registry':
+        specifier: workspace:*
+        version: link:../../../packages/help-registry
+    devDependencies:
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../../../packages/oxlint-config
+      oxlint:
+        specifier: ^1.98.0
+        version: 1.98.0(oxlint-tsgolint@7.1.2000)
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+
+  livemanage/packages/licences:
+    dependencies:
+      '@liveworkspace/licences':
+        specifier: workspace:*
+        version: link:../../../packages/licences
+    devDependencies:
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../../../packages/oxlint-config
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../../../packages/vitest-config
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      oxlint:
+        specifier: ^1.98.0
+        version: 1.98.0(oxlint-tsgolint@7.1.2000)
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+
+  livemanage/packages/people:
+    dependencies:
+      '@liveworkspace/automations':
+        specifier: workspace:^
+        version: link:../../../packages/automations
+      '@liveworkspace/email':
+        specifier: workspace:^
+        version: link:../../../packages/email
+    devDependencies:
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../../../packages/oxlint-config
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../../../packages/vitest-config
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      oxlint:
+        specifier: ^1.98.0
+        version: 1.98.0(oxlint-tsgolint@7.1.2000)
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+
+  livemanage/packages/person-file:
+    dependencies:
+      '@livemanage/api-schema':
+        specifier: workspace:*
+        version: link:../api-schema
+      '@livemanage/people':
+        specifier: workspace:*
+        version: link:../people
+      '@liveworkspace/index-client':
+        specifier: workspace:*
+        version: link:../../../packages/index-client
+      '@liveworkspace/subscription':
+        specifier: workspace:*
+        version: link:../../../packages/subscription
+    devDependencies:
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../../../packages/oxlint-config
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../../../packages/vitest-config
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      oxlint:
+        specifier: ^1.98.0
+        version: 1.98.0(oxlint-tsgolint@7.1.2000)
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+
+  livemanage/packages/tailwind-config:
+    dependencies:
+      '@liveworkspace/tailwind-config':
+        specifier: workspace:*
+        version: link:../../../packages/tailwind-config
+
+  livemanage/packages/templates:
+    dependencies:
+      '@livemanage/people':
+        specifier: workspace:*
+        version: link:../people
+    devDependencies:
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../../../packages/oxlint-config
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../../../packages/vitest-config
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
+      oxlint:
+        specifier: ^1.98.0
+        version: 1.98.0(oxlint-tsgolint@7.1.2000)
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+
+  livemanage/packages/ui:
+    dependencies:
+      '@livemanage/api-schema':
+        specifier: workspace:*
+        version: link:../api-schema
+      '@liveworkspace/api-schema':
+        specifier: workspace:*
+        version: link:../../../packages/api-schema
+      '@liveworkspace/brand':
+        specifier: workspace:*
+        version: link:../../../packages/brand
+      '@liveworkspace/icons':
+        specifier: workspace:*
+        version: link:../../../packages/icons
+      '@liveworkspace/sites':
+        specifier: workspace:*
+        version: link:../../../packages/sites
+      '@liveworkspace/telemetry':
+        specifier: workspace:*
+        version: link:../../../packages/telemetry
+      '@liveworkspace/telemetry-client':
+        specifier: workspace:*
+        version: link:../../../packages/telemetry-client
+      '@liveworkspace/trusted-types':
+        specifier: workspace:*
+        version: link:../../../packages/trusted-types
+      '@liveworkspace/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+      react:
+        specifier: ^19.3.0
+        version: 19.3.1
+    devDependencies:
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../../../packages/oxlint-config
+      '@liveworkspace/style-guards':
+        specifier: workspace:*
+        version: link:../../../packages/style-guards
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../../../packages/vitest-config
+      '@types/react':
+        specifier: ^19.3.4
+        version: 19.3.4
+      next:
+        specifier: ^16.5.2
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      oxlint:
+        specifier: ^1.98.0
+        version: 1.98.0(oxlint-tsgolint@7.1.2000)
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+
   liveplanner:
     devDependencies:
       '@liveworkspace/oxlint-config':
@@ -8423,6 +9235,9 @@ importers:
       '@liveknowledge/cli':
         specifier: workspace:*
         version: link:../../../liveknowledge/apps/cli
+      '@livemanage/cli':
+        specifier: workspace:*
+        version: link:../../../livemanage/apps/cli
       '@liveplanner/cli':
         specifier: workspace:*
         version: link:../../../liveplanner/apps/cli
@@ -8764,6 +9579,9 @@ importers:
       '@liveknowledge/ui':
         specifier: workspace:*
         version: link:../../../liveknowledge/packages/ui
+      '@livemanage/api-schema':
+        specifier: workspace:*
+        version: link:../../../livemanage/packages/api-schema
       '@liveplanner/sheets':
         specifier: workspace:*
         version: link:../../../liveplanner/packages/sheets
@@ -8779,12 +9597,21 @@ importers:
       '@livesites/ui':
         specifier: workspace:^
         version: link:../../../livesites/packages/ui
+      '@liveworkspace/account-menu':
+        specifier: workspace:*
+        version: link:../../../packages/account-menu
       '@liveworkspace/agent-markdown':
         specifier: workspace:*
         version: link:../../../packages/agent-markdown
+      '@liveworkspace/api-schema':
+        specifier: workspace:*
+        version: link:../../../packages/api-schema
       '@liveworkspace/brand':
         specifier: workspace:*
         version: link:../../../packages/brand
+      '@liveworkspace/community-ui':
+        specifier: workspace:*
+        version: link:../../../packages/community-ui
       '@liveworkspace/feedback':
         specifier: workspace:*
         version: link:../../../packages/feedback
@@ -8873,6 +9700,18 @@ importers:
       '@liveknowledge/tailwind-config':
         specifier: workspace:*
         version: link:../../../liveknowledge/packages/tailwind-config
+      '@livemanage/agent-verbs':
+        specifier: workspace:*
+        version: link:../../../livemanage/packages/agent-verbs
+      '@livemanage/help-registry':
+        specifier: workspace:*
+        version: link:../../../livemanage/packages/help-registry
+      '@livemanage/people':
+        specifier: workspace:*
+        version: link:../../../livemanage/packages/people
+      '@livemanage/tailwind-config':
+        specifier: workspace:*
+        version: link:../../../livemanage/packages/tailwind-config
       '@liveplanner/agent-verbs':
         specifier: workspace:*
         version: link:../../../liveplanner/packages/agent-verbs
@@ -8894,9 +9733,6 @@ importers:
       '@livesites/templates':
         specifier: workspace:^
         version: link:../../../livesites/packages/templates
-      '@liveworkspace/api-schema':
-        specifier: workspace:*
-        version: link:../../../packages/api-schema
       '@liveworkspace/next-config':
         specifier: workspace:*
         version: link:../../../packages/next-config
@@ -9033,6 +9869,9 @@ importers:
       '@liveknowledge/mcp':
         specifier: workspace:*
         version: link:../../../liveknowledge/apps/mcp
+      '@livemanage/mcp':
+        specifier: workspace:*
+        version: link:../../../livemanage/apps/mcp
       '@liveplanner/mcp':
         specifier: workspace:*
         version: link:../../../liveplanner/apps/mcp
@@ -9082,6 +9921,9 @@ importers:
       '@liveknowledge/api-schema':
         specifier: workspace:*
         version: link:../../../liveknowledge/packages/api-schema
+      '@livemanage/api-schema':
+        specifier: workspace:*
+        version: link:../../../livemanage/packages/api-schema
       '@liveplanner/agent-verbs':
         specifier: workspace:^
         version: link:../../../liveplanner/packages/agent-verbs
@@ -9286,6 +10128,12 @@ importers:
       '@liveknowledge/api-schema':
         specifier: workspace:*
         version: link:../../../liveknowledge/packages/api-schema
+      '@livemanage/api-schema':
+        specifier: workspace:*
+        version: link:../../../livemanage/packages/api-schema
+      '@livemanage/ui':
+        specifier: workspace:*
+        version: link:../../../livemanage/packages/ui
       '@liveplanner/api-schema':
         specifier: workspace:*
         version: link:../../../liveplanner/packages/api-schema
@@ -9449,6 +10297,12 @@ importers:
       '@liveknowledge/templates':
         specifier: workspace:*
         version: link:../../../liveknowledge/packages/templates
+      '@livemanage/agent-verbs':
+        specifier: workspace:*
+        version: link:../../../livemanage/packages/agent-verbs
+      '@livemanage/templates':
+        specifier: workspace:*
+        version: link:../../../livemanage/packages/templates
       '@liveplanner/agent-verbs':
         specifier: workspace:*
         version: link:../../../liveplanner/packages/agent-verbs
@@ -9622,6 +10476,9 @@ importers:
       '@liveknowledge/api-schema':
         specifier: workspace:*
         version: link:../../../liveknowledge/packages/api-schema
+      '@livemanage/api-schema':
+        specifier: workspace:*
+        version: link:../../../livemanage/packages/api-schema
       '@liveplanner/api-schema':
         specifier: workspace:*
         version: link:../../../liveplanner/packages/api-schema

@@ -1,6 +1,6 @@
 // The new tab's own backdrop (extension.md "New tab"): liveworkspace as one place. A thread for each app in its own
 // colour, rise out of the calm left (where the words sit), each carrying a small piece of its app's work (a flowchart,
-// a board, a page, shapes, a table of people, a page tree, a website) along the open strip under the box, then sweep up and away
+// a board, a page, shapes, a table of people, a page tree, a website, someone’s timeline) along the open strip under the box, then sweep up and away
 // behind What you can make, crossing as they go. Static SVG in the apps' ramps (@liveworkspace/brand): no motion,
 // nothing fetched, hidden from screen readers.
 import { BRAND_APPS } from '@liveworkspace/brand';
@@ -23,6 +23,7 @@ const THREADS: readonly Thread[] = [
   { app: 'livehuddle', x: 760, y: 374, exit: 380 },
   { app: 'liveknowledge', x: 825, y: 398, exit: 20 },
   { app: 'livesites', x: 890, y: 376, exit: 180 },
+  { app: 'livemanage', x: 955, y: 396, exit: 260 },
 ];
 
 const START = { x: 180, y: 520 };
@@ -116,6 +117,25 @@ function Work({ app, c }: { app: AppName; c: Record<number, string> }): ReactNod
             r="3.5"
             fill={i === 0 ? c[600] : c[400]}
           />
+        ))}
+      </>
+    );
+  if (app === 'livemanage')
+    return (
+      <>
+        <path d="M-12 -11 V11" stroke={c[300]} strokeWidth="1.5" />
+        {[-9, 0, 9].map((y, i) => (
+          <g key={y}>
+            <circle cx="-12" cy={y} r="3" fill={c[i === 1 ? 300 : 500]} />
+            <rect
+              x="-5"
+              y={y - 2.5}
+              width={i === 1 ? 15 : 22}
+              height="5"
+              rx="2.5"
+              fill={c[i === 1 ? 200 : 300]}
+            />
+          </g>
         ))}
       </>
     );

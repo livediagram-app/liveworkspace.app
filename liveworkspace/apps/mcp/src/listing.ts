@@ -8,7 +8,7 @@ export const LISTING: McpListing = {
   registryName: 'io.github.livediagram-app/liveworkspace',
   title: 'liveworkspace',
   description:
-    'Your liveworkspace diagrams, docs, plans, designs, knowledgebases and sites, through one connection.',
+    'Your liveworkspace diagrams, docs, plans, designs, knowledgebases, sites and people, one connection.',
   version: '0.2.0',
   websiteUrl: 'https://www.liveworkspace.app',
   iconUrl: 'https://www.liveworkspace.app/liveworkspace-icon-512.png',

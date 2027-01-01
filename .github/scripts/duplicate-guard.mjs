@@ -29,6 +29,7 @@ export const PRODUCTS = [
   'liveknowledge',
   'liveplanner',
   'livesites',
+  'livemanage',
 ];
 
 const SOURCE = /\.(?:[cm]?[jt]s|[jt]sx)$/;

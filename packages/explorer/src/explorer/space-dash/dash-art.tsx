@@ -44,6 +44,7 @@ const ANY: readonly BrandApp[] = [
   'livehuddle',
   'liveknowledge',
   'livesites',
+  'livemanage',
 ];
 function appFor(id: string): BrandApp {
   const own = CARD_APP[id];

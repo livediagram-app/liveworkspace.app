@@ -27,7 +27,13 @@ describe('telemetry worker', () => {
               app === 'liveworkspace.app'
                 ? { category: 'UI', action: 'Toggled', type: 'ExplorerViewList' }
                 : {
-                    category: app === 'liveplanner.app' ? 'Project' : 'Document',
+                    category:
+                      (
+                        { 'liveplanner.app': 'Project', 'livemanage.app': 'Person' } as Record<
+                          string,
+                          string
+                        >
+                      )[app] ?? 'Document',
                     action: 'Created',
                   },
             ],
@@ -46,13 +52,14 @@ describe('telemetry worker', () => {
     await send('livehuddle.app');
     await send('liveknowledge.app');
     await send('livesites.app');
+    await send('livemanage.app');
     await send('liveworkspace.app');
 
     const all = (await (
       await worker.fetch(get('/api/telemetry/summary'), env, ctx)
     ).json()) as TelemetrySummary;
     expect(all.app).toBe('all');
-    expect(all.windows.today.total).toBe(9);
+    expect(all.windows.today.total).toBe(10);
     expect(all.windows.today.byApp).toEqual({
       'livediagram.app': 1,
       'liveplanner.app': 2,
@@ -61,6 +68,7 @@ describe('telemetry worker', () => {
       'livehuddle.app': 1,
       'liveknowledge.app': 1,
       'livesites.app': 1,
+      'livemanage.app': 1,
       // The Explorer on liveworkspace.app, filtered to All Apps.
       'liveworkspace.app': 1,
     });

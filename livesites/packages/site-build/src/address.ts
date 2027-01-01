@@ -76,6 +76,7 @@ export const RESERVED_NAMES: ReadonlySet<string> = new Set<string>([
   'test',
   'localhost',
   'livesites',
+  'livemanage',
   'liveworkspace',
   'livediagram',
   'liveplanner',

@@ -33,7 +33,7 @@ describe('the wire', () => {
   });
 
   it('knows every app, and liveworkspace itself', () => {
-    expect(SUBSCRIPTION_APPS).toHaveLength(8);
+    expect(SUBSCRIPTION_APPS).toHaveLength(9);
     expect(isSubscriptionApp('livesites.app')).toBe(true);
     expect(isSubscriptionApp('liveplanner.app')).toBe(true);
     expect(isSubscriptionApp('liveworkspace.app')).toBe(true);

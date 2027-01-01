@@ -38,6 +38,7 @@ One skill per app, and one for the connection as a whole, so every tool the MCP 
 | `liveplanner`   | Plans: boards of cards, card types, sheets, dashboards, forms, imports from other trackers                                   |
 | `livedesign`    | Designs: logos, wireframes of apps and websites, components                                                                  |
 | `livesites`     | Sites: websites made from templates and sections, their words, pictures and themes, connected content, publishing            |
+| `livemanage`    | People: a private timeline of catchups, performance, actions and reviews; getting ready for a catchup; what is never shared  |
 | `liveknowledge` | Knowledgebases: answering from a team's pages with their trust and health, gaps, writing and suggesting, labels, courses     |
 
 **Guidance is the MCP's; the skills add judgement.** The MCP already says what each tool does and how: its

@@ -156,6 +156,31 @@ describe('drag and drop on the Explorer page', () => {
     expect(lastUpdate(index)).toEqual(['item-2', { folderId: null }]);
   });
 
+  it('says what a team will read before a person dropped on it moves, and moves only then', async () => {
+    const index = createFakeIndex({
+      items: [
+        makeItem(1, {
+          app: 'livemanage',
+          kind: 'person',
+          title: 'Priya Nair',
+          summary: { records: 46 },
+        }),
+      ],
+    });
+    renderPage(index);
+    const row = await itemRow('item-1');
+    dragOnto(row, rowOf('Design'));
+    const dialog = await screen.findByRole('dialog');
+    await within(dialog).findByText(
+      /^Everyone in .*Design.*, now and in future, will see all 46 records about/,
+    );
+    expect(lastUpdate(index)).toBeUndefined();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Move to the Team' }));
+    await waitFor(() =>
+      expect(lastUpdate(index)).toEqual(['item-1', { teamId: 't1', folderId: null }]),
+    );
+  });
+
   it('shows the error and puts the item back when the move is refused, with nothing to undo', async () => {
     const index = createFakeIndex({ items: [makeItem(1)], folders: [folder('f1')] });
     index.fail.set('updateItem', new IndexError(403, 'forbidden'));

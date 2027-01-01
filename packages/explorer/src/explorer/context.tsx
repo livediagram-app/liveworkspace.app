@@ -74,7 +74,8 @@ import type {
 } from '../types';
 
 export type DialogTarget =
-  | { kind: 'move-item'; item: Item }
+  // `to`: dropped on a team that would see a private file, so it opens on what that shows.
+  | { kind: 'move-item'; item: Item; to?: { folderId: string | null; teamId: string | null } }
   // `to`: dropped on a place in another space, so it opens on what moving it there does.
   | {
       kind: 'move-folder';

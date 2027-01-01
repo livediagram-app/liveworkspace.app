@@ -2,6 +2,7 @@
 // retries with backoff, gives up, pauses a webhook whose creator can no longer edit its document or that keeps
 // failing, and never sends to a private address or follows a redirect.
 import {
+  PRIVATE_FILE_NAME,
   WEBHOOK_DELIVERY_HEADER,
   WEBHOOK_EVENT_HEADER,
   WEBHOOK_SIGNATURE_HEADER,
@@ -117,6 +118,23 @@ describe('a delivery', () => {
       error: null,
     });
     expect(deliveries()[0]!.webhook_id).toBe(webhook.id);
+  });
+
+  it('never says which person a rule in their file is about', async () => {
+    Object.assign(h.db.env, { INDEX_KEY_LIVEMANAGE: 'people-key' });
+    const ada = await person('user_wd0');
+    const priya = await makeItem(ada.auth, { app: 'livemanage', title: 'Priya Nair' });
+    const hook = await addWebhook(ada.auth, priya.id, {});
+    await sendThrough(
+      priya.id,
+      hook.webhook.id,
+      'An action is overdue',
+      {},
+      { name: 'livemanage', key: 'people-key' },
+    );
+    await run();
+    expect(sent.at(-1)!.body).toContain(PRIVATE_FILE_NAME);
+    expect(sent.at(-1)!.body).not.toContain('Priya');
   });
 
   it('sends Slack its message, unsigned, and opens a card at the card', async () => {

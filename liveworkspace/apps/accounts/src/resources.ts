@@ -13,6 +13,7 @@ export const RESOURCES: Record<Env['ENVIRONMENT'], string[]> = {
     'https://livehuddle.app/api',
     'https://liveknowledge.app/api',
     'https://livesites.app/api',
+    'https://livemanage.app/api',
   ],
   staging: [
     'https://staging.livediagram.app/api',
@@ -22,6 +23,7 @@ export const RESOURCES: Record<Env['ENVIRONMENT'], string[]> = {
     'https://staging.livehuddle.app/api',
     'https://staging.liveknowledge.app/api',
     'https://staging.livesites.app/api',
+    'https://staging.livemanage.app/api',
   ],
   development: ['http://localhost/api'],
 };

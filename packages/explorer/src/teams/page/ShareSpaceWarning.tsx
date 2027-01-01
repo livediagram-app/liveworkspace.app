@@ -8,9 +8,11 @@
 import { useEffect, useId, useState } from 'react';
 import type { SpaceDashCount } from '@liveworkspace/index-client';
 import { Button, Dialog, DialogFooter } from '@liveworkspace/ui';
+import { Callout } from '@liveworkspace/ui/callout';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { teamInviteHeroArt } from '@liveworkspace/ui/dialog-hero-art/team-invite';
 import type { TeamMember } from '../../data/teams';
+import { OWN_SPACE_WILL_SHOW } from '../../dialogs/shows-a-team';
 import { useDriveHost, useDriveSync } from '../../drive/drive-context';
 import { sharingDriveText } from '../../drive/team-drive-copy';
 import { useExplorer } from '../../explorer/context';
@@ -44,6 +46,23 @@ function useCopiedTo(space: string): { name: string; you: boolean } | null {
   return asked ?? marked;
 }
 
+/** Whether the reader's own space holds files about people (livemanage), which whoever is added will read. */
+function useHoldsPeople(client: ReturnType<typeof useExplorer>['client']): boolean {
+  const [holds, setHolds] = useState(false);
+  useEffect(() => {
+    const abort = new AbortController();
+    client
+      .listItems(
+        { view: 'all', team: 'personal', app: 'livemanage', limit: 1 },
+        { signal: abort.signal },
+      )
+      .then((page) => setHolds(page.items.length > 0))
+      .catch(() => {});
+    return () => abort.abort();
+  }, [client]);
+  return holds;
+}
+
 /** Everything in the space was made while one person was in it, so whoever adds the first other one is told what that
  *  means before anyone can be added. */
 export function ShareSpaceWarning({
@@ -71,6 +90,7 @@ export function ShareSpaceWarning({
   const items = remembered(client, '')?.items ?? null;
   const places = useSpacePlaces(null);
   const copiedTo = useCopiedTo(space);
+  const people = useHoldsPeople(client);
   const aiKey = useSpaceAiKey(space);
   return (
     // Cancel is the first control, so it holds the focus: an Enter carried over from the address field never agrees.
@@ -82,6 +102,11 @@ export function ShareSpaceWarning({
             myWork ? 'you made while it was only yours' : 'was made while you were alone in it'
           }.${sharedAlready(items)}`}
         </p>
+        {people ? (
+          <Callout tone="warning" size="md">
+            {OWN_SPACE_WILL_SHOW}
+          </Callout>
+        ) : null}
         {myWork ? null : (
           <p className="m-0" data-share-equally="">
             You share it equally. Nobody owns it: any admin can change what people can do in it, or

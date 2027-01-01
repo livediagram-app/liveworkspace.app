@@ -28,6 +28,7 @@ const FILES: Partial<Record<AppName, () => Promise<{ default: unknown }>>> = {
   livehuddle: () => import('@livehuddle/templates/welcome.json'),
   liveknowledge: () => import('@liveknowledge/templates/welcome.json'),
   livesites: () => import('@livesites/templates/welcome.json'),
+  livemanage: () => import('@livemanage/templates/welcome.json'),
 };
 
 /** A file's addresses, made the app's own. */

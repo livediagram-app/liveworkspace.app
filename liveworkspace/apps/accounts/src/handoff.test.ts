@@ -297,7 +297,7 @@ describe('the hand-off', () => {
     // the app's bare address would leave a tab that already bounced signed out.
     const back = new URL(flow.back);
     expect(to.searchParams.get('next')).toBe(
-      `${back.origin}${back.pathname.replace(/\/callback$/, '/silent')}?return=%2F`,
+      `${back.origin}${back.pathname.replace(/\/callback$/, '/silent')}?resume=1&return=%2F`,
     );
     // The session is set here first, so the welcome can open.
     expect((await sessionOf(response))?.user.email).toBe('ada@example.com');
@@ -447,7 +447,7 @@ describe('the nonce cookie’s name', () => {
 describe('appSignInAfterWelcome', () => {
   it('goes to the silent sign-in beside the callback', () => {
     expect(appSignInAfterWelcome('https://www.livesites.app/api/auth/callback?x=1')).toBe(
-      'https://www.livesites.app/api/auth/silent?return=%2F',
+      'https://www.livesites.app/api/auth/silent?resume=1&return=%2F',
     );
   });
 

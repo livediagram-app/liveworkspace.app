@@ -99,6 +99,18 @@ export const APP_COPY: Partial<Record<SiteId, AppCopy>> = {
     tagline: 'Put it on the web.',
     action: 'Start a Site',
   },
+  'livemanage.app': {
+    summary:
+      'A private file for each person you manage or support: every catchup, note on performance, meeting and comment on one timeline, with what you agreed and what to bring up next time.',
+    highlights: [
+      'Catchups with notes and actions',
+      'Journeys in phases and steps',
+      'Reviews that gather the evidence',
+    ],
+    deep: '#7d5a00',
+    tagline: 'Look after your people.',
+    action: 'Add a Person',
+  },
 };
 
 export type ListedApp = Site & AppCopy;
