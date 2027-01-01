@@ -84,6 +84,11 @@ Every space made before this is converted one account at a time by a background 
 ([Sharing My Work](accounts.md#sharing-my-work)), and every service reads both forms.
 
 - **Nothing is rewritten or deleted.** The job changes which space a row says it is in. It never opens a file.
+- **A file somebody else made becomes theirs.** Until then every file in a My Work is held as its owner's, whoever made it.
+  As the space converts, one the event log says another account made, or brought there, is held as that person's, as in any
+  space: it goes home to them when the space ends. What the owner moved into their own space is the owner's. So is what the
+  log no longer speaks of (it keeps 30 days), what a guest made, and what was made by someone whose account is closed. Who
+  can open each file doesn't change.
 - **What was private stays private.** A file archived before spaces had an Archive is its owner's alone
   (scope `a:<owner>`). The job leaves it as it is and counts it apart. A picture from a personal gallery is marked, and
   only the person whose gallery it was sees it when browsing; a picture placed in a file shows to whoever can open the

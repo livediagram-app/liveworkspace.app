@@ -345,6 +345,14 @@ function personalStatements(
         .bind(teams, myWorkId(person)),
     // Which space was their own, and what putting it back would need (own-spaces.ts).
     byPerson('own_space_undo'),
+    // And their name on what they made in somebody else's.
+    () =>
+      db
+        .prepare(
+          `UPDATE own_space_undo SET made_by = ? WHERE rowid IN (
+             SELECT rowid FROM own_space_undo WHERE made_by = ? LIMIT ?)`,
+        )
+        .bind(ANONYMISED_PERSON, person, CHUNK),
     // A space of theirs they were asked about and never deleted (space-end.ts).
     byPerson('space_ends'),
     byPerson('space_end_lists'),

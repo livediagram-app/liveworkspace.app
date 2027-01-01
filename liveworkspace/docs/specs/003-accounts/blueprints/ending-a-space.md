@@ -57,7 +57,9 @@ runs. A My Work not converted yet with others in it fails the batch, and is conv
   request**: an overlapping or refused one writes its own or nothing, and never touches the list another is using. A list
   nobody agreed to goes in a week.
 - `space_ends (space_id PRIMARY KEY, person_id, asked_at)`: a space whose ending is under way.
-- `GET /spaces/:id/ending`: `{ mine, others }` for the dialog, for someone in the space.
+- `GET /spaces/:id/ending`: `{ mine, others }` for the dialog, for someone in the space. It and the list leave out a file
+  another account made (`MAKER`, [own-space.md](own-space.md)), and an ending begins by storing that account as its owner, for
+  a space converted before makers were kept.
 - **`returnTeamsWork`** does the choice first, for a space accounts says has ended with one:
   - `delete`: the items on the ticket's own list, while still that person's and in the space, go as a permanent delete
     does (a tombstone each, and the passes of their connected tabs), 200 a batch. One that has left the space since keeps

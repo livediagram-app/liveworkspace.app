@@ -68,6 +68,11 @@ since that row is what files anyone's new work there under the space.
 
 - `convert` moves live, trashed and archived items and folders together: `p:x` to `t:my_x`, `a:p:x` to `a:t:my_x`, with
   `team_id`. Never `a:x`. The old values go to `own_space_undo` in the same batch. No `moved` event is written.
+- **Whose each file is.** The old form stores the My Work's owner for every item in it. `MAKER` (`makers.ts`) reads who made one
+  from its own events (`events_item`): the actor of its `created` or `synced` event, or the last `moved` event with a
+  `fromOwnerId`, by the rules of `placedAfterMove`. `convert` and `settleOwnSpace` store that account as `owner_id`, and
+  `own_space_undo.made_by` (migration 0052) keeps it, so that `put_back` still knows the row. Only an account (`user_…`)
+  counts.
 - **Reading.** `scopesOfSpace('my_x')` is both scopes. A person's own scopes are `p:<id>` and their own space's.
 - **Writing.** Every write that can leave a row in the old form ends its batch with `settleOwnSpace`, which gives such a
   row its owner's own space when they have one. So no new old-form row is ever made for a converted person, whichever

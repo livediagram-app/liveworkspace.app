@@ -20,6 +20,7 @@ import { inTeamNow } from './fresh-teams';
 import { badRequest, forbidden, json, notFound, readObject, unauthorized } from './http';
 import { keepMadeSpaces } from './item-call-sweep';
 import { myWorkId } from './my-work';
+import { MAKER } from './makers';
 import { keepWithinReach, placeOf, tellMedia } from './own-spaces';
 import { tellPictures } from './picture-moves';
 
@@ -68,6 +69,9 @@ const heldIn = (scopes: string, and: string) =>
   `SELECT id FROM items WHERE scope IN (SELECT value FROM json_each(${scopes})) AND trashed_at IS NULL AND ${and}
    UNION ALL SELECT id FROM items WHERE scope IN (SELECT value FROM json_each(${scopes})) AND trashed_at IS NOT NULL AND ${and}`;
 
+// Theirs, as SQL: held as the person's, and made by nobody else (makers.ts).
+const THEIRS = (person: string) => `owner_id = ${person} AND ${MAKER('items')} IS NULL`;
+
 /** `GET /spaces/:id/ending`: how many files the reader made in a space, and how many others did, for the page that asks what
  *  is to become of them. Their own space's count is all a deletion for good takes. */
 export async function readEnding(ctx: PersonContext, spaceId: string): Promise<Response> {
@@ -77,8 +81,8 @@ export async function readEnding(ctx: PersonContext, spaceId: string): Promise<R
   const own = ownSpaceOf(person) === spaceId;
   const scopes = JSON.stringify(own ? ownScopesOf(spaceId, person.id) : spaceScopesOf(spaceId));
   const row = await env.INDEX_DB.prepare(
-    `SELECT (SELECT COUNT(*) FROM (${heldIn('?1', 'owner_id = ?3')})) AS mine,
-       (SELECT COUNT(*) FROM (${heldIn('?2', 'owner_id <> ?3')})) AS others`,
+    `SELECT (SELECT COUNT(*) FROM (${heldIn('?1', THEIRS('?3'))})) AS mine,
+       (SELECT COUNT(*) FROM (${heldIn('?2', `NOT (${THEIRS('?3')})`)})) AS others`,
   )
     .bind(scopes, JSON.stringify(spaceScopesOf(spaceId)), person.id)
     .first<{ mine: number; others: number }>();
@@ -97,7 +101,7 @@ export async function handleSpaceEnd(request: Request, env: Env): Promise<Respon
   const db = env.INDEX_DB;
   const ticket = crypto.randomUUID();
   const scopes = JSON.stringify(ownScopesOf(spaceId, personId));
-  const theirs = heldIn('?1', 'owner_id = ?2');
+  const theirs = heldIn('?1', THEIRS('?2'));
   const [, , counted] = await db.batch<{ n: number }>([
     db
       .prepare(
@@ -135,14 +139,24 @@ export async function unfinishedEnds(env: Env, limit: number, now = Date.now()):
   return results.map((row) => row.id);
 }
 
-/** Notes that the space's end is under way, until `finishEnd`. */
+/** Notes that the space's end is under way, until `finishEnd`, and that what somebody else made in it is theirs: a space
+ *  converted before its makers were kept may still say otherwise (makers.ts). */
 export const beginEnd = async (env: Env, spaceId: string, end: SpaceEnd): Promise<void> => {
-  await env.INDEX_DB.prepare(
-    `INSERT INTO space_ends (space_id, person_id, asked_at) VALUES (?, ?, ?)
-     ON CONFLICT (space_id) DO NOTHING`,
-  )
-    .bind(spaceId, end.personId, Date.now())
-    .run();
+  const db = env.INDEX_DB;
+  await db.batch([
+    db
+      .prepare(
+        `INSERT INTO space_ends (space_id, person_id, asked_at) VALUES (?, ?, ?)
+         ON CONFLICT (space_id) DO NOTHING`,
+      )
+      .bind(spaceId, end.personId, Date.now()),
+    db
+      .prepare(
+        `UPDATE items SET owner_id = ${MAKER('items')}
+          WHERE id IN (${heldIn('?1', `owner_id = ?2 AND ${MAKER('items')} IS NOT NULL`)})`,
+      )
+      .bind(JSON.stringify(spaceScopesOf(spaceId)), end.personId),
+  ]);
 };
 
 /** Deletes for good the files on the list they agreed to, and answers how many went, and whether none is left. */
@@ -245,11 +259,20 @@ export async function moveTheirs(
       db
         .prepare(
           `INSERT INTO events (id, app, item_id, actor_id, actor_name, type, title, detail, occurred_at)
-           SELECT json_extract(e.value, '$[1]'), i.app, i.id, NULL, NULL, 'moved', i.title, ?4, ?5
+           SELECT json_extract(e.value, '$[1]'), i.app, i.id, NULL, NULL, 'moved', i.title,
+             CASE WHEN ?6 IS NULL OR i.owner_id = ?6 THEN ?4 ELSE json_set(?4, '$.fromOwnerId', i.owner_id) END, ?5
            FROM json_each(?3) e JOIN items i ON i.id = json_extract(e.value, '$[0]')
            WHERE i.scope IN (SELECT value FROM json_each(?1)) AND i.owner_id IN (SELECT value FROM json_each(?2))`,
         )
-        .bind(scopes, whose, JSON.stringify(list.map((id) => [id, eventId(at)])), detail, at),
+        .bind(
+          scopes,
+          whose,
+          JSON.stringify(list.map((id) => [id, eventId(at)])),
+          detail,
+          at,
+          // Held as its owner's there from now on: whose it was is kept, so it can go home to them (makers.ts).
+          place.teamId === null ? place.ownerId : null,
+        ),
       db
         .prepare(
           `UPDATE items SET team_id = ?4, scope = CASE WHEN archived_at IS NULL THEN '' ELSE 'a:' END || ?5,

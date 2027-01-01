@@ -28,3 +28,8 @@ CREATE TABLE space_end_items (
   item_id TEXT NOT NULL,
   PRIMARY KEY (ticket, item_id)
 ) WITHOUT ROWID;
+
+-- Who made a file that the space held as its owner's until it was converted (makers.ts), where that is somebody else: it is
+-- theirs from then on, and this is what lets the account be put back all the same. Null for the owner's own.
+ALTER TABLE own_space_undo ADD COLUMN made_by TEXT;
+CREATE INDEX own_space_undo_made_by ON own_space_undo (made_by) WHERE made_by IS NOT NULL;

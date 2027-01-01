@@ -51,7 +51,9 @@ rest is [A deleted team](../004-index/one-explorer-contracts.md#a-deleted-team).
 - **The count is a promise.** Deleting for good takes exactly the files that were counted. If the number is another by the
   time they press, nothing is deleted and the dialog says the new number (`409 files_changed { files }`). A file that
   arrives in the moment after goes home to its maker instead.
-- The count is every file they made there: live, archived and in the Trash.
+- The count is every file they made there: live, archived and in the Trash. One somebody else made while the space was a My
+  Work isn't among them, and goes home to that person
+  ([who made it](own-space.md#converting-the-ones-from-before)).
 - Pictures and saved shapes that no file uses go with the space, or move with the files, still for only them to see. Deleted
   for good, nobody sees them again, whatever their token says, and the daily run takes them.
 - **What is private to somebody else stays theirs.** Pictures and shapes only another person sees in that space go to that

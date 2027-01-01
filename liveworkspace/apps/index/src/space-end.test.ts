@@ -5,6 +5,7 @@ import { budgetOf } from './account-purge';
 import { returnTeamsWork, sweepDeletedTeams } from './deleted-teams';
 import worker from './index';
 import { deleteTheirs, moveTheirs, readSpaceEnd, unfinishedEnds, type SpaceEnd } from './space-end';
+import { convertOwnSpace, putBackOwnSpace } from './own-spaces';
 import { BASE, body, call, h, person, useHarness } from './test-support';
 
 useHarness();
@@ -39,6 +40,13 @@ const add = (id: string, owner: string, scope: string, extra: Record<string, unk
     )
     .run(...(Object.values(row) as (string | number | null)[]));
 };
+const made = (id: string, actor: string) =>
+  h.db.sql
+    .prepare(
+      `INSERT INTO events (id, app, item_id, actor_id, type, title, occurred_at)
+       VALUES (?, 'liveplanner', ?, ?, 'created', 'T', 1)`,
+    )
+    .run(`made-${id}`, id, actor);
 const connect = (
   id: string,
   host: string,
@@ -148,6 +156,26 @@ describe('the count', () => {
       expect((await ends(bad)).status).toBe(400);
     const got = await call('/internal/space-end');
     expect(got.status).toBe(404);
+  });
+
+  it('leaves out what somebody else made, though the space came to hold it as theirs', async () => {
+    // As a space converted before makers were kept left it.
+    add('beas2', ADA, `t:${OWN}`);
+    made('beas2', BEA);
+    made('live', ADA);
+    const ada = await person(ADA, { teams: [{ id: OWN, own: true }] });
+    expect(await body(await call(`/spaces/${OWN}/ending`, { auth: ada.auth }))).toEqual({
+      mine: 4,
+      others: 2,
+    });
+    const { body: said } = await ends({ spaceId: OWN, personId: ADA, count: 4 });
+    accountsSay({ personId: ADA, choice: 'delete', ticket: said['ticket'] as string, to: null });
+    await returnTeamsWork(h.db.env, [OWN], plenty());
+    expect(rows()).toEqual([
+      { id: 'beas', scope: `p:${BEA}`, owner_id: BEA },
+      { id: 'beas2', scope: `p:${BEA}`, owner_id: BEA },
+      { id: 'elsewhere', scope: 't:works', owner_id: ADA },
+    ]);
   });
 
   it('is told to somebody in the space, and never to an app acting for them or a guest', async () => {
@@ -265,6 +293,18 @@ describe('moving them', () => {
     ]);
   });
 
+  it('sends home what somebody else made, though the space came to hold it as theirs', async () => {
+    add('beas2', ADA, `a:t:${OWN}`);
+    made('beas2', BEA);
+    accountsSay(end);
+    await returnTeamsWork(h.db.env, [OWN], plenty());
+    expect(rows().find((r) => r.id === 'beas2')).toEqual({
+      id: 'beas2',
+      scope: `a:${BEA}`,
+      owner_id: BEA,
+    });
+  });
+
   it('makes them the owner’s in somebody’s My Work not converted yet, as every file there is', async () => {
     h.db.sql
       .prepare(
@@ -277,6 +317,13 @@ describe('moving them', () => {
       scope: `p:${BEA}`,
       owner_id: BEA,
     });
+    // Whose it was is kept: converted, it is theirs again.
+    await convertOwnSpace(h.db.env, BEA, `my_${BEA}`);
+    expect(rows().find((r) => r.id === 'live')).toMatchObject({
+      scope: `t:my_${BEA}`,
+      owner_id: ADA,
+    });
+    await putBackOwnSpace(h.db.env, BEA);
     expect(h.db.sql.prepare('SELECT owner_id, team_id, scope FROM folders').get()).toEqual({
       owner_id: BEA,
       team_id: null,
