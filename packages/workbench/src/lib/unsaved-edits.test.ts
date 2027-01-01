@@ -180,7 +180,7 @@ describe('afterOp: a peer’s op', () => {
     const element = el('a', { label: 'theirs' });
     const op = { kind: 'el', tabId: 't', op: { kind: 'update', element } };
     const put = (tabs: Tab[]) => tabs.map((t) => (t.id === 't' ? tab([element]) : t));
-    const out = edits.afterOp([tab([el('a', { x: 5 })]), other], put, op as never, [was, other]);
+    const out = edits.afterOp([tab([el('a', { x: 5 })]), other], put, op, [was, other]);
     expect(out[0]!.elements[0]).toMatchObject({ x: 5, label: 'theirs' });
     expect(out[1]).toBe(other);
   });

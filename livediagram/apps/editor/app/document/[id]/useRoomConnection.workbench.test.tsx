@@ -139,13 +139,13 @@ describe('useRoomConnection as the room opens and drops', () => {
 
   it('reads what changed before it joined once, and knows the edits made after a drop', async () => {
     const resyncFromServer = vi.fn(async () => undefined);
-    const { unmount } = mount(undefined, { ...SETTERS, resyncFromServer } as never);
+    const { unmount } = mount(undefined, { ...SETTERS, resyncFromServer });
     await waitFor(() => expect(room.handlers).not.toBeNull());
     // A room never joined cannot have left an edit behind.
     room.handlers!.onClose!();
     expect(awaySince()).toBe(0);
-    room.handlers!.onPresence(roster as never, []);
-    room.handlers!.onPresence(roster as never, []);
+    room.handlers!.onPresence(roster, []);
+    room.handlers!.onPresence(roster, []);
     expect(resyncFromServer.mock.calls).toEqual([[{ joined: true }]]);
     room.handlers!.onClose!();
     expect(awaySince()).toBeGreaterThan(0);

@@ -366,7 +366,7 @@ describe('tablePatchNow: a patch made from the table as it was last drawn', () =
     });
     // A row of theirs above: the word still goes in the row it was typed in.
     const grown = grid('new|', 'a|b', '|');
-    expect(text({ cells: tablePatchNow(grown, drawn, patch).cells! })).toEqual([
+    expect(text({ cells: tablePatchNow(grown, drawn, patch).cells })).toEqual([
       'new|',
       'a|b',
       'mine|',

@@ -135,7 +135,7 @@ describe('withOpsSince', () => {
       { n: 2, op: { ...peerMoves('a', 2), tabId: 'other' } as RoomOp },
       { n: 3, op: peerMoves('b', 3) },
       { n: 4, op: { kind: 'tab', tab: { ...tab([el('a', { x: 9 })]), id: 'other' } } as RoomOp },
-      { n: 5, op: { kind: 'document-meta', name: 'New' } as RoomOp },
+      { n: 5, op: { kind: 'project-meta', name: 'New', tabs: [] } as RoomOp },
     ];
     const read = tab([el('a'), el('b')]);
     const saved = tab([el('a'), el('b', { x: 3 })]);
