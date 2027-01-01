@@ -206,6 +206,30 @@ describe('its name', () => {
     await makeItem(ada.auth, { title: 'Notes', teamId: TEAM });
     expect((await make('Notes')).title).toBe('Notes');
   });
+  it('is never given to two that arrive at once, and two tries at one file are one', async () => {
+    const at = await folder('At once');
+    const together = await Promise.all(
+      Array.from({ length: 5 }, () => make('Photo.jpg', { folderId: at })),
+    );
+    expect(together.map((f) => f.title).sort()).toEqual([
+      'Photo (1).jpg',
+      'Photo (2).jpg',
+      'Photo (3).jpg',
+      'Photo (4).jpg',
+      'Photo.jpg',
+    ]);
+    const again = {
+      id: 'file-twice',
+      personId: ADA,
+      space: TEAM,
+      folderId: at,
+      name: 'Once.pdf',
+      file: { size: 3, group: 'pdf' },
+    };
+    const tries = await Promise.all([service('files', again), service('files', again)]);
+    expect(tries.map((r) => r.status).sort()).toEqual([200, 201]);
+    for (const res of tries) expect((await body<{ item: Made }>(res)).item.title).toBe('Once.pdf');
+  });
   it('keeps its extension renamed, and is numbered where it is taken', async () => {
     await make('Plan.pdf');
     const { id } = await make('Old.pdf');
