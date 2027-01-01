@@ -129,6 +129,18 @@ export function describeChangesetChecks(
       expect(askedSelections(room)).toBe(true);
     });
 
+    it("reads `selected` as what the agent's own person selected, never what somebody else did", async () => {
+      quiet();
+      const theirs = { ...HELD, elementIds: ['b'] };
+      const label = { operations: [{ op: 'set', target: 'selected', fields: { label: 'new' } }] };
+      const { db } = await setUp([theirs, { ...HELD, elementIds: ['a'], mine: true }]);
+      expect((await submit(db, label)).status).toBe(200);
+      expect(stored(db).map((e) => e.label)).toEqual(['new', 'b']);
+      const { db: other } = await setUp([theirs]);
+      expect((await submit(other, label)).status).toBe(422);
+      expect(records(other)).toEqual([]);
+    });
+
     it('answers a refused operation with the conflict when the caller read an older tab', async () => {
       quiet();
       const { db } = await setUp();
