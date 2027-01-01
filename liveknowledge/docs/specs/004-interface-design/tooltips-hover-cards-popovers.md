@@ -47,7 +47,7 @@ A tooltip and a hover card differ in what they say, never in how they look (Work
   in dark mode, never a bright box. A modal header's help icon and its X show the same card.
 - **One timing.** The same 800 ms wait, warm-up and fade for both.
 - **Fits its content.** A hint is as wide as its words and its padding. Past 16 rem (or the screen, less 8 px each side)
-  the words wrap. No hint takes a width of its own; only a preview, which frames a picture, has one.
+  the words wrap. A wrapped hint takes the width of its longest line. No hint takes a width of its own; only a preview, which frames a picture, has one.
 - **Hints that cannot use the components wear the same card**: one that follows the pointer or marks a place on a
   canvas, a grid or a chart takes its classes from `@liveworkspace/ui` (`HINT_TEXT_SURFACE`, `HINT_CARD_SURFACE`).
 

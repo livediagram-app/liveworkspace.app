@@ -17,6 +17,7 @@ import {
   HINT_TEXT_SURFACE,
   type HintKind,
 } from './hint-constants';
+import { fitToWords } from './fit-to-words';
 import { placeHint, type HintLayout, type HintPlacement } from './place-hint';
 
 // Still frames before an open hint stops following its trigger (about half a second), until input wakes it.
@@ -90,9 +91,17 @@ export function HintSurface({
         }),
       );
     };
-    place();
+    // Measured once per content and screen size, never while only following the trigger.
+    const fit = () => {
+      if (kind !== 'preview' && ref.current) fitToWords(ref.current);
+    };
+    const refit = () => {
+      fit();
+      place();
+    };
+    refit();
     win.addEventListener('scroll', place, true);
-    win.addEventListener('resize', place);
+    win.addEventListener('resize', refit);
     // A trigger can move without a scroll or a resize (a control on the canvas, as the canvas pans or
     // zooms): while open, the hint follows it, re-placing only on a frame where the trigger's box changed.
     // The loop sleeps after HINT_FOLLOW_IDLE_FRAMES still frames, and any input that can move the canvas
@@ -122,9 +131,9 @@ export function HintSurface({
       if (frame) win.cancelAnimationFrame(frame);
       for (const type of WAKE_EVENTS) win.removeEventListener(type, wake, { capture: true });
       win.removeEventListener('scroll', place, true);
-      win.removeEventListener('resize', place);
+      win.removeEventListener('resize', refit);
     };
-  }, [anchor, children, order]);
+  }, [anchor, children, kind, order]);
 
   const host = hintHost(anchor());
   if (!host) return null;

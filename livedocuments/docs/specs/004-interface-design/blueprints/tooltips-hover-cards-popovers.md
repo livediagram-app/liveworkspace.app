@@ -257,7 +257,8 @@ surface.
 | Preview             | `HINT_CARD_SURFACE`, `w-80 p-2` (it frames a picture)                                          | 8px | 8px   |
 
 - `HINT_CARD_SURFACE`: `rounded-lg border border-slate-200 bg-white shadow-lg` / `dark:border-slate-700 dark:bg-slate-800`.
-- Width is CSS alone: `fit-content` under a maximum, text wraps and never truncates (D28). Nothing measures the words.
+- Width is CSS alone: `fit-content` under a maximum, text wraps and never truncates (D28). Once the words have wrapped, `fitToWords` (`hint/fit-to-words.ts`) narrows the surface to its longest line,
+  on opening and on a screen resize, and leaves it alone if that would wrap differently.
   `fit-content` is held to the room right of `left`, so the surface carries a negative right margin of a screen's width:
   a hint beside the right edge stays as wide as its words when they change or the window narrows.
 - Both: `fixed`, `z-[var(--z-hint)]`, `pointer-events-auto` (hoverable), `animate-fade-in motion-reduce:animate-none`;
@@ -299,7 +300,7 @@ surface.
 | Mouse focus opens nothing                   | `useHint.test.tsx`                                                 |
 | Warm-up                                     | `hint-registry.test.ts`; `Tooltip.test.tsx` second trigger         |
 | Hover card shares the tooltip's wait        | `hint-look.test.tsx`; e2e zoom control                             |
-| One look, one line, `titled`, widths        | `hint-look.test.tsx`                                               |
+| One look, one line, `titled`, widths        | `hint-look.test.tsx`; `fit-to-words.test.ts` (a wrapped hint)      |
 | Escape dismisses and passes through         | `useHint.test.tsx`; e2e                                            |
 | Hoverable, grace                            | `useHint.test.tsx`                                                 |
 | Press closes and cancels                    | `useHint.test.tsx`, including a control that stops bubbling        |
