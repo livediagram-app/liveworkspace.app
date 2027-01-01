@@ -449,7 +449,7 @@ The same button, in the same place, and the same panel, with nothing in either t
 
 - **The button** says where the site stands, in a word or two: **Live**, **Not Published**, **Unpublished**, **On Hold**
   or **Taken Down** (**Status** until that is read). It keeps Share's plain tone in every state, never the green or
-  amber fill, with a small dot on its globe in the state's colour. Its hover card is titled **Site Status** and says
+  amber fill, with a small dot on its globe in the state's colour. Its hover card says
   the state in a sentence; its name is "Site Status, Live". The command menu calls it **Site Status…**.
 - **The panel** is titled **Site Status** and has no foot. Each part shows its facts or is left out whole, never a
   disabled button or an empty heading:

@@ -17,7 +17,7 @@ Scope, by file:
 | `../packages/ui/src/hint/input-modality.ts`            | When a touch last ended (a mouse `pointerenter` within `HINT_TOUCH_COMPAT_MS` of it is the tap's echo), and `canHover()` (`(any-hover: hover)`) |
 | `../packages/ui/src/hint/HintSurface.tsx`              | The portal, the measured layout, the pointer triangle, the two looks                                                                            |
 | `../packages/ui/src/Tooltip.tsx`                       | `Tooltip`: the name, 500 ms, on a `display: contents` wrapper                                                                                   |
-| `../packages/ui/src/HoverCard.tsx`                     | `HoverCard`: title + description, instant, on the layout wrapper it always had                                                                  |
+| `../packages/ui/src/HoverCard.tsx`                     | `HoverCard`: one line (or `titled`), on the layout wrapper it always had                                                                        |
 | `packages/ui/src/index.ts`                             | Exports `Tooltip`, `HoverCard` and their prop types                                                                                             |
 | `packages/oxlint-config/native-title.ts`               | `liveworkspace/no-native-title`: native `title` outside the exceptions                                                                          |
 | `apps/editor/components/palette/PaletteIconButton.tsx` | Which hint a palette tile carries (`tileHint`)                                                                                                  |
@@ -31,7 +31,7 @@ One term, one identifier. The left column is the only spelling used in code, tes
 | ------------- | ---------------------------------------------------------- | ------------------------------------------------------------------ |
 | Hint          | `HintKind` (`'tooltip' \| 'hover-card'`)                   | Floating, non-interactive content shown for hover or focus         |
 | Tooltip       | `Tooltip`, `data-hint="tooltip"`                           | The control's name, after 800 ms or at once on keyboard focus      |
-| Hover card    | `HoverCard`, `data-hint="hover-card"`                      | Bold title over a description, at once                             |
+| Hover card    | `HoverCard`, `data-hint="hover-card"`                      | One line on what the control does, with a tooltip's timing         |
 | Popover       | (unchanged homes)                                          | Click-opened and interactive; never a hint                         |
 | Hint surface  | `HintSurface`                                              | The portalled box that paints either hint                          |
 | Open source   | `HintOpenSource` (`'pointer' \| 'focus' \| 'touch'`)       | What opened the hint                                               |
@@ -41,8 +41,8 @@ One term, one identifier. The left column is the only spelling used in code, tes
 | Placement     | `HintPlacement` (`'top' \| 'bottom' \| 'right' \| 'left'`) | Side of the trigger the surface sits on                            |
 | Chart readout | `ChartReadout`                                             | The label: value box over a chart mark; canvas content, not a hint |
 
-Props: a Tooltip's text is `label` (it is the name, and matches `aria-label`); a hover card's is `title` +
-`description`. A rich hint is a `HoverCard` (`hoverCardTitle` / `hoverCardDescription`, `withHoverCard`); `IconButton`'s
+Props: a Tooltip's text is `label` (it is the name, and matches `aria-label`); a hover card's is `line`, else
+`description`, else `title`, and `titled` shows `title` over `description`. A rich hint is a `HoverCard` (`hoverCardTitle` / `hoverCardDescription`, `withHoverCard`); `IconButton`'s
 hint is chosen by `hint="tooltip"`; `SizeButton`'s text is `label`.
 
 Banned: "tooltip" for anything with a description, "hover tooltip", "info popover" for a hint, `title=` as a hint.
@@ -87,8 +87,8 @@ control keeps focus: a pressed button left focused in an open flyout showed its 
 unless `focused`, when open, close after `HINT_CLOSE_GRACE_MS`. Closing clears `overSurface`, since the surface goes
 with it and can send no `pointerleave`. A blur with the pointer elsewhere therefore closes after the same grace (D26).
 
-`OPEN_DELAY_MS[kind]`: `0` for a hover card, `TOOLTIP_OPEN_DELAY_MS` for a tooltip; a tooltip opens at once when
-`isHintWarm(kind, now)`.
+`OPEN_DELAY_MS[kind]`: `HINT_OPEN_DELAY_MS` for a tooltip and a hover card; each opens at once when
+`isHintWarm(kind, now)`. They share one warm-up clock (`WARMUP_CLOCK`).
 
 Opening calls `claimHint(token, close, kind)`, which closes the previous holder (T14). Closing calls
 `releaseHint(token, kind, now)`,
@@ -97,13 +97,13 @@ which, for a tooltip, stamps its warm-up clock.
 ### Invariants
 
 - **I1:** at most one hint is open in a document.
-- **I2:** a tooltip never opens from pointer hover sooner than `TOOLTIP_OPEN_DELAY_MS` unless warm.
+- **I2:** a tooltip or a hover card never opens from pointer hover sooner than `HINT_OPEN_DELAY_MS` unless warm.
 - **I3:** keyboard-visible focus opens either hint in the same task; mouse focus opens nothing.
 - **I4:** Escape never calls `stopPropagation` or `preventDefault`.
 - **I5:** a hint never mounts anything into the trigger's layout; its surface is portalled to the `body` of the trigger's own document (`ownerDocument`) and placed against that document's window (`hintHost` in `HintSurface.tsx`), so a trigger in a Document Picture-in-Picture window (livehuddle's mini view) draws its hint there, never in the tab that opened it (Work Tracker 1109); a trigger in the page portals to `document.body` as before. Escape is heard in that document too.
 - **I6:** a touch tap (no long press) never opens a hint and never has its click suppressed. On a device with no pointer that can hover (`canHover()` false), no mouse event opens a hint, however late it arrives (Work Tracker 1236: a tapped tab pill moved the presence avatars under the finger, and Chrome's own mouse move opened their hover card for good). A press outside an open hint and its trigger closes it (T16).
-- **I7:** a tooltip never opens from touch (long press included), never opens while a pointer button is held
-  (`buttons !== 0` on enter), and its surface is `pointer-events: none`, so it never takes a press; hover cards and
+- **I7:** a tooltip never opens from touch (long press included); neither it nor a hover card opens while a pointer button
+  is held (`buttons !== 0` on enter); and a tooltip's surface is `pointer-events: none`, so it never takes a press; hover cards and
   previews keep the hoverable surface and the grace.
 - **I8:** a Tooltip whose trigger's visible text already contains its label, with nothing in the trigger clipped
   (`scrollWidth`/`scrollHeight` past the box), never opens (`showsOwnName` in `../packages/ui/src/hint/trigger-text.ts`, asked through
@@ -116,8 +116,10 @@ export type TooltipProps = { label: string; children: ReactElement };
 export function Tooltip(props: TooltipProps): JSX.Element;
 
 export type HoverCardProps = {
-  title: ReactNode;
-  description?: string;
+  title: ReactNode; // the control's name
+  description?: string; // the line shown, and the control's accessible description
+  line?: string; // the line shown in the description's place
+  titled?: boolean; // the title over the description
   block?: boolean; // full-width flex wrapper, for a grid cell or flex child
   className?: string; // merged onto the wrapper, after the display class
   style?: CSSProperties;
@@ -249,12 +251,15 @@ surface.
 
 ## Presentation and UX
 
-| Hint       | Surface classes (light / dark)                                                                                                                 | Gap  | Arrow |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ----- |
-| Tooltip    | `rounded-md bg-slate-900 px-2 py-1 text-xs font-medium text-white` / `dark:border dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100` | 6px  | 8px   |
-| Hover card | `w-56 rounded-lg border bg-white px-3 py-2 shadow-lg` / `dark:border-slate-700 dark:bg-slate-800`                                              | 10px | 10px  |
+| Hint                | Surface                                                                                        | Gap | Arrow |
+| ------------------- | ---------------------------------------------------------------------------------------------- | --- | ----- |
+| Tooltip, hover card | `HINT_TEXT_SURFACE`: `HINT_CARD_SURFACE`, `w-fit`, a maximum of 16rem, `px-2.5 py-1.5 text-xs` | 8px | 8px   |
+| Preview             | `HINT_CARD_SURFACE`, `w-80 p-2` (it frames a picture)                                          | 8px | 8px   |
 
-- Tooltip: `max-w-xs`, text wraps, never truncates (D28).
+- `HINT_CARD_SURFACE`: `rounded-lg border border-slate-200 bg-white shadow-lg` / `dark:border-slate-700 dark:bg-slate-800`.
+- Width is CSS alone: `fit-content` under a maximum, text wraps and never truncates (D28). Nothing measures the words.
+  `fit-content` is held to the room right of `left`, so the surface carries a negative right margin of a screen's width:
+  a hint beside the right edge stays as wide as its words when they change or the window narrows.
 - Both: `fixed`, `z-[var(--z-hint)]`, `pointer-events-auto` (hoverable), `animate-fade-in motion-reduce:animate-none`;
   `fade-in` runs at the `micro` motion token (150ms).
   Measured off-screen and `visibility: hidden` for the first frame so the fade starts in place.
@@ -266,8 +271,8 @@ surface.
 - **Keyboard:** T5 opens on `:focus-visible` at once; Escape closes.
 - **Name:** a Tooltip's `label` equals the control's accessible name; the dev-and-prod check in Observability flags
   drift. Non-interactive text carries the same words as visually hidden text.
-- **Contrast:** light, white on slate 900 is 17.9:1. Dark, under Steel: tooltip slate 100 on slate 900 (`#131b26`) is
-  15.8:1; hover card title slate 100 on slate 800 (`#16202e`) is 15.0:1 and description slate 300 is 11.0:1. The dark
+- **Contrast:** light, slate 700 on white is 10.3:1. Dark, under Steel, on slate 800 (`#16202e`): a title in slate 100 is
+  15.0:1, a line or a description in slate 300 or lighter at least 11.0:1. The dark
   border (slate 700, 1.7:1 against the surface) is decorative: the text identifies the hint, so 1.4.11 does not apply.
 - **Reduced motion:** `motion-reduce:animate-none`, plus the editor's `.reduce-motion` rule.
 - **Touch:** T8 to T12.
@@ -293,7 +298,8 @@ surface.
 | Tooltip opens at once on keyboard focus     | `Tooltip.test.tsx`; e2e palette tile via Tab                       |
 | Mouse focus opens nothing                   | `useHint.test.tsx`                                                 |
 | Warm-up                                     | `hint-registry.test.ts`; `Tooltip.test.tsx` second trigger         |
-| Hover card opens at once                    | `HoverCard.test.tsx`; e2e zoom control                             |
+| Hover card shares the tooltip's wait        | `hint-look.test.tsx`; e2e zoom control                             |
+| One look, one line, `titled`, widths        | `hint-look.test.tsx`                                               |
 | Escape dismisses and passes through         | `useHint.test.tsx`; e2e                                            |
 | Hoverable, grace                            | `useHint.test.tsx`                                                 |
 | Press closes and cancels                    | `useHint.test.tsx`, including a control that stops bubbling        |
@@ -311,18 +317,17 @@ surface.
 
 | Constant                  | Value | Provenance                                                                 | Safe range |
 | ------------------------- | ----- | -------------------------------------------------------------------------- | ---------- |
-| `TOOLTIP_OPEN_DELAY_MS`   | 800   | Spec                                                                       | 300–1000   |
-| `TOOLTIP_WARMUP_MS`       | 500   | Spec                                                                       | 300–1000   |
-| `HINT_CLOSE_GRACE_MS`     | 100   | D25: crosses the 6–10px gap at any human speed                             | 50–300     |
+| `HINT_OPEN_DELAY_MS`      | 800   | Spec                                                                       | 300–1000   |
+| `HINT_WARMUP_MS`          | 500   | Spec                                                                       | 300–1000   |
+| `HINT_CLOSE_GRACE_MS`     | 100   | D25: crosses the 8px gap at any human speed                                | 50–300     |
 | `HINT_LONG_PRESS_MS`      | 500   | Spec; `../packages/workbench/src/hooks/ui/useLongPress.ts` `LONG_PRESS_MS` | 400–800    |
 | `HINT_LONG_PRESS_SLOP_PX` | 10    | Spec; `useLongPress` `MOVE_SLOP_PX`                                        | 6–16       |
 | `HINT_TOUCH_LINGER_MS`    | 1500  | Spec                                                                       | 1000–3000  |
-| `TOOLTIP_GAP_PX`          | 6     | D29                                                                        | 4–10       |
-| `HOVER_CARD_GAP_PX`       | 10    | Spec                                                                       | 6–14       |
+| `HINT_GAP_PX`             | 8     | One distance for every hint (Work Tracker 2205)                            | 4–14       |
 | `TOOLTIP_ARROW_PX`        | 8     | Spec                                                                       | 6–12       |
 | `HOVER_CARD_ARROW_PX`     | 10    | Spec                                                                       | 6–14       |
 | `PREVIEW_OPEN_DELAY_MS`   | 600   | The platform's row previews (`'preview'` kind); no liveknowledge surface   | 400–1000   |
-| `PREVIEW_WARMUP_MS`       | 500   | As `TOOLTIP_WARMUP_MS`                                                     | 300–1000   |
+| `PREVIEW_WARMUP_MS`       | 500   | As `HINT_WARMUP_MS`                                                        | 300–1000   |
 | `POPOVER_VIEWPORT_MARGIN` | 8     | `../packages/ui/src/popover.ts`                                            | 4–16       |
 
 ## Assets and external resources
