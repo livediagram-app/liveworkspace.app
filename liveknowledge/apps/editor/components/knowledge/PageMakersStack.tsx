@@ -37,6 +37,7 @@ export function makersOf(
   nameOf: (id: string | undefined) => string | undefined,
   colors: Readonly<Record<string, string>> = {},
 ): Maker[] {
+  const met = new Map<string, number>();
   return editors.map((s, i) => {
     const ai = s.kind === 'ai';
     const owner = nameOf(s.by);
@@ -44,9 +45,14 @@ export function makersOf(
     const name = ai ? agentForPerson(s.agent, owner, 'An Agent') : (owner ?? GUEST_NAME);
     // A person's colour from their name, an agent's from its owner's, so the two read as one person's.
     const colourOf = ai ? owner : isGuestName(name) ? undefined : name;
+    // Two people's agents of one name are two discs (Work Tracker 1888): an agent's key names its owner. A guest is
+    // known here by their name alone (their id never leaves the api), so a second of one name counts on from the first:
+    // writers only ever join the end of the list, so each keeps their place in it.
+    const who = ai ? `ai:${s.by}:${s.agent ?? ''}` : `p:${s.by}`;
+    const nth = (met.get(who) ?? 0) + 1;
+    met.set(who, nth);
     return {
-      // Two people's agents of one name are two discs (Work Tracker 1888): an agent's key names its owner.
-      key: ai ? `ai:${s.by}:${s.agent ?? ''}` : `p:${s.by}`,
+      key: nth === 1 ? who : `${who}:${nth}`,
       name,
       ai,
       role: i === 0 ? 'Created' : 'Edited',

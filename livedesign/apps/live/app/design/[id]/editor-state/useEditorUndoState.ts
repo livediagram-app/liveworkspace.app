@@ -1,6 +1,8 @@
+import { useUndoLeftNotice } from '@liveworkspace/workbench/hooks/editor/useUndoLeftNotice';
 import { useImportUndoView } from '@liveworkspace/workbench/hooks/canvas/useImportUndoView';
 import { useEditorHistory as useUndoRedo } from '../useEditorHistory';
 import type { EditorDesignSlice } from './useEditorDesign';
+import type { EditorSession } from './useEditorSession';
 import type { EditorSelection } from './useEditorSelection';
 import type { EditorPages } from './useEditorPages';
 import type { EditorViewport } from './useEditorViewport';
@@ -10,11 +12,13 @@ import type { EditorViewport } from './useEditorViewport';
 // One slice of useEditorState (../useEditorState.ts), which calls the slices in order and passes each the ones
 // before it.
 export function useEditorUndoState({
+  sessionSlice,
   designSlice,
   selectionSlice,
   pagesSlice,
   viewportSlice,
 }: {
+  sessionSlice: EditorSession;
   designSlice: EditorDesignSlice;
   selectionSlice: EditorSelection;
   pagesSlice: EditorPages;
@@ -27,6 +31,8 @@ export function useEditorUndoState({
   // An import's undo puts the view back where it was before the import, and its redo frames it again
   // (docs/specs/008-canvas/canvas-and-palette.md "Undoing an import brings its view back").
   const importUndoView = useImportUndoView({ tabs, activeId, viewport, land: requestFit });
+  // An undo or redo that left something as a collaborator has it says why.
+  useUndoLeftNotice(sessionSlice.toast.info);
   // Undo / redo handlers. See useEditorHistory.
   const editorHistory = useUndoRedo({
     activeId,

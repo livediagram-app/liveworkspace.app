@@ -1,5 +1,6 @@
 'use client';
 
+import { useUndoLeftNotice } from '@liveworkspace/workbench/hooks/editor/useUndoLeftNotice';
 import { contentAddBlocked } from '@/lib/editor-capabilities';
 import { useTourSquare } from '@/hooks/editor/useTourSquare';
 import { isEventStormingTab } from '@livediagram/document';
@@ -126,6 +127,8 @@ export function useEditorLayers({
 
   const tourSquare = useTourSquare({ activeId, tickTabs });
 
+  // An undo or redo that left something as a collaborator has it says why.
+  useUndoLeftNotice(toast.info);
   // Undo / redo handlers. See useEditorHistory.
   const editorHistory = useEditorHistory({
     activeId,

@@ -29,6 +29,7 @@ export * from './page-ink';
 export * from './text-contrast';
 export * from './paginate';
 export * from '@liveworkspace/article/article-flow-ops';
+export * from '@liveworkspace/article/article-peer-ops';
 export * from './article-pages';
 export * from '@liveworkspace/document-model/brand-logo';
 export * from './flashcards';

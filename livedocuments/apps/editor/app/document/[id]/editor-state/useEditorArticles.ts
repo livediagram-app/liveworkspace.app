@@ -48,7 +48,7 @@ export function useEditorArticles({
   const { activeTab } = collaborationSlice;
   const { scrollIntoView, slideDeck } = viewportSlice;
   const { openActionPopover, openAssignActionDialog } = commentsSlice;
-  const { articleFocusRef, pagesMode, guardedCommitTabs } = pagesSlice;
+  const { articleFocusRef, pagesMode, guardedCommitTabs, guardedTickTabs } = pagesSlice;
   const { undo, redo } = historySlice;
   // The writing of the active tab's article pages (docs/specs/007-editor/article-pages.md); read only while a page
   // slide presents.
@@ -69,6 +69,7 @@ export function useEditorArticles({
     },
     commitTabs: participant.participating ? guardedCommitTabs : commitTabs,
     tickTabs,
+    joinTabs: participant.participating ? guardedTickTabs : tickTabs,
     undo,
     redo,
     clearSelection: () => {

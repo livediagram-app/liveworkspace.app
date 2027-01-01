@@ -61,7 +61,7 @@ export function useEditorState(opts: { surface?: EditorSurface } = {}) {
     viewportSlice,
     commentsSlice,
   });
-  const historySlice = useEditorUndoState({ siteSlice, selectionSlice, gatesSlice });
+  const historySlice = useEditorUndoState({ sessionSlice, siteSlice, selectionSlice, gatesSlice });
   const tabsSlice = useEditorTabs({ siteSlice, selectionSlice, sessionSlice, collaborationSlice });
   const inputSlice = useEditorInput({
     selectionSlice,

@@ -20,6 +20,7 @@ describeCanvasPaste({
   layOut: (tab: Tab) => layOutPages(pagesOf(tab)),
   caretAt: (doc, pos) => TextSelection.create(doc, pos),
   pickAt: (doc, pos) => NodeSelection.create(doc, pos),
+  spanAt: (doc, from, to) => TextSelection.create(doc, from, to),
   mostCopied: MAX_CLIPBOARD_ELEMENTS,
   mostOnTab: MAX_ELEMENTS_PER_TAB,
 });

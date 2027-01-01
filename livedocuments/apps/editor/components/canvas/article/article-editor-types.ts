@@ -61,7 +61,7 @@ export type ArticleEditorProps = {
   styleOverride?: ArticleFlow['style'];
   // The writing's blocks, written to the tab (one undo step, one sync).
   // False when the host refuses the writing (the tab locked, no rights).
-  onCommit: (flow: string, blocks: ArticleBlock[]) => boolean;
+  onCommit: (flow: string, blocks: ArticleBlock[], joins?: boolean) => boolean;
   onLayout: (layout: FlowLayout) => void;
   onUndo: () => void;
   onRedo: () => void;
