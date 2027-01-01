@@ -24,7 +24,6 @@ const FILES: Record<string, Stored> = {
           { id: 'f_topic', label: 'Topic', kind: 'select' },
           { id: 'f_msg', label: 'Message', kind: 'textarea' },
         ],
-        sendTo: { kind: 'email' },
       },
     },
   }),
@@ -286,7 +285,6 @@ describe('what each failure says', () => {
     [error(403, 'challenge'), 'check that a person sent it'],
     [error(429, 'busy'), 'Too many people are sending at once.'],
     [error(503, 'not_sent'), 'Something went wrong'],
-    [error(409, 'sending'), 'Your Message Is Still Being Sent'],
   ])('offers Try Again for one that may pass (%#)', async (answered, words) => {
     const { html } = await contactPage(answered);
     expect(html).toContain(words);
@@ -296,9 +294,6 @@ describe('what each failure says', () => {
 
   it.each([
     [error(404, 'gone'), "isn't on the site any more"],
-    [error(409, 'not_sent'), "isn't taking messages from this form right now"],
-    [error(413, 'not_sent'), "isn't taking messages from this form right now"],
-    [error(409, 'unsure'), 'Your Message May Have Arrived'],
     [error(400, 'empty'), 'Nothing was written'],
   ])('only gives back one that never will (%#)', async (answered, words) => {
     const { html } = await contactPage(answered);

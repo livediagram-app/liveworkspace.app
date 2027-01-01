@@ -63,6 +63,7 @@ import type { SiteRoom } from '../site-room';
 import { ownerOfSite } from './site-owner';
 import { movedCard, type MovedCard } from './card-moves';
 import { timedRunners } from './timed-steps';
+import { ANSWER_CARD, CONTACT_ANSWERED } from '@livesites/design/automations';
 
 // When the last publish connected content made went live, and what it was about (the From group's "Last: …").
 export const REPUBLISHED = 'republished';
@@ -83,7 +84,7 @@ export const chainWith = (cross: CrossAppChain, key: string): CrossAppChain => (
   rules: [...cross.rules, key].slice(-CROSS_APP_CHAIN_RULES_MAX),
 });
 
-type Kit = Required<Pick<ItemRoomKit, 'run' | 'values' | 'before' | 'since' | 'owns'>>;
+type Kit = Required<Pick<ItemRoomKit, 'run' | 'values' | 'before' | 'watch' | 'since' | 'owns'>>;
 
 export function sitePublishKit(
   room: SiteRoom,
@@ -187,13 +188,22 @@ export function sitePublishKit(
   };
 
   return {
-    run: { [PUBLISH_SITE]: publish, [SHOW_SECTION]: show, ...timed.run },
+    run: {
+      [PUBLISH_SITE]: publish,
+      [SHOW_SECTION]: show,
+      [ANSWER_CARD]: (step, ctx) => room.enquiries.card(step, ctx),
+      ...timed.run,
+    },
+
+    // What each step of a rule that answers a contact form came to (enquiries/enquiry-keeper.ts).
+    watch: (rule, event) =>
+      rule.trigger.kind === CONTACT_ANSWERED ? room.enquiries.watch(rule, event) : null,
 
     async values(event, rule) {
       const named = new Set(itemValueNames([rule.conditions, rule.steps]));
       const asks = new Set(conditionsOf(rule).map((c) => c.kind));
       const sends = publishes(rule);
-      const own: Record<string, string> = {};
+      const own = await room.enquiries.values(event, rule, named, conditionsOf(rule));
       const site = siteFor(event, rule);
       const card = await moveOf(event, rule);
       if (card) Object.assign(own, { [CARD_TITLE]: card.title, [CARD_COLUMN]: card.column });
@@ -215,6 +225,10 @@ export function sitePublishKit(
     },
 
     async before(rule, event): Promise<RunBefore | null> {
+      if (rule.trigger.kind === CONTACT_ANSWERED) {
+        const answer = await room.enquiries.before(rule, event);
+        if (answer) return answer;
+      }
       // Only when a card moved to where the trigger says; seen is kept whether or not one did.
       const move = moveOf(event, rule);
       if (move) {
@@ -274,7 +288,12 @@ export function sitePublishKit(
             ? refs.nodes
             : field === 'change'
               ? new Set(room.automations.store.list().map((r) => r.id))
-              : refs.sources;
+              : field === 'form'
+                ? refs.forms
+                : // Whether a plan can still be reached is liveplanner's to say, which the form's settings ask.
+                  field === 'planId'
+                  ? new Set(ids)
+                  : refs.sources;
       return new Set(ids.filter((id) => have.has(id)));
     },
   };

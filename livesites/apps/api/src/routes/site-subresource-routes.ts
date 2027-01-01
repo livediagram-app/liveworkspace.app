@@ -18,6 +18,7 @@ import { handleTabSite } from './tab-site-route';
 import { authorOf, handleChangesetRoutes, refreshAfterRead } from './changesets';
 import { SOMEONE, asTabWriter, writerOf } from '@liveworkspace/automations/room';
 import { handleAutomationRoutes } from './automation-routes';
+import { handleEnquiryRoutes } from '../enquiries/enquiry-routes';
 import { handlePublishRoutes } from '../publish/publish-routes';
 import { handleCommentRoutes } from './comment-routes';
 import { handleComponentRoutes } from './component-routes';
@@ -49,6 +50,9 @@ export async function handleSiteSubresources(ctx: SiteRouteContext): Promise<Res
   // The site's Automations (docs/specs/013-workspace/automations.md).
   const automations = await handleAutomationRoutes(ctx);
   if (automations) return automations;
+  // What visitors sent through its Contact forms (docs/specs/040-publishing/enquiries.md).
+  const enquiries = await handleEnquiryRoutes(ctx);
+  if (enquiries) return enquiries;
   // Agent changesets (docs/specs/024-agents/agent-changesets.md).
   const changesets = await handleChangesetRoutes(ctx);
   if (changesets) return changesets;

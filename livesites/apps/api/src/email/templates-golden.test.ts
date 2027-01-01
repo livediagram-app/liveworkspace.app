@@ -76,18 +76,19 @@ const FIXTURES: Record<string, unknown[][]> = {
   ],
   milestoneEmail: [[10], [250]],
   firstShareEmail: [[]],
-  contactEmail: [
+  enquiriesWaitingEmail: [
     [
       {
+        count: 3,
         siteName: 'Bakery & Co',
-        host: 'bakery.livesites.app',
-        rows: [
-          { label: 'Name', value: 'Ada <b>' },
-          { label: 'Message', value: 'Two\nloaves' },
-        ],
+        url: 'https://www.livesites.app/site/a?enquiries=unsent',
+        why: ['The form’s rule is off.', 'Two & <b>'],
+        days: 90,
+        full: null,
       },
     ],
-    [{ siteName: '', host: null, rows: [] }],
+    [{ count: 1, siteName: '', url: 'https://x.test', why: [], days: 90, full: 5000 }],
+    [{ count: 0, siteName: 'B', url: 'https://x.test', why: [], days: 90, full: 5000 }],
   ],
   mentionQuote: [['  a   b  '], ['word '.repeat(100)], ['x'.repeat(400)]],
 };
@@ -103,7 +104,7 @@ const EXPECTED: Record<string, string> = {
   milestoneEmail: '7e372011ee9d32388d5ab228d1da3950868453545ca9bc7cd0587b9893fc7f0f',
   firstShareEmail: '8e81ac4bced971386836e660b674f2ad0249d1f6bd79313f4f2d1b194942b0a2',
   accessRequestedEmail: '87ba00dcff8d1838d26cf115c036c4126561605de1d9a388445026798260de8d',
-  contactEmail: 'bad8e3161c37440612c1b9690a78519cb2f268c21eb704d4404d170f59a6bf3b',
+  enquiriesWaitingEmail: '048d07b06bd656564f7a1534529ea91b10de0f307b4ccac1e204d5a670954bde',
   accessGrantedEmail: '876877b7ab5d58981e1ed78501868ee83b2e4982015496d7fff2b60cd9c112ba',
 };
 

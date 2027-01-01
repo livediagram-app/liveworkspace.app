@@ -18,7 +18,7 @@ import {
   tabWriteStatements,
   type ChangesetRecord,
 } from '../db';
-import { stampContactChoosers } from '@livesites/design/site';
+import { withoutOldSendTo } from '@livesites/design/site';
 import { queueAgentChanged } from '@liveworkspace/automations/room';
 import type { StoredTab } from './stored-tab';
 import { sourcePeopleStatements } from '../connected/source-people';
@@ -59,9 +59,8 @@ const write = createChangesetWrite<
   relay: (env, itemId, op, more) =>
     relayChangeset(env, itemId, changesetRoomOp({ ...op, ...more })),
   lockWrite: null,
-  // Who chose each Contact form's plan (section-library.md "Who chose the plan"): the stored site's, else this author.
-  stampTab: (next, w) => {
-    const site = stampContactChoosers(next.site, w.stored?.tab.site, w.author.id);
+  stampTab: (next) => {
+    const site = withoutOldSendTo(next.site);
     return site === next.site ? next : { ...next, site };
   },
   recordFields: () => ({}),

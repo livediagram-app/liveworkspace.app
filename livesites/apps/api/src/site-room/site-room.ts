@@ -73,7 +73,8 @@ import {
   exportFile,
   exportComments,
   exportTables,
-  noteAnswer,
+  takeEnquiry,
+  enquiryKept,
   recordVisits,
   addConnectedTab,
   removeConnectedTab,
@@ -131,6 +132,7 @@ import {
   SITE_SOURCES_KEY,
   type SiteSources,
 } from './automations/site-sources';
+import { Enquiries, type NewAnswer, type Taken } from '../enquiries/enquiry-keeper';
 import { roomVisitStore, type VisitStore } from '../visits/visit-store';
 import { newNotedSources } from '../connected/source-people';
 import { LinkChanges } from '@liveworkspace/api-kit/room-link-changes';
@@ -275,6 +277,8 @@ export class SiteRoom extends DurableObject<Env> {
   readonly sources: SiteSources;
   // What the site's rules have up on the published site, and when each comes down.
   readonly timed: TimedChanges;
+  // What visitors sent through its Contact forms, and when one next needs the room awake.
+  readonly enquiries: Enquiries;
   // Who a connected source came from, noted from the live ops before anyone has saved it (connected/source-people.ts).
   readonly noted = newNotedSources();
   // The published site's counts (docs/specs/040-publishing/site-dashboard.md "What is kept").
@@ -328,6 +332,7 @@ export class SiteRoom extends DurableObject<Env> {
     this.collab = newCollabWatch(this);
     this.sources = newSiteSources(this);
     this.timed = newTimedChanges(this);
+    this.enquiries = new Enquiries(this);
     this.roomEnv = env
       ? {
           ...env,
@@ -340,6 +345,7 @@ export class SiteRoom extends DurableObject<Env> {
           PUBLISH_CHANGED: () => this.broadcast({ kind: 'publish-changed' }),
           VISITS: this.visits,
           TIMED: this.timed,
+          ENQUIRIES: this.enquiries,
         }
       : undefined;
     this.tier = roomTier({
@@ -375,6 +381,7 @@ export class SiteRoom extends DurableObject<Env> {
       restoreContentState(this, await state.storage.get<number>(MAINTENANCE_KEY));
       this.sources.restore(await state.storage.get(SITE_SOURCES_KEY));
       this.timed.restore();
+      this.enquiries.rearm();
       this.armAlarm();
     });
   }
@@ -431,13 +438,19 @@ export class SiteRoom extends DurableObject<Env> {
     return exportFile(this, siteId, query);
   }
 
-  // The host's totals, and an answer a Contact form sent on (site-room-doors.ts).
+  // The host's totals (site-room-doors.ts).
   recordVisits(siteId: string, pages: unknown[]): Promise<void> {
     return recordVisits(this, siteId, pages);
   }
 
-  noteAnswer(siteId: string, section: string): Promise<void> {
-    return noteAnswer(this, siteId, section);
+  // One visitor's answer to a Contact form, kept before they are thanked (enquiries/enquiry-keeper.ts), and whether
+  // one is kept already.
+  takeEnquiry(siteId: string, answer: NewAnswer): Promise<Taken | 'gone'> {
+    return takeEnquiry(this, siteId, answer);
+  }
+
+  enquiryKept(siteId: string, id: string): Promise<boolean> {
+    return enquiryKept(this, siteId, id);
   }
 
   exportTables(siteId: string): Promise<ExportTablesResult> {
@@ -686,6 +699,7 @@ export class SiteRoom extends DurableObject<Env> {
       this.collab.at,
       this.sources.at,
       this.timed.at,
+      this.enquiries.at,
     ];
     // Never sooner than a second from now, and no write when it already stands there (api-kit room-alarm.ts).
     armRoomAlarm(this.state.storage, due, Date.now());
@@ -722,6 +736,8 @@ export class SiteRoom extends DurableObject<Env> {
     await runRoomAutomations(this, Date.now());
     // After the rules, whose runs put changes up and take them down: what is left is what no run did.
     await this.timed.sweep(Date.now());
+    // And what their runs made of the answers waiting.
+    await this.enquiries.sweep(Date.now());
     if (this.rulesPublished) {
       this.rulesPublished = false;
       this.broadcast({ kind: 'publish-changed', rules: true });

@@ -14,7 +14,6 @@ export type FailCode =
   | 'unchecked'
   | 'limited'
   | 'quick'
-  | 'sending'
   /** Worth trying once an answer changes. */
   | 'invalid'
   | 'large'
@@ -22,10 +21,9 @@ export type FailCode =
   | 'empty'
   | 'closed'
   | 'gone'
-  | 'unsure'
   | 'expired';
 
-const AGAIN = new Set<FailCode>(['failed', 'refused', 'unchecked', 'limited', 'quick', 'sending']);
+const AGAIN = new Set<FailCode>(['failed', 'refused', 'unchecked', 'limited', 'quick']);
 const CHANGE = new Set<FailCode>(['invalid', 'large']);
 
 export type FailedPage = {
@@ -79,16 +77,8 @@ function editHtml(r: Row, error: string | undefined, prefix: string, n: number):
 }
 
 const HEADING = {
-  contact: {
-    lost: "Your Message Wasn't Sent",
-    sending: 'Your Message Is Still Being Sent',
-    unsure: 'Your Message May Have Arrived',
-  },
-  form: {
-    lost: "Your Answers Weren't Sent",
-    sending: 'Your Answers Are Still Being Sent',
-    unsure: 'Your Answers May Have Arrived',
-  },
+  contact: "Your Message Wasn't Sent",
+  form: "Your Answers Weren't Sent",
 } as const;
 
 export function failedPage(p: FailedPage): string {
@@ -116,7 +106,6 @@ export function failedPage(p: FailedPage): string {
     unchecked: `The check that you're a person didn't finish. Try again, and wait for it before you press Send.`,
     limited: 'Too many people are sending at once. Wait a minute, then try again.',
     quick: 'That was quick. Wait a moment, then try again.',
-    sending: `${site} hasn't answered yet. Wait a minute, then try again: it won't be sent twice.`,
     invalid: canChange
       ? `${edited.length > 1 ? 'Some answers need' : 'One answer needs'} another look. Change ${edited.length > 1 ? 'them' : 'it'} here, then try again.`
       : 'Some answers need another look. Go back to the page to change them.',
@@ -126,7 +115,6 @@ export function failedPage(p: FailedPage): string {
     empty: 'Nothing was written. Go back to the page and write something first.',
     closed: `${site} isn't taking ${message ? 'messages' : 'answers'} from this form right now.`,
     gone: "This form isn't on the site any more.",
-    unsure: `We can't tell whether ${message ? 'it' : 'they'} reached ${site}, so we won't send ${message ? 'it' : 'them'} twice. If you don't hear back, get in touch another way.`,
     expired: `This page was open for too long. Copy ${message ? 'what you wrote' : 'your answers'}, then go back to the page and send again.`,
   };
   const where = !p.rows
@@ -163,7 +151,7 @@ export function failedPage(p: FailedPage): string {
         )
         .join('')}<div class="row"><button type="submit">Try Again</button>${backLink}</div></form>`
     : backLink && `<p class="row">${backLink}</p>`;
-  const heading = HEADING[p.kind][p.code === 'sending' || p.code === 'unsure' ? p.code : 'lost'];
+  const heading = HEADING[p.kind];
   const wrote = still.length
     ? `<section class="wrote" aria-labelledby="wrote"><h2 id="wrote">What You Wrote</h2><dl>${still
         .map((r) => {

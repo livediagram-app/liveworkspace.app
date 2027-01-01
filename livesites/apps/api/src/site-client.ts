@@ -16,6 +16,7 @@ import type { HookAnswer, HookCall } from '@liveworkspace/automations/room';
 import type { AccessLevel, CommunityShareInfo } from '@livesites/api-schema';
 import type { SiteCopy, SiteItemOutline } from './site-room/site-content';
 import type { SiteFileImport } from './site-room/site-file';
+import type { NewAnswer, Taken } from './enquiries/enquiry-keeper';
 import type { RouteIdentity } from './site-room/site-route';
 import type {
   Copier,
@@ -62,10 +63,13 @@ type SiteRoomClient = {
   // Every comment thread in the site, its authors unredacted (the export door's `comments` format, for the data
   // export: liveworkspace/docs/specs/003-accounts/data-export.md).
   exportComments(): Promise<ExportCommentsResult>;
-  // The published site's counts (docs/specs/040-publishing/site-dashboard.md): the host's totals, a Contact form's
-  // answer sent on, and both as tables for the data export.
+  // The published site's counts (docs/specs/040-publishing/site-dashboard.md): the host's totals, and all of them as
+  // tables for the data export.
   recordVisits(pages: unknown[]): Promise<void>;
-  noteAnswer(section: string): Promise<void>;
+  // A visitor's answer to a Contact form (docs/specs/040-publishing/enquiries.md): kept, or why not; and whether one is
+  // kept already, for a message sent twice.
+  takeEnquiry(answer: NewAnswer): Promise<Taken | 'gone'>;
+  enquiryKept(id: string): Promise<boolean>;
   exportTables(): Promise<ExportTablesResult>;
   // Whether the site holds this tab (a workbench ticket's check).
   hasTab(tabId: string): Promise<boolean>;
@@ -142,7 +146,8 @@ export function siteRoom(env: Pick<Env, 'SITE_ROOM'>, siteId: string): SiteRoomC
     importFile: (file) => room.importFile(siteId, file),
     exportComments: () => room.exportComments(siteId),
     recordVisits: (pages) => room.recordVisits(siteId, pages),
-    noteAnswer: (section) => room.noteAnswer(siteId, section),
+    takeEnquiry: (answer) => room.takeEnquiry(siteId, answer),
+    enquiryKept: (id) => room.enquiryKept(siteId, id),
     exportTables: () => room.exportTables(siteId),
     hasTab: (tabId) => room.hasTab(siteId, tabId),
     addConnectedTab: (write) => room.addConnectedTab(siteId, write),
@@ -185,7 +190,8 @@ type SiteRoomRpc = {
   importFile(siteId: string, file: SiteFileImport): Promise<void>;
   exportComments(siteId: string): Promise<ExportCommentsResult>;
   recordVisits(siteId: string, pages: unknown[]): Promise<void>;
-  noteAnswer(siteId: string, section: string): Promise<void>;
+  takeEnquiry(siteId: string, answer: NewAnswer): Promise<Taken | 'gone'>;
+  enquiryKept(siteId: string, id: string): Promise<boolean>;
   exportTables(siteId: string): Promise<ExportTablesResult>;
   hasTab(siteId: string, tabId: string): Promise<boolean>;
   addConnectedTab(siteId: string, write: ConnectedTabWrite): Promise<ConnectedTabOutcome>;

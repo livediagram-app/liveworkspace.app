@@ -126,7 +126,7 @@ describe('sendEmail', () => {
         subject: 's',
         html: 'h',
       }),
-    ).toEqual({ sent: false });
+    ).toEqual({ sent: false, unsure: true });
     expect(reportServerEvent).toHaveBeenCalledWith(
       expect.anything(),
       'Error',
@@ -150,7 +150,7 @@ describe('sendEmail timeout', () => {
         html: 'h',
       });
       await vi.advanceTimersByTimeAsync(EMAIL_SEND_TIMEOUT_MS);
-      expect(await sent).toEqual({ sent: false });
+      expect(await sent).toEqual({ sent: false, unsure: true });
       expect(reportServerEvent).toHaveBeenCalledWith(
         expect.anything(),
         'Error',

@@ -4,7 +4,6 @@
 
 import { DurableObject } from 'cloudflare:workers';
 import type { Env } from '../types';
-import { ContactSends, type SendBy, type SendEnd } from './contact-sends';
 import { sitesDomainOf } from './publish-env';
 import {
   RegistryCore,
@@ -31,12 +30,10 @@ function sqlOf(storage: DurableObjectStorage): RegistrySql {
 
 export class SiteRegistry extends DurableObject<Env> {
   private readonly core: RegistryCore;
-  private readonly sends: ContactSends;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.core = new RegistryCore(sqlOf(ctx.storage), env.SITES_KV ?? null, sitesDomainOf(env));
-    this.sends = new ContactSends(sqlOf(ctx.storage));
   }
 
   site(siteId: string) {
@@ -92,18 +89,6 @@ export class SiteRegistry extends DurableObject<Env> {
   }
   moderationOf(siteId: string) {
     return this.core.moderationOf(siteId);
-  }
-  contactState(key: string) {
-    return this.sends.state(key);
-  }
-  claimContact(key: string, by: SendBy) {
-    return this.sends.claim(key, by);
-  }
-  contactToEmail(key: string) {
-    this.sends.toEmail(key);
-  }
-  settleContact(key: string, end: SendEnd) {
-    this.sends.settle(key, end);
   }
 }
 

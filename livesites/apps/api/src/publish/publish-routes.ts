@@ -38,9 +38,8 @@ import { DOMAIN_CHECK_FLOOR_MS } from './constants';
 import { readerFor } from '../connected/reader-env';
 import { indexFor } from '../index-service';
 import { cnameTargetOf, customDomainsOn, ourDomains, publishingOn } from './publish-env';
-import { PublishFailure, rollBack, savedSite, type RegistryApi } from './publish-service';
+import { PublishFailure, rollBack, type RegistryApi } from './publish-service';
 import { publishStatus } from './publish-status';
-import { unreachablePlans } from './site-contact';
 import { samplePublishWarnings } from '@livesites/edit-operations';
 import { publishContextOf } from './publish-context';
 import { inTurn, publishRunning, runPublish } from './run-publish';
@@ -246,14 +245,6 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
           'Cache-Control': 'no-store',
         },
       });
-    }
-
-    // The Contact forms whose plan its chooser can no longer edit (section-library.md "Who chose the plan").
-    if (rest === 'contact-reach' && method === 'GET') {
-      if (!access.edit) return FORBIDDEN();
-      const site = await savedSite(pc.db, siteId);
-      const unreachable = site ? await unreachablePlans(env, site, meta.ownerId, siteId) : [];
-      return json({ unreachable }, { headers: { 'Cache-Control': 'no-store' } });
     }
 
     // The site dashboard's own reads (site-dashboard.md "Who sees it"): an Editor's, signed in, as publishing is.

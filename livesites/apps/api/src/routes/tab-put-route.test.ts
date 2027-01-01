@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { CHANGESET_MERGE_WINDOW_MS, tabSaveChangesHeader } from '@livesites/api-schema';
 import { elementFingerprint, type Tab } from '@livesites/design';
 import { bakerySite } from '@livesites/site-build/testing';
-import type { Site } from '@livesites/design/site';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import { makeTestRouteContext } from './test-route-context';
 import { handleSites } from './sites';
@@ -38,24 +37,28 @@ describeTabSave(kit, {
 });
 
 describe('the tab PUT', () => {
-  it("stamps who chose a Contact form's plan as the writer, never what the save claims, and keeps it after", async () => {
+  it("never stores a Contact form's old setting, and hands it on as the writer's only once the save is let through", async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     const db = await itemWith([]);
     const site = bakerySite();
     const contact = site.sections.find((s) => s.kind === 'contact')!;
     const plan = { kind: 'plan' as const, planId: 'p1', cardTypeId: 'lead', status: 'new' };
-    contact.sendTo = { ...plan, chosenBy: 'mallory' };
-    const sendToOf = () =>
-      (
-        JSON.parse(
-          db.sql.prepare("SELECT data FROM tabs WHERE id = 't1'").get()!.data as string,
-        ) as { site: Site }
-      ).site.sections.find((s) => s.id === contact.id)!.sendTo;
+    Object.assign(contact, { sendTo: { ...plan, chosenBy: 'mallory' } });
+    const noteOld = vi.fn();
+    Object.assign(db.env, { ENQUIRIES: { noteOld } });
     expect((await save(db, [], { 'X-Allow-Empty': '1' }, { site })).status).toBe(200);
-    expect(sendToOf()).toEqual({ ...plan, chosenBy: OWNER });
-    // Another save claiming someone else keeps the stored chooser while the plan is the same.
-    contact.sendTo = { ...plan, chosenBy: 'user_other' };
-    expect((await save(db, [], { 'X-Allow-Empty': '1' }, { site })).status).toBe(200);
-    expect(sendToOf()).toEqual({ ...plan, chosenBy: OWNER });
+    const stored = db.sql.prepare("SELECT data FROM tabs WHERE id = 't1'").get()!.data as string;
+    expect(stored).toContain(contact.id);
+    expect(stored).not.toContain('sendTo');
+    expect(noteOld.mock.calls).toEqual([[contact.id, { ...plan, chosenBy: 'mallory' }, OWNER]]);
+    // One that is refused (an empty tab over a full one) hands on nothing.
+    noteOld.mockClear();
+    db.sql
+      .prepare(
+        "UPDATE tabs SET element_count = 5, data = json_set(data, '$.elements', json('[{}]')), rev = rev + 1",
+      )
+      .run();
+    expect((await save(db, [], {}, { site })).status).toBeGreaterThanOrEqual(400);
+    expect(noteOld).not.toHaveBeenCalled();
   });
 });

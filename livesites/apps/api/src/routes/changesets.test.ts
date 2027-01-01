@@ -1,4 +1,3 @@
-import { bakerySite } from '@livesites/site-build/testing';
 import { describeRevertChecks } from '@liveworkspace/api-core/testing/changeset-checks-suite';
 import { CHANGESET_PART_MAX_BYTES } from '@livesites/api-schema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -11,7 +10,6 @@ import { captureTelemetry, TELEMETRY_ON } from '@liveworkspace/telemetry/testing
 import type { Env } from '../types';
 import { TabTooLargeError } from '../limits';
 import { makeTestRouteContext } from './test-route-context';
-import type { Site } from '@livesites/design/site';
 import { recordChangeset } from '../changesets/test-changeset';
 import { refreshAfterRead } from './changesets';
 import { handleSites } from './sites';
@@ -201,26 +199,6 @@ describe('the history and one changeset', () => {
 });
 
 describe('reverting', () => {
-  it("stamps a Contact form's unnamed plan with whoever wrote the tab", async () => {
-    quiet();
-    const { db } = await setUp();
-    const plan = { kind: 'plan' as const, planId: 'p1', cardTypeId: 'lead', status: 'new' };
-    const site = bakerySite();
-    site.sections.find((s) => s.kind === 'contact')!.sendTo = plan;
-    const tab = () =>
-      JSON.parse(db.sql.prepare("SELECT data FROM tabs WHERE id = 't1'").get()!.data as string) as {
-        site: Site;
-      };
-    db.sql
-      .prepare("UPDATE tabs SET data = ?, rev = rev + 1 WHERE id = 't1'")
-      .run(JSON.stringify({ ...tab(), site }));
-    await drop(db);
-    expect(tab().site.sections.find((s) => s.kind === 'contact')!.sendTo).toEqual({
-      ...plan,
-      chosenBy: OWNER,
-    });
-  });
-
   it('applies the inverse as a new changeset by the reverter, and a second revert changes nothing', async () => {
     quiet();
     const { db, room: r } = await setUp();

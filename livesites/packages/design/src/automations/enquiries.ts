@@ -73,8 +73,7 @@ const answered = defineTrigger<ContactAnswered & ItemPart>({
   group: GROUP,
   line: 'a visitor sends a contact form, once the answer is kept in Enquiries',
   format:
-    '{"kind":"contact_answered","form"?:section id of a Contact form,"name"?} (no form: any on the site; each step ' +
-    'runs even when one before it fails; spam never starts it)',
+    '{"kind":"contact_answered","form"?:its section id,"name"?} (no form: any; a failed step doesn’t stop the rest)',
   hears: [CONTACT_ANSWERED],
   personless: true,
   keepsGoing: true,
@@ -110,8 +109,7 @@ const answerCard = defineAction<AnswerCard & ItemPart>({
   group: GROUP,
   line: 'makes a card in a plan, with every answer in its own field, as you',
   format:
-    '{"kind":"answer_card","planId":a plan’s id,"planName"?,"cardTypeId":a card type’s id,"status":a column’s status} ' +
-    '(only under contact_answered; each answer goes in the card type’s field of the same label)',
+    '{"kind":"answer_card","planId","planName"?,"cardTypeId","status"} (only under contact_answered)',
   writes: false,
   read: (value, path, ctx) => {
     if (ctx.trigger.kind !== CONTACT_ANSWERED)
@@ -157,8 +155,8 @@ const answerCondition = defineCondition<AnswerCondition & ItemPart>({
   group: 'Conditions',
   line: 'a field of the answer contains some words, is exactly them, or is empty',
   format:
-    `{"kind":"answer","field":a field’s id or "all","label"?,"op":"contains"|"is"|"empty","text"?:1 to ${WORDS_MAX} ` +
-    'characters (not with empty),"not"?:true} (any case; only under contact_answered)',
+    '{"kind":"answer","field":a field’s id or "all","label"?,"op":"contains"|"is"|"empty","text"?,"not"?:true} (only ' +
+    'under contact_answered)',
   read: (value, path, ctx) => {
     needsAnswer(ctx.trigger.kind, path, 'Answer');
     const op = value['op'];
@@ -197,7 +195,7 @@ const notReplied = defineCondition({
   name: 'Not Replied',
   group: 'Conditions',
   line: 'nobody has marked the enquiry as replied',
-  format: '{"kind":"not_replied"} (asked again after a wait; only under contact_answered)',
+  format: '{"kind":"not_replied"} (the same)',
   read: (_value, path, ctx) => {
     needsAnswer(ctx.trigger.kind, path, 'Not Replied');
     return { kind: NOT_REPLIED };

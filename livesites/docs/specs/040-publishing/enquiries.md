@@ -171,7 +171,7 @@ Until January 2027 a form's place was a setting on its section (`sendTo`): the o
 - The rule and the note that the form has moved are written in one transaction, with the first answer when that is what
   met it, so no answer is ever sent both ways or neither.
 - A site rolled back, restored from a snapshot or imported with the old setting in it is the same: a form that has its
-  note keeps its rule, one that has none gets it from the setting. **A copy** carries the rules turned off, as every copy
-  does; a form's own rule that only emails the owner is turned on, since it then emails the copy's owner. Any other place was
-  the first site's, so it stays off and the settings say so.
+  note keeps its rule, one that has none gets it from the setting. **A copy** carries the rules turned off with their form
+  and place left to pick, as every copy does, and each of its forms gets a rule of its own that emails the copy's owner.
+  Nothing of the first site's is ever sent to.
 - The setting is read for this alone, and never written or shown.
