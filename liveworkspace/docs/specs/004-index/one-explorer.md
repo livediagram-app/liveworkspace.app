@@ -312,9 +312,9 @@ then fans in"):
 - **The motion.** Each piece fades up from 6 px low at 97% scale (the shared `dialog-in` keyframe) over the `micro`
   motion token (150 ms), eased `cubic-bezier(0.16, 1, 0.3, 1)`, one beat after the piece before it. Transform and
   opacity only, so nothing moves the layout and nothing is measured off its place.
-- **Home's and a space's Dashboard: the widgets.** On a 25 ms beat (the board header's), in reading order: Home's top
-  row while it has one (Continue and Pinned, or their placeholders) as one piece, the Edit Layout row (Home's, and a space's below `lg`,
-  where it is not up in the tab bar), then the widgets row by row
+- **Home's and a space's Dashboard: the widgets.** On a 25 ms beat (the board header's), in reading order: the Edit Layout row (Home's while the
+  hero shows, and a space's below `lg`, where it is not up in the tab bar), Home's top row while it has one (Continue and
+  Pinned, or their placeholders) as one piece, then the widgets row by row
   across the columns (Home: main then side; a space: left to right), and a space's stats row first. It plays as the
   dashboard is first drawn, its panels with their loading looks if the read is still out: what fills them later
   simply appears in them.
@@ -389,12 +389,18 @@ follow the app the person came from, as New does, though the list holds every ap
 four. In no app it shows one per app, that app's first kind in that app's colour, named by the app's kind (Canvas,
 Plan, Document, Design, Space, Knowledgebase, Site). Every app's set has the same layout, size and spacing: from `lg` up
 the tiles stand two by two in the hero's right column; below `lg` they sit under the search field, four across, a
-phone included (smaller there, so the hero stays short), inside the page's 16 px gutter. No app's set keeps the same
+phone included (smaller there, so the hero stays short), inside the page's 16 px gutter; only where the hero is too narrow
+for four (a 320 px phone, or a 640 px window with the sidebar open) do they stand two by two there as well. No app's set keeps the same
 tile: a tighter 4 px gap and 11 px names below `sm` so the longest name holds one line on a 390 px phone, and three to
 a row, each tile the same size, its name centred under its picture. A last row is never one tile alone (seven, with
 livesites): Start a Project then leaves its bar under the grid and fills that row beside the seventh, a card as tall
 as the tiles, its marks and chevron over its name and line (Thomas, 2026-12-29); a last row of two stands centred
-(`allLayout`). The same set shows on a first run, in the welcome's hero. A tile's tooltip ("New
+(`allLayout`). **A name never breaks mid-word** (Work Tracker 2201: "Whiteboar", "d" on an iPad): it fits on one line,
+wraps between its words, or, one long word, breaks where its two words meet (White, board; Knowledge, base; Info,
+graphic), its text and accessible name staying whole. The hero's own width decides the tiles' size, never the window's,
+since the sidebar takes its share: below 29rem of hero every set has the tighter gap and padding and 11 px names. Tiles
+in a row keep one height. A test holds every name to the narrowest tile, so a new kind with a longer one fails until it
+is given its break. The same set shows on a first run, in the welcome's hero. A tile's tooltip ("New
 Canvas in livediagram", on hover or keyboard focus) opens below the tile, and above it only when there is no room
 below, so it never covers the What You Can Make heading over the tiles (Work Tracker 1757).
 
@@ -791,8 +797,12 @@ least 200px is left. A failed read keeps its plain line with what to do.
 
 ##### Edit layout
 
-**Edit Layout**, at the right of the row over the widgets, turns on arranging (on a space's Dashboard, from `lg`, it
-sits at the right end of the tab bar instead: [One set of widgets](#one-set-of-widgets)). It is there only with two columns (a
+**Edit Layout** turns on arranging. On Home it is the first thing of the layout's own area, at its right, **above Continue
+and Pinned** and every other widget, so it clearly covers all of them (Work Tracker 2197: under the two, it looked as if it
+covered only what was below it). With the hero hidden, Home has a heading of its own, and the button stands on that
+heading's line, before Help and Create, taking no row; under the hero there is no heading, so it keeps the one row, the
+same whether Continue and Pinned are there, empty or removed. (On a space's Dashboard, from `lg`, it
+sits at the right end of the tab bar instead: [One set of widgets](#one-set-of-widgets).) It is there only with two columns (a
 pane 60rem and wider): in one column (a phone, a narrow pane) the button is left out, a pane that narrows while
 arranging leaves it without saving (a drag under way ends too), and the saved layout shows in its stacked order (main, then side). Pins are
 still pinned, unpinned and reordered there.
@@ -808,7 +818,8 @@ still pinned, unpinned and reordered there.
   arrangement begun on the default is never saved over it.
 - **Done** saves; **Reset** puts the default back (main: Continue, Recent; side: Pinned, Inbox, Live Now, Most Used;
   every added widget removed); Escape leaves without saving.
-- While arranging, the bar stands over every widget, the top row included, so it holds still as they move.
+- The arranging controls take the button's own place, over every widget, so nothing changes order as arranging starts or
+  ends and the bar holds still as the widgets move. On the heading's line the hint shows from `2xl`, as in a space's tab bar.
 - A column may be emptied; the other then takes the full width. Continue and Pinned move and are removed like any added
   widget; Recent, Inbox, Live Now and Most Used move and always stay.
 - **Saved.** To the person's account (`PUT /home-layout`), so it follows them to every device and app, read back in
