@@ -30,4 +30,5 @@ export const { handleList: handleDocumentList, handleIndexRoutes: handleDocument
     // livehuddle offers no new Viewer link (docs/specs/013-workspace/share-roles.md "What a new share offers"): a client
     // asking for one is told so, never handed a Participant link that lets people speak and write.
     offersLevel: (level) => linkLevelOffered(INDEX_APP, level),
+    setsSignIn: true,
   });

@@ -31,4 +31,5 @@ export const { handleList: handleDocumentList, handleIndexRoutes: handleDocument
     capsCopyName: false,
     countsNamedCopies: false,
     offersLevel: () => true,
+    setsSignIn: true,
   });

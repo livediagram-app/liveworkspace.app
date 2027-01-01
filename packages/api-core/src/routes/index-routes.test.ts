@@ -61,6 +61,7 @@ function setup(
     capsCopyName: false,
     countsNamedCopies: false,
     offersLevel: () => true,
+    setsSignIn: true,
     ...rest,
   });
   const ctxOf = (method: string, path: string, body?: object, headers = {}, more = {}) => {
@@ -244,6 +245,15 @@ describe('a share link', () => {
     expect((await ask('POST', '/i1/share', {})).status).toBe(201);
     const signed = await ask('POST', '/i1/share', { requireSignIn: true });
     expect(await signed.json()).toMatchObject({ signIn: { requireAccount: true } });
+  });
+
+  it('leaves the item’s sign-in rule alone, whatever is asked, in an app that sets it elsewhere', async () => {
+    const { ask, client } = setup({ setsSignIn: false });
+    for (const rule of [{ requireSignIn: false }, { requireSignIn: true }, { domains: 'nope' }]) {
+      const res = await ask('POST', '/i1/share', { role: 'view', ...rule });
+      expect([res.status, await res.json()]).toEqual([201, { link: { code: 'CODE' } }]);
+    }
+    expect(client.setShareSignIn).not.toHaveBeenCalled();
   });
 
   it('is never made at another level than the one named', async () => {

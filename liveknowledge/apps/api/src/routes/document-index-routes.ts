@@ -31,4 +31,6 @@ export const { handleList: handleDocumentList, handleIndexRoutes: handleDocument
     capsCopyName: false,
     countsNamedCopies: false,
     offersLevel: () => true,
+    // A document's sign-in rule is set at the index (the Share dialog), never by this door.
+    setsSignIn: false,
   });

@@ -60,6 +60,9 @@ export type IndexRouteBindings<C extends ItemRouteContext<unknown>> = {
   /** Whether this app offers a new link at this level (docs/specs/013-workspace/share-roles.md "What a new share
    *  offers"). One it does not is refused by name, never handed another level. */
   offersLevel: (level: AccessLevel) => boolean;
+  /** Whether a share here also sets who must sign in to open the item's links (Require Sign In and its email domains).
+   *  That rule is the whole item's, so an app that says no leaves it alone and ignores both fields. */
+  setsSignIn: boolean;
 };
 
 export function createIndexRoutes<C extends ItemRouteContext<unknown>>(b: IndexRouteBindings<C>) {
@@ -188,7 +191,7 @@ export function createIndexRoutes<C extends ItemRouteContext<unknown>>(b: IndexR
       return json({ error: 'level_not_offered' }, { status: 400 });
     // Require Sign In and email domains (one-explorer-contracts.md "Sharing and access"): the item's one rule, set
     // before the link so it opens behind it; left as it is when the body names neither.
-    const asked = shareSignInAskedOf(body);
+    const asked = shareSignInAskedOf(b.setsSignIn ? body : {});
     if ('error' in asked) return json(asked, { status: 400 });
     const signIn = await applyShareSignIn(client, id, asked.rule);
     const { link } = await client.createShareLink(id, ask.link);

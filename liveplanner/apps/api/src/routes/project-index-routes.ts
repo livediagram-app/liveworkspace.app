@@ -41,4 +41,5 @@ export const { handleList: handleProjectList, handleIndexRoutes: handleProjectIn
     capsCopyName: false,
     countsNamedCopies: true,
     offersLevel: () => true,
+    setsSignIn: true,
   });

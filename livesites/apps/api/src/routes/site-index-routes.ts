@@ -31,4 +31,5 @@ export const { handleList: handleSiteList, handleIndexRoutes: handleSiteIndexRou
     capsCopyName: false,
     countsNamedCopies: false,
     offersLevel: () => true,
+    setsSignIn: true,
   });

@@ -490,4 +490,20 @@ describe('what a confined save keeps and may not place', () => {
     });
     expect(kept.elements).toEqual([image('mine'), image('tab')]);
   });
+
+  it('takes out a cover that is another tab’s picture, and keeps its writer’s own', async () => {
+    const args = {
+      stored: { elements: [] },
+      ownersOf: async () =>
+        new Map([
+          ['mine', 'user_ana'],
+          ['theirs', 'user_bo'],
+        ]),
+      writer: async () => 'user_ana',
+      teams: null,
+    };
+    const covered = (imageId: string) => ({ elements: [], cover: { imageId } });
+    expect(await withoutForeignPictures(covered('theirs'), args)).toEqual({ elements: [] });
+    expect(await withoutForeignPictures(covered('mine'), args)).toEqual(covered('mine'));
+  });
 });
