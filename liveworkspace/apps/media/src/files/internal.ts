@@ -94,12 +94,15 @@ async function copy(
     await bucket.put(key, source.body);
     const drawn = row.thumb_at ? await bucket.get(thumbKey(row.storage_key)) : null;
     if (drawn) await bucket.put(thumbKey(key), drawn.body);
-    const stored = await markStored(env, to, key, {
-      contentType: row.content_type,
-      group: row.file_group,
-      size: row.byte_size,
-    });
-    const made = stored ? await fileRow(env, to) : null;
+    const stored = await markStored(
+      env,
+      to,
+      key,
+      { contentType: row.content_type, group: row.file_group, size: row.byte_size },
+      gallery,
+      max,
+    );
+    const made = stored === 'stored' ? await fileRow(env, to) : null;
     if (!made) throw new Error('not stored');
     if (drawn && row.thumb_at && row.thumb_type)
       await noteFile(env, made, { meta: {}, thumb: { at: row.thumb_at, type: row.thumb_type } });

@@ -47,6 +47,7 @@ files](../004-index/linked-files.md).
   file is called never changes what it is served as.
 - A folder moved whole, and a space's files moved as it ends, keep their names even where the top of the other space has the
   same: nothing is renamed behind somebody's back in bulk.
+- Deleting a folder leaves its files where the folder was, and one whose name is taken there is numbered (the first 200).
 
 ## Types
 
@@ -90,15 +91,17 @@ The browser makes the file's id and sends every try under it, so a try made agai
 1. **Place.** The media service asks the index, as the caller, whether they may put a file there and whose storage it counts
    against (`POST /files/place`). Any refusal is the index's, passed on.
 2. **Reserve.** One row, `uploading`, with the declared size and a new random storage key, written only if it fits with the
-   space's pictures, files and other uploads on their way. An upload holds its room for an hour.
+   space's pictures, files and other uploads on their way. An upload holds its room for an hour; one slower than that is
+   asked for its room again when it has come, and refused if others have it.
 3. **Stream.** The body goes straight from the request into the bucket. No Worker holds a file. Fewer or more bytes than
    declared, or a connection that drops, drops the row and the bytes.
 4. **Settle.** What the bucket says arrived is the size; the first 4 KB say the type. The row is `stored`.
 5. **Item.** The media service asks the index for the item (`POST /internal/files`), which checks that they are still in the
    space, finds the name and answers the item. The row is `kept`.
 
-When step 5 has no answer the bytes wait: the same upload sent again makes the item without sending them again. What nobody
-comes back for is cleared after a day by the daily run, which first asks the index whether the item is there after all.
+When step 5 has no answer the bytes wait: the same upload sent again makes the item without sending them again, and has a
+day of its own from then. What nobody comes back for is cleared after a day by the daily run, which first asks the index
+whether the item is there after all. A file whose item is there answers it only to somebody who may still open it.
 
 A retry while the last try still runs takes its place, under another key; the older one finds it is no longer wanted and
 drops its own bytes.

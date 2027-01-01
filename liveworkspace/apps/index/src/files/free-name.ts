@@ -35,6 +35,22 @@ export async function freeFileName(env: Env, name: string, at: Where): Promise<s
   return numberedName(name, Date.now());
 }
 
+/** The most files given another name after their folder went and left them where it was. */
+const SETTLE_MAX = 200;
+
+/** After files came to one place together (their folder deleted): another name for each whose own is taken there. */
+export async function settleFileNames(env: Env, ids: readonly string[]): Promise<void> {
+  if (ids.length === 0) return;
+  const { results } = await env.INDEX_DB.prepare(
+    `SELECT id FROM items WHERE id IN (SELECT value FROM json_each(?1)) AND kind = '${FILE_KIND}' AND trashed_at IS NULL
+        AND ${NAME_TAKEN('items.title', 'items.scope', 'items.folder_id', 'items.id')}
+      ORDER BY id LIMIT ${SETTLE_MAX}`,
+  )
+    .bind(JSON.stringify(ids))
+    .all<{ id: string }>();
+  for (const { id } of results) await settleFileName(env, id);
+}
+
 const TRIES = 5;
 
 /** After a file came to where it is (a move, a rename, a restore): gives it another name where its own is taken there.

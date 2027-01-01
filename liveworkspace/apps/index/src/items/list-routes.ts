@@ -18,6 +18,7 @@ import {
   NEWEST_MAX,
   LIST_LIMIT_MAX,
   ITEM_VIEWS,
+  FILE_KIND,
 } from '@liveworkspace/index-client';
 import { type Person, ownScopes, spaceScopes, withArchives } from '../auth';
 import { isId, parseLimit, decodeCursor, decodeTrashCursor } from '../codec';
@@ -238,8 +239,9 @@ export async function handleTrash(ctx: PersonContext): Promise<Response> {
   const scopes = JSON.stringify(
     team ? withArchives(person.id, spaceScopes(team)) : ownScopes(person),
   );
+  // A page from before files shows none there, so it never empties one it couldn't show.
   const { results: listed } = await env.INDEX_DB.prepare(
-    `SELECT id, app FROM items WHERE scope IN (SELECT value FROM json_each(?)) AND trashed_at IS NOT NULL${appParam ? ' AND app = ?' : ''}
+    `SELECT id, app FROM items WHERE scope IN (SELECT value FROM json_each(?)) AND trashed_at IS NOT NULL${appParam ? ' AND app = ?' : ''}${person.files ? '' : ` AND kind <> '${FILE_KIND}'`}
      ORDER BY updated_at DESC LIMIT ?`,
   )
     .bind(...(appParam ? [scopes, appParam, EMPTY_TRASH_MAX] : [scopes, EMPTY_TRASH_MAX]))

@@ -14,6 +14,7 @@ import {
   isItemApp,
   type ItemApp,
   type FolderPreview,
+  FILE_KIND,
 } from '@liveworkspace/index-client';
 import { scopesOf, spacesIn, type Person } from './auth';
 import { isId } from './codec';
@@ -36,7 +37,9 @@ export function folderPreviewQueries(
 ): { items: BuiltQuery; counts: BuiltQuery; apps: BuiltQuery } {
   const ids = JSON.stringify(folderIds);
   const scopes = JSON.stringify(scopesOf(person));
-  const appWhere = app ? 'AND x.app = ?' : '';
+  // A page from before files is shown, and counted, none.
+  const known = person.files ? '' : `AND x.kind <> '${FILE_KIND}'`;
+  const appWhere = `${app ? 'AND x.app = ?' : ''} ${known}`;
   const appArgs = app ? [app] : [];
   // Only the person's own folders and their teams': anything else is answered as empty.
   const folders = `SELECT f.id FROM folders f WHERE f.id ${IN_JSON} AND f.scope ${IN_JSON}`;
@@ -64,7 +67,7 @@ export function folderPreviewQueries(
           UNION SELECT t.root, c.id FROM folders c JOIN tree t ON c.parent_id = t.id)
         SELECT r.id AS folder_id, i.app AS app, COUNT(*) AS n FROM roots r JOIN items i ON i.id IN (
           SELECT x.id FROM tree t CROSS JOIN items x INDEXED BY items_folder ON x.folder_id = t.id
-          WHERE t.root = r.id AND x.trashed_at IS NULL AND x.scope ${IN_JSON} ${person.app ? 'AND x.app = ?' : ''}
+          WHERE t.root = r.id AND x.trashed_at IS NULL AND x.scope ${IN_JSON} ${person.app ? 'AND x.app = ?' : ''} ${known}
           LIMIT ${FOLDER_PREVIEW_COUNT_CAP})
         GROUP BY r.id, i.app`,
       args: [ids, scopes, scopes, ...(person.app ? [person.app] : [])],

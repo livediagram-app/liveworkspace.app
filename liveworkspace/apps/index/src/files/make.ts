@@ -4,6 +4,7 @@
 
 import { cleanFileName, isFileGroup, readFileMeta, type FileSummary } from '@liveworkspace/files';
 import { FILE_APP, FILE_KIND } from '@liveworkspace/index-client';
+import { joinedMyWork, ownAccess } from '../access';
 import { isMediaCaller, type Person } from '../auth';
 import { isId } from '../codec';
 import type { PersonContext } from '../context';
@@ -84,6 +85,15 @@ export async function insertFile(
       return await insertItem(env, row, detail, 'created', actorId);
     } catch (error) {
       if (!(error instanceof FileNameTakenError) || i === NAME_TRIES) throw error;
+      // Its folder may have gone meanwhile, and the name be taken at the top, where the insert puts it then.
+      if (row.folder_id !== null) {
+        const folder = await env.INDEX_DB.prepare(
+          'SELECT 1 FROM folders WHERE id = ? AND scope = ?',
+        )
+          .bind(row.folder_id, row.scope)
+          .first();
+        if (!folder) row.folder_id = null;
+      }
     }
   }
 }
@@ -134,16 +144,22 @@ async function makeFile(
     ...(own ? { own: own.space_id } : {}),
   };
   const name = cleanFileName(body.name);
-  const answer = async (row: ItemRow, status: number) =>
+  const answer = async (row: ItemRow, status: number, access = memberAccess(row, person)) =>
     json(
       {
-        item: await itemFor(env, person, row, memberAccess(row, person)),
+        item: await itemFor(env, person, row, access),
         renamed: row.title !== name,
       },
       { status },
     );
+  // One that is there is told of only to somebody who may still open it: who sent it may have left its space since.
+  const again = async (row: ItemRow) => {
+    if (row.kind !== FILE_KIND) return conflict('item_exists');
+    const access = (await ownAccess(env, row, person)) ?? (await joinedMyWork(env, row, person));
+    return access ? answer(row, 200, access) : notFound();
+  };
   const there = await getItemRow(env, id);
-  if (there) return there.kind === FILE_KIND ? answer(there, 200) : conflict('item_exists');
+  if (there) return again(there);
   // Minutes may have gone by since the place was asked: they are in the space still, or nothing is put there.
   if (!(await inTeamNow(env, person, space))) return forbidden('not_team_member');
   const place = await placeOf(env, person, space);
@@ -173,7 +189,7 @@ async function makeFile(
     if (!String(error).includes('UNIQUE')) throw error;
     // The same upload's other try was first.
     const first = await getItemRow(env, id);
-    return first?.kind === FILE_KIND ? answer(first, 200) : conflict('item_exists');
+    return first ? again(first) : conflict('item_exists');
   }
   if (env.DRIVE) {
     const touched: DriveTouched = new Map();

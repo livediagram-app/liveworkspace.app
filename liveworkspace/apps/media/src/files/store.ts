@@ -117,18 +117,46 @@ export async function reserve(
   return results[2]!.meta.changes > 0 ? key : null;
 }
 
-/** Every byte is here. False when another try took this one's place meanwhile. */
+/** Every byte is here. One so slow that it no longer held its room is asked for it again: others may have taken it. */
 export async function markStored(
   env: Env,
   id: string,
   key: string,
   file: { contentType: string; group: FileGroup; size: number },
-): Promise<boolean> {
+  gallery: Gallery,
+  maxBytes: number | null,
+  now = Date.now(),
+): Promise<'stored' | 'full' | 'replaced'> {
   const written = await env.MEDIA_DB.prepare(
     `UPDATE files SET state = 'stored', content_type = ?3, file_group = ?4, byte_size = ?5
-      WHERE id = ?1 AND storage_key = ?2 AND state = 'uploading'`,
+      WHERE id = ?1 AND storage_key = ?2 AND state = 'uploading'
+        AND (?6 IS NULL OR created_at > ?9
+          OR (SELECT COALESCE(SUM(byte_size), 0) FROM images WHERE owner IN (?7, ?8))
+             + ${FILES_HELD('?7', '?8', '?9')} + ?5 <= ?6)`,
   )
-    .bind(id, key, file.contentType, file.group, file.size)
+    .bind(
+      id,
+      key,
+      file.contentType,
+      file.group,
+      file.size,
+      maxBytes,
+      ...formsOf(gallery),
+      now - UPLOAD_HOLD_MS,
+    )
+    .run();
+  if (written.meta.changes > 0) return 'stored';
+  const row = await fileRow(env, id);
+  return row?.storage_key === key && row.state === 'uploading' ? 'full' : 'replaced';
+}
+
+/** Takes a stored file up again to ask for its item: a day from now before the daily run may clear it, so the two never
+ *  meet. False when it has just been cleared. */
+export async function claimStored(env: Env, id: string, now = Date.now()): Promise<boolean> {
+  const written = await env.MEDIA_DB.prepare(
+    "UPDATE files SET created_at = MAX(created_at, ?2) WHERE id = ?1 AND state IN ('stored', 'kept')",
+  )
+    .bind(id, now)
     .run();
   return written.meta.changes > 0;
 }
@@ -173,24 +201,26 @@ async function deleteBytes(env: Env, keys: readonly string[]): Promise<void> {
   }
 }
 
-/** Deletes files for good, rows first. `only`: a condition they must still meet as they go. Answers how many went. */
+/** Deletes files for good, rows first. `only`: a condition they must still meet as they go, and `before`: older than this
+ *  still, as they go. Answers how many went. */
 export async function dropFiles(
   env: Env,
   ids: readonly string[],
   only = 'true',
   now = Date.now(),
+  before = Number.MAX_SAFE_INTEGER,
 ): Promise<number> {
   if (ids.length === 0) return 0;
   const db = env.MEDIA_DB;
   const list = JSON.stringify(ids);
-  const which = `id IN (SELECT value FROM json_each(?1)) AND ${only}`;
+  const which = `id IN (SELECT value FROM json_each(?1)) AND created_at < ?3 AND ${only}`;
   const [, gone] = await db.batch<{ storage_key: string }>([
     db
       .prepare(
         `INSERT OR IGNORE INTO file_drops (storage_key, at) SELECT storage_key, ?2 FROM files WHERE ${which}`,
       )
-      .bind(list, now),
-    db.prepare(`DELETE FROM files WHERE ${which} RETURNING storage_key`).bind(list),
+      .bind(list, now, before),
+    db.prepare(`DELETE FROM files WHERE ${which} RETURNING storage_key`).bind(list, now, before),
   ]);
   const keys = gone!.results.map((r) => r.storage_key);
   await deleteBytes(env, keys);

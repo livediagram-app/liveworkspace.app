@@ -5,6 +5,7 @@ import { INDEX_FILES_HEADER } from '@liveworkspace/index-client';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sweepEmpty } from '../purge';
 import { body, call, h, makeItem, person, settle, useHarness } from '../test-support';
+import { clearFreshTeamsForTests } from '../fresh-teams';
 
 const MEDIA_KEY = 'media-key';
 let mediaCalls: { method: string; path: string }[];
@@ -454,5 +455,86 @@ describe('what only an app’s item has', () => {
     expect(h.db.sql.prepare('SELECT item_id, app, last_error FROM purge_tombstones').all()).toEqual(
       [{ item_id: id, app: 'liveworkspace', last_error: 'status_503' }],
     );
+  });
+});
+
+describe('at the edges', () => {
+  const sent = (id: string, more: Record<string, unknown> = {}) => ({
+    id,
+    personId: ADA,
+    space: TEAM,
+    folderId: null,
+    name: 'A.pdf',
+    file: { size: 3, group: 'pdf' },
+    ...more,
+  });
+
+  it('an upload sent again tells nothing to somebody who has left since', async () => {
+    const made = await make('Secret.pdf');
+    expect((await service('files', sent(made.id))).status).toBe(200);
+    h.appAnswer = (c) =>
+      c.url.endsWith('/index/teams')
+        ? Response.json({ teams: [] })
+        : new Response(null, { status: 200 });
+    clearFreshTeamsForTests();
+    const res = await service('files', sent(made.id));
+    expect(res.status).toBe(404);
+    expect(await res.text()).not.toContain('Secret');
+  });
+
+  it('a file is given no public link', async () => {
+    const made = await make('A.pdf');
+    expect(await said(await as(ada, 'POST', `/items/${made.id}/share`, { public: true }))).toEqual([
+      400,
+      'level_not_offered',
+    ]);
+  });
+
+  it('files left by a deleted folder are numbered where their names are taken', async () => {
+    const at = await folder('Site');
+    const top = await make('A.pdf');
+    const inside = await make('A.pdf', { folderId: at });
+    const other = await make('B.pdf', { folderId: at });
+    expect((await as(ada, 'DELETE', `/folders/${at}`)).status).toBe(204);
+    expect([await titleOf(top.id), await titleOf(inside.id), await titleOf(other.id)]).toEqual([
+      'A.pdf',
+      'A (1).pdf',
+      'B.pdf',
+    ]);
+  });
+
+  it('a file whose folder went while it came is numbered at the top', async () => {
+    await make('A.pdf');
+    const res = await service('files', sent('late', { folderId: 'gone' }));
+    expect(res.status).toBe(201);
+    expect((await body<{ item: Made }>(res)).item).toMatchObject({
+      title: 'A (1).pdf',
+      folderId: null,
+    });
+  });
+
+  it('a page from before files counts none in a folder, and never empties one from the Trash', async () => {
+    const at = await folder('Site');
+    const made = await make('A.pdf', { folderId: at });
+    const old = (path: string, method = 'GET') => call(path, { method, auth: ada.auth });
+    const previews = async (res: Response) =>
+      (await body<{ previews: { itemCount: number; apps: object }[] }>(res)).previews[0];
+    expect(await previews(await old(`/folders/previews?ids=${at}`))).toMatchObject({
+      itemCount: 0,
+      apps: {},
+    });
+    expect(await previews(await as(ada, 'GET', `/folders/previews?ids=${at}`))).toMatchObject({
+      itemCount: 1,
+      apps: { liveworkspace: 1 },
+    });
+    await as(ada, 'DELETE', `/items/${made.id}`);
+    await old(`/trash?team=${TEAM}`, 'DELETE');
+    expect(h.db.sql.prepare('SELECT COUNT(*) AS n FROM items WHERE id = ?').get(made.id)).toEqual({
+      n: 1,
+    });
+    await as(ada, 'DELETE', `/trash?team=${TEAM}`);
+    expect(h.db.sql.prepare('SELECT COUNT(*) AS n FROM items WHERE id = ?').get(made.id)).toEqual({
+      n: 0,
+    });
   });
 });

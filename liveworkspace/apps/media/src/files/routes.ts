@@ -34,6 +34,7 @@ import {
   dropTry,
   fileRow,
   markKept,
+  claimStored,
   markStored,
   noteFile,
   reserve,
@@ -131,7 +132,9 @@ async function upload(
   // Every byte came the last time, and only the answer was lost: the item is made from what is here.
   if (there && there.state !== 'uploading') {
     if (there.byte_size !== size) return refused(409, { error: 'upload_conflict' });
-    return makeItem(env, there);
+    return (await claimStored(env, id))
+      ? makeItem(env, there)
+      : refused(409, { error: 'upload_conflict' });
   }
   const gallery = await galleryNamed(env, teamGalleryOwner(placed.space));
   const storage = await storageOf(env, gallery);
@@ -161,10 +164,13 @@ async function upload(
     return refused(400, { error: 'upload_incomplete' });
   }
   const sniffed = await sniff(bucket, key, size, name);
-  if (!(await markStored(env, id, key, { ...sniffed, size }))) {
-    // Sent again meanwhile: the later one stands.
+  const marked = await markStored(env, id, key, { ...sniffed, size }, gallery, storage.max);
+  if (marked !== 'stored') {
     await dropTry(env, id, key);
-    return refused(409, { error: 'upload_conflict' });
+    // Sent again meanwhile, and the later one stands; or too slow to have kept its room, and others have it.
+    return marked === 'full'
+      ? noRoom(env, gallery, storage.max, storage.owner)
+      : refused(409, { error: 'upload_conflict' });
   }
   const row = await fileRow(env, id);
   return row ? makeItem(env, row) : refused(409, { error: 'upload_conflict' });

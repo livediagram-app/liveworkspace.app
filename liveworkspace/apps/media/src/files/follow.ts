@@ -36,16 +36,19 @@ export async function placeFiles(env: Env, doors: Doors, ids: readonly string[])
 
 // Uploads whose item was never known to be made: made after all, they are kept; not, they go.
 async function settleWaiting(env: Env, doors: Doors, now: number): Promise<number> {
+  const before = now - ABANDONED_MS;
   const { results } = await env.MEDIA_DB.prepare(
     `SELECT id, state FROM files WHERE state <> 'kept' AND created_at < ? ORDER BY created_at LIMIT ${CHECK_PER_RUN}`,
   )
-    .bind(now - ABANDONED_MS)
+    .bind(before)
     .all<{ id: string; state: string }>();
   // Still on their way after a day: nothing is coming, and no item can name them.
   let dropped = await dropFiles(
     env,
     results.filter((r) => r.state === 'uploading').map((r) => r.id),
     "state = 'uploading'",
+    now,
+    before,
   );
   const stored = results.filter((r) => r.state === 'stored').map((r) => r.id);
   if (stored.length === 0) return dropped;
@@ -56,7 +59,10 @@ async function settleWaiting(env: Env, doors: Doors, now: number): Promise<numbe
   dropped += await dropFiles(
     env,
     stored.filter((id) => !places.has(id)),
+    // Sent again since it was read, its item may be being made this moment: it has a day of its own again (`claimStored`).
     "state = 'stored'",
+    now,
+    before,
   );
   return dropped;
 }

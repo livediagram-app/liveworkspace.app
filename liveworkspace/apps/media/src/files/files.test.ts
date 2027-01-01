@@ -5,7 +5,8 @@ import { FILE_BYTES_MAX, FILE_TICKET_MS } from '@liveworkspace/files';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from '../index';
 import { testDb, type TestDb } from '../test-sqlite-d1';
-import { clearDrops, fileBytesOf } from './store';
+import { filesDaily } from './follow';
+import { clearDrops, fileBytesOf, markStored, reserve, UPLOAD_HOLD_MS } from './store';
 import { galleryNamed } from '../own-space/gallery';
 
 const BASE = 'https://www.livediagram.app';
@@ -552,5 +553,65 @@ describe('the index’s own calls', () => {
     expect((await internal('DELETE', ID)).status).toBe(200);
     expect(db.objects.size).toBe(0);
     expect((await internal('DELETE', ID)).status).toBe(200);
+  });
+});
+
+describe('at one moment', () => {
+  const DAY = 24 * 60 * 60 * 1000;
+
+  it('the daily run never clears a file whose item is being made again', async () => {
+    // The daily run needs accounts' door too.
+    Object.assign(db.env, {
+      ACCOUNTS_KEY_MEDIA: 'a',
+      MEDIA_KEY_ACCOUNTS: 'a',
+      ACCOUNTS: { fetch: async () => Response.json({}) },
+    });
+    index = (ask) => (ask.path === '/internal/files' ? new Response('{}', { status: 503 }) : null);
+    expect((await put(PNG)).status).toBe(503);
+    db.sql.prepare('UPDATE files SET created_at = created_at - ?').run(2 * DAY);
+    // The index is asked and has no such item; the upload is sent again before the run goes on.
+    let again: Response | null = null;
+    let asking = false;
+    const plain = db.env.INDEX!.fetch.bind(db.env.INDEX);
+    db.env.INDEX = {
+      fetch: async (url: string, init: RequestInit) => {
+        if (url.endsWith('/internal/item-teams') && !asking) {
+          asking = true;
+          index = () => null;
+          const claimed = put(PNG);
+          again = await claimed;
+          db.sql.prepare("UPDATE files SET state = 'stored'").run();
+          return Response.json({ items: [] });
+        }
+        return plain(url, init);
+      },
+    } as unknown as Fetcher;
+    await filesDaily(db.env);
+    expect(asking).toBe(true);
+    expect(again!.status).toBe(201);
+    expect(rows()).toHaveLength(1);
+    expect(db.objects.size).toBe(1);
+  });
+
+  it('uploads too slow to keep their room are refused it when others have it', async () => {
+    const gallery = await galleryNamed(db.env, `team:${SPACE}`);
+    const file = (id: string) => ({
+      id,
+      uploader: 'user_ada',
+      byte_size: 50,
+      name: 'a',
+      folder_id: null,
+      meta: {},
+    });
+    const now = Date.now();
+    const slow = await reserve(db.env, file('slow'), gallery, 50, now - UPLOAD_HOLD_MS - 1);
+    const quick = await reserve(db.env, file('quick'), gallery, 50, now);
+    const as = { contentType: 'application/pdf', group: 'pdf' as const, size: 50 };
+    expect(await markStored(db.env, 'quick', quick!, as, gallery, 50)).toBe('stored');
+    expect(await markStored(db.env, 'slow', slow!, as, gallery, 50)).toBe('full');
+    expect(await markStored(db.env, 'quick', quick!, as, gallery, 50)).toBe('replaced');
+    expect(await fileBytesOf(db.env, gallery)).toBe(50);
+    // Where there is room still, slow is no matter.
+    expect(await markStored(db.env, 'slow', slow!, as, gallery, 100)).toBe('stored');
   });
 });
