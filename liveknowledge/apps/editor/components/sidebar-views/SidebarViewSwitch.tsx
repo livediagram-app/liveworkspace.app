@@ -1,9 +1,13 @@
 'use client';
 
-// The switch between the sidebar's views (docs/specs/030-knowledgebase/sidebar-views.md "The switch"): equal tabs on
-// a slate track, the chosen one a white pill. A WAI-ARIA tab list with automatic activation: one Tab stop, Left and
-// Right move and show, Home and End the ends.
-import { useRef, type KeyboardEvent } from 'react';
+// The sidebar's Pages and Recent (docs/specs/030-knowledgebase/sidebar-views.md "The switch"): the shared switch, with
+// this editor's views and their names.
+import type { ComponentProps } from 'react';
+import {
+  SidebarViewSwitch as SharedSwitch,
+  sidebarPanelId,
+  sidebarTabId,
+} from '@liveworkspace/workbench/components/canvas/SidebarViewSwitch';
 import type { SidebarView } from '@/lib/knowledge/sidebar-view-store';
 
 export const VIEW_LABEL: Record<SidebarView, string> = {
@@ -11,80 +15,11 @@ export const VIEW_LABEL: Record<SidebarView, string> = {
   recent: 'Recent',
 };
 
-export const tabIdOf = (view: SidebarView, scope: string) => `sidebar-view-${scope}-${view}`;
-export const panelIdOf = (view: SidebarView, scope: string) => `sidebar-panel-${scope}-${view}`;
+export const tabIdOf: (view: SidebarView, scope: string) => string = sidebarTabId;
+export const panelIdOf: (view: SidebarView, scope: string) => string = sidebarPanelId;
 
-export function SidebarViewSwitch({
-  views,
-  view,
-  onChange,
-  touch = false,
-  scope,
-}: {
-  views: readonly SidebarView[];
-  view: SidebarView;
-  onChange: (view: SidebarView) => void;
-  touch?: boolean;
-  /** Tells the sidebar's tabs from the peek's and the sheet's, for their ids. */
-  scope: string;
-}) {
-  const refs = useRef(new Map<SidebarView, HTMLButtonElement>());
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const at = views.indexOf(view);
-    const to =
-      e.key === 'ArrowRight'
-        ? views[(at + 1) % views.length]
-        : e.key === 'ArrowLeft'
-          ? views[(at - 1 + views.length) % views.length]
-          : e.key === 'Home'
-            ? views[0]
-            : e.key === 'End'
-              ? views[views.length - 1]
-              : undefined;
-    if (!to) return;
-    e.preventDefault();
-    onChange(to);
-    refs.current.get(to)?.focus();
-  };
-  return (
-    <div
-      role="tablist"
-      aria-label="Sidebar view"
-      data-sidebar-view-switch=""
-      onKeyDown={onKeyDown}
-      // Equal widths.
-      className={`grid gap-0.5 rounded-lg bg-slate-200/70 p-0.5 dark:bg-slate-800/80 ${touch ? 'h-11' : 'h-8'}`}
-      style={{ gridTemplateColumns: `repeat(${views.length}, minmax(0, 1fr))` }}
-    >
-      {views.map((v) => {
-        const chosen = v === view;
-        return (
-          <button
-            key={v}
-            ref={(el) => {
-              if (el) refs.current.set(v, el);
-              else refs.current.delete(v);
-            }}
-            type="button"
-            role="tab"
-            id={tabIdOf(v, scope)}
-            aria-selected={chosen}
-            aria-controls={panelIdOf(v, scope)}
-            tabIndex={chosen ? 0 : -1}
-            data-sidebar-view={v}
-            onClick={() => onChange(v)}
-            className={`flex min-w-0 cursor-pointer items-center justify-center gap-1 rounded-md px-1.5 font-medium motion-safe:transition-[background-color,color,box-shadow] motion-safe:duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600 ${
-              touch ? 'text-sm' : 'text-xs'
-            } ${
-              chosen
-                ? 'bg-white text-slate-900 shadow-[0_1px_2px_rgb(15_23_42/0.08),0_0_0_0.5px_rgb(15_23_42/0.06)] dark:bg-slate-700 dark:text-white dark:shadow-none'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
-            }`}
-          >
-            <span className="truncate">{VIEW_LABEL[v]}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
+export function SidebarViewSwitch(
+  props: Omit<ComponentProps<typeof SharedSwitch<SidebarView>>, 'labels'>,
+) {
+  return <SharedSwitch {...props} labels={VIEW_LABEL} />;
 }
