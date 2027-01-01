@@ -263,9 +263,10 @@ export function DeleteAccountDialog({
               </p>
               <ul className="list-disc space-y-1 pl-5">
                 <li>
-                  every canvas, plan, document, design, space, knowledgebase and site in
-                  livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and
-                  livesites, including the Trash, apart from what is in a space other people are in
+                  every canvas, plan, document, design, space, knowledgebase, site and person in
+                  livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge,
+                  livesites and livemanage, including the Trash, apart from what is in a space other
+                  people are in
                 </li>
                 {ownStays ? null : (
                   <li>

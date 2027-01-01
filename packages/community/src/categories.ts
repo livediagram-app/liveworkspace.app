@@ -432,6 +432,34 @@ export const COMMUNITY_APP_CATEGORIES = {
     },
     OTHER,
   ],
+  // Blank templates only: a person's file is never published (livemanage/docs/specs/013-workspace/privacy.md).
+  'livemanage.app': [
+    {
+      id: 'meetings',
+      label: 'Catchups',
+      blurb: 'What to cover in a one-to-one.',
+      type: 'Meetings',
+    },
+    {
+      id: 'onboarding',
+      label: 'Onboarding',
+      blurb: 'A first week, month and quarter.',
+      type: 'Onboarding',
+    },
+    {
+      id: 'goals',
+      label: 'Reviews',
+      blurb: 'What to ask in a performance review.',
+      type: 'Goals',
+    },
+    {
+      id: 'team',
+      label: 'Team',
+      blurb: 'The same start for everyone you look after.',
+      type: 'Team',
+    },
+    OTHER,
+  ],
 } as const satisfies Record<CommunityApp, readonly CommunityCategoryDef[]>;
 
 type AppCategories = typeof COMMUNITY_APP_CATEGORIES;

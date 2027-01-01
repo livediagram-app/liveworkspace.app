@@ -45,12 +45,15 @@ export function describeArticleLinks({
   editorAppDir,
   helpLinkFloor,
   productLinkFloor = 10,
+  editorBuilt = true,
 }: {
   /** The product's editor's Next app/ folder, whose page.tsx files are its routes. */
   editorAppDir: string;
   /** The fewest /help links the scope's pages hold: a guard against a regex gone blind. */
   helpLinkFloor: number;
   productLinkFloor?: number;
+  /** False while an app's editor isn't in the tree yet: its product links have nothing to be held to. */
+  editorBuilt?: boolean;
 }) {
   const pages = scopedPageFiles().map((file) => ({ file, source: readScoped(file) }));
 
@@ -79,7 +82,7 @@ export function describeArticleLinks({
     return existsSync(`${editorAppDir}/${rel}/page.tsx`);
   };
 
-  describe('help centre links into the editor', () => {
+  describe.skipIf(!editorBuilt)('help centre links into the editor', () => {
     it('sees the corpus at all (guard against a regex gone blind)', () => {
       expect(pages.reduce((n, p) => n + productLinksIn(p.source).length, 0)).toBeGreaterThan(
         productLinkFloor,

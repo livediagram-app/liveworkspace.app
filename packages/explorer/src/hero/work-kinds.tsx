@@ -18,6 +18,7 @@ import {
   MiniLandingPage,
   MiniLogo,
   MiniMindMap,
+  MiniPerson,
   MiniPhoto,
   MiniPortfolio,
   MiniPoster,
@@ -258,6 +259,16 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
       draw: (b) => <MiniBlog {...b} />,
     },
   ],
+  // One: every file is the same kind of work, about a different person.
+  livemanage: [
+    {
+      id: 'person',
+      label: 'Person',
+      category: 'person',
+      makes: { template: 'blank-person' },
+      draw: (b) => <MiniPerson {...b} />,
+    },
+  ],
 };
 
 /** An app's best blank options, best first (one-explorer.md "What you can make, on Home's hero", Work Tracker 1831):
@@ -278,6 +289,7 @@ export const BEST_BLANKS: Record<App, readonly { id: string; label?: string }[]>
   ],
   liveknowledge: [{ id: 'company-knowledgebase', label: kindWords('liveknowledge').one }],
   livesites: [{ id: 'website' }, { id: 'blog' }, { id: 'landing-page' }, { id: 'portfolio' }],
+  livemanage: [{ id: 'person' }],
 };
 
 /** One tile of the hero's set: an app's kind of work. `extra` marks one from an app the person did not tick, there

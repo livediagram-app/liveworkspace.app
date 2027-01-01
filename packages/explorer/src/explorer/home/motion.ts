@@ -2,8 +2,8 @@
 
 // Home's dashboard in motion (one-explorer.md "Edit layout", "Pinned"): pieces slide to their new place when the
 // order changes (FLIP: each keyed piece measured after every commit and, where it moved, played from its old place),
-// and a pointer drag that moves the dragged piece itself with a transform, asking React for a render only when the
-// drop place changes. Under reduced motion nothing slides; the drag still works.
+// and a pointer drag (drag-session.ts) that moves the dragged piece itself with a transform, asking React for a render
+// only when the drop place changes. Under reduced motion nothing slides; the drag still works.
 
 import { prefersReducedMotion } from '@liveworkspace/ui';
 import {
@@ -14,6 +14,7 @@ import {
   useRef,
   type RefObject,
 } from 'react';
+import type { DragRefs, StartDrag } from './drag-session';
 
 const SLIDE_MS = 220;
 // The slide each piece is playing, so the next change cancels only that: a CSS animation it wears (the first load's
@@ -93,7 +94,7 @@ export function useFlip(root: RefObject<HTMLElement | null>, deps: readonly unkn
 export type DragPoint = { x: number; y: number };
 
 /**
- * A pointer drag of one piece. `begin` from the grip's pointerdown: the piece (`el`) follows the pointer by a
+ * A pointer drag of one piece. `begin` from the grip's pointerdown, with the drag to start: the piece (`el`) follows the pointer by a
  * transform, `over` is asked on each move for the drop place and `onOver` called only when it changes, `onDrop` on
  * release with the last place (or null after Escape). Only the transform changes per move. `arranging`: whether pieces
  * may move at all; a drag still held when that ends (the pane narrowed to one column) ends with it. `find`: the piece
@@ -111,8 +112,8 @@ export function usePointerDrag<T>({
   onOver?: (place: T | null) => void;
   onDrop: (place: T | null) => void;
 }) {
-  const live = useRef<{ stop: (drop: boolean) => void; adopt: () => void } | null>(null);
-  const latest = useRef({ over, onOver, onDrop });
+  const live: DragRefs<T>['live'] = useRef(null);
+  const latest: DragRefs<T>['latest'] = useRef({ over, onOver, onDrop });
   useInsertionEffect(() => {
     latest.current = { over, onOver, onDrop };
   });
@@ -125,79 +126,16 @@ export function usePointerDrag<T>({
   // Every commit, as any may draw the piece anew; with no drag on it is one check.
   useLayoutEffect(() => live.current?.adopt());
 
-  const begin = useCallback(
-    (e: React.PointerEvent, piece: HTMLElement, find?: () => HTMLElement | null) => {
-      let el = piece;
-      if (e.button !== 0 || live.current) return;
-      e.preventDefault();
-      const start = { x: e.clientX, y: e.clientY };
-      const home = { left: el.offsetLeft, top: el.offsetTop };
-      let place: T | null = null;
-      let frame = 0;
-      let point = start;
-      const hold = () => {
-        el.dataset.dragging = '';
-        el.style.zIndex = '30';
-        el.style.willChange = 'transform';
-      };
-      hold();
-      const follow = () => {
-        // Where its layout put it now (the order may have changed under it), so it stays under the pointer.
-        const dx = point.x - start.x + home.left - el.offsetLeft;
-        const dy = point.y - start.y + home.top - el.offsetTop;
-        el.style.transform = `translate(${dx}px, ${dy}px) scale(1.02)`;
-      };
-      const adopt = () => {
-        if (el.isConnected) return;
-        const now = find?.();
-        if (!now) return;
-        el = now;
-        hold();
-        follow();
-      };
-      const paint = () => {
-        frame = 0;
-        follow();
-        const next = latest.current.over(point);
-        if (!sameJson(next, place)) {
-          place = next;
-          latest.current.onOver?.(place);
-        }
-      };
-      const move = (ev: PointerEvent) => {
-        point = { x: ev.clientX, y: ev.clientY };
-        if (!frame) frame = requestAnimationFrame(paint);
-      };
-      const stop = (drop: boolean) => {
-        if (frame) cancelAnimationFrame(frame);
-        window.removeEventListener('pointermove', move);
-        window.removeEventListener('pointerup', up);
-        window.removeEventListener('pointercancel', cancel);
-        window.removeEventListener('keydown', key, true);
-        delete el.dataset.dragging;
-        el.style.transform = '';
-        el.style.zIndex = '';
-        el.style.willChange = '';
-        live.current = null;
-        latest.current.onDrop(drop ? place : null);
-      };
-      const up = () => stop(true);
-      const cancel = () => stop(false);
-      const key = (ev: KeyboardEvent) => {
-        if (ev.key !== 'Escape') return;
-        ev.stopPropagation();
-        stop(false);
-      };
-      window.addEventListener('pointermove', move);
-      window.addEventListener('pointerup', up);
-      window.addEventListener('pointercancel', cancel);
-      window.addEventListener('keydown', key, true);
-      live.current = { stop, adopt };
+  // The drag's own code arrives with the grips (drag-session.ts), out of Home's first load.
+  return useCallback(
+    (
+      start: StartDrag,
+      e: React.PointerEvent,
+      piece: HTMLElement,
+      find?: () => HTMLElement | null,
+    ) => {
+      if (!live.current) start({ latest, live }, e, piece, find);
     },
     [],
   );
-
-  return begin;
 }
-
-const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);

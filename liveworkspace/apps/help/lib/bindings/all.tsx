@@ -38,7 +38,7 @@ export const renderSocialCard = /* @__PURE__ */ createSocialCard({
   headline: 'Help for every app,',
   pitch: () => 'Guides for every liveworkspace app, in one place.',
   footer:
-    'livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites.',
+    'livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesites and livemanage.',
   colours: { ground: ['#f8fafc', '#e2e8f0'], ink: '#0f172a', accent: '#475569' },
 });
 

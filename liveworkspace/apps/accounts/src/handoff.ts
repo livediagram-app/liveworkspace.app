@@ -342,12 +342,12 @@ export function handoffPlugin(config: HandoffPluginConfig): BetterAuthPlugin {
   } satisfies BetterAuthPlugin;
 }
 
-/** Where the welcome goes on to for an app whose callback is `returnUrl`: its `…/silent?return=/` beside a
+/** Where the welcome goes on to for an app whose callback is `returnUrl`: its `…/silent?resume=1&return=/` beside a
  *  `…/callback`, which signs it in from the session at once, else the app's own address. */
 export function appSignInAfterWelcome(returnUrl: string): string {
   const url = new URL(returnUrl);
   if (!url.pathname.endsWith('/callback')) return `${url.origin}/`;
-  return `${url.origin}${url.pathname.slice(0, -'/callback'.length)}/silent?return=%2F`;
+  return `${url.origin}${url.pathname.slice(0, -'/callback'.length)}/silent?resume=1&return=%2F`;
 }
 
 /** Whether an account's first-run setup is still due: its `all` settings say `onboarding: { status: 'due' }`. */

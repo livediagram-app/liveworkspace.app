@@ -13,7 +13,17 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="account-and-data/signing-in" title="Signing In" description="An account is optional and free. It keeps your work in sync across devices, and your guest work comes with you." categoryTitle="Account and Data" categorySlug="account-and-data">
 
+<NotFor app="livemanage">
+
 Signing in to <AppName /> is entirely optional. The editor works without an account, so there is never a sign-in wall in front of it. An account simply adds something useful on top: it keeps your <Noun plural /> with you across browsers and devices instead of being tied to one [guest identity](/help/account-and-data/guest-identity/), unlocks [teams](/help/collaboration/teams/), and lets you create [API tokens](/help/account-and-data/api-tokens/) to call the API from your own scripts.
+
+</NotFor>
+
+<ForApps app="livemanage">
+
+A person's file is private notes about someone real, so sign in to <AppName /> to keep it in your account. If you haven't signed in, someone you add is kept only in this browser. An account keeps your people with you on every device, and gives you [teams](/help/collaboration/teams/) and [API tokens](/help/account-and-data/api-tokens/).
+
+</ForApps>
 
 ## Creating an account
 
@@ -33,7 +43,9 @@ In the editor, the menu under your name (top right) holds **Explorer**, **Accoun
 
 ## When sign-in is not working
 
-If sign-in is failing, see [Cannot Sign In](/help/troubleshooting/cannot-sign-in/). You can keep working as a guest in the meantime.
+If sign-in is failing, see [Cannot Sign In](/help/troubleshooting/cannot-sign-in/).<NotFor app="livemanage"> You can keep working as a guest in the meantime.</NotFor>
+
+<NotFor app="livemanage">
 
 ## Your Guest Work Comes With You
 
@@ -41,7 +53,13 @@ The best part of signing up is that you keep the work you have already done. Whe
 
 Before you sign in, new <Noun plural /> start [Offline](/help/privacy-and-security/offline-mode/), saved only in this browser. Signing in leaves them where they are, and nothing pops up to ask about them. To move one into your account, choose **Sync <Noun capital />** on it, under **Offline** in the Explorer or in its Share dialog. <Noun plural capital /> kept Offline belong to the browser, not to an account, so after you sign out they are offered to whoever signs in next on it.<ForApps app="liveplanner"> Plans kept **Offline** are the ones that were never on the server.</ForApps>
 
+</NotFor>
+
+<NotFor app="livemanage">
+
 Anything you already put on the server as a guest (a <Noun /> you shared, synced, or saved to **<AppName />**) moves automatically. The migration moves your guest content, including those <Noun plural />, folders, your Shared With Me list, images and saved preferences (unless your account already has its own), from your per-browser guest id over to your new account. From then on, that content is owned by your account and follows you to any browser or device where you sign in.<ForApps app="livediagram,livehuddle"> Your shape libraries move too.</ForApps>
+
+</NotFor>
 
 <ForApps app="livedocuments,liveplanner">
 
@@ -64,13 +82,21 @@ liveworkspace does the move, so it covers every liveworkspace app at once, and a
   <PlannerMigrateOnSignUp />
 </Figure>
 
+<NotFor app="livemanage">
+
 The process runs the first time you are signed in in a browser that holds guest work, and is safe to repeat: a second attempt simply moves nothing. Once you are signed in, the Explorer's sign-in nudge disappears.
 
 Only the guest id in **this** browser moves. Guest <Noun plural /> you made in a different browser or on another device belong to that browser's guest id: open <AppName /> there and sign in with the same account to bring them across too. [Offline <Noun plural />](/help/privacy-and-security/offline-mode/) stay in their browser until you move them, because they were never on the server.
+
+</NotFor>
+
+<NotFor app="livemanage">
 
 <Tip>
   Build freely as a guest, then sign up when you want your <Noun plural /> everywhere. The hand-off
   is automatic, so there is no manual import to do.
 </Tip>
+
+</NotFor>
 
 </ArticleLayout>

@@ -87,6 +87,15 @@ const GROUPS = [
     editorDir: 'livesites/apps/live',
     cli: null,
   },
+  // Merging launches it: the one MCP binds livemanage-api, so it can't be held
+  // (livemanage/docs/specs/016-platform/platform-registration.md "Launch").
+  {
+    group: 'livemanage',
+    dirs: ['livemanage/'],
+    editor: '@livemanage/editor',
+    editorDir: 'livemanage/apps/editor',
+    cli: null,
+  },
   {
     group: 'platform',
     dirs: ['packages/', 'liveworkspace/'],

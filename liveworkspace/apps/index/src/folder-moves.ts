@@ -11,6 +11,7 @@
 // file was. A file that came into the folder since refuses it, since it never was in the other space.
 
 import {
+  isPrivateFile,
   FOLDER_MOVE_BLOCKED_MAX,
   FOLDER_MOVE_FILES_MAX,
   FOLDER_MOVE_FOLDERS_MAX,
@@ -205,6 +206,7 @@ export async function planFolderMove(
     loses,
     linked: counts[1]!.results[0]!.n,
     posts: counts[2]!.results[0]!.n,
+    people: tree.files.filter((f) => isPrivateFile(f.app)).length,
     version,
   };
   return json({ plan });

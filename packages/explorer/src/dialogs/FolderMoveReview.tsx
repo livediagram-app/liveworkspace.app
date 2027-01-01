@@ -20,6 +20,7 @@ import { AppMark } from '../explorer/badges';
 import { isolated } from '../quoted';
 import { DialogFooter } from '../ui/Dialog';
 import { useLatest } from '../ui/useLatest';
+import { folderWillShow } from './shows-a-team';
 import {
   ArrowRightIcon,
   CircleMinusIcon,
@@ -172,7 +173,7 @@ export function FolderMoveReview({
         ) : plan && plan.blockedCount > 0 ? (
           <Blocked plan={plan} />
         ) : plan ? (
-          <Outcome plan={plan} from={from} />
+          <Outcome plan={plan} from={from} to={to} />
         ) : null}
       </div>
       {moving && plan ? (
@@ -321,10 +322,23 @@ function Note({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   );
 }
 
-function Outcome({ plan, from }: { plan: FolderMovePlan; from: MovePlaceName }) {
+function Outcome({
+  plan,
+  from,
+  to,
+}: {
+  plan: FolderMovePlan;
+  from: MovePlaceName;
+  to: MovePlaceName;
+}) {
   const notes = plan.linked + plan.posts + plan.trashed > 0;
   return (
     <>
+      {plan.people && to.teamId ? (
+        <Callout tone="warning" size="md" className="mt-3">
+          {folderWillShow(plan.people, to.space)}
+        </Callout>
+      ) : null}
       {plan.gains && plan.loses ? (
         <dl className="mt-3 grid gap-2 sm:grid-cols-2">
           <People icon={<UserPlusIcon size={14} />} title="Gains access" people={plan.gains} />

@@ -19,6 +19,7 @@
     "@livediagram/cli": "workspace:*",
     "@livedocuments/cli": "workspace:*",
     "@liveknowledge/cli": "workspace:*",
+    "@livemanage/cli": "workspace:*",
     "@liveplanner/cli": "workspace:*",
     "@livesites/cli": "workspace:*",
     "@liveworkspace/cli-kit": "workspace:*"

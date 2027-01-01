@@ -33,6 +33,8 @@ export const SINKS = [
   { name: 'innerHTML assignment', pattern: /\.innerHTML\s*\+?=(?!=)/g },
   { name: 'outerHTML assignment', pattern: /\.outerHTML\s*\+?=(?!=)/g },
   { name: 'srcdoc assignment', pattern: /\.srcdoc\s*\+?=(?!=)/g },
+  // React's own prop: it sets the attribute bare, which the Trusted Types header blocks.
+  { name: 'srcDoc prop', pattern: /\bsrcDoc\s*=(?!=)/g },
   { name: 'insertAdjacentHTML', pattern: /\binsertAdjacentHTML\s*\(/g },
   { name: 'createContextualFragment', pattern: /\bcreateContextualFragment\s*\(/g },
   { name: 'setHTMLUnsafe', pattern: /\b(?:setHTMLUnsafe|parseHTMLUnsafe)\s*\(/g },

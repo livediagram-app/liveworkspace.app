@@ -3,9 +3,13 @@ import {
   ArmchairIcon,
   BlocksIcon,
   BookOpenIcon,
+  CalendarCheckIcon,
   CircleCheckIcon,
+  ClipboardCheckIcon,
   DatabaseIcon,
   FileCheckIcon,
+  FileSpreadsheetIcon,
+  FileTextIcon,
   FolderIcon,
   GitBranchIcon,
   HighlighterIcon,
@@ -28,6 +32,7 @@ import {
   StickyNoteIcon,
   StoreIcon,
   TableIcon,
+  TargetIcon,
   WorkflowIcon,
 } from './icons';
 
@@ -207,6 +212,33 @@ export const COMPETITOR_LOOK: Record<string, CompetitorLook> = {
   wix: {
     icon: StoreIcon,
     panel: 'from-orange-100 to-rose-50 dark:from-orange-500/15 dark:to-rose-500/5',
+    glyph: 'text-orange-700 dark:text-orange-300',
+  },
+
+  // livemanage's: where people keep one to one notes today, and the tools made for them.
+  'google-sheets': {
+    icon: FileSpreadsheetIcon,
+    panel: 'from-green-100 to-emerald-50 dark:from-green-500/15 dark:to-emerald-500/5',
+    glyph: 'text-green-700 dark:text-green-300',
+  },
+  'google-docs': {
+    icon: FileTextIcon,
+    panel: 'from-blue-100 to-indigo-50 dark:from-blue-500/15 dark:to-indigo-500/5',
+    glyph: 'text-blue-700 dark:text-blue-300',
+  },
+  fellow: {
+    icon: CalendarCheckIcon,
+    panel: 'from-violet-100 to-indigo-50 dark:from-violet-500/15 dark:to-indigo-500/5',
+    glyph: 'text-violet-700 dark:text-violet-300',
+  },
+  lattice: {
+    icon: TargetIcon,
+    panel: 'from-teal-100 to-sky-50 dark:from-teal-500/15 dark:to-sky-500/5',
+    glyph: 'text-teal-700 dark:text-teal-300',
+  },
+  '15five': {
+    icon: ClipboardCheckIcon,
+    panel: 'from-orange-100 to-yellow-50 dark:from-orange-500/15 dark:to-yellow-500/5',
     glyph: 'text-orange-700 dark:text-orange-300',
   },
 };

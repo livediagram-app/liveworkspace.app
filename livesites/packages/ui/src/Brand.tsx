@@ -6,7 +6,7 @@ import {
   type BrandProps,
 } from '@liveworkspace/brand';
 import type { ComponentProps } from 'react';
-import { BetaBadge } from './BetaBadge';
+import { BetaBadge } from '@liveworkspace/ui';
 import { BRAND_APP } from './brand-app';
 
 // This app's logo and prism, as @liveworkspace/brand draws every app's.

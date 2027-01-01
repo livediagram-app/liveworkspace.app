@@ -11,7 +11,13 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="about/who-is-it-for" title="Who Is It For?" description="Teams who work together, from sprints and workshops to reports, logos and stand-ups." categoryTitle="About" categorySlug="about">
 
-<NotFor app="liveknowledge">
+<ForApps app="livemanage">
+
+livemanage is for anyone who looks after **people** at work and wants to do it well. You keep a private file for each person, on your own or with the few others who share the job. A free account keeps the files with you on every device. Without one, a person stays only in your browser.
+
+</ForApps>
+
+<NotFor app="liveknowledge,livemanage">
 
 <AppName /> is for
 <Per
@@ -65,6 +71,14 @@ liveknowledge is for teams who need one place where what they know is written do
 
 A few groups feel right at home:
 
+<ForApps app="livemanage">
+
+- **Managers** who have [catchups](/help/catchups/log-a-catchup/) with each person on their team and want to walk in knowing what was said, what was [agreed](/help/catchups/person-actions/) and what is still open.
+- **New managers** taking over a team, who want one place to get to know each person.
+- **Mentors and coaches** who meet someone every few weeks and want to see what [keeps coming up](/help/catchups/catchup-themes/).
+- **People teams and heads of department** who write [reviews](/help/reviews/start-a-review/) from what happened in the whole period, not the last month.
+
+</ForApps>
 <AppNote app="livediagram">
 
 - **Engineering teams** sketching architecture, sequence flows, and system designs. Use [shapes](/help/palette/shapes/) and [arrows](/help/palette/arrows/), [technology icons](/help/palette/technology/) for cloud and infrastructure marks, [sequence diagrams](/help/palette/sequence-diagrams/) and [entities](/help/palette/entities/) for flows and data models, and [tabs](/help/tabs/using-tabs/) to keep related views together.
@@ -130,6 +144,13 @@ A few groups feel right at home:
 
 ## Ways People Use It
 
+<ForApps app="livemanage">
+
+- **A one-to-one every two weeks**: set the [rhythm](/help/catchups/rhythm-and-nudges/), and livemanage tells you when one is due.
+- **A half-year review**: [start a review](/help/reviews/start-a-review/) and pin the evidence that is already on the Timeline.
+- **A follow-up everyone remembers**: [email them a summary](/help/catchups/summary-email/) of what you both agreed.
+
+</ForApps>
 <ForApps app="livediagram,livedocuments,livedesign,livehuddle,livesites">
 
 The same <Per livediagram="canvas" livehuddle="Space" all="editor" /> covers a wide range of <Per livehuddle="get-togethers" all="work" />:
@@ -286,12 +307,16 @@ The same <Per livediagram="canvas" livehuddle="Space" all="editor" /> covers a w
   </FeatureGrid>
 </AppNote>
 
+<NotFor app="livemanage">
+
 ## Whether You Sign In or Not
 
 <AppName /> is friction-free on purpose. A first-time visitor can start something real as a
 [guest](/help/getting-started/guest-vs-account/) and only later create an account to sync across
 devices and join [teams](/help/collaboration/teams/). A signed-in user can still hand a share link
 to a guest, who joins without any account at all.
+
+</NotFor>
 
 Not sure where to begin? Start with <Per livediagram={<a href="/help/getting-started/your-first-diagram/">Your First Diagram</a>} liveplanner={<a href="/help/getting-started/your-first-project/">Your First Plan</a>} livedocuments={<a href="/help/getting-started/your-first-document/">Your First <Noun capital /></a>} livedesign={<a href="/help/getting-started/your-first-design/">Your First Design</a>} livesites={<a href="/help/getting-started/start-a-site/">Start a Site</a>} livehuddle={<a href="/help/getting-started/your-first-space/">Your First Space</a>} liveknowledge={<a href="/help/getting-started/your-first-knowledgebase/">Your First Knowledgebase</a>} all={<a href="/help/getting-started/">Getting Started</a>} />: it walks you through <Per livediagram="creating" liveplanner="starting" livehuddle="opening" all="making" /> one in a couple of minutes.
 

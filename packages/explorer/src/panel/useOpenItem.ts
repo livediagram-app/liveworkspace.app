@@ -12,6 +12,8 @@ type OpenItemOptions = {
   // Whether the panel is showing: each opening asks again, and so does the page coming back into view while it shows.
   // Left out (the footer's Tools), the item is asked once and never on the page's visibility.
   open?: boolean;
+  // Counts the host's own word that the item changed (a move that saved after the panel closed): each one asks again.
+  changes?: number;
 };
 
 /**
@@ -29,7 +31,7 @@ export function useOpenItem(
   shareCode: string | null = null,
   // Read as the item is: a module function, so the read runs once per item.
   sharePassword: () => string | null = NO_PASSWORD,
-  { offline = false, open }: OpenItemOptions = {},
+  { offline = false, open, changes = 0 }: OpenItemOptions = {},
 ): Item | null {
   const [read, setRead] = useState<{ id: string; item: Item | null } | null>(null);
   // Each opening asks again, set during render so the read starts with it.
@@ -62,7 +64,7 @@ export function useOpenItem(
     return () => {
       live = false;
     };
-  }, [client, id, offline, asks, shareCode, sharePassword]);
+  }, [client, id, offline, asks, changes, shareCode, sharePassword]);
   // Never another item's: a read for the item open before answers nothing for this one.
   return id && !offline && read?.id === id ? read.item : null;
 }

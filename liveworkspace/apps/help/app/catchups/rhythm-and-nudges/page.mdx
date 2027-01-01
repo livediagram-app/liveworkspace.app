@@ -1,0 +1,49 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { RhythmScene } from '@/editions/livemanage/components/illustrations/catchups';
+
+export const metadata = helpMetadata({
+  title: 'Rhythm and Nudges',
+  description:
+    'Say how often you meet someone, and let livemanage remind you when a catchup is due or late.',
+  path: '/help/catchups/rhythm-and-nudges/',
+});
+
+<ArticleLayout path="catchups/rhythm-and-nudges" title="Rhythm and Nudges" description="Set how often you catch up with someone. If a gap runs longer than usual you get one nudge, and only you. Change or turn it off for each person." categoryTitle="Catchups" categorySlug="catchups">
+
+A rhythm is how often you mean to catch up with someone. New people start on **Fortnightly**.
+
+<Figure caption="A fortnightly rhythm: the next one is due, and a nudge only comes if it slips.">
+  <RhythmScene />
+</Figure>
+
+## Set It
+
+Choose Weekly, Fortnightly, Monthly or None when you create the person, or change it later. Your next catchup is the last one plus the rhythm. Monthly keeps the same day of the month, or the last day if the month is shorter.
+
+## Nudges
+
+If it has been longer than usual, livemanage nudges you. It allows for a late week first:
+
+| Rhythm      | You are nudged after a gap of more than           |
+| ----------- | ------------------------------------------------- |
+| Weekly      | 9 days                                            |
+| Fortnightly | 17 days                                           |
+| Monthly     | A month and 7 days                                |
+| None        | Your own usual gap, once there are three catchups |
+
+With no rhythm, "usual" is the middle one of your last five gaps.
+
+- You get **one nudge** for each gap, not one a day.
+- It goes to the **owner** of the file and no one else. The person is never told.
+- It says the person's name and that it is time for a catchup. It holds nothing from the file.
+
+## Change or Stop Them
+
+For each person, you can set your own number of days, from 1 to 365, or turn nudges off. A nudge is an email. **Time for a Catchup**, in **Settings** under **Notifications**, turns them off for everyone at once ([Email Notifications](/help/account-and-data/email-notifications/)).
+
+## What Counts
+
+A **finished** catchup starts the count again. A [draft](/help/catchups/catchup-drafts/) does not, and neither does a meeting or a comment. With no catchup yet, it counts from the day you added the person.
+
+</ArticleLayout>

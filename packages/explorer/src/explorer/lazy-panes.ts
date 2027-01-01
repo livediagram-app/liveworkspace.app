@@ -3,6 +3,7 @@
 import { createElement } from 'react';
 import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
 import type { ExplorerView } from '../views';
+import { AppBackdrop } from '../hero/HeroBackdrop';
 import { SkeletonRows } from './EmptyPane';
 import { FilteredEmpty, LensBar } from './lazy-lens';
 import { SpaceHead, SpaceHeadPlaceholder } from './space-tabs/lazy';
@@ -166,7 +167,11 @@ const preloadTeamCard = (): Promise<void> =>
 
 /** Fetches every section's code, and the team view's card. Never rejects. */
 export function preloadExplorerPanes(): Promise<void> {
-  return Promise.all([...PANES.map((pane) => pane.preload()), preloadTeamCard()]).then(() => {});
+  return Promise.all([
+    ...PANES.map((pane) => pane.preload()),
+    AppBackdrop.preload(),
+    preloadTeamCard(),
+  ]).then(() => {});
 }
 
 /** Fetches the code the view the page opens on draws, as the page starts, before the person is known: a list's

@@ -39,6 +39,7 @@ export interface Env {
   INDEX_KEY_LIVEHUDDLE?: string;
   INDEX_KEY_LIVEKNOWLEDGE?: string;
   INDEX_KEY_LIVESITES?: string;
+  INDEX_KEY_LIVEMANAGE?: string;
   // The Google Drive mirror's service (liveworkspace/docs/specs/005-drive/drive.md "Contracts > The index"): its key here, with
   // which it acts for a space and sets its flag; the key the index signals it with (its
   // DRIVE_KEY_INDEX); and the binding the signal goes through. Without the binding no signal is sent.
@@ -79,6 +80,7 @@ export interface Env {
   APP_ORIGIN_LIVEHUDDLE?: string;
   APP_ORIGIN_LIVEKNOWLEDGE?: string;
   APP_ORIGIN_LIVESITES?: string;
+  APP_ORIGIN_LIVEMANAGE?: string;
   // Webhooks (liveworkspace/docs/specs/004-index/webhooks.md): the AES-GCM key their URLs and secrets are sealed with
   // (base64 of 32 bytes; without it the routes answer 503 and nothing is sent), and the one dispatcher whose alarm
   // sends them. Absent (tests), nothing is woken.
@@ -103,6 +105,7 @@ const KEY_OF: Record<App, keyof Env> = {
   livehuddle: 'INDEX_KEY_LIVEHUDDLE',
   liveknowledge: 'INDEX_KEY_LIVEKNOWLEDGE',
   livesites: 'INDEX_KEY_LIVESITES',
+  livemanage: 'INDEX_KEY_LIVEMANAGE',
 };
 
 const ORIGIN_OF: Record<App, keyof Env> = {
@@ -113,6 +116,7 @@ const ORIGIN_OF: Record<App, keyof Env> = {
   livehuddle: 'APP_ORIGIN_LIVEHUDDLE',
   liveknowledge: 'APP_ORIGIN_LIVEKNOWLEDGE',
   livesites: 'APP_ORIGIN_LIVESITES',
+  livemanage: 'APP_ORIGIN_LIVEMANAGE',
 };
 
 const setting = (value: unknown): string | undefined =>

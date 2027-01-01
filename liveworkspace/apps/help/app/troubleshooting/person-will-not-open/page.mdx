@@ -1,0 +1,35 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'A Person’s File Will Not Open',
+  description:
+    'What to check when a person’s file in livemanage says Not Found, asks you to sign in or stays blank.',
+  path: '/help/troubleshooting/person-will-not-open/',
+});
+
+<ArticleLayout path="troubleshooting/person-will-not-open" title="A Person’s File Will Not Open" description="If a link says a person does not exist, you are signed out, on another account, or no longer have access. How to tell which." categoryTitle="Troubleshooting" categorySlug="troubleshooting">
+
+If you open a link to a person and livemanage says it does not exist, one of these is true. It gives the same answer for each, so that nobody can learn who you keep a file about.
+
+## Check Who You Are Signed In As
+
+Links to a person always need you to [sign in](/help/account-and-data/signing-in/). If you have two accounts, you may be on the wrong one.
+
+## Check You Still Have Access
+
+If someone else owns the file, ask them. They may have changed your access, or moved the person to a team you are not in.
+
+## Check the Trash
+
+If it was yours, look in the [Trash](/help/account-and-data/trash/).
+
+## If It Loads and Then Stops
+
+- Reload the page.
+- Check your connection.
+- Try [Repair This Browser](/help/troubleshooting/repair-this-browser/).
+
+Still stuck? [Contact us](/help/contact/). Please don't send us anything from the file. The link is enough.
+
+</ArticleLayout>

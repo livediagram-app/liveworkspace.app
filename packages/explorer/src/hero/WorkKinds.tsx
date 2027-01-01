@@ -65,10 +65,13 @@ export const defaultStartHref =
   (app, query) =>
     `${app === host ? '' : siteOf(app).url}${APP_ITEMS[app].newPath}?${query}`;
 
-// A one-word name too long for a four-across tile (a phone, a narrow window) breaks where its words meet, never
-// mid-word ("Knowledgeba/se" at 450px, Work Tracker 1831 verifier). `<wbr>` keeps the text and accessible name whole.
+// A one-word name too long for the narrowest tile breaks where its words meet, never mid-word ("Knowledgeba/se" at
+// 450px, Work Tracker 1831 verifier; "Whiteboar/d" on an iPad, Work Tracker 2201). `<wbr>` keeps the text and accessible
+// name whole. work-kind-names.test.tsx finds every name that needs its break here.
 const WORD_BREAKS: Readonly<Record<string, readonly [string, string]>> = {
   Knowledgebase: ['Knowledge', 'base'],
+  Whiteboard: ['White', 'board'],
+  Infographic: ['Info', 'graphic'],
 };
 
 function LabelText({ label }: { label: string }) {
@@ -84,7 +87,9 @@ function LabelText({ label }: { label: string }) {
   );
 }
 
-const TILE = `flex h-full min-w-0 flex-col gap-1.5 rounded-xl p-1 pb-2 sm:gap-2 sm:rounded-2xl sm:p-1.5 sm:pb-2.5 ${WORK_SURFACE}`;
+// Sized by the hero's own width (its `@container`), never the window's, as the sidebar takes its share of that: under
+// 29rem of hero (a phone, a tablet beside the sidebar) the tiles keep a phone's spacing and 11px names.
+const TILE = `flex h-full min-w-0 flex-col gap-1.5 rounded-xl p-1 pb-2 @min-[29rem]:gap-2 @min-[29rem]:rounded-2xl @min-[29rem]:p-1.5 @min-[29rem]:pb-2.5 ${WORK_SURFACE}`;
 
 function Tile({
   tile,
@@ -107,15 +112,14 @@ function Tile({
         viewBox={`0 0 ${VIEW.w} ${VIEW.h}`}
         aria-hidden="true"
         focusable="false"
-        className={`lw-work-art block h-auto w-full rounded-lg sm:rounded-xl ${href ? WORK_ART_LINK : ''}`}
+        className={`lw-work-art block h-auto w-full rounded-lg @min-[29rem]:rounded-xl ${href ? WORK_ART_LINK : ''}`}
       >
         <rect width={VIEW.w} height={VIEW.h} className="fill-brand-50" />
         {kind.draw(BOX)}
       </svg>
-      {/* Two lines held on a phone, where a longer name wraps, so every app's tiles stand as tall. All's five are
-          narrower there, so its one-word names (Document the longest) set a touch smaller and never break. */}
+      {/* Two lines held in a narrow hero, where a longer name wraps, so every app's tiles stand as tall. */}
       <span
-        className={`min-h-8 break-words font-semibold leading-4 text-slate-800 sm:min-h-0 sm:px-1 sm:text-[13px] sm:leading-[18px] dark:text-slate-100 ${small ? LABEL_ALL : 'px-0.5 text-xs'}`}
+        className={`min-h-8 break-words text-[11px] font-semibold leading-4 tracking-[-0.01em] text-slate-800 @min-[29rem]:min-h-0 @min-[29rem]:text-[13px] @min-[29rem]:leading-[18px] @min-[29rem]:tracking-normal dark:text-slate-100 ${small ? LABEL_ALL : '@min-[29rem]:px-0.5'}`}
       >
         <LabelText label={label} />
       </span>
@@ -146,14 +150,15 @@ function Tile({
 }
 
 // The set's grid: an app's four two by two in the hero's right column once the hero is 56rem wide (`@4xl`) and four across below it, a phone
-// included; All's tiles three to a row at every width, so every tile keeps one size and spacing and a long name
-// ("Knowledgebase") has room on a phone. The rows are six half-columns, each tile two of them. A last row of one (All's
-// seven, one per app since livesites) is never left alone: Start a Project leaves its bar under the grid and takes the
-// rest of that row beside it, a card as tall as the tiles (Thomas, 2026-12-29); a last row of two stands centred.
+// included, or two by two where four would be too narrow for a name (a 320px phone, a 640px window beside the sidebar; from
+// `sm` the hero's own padding is wider, so it takes more); All's tiles three to a row at every width, so every tile keeps one size and spacing and a long name
+// ("Knowledgebase") has room on a phone. The rows are six half-columns, each tile two of them. A last row of one is never
+// left alone: Start a Project leaves its bar under the grid and takes the rest of that row beside it, a card as tall as the
+// tiles (Thomas, 2026-12-29); a last row of two (All's eight, one per app since livemanage) stands centred.
 // From 100rem the hero's column widens to 44rem: an app's four stand in one row, All's stay three to a row with
 // room for "Knowledgebase" whole (six in a row broke it mid-word) (Work Tracker 1568).
 const GRID = {
-  app: 'grid-cols-4 gap-2 @4xl:grid-cols-2 @[100rem]:grid-cols-4',
+  app: 'grid-cols-4 gap-2 max-sm:@max-[21.25rem]:grid-cols-2 sm:@max-[24rem]:grid-cols-2 @4xl:grid-cols-2 @[100rem]:grid-cols-4',
   all: 'grid-cols-6 gap-1',
 } as const;
 /** All's tile: two of the row's six half-columns. */
@@ -172,8 +177,7 @@ export function allLayout(count: number): { kitsInRow: boolean; startOf: (i: num
 // Beside the hero's words (a wide pane, the sidebar beside it) the six tiles are narrow again, so the names set small.
 // The column keeps its 21rem however wide the hero runs (the pane's whole width on a wide monitor, Work Tracker 1568),
 // so the names stay small there too: at 13px "Knowledgebase" broke mid-word.
-const LABEL_ALL =
-  'px-0 text-center text-[11px] tracking-[-0.01em] sm:text-[13px] sm:tracking-normal @4xl:px-0 @4xl:text-[11px] @4xl:tracking-[-0.02em]';
+const LABEL_ALL = 'text-center @4xl:text-[11px] @4xl:tracking-[-0.02em]';
 
 /** A short bar under the tiles, their full width: a whole project across the apps in one press, to
  *  liveworkspace's Start a Project. The kit's apps' marks stacked as its icon, its name and line, and a chevron. */
@@ -262,7 +266,7 @@ export function WorkKinds({
           </p>
         )}
       </div>
-      <ul className={`grid ${small ? GRID.all : GRID.app} sm:gap-3`}>
+      <ul className={`grid ${small ? GRID.all : GRID.app} @min-[29rem]:gap-3`}>
         {tiles.map((tile, i) => (
           <li
             key={`${tile.app}:${tile.kind.id}`}
