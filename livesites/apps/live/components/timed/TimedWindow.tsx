@@ -564,7 +564,12 @@ function PartBlock({
               : ''}
           </p>
         </div>
-        <Button size="sm" variant="secondary" onClick={onPick}>
+        <Button
+          size="sm"
+          variant="secondary"
+          className="shrink-0 whitespace-nowrap"
+          onClick={onPick}
+        >
           Pick Another
         </Button>
       </div>
