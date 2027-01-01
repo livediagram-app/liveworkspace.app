@@ -770,6 +770,10 @@ whoever deleted the team** (owner, 2026-12-25).
   space's tier, its version history included, as anything in it does. It keeps
   showing the pictures it places from the team's gallery, for as long as it places them
   ([../006-media/media.md](../006-media/media.md#team-galleries) "Leaving a team"); the team's Library goes.
+- **Someone who has no space of their own gets one first** (`POST /api/account/index/own-spaces`), and nothing goes to them
+  until accounts has said which it is. Someone deleting **their own space** chooses instead what happens to the files they
+  made in it: moved to another of their spaces, or deleted for good
+  ([ending-a-space.md](../003-accounts/ending-a-space.md#where-the-files-go)).
 - **What was in its Archive** goes to whoever made it the same way, in their own space's Archive: still archived, and theirs alone
   there whoever else is in it ("Archived", "A file only its maker sees there"), since nobody chose to show it to
   them. A team left holding only an Archive is found by the cron as any other.
@@ -852,7 +856,9 @@ updatedAt}`; 409 `folder_exists`, `cycle`. Deleting moves children (folders and 
   family, or `<app>:mode:<mode>` for one that opens in that mode. An intent is `<mode>:<kind>[:<family>]`
   (`draw:diagram`, `plan:board:kanban`), or one word naming a family. `POST /items` with no `folderId` key, no team
   and an `intent` files the item in the first working default of its kind's key, its template's, its mode's, then
-  the app's (`placementDefaultKeysFor`); a default in a gone folder or a left team is skipped. The Explorer's
+  the app's (`placementDefaultKeysFor`); a default in a gone folder or a left team is skipped, and
+  with none the item goes to the person's default space
+  ([ending-a-space.md](../003-accounts/ending-a-space.md#the-default-space)). The Explorer's
   Default Folders lists the app's entry, the app's modes and kinds (`defaultFolderOptions`), then its template
   families. An explicit
   `folderId: null` is the root chosen on purpose and wins over any default.

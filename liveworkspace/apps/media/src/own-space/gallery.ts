@@ -105,6 +105,10 @@ export const seenBinds = (gallery: Gallery): [string, string, string | null] => 
   gallery.viewer,
 ];
 
+/** `private_to` of what somebody deleted for good with their own space (end.ts): no account's id, so nobody sees or opens
+ *  it while the daily run is still to take it. */
+export const NOBODY = 'deleted';
+
 type Kept = { owner: string; private_to?: string | null };
 
 /** The same for one row. A picture its gallery let go is still that gallery's. */

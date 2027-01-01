@@ -80,7 +80,11 @@ export async function shareMyWork(
   if (held) return ok(held);
   // An ordinary space needs no record: it is one.
   const own = await readOwnSpace(db, actor.id);
-  if (own) return ok({ id: own.space_id, members: 1, invited: 0 });
+  if (own)
+    return (await getTeamAuthority(db, own.space_id, actor.id))
+      ? ok({ id: own.space_id, members: 1, invited: 0 })
+      : // They have none of their own (ending-a-space.md).
+        fail(404, 'not_found');
   const id = myWorkId(actor.id);
   const memberId = crypto.randomUUID();
   try {

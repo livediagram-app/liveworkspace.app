@@ -19,6 +19,7 @@ import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { signInHref } from '@/lib/accounts';
 import { useTelemetryConsent } from '@/lib/explorer/settings';
+import { pickDefaultSpace } from '@/lib/explorer/pick-default-space';
 import { workspaceToken } from '@/lib/explorer/token';
 import { useSession } from '@/lib/session';
 import { offeredKit } from './KitCards';
@@ -125,7 +126,10 @@ function StepBar({ step, onBack }: { step: 0 | 1; onBack: (() => void) | null })
 }
 
 function KitsPageInner({ client: given, track }: KitsPageProps) {
-  const client = useMemo(() => given ?? createIndexClient({ getToken: workspaceToken }), [given]);
+  const client = useMemo(
+    () => given ?? createIndexClient({ getToken: workspaceToken, pickSpace: pickDefaultSpace }),
+    [given],
+  );
   const session = useSession();
   // Signed out, telemetry follows the browser; signed in, the person's choice.
   useTelemetryConsent(

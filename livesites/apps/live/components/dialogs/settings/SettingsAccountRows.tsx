@@ -74,7 +74,7 @@ export function SettingsResetSettingsRow({
 // The row still renders for guests, saying why, rather than vanishing, so the
 // answer to "can I delete my data?" is in the panel either way.
 export const DELETE_ACCOUNT_SIGNED_IN =
-  'Permanently deletes your liveworkspace account and everything you own in every liveworkspace app.';
+  'Permanently deletes your liveworkspace account and everything that is only yours. A space with other people in it carries on without you.';
 export const DELETE_ACCOUNT_GUEST =
   'Available once you sign in: a guest browser has no verified account to delete.';
 

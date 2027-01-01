@@ -310,6 +310,15 @@ export const HANDLING_SECTIONS: LegalSection[] = [
           its own.
         </p>
         <p>
+          When a space is deleted, each file in it goes back to whoever made it, in their own space,
+          and the people who were in the deleted space can no longer open it, unless it is shared
+          with them by a link. If you delete your own space, you choose: the files you made there
+          move to another of your spaces, or are deleted for good straight away, without waiting in
+          the Trash. Files other people made are never deleted by that. To count them exactly, we
+          keep a list of which files you were told of until the deletion is done, or for 7 days if
+          you don&rsquo;t go ahead.
+        </p>
+        <p>
           You can delete your account yourself from <strong>Settings</strong>, then{' '}
           <strong>Account</strong>, then <strong>Delete Account</strong>, in any app, with a code we
           email you to confirm it. Your liveworkspace account closes, for every app at once: every
@@ -327,9 +336,7 @@ export const HANDLING_SECTIONS: LegalSection[] = [
           of passes to its longest-standing member. What is in a space with other people in it stays
           with them, what you made there included. What only you could see there goes: a file in its
           Archive with your account, and a picture in its gallery once no document shows it. That
-          goes for the space made for you too, with one exception: if it is still called My Work,
-          because your account has not changed over yet, it closes for everyone in it, with
-          everything in it.
+          goes for the space made for you too, whether or not it is still called My Work.
         </p>
         <p>
           Other things are kept only as long as they are useful: anonymous product events for 60

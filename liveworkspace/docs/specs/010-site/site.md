@@ -1359,7 +1359,8 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   Data slate, AI fuchsia, API Tokens violet, Browser Extension blue with a puzzle piece; the line art is the shared bell, sparkle, key and tray). The account's categories hold what belongs to the person in every app, the
   `all` scope ([accounts.md](../003-accounts/accounts.md#settings)) and the profile: **Profile** (the display name and presence colour
   collaborators see, with a preview of their cursor and avatar, `ProfileEditor` in `@liveworkspace/settings-ui`; the apps' one palette
-  `PRESENCE_COLOURS`, plus Automatic; leaving the name empty shows the name they signed up with),
+  `PRESENCE_COLOURS`, plus Automatic; leaving the name empty shows the name they signed up with;
+  and **New Files**, their Default Space, [ending-a-space.md](../003-accounts/ending-a-space.md#the-default-space)),
   **Notifications** (the apps' in-editor notes, and each email that can be turned off: comments, mentions, actions
   assigned, invitation answers, tips and check-ins, milestones; an envelope beside every switch under Email and a phone
   beside every switch under Phone, so each says how it reaches you), **Privacy** (anonymous usage events, said in plain words with a **See Every Event** link that opens liveworkspace.app's public /telemetry list in a new tab, so people can look before choosing),
@@ -1600,12 +1601,12 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   - **Your Account**: **Sign Out** where the host can sign out (`AccountHost.onSignOut`), and, in an editor's All, the
     editor's Trash, Reset All Settings and Delete Account, folded in as above. Under it, a **Danger Zone** with
     **Delete Account** (Work Tracker 1758), as every app's Settings has: "Permanently deletes your liveworkspace account
-    and everything you own in every liveworkspace app.", whose **Delete Account** button (`AccountHost.deleteAccount`)
+    and everything that is only yours. A space with other people in it carries on without you.", whose **Delete Account** button (`AccountHost.deleteAccount`)
     opens the dialog every editor opens (`DeleteAccountDialog` in `@liveworkspace/workbench`), its confirmation
     unchanged: the typed email, then the 6-digit code emailed to the account. On liveworkspace.app it asks over the
     person's own session, `POST /api/account/deletion-code` and `POST /api/account/close { code }` on the account API
     ([accounts.md](../003-accounts/accounts.md#closing-an-account)), which runs the same close an app's server asks
-    for; the dialog names no app ("everything you own in every liveworkspace app", with no "not just" and no Offline
+    for; the dialog names no app ("everything that is only yours in every liveworkspace app", with no "not just" and no Offline
     line: liveworkspace.app keeps nothing Offline). Deleted, the site's session ends (its `signOut`, clearing the
     cookie of a session the close already ended) and the page goes to the Sorry to See You Go page (`/goodbye`).
     On an app's own address (the Explorer at `www.livediagram.app/explorer`, signed in with that app's token), Your
@@ -1621,8 +1622,8 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
     the editors ([accounts.md](../003-accounts/accounts.md#signing-out)), and then the page it lands on says so
     under its account control: "Signed out of livediagram only" (the app's name), with what that means and a Dismiss
     button (`SignedOutHereNotice`, accounts.md "Signed out of this app only"), so the row's promise is never broken
-    in silence. The header's account menu on this address does the same. And **Delete Account**, "Permanently deletes your liveworkspace account and everything you own
-    in every liveworkspace app.", whose **Delete Account** button (`AccountHost.deleteAccount`) opens that app's own
+    in silence. The header's account menu on this address does the same. And **Delete Account**, "Permanently deletes your liveworkspace account and everything that is only yours. A space with
+    other people in it carries on without you.", whose **Delete Account** button (`AccountHost.deleteAccount`) opens that app's own
     Delete Account dialog, the one its editor opens (`DeleteAccountDialog` in `@liveworkspace/workbench`, with the
     app's name and its Offline items), its confirmation unchanged: the typed email, then the code emailed to the
     account, sent to the app's own `POST /api/account/deletion-code` and `DELETE /api/account` on this address with the

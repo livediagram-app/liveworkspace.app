@@ -11,6 +11,7 @@ export {
   INVITE_LINK_TTL_MS,
   INVITATION_TTL_MS,
   RESEND_GAP_MS,
+  DELETED_MEMBER_EMAIL,
   type TeamRole,
   type Actor,
   type Result,
@@ -44,10 +45,8 @@ export {
   removeMember,
   resendInvitation,
   answerInvitation,
-  DELETED_MEMBER_EMAIL,
-  isOwnSpaceUnsettled,
-  leaveAllTeams,
 } from './teams/members.ts';
+export { isOwnSpaceUnsettled, leaveAllTeams } from './teams/closing.ts';
 export { type MemberChange, parseCursor, CHANGES_PAGE_SIZE, teamChanges } from './teams/changes.ts';
 export { sha256, type DeclineStatus, readDeclineToken, declineByToken } from './teams/tokens.ts';
 export {

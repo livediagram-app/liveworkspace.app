@@ -21,11 +21,14 @@ export type ConfirmDialogProps = {
   title: string;
   message: string;
   confirmLabel?: string;
-  cancelLabel?: string;
+  // Null: nothing to decide, only something to read, so the one button closes it.
+  cancelLabel?: string | null;
   // What the question is about is still loading: the confirm button keeps focus and ignores a press, Cancel works.
   busy?: boolean;
   // A third way on, between Cancel and the confirm button.
   other?: { label: string; onSelect: () => void };
+  // Focus starts on Cancel, so an Enter carried over from what opened it changes nothing.
+  focusCancel?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -38,6 +41,7 @@ export function ConfirmDialog({
   cancelLabel = 'Cancel',
   busy = false,
   other,
+  focusCancel = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -49,16 +53,18 @@ export function ConfirmDialog({
   // muscle-memory of window.confirm without the chrome.
   useEffect(() => {
     if (!open) return;
-    confirmRef.current?.focus();
-  }, [open]);
+    if (!focusCancel) confirmRef.current?.focus();
+  }, [open, focusCancel]);
 
   return (
     <Dialog open={open} onClose={onCancel} titleId={titleId}>
       <ConfirmBody titleId={titleId} title={title} message={message} />
       <DialogFooter>
-        <Button variant="secondary" onClick={onCancel}>
-          {cancelLabel}
-        </Button>
+        {cancelLabel === null ? null : (
+          <Button variant="secondary" onClick={onCancel} autoFocus={focusCancel}>
+            {cancelLabel}
+          </Button>
+        )}
         {other ? (
           <Button variant="secondary" onClick={other.onSelect}>
             {other.label}

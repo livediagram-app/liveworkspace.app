@@ -9,7 +9,8 @@
 
 import type { Env } from './env.ts';
 import { indexPurgeConfig } from './index-purge.ts';
-import { DELETED_MEMBER_EMAIL } from './teams/members.ts';
+import { endingsDone, endingsOf, type EndingNow } from './teams/ending.ts';
+import { DELETED_MEMBER_EMAIL } from './teams/shared.ts';
 
 type WaitUntil = (promise: Promise<unknown>) => void;
 
@@ -44,13 +45,16 @@ export type DeletedTeam = {
    *  with one whose account has closed since; the team closed with an account; or an organisation's admin from outside
    *  the team deleted it. */
   admin: string | null;
+  /** What the person whose own space it was chose for the files they made in it (teams/ending.ts); absent for any other. */
+  end?: EndingNow;
 };
 
 /** Who deleted each of `ids` (teams already known to be deleted). */
 export async function whoDeleted(db: D1Database, ids: readonly string[]): Promise<DeletedTeam[]> {
   if (ids.length === 0) return [];
   const asked = JSON.stringify(ids);
-  const [waiting, organisations, admins] = await Promise.all([
+  const [endings, waiting, organisations, admins] = await Promise.all([
+    endingsOf(db, ids),
     db
       .prepare(
         `SELECT json_extract(body, '$.detail.targetTeamId') AS team, json_extract(body, '$.actorId') AS person
@@ -92,6 +96,7 @@ export async function whoDeleted(db: D1Database, ids: readonly string[]): Promis
     deletedBy: deletedBy.get(id) ?? null,
     organisations: organisations.results.filter((r) => r.team === id).map((r) => r.organisation),
     admin: admin.get(id) ?? null,
+    ...(endings.has(id) && { end: endings.get(id)! }),
   }));
 }
 
@@ -111,8 +116,9 @@ async function tellIndex(env: Env, teamIds: string[]): Promise<void> {
       body: JSON.stringify({ teamIds }),
       signal: AbortSignal.timeout(RETURN_TIMEOUT_MS),
     });
-    await response.body?.cancel();
+    const body = (await response.json().catch(() => null)) as { done?: unknown } | null;
     if (!response.ok) throw new Error(`status_${response.status}`);
+    if (body?.done === true) await endingsDone(env.AUTH_DB, teamIds);
   } catch (error) {
     console.warn("[teams] deleted teams' work: index not told; its cron asks", {
       error: error instanceof Error ? error.message : 'fetch_failed',

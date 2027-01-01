@@ -237,3 +237,43 @@ describe('teamOrganisationFor', () => {
     expect(await teamOrganisationFor(env.AUTH_DB, 'team_nobody', 'user_bea')).toBeNull();
   });
 });
+
+// ending-a-space.md: where a new file goes, and a space of their own for whoever is due files.
+describe('the index’s doors on a person’s own space', () => {
+  const door = (name: string, body: unknown, key: string | null = 'merge-key') =>
+    handleAccountApi(
+      new Request(`${BASE}/api/account/index/${name}`, {
+        method: 'POST',
+        headers: key === null ? {} : { authorization: `Bearer ${key}` },
+        body: JSON.stringify(body),
+      }),
+      env,
+      {} as Auth,
+    );
+
+  it('answer the index’s key alone, about people alone', async () => {
+    for (const [name, body] of [
+      ['new-file-space', { userId: 'user_ada' }],
+      ['own-spaces', { ids: ['user_ada'] }],
+      ['spaces-ended', { ids: ['my_user_ada'] }],
+    ] as const) {
+      expect((await door(name, body, null)).status).toBe(401);
+      expect((await door(name, body)).status).toBe(200);
+    }
+    for (const userId of ['robert', 7])
+      expect((await door('new-file-space', { userId })).status).toBe(400);
+    expect((await door('own-spaces', { ids: 'user_ada' })).status).toBe(400);
+    expect((await door('own-spaces', { ids: Array(5_000).fill('user_ada') })).status).toBe(400);
+    expect((await door('spaces-ended', { ids: 'my_user_ada' })).status).toBe(400);
+    expect((await door('spaces-ended', { ids: Array(101).fill('t') })).status).toBe(400);
+    // Nobody here is converted, so nobody has a space to name, or needs one made.
+    expect(await (await door('own-spaces', { ids: ['user_ada', 'robert', 7] })).json()).toEqual({
+      people: [],
+    });
+    expect(await (await door('new-file-space', { userId: 'user_ada' })).json()).toEqual({
+      spaceId: null,
+      ask: false,
+      own: 'my_user_ada',
+    });
+  });
+});

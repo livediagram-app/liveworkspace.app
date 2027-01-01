@@ -2,7 +2,7 @@
 // person whose card pays stands to what it pays for. It stops a card on `gone`, so `gone` is said only of what this
 // database shows, and `unknown` of anything else.
 import { USER_ID } from '../ids.ts';
-import { DELETED_MEMBER_EMAIL } from '../teams/members.ts';
+import { DELETED_MEMBER_EMAIL } from '../teams/shared.ts';
 
 /** `since`: when their payment began, in ms, or null when the service doesn't know. */
 export type PayerAsked = { owner: string; account: string; since: number | null };

@@ -140,19 +140,23 @@ export function RolesCard({ helpHref }: { helpHref?: string }) {
 }
 
 export function LeaveTeam({ actions }: { actions: TeamActions }) {
-  // An organisation's admin who entered the team is not in it, and nobody leaves their own space: nothing to leave.
-  if (!actions.me || actions.isOwn) return null;
+  // An organisation's admin who entered the team is not in it, and nobody leaves a My Work of their own: nothing to leave.
+  if (!actions.me || actions.myWork === 'own') return null;
   const { canLeave, alone } = actions.rule;
   return (
     <div className="flex flex-col gap-1 max-sm:items-center">
       <QuietAction onClick={actions.askLeave} disabled={!canLeave} icon={<LogOutIcon />}>
         {`Leave ${actions.word}`}
       </QuietAction>
-      {actions.admin && !canLeave ? (
+      {actions.lastSpace ? (
+        <p className="m-0 text-xs text-slate-500 dark:text-slate-400" data-last-space="">
+          {actions.lastSpace}
+        </p>
+      ) : actions.admin && !canLeave ? (
         <p className="m-0 text-xs text-slate-500 dark:text-slate-400">
           {alone
-            ? 'You’re the only one in it. Add someone and make them an admin first.'
-            : `You’re its only admin. Make someone else an admin first${actions.canDelete ? ', or delete the team' : ''}.`}
+            ? 'You’re the only one in it. Delete it instead, from its menu.'
+            : `You’re its only admin. Make someone else an admin first${actions.canDelete ? ', or delete it' : ''}.`}
         </p>
       ) : null}
     </div>

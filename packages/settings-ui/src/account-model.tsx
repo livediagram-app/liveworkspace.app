@@ -86,6 +86,9 @@ export interface AccountSection {
   // The person's AI key and their teams' (liveworkspace/docs/specs/003-accounts/ai-keys.md "Settings"), drawn here
   // (accountPanels) for a signed-in account; none for a guest or a workbench.
   renderAi?: () => ReactNode;
+  // Settings › Profile's Default Space (liveworkspace/docs/specs/003-accounts/ending-a-space.md "The default space"):
+  // where new files go when nothing says where, drawn here (accountPanels) for a signed-in account.
+  renderDefaultSpace?: () => ReactNode;
   // Settings › Calls' Calls Open In (liveworkspace/docs/specs/004-index/item-calls.md "Your Calls Space"), drawn here
   // (accountPanels) where the host can list the person's livehuddle Spaces; none for a guest or a workbench.
   renderCalls?: (choice: CallSpaceChoice) => ReactNode;

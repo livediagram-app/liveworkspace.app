@@ -427,7 +427,7 @@ function TeamHeader({
         ]
       : []),
     ...(actions.canDelete
-      ? [{ label: 'Delete Team', icon: <TrashIcon />, run: actions.askDelete }]
+      ? [{ label: `Delete ${actions.word}`, icon: <TrashIcon />, run: actions.askDelete }]
       : []),
   ];
   // With no button to fill a phone's width (a member, the team's link off), only the ⋯ menu is left: it stays beside

@@ -1,3 +1,4 @@
+import { PICK_DEFAULT_SPACE } from '@liveworkspace/index-client';
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '@/lib/api-client';
 import { createFailureCopy, createIdsFor } from './create-failure';
@@ -18,6 +19,11 @@ describe('createFailureCopy', () => {
         'We couldn’t reach the server to create your plan. Check your connection and try again.',
       actionLabel: 'Try again',
     });
+  });
+
+  it('says nothing was made, not that the connection failed, when no space was picked', () => {
+    const card = createFailureCopy(refused(PICK_DEFAULT_SPACE, 409));
+    expect(card).toMatchObject({ action: 'retry', title: 'Your plan wasn’t made' });
   });
 
   it('keeps the connection card for a server error', () => {

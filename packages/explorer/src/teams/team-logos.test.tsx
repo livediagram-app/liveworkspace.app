@@ -5,13 +5,8 @@
 // the same read (organisations.md "The organisation's logo", Work Tracker 1789).
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  createTeamsHost,
-  readTeamLogos,
-  type SpaceLogos,
-  type TeamLogos,
-  type TeamsHost,
-} from '../data/teams';
+import { createTeamsHost, type SpaceLogos, type TeamLogos, type TeamsHost } from '../data/teams';
+import { readTeamLogos } from '../data/team-calls';
 import { teamChanges } from '../data/teamChanges';
 import { Explorer } from '../explorer/Explorer';
 import { createFakeIndex } from '../test/fakeClient';

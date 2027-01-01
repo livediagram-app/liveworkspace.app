@@ -1,6 +1,7 @@
 'use client';
 
 import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
+import { preloadRowMenus } from './lazy-row-menus';
 
 // The ⋯ menus' dialogs, each from its own chunk the first time it opens (liveworkspace/docs/specs/004-index/
 // one-explorer.md "Cost and performance"): Share, Change Folder and the two defaults dialogs, kept out of the
@@ -22,11 +23,19 @@ export const ConfirmDialog = lazyPanel('confirm', () =>
   import('@liveworkspace/ui/confirm-dialog').then((m) => m.ConfirmDialog),
 );
 
-/** Fetches the open dialog's code, New Team's and the lists' confirmation. Never rejects. */
+/** Fetches the open dialog's code, New Team's, the lists' confirmation and Offline's menus. Never rejects. */
 export function preloadExplorerDialogs(): Promise<void> {
-  return Promise.all([OpenDialog.preload(), NewTeamDialog.preload(), ConfirmDialog.preload()]).then(
-    () => {},
-  );
+  return Promise.all([
+    OpenDialog.preload(),
+    NewTeamDialog.preload(),
+    ConfirmDialog.preload(),
+    preloadRowMenus(),
+    // And what sends a change to a team.
+    import('../data/team-calls').then(
+      () => {},
+      () => {},
+    ),
+  ]).then(() => {});
 }
 
 export const ShareDialog = lazyPanel('share', () =>

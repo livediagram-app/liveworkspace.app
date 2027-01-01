@@ -27,12 +27,11 @@ import type {
   NewTeamInput,
   OrganisationRef,
   PendingInvitation,
-  RemovedMember,
   TeamResult,
   TeamsHost,
 } from '../data/teams';
 import { useChanged } from '../ui/useChanged';
-import { forgetSpaces, sayOwnSpaceName, saySpaces } from '@liveworkspace/ui/own-space';
+import { forgetSpaces, sayOwnSpaceName, saySpaces, spacesHere } from '@liveworkspace/ui/own-space';
 import { spacesHereOf } from '../data/spaces-here';
 
 type TeamsContext = {
@@ -60,8 +59,8 @@ type TeamsContext = {
     teamId: string,
     patch: { name?: string; organisation?: string | null },
   ) => Promise<TeamResult<TeamRef & { organisation: string | null }>>;
-  remove: (teamId: string) => Promise<TeamResult<null>>;
-  removeMember: (teamId: string, memberId: string) => Promise<TeamResult<RemovedMember>>;
+  remove: TeamsHost['remove'];
+  removeMember: TeamsHost['removeMember'];
   answer: (
     invitation: PendingInvitation,
     accept: boolean,
@@ -178,8 +177,14 @@ export function TeamsProvider({
   useEffect(() => {
     // The page knows who is here; the editor's panel can be drawn before it does.
     if (!signedIn && eager) forgetSpaces();
-    if (signedIn && myTeams) saySpaces(spacesHereOf(myTeams));
-  }, [signedIn, eager, myTeams]);
+    if (!signedIn || !myTeams) return;
+    // Their own space is another than the page's token says, or none: taken out of it elsewhere. A token made now names
+    // it as it is, so what they open next is in the right one without waiting for this one to run out.
+    const named = spacesHere().own;
+    const stale = named?.converted && named.id !== myTeams.own?.id;
+    saySpaces(spacesHereOf(myTeams));
+    if (stale) void Promise.resolve(live?.onTeamsChanged?.()).catch(() => {});
+  }, [signedIn, eager, myTeams, live]);
 
   // After a change to the person's teams: the host renews its token, and the page reads the list again.
   const changed = useCallback(() => {
@@ -236,16 +241,16 @@ export function TeamsProvider({
         }
         return result;
       },
-      remove: async (teamId) => {
-        const result = await live.remove(teamId);
+      remove: async (teamId, ending) => {
+        const result = await live.remove(teamId, ending);
         if (result.ok) {
           teamChanges.gone(teamId);
           changed();
         }
         return result;
       },
-      removeMember: async (teamId, memberId) => {
-        const result = await live.removeMember(teamId, memberId);
+      removeMember: async (teamId, memberId, ending) => {
+        const result = await live.removeMember(teamId, memberId, ending);
         if (result.ok && (result.value.removed === 'self' || result.value.teamDeleted)) {
           teamChanges.gone(teamId);
           changed();

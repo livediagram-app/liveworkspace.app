@@ -9,7 +9,7 @@ import { useOwnSpaceName } from '@liveworkspace/ui/own-space';
 import { lazy, Suspense } from 'react';
 import type { Folder } from '@liveworkspace/index-client';
 import { EllipsisTriggerButton, useRowMenu } from '../../ui/RowMenu';
-import { FolderMenu, MyWorkMenu } from '../menus';
+import { FolderMenu, MyWorkMenu } from '../lazy-row-menus';
 
 const TeamMenu = lazy(() => import('../team-menu').then((m) => ({ default: m.TeamMenu })));
 
