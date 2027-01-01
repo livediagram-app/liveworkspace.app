@@ -39,6 +39,18 @@ const add = (id: string, owner: string, scope: string, extra: Record<string, unk
     )
     .run(...(Object.values(row) as (string | number | null)[]));
 };
+const connect = (
+  id: string,
+  host: string,
+  target: string,
+  { tab, code }: { tab: string | null; code: string | null },
+) =>
+  h.db.sql
+    .prepare(
+      `INSERT INTO connections (id, host_item_id, host_tab_id, target_item_id, share_code, created_at)
+       VALUES (?, ?, ?, ?, ?, 1)`,
+    )
+    .run(id, host, tab, target, code);
 const rows = () =>
   h.db.sql.prepare('SELECT id, scope, owner_id FROM items ORDER BY id').all() as {
     id: string;
@@ -103,6 +115,27 @@ describe('the count', () => {
     expect(rows()).toHaveLength(6);
   });
 
+  it('keeps a list for each time it was asked, so a second press takes nothing from the first', async () => {
+    const asked = { spaceId: OWN, personId: ADA };
+    const { body: first } = await ends({ ...asked, count: 4 });
+    // Pressed again, and refused; then once more, with a file made between.
+    expect((await ends({ ...asked, count: 9 })).status).toBe(409);
+    add('late', ADA, `t:${OWN}`);
+    const { body: second } = await ends({ ...asked, count: 5 });
+    expect(second['ticket']).not.toBe(first['ticket']);
+    accountsSay({ personId: ADA, choice: 'delete', ticket: first['ticket'] as string, to: null });
+    h.spaces = (door) => door === 'own-spaces' && { people: [{ personId: ADA, spaceId: 'fresh' }] };
+    expect(await returnTeamsWork(h.db.env, [OWN], plenty())).toMatchObject({ done: true });
+    // The four of the first press are gone, and the one it didn't know of went home.
+    expect(rows()).toEqual([
+      { id: 'beas', scope: `p:${BEA}`, owner_id: BEA },
+      { id: 'elsewhere', scope: 't:works', owner_id: ADA },
+      { id: 'late', scope: 't:fresh', owner_id: ADA },
+    ]);
+    for (const table of ['space_ends', 'space_end_lists', 'space_end_items'])
+      expect(h.db.sql.prepare(`SELECT * FROM ${table}`).all(), table).toEqual([]);
+  });
+
   it('is accounts’ alone to ask, of a space and a person', async () => {
     const asked = { spaceId: OWN, personId: ADA, count: 4 };
     expect((await ends(asked, 'lp-key')).status).toBe(401);
@@ -158,6 +191,30 @@ describe('deleting for good', () => {
     expect(
       h.db.sql.prepare('SELECT item_id AS id FROM purge_tombstones ORDER BY item_id').all(),
     ).toEqual([{ id: 'alone' }, { id: 'trashed' }]);
+  });
+
+  it('leaves the passes and connections of a file moved out since it was counted', async () => {
+    add('bound', BEA, 't:works');
+    const pass = (code: string, host: string) => {
+      h.db.sql
+        .prepare(
+          `INSERT INTO share_links (code, item_id, level, created_at) VALUES (?, 'bound', 'view', 1)`,
+        )
+        .run(code);
+      connect(code, host, 'bound', { tab: 'tab', code });
+    };
+    pass('AAAA', 'live');
+    pass('BBBB', 'trashed');
+    connect('c3', 'elsewhere', 'live', { tab: null, code: null });
+    const { body: said } = await ends({ spaceId: OWN, personId: ADA, count: 4 });
+    h.db.sql.exec(`UPDATE items SET team_id = 'works', scope = 't:works' WHERE id = 'live'`);
+    accountsSay({ personId: ADA, choice: 'delete', ticket: said['ticket'] as string, to: null });
+    await returnTeamsWork(h.db.env, [OWN], plenty());
+    expect(h.db.sql.prepare('SELECT code FROM share_links').all()).toEqual([{ code: 'AAAA' }]);
+    expect(h.db.sql.prepare('SELECT id FROM connections ORDER BY id').all()).toEqual([
+      { id: 'AAAA' },
+      { id: 'c3' },
+    ]);
   });
 
   it('takes nothing for a list it was not told of: every file goes home', async () => {
@@ -249,11 +306,13 @@ describe('moving them', () => {
 
 describe('what is kept meanwhile', () => {
   it('forgets a list nobody agreed to in a week, never an ending under way', async () => {
-    await ends({ spaceId: OWN, personId: ADA, count: 4 });
+    for (let i = 0; i < 2; i++) await ends({ spaceId: OWN, personId: ADA, count: 4 });
     h.db.sql.exec(
-      `INSERT INTO space_ends (space_id, person_id, ticket, asked_at) VALUES ('t2', '${ADA}', NULL, 1)`,
+      `INSERT INTO space_ends (space_id, person_id, asked_at) VALUES ('t2', '${ADA}', ${Date.now()})`,
     );
     const later = Date.now() + 8 * 24 * 60 * 60 * 1000;
+    // One under way comes before one nobody has agreed to yet.
+    expect(await unfinishedEnds(h.db.env, 1)).toEqual(['t2']);
     expect(await unfinishedEnds(h.db.env, 10, later)).toEqual(['t2', OWN]);
     expect(await unfinishedEnds(h.db.env, 10, later)).toEqual(['t2']);
     expect(h.db.sql.prepare('SELECT * FROM space_end_items').all()).toEqual([]);

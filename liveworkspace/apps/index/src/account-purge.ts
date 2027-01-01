@@ -347,6 +347,7 @@ function personalStatements(
     byPerson('own_space_undo'),
     // A space of theirs they were asked about and never deleted (space-end.ts).
     byPerson('space_ends'),
+    byPerson('space_end_lists'),
     // The space made for them outlives them unless the request names it (accounts names it whenever it has closed). While
     // it does, whose it was is what says its files are the space's (own-spaces.ts `placeOf`): without it, what anyone made
     // there next would be filed as the closed account's own, and go in the next run. It then points at that space alone.

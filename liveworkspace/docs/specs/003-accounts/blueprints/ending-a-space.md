@@ -51,13 +51,17 @@ runs. A My Work not converted yet with others in it fails the batch, and is conv
 
 ## index (migration 0052)
 
-- `space_ends (space_id PRIMARY KEY, person_id, ticket, asked_at)` and `space_end_items (space_id, item_id)`: the files
+- `space_end_lists (ticket PRIMARY KEY, space_id, person_id, asked_at)` and `space_end_items (ticket, item_id)`: the files
   counted for a delete for good. `POST /internal/space-end { spaceId, personId, count }` (accounts' key) writes them in one
-  batch, only while there are exactly `count` of them, and answers `{ ticket }` or `409 files_changed { files }`.
+  batch, only while there are exactly `count` of them, and answers `{ ticket }` or `409 files_changed { files }`. **One list a
+  request**: an overlapping or refused one writes its own or nothing, and never touches the list another is using. A list
+  nobody agreed to goes in a week.
+- `space_ends (space_id PRIMARY KEY, person_id, asked_at)`: a space whose ending is under way.
 - `GET /spaces/:id/ending`: `{ mine, others }` for the dialog, for someone in the space.
 - **`returnTeamsWork`** does the choice first, for a space accounts says has ended with one:
-  - `delete`, and the ticket is this one: those items, while still that person's and in the space, go as a permanent delete
-    does (a tombstone each), 200 a batch. A ticket that isn't there deletes nothing.
+  - `delete`: the items on the ticket's own list, while still that person's and in the space, go as a permanent delete
+    does (a tombstone each, and the passes of their connected tabs), 200 a batch. One that has left the space since keeps
+    everything. A ticket that isn't there deletes nothing.
   - `move`: other people's files go home first; then one batch moves the person's (and those of closed accounts) with
     the folders they are in, an event each.
   - What is left goes home. Before anything goes to a person, `own-spaces` has said where theirs is.

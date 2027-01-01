@@ -2,9 +2,9 @@
 // the files they made in it go to another space of theirs, or are deleted for good. deleted-teams.ts empties a deleted
 // space, and does this first; everyone else's files, and whatever is left, go home from there.
 //
-// Deleting for good can't be undone, so what it takes is written down as they are told how many (`space_end_items`), and
-// nothing else is ever taken: each file is deleted only while it is on that list, theirs and still in the space, and only
-// once accounts names the very list they agreed to (`ticket`).
+// Deleting for good can't be undone, so what it takes is written down as they are told how many (`space_end_lists`, one a
+// request), and nothing else is ever taken: each file is deleted only while it is on that list, theirs and still in the
+// space, and only once accounts names the very list they agreed to (`ticket`).
 
 import { budgetSpent, type Budget } from './account-purge';
 import { archiveScopeOf, isMergeCaller, ownSpaceOf, privateArchiveScope, teamScope } from './auth';
@@ -86,8 +86,8 @@ export async function readEnding(ctx: PersonContext, spaceId: string): Promise<R
 }
 
 /** `POST /internal/space-end {spaceId, personId, count}`, with accounts' key, before it deletes `personId`'s own space with
- *  its files: which they are is written down, while there are as many as they were told. Else `409 files_changed`, with how
- *  many there are, and nothing is. */
+ *  its files: which they are is written down under a ticket of this request's own, while there are as many as they were
+ *  told. Else `409 files_changed`, with how many there are, and nothing is. No other request's list is touched. */
 export async function handleSpaceEnd(request: Request, env: Env): Promise<Response> {
   if (request.method !== 'POST') return notFound();
   if (!(await isMergeCaller(request, env))) return unauthorized();
@@ -98,18 +98,19 @@ export async function handleSpaceEnd(request: Request, env: Env): Promise<Respon
   const ticket = crypto.randomUUID();
   const scopes = JSON.stringify(ownScopesOf(spaceId, personId));
   const theirs = heldIn('?1', 'owner_id = ?2');
-  const [, , , counted] = await db.batch<{ n: number }>([
-    // An earlier count's list goes with its row.
-    db.prepare('DELETE FROM space_ends WHERE space_id = ?').bind(spaceId),
-    db
-      .prepare('INSERT INTO space_ends (space_id, person_id, ticket, asked_at) VALUES (?, ?, ?, ?)')
-      .bind(spaceId, personId, ticket, Date.now()),
+  const [, , counted] = await db.batch<{ n: number }>([
     db
       .prepare(
-        `INSERT INTO space_end_items (space_id, item_id) SELECT ?3, id FROM (${theirs})
-         WHERE (SELECT COUNT(*) FROM (${theirs})) = ?4`,
+        `INSERT INTO space_end_lists (ticket, space_id, person_id, asked_at) SELECT ?3, ?4, ?2, ?5
+         WHERE (SELECT COUNT(*) FROM (${theirs})) = ?6`,
       )
-      .bind(scopes, personId, spaceId, count),
+      .bind(scopes, personId, ticket, spaceId, Date.now(), count),
+    db
+      .prepare(
+        `INSERT INTO space_end_items (ticket, item_id) SELECT ?3, id FROM (${theirs})
+         WHERE EXISTS (SELECT 1 FROM space_end_lists WHERE ticket = ?3)`,
+      )
+      .bind(scopes, personId, ticket),
     db.prepare(`SELECT COUNT(*) AS n FROM (${theirs})`).bind(scopes, personId),
   ]);
   const files = counted!.results[0]!.n;
@@ -118,14 +119,17 @@ export async function handleSpaceEnd(request: Request, env: Env): Promise<Respon
 }
 
 /** Spaces whose end isn't finished here, for the cron: one whose files have all gone may still have its pictures to tell
- *  media of. Lists nobody agreed to in a week go. */
+ *  media of. Those under way first, then any somebody was asked about, as the word of its end may never have come. Lists
+ *  nobody agreed to in a week go. */
 export async function unfinishedEnds(env: Env, limit: number, now = Date.now()): Promise<string[]> {
   const { results } = await env.INDEX_DB.prepare(
-    'SELECT space_id AS id FROM space_ends ORDER BY asked_at LIMIT ?',
+    `SELECT id FROM (SELECT space_id AS id, 0 AS turn, asked_at FROM space_ends
+       UNION ALL SELECT space_id, 1, asked_at FROM space_end_lists)
+     GROUP BY id ORDER BY MIN(turn), MIN(asked_at) LIMIT ?`,
   )
     .bind(limit)
     .all<{ id: string }>();
-  await env.INDEX_DB.prepare('DELETE FROM space_ends WHERE asked_at < ? AND ticket IS NOT NULL')
+  await env.INDEX_DB.prepare('DELETE FROM space_end_lists WHERE asked_at < ?')
     .bind(now - UNUSED_MS)
     .run();
   return results.map((row) => row.id);
@@ -134,7 +138,7 @@ export async function unfinishedEnds(env: Env, limit: number, now = Date.now()):
 /** Notes that the space's end is under way, until `finishEnd`. */
 export const beginEnd = async (env: Env, spaceId: string, end: SpaceEnd): Promise<void> => {
   await env.INDEX_DB.prepare(
-    `INSERT INTO space_ends (space_id, person_id, ticket, asked_at) VALUES (?, ?, NULL, ?)
+    `INSERT INTO space_ends (space_id, person_id, asked_at) VALUES (?, ?, ?)
      ON CONFLICT (space_id) DO NOTHING`,
   )
     .bind(spaceId, end.personId, Date.now())
@@ -154,16 +158,19 @@ export async function deleteTheirs(
   for (;;) {
     if (budgetSpent(budget)) return { items, done: false };
     budget.calls -= 2;
+    // `here`: still theirs and in the space. One moved out since they were told, or no longer theirs, loses nothing.
     const { results } = await db
       .prepare(
-        `SELECT l.item_id AS id FROM space_end_items l JOIN space_ends s ON s.space_id = l.space_id
-         WHERE l.space_id = ? AND s.ticket = ? AND s.person_id = ? LIMIT ?`,
+        `SELECT l.item_id AS id, i.id IS NOT NULL AS here FROM space_end_items l
+         JOIN space_end_lists s ON s.ticket = l.ticket
+         LEFT JOIN items i ON i.id = l.item_id AND i.owner_id = ?3 AND i.scope IN (SELECT value FROM json_each(?4))
+         WHERE l.ticket = ?1 AND s.space_id = ?2 AND s.person_id = ?3 LIMIT ?5`,
       )
-      .bind(spaceId, end.ticket, end.personId, CHUNK)
-      .all<{ id: string }>();
+      .bind(end.ticket, spaceId, end.personId, scopes, CHUNK)
+      .all<{ id: string; here: number }>();
     if (results.length === 0) return { items, done: true };
-    const ids = JSON.stringify(results.map((r) => r.id));
-    // Moved out of the space, or no longer theirs, since they were told: not one of these.
+    const ids = JSON.stringify(results.flatMap((r) => (r.here ? [r.id] : [])));
+    // Held to again as it is written.
     const still = `id IN (SELECT value FROM json_each(?1)) AND owner_id = ?2
       AND scope IN (SELECT value FROM json_each(?3))`;
     const now = Date.now();
@@ -180,9 +187,9 @@ export async function deleteTheirs(
       db.prepare(`DELETE FROM items WHERE ${still} RETURNING id`).bind(ids, end.personId, scopes),
       db
         .prepare(
-          'DELETE FROM space_end_items WHERE space_id = ? AND item_id IN (SELECT value FROM json_each(?))',
+          'DELETE FROM space_end_items WHERE ticket = ? AND item_id IN (SELECT value FROM json_each(?))',
         )
-        .bind(spaceId, ids),
+        .bind(end.ticket, JSON.stringify(results.map((r) => r.id))),
     ]);
     items += written.at(-2)!.results.length;
   }
@@ -279,7 +286,11 @@ export async function finishEnd(env: Env, spaceId: string, end: SpaceEnd): Promi
     });
     if (!told.ok) return false;
   }
-  await env.INDEX_DB.prepare('DELETE FROM space_ends WHERE space_id = ?').bind(spaceId).run();
+  await env.INDEX_DB.batch(
+    ['space_ends', 'space_end_lists'].map((table) =>
+      env.INDEX_DB.prepare(`DELETE FROM ${table} WHERE space_id = ?`).bind(spaceId),
+    ),
+  );
   await keepWithinReach(env, end.personId);
   return true;
 }
