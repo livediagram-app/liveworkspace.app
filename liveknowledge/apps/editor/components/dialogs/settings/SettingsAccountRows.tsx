@@ -6,7 +6,7 @@ import { SettingsIdentityRow as SharedSettingsIdentityRow } from '@liveworkspace
 import { useOwnPicture } from '@liveworkspace/workbench/lib/own-picture';
 import type { SettingsIdentityRowSpec } from './settings-catalogue';
 
-// The account rows (docs/specs/014-identity/profile-and-email-notifications.md): the shared ones, with this editor's words
+// liveknowledge's account rows (docs/specs/014-identity/profile-and-email-notifications.md): the shared ones, with this editor's words
 // and its own Delete Account dialog.
 export {
   DELETE_ACCOUNT_GUEST,

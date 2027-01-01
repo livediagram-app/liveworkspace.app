@@ -33,6 +33,14 @@ const HELD_AT_100 = [
   'src/components/chrome/FolderColourButton.tsx',
   // Where a message at the top of the canvas starts at each toolbar size (each product's 007 ui-scale.md).
   'src/lib/below-toolbar.ts',
+  // The editors' Settings model and rows kit, and the order of a move between this browser and the cloud (each
+  // product's 007 user-preferences.md and 006 offline-mode.md, Work Tracker 2151).
+  'src/components/dialogs/settings/settings-model.tsx',
+  'src/components/dialogs/settings/settings-row-kit.ts',
+  'src/lib/offline/offline-stats.ts',
+  'src/lib/offline/sync-to-cloud.ts',
+  'src/lib/offline/take-offline.ts',
+  'src/lib/resync-tab-list.ts',
   // The one tab menu every editor binds (action-parity.md "The tab menu", Work Tracker 1442).
   'src/components/chrome/TabMenu.tsx',
   'src/components/chrome/tab-menu-rows.tsx',

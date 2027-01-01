@@ -6,7 +6,7 @@ import { useAccountBootstrap } from '@/hooks/persistence/useAccountBootstrap';
 import { useWorkbenchPairings } from '@/hooks/persistence/useWorkbenchPairings';
 import { useRelativeNow } from '@/lib/relative-time';
 
-// The API Tokens category's one row (docs/specs/015-api/public-api-and-tokens.md), this editor's words and api handed in.
+// The one row of livedocuments' API Tokens category (docs/specs/015-api/public-api-and-tokens.md), this editor's words and api handed in.
 export const SettingsTokensRow = createSettingsTokensRow({
   useAccountBootstrap,
   useWorkbenchPairings,

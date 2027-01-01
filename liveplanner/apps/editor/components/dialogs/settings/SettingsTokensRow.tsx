@@ -5,7 +5,6 @@ import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { useAccountBootstrap } from '@/hooks/persistence/useAccountBootstrap';
 import { useWorkbenchPairings } from '@/hooks/persistence/useWorkbenchPairings';
 import { useRelativeNow } from '@/lib/relative-time';
-import { pairingWords } from './SettingsTokenPairings';
 
 // The API Tokens category's one row (docs/specs/015-api/public-api-and-tokens.md), this editor's words and api handed in.
 export const SettingsTokensRow = createSettingsTokensRow({
@@ -13,5 +12,5 @@ export const SettingsTokensRow = createSettingsTokensRow({
   useWorkbenchPairings,
   useRelativeNow,
   guideLink: <HelpArticleLink article="connectAiTool" variant="text" label="Read the guide" />,
-  pairingWords,
+  pairingWords: { one: 'plan', several: 'plans' },
 });
