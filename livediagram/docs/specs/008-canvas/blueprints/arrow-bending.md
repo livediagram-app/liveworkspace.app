@@ -108,7 +108,7 @@ Telemetry: `track('Element', 'Changed', 'ArrowBend')` once per engaged bend.
 index, slide keeps endpoints and inserts jogs, slide of an interior segment. `double-press.test.ts`:
 pairing window and slop, echo only when the first press found it unselected. `arrow-scale.test.ts`:
 corner and edge scaling, bends scale with the arrow, Shift keeps proportions, no flip or collapse,
-a flat axis stays. `arrow-drag-apply.test.ts` (the workbench's `lib/testing/arrow-drag-suite.ts`): the bend and scale ticks. E2E
+a flat axis stays. `arrow-drag-apply.test.ts` (the shared `packages/workbench/src/lib/testing/arrow-drag-suite.ts`): the bend and scale ticks. E2E
 (`e2e/arrow-labels.spec.ts`): double-click on the line and on the label edits without bending, a
 blank line keeps its height, drag bends and one undo straightens, the frame moves and a corner
 scales a free arrow.
