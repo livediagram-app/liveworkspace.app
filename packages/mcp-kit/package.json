@@ -36,6 +36,7 @@
     "./eval/mcp-client": "./eval/mcp-client.mjs",
     "./eval/diagram-tasks": "./eval/diagram-tasks.mjs",
     "./testing/archive-tools-suite": "./src/testing/archive-tools-suite.ts",
+    "./testing/create-place-suite": "./src/testing/create-place-suite.ts",
     "./testing/image-spaces-suite": "./src/testing/image-spaces-suite.ts",
     "./testing/image-tools-suite": "./src/testing/image-tools-suite.ts",
     "./testing/tab-folder-tools-suite": "./src/testing/tab-folder-tools-suite.ts",

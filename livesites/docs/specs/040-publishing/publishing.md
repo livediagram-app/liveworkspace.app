@@ -62,6 +62,24 @@ needs an owner who can be reached about it.
 - An API token may publish with its Editor grant, the same as the editor; a read-only token may only read the status.
 - The api decides every one of these on the server from the grant; the panel only hides what it would refuse.
 
+### Publishing by a rule
+
+A rule publishes through the button's own path, as the person who made it
+([Automations "Publish Site"](../013-workspace/automations.md#publish-site)): the same checks, moderation and history,
+at most 20 of the site's 60 an hour, never a first publish, and never while the site is unpublished, held or taken
+down. A connected source goes out by a rule only when it is live already or whoever put it on the site can open it
+([Connected content "What a rule may publish"](../050-connected-content/connected-content.md#what-a-rule-may-publish)).
+The panel's foot says when the next one is, and every one that was stopped since the last publish.
+
+### An open editor keeps up
+
+Whoever publishes, rolls back, unpublishes, or changes the address or the badge, whether a person, a rule or an
+assistant, every open editor of the site hears it from the site's room and reads the status again with its own access:
+the button, the panel, its History and the count of changes. Nothing polls. What someone changed since that publish is
+still counted, and an edit not saved yet joins the count when its save lands. An editor whose connection dropped reads
+the status again as it comes back. A source the publish read newer than this editor had is read again, so it is not
+counted as a change.
+
 ### The address
 
 Every published site has one free address, `https://www.livesites.app/live/<name>`, shown as

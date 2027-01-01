@@ -58,13 +58,14 @@ to subdomains is a change there:
 
 ### Design Durable Object tables
 
-- `publish_builds (id TEXT PRIMARY KEY, at INTEGER NOT NULL, by TEXT NOT NULL, by_name TEXT, kind TEXT NOT NULL CHECK (kind IN ('publish','rollback')), of_build TEXT, pages INTEGER NOT NULL, bytes INTEGER NOT NULL, manifest TEXT NOT NULL, kept INTEGER NOT NULL)`:
-  the manifest carries the build's fingerprints (for the changes count), its page weights and vitals, and whether it
-  showed the badge. The hourly count is a count of these rows.
+- `publish_builds (id TEXT PRIMARY KEY, at INTEGER NOT NULL, by TEXT NOT NULL, by_name TEXT, kind TEXT NOT NULL CHECK (kind IN ('publish','rollback')), of_build TEXT, pages INTEGER NOT NULL, bytes INTEGER NOT NULL, manifest TEXT NOT NULL, kept INTEGER NOT NULL, rule TEXT)`:
+  `rule` is the rule that made it, by id (absent for a person's): the rules' 20 an hour is a count of these. The manifest carries the build's fingerprints (for the changes count), its page weights and vitals, and whether it
+  showed the badge, and the connected sources it shows (`shown`, for a rule's source check). The hourly count is a count of these rows.
 - `publish_pictures (address TEXT PRIMARY KEY, sha TEXT NOT NULL, width INTEGER NOT NULL, height INTEGER NOT NULL, content_type TEXT NOT NULL, bytes INTEGER NOT NULL)`:
   by the address a node names, so a publish after the first reads no picture again.
 - `publish_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`: `fonts:<stylesheet>`, the font files a Theme's faces
-  came to.
+  came to; `waiting_since`, the first save since the last publish; `stopped:<rule key>` (one for each rule, its last stop),
+  `told` and `republished`, what a rule's publish leaves for the panel and the owner ("A publish by a rule").
 
 A build id is `b_` and 20 base32 characters from `crypto.getRandomValues`.
 
@@ -151,6 +152,34 @@ All under `/api/sites/<id>/publish`, answered inside the site's Durable Object a
    recorded as live in `publish_builds` and `publish_meta.live_build`.
 8. Prune: builds past the newest 10 lose their files (`list` by prefix, `delete` in batches of 1000), `kept = 0`.
 9. Answer. The editor records `Document·Exported·Publish` once a publish goes live and `UI·Opened·Publish` when the sheet opens (the closed vocabulary already holds both; no site, name or address is ever sent).
+
+### A publish by a rule
+
+`run-publish.ts` `runPublish` is the one path a person's press and a rule both take: one at a time for each site
+(`publish_running`, held from the first line so two presses together can't both begin), the events its rules hear once
+it is live or stopped, and what waited cleared. `rule-publish.ts` `publishByRule` stands before it:
+
+1. The author, asked of the index now (`authorRead`, `editor` on the whole site). No longer one, or no account (a guest):
+   the run pauses the rule (`NO_SITE_ACCESS`). The index unreachable: a failed run, nothing published, never a pause.
+2. One already under way is waited for (`RUNNING_WAIT_MS`), then Skipped.
+3. `publishIdle`: the site must be live (never published, unpublished by hand, held or taken down are each Skipped with
+   why), and something must differ from the live build, a part of the site or a source. Whether it is live is read again
+   just before `goLive`, so a site taken down while it built stays down.
+4. The rules' share of the hour (`RULE_PUBLISH_PER_HOUR`, 20 of the site's 60) and the author's own rate limit.
+5. `runPublish` with an `authorReaderFor` reader behind the source check (reads-and-publish.md "Publishing"): each source
+   read by a grant minted for it, at View, as the author, once it is live already or whoever put it there can open it.
+6. Stopped: `keepStopped` for the panel, under the rule's own key so two at one moment never replace each other
+   (`PublishStatus.stopped`, newest first, at most `STOPPED_SHOWN_MAX`), and the owner emailed once for each rule and
+   reason until a publish goes live.
+
+### Telling the room
+
+`env.PUBLISH_CHANGED` (the room's, absent outside one) broadcasts `{ kind: 'publish-changed' }`, which carries nothing:
+each session reads the status by its own grant. Called by `runPublish` once live, by `publishByRule` once a stop is
+kept, and by the roll back, unpublish, address and badge doors. A wake in which a rule tried to publish sends it once
+more at its end with `rules: true`, when the rules' own next times, pauses and runs are written.
+
+`status-for.ts` leaves `stopped` and `republished` out of the status for anyone but an Editor.
 
 Roll Back is steps 1 and 7 with the chosen build's id; Unpublish is `registry.unpublish(siteId)`.
 

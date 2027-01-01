@@ -306,8 +306,22 @@ async function decideRoute(ctx: RouteContext, id: string, person: Person): Promi
     );
   }
   statements.push(...decided({}, 'open'));
-  const [mineWritten] = await db.batch(statements);
+  // The second statement of an approval is the one that closes the request.
+  const [mineWritten, closed] = await db.batch(statements);
   if ((mineWritten?.meta.changes ?? 0) === 0) return notFound('approval_not_found');
+  // The decision that closed the request as approved: the item's rules at Approval Given hear it, once.
+  if (closed?.meta.changes && decision === 'approved')
+    tellApp(
+      ctx.waitUntil,
+      env,
+      { id, app: loaded.row.app },
+      {
+        type: 'approval_given',
+        approvalId: request.id,
+        approverId: person.id,
+        approverName: names?.get(person.id) ?? null,
+      },
+    );
   return json({ approval: approvalOf(await readApproval(env, id), names) });
 }
 

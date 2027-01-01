@@ -264,7 +264,8 @@ function createRequestOf(body: Record<string, unknown>): ItemCreateRequest | Res
     ...(typeof body.folderId === 'string' || body.folderId === null
       ? { folderId: body.folderId }
       : {}),
-    ...(typeof body.teamId === 'string' ? { teamId: body.teamId } : {}),
+    // Null is the caller's own space, on purpose; left out, it is their default space.
+    ...(typeof body.teamId === 'string' || body.teamId === null ? { teamId: body.teamId } : {}),
     intent: indexIntentOf(intent),
     source: itemSourceOf(body.source),
   };

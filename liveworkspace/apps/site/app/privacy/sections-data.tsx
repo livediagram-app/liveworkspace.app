@@ -71,8 +71,13 @@ export const DATA_SECTIONS: LegalSection[] = [
             document shows to everyone who can open it. What people make in the space stays in it.
             Nobody owns it: any admin can change what people can do in it or remove them, you
             included, and someone removed loses access within 15 minutes. If you are removed from
-            your own space, you get a new, empty one. We keep the same details about the people in
-            it as about a team&rsquo;s members.
+            the only space you have, you get a new, empty one. We keep the same details about the
+            people in it as about a team&rsquo;s members.
+          </li>
+          <li>
+            <strong>Your default space.</strong> If you choose a space for your new files other than
+            your own, we keep which one, so every app puts them there. In a shared space, everyone
+            in it can see them.
           </li>
           <li>
             <strong>If your own space is still called My Work.</strong> Accounts made before spaces

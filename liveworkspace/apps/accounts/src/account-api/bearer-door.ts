@@ -102,6 +102,8 @@ export async function handleBearer(
   if (
     section === 'teams' ||
     section === 'my-work' ||
+    section === 'default-space' ||
+    section === 'own-space' ||
     section === 'invitations' ||
     section === 'organisations'
   ) {

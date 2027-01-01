@@ -131,6 +131,7 @@ import { useItemArrival } from './useItemArrival';
 import { ExplorerUnreachable } from './ExplorerUnreachable';
 import { explorerPath, linkKeeping } from './explorer-link';
 import { useExplorerIdentity } from './useExplorerIdentity';
+import { pickDefaultSpace } from '@/lib/explorer/pick-default-space';
 import { takeInviteFromAddress } from '@/lib/invited-address';
 
 // The apps New offers. One array, so a render never hands the Explorer a new one.
@@ -152,7 +153,7 @@ const renderAppLogo: RenderAppLogo = (app) => (
   <BrandMark accentColor={app === 'all' ? PLATFORM_SITE.accent : siteOfApp(app).accent} />
 );
 
-const client = createIndexClient({ getToken: workspaceToken });
+const client = createIndexClient({ getToken: workspaceToken, pickSpace: pickDefaultSpace });
 // The person's own accounts routes on this origin: people's names (owners, who did what, one cache; a guest's too),
 // and, signed in, a team's members and count and the invitations waiting. On an app's address, through its router
 // with the page's token (accountFetch).

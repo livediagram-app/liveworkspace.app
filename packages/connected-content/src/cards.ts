@@ -283,7 +283,7 @@ export function cardsOf(
   const boards = boardsOf(plan);
   const board = source.board ? boards.find((b) => b.id === source.board) : undefined;
   if (source.board && !board)
-    throw new ReadFailure('gone', "This board isn't in the plan any more. Choose another.");
+    throw new ReadFailure('gone', 'This board isn’t in the plan any more. Choose another.');
   const doneAnywhere = new Set(
     boards.flatMap((b) => b.columns.filter((c) => c.done).map((c) => c.status)),
   );

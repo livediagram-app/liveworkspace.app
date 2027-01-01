@@ -5,7 +5,9 @@ import type { SpacesHere } from '@liveworkspace/ui/own-space';
 import { MY_WORK_NAME } from '@liveworkspace/ui/own-space';
 import type { MyTeams } from './teams';
 
-export function spacesHereOf(list: Pick<MyTeams, 'own' | 'myWork' | 'teams'>): SpacesHere {
+export function spacesHereOf(
+  list: Pick<MyTeams, 'own' | 'myWork' | 'teams' | 'noOwn'>,
+): SpacesHere {
   const { own, myWork } = list;
   return {
     own: own
@@ -13,6 +15,7 @@ export function spacesHereOf(list: Pick<MyTeams, 'own' | 'myWork' | 'teams'>): S
       : myWork
         ? { id: myWork.id, name: MY_WORK_NAME, role: 'admin', converted: false }
         : null,
+    ...(!own && list.noOwn === true ? { none: true } : {}),
     members: own?.memberCount ?? myWork?.members ?? 1,
     // Its organisation's admins can open a team nobody else is in.
     alone: new Set(

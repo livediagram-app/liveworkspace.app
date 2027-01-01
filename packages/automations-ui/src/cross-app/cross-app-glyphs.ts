@@ -6,6 +6,7 @@ import {
   lucideBell,
   lucideBookOpenText,
   lucideFilePlus,
+  lucideGlobe,
   lucideSquareKanban,
   lucideStickyNote,
 } from '@liveworkspace/icons/lucide';
@@ -17,5 +18,6 @@ export const CROSS_APP_GLYPHS: Readonly<Record<CrossAppKind, GlyphType>> = {
   kb_page: lucideGlyph(lucideBookOpenText, 16),
   space_post: lucideGlyph(lucideStickyNote, 16),
   doc_tab: lucideGlyph(lucideFilePlus, 16),
+  site_publish: lucideGlyph(lucideGlobe, 16),
   inbox_notice: lucideGlyph(lucideBell, 16),
 };

@@ -12,7 +12,7 @@ import {
 import { workbench } from '../../bindings';
 import { STRIP_RAIL_SCROLL } from '../chrome/toolbar-surface';
 import { useStripPopover } from './ToolbarStripPopover';
-import { CategoryBarMore } from './CategoryBarMore';
+import { CategoryBarMore, type MoreTool } from './CategoryBarMore';
 
 // The category bar (each editor's docs/specs/007-editor/toolbar-layout.md "The category bar"), every editor's one copy
 // of its state and its buttons: the strip shows the mode's categories rather than one category's tiles, each a button
@@ -260,6 +260,7 @@ export function CategoryBarButtons<C extends BarCategoryBase>({
   ariaLabel = 'Palette categories',
   tourAnchors = true,
   moreLabel = false,
+  moreTools = [],
 }: {
   bar: CategoryBarState<C>;
   categories: readonly C[];
@@ -283,15 +284,18 @@ export function CategoryBarButtons<C extends BarCategoryBase>({
   tourAnchors?: boolean;
   // More named ("More") beside its glyph, for a bar that names its categories and folds anyway.
   moreLabel?: boolean;
+  // Quick tools folded off the strip (useBarFolds' `quick`), first in More's list.
+  moreTools?: readonly MoreTool[];
 }) {
   // What pressed a bar button last (mouse, touch, pen), read by its click: the click alone doesn't say.
   const pressedBy = useRef<string | null>(null);
   const visible = shown === null ? categories : categories.slice(0, shown);
   const folded = shown === null ? [] : categories.slice(shown);
-  const lone = folded.length === 1;
+  const lone = folded.length === 1 && moreTools.length === 0;
   const drawn = lone ? [...visible, folded[0]!] : visible;
   // The arrow keys walk the shown categories, then More.
-  const stops = folded.length > 0 ? visible.length + 1 : visible.length;
+  const more = lone || folded.length + moreTools.length > 0;
+  const stops = more ? visible.length + 1 : visible.length;
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
     const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
     if (step) {
@@ -391,9 +395,10 @@ export function CategoryBarButtons<C extends BarCategoryBase>({
           </Fragment>
         );
       })}
-      {folded.length > 1 ? (
+      {more && !lone ? (
         <CategoryBarMore
           folded={folded}
+          tools={moreTools}
           labelled={moreLabel}
           active={folded.some((c) => bar.isOpen(c.id))}
           register={(el) => {

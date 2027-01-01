@@ -38,8 +38,10 @@ import {
 import { isMergeCaller } from './auth';
 import { isId } from './codec';
 import { PURGE_NOW_MAX } from './config';
+import { type Budget, budgetOf, budgetSpent } from './budget';
 import { hostedPassStatements } from './connection-rows';
 import type { Env } from './env';
+import { MAKER, settleMakers } from './makers';
 import { keepOwnSpace } from './own-spaces';
 import { myWorkId } from './my-work';
 import { badRequest, json, notFound, readObject, unauthorized } from './http';
@@ -51,6 +53,7 @@ import { webhookDeliveryPurgeStatement, webhookPurgeStatements } from './webhook
 // What a reference to a closed account becomes (@liveworkspace/index-client): shaped like neither an account
 // (`user_…`) nor a guest (`guest_…`), so it can never match anyone.
 export { ANONYMISED_PERSON };
+export { budgetOf, budgetSpent, type Budget };
 
 // Rows per statement.
 const CHUNK = 500;
@@ -69,17 +72,9 @@ const TOMBSTONES_PER_FREQUENT_RUN = 300;
 export const TOMBSTONE_RETRY_AFTER_MS = 60 * 60 * 1000;
 const PURGES_PER_RUN = 20;
 
-// How much one invocation may spend: wall time, and D1 calls (each a subrequest).
-export type Budget = { deadline: number; calls: number };
+// How much one invocation may spend (budget.ts).
 const CALL_BUDGET = { ms: 5_000, calls: 300 };
 const CRON_BUDGET = { ms: 30_000, calls: 300 };
-
-export const budgetOf = (limits: { ms: number; calls: number }, now = Date.now()): Budget => ({
-  deadline: now + limits.ms,
-  calls: limits.calls,
-});
-
-const spent = (budget: Budget) => budget.calls <= 0 || Date.now() >= budget.deadline;
 
 type Db = D1Database;
 
@@ -87,7 +82,7 @@ type Db = D1Database;
 // Returns whether it finished.
 async function untilDone(budget: Budget, statement: () => D1PreparedStatement): Promise<boolean> {
   for (;;) {
-    if (spent(budget)) return false;
+    if (budgetSpent(budget)) return false;
     budget.calls--;
     const result = await statement().run();
     if ((result.meta.changes ?? 0) < CHUNK) return true;
@@ -118,6 +113,24 @@ async function anonymiseTeamWork(
   return true;
 }
 
+// What other people made in their My Work while it was in the old form, all of it held as theirs: each is its maker's, in the
+// space's new form, so the deleted teams' run takes it home with the rest of a space that closed (deleted-teams.ts).
+async function giveMakersTheirs(db: Db, budget: Budget, person: string): Promise<boolean> {
+  if (budgetSpent(budget)) return false;
+  budget.calls--;
+  await db.batch(settleMakers(db, person));
+  return untilDone(budget, () =>
+    db
+      .prepare(
+        `UPDATE items SET owner_id = ${MAKER('items')}, made_by = NULL, team_id = 'my_' || ?1,
+           scope = CASE WHEN archived_at IS NULL THEN '' ELSE 'a:' END || 't:my_' || ?1
+         WHERE rowid IN (SELECT rowid FROM items WHERE owner_id = ?1 AND team_id IS NULL
+           AND ${MAKER('items')} IS NOT NULL LIMIT ?2)`,
+      )
+      .bind(person, CHUNK),
+  );
+}
+
 type ItemKey = { id: string; app: string };
 
 // Their own items (after anonymiseTeamWork, every item they still own): rows out, tombstones in, a chunk
@@ -130,7 +143,7 @@ async function purgeOwnItems(
 ): Promise<{ done: boolean; purged: string[] }> {
   const purged: string[] = [];
   for (;;) {
-    if (spent(budget)) return { done: false, purged };
+    if (budgetSpent(budget)) return { done: false, purged };
     budget.calls -= 2;
     const { results } = await db
       .prepare('SELECT id, app FROM items WHERE owner_id = ? LIMIT ?')
@@ -300,6 +313,14 @@ function personalStatements(
     byPerson('inbox_read_marks'),
     // The notices an automation's Notify step left in their Inbox (automation-step-notices.ts), on any item.
     byPerson('automation_notices'),
+    // What their rules on sites asked word of (site-sources.ts), on sites that outlive them.
+    () =>
+      db
+        .prepare(
+          `DELETE FROM site_sources WHERE (site_id, source_id, person_id) IN (
+             SELECT site_id, source_id, person_id FROM site_sources WHERE person_id = ? LIMIT ?)`,
+        )
+        .bind(person, CHUNK),
     // Calls (item-calls.ts): the invites to them go; the calls they started stay in their items' Meetings, the host
     // anonymised.
     byPerson('item_call_invites'),
@@ -345,6 +366,26 @@ function personalStatements(
         .bind(teams, myWorkId(person)),
     // Which space was their own, and what putting it back would need (own-spaces.ts).
     byPerson('own_space_undo'),
+    // And their name on what they made in somebody else's.
+    () =>
+      db
+        .prepare(
+          `UPDATE own_space_undo SET made_by = ? WHERE rowid IN (
+             SELECT rowid FROM own_space_undo WHERE made_by = ? LIMIT ?)`,
+        )
+        .bind(ANONYMISED_PERSON, person, CHUNK),
+    // And on the files themselves, which are their owner's from here on; and their My Work among those to settle (makers.ts).
+    () =>
+      db
+        .prepare(
+          `UPDATE items SET made_by = NULL WHERE rowid IN (
+             SELECT rowid FROM items WHERE made_by = ? LIMIT ?)`,
+        )
+        .bind(person, CHUNK),
+    () => db.prepare(`DELETE FROM maker_backfill WHERE space_id = ?`).bind(myWorkId(person)),
+    // A space of theirs they were asked about and never deleted (space-end.ts).
+    byPerson('space_ends'),
+    byPerson('space_end_lists'),
     // The space made for them outlives them unless the request names it (accounts names it whenever it has closed). While
     // it does, whose it was is what says its files are the space's (own-spaces.ts `placeOf`): without it, what anyone made
     // there next would be filed as the closed account's own, and go in the next run. It then points at that space alone.
@@ -382,7 +423,7 @@ async function anonymiseThreads(db: Db, budget: Budget, person: string): Promise
   const swap = (column: string) =>
     `(SELECT json_group_array(CASE WHEN value = ? THEN ? ELSE value END) FROM json_each(${column}))`;
   for (;;) {
-    if (spent(budget)) return false;
+    if (budgetSpent(budget)) return false;
     budget.calls--;
     const [, removed] = await db.batch([
       db
@@ -428,7 +469,7 @@ async function scrubNames(
   person: string,
   given: readonly string[],
 ): Promise<boolean> {
-  if (spent(budget)) return false;
+  if (budgetSpent(budget)) return false;
   budget.calls--;
   const names = await namesOf(db, person, given);
   if (names.length === 0) return true;
@@ -457,7 +498,7 @@ export async function purgePerson(
     person.startsWith('guest_') ? [...new Set([...teamIds, myWorkId(person)])] : teamIds,
   );
   // What each app must hear (person-notices.ts), recorded before the rows that name them are rewritten.
-  if (spent(budget)) return { done: false, items: 0, purged: [] };
+  if (budgetSpent(budget)) return { done: false, items: 0, purged: [] };
   budget.calls--;
   // In the same batch, their webhooks: their own and a closed team's deleted, an outliving team's paused
   // (webhooks/purge.ts).
@@ -470,6 +511,7 @@ export async function purgePerson(
   if (!(await anonymiseTeamWork(db, budget, person, teams))) {
     return { done: false, items: 0, purged: [] };
   }
+  if (!(await giveMakersTheirs(db, budget, person))) return { done: false, items: 0, purged: [] };
   const own = await purgeOwnItems(db, budget, person, now);
   if (!own.done) return { done: false, items: own.purged.length, purged: own.purged };
   // Then the team audit log (team-audit.ts): a closed team's goes, their name comes off the rest.
@@ -602,7 +644,7 @@ export async function continuePurges(
     .all<PurgeRow>();
   let finished = 0;
   for (const row of results) {
-    if (spent(budget)) break;
+    if (budgetSpent(budget)) break;
     const outcome = await purgePerson(env, row.person_id, teamIdsOf(row.team_ids), budget, now);
     await settleRequest(db, row, outcome.done, now);
     if (outcome.done) finished++;

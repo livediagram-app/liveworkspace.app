@@ -60,6 +60,30 @@ describe('createFoldersRoute (/api/folders)', () => {
     expect(listFolders).toHaveBeenCalledWith(expect.objectContaining({ team: 'personal' }));
   });
 
+  it('lists another space’s folders by ?team=, and every space’s by all', async () => {
+    const listFolders = vi.fn(async (query: { team?: string; cursor?: string }) => ({
+      folders: [{ ...folder, id: query.cursor ?? 'f0' }],
+      // More pages than one space's list is read for.
+      nextCursor: query.team
+        ? null
+        : query.cursor === 'f7'
+          ? null
+          : `f${Number((query.cursor ?? 'f0').slice(1)) + 1}`,
+    }));
+    const asked = (team: string) =>
+      route(
+        ctx({
+          request: new Request(`https://app.test/api/folders?team=${team}`),
+          client: { listFolders } as unknown as IndexClient,
+        }),
+      );
+    await asked('t1');
+    expect(listFolders).toHaveBeenLastCalledWith(expect.objectContaining({ team: 't1' }));
+    const all = await (await asked('all')).json<{ folders: unknown[] }>();
+    expect(all.folders).toHaveLength(8);
+    expect(listFolders.mock.calls.at(-1)![0]).not.toHaveProperty('team');
+  });
+
   it("answers the index's refusal of a list", async () => {
     const listFolders = vi.fn(async () => {
       throw new IndexError(403, 'forbidden');

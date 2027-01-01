@@ -139,7 +139,8 @@ connected section's **Change Source**.
   logo and Live. It is white with green words in the light appearance and slate with mint words in the dark one. What it read is **not edited in place** (it has no nodes to type into); its own heading
   is the person's and is edited as any words are. The section toolbar offers **Edit in livedocuments** (the source,
   a new tab), **Refresh**, **Change Source** and **Disconnect** in place of Swap Layout and Save as Component.
-- The Design panel shows **From** for a connected section: the source's logo, its name and **Live** in green (a
+- The Design panel shows **From** for a connected section: the source's logo, its whole name (on as many lines as it
+  takes) and **Live** in green (a
   failed read: "Couldn't Read" in amber, with the reason and Try Again), then the kind's own choices (the same as
   the sheet's, each written at once), and Edit in, Refresh, Change Source and Disconnect.
 - **Disconnect** takes the link off, one undo step, and turns the section into an ordinary section of the site holding
@@ -537,6 +538,41 @@ A published site is public, and a site's other editors may not be able to open t
   of the site's pictures, as a design page and an article's cover are.
 - **Shown on**: the source app does not yet show "Shown on <site>". Recording the back reference needs a new table
   in the index's D1 database, so it is a follow-up ("Not yet" below).
+
+### What a rule may publish
+
+A rule publishes with nobody looking, and reads as its author. Someone else who edits the site could point a section at
+an item only that author can open, so a rule may publish a connected source only when one of these holds:
+
+1. **It is live already.** That exact source is in the build that is live now, so it was made public before. Changes to
+   its content go out as ever.
+2. **Whoever put it there can open it.** The person who put that source on the site is known, still edits the site, and
+   can open the source themselves at that moment. They are asked for at every run, beside the rule's author, and
+   nothing of either answer is kept. When both are one person, one read does both.
+
+- **The exact source** is everything that says what is shown: the item or folder, the tab, board, sheet, pages or
+  slide, its fields and filters, how it shows and how many. Only its name and a form's button words are left out. The
+  same item with another part chosen is another source.
+- **Who put it there** is recorded by the server as the content is saved, from the signed-in person making the write,
+  never from anything a client says. A source moved or copied within the site keeps the person it had. One taken off
+  and put back is held to both people, as is one that reached an editor from someone else's unsaved change.
+- **Nobody known** counts as unable: a source from before this was recorded, one a rule's Revert to Snapshot brought
+  back, and one that came with a tab shared from another site. So do a guest, someone who has left the site or can edit
+  only one tab of it, and a closed account.
+- **A folder** that may be published shows its articles as ever. An article in it that is not live yet needs the person
+  who connected the folder to be able to open it too; one that only the rule's author can open stops the publish.
+- **Refused**, the source is not read, and the publish stops before anything is uploaded. The message names the section
+  and its page, never the item. **Show Me** goes to the section. Publishing by hand makes it live, and from then on 1
+  holds.
+- **The index can't be reached**: nothing is published, and the message says the section couldn't be checked.
+
+Publishing by hand is as it was: the person publishing is looking at the page, and reads it as themselves.
+
+### Republishing when a source changes
+
+**Republish When This Changes** makes a rule ([Automations "Shortcuts"](../013-workspace/automations.md#shortcuts)):
+five minutes after the last edit to the source the site publishes, at most once in ten minutes. The sources are read
+as the rule's author with a grant made for that run alone, at View, for the items the site shows and nothing else.
 
 ## Page weight
 

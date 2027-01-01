@@ -12,6 +12,8 @@ export const KINDS: ItemKinds = defineItemKinds({
   itemWord: 'Space',
   collab: false,
   tabTemplates: true,
+  // A Space is not sent for sign-off (docs/specs/013-workspace/share-roles.md "Approvals: not offered").
+  approvals: false,
   triggers: SPACE_TRIGGERS,
   actions: SPACE_ACTIONS,
   values: SPACE_VALUES,

@@ -82,7 +82,7 @@ export async function readMedia(
     const stop = (message: string): void => {
       problems.push({ code: 'embed_not_shared', route, nodeId, message, blocking: true });
     };
-    if (!deps.index) return stop(`${name} couldn't be checked. Try again in a moment.`);
+    if (!deps.index) return stop(`${name} couldn’t be checked. Try again in a moment.`);
     try {
       const to = await deps.index.resolveShare(embed.code);
       if (
@@ -91,14 +91,14 @@ export async function readMedia(
         to.level !== 'view' ||
         to.siteId !== deps.siteId
       )
-        return stop(`The link to ${name} isn't one for this site. Choose the file again.`);
+        return stop(`The link to ${name} isn’t one for this site. Choose the file again.`);
       // Every tab, where one was chosen: the link was changed since.
       if (embed.tab && to.tabId !== embed.tab.id)
         return stop(`The link to ${name} shows more than the tab chosen. Choose the file again.`);
     } catch (error) {
       if (error instanceof IndexError && [401, 403, 404, 410].includes(error.status))
         gone.add(fileKey(embed));
-      else stop(`${name} couldn't be checked. Try again in a moment.`);
+      else stop(`${name} couldn’t be checked. Try again in a moment.`);
     }
   });
   return { state: { gone, tabOnly, refuses, posters, fileHref: deps.fileHref }, problems };

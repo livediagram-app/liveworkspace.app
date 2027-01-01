@@ -162,6 +162,12 @@ describe('a step in another app', () => {
   it('fills each kind’s texts, and answers null for one that came out empty', () => {
     const fill = (t: string) => t.replace('{{x}}', 'X').replace('{{none}}', '');
     const target = { app: 'liveplanner' as const, item: 'p', title: 'P' };
+    // Publish a Site writes no text, so there is none to come out empty.
+    const publish = {
+      kind: 'site_publish' as const,
+      target: { app: 'livesites' as const, item: 'w', title: 'W' },
+    };
+    expect(fillCrossAppStep(publish, fill)).toEqual(publish);
     expect(
       fillCrossAppStep(
         {

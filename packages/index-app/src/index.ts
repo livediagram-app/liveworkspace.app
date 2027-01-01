@@ -6,6 +6,7 @@ export * from './lists';
 export * from './folders-route';
 export * from './content-summary';
 export * from './archive-doors';
+export * from './move-doors';
 export * from './share-sign-in-door';
 export * from './share-link-ask';
 export * from './timing-safe';

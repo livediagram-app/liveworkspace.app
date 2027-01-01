@@ -13,6 +13,7 @@ import {
   type InboxNoticeStep,
   type KbPageStep,
   type PlanCardStep,
+  type SitePublishStep,
   type SpacePostStep,
 } from '@liveworkspace/index-client';
 import { AUTOMATION_TEXT_MAX } from '@liveworkspace/automations';
@@ -326,6 +327,26 @@ export function SpacePostPanel({ action, onChange, outline, invalidPath }: Props
         where={`A note in ${targetWords(action.target, 'a Space')}, signed by the rule`}
         lines={[{ label: 'Note', text: action.text }]}
       />
+    </div>
+  );
+}
+
+export function SitePublishPanel({ action, onChange, invalidPath }: Props<SitePublishStep>) {
+  return (
+    <div className="flex flex-col gap-4">
+      <TargetField
+        target={action.target}
+        apps={['livesites']}
+        noun="site"
+        invalid={targetAtFault(invalidPath)}
+        onChange={(target) => onChange({ ...action, target })}
+      >
+        {() => null}
+      </TargetField>
+      <PanelNote>
+        Every change waiting on the site goes live together, finished or not, as you, with the same
+        checks and limits as its Publish button. The site has to be published once by hand first.
+      </PanelNote>
     </div>
   );
 }

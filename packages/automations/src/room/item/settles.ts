@@ -4,7 +4,8 @@
 import { AUTOMATION_QUEUE_MAX } from '../../limits';
 import { ITEM_SETTLED_EVENT, type ItemEvent } from '../../item';
 import { isObj } from '../../validate-read';
-import type { ItemSchedule } from './engine';
+import type { ItemEngine, ItemSchedule } from './engine';
+import { carriedBy } from './intake';
 import type { ItemDeps } from './kit';
 
 type Row = { rule_id: string; key: string; due_at: number; data: string };
@@ -59,4 +60,18 @@ export function runItemSettles(deps: ItemDeps, schedule: ItemSchedule, now: numb
   if (queued > 0) schedule.queued(now);
   schedule.poll(now);
   return queued;
+}
+
+/** The rule's quiet stretch started again, to end at `dueAt`: a run the app has put off (`RunBefore.later`). One
+ *  already under way ends no sooner than that. */
+export function deferSettle(engine: ItemEngine, event: ItemEvent, dueAt: number): void {
+  if (event.ruleId === undefined) return;
+  engine.sql().exec(
+    `INSERT INTO automation_settles (rule_id, key, due_at, data) VALUES (?, '', ?, ?)
+     ON CONFLICT (rule_id, key) DO UPDATE SET due_at = MAX(due_at, excluded.due_at)`,
+    event.ruleId,
+    dueAt,
+    JSON.stringify(carriedBy(event)),
+  );
+  engine.settled();
 }

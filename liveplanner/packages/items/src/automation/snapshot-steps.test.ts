@@ -59,6 +59,19 @@ describe('reading a snapshot step', () => {
     const plan = ruleBody({ trigger: weekly, steps: [take, revert] });
     expect('body' in readRuleBody(plan)).toBe(true);
     expect(runsForPlan(plan)).toBe(true);
+    const once = ruleBody({
+      trigger: { kind: 'on_date', on: '2027-01-15', at: '09:00' },
+      steps: [take],
+    });
+    expect('body' in readRuleBody(once)).toBe(true);
+    expect(runsForPlan(once)).toBe(true);
+    // A plan has no step its opposite undoes, so the day has no end here.
+    expect(
+      readRuleBody({
+        ...once,
+        trigger: { ...once.trigger, until: { on: '2027-02-15', at: '09:00' } },
+      }),
+    ).not.toHaveProperty('body');
     const perCard = refusal(ruleBody({ trigger: weekly, steps: [{ kind: 'flag' }, take] }));
     expect(perCard).toMatchObject({ error: 'automation_invalid', path: 'steps.1' });
     expect(perCard.message).toMatch(/once for the plan/);

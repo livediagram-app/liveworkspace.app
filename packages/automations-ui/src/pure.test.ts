@@ -13,6 +13,7 @@ import {
   meterWords,
   nextRunWords,
   readerClock,
+  readerTimes,
   RESULT_LABELS,
   RESULT_PILL,
   runsWords,
@@ -173,6 +174,19 @@ describe('the Audit Trail’s words', () => {
   });
 
   it('reads a rule’s time of day in the reader’s own clock', () => {
+    // A run's first line, in the same clock as the builder; a line with a name in it is left alone.
+    const line = 'Automation · Weekly on Friday at 17:00';
+    expect(readerTimes(line, 'en-US')).toMatch(/^Automation · Weekly on Friday at 5:00\sPM$/);
+    expect(readerTimes(line, 'en-GB')).toBe(line);
+    expect(readerTimes('Automation · Every Day at 9:00', 'en-GB')).toBe(
+      'Automation · Every Day at 09:00',
+    );
+    expect(readerTimes('Automation · Every Day at Noon', 'en-US')).toBe(
+      'Automation · Every Day at Noon',
+    );
+    expect(readerTimes('Ana commented on Standup at 9:00', 'en-US')).toBe(
+      'Ana commented on Standup at 9:00',
+    );
     expect(readerClock('09:00', 'en-GB')).toBe('09:00');
     expect(readerClock('17:45', 'en-US')).toMatch(/^5:45\sPM$/);
     expect([readerClock('00:00', 'en-US'), readerClock('12:00', 'en-US')]).toEqual([

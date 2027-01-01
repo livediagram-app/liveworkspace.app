@@ -1,6 +1,6 @@
 # Steps in other apps blueprint
 
-Derived from [Automations](../automations.md) "Steps in other apps". Five step kinds every app's rules hold, one
+Derived from [Automations](../automations.md) "Steps in other apps". Six step kinds every app's rules hold, one
 index route that checks the author and signs the grant, one internal door every target app serves, and the builder's
 panels. Nothing here is a new Worker, queue or binding: the apps already reach the index over `INDEX`, and the index
 already calls each app's internal doors with the app's key (`app-calls.ts`). The index gains one D1 migration (the
@@ -36,7 +36,7 @@ source item's room ── POST /app/items/:source/automation-steps ──▶ ind
   sends the target, `rule.timeZone` passed on when the push named one the index reads as a zone (a target without
   it counts days in UTC).
   `newIds` is a person's own attempt at a page (the index's `write-up.md` "Pressed again"), never a rule's: a rule runs once.
-- `AutomationTargetDescription`: what a target offers the picker: a plan's `boards` (id, name, columns), a
+- `AutomationTargetDescription`: what a target offers the picker: a live site's `address`, a plan's `boards` (id, name, columns), a
   knowledgebase's `pages` (id, name, parent), a document's `templates` (id, name), a Space's `tabs` (id, name).
 - Constants: `CROSS_APP_HOPS_MAX` 3, `CROSS_APP_RULE_DAY_MAX` 100, `CROSS_APP_AUTHOR_DAY_MAX` 500,
   `CROSS_APP_STEPS_MAX` 5, `CROSS_APP_NOTICE_PEOPLE_MAX` 10; `CROSS_APP_KIND_APPS` (which apps each kind targets).
@@ -62,6 +62,7 @@ src/cross-app/
 | `kb_page`      | `target`, `parent?` (a page id), `title`, `body` (Markdown)                                          |
 | `space_post`   | `target`, `tab` (a tab id), `text`                                                                   |
 | `doc_tab`      | `target` (livedocuments or livediagram), `template`, `name`                                          |
+| `site_publish` | `target` (livesites)                                                                                 |
 | `inbox_notice` | `to` (1 to 10 of `{ person }` or `{ value }`), `text`                                                |
 
 - Every kind is `top`: never inside an If / Else (its answer can pause the rule). A rule holds at most
@@ -96,6 +97,8 @@ migrations/0029_automation_steps.sql
 | `automation_step_days` | `(person_id, day)` → `count`: an author's steps in other apps a UTC day           |
 | `automation_notices`   | `id`, `person_id`, `app`, `item_id`, `rule`, `text`, `at`: the Notify step's rows |
 
+- Before a target's door is asked, the push's chain (one hop more, the rule added) is kept on any watch a site has on
+  the target or its folder (`noteSiteChain`, site-sources.ts), so the save the step makes reaches the site with it.
 - The day's count is one statement, `INSERT … ON CONFLICT DO UPDATE SET count = count + 1 … RETURNING count`, taken
   only after a target answered Done; rows before yesterday go on the day's first write. A step past 500 is refused
   before any target is asked (`capped`).
@@ -123,13 +126,14 @@ automationStep?: (itemId: string, call: VerifiedStepCall) => Promise<AutomationS
 automationTarget?: (itemId: string, grant: GrantClaims) => Promise<AutomationTargetDescription>;
 ```
 
-| App           | Serves       | Writes through                                                                   |
-| ------------- | ------------ | -------------------------------------------------------------------------------- |
-| liveplanner   | `plan_card`  | the room's card create (as Email to Board makes one): one op, the author's stamp |
-| liveknowledge | `kb_page`    | create_page's path (`newPageFromMarkdown`, `upsertTabAtRev`, `notePageWrite`)    |
-| livehuddle    | `space_post` | an agent changeset's element update: one note on the tab's first Notice Board    |
-| livedocuments | `doc_tab`    | `addTemplateTab` (Add a Tab from a Template's own)                               |
-| livediagram   | `doc_tab`    | `addTemplateTab`                                                                 |
+| App           | Serves         | Writes through                                                                   |
+| ------------- | -------------- | -------------------------------------------------------------------------------- |
+| liveplanner   | `plan_card`    | the room's card create (as Email to Board makes one): one op, the author's stamp |
+| liveknowledge | `kb_page`      | create_page's path (`newPageFromMarkdown`, `upsertTabAtRev`, `notePageWrite`)    |
+| livehuddle    | `space_post`   | an agent changeset's element update: one note on the tab's first Notice Board    |
+| livedocuments | `doc_tab`      | `addTemplateTab` (Add a Tab from a Template's own)                               |
+| livediagram   | `doc_tab`      | `addTemplateTab`                                                                 |
+| livesites     | `site_publish` | `publishByRule`, the path the site's own Publish Site step takes                 |
 
 Each write runs inside the room's writer window `{ who: { by: author, role: 'automation', cross: chain }, own: true }`
 (item apps) or with liveplanner's source `{ role: 'automation', cross: chain }`, so the events it queues carry the
@@ -143,6 +147,7 @@ src/cross-app/
   cross-app-group.ts      Add a Step's In Other Apps group: badged New, "Every step acts as you, …" under the tiles
   cross-app-art.tsx       each tile's glyph and scene
   TargetPicker.tsx        the Connect picker for a step: Recent across apps by kind, View Only rows with a lock
+  same-name.ts            the address, or Not published yet, of each site whose name another in the list has
   TargetField.tsx         the target row (Pick, Change), then its lists once read; a failed read offers Try Again
   use-cross-target.ts     a target's boards, pages, tabs or templates, read once (automationTarget), the newest 10 kept
   cross-app-panels.tsx    the five panels: pickers, field chips (Insert a Field), the live preview

@@ -7,12 +7,6 @@ import { expect, expectNoPageErrors, startBlankDocument, test } from './fixtures
 
 for (const width of [640, 700, 768, 900, 1024, 1440]) {
   test(`at ${width}px the strip and the menu box keep apart`, async ({ page, pageErrors }) => {
-    // Below about 695px the category bar (551px, which cannot fold in livediagram) leaves room for the menu button
-    // alone: split out of Work Tracker 1038 until the bar folds as livedesign's and livedocuments' do.
-    test.fixme(
-      width < 695,
-      'the category bar is wider than the room beside the menu button and mode switch',
-    );
     // Opened at a wide window, then narrowed: the box follows the window down (watchMove re-cuts on a resize, Work
     // Tracker 1027).
     await page.setViewportSize({ width: 1440, height: 900 });

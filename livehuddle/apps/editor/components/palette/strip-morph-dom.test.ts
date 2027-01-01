@@ -146,6 +146,27 @@ describe('captureStrip', () => {
     expect(snap.ghost.hasAttribute('data-tour-id')).toBe(false);
     expect(snap.ghost.hasAttribute('data-floating-panel')).toBe(false);
     expect(snap.ghost.querySelector('#first')).toBeNull();
+  });
+
+  // Work Tracker 2181: the copy lies in the incoming strip's card, where the bar's own buttons are counted.
+  it('copies no bar button the incoming strip would count as its own', () => {
+    const { a: first, b: more } = strip({
+      shown: true,
+      box: { left: 300, top: 12, width: 400, height: 44 },
+    });
+    first.setAttribute('data-category-bar-button', '');
+    more.setAttribute('data-category-bar-button', '');
+    more.setAttribute('data-category-bar-more', '');
+    const snap = captureStrip(document)!;
+    for (const copy of [snap.ghost, snap.hold])
+      expect(
+        copy!.querySelector('[data-category-bar-button], [data-category-bar-more]'),
+      ).toBeNull();
+  });
+
+  it('hides the copy’s own toggle and the divider after it', () => {
+    strip({ shown: true, box: { left: 300, top: 12, width: 400, height: 44 } });
+    const snap = captureStrip(document)!;
     expect(snap.ghost.querySelector('[data-edit-walk-toggle]')).toBeNull();
     const [toggle, divider, item] = [...snap.ghost.children] as HTMLElement[];
     expect(toggle!.style.visibility).toBe('hidden');

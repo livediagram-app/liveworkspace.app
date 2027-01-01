@@ -206,7 +206,7 @@ describe('the reader', () => {
     const { reader } = world({ grant: () => json({ error: 'not_found' }, 404) });
     await expect(reader.read({ kind: 'docs', itemId: 'kb' })).rejects.toMatchObject({
       code: 'no_access',
-      message: "You can't open this knowledgebase.",
+      message: 'You can’t open this knowledgebase.',
     });
   });
 

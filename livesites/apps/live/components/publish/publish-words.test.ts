@@ -99,9 +99,9 @@ describe('records and history', () => {
   it('says how long a domain that never connected has left', () => {
     const DAY = 24 * 60 * 60 * 1000;
     expect(releaseWords(null, 0)).toBe('');
-    expect(releaseWords(7 * DAY, 0)).toBe("7 days left to connect it, then it's released.");
+    expect(releaseWords(7 * DAY, 0)).toBe('7 days left to connect it, then it’s released.');
     expect(releaseWords(7 * DAY, 6 * DAY + 1)).toBe(
-      "1 day left to connect it, then it's released.",
+      '1 day left to connect it, then it’s released.',
     );
     expect(releaseWords(7 * DAY, 7 * DAY)).toBe('Released at the next check.');
   });

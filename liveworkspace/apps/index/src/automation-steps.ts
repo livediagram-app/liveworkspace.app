@@ -45,6 +45,7 @@ import type { Env } from './env';
 import { mintGrant } from './grants';
 import { badRequest, json, notFound, readObject } from './http';
 import { pushAutomationNotices } from './automation-step-notices';
+import { noteSiteChain } from './site-sources';
 
 const DAY_MS = 86_400_000;
 const KEY_MAX = 300;
@@ -260,6 +261,11 @@ export async function takeTargetedStep(
     step,
     ...(push.newIds ? { newIds: push.newIds } : {}),
   };
+  // Before the write: the save it makes may reach the index before the door answers. One indexed update that matches
+  // nothing unless a site watches the target; failing it never stops the step.
+  await noteSiteChain(env, row.id, call.chain).catch((err: unknown) =>
+    console.warn('[index] chain not kept for sites', { error: String(err) }),
+  );
   const res = await callAppForJson(
     env,
     row.app,

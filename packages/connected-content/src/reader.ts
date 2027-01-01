@@ -93,7 +93,7 @@ type IndexItem = {
 };
 
 const unavailable = (app: ConnectedApp) =>
-  new ReadFailure('unavailable', `${app} didn't answer. Try again.`);
+  new ReadFailure('unavailable', `${app} didn’t answer. Try again.`);
 
 /** `fn` over `items`, at most `limit` at once, answers in the items' order. */
 export async function mapLimit<T, R>(
@@ -117,7 +117,7 @@ async function bodyOf<T>(res: Response): Promise<T> {
   try {
     return (await res.json()) as T;
   } catch {
-    throw new ReadFailure('unavailable', "The answer couldn't be read. Try again.");
+    throw new ReadFailure('unavailable', 'The answer couldn’t be read. Try again.');
   }
 }
 
@@ -131,7 +131,7 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
     try {
       res = await deps.index(path, { ...init, signal: signal() });
     } catch {
-      throw new ReadFailure('unavailable', "Your Explorer didn't answer. Try again.");
+      throw new ReadFailure('unavailable', 'Your Explorer didn’t answer. Try again.');
     }
     if (res.status === 401) throw new ReadFailure('signed_out', 'Sign in to connect content.');
     return res;
@@ -153,13 +153,13 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
       throw new ReadFailure(
         res.status >= 500 ? 'unavailable' : 'no_access',
         res.status >= 500
-          ? "Your Explorer didn't answer. Try again."
-          : `You can't open this ${noun}.`,
+          ? 'Your Explorer didn’t answer. Try again.'
+          : `You can’t open this ${noun}.`,
       );
     const body = await bodyOf<{ grant?: string; expiresAt?: number; trashed?: boolean }>(res);
     if (body.trashed) throw new ReadFailure('gone', `This ${noun} is in the Trash.`);
     if (typeof body.grant !== 'string')
-      throw new ReadFailure('no_access', `You can't open this ${noun}.`);
+      throw new ReadFailure('no_access', `You can’t open this ${noun}.`);
     // The index answers `expiresAt` in seconds or ms; either way a minute before it.
     const raw = typeof body.expiresAt === 'number' ? body.expiresAt : 0;
     const expires = raw > 0 && raw < 1e12 ? raw * 1000 : raw || now() + 600_000;
@@ -184,8 +184,8 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
     }
     if (res.status >= 500) throw unavailable(app);
     if (res.status === 404 || res.status === 410)
-      throw new ReadFailure('gone', `This ${noun} isn't there any more.`);
-    if (!res.ok) throw new ReadFailure('no_access', `You can't open this ${noun}.`);
+      throw new ReadFailure('gone', `This ${noun} isn’t there any more.`);
+    if (!res.ok) throw new ReadFailure('no_access', `You can’t open this ${noun}.`);
     return res;
   }
 
@@ -197,7 +197,7 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
     const view = query.folder ? 'all' : 'search';
     const qs = new URLSearchParams({ view, limit: '60', ...query });
     const res = await index(`/api/index/items?${qs}`);
-    if (!res.ok) throw new ReadFailure('unavailable', "Your Explorer couldn't be read. Try again.");
+    if (!res.ok) throw new ReadFailure('unavailable', 'Your Explorer couldn’t be read. Try again.');
     const body = await bodyOf<{ items?: IndexItem[] }>(res);
     // An archived item can't be shown until it is moved out (its grant says so).
     return (body.items ?? []).filter((i) => !i.trashedAt && !i.archivedAt);
@@ -209,7 +209,7 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ids }),
     });
-    if (!res.ok) throw new ReadFailure('no_access', "You can't open this article.");
+    if (!res.ok) throw new ReadFailure('no_access', 'You can’t open this article.');
     const body = await bodyOf<{ items?: IndexItem[] }>(res);
     return (body.items ?? []).filter((i) => !i.trashedAt);
   }
@@ -246,7 +246,7 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
     );
     const body = await bodyOf<{ tab?: unknown }>(res);
     if (!body.tab || typeof body.tab !== 'object')
-      throw new ReadFailure('gone', `This ${noun} isn't there any more.`);
+      throw new ReadFailure('gone', `This ${noun} isn’t there any more.`);
     return body.tab;
   }
 
@@ -258,7 +258,7 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
       ? (await listItems({ app: 'livedocuments', folder: source.itemId })).filter(isArticle)
       : await lookup([source.itemId]);
     if (!source.folder && items.length === 0)
-      throw new ReadFailure('no_access', "You can't open this article.");
+      throw new ReadFailure('no_access', 'You can’t open this article.');
     const newest = [...items]
       .sort((a, b) => b.updatedAt - a.updatedAt)
       .slice(0, CONNECTED_LIMITS.articles);
@@ -346,7 +346,7 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
     if (res.status === 404)
       throw new ReadFailure(
         'not_published',
-        "This form isn't published any more. Publish it in liveplanner again.",
+        'This form isn’t published any more. Publish it in liveplanner again.',
       );
     if (!res.ok) throw unavailable('liveplanner');
     const answer = await bodyOf<PublicFormAnswer>(res);

@@ -50,6 +50,7 @@ vi.mock('@/lib/api/site-grants', () => ({
 
 const { isMutationOpKind } = await import('@livesites/api-schema');
 const { useRoomConnection } = await import('./useRoomConnection');
+const { onPublishChanged } = await import('@/components/publish/publish-signal');
 const { useElementDeltas } = await import('@/hooks/collab/useElementDeltas');
 
 type Props = { siteId: string; serverStored: boolean; teamId?: string | null };
@@ -160,5 +161,26 @@ describe('sends made before the room opens', () => {
     act(() => sender.hook.result.current('e1', removeComment));
     expect(heardBy('watcher', 'el-delta')).toHaveLength(1);
     expect(sender.preRoomOutbox.held).toEqual([]);
+  });
+});
+
+// docs/specs/040-publishing/publishing.md "An open editor keeps up".
+describe('the room’s word of a publish', () => {
+  it('is passed on, and asked for once a dropped connection has joined again', async () => {
+    const said: { rules: boolean }[] = [];
+    const stop = onPublishChanged((signal) => void said.push(signal));
+    const ana = client('ana', { siteId: 's1', serverStored: true });
+    await waitFor(() => expect(relay.clients.some((c) => c.id === 'ana')).toBe(true));
+    const { handlers } = relay.clients.find((c) => c.id === 'ana')!;
+    act(() => handlers.onPresence([], []));
+    expect(said).toEqual([]);
+    act(() => handlers.onPublishChanged?.({ rules: false }));
+    expect(said).toEqual([{ rules: false }]);
+    act(() => handlers.onClose?.());
+    act(() => handlers.onPresence([], []));
+    act(() => handlers.onPresence([], []));
+    expect(said).toEqual([{ rules: false }, { rules: true }]);
+    ana.hook.unmount();
+    stop();
   });
 });

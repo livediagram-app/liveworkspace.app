@@ -13,6 +13,10 @@ const loadDataExport = () => import('./data-export/DataExportPanel');
 const loadAi = () => import('./ai/AiKeyPanel');
 const loadCalls = () => import('./calls/CallSpacePanel');
 const loadCallRoom = () => import('./calls/CallRoomPanel');
+const loadDefaultSpace = () => import('./default-space/DefaultSpacePanel');
+const DefaultSpacePanel = lazy(() =>
+  loadDefaultSpace().then((m) => ({ default: m.DefaultSpacePanel })),
+);
 const loadExtension = () => import('./extension/ExtensionPanel');
 const ExtensionPanel = lazy(() => loadExtension().then((m) => ({ default: m.ExtensionPanel })));
 const CallRoomPanel = lazy(() => loadCallRoom().then((m) => ({ default: m.CallRoomPanel })));
@@ -30,6 +34,7 @@ export async function preloadAccountPanels(): Promise<void> {
     loadCalls(),
     loadCallRoom(),
     loadExtension(),
+    loadDefaultSpace(),
   ]);
 }
 
@@ -66,7 +71,10 @@ function AccountPanelCell({
 export function accountPanels(
   host: AccountPanelsHost,
 ): Required<
-  Pick<AccountSection, 'renderAi' | 'renderTokens' | 'renderDataExport' | 'renderExtension'>
+  Pick<
+    AccountSection,
+    'renderAi' | 'renderTokens' | 'renderDataExport' | 'renderExtension' | 'renderDefaultSpace'
+  >
 > &
   Pick<AccountSection, 'subscription' | 'renderCalls' | 'renderCallRoom'> {
   const { callSpaces } = host;
@@ -88,6 +96,11 @@ export function accountPanels(
           ),
         }
       : {}),
+    renderDefaultSpace: () => (
+      <AccountPanelCell cell="defaultSpace" host={host}>
+        <DefaultSpacePanel />
+      </AccountPanelCell>
+    ),
     renderAi: () => (
       <AccountPanelCell cell="ai" host={host}>
         <AiKeyPanel />

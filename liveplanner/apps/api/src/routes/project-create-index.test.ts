@@ -89,6 +89,9 @@ describe("an API client's create", () => {
     expect(created.mock.calls[0]![0]).toMatchObject({ folderId: 'f-1', teamId: 'team_t' });
     await create({ folderId: null });
     expect(created.mock.calls[1]![0]).toMatchObject({ folderId: null });
+    // A null team is their own space on purpose, not no choice (ending-a-space.md "The default space").
+    await create({ teamId: null });
+    expect(created.mock.calls[2]![0]).toMatchObject({ teamId: null });
   });
 
   it('takes the intent from the first seeded tab when the body names none', async () => {

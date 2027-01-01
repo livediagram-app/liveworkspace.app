@@ -41,7 +41,9 @@ const CARD = '[data-tour-id="palette"]';
 const ROOT = '[data-toolbar-palette]';
 const SURFACE = 'data-strip-morph-surface';
 const GHOST = 'data-strip-morph-ghost';
-// Attributes a copy must not carry: ids and anchors other code finds the strip by, and the split view's slide.
+// Attributes a copy must not carry: ids and anchors other code finds the strip by, the split view's slide, and the bar's
+// buttons, which the strip under it counts to see how many fit (useBarFold): a strip measured mid-morph counted the
+// copy's with its own and never folded again (Work Tracker 2181).
 const STRIPPED = [
   'id',
   'data-tour-id',
@@ -51,6 +53,8 @@ const STRIPPED = [
   'data-edit-walk',
   'data-edit-walk-toggle',
   'data-region',
+  'data-category-bar-button',
+  'data-category-bar-more',
 ];
 
 const boxOf = (el: Element): Box => {

@@ -73,6 +73,21 @@ export function readerClock(at: AutomationClock, locale?: string): string {
   return TIME.format(new Date(2000, 0, 1, Math.floor(minutes / 60), minutes % 60), locale);
 }
 
+// A time rule's own line, the engine's words throughout: "Automation · Weekly on Friday at 17:00".
+const TIME_LINE = 'Automation · ';
+const AT = /\bat (\d{1,2}):(\d{2})\b/g;
+
+/** A run's first line with its rule's times in the reader's clock, as the sentence has them. What a run stores reads the
+ *  same for everyone; a line with somebody's name or a tab's in it is left as it is. */
+export function readerTimes(line: string, locale?: string): string {
+  if (!line.startsWith(TIME_LINE)) return line;
+  return line.replace(
+    AT,
+    (_all, hours: string, minutes: string) =>
+      `at ${readerClock(`${hours.padStart(2, '0')}:${minutes}`, locale)}`,
+  );
+}
+
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 
 /** A time rule's next moment, in this browser's time and the reader's clock: "Today 09:00" ("Today 9:00 AM" in the US),

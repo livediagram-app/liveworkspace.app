@@ -1760,16 +1760,22 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   an app's other ways to make its kind rides along as `?as=` (`create(folderId, variant)`: livehuddle's Start a
   Meeting). A host without `create` offers New Subfolder alone.
 - **Sync keeps its place.** Syncing an item that sits in a local folder offers the account folder of the same name
-  in My Work (matched ignoring case, the shallowest first), or My Work's root when there is none: the Sync dialog
-  names where it will go. **Pressed before the account's folders are in**, the dialog opens at once and says it is finding
+  in the person's own space (matched ignoring case, the shallowest first, then by name; a team's folder is never
+  offered), or the top of that space when there is none: the Sync dialog names where it will go. The own space is
+  called by its name ([own-space.md](../003-accounts/own-space.md)), My Work until it has one, and its folders count
+  as its own whether the index answers them with no space or with that space's id. Both ways of syncing, this dialog and the app's action page
+  ([below](#offline-on-liveworkspaceapp)), find the place and put the item there by one shared piece of code
+  (`@liveworkspace/explorer/sync-into-place`): sync, read the item back from the index, and move it only when it isn't
+  already there. **Pressed before the account's folders are in**, the dialog opens at once and says it is finding
   that folder; Sync waits for them, 8 seconds at most, and Cancel works meanwhile. When they can't be read (or
-  take longer), it says so and that the item goes to My Work's root, with **Choose Folder** to pick another place. Once a
+  take longer), it says so and that the item goes to the top of their own space, with **Choose Folder** to pick another place. Once a
   place has been offered it never changes by itself, whatever loads later. In the editor's panel it syncs and then moves there in place (the `sync-local` path, as a
   drop does). On the page, where Sync hands over to the editor, the Explorer notes the place in this browser
   (`liveworkspace:this-browser-sync-place:<app>`, the item's id and the folder's, for a day) and moves the item there
   the next time an Explorer on this address loads and finds it in the account; a note it can't use (the folder gone,
   the item not synced within the day) is dropped and the item stays in My Work's root. liveworkspace.app's own Offline
-  list shows no folders, so an item synced from there goes to My Work's root. **A folder whose last item
+  list shows no folders, but the app's action page it sends Sync to reads the item's folder from this browser, and
+  offers the same place there. **A folder whose last item
   syncs is kept**, empty: folders are the person's own structure, and one that vanished on its own would surprise
   them. They delete it when they are done with it (the folder's ⋯, and a quiet Delete Folder link on its empty view).
 - **The store.** The folders live in the same localStorage list as the items (`liveworkspace:this-browser:<app>`),
@@ -2054,24 +2060,43 @@ the address's fragment (Work Tracker 2018) was fragile and is gone.
   (`platformOrigins`: production's two hosts, staging's, the local site's) under `/explorer`, else the page goes back
   to liveworkspace.app's Offline instead, so it is no open redirect; `do` must be one of the five, and `id` one this
   browser keeps, else it does nothing and says so with the way back. Delete keeps the Explorer's own confirmation
-  (`thisBrowserDeleteCopy`) before it leaves, and Sync (signed in only) its own ("Sync X to Your Account?"). The
+  (`thisBrowserDeleteCopy`) before it leaves. Sync (signed in only) has none there: the Explorer can't know the item's
+  local folder, so whatever needs asking is asked once, by the action page, with the place named (below). The
   action page runs without asking again only when the Explorer on liveworkspace.app sent the person there (the
   referrer's origin is one of those origins; liveworkspace.app sends it, `strict-origin-when-cross-origin`); reached
   any other way it asks first, so a link alone never deletes, syncs, moves or brings back anything. **Move to Folder** picks among
   the app's own Offline folders there (liveworkspace.app doesn't know them), then goes back. **Archive** marks it in
   this browser (`setThisBrowserArchived`), and it moves to Offline's Archive on liveworkspace.app. **Bring Back** (`unarchive`) clears the mark and puts it at Offline's root (`bringBackThisBrowserItem`); one no longer archived is left as it is. A failure says what failed, with
-  Back to the Explorer. Signed in, Sync's place is My Work's root.
+  Back to the Explorer.
+- **Where Sync puts it** (Work Tracker 2176). The action page follows "Sync keeps its place" above, as the editor's
+  panel does:
+  - **An item in a local folder** is asked about first, even when liveworkspace.app sent the person: the place is an
+    offer the Explorer could not make. Under "Sync “X” to Your Account?" it says "Into Trips, in <own space>"; "Into <own space>" and that there is no Trips folder there; or "Into <own space>" and
+    that their folders couldn't be loaded. While the folders load it says it is finding Trips, **Sync <Noun>** waits
+    for them, 8 seconds at most (`FOLDERS_WAIT_MS`), and **Cancel** goes back. Once offered, a place never changes by
+    itself. A screen reader hears the offer once, as it settles.
+  - **An item at the top of Offline** sent from liveworkspace.app syncs at once, with no question and no folders read;
+    its working line says "Into <own space>."
+  - **Reached any other way** it asks first, the place named, whether the item is in a folder or not.
+  - **Once it has moved** into the folder the page sends the app's entry and goes back, so the Explorer shows the item
+    where it is. Pressing twice syncs once.
+  - **Synced but not moved** (the folder gone since, the connection lost): the item is safe in the own space. The page
+    says so, "Synced, but not moved into Trips" and "It's safe in your account, in <own space>.", with **Try Again**, which
+    only moves it and never syncs again, and Back to the Explorer. An item whose place was the top of the own space has
+    nothing to say: it is there.
+  - A sync that fails leaves the item in this browser, in its folder, and says so. An archived item syncs the same way,
+    and is in no Archive once in the account.
 - **How the action page looks** (owner, 2026-12-29, Work Tracker 2054): one designed card on the app's page colour,
   the same in every app (`OfflineActionPage`), headed by the app's logo and an Offline pill. Under it sits a small
   inline drawing in the app's own colours of what the verb does to the item, drawn as a sheet carrying the app's
   mini-diagram motif (the empty states' style): **Delete** drops it into a bin whose lid tips open, **Sync** carries
   it along a dotted arc from a browser window up into a cloud, **Move to Folder** lifts it into an open folder, **Move to Archived** lowers it into an archive box whose lid lifts, and **Bring Back** lifts it out of the open box, whose lid closes after it. Every state is drawn and names the item (the
   file's name in a chip with the app's mark): **One moment** (the app's prism, floating) while the page reads the
-  address; **the question** (Delete, Sync or Bring Back reached from elsewhere) shows the drawing at rest, before the act;
+  address; **the question** (Delete, Sync or Bring Back reached from elsewhere, and Sync of an item in a local folder) shows the drawing at rest, before the act, and for Sync where the item will go, in a framed line with a folder glyph that keeps its height as it goes from finding to found;
   **the folder pick** the folder drawing over a list of Offline and its folders, each with a folder glyph, the chosen
   row in the app's colour; **working** the drawing in motion with a thin running bar ("Deleting…"); **done** the end
   of the drawing with a green tick ("Deleted"), shown only for the moment the page takes to go back (no wait is
-  added); **stopped** the item where it was with an amber mark and what went wrong, and Back to the Explorer. The
+  added); **stopped** the item where it was with an amber mark and what went wrong, and Back to the Explorer (with Try Again above it when only the move into the folder failed). The
   drawings are inline SVG (no images); under reduced motion (the system's, or the app's Reduce Motion) they hold
   still on their key frame. On a phone the card fills the width and its buttons stack, the main one on top.
 - **Consistency.** Workers KV is eventually consistent: a write is read at once where it was made (the person's own
@@ -2603,7 +2628,9 @@ The journeys, one way each:
    - **The ⋯ menu** in the header: Edit Team (name and organisation; admins), Invite Link (admins), Leave Team
      (anyone but the only admin while others remain; leaving alone deletes the team, and says so), Delete Team
      (admins). Both ways to delete it say where its work goes: "Work kept in the team goes to whoever made it, or to you
-     if their account is closed." **Leave Team** also stands under the side cards, off with why for the only admin. Each asks once.
+     if their account is closed." **Leave Team** also stands under the side cards, off with why for the only admin and for
+     someone's only space. Each asks once; the person's own space, and the one their new files go to, ask more
+     ([ending-a-space.md](../003-accounts/ending-a-space.md)).
      Leaving or deleting goes to the person's own space, with a toast, and the keyboard lands on its row in the sidebar.
    - **Removed elsewhere.** A team the person is removed from (by an admin, or from another device) leaves the
      sidebar without a reload: the page reads the person's teams again when they come back to the tab (at most

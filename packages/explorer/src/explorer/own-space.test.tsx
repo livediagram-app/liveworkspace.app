@@ -174,7 +174,7 @@ describe('a converted own space', () => {
     expect(screen.queryByText('My Work')).toBeNull();
   });
 
-  it('is any space’s page for its admin, with no way to delete it, leave it or put it in an organisation', async () => {
+  it('is any space’s page for its admin, deleted and left as any, but in no organisation', async () => {
     const { host } = accounts({ members: [ada, ben] });
     open(host, { kind: 'people' });
     expect(await screen.findByText('Ben Hart')).toBeTruthy();
@@ -186,9 +186,9 @@ describe('a converted own space', () => {
     const menu = await screen.findByRole('menu');
     expect(within(menu).getByText('Edit Space')).toBeTruthy();
     expect(within(menu).getByText('Space Logo')).toBeTruthy();
-    for (const gone of [/Delete/, /Leave/, /Organisation/])
-      expect(within(menu).queryByText(gone)).toBeNull();
-    expect(screen.queryByRole('button', { name: /^Leave/ })).toBeNull();
+    expect(within(menu).getByText('Delete Space')).toBeTruthy();
+    expect(within(menu).queryByText(/Organisation/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Leave Space' })).toBeTruthy();
   });
 
   it('lets a member see who is in it and run nothing, though it was made for them', async () => {
@@ -198,7 +198,7 @@ describe('a converted own space', () => {
     expect(screen.queryByLabelText('Invite by Email')).toBeNull();
     expect(screen.queryByRole('tab', { name: 'Audit Log' })).toBeNull();
     expect(screen.queryByLabelText('Role for Ada')).toBeNull();
-    expect(screen.queryByRole('button', { name: /^Leave/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Leave Space' })).toBeTruthy();
   });
 
   it('renames in place: the sidebar and the page say the new name with no reload', async () => {

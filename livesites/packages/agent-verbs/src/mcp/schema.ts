@@ -1,5 +1,6 @@
 // The tools' zod input shapes (docs/specs/015-api/mcp-server.md §4). They state facts about the tools, never rules for
 // the caller (§4.15).
+import { placeShape } from '@liveworkspace/agent-verbs/mcp/place-schema';
 import { z } from 'zod';
 import { BREAKPOINTS } from '@livesites/design/site';
 import { SITE_DESCRIBE_MAX } from '@livesites/templates/site/describe';
@@ -173,6 +174,7 @@ export const createSiteShape = {
     .describe('Start the site in this call, instead of tabs.'),
   theme: themeField,
   finish: finishField,
+  ...placeShape,
   // Making a site is a use (docs/specs/015-api/mcp-server.md §4.3).
   markUsed: z
     .boolean()

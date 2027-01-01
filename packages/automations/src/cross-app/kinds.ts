@@ -18,6 +18,7 @@ import {
   type KbPageStep,
   type NoticeRecipient,
   type PlanCardStep,
+  type SitePublishStep,
   type SpacePostStep,
 } from '@liveworkspace/index-client';
 import { AUTOMATION_TEXT_MAX } from '../limits';
@@ -118,6 +119,11 @@ export const readDocTab = (v: Obj, path: string, check: TextCheck): DocTabStep =
   target: readTarget(v['target'], `${path}.target`, 'doc_tab'),
   docTemplate: id(v['docTemplate'], `${path}.docTemplate`),
   name: text(v['name'], `${path}.name`, CROSS_APP_TITLE_MAX, check),
+});
+
+export const readSitePublish = (v: Obj, path: string): SitePublishStep => ({
+  kind: 'site_publish',
+  target: readTarget(v['target'], `${path}.target`, 'site_publish'),
 });
 
 function readRecipient(v: unknown, path: string, check: TextCheck): NoticeRecipient {
@@ -242,6 +248,22 @@ const docTab = defineAction<Part<DocTabStep>>({
   summary: () => 'Add a Tab to a Document',
 });
 
+const sitePublish = defineAction<Part<SitePublishStep>>({
+  kind: 'site_publish',
+  name: 'Publish a Site',
+  group: CROSS_APP_GROUP,
+  line: 'publishes a livesites site, as you, with every change waiting on it',
+  format:
+    `{"kind":"site_publish",${TARGET_FORMAT('"livesites"')}} (every waiting change goes live; never a first ` +
+    'publish; top level only)',
+  top: true,
+  read: (v, path) => readSitePublish(v, path),
+  defaults: () => ({ kind: 'site_publish', target: { app: 'livesites', item: '', title: '' } }),
+  words: (a) => [{ chip: `Publish ${targetWords(a.target, 'a Site')}` }],
+  would: (a) => `Would publish ${targetWords(a.target, 'a site')} with every change waiting on it`,
+  summary: () => 'Publish a Site',
+});
+
 const inboxNotice = defineAction<Part<InboxNoticeStep>>({
   kind: 'inbox_notice',
   name: 'Notify',
@@ -269,17 +291,20 @@ export function crossAppChip(step: CrossAppTargetedStep | InboxNoticeStep): stri
       return `Post in ${targetWords(step.target, 'a Space')}`;
     case 'doc_tab':
       return `Add a Tab “${step.name}” to ${targetWords(step.target, `a ${appWord(step.target.app)} Document`)}`;
+    case 'site_publish':
+      return `Publish ${targetWords(step.target, 'a Site')}`;
     case 'inbox_notice':
       return `Notify ${recipientsWords(step.to)}`;
   }
 }
 
-/** The five steps in other apps, as every app's registry holds them. */
+/** The six steps in other apps, as every app's registry holds them. */
 export const crossAppActions = (): ActionKind[] => [
   planCard,
   kbPage,
   spacePost,
   docTab,
+  sitePublish,
   inboxNotice,
 ];
 
@@ -291,5 +316,6 @@ export const CROSS_APP_READERS: Readonly<
   kb_page: readKbPage,
   space_post: readSpacePost,
   doc_tab: readDocTab,
+  site_publish: readSitePublish,
   inbox_notice: readInboxNotice,
 };

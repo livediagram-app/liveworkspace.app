@@ -266,7 +266,7 @@ function RowChoices({ draft, onChange }: Props) {
             none="None"
             value={draft.groupBy}
             columns={columns}
-            gone="This column was deleted or hidden, so the rows aren't grouped."
+            gone="This column was deleted or hidden, so the rows aren’t grouped."
             onPick={(groupBy) => onChange({ groupBy })}
           />
         ) : null}
@@ -304,7 +304,7 @@ function RowChoices({ draft, onChange }: Props) {
         none="Sheet Order"
         value={draft.sortBy}
         columns={columns}
-        gone="This column was deleted or hidden, so the rows are in the sheet's order."
+        gone="This column was deleted or hidden, so the rows are in the sheet’s order."
         onPick={(sortBy) => onChange({ sortBy, ...(sortBy ? {} : { reverse: false }) })}
       />
       {draft.sortBy ? (

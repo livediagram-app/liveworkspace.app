@@ -4,7 +4,12 @@
 // site hands its event here beside its own write, in the same synchronous stretch, which a Durable Object commits as
 // one. Nothing is built, read or written unless a rule that is on hears the kind: the check is one Set lookup on the
 // engine, absent outside an item's room.
-import { AGENT_CHANGED_EVENT, type ItemEvent, type ItemRole } from '../../item';
+import {
+  AGENT_CHANGED_EVENT,
+  APPROVAL_GIVEN_EVENT,
+  type ItemEvent,
+  type ItemRole,
+} from '../../item';
 import type { AutomationPerson } from '../../types';
 import type { ItemEngine } from '../item/engine';
 import { queueItemEvent } from '../item/intake';
@@ -90,6 +95,23 @@ export function queueAgentChanged(
     ...writerOf(input.author, { name: input.tokenName ?? null }),
   });
 }
+
+/** Approval Given: the index says the item's approval request closed as approved, by whoever approved last. Once a
+ *  request, however often the notice comes. */
+export const queueApprovalGiven = (
+  host: Host,
+  given: { approvalId: string; approverId: string; approverName: string | null },
+): boolean =>
+  queueEvent(host, {
+    id: `approval:${given.approvalId}`,
+    kind: APPROVAL_GIVEN_EVENT,
+    at: Date.now(),
+    by: {
+      id: given.approverId,
+      name: given.approverName?.trim() || SOMEONE.name,
+      color: SOMEONE.color,
+    },
+  });
 
 /** A share level (`edit`, `participate`, anything else) as a rule's Who Did It reads it. */
 export const roleOfLevel = (level: string | undefined): ItemRole =>

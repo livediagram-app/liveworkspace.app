@@ -15,6 +15,7 @@ import {
   targetItems,
   targetRowState,
 } from './TargetPicker';
+import { NOT_PUBLISHED, sameNameSites } from './same-name';
 import { TARGET_CACHE_MAX, forgetTargets, readTarget, useCrossTarget } from './use-cross-target';
 
 const item = (id: string, app: Item['app'], title: string, access: Item['access'] = 'edit') =>
@@ -49,11 +50,13 @@ describe('the target picker', () => {
 
   it('lists the recent plans, locks the one only viewed, and picks an editable one', async () => {
     const listItems = vi.fn(async () => ({ items: ITEMS, nextCursor: null }));
+    // No two alike, so nothing more is asked of the index.
+    const automationTarget = vi.fn(async () => Promise.reject(new Error('not asked')));
     const onPick = vi.fn();
     const onClose = vi.fn();
     render(
       <TargetPicker
-        client={{ listItems }}
+        client={{ listItems, automationTarget }}
         hostId="d1"
         apps={['liveplanner']}
         noun="plan"
@@ -76,10 +79,44 @@ describe('the target picker', () => {
     expect(within(dialog).getByText(VIEW_ONLY)).toBeTruthy();
     fireEvent.click(within(dialog).getByText('Launch Board').closest('button')!);
     expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ id: 'p1' }));
+    expect(automationTarget).not.toHaveBeenCalled();
     fireEvent.change(within(dialog).getByRole('textbox', { name: 'Find a plan' }), {
       target: { value: 'nothing like it' },
     });
     expect(within(dialog).getByText('No plan matches “nothing like it”')).toBeTruthy();
+  });
+});
+
+describe('two sites with one name', () => {
+  const sites = [
+    item('s1', 'livesites', 'Harbour'),
+    item('s2', 'livesites', 'harbour '),
+    item('s3', 'livesites', 'Bakery'),
+    item('s4', 'livesites', 'Harbour', 'view'),
+  ];
+
+  it('each say the address they are live at, asked for those alone', async () => {
+    expect(sameNameSites(sites)).toEqual(['s1', 's2']);
+    expect(sameNameSites(ITEMS)).toEqual([]);
+    const automationTarget = vi.fn(async (id: string) => ({
+      app: 'livesites' as const,
+      title: 'Harbour',
+      ...(id === 's1' ? { address: 'livesites.app/live/harbour' } : {}),
+    }));
+    render(
+      <TargetPicker
+        client={{ listItems: async () => ({ items: sites, nextCursor: null }), automationTarget }}
+        hostId="d1"
+        apps={['livesites']}
+        noun="site"
+        now={Date.UTC(2026, 10, 22)}
+        onPick={() => {}}
+        onClose={() => {}}
+      />,
+    );
+    expect(await screen.findByText('livesites · livesites.app/live/harbour')).toBeTruthy();
+    expect(await screen.findByText(`livesites · ${NOT_PUBLISHED}`)).toBeTruthy();
+    expect(automationTarget.mock.calls.map(([id]) => id)).toEqual(['s1', 's2']);
   });
 });
 
@@ -130,9 +167,17 @@ describe('the rule’s card', () => {
   it('lists each item reached once, the Inbox once, and nothing picked yet', () => {
     const steps = [plan('p1'), plan('p1'), plan(''), notice, notice, { kind: 'take_snapshot' }];
     expect(reachesOf({ steps })).toEqual([
-      { key: 'p1:plan_card', title: 'Launch Board', app: 'liveplanner', what: 'Creates a card' },
-      { key: 'inbox', title: 'Inbox', app: 'Every app', what: 'Notifies people' },
+      { key: 'p1:plan_card', title: 'Launch Board', app: 'liveplanner', what: 'Creates a card in' },
+      { key: 'inbox', title: 'Inbox', app: 'Every app', what: 'Notifies people in' },
     ]);
+  });
+
+  it('says a site it publishes as one sentence', () => {
+    const steps = [
+      { kind: 'site_publish', target: { app: 'livesites', item: 's1', title: 'Harbour & Hearth' } },
+    ];
+    render(<CrossAppRuleCard body={{ steps }} author={null} />);
+    expect(screen.getByRole('listitem').textContent).toBe('Publishes Harbour & Hearth · livesites');
   });
 
   it('says who it runs as, what it reaches and its limits, and opens its last runs', () => {

@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { EllipsisIcon } from '@liveworkspace/ui';
 import { CountBadge } from '@liveworkspace/ui';
+import { Kbd } from './category-flyout-items';
 import {
   MenuActionRow,
   MenuGroupSeparator,
@@ -21,7 +22,8 @@ import {
 // narrow for its room folds away (useBarFold), behind one button at the bar's end, drawn as a category button is.
 // A press lists them; choosing one opens its flyout under More, which stays lit while it is open, as a category's
 // own button does. An editor may keep categories in More for good, in named groups (livesites's Connected and Saved,
-// each a `section` heading its first row), with a count on a row; and name More while its bar names its categories.
+// each a `section` heading its first row), with a count on a row; and name More while its bar names its categories. A
+// strip too narrow even for its quick tools (livediagram's Quick Pick) folds those in here too, listed first.
 
 export const MORE_CATEGORIES_LABEL = 'More';
 
@@ -40,8 +42,21 @@ export type FoldedCategory = {
   count?: number | undefined;
 };
 
+/** A quick tool folded off the strip: chosen, it does what its tile does. */
+export type MoreTool = {
+  id: string;
+  label: string;
+  icon: ReactNode;
+  // Its key, drawn at the row's end (not on a touch screen) and told to a screen reader.
+  shortcut?: string | undefined;
+  // In use: More is lit for it.
+  active: boolean;
+  onChoose: () => void;
+};
+
 export function CategoryBarMore({
   folded,
+  tools = [],
   active,
   register,
   onOpenMenu,
@@ -50,6 +65,8 @@ export function CategoryBarMore({
   labelled = false,
 }: {
   folded: readonly FoldedCategory[];
+  // The quick tools folded with them, ahead of them in the list.
+  tools?: readonly MoreTool[];
   // Its name beside the glyph, as the bar's buttons have theirs.
   labelled?: boolean;
   // A folded category's flyout is open, hung under More.
@@ -70,7 +87,7 @@ export function CategoryBarMore({
     setAnchor(button);
     setOpen(true);
   };
-  const lit = open || active;
+  const lit = open || active || tools.some((t) => t.active);
   const timer = useRef<number | undefined>(undefined);
   const clearTimer = () => window.clearTimeout(timer.current);
   useEffect(() => clearTimer, []);
@@ -142,16 +159,34 @@ export function CategoryBarMore({
         >
           <div onPointerEnter={stay} onPointerLeave={hoverOut}>
             <MenuHeader title={MORE_CATEGORIES_LABEL} />
+            {tools.map((t) => (
+              <MenuActionRow
+                key={t.id}
+                plain
+                keyShortcuts={t.shortcut}
+                aside={
+                  t.shortcut ? (
+                    <span aria-hidden className="pointer-coarse:hidden">
+                      <Kbd small>{t.shortcut}</Kbd>
+                    </span>
+                  ) : undefined
+                }
+                icon={<RowIcon>{t.icon}</RowIcon>}
+                label={t.label}
+                onClick={() => {
+                  clearTimer();
+                  setOpen(false);
+                  t.onChoose();
+                }}
+              />
+            ))}
+            {tools.length > 0 && folded.length > 0 ? <MenuGroupSeparator /> : null}
             {folded.map((c) => (
               <MoreRow key={c.id} section={c.section}>
                 <MenuActionRow
                   plain
                   aside={c.count ? <CountBadge count={c.count} /> : undefined}
-                  icon={
-                    <span className="flex h-4 w-4 items-center justify-center [&>svg]:max-h-full [&>svg]:max-w-full">
-                      {c.icon}
-                    </span>
-                  }
+                  icon={<RowIcon>{c.icon}</RowIcon>}
                   label={c.label}
                   onClick={(e) => {
                     clearTimer();
@@ -165,6 +200,15 @@ export function CategoryBarMore({
         </PortalMenu>
       ) : null}
     </>
+  );
+}
+
+// A strip's glyph at a menu row's size.
+function RowIcon({ children }: { children: ReactNode }) {
+  return (
+    <span className="flex h-4 w-4 items-center justify-center [&>svg]:max-h-full [&>svg]:max-w-full">
+      {children}
+    </span>
   );
 }
 

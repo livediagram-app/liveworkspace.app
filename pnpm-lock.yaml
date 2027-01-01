@@ -8999,6 +8999,12 @@ importers:
       '@livesites/mcp':
         specifier: workspace:*
         version: link:../../../livesites/apps/mcp
+      '@liveworkspace/agent-verbs':
+        specifier: workspace:*
+        version: link:../../../packages/agent-verbs
+      '@liveworkspace/api-client':
+        specifier: workspace:*
+        version: link:../../../packages/api-client
       '@liveworkspace/api-kit':
         specifier: workspace:*
         version: link:../../../packages/api-kit
@@ -9045,9 +9051,6 @@ importers:
       '@livesites/api-schema':
         specifier: workspace:*
         version: link:../../../livesites/packages/api-schema
-      '@liveworkspace/api-client':
-        specifier: workspace:^
-        version: link:../../../packages/api-client
       '@liveworkspace/cli-kit':
         specifier: workspace:*
         version: link:../../../packages/cli-kit
@@ -11174,6 +11177,9 @@ importers:
       '@liveworkspace/element-model':
         specifier: workspace:*
         version: link:../element-model
+      '@liveworkspace/explorer':
+        specifier: workspace:^
+        version: link:../explorer
       '@liveworkspace/icons':
         specifier: workspace:*
         version: link:../icons

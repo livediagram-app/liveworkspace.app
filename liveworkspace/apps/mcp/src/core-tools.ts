@@ -1,7 +1,9 @@
 // How each core verb is listed (liveworkspace/docs/specs/021-mcp/mcp.md "Three layers"): its name, description, input
 // schema and annotations. core.ts runs them, and is what the rest of the Worker imports.
+import { FOLDER_WORDS, SPACE_WORDS } from '@liveworkspace/agent-verbs/mcp/place-schema';
 import { CREATE_KINDS, KINDS } from './apps';
 import type { ListedTool } from './catalogue';
+import { LIST_FOLDERS_TOOL, MOVE_ITEM_TOOL } from './folder-tools';
 import { VIEW_IMAGE_TOOL } from './view-image';
 
 const REF = {
@@ -88,7 +90,8 @@ export const CORE_TOOLS: readonly ListedTool[] = [
     description:
       'Make a new item: a diagram, a slide deck, an article, an infographic, a plan, a design, a knowledgebase or a site. ' +
       'It starts blank (a plan from the kanban template), or from a template (each kind’s list_*_templates tool lists them; list_app_tools). ' +
-      'Answers its ref. To fill it (boxes and arrows, slides, article text, cards, pages) use the kind’s editing ' +
+      'It goes in the folder or space given, else the person’s default folder or the top of their own space. ' +
+      'Answers its ref and where it is. To fill it (boxes and arrows, slides, article text, cards, pages) use the kind’s editing ' +
       'tools: list_app_tools.',
     inputSchema: {
       type: 'object',
@@ -117,6 +120,8 @@ export const CORE_TOOLS: readonly ListedTool[] = [
           type: 'string',
           description: 'A doc or diagram only: its typeface, such as inter, lora, poppins.',
         },
+        folder: { type: 'string', description: FOLDER_WORDS },
+        space: { type: 'string', description: SPACE_WORDS },
       },
       required: ['kind', 'name'],
       additionalProperties: false,
@@ -167,6 +172,8 @@ export const CORE_TOOLS: readonly ListedTool[] = [
       openWorldHint: false,
     },
   },
+  LIST_FOLDERS_TOOL,
+  MOVE_ITEM_TOOL,
   {
     name: 'style_item',
     title: 'Restyle an item',

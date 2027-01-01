@@ -192,6 +192,13 @@ is refused, naming the tab, before anything is written. `add_tab` does the same.
    or the name of the default folder it was filed in), the deep-link `url`,
    **and the rendered PNG of the first tab** so the user sees the result inline.
 
+**Where it goes.** The optional `folder` (a name, a path or an id) and `space` (a team's name or id, or `personal`) file the
+plan there; a `space` alone is its top. They are read as every app's create reads them
+([Folders and moving](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#folders-and-moving)): a name two folders have is
+refused with both listed, and so is a folder nobody has or one the person can't add to, before anything is made. The answer's
+`folder` then says the path and the space (`Clients/Acme in Ops`). With neither, the plan is filed by its default folder, as
+any create that names no place.
+
 ### 4.3a `add_tab`
 
 Add a **new tab** (its own canvas) to an existing project. The motivating case:
@@ -924,7 +931,7 @@ as they can be without saying less.
   still matches) and none we know shows one to a model, so the nested detail was bytes every session paid for and
   nobody read: a form's whole question format, about 6.7 KB, was listed again under each of four tools.
 - **A byte budget.** `apps/mcp/src/tool-list-budget.test.ts` lists the tools through a real MCP client, compacts the
-  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (223,000; 218,000 until survey rounds, Work Tracker 2065; 216,000 until a board's Rows layout, Work Tracker 2014; 215,000 until a Dashboard's `fields`, Work Tracker 1995); a tool that grows past it fails CI,
+  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (223,200; 223,000 until a create's `folder` and `space` and the site rules, Work Tracker 2142 and 2112; 218,000 until survey rounds, Work Tracker 2065; 216,000 until a board's Rows layout, Work Tracker 2014; 215,000 until a Dashboard's `fields`, Work Tracker 1995); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose. Measured on the compacted answer, in characters of its JSON: 250,833 before
   the element format moved and output schemas went shallow (2026-11-21), 202,468 after.
 - **A tab by its name.** Where a tool reads a tab (`read_project`, `update_project`, the tools that load a tab the same way,

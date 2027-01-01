@@ -12,6 +12,7 @@ import { BUILT_WITH_CSS, builtWithHtml, builtWithMarkDataCss } from '@livesites/
 import type { EditorPageRender } from './site-render-cache';
 import { liveBadgeCss, updatedBadgeCss, type UpdatedSection } from './connected/live-badge';
 import { hiddenSections, hiddenSectionsCss, syncHiddenTags } from './hidden-sections';
+import { useSectionTags } from '@/components/shortcuts/section-tags';
 import { deferPictures, fillPictures } from './pictures/site-pictures';
 import { selectForTyping } from './text-caret';
 import { onHeaderMenu } from './add-line';
@@ -402,6 +403,7 @@ function SiteFrameImpl(props: Props) {
   }, [appearance, props.updated]);
 
   // Sections hidden here: faded in their place, with their tag, on the canvas alone.
+  const dated = useSectionTags();
   useLayoutEffect(() => {
     const p = parts.current;
     if (!p) return;
@@ -414,8 +416,9 @@ function SiteFrameImpl(props: Props) {
       new Set(hidden.map((h) => h.id)),
       props.breakpoint,
       !prefersReducedMotion(),
+      dated,
     );
-  }, [render, appearance, props.breakpoint, props.showHidden]);
+  }, [render, appearance, props.breakpoint, props.showHidden, dated]);
 
   // The selection outline.
   useLayoutEffect(() => {

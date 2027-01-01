@@ -75,8 +75,10 @@ import {
   isItemCommunityState,
   isLevel,
   parseAccessNotice,
+  parseApprovalGiven,
   parseApprovalNotice,
   parseItemNotice,
+  readShownChange,
   parseItemStanding,
   parseItemTitle,
   TITLE_MAX,
@@ -381,6 +383,21 @@ export async function handleInternalItems(
     return json({ ok: true });
   }
 
+  // livesites hears that something a site shows changed (site-sources.md).
+  if (rest.length === 2 && rest[1] === 'shown-changed' && request.method === 'POST') {
+    if (!handlers.shownChanged) return notFound();
+    const change = readShownChange(await bodyOf(request));
+    if (!change) return badRequest('invalid change');
+    const run = handlers.shownChanged;
+    waitUntil(
+      run(id, change).catch((err: unknown) => {
+        // The next save, or the next publish, catches the site up.
+        console.warn('[internal] shown change failed', { error: String(err) });
+      }),
+    );
+    return json({ ok: true }, 202);
+  }
+
   if (rest.length === 2 && rest[1] === 'notices' && request.method === 'POST') {
     const body = await bodyOf(request);
     // An approval request (approvals.md "The email"): the app's own handler emails the approvers; an app without
@@ -512,6 +529,11 @@ function noticeRun(
   if (approval) {
     const handler = handlers.approvalRequested;
     return { type: approval.type, run: handler ? () => handler(id, approval) : null };
+  }
+  const given = parseApprovalGiven(body);
+  if (given) {
+    const handler = handlers.approvalGiven;
+    return { type: given.type, run: handler ? () => handler(id, given) : null };
   }
   const access = parseAccessNotice(body);
   if (!access) return null;

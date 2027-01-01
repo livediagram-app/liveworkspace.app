@@ -35,6 +35,7 @@ const STEP_KINDS: Record<AutomationStep['kind'], true> = {
   kb_page: true,
   space_post: true,
   doc_tab: true,
+  site_publish: true,
   inbox_notice: true,
   take_snapshot: true,
   revert_snapshot: true,

@@ -21,5 +21,7 @@ export function statusFor(
     domain: domain && (access.edit || domain.state === 'live') ? withoutSetUp(domain) : null,
     customDomains: { ...status.customDomains, included: null },
     badge: { ...status.badge, canHide: false },
+    // What a rule's publish did is an Editor's to hear.
+    ...(access.edit ? {} : { stopped: undefined, republished: undefined }),
   };
 }

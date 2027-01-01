@@ -4,11 +4,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { subscribe } from '../../../subscription/src/test-kit';
 import { continuePurges } from '../../../index/src/account-purge';
+import { sweepDeletedTeams } from '../../../index/src/deleted-teams';
 import type { Auth } from '../../src/auth.ts';
 import { deletionCodeConfig } from '../../src/closing-config.ts';
 import { checkDeletionCodeRoute, storeDeletionCode } from '../../src/deletion-code.ts';
 import { indexPurgeConfig, retryPendingPurges } from '../../src/index-purge.ts';
 import { callOwnSpace } from '../../src/own-spaces/services.ts';
+import { TOKENS_RUN_OUT_MS } from '../../src/teams/own-space.ts';
 import { tellWaitingOwnSpaces } from '../../src/own-spaces/tell.ts';
 import { ADA, BEA, ownSpaceStack, PEOPLE, SPACE, type Stack, type Who } from './kit.ts';
 
@@ -261,11 +263,26 @@ describe('closing an account nobody else is in the space of', () => {
     }
   });
 
-  it('asks nothing of anyone for a My Work never made a space, and closes it for everyone', async () => {
+  it('sends home what somebody who has left made in it, though it was never converted', async () => {
     await s.makes('ada');
-    s.picture('pic');
     await s.asks('ada', 'POST', '/my-work/share', { accepted: true });
     await s.joins('bea', SPACE, 'ada');
+    const beas = await s.makes('bea', { teamId: SPACE });
+    expect(
+      (await s.asks('ada', 'DELETE', `/teams/${SPACE}/members/${s.memberId('bea', SPACE)}`)).status,
+    ).toBe(200);
+    // The event log has long forgotten who made it.
+    s.idx.sql.exec('DELETE FROM events');
+    expect((await close()).status).toBe(200);
+    await cronsRun();
+    await sweepDeletedTeams(s.idx.env, s.now());
+    expect(s.items()).toMatchObject([{ id: beas, owner_id: BEA, team_id: null }]);
+    expect(await s.reads('bea', beas)).toBe(200);
+  });
+
+  it('asks nothing of anyone for a My Work never made a space', async () => {
+    await s.makes('ada');
+    s.picture('pic');
     s.sent.length = 0;
     expect((await close()).status).toBe(200);
     expect(conversions()).toEqual([]);
@@ -277,7 +294,119 @@ describe('closing an account nobody else is in the space of', () => {
     await s.forgets(ADA);
     expect(s.items()).toEqual([]);
     expect(s.images()).toEqual([]);
-    expect((await s.asks('bea', 'GET', '/teams')).body['teams']).toEqual([]);
+  });
+});
+
+describe('closing an account whose My Work other people are in, with nobody asking for it to be converted', () => {
+  const shared = async () => {
+    const hers = await s.makes('ada');
+    s.picture('pic');
+    await s.asks('ada', 'POST', '/my-work/share', { accepted: true });
+    await s.joins('bea', SPACE, 'ada');
+    return hers;
+  };
+
+  it('makes it a space first, so it carries on with somebody to run it', async () => {
+    const hers = await shared();
+    const his = await s.makes('bea', { teamId: SPACE });
+    expect((await close()).status).toBe(200);
+    await cronsRun();
+    await s.forgets(ADA);
+    expect((await s.asks('bea', 'GET', '/teams')).body['teams']).toMatchObject([
+      { id: SPACE, role: 'admin', memberCount: 1 },
+    ]);
+    for (const id of [hers, his]) expect(await s.reads('bea', id)).toBe(200);
+    expect(s.images()).toHaveLength(1);
+    // The job was never on, and nobody else was converted.
+    expect(s.sql.prepare('SELECT * FROM own_space_switch').all()).toEqual([]);
+    expect(s.sql.prepare('SELECT * FROM own_space').all()).toEqual([]);
+  });
+
+  it('stays open, with nothing lost, while a service can’t take it', async () => {
+    const hers = await shared();
+    s.drop = (sent) => sent.path === 'own-space';
+    const refused = await close();
+    expect([refused.status, refused.body['error']]).toEqual([503, 'own_space_unavailable']);
+    for (const who of ['ada', 'bea'] as const) expect(await s.reads(who, hers)).toBe(200);
+    s.drop = null;
+    expect((await close()).status).toBe(200);
+    expect(await s.reads('bea', hers)).toBe(200);
+  });
+
+  const own = () =>
+    s.sql.prepare('SELECT ready_at, told_at FROM own_space WHERE person_id = ?').get(ADA);
+
+  it('is finished by the cron when the close never is, and is then a space like any other', async () => {
+    const hers = await shared();
+    const his = await s.makes('bea', { teamId: SPACE });
+    // One service takes it and the next can't, and she thinks better of it.
+    s.drop = (sent) => sent.service === 'subscription' && sent.path === 'own-space';
+    expect((await close()).status).toBe(503);
+    expect(own()).toMatchObject({ ready_at: expect.any(Number), told_at: null });
+    s.drop = null;
+    const cron = () => tellWaitingOwnSpaces(s.db, callOwnSpace(s.accounts), s.now());
+    // Not before every token that doesn't name it has run out.
+    await cron();
+    expect(own()).toMatchObject({ told_at: null });
+    for (const who of ['ada', 'bea'] as const)
+      for (const id of [hers, his]) expect(await s.reads(who, id)).toBe(200);
+    s.later(TOKENS_RUN_OUT_MS);
+    expect(await cron()).toEqual({ told: 1, waiting: 0 });
+    for (const who of ['ada', 'bea'] as const)
+      for (const id of [hers, his]) expect(await s.reads(who, id)).toBe(200);
+    expect(
+      s
+        .items()
+        .map((i) => i['owner_id'])
+        .sort(),
+    ).toEqual([ADA, BEA]);
+    await s.asks('ada', 'POST', '/teams', { name: 'Works', onItsOwn: true });
+    const left = await s.asks(
+      'ada',
+      'DELETE',
+      `/teams/${SPACE}/members/${s.memberId('ada', SPACE)}`,
+    );
+    expect([left.status, left.body['error']]).toEqual([409, 'last_admin']);
+    const gone = await s.asks('ada', 'DELETE', `/teams/${SPACE}`, { files: 'delete', count: 1 });
+    expect(gone.status).toBe(200);
+    expect(s.items()).toMatchObject([{ id: his, owner_id: BEA }]);
+  });
+
+  it('isn’t converted for a close something else refuses', async () => {
+    const hers = await shared();
+    Object.assign(s.accounts, {
+      DRIVE_KEY_ACCOUNTS: 'drive-key',
+      DRIVE: { fetch: async () => new Response(null, { status: 503 }) },
+    });
+    s.sent.length = 0;
+    const refused = await close();
+    expect([refused.status, refused.body['error']]).toEqual([503, 'drive_unavailable']);
+    expect(conversions()).toEqual([]);
+    expect(own()).toBeUndefined();
+    expect(s.items()).toMatchObject([{ id: hers, team_id: null, scope: `p:${ADA}` }]);
+    Object.assign(s.accounts, { DRIVE: undefined });
+    expect((await close()).status).toBe(200);
+    expect(await s.reads('bea', hers)).toBe(200);
+  });
+
+  it('is made one though somebody joins only as it closes', async () => {
+    const hers = await s.makes('ada');
+    await s.asks('ada', 'POST', '/my-work/share', { accepted: true });
+    const invited = await s.asks('ada', 'POST', `/teams/${SPACE}/members`, {
+      email: PEOPLE.bea.email,
+      role: 'member',
+    });
+    const batch = s.db.batch.bind(s.db);
+    let joined = false;
+    vi.spyOn(s.db, 'batch').mockImplementation(async (statements) => {
+      if (!joined) {
+        joined = true;
+        await s.asks('bea', 'POST', `/invitations/${invited.body['id']}/accept`);
+      }
+      return batch(statements);
+    });
+    expect((await close()).status).toBe(200);
+    expect(await s.reads('bea', hers)).toBe(200);
   });
 });
 

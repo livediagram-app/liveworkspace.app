@@ -13,7 +13,7 @@ export type Env = Record<Binding, Fetcher> & {
   // test's stubs) checks nothing.
   TOKEN_API?: Fetcher;
   // Each app's api, by its binding name, for view_image's read of the app's picture route (mcp.md "Seeing a
-  // picture"). Unset (a test's stubs) reads no pictures.
+  // picture") and the folder tools ("Folders and moving"). Unset (a test's stubs) reads neither.
   APIS?: Partial<Record<Binding, Fetcher>>;
 };
 

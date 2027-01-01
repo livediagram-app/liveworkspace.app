@@ -79,7 +79,13 @@ export async function runItemTimeTriggers(
       }
       let id: string | null = `t:${rule.id}:${moment}`;
       if (def.due) {
-        const key = def.due(rule.trigger, { moment, editedAt: await editedAt(rule) });
+        const since = def.counts ? ((await kit.since?.(rule.trigger.kind)) ?? null) : undefined;
+        const key = def.due(rule.trigger, {
+          moment,
+          // Counting from something else, the last edit is neither asked for nor read.
+          editedAt: def.counts ? 0 : await editedAt(rule),
+          ...(since !== undefined ? { since } : {}),
+        });
         id = key === null ? null : `t:${rule.id}:${key}`;
         if (id !== null && firedIds(sql, rule.id).has(id)) id = null;
         if (id !== null) {
@@ -88,7 +94,14 @@ export async function runItemTimeTriggers(
         }
       }
       if (id !== null) {
-        const event: ItemEvent = { id, kind: ITEM_TIME_EVENT, at: moment, ruleId: rule.id };
+        const data = def.momentData?.(rule.trigger, moment, rule.timeZone) ?? {};
+        const event: ItemEvent = {
+          id,
+          kind: ITEM_TIME_EVENT,
+          at: moment,
+          ruleId: rule.id,
+          ...(Object.keys(data).length > 0 ? { data } : {}),
+        };
         sql.exec(
           'INSERT INTO automation_queue (event, at) VALUES (?, ?)',
           JSON.stringify(event),

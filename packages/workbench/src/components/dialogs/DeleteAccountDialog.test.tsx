@@ -82,7 +82,9 @@ function typeCode(code: string) {
 describe('DeleteAccountDialog', () => {
   it('says what goes, in every app, before anything else', () => {
     open();
-    expect(screen.getByText(/everything you own in every liveworkspace app/)).toBeTruthy();
+    expect(
+      screen.getByText(/everything that is only yours in every liveworkspace app/),
+    ).toBeTruthy();
     expect(screen.getByText(/not just livediagram/)).toBeTruthy();
     expect(screen.getByText(/Canvases kept Offline stay on this device/)).toBeTruthy();
     // Every app's work goes, so every app is named: the five that share the account today.
@@ -105,6 +107,9 @@ describe('DeleteAccountDialog', () => {
       'any paid plan for those teams, or for a space nobody else is in, which',
     );
     expect(text).toContain('If your card pays for a space, a team or an organisation other people');
+    expect(text).toContain(
+      'any older file in your own space that other people may have made, where nothing says who did',
+    );
     expect(text).not.toContain('My Work');
   });
 
@@ -124,15 +129,16 @@ describe('DeleteAccountDialog', () => {
       expect(shared).toContain('What is in Ada’s Space stays with the other people in it');
       expect(shared).toContain('any paid plan for those teams, which ends straight away');
       expect(shared).toContain('If your card pays for Ada’s Space, a team or an organisation');
-      // Alone in it, or still a My Work, it goes with the account.
-      for (const gone of [said(true, 1), said(false, 2)]) {
-        expect(gone).not.toContain('stays with the other people');
-        expect(gone).toContain('any paid plan for Ada’s Space or those teams, which ends');
-        expect(gone).toContain('If your card pays for a team or an organisation');
-      }
-      // Only a shared My Work not converted yet goes for the others in it too.
-      expect(said(false, 2)).not.toContain('apart from what is in a space');
-      expect(said(true, 2)).toContain('apart from what is in a space other people are in');
+      // Still a My Work, it is made a space first, and stays the same (ending-a-space.md "Closing an account").
+      expect(said(false, 2)).toBe(shared);
+      // Alone in it, it goes with the account.
+      const gone = said(true, 1);
+      expect(gone).not.toContain('stays with the other people');
+      expect(gone).toContain('that other people may have made, where nothing says who did');
+      expect(shared).not.toContain('other people may have made');
+      expect(gone).toContain('any paid plan for Ada’s Space or those teams, which ends');
+      expect(gone).toContain('If your card pays for a team or an organisation');
+      expect(shared).toContain('apart from what is in a space other people are in');
     } finally {
       forgetSpaces();
     }
@@ -286,7 +292,9 @@ describe('DeleteAccountDialog', () => {
     session.fail = true;
     const { onDeleted } = open({ platform: true });
     const description = document.getElementById('delete-account-description')!.textContent;
-    expect(description).toMatch(/everything you own in every liveworkspace app:/);
+    expect(description).toMatch(
+      /everything that is only yours in every liveworkspace app. A space/,
+    );
     expect(description).not.toMatch(/not just/);
     expect(description).not.toMatch(/Offline/);
     expect(description).toMatch(/This can’t be undone\.$/);

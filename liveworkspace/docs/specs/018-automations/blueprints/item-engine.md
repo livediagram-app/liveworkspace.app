@@ -582,3 +582,24 @@ a request body, 16 KB a call's.
 
 One test file beside each module. The room's run on node:sqlite (`test-kit.ts`: stage 1's tables, a `tabs` table and
 a link table with the triggers, and a fake kit that records what it was asked).
+
+## A date, an app's own step answers, and free runs
+
+- `on_date` (`src/item/on-date.ts`): `{ kind, on: 'YYYY-MM-DD', at, until?: { on, at } }`. `schedule.ts` reads its
+  moments (`dateMoments`) in place of a recurrence: `nextMoment` the first after, `latestMissed` the latest within a day.
+  `until` is read only when the app's kinds set `dateEnds`, and must be after the start. `TriggerKind.momentData` puts
+  `date.end` on the event of the end's moment.
+- `approval_given`: an event trigger; the index's `approval_given` notice reaches a room through
+  `InternalItemHandlers.approvalGiven` and `queueApprovalGiven` (room/app/host.ts), one call an app.
+- `TriggerKind.fromRules`: an event a rule's own change starts whatever that rule's chain setting. `chainStop` keeps
+  the depth of five, and a rule already named in the event's `cross.rules` is Skipped with the loop's words.
+- `StepOutcome` gains `skip` and `pause`; `run.ts` reads them for an app's own step as for one in another app.
+- `ItemRoomKit.before(rule, event)`: asked once a run's conditions hold and before a run of the month is spent.
+  `{ skip }` ends the run Skipped with the words, free; `{ later: true }` drops the claim, for a run the app has put
+  off itself.
+- `ItemRoomKit.values(event, rule)`: `rule` says which values and conditions are named, so an app reads only those.
+- `ItemRoomKit.since(kind)`: when what a once-a-stretch time trigger counts from began, for a trigger that counts from
+  something other than the last edit (`ItemTimeMoment.since`).
+- A settle keeps the chain of the event that started it (`cross`), and drops it once an event with none joins the same
+  quiet stretch, so a person's edit is never held back by a rule's.
+- `deferSettle` (settles.ts) starts a rule's quiet stretch again, due at a given moment.

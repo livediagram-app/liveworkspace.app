@@ -2,6 +2,7 @@
 // rides the create"). A refused placement will not clear on a retry, so it says why and offers
 // another place; any other failure keeps the connection copy and Try again.
 
+import { PICK_DEFAULT_SPACE } from '@liveworkspace/index-client';
 import { isPlacementRejection, type PlacementRejection } from '@livedesign/api-schema';
 import { ApiError } from '@/lib/api-client';
 
@@ -15,8 +16,7 @@ export type CreateFailure = {
 };
 
 const PLACEMENT_MESSAGES: Record<PlacementRejection, string> = {
-  team_forbidden:
-    'You’re not a member of that team, so the design can’t be filed in its library.',
+  team_forbidden: 'You’re not a member of that team, so the design can’t be filed in its library.',
   folder_not_found: 'That folder no longer exists, or isn’t yours.',
   folder_scope_mismatch: 'That folder belongs to a different space from the one you chose.',
   placement_invalid: 'That isn’t a place a design can be filed.',
@@ -31,7 +31,18 @@ const CONNECTION_FAILURE: CreateFailure = {
   actionLabel: 'Try again',
 };
 
+// They closed "Where Should New Files Go?" without picking: nothing was sent wrong and nothing is
+// made. Try again asks again (liveworkspace/docs/specs/003-accounts/ending-a-space.md).
+const NOT_PICKED: CreateFailure = {
+  action: 'retry',
+  eyebrow: 'No space picked',
+  title: 'Your design wasn’t made',
+  message: 'Pick where new files go, and it’s made there.',
+  actionLabel: 'Pick a Space',
+};
+
 export function createFailureCopy(error: unknown): CreateFailure {
+  if ((error as { code?: unknown } | null)?.code === PICK_DEFAULT_SPACE) return NOT_PICKED;
   const code = error instanceof ApiError ? error.code : null;
   if (!isPlacementRejection(code)) return CONNECTION_FAILURE;
   return {

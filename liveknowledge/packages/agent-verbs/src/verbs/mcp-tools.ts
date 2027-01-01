@@ -398,7 +398,7 @@ export const mcpCreateDocument = mcpTool('create_document', {
     'Create a new knowledgebase with the pages it starts with, each from Markdown, in tree order ("parent" ' +
     'names an earlier page of the call by its title), or with a first page from a "template" (a kind from ' +
     'list_templates). The server tags it as made by AI (the Explorer’s Made by AI filter finds it), files it ' +
-    "at the top of the user's own space (or in their default folder, when they have set one), and returns the " +
+    "in the folder or space named, else at the top of the user's own space (or in their default folder, when they have set one), and returns the " +
     'link, the folder and the pages. No page is verified. Each page’s labels (names) are made with it. ' +
     'create_page adds pages to it afterwards. aiEditing ' +
     'sets how far agents may change its pages from the start, only when the person asked (as set_ai_editing).',

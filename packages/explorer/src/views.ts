@@ -325,6 +325,30 @@ export function viewFromLocation(
   }
 }
 
+/** A view of the reader's own space, for somebody with none (liveworkspace/docs/specs/003-accounts/ending-a-space.md): its
+ *  addresses open the space their new files go to instead, so a bookmark or a link home still opens somewhere of theirs. */
+export function withoutOwnSpace(view: ExplorerView, spaceId: string | null): ExplorerView {
+  if (spaceId === null) return view;
+  switch (view.kind) {
+    case 'all':
+    case 'dashboard':
+    case 'people':
+    case 'usage':
+    case 'brand':
+      return teamFilesView(spaceId);
+    case 'gallery':
+    case 'shape-libraries':
+    case 'walkthroughs':
+      return view.team ? view : { ...view, team: spaceId };
+    case 'trash':
+      return view.team || view.offline ? view : { ...view, team: spaceId };
+    case 'archived':
+      return view.team || view.offline ? view : { ...view, team: spaceId };
+    default:
+      return view;
+  }
+}
+
 /** A view of a space by its id, as the reader's own space where it is that (liveworkspace/docs/specs/003-accounts/
  *  own-space.md): their own space keeps the addresses it always had (`/explorer/all`, `/explorer/people`), and a link
  *  somebody else in it sends opens the same page. Its Courses and Audit Log have none of those, so they keep the id. */

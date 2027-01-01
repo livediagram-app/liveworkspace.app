@@ -71,4 +71,14 @@ describe('hidden sections on the canvas', () => {
     anim.onfinish();
     expect(el.querySelector('[data-hidden-tag]')).toBeNull();
   });
+
+  it('says when a rule will show it, in place of where it is hidden', () => {
+    const el = document.createElement('div');
+    const dated = new Map([['a', 'Shows 14 January']]);
+    syncHiddenTags([['a', el]], new Set(['a']), 'desktop', false, dated);
+    expect(el.querySelector('[data-hidden-tag]')!.textContent).toBe('Shows 14 January');
+    // Its dates taken away: hidden, as before.
+    syncHiddenTags([['a', el]], new Set(['a']), 'desktop', false);
+    expect(el.querySelector('[data-hidden-tag]')!.textContent).toBe('Hidden on Desktop');
+  });
 });

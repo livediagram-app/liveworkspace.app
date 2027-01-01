@@ -10,7 +10,14 @@ import {
   type MediaUsageResponse,
 } from '@liveworkspace/media';
 import type { Env } from './env';
-import { answeredOwner, formsOf, seenBinds, seenSql, type Gallery } from './own-space/gallery';
+import {
+  answeredOwner,
+  formsOf,
+  NOBODY,
+  seenBinds,
+  seenSql,
+  type Gallery,
+} from './own-space/gallery';
 import { heldSql, LEFT_PREFIX } from './picture-moves/held';
 
 export type ImageRow = {
@@ -288,6 +295,7 @@ export async function deleteOwnerRows(env: Env, owner: string): Promise<string[]
 // reference names, unconfirmed ones included; one newer than `before`, whose item may not have reported it yet; and one
 // from before team galleries began (picture-moves/run.ts), which a liveplanner plan that has not reported could still hold.
 // Nor one only one person sees: they may still have an account, and it is theirs. The daily sweep takes it once unused.
+// One its person deleted for good (`NOBODY`) goes with the rest.
 export async function deleteUnplacedRows(
   env: Env,
   owner: string,
@@ -295,7 +303,7 @@ export async function deleteUnplacedRows(
 ): Promise<string[]> {
   const gone = await env.MEDIA_DB.prepare(
     `DELETE FROM images
-      WHERE owner = ?1 AND private_to IS NULL AND created_at < ?2
+      WHERE owner = ?1 AND (private_to IS NULL OR private_to = '${NOBODY}') AND created_at < ?2
         AND created_at >= COALESCE((SELECT started_at FROM team_gallery_backfill WHERE id = 1), 0)
         AND NOT EXISTS (SELECT 1 FROM refs WHERE refs.image_id = images.id)
         AND NOT EXISTS (SELECT 1 FROM pending_refs WHERE pending_refs.image_id = images.id)

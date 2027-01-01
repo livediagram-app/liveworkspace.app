@@ -133,6 +133,29 @@ export function closeTeamsOrganisationIfEmptyStatements(
   ];
 }
 
+/** The same for the organisations of every team `closed` answers: SQL whose binds end with the moment they closed, `?2`. */
+export function closeTeamsOrganisationsIfEmptyStatements(
+  db: D1Database,
+  closed: string,
+  args: unknown[],
+): D1PreparedStatement[] {
+  const of = `(SELECT organisationId FROM team WHERE id IN (${closed}))`;
+  return [
+    db
+      .prepare(
+        `UPDATE organisation SET deletedAt = ?2, updatedAt = ?2
+         WHERE id IN ${of} AND deletedAt IS NULL AND ${ORGANISATION_TEAMS.replace('?', 'organisation.id')} = 0`,
+      )
+      .bind(...args),
+    db
+      .prepare(
+        `UPDATE organisation_request SET status = 'refused' WHERE status = 'open'
+           AND organisationId IN (SELECT id FROM organisation WHERE deletedAt = ?2 AND id IN ${of})`,
+      )
+      .bind(...args),
+  ];
+}
+
 /** How long an organisation may stand with no team before the sweep closes it (never one being made). */
 export const EMPTY_ORGANISATION_GRACE_MS = 10 * 60_000;
 

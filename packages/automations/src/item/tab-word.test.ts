@@ -62,7 +62,7 @@ describe('a knowledgebase’s kinds', () => {
       tab.holds(condition, { event: { id: 'e', kind: 'x', at: 1, tab: 'p1' }, names } as never),
     ).toMatchObject({ ok: true, text: 'Page is Tab Etiquette' });
     expect(refName(names, 'tab', '')).toBe('a page');
-    expect(refName(names, 'tab', 'gone')).toBe("a page that's gone");
+    expect(refName(names, 'tab', 'gone')).toBe('a page that’s gone');
     expect(eventTabName({ id: 'e', kind: 'x', at: 1 }, names)).toBe('a page');
   });
 
