@@ -31,7 +31,7 @@ const howMuch = (records: number | null) =>
       : `all ${records.toLocaleString()} records`;
 
 const WHOLE_FILE =
-  'every catchup and how it felt, private notes, performance, reviews, meetings and comments, past and future.';
+  'every catchup and how it felt, private notes, performance, reviews, meetings, journeys, actions and comments, past and future.';
 
 /** What a pass to a person's file opens, said above the button that makes one. */
 export const passShows = (name: string, records: number | null) => ({

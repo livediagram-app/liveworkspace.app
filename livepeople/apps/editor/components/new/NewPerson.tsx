@@ -194,7 +194,7 @@ export default function NewPerson() {
           <div className="flex min-h-0 flex-1 flex-col gap-[18px] overflow-y-auto px-[30px] py-6 max-sm:px-5">
             {shared ? (
               <p className="rounded-xl bg-okay px-4 py-3 text-sm leading-snug text-okay-ink">
-                {`Everyone in ${team?.name ?? (own ? ownSpace : 'the team')} will see everything about them: every catchup and how it felt, performance, reviews and comments.`}
+                {`Everyone in ${team?.name ?? (own ? ownSpace : 'the team')} will see everything about them: every catchup and how it felt, performance, reviews, meetings, journeys, actions and comments.`}
               </p>
             ) : null}
             {step === 'person' ? (
