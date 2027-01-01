@@ -15,8 +15,6 @@ import { oneMcp } from './one-mcp';
 const worker = oneMcp<Env>((e) => e);
 const HOST = 'mcp.liveworkspace.test';
 const ADA = 'lwt_ada';
-const BOB = { count: 1, names: ['Bob'] };
-const NOBODY = { count: 0, names: [] };
 
 type Folder = { id: string; name: string; parentId: string | null; teamId: string | null };
 let folders: Folder[];
@@ -118,7 +116,7 @@ beforeEach(() => {
     { id: 't-2027', name: '2027', parentId: null, teamId: 't_fin' },
   ];
   at = { teamId: null, folderId: null };
-  plan = { gains: BOB, loses: NOBODY, linked: false, posted: false, version: 'v1' };
+  plan = { gains: 1, loses: 0, linked: false, posted: false, version: 'v1' };
   refusals = {};
   calls = [];
   down = new Set();
@@ -305,8 +303,8 @@ describe('move_item within a space', () => {
 describe('move_item to another space', () => {
   it('moves nothing at first, and says who gains and loses access and what goes with it', async () => {
     plan = {
-      gains: { count: 9, names: ['Bob', 'Cy'] },
-      loses: { count: 1, names: [] },
+      gains: 9,
+      loses: 1,
       linked: true,
       posted: true,
       version: 'v7',
@@ -317,8 +315,8 @@ describe('move_item to another space', () => {
       moved: false,
       needsConfirmation: true,
       to: '2027 in Finance Team',
-      gainsAccess: { count: 9, people: 'Bob, Cy and 7 more' },
-      losesAccess: { count: 1, people: '1 person' },
+      gainsAccess: 9,
+      losesAccess: 1,
       warnings: [expect.stringContaining('share link'), expect.stringContaining('Community post')],
       confirm: 'v7',
     });
@@ -327,7 +325,7 @@ describe('move_item to another space', () => {
 
   it('moves it once confirmed, naming the space, and says where it is', async () => {
     const first = await move({ space: 'Finance Team' });
-    expect(first.structuredContent).toMatchObject({ losesAccess: { people: 'Nobody' } });
+    expect(first.structuredContent).toMatchObject({ losesAccess: 0 });
     expect(first.structuredContent).not.toHaveProperty('warnings');
     const done = await move({ space: 'Finance Team', confirm: first.structuredContent!.confirm });
     expect(done.structuredContent).toMatchObject({ moved: true, where: 'Finance Team' });
@@ -349,7 +347,7 @@ describe('move_item to another space', () => {
     plan = { ...plan, gains: null, loses: null };
     const { structuredContent } = await move({ space: 'Ops' });
     expect(structuredContent).not.toHaveProperty('gainsAccess');
-    expect((structuredContent!.warnings as string[])[0]).toContain('Couldn’t check who');
+    expect((structuredContent!.warnings as string[])[0]).toContain('Couldn’t check how many');
   });
 });
 

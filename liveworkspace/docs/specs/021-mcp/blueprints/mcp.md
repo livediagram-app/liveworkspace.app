@@ -203,8 +203,8 @@ item or the token.
 | A create with a place | the same two before the create, which carries `folderId` and `teamId`; `space` alone needs only `/teams`, and `personal` one read for the space's name             |
 | `move_item`           | the same two on the item's app, then `GET /<collection>/:id/move?team=`, then `POST /<collection>/:id/move` when it moves                                          |
 
-- **The plan** (`ItemMovePlan`): `{ id, name, from, to, changesSpace, gains, loses, linked, posted, version }`. People are the
-  joined ones of each space (`readSpacePeople`), the mover aside, `MOVE_NAMES_MAX` (6) names. `linked` and `posted` are the
+- **The plan** (`ItemMovePlan`): `{ id, name, from, to, changesSpace, gains, loses, linked, posted, version }`. `gains` and
+  `loses` count the joined people of each space (`readSpacePeople`), the mover aside, and name nobody, as `GET /teams/:id/members` is closed to API tokens. `linked` and `posted` are the
   item's live links, private and public. `version` is 12 hex digits of a SHA-256 over the item, both spaces, the ids who
   gain and lose, and the two flags: it is the `confirm`. Someone outside the space it would go to gets `403
 not_team_member` and nothing of who is in it.

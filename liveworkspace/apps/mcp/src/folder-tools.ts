@@ -57,7 +57,7 @@ export const MOVE_ITEM_TOOL: ListedTool = {
   title: 'Move an item',
   description:
     'Move an item to another folder or space; give at least one. Answers where it now is. Another space changes who ' +
-    'can open it, so the first call moves nothing: it answers who gains and who loses access and a confirm value. ' +
+    'can open it, so the first call moves nothing: it answers how many people gain and lose access and a confirm value. ' +
     'Tell the person, and once they agree call again with it.',
   inputSchema: {
     type: 'object',
@@ -138,14 +138,14 @@ export async function listFolders(
   return refused(NO_API);
 }
 
-type People = { count: number; names: string[] } | null;
 type Plan = {
   id: string;
   name: string;
   from: { teamId: string | null; folderId: string | null };
   changesSpace: boolean;
-  gains: People;
-  loses: People;
+  // How many people; null when accounts couldn't say.
+  gains: number | null;
+  loses: number | null;
   linked: boolean;
   posted: boolean;
   version: string;
@@ -238,7 +238,7 @@ function changesOf(move: Plan) {
   const warnings = [
     ...(unknown
       ? [
-          'Couldn’t check who gains or loses access. Everyone in the new space will be able to open it, and nobody else will without a share link.',
+          'Couldn’t check how many people gain or lose access. Everyone in the new space will be able to open it, and nobody else will without a share link.',
         ]
       : []),
     ...(move.linked ? ['It has a share link. Anyone with it keeps their access.'] : []),
@@ -249,23 +249,10 @@ function changesOf(move: Plan) {
       : []),
   ];
   return {
-    ...(unknown ? {} : { gainsAccess: peopleOf(move.gains!), losesAccess: peopleOf(move.loses!) }),
+    ...(unknown ? {} : { gainsAccess: move.gains, losesAccess: move.loses }),
     ...(warnings.length ? { warnings } : {}),
   };
 }
-
-const peopleOf = ({ count, names }: NonNullable<People>) => {
-  const more = count - names.length;
-  return {
-    count,
-    people:
-      count === 0
-        ? 'Nobody'
-        : names.length === 0
-          ? `${count} ${count === 1 ? 'person' : 'people'}`
-          : `${names.join(', ')}${more > 0 ? ` and ${more} more` : ''}`,
-  };
-};
 
 // The api's refusals that are about the item, in words.
 function moveRefusal(err: ApiError): string {

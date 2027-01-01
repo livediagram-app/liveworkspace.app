@@ -9,14 +9,8 @@ export const FOLDERS_TEAM_QUERY = {
     "Whose folders: `personal` (the default, the caller's own space), a team's id, or `all` for every space the caller is in.",
 };
 
-const people = {
-  type: ['object', 'null'],
-  properties: {
-    count: { type: 'integer' },
-    names: { type: 'array', items: { type: 'string' } },
-  },
-  required: ['count', 'names'],
-};
+// How many; null when it couldn't be read. Never who they are.
+const people = { type: ['integer', 'null'] };
 
 /** What `GET /<collection>/{id}/move` answers (@liveworkspace/index-app `ItemMovePlan`). */
 const PLAN = {
@@ -76,7 +70,7 @@ export const moveRoutes = <Auth extends string>(product: {
     {
       ...shared,
       method: 'GET' as const,
-      summary: `What moving a ${word} to a space would do, before it moves: who gains and who loses access, and whether it has a share link (which keeps working) or a Community post.`,
+      summary: `What moving a ${word} to a space would do, before it moves: how many people gain and lose access, and whether it has a share link (which keeps working) or a Community post.`,
       query: [
         {
           name: 'team',

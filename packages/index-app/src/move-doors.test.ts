@@ -106,8 +106,8 @@ describe('the plan', () => {
       name: 'Budget',
       changesSpace: true,
       to: { teamId: 't_fin' },
-      gains: { count: 2, names: ['Bob'] },
-      loses: { count: 0, names: [] },
+      gains: 2,
+      loses: 0,
       linked: false,
       posted: false,
     });
@@ -116,8 +116,8 @@ describe('the plan', () => {
 
   it('says who loses it between teams, and back to their own space by its own id', async () => {
     const across = await planOf(door({ team: 't_ops', item: { teamId: 't_fin' } }));
-    expect(across.gains).toEqual({ count: 1, names: ['Eve'] });
-    expect(across.loses).toEqual({ count: 1, names: [] });
+    expect(across.gains).toBe(1);
+    expect(across.loses).toBe(1);
     const home = await planOf(
       door({
         team: 'sp_own',
@@ -126,10 +126,10 @@ describe('the plan', () => {
         peopleOf: async (id) => (id === 'sp_own' ? [person(ADA)] : PEOPLE[id]!),
       }),
     );
-    expect(home).toMatchObject({ to: { teamId: null }, loses: { count: 2, names: ['Bob'] } });
+    expect(home).toMatchObject({ to: { teamId: null }, loses: 2 });
   });
 
-  it('names six people at most and counts them all', async () => {
+  it('counts everyone and names nobody, as a token is never told who is in a space', async () => {
     const many = [
       person(ADA),
       ...Array.from({ length: 9 }, (_, i) => person(`user_${i}`, `P${i}`)),
@@ -137,7 +137,8 @@ describe('the plan', () => {
     const plan = await planOf(
       door({ team: 't_fin', peopleOf: async (id) => (id === 't_fin' ? many : [person(ADA)]) }),
     );
-    expect(plan.gains).toEqual({ count: 9, names: ['P0', 'P1', 'P2', 'P3', 'P4', 'P5'] });
+    expect(plan.gains).toBe(9);
+    expect(JSON.stringify(plan)).not.toMatch(/P\d|user_\d/);
   });
 
   it('tells a live share link from a Community post’s, and passes over one that has ended', async () => {

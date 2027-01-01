@@ -313,8 +313,8 @@ elsewhere later (Work Tracker 2142).
 - **Where it is now.** Every answer says: `folder` on a create (`Clients/Acme in Ada’s Space`), `where`, `space` and `folder`
   on a move. Should the folder leave its space in the same moment, the item is at the top, and that is what is said.
 - **To another space, the person agrees first.** Who can open the item changes, so the first `move_item` moves nothing and
-  answers what the Explorer's Move Folder step says ([one-explorer.md](../004-index/one-explorer.md)): who **gains** and who
-  **loses access** (how many, and the first six names), that its share link keeps working, and that a Community post stops
+  answers what the Explorer's Move Folder step says ([one-explorer.md](../004-index/one-explorer.md)): how many people **gain**
+  and **lose access** (never who: an API token isn't told a space's members), that its share link keeps working, and that a Community post stops
   showing where the organisation has publishing off. It carries a `confirm` value, and only that value, sent back, moves it.
   If any of it has changed by then, nothing moves and the new facts come with a new `confirm`. While accounts can't say who is
   in a space, that is said, and the move is still offered. Within a space there is nothing to agree to: it just moves.

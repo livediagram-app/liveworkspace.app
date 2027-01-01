@@ -20,11 +20,6 @@ export function moveDoorOf(segments: readonly string[], method: string): MoveDoo
   return method === 'GET' ? 'plan' : method === 'POST' ? 'move' : null;
 }
 
-/** Some people, by name: how many, and the first names that are known. */
-export type MovePeople = { count: number; names: string[] };
-
-export const MOVE_NAMES_MAX = 6;
-
 export type ItemMovePlan = {
   id: string;
   name: string;
@@ -33,9 +28,10 @@ export type ItemMovePlan = {
   to: { teamId: string | null };
   // False: it stays among the same people, and everything below is empty.
   changesSpace: boolean;
-  // Who opens it after and not before, and before and not after. Null while accounts can't say.
-  gains: MovePeople | null;
-  loses: MovePeople | null;
+  // How many people open it after and not before, and before and not after. Null while accounts can't say. Never who:
+  // an API token isn't told a space's members (`GET /api/teams/:id/members`), so this door doesn't either.
+  gains: number | null;
+  loses: number | null;
   // It has a share link, which keeps working; it has a Community post, which stops showing in a space whose
   // organisation has Community publishing off.
   linked: boolean;
@@ -44,7 +40,7 @@ export type ItemMovePlan = {
   version: string;
 };
 
-type Person = { userId: string | null; name: string | null; status: string };
+type Person = { userId: string | null; status: string };
 
 export type MoveDeps = {
   client: IndexClient;
@@ -108,14 +104,13 @@ async function planOf(deps: MoveDeps, item: Item): Promise<MoveAnswer> {
     from: { teamId: from, folderId: item.folderId },
     to: { teamId: to },
   };
-  const none: MovePeople = { count: 0, names: [] };
   if (from === to)
     return {
       move: {
         ...base,
         changesSpace: false,
-        gains: none,
-        loses: none,
+        gains: 0,
+        loses: 0,
         linked: false,
         posted: false,
         version: '',
@@ -128,11 +123,7 @@ async function planOf(deps: MoveDeps, item: Item): Promise<MoveAnswer> {
   ]);
   const inIt = (people: readonly Person[] | null) =>
     people &&
-    new Map(
-      people.flatMap((p) =>
-        p.userId !== null && p.status === 'joined' ? [[p.userId, p.name] as const] : [],
-      ),
-    );
+    new Set(people.flatMap((p) => (p.userId !== null && p.status === 'joined' ? [p.userId] : [])));
   const was = inIt(before);
   const will = inIt(after);
   // Somebody outside the space it would go to learns nothing of who is in it. While accounts can't say who is, only
@@ -140,32 +131,19 @@ async function planOf(deps: MoveDeps, item: Item): Promise<MoveAnswer> {
   const mayGo =
     to === null || (will ? will.has(personId) : otherSpaces(teams).some((t) => t.id === to));
   if (!mayGo) return refusedWith(403, 'not_team_member');
-  const only = (a: Map<string, string | null>, b: Map<string, string | null>) =>
-    [...a].filter(([id]) => id !== personId && !b.has(id)).sort(([x], [y]) => (x < y ? -1 : 1));
+  const only = (a: Set<string>, b: Set<string>) =>
+    [...a].filter((id) => id !== personId && !b.has(id)).sort();
   const gained = was && will ? only(will, was) : null;
   const lost = was && will ? only(was, will) : null;
-  const named = (people: [string, string | null][] | null): MovePeople | null =>
-    people && {
-      count: people.length,
-      names: people.flatMap(([, name]) => (name ? [name] : [])).slice(0, MOVE_NAMES_MAX),
-    };
   const now = Date.now();
   const live = shares.links.filter((l) => l.expiresAt === null || l.expiresAt > now);
   const facts = {
-    gains: named(gained),
-    loses: named(lost),
+    gains: gained?.length ?? null,
+    loses: lost?.length ?? null,
     linked: live.some((l) => !l.public),
     posted: live.some((l) => l.public === true),
   };
-  const version = await versionOf([
-    item.id,
-    from,
-    to,
-    gained?.map(([id]) => id) ?? null,
-    lost?.map(([id]) => id) ?? null,
-    facts.linked,
-    facts.posted,
-  ]);
+  const version = await versionOf([item.id, from, to, gained, lost, facts.linked, facts.posted]);
   return { move: { ...base, changesSpace: true, ...facts, version } };
 }
 
