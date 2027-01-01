@@ -654,7 +654,11 @@ export function HomeDashboard({ host = null }: { host?: HomeDashHost | null }) {
     return name === 'main' ? 'col-span-7' : 'col-span-5';
   };
   const topRow = top ? (
-    <div data-home-top="" className={`grid grid-cols-12 gap-5 ${FAN_PIECE}`} style={fanIndex(1)}>
+    <div
+      data-home-top=""
+      className={`grid grid-cols-12 gap-5 ${FAN_PIECE}`}
+      style={fanIndex(canArrange ? 1 : 0)}
+    >
       {(['main', 'side'] as const).map((name) =>
         name === 'main' && alone ? null : (
           <div
