@@ -2,6 +2,7 @@
 // address it has. Host to site to build to file, with the host's own pages when there is nothing to serve. No business
 // logic: publishing, addresses and moderation are the api's, and it tells the host through KV.
 
+import { lookMarkOf } from '@livesites/api-schema/site-visits';
 import {
   freeAddressLabel,
   freeAddressPath,
@@ -19,6 +20,7 @@ import { submitForm } from './forms';
 import { submitContact } from './contact';
 import { countPage } from './count';
 import { forwardReport } from './report';
+import { markLook } from './look';
 import { CHECK_PREFIX } from './challenge';
 import { answerCheck, appOrigin } from './check';
 import { underPrefix } from './rewrite';
@@ -236,7 +238,10 @@ async function answerSite(
       if (res) {
         // The answer is ready: what is counted of it never changes or holds it (count.ts).
         if (address) countPage(env, ctx, { siteId, request: asSent, address, answer: res });
-        return res;
+        const look = res.headers.get('Content-Type')?.startsWith('text/html')
+          ? lookMarkOf(url)
+          : null;
+        return look ? markLook(res, look) : res;
       }
       break;
     }

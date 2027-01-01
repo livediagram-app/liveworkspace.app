@@ -20,6 +20,24 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** A moment's day, `YYYY-MM-DD`, UTC. */
 export const dayOf = (at: number): string => new Date(at).toISOString().slice(0, 10);
 
+/** The mark an editor's look at its own published site carries, so the host counts none of it, the pages pressed on to
+ *  either (site-dashboard.md "What is counted"). Its value is the day, so a shared copy of the address is counted again
+ *  from the day after next. It says nothing of who looks. */
+export const LOOK_PARAM = 'ls-look';
+
+/** The site's address as the editor opens it. */
+export function lookUrl(url: string, now: number = Date.now()): string {
+  const marked = new URL(url);
+  marked.searchParams.set(LOOK_PARAM, dayOf(now));
+  return marked.toString();
+}
+
+/** The mark a request's address carries, when it still holds: today's or yesterday's. */
+export function lookMarkOf(url: URL, now: number = Date.now()): string | null {
+  const day = url.searchParams.get(LOOK_PARAM);
+  return day === dayOf(now) || day === dayOf(now - DAY_MS) ? day : null;
+}
+
 /** The day `days` after `day` (before it when negative). */
 export const dayPlus = (day: string, days: number): string =>
   dayOf(Date.parse(`${day}T00:00:00Z`) + days * DAY_MS);

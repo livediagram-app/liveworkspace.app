@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import { dayOf, dayPlus, isDay, isWebsiteName, referrerName } from './site-visits';
+import {
+  dayOf,
+  dayPlus,
+  isDay,
+  isWebsiteName,
+  referrerName,
+  lookMarkOf,
+  lookUrl,
+} from './site-visits';
 
 describe('a day', () => {
   it('is UTC, and steps over months and years', () => {
@@ -42,5 +50,21 @@ describe("a referring website's name", () => {
     expect(cpuMsOf(() => void (isWebsiteName(long), referrerName(`https://${long}`)))).toBeLessThan(
       200,
     );
+  });
+});
+
+describe('the look mark', () => {
+  const noon = Date.UTC(2027, 0, 1, 12);
+  it('is on the address the editor opens, its own query kept', () => {
+    const url = lookUrl('https://a.example/live/x/?q=1#top', noon);
+    expect(url).toBe('https://a.example/live/x/?q=1&ls-look=2027-01-01#top');
+    expect(lookMarkOf(new URL(url), noon)).toBe('2027-01-01');
+  });
+  it('holds today and yesterday, and nothing else', () => {
+    const at = (v: string) => lookMarkOf(new URL(`https://a.example/?ls-look=${v}`), noon);
+    expect(at('2026-12-31')).toBe('2026-12-31');
+    expect(at('2026-12-30')).toBeNull();
+    expect(at('yes')).toBeNull();
+    expect(lookMarkOf(new URL('https://a.example/'), noon)).toBeNull();
   });
 });

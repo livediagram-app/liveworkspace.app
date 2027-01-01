@@ -1,7 +1,7 @@
 // Whether a page served is a view, and whether that view is a visit (docs/specs/040-publishing/site-dashboard.md "What is
 // counted"), from that one request and nothing else: no cookie, no address, nothing remembered from one to the next. Pure.
 
-import { PAGE_MAX, referrerName } from '@livesites/api-schema/site-visits';
+import { lookMarkOf, PAGE_MAX, referrerName } from '@livesites/api-schema/site-visits';
 import { isBot } from './bots';
 import { appOrigin } from './check';
 import type { Env } from './env';
@@ -48,6 +48,8 @@ export function visitOf(
   if (!(answer.headers.get('content-type') ?? '').startsWith('text/html')) return null;
   const { headers } = request;
   if (!openedByAPerson(headers)) return null;
+  // The editor's own look, and every page pressed on to from it.
+  if (lookMarkOf(new URL(request.url))) return null;
 
   const path = new URL(request.url).pathname;
   const free = address.kind === 'free';

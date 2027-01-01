@@ -147,7 +147,9 @@ describe('the Publish sheet', () => {
       screen
         .getByRole('link', { name: 'livesites.app/live/harbour-and-hearth' })
         .getAttribute('href'),
-    ).toBe('https://www.livesites.app/live/harbour-and-hearth/');
+    ).toMatch(
+      /^https:\/\/www\.livesites\.app\/live\/harbour-and-hearth\/\?ls-look=\d{4}-\d\d-\d\d$/,
+    );
     expect(screen.getAllByRole('button', { name: 'Copy Link' }).length).toBeGreaterThan(0);
   });
 
@@ -241,8 +243,9 @@ describe('the Publish sheet', () => {
     );
     expect(screen.getByRole('button', { name: 'Publish 3 Changes' })).toBeTruthy();
     expect(screen.getByText('livesites.app/live/harbour-and-hearth')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Open Site' }).getAttribute('href')).toBe(
-      'https://www.livesites.app/live/harbour-and-hearth/',
+    expect(screen.getByRole('link', { name: 'Open Site' }).getAttribute('href')).toMatch(
+      // Marked as the editor's own look, which the host counts none of.
+      /^https:\/\/www\.livesites\.app\/live\/harbour-and-hearth\/\?ls-look=/,
     );
     expect(screen.getByText('Live · free address')).toBeTruthy();
     expect(screen.getByText('0.9 s')).toBeTruthy();
