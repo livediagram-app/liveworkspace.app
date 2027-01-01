@@ -11,6 +11,7 @@ import {
   draftHavingMade,
   draftHavingTaken,
   elementsAsPlaced,
+  zoneMembersLeaving,
   draftIsStale,
   draftOf,
   holdsDraft,
@@ -592,7 +593,8 @@ describe('what a draft did to the elements on the page, thrown away with it', ()
     expect(draftDiffers(gone)).toBe(true);
     const undone = { ...gone, elements: [box('a', 5)] };
     expect(draftDiffers(undone)).toBe(false);
-    expect(withDraftDiscarded(undone).elements).toBe(undone.elements);
+    // Still on the page though its drawing left the writing: as the saved page had it.
+    expect(withDraftDiscarded(undone).elements).toEqual([box('a', 0)]);
     // Put back through the edit, it is the page's own again and not an added one.
     const record = draftHavingMade(gone.draft, ['a', 'new']);
     expect([record.made, record.taken]).toEqual([['new'], undefined]);
@@ -604,6 +606,9 @@ describe('what a draft did to the elements on the page, thrown away with it', ()
   it('keeps nothing of an added one taken off again', () => {
     const record = draftHavingMade({ by: 'a', at: 1, base: {} }, ['new']);
     expect(draftHavingTaken(record, [{ element: box('new', 0), after: null }])).toBe(record);
+    // Nor of one it holds already, which was kept where the saved page has it.
+    const held = draftHavingTaken(record, [{ element: box('a', 0), after: null }]);
+    expect(draftHavingTaken(held, [{ element: box('a', 90), after: 'b' }])).toBe(held);
   });
 
   it('leaves every element as it stands once more was taken than it keeps', () => {
@@ -647,5 +652,20 @@ describe('what a draft did to the elements on the page, thrown away with it', ()
     expect(elementsAsPlaced(tab)).toMatchObject([{ id: 'in', y: top + 120 }]);
     const plain = page(was, { elements: [box('in', 120)] });
     expect(elementsAsPlaced(plain)).toBe(plain.elements);
+  });
+
+  it('names the elements of the drawings a change takes out of the writing', () => {
+    const tab = page([...saved, zone('z', 100), zone('y', 400)], {
+      elements: [box('in', 120), box('other', 420), box('out', 700)],
+    });
+    const was = tab.articles!['art-1'] as ArticleFlow;
+    const without = (...ids: string[]) => ({
+      blocks: was.blocks.filter((b) => !ids.includes(b.id)),
+    });
+    expect([...zoneMembersLeaving(tab, was, without('z'))]).toEqual(['in']);
+    expect([...zoneMembersLeaving(tab, was, without('a'))]).toEqual([]);
+    // A drawing not laid out yet has no place to look in.
+    const unplaced = { blocks: [...was.blocks, { ...zone('x', 0), at: undefined }] } as ArticleFlow;
+    expect([...zoneMembersLeaving(tab, unplaced, was)]).toEqual([]);
   });
 });

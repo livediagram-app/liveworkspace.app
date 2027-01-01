@@ -419,7 +419,9 @@ caretOf(state))` (editable only), and `setActiveArticle({ handle, pageId, select
      rect.
   2. Markers deleted: `withNoteMarksRemoved`; note text gone: `withNoteMarkersRemoved`.
   3. Zones gone from the writing (and not `takeZoneReleased`): `withZoneContentsRemoved` (their
-     members, then arrows pinned or riding them, to a fixed point).
+     members, then arrows pinned or riding them, to a fixed point). The members are found where the page is
+     stored (`storedPageTab`), not where the window draws them: in the narrow view they stayed behind a cut, and a
+     Save then held the drawing's shapes twice.
   4. Elements just added and loose on an article page (`looseOnArticles`) per flow:
      `zonePlanFor(els, all, textWidth, textHeight)` (one non-drawing box: an object zone of its size, scaled to
      the text area, `zoneHeightMax` tall at most, and `align: 'left'` (every new object); else a drawing zone the text width, `max(ARTICLE_DRAWING_MIN_HEIGHT, h + 2 *

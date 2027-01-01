@@ -115,7 +115,7 @@ export function useArticleIntake({
           )
             .filter((d) => !held.has(d.flow))
             .map((d) => ({ ...d, res: articleHandleOf(d.flow)?.moveZone(d.zoneId, d.at) ?? null }));
-    const docsBefore = articlesOf({ articles: was.articles });
+    const docsBefore = articlesOf(was.stored);
     const docsNow = articlesOf(activeTab);
     // Zones that left the writing in this edit.
     const goneZones = new Map<string, ArticleZoneBlock[]>();
@@ -217,7 +217,17 @@ export function useArticleIntake({
           [...articleNoteIds(articlesOf({ articles: was.articles }))].filter((id) => !kept.has(id)),
         );
         next = withEmptyNoteMarkersRemoved(next, textGone);
-        for (const [flow, gone] of goneZones) next = withZoneContentsRemoved(next, flow, gone);
+        // Looked for where the page is stored: a narrow window draws a drawing elsewhere and smaller, and once its block
+        // is gone it no longer draws its elements so.
+        if (goneZones.size > 0) {
+          const stored = storedPageTab(t);
+          let left = stored;
+          for (const [flow, gone] of goneZones) left = withZoneContentsRemoved(left, flow, gone);
+          const stay = new Set(left.elements.map((e) => e.id));
+          const off = new Set(stored.elements.filter((e) => !stay.has(e.id)).map((e) => e.id));
+          if (off.size > 0)
+            next = { ...next, elements: next.elements.filter((e) => !off.has(e.id)) };
+        }
         for (const { flow, ids, plan, res } of intakes) {
           const landed = withZoneLanded(next, flow, res);
           if (!landed.rect) continue;

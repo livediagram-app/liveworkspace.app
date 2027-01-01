@@ -34,19 +34,34 @@ export function withMadeRemoved(elements: Element[], made: readonly string[]): E
  *  element it stood on top of (null: under everything), so it goes back at its own depth. */
 export type TakenElement = { element: Element; after: string | null };
 
-/** The elements with those in `taken` back, each just over the one it stood on, or on top once that one is gone. One
- *  still there (an Undo brought it back) is left alone. The latest taken come first: what they stood on may be next. */
+/** The elements with those in `taken` as the saved page had them: one gone back, just over the one it stood on, or on
+ *  top once that one is gone; one still there (its drawing left the writing and it did not) in its saved state. The
+ *  latest taken come first: what they stood on may be next. */
 export function withTakenBack(elements: Element[], taken: readonly TakenElement[]): Element[] {
-  const here = new Set(elements.map((el) => el.id));
-  const missing = taken.filter((t) => !here.has(t.element.id));
-  if (missing.length === 0) return elements;
+  if (taken.length === 0) return elements;
   const out = elements.slice();
-  for (const { element, after } of missing) {
+  for (const { element, after } of taken) {
+    const here = out.findIndex((el) => el.id === element.id);
     const at = after === null ? -1 : out.findIndex((el) => el.id === after);
-    if (at < 0 && after !== null) out.push(element);
+    if (here >= 0) out[here] = element;
+    else if (at < 0 && after !== null) out.push(element);
     else out.splice(at + 1, 0, element);
   }
   return out;
+}
+
+/** The ids of the elements in the drawings and pictures `now` no longer has and `was` had, where `was` has them. */
+export function zoneMembersLeaving(tab: Tab, was: ArticleFlow, now: ArticleFlow): Set<string> {
+  const kept = new Set(zonesOf(now).map((z) => z.id));
+  const gone = zonesOf(was).filter((z) => !kept.has(z.id));
+  const ids = new Set<string>();
+  if (gone.length === 0) return ids;
+  const laid = layOutPages(pagesOf(tab));
+  for (const zone of gone) {
+    const rect = zoneCanvasRect(laid, zone);
+    if (rect) for (const id of zoneMemberIds(tab.elements, rect)) ids.add(id);
+  }
+  return ids;
 }
 
 // Under this (canvas px) a zone stands where, and is as big as, it was: rounding, not a change.

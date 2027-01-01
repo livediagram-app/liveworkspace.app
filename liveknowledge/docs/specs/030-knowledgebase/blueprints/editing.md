@@ -127,7 +127,9 @@ Room frames (`packages/api-schema/src/room-messages.ts`, presence: never ordered
 - `TabDraft.taken` keeps the page's own elements the edit took off (deleted, or cut), whole, where the saved writing had
   them (`elementsAsPlaced`), with the element each stood on, the latest first. Taking one off with no word changed makes the
   draft, and it counts as a change while it is gone. `withDraftDiscarded` puts them back last (`withTakenBack`). A cut drawing
-  pasted elsewhere is a copy under new ids: Cancel drops the copy and restores the originals. An Undo that brings one back
+  pasted elsewhere is a copy under new ids: Cancel drops the copy and restores the originals. A cut takes the drawing's block out of the writing first and its elements a
+  tick later, when the draft no longer says where it stood, so its elements are kept as taken with the block
+  (`zoneMembersLeaving`); one still on the page at Cancel goes back to its saved state. An Undo that brings one back
   drops it from `taken` and never names it in `made`. Past `DRAFT_TAKEN_MAX` (1,000) or `DRAFT_TAKEN_CHARS` (250,000), the
   record drops both lists and says `loose`: Cancel then leaves every element as it stands, so nothing pasted is lost. Their
   pictures stay in `image_refs` while the draft does (`apps/api/src/db/tabs.ts`), so the sweep keeps them.

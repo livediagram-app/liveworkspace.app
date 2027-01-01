@@ -16,6 +16,7 @@ import {
   withArticlePageHeight,
   withDraftMade,
   withoutDraft,
+  zoneMembersLeaving,
   type ArticleFlow,
   type Tab,
   type TabDraft,
@@ -73,31 +74,44 @@ export type LensWriter = { by: string; now: () => number };
 type ElementsChange = { added: string[]; gone: TakenElement[] };
 const NO_CHANGE: ElementsChange = { added: [], gone: [] };
 
-function elementsChange(real: Tab, before: Tab, after: Tab): ElementsChange {
-  if (after.elements === before.elements) return NO_CHANGE;
+/** `leaving`: the elements of a drawing this change took out of the writing. They come off the page just after it
+ *  (useArticleIntake), when the draft no longer says where the drawing stood, so they are kept now. */
+function elementsChange(
+  real: Tab,
+  before: Tab,
+  after: Tab,
+  leaving: ReadonlySet<string>,
+): ElementsChange {
   // A drag's frames change elements, add none and take none: told apart without a set of ids.
-  if (
-    after.elements.length === before.elements.length &&
-    after.elements.every((el, i) => el.id === before.elements[i]!.id)
-  )
-    return NO_CHANGE;
+  const same =
+    after.elements === before.elements ||
+    (after.elements.length === before.elements.length &&
+      after.elements.every((el, i) => el.id === before.elements[i]!.id));
+  if (same && leaving.size === 0) return NO_CHANGE;
   const had = new Set(before.elements.map((el) => el.id));
   const has = new Set(after.elements.map((el) => el.id));
   const added = after.elements
     .filter((el) => !had.has(el.id) && el.type !== 'article-note')
     .map((el) => el.id);
-  if (before.elements.every((el) => has.has(el.id))) return { added, gone: [] };
-  // What each stood on is one of the page's own: an added one is off the page when it goes back.
-  const made = new Set(draftOf(real)?.record.made);
+  if (leaving.size === 0 && before.elements.every((el) => has.has(el.id)))
+    return { added, gone: [] };
+  // What each stood on is one of the page's own, still on it: not an added one, nor one kept as taken already.
+  const record = draftOf(real)?.record;
+  const passed = new Set([
+    ...(record?.made ?? []),
+    ...(record?.taken ?? []).map((t) => t.element.id),
+  ]);
   const gone: TakenElement[] = [];
   let under: string | null = null;
   for (const element of elementsAsPlaced(real)) {
-    if (element.type === 'article-note' || made.has(element.id)) continue;
-    if (!has.has(element.id)) gone.push({ element, after: under });
+    if (element.type === 'article-note' || passed.has(element.id)) continue;
+    if (!has.has(element.id) || leaving.has(element.id)) gone.push({ element, after: under });
     under = element.id;
   }
   return { added, gone };
 }
+
+const NONE_LEAVING: ReadonlySet<string> = new Set();
 
 const draftHaving = (record: TabDraft, change: ElementsChange): TabDraft =>
   draftHavingMade(draftHavingTaken(record, change.gone), change.added);
@@ -119,7 +133,11 @@ export function lowerPage(real: Tab, lifted: Tab, mapped: Tab, writer: LensWrite
   const heightAfter = heightOf(mapped, flow);
   const heightChanged = heightAfter !== undefined && heightAfter !== heightBefore;
   const draft = draftOf(real);
-  const change = elementsChange(real, lifted, mapped);
+  const savedWriting = real.articles?.[flow];
+  const writingWas = draft?.flow ?? savedWriting;
+  const leaving =
+    writingChanged && writingWas ? zoneMembersLeaving(real, writingWas, now) : NONE_LEAVING;
+  const change = elementsChange(real, lifted, mapped, leaving);
   const elementsChanged = change.added.length > 0 || change.gone.length > 0;
   // No draft and only the saved page's own height settled: that is the saved page's, as it always was.
   if (!draft && !writingChanged && !elementsChanged) return mapped;
@@ -130,7 +148,6 @@ export function lowerPage(real: Tab, lifted: Tab, mapped: Tab, writer: LensWrite
       : mapped.pages;
   const { [DRAFT_FLOW]: _lensDraft, ...mappedFlows } = mapped.articles ?? {};
   void _lensDraft;
-  const savedWriting = real.articles?.[flow];
   const base: Tab = {
     ...mapped,
     ...(keptPages ? { pages: keptPages } : {}),

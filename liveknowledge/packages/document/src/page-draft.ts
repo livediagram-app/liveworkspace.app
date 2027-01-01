@@ -24,7 +24,7 @@ import { titleNameOf } from './page-title';
 import type { Element } from './index';
 import type { Tab } from './tab-type';
 
-export type { TakenElement } from './page-draft-elements';
+export { zoneMembersLeaving, type TakenElement } from './page-draft-elements';
 
 /** The draft's flow id: an article id (`isArticleId`) no generated flow id (`art-N`) can be. */
 export const DRAFT_FLOW = 'draft';
@@ -119,11 +119,12 @@ export function draftHavingMade(record: TabDraft, ids: readonly string[]): TabDr
 }
 
 /** The record with the page's own elements among `gone` kept as taken: the same record when each was added while
- *  editing. Past what a record keeps, it lets go of all it tracked (`loose`). */
+ *  editing, or is held already. Past what a record keeps, it lets go of all it tracked (`loose`). */
 export function draftHavingTaken(record: TabDraft, gone: readonly TakenElement[]): TabDraft {
   if (record.loose) return record;
-  const made = new Set(record.made);
-  const own = gone.filter((t) => !made.has(t.element.id));
+  // One held already was kept as its drawing left the writing, where the saved page has it: that one stands.
+  const known = new Set([...(record.made ?? []), ...(record.taken ?? []).map((t) => t.element.id)]);
+  const own = gone.filter((t) => !known.has(t.element.id));
   if (own.length === 0) return record;
   const taken = [...own, ...(record.taken ?? [])];
   if (taken.length > DRAFT_TAKEN_MAX || JSON.stringify(taken).length > DRAFT_TAKEN_CHARS) {

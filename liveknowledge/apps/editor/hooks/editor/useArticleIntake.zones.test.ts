@@ -3,6 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   articlesOf,
+  CONTINUOUS_PAGE_WIDTH,
   layOutPages,
   newArticleNote,
   pagesOf,
@@ -15,6 +16,7 @@ import {
   beginCanvasGesture,
   resetCanvasGesturesForTests,
 } from '@liveworkspace/workbench/lib/canvas-gesture';
+import { pageViewLens } from '@/lib/page-surface/page-view-lens';
 import { useArticleIntake } from './useArticleIntake';
 
 const ctl = vi.hoisted(() => ({
@@ -240,6 +242,24 @@ describe('a zone that left the writing', () => {
   it('takes its elements with it', () => {
     const { apply } = run(before, after);
     expect(apply([after])[0]!.elements).toEqual([]);
+  });
+
+  it('takes its elements with it in a window too narrow for the page, which draws them elsewhere', () => {
+    const fit = { width: CONTINUOUS_PAGE_WIDTH, height: 1200 };
+    const pages = [
+      { id: 'a1', orientation: 'portrait', kind: 'article', flow: 'a', size: 'fit', fit },
+    ] as Tab['pages'];
+    const { x, y } = layOutPages(pagesOf(tabOf([], [], { pages })))[0]!.rect;
+    const zone = objectZone({ zone: 'drawing', width: 900, height: 300 });
+    const shape = image('o', x + 700, y + 250);
+    const aside = image('aside', x + 100, y + 800);
+    const stored = tabOf([shape, aside], [para, zone], { pages });
+    const cut = { ...stored, articles: { a: { blocks: [para] } } } as Tab;
+    const narrow = (tab: Tab) => pageViewLens(tab, 300);
+    // Drawn smaller and nearer the left than it is stored.
+    expect(narrow(stored).elements[0]).not.toEqual(shape);
+    const { apply } = run(narrow(stored), narrow(cut));
+    expect(apply([narrow(cut)])[0]!.elements).toEqual([aside]);
   });
 
   it('keeps them when the zone was let go (Float), or the article is gone', () => {

@@ -4,6 +4,8 @@ import {
   DRAFT_TOUCH_MS,
   draftOf,
   holdsDraft,
+  layOutPages,
+  pagesOf,
   savedArticleOf,
   withDraftDiscarded,
   withDraftMade,
@@ -242,6 +244,53 @@ describe('elements added while editing', () => {
     const undone = having(deleted, el('one'), note, el('two'));
     expect(draftOf(undone)!.record).not.toHaveProperty('taken');
     expect(withDraftDiscarded(undone)).toEqual(real);
+  });
+
+  it('come back where the saved page has them when the drawing had moved before it was cut', () => {
+    const zoneAt = (y: number) =>
+      ({
+        id: 'z',
+        type: 'zone',
+        zone: 'drawing',
+        width: 300,
+        height: 100,
+        at: { page: 'p1', x: 48, y },
+      }) as ArticleBlock;
+    const bare = page('Saved', 900);
+    const { x, y } = layOutPages(pagesOf(bare))[0]!.rect;
+    const at = (id: string, top: number) => ({ ...el(id), x: x + 60, y: y + top });
+    const real: Tab = {
+      ...bare,
+      elements: [at('under', 700), at('in', 120), at('over', 800)],
+      articles: { 'art-1': flowOf(para('a', 'Saved'), zoneAt(100)) },
+    };
+    const step = (from: Tab, elements: Tab['elements'], ...blocks: ArticleBlock[]) => {
+      const lens = pageEditLens(from);
+      const articles = { ...lens.articles, 'art-1': flowOf(...blocks) };
+      return lowerPage(from, lens, { ...lens, elements, articles }, writer());
+    };
+    // Lines typed above push the drawing down; the cut takes its block, then its shapes come off.
+    const moved = step(
+      real,
+      [at('under', 700), at('in', 320), at('over', 800)],
+      para('a', 'Saved'),
+      para('b', 'New'),
+      zoneAt(300),
+    );
+    const words = [para('a', 'Saved'), para('b', 'New')];
+    const cut = step(moved, pageEditLens(moved).elements, ...words);
+    const off = step(cut, [at('under', 700), at('over', 800)], ...words);
+    for (const tab of [cut, off]) {
+      expect(draftOf(tab)!.record.taken).toEqual([{ element: at('in', 120), after: 'under' }]);
+      expect(withDraftDiscarded(tab)).toEqual(real);
+    }
+    // Deleted after it, one that stood over the drawing finds its place too.
+    const both = step(off, [at('under', 700)], ...words);
+    expect(withDraftDiscarded(both)).toEqual(real);
+    // Undone, the drawing is the page's own again.
+    const back = step(off, pageEditLens(moved).elements, ...words, zoneAt(300));
+    expect(draftOf(back)!.record).not.toHaveProperty('taken');
+    expect(withDraftDiscarded(back)).toEqual(real);
   });
 
   it('are kept as made on a page whose writing is gone', () => {
