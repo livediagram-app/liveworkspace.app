@@ -38,15 +38,15 @@ export function PublishSpeed({
     { label: 'Response', value: formatMs(home.inpMs), rating: home.ratings.inp },
   ];
   return (
-    <section aria-labelledby="publish-speed" className="flex flex-col gap-2.5">
+    <section aria-labelledby={`${id}-title`} className="flex flex-col gap-2.5">
       <div className="flex items-baseline justify-between gap-2">
-        <PanelHeading id="publish-speed">Speed, Last Publish</PanelHeading>
+        <PanelHeading id={`${id}-title`}>Speed, Last Publish</PanelHeading>
         <span className="text-xs text-slate-500 dark:text-slate-400">Estimated</span>
       </div>
       <dl className="grid grid-cols-3 gap-2">
         {tiles.map((t) => (
-          <div key={t.label} className={`rounded-xl px-2.5 py-2 ${TILE[t.rating]}`}>
-            <dt className="text-xs">{t.label}</dt>
+          <div key={t.label} className={`flex flex-col rounded-xl px-2.5 py-2 ${TILE[t.rating]}`}>
+            <dt className="flex-1 text-xs">{t.label}</dt>
             <dd className="text-lg font-bold tabular-nums text-slate-900 dark:text-white">
               {t.value}
             </dd>

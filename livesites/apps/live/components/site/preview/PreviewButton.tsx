@@ -48,7 +48,14 @@ export function usePreview(): { open: () => void; disabled: boolean; empty: bool
 
 /** `square`: the classes of the square control it stands among (the Pages foot row's, the rail's); the glyph alone,
  *  named by its aria-label. Left out, the Publish foot's labelled secondary button. */
-export function PreviewButton({ square }: { square?: string } = {}) {
+export function PreviewButton({
+  square,
+  className,
+}: {
+  square?: string;
+  /** The labelled button's own extra classes (a phone's taller target on the Dashboard). */
+  className?: string;
+} = {}) {
   const { open, disabled, empty } = usePreview();
   return (
     <HoverCard title="Preview" description={empty ? PREVIEW_NO_PAGES : PREVIEW_DESCRIPTION}>
@@ -68,6 +75,7 @@ export function PreviewButton({ square }: { square?: string } = {}) {
         <Button
           size="md"
           variant="secondary"
+          {...(className ? { className } : {})}
           data-preview-button=""
           aria-disabled={disabled || undefined}
           onClick={open}

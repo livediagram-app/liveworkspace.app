@@ -26,7 +26,12 @@ export type SiteSelection = {
   nodeId?: string;
 };
 
+/** What stands beside the left sidebar: the page on the canvas, or the site's Dashboard
+ *  (docs/specs/040-publishing/site-dashboard.md "The switch"). */
+export type SiteView = 'pages' | 'dashboard';
+
 export type SiteEditorState = {
+  view: SiteView;
   selection: SiteSelection | null;
   /** The frame the canvas draws and the breakpoint edits write to (one setting): Desktop the base, Tablet and Phone
    *  overrides. */
@@ -114,6 +119,7 @@ function readKeep(): ShuffleKeep {
 }
 
 const initial = (): SiteEditorState => ({
+  view: 'pages',
   selection: null,
   breakpoint: 'desktop',
   frame: DEFAULT_FRAME,
@@ -157,7 +163,31 @@ function leaveField(): void {
 /** What closes the right panel, as its own close does: nothing selected, no section being connected. */
 const RIGHT_PANEL_CLOSED = { selection: null, editing: null, connectFor: null } as const;
 
+/** What the dashboard puts away as it opens: nothing is selected, aimed at or open on the page behind it. */
+const PAGE_PUT_AWAY = {
+  ...RIGHT_PANEL_CLOSED,
+  panel: null,
+  styleView: null,
+  insertAt: null,
+  addingPage: null,
+  thread: null,
+  commenting: false,
+  menu: null,
+  barRequest: null,
+  addMenu: null,
+} as const;
+
+/** Whether a change is about a page, so the page must be what shows: one to open, something on it to select, a part to
+ *  add. */
+const asksForPage = (p: Partial<SiteEditorState>) =>
+  !!(p.pageId || p.selection || p.addingPage || p.insertAt || p.barRequest || p.thread || p.panel);
+
 export function setSiteEditor(patch: Partial<SiteEditorState>): void {
+  if (patch.view === 'dashboard' && state.view !== 'dashboard') {
+    leaveField();
+    patch = { ...PAGE_PUT_AWAY, ...patch };
+  } else if (state.view === 'dashboard' && !('view' in patch) && asksForPage(patch))
+    patch = { ...patch, view: 'pages' };
   // Opening Style, by any way, closes the right panel (site-editor.md "Style", Opening). The edit being typed is
   // committed first, while its field and what it edits are still there.
   if (patch.panel === 'style' && state.panel !== 'style') {
@@ -197,6 +227,7 @@ export function setSiteEditor(patch: Partial<SiteEditorState>): void {
 /** Back to nothing selected and no panel aimed: a tab switch, a new site. */
 export function resetSiteEditor(): void {
   setSiteEditor({
+    view: 'pages',
     selection: null,
     insertAt: null,
     editing: null,
