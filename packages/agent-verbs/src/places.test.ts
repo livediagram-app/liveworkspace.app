@@ -133,6 +133,15 @@ describe('placeAsked', () => {
     expect(twins).toContain('t_twin2');
   });
 
+  it('names only their own space to a person in no others, and reads no folders as none', async () => {
+    const json = async (path: string) => (path === '/teams' ? { teams: [] } : {});
+    const api = { json: json as <T>(p: string) => Promise<T> };
+    await expect(placeAsked(api, { space: 'Legal' })).rejects.toThrow(
+      'You are in no space called "Legal". Yours: "personal".',
+    );
+    expect(await spaceFolders(api)).toEqual([{ id: 'personal', name: 'My Work', folders: [] }]);
+  });
+
   it('lists ten of many matches and counts the rest', async () => {
     const json = async (path: string) =>
       path === '/teams'
