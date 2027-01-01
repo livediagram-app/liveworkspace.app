@@ -130,7 +130,7 @@ export const DATA_SECTIONS: LegalSection[] = [
           feature on it or add a web link to it (our server fetches the link&rsquo;s preview). Only
           its name, when it last changed and whether it is archived are sent, so your Explorer can
           list it (see Offline files, under Cookies and local storage). A guest&rsquo;s new
-          documents start Offline; someone signed in starts on our servers. Either can move a
+          documents start Offline; someone signed in starts theirs on our servers. Either can move a
           document between the two. A document on our servers also keeps a few earlier versions of
           itself, for its Snapshots and Version History: on Free the latest 5 snapshots, each for 7
           days, and on Pro the latest 50 with no age limit, plus up to 5 kept by automation rules;
@@ -301,7 +301,7 @@ export const DATA_SECTIONS: LegalSection[] = [
         <p>
           The AI features run only when someone uses them, or when an automation or check that
           someone set up runs them, and only where an AI provider is set up. In a space with an AI
-          key that key answers, unless you choose built-in AI, and anywhere else built-in AI does.
+          key, that key answers, unless you choose built-in AI, and anywhere else built-in AI does.
           An automation&rsquo;s AI steps, and liveknowledge&rsquo;s courses and background check,
           never use a space&rsquo;s key. In Settings, AI, you can turn AI off for yourself, and an
           admin can for a space; neither stops the AI steps of an automation someone set up.
@@ -384,12 +384,12 @@ export const DATA_SECTIONS: LegalSection[] = [
                 the words you write, Describe Structure your words, the page&rsquo;s title and the
                 knowledgebase&rsquo;s name and page titles, and Send to Diagram the words you
                 selected and the page&rsquo;s title. Your chats with Ask stay in your browser, the
-                last 50 for each knowledgebase, until newer ones replace them or you clear its
-                storage. The knowledgebase keeps, without your name, questions its pages did not
-                answer (the latest 500), so its editors can fill the gaps, and the questions each
-                page did answer, for 30 days. A course&rsquo;s Draft for Me sends a page, and a
-                learner&rsquo;s short answer is marked by AI: their answer, the question and the
-                model answer are sent to the AI the knowledgebase uses, which may be its
+                last 50 for each knowledgebase, until newer ones replace them or you clear the
+                browser&rsquo;s storage. The knowledgebase keeps, without your name, questions its
+                pages did not answer (the latest 500), so its editors can fill the gaps, and the
+                questions each page did answer, for 30 days. A course&rsquo;s Draft for Me sends a
+                page, and a learner&rsquo;s short answer is marked by AI: their answer, the question
+                and the model answer are sent to the AI the knowledgebase uses, which may be its
                 owner&rsquo;s own key, never the learner&rsquo;s. A knowledgebase can have a key of
                 its own, kept encrypted in its own room and never sent back to a browser but for its
                 last four characters. We log how many passages were sent and which model answered,

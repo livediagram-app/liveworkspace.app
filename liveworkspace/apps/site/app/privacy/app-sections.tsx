@@ -13,8 +13,8 @@ export const APP_SECTIONS: LegalSection[] = [
           browser, and crops of them are sent through our API to built-in AI (
           <strong>Cloudflare</strong> Workers AI) to read the handwriting, or, if an AI key of the
           space it is in applies, to that key&rsquo;s provider. We do not store the crops. If they
-          are read on your device instead (your choice, AI turned off, or the day&rsquo;s limit
-          used), nothing is sent: your browser downloads the reading model from{' '}
+          are read on your device instead (your choice, AI turned off, or built-in AI&rsquo;s limit
+          used up), nothing is sent: your browser downloads the reading model from{' '}
           <strong>Hugging Face</strong> and the program that runs it from <strong>jsDelivr</strong>,
           which each see your IP address.
         </p>
@@ -276,8 +276,8 @@ export const APP_SECTIONS: LegalSection[] = [
             visitor presses play; the still picture comes from the site itself. When they do, the
             player loads from YouTube (its youtube-nocookie.com address) or Vimeo, which then sees
             their IP address and may set cookies or use the browser&rsquo;s storage, under its own
-            privacy policy. On a free address, play opens the video on YouTube or Vimeo in a new
-            tab. A video from a file link is copied to the site and asks nothing of anyone else.
+            privacy policy. On a free address, play instead opens the video on YouTube or Vimeo in a
+            new tab. A video from a file link is copied to the site and asks nothing of anyone else.
           </li>
           <li>
             <strong>Other websites on a site.</strong> A site can show another website inside a

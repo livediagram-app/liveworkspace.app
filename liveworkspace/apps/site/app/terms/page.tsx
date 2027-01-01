@@ -171,12 +171,12 @@ const SECTIONS: LegalSection[] = [
         <p>
           You can create API tokens on liveworkspace.app to use the apps programmatically, from the
           command line, a script or an AI tool. A token acts as your account in every app&rsquo;s
-          API, and in our MCP server, which reaches every app but livehuddle, or only reads, if you
-          make it read-only, so keep it secret and revoke any that might have been exposed. You are
-          responsible for what is done with your tokens. We may apply rate limits to keep the
-          Service healthy. If you connect a third-party or AI tool, you authorise it to act for you
-          with that access, until you revoke its token, and what it does is done by you. The
-          tool&rsquo;s own terms and privacy policy govern what it does with what it reads.
+          API and in our MCP server, which reaches every app but livehuddle; a read-only token can
+          only read. Keep it secret and revoke any that might have been exposed. You are responsible
+          for what is done with your tokens. We may apply rate limits to keep the Service healthy.
+          If you connect a third-party or AI tool, you authorise it to act for you with that access,
+          until you revoke its token, and what it does is done by you. The tool&rsquo;s own terms
+          and privacy policy govern what it does with what it reads.
         </p>
         <p>
           If you add a connection to an item you can edit, you choose where the messages its

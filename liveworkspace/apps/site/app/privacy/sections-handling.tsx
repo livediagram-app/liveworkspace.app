@@ -26,8 +26,8 @@ export const HANDLING_SECTIONS: LegalSection[] = [
             for up to 30 days, with your name, colour and Google picture (if you have one) for its
             header, or your email address if your account has no name. While you sign in, a few more
             cookies, each lasting 15 minutes or less, carry the sign-in safely between our sites.
-            Each app also remembers that you signed out, and each app and liveworkspace.app whether
-            to open your Explorer, for up to 400 days.
+            Each app also remembers that you signed out, and each app and liveworkspace.app remember
+            whether to open your Explorer, for up to 400 days.
           </li>
           <li>
             <strong>As a guest.</strong> If you use an app without an account, liveworkspace.app

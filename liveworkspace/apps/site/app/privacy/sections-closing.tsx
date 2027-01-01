@@ -86,22 +86,22 @@ export const CLOSING_SECTIONS: LegalSection[] = [
         <ul>
           <li>
             <strong>Your sign-in.</strong> It asks liveworkspace.app for a short-lived token using
-            your browser&apos;s sign-in, and keeps it only in the browser&apos;s memory for the
+            your browser&rsquo;s sign-in, and keeps it only in the browser&rsquo;s memory for the
             session, never on disk. It reads your name and email to greet you and show your teams.
           </li>
           <li>
-            <strong>On your device.</strong> Your extension settings are kept in your browser&apos;s
-            storage, which your browser may sync between your own devices. To open quickly, it keeps
-            your latest lists and item previews on your device. Removing the extension deletes them
-            all. When you sign out, the previews are deleted soon after, and the lists the next time
-            the extension opens.
+            <strong>On your device.</strong> Your extension settings are kept in your
+            browser&rsquo;s storage, which your browser may sync between your own devices. To open
+            quickly, it keeps your latest lists and item previews on your device. Removing the
+            extension deletes them all. When you sign out, the previews are deleted soon after, and
+            the lists the next time the extension opens.
           </li>
           <li>
             <strong>Pages you use it on.</strong> It reads the page you are on only when you use it
             there: Capture, clipping a selection, Make a Card, Ask AI or the command bar. What you
-            choose (the page&apos;s title and address, the part you capture or select, your note) is
-            saved to your liveworkspace account, where you chose to put it. Ask AI sends the
-            page&apos;s text to answer your question, as described under{' '}
+            choose (the page&rsquo;s title and address, the part you capture or select, your note)
+            is saved to your liveworkspace account, where you chose to put it. Ask AI sends the
+            page&rsquo;s text to answer your question, as described under{' '}
             <a href="#ai-features">AI features</a>.
           </li>
           <li>
