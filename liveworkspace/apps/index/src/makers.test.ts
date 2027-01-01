@@ -11,7 +11,7 @@ import { returnTeamsWork } from './deleted-teams';
 import { sweepEvents } from './events';
 import worker from './index';
 import { backfillMakers, MADE_BY_BACK, MADE_BY_LEFT, MAKER, settleMakers, UNKNOWN } from './makers';
-import { convertOwnSpace, putBackOwnSpace } from './own-spaces';
+import { convertOwnSpace, HANDED_OVER, putBackOwnSpace } from './own-spaces';
 import { moveTheirs } from './space-end';
 import { BASE, body, call, h, makeItem, person, settle, useHarness } from './test-support';
 
@@ -337,6 +337,70 @@ describe('a file its owner took out of their My Work and brings back', () => {
   });
 });
 
+describe('a file taken out of a My Work before it is converted, and brought back after', () => {
+  let own: Who;
+  const converts = async () => {
+    await convertOwnSpace(h.db.env, ADA, SPACE);
+    own = await person(ADA, { teams: [{ id: SPACE, own: true }, { id: TEAM }] });
+  };
+  const theirs = (id: string, whose: string) =>
+    expect(row(id)).toEqual({ owner_id: whose, team_id: SPACE, made_by: null });
+
+  it('is whoever made it’s there, undone or moved back by hand', async () => {
+    const [undone, byHand, hers] = [await makes(bea), await makes(bea), await makes(ada)];
+    for (const id of [undone, byHand, hers]) await moves(ada, id, { teamId: TEAM });
+    await converts();
+    expect(row(undone)).toEqual({ owner_id: ADA, team_id: TEAM, made_by: BEA });
+    await moves(own, undone, { teamId: null, folderId: null });
+    await moves(own, byHand, { teamId: SPACE });
+    await moves(own, hers, { teamId: null });
+    theirs(undone, BEA);
+    theirs(byHand, BEA);
+    theirs(hers, ADA);
+  });
+
+  it('is so with its folder, and as the space it was in ends', async () => {
+    const [inFolder, left] = [await makes(bea), await makes(bea)];
+    const { folder } = await ok('/folders', ada, 'POST', { name: 'Plans' });
+    await moves(ada, inFolder, { folderId: folder.id });
+    await ok(`/folders/${folder.id}`, ada, 'PATCH', { teamId: TEAM });
+    await moves(ada, left, { teamId: TEAM });
+    await converts();
+    await ok(`/folders/${folder.id}`, own, 'PATCH', { teamId: null });
+    theirs(inFolder, BEA);
+    const end = { personId: ADA, choice: 'move' as const, to: SPACE, ticket: null };
+    await moveTheirs(h.db.env, plenty(), TEAM, end, [ADA]);
+    theirs(left, BEA);
+  });
+
+  it('is the owner’s when they take it from somebody else, and keeps the mark when nobody knows', async () => {
+    const [taken, unknown] = [await makes(bea), await makes(ada)];
+    run(`UPDATE items SET made_by = 'unknown' WHERE id = ?`, unknown);
+    await moves(ada, taken, { teamId: TEAM });
+    await moves(ada, unknown, { teamId: TEAM });
+    // Cy's now, with Bea's name left on it by the way it came.
+    run('UPDATE items SET owner_id = ? WHERE id = ?', CY, taken);
+    await converts();
+    await moves(own, taken, { teamId: null });
+    await moves(own, unknown, { teamId: null });
+    theirs(taken, ADA);
+    expect(row(unknown)).toEqual({ owner_id: ADA, team_id: SPACE, made_by: 'unknown' });
+  });
+
+  it('is so when it was taken out before makers were kept', async () => {
+    const [beas, cys] = [await makes(bea), await makes(cy, TEAM)];
+    await moves(ada, beas, { teamId: TEAM });
+    fromBefore(beas);
+    shared(200);
+    await settled();
+    expect(row(beas)).toEqual({ owner_id: ADA, team_id: TEAM, made_by: BEA });
+    expect(row(cys)).toEqual({ owner_id: CY, team_id: TEAM, made_by: null });
+    await converts();
+    await moves(own, beas, { teamId: null });
+    theirs(beas, BEA);
+  });
+});
+
 describe('the files from before', () => {
   it('are filled in from their events, and marked where none is left, once', async () => {
     shared(200);
@@ -528,7 +592,7 @@ describe('the plans', () => {
     const asked: string[] = [];
     const db = { prepare: (text: string) => (asked.push(text), { bind: () => null }) };
     settleMakers(db as unknown as D1Database, ADA);
-    for (const text of asked) expect(scans(plan(text))).toEqual([]);
+    for (const text of [...asked, HANDED_OVER]) expect(scans(plan(text))).toEqual([]);
     expect(plan(asked[0]!).join('\n')).toMatch(/SEARCH items USING INDEX items_owner/);
     expect(plan(`SELECT rowid FROM items WHERE made_by = 'x' LIMIT 5`).join()).toMatch(
       /items_made_by \(made_by=\?\)/,

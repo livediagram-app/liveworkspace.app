@@ -86,13 +86,15 @@ since that row is what files anyone's new work there under the space.
   **Back to the owner's My Work** (`MADE_BY_BACK`), by their own move, a folder's, a space's end or a deleted team: a row
   they still own is one they took out, so it keeps its `made_by` (null when that is them); anyone else's is theirs from
   then on. It is read off the row as it is written. A move out of a My Work still to be settled writes down what its events
-  say first (`MADE_BY_LEFT`). `convert` and `settleOwnSpace` store the maker as `owner_id`; `own_space_undo.made_by` (migration 0052) keeps it, and
+  say first (`MADE_BY_LEFT`). Back in the owner's space once it is converted, such a row goes to its maker as conversion
+  would have put it (`handToMakers`, `own-spaces.ts`), at the end of the same batch. `convert` and `settleOwnSpace` store the maker as `owner_id`; `own_space_undo.made_by` (migration 0052) keeps it, and
   `put_back` writes `made_by` again. Only an account (`user_…`) counts. A closing account's id is taken off every row
   (`items_made_by`), which are then their owner's. No answer, export or event carries `made_by`.
 
 - **The files from before.** `maker_backfill (space_id PRIMARY KEY, shared_at, done_at)` lists the My Works others had been
   added to when migration 0053 ran, found in the audit log. The same migration reads the makers of files moved there out of a
-  team from that log (kept a year). Then `backfillMakers`, on the 15 minute cron, settles each space once (`settleMakers`): the
+  team from that log (kept a year). Then `backfillMakers`, on the 15 minute cron, settles each space once (`settleMakers`), with
+  what its owner had taken out of it to another space: the
   maker from the item's own events (the actor of its `created` or `synced` event, or the last move that changed whose it is,
   or by which somebody else took it out of a team: a move that left its owner, made by them or by nobody, may only be them
   bringing it back, so the event before it decides; the audit log's moves are read the same way),

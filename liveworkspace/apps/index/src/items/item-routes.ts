@@ -33,7 +33,7 @@ import { purgeRows, drainTombstonesSoon } from '../purge';
 import { tellPictures } from '../picture-moves';
 import { clearGoneConnections, settleSoon } from '../connection-trash';
 import { spaceSeenBy, spaceIdOf } from '../my-work';
-import { haveOwnSpace, placeOf, settleOwnSpace } from '../own-spaces';
+import { handToMakers, haveOwnSpace, placeOf, settleOwnSpace } from '../own-spaces';
 import { type ItemRow, type Access, getItemRow, memberAccess } from '../rows';
 import { restoredLinkStatements } from '../community-links';
 import { handleItemCommunity } from '../community-spaces';
@@ -191,10 +191,10 @@ async function tryUpdate(
     const place = await placeOf(env, person, target);
     ({ ownerId, teamId } = placedAfterMove(person.id, row, place, target === null));
     madeBy =
-      teamId !== null
-        ? { sql: MADE_BY_LEFT, args: [] }
-        : place.ownerId === person.id
-          ? { sql: MADE_BY_BACK('?'), args: [person.id, person.id] }
+      target === null
+        ? { sql: MADE_BY_BACK('?'), args: [person.id, person.id] }
+        : teamId !== null
+          ? { sql: MADE_BY_LEFT, args: [] }
           : { sql: MADE_BY_HELD('?'), args: [makerAfterMove(person.id, row, place)] };
     // Its folder was in the old scope.
     folderId = null;
@@ -294,6 +294,8 @@ async function tryUpdate(
       ...(renamed && !moving ? [keepMadeSpace(db, id)] : []),
       // Into a space converted since its place was read (own-spaces.ts).
       ...(moving ? [settleOwnSpace(db, 'items', [id])] : []),
+      // Back in its owner's own space: whoever made it has it there.
+      ...(madeBy && target === null ? [handToMakers(db, [id])] : []),
     ]);
     const after = written?.results[0];
     // Deleted for good since (a rename), or moved or archived, or its new folder gone (a move: read again, which finds a deleted one gone).

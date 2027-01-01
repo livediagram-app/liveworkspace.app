@@ -88,7 +88,7 @@ Every space made before this is converted one account at a time by a background 
   Beside that, the index keeps who made each file for as long as the file exists, whenever it is somebody else. As the space
   converts, each is held as that person's, as in any space: it goes home to them when the space ends. What the owner took
   into their own space from somebody else is the owner's. A file the owner took out of a My Work not converted yet and
-  brings back to it, by Undo or by hand, keeps whoever made it. So is what a guest made, and what was made by someone whose account is closed. Who
+  brings back to it, by Undo or by hand, before or after it converts, keeps whoever made it. So is what a guest made, and what was made by someone whose account is closed. Who
   can open each file doesn't change.
 - **A file nobody can name the maker of says so.** Files from before makers were kept are filled in once, from the event log
   (30 days) and the audit log's moves (a year). In a My Work other people were in for longer than the event log goes back, a

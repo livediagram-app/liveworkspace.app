@@ -22,6 +22,7 @@ import { keepMadeSpaces } from './item-call-sweep';
 import { myWorkId } from './my-work';
 import { MADE_BY_BACK, MADE_BY_HELD, MADE_BY_LEFT, MAKER, settleMakers, UNKNOWN } from './makers';
 import {
+  handToMakers,
   keepWithinReach,
   placeOf,
   settleOwnerSpace,
@@ -320,6 +321,7 @@ export async function moveTheirs(
       ...(place.teamId ? movedCourseStatements(db, list, place.teamId) : []),
       keepMadeSpaces(db, list),
       settleOwnSpace(db, 'items', ids),
+      handToMakers(db, ids),
     ]);
     items += written[1]!.results.length;
     if (place.teamId)

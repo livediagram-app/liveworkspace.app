@@ -97,6 +97,17 @@ export function settleOwnSpace(
     .bind(typeof ids === 'string' ? ids : JSON.stringify(ids));
 }
 
+/** SQL: an account other than its owner is still named as the maker of a row of `items` in its owner's own space: one the
+ *  owner took out before they were converted and has just brought back (makers.ts `MADE_BY_BACK`). */
+export const HANDED_OVER = `UPDATE items SET owner_id = made_by, made_by = NULL
+   WHERE id IN (SELECT value FROM json_each(?)) AND team_id = ${HOME('items')}
+     AND substr(made_by, 1, 5) = 'user_' AND made_by <> owner_id`;
+
+/** For the end of a batch that puts files of its owner's into that owner's own space: whose each is there is whoever made
+ *  it, as if it had been there when they were converted. */
+export const handToMakers = (db: Db, ids: readonly string[] | string): D1PreparedStatement =>
+  db.prepare(HANDED_OVER).bind(typeof ids === 'string' ? ids : JSON.stringify(ids));
+
 /** The same for everything one person has: a guest's work that has just become theirs. */
 export function settleOwnerSpace(
   db: Db,

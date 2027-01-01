@@ -78,15 +78,15 @@ export const MADE_BY_LEFT = `CASE WHEN ${UNKNOWN('items')} THEN '${UNKNOWN_MAKER
 export const MADE_BY_BACK = (person: string): string => `CASE WHEN items.owner_id = ${person}
     THEN COALESCE(NULLIF(items.made_by, ${person}), ${STILL_UNKNOWN}) ELSE ${STILL_UNKNOWN} END`;
 
-/** Writes down who made each file `personId`'s My Work held before makers were kept, and that it is done. In the form a
- *  converted space has, the maker is the owner. Does nothing for a space with nothing to settle, or settled already. */
+/** Writes down who made each file `personId`'s My Work held before makers were kept, and that it is done: those they had
+ *  taken out to another space too, for when they bring one back. In the form a converted space has, the maker is the owner. Does nothing for a space with nothing to settle, or settled already. */
 export const settleMakers = (db: Db, personId: string, now = Date.now()): D1PreparedStatement[] => [
   db
     .prepare(
       `UPDATE items SET
-         owner_id = CASE WHEN team_id IS NULL THEN owner_id ELSE COALESCE(${MAKER('items')}, owner_id) END,
-         made_by = CASE WHEN ${UNKNOWN('items')} THEN '${UNKNOWN_MAKER}' WHEN team_id IS NULL THEN ${MAKER('items')} END
-       WHERE owner_id = ?1 AND (team_id IS NULL OR team_id = 'my_' || ?1) AND made_by IS NULL
+         owner_id = CASE WHEN team_id = 'my_' || ?1 THEN COALESCE(${MAKER('items')}, owner_id) ELSE owner_id END,
+         made_by = CASE WHEN ${UNKNOWN('items')} THEN '${UNKNOWN_MAKER}' WHEN team_id IS NOT 'my_' || ?1 THEN ${MAKER('items')} END
+       WHERE owner_id = ?1 AND made_by IS NULL
          AND EXISTS (SELECT 1 FROM maker_backfill b WHERE b.space_id = 'my_' || ?1 AND b.done_at IS NULL)
          AND (${UNKNOWN('items')} OR ${MAKER('items')} IS NOT NULL)`,
     )

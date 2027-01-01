@@ -44,7 +44,7 @@ import {
 } from './item-moves';
 import { MADE_BY_BACK, MADE_BY_HELD, MADE_BY_LEFT } from './makers';
 import { spaceSeenBy } from './my-work';
-import { haveOwnSpace, placeOf, settleOwnSpace, type Place } from './own-spaces';
+import { handToMakers, haveOwnSpace, placeOf, settleOwnSpace, type Place } from './own-spaces';
 import { tellPictures } from './picture-moves';
 import { directAccess, LIVE_LINK, type ItemRow } from './rows';
 import { bulkItemAuditStatement } from './team-audit';
@@ -251,23 +251,23 @@ function chunks<T>(all: readonly T[]): T[][] {
 
 // Puts rows in their new space, each its new owner's: `table` is `items` or `folders`. A file's `madeBy` is who made it where
 // its owner doesn't say so (makers.ts); undefined for one put back where it was, which keeps what it said there. `mover`:
-// who moves them, who into their own My Work keeps the maker of what they took out of it.
+// who moves them, who into their own space (`own`) keeps the maker of what they took out of it.
 const placeRows = (
   db: D1Database,
   table: 'items' | 'folders',
   rows: readonly { id: string; ownerId: string; madeBy?: string | null }[],
   place: Place,
   mover: string,
+  own: boolean,
 ): D1PreparedStatement[] =>
   chunks(rows).map((some) => {
     const writes = table === 'items' && some[0]!.madeBy !== undefined;
-    const back = writes && place.teamId === null && place.ownerId === mover;
-    const madeBy =
-      place.teamId !== null
+    const back = writes && own;
+    const madeBy = back
+      ? MADE_BY_BACK('?4')
+      : place.teamId !== null
         ? MADE_BY_LEFT
-        : back
-          ? MADE_BY_BACK('?4')
-          : MADE_BY_HELD("json_extract(m.value, '$[2]')");
+        : MADE_BY_HELD("json_extract(m.value, '$[2]')");
     return db
       .prepare(
         `UPDATE ${table} SET ${writes ? `made_by = ${madeBy},` : ''} owner_id = json_extract(m.value, '$[1]'), team_id = ?2, scope = ?3
@@ -413,8 +413,8 @@ export async function moveFolder(
     try {
       await db.batch([
         stillThere(db, root, tree, place, input.parentId),
-        ...placeRows(db, 'folders', folderRows, place, person.id),
-        ...placeRows(db, 'items', moved, place, person.id),
+        ...placeRows(db, 'folders', folderRows, place, person.id, to === null),
+        ...placeRows(db, 'items', moved, place, person.id, to === null),
         db
           .prepare(
             'UPDATE folders SET parent_id = ?, name = COALESCE(?, name), updated_at = ? WHERE id = ?',
@@ -444,6 +444,15 @@ export async function moveFolder(
           'items',
           moved.map((m) => m.id),
         ),
+        // Back in its owner's own space: whoever made each has it there. An Undo put back whose each was.
+        ...(to === null && !before
+          ? [
+              handToMakers(
+                db,
+                moved.map((f) => f.id),
+              ),
+            ]
+          : []),
       ]);
     } catch (err) {
       if (String(err).includes(CHANGED)) continue;
