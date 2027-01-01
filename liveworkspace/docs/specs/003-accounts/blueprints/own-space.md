@@ -39,7 +39,7 @@ Accounts tells each service with `POST …/internal/own-space`, on the key and b
 it on to media, which accounts has no link to.
 
 ```
-{ personId, ownSpaceId, op: 'convert' | 'put_back' | 'count' | 'point' }
+{ personId, ownSpaceId, op: 'convert' | 'put_back' | 'count' | 'point' | 'end', to?, ending? }
 ```
 
 | op         | Does                                                                                                    |
@@ -48,13 +48,16 @@ it on to media, which accounts has no link to.
 | `put_back` | What `convert` changed and nobody has since goes back, and the pointer goes. Answers `left`: what stays |
 | `count`    | Counts both forms together. Changes nothing                                                             |
 | `point`    | Sets the pointer only: someone has a new own space                                                      |
+| `end`      | Media only, from the index: the space is deleted, and what is theirs alone goes `to` or goes for good   |
 
 Each is one D1 batch, so an account is never half converted in a service, and each may be repeated freely. Each service
 keeps `own_spaces (person_id PRIMARY KEY, space_id, converted_at)`.
 
-**Closing and removing.** `ownSpaceLeavingStep` runs before the other leaving steps. While `told_at` is null it converts
-the person in every service, in the job's own order, then sets it. A close goes on without that only when nobody else is in
-the space made for them; a removal from their own space never does. The batch that closes the account checks both again, and
+**Closing and removing.** `ownSpaceLeavingStep` runs first of the leaving steps for a removal, and for a close after those
+that can refuse it (`files_moving`, `drive_unavailable`; `TURN` in `teams/leaving.ts`). While `told_at` is null it gives the
+row a `ready_at` 20 minutes on, when it has none, so that the cron finishes what a service or the person leaves undone; then
+it converts the person in every service, in the job's own order, and sets `told_at`. A close goes on without that only when nobody else is in
+the space made for them; a My Work not converted yet that others are in is converted, whatever the switches say; a removal from their own space never does. The batch that closes the account checks both again, and
 fails whole if someone joined meanwhile. `POST /api/auth/delete-account/check`, which an app asks before it deletes its own
 part, does the same, and answers `ownSpace: true` for anyone who has one, so the app leaves the files to the index.
 
@@ -67,6 +70,11 @@ since that row is what files anyone's new work there under the space.
 
 - `convert` moves live, trashed and archived items and folders together: `p:x` to `t:my_x`, `a:p:x` to `a:t:my_x`, with
   `team_id`. Never `a:x`. The old values go to `own_space_undo` in the same batch. No `moved` event is written.
+- **Whose each file is.** The old form stores the My Work's owner for every item in it. `MAKER` (`makers.ts`) reads who made one
+  from its own events (`events_item`): the actor of its `created` or `synced` event, or the last `moved` event with a
+  `fromOwnerId`, by the rules of `placedAfterMove`. `convert` and `settleOwnSpace` store that account as `owner_id`, and
+  `own_space_undo.made_by` (migration 0052) keeps it, so that `put_back` still knows the row. Only an account (`user_…`)
+  counts.
 - **Reading.** `scopesOfSpace('my_x')` is both scopes. A person's own scopes are `p:<id>` and their own space's.
 - **Writing.** Every write that can leave a row in the old form ends its batch with `settleOwnSpace`, which gives such a
   row its owner's own space when they have one. So no new old-form row is ever made for a converted person, whichever

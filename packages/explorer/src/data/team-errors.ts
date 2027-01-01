@@ -13,9 +13,18 @@ const MESSAGES: Record<string, string> = {
   my_work_not_shared: 'My Work isn’t shared yet. Accept what sharing it means first.',
   warning_not_accepted: 'My Work isn’t shared yet. Accept what sharing it means first.',
   owner_of_my_work: 'This is their My Work, so they’re always in it, as its admin.',
-  own_space: 'This is your own space, so you can’t leave it.',
-  made_for_person:
-    'This space was made for somebody, so it can’t be deleted or put in an organisation.',
+  last_space: 'It’s the only space you have. Make or join another first.',
+  delete_instead:
+    'You’re the only one in it. Delete it instead, and say what happens to its files.',
+  own_space_not_ready: 'This space is still being set up. Try again later.',
+  files_choice_required: 'Choose what happens to the files you made. Reload the page if you can’t.',
+  files_changed: 'The number of files changed, so nothing was deleted. Check it and try again.',
+  files_unavailable:
+    'Couldn’t check the files just now, so nothing was deleted. Try again in a moment.',
+  files_moving: 'Files you moved are still on their way. Try again in a few minutes.',
+  space_invalid: 'You’re not in that space any more. Choose another.',
+  no_own_space: 'You have no space of your own now. Choose another.',
+  made_for_person: 'This space was made for somebody, so it can’t be put in an organisation.',
   my_work_fixed: 'That can’t be changed for someone’s My Work.',
   team_limit_reached: 'You can be in up to 50 teams.',
   last_admin: 'A team needs an admin. Make someone else an admin first.',

@@ -31,7 +31,7 @@ import { purgeRows, drainTombstonesSoon } from '../purge';
 import { tellPictures } from '../picture-moves';
 import { clearGoneConnections, settleSoon } from '../connection-trash';
 import { spaceSeenBy, spaceIdOf } from '../my-work';
-import { placeOf, settleOwnSpace } from '../own-spaces';
+import { haveOwnSpace, placeOf, settleOwnSpace } from '../own-spaces';
 import { type ItemRow, type Access, getItemRow, memberAccess } from '../rows';
 import { restoredLinkStatements } from '../community-links';
 import { handleItemCommunity } from '../community-spaces';
@@ -46,6 +46,7 @@ import { tellStanding } from '../standing';
 import { tellTitle } from '../item-title';
 import { readAutomationTarget } from '../automation-steps';
 import { keepMadeSpace } from '../item-call-sweep';
+import { newFilePlace } from '../new-file-place';
 import { afterRestored, afterTrashed } from './trash';
 import { trashDaysFor } from '../trash-retention';
 import { TRASH_PURGE_AT_HEADER, trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
@@ -182,6 +183,7 @@ async function tryUpdate(
   if (person && toTeam !== undefined && target !== from) {
     const refused = await mayMoveBetween(env, person, from, target);
     if (refused) return refused;
+    if (target === null) await haveOwnSpace(env, person);
     const place = await placeOf(env, person, target);
     ({ ownerId, teamId } = placedAfterMove(person.id, row, place, target === null));
     // Its folder was in the old scope.
@@ -474,11 +476,15 @@ async function copyItem(ctx: RouteContext, id: string): Promise<Response> {
     if (!read) return badRequest('invalid_title');
     title = read;
   }
-  // Their own or their team's stays where it is; anything reached through a link lands in their root.
+  // Their own or their team's stays where it is; anything reached through a link goes where their new files do.
   const own = access.via !== 'link';
   const now = Date.now();
   // In the space it is copied in, by whoever copies it; one still in the old form is its owner's, as all there is.
-  const { ownerId, teamId, scope } = await placeOf(env, person, own ? spaceIdOf(from) : null);
+  const place = own
+    ? await placeOf(env, person, spaceIdOf(from))
+    : await newFilePlace(env, person, { unnamed: true, canAsk: body.ask === true });
+  if (place instanceof Response) return place;
+  const { ownerId, teamId, scope } = place;
   const row: ItemRow = {
     ...from,
     id: crypto.randomUUID(),

@@ -297,7 +297,8 @@ function TeamRow({
 export function Sidebar() {
   const { view, navigate, folders, teams, inbox, hasInbox, viewerId, spaceName } = useExplorer();
   const { sidebarLinks } = useHostExtras();
-  const { own } = useSpacesHere();
+  // With no space of their own (ending-a-space.md) there is no row for one.
+  const { own, none } = useSpacesHere();
   const { expanded, toggle, inFolded } = useExpanded(view);
   // The space whose page (on any of its tabs) is open: its row is lit.
   const tabOf = spaceTabOfView(view);
@@ -373,45 +374,47 @@ export function Sidebar() {
           ) : null
         }
       >
-        <SidebarRow
-          icon={<MyWorkIcon />}
-          tone="sky"
-          // Its logo, as any space's (accounts.md "The team's logo"), else the mark it always had.
-          picture={
-            own?.converted
-              ? (tile) => (
-                  <LazyTeamPicture
-                    teamId={own.id}
-                    size="tile"
-                    current={tabKey === MY_WORK}
-                    fallback={tile}
-                  />
-                )
-              : undefined
-          }
-          label={spaceName(null)}
-          // Lit on every one of its tabs (Files, Assets, Trash), and while folded over a folder inside it.
-          selected={tabKey === MY_WORK || inFolded(MY_WORK)}
-          onActivate={() => navigate({ kind: 'all' })}
-          depth={0}
-          dropTo={MY_WORK_ROOT}
-          expandable={myRoots.length > 0}
-          expanded={expanded.has(MY_WORK)}
-          onToggleExpand={() => toggle(MY_WORK)}
-          onContextMenu={myWorkMenu.onContextMenu}
-          trailing={myWorkMenu.trailing}
-        >
-          {myRoots.map((f) => (
-            <FolderSubtree
-              key={f.id}
-              folder={f}
-              depth={1}
-              expanded={expanded}
-              toggle={toggle}
-              rename={rename}
-            />
-          ))}
-        </SidebarRow>
+        {none ? null : (
+          <SidebarRow
+            icon={<MyWorkIcon />}
+            tone="sky"
+            // Its logo, as any space's (accounts.md "The team's logo"), else the mark it always had.
+            picture={
+              own?.converted
+                ? (tile) => (
+                    <LazyTeamPicture
+                      teamId={own.id}
+                      size="tile"
+                      current={tabKey === MY_WORK}
+                      fallback={tile}
+                    />
+                  )
+                : undefined
+            }
+            label={spaceName(null)}
+            // Lit on every one of its tabs (Files, Assets, Trash), and while folded over a folder inside it.
+            selected={tabKey === MY_WORK || inFolded(MY_WORK)}
+            onActivate={() => navigate({ kind: 'all' })}
+            depth={0}
+            dropTo={MY_WORK_ROOT}
+            expandable={myRoots.length > 0}
+            expanded={expanded.has(MY_WORK)}
+            onToggleExpand={() => toggle(MY_WORK)}
+            onContextMenu={myWorkMenu.onContextMenu}
+            trailing={myWorkMenu.trailing}
+          >
+            {myRoots.map((f) => (
+              <FolderSubtree
+                key={f.id}
+                folder={f}
+                depth={1}
+                expanded={expanded}
+                toggle={toggle}
+                rename={rename}
+              />
+            ))}
+          </SidebarRow>
+        )}
         {unsorted.map((t) => (
           <TeamRow
             key={t.id}

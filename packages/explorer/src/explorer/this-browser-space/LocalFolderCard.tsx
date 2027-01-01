@@ -20,7 +20,7 @@ import {
   prismTint,
 } from '../FolderPrism';
 import { LocalPreview } from '../LocalPreview';
-import { LocalFolderMenu } from './LocalFolderMenu';
+import { LocalFolderMenu } from '../lazy-row-menus';
 import { useRenameLocalFolder } from './space';
 
 export const LocalFolderCard = memo(function LocalFolderCard({

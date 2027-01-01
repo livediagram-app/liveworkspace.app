@@ -11,7 +11,7 @@ import { decodeCursor, encodeCursor, isId, parseLimit } from './codec';
 import type { PersonContext } from './context';
 import { touchItem } from './drive';
 import { spaceSeenBy } from './my-work';
-import { placeOf, settleOwnSpace } from './own-spaces';
+import { haveOwnSpace, placeOf, settleOwnSpace } from './own-spaces';
 import type { Env } from './env';
 import { handleFolderPreviews } from './folder-previews';
 import { changesSpace, moveFolder, planFolderMove, readFolderMove } from './folder-moves';
@@ -173,6 +173,7 @@ async function createFolder(ctx: PersonContext): Promise<Response> {
   if (body.teamId != null && !isId(body.teamId)) return badRequest('invalid_team');
   const teamId = (body.teamId as string | null | undefined) ?? null;
   if (teamId && !(await inTeamNow(env, person, teamId))) return forbidden('not_team_member');
+  if (teamId === null) await haveOwnSpace(env, person);
   const place = await placeOf(env, person, teamId);
   let parentId: string | null = null;
   if (body.parentId != null) {

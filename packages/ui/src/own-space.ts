@@ -22,6 +22,9 @@ export type OwnSpaceRef = {
 export type SpacesHere = {
   /** Null until known, for a guest, and for a My Work nobody has been added to that isn't converted. */
   own: OwnSpaceRef | null;
+  /** They have no space of their own (liveworkspace/docs/specs/003-accounts/ending-a-space.md): they deleted or left it,
+   *  and have needed none since. `own` null alone says only that theirs isn't known, or isn't converted. */
+  none?: boolean;
   /** How many are in it; null until accounts' list says, when it is taken to be the reader alone. */
   members: number | null;
   /** The person's other spaces nobody else is in or can enter. */
@@ -47,6 +50,7 @@ const sameSet = (a: ReadonlySet<string>, b: ReadonlySet<string>) =>
 
 const same = (a: SpacesHere, b: SpacesHere) =>
   a.members === b.members &&
+  Boolean(a.none) === Boolean(b.none) &&
   a.own?.id === b.own?.id &&
   a.own?.name === b.own?.name &&
   a.own?.role === b.own?.role &&
@@ -63,7 +67,8 @@ function set(next: SpacesHere): void {
 /** What the person's token names as their own space. Accounts' list, once read, is newer and stands, unless the token
  *  names another space: they were removed from the one the list named. */
 export function sayTokenOwnSpace(own: Omit<OwnSpaceRef, 'converted'> | null): void {
-  if (!own || (here.members !== null && here.own?.id === own.id)) return;
+  // With none, the list is the newer: a token made before they left theirs still names it.
+  if (!own || here.none || (here.members !== null && here.own?.id === own.id)) return;
   set({ ...here, own: { ...own, converted: true }, members: null });
 }
 

@@ -174,6 +174,16 @@ export const deleteTeamAiKeyStatement = (db: D1Database, teamId: string): D1Prep
     )
     .bind(teamId);
 
+/** The same for every space `closed` (SQL and its binds) answers. */
+export const closeTeamsAiKeysStatement = (
+  db: D1Database,
+  closed: string,
+  args: unknown[],
+): D1PreparedStatement =>
+  db
+    .prepare(`DELETE FROM ai_key WHERE owner_kind = 'team' AND owner_id IN (${closed})`)
+    .bind(...args);
+
 /** An account's My Work's key, whoever added it (unless others go on in it as an ordinary space), and any personal key not yet moved there, when the account closes
  *  (delete-account.ts). */
 export async function deleteAccountAiKey(db: D1Database, userId: string): Promise<void> {

@@ -35,6 +35,7 @@
     "./spaces-here": "./src/data/spaces-here.ts",
     "./move-current-request": "./src/panel/move-current-request.ts",
     "./new-team": "./src/teams/new-team-entry.ts",
+    "./default-space": "./src/default-space/index.ts",
     "./return-to-tab": "./src/data/useReturnToTab.ts",
     "./return-to-tab-testing": "./src/data/return-to-tab-testing.ts",
     "./explorer.css": "./explorer.css",

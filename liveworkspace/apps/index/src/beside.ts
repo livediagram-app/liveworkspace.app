@@ -159,8 +159,6 @@ export async function makeBeside(ctx: RouteContext, hostId: string): Promise<Res
   if (
     !made ||
     made.owner_id !== person.id ||
-    // An earlier try may have placed it already.
-    (!isInOwnSpace(made, person) && !resumed) ||
     made.app !== ask.app ||
     made.trashed_at !== null ||
     made.archived_at !== null
@@ -173,7 +171,9 @@ export async function makeBeside(ctx: RouteContext, hostId: string): Promise<Res
   }
 
   let target = made;
-  if (place.teamId !== null && isInOwnSpace(made, person)) {
+  // Somebody with no space of their own has it in their default one (new-file-place.ts). An earlier try may have placed it.
+  const elsewhere = isInOwnSpace(made, person) || (!resumed && made.team_id !== place.teamId);
+  if (place.teamId !== null && elsewhere) {
     try {
       await placeInTeam(ctx, made, place.teamId, place.folderId);
     } catch (error) {

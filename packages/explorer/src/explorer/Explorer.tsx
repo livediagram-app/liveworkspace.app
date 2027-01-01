@@ -27,7 +27,7 @@ import { useItemCount } from '../data/useItemCount';
 import { ToastProvider } from '../ui/Toasts';
 import { LibraryHostProvider } from '../library/context';
 import type { LibraryHostProps } from '../library/types';
-import { explorerPath, ownSpaceView, sameView, type ExplorerView } from '../views';
+import { explorerPath, ownSpaceView, withoutOwnSpace, sameView, type ExplorerView } from '../views';
 import { useSpacesHere } from '@liveworkspace/ui/own-space';
 import { appHasInbox } from '../inbox-apps';
 import {
@@ -188,16 +188,17 @@ function ExplorerInner({
 }: Omit<ExplorerProps, keyof LibraryHostProps | 'teamsHost'>) {
   // An app with no Inbox (appHasInbox) opens Home at the Inbox's address, an old link or a bookmark.
   // The reader's own space opens at the addresses it always had, whoever's link named it by its id.
-  const { own } = useSpacesHere();
+  const { own, none } = useSpacesHere();
   const ownId = own?.converted ? own.id : null;
+  const { teams: shownTeams, myTeams } = useTeams();
+  const instead = none ? (myTeams?.defaultSpace?.id ?? shownTeams[0]?.id ?? null) : null;
   const view = useMemo<ExplorerView>(
     () =>
       askedView.kind === 'inbox' && !appHasInbox(app)
         ? { kind: 'home' }
-        : ownSpaceView(askedView, ownId),
-    [askedView, app, ownId],
+        : withoutOwnSpace(ownSpaceView(askedView, ownId), instead),
+    [askedView, app, ownId, instead],
   );
-  const { teams: shownTeams, myTeams } = useTeams();
   // Said once: the name their space took (own-space.md "Its name").
   const renamed = myTeams?.own?.renamed === true;
   const [heroHidden, hideHero] = useHeroHidden(

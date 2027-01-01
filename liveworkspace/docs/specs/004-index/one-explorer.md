@@ -2603,7 +2603,9 @@ The journeys, one way each:
    - **The ⋯ menu** in the header: Edit Team (name and organisation; admins), Invite Link (admins), Leave Team
      (anyone but the only admin while others remain; leaving alone deletes the team, and says so), Delete Team
      (admins). Both ways to delete it say where its work goes: "Work kept in the team goes to whoever made it, or to you
-     if their account is closed." **Leave Team** also stands under the side cards, off with why for the only admin. Each asks once.
+     if their account is closed." **Leave Team** also stands under the side cards, off with why for the only admin and for
+     someone's only space. Each asks once; the person's own space, and the one their new files go to, ask more
+     ([ending-a-space.md](../003-accounts/ending-a-space.md)).
      Leaving or deleting goes to the person's own space, with a toast, and the keyboard lands on its row in the sidebar.
    - **Removed elsewhere.** A team the person is removed from (by an admin, or from another device) leaves the
      sidebar without a reload: the page reads the person's teams again when they come back to the tab (at most

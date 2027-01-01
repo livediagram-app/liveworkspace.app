@@ -5,7 +5,7 @@
 // for again by the same `leaving` id, and is named again, so the emails still go out.
 import { sendDriveStoppedEmails } from './email.ts';
 import type { Env } from './env.ts';
-import type { Leaving, LeavingStep } from './teams/leaving.ts';
+import { TURN, type Leaving, type LeavingStep } from './teams/leaving.ts';
 
 // The service's people route, reached through the binding (the host is never looked up).
 const PEOPLE_URL = 'https://drive/app/people/';
@@ -21,6 +21,7 @@ type Stopped = { space: string };
 /** The step for `teams/leaving.ts`. Without the binding or the key there is no Drive here, so nothing to stop. */
 export const driveLeavingStep = (env: Env): LeavingStep => ({
   refusal: 'drive_unavailable',
+  turn: () => TURN.refusing,
   async stop(leaving) {
     const key = env.DRIVE_KEY_ACCOUNTS?.trim();
     if (!env.DRIVE || !key) return null;

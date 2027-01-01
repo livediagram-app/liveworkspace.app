@@ -101,7 +101,7 @@ export async function sendCodeEmail(
 export function deletionCodeEmail(code: string, brand: EmailBrand) {
   const name = `live${brand.word}`;
   const subject = `${code} is your code to delete your liveworkspace account`;
-  const lead = `Enter this code in ${name} to delete your liveworkspace account and everything you own in every liveworkspace app. It works for 10 minutes.`;
+  const lead = `Enter this code in ${name} to delete your liveworkspace account and everything that is only yours in every liveworkspace app. It works for 10 minutes.`;
   const ignore =
     'If you didn’t ask to delete your account, ignore this email and don’t share the code: nothing is deleted without it. If you left your account signed in somewhere, sign out there.';
   const text = [

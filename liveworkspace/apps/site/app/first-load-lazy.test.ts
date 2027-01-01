@@ -169,9 +169,17 @@ describe('a space’s page on the Explorer’s first load', () => {
 
   it('the account client takes only New Team’s unconfirmed code, not every team error’s words', () => {
     // The table is about 3.8 KB of sentences, said only by the dialogs and pages that make a change.
+    expect(explorer('data/team-calls.ts')).toContain(
+      "import { TEAM_CREATE_UNCONFIRMED } from './team-unconfirmed'",
+    );
+    for (const client of ['data/teams.ts', 'data/team-calls.ts'])
+      expect(explorer(client), client).not.toMatch(/^import\s[^;]*from '\.\/team-errors'/m);
+  });
+
+  it('the account client sends a change from its own chunk, loaded with the first', () => {
     const client = explorer('data/teams.ts');
-    expect(client).toContain("import { TEAM_CREATE_UNCONFIRMED } from './team-unconfirmed'");
-    expect(client).not.toMatch(/^import\s[^;]*from '\.\/team-errors'/m);
+    expect(client).toContain("import('./team-calls')");
+    expect(staticImports(client)).not.toContain('./team-calls');
   });
 });
 
