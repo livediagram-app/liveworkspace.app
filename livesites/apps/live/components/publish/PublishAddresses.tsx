@@ -3,6 +3,7 @@
 // The Free Address section (docs/specs/040-publishing/publishing.md "The Publish panel" 3): the free address with its
 // state, Copy Link, Open Site and Change Address, which opens the field in place. The custom domain is its own
 // section (CustomDomainRow).
+import { lookUrl } from '@livesites/api-schema/site-visits';
 import { useState } from 'react';
 import { Button, lucideGlyph, useCopiedFlash } from '@livesites/ui';
 import { lucideCheck, lucideCopy, lucideExternalLink } from '@liveworkspace/icons/lucide';
@@ -84,7 +85,7 @@ function FreeAddress({
           {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
         </RowButton>
         {status.state === 'live' ? (
-          <RowButton label="Open Site" href={status.address?.url ?? url}>
+          <RowButton label="Open Site" href={lookUrl(status.address?.url ?? url)}>
             <OpenIcon aria-hidden />
           </RowButton>
         ) : null}

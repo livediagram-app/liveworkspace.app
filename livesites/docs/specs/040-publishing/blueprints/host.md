@@ -25,10 +25,14 @@ Derived from [Hosting](../hosting.md) and [Abuse](../abuse.md) "Reporting a site
 | `src/challenge.ts`     | The check page and its expired page, their policy and script, `siteKeyOf`, `checkFormToken`                                                                               |
 | `src/check.ts`         | `keepCheck` (KV `check:<id>`, 10 minutes, per-network limit), `answerCheck` (the page, its files, its post: take once, the way back, deliver)                             |
 | `src/site-file.ts`     | `/_file/<code>[/still]`: asks the api what a file's site link opens, and answers its name or picture                                                                      |
+| `src/visit.ts`         | `visitOf`: whether a served page is a view and a visit, and the referring website's name ([Site dashboard](site-dashboard.md))                                            |
+| `src/bots.ts`          | `isBot`: known bots and link previewers by user agent                                                                                                                     |
+| `src/count.ts`         | `noteVisit`: views gathered for 10 s, then sent over `COUNTS`                                                                                                             |
 | `src/content-types.ts` | Extension to content type                                                                                                                                                 |
 
 ## Bindings
 
+`COUNTS` (service binding to `livesites-api`'s named entrypoint `SiteCounts`, optional: without it nothing is counted),
 `SITES_BUCKET` (R2, read), `SITES_KV` (KV, read; the host writes only `check:<id>`, the person check's kept answers,
 with a 600 s TTL), `CHECK_RATE_LIMITER` (ratelimit, namespace `1010`, 5 / 60 s per network, optional), `IMAGES` (Images, optional), `API` (service binding to
 `livesites-api`, optional; `API_ORIGIN` the fallback URL), vars `SITES_DOMAIN` (free addresses' internal keys),

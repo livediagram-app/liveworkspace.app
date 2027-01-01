@@ -51,7 +51,8 @@ livediagram/<Name> (<id>)/          one folder per item, by app (liveplanner/, l
                                     livehuddle/, liveknowledge/, livesites/ alike)
   <Name>.livediagram                the item's whole file, JSON, exactly as the Drive mirror writes it
   01 <Tab>.png                      a picture of each tab, in order (up to EXPORT_TAB_PICTURES_MAX)
-  <Board or Sheet>.csv              liveplanner only: each Board tab's cards and each Sheet's cells
+  <Board or Sheet>.csv              liveplanner: each Board tab's cards and each Sheet's cells
+  Visits.csv, Referring Websites.csv  livesites: a published site's visits, as totals for each day
 images/<id> <name>                  every image and PDF in their own space's gallery, or the team's, in every app,
                                     named with its type's extension (.pdf for a PDF)
 ```
@@ -81,7 +82,7 @@ where it stopped.
 1. **List.** The object reads the scope's items from the index, a page at a time, as the person or the team
    ([Contracts > The index](#the-index)), and the images of their own space's gallery, or the team's, from the media service.
 2. **Items.** For each item it asks the item's app through its internal door
-   ([Contracts > The apps](#the-apps)) for the file, then each tab's drawing, then (liveplanner) the CSV, then the
+   ([Contracts > The apps](#the-apps)) for the file, then each tab's drawing, then (liveplanner, livesites) the CSV, then the
    comments; it draws the pictures and appends each file to the zip.
 3. **Images.** Each image's bytes, from the media service.
 4. **Finish.** The comments, the profile (or the team), the README and the zip's directory, then the upload is
@@ -198,7 +199,8 @@ service's `DATA_EXPORT_KEY_<APP>`) on the export door alone, `GET /api/internal/
 
 - `format=file`: the whole-item envelope, as for the Drive mirror.
 - `format=svg&tab=<id>`: one tab drawn, as for the previews; `204` when there is nothing to draw.
-- `format=csv`: `{ tables: [{ name, kind, csv }] }`, each Board tab's cards and each Sheet's cells (liveplanner; the
+- `format=csv`: `{ tables: [{ name, kind, csv }] }`, each Board tab's cards and each Sheet's cells (liveplanner), or a
+  published site's visits (livesites; the
   other apps answer `404`, having none).
 - `format=comments`: `{ threads: ExportThread[] }`, every thread in the item (`id`, `tabId`, `tabName`, `on`,
   `resolved` and its `comments`, each `id`, `authorId`, `authorName`, `text`, `createdAt`), with each comment's real
@@ -214,7 +216,7 @@ The platform calls every door through `@liveworkspace/app-doors`, which the Driv
 - **Per chunk:** an alarm works for at most `EXPORT_CHUNK_MS` (20 s) of wall time and `EXPORT_CHUNK_SUBREQUESTS`
   (400) requests, then sets the next alarm at once. The object's CPU limit is raised for the pictures (`cpu_ms`).
 - **An export:** at most 2 GiB and 10,000 items, so the zip never needs Zip64 (under 4 GiB and 65,535 entries).
-- **Requests:** about 3 to 3 + tabs per item (the file, the comments, each tab's drawing, and the CSV for a plan),
+- **Requests:** about 3 to 3 + tabs per item (the file, the comments, each tab's drawing, and the CSV for a plan or a site),
   one per image, and one per 8 MiB part. An account of 200 items with 3 tabs each is about 1,400 requests over a
   few chunks.
 - **Storage:** one zip per scope, kept at most 3 days (4 with the lifecycle rule's slack).

@@ -143,6 +143,14 @@ allow-popups-to-escape-sandbox allow-downloads allow-top-navigation-to-custom-pr
   with every request (the site shares the editor's origin); the host never reads, forwards or echoes them, and it
   passes on to liveplanner and the api only what each form names.
 
+## Counting visits
+
+The host counts each page it serves to a person, as daily totals: no cookie, no script, and nothing about the visitor
+kept or logged. What counts, what is kept and for how long is in
+[Site dashboard](site-dashboard.md#what-is-counted). It reads the request's `Referer`, `Sec-Fetch-*` and `User-Agent` to
+decide and keeps only the referring website's name. The count is sent after the answer, over the `COUNTS` binding; with no
+binding nothing is counted, and a failed count never changes an answer.
+
 ## Pictures
 
 A picture is stored once per site at its original size (`sites/<siteId>/media/<sha>.<ext>`, `sha` its content's
@@ -316,4 +324,5 @@ a publish from a local editor is served at once.
 ## Logs
 
 Each answer outside the 2xx and 3xx ranges logs one line, `[host] <status> <reason>` with the site id (never the
-visitor's address or path query), so a takedown or a broken build is seen in the Worker's logs.
+visitor's address or path query; a count that could not be sent logs `[host] counts not sent` with no site, page or
+visitor), so a takedown or a broken build is seen in the Worker's logs.

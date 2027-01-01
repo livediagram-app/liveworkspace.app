@@ -88,3 +88,64 @@ describe("the site's owner and team, from the index's grant", () => {
     expect((attachment as { grantExp: number }).grantExp).toBe(9e9 * 1000);
   });
 });
+
+// docs/specs/040-publishing/site-dashboard.md "What is kept".
+describe("the site's counts", () => {
+  const page = () => ({
+    day: new Date().toISOString().slice(0, 10),
+    page: '/',
+    views: 2,
+    visits: 1,
+    from: { 'news.example': 1 },
+  });
+  const views = (held: StoredItem) => held.db.prepare('SELECT views FROM visit_pages').all();
+
+  it('add up in its own storage, and are never an edit of it', async () => {
+    const w = world();
+    await create(w, 'A');
+    const held = w.items.get('A')!;
+    const room = held.room;
+    const before = held.db.prepare('SELECT COUNT(*) AS n FROM outbox').get();
+    const writes = room.writes;
+    await room.recordVisits('A', [page()]);
+    await room.recordVisits('A', [page()]);
+    await room.noteAnswer('A', 'contact1');
+    expect(views(held)).toEqual([{ views: 4 }]);
+    expect(room.writes).toBe(writes);
+    expect(held.db.prepare('SELECT COUNT(*) AS n FROM outbox').get()).toEqual(before);
+    const tables = await room.exportTables('A');
+    expect(tables).toMatchObject({
+      status: 'ok',
+      tables: [{ name: 'Visits' }, { name: 'Referring Websites' }],
+    });
+  });
+
+  it("go with the site: one that arrives after it was deleted doesn't bring it back", async () => {
+    const w = world();
+    await create(w, 'A');
+    const held = w.items.get('A')!;
+    const room = held.room;
+    await room.recordVisits('A', [page()]);
+    await room.purge('A');
+    await room.recordVisits('A', [page()]);
+    await room.noteAnswer('A', 'contact1');
+    expect(await room.exportTables('A')).toEqual({ status: 'not_found' });
+    expect(
+      held.db.prepare("SELECT name FROM sqlite_master WHERE name = 'visit_pages'").all(),
+    ).toEqual([]);
+  });
+
+  it('forget what a person had seen when their account closes', async () => {
+    const w = world();
+    await create(w, 'A');
+    const held = w.items.get('A')!;
+    const room = held.room;
+    await room.noteAnswer('A', 'contact1');
+    room.visits.markSeen('user_gone', 'contact1');
+    room.visits.markSeen('user_here', 'contact1');
+    await room.anonymise('A', 'user_gone', []);
+    expect(held.db.prepare('SELECT person FROM answers_seen').all()).toEqual([
+      { person: 'user_here' },
+    ]);
+  });
+});

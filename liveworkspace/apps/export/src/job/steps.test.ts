@@ -262,6 +262,8 @@ describe('a personal export', () => {
       item('A', { fileFails: 2, name: '' }),
       item('B', { fileFails: 1 }),
       item('P', { app: 'liveplanner', tables: 'fail', threads: 'fail' }),
+      item('V', { app: 'livesites', tables: 'fail' }),
+      item('W', { app: 'livesites', name: '', tables: 'fail' }),
       item('S', {
         file: envelope('livediagram', 'S', [{ id: 'x', name: 'X' }]),
         svg: { x: 'throw' },
@@ -271,9 +273,11 @@ describe('a personal export', () => {
     await runToEnd(t);
     const job = t.store.job()!;
     expect(job.status).toBe('ready');
-    expect(job.problems).toBe(3);
+    expect(job.problems).toBe(5);
     const readme = text(zipOf(t).get('README.txt')!.data);
     expect(readme).toContain('- livediagram: A (its file could not be read)');
+    expect(readme).toContain('- livesites: Item V (its visits could not be read)');
+    expect(readme).toContain('- livesites: W (its visits could not be read)');
     expect(readme).toContain('- liveplanner: Item P (its boards and sheets could not be read)');
     expect(readme).toContain('- liveplanner: Item P (its comments could not be read)');
     // B was read on its second try; S has no picture.

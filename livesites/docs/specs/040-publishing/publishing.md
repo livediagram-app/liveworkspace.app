@@ -336,8 +336,9 @@ The Publish panel shows how fast the published site is, honestly: what is **meas
 - **What to fix** where one is not Good, in the page's words: "The hero picture on /menu is 2.4 MB at a phone's
   width. Use a smaller picture or crop it."
 
-The estimate is not a lab test. Real visitors' numbers are not collected: livesites adds nothing to a published site
-to measure them.
+The estimate is not a lab test. Real visitors' speed is not measured: livesites adds nothing to a published page to
+measure it. Visits, and the names of the websites they came from, are counted as the host serves a page, as daily totals
+with nothing about the visitor, for the site's people to read in the [Site dashboard](site-dashboard.md).
 
 ### Preview before publishing
 

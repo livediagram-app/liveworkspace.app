@@ -10,6 +10,7 @@
 // Made on first use, never on construction (site-room-content.ts `ensureSchema`): a Durable Object a stray id wakes
 // stores nothing. Versioned by `_site_schema`; a later change adds a step to STEPS, never edits one.
 
+import { VISIT_SCHEMA } from '../visits/visit-schema';
 import { COMMUNITY_POST_TABLE } from '@liveworkspace/community/app';
 import {
   TAB_CONNECTION_SCHEMA,
@@ -361,6 +362,9 @@ const V23 = (exec: Exec) => communitySummaryStep(exec, 'site', 'site_id');
 // (docs/specs/050-connected-content/connected-content.md "What a rule may publish").
 const V24 = SOURCE_PEOPLE_SCHEMA;
 
+// The published site's visits, as daily totals (docs/specs/040-publishing/site-dashboard.md "What is kept").
+const V25 = VISIT_SCHEMA;
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -378,6 +382,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V22,
   V23,
   V24,
+  V25,
 ];
 
 export const SITE_SCHEMA_VERSION = STEPS.length;

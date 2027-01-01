@@ -21,6 +21,7 @@ import type { Env } from '../types';
 import { checkHostnames, verifyChallenge } from './challenge';
 import { addressUrlOf } from './publish-env';
 import { siteRegistry } from './site-registry';
+import { siteRoom } from '../site-client';
 
 const MAX_BODY = 64 * 1024;
 const ID = /^[A-Za-z0-9_-]{1,100}$/;
@@ -185,6 +186,16 @@ async function toPlan(
       : 409;
 }
 
+/** One more answer for the dashboard's count (site-dashboard.md "Needs You"): a number, never what was sent. The answer is
+ *  already on its way, so a count that fails is left out. */
+async function countAnswer(env: Env, siteId: string, sectionId: string): Promise<void> {
+  try {
+    await siteRoom(env, siteId).noteAnswer(sectionId);
+  } catch (err) {
+    console.warn('[site-contact] answer not counted', { siteId, reason: String(err) });
+  }
+}
+
 export async function handleSiteContact(request: Request, env: Env): Promise<Response> {
   if (request.method !== 'POST')
     return new Response(null, { status: 405, headers: { ...CORS_HEADERS, Allow: 'POST' } });
@@ -240,7 +251,10 @@ export async function handleSiteContact(request: Request, env: Env): Promise<Res
   if (send?.kind === 'plan') {
     const person = chooserOf(send, site.owner);
     const status = await toPlan(env, person, send, siteId, found.siteName, rows, replyTo);
-    if (status === 201) return reply(201);
+    if (status === 201) {
+      await countAnswer(env, siteId, sectionId);
+      return reply(201);
+    }
     // The person who chose the plan can't edit it any more, or nobody could say whether they can: no card was made
     // either way, and the message goes to the owner's email.
     if (status !== 403 && status !== 'not_checked') return reply(status, 'not_sent');
@@ -267,5 +281,6 @@ export async function handleSiteContact(request: Request, env: Env): Promise<Res
     console.warn('[site-contact] email not sent', { siteId });
     return reply(503, 'not_sent');
   }
+  await countAnswer(env, siteId, sectionId);
   return reply(201);
 }

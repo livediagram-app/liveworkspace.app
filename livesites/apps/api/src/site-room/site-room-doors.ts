@@ -7,7 +7,12 @@ import { siteServesImage } from '../db/image-grants';
 import { retainedImages } from '../db/image-refs';
 import { siteHasTab } from '../db/tabs';
 import { drawSite } from '../thumbnail';
-import type { ExportCommentsResult, ExportQuery, ExportResult } from '@liveworkspace/index-app';
+import type {
+  ExportCommentsResult,
+  ExportTablesResult,
+  ExportQuery,
+  ExportResult,
+} from '@liveworkspace/index-app';
 import { siteShares, type ShareAnswer, type ShareMessage } from './tab-shares';
 import { hasSiteSchema } from './site-schema';
 import { exportSiteCopy, readSiteMeta, readSiteHead } from './site-content';
@@ -218,6 +223,33 @@ export async function exportComments(
   return exportSiteComments(room.requireEnv(), siteId);
 }
 
+// The published site's counts (docs/specs/040-publishing/site-dashboard.md). A room with nothing stored, one never used
+// or purged, takes none: a count that arrives after its site was deleted never brings it back.
+function countsOf(room: SiteRoom, siteId: string) {
+  room.bindSite(siteId);
+  if (!room.storedSchema()) return null;
+  ensureSchema(room);
+  return room.visits;
+}
+
+export async function recordVisits(
+  room: SiteRoom,
+  siteId: string,
+  pages: unknown[],
+): Promise<void> {
+  countsOf(room, siteId)?.record(pages);
+}
+
+export async function noteAnswer(room: SiteRoom, siteId: string, section: string): Promise<void> {
+  countsOf(room, siteId)?.noteAnswer(section);
+}
+
+/** The counts as tables, for Download Your Data. */
+export async function exportTables(room: SiteRoom, siteId: string): Promise<ExportTablesResult> {
+  const counts = countsOf(room, siteId);
+  return counts ? { status: 'ok', tables: counts.tables() } : { status: 'not_found' };
+}
+
 // The index's reverse write of a connected tab (connected-tab.ts): appended at the end of the tab bar, and everyone
 // with the site open sees it arrive, as an ordered system op a blipped socket replays.
 export async function addConnectedTab(
@@ -402,6 +434,7 @@ export async function anonymise(
     sql.exec('SELECT 1 FROM site WHERE id = ? AND created_at > 0', siteId).toArray().length > 0;
   if (!started) return 0;
   const changed = await anonymiseSite(room.requireEnv(), siteId, personId, guestIds);
+  countsOf(room, siteId)?.forgetPeople([personId, ...guestIds]);
   // The owner may have been the one anonymised: the next grant reads the stored copy again.
   room.head.forget();
   if (changed > 0) console.info('[room] anonymised a closed account', { rows: changed });
