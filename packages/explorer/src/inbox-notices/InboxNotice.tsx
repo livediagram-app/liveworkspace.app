@@ -17,7 +17,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Portal } from '@liveworkspace/ui';
-import { ToastCard, ToastNotice } from '@liveworkspace/ui/toast';
+import { TOAST_REACH_KEY, ToastCard, ToastNotice } from '@liveworkspace/ui/toast';
 import {
   ActionIcon,
   AtSignIcon,
@@ -92,6 +92,7 @@ export function InboxNotice({ notice, inboxHref, onDismiss, onFollow, onHold }: 
     : single
       ? noticeHeadline(single)
       : `${rows.length} New in Your Inbox`;
+  const openWords = single && !count ? linkWords(single) : 'Open Inbox';
   // Both cards: Dismiss, the hold while the pointer or focus is on it, Escape.
   const cardEvents = {
     onClose: onDismiss,
@@ -114,7 +115,7 @@ export function InboxNotice({ notice, inboxHref, onDismiss, onFollow, onHold }: 
       {/* Always there while mounted, so a screen reader hears each notice once as it fills. */}
       <Portal>
         <div role="status" aria-live="polite" className="sr-only">
-          {notice ? heading : ''}
+          {notice ? `${heading}. Press ${TOAST_REACH_KEY} to reach ${openWords}.` : ''}
         </div>
       </Portal>
       {notice && count ? (
@@ -129,7 +130,7 @@ export function InboxNotice({ notice, inboxHref, onDismiss, onFollow, onHold }: 
             aria-label={`Inbox notice: ${heading}`}
             icon={<InboxIcon size={16} />}
             title={heading}
-            actions={[{ label: 'Open Inbox', href: count.href, onSelect: onFollow, primary: true }]}
+            actions={[{ label: openWords, href: count.href, onSelect: onFollow, primary: true }]}
             {...cardEvents}
           />
         </ToastNotice>
@@ -177,7 +178,7 @@ export function InboxNotice({ notice, inboxHref, onDismiss, onFollow, onHold }: 
             }
             actions={[
               {
-                label: single ? linkWords(single) : 'Open Inbox',
+                label: openWords,
                 href: single ? single.href : inboxHref,
                 onSelect: onFollow,
                 primary: true,

@@ -359,7 +359,8 @@ Toasts follow each product's Motion spec (`docs/specs/004-interface-design/motio
   an action is up and the focus is outside it; from inside it, F6 goes on to the editor's next region as before. Focus
   goes back where F6 found it once the toast is answered, closed or sent away with Escape. Each such toast tells a
   screen reader so after its message ("Press F6 to reach Undo."), never shown. Settings › Keyboard lists it in **In
-  Every App**.
+  Every App**. With no such toast up, F6 reaches the notice showing above them (an Inbox notice, a suggestion) the same
+  way, and focus comes back once it is answered or dismissed.
 - The bell is a button with `aria-haspopup="dialog"` and `aria-expanded`; the popover is a labelled dialog, its list a
   plain list.
 

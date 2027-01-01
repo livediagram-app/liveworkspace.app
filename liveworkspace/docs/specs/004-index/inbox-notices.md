@@ -124,7 +124,8 @@ is the count alone ([On opening a file](#on-opening-a-file)); a row that arrives
   past three, and **Open Inbox** on the foot row.
 - Light and dark from the page's theme. It enters as a toast does (rises 8 px and fades in), and only fades with
   reduced motion (the system setting or the app's Reduce Motion).
-- Announced politely (`role="status"`): a screen reader hears the notice's first line once, never twice.
+- Announced politely (`role="status"`): a screen reader hears the notice's first line once, never twice, then
+  how to reach its link ("Press F6 to reach Open Inbox.").
 - **Never over a dialog.** While a dialog is open over the page (a modal such as Share, or a canvas modal such as
   livedesign's Start Making Pages), a notice waits: it is not drawn and its 15 seconds do not run. It shows when the
   dialog closes, with its full time.

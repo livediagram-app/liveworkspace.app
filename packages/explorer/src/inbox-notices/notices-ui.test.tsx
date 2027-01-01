@@ -131,7 +131,9 @@ describe('a new row shows', () => {
     expect(card.textContent).toContain('Roadmap › Q3');
     const open = screen.getByRole('link', { name: 'Open in Inbox' });
     expect(open.getAttribute('href')).toBe('/explorer/inbox?at=t%3Alivediagram%3Ad1%3At1%3Ae1');
-    expect(screen.getByRole('status').textContent).toBe('Priya mentioned you');
+    expect(screen.getByRole('status').textContent).toBe(
+      'Priya mentioned you. Press F6 to reach Open in Inbox.',
+    );
   });
 
   it('a card handed over, an access request and a share', () => {
@@ -586,7 +588,9 @@ describe('on opening a file', () => {
     expect(card.textContent).not.toContain('Ship it?');
     expect(card.textContent).not.toContain('Roadmap');
     expect(card.getAttribute('aria-label')).toBe('Inbox notice: You have 2 unread Inbox items');
-    expect(screen.getByRole('status').textContent).toBe('You have 2 unread Inbox items');
+    expect(screen.getByRole('status').textContent).toBe(
+      'You have 2 unread Inbox items. Press F6 to reach Open Inbox.',
+    );
     const open = await screen.findByRole('link', { name: 'Open Inbox' });
     expect(open.getAttribute('href')).toBe('/explorer/inbox?at=t%3Alivediagram%3Ad1%3At1%3Anew');
     fireEvent.click(open);
