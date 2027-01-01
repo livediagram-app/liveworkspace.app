@@ -8,7 +8,7 @@ import type { DesignRouteContext, RouteContext, WorkbenchContext } from './conte
 import type { Env, DesignEnv } from '../types';
 
 type Options = {
-  // What resolveOwner() returns — the hybrid identity (docs/specs/014-identity/auth-and-guest-access.md) the
+  // What resolveOwner() returns: the hybrid identity (docs/specs/014-identity/auth-and-guest-access.md) the
   // route acts as. Wrappers bake their surface's default.
   owner?: string | null;
   accountUserId?: string | null;
