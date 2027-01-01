@@ -325,10 +325,14 @@ Every way a card or a board's content reaches the server, and why none overwrite
    never naming an element that is gone.
    A form's change is applied to a snapshot as what changed, not as the whole form
    ([A form's changes travel with what changed](collab-race-hardening.md#a-forms-changes-travel-with-what-changed)).
+   A snapshot takes only what a peer's op changed in an element, field by field and a table cell by cell, never the
+   whole copy the op carries: that copy holds your own earlier edit too. What both of you changed stays as they have
+   it, and a toast says why
+   ([Undo with others](../../../../liveworkspace/docs/specs/011-workbench/undo-with-others.md)).
    A snapshot takes the ops when it is restored, not when they arrive: the history keeps the peer ops in
    arrival order (`@liveworkspace/workbench/lib/remote-op-log`) and the log position each snapshot was
    taken at, and Undo, Redo or a cancelled gesture applies only the ops that snapshot lacks, in order, which
-   is exactly what applying them on arrival gave. A run of element ops on one tab (peers' `el` ops, a
+   is what applying them on arrival would give. A run of element ops on one tab (peers' `el` ops, a
    changeset that creates no tab and rebuilds no Dashboard) is applied in one pass over the tab. The log
    reaches back only to the oldest snapshot still held and keeps at most `REMOTE_OP_LOG_LIMIT` (500) ops;
    past that, the snapshots behind take its oldest half and it is dropped. So a peer op costs one pass over
@@ -374,6 +378,8 @@ verified end-to-end and turned on properly, not carried as dormant code.
 
 ## Implementation map
 
+- `@liveworkspace/workbench/lib/peer-element-ops`, bound in `room-op-apply.ts` (`remoteRoomOp`, `remoteTabOp`): what a
+  peer's op changed, for the undo snapshots.
 - `packages/project`: `element-ops.ts`: `ElementOp`, `diffToElementOps`,
   `applyElementOp` (pure, unit-tested).
 - `packages/api-schema/src/room-messages.ts`: `el` / `tab-meta` ops; `seq` /
