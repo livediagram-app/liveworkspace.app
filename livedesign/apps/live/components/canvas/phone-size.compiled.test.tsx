@@ -13,7 +13,11 @@ import {
 } from '@livedesign/design';
 import type { ComponentProps } from 'react';
 
-const { TableView } = await vi.importActual<typeof import('./TableView')>('./TableView?compiled');
+// The table is the workbench's, bound by this editor: the shared component is the one to compile.
+vi.mock('@liveworkspace/workbench/components/canvas/TableView', () =>
+  vi.importActual('@liveworkspace/workbench/components/canvas/TableView?compiled'),
+);
+const { TableView } = await import('./TableView');
 const { ChevronStageControls } = await vi.importActual<typeof import('./ConceptRowBar')>(
   './ConceptRowBar?compiled',
 );

@@ -4,6 +4,21 @@
 
 export const EDITOR_VIEWPORT_ATTR = 'data-editor-viewport';
 
+/** Sent on `window` once the split's frame has laid the editor's pane out at a new place or width. */
+export const EDITOR_VIEWPORT_EVENT = 'editor-viewport-change';
+
+/** Calls `measure` when the editor's box may have changed: on a window resize, and once a split's pane has taken its
+ *  new place. A resize alone is too early in a split: its listeners run before the frame has moved the pane, and a
+ *  pane that moves without changing size is heard by no ResizeObserver. Returns what stops it. */
+export function watchEditorViewport(measure: () => void): () => void {
+  window.addEventListener('resize', measure);
+  window.addEventListener(EDITOR_VIEWPORT_EVENT, measure);
+  return () => {
+    window.removeEventListener('resize', measure);
+    window.removeEventListener(EDITOR_VIEWPORT_EVENT, measure);
+  };
+}
+
 type EditorViewportBox = { left: number; width: number; element: HTMLElement | null };
 
 export function editorViewportOf(node: Element | null): EditorViewportBox {

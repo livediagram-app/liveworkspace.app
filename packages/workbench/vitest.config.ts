@@ -301,6 +301,22 @@ const HELD_AT_100 = [
   'src/lib/offline-pointers.ts',
   'src/components/providers/OfflinePointerBoot.tsx',
   'src/components/offline-action/OfflineActionPage.tsx',
+  // The canvas and palette code the editors bind (docs/structure.md step 4, the eighteenth slice): the view and its
+  // moves, arrow drags, the split's frame, the table, and the element menu's colour, border and content sections.
+  'src/hooks/canvas/useCanvasView.ts',
+  'src/hooks/canvas/useEditorViewport.ts',
+  'src/hooks/canvas/useFocusGlide.ts',
+  'src/hooks/canvas/useRefittedTab.ts',
+  'src/hooks/canvas/useRevealNewElement.ts',
+  'src/hooks/canvas/useArrowDragHandlers.ts',
+  'src/hooks/canvas/arrow-drag-apply.ts',
+  'src/components/split/SplitViewFrame.tsx',
+  'src/components/split/SplitViewContext.tsx',
+  'src/components/canvas/TableView.tsx',
+  'src/components/palette/style-section-parts.ts',
+  'src/components/palette/ElementColourBorderSections.tsx',
+  'src/components/palette/MultiStyleSections.tsx',
+  'src/components/palette/MultiContentSections.tsx',
 ];
 
 export default defineProject({
