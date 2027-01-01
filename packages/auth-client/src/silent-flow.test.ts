@@ -109,6 +109,7 @@ function accountsSite() {
 // ---------- The app's Worker ----------------------------------------------------------------------------------
 function appWorker(accounts: Accounts) {
   const auth = createAppAuth<Record<string, unknown>>({
+    app: 'liveplanner',
     hintCookie: 'lp_signed_in',
     pkceCookie: 'lp_pkce',
     refreshCookie: 'lp_refresh',
