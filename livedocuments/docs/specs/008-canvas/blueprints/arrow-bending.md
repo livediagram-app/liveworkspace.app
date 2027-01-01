@@ -6,22 +6,23 @@ cited as `Dn`.
 
 Scope, by file:
 
-| File                                                                   | Role                                                                                            |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `../packages/element-model/src/arrow-bend.ts`                          | Pure bend maths: grab plan, bow through a point, insert, segment slide                          |
-| `../packages/workbench/src/lib/double-press.ts`                        | The press ledger: double-press pairing and echo detection                                       |
-| `../packages/document-editor/src/lib/canvas.ts`                        | `DragState` gains `arrow-bend`                                                                  |
-| `apps/editor/hooks/canvas/useArrowDragHandlers.ts`                     | `beginArrowBend`: plans a bend from a line press; `beginArrowTranslate` for the frame           |
-| `apps/editor/hooks/canvas/arrow-drag-apply.ts`                         | Applies an `arrow-bend` tick from the start snapshot plus the delta                             |
-| `apps/editor/hooks/canvas/useEditorDrag.ts`                            | Engage threshold for every arrow drag except drawing a new arrow                                |
-| `../packages/document-editor/src/components/canvas/ArrowView.tsx`      | Line press begins a bend; records presses; move frame for free arrows                           |
-| `../packages/workbench/src/components/canvas/arrow-view-parts.tsx`     | `arrowPressGuards`: the double-press rule each ArrowView's presses pass                         |
-| `../packages/workbench/src/components/canvas/SelectedArrowHandles.tsx` | Endpoint, curve, bend-point and elbow handles; every press passes `guardPress`                  |
-| `apps/editor/components/canvas/FreeArrowSelection.tsx`                 | The free arrow's selection: ring (move bands) + the shared `ResizeHandles` / `EdgeResizeHandle` |
-| `../packages/element-model/src/arrow-scale.ts`                         | `scaleFreeArrow`: ends and bends scaled from the opposite side                                  |
-| `apps/editor/components/canvas/CanvasElementsLayer.tsx`                | Mounts `FreeArrowSelection` beside a selected free arrow's `<svg>`                              |
-| `apps/editor/components/canvas/element-parts.tsx`                      | Resize handles refuse a paired press (`handlePressStarts`)                                      |
-| `apps/editor/components/canvas/useBoxedElementGestures.ts`             | Body presses are recorded; a paired press starts no drag                                        |
+| File                                                                   | Role                                                                                                                                                                                   |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `../packages/element-model/src/arrow-bend.ts`                          | Pure bend maths: grab plan, bow through a point, insert, segment slide                                                                                                                 |
+| `../packages/workbench/src/lib/double-press.ts`                        | The press ledger: double-press pairing and echo detection                                                                                                                              |
+| `../packages/document-editor/src/lib/canvas.ts`                        | `DragState` gains `arrow-bend`                                                                                                                                                         |
+| `../packages/workbench/src/hooks/canvas/arrow-drag-state.ts`           | `ArrowDragState`: the arrow half of `DragState`                                                                                                                                        |
+| `../packages/workbench/src/hooks/canvas/useArrowDragHandlers.ts`       | `beginArrowBend`: plans a bend from a line press; `beginArrowTranslate` for the frame. `apps/editor/hooks/canvas/useArrowDragHandlers.ts` binds it to this editor's elements and tools |
+| `../packages/workbench/src/hooks/canvas/arrow-drag-apply.ts`           | Applies an `arrow-bend` tick from the start snapshot plus the delta. `apps/editor/hooks/canvas/arrow-drag-apply.ts` binds it to what an end snaps to here                              |
+| `apps/editor/hooks/canvas/useEditorDrag.ts`                            | Engage threshold for every arrow drag except drawing a new arrow                                                                                                                       |
+| `../packages/document-editor/src/components/canvas/ArrowView.tsx`      | Line press begins a bend; records presses; move frame for free arrows                                                                                                                  |
+| `../packages/workbench/src/components/canvas/arrow-view-parts.tsx`     | `arrowPressGuards`: the double-press rule each ArrowView's presses pass                                                                                                                |
+| `../packages/workbench/src/components/canvas/SelectedArrowHandles.tsx` | Endpoint, curve, bend-point and elbow handles; every press passes `guardPress`                                                                                                         |
+| `apps/editor/components/canvas/FreeArrowSelection.tsx`                 | The free arrow's selection: ring (move bands) + the shared `ResizeHandles` / `EdgeResizeHandle`                                                                                        |
+| `../packages/element-model/src/arrow-scale.ts`                         | `scaleFreeArrow`: ends and bends scaled from the opposite side                                                                                                                         |
+| `apps/editor/components/canvas/CanvasElementsLayer.tsx`                | Mounts `FreeArrowSelection` beside a selected free arrow's `<svg>`                                                                                                                     |
+| `apps/editor/components/canvas/element-parts.tsx`                      | Resize handles refuse a paired press (`handlePressStarts`)                                                                                                                             |
+| `apps/editor/components/canvas/useBoxedElementGestures.ts`             | Body presses are recorded; a paired press starts no drag                                                                                                                               |
 
 ## Domain and naming
 
@@ -105,7 +106,7 @@ Telemetry: `track('Element', 'Changed', 'ArrowBend')` once per engaged bend.
 index, slide keeps endpoints and inserts jogs, slide of an interior segment. `double-press.test.ts`:
 pairing window and slop, echo only when the first press found it unselected. `arrow-scale.test.ts`:
 corner and edge scaling, bends scale with the arrow, Shift keeps proportions, no flip or collapse,
-a flat axis stays. `arrow-drag-apply.test.ts`: the bend and scale ticks. E2E
+a flat axis stays. `arrow-drag-apply.test.ts` (the workbench's `lib/testing/arrow-drag-suite.ts`): the bend and scale ticks. E2E
 (`e2e/arrow-labels.spec.ts`): double-click on the line and on the label edits without bending, a
 blank line keeps its height, drag bends and one undo straightens, the frame moves and a corner
 scales a free arrow.
