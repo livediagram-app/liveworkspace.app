@@ -5,7 +5,7 @@ import { UNSCALED } from '../../lib/ui-scale';
 import { UiScaleProvider } from '../providers/ui-scale';
 import { TopCenterBanner, TopCenterRow, TopCenterStack } from './TopCenter';
 
-const classesOf = (below?: 'toolbar' | 'tray' | 'dock') => {
+const classesOf = (below?: 'toolbar' | 'tray' | 'dock' | 'dock-pill') => {
   const { container } = render(
     <TopCenterStack below={below}>
       <span />
@@ -45,7 +45,11 @@ describe('TopCenterStack', () => {
 
 // Each toolbar size, as drawn: 100% draws at 1.15 (docs/specs/007-editor/ui-scale.md).
 describe('TopCenterStack at each toolbar size', () => {
-  const topAt = (toolbar: number, below?: 'toolbar' | 'tray' | 'dock', cornerButtons = 1) => {
+  const topAt = (
+    toolbar: number,
+    below?: 'toolbar' | 'tray' | 'dock' | 'dock-pill',
+    cornerButtons = 1,
+  ) => {
     const { container } = render(
       <UiScaleProvider value={{ ...UNSCALED, toolbar, cornerButtons }}>
         <TopCenterStack below={below}>x</TopCenterStack>
@@ -53,7 +57,7 @@ describe('TopCenterStack at each toolbar size', () => {
     );
     return (container.firstElementChild as HTMLElement).style.top;
   };
-  const EVERY = ['toolbar', 'tray', 'dock', undefined] as const;
+  const EVERY = ['toolbar', 'tray', 'dock', 'dock-pill', undefined] as const;
 
   it.each([
     ['a phone', 1],
@@ -71,7 +75,8 @@ describe('TopCenterStack at each toolbar size', () => {
     for (const corner of [0.8, 1, 1.2])
       for (const below of EVERY) {
         // The tray hangs 6 px under the strip and is 36 px tall, at any toolbar size.
-        const clear = below === 'tray' ? row + 42 : row;
+        // A pill stands 10 px under the dock and is 38 px tall.
+        const clear = below === 'tray' ? row + 42 : below === 'dock-pill' ? row + 48 : row;
         expect(parseFloat(topAt(scale, below, corner))).toBeGreaterThan(clear);
       }
   });

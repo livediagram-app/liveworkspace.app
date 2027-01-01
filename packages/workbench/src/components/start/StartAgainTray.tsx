@@ -16,6 +16,7 @@ import {
   pillPlace,
   usePaletteStripBox,
   useToolbarBox,
+  useUnderDockPill,
 } from '../chrome/PaletteTray';
 import { TopCenterBanner } from '../chrome/TopCenter';
 import { useViewportHeight } from '../../hooks/ui/useViewportHeight';
@@ -75,6 +76,7 @@ type PillProps = { tabName: string; onReopen: () => void };
 function DockedPill({ dockSelector, ...pill }: PillProps & { dockSelector: string }) {
   const dock = useToolbarBox(dockSelector);
   const viewportHeight = useViewportHeight();
+  useUnderDockPill(dock, viewportHeight);
   const toolbarScale = useUiScale('toolbar');
   return <StartAgainPill style={pillPlace(dock, viewportHeight, toolbarScale)} {...pill} />;
 }

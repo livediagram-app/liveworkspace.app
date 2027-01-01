@@ -15,6 +15,7 @@ import {
   pillPlace,
   usePaletteStripBox,
   useToolbarBox,
+  useUnderDockPill,
 } from './PaletteTray';
 import { useViewportHeight } from '../../hooks/ui/useViewportHeight';
 import { useUiScale } from '../providers/ui-scale';
@@ -42,6 +43,7 @@ export function NameTray({
   const strip = usePaletteStripBox();
   const dock = useToolbarBox(dockSelector ?? '[data-name-tray-no-dock]', !strip && !!dockSelector);
   const viewportHeight = useViewportHeight();
+  useUnderDockPill(dock, viewportHeight, !strip && !!dockSelector);
   const toolbarScale = useUiScale('toolbar');
   const lead = <UserGlyph />;
   const end = (

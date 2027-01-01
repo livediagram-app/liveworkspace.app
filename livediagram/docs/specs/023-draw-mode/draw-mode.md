@@ -239,7 +239,7 @@ pointing at the button that opened it, on the edge facing the dock, over its but
     does for the palette strip;
   - its flyouts and the "Seven shapes are pinned" hint open **below** it;
   - the top-centre banners (follow-me, mode banners, timer, vote) sit
-    **beneath** it at every toolbar size, as they sit beneath the Toolbar strip;
+    **beneath** it at every toolbar size, as they sit beneath the Toolbar strip, and beneath a standing pill under it (an empty tab's Show Templates), so Offline never sits on that pill;
   - panels docked in a top corner move **below** it when it would reach
     into them, as they do for the Toolbar strip.
 - **At the bottom:** its flyouts and hint open **above** it, and it is lifted

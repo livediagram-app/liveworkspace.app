@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UNSCALED } from '../../lib/ui-scale';
 import { UiScaleProvider } from '../providers/ui-scale';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
 import {
   PALETTE_TRAY_MIN_WIDTH_PX,
@@ -12,9 +13,12 @@ import {
   traySlot,
   TEMPLATE_EXAMPLE_TRAY_MIN_WIDTH_PX,
   usePaletteStripBox,
+  useDockPillShown,
   usePaletteTrayShown,
+  useUnderDockPill,
   useToolbarBox,
 } from './PaletteTray';
+import { NameTray } from './NameTray';
 import { EDITOR_VIEWPORT_EVENT } from '../../lib/editor-viewport';
 
 // docs/specs/007-editor/toolbar-layout.md "Layout details": messages hang from the strip as its tray.
@@ -412,5 +416,61 @@ describe('pillPlace', () => {
     expect(pillPlace(null, 900, 1.15)).toEqual({ top: 80 });
     // A larger toolbar row pushes it down by what it grew.
     expect(pillPlace(null, 900, 1.61)).toEqual({ top: 101.16 });
+  });
+});
+
+// A standing pill under a dock at the top (livediagram's Draw) moves the top-centre stack below it, or Offline sits on it.
+describe('useUnderDockPill', () => {
+  function Probe() {
+    return <output data-testid="pill">{String(useDockPillShown())}</output>;
+  }
+  function Pill({ dock, shown }: { dock: { top: number } | null; shown?: boolean }) {
+    useUnderDockPill(dock, 900, shown);
+    return null;
+  }
+  const shownWith = (pill: ReactNode) => {
+    const { unmount } = render(
+      <>
+        <Probe />
+        {pill}
+      </>,
+    );
+    const shown = screen.getByTestId('pill').textContent;
+    unmount();
+    return shown;
+  };
+
+  it('is false in the server render', () => {
+    expect(renderToString(<Probe />)).toContain('false');
+  });
+
+  it('counts a pill only while it shows under a dock in the top half', () => {
+    expect(shownWith(<Pill dock={{ top: 12 }} />)).toBe('true');
+    expect(shownWith(<Pill dock={{ top: 830 }} />)).toBe('false');
+    expect(shownWith(<Pill dock={null} />)).toBe('false');
+    expect(shownWith(<Pill dock={{ top: 12 }} shown={false} />)).toBe('false');
+    // Each one that went took its count with it.
+    expect(shownWith(null)).toBe('false');
+  });
+
+  it.each([
+    ['a template’s example content', <TemplateExampleTray onClear={() => {}} onKeep={() => {}} />],
+    [
+      'a visitor’s name',
+      <NameTray
+        name="Clever Marlin"
+        onChange={() => {}}
+        onKeep={() => {}}
+        dockSelector="[data-whiteboard-dock]"
+      />,
+    ],
+  ])('counts %s', (_name, tray) => {
+    const dock = document.createElement('div');
+    dock.setAttribute('data-whiteboard-dock', '');
+    vi.spyOn(dock, 'getBoundingClientRect').mockReturnValue(new DOMRect(300, 12, 600, 53));
+    document.body.append(dock);
+    expect(shownWith(tray)).toBe('true');
+    dock.remove();
+    expect(shownWith(tray)).toBe('false');
   });
 });

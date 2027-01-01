@@ -42,7 +42,7 @@ const TONE_CLASS: Record<BannerTone, string> = {
 // anchored to the top RIGHT (right-aligned) unless their row spans it (`TopCenterRow` `across`); from `sm:` up it
 // centres (`sm:left-1/2 -translate-x-1/2`). `pointer-events-none` so the gaps between pills stay click-through; each
 // pill re-enables pointer events for itself.
-const STACK_TOP: Record<'toolbar' | 'tray' | 'dock' | 'none', string> = {
+const STACK_TOP: Record<'toolbar' | 'tray' | 'dock' | 'dock-pill' | 'none', string> = {
   toolbar: 'top-[4.25rem]',
   // A message sits just under the strip as its tray (docs/specs/007-editor/toolbar-layout.md): the stack starts
   // under the tray (the strip's 58 px, the tray's 6 px gap and 36 px, then the stack's 8 px gap). From `sm:` up the
@@ -51,6 +51,9 @@ const STACK_TOP: Record<'toolbar' | 'tray' | 'dock' | 'none', string> = {
   tray: 'top-[6.75rem] sm:top-[7.25rem]',
   // The Draw dock is the strip's height now (livediagram's docs/specs/023-draw-mode/draw-mode.md), so the same.
   dock: 'top-[4.25rem]',
+  // A standing pill just under that dock (an empty tab's Show Templates): 10 px below it and 38 px tall, so its bottom
+  // is at 106 px on a phone and 113 px from `sm:` up, then the stack's gap.
+  'dock-pill': 'top-[7.25rem] sm:top-[7.625rem]',
   none: 'top-[4.75rem] sm:top-3',
 };
 
@@ -61,6 +64,7 @@ const STACK_REST_PX: Record<keyof typeof STACK_TOP, number> = {
   toolbar: 68,
   tray: 116,
   dock: 68,
+  'dock-pill': 122,
   none: 12,
 };
 
@@ -73,7 +77,7 @@ export function TopCenterStack({
   // of it: the Toolbar layout's strip (docs/specs/007-editor/toolbar-layout.md, 46 px), or a
   // whiteboard's dock at the top (livediagram's docs/specs/023-draw-mode/draw-mode.md "Where the dock sits",
   // 54 px).
-  below?: 'toolbar' | 'tray' | 'dock';
+  below?: 'toolbar' | 'tray' | 'dock' | 'dock-pill';
 }) {
   const place = below ?? 'none';
   const toolbarScale = useUiScale('toolbar');

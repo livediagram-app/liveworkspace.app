@@ -215,6 +215,38 @@ export function usePaletteTrayShown(): boolean {
   );
 }
 
+// How many standing pills sit just under a dock at the top (livediagram's Draw), where there is no strip to hang a
+// tray from. Apart from the trays: a mode message in Draw is in the stack itself, so only a pill moves it down.
+let dockPillsShown = 0;
+
+/** Counts a standing pill while it sits under `dock` at the top of the screen, so the top-centre stack starts below it
+ *  (`TopCenterStack` `below="dock-pill"`). Over a dock at the bottom, or with none, it is not in the stack's place. */
+export function useUnderDockPill(
+  dock: { top: number } | null,
+  viewportHeight: number,
+  shown = true,
+): void {
+  const under = shown && !!dock && dock.top < viewportHeight / 2;
+  useEffect(() => {
+    if (!under) return;
+    const count = (step: 1 | -1) => {
+      dockPillsShown += step;
+      for (const listener of trayListeners) listener();
+    };
+    count(1);
+    return () => count(-1);
+  }, [under]);
+}
+
+/** Whether a standing pill sits just under a dock at the top (useUnderDockPill). */
+export function useDockPillShown(): boolean {
+  return useSyncExternalStore(
+    onTraysChange,
+    () => dockPillsShown > 0,
+    () => false,
+  );
+}
+
 export function PaletteTray({
   box,
   lead,
@@ -349,6 +381,7 @@ export function TemplateExampleTray({
   // Without a strip, Draw's dock: the pill stands just clear of it rather than over its tools.
   const dock = useToolbarBox('[data-whiteboard-dock]', !strip);
   const viewportHeight = useViewportHeight();
+  useUnderDockPill(dock, viewportHeight, !strip);
   const toolbarScale = useUiScale('toolbar');
   const lead = <SparklesGlyph />;
   const end = (
