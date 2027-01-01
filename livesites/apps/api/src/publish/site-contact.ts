@@ -1,6 +1,6 @@
 // Contact answers (docs/specs/040-publishing/hosting.md "Contact answers", blueprint publish-api.md "Contact
 // answers"): POST /api/site-contact, public, from the host's `/_contact/<section id>` (forwarded with the visitor's
-// network). The live build's `_host/contact.json` names the form's fields and where its answers go, so nothing the
+// network; spec "A message sent twice" for `sendId`). The live build's `_host/contact.json` names the form's fields and where its answers go, so nothing the
 // post says chooses a destination: the site owner's verified account email, or one card in a liveplanner plan
 // through its internal door (LIVEPLANNER_KEY), made for the person who chose the plan while they can still edit it,
 // else emailed to the owner (section-library.md "Who chose the plan"). Said to be sent only once the card is made or
@@ -19,6 +19,7 @@ import { contactEmail } from '../email/templates';
 import { CORS_HEADERS } from '../responses';
 import type { Env } from '../types';
 import { checkHostnames, verifyChallenge } from './challenge';
+import type { SendEnd, SendState } from './contact-sends';
 import { addressUrlOf } from './publish-env';
 import { siteRegistry } from './site-registry';
 
@@ -26,6 +27,9 @@ const MAX_BODY = 64 * 1024;
 const ID = /^[A-Za-z0-9_-]{1,100}$/;
 const ANSWER_MAX = 10_000;
 const TITLE_MAX = 200;
+/** The longest liveplanner may take to make a card. Safe range 5..25 s: the whole try must end inside SEND_HOLD_MS. */
+const PLAN_TIMEOUT_MS = 15_000;
+const SEND_ID = /^[A-Za-z0-9_-]{16,64}$/;
 const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
 
 const reply = (status: number, error?: string) =>
@@ -103,6 +107,7 @@ async function askPlanner(
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
         body: JSON.stringify(body),
+        signal: AbortSignal.timeout(PLAN_TIMEOUT_MS),
       }),
     );
     if (res.status !== 503) return { status: res.status };
@@ -160,8 +165,10 @@ async function toPlan(
   siteName: string,
   rows: { label: string; value: string }[],
   replyTo: string | null,
+  sendId: string | null,
 ): Promise<number | 'not_checked'> {
   const body = {
+    ...(sendId ? { sendId } : {}),
     owner: person,
     planId: send.planId,
     typeId: send.cardTypeId,
@@ -185,7 +192,46 @@ async function toPlan(
       : 409;
 }
 
-export async function handleSiteContact(request: Request, env: Env): Promise<Response> {
+/** Sends the email and says how it ended: `sent`; `none`, refused, so nothing went; `email`, no answer came, so it may
+ *  have gone. `late` then hears how it did end, if it ever does. */
+async function emailOnce(
+  env: Env,
+  msg: Parameters<typeof sendEmail>[1],
+  late: (end: Promise<SendEnd>) => void,
+): Promise<SendEnd> {
+  let end = 'none' as SendEnd;
+  let settled: Promise<SendEnd> | null = null;
+  const binding = env.EMAIL;
+  const watched = binding && {
+    send(message: Parameters<typeof binding.send>[0]) {
+      end = 'email';
+      const sending = binding.send(message);
+      settled = sending.then(
+        () => (end = 'sent'),
+        // Email Service's own refusals carry a code. Without one the connection failed, and it may have gone.
+        (err: unknown) =>
+          (end = typeof (err as { code?: unknown })?.code === 'string' ? 'none' : 'email'),
+      );
+      return sending;
+    },
+  };
+  const { sent } = await sendEmail(
+    watched ? { ...env, EMAIL: watched as unknown as typeof binding } : env,
+    msg,
+  );
+  if (sent) return 'sent';
+  if (end === 'email' && settled) late(settled);
+  return end;
+}
+
+type WaitUntil = (p: Promise<unknown>) => void;
+
+/** `waitUntil` keeps a message going once it is being sent, even when the host stops waiting for the answer. */
+export async function handleSiteContact(
+  request: Request,
+  env: Env,
+  waitUntil: WaitUntil = () => {},
+): Promise<Response> {
   if (request.method !== 'POST')
     return new Response(null, { status: 405, headers: { ...CORS_HEADERS, Allow: 'POST' } });
   // The caller's network (a /24 or /56), as every anonymous form limiter keys (api-kit client-ip.ts), so rotating
@@ -211,15 +257,20 @@ export async function handleSiteContact(request: Request, env: Env): Promise<Res
       ? (body.answers as Record<string, unknown>)
       : {};
   if (!siteId || !sectionId) return reply(404, 'gone');
+  const sendId = typeof body.sendId === 'string' && SEND_ID.test(body.sendId) ? body.sendId : null;
   const registry = siteRegistry(env);
   const site = registry ? await registry.site(siteId) : null;
-  if (!site || site.state !== 'live' || !site.buildId) return reply(404, 'gone');
+  if (!registry || !site || site.state !== 'live' || !site.buildId) return reply(404, 'gone');
   // One site's form never floods its owner: its own cap beside the network's.
   if (
     env.CONTACT_RATE_LIMITER &&
     !(await env.CONTACT_RATE_LIMITER.limit({ key: `site:${siteId}` })).success
   )
     return reply(429, 'busy');
+  // A message sent before, asked about first: a second press or a refresh brings a token already used.
+  const key = sendId ? `${siteId}:${sendId}` : null;
+  const known = key ? alreadyAnswered(await registry.contactState(key)) : null;
+  if (known) return known;
   // The person check (hosting.md "The person check"): a Turnstile token for this site's Contact form, or nothing.
   const checked = await verifyChallenge(env, {
     token: body.challenge,
@@ -233,39 +284,112 @@ export async function handleSiteContact(request: Request, env: Env): Promise<Res
   if (!found) return reply(404, 'gone');
   const rows = labelledAnswers(found.contact, answers);
   if (!rows.length) return reply(400, 'empty');
+  const sending = sendMessage(env, waitUntil, {
+    registry,
+    key,
+    sendId,
+    siteId,
+    site,
+    siteName: found.siteName,
+    send: found.contact.sendTo,
+    rows,
+  });
+  waitUntil(sending.catch(() => {}));
+  return sending;
+}
+
+/** The answer for a message a try has already taken, or null when it may be sent. */
+function alreadyAnswered(state: SendState): Response | null {
+  if (state === 'sent') return reply(201);
+  if (state === 'busy') return reply(409, 'sending');
+  return state === 'unsure' ? reply(409, 'unsure') : null;
+}
+
+type Registry = NonNullable<ReturnType<typeof siteRegistry>>;
+
+/** One message on its way, to its plan or its owner's email, claimed first and its end written down after. */
+async function sendMessage(
+  env: Env,
+  waitUntil: WaitUntil,
+  m: {
+    registry: Registry;
+    /** The message's row in the registry, or null for one sent without an id. */
+    key: string | null;
+    sendId: string | null;
+    siteId: string;
+    site: { owner: string; primary: string | null };
+    siteName: string;
+    send: ContactSendTo | undefined;
+    rows: { label: string; kind: string; value: string }[];
+  },
+): Promise<Response> {
+  const { registry, key, siteId, siteName, rows, send } = m;
   const replyTo = replyToOf(rows);
-  const send = found.contact.sendTo;
+  // A registry that can't be told leaves the try's claim to run out, which never sends a second email.
+  const settle = async (end: SendEnd) => {
+    if (!key) return;
+    try {
+      await registry.settleContact(key, end);
+    } catch (err) {
+      console.warn('[site-contact] end not kept', { siteId, reason: String(err) });
+    }
+  };
+  let planTried = false;
+  if (key) {
+    const claim = await registry.claimContact(key, send?.kind === 'plan' ? 'plan' : 'email');
+    const answered = alreadyAnswered(claim.state);
+    if (answered) return answered;
+    planTried = claim.planTried;
+  }
   // Why a plan form's message is going by email, or null for an Email form's.
   let planMissed: 'unreached' | 'not_added' | null = null;
   if (send?.kind === 'plan') {
-    const person = chooserOf(send, site.owner);
-    const status = await toPlan(env, person, send, siteId, found.siteName, rows, replyTo);
-    if (status === 201) return reply(201);
+    const person = chooserOf(send, m.site.owner);
+    const status = await toPlan(env, person, send, siteId, siteName, rows, replyTo, m.sendId);
+    if (status === 201) {
+      await settle('sent');
+      return reply(201);
+    }
     // The person who chose the plan can't edit it any more, or nobody could say whether they can: no card was made
     // either way, and the message goes to the owner's email.
-    if (status !== 403 && status !== 'not_checked') return reply(status, 'not_sent');
+    const noCard = status === 403 || status === 'not_checked';
+    // Unless an earlier try may have made one: an email beside it would be the message twice.
+    if (!noCard || planTried) {
+      await settle(noCard || status >= 500 ? 'plan' : 'none');
+      return reply(noCard ? 503 : status, 'not_sent');
+    }
     planMissed = status === 403 ? 'unreached' : 'not_added';
     console.info('[site-contact] no card, emailing', { siteId, planMissed });
   }
-  const to = await emailOf(env, site.owner);
+  const to = await emailOf(env, m.site.owner).catch(() => null);
   if (!to) {
     console.warn('[site-contact] no owner address', { siteId });
+    await settle('none');
     return reply(503, 'not_sent');
   }
+  if (key && planMissed) await registry.contactToEmail(key);
   // Sent before the visitor is answered: the email is the only copy, so one that fails must say so.
-  const { sent } = await sendEmail(env, {
-    to,
-    ...contactEmail(env, {
-      siteName: found.siteName,
-      host: site.primary ? addressUrlOf(env, site.primary) : null,
-      rows,
-      planMissed,
-    }),
-    ...(replyTo ? { replyTo } : {}),
-  });
-  if (!sent) {
-    console.warn('[site-contact] email not sent', { siteId });
-    return reply(503, 'not_sent');
+  const end = await emailOnce(
+    env,
+    {
+      to,
+      ...contactEmail(env, {
+        siteName,
+        host: m.site.primary ? addressUrlOf(env, m.site.primary) : null,
+        rows,
+        planMissed,
+      }),
+      ...(replyTo ? { replyTo } : {}),
+    },
+    // No answer in time: the claim stands until one comes, so a try meanwhile is told it is still being sent.
+    (late) => waitUntil(late.then(settle)),
+  );
+  if (end === 'email') {
+    console.warn('[site-contact] email unanswered', { siteId });
+    return reply(key ? 409 : 503, key ? 'sending' : 'not_sent');
   }
-  return reply(201);
+  await settle(end);
+  if (end === 'sent') return reply(201);
+  console.warn('[site-contact] email not sent', { siteId });
+  return reply(503, 'not_sent');
 }
