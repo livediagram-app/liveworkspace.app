@@ -1,7 +1,7 @@
 // Teams run in the Explorer (liveworkspace/docs/specs/004-index/one-explorer.md "Teams are run in the Explorer"): New Team from the
 // sidebar, the team card (its members, roles, removals, Invite, Invite by Link, Edit, Leave and
 // Delete), the last-admin rule, and what loads when.
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TeamDetails, TeamsHost } from '../data/teams';
@@ -416,6 +416,17 @@ describe('a team’s view', () => {
     expect(onNavigate).toHaveBeenLastCalledWith(
       { kind: 'team', id: 't1', tab: 'people' },
       '/explorer/team?id=t1&tab=people',
+    );
+  });
+
+  it('gives People’s field the keyboard though the page is drawn anew on the way', async () => {
+    page({ kind: 'team', id: 't1', tab: 'files' }, fakeHost());
+    await card();
+    fireEvent.click(screen.getByRole('button', { name: 'Invite People' }));
+    cleanup();
+    page({ kind: 'team', id: 't1', tab: 'people' }, fakeHost());
+    await waitFor(() =>
+      expect(document.activeElement?.getAttribute('placeholder')).toBe('name@example.com'),
     );
   });
 

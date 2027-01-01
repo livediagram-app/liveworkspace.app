@@ -97,6 +97,10 @@ const SpaceCoursesTab = lazy(() =>
   import('../../explorer/courses/SpaceCoursesTab').then((m) => ({ default: m.SpaceCoursesTab })),
 );
 
+// Invite People pressed from another tab: the team whose field takes the keyboard once People has drawn it. Kept
+// outside the page, which Files and People draw in different places, so it is made anew on the way.
+let inviting: string | null = null;
+
 export function TeamView({
   details,
   reload,
@@ -140,14 +144,16 @@ export function TeamView({
   const goSpaceTab = useSpaceTabNav(space);
   useEffect(() => whenIdle(() => void PeopleTab.preload()), []);
   const composer = useRef<InviteComposerHandle | null>(null);
-  // Invite People pressed from another tab: the field takes the keyboard once its tab has drawn.
-  const toInvite = useRef(false);
-  const holdComposer = useCallback((handle: InviteComposerHandle | null) => {
-    composer.current = handle;
-    if (!handle || !toInvite.current) return;
-    toInvite.current = false;
-    handle.focus();
-  }, []);
+  const invitee = details.team.id;
+  const holdComposer = useCallback(
+    (handle: InviteComposerHandle | null) => {
+      composer.current = handle;
+      if (!handle || inviting !== invitee) return;
+      inviting = null;
+      handle.focus();
+    },
+    [invitee],
+  );
   // A Member who follows an Audit Log link lands on Files, as with no tab named: the log is the admins' alone.
   // Usage only while the service has the team (Pro on, answered): a link to it lands on Files until then.
   const usage = useTeamSubscription(named) !== null;
@@ -192,7 +198,7 @@ export function TeamView({
   const teamId = details.team.id;
   const openSpace = useOpenSpace(space);
   const go = (next: SpaceTab) => {
-    toInvite.current = false;
+    inviting = null;
     // In a folder Files is lit, and pressing it opens the team's Files root.
     if (next === shown && !(next === 'files' && inFolderView(view))) return;
     if (next === DEFAULT_TEAM_TAB) navigate({ kind: 'team', id: teamId });
@@ -208,7 +214,7 @@ export function TeamView({
   const invite = () => {
     if (composer.current) return composer.current.focus();
     go('people');
-    toInvite.current = true;
+    inviting = teamId;
   };
   return (
     <div className="flex flex-col gap-5" data-team-page={details.team.id}>
