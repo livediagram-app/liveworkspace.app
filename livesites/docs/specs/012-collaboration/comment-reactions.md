@@ -89,6 +89,9 @@ are not drawn.
   `CommentReaction.person`. A closed account's anonymising (`anonymiseSite`) finds it on the comments of every tab of the site, and
   each reaction whose `person` is the account's, or that of a guest merged into it (the purge door's `guests`), reads
   **Deleted account**, `person` `deleted`; its `by` stays, a one-way key that names nobody (Work Tracker 1241).
+- **A reaction always has a name.** Someone whose profile name is empty, or only spaces, reacts as **Anonymous**, the
+  name their comments carry. A blank name is replaced where a reaction is stored (`withReaction`, `cleanReactions`), so
+  every way in keeps it, and one stored blank before reads Anonymous too (`reactionGroups`).
 - The room stamps the delta's `name` and `by` from the sender's presence, as it stamps a posted comment's author,
   so nobody reacts in someone else's name: the key is the one the server pinned on the session, whatever the
   frame or its `hello` claimed. A Participant never saves a whole tab, so its reaction is the one

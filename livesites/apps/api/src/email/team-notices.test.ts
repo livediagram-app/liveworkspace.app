@@ -1,3 +1,4 @@
+import { describeCommentEmails } from '@liveworkspace/api-core/testing/comment-emails-suite';
 import { describeTeamNotices } from '@liveworkspace/api-core/testing/team-notices-suite';
 import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 import {
@@ -6,6 +7,7 @@ import {
   mention,
   OWNER,
   TEAM,
+  type NoticeComment,
 } from '@liveworkspace/api-core/testing/team-notices-kit';
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../accounts/profiles', async () =>
@@ -31,6 +33,7 @@ import { sqliteD1, testShareLink } from '../test-sqlite-d1';
 import { makeTestRouteContext } from '../routes/test-route-context';
 import { handleSites } from '../routes/sites';
 import { handleInternalItems } from '../routes/internal-items';
+import { afterChangeset } from '../changesets/after';
 import { sendEmail } from './client';
 import { notifyMentions, notifyMilestone } from './notifications';
 
@@ -69,6 +72,19 @@ const notices = {
   sendEmail: vi.mocked(sendEmail),
 };
 
+const commented = (comment: NoticeComment) => ({
+  id: 'e1',
+  type: 'shape',
+  shape: 'square',
+  x: 0,
+  y: 0,
+  width: 10,
+  height: 10,
+  commentThread: { comments: [comment], resolved: false },
+});
+
+describeCommentEmails({ ...notices, afterChangeset, commented });
+
 describeTeamNotices({
   cpu: { cpuBudgetMs, cpuNowMs },
   ...notices,
@@ -77,16 +93,7 @@ describeTeamNotices({
   notifyMilestone,
   notifyMentions,
   testShareLink,
-  commented: (comment) => ({
-    id: 'e1',
-    type: 'shape',
-    shape: 'square',
-    x: 0,
-    y: 0,
-    width: 10,
-    height: 10,
-    commentThread: { comments: [comment], resolved: false },
-  }),
+  commented,
 });
 
 describe('a mention in a section', () => {

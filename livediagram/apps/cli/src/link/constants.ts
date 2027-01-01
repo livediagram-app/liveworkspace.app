@@ -35,4 +35,11 @@ export const REVIEW_IMAGE_PIXELS = 64_000_000;
 // RL52: the key's letter size, a share of the picture's width, and the least it is drawn at.
 export const REVIEW_KEY_WIDTHS = 60;
 export const REVIEW_KEY_MIN_SIZE = 8;
+// What the pictures don't show, in words: lines a tab, and how much of each text (RL59).
+export const REVIEW_DETAILS_MAX = 10;
+export const REVIEW_DETAIL_CHARS = 80;
+export const REVIEW_DETAIL_CONTEXT = 24;
+export const REVIEW_NAME_CHARS = 60;
+// RL60.
+export const REVIEW_ORDER_MAX = 500;
 export const REVIEW_MARKER = '<!-- livediagram-review -->';

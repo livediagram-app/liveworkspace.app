@@ -11,8 +11,7 @@ import { getParticipant } from '../accounts/profiles';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import { commentThreadOf, findCommentHost, removeComment, threadsOfTab } from '../comments';
 import { getDesign, getTab, isTabRevStale, tabIdsWithComments, upsertTabAtRev } from '../db';
-import { emailEnabled } from '../email/client';
-import { notifyMentions, notifyNewComment } from '../email/notifications';
+import { emailComments } from '../email/comment-emails';
 import { storeTab } from '../limits';
 import * as answers from '../responses';
 import { relayElementDelta } from '../room-client';
@@ -38,7 +37,7 @@ export const { handleCommentRoutes } = createCommentRoutes<
   Element,
   TabDTO,
   object,
-  null,
+  undefined,
   CommentEdit
 >({
   idKey: 'designId',
@@ -74,22 +73,14 @@ export const { handleCommentRoutes } = createCommentRoutes<
   threadAt: (el) => commentThreadOf(el),
   fullError: 'thread_full',
   hosts: null,
-  emailEnabled,
-  emailOwner: (env, design, comment) =>
-    notifyNewComment(
-      env,
-      { id: design.id, ownerId: design.ownerId, name: design.name, teamId: design.teamId ?? null },
-      comment.authorName,
-      comment.ai === true,
-    ),
-  emailMentioned: (ctx, design, authorId, comment) =>
-    notifyMentions(ctx.env, {
-      design: { id: design.id, name: design.name, teamId: design.teamId },
-      authorId,
+  emailComment: (ctx, { comment, ...posted }) =>
+    emailComments(ctx.env, {
+      ...posted,
+      authorName: comment.authorName,
       authorFallbackName: ctx.accountEmail,
-      comments: [comment],
+      comments: () => [comment],
     }),
-  mentionedAt: () => null,
+  mentionedAt: () => undefined,
   push: (env, design, posted) => pushNewComments(env, { design: pushItemOf(design), ...posted }),
   edits: true,
   isReact: null,

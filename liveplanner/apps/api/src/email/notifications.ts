@@ -7,7 +7,7 @@
 // Like every docs/specs/014-identity/transactional-email.md send these never throw — sendEmail swallows failures — so
 // a notification problem can't break the request that triggered it.
 
-import { accountsAllowance, createNotifier } from '@liveworkspace/index-app';
+import { accountsAllowance, createNotifier, type MentionEmailed } from '@liveworkspace/index-app';
 import { accountAddresses, isAccountId, type TeamPerson } from '@liveworkspace/auth-client';
 import type {
   AccessGrantedNotice,
@@ -228,7 +228,7 @@ export function notifyMentions(
     // A plan card's comments: the card the button opens.
     itemId?: string;
   },
-): Promise<void> {
+): Promise<MentionEmailed[]> {
   const { plan, itemId, ...rest } = input;
   return notifier.notifyMentions(env, {
     ...rest,

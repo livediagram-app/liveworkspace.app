@@ -49,6 +49,18 @@ describe('reviewDocuments', () => {
     ]);
   });
 
+  it('skips a tab only saved again: a new revision or time is no change', () => {
+    const saved = (rev: number, extra: object = {}) =>
+      tab('same', 'Same', same.elements, { rev, updatedAt: rev, documentId: `d${rev}`, ...extra });
+    const reviewed = (after: typeof same) =>
+      reviewDocuments(
+        [file('d.livediagram.json', 'd1', 'Shop', [saved(1)])],
+        [file('d.livediagram.json', 'd1', 'Shop', [after])],
+      ).documents.length;
+    expect(reviewed(saved(2))).toBe(0);
+    expect(reviewed(saved(2, { locked: true }))).toBe(1);
+  });
+
   it('orders head’s tabs, then the removed ones; a settings change alone is a change with no elements', () => {
     const themed = { ...same, theme: 'dark' } as typeof same;
     const added = tab('new', 'New', [box('n', 'N', 0)]);

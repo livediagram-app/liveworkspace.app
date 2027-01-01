@@ -194,13 +194,13 @@ does; the add's route answers 201 too, as the OpenAPI manifest says. Resolve and
 
 Side effects, all in `waitUntil` (PR24, PR25):
 
-| Verb    | Email                                                                                                        |
-| ------- | ------------------------------------------------------------------------------------------------------------ |
-| add     | `notifyNewComment` when the caller is not the owner; `notifyMentions` on a team plan, never for an API token |
-| reply   | as add                                                                                                       |
-| resolve | none                                                                                                         |
-| reopen  | none                                                                                                         |
-| delete  | none                                                                                                         |
+| Verb    | Email                                                                                                                                                           |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| add     | `emailComments`: `notifyMentions` on a team plan, never for an API token; `notifyNewComment` when the caller is not the owner and no mention email reached them |
+| reply   | as add                                                                                                                                                          |
+| resolve | none                                                                                                                                                            |
+| reopen  | none                                                                                                                                                            |
+| delete  | none                                                                                                                                                            |
 
 The Timeline entry is the platform's: the plan's outbox reports the write to the index
 ([liveworkspace/docs/specs/004-index/one-explorer-contracts.md](../../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md) "Timeline").

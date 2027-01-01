@@ -18,6 +18,10 @@ Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS
 | `apps/cli/src/link/review-images.ts`             | `reviewImages`: a tab's saved images from git as data URLs, and why each other is a placeholder      |
 | `apps/cli/src/link/review-picture.ts`            | `reviewSvg` (new, pure): a tab drawn with its images, its changed elements outlined, and the key     |
 | `apps/cli/src/link/review-comment.ts`            | `reviewCommentText` (new, pure): the comment, capped                                                 |
+| `apps/cli/src/link/review-details.ts`            | `undrawnChanges` (new, pure): a tab's changes its pictures don't show, one Markdown line each        |
+| `apps/cli/src/link/review-field-names.ts`        | `ELEMENT_FIELD_WORDS`, `TAB_FIELD_WORDS` (new, data): each stored field's plain name and its words   |
+| `apps/cli/src/link/review-words.ts`              | `wordsAround`, `changeText` (new, pure): old and new words shortened around where they differ        |
+| `packages/repository-link/src/markdown.ts`       | `commentText` (new): a diagram's words made safe in a GitHub comment                                 |
 | `apps/cli/src/commands/review.ts`                | `linkReview` (new): the handler                                                                      |
 | `apps/cli/src/main.ts`                           | `runOffline` routes `link.review`                                                                    |
 | `apps/cli/github-action/action.yml`, `review.sh` | The composite Action and its script (new)                                                            |
@@ -32,6 +36,7 @@ Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS
 | Document review | `DocumentReview`                          | One document's changed tabs, its host, id, name and path                    |
 | Tab review      | `TabReview`                               | One changed tab: `status`, `before`, `after`, `added`, `changed`, `removed` |
 | Tab status      | `'added' \| 'removed' \| 'changed'`       | Only at head, only at the base, or at both and different                    |
+| Detail          | a line of `undrawnChanges`                | One change the pictures don't show, in words                                |
 | Mark            | `ReviewMark` `{ id, kind }`               | One outlined element; `kind` is `added`, `changed` or `removed`             |
 | Picture         | `ReviewPicture` `{ file, width, height }` | A written PNG, named `<hash>.png`                                           |
 | Marker          | `REVIEW_MARKER`                           | `<!-- livediagram-review -->`, the comment's first line                     |
@@ -58,7 +63,8 @@ in CLI output (the pictures are before and after).
    so the document never reads as removed; a base copy that fails reads as absent, so a repaired file is drawn as
    new.
 4. `reviewDocuments(before, after)` pairs files by `document.id` (RL45), then per document compares tabs by id:
-   a tab whose `canonicalJson` is equal at both is skipped; otherwise the element ids split into `added` (head
+   a tab whose `canonicalJson`, less the fields the sync keeps beside it (`rev`, `updatedAt`, `documentId`), is equal at
+   both is skipped; otherwise the element ids split into `added` (head
    only), `removed` (base only) and `changed` (both, `canonicalJson` differs), in each tab's stored order. A document
    with no changed tab is dropped. Documents are in head's path order, removed documents after, by path.
 5. The first `REVIEW_MAX_TABS` tabs, document by document, are drawn: `reviewImages(io, tab, own, other)` (below),
@@ -66,6 +72,7 @@ in CLI output (the pictures are before and after).
    written with `writePicture(..., 'png', { scale: REVIEW_PNG_SCALE, maxSide: REVIEW_PNG_MAX_SIDE })` to
    `<out>/<first REVIEW_FILE_HEX of sha256(svg)>.png`; a drawing already written this run is not drawn again. The
    rest are listed.
+   Then `undrawnChanges` (below) lists what the two pictures of a tab at both commits don't show.
 6. `reviewCommentText` builds the comment; it is written to `<out>/comment.md`.
 7. Output `{ lines, documents, tabs, drawn, listed, skipped, pictures }`: `lines` are `comment.md`'s path, then
    one `pictureLine` per picture.
@@ -98,6 +105,51 @@ request's mirror file never names a path outside its `.images` folder.
   so nothing covers it. Styles (RL47): added `#1a7f37` solid; changed `#9a6700` dashed `8 5`; removed `#cf222e`
   dotted `2 5` with round caps.
 
+### Details (`undrawnChanges`)
+
+Input: the tab at both commits, its `TabReview` ids, the image ids that have bytes, and `same`: whether the pictures are
+the same, which they are when their names are equal or the two PNGs hold the same bytes (a changed stored order writes a
+different SVG and, with nothing overlapping, the same pixels).
+
+1. **Does a field show?** `drawnSvg` (the drawing under `reviewSvg`, before its marks and key) draws the element alone on
+   the tab, an arrow with what its ends reach. The element at head is drawn as it is and with the field as it was at the
+   base, then the element at the base as it is and with the field as head has it. A field is undrawn when both pairs are
+   equal. An image id stands for its bytes. Fields that share a plain name (`note` and `noteRich`, `x` and `y`) are put
+   back together, so a label and its formatted runs never hide each other. A new kind of element is tried whole, its
+   fields not fitting the old one's drawing. A move to another layer shows in the element's own drawing only when the two
+   differ in being hidden or faint, so it is listed otherwise, over what it overlaps too. With `same` nothing is drawn:
+   every changed field is listed.
+2. **The tab's settings** are tried the same way over the whole tab, `elements` left out. `orderIndex` is "place among the
+   tabs", counted from 1.
+3. **Stored order.** The elements at both commits, in each order, trimmed of what starts and ends alike. Listed when
+   `same`; otherwise when no two that swapped places overlap (`contentBounds`), or when more than `REVIEW_ORDER_MAX`
+   moved, which is not worked out.
+4. **Added and removed** elements are listed when `same`, or when their layer is hidden.
+5. Lines in order: the tab's settings (`Tab <change>`), `Stacking order changed`, elements in head's stored order
+   (`**<name>**, <change>`, an added one `**<name>** added`), then removed ones. An added or removed element on a hidden
+   layer says so. A tab that is `same` and has no line (two elements with one id) gets "Other details changed".
+
+**Names.** `ELEMENT_FIELD_WORDS` is typed by `ELEMENT_FIELD_NAMES` and `TAB_FIELD_WORDS` by `Tab`, so a new stored field
+fails the build until it is given a plain name or `null`. `null`, and a field neither table knows, is "other details",
+listed once per element. An element is named by its label on one line, at most `REVIEW_NAME_CHARS`; else by
+`elementKindLabel`, an arrow with two joined shapes as `Arrow from <a> to <b>`.
+
+**Words.** Text and numbers as they are, a list of texts joined with commas, a link by its address, tab or document, an
+action by its name and person, a layer or parent by its name. Everything else has none.
+
+| Before and after                          | Text                                                    |
+| ----------------------------------------- | ------------------------------------------------------- |
+| Words on both sides                       | `<field>: <old>, now <new>`                             |
+| Words on one side                         | `<field> added: <new>`, `<field> removed: <old>`        |
+| A switch                                  | `<field> turned on`, `<field> turned off`               |
+| The same once spaces are folded           | `<field> changed, only in its spacing`                  |
+| No words, or the same words on both sides | `<field> changed`, or `added` or `removed` if one-sided |
+
+`plainLine` folds white space and drops control and direction characters first. `wordsAround(old, new)`, when either is
+longer than `REVIEW_DETAIL_CHARS`, drops what the two start and end with alike but for `REVIEW_DETAIL_CONTEXT` characters back to a
+whole word, `…` for what is dropped, and cuts each at `REVIEW_DETAIL_CHARS` from where it then starts. It walks each text
+once, by character, never splitting an emoji's pair.
+
 ### The comment (`reviewCommentText`)
 
 ```markdown
@@ -121,6 +173,11 @@ request's mirror file never names a path outside its `.images` folder.
 | ------------------------- | ------------------------ |
 | ![<tab name> before](url) | ![<tab name> after](url) |
 
+[Changes these pictures don't show:
+
+- **<element>**, <change>
+- <k> more]
+
 <details><summary><k> more tab(s) not drawn</summary>
 
 - <document name> · <tab name> · <a> added, <c> changed, <r> removed
@@ -133,8 +190,15 @@ Not drawn: `<path>` (<reason>)
 - No changed tab: the marker, the heading, then `No diagram changes in this pull request.`
 - A side that is absent prints `(none)` in its cell. A tab with placeholder images on either side
   lists them, one line per reason: at most three names, a shared name counted, an unnamed image as `Image`.
-- Names go through `markdownText`, paths through `codeSpan`; alt text is the name with `[`, `]` and line breaks
-  removed.
+- **The same picture** on both sides: one column, `Before and after`, holding head's picture, then `The picture is the
+same before and after. What changed doesn't show in it:` and the details.
+- At most `REVIEW_DETAILS_MAX` details, then `- and <k> more changes`.
+- Names and details go through `commentText`, paths through `codeSpan` on one line; alt text is the name without `[`, `]`
+  and `\`, through `markdownText`.
+- `commentText` is `markdownText` on one line, with GitHub's own reading of plain text stopped. A backslash does not stop
+  it, so a zero-width space (`&#8203;`) goes after every `@`, after a `#`, `GH-`, `/pull/`, `/issues/` or `/discussions/` before a digit,
+  inside `://` and `www.`, after the first colon of an emoji's name (`:tada:`), and every six characters of a bare run that reads as a commit id; a `$` is `<span>$</span>`, GitHub's own way to
+  write one outside maths. `markdownText` itself escapes an `&` that starts an entity, or `&#64;` would be an `@` again.
 - The link is printed only when the mirror file's `livediagramSync.host` parses as an `https:` URL (RL48);
   otherwise the document line holds the path alone.
 - **Cap.** Sections are appended while the total stays under `REVIEW_COMMENT_MAX_CHARS` less the room the
@@ -197,7 +261,10 @@ its next push. Deleting the branch is safe at any time and only blanks old pictu
 | A file added or removed whole            | Its tabs are `added` or `removed`; one picture each                                        |
 | A file moved with its document           | Paired by document id; only changed tabs drawn                                             |
 | Two files at head claiming one document  | The first by path is paired; the second is listed as not drawn (`same document as <path>`) |
-| A tab whose settings alone changed       | Drawn, with no marks                                                                       |
+| A tab whose settings alone changed       | Drawn, with no marks; a setting the pictures don't show is listed                          |
+| A tab saved again with nothing changed   | Skipped: a revision or a time is not a change                                              |
+| A change below what a pixel shows        | The PNGs hold the same bytes: one picture, and the change listed                           |
+| Two drawings with one look               | Both PNGs are written and counted; the comment shows head's                                |
 | An image element                         | Its saved image, else a placeholder and why                                                |
 | A mirror file with no image record       | Placeholders, `unsaved`; the other commit's copy is used when it has one                   |
 | A pull request closed with conflicts     | Its folder removed by the next `closed` run's sweep                                        |
@@ -214,7 +281,8 @@ its next push. Deleting the branch is safe at any time and only blanks old pictu
   variables a hook exports are stripped as for every git the CLI runs.
 - The Action runs on `pull_request`, never `pull_request_target`: a fork's code never meets a write token. The CLI
   reads the pull request's files as data and runs none of them.
-- Names, paths and hosts from the files are escaped for Markdown; a host that is not `https:` is never linked.
+- Names, notes, links, paths and hosts from the files are escaped for Markdown and for what GitHub makes of plain text
+  (`commentText`); an address in a detail is text, never a link. A field name the tables don't know is never printed. A host that is not `https:` is never linked.
 - Pictures are as public as the repository: they live in it.
 
 ## Performance and limits
@@ -224,7 +292,10 @@ its next push. Deleting the branch is safe at any time and only blanks old pictu
 - GitHub: a `closed` run makes at most `REVIEW_SWEEP_MAX` calls, one per other folder; no other run makes any.
 - Rendering: at most `REVIEW_MAX_TABS` × 2 pictures, each at most `REVIEW_PNG_MAX_SIDE` px on its longer side, so
   the worst run allocates about 2400 × 2400 × 4 bytes per picture, one at a time.
-- The comment is bounded by `REVIEW_COMMENT_MAX_CHARS`.
+- Details: two or four drawings of one element per changed field name, about a third of a millisecond each, and of the
+  whole tab per changed setting; none when the pictures are the same. Words are read once, in time in step with
+  their length.
+- The comment is bounded by `REVIEW_COMMENT_MAX_CHARS`, details included.
 
 ## Observability
 
@@ -237,6 +308,7 @@ its next push. Deleting the branch is safe at any time and only blanks old pictu
 | `[review] skipped <conflicted\|invalid\|duplicate>`         | each file not drawn    |
 | `[review] tab <documentId> <tabId> <status> +<a> ~<c> -<r>` | each changed tab       |
 | `[review] placeholders <documentId> <tabId> <side> <n>`     | images not shown       |
+| `[review] details <documentId> <tabId> <n>[ same]`          | changes not shown      |
 | `[review] capped <n>`                                       | tabs listed, not drawn |
 
 ## Testing
@@ -246,6 +318,10 @@ its next push. Deleting the branch is safe at any time and only blanks old pictu
 | Range from the merge base; bad ref, no merge base, no repository               | `apps/cli/src/link/review-git.test.ts` (scripted `tool`)                       |
 | Files paired by document id; tabs skipped when equal; element splits           | `apps/cli/src/link/review-diff.test.ts`                                        |
 | Marks per side, styles, hidden layers unmarked                                 | `apps/cli/src/link/review-picture.test.ts`                                     |
+| Undrawn changes: notes, links, mixed, settings, order, hidden layers, names    | `apps/cli/src/link/review-details.test.ts`                                     |
+| Old and new words: shortened around the difference, a very long note's time    | `apps/cli/src/link/review-words.test.ts`                                       |
+| A diagram's words can't mention, refer, link or break the layout               | `packages/repository-link/src/markdown.test.ts`, `review-comment.test.ts`      |
+| One picture when both are the same; a long list cut; the cap with details      | `review-comment.test.ts`, `apps/cli/src/commands/review.test.ts`               |
 | Images at each commit, swapped, shared, missing, oversized, unsaved            | `apps/cli/src/commands/review.test.ts` "images"                                |
 | Placeholders, the key and its size                                             | `apps/cli/src/link/review-picture.test.ts`                                     |
 | The sweep: a closed leftover goes, an open or unclear one stays, the cap       | `apps/cli/src/link/review-action.test.ts` (real git, a stubbed `gh`)           |
@@ -276,6 +352,11 @@ its next push. Deleting the branch is safe at any time and only blanks old pictu
 | `REVIEW_FILE_HEX`                | 16                            | RL46       | 12 to 64          |
 | `REVIEW_MARK_OFFSET`             | 6                             | RL47       | 2 to 12           |
 | `REVIEW_MARK_STROKE`             | 3                             | RL47       | 2 to 6            |
+| `REVIEW_DETAILS_MAX`             | 10                            | Spec       | 5 to 20           |
+| `REVIEW_DETAIL_CHARS`            | 80                            | Spec       | 40 to 160         |
+| `REVIEW_DETAIL_CONTEXT`          | 24                            | RL59       | 10 to 40          |
+| `REVIEW_NAME_CHARS`              | 60                            | RL59       | 30 to 100         |
+| `REVIEW_ORDER_MAX`               | 500                           | RL60       | 100 to 2000       |
 | `REVIEW_MARKER`                  | `<!-- livediagram-review -->` | Spec       | fixed             |
 
 ## Assets and external resources
@@ -287,4 +368,4 @@ its next push. Deleting the branch is safe at any time and only blanks old pictu
 
 ## Defaults ledger
 
-RL45 to RL49, RL51 and RL52 in [DEFAULTS.md](DEFAULTS.md).
+RL45 to RL49, RL51, RL52, RL59 and RL60 in [DEFAULTS.md](DEFAULTS.md).

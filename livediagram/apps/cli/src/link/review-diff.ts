@@ -4,6 +4,7 @@
 
 import type { PullFile } from '@livediagram/repository-link';
 import { canonicalJson, type Tab } from '@livediagram/document';
+import { TAB_SYNC_FIELDS } from './review-field-names';
 
 export type ReviewFile = { path: string; file: PullFile };
 export type SkippedFile = { path: string; reason: string };
@@ -58,6 +59,10 @@ function elementChanges(before: Tab | null, after: Tab | null) {
   return { added, changed, removed };
 }
 
+// A tab as it is compared: without what every save changes beside it.
+const tabKey = (tab: Tab) =>
+  canonicalJson(Object.fromEntries(Object.entries(tab).filter(([k]) => !TAB_SYNC_FIELDS.has(k))));
+
 // Head's tabs in its order, then the tabs only the base had; a tab equal at both is left out.
 function tabReviews(before: PullFile | null, after: PullFile | null): TabReview[] {
   const beforeTabs = before?.document.tabs ?? [];
@@ -69,7 +74,7 @@ function tabReviews(before: PullFile | null, after: PullFile | null): TabReview[
   ];
   const reviews: TabReview[] = [];
   for (const [was, now] of pairs) {
-    if (was && now && canonicalJson(was) === canonicalJson(now)) continue;
+    if (was && now && tabKey(was) === tabKey(now)) continue;
     const tab = (now ?? was)!;
     reviews.push({
       tabId: tab.id,
