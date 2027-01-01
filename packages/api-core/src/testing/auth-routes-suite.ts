@@ -1,3 +1,4 @@
+import { decodePkceCookie } from '@liveworkspace/auth-client/pkce-cookie';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { sentForm, sentJson, sentUrl } from '@liveworkspace/vitest-config/sent-request';
 import type { Bound, ItemNoun, TestEnv } from './bindings';
@@ -461,6 +462,19 @@ export function describeAuthRoutes(
         expect(cookieValue(res, `${C}_silent_pkce`)).toBeTruthy();
         // A clicked sign-in in another tab keeps its own cookie.
         expect(cookieValue(res, `${C}_pkce`)).toBeUndefined();
+      });
+
+      it('takes a new account on from the welcome to the page it signed up from', async () => {
+        const started = await call('/api/auth/sign-in?return_to=%2Fdocument%2Fshared%3Fs%3Dabc');
+        const pkce = cookieValue(started, `${C}_pkce`);
+        const from = async (query: string, Cookie = `${C}_pkce=${pkce}`) => {
+          const res = await call(`/api/auth/silent?${query}return=%2F`, { headers: { Cookie } });
+          return decodePkceCookie(cookieValue(res, `${C}_silent_pkce`))?.returnTo;
+        };
+        expect(await from('resume=1&')).toBe('/document/shared?s=abc');
+        // Without the word, or once that cookie has gone, it goes where it was told.
+        expect(await from('')).toBe('/');
+        expect(await from('resume=1&', '')).toBe('/');
       });
 
       it('goes straight back after the person signed out of this app', async () => {

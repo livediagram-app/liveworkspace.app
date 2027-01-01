@@ -507,9 +507,13 @@ export function createAppAuth<Env extends AppAuthEnv, User extends AppAuthUser =
       });
       if (!ok.success) return redirect(returnTo, []);
     }
+    // Back from the welcome a new account takes (liveworkspace/docs/specs/003-accounts/onboarding.md "Who sees it"): on
+    // to the page the sign-up set out from, which its own cookie still names.
+    const resuming = new URL(request.url).searchParams.has('resume');
     return startSilentSignIn({
       request,
       config,
+      resumeAt: resuming ? options.decodePkce(readCookie(request, PKCE_COOKIE))?.returnTo : null,
       callbackUrl: callbackUrl(env, request),
       fallbackReturn: DEFAULT_RETURN,
       cookies: SILENT_COOKIES,
