@@ -30,7 +30,9 @@ export function unknownWords(n: number, mine: number): string | null {
 export const andPerhaps = (n: number, mine: number): string =>
   mine === 1
     ? ', and that somebody else may have made it'
-    : `, and that other people may have made ${n === mine ? 'any' : n.toLocaleString('en-GB')} of them`;
+    : `, and that ${n === 1 && mine > 1 ? 'somebody else' : 'other people'} may have made ${
+        n === mine ? 'any' : n.toLocaleString('en-GB')
+      } of them`;
 
 export const LAST_SPACE = 'It’s the only space you have. Make or join another first.';
 export const ALREADY_DELETED = 'This space has already been deleted.';

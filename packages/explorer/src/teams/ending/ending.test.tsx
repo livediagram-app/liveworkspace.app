@@ -205,7 +205,7 @@ describe('deleting the reader’s own space', () => {
       [
         { mine: 3, unknown: 1 },
         'Somebody else may have made 1 of these files. It’s',
-        /may have made 1 of them$/,
+        /and that somebody else may have made 1 of them$/,
       ],
       [
         { mine: 2, unknown: 2 },
