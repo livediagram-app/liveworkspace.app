@@ -17,6 +17,7 @@ const SHARED_TAB_STORE = [
   'index-app/src/item-tab-reads.ts',
   'index-app/src/item-tab-writes.ts',
   'index-app/src/room/storage/anonymise.ts',
+  'api-core/src/testing/item-sqlite-d1.ts',
 ];
 
 const WRITES_TABS =
@@ -41,7 +42,7 @@ const KNOWN_WRITERS: Record<string, number> = {
   // same batch as this file's bodyTaken, which stamps the element count and replaces its references.
   'api/src/site-room/tab-shares.ts': 1,
   // The test SQLite's purge of a site (a Durable Object's deleteAll in production).
-  'api/src/test-sqlite-d1.ts': 1,
+  'api-core/src/testing/item-sqlite-d1.ts': 1,
 };
 
 function sourceFiles(dir: string): string[] {
