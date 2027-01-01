@@ -38,6 +38,7 @@ import { setPalettePopoverOpen } from '@liveworkspace/workbench/lib/palette-popo
 import { useBarLabels } from '@liveworkspace/workbench/components/palette/useBarLabels';
 import {
   crowdedPaddingRight,
+  stripGapAlign,
   useStripCrowding,
 } from '@liveworkspace/workbench/components/palette/useStripCrowded';
 import { useBarFold } from '@liveworkspace/workbench/components/palette/useBarFold';
@@ -117,8 +118,26 @@ export function StripRow({
 // Centred alone (desktop), the card is whole-pixel wide with the canvas's
 // parity (see SnapWidth). Beside the menu card (a phone) it is left-aligned
 // and may shrink to the row, its rail scrolling, so it is not snapped there.
-export function CardWidth({ swipe, children }: { swipe: boolean; children: ReactNode }) {
-  if (swipe) return <div className="flex min-w-0">{children}</div>;
+export function CardWidth({
+  swipe,
+  least,
+  children,
+}: {
+  swipe: boolean;
+  // Off a phone, a strip giving way fills its gap and no more, down to this, in the strip's own px (useStripCrowding's
+  // `least`).
+  least?: number | undefined;
+  children: ReactNode;
+}) {
+  if (swipe)
+    return (
+      <div
+        className={`flex min-w-0 ${least === undefined ? '' : 'max-w-full'}`}
+        style={{ minWidth: least }}
+      >
+        {children}
+      </div>
+    );
   return <SnapWidth matchParentParity>{children}</SnapWidth>;
 }
 
@@ -147,7 +166,7 @@ export function stripRootLayout({
       ...(scale === 1 ? {} : { ...uiScaleStyle(scale), top: toSurfacePx(12, scale) }),
       ...(between
         ? {
-            alignItems: 'center',
+            alignItems: stripGapAlign(crowded),
             paddingLeft: toSurfacePx(Math.max(between.clear, 12), scale),
             paddingRight: crowdedPaddingRight(between.clearRight, scale),
           }
@@ -212,7 +231,7 @@ export function ToolbarPalette(props: Props) {
   const leadingRef = useRef<HTMLDivElement>(null);
   // Experiment (no header bar): centred in the gap between the menu box and the corner card; still too wide once the
   // names are gone (a narrow window), the bar shows its first categories and folds the rest behind More (useBarFold).
-  const { clear, clearRight } = useStripCrowding(cardRef, leading == null);
+  const { crowded, clear, clearRight } = useStripCrowding(cardRef, leading == null);
   const between = leading == null;
   const barShown = useBarFold(cardRef, {
     enabled: !isMobile && !fittedLabels,
@@ -281,7 +300,7 @@ export function ToolbarPalette(props: Props) {
       // centred; `top` is restated so the strip keeps its 12px from the top.
       {...stripRootLayout({
         scale,
-        crowded: false,
+        crowded,
         popoverOpen,
         hidden,
         between: between ? { clear, clearRight } : undefined,
