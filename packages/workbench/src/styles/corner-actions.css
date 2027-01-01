@@ -73,7 +73,7 @@
 
 /* A guest's Sign In and the chevron beside it (AuthControls' GuestControls) light as one button under the pointer, the
  * chevron a shade more when it is the one pointed at or open. The chevron sits in Sign In's own right padding, so the
- * pair is 16px wider than Sign In alone; on a touch screen it is as wide as the card's other buttons. After the rules
+ * pair is 20px wider than Sign In alone; on a touch screen it is as wide as the card's other buttons. After the rules
  * above, and one attribute more, so a compact card keeps its width too. */
 [data-corner-actions] > [data-guest-account] {
   border-radius: 0.5rem;

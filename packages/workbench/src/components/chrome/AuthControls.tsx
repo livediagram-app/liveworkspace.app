@@ -282,7 +282,7 @@ function GuestControls() {
         aria-label="Account menu"
         aria-haspopup="menu"
         aria-expanded={open}
-        className="-ml-2 flex h-full w-6 shrink-0 cursor-pointer items-center justify-center text-slate-500 transition hover:bg-slate-200 hover:text-slate-900 aria-expanded:bg-slate-200 aria-expanded:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white dark:aria-expanded:bg-slate-700 dark:aria-expanded:text-white"
+        className="-ml-1 flex h-full w-6 shrink-0 cursor-pointer items-center justify-center text-slate-500 transition hover:bg-slate-200 hover:text-slate-900 aria-expanded:bg-slate-200 aria-expanded:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white dark:aria-expanded:bg-slate-700 dark:aria-expanded:text-white"
       >
         <ChevronIcon aria-hidden className={`transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>

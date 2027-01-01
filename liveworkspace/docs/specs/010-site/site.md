@@ -161,7 +161,7 @@ size until it knows:
 - **Except in the editors, where it hugs its name** (Work Tracker 1990, Thomas 2026-12-19: "why is there a big empty
   gap between share and sign in?"). The editors' `AuthControls` keeps no sizer: loaded, Sign In or the account is as
   wide as its name (up to 3rem, 12px type in the corner card and 10px in the bar over a loading page, cut past it), so it stands at the corner card's own gap from Share in every
-  state. A guest's menu chevron tucks into Sign In's own right padding, adding 16px (36px on a touch screen, where it is
+  state. A guest's menu chevron tucks into Sign In's own right padding, adding 20px (36px on a touch screen, where it is
   as wide as the card's other buttons). Only its skeleton holds the full room while the session loads, so the corner
   never starts empty and settles by a few pixels with a mouse.
 - **The skeleton** is the avatar's disc and a bar for the name (with the chevron on the sites, in the pending
