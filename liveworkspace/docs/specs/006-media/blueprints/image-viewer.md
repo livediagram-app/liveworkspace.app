@@ -5,16 +5,20 @@ relative to the repository root.
 
 ## Files
 
-| File                                                  | Role                                                                                                                                                                                         |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/ui/src/image-viewer/index.ts`               | The `@liveworkspace/ui/image-viewer` entry: `LazyImageViewer` (`lazyPanel('ImageViewer', …)`, so the viewer's code is its own chunk) and the contract's types. Imports nothing else.         |
-| `packages/ui/src/image-viewer/types.ts`               | `ViewerImage`, `ImageViewerProps`: the contract (spec "The contract").                                                                                                                       |
-| `packages/ui/src/image-viewer/ImageViewer.tsx`        | The modal: `Portal`, the root (`role="dialog"`, `aria-modal`, `data-dialog-panel`, `data-image-viewer`), focus trap, Escape, the keys, Back, the place announcement, the top bar and arrows. |
-| `packages/ui/src/image-viewer/ViewerTopBar.tsx`       | The name, the place, the zoom buttons and percentage, Download, Open in New Tab and `DialogCloseButton tone="dark"`.                                                                         |
-| `packages/ui/src/image-viewer/ViewerStage.tsx`        | One picture: loading spinner, fade-in, the can't-be-shown face, the zoom transform, the press-outside close.                                                                                 |
-| `packages/ui/src/image-viewer/use-viewer-source.ts`   | `useViewerSource(image)`: a picture's URL state (`loading`, `shown`, `missing`), aborting and releasing; `preloadViewerImage(image)` for the neighbours.                                     |
-| `packages/ui/src/image-viewer/use-viewer-gestures.ts` | Pointer and wheel handling over the stage: pan, pinch, double-press, swipe left, right and down.                                                                                             |
-| `packages/ui/src/image-viewer/zoom.ts`                | Pure: `fitSize`, `clampScale`, `zoomAbout`, `clampPan`, `stepScale`, `swipeOf`, the constants.                                                                                               |
+| File                                                  | Role                                                                                                                                                                                                                            |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/ui/src/image-viewer/index.ts`               | The `@liveworkspace/ui/image-viewer` entry: `LazyImageViewer` (`lazyPanel('ImageViewer', …)`, so the viewer's code is its own chunk) and the contract's types. Imports nothing else.                                            |
+| `packages/ui/src/image-viewer/types.ts`               | `ViewerImage`, `ImageViewerProps`: the contract (spec "The contract").                                                                                                                                                          |
+| `packages/ui/src/image-viewer/ImageViewer.tsx`        | The viewer: which picture is shown, the keys, the neighbours' preload, the place announcement, and the parts below put together.                                                                                                |
+| `packages/ui/src/image-viewer/ViewerModal.tsx`        | `ViewerModal`: `Portal`, the root (`role="dialog"`, `aria-modal`, `data-dialog-panel`), focus trap, Escape, Back, events stopped. `useViewerKeys(root, onKey)`: the other keys while it is the top modal. `isTopViewer`.        |
+| `packages/ui/src/image-viewer/ViewerTopBar.tsx`       | The name, the place, the zoom buttons and percentage, Download, Open in New Tab, and the dark Help and close pill.                                                                                                              |
+| `packages/ui/src/image-viewer/ViewerArrow.tsx`        | `ViewerArrow`: Previous or Next.                                                                                                                                                                                                |
+| `packages/ui/src/image-viewer/ViewerStage.tsx`        | One picture: loading spinner (or the host's `loadingFace`), fade-in, the can't-be-shown face (or the host's, told by `onMissing`), the zoom transform, the press-outside close. `roomClassName` places the room. `useRoomSize`. |
+| `packages/ui/src/image-viewer/use-zoom-view.ts`       | `useZoomView(key, roomSize)`: the view, its steps and the picture's own size, kept for the picture shown.                                                                                                                       |
+| `packages/ui/src/image-viewer/use-viewer-source.ts`   | `useViewerSource(image)`: a picture's URL state (`loading`, `shown`, `missing`), aborting, releasing and, for one that `renews`, asking once more; `preloadViewerImage(image)` for the neighbours.                              |
+| `packages/ui/src/image-viewer/use-viewer-gestures.ts` | Pointer and wheel handling over the stage: pan, pinch, double-press, swipe left, right and down.                                                                                                                                |
+| `packages/ui/src/image-viewer/zoom.ts`                | Pure: `fitSize`, `clampScale`, `zoomAbout`, `clampPan`, `stepScale`, `swipeOf`, the constants.                                                                                                                                  |
+| `packages/ui/src/image-viewer/parts.ts`               | `@liveworkspace/ui/viewer-parts`: the parts above for `packages/file-viewer`, imported by its lazy chunk alone.                                                                                                                 |
 
 ## Constants (`zoom.ts`)
 
@@ -44,8 +48,8 @@ relative to the repository root.
 - React events inside the viewer bubble through the React tree to whatever rendered it; the root stops
   `pointerdown`, `click`, `keydown`, `contextmenu`, `dragstart` and `wheel` from leaving it, so a press never reaches
   the card's own handlers.
-- Escape is `useEscape` on the document (claimed with `preventDefault`), acting only while the viewer is the top
-  modal; the other keys are one document `keydown` listener with the same check, skipping a press with a modifier
+- Escape is `useEscape` in the capture phase (claimed with `preventDefault`), asked at each press (`when`) whether the
+  viewer is the top modal, so a dialog opened over it hears its own; the other keys are one document `keydown` listener with the same check, skipping a press with a modifier
   (Control, Meta or Alt) and one typed in a field.
 - On a coarse pointer, `useBackCloses(true, close)` gives the viewer its own history entry.
 
@@ -101,6 +105,8 @@ relative to the repository root.
 
 ## Errors and edge cases
 
+- A picture that `renews` whose `<img>` errors: its loader is called once more with `again` true and the picture shown
+  from the new URL; an error after that is `missing`.
 - A loader that throws is `missing`, as one answering null.
 - A loader landing after a move or close: its URL is released at once, never shown.
 - Download or Open in New Tab that rejects: nothing shown in the viewer (the host says why, as it does elsewhere).
@@ -122,6 +128,8 @@ relative to the repository root.
   Open in New Tab drawn only when handed; `+`, `-`, `0` zoom and reset on a move; the lazy entry draws it.
 - `use-viewer-gestures.test.tsx` (a measured 1000 x 600 room): fit, double-press, pan held inside the stage, pinch,
   Control-wheel and plain wheel, a short pull springing back.
+- `viewer-parts.test.tsx`: the stage with a host's room, loading face and `onMissing`; an address asked for again once;
+  a slider keeps the viewer's keys out of a field's rule; `useZoomView` starting at fit for another picture.
 - `lazy-entry.test.ts`: the entry imports the lazy panel and the types alone, the viewer only through `import()`.
 
 ## Defaults ledger

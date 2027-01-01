@@ -1,4 +1,6 @@
 import {
+  PDF_DECODER_WORKS,
+  PDF_WASM,
   FEATHER_WORK,
   INTER_WORK,
   LUCIDE_WORK,
@@ -25,7 +27,7 @@ export const EMBEDDED_WORKS: readonly EmbeddedWork[] = [
     licence: 'MIT OR NCSA',
     carrier: 'WebAssembly modules compiled with Emscripten',
     homepage: 'https://github.com/emscripten-core/emscripten',
-    trigger: { assets: ORT_WASM },
+    trigger: { assets: new RegExp(`${ORT_WASM.source}|${PDF_WASM.source}`) },
     texts: text('emscripten-3.1.28-LICENSE.txt'),
   },
   ...RESVG_WORKS,
@@ -44,4 +46,6 @@ export const EMBEDDED_WORKS: readonly EmbeddedWork[] = [
   INTER_WORK,
   LUCIDE_WORK,
   FEATHER_WORK,
+  // The Explorer's file viewer's PDF decoders (packages/file-viewer).
+  ...PDF_DECODER_WORKS,
 ];

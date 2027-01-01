@@ -1,11 +1,13 @@
 // The image viewer's contract (liveworkspace/docs/specs/006-media/image-viewer.md "The contract"): what a host hands
 // it. It names no app, so liveplanner's card and the Explorer's file viewer (Work Tracker 1709) open it the same way.
 
-/** A picture's URL, or a loader answering one (null: it can't be shown). The loader's signal aborts when the viewer
- *  moves away from the picture or closes before it lands. */
 import type { ReactNode } from 'react';
 
-export type ViewerImageSource = string | ((signal: AbortSignal) => Promise<string | null>);
+/** A picture's URL, or a loader answering one (null: it can't be shown). The loader's signal aborts when the viewer
+ *  moves away from the picture or closes before it lands; `again` is true when the address it gave stopped working
+ *  (only for a picture that `renews`). */
+export type ViewerImageSource =
+  string | ((signal: AbortSignal, again?: boolean) => Promise<string | null>);
 
 export type ViewerImage = {
   /** Stable and unique in the list (the picture's id). */
@@ -15,6 +17,8 @@ export type ViewerImage = {
   /** Its alt text; the name when absent. */
   alt?: string;
   src: ViewerImageSource;
+  /** Its loader's address runs out: one that won't load is asked for once more before the picture can't be shown. */
+  renews?: boolean;
   /** Given back each URL the loader answered, once the viewer has done with it. */
   release?: (url: string) => void;
   /** Saves the original. Absent: no Download. A host whose share forbids saving leaves it out. */

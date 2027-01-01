@@ -858,6 +858,9 @@ importers:
       '@livedesign/templates':
         specifier: workspace:*
         version: link:../templates
+      '@liveworkspace/element-model':
+        specifier: workspace:^
+        version: link:../../../packages/element-model
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
@@ -2158,6 +2161,9 @@ importers:
       '@liveworkspace/document-views':
         specifier: workspace:*
         version: link:../../../packages/document-views
+      '@liveworkspace/element-model':
+        specifier: workspace:^
+        version: link:../../../packages/element-model
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
@@ -9318,6 +9324,12 @@ importers:
       '@liveworkspace/feedback':
         specifier: workspace:*
         version: link:../../../packages/feedback
+      '@liveworkspace/file-viewer':
+        specifier: workspace:*
+        version: link:../../../packages/file-viewer
+      '@liveworkspace/files':
+        specifier: workspace:*
+        version: link:../../../packages/files
       '@liveworkspace/help-registry':
         specifier: workspace:*
         version: link:../../../packages/help-registry
@@ -11318,6 +11330,9 @@ importers:
       '@liveworkspace/drive':
         specifier: workspace:*
         version: link:../drive
+      '@liveworkspace/file-viewer':
+        specifier: workspace:*
+        version: link:../file-viewer
       '@liveworkspace/files':
         specifier: workspace:*
         version: link:../files
@@ -12784,6 +12799,12 @@ importers:
       '@liveworkspace/explorer':
         specifier: workspace:*
         version: link:../explorer
+      '@liveworkspace/file-viewer':
+        specifier: workspace:^
+        version: link:../file-viewer
+      '@liveworkspace/files':
+        specifier: workspace:^
+        version: link:../files
       '@liveworkspace/icons':
         specifier: workspace:*
         version: link:../icons
