@@ -19,7 +19,11 @@ export function layOutStrip({
   const was = window.innerWidth;
   window.innerWidth = width;
   const chrome = document.createElement('div');
-  chrome.innerHTML = '<div data-toolbar-menu=""></div><div data-corner-row=""></div>';
+  for (const name of ['data-toolbar-menu', 'data-corner-row']) {
+    const box = document.createElement('div');
+    box.setAttribute(name, '');
+    chrome.append(box);
+  }
   document.body.append(chrome);
   const buttonsOf = (el: Element) =>
     el.matches('button') ? 1 : el.querySelectorAll('button').length;

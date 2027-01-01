@@ -339,6 +339,7 @@
     "./components/palette/category-flyout-testing": "./src/components/palette/category-flyout-testing.tsx",
     "./components/palette/useEdgeDividers": "./src/components/palette/useEdgeDividers.ts",
     "./components/palette/useFrozenAnimations": "./src/components/palette/useFrozenAnimations.ts",
+    "./components/palette/useStripCard": "./src/components/palette/useStripCard.ts",
     "./components/palette/useStripCrowded": "./src/components/palette/useStripCrowded.ts",
     "./components/panels/GalleryEmpty": "./src/components/panels/GalleryEmpty.tsx",
     "./components/panels/GalleryLoading": "./src/components/panels/GalleryLoading.tsx",
