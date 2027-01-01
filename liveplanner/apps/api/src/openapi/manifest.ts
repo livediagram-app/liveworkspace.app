@@ -330,7 +330,8 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
         teamId: {
           type: ['string', 'null'],
           description:
-            "The team library to file into; absent or null = the caller's own space. " +
+            "The space to file into: a team's id, or null (or `personal`) for the caller's own. Absent, with no folderId: " +
+            'their default space, their own until they choose another in Settings. ' +
             'Requires a signed-in caller (or API token) who has joined the team.',
         },
         folderId: {
