@@ -20,22 +20,24 @@ server is shaped to pick better than five servers, and the eval says whether it 
 
 ## Three layers
 
-1. **Core verbs, always listed.** Twelve tools that work on any item:
+1. **Core verbs, always listed.** Fourteen tools that work on any item:
 
-   | Tool                   | Does                                                                                                                 |
-   | ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
-   | `find_items`           | Finds items by name across the apps; `kind` narrows to one kind, `where` reads archived or the Trash                 |
-   | `read_item`            | Reads one item (its tabs and their content, as the app's own read tool does)                                         |
-   | `create_item`          | Makes an item of a `kind`: diagram, deck, article, infographic, plan, design, knowledgebase, site                    |
-   | `share_item`           | Shares an item by link with a role                                                                                   |
-   | `rename_item`          | Renames an item                                                                                                      |
-   | `trash_item`           | Moves an item to the Trash                                                                                           |
-   | `restore_item`         | Restores an item from the Trash                                                                                      |
-   | `style_item`           | Changes an item's theme, font or finish at any time (one tab or every tab); a doc or diagram also takes a whole look |
-   | `view_image`           | Shows one picture an item holds (or one of the person's own), as image content ([below](#seeing-a-picture))          |
-   | `list_app_tools`       | Lists one kind's editing tools, with their input schemas                                                             |
-   | `read_with_app_tool`   | Calls one of those tools that only reads (`readOnlyHint`), by name                                                   |
-   | `change_with_app_tool` | Calls one of those tools that changes something, by name                                                             |
+   | Tool                   | Does                                                                                                                                      |
+   | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+   | `find_items`           | Finds items by name across the apps; `kind` narrows to one kind, `where` reads archived or the Trash                                      |
+   | `read_item`            | Reads one item (its tabs and their content, as the app's own read tool does)                                                              |
+   | `create_item`          | Makes an item of a `kind`: diagram, deck, article, infographic, plan, design, knowledgebase, site, in a folder or space when one is named |
+   | `share_item`           | Shares an item by link with a role                                                                                                        |
+   | `rename_item`          | Renames an item                                                                                                                           |
+   | `list_folders`         | Lists the folders of each space the person is in, with their paths ([below](#folders-and-moving))                                         |
+   | `move_item`            | Moves an item to another folder or space ([below](#folders-and-moving))                                                                   |
+   | `trash_item`           | Moves an item to the Trash                                                                                                                |
+   | `restore_item`         | Restores an item from the Trash                                                                                                           |
+   | `style_item`           | Changes an item's theme, font or finish at any time (one tab or every tab); a doc or diagram also takes a whole look                      |
+   | `view_image`           | Shows one picture an item holds (or one of the person's own), as image content ([below](#seeing-a-picture))                               |
+   | `list_app_tools`       | Lists one kind's editing tools, with their input schemas                                                                                  |
+   | `read_with_app_tool`   | Calls one of those tools that only reads (`readOnlyHint`), by name                                                                        |
+   | `change_with_app_tool` | Calls one of those tools that changes something, by name                                                                                  |
 
    `style_item` calls the app's own restyle tool (`style_document`, `style_project`, `style_design`): a theme
    recolours what still wears the old theme's colours and keeps colours set by hand. `tab` narrows it to one tab.
@@ -60,7 +62,7 @@ server is shaped to pick better than five servers, and the eval says whether it 
 
 2. **Editing tools, on demand.** Each app's other tools (diagram elements, board cards, sheet cells, article
    writing, knowledgebase pages) come back from `list_app_tools(kind)`, each marked `readOnly` or not, and run through
-   `read_with_app_tool` or `change_with_app_tool`. An assistant normally sees twelve tools, not about 150.
+   `read_with_app_tool` or `change_with_app_tool`. An assistant normally sees fourteen tools, not about 150.
    So that finding a tool takes one call, not two, `list_app_tools`' description names every kind's tools, reads
    and changes apart (about 1,250 tokens more); a name it gets wrong answers with the names it has. And the item a
    tool works on can be given as a ref, on the verb (`ref`) or in its arguments: it goes in as the app's own id
@@ -96,7 +98,7 @@ The server is built to be listed in Claude's connector directory, so it meets it
 - **Every tool has a `title` and the hints that apply**, said in full rather than left to the defaults:
   `readOnlyHint: true` on a tool that only reads, `destructiveHint` true or false on every other. An editing tool
   keeps its app's own annotations, title and all, under its new name. A tool that deletes, trashes, archives,
-  overwrites or shares is destructive (`share_item` and every app's share tool among them: a link opens the item to
+  overwrites, shares or moves to other people is destructive (`move_item`, and `share_item` and every app's share tool among them: a link opens the item to
   anyone who has it), so a client asks before each call; a tool named for reading (`find_`, `read_`, `list_`,
   `search_`, `get_`) only reads. A test over every listed tool, the core verbs and `?tools=all`, keeps it so.
 - **Reading and changing never share a tool.** The directory refuses one tool that does both, so an editing tool
@@ -292,6 +294,33 @@ unarchived file, a saved Page Design's `whose`, and the folder a repository's `I
   "Personal" or "My Work" is reached by its id.
 - **Somebody else's own space** is a space like any other: its own name, for someone in it. Its id is never answered as
   the caller's, and is refused for anyone outside it.
+
+### Folders and moving
+
+An assistant puts a thing where the person says, in their words ("in the Finance folder of my work"), and files it
+elsewhere later (Work Tracker 2142).
+
+- **`list_folders`** lists the folders of every space the person is in, their own first, each with its path
+  (`Clients/Acme`) and id; `space` narrows it to one, `query` to paths holding each word.
+- **`create_item`**, and every app's own create tool, takes an optional `folder` and `space`. A `space` alone is its top.
+  With neither, the item goes where it always did: the default folder for its kind, else the top of their own space.
+- **`move_item`** moves an item of any kind to a `folder`, a `space` (its top), or both. An archived item, or one in the
+  Trash, is refused, saying how to bring it back first.
+- **A folder in words.** It is named by its id (or the start of it), its name in any case, its path, or the end of its path,
+  and `space` by its name or id, as [a person's own space](#a-persons-own-space-by-its-name) is. Only the spaces the person is
+  in are looked through. Several folders of one name are refused with each listed, its path, space and id, for the person to
+  choose; a folder that is in another space than the one named is said to be there, never used; an unknown one names the nearest.
+- **Where it is now.** Every answer says: `folder` on a create (`Clients/Acme in Ada’s Space`), `where`, `space` and `folder`
+  on a move. Should the folder leave its space in the same moment, the item is at the top, and that is what is said.
+- **To another space, the person agrees first.** Who can open the item changes, so the first `move_item` moves nothing and
+  answers what the Explorer's Move Folder step says ([one-explorer.md](../004-index/one-explorer.md)): who **gains** and who
+  **loses access** (how many, and the first six names), that its share link keeps working, and that a Community post stops
+  showing where the organisation has publishing off. It carries a `confirm` value, and only that value, sent back, moves it.
+  If any of it has changed by then, nothing moves and the new facts come with a new `confirm`. While accounts can't say who is
+  in a space, that is said, and the move is still offered. Within a space there is nothing to agree to: it just moves.
+- **The index decides who may** ([one-explorer-contracts.md](../004-index/one-explorer-contracts.md#moving-a-folder-to-another-space)):
+  someone joined in both spaces, never a link's visitor. A folder the person can't add to is refused by name, and a read-only
+  connection is told it is one. A move inside a space names no space to the index, so it can't become a move to another.
 
 ### Nothing an app's MCP offers is lost
 
@@ -518,7 +547,7 @@ restore_item`, `find_items lists them`).
 Before the server is listed anywhere, an eval measures whether it picks better than the five servers:
 
 - about 60 realistic requests, each with the tool it should lead to and the key arguments;
-- run against (a) the five app servers' tool lists together and (b) this server, both its default ten and
+- run against (a) the five app servers' tool lists together and (b) this server, both its default fourteen and
   `?tools=all`, with a current Claude model and a smaller one;
 - reports the right-tool rate, the right-arguments rate, calls per task and the tool-list tokens.
 
@@ -537,5 +566,7 @@ picking.
 - `view_image` reads at most 25 MB (the largest picture any tier uploads) and sends at most 3.5 MB.
 - A contact sheet draws at most 12 pictures, 100 million pixels each (a WebP 12.6 million) and 250 million together.
 - An SVG is at most 2 MB and drawn at most 2048 pixels on its longest side.
-- One `find_items` call is at most six app calls; any other call is one app call (two for the first call in an
+- `list_folders` answers at most 300 folders, saying to narrow it past that, and reads at most 4,000.
+- One `find_items` call is at most six app calls; `list_folders` is two reads of one app's api, and `move_item` up to four
+  of its item's (the spaces, the folders, what the move would do, the move); any other call is one app call (two for the first call in an
   isolate, which also reads that app's tool list).
