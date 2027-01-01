@@ -12,11 +12,13 @@ import type { RouteContext } from '../context';
 import { FOLDER_THERE, getFolderRow, readTitle } from '../folders';
 import {
   afterMovedToTeam,
+  makerAfterMove,
   mayMoveBetween,
   movedItemStatements,
   placedAfterMove,
 } from '../item-moves';
 import { mintGrant } from '../grants';
+import { MADE_BY_BACK, MADE_BY_HELD, MADE_BY_LEFT } from '../makers';
 import {
   notFound,
   json,
@@ -31,7 +33,7 @@ import { purgeRows, drainTombstonesSoon } from '../purge';
 import { tellPictures } from '../picture-moves';
 import { clearGoneConnections, settleSoon } from '../connection-trash';
 import { spaceSeenBy, spaceIdOf } from '../my-work';
-import { haveOwnSpace, placeOf, settleOwnSpace } from '../own-spaces';
+import { handToMakers, haveOwnSpace, placeOf, settleOwnSpace } from '../own-spaces';
 import { type ItemRow, type Access, getItemRow, memberAccess } from '../rows';
 import { restoredLinkStatements } from '../community-links';
 import { handleItemCommunity } from '../community-spaces';
@@ -177,6 +179,8 @@ async function tryUpdate(
   const from = spaceSeenBy(row, person);
   let ownerId = row.owner_id;
   let folderId = row.folder_id;
+  // Into another space: who made it, by the same rules (makers.ts).
+  let madeBy: { sql: string; args: (string | null)[] } | null = null;
   // An archived item is in no folder: naming one (null: the top) or a space brings it back (blueprints/archive.md
   // "Bringing one back"); a rename alone leaves it archived.
   const target = person && toTeam === ownSpaceOf(person) ? null : (toTeam ?? null);
@@ -186,6 +190,12 @@ async function tryUpdate(
     if (target === null) await haveOwnSpace(env, person);
     const place = await placeOf(env, person, target);
     ({ ownerId, teamId } = placedAfterMove(person.id, row, place, target === null));
+    madeBy =
+      target === null
+        ? { sql: MADE_BY_BACK('?'), args: [person.id, person.id] }
+        : teamId !== null
+          ? { sql: MADE_BY_LEFT, args: [] }
+          : { sql: MADE_BY_HELD('?'), args: [makerAfterMove(person.id, row, place)] };
     // Its folder was in the old scope.
     folderId = null;
   }
@@ -252,6 +262,7 @@ async function tryUpdate(
     ...(moving
       ? ['owner_id = ?', 'team_id = ?', 'scope = ?', 'folder_id = ?', 'archived_at = ?']
       : []),
+    ...(madeBy ? [`made_by = ${madeBy.sql}`] : []),
   ];
   let stored: Placed = row;
   if (sets.length > 0) {
@@ -264,6 +275,7 @@ async function tryUpdate(
         .bind(
           ...(renamed ? [title, now] : []),
           ...(moving ? [ownerId, teamId, scope, folderId, archivedAt] : []),
+          ...(madeBy?.args ?? []),
           id,
           ...(moving ? [row.scope] : []),
           ...(filing ? [folderId, scope] : []),
@@ -282,6 +294,8 @@ async function tryUpdate(
       ...(renamed && !moving ? [keepMadeSpace(db, id)] : []),
       // Into a space converted since its place was read (own-spaces.ts).
       ...(moving ? [settleOwnSpace(db, 'items', [id])] : []),
+      // Back in its owner's own space: whoever made it has it there.
+      ...(madeBy && target === null ? [handToMakers(db, [id])] : []),
     ]);
     const after = written?.results[0];
     // Deleted for good since (a rename), or moved or archived, or its new folder gone (a move: read again, which finds a deleted one gone).

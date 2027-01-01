@@ -267,6 +267,12 @@ export function DeleteAccountDialog({
                   livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and
                   livesites, including the Trash, apart from what is in a space other people are in
                 </li>
+                {ownStays ? null : (
+                  <li>
+                    any older file in your own space that other people may have made, where nothing
+                    says who did
+                  </li>
+                )}
                 <li>your folders, settings and API tokens</li>
                 <li>any team you run on your own</li>
                 <li>

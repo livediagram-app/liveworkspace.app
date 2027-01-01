@@ -70,11 +70,40 @@ since that row is what files anyone's new work there under the space.
 
 - `convert` moves live, trashed and archived items and folders together: `p:x` to `t:my_x`, `a:p:x` to `a:t:my_x`, with
   `team_id`. Never `a:x`. The old values go to `own_space_undo` in the same batch. No `moved` event is written.
-- **Whose each file is.** The old form stores the My Work's owner for every item in it. `MAKER` (`makers.ts`) reads who made one
-  from its own events (`events_item`): the actor of its `created` or `synced` event, or the last `moved` event with a
-  `fromOwnerId`, by the rules of `placedAfterMove`. `convert` and `settleOwnSpace` store that account as `owner_id`, and
-  `own_space_undo.made_by` (migration 0052) keeps it, so that `put_back` still knows the row. Only an account (`user_…`)
-  counts.
+- **Whose each file is** (`makers.ts`, migration 0053). The old form stores the My Work's owner for every item in it, and
+  `items.made_by` who made it:
+
+  | `made_by` | Means                                                                                                                                |
+  | --------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+  | null      | its owner                                                                                                                            |
+  | `user_…`  | that account, while the item is in the old form. In any other form `owner_id` says it, and this is kept for when the item comes back |
+  | `unknown` | nobody knows: other people could write there, and no record is left. In every form                                                   |
+
+  `insertItem` writes it with the row. A move writes it by the rules of `placedAfterMove` (`makerAfterMove`, `item-moves.ts`),
+  and `unknown` outlives every move but one: brought into somebody else's My Work, a file is whoever's brought it, or whose it
+  was.
+
+  **Back to the owner's My Work** (`MADE_BY_BACK`), by their own move, a folder's, a space's end or a deleted team: a row
+  they still own is one they took out, so it keeps its `made_by` (null when that is them); anyone else's is theirs from
+  then on. It is read off the row as it is written. A move out of a My Work still to be settled writes down what its events
+  say first (`MADE_BY_LEFT`). Back in the owner's space once it is converted, such a row goes to its maker as conversion
+  would have put it (`handToMakers`, `own-spaces.ts`), at the end of the same batch. `convert` and `settleOwnSpace` store the maker as `owner_id`; `own_space_undo.made_by` (migration 0052) keeps it, and
+  `put_back` writes `made_by` again. Only an account (`user_…`) counts. A closing account's id is taken off every row
+  (`items_made_by`), which are then their owner's. No answer, export or event carries `made_by`.
+
+- **The files from before.** `maker_backfill (space_id PRIMARY KEY, shared_at, done_at)` lists the My Works others had been
+  added to when migration 0053 ran, found in the audit log. The same migration reads the makers of files moved there out of a
+  team from that log (kept a year). Then `backfillMakers`, on the 15 minute cron, settles each space once (`settleMakers`), with
+  what its owner had taken out of it to another space: the
+  maker from the item's own events (the actor of its `created` or `synced` event, or the last move that changed whose it is,
+  or by which somebody else took it out of a team: a move that left its owner, made by them or by nobody, may only be them
+  bringing it back, so the event before it decides; the audit log's moves are read the same way),
+  else `unknown` when the space had been shared for longer than events are kept. A space shared more recently has an event for
+  everything anybody else did, so what none speaks of is the owner's. Until a space is settled, `MAKER` and `UNKNOWN` read the
+  same events themselves, and a conversion or an ending settles it first. Its row `''` has the first run look for spaces shared
+  between the migration and the code. Once all are done a run is one read of an empty index.
+- **An account closing** whose My Work is still in the old form, with nobody else in it: what others made there is first given
+  to them in the space's new form, and goes home from there as from any deleted team. The rest is purged.
 - **Reading.** `scopesOfSpace('my_x')` is both scopes. A person's own scopes are `p:<id>` and their own space's.
 - **Writing.** Every write that can leave a row in the old form ends its batch with `settleOwnSpace`, which gives such a
   row its owner's own space when they have one. So no new old-form row is ever made for a converted person, whichever

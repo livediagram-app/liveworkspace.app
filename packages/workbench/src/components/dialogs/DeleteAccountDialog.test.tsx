@@ -107,6 +107,9 @@ describe('DeleteAccountDialog', () => {
       'any paid plan for those teams, or for a space nobody else is in, which',
     );
     expect(text).toContain('If your card pays for a space, a team or an organisation other people');
+    expect(text).toContain(
+      'any older file in your own space that other people may have made, where nothing says who did',
+    );
     expect(text).not.toContain('My Work');
   });
 
@@ -131,6 +134,8 @@ describe('DeleteAccountDialog', () => {
       // Alone in it, it goes with the account.
       const gone = said(true, 1);
       expect(gone).not.toContain('stays with the other people');
+      expect(gone).toContain('that other people may have made, where nothing says who did');
+      expect(shared).not.toContain('other people may have made');
       expect(gone).toContain('any paid plan for Ada’s Space or those teams, which ends');
       expect(gone).toContain('If your card pays for a team or an organisation');
       expect(shared).toContain('apart from what is in a space other people are in');

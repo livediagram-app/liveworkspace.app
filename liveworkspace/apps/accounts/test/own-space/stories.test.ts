@@ -147,6 +147,7 @@ describe('a file somebody else made in a My Work', () => {
       expect((await s.opens(token, 'GET', `/spaces/${SPACE}/ending`)).body).toEqual({
         mine: 1,
         others: 1,
+        unknown: 0,
       });
       const body =
         choice === 'delete' ? { files: 'delete', count: 1 } : { files: 'move', to: works };

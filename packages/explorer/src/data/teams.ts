@@ -190,6 +190,8 @@ export type SpaceEnding = {
   to?: string;
   /** For `delete`: how many they were told. */
   count?: number;
+  /** And how many of those other people may have made, where there are any. */
+  unknown?: number;
   /** Their new default space, where this was it. */
   defaultSpaceId?: string;
 };
