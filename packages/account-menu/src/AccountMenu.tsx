@@ -310,7 +310,7 @@ function GuestItems({
         role="menuitem"
         tabIndex={-1}
         data-account-sign-in=""
-        className="m-1 flex items-center justify-center gap-2 rounded-lg bg-(--account-ink) px-3 py-2 text-sm font-semibold text-(--account-on-ink) outline-none transition-colors hover:bg-(--account-text) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--account-ink)"
+        className="m-1 flex items-center justify-center gap-2 rounded-lg bg-(--account-ink) px-3 py-2 text-sm font-semibold text-(--account-on-ink) outline-none transition-colors hover:bg-(--account-text) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--account-ink) focus-visible:outline-solid"
       >
         <SignInIcon />
         Sign In

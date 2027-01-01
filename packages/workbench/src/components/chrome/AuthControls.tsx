@@ -293,7 +293,7 @@ function GuestControls() {
             role="menuitem"
             tabIndex={-1}
             onClick={close}
-            className="m-1 flex cursor-pointer items-center justify-center gap-2 rounded bg-slate-900 px-3 py-2 text-sm font-semibold text-white outline-none transition hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 dark:focus-visible:outline-white"
+            className="m-1 flex cursor-pointer items-center justify-center gap-2 rounded bg-slate-900 px-3 py-2 text-sm font-semibold text-white outline-none transition hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 focus-visible:outline-solid dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 dark:focus-visible:outline-white"
           >
             <SignInIcon size={15} />
             Sign In
