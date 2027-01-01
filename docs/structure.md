@@ -959,9 +959,9 @@ Each step is its own PR, and both products build and pass their tests after ever
      - `routes/item-views`: `?view=` on a tab and on an item. Bound: the views, whether there is a lint, what an
        overview may read of a tab, and livedesign's `components` view. livesites answers its own two views itself.
      - `routes/comment-routes` and `routes/comment-list`: the comment endpoints and the listing. Bound: where a thread
-       sits (a Sheet's cell in liveplanner, a section livesites makes an element for), whether a guest is
-       credited by the name they send, who a comment is told to, and whether its author may edit it or a Participant react to it. livehuddle, which takes no
-       comment, binds the listing alone.
+       sits (a Sheet's cell in liveplanner, a section livesites makes an element for), whether a guest is credited by
+       the name they send, who a comment is told to, and whether its author may edit it or a Participant react to it.
+       livehuddle, which takes no comment, binds the listing alone.
 
      These modules are held at full coverage in api-core's own tests, and each product's tests run the checks through its
      own bindings. A binding reads `../db` when it is called, never as its module loads, so a test may stand in for part
